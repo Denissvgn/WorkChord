@@ -1,9 +1,29 @@
 """Role-local adapters for self-polling runtimes. Only WorkChord connects the queues."""
 
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 import secrets
 
-from app.cli.iteration_coordinator import Connection, positive, require
+from app.cli.iteration_coordinator import (
+    Connection, Pause, _AccessPause, _AGENT_CONTRACT, _CONTEXT_READ, _WORK_READ, _diagnostic_contact,
+    _latest_diagnostic_contact, _matches_ids, _token_list, positive, require, utcnow,
+)
+from app.project_access import NO_PROJECT_MEMBERSHIP
+
+
+def _hold(reason, role, action, contact=None):
+    hold = Pause(reason, role, contact)
+    hold.corrective_action = action
+    return hold
+
+
+def _context_matches(context, assignment, task):
+    if not isinstance(context, dict):
+        return False
+    a, t = context.get("assignment"), context.get("task")
+    return (isinstance(a, dict) and isinstance(t, dict)
+            and _matches_ids(a, id=assignment["id"], actor_id=assignment["actor_id"], task_id=task["id"])
+            and _matches_ids(t, id=task["id"], version=task["version"]))
 
 
 @dataclass(frozen=True)
@@ -15,62 +35,131 @@ class Runtime:
     model: str
     kind: str
 
-    async def identify(self, role, scope):
-        caps = await self.connection.call("/agent/capabilities")
-        actor = caps["actor"]
-        require(actor["id"] == self.actor and actor["role"] == role and actor["enabled"]
-                and scope in actor["scopes"] and not caps.get("access_notice")
-                and self.model.strip() and self.kind.strip(), "check_role_access", role)
-        return actor
+    async def identify(
+        self, role, scope, *alternative_scopes, features=(), operation="queue access", prior_contact=None,
+    ):
+        """Authorize from a fresh advertisement and use prior contact only for diagnostics."""
+        try:
+            caps = await self.connection.call("/agent/capabilities")
+        except _AccessPause:
+            raise Pause("check_role_access", role, prior_contact) from None
+        except (Pause, RecursionError):
+            raise _hold(
+                "check_queue_contract", role,
+                "Have the operator restore the WorkChord capability read before retrying.", prior_contact,
+            ) from None
+        now = utcnow()
+        if not isinstance(caps, dict) or caps.get("api_contract") != _AGENT_CONTRACT:
+            raise _hold("check_queue_contract", role,
+                        f"Have the operator verify the WorkChord capability response and {_AGENT_CONTRACT} contract.",
+                        prior_contact if not isinstance(caps, dict) else None)
+        actor = caps.get("actor")
+        require(isinstance(actor, dict) and _matches_ids(actor, id=self.actor) and actor.get("role") == role
+                and actor.get("enabled") is True and actor.get("lifecycle_state", "active") == "active"
+                and isinstance(self.model, str) and self.model.strip() and isinstance(self.kind, str) and self.kind.strip(),
+                "check_role_access", role)
+        contact = _latest_diagnostic_contact(prior_contact, _diagnostic_contact(actor, now))
+        notice = caps.get("access_notice")
+        if notice is not None:
+            action = "Have the operator verify project access for this role."
+            if isinstance(notice, dict) and notice.get("code") == NO_PROJECT_MEMBERSHIP:
+                principal = notice.get("principal_id")
+                subject = f"principal {principal}" if positive(principal) else "this role's principal"
+                action = f"Ask the PM or workspace owner to restore project membership for {subject}."
+            raise _hold("check_role_access", role, action, contact)
+        actor_scopes = actor.get("scopes")
+        advertised_scopes = caps.get("scopes")
+        advertised_features = caps.get("features")
+        if not all(_token_list(value) for value in (actor_scopes, advertised_scopes, advertised_features)):
+            raise _hold("check_queue_contract", role,
+                        "Have the operator restore valid WorkChord scope and feature lists.", contact)
+        if set(advertised_scopes) != set(actor_scopes):
+            raise _hold("check_queue_contract", role,
+                        "Have the operator reconcile the capability scopes with the authenticated actor's scopes.", contact)
+        scopes = (scope, *alternative_scopes)
+        if not any(scope in actor_scopes for scope in scopes):
+            raise _hold("actor_scope_mismatch", role,
+                        f"Have the operator verify {' or '.join(scopes)} permission for {operation}.", contact)
+        missing = [feature for feature in features if feature not in advertised_features]
+        if missing:
+            raise _hold("check_queue_capabilities", role,
+                        f"Have the operator restore {' and '.join(missing)} before {operation}.", contact)
+        return actor, contact
+
+    @asynccontextmanager
+    async def _authorize(self, role, *scopes, features, operation, prior_contact=None):
+        actor, contact = await self.identify(role, *scopes, features=features, operation=operation,
+                                             prior_contact=prior_contact)
+        try:
+            yield actor, contact
+        except _AccessPause:
+            raise _hold(
+                "check_access", role,
+                f"Have the operator verify the {role} credential, project access and "
+                f"{' or '.join(scopes)} permission for {operation}.", contact,
+            ) from None
 
     def check(self, item, purpose):
         role = "worker" if purpose == "execution" else "verifier"
-        a, t = item["assignment"], item["task"]
-        require(a["actor_id"] == self.actor and a["purpose"] == purpose and a["task_id"] == t["id"]
-                and t["project_id"] == self.project and t["iteration_id"] == self.iteration
-                and not item["blocker_codes"], "check_queue_item", role, codes=item["blocker_codes"])
+        require(isinstance(item, dict), "check_queue_item", role)
+        a, t, codes = item.get("assignment"), item.get("task"), item.get("blocker_codes")
+        require(isinstance(a, dict) and isinstance(t, dict) and positive(a.get("id")) and positive(t.get("version"))
+                and _matches_ids(a, actor_id=self.actor, task_id=t.get("id")) and a.get("purpose") == purpose
+                and _matches_ids(t, project_id=self.project, iteration_id=self.iteration)
+                and codes == [], "check_queue_item", role, codes=codes if isinstance(codes, list) else ())
         return a, t
 
     async def begin(self):
-        await self.identify("worker", "work:execute")
-        queue = await self.connection.call("/agent/me/work")
-        if queue["state"] == "no_work":
+        async with self._authorize("worker", *_WORK_READ, features=("my-work-v1",),
+                                   operation="reading the work queue") as (_, contact):
+            queue = await self.connection.call("/agent/me/work")
+        require(isinstance(queue, dict), "reconcile_current_assignment", "worker")
+        if queue.get("state") == "no_work":
             return None
-        require(queue["state"] == "start_assigned", "reconcile_current_assignment", "worker")
-        a, t = self.check(queue["next"], "execution")
-        context = await self.connection.call(f"/agent/tasks/{t['id']}/context?assignment_id={a['id']}")
-        require(context["start_ready"] and not context["started"] and context["assignment"]["id"] == a["id"]
-                and context["task"]["version"] == t["version"], "refresh_assignment", "worker")
+        require(queue.get("state") == "start_assigned" and queue.get("current") is None
+                and positive(queue.get("queue_revision")), "reconcile_current_assignment", "worker")
+        a, t = self.check(queue.get("next"), "execution")
+        async with self._authorize("worker", *_CONTEXT_READ, features=("complete-task-context",),
+                                   operation="reading task context", prior_contact=contact) as (_, contact):
+            context = await self.connection.call(f"/agent/tasks/{t['id']}/context?assignment_id={a['id']}")
+        require(isinstance(context, dict) and context.get("start_ready") is True and context.get("started") is False
+                and _context_matches(context, a, t), "refresh_assignment", "worker")
         # A competing consumer must not receive another process's begin receipt.
         route = (t.get("brief") or {}).get("routing") or {}
         expected = (route.get("first_rung") or {}).get("configured_model_alias")
-        require(not expected or expected == self.model, "check_execution_model", "worker")
+        require(not expected or expected == self.model, "check_execution_model", "worker", contact)
         nonce = secrets.token_hex(16)
-        result = await self.connection.call("/agent/me/work/begin",
-            dict(assignment_id=a["id"], queue_revision=queue["queue_revision"], model=self.model,
-                 trace_id=nonce, tool_name=self.kind), key="begin-" + nonce)
-        require(result["assignment"]["id"] == a["id"] and result["run"]["assignment_id"] == a["id"]
-                and result["run"]["actor_id"] == self.actor and result["task"]["id"] == t["id"]
-                and result["run"]["status"] == "running", "reconcile_begin", "worker")
-        return Attempt(self, result, context)
+        async with self._authorize("worker", "work:execute", features=("atomic-begin-submit", "fenced-claims"),
+                                   operation="beginning work", prior_contact=contact):
+            result = await self.connection.call("/agent/me/work/begin",
+                dict(assignment_id=a["id"], queue_revision=queue["queue_revision"], model=self.model,
+                     trace_id=nonce, tool_name=self.kind), key="begin-" + nonce)
+        attempt = Attempt(self, result, context)
+        require(attempt.fence()["assignment_id"] == a["id"] and _matches_ids(result["task"], id=t["id"]),
+                "reconcile_begin", "worker")
+        return attempt
 
     async def review(self):
-        actor = await self.identify("verifier", "verification:write")
-        queue = await self.connection.call("/agent/me/reviews")
+        async with self._authorize("verifier", "verification:read", "verification:write",
+                                   features=("verification-v1",), operation="reading the review queue") as (actor, contact):
+            queue = await self.connection.call("/agent/me/reviews")
+        require(isinstance(queue, dict) and isinstance(queue.get("items"), list), "refresh_verification", "verifier")
         if not queue["items"]:
             return None
         item = queue["items"][0]
         a, t = self.check(item, "verification")
         require(t["status"] == "resolved" and not t["claimed_by"]
-                and a["reviewer_profile_id"] == actor["profile_id"], "refresh_verification", "verifier")
+                and _matches_ids(a, reviewer_profile_id=actor.get("profile_id")), "refresh_verification", "verifier")
         route = (t.get("brief") or {}).get("routing") or {}
         expected = (route.get("reviewer") or {}).get("configured_model_alias")
-        require(not expected or expected == self.model, "check_review_model", "verifier")
+        require(not expected or expected == self.model, "check_review_model", "verifier", contact)
         selection = a.get("review_selection") or {}
         require(not selection.get("review_evidence"), "inspect_required_review_packet", "verifier")
-        events = await self.connection.call(f"/agent/tasks/{t['id']}/context?assignment_id={a['id']}")
-        require(events["assignment"]["id"] == a["id"] and events["task"]["version"] == t["version"],
-                "refresh_verification", "verifier")
+        async with self._authorize("verifier", *_CONTEXT_READ, features=("complete-task-context",),
+                                   operation="reading review context", prior_contact=contact) as (actor, _):
+            require(_matches_ids(a, reviewer_profile_id=actor.get("profile_id")), "refresh_verification", "verifier")
+            events = await self.connection.call(f"/agent/tasks/{t['id']}/context?assignment_id={a['id']}")
+        require(_context_matches(events, a, t), "refresh_verification", "verifier")
         matches = [e for e in events["timeline"] if e["title"] == "agent.work_submitted"
                    and e["item_type"] == "task_event" and e["actor_type"] == "agent"
                    and e["payload"]["task_version"] == t["version"]]
@@ -90,13 +179,31 @@ class Attempt:
 
     def fence(self):
         r = self.receipt
-        return dict(assignment_id=r["assignment"]["id"], run_id=r["run"]["id"],
-                    expected_task_version=r["task"]["version"], claim_id=r["claim_id"],
-                    claim_generation=r["claim_generation"])
+        action = "Have the PM reconcile the current WorkChord run and claim before any further work writes."
+        try:
+            assignment, run, task = r["assignment"], r["run"], r["task"]
+            data = dict(assignment_id=assignment["id"], run_id=run["id"], expected_task_version=task["version"],
+                        claim_id=r["claim_id"], claim_generation=r["claim_generation"])
+            claim = data["claim_id"]
+            if (isinstance(claim, str) and 16 <= len(claim) <= 64 and claim == claim.strip()
+                    and all(positive(data[field]) for field in
+                            ("assignment_id", "run_id", "expected_task_version", "claim_generation"))
+                    and _matches_ids(run, assignment_id=assignment["id"], actor_id=self.runtime.actor)
+                    and ("actor_id" not in assignment or _matches_ids(assignment, actor_id=self.runtime.actor))
+                    and ("task_id" not in assignment or _matches_ids(assignment, task_id=task.get("id")))
+                    and ("task_id" not in run or _matches_ids(run, task_id=task.get("id")))
+                    and ("claim_generation" not in run or _matches_ids(run, claim_generation=data["claim_generation"]))
+                    and run["status"] == "running"):
+                return data
+        except (KeyError, TypeError, AttributeError):
+            pass
+        raise _hold("reconcile_claim", "worker", action)
 
     async def renew(self):
         data = self.fence()
-        result = await self.runtime.connection.call("/agent/me/work/renew", data, key="renew-" + secrets.token_hex(16))
+        async with self.runtime._authorize("worker", "work:execute", features=("atomic-renew-v1",),
+                                           operation="renewing work"):
+            result = await self.runtime.connection.call("/agent/me/work/renew", data, key="renew-" + secrets.token_hex(16))
         refreshed = Attempt(self.runtime, result, self.context)
         require(refreshed.fence() == {**data, "expected_task_version": result["task"]["version"]},
                 "reconcile_renewal", "worker")
@@ -106,7 +213,9 @@ class Attempt:
         data = self.fence()
         data.update(summary=summary, evidence=evidence, criterion_progress=criteria,
                     observed_model=self.runtime.model, commit_url=commit_url, pr_url=pr_url)
-        result = await self.runtime.connection.call("/agent/me/work/submit", data, key=f"submit-{data['run_id']}")
+        async with self.runtime._authorize("worker", "work:execute", features=("atomic-begin-submit",),
+                                           operation="submitting work"):
+            result = await self.runtime.connection.call("/agent/me/work/submit", data, key=f"submit-{data['run_id']}")
         require(result["assignment"]["state"] == "fulfilled" and result["task"]["status"] == "resolved"
                 and result["run"]["id"] == data["run_id"] and not result["task"]["claimed_by"],
                 "reconcile_submission", "worker")
@@ -124,7 +233,6 @@ class Review:
     digest: str | None
 
     async def decide(self, verdict, *, evidence, reason, return_to=None):
-        await self.runtime.identify("verifier", "verification:write")
         require(verdict in ("pass", "reject") and reason.strip() and evidence, "record_findings", "verifier")
         data = dict(assignment_id=self.assignment, expected_task_version=self.version, verdict=verdict,
                     observed_model=self.runtime.model, evidence=evidence, reason=reason)
@@ -133,8 +241,10 @@ class Review:
         if verdict == "reject":
             require(return_to is None or return_to == self.author, "check_original_worker")
             data["rework_actor_id"] = self.author
-        result = await self.runtime.connection.call("/agent/me/reviews/verdict", data,
-                                                    key=f"verdict-{self.assignment}-{self.version}")
+        async with self.runtime._authorize("verifier", "verification:write", features=("verification-v1",),
+                                           operation="recording a verdict"):
+            result = await self.runtime.connection.call("/agent/me/reviews/verdict", data,
+                                                        key=f"verdict-{self.assignment}-{self.version}")
         require(result["task"]["id"] == self.task["id"] and result["review_assignment"]["id"] == self.assignment,
                 "reconcile_verdict", "verifier")
         return result

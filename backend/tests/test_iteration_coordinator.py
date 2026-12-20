@@ -13,7 +13,7 @@ from sqlalchemy import select
 
 from app.cli.iteration_coordinator import Connection, Pause, Scope, Writer, activate, coordinate, host, tick
 from app.cli.iteration_publish import build_parser
-from app.cli.iteration_queue import Runtime
+from app.cli.iteration_queue import Attempt, Review, Runtime
 from app.main import app
 from app.models.agent import AgentTaskAssignment
 from app.models.calendar import Calendar
@@ -71,12 +71,12 @@ async def test_independent_queues(db_session, db_session_factory, team_member_fa
 
         first, second = await installation("standby"), await installation(kinds[0])
         writer = await activate(*first, 0)
-        await writer.check(datetime.now(timezone.utc))
+        await writer.check(lambda: datetime.now(timezone.utc))
         with pytest.raises(Pause):
             await activate(*second, 1)
         replacement = await activate(*second, 1, handover=True)
         with pytest.raises(Pause):
-            await writer.check(datetime.now(timezone.utc))
+            await writer.check(lambda: datetime.now(timezone.utc))
 
         async def runtime(spec, kind):
             return Runtime(Connection(await new_client(), team.sink.keys[spec.actor_key]), team.actors[spec.actor_key].id,
@@ -104,6 +104,7 @@ async def test_independent_queues(db_session, db_session_factory, team_member_fa
                 signals[current.id] = dict(signal[row["id"]], actor_id=current.id)
                 row.update(id=current.id, profile_id=current.profile_id)
                 views["/agent/team-setup/status"]["members"][i]["actor_id"] = current.id
+            views["/agent/capabilities"]["actor"].update(id=pm.id, profile_id=pm.profile_id)
             eligibility = views["/agent/tasks/31/reviewer-feasibility"]
             eligibility.update(task_id=task.id, task_version=version, executor_actor_id=owner.id,
                                reviewer_actor_id=qa.id, reviewer_profile_id=qa.profile_id)
@@ -143,6 +144,13 @@ async def test_independent_queues(db_session, db_session_factory, team_member_fa
 
         assigned = await route(task.version, False)
         assert assigned["actor"] == owner.id
+        key = f"coordinate-{pm.id}-{command['task_id']}-{command['expected_task_version']}-execution"
+        previous = replacement
+        replacement = await activate(*first, previous.generation, handover=True)
+        with pytest.raises(Pause, match="^reconcile_server_state$"):
+            await previous.session.call("/agent/assignments", command, key=key)
+        replayed = await replacement.session.call("/agent/assignments", command, key=key)
+        assert replayed["id"] == assigned["assignment"]
         with pytest.raises(Pause):
             await replace(executor, project=project.id + 1).begin()
         with pytest.raises(Pause):
@@ -170,12 +178,14 @@ async def test_independent_queues(db_session, db_session_factory, team_member_fa
                     evidence={"issue": "missing command"}, return_to=owner.id)
                 assert rejected["task"]["status"] == "active"
                 assert rejected["rework_assignment"]["actor_id"] == owner.id
+                assert await review.decide("reject", reason="Missing a step",
+                    evidence={"issue": "missing command"}, return_to=owner.id) == rejected
                 stale = review
                 renewed = await (await runtime(worker, "remote")).begin()
                 assert "missing command" in str(renewed.context["timeline"])
                 assert renewed.context["task"]["brief"]["acceptance_criteria"][0]["id"] == "example"
                 reviewer = await runtime(verifier, "remote")
-                replacement = await activate(*first, replacement.generation, handover=True)
+                replacement = await activate(*second, replacement.generation, handover=True)
             else:
                 with pytest.raises(Pause):
                     await replace(review, version=stale.version).decide(
@@ -187,9 +197,428 @@ async def test_independent_queues(db_session, db_session_factory, team_member_fa
             return_exceptions=True)
         winner, = [r for r in races if not isinstance(r, BaseException)]
         assert sum(isinstance(r, Pause) for r in races) == 1
-        await winner.check(datetime.now(timezone.utc))
+        await winner.check(lambda: datetime.now(timezone.utc))
         with pytest.raises(Pause, match="writer_changed"):
-            await winner.check(winner.expiry)
+            await winner.check(lambda: winner.expiry)
+
+
+_CAPABILITIES = "/agent/capabilities"
+_WORK_QUEUE = "/agent/me/work"
+_REVIEW_QUEUE = "/agent/me/reviews"
+_TASK_CONTEXT = "/agent/tasks/31/context"
+
+
+@pytest.fixture
+def role_queue():
+    def build(role, after_read=None, *, deny=None, planned_alias=None):
+        worker = role == "worker"
+        actor_id = 1 if worker else 2
+        reviewer_profile = 26
+        scopes = ["tasks:read", "work:execute"] if worker else ["verification:read", "verification:write"]
+        features = ["complete-task-context", "my-work-v1", "atomic-begin-submit", "fenced-claims", "atomic-renew-v1",
+                    "verification-v1"]
+        caps = dict(api_contract="workchord-agent/v1", scopes=scopes.copy(), features=features, access_notice=None,
+                    actor=dict(id=actor_id, enabled=True, lifecycle_state="active", role=role,
+                               profile_id=25 if worker else reviewer_profile, scopes=scopes, last_seen_at=None))
+        task = dict(id=31, version=5, project_id=4, iteration_id=9,
+                    status="planned" if worker else "resolved", claimed_by=None)
+        if planned_alias is not None:
+            field = "first_rung" if worker else "reviewer"
+            task["brief"] = dict(routing={field: dict(configured_model_alias=planned_alias)})
+        assignment = dict(id=19, actor_id=actor_id, task_id=31, reviewer_profile_id=reviewer_profile,
+                          purpose="execution" if worker else "verification", state="queued")
+        item = dict(assignment=assignment, task=task, blocker_codes=[])
+        submission = dict(task_version=5, run_id=39)
+        context = dict(assignment=assignment, task=task, start_ready=True, started=False, timeline=[
+            dict(title="agent.work_submitted", item_type="task_event", actor_type="agent", actor_id=1,
+                 payload=submission),
+        ])
+        run = dict(id=39, task_id=31, actor_id=actor_id, assignment_id=19, claim_generation=2, status="running")
+        receipt = dict(assignment=dict(assignment, state="accepted"), run=run,
+                       task=dict(task, status="active", version=6, claimed_by=actor_id),
+                       claim_id="confidential-test-fence", claim_generation=2)
+        work_result = dict(assignment=dict(assignment, state="fulfilled"), run=dict(run, status="succeeded"),
+                           task=dict(task, status="resolved", version=7), recovery_required=False)
+        reads = {_CAPABILITIES: caps, _TASK_CONTEXT: context}
+        writes = {}
+        if worker:
+            reads[_WORK_QUEUE] = dict(state="start_assigned", current=None, next=item, queue_revision=1)
+            writes.update({f"{_WORK_QUEUE}/begin": receipt, f"{_WORK_QUEUE}/renew": receipt,
+                           f"{_WORK_QUEUE}/submit": work_result})
+        else:
+            reads[_REVIEW_QUEUE] = dict(items=[item])
+            writes[f"{_REVIEW_QUEUE}/verdict"] = dict(task=dict(task, status="closed", version=6),
+                                                     review_assignment=dict(assignment, state="fulfilled"))
+        calls = []
+        credential = f"private-{role}-credential"
+
+        def respond(request):
+            path = request.url.path.removeprefix("/api")
+            calls.append((request.method, path))
+            assert request.headers["X-Agent-API-Key"] == credential
+            if deny is not None and path == deny[0]:
+                return httpx.Response(deny[1], json=dict(detail="private server denial", credential=credential,
+                                                        last_contact="2024-01-02T03:04:05+00:00"))
+            if request.method == "GET":
+                result = httpx.Response(200, json=reads[path])
+                if after_read is not None:
+                    override = after_read(path, caps)
+                    if override is not None:
+                        return override
+                return result
+            assert request.method == "POST" and request.headers["Idempotency-Key"]
+            return httpx.Response(200, json=writes[path])
+
+        client = httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(respond))
+        runtime = Runtime(Connection(client, credential), actor_id, 4, 9, "model", "listener")
+        handle = Attempt(runtime, receipt, context) if worker else Review(runtime, 19, 5, task, submission, 1, None)
+        return runtime, handle, caps, calls
+
+    return build
+
+
+async def run_queue_operation(runtime, handle, operation):
+    if operation == "begin":
+        return await runtime.begin()
+    if operation == "review":
+        return await runtime.review()
+    if operation == "renew":
+        return await handle.renew()
+    if operation == "submit":
+        return await handle.submit(summary="Updated guide", evidence={"example": "repeated"}, criteria=[])
+    assert operation == "verdict"
+    return await handle.decide("pass", reason="Reproduced", evidence={"example": "repeated"})
+
+
+@pytest.mark.parametrize("role, operation, queue, reason, binding", [
+    ("worker", "begin", _WORK_QUEUE, "check_execution_model", "execution"),
+    ("verifier", "review", _REVIEW_QUEUE, "check_review_model", "review"),
+])
+@pytest.mark.parametrize("matches", [False, True])
+async def test_queue_model_check_preserves_verified_role_contact(role_queue, role, operation, queue, reason, binding, matches):
+    older, latest = "2025-01-01T00:00:00+00:00", "2025-01-01T00:00:01+00:00"
+    private = "private planned model alias"
+
+    def advance_contact(path, caps):
+        if path == _WORK_QUEUE:
+            caps["actor"]["last_seen_at"] = latest
+
+    runtime, handle, caps, calls = role_queue(role, advance_contact, planned_alias="model" if matches else private)
+    caps["actor"]["last_seen_at"] = older if role == "worker" else latest
+    async with runtime.connection.client:
+        if matches:
+            result = await run_queue_operation(runtime, handle, operation)
+            assert isinstance(result, Attempt if role == "worker" else Review)
+        else:
+            with pytest.raises(Pause, match=f"^{reason}$") as denied:
+                await run_queue_operation(runtime, handle, operation)
+            hold = denied.value
+            assert (hold.owner, hold.contact, hold.codes, hold.role_details) == (role, latest, [], {})
+            assert f"observed runtime model with the planned {binding} binding" in hold.corrective_action
+            assert all(value not in str(vars(hold)) for value in (private, older, runtime.connection.credential))
+
+    expected = [("GET", _CAPABILITIES), ("GET", queue)]
+    if matches or role == "worker":
+        expected.extend([("GET", _CAPABILITIES), ("GET", _TASK_CONTEXT)])
+    if matches and role == "worker":
+        expected.extend([("GET", _CAPABILITIES), ("POST", f"{_WORK_QUEUE}/begin")])
+    assert calls == expected
+
+
+@pytest.mark.parametrize("role,operation,feature,before,protected", [
+    ("worker", "begin", "my-work-v1", (), ("GET", _WORK_QUEUE)),
+    ("worker", "begin", "complete-task-context", (_WORK_QUEUE,), ("GET", _TASK_CONTEXT)),
+    ("worker", "begin", "atomic-begin-submit", (_WORK_QUEUE, _TASK_CONTEXT), ("POST", f"{_WORK_QUEUE}/begin")),
+    ("worker", "begin", "fenced-claims", (_WORK_QUEUE, _TASK_CONTEXT), ("POST", f"{_WORK_QUEUE}/begin")),
+    ("worker", "renew", "atomic-renew-v1", (), ("POST", f"{_WORK_QUEUE}/renew")),
+    ("worker", "submit", "atomic-begin-submit", (), ("POST", f"{_WORK_QUEUE}/submit")),
+    ("verifier", "review", "verification-v1", (), ("GET", _REVIEW_QUEUE)),
+    ("verifier", "review", "complete-task-context", (_REVIEW_QUEUE,), ("GET", _TASK_CONTEXT)),
+    ("verifier", "verdict", "verification-v1", (), ("POST", f"{_REVIEW_QUEUE}/verdict")),
+])
+async def test_queue_requires_advertised_operation(role_queue, role, operation, feature, before, protected):
+    runtime, handle, caps, calls = role_queue(role)
+    if operation == "review":
+        caps["actor"]["scopes"].remove("verification:write")
+        caps["scopes"].remove("verification:write")
+    async with runtime.connection.client:
+        caps["features"].remove(feature)
+        with pytest.raises(Pause, match="^check_queue_capabilities$") as denied:
+            await run_queue_operation(runtime, handle, operation)
+        assert denied.value.owner == role and feature in denied.value.corrective_action
+        assert [call for call in calls if call[1] != _CAPABILITIES] == [("GET", path) for path in before]
+        assert calls[-1] == ("GET", _CAPABILITIES)
+
+        caps["features"].append(feature)
+        calls.clear()
+        assert await run_queue_operation(runtime, handle, operation) is not None
+        assert calls.count(protected) == 1
+        index = calls.index(protected)
+        assert index > 0 and calls[index - 1] == ("GET", _CAPABILITIES)
+
+
+@pytest.mark.parametrize("section,field,value,reason", [
+    (None, "api_contract", "private server claim", "check_queue_contract"),
+    (None, "features", "my-work-v1", "check_queue_contract"),
+    (None, "features", ["my-work-v1", {"detail": "private server claim"}], "check_queue_contract"),
+    (None, "scopes", None, "check_queue_contract"),
+    (None, "scopes", ["tasks:read"], "check_queue_contract"),
+    (None, "access_notice", {}, "check_role_access"),
+    (None, "access_notice", {"code": "no_project_membership", "principal_id": 21, "message": "private server claim"},
+     "check_role_access"),
+    ("actor", "scopes", "tasks:read", "check_queue_contract"),
+    ("actor", "enabled", "private server claim", "check_role_access"),
+    ("actor", "id", True, "check_role_access"),
+    ("actor", "lifecycle_state", "disabled", "check_role_access"),
+    ("actor", "role", "pm", "check_role_access"),
+])
+async def test_queue_rejects_malformed_or_ambiguous_capabilities(role_queue, section, field, value, reason):
+    runtime, _, caps, calls = role_queue("worker")
+    contact = caps["actor"]["last_seen_at"] = "2024-01-01T00:00:00+00:00"
+    (caps[section] if section else caps)[field] = value
+    async with runtime.connection.client:
+        with pytest.raises(Pause, match=f"^{reason}$") as denied:
+            await runtime.begin()
+    assert calls == [("GET", _CAPABILITIES)]
+    assert denied.value.owner == "worker" and denied.value.corrective_action
+    incompatible = field in {"api_contract", "enabled", "id", "lifecycle_state", "role"}
+    assert denied.value.contact == (None if incompatible else contact)
+    assert "private server claim" not in str(vars(denied.value))
+    if isinstance(value, dict) and value.get("principal_id") == 21:
+        assert "principal 21" in denied.value.corrective_action
+
+
+@pytest.mark.parametrize("seen,current_contact,operation_contact", [
+    pytest.param("2024-01-01T00:00:01Z", "2024-01-01T00:00:01+00:00", "2024-01-01T00:00:01+00:00", id="newer"),
+    pytest.param("2023-12-31T23:59:59Z", "2023-12-31T23:59:59+00:00", "2024-01-01T00:00:00+00:00", id="older"),
+    pytest.param(None, None, "2024-01-01T00:00:00+00:00", id="missing"),
+    pytest.param("2024-01-01T00:00:00", None, "2024-01-01T00:00:00+00:00", id="naive"),
+    pytest.param({"detail": "private invalid actor contact"}, None, "2024-01-01T00:00:00+00:00", id="invalid"),
+    pytest.param("2099-01-01T00:00:00Z", None, "2024-01-01T00:00:00+00:00", id="future"),
+    pytest.param("0001-01-01T00:00:00+01:00", None, "2024-01-01T00:00:00+00:00", id="out-of-range"),
+])
+@pytest.mark.parametrize("role,operation,preceding,withdrawn", [
+    ("worker", "begin", (_WORK_QUEUE,), "tasks:read"),
+    ("worker", "begin", (_WORK_QUEUE,), "complete-task-context"),
+    ("worker", "begin", (_WORK_QUEUE, _TASK_CONTEXT), "fenced-claims"),
+    ("worker", "renew", (), "atomic-renew-v1"),
+    ("worker", "renew", (), "work:execute"),
+    ("worker", "submit", (), "work:execute"),
+    ("verifier", "review", (_REVIEW_QUEUE,), "verification:read"),
+    ("verifier", "review", (_REVIEW_QUEUE,), "complete-task-context"),
+    ("verifier", "verdict", (), "verification:write"),
+    ("verifier", "verdict", (), "verification-v1"),
+])
+async def test_queue_rechecks_after_withdrawal(
+    role_queue, role, operation, preceding, withdrawn, seen, current_contact, operation_contact,
+):
+    is_scope = ":" in withdrawn
+
+    def withdraw(caps):
+        caps["actor"]["last_seen_at"] = seen
+        if is_scope:
+            caps["actor"]["scopes"].remove(withdrawn)
+            caps["scopes"].remove(withdrawn)
+        else:
+            caps["features"].remove(withdrawn)
+
+    def after_read(path, caps):
+        if preceding and path == preceding[-1]:
+            withdraw(caps)
+
+    runtime, handle, caps, calls = role_queue(role, after_read)
+    caps["actor"]["last_seen_at"] = "2024-01-01T00:00:00+00:00"
+    caps["last_seen_at"] = "2024-01-02T00:00:00+00:00"
+    async with runtime.connection.client:
+        if not preceding:
+            handle = await (runtime.begin() if role == "worker" else runtime.review())
+            withdraw(caps)
+            calls.clear()
+        reason = "actor_scope_mismatch" if is_scope else "check_queue_capabilities"
+        with pytest.raises(Pause, match=f"^{reason}$") as denied:
+            await run_queue_operation(runtime, handle, operation)
+    hold = denied.value
+    assert (hold.owner, hold.contact) == (role, operation_contact if preceding else current_contact)
+    assert withdrawn in hold.corrective_action
+    assert all(value not in str(vars(hold)) for value in (
+        "private invalid actor contact", caps["last_seen_at"], f"private-{role}-credential",
+        "2099-01-01", "0001-01-01",
+    ))
+    assert calls == [call for path in preceding for call in (("GET", _CAPABILITIES), ("GET", path))] + [
+        ("GET", _CAPABILITIES),
+    ]
+
+
+@pytest.mark.parametrize("status,seen,current_contact,operation_contact", [
+    pytest.param(
+        401, "2023-12-31T23:00:01-01:00", "2023-12-31T23:00:01-01:00", "2023-12-31T23:00:01-01:00", id="newer",
+    ),
+    pytest.param(
+        403, "2023-12-31T23:59:59Z", "2023-12-31T23:59:59+00:00", "2024-01-01T00:00:00+00:00", id="older",
+    ),
+    pytest.param(403, None, None, "2024-01-01T00:00:00+00:00", id="missing"),
+    pytest.param(403, "private invalid actor contact", None, "2024-01-01T00:00:00+00:00", id="invalid"),
+    pytest.param(403, "2099-01-01T00:00:00Z", None, "2024-01-01T00:00:00+00:00", id="future"),
+    pytest.param(403, "0001-01-01T00:00:00+01:00", None, "2024-01-01T00:00:00+00:00", id="out-of-range"),
+])
+@pytest.mark.parametrize("role,operation,preceding,denied_call,permission", [
+    ("worker", "begin", (), ("GET", _WORK_QUEUE), "assignments:read or tasks:read"),
+    ("worker", "begin", (_WORK_QUEUE,), ("GET", _TASK_CONTEXT), "tasks:read or verification:read"),
+    ("worker", "begin", (_WORK_QUEUE, _TASK_CONTEXT), ("POST", f"{_WORK_QUEUE}/begin"), "work:execute"),
+    ("worker", "renew", (), ("POST", f"{_WORK_QUEUE}/renew"), "work:execute"),
+    ("worker", "submit", (), ("POST", f"{_WORK_QUEUE}/submit"), "work:execute"),
+    ("verifier", "review", (), ("GET", _REVIEW_QUEUE), "verification:read or verification:write"),
+    ("verifier", "review", (_REVIEW_QUEUE,), ("GET", _TASK_CONTEXT), "tasks:read or verification:read"),
+    ("verifier", "verdict", (), ("POST", f"{_REVIEW_QUEUE}/verdict"), "verification:write"),
+])
+async def test_queue_access_denial_stops_with_role_guidance(
+    role_queue, status, seen, current_contact, operation_contact, role, operation, preceding, denied_call, permission,
+):
+    def after_read(path, caps):
+        if preceding and path == preceding[-1]:
+            caps["actor"]["last_seen_at"] = seen
+
+    runtime, handle, caps, calls = role_queue(role, after_read, deny=(denied_call[1], status))
+    caps["actor"]["last_seen_at"] = "2024-01-01T00:00:00+00:00" if preceding else seen
+    async with runtime.connection.client:
+        with pytest.raises(Pause, match="^check_access$") as denied:
+            await run_queue_operation(runtime, handle, operation)
+    hold = denied.value
+    assert (hold.owner, hold.contact) == (role, operation_contact if preceding else current_contact)
+    assert f"{role} credential" in hold.corrective_action and permission in hold.corrective_action
+    assert all(value not in str(vars(hold)) for value in (
+        "private server denial", "private invalid actor contact", "2024-01-02T03:04:05+00:00",
+        f"private-{role}-credential", "PM credential", "2099-01-01", "0001-01-01",
+    ))
+    assert calls == [call for path in preceding for call in (("GET", _CAPABILITIES), ("GET", path))] + [
+        ("GET", _CAPABILITIES), denied_call,
+    ]
+
+
+@pytest.mark.parametrize("role,operation,queue", [
+    ("worker", "begin", _WORK_QUEUE), ("verifier", "review", _REVIEW_QUEUE),
+])
+@pytest.mark.parametrize("in_flight", [False, True])
+async def test_queue_observes_contact_at_capability_response(role_queue, role, operation, queue, in_flight, monkeypatch):
+    now = datetime(2024, 1, 1, tzinfo=timezone.utc)
+    seen = (now + timedelta(seconds=1)).isoformat()
+    monkeypatch.setattr("app.cli.iteration_queue.utcnow", lambda: now)
+
+    def after_read(path, caps):
+        nonlocal now
+        if path == _CAPABILITIES and in_flight:
+            now += timedelta(seconds=1)
+        if path == queue:
+            now += timedelta(seconds=1)
+            caps["actor"]["last_seen_at"] = None
+
+    runtime, handle, caps, calls = role_queue(role, after_read, deny=(_TASK_CONTEXT, 403))
+    caps["actor"]["last_seen_at"] = seen
+    async with runtime.connection.client:
+        with pytest.raises(Pause, match="^check_access$") as denied:
+            await run_queue_operation(runtime, handle, operation)
+    hold = denied.value
+    assert (hold.owner, hold.contact) == (role, seen if in_flight else None)
+    assert f"{role} credential" in hold.corrective_action
+    assert calls == [("GET", path) for path in (_CAPABILITIES, queue, _CAPABILITIES, _TASK_CONTEXT)]
+
+
+@pytest.mark.parametrize("role,operation,preceding,status,context_seen", [
+    ("worker", "begin", (_WORK_QUEUE,), 403, None),
+    ("worker", "begin", (_WORK_QUEUE, _TASK_CONTEXT), 401, "2024-01-02T00:00:00+00:00"),
+    ("worker", "begin", (_WORK_QUEUE, _TASK_CONTEXT), 401, "2023-12-31T00:00:00+00:00"),
+    ("worker", "begin", (_WORK_QUEUE, _TASK_CONTEXT), 401, None),
+    ("verifier", "review", (_REVIEW_QUEUE,), 403, None),
+    ("verifier", "review", (_REVIEW_QUEUE,), 503, None),
+    ("verifier", "review", (_REVIEW_QUEUE,), 200, None),
+])
+async def test_queue_capability_read_failure_retains_contact_for_one_operation(
+    role_queue, role, operation, preceding, status, context_seen,
+):
+    first_contact = "2024-01-01T00:00:00+00:00"
+    private = "private capability failure detail"
+    credential = f"private-{role}-credential"
+    unverified = "2024-01-03T00:00:00+00:00"
+    failure = dict(detail=private, credential=credential, last_contact=unverified)
+    retry = False
+
+    def after_read(path, caps):
+        if path == _WORK_QUEUE:
+            caps["actor"]["last_seen_at"] = context_seen
+        if path == _CAPABILITIES:
+            if retry:
+                return httpx.Response(401, json=failure)
+            if calls.count(("GET", _CAPABILITIES)) == len(preceding) + 1:
+                return httpx.Response(status, json=[failure] if status == 200 else failure)
+
+    runtime, handle, caps, calls = role_queue(role, after_read)
+    caps["actor"]["last_seen_at"] = first_contact
+    async with runtime.connection.client:
+        reason = "check_role_access" if status in (401, 403) else "check_queue_contract"
+        with pytest.raises(Pause, match=f"^{reason}$") as denied:
+            await run_queue_operation(runtime, handle, operation)
+        hold = denied.value
+        assert (hold.owner, hold.contact) == (role, max(first_contact, context_seen or first_contact))
+        guidance = "project access" if status in (401, 403) else "capability"
+        assert guidance in hold.corrective_action
+        assert all(value not in str(vars(hold)) for value in (private, credential, unverified, "PM credential"))
+        assert calls == [call for path in preceding for call in (("GET", _CAPABILITIES), ("GET", path))] + [
+            ("GET", _CAPABILITIES),
+        ]
+
+        retry = True
+        calls.clear()
+        with pytest.raises(Pause, match="^check_role_access$") as denied:
+            await run_queue_operation(runtime, handle, operation)
+        assert (denied.value.owner, denied.value.contact) == (role, None)
+        assert calls == [("GET", _CAPABILITIES)]
+
+
+@pytest.mark.parametrize("role,operation,queue", [
+    ("worker", "begin", _WORK_QUEUE), ("verifier", "review", _REVIEW_QUEUE),
+])
+@pytest.mark.parametrize("section,changes,reason", [
+    ("actor", {"id": 7}, "check_role_access"),
+    ("actor", {"role": "pm"}, "check_role_access"),
+    ("actor", {"enabled": False}, "check_role_access"),
+    (None, {"api_contract": "workchord-agent/v0"}, "check_queue_contract"),
+])
+async def test_queue_rejects_contact_from_incompatible_advertisements(
+    role_queue, role, operation, queue, section, changes, reason,
+):
+    prior = "2024-01-01T00:00:00+00:00"
+    unverified = "2024-01-02T00:00:00+00:00"
+
+    def after_read(path, caps):
+        if path == queue:
+            caps["actor"]["last_seen_at"] = unverified
+            (caps[section] if section else caps).update(changes)
+
+    runtime, handle, caps, calls = role_queue(role, after_read)
+    caps["actor"]["last_seen_at"] = prior
+    async with runtime.connection.client:
+        with pytest.raises(Pause, match=f"^{reason}$") as denied:
+            await run_queue_operation(runtime, handle, operation)
+    assert (denied.value.owner, denied.value.contact) == (role, None)
+    assert all(value not in str(vars(denied.value)) for value in (prior, unverified, "workchord-agent/v0"))
+    assert calls == [("GET", _CAPABILITIES), ("GET", queue), ("GET", _CAPABILITIES)]
+
+
+@pytest.mark.parametrize("operation,field,value", [
+    ("renew", "claim_generation", True),
+    ("renew", "claim_generation", 3),
+    ("submit", "claim_id", {"detail": "private claim detail"}),
+    ("submit", "claim_id", "short"),
+])
+async def test_queue_rejects_invalid_fences(role_queue, operation, field, value):
+    runtime, handle, _, calls = role_queue("worker")
+    handle.receipt[field] = value
+    async with runtime.connection.client:
+        with pytest.raises(Pause, match="^reconcile_claim$") as denied:
+            await run_queue_operation(runtime, handle, operation)
+    assert "reconcile the current WorkChord run and claim" in denied.value.corrective_action
+    assert "private claim detail" not in str(vars(denied.value))
+    assert not calls
 
 
 def coordinator_args(tmp_path, monkeypatch, scope, credential, *, origin="https://service.test",
@@ -490,8 +919,8 @@ def workspace():
     team = dict(runtime_ready=True, topology_key="delivery", topology_revision=2, members=[])
     actors = []
     capacity_rows = {}
-    for actor, role, scopes in [(15, "pm", ["planning:read", "assignments:write"]),
-                                (16, "worker", ["work:execute", "runs:write"]),
+    for actor, role, scopes in [(15, "pm", ["planning:read", "planning:write", "assignments:write"]),
+                                (16, "worker", ["assignments:read", "work:execute", "runs:write"]),
                                 (17, "verifier", ["verification:read", "verification:write"])]:
         team["members"].append(dict(actor_id=actor, role=role, profile_key=f"{role}-profile", last_seen_at=when.isoformat(),
             runtime_ready=True, acknowledgement_state="current",
@@ -519,8 +948,13 @@ def workspace():
     revisions.update(task="5", assessment="8", rollout="shadow", topology="2", policy=ROUTING_POLICY_VERSION,
                      executor_binding="1", executor_queue="1", reviewer_binding="1", reviewer_queue="1",
                      team="a" * 64, publisher_policy="False")
+    pm = actors[0]
     views = {
-        "/agent/capabilities": dict(actor=actors[0], features=["reviewer-feasibility-v1", "model-aware-routing-v1"],
+        "/agent/capabilities": dict(api_contract="workchord-agent/v1", scopes=pm["scopes"].copy(), access_notice=None,
+                                    actor=dict(id=pm["id"], profile_id=pm["profile_id"], role="pm", enabled=True,
+                                               lifecycle_state="active", scopes=pm["scopes"].copy()),
+                                    features=["actor-task-assignments", "reviewer-feasibility-v1",
+                                              "model-aware-routing-v1"],
                                     model_aware_routing=dict(configured_mode="shadow", effective_mode="shadow",
                                                              blocker_codes=[])),
         "/iterations/9": dict(id=9, project_id=4, start_date="2024-01-01", end_date="2099-01-01", closed_on=None),
@@ -619,10 +1053,17 @@ async def test_nested_selection_skips_unavailable_ancestors(blocker):
 
 @pytest.mark.parametrize("issue, reason, role", [
     ("pm_flag", "reconnect_runtime", "pm"),
+    ("pm_flag_newer_legacy", "reconnect_runtime", "pm"),
+    ("pm_flag_false", "reconnect_runtime", "pm"),
+    ("pm_flag_no_installation_contact", "reconnect_runtime", "pm"),
+    ("pm_flag_false_no_installation_contact", "reconnect_runtime", "pm"),
     ("pm_unready", "reconnect_runtime", "pm"),
     ("multiple_unready", "reconnect_runtime", "worker"),
     ("pm_stale", "reconnect_runtime", "pm"),
     ("pm_permission", "check_role_access", "pm"),
+    ("pm_legacy_permission", "check_role_access", "pm"),
+    ("pm_missing_team_row", "check_team_membership", "pm"),
+    ("pm_disabled_actor", "check_role_access", "pm"),
     ("pm_binding", "verify_binding", "pm"),
     ("pm_team_scope", "actor_scope_mismatch", "pm"),
     ("worker_identity", "reconnect_runtime", "worker"),
@@ -646,9 +1087,17 @@ async def test_dispatch_requires_current_role_and_writer_evidence(issue, reason,
     seen = datetime.fromisoformat(pm["last_seen_at"])
     pm["last_seen_at"] = (seen - timedelta(seconds=30)).isoformat()
     harnesses["installations"][0]["last_seen_at"] = seen.isoformat()
-    if issue == "pm_flag":
-        pm.pop("pm_harness_sessions_required")
+    if issue.startswith("pm_flag"):
+        if issue.startswith("pm_flag_false"):
+            pm["pm_harness_sessions_required"] = False
+        else:
+            pm.pop("pm_harness_sessions_required")
         pm["runtime_identity"]["state"] = "current"
+        if issue != "pm_flag":
+            pm["last_seen_at"] = (seen - timedelta(seconds=1)).isoformat()
+            harnesses["installations"][0]["last_seen_at"] = (
+                None if issue.endswith("no_installation_contact") else (seen - timedelta(seconds=2)).isoformat()
+            )
     elif issue == "pm_unready":
         team["runtime_ready"] = pm["runtime_ready"] = False
     elif issue == "multiple_unready":
@@ -656,8 +1105,17 @@ async def test_dispatch_requires_current_role_and_writer_evidence(issue, reason,
         pm["last_seen_at"] = None
     elif issue == "pm_stale":
         pm["last_seen_at"] = "2020-01-01T00:00:00Z"
-    elif issue == "pm_permission":
-        pm_actor["scopes"].remove("planning:read")
+    elif issue in {"pm_permission", "pm_legacy_permission", "pm_missing_team_row", "pm_disabled_actor"}:
+        pm_actor["last_seen_at"] = (seen - timedelta(seconds=1)).isoformat()
+        if issue == "pm_missing_team_row":
+            team["members"].remove(pm)
+        elif issue == "pm_disabled_actor":
+            pm_actor["enabled"] = False
+        else:
+            pm_actor["scopes"].remove("planning:read")
+        if issue == "pm_legacy_permission":
+            pm.update(pm_harness_sessions_required=False, last_seen_at=pm_actor["last_seen_at"])
+            harnesses["installations"][0]["last_seen_at"] = (seen - timedelta(seconds=2)).isoformat()
     elif issue == "pm_binding":
         pm_actor["eligible_model_bindings"].clear()
     elif issue == "pm_team_scope":
@@ -695,10 +1153,14 @@ async def test_dispatch_requires_current_role_and_writer_evidence(issue, reason,
         if issue == "multiple_unready":
             assert denied.value.task == views["/tasks/31"]["id"]
             assert denied.value.contact == worker["last_seen_at"]
-        if issue in {"pm_permission", "pm_binding", "pm_team_scope"}:
+            assert denied.value.role_details["pm"]["last_contact"] == seen.isoformat()
+        if issue.startswith("pm_flag") or issue == "pm_legacy_permission":
+            assert denied.value.contact == harnesses["installations"][0]["last_seen_at"]
+            assert denied.value.role_details == {}
+        if issue in {"pm_missing_team_row", "pm_disabled_actor"}:
+            assert denied.value.contact is None
+        if issue in {"pm_unready", "pm_stale", "pm_permission", "pm_binding", "pm_team_scope"}:
             assert denied.value.contact == seen.isoformat()
-        if issue == "pm_stale":
-            assert denied.value.contact == datetime.fromisoformat(pm["last_seen_at"]).isoformat()
         if issue in {"recovered_topology", "enforced_rollout"}:
             hold = denied.value
             assert (hold.contact, hold.task, hold.codes, hold.role_details) == (seen.isoformat(), None, [], {})
@@ -754,7 +1216,11 @@ async def test_team_status_reports_specific_blocker(gated, role, blocker, reason
         writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
         with pytest.raises(Pause, match=f"^{reason}$") as denied:
             await tick(writer)
-    assert denied.value.owner == role and denied.value.contact == row["last_seen_at"]
+    assert denied.value.owner == role
+    expected_contact = None if blocker in {"actor_role_mismatch", "actor_profile_mismatch", "actor_not_active"} else (
+        row["last_seen_at"]
+    )
+    assert denied.value.contact == expected_contact
     assert denied.value.codes == [blocker]
     assert action in denied.value.corrective_action
     if blocker == "member_not_configured":
@@ -851,7 +1317,7 @@ async def test_mixed_team_status_reports_only_verified_contacts(gated, evidence,
     assert not dispatched
 
 
-@pytest.mark.parametrize("issue", ["stale", "missing_scope", "missing_status", "scope", "busy", "approval", "capacity", "quota", "binding",
+@pytest.mark.parametrize("issue", ["stale", "missing_scope", "missing_status", "verdict_scope", "busy", "approval", "capacity", "quota", "binding",
                                     "routing", "expired", "conflict", "plan", "unavailable", "eligibility"])
 async def test_hold_before_dispatch(issue):
     from app.services.pm_harness_service import INSTALLATION_PREFIX
@@ -864,8 +1330,8 @@ async def test_hold_before_dispatch(issue):
         signal[16].pop("status")
     elif issue == "missing_scope":
         workers[1].pop("scopes")
-    elif issue == "scope":
-        workers[-1]["scopes"] = []
+    elif issue == "verdict_scope":
+        workers[-1]["scopes"].remove("verification:write")
     elif issue == "busy":
         workers[1]["running_runs"] = 1
     elif issue == "approval":
@@ -899,6 +1365,8 @@ async def test_hold_before_dispatch(issue):
             assert (denied.value.owner, denied.value.contact, denied.value.codes) == ("pm", None, [])
         if issue in {"missing_scope", "missing_status"}:
             assert denied.value.owner == "worker" and denied.value.contact
+        if issue == "verdict_scope":
+            assert denied.value.owner == "verifier" and denied.value.contact
         if issue == "stale":
             assert denied.value.owner == "worker" and denied.value.contact.startswith("2020")
     assert not dispatched
@@ -918,7 +1386,66 @@ def add_earlier_leaf(views, task_id):
     return task
 
 
-@pytest.mark.parametrize("case", ["verified", "pending", "ambiguous_first_pm"])
+@pytest.mark.parametrize("evidence", [
+    "ambiguous_pm", "other_pm", "disabled_pm", "invalid_installation", "pending_team",
+    "legacy_with_installation", "legacy_without_installation",
+])
+async def test_pm_reconnect_hold_rejects_unattributable_contact(evidence):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    team_path = "/agent/team-setup/status"
+    team = views[team_path]
+    pm = team["members"][0]
+    installations = views["/agent/me/pm-harnesses"]["installations"]
+    installation, = installations
+    seen = datetime.fromisoformat(pm["last_seen_at"])
+    team_contact, writer_contact, newer = [(seen - timedelta(seconds=i)).isoformat() for i in (3, 2, 1)]
+    pm.update(runtime_ready=False, last_seen_at=team_contact)
+    team["runtime_ready"] = False
+    installation["last_seen_at"] = writer_contact
+    if evidence == "ambiguous_pm":
+        team["members"].append(dict(pm, role="worker", runtime_ready=True))
+    elif evidence == "other_pm":
+        pm.update(actor_id=18, primary_pm=True)
+    elif evidence == "disabled_pm":
+        pm["enabled"] = False
+    elif evidence == "invalid_installation":
+        installation["last_seen_at"] = {"time": newer}
+        installations.append(dict(installation, id="2" * 32, last_seen_at=newer))
+    elif evidence.startswith("legacy"):
+        pm.update(pm_harness_sessions_required=False, last_seen_at=newer)
+        if evidence == "legacy_without_installation":
+            installation["last_seen_at"] = None
+    else:
+        earlier = add_earlier_leaf(views, 30)
+        earlier["brief"]["routing"]["first_rung"] = None
+        earlier["routing_check"]["issues"] = [dict(code="first_rung_missing", field="first_rung", severity="warning")]
+    team_reads = 0
+
+    def trace(request):
+        nonlocal team_reads
+        if request.url.path == f"/api{team_path}":
+            team_reads += 1
+            if evidence == "pending_team" and team_reads == 1:
+                members = [dict(pm, last_seen_at=newer), *team["members"][1:]]
+                return httpx.Response(200, json=dict(team, members=members))
+        return respond(request)
+
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        with pytest.raises(Pause, match="^reconnect_runtime$") as denied:
+            await tick(writer)
+    hold = denied.value
+    expected_contact = {
+        "pending_team": writer_contact, "invalid_installation": team_contact, "legacy_with_installation": writer_contact,
+    }.get(evidence)
+    assert (hold.task, hold.owner, hold.contact) == (31, "pm", expected_contact)
+    assert team_reads == (2 if evidence == "pending_team" else 1)
+    assert not dispatched
+
+
+@pytest.mark.parametrize("case", ["verified", "pending", "ambiguous_first_pm", "ambiguous_then_ready_pm"])
 async def test_selected_pm_permission_hold_uses_attributable_writer_contact(case, tmp_path, monkeypatch, capsys):
     from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
 
@@ -939,6 +1466,8 @@ async def test_selected_pm_permission_hold_uses_attributable_writer_contact(case
     if case == "pending":
         later["brief"]["routing"]["first_rung"] = None
         later["routing_check"]["issues"] = [dict(code="first_rung_missing", field="first_rung", severity="warning")]
+    elif case == "ambiguous_then_ready_pm":
+        views[f"/tasks/{later['id']}/approvals"]["waiting_on"] = [12]
 
     task_reads, writer_reads, writes = [], [], []
 
@@ -952,11 +1481,13 @@ async def test_selected_pm_permission_hold_uses_attributable_writer_contact(case
                 pm["last_seen_at"] = latest
             else:
                 installation["last_seen_at"] = latest
+                if case == "ambiguous_then_ready_pm":
+                    actors[0]["scopes"].append("planning:read")
         if path == harness_path:
             writer_reads.append(installation["last_seen_at"])
         if request.method != "GET":
             writes.append(path)
-        if path == "/agent/actors" and task_reads == ["/tasks/30"] and case == "ambiguous_first_pm":
+        if path == "/agent/actors" and task_reads == ["/tasks/30"] and case.startswith("ambiguous"):
             return httpx.Response(200, json=[*actors, dict(actors[0], profile_id=28)])
         return respond(request)
 
@@ -969,9 +1500,10 @@ async def test_selected_pm_permission_hold_uses_attributable_writer_contact(case
     assert await host(args) == 2
     output = capsys.readouterr()
     hold = json.loads(output.out)
-    expected_contact = {"verified": latest, "pending": first, "ambiguous_first_pm": team_contact}[case]
+    expected_contact = {"verified": latest, "pending": first, "ambiguous_first_pm": latest}.get(case)
+    held_task = later if case == "ambiguous_first_pm" else earlier
     assert (hold["action"], hold["task"], hold["owner"], hold["reason"], hold["last_contact"]) == (
-        "hold", earlier["id"], "pm", "check_role_access", expected_contact,
+        "hold", held_task["id"], "pm", "check_role_access", expected_contact,
     )
     assert hold["blocker_codes"] == [] and "required scopes" in hold["corrective_action"]
     hidden = (private, credential, SESSION_PREFIX, team_contact, first, latest)
@@ -979,6 +1511,88 @@ async def test_selected_pm_permission_hold_uses_attributable_writer_contact(case
     assert task_reads == ["/tasks/30", "/tasks/31"]
     assert writer_reads == [team_contact, team_contact, first] + ([] if case == "pending" else [latest])
     assert writes == [f"{harness_path}/{scope.installation}/activate"]
+    assert not dispatched
+
+
+@pytest.mark.parametrize("evidence", ["observed", "unobserved", "unconfirmed", "ambiguous", "legacy"])
+async def test_selected_worker_hold_refreshes_secondary_pm_contact(evidence, tmp_path, monkeypatch, capsys):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    earlier = add_earlier_leaf(views, 30)
+    harness_path, team_path = "/agent/me/pm-harnesses", "/agent/team-setup/status"
+    installation, = views[harness_path]["installations"]
+    ready = views[team_path]
+    blocked = deepcopy(ready)
+    pm, worker, _ = blocked["members"]
+    private = "private service detail"
+    seen = datetime.fromisoformat(pm["last_seen_at"]) - timedelta(seconds=30)
+    team_contact, first, latest = [(seen + timedelta(seconds=i)).isoformat() for i in range(3)]
+    ready["members"][0]["last_seen_at"] = team_contact
+    worker_contact = worker["last_seen_at"]
+    observed = evidence == "observed"
+    pm_code = "runtime_stale" if observed else "runtime_unobserved"
+    pm.update(runtime_ready=False, last_seen_at=team_contact if observed else None, blocker_codes=[pm_code, private])
+    worker.update(runtime_ready=False, blocker_codes=["actor_scope_mismatch", private], corrective_action=private)
+    blocked["runtime_ready"] = False
+    installation["last_seen_at"] = first if observed else None
+    views["/tasks/31/approvals"]["waiting_on"] = [12]
+    if evidence == "ambiguous":
+        blocked["members"].append(dict(pm, role="verifier", runtime_ready=True))
+    if evidence == "legacy":
+        legacy = (seen + timedelta(seconds=3)).isoformat()
+        pm.update(pm_harness_sessions_required=False, last_seen_at=legacy)
+    if evidence == "unconfirmed":
+        later = views["/tasks/31"]
+        later["brief"]["routing"]["first_rung"] = None
+        later["routing_check"]["issues"] = [dict(code="first_rung_missing", field="first_rung", severity="warning")]
+        ready["members"][0]["last_seen_at"] = latest
+    paths = []
+
+    def trace(request):
+        path = request.url.path.removeprefix("/api")
+        paths.append((request.method, path))
+        if path == "/tasks/30":
+            views[team_path] = blocked
+        elif path == "/tasks/31":
+            views[team_path] = ready
+            installation["last_seen_at"] = latest
+        return respond(request)
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    args = coordinator_args(tmp_path, monkeypatch, scope, credential)
+    args.once = True
+    client_class = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: client_class(transport=httpx.MockTransport(trace), **kw))
+
+    assert await host(args) == 2
+    output = capsys.readouterr()
+    hold = json.loads(output.out)
+    assert (hold["action"], hold["task"], hold["owner"], hold["reason"], hold["last_contact"]) == (
+        "hold", earlier["id"], "worker", "actor_scope_mismatch", worker_contact,
+    )
+    assert hold["blocker_codes"] == ["actor_scope_mismatch"]
+    assert "required scopes" in hold["corrective_action"]
+    details = hold["role_details"]
+    assert details["worker"] == dict(last_contact=worker_contact, blocker_codes=hold["blocker_codes"],
+                                     corrective_action=hold["corrective_action"])
+    hidden = [private, credential, SESSION_PREFIX, team_contact, first]
+    if evidence == "legacy":
+        hidden.append(legacy)
+    if evidence == "ambiguous":
+        assert details.keys() == {"worker"}
+        hidden.append(latest)
+    else:
+        assert details.keys() == {"worker", "pm"}
+        expected_contact = None if evidence == "unconfirmed" else latest
+        assert (details["pm"]["last_contact"], details["pm"]["blocker_codes"]) == (expected_contact, [pm_code])
+        assert "Reconnect the role's runtime" in details["pm"]["corrective_action"]
+    if evidence == "unconfirmed":
+        hidden.append(latest)
+    assert all(value not in output.out + output.err for value in hidden)
+    last_path = "/agent/actors" if evidence == "unconfirmed" else "/tasks/31/approvals"
+    assert paths.count(("GET", team_path)) == 2 and paths[-1] == ("GET", last_path)
+    assert [path for method, path in paths if method == "POST"] == [f"{harness_path}/{scope.installation}/activate"]
     assert not dispatched
 
 
@@ -1267,6 +1881,1000 @@ async def test_routing_warning_blocks_affected_task_and_leaves_other_work_eligib
         assert (await tick(writer))["task"] == ready["id"]
 
     assert [command["task_id"] for command in dispatched] == [ready["id"]]
+
+
+@pytest.mark.parametrize("case,role,reason,code", [
+    ("stale_verifier", "verifier", "reconnect_runtime", "runtime_stale"),
+    ("uncoded_worker", "verifier", "reconnect_runtime", "runtime_stale"),
+    ("stale_worker", "worker", "reconnect_runtime", "runtime_stale"),
+    ("shared_model", "worker", "reconnect_runtime", "runtime_stale"),
+    ("specific_issue", "worker", "verify_binding", "first_rung_not_assignee_model"),
+    ("specific_eligibility", "verifier", "check_routing_eligibility", "reviewer_has_no_verifier"),
+    ("earlier_hold", "worker", "actor_scope_mismatch", "actor_scope_mismatch"),
+    ("unverified_pm", "pm", "reconnect_runtime", "runtime_stale"),
+])
+async def test_routing_diagnostics_preserve_actionable_team_holds(case, role, reason, code):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    earlier = add_earlier_leaf(views, 30)
+    later = views["/tasks/31"]
+    eligible = add_earlier_leaf(views, 32) if case == "shared_model" else None
+    if eligible is not None:
+        views["/iterations/9/tasks"].remove(eligible)
+    team_path = "/agent/team-setup/status"
+    team = views[team_path]
+    ready_route = deepcopy(later["brief"]["routing"])
+    private = "private service detail"
+    warning = dict(code="first_rung_missing", field="first_rung", severity="warning", message=private)
+    for task in (earlier, later):
+        task["brief"]["routing"]["first_rung"] = None
+        task["routing_check"]["issues"] = [warning]
+    if case == "specific_issue":
+        later["brief"]["routing"] = deepcopy(ready_route)
+        later["routing_check"].update(consistent=False, issues=[dict(warning, code=code, severity="conflict")])
+    elif case in ("shared_model", "specific_eligibility"):
+        route = later["brief"]["routing"] = deepcopy(ready_route)
+        route["reviewer"]["catalog_key"] = route["first_rung"]["catalog_key"]
+        issues = later["routing_check"]["issues"] = [dict(warning, code="reviewer_is_first_rung", field="reviewer")]
+        if case == "shared_model":
+            assert views["/projects/4"]["require_different_review_publisher"] is False
+            worker_actor, verifier_actor = views["/agent/actors"][1:]
+            verifier_actor["eligible_model_bindings"].append(dict(
+                worker_actor["eligible_model_bindings"][0], id=48, is_default=False,
+            ))
+        else:
+            issues.append(dict(warning, code=code, field="reviewer"))
+    if case == "earlier_hold":
+        earlier["brief"]["routing"] = deepcopy(ready_route)
+        earlier["routing_check"]["issues"] = []
+
+    stale_role = {"stale_worker": "worker", "shared_model": "worker", "specific_eligibility": "worker",
+                  "unverified_pm": "pm"}.get(case, "verifier")
+    blocked = deepcopy(team)
+    blocked["runtime_ready"] = False
+    stale = next(row for row in blocked["members"] if row["role"] == stale_role)
+    stale.update(runtime_ready=False, blocker_codes=["runtime_stale", private], corrective_action=private,
+                 last_seen_at="2024-01-01T00:00:00+00:00")
+    if case == "uncoded_worker":
+        blocked["members"][1]["runtime_ready"] = False
+    live = next(row for row in team["members"] if row["role"] == stale_role)
+    fresh_contact = live["last_seen_at"]
+    live["last_seen_at"] = stale["last_seen_at"]
+    earlier_blocked = deepcopy(team)
+    earlier_blocked["runtime_ready"] = False
+    worker = earlier_blocked["members"][1]
+    worker.update(runtime_ready=False, blocker_codes=["actor_scope_mismatch", private])
+    installation, = views["/agent/me/pm-harnesses"]["installations"]
+    installation["last_seen_at"] = "2024-01-02T00:00:00+00:00"
+    restored = False
+    task_reads, assignment_attempts = [], []
+
+    def trace(request):
+        path = request.url.path.removeprefix("/api")
+        if path in {"/tasks/30", "/tasks/31", "/tasks/32"}:
+            task_reads.append(path)
+        if path == "/agent/assignments":
+            assignment_attempts.append(request.method)
+        if path == team_path and not restored:
+            if task_reads[-1] == "/tasks/31":
+                return httpx.Response(200, json=blocked)
+            if case == "earlier_hold":
+                return httpx.Response(200, json=earlier_blocked)
+        if path == "/agent/actors" and case == "unverified_pm" and not restored and task_reads[-1] == "/tasks/31":
+            return httpx.Response(200, json=views[path][1:])
+        return respond(request)
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, credential), 0)
+        with pytest.raises(Pause, match=f"^{reason}$") as denied:
+            await tick(writer)
+        hold = denied.value
+        expected_task = earlier if case == "earlier_hold" else later
+        expected_contact = stale["last_seen_at"]
+        if case in ("specific_issue", "earlier_hold"):
+            expected_contact = worker["last_seen_at"]
+        elif case == "specific_eligibility":
+            expected_contact = team["members"][-1]["last_seen_at"]
+        assert (hold.task, hold.owner, hold.contact, hold.codes) == (
+            expected_task["id"], role, None if case == "unverified_pm" else expected_contact, [code],
+        )
+        guidance = {"verify_binding": "planned model binding", "actor_scope_mismatch": "required scopes",
+                    "check_routing_eligibility": "active registered actor"}
+        assert guidance.get(reason, "Reconnect the role's runtime") in hold.corrective_action
+        assert all(value not in str(vars(hold)) for value in (
+            private, credential, writer.session.credential, installation["last_seen_at"],
+        ))
+        assert task_reads == ["/tasks/30", "/tasks/31"]
+        assert not assignment_attempts and not dispatched
+
+        live["last_seen_at"] = fresh_contact
+        if eligible is not None:
+            views["/iterations/9/tasks"].append(eligible)
+            assert (await tick(writer))["task"] == eligible["id"]
+            assert task_reads == ["/tasks/30", "/tasks/31"] + ["/tasks/30", "/tasks/31", "/tasks/32"] * 2
+        else:
+            restored = True
+            if case == "stale_verifier":
+                with pytest.raises(Pause, match="^complete_role_routing$") as incomplete:
+                    await tick(writer)
+                assert incomplete.value.task == earlier["id"]
+                assert not assignment_attempts and not dispatched
+            earlier["brief"]["routing"]["first_rung"] = None
+            earlier["routing_check"]["issues"] = [warning]
+            later["brief"]["routing"] = ready_route
+            later["routing_check"].update(consistent=True, issues=[])
+            assert (await tick(writer))["task"] == later["id"]
+    assert assignment_attempts == ["POST"]
+    assert [command["task_id"] for command in dispatched] == [(eligible or later)["id"]]
+
+
+@pytest.mark.parametrize("role", ["worker", "verifier"])
+@pytest.mark.parametrize("identity", ["omitted", "registered_peer", "replacement", "disabled", "conflict", "ambiguous"])
+async def test_routing_hold_attributes_unavailable_member_on_first_observation(role, identity):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    task = views["/tasks/31"]
+    route = task["brief"]["routing"]
+    if role == "verifier":
+        route["first_rung"] = None
+        issue = dict(code="first_rung_missing", field="first_rung")
+    else:
+        # Use the known reviewer for routing contact diagnostics while the worker is absent.
+        route["reviewer"]["catalog_key"] = route["first_rung"]["catalog_key"]
+        issue = dict(code="reviewer_is_first_rung", field="reviewer")
+        worker, verifier = views["/agent/actors"][1:]
+        verifier["eligible_model_bindings"].append(dict(worker["eligible_model_bindings"][0], id=48, is_default=False))
+    private = "private service detail"
+    task["routing_check"]["issues"] = [dict(issue, severity="warning", message=private)]
+    team = views["/agent/team-setup/status"]
+    team["runtime_ready"] = False
+    member = next(row for row in team["members"] if row["role"] == role)
+    roster = views["/agent/actors"]
+    actor = next(row for row in roster if row["role"] == role)
+    contact = "2024-01-02T03:04:05+00:00"
+    member.update(configured=True, enabled=True, actor_name="private-member-name", runtime_ready=False,
+                  blocker_codes=["runtime_stale", private], last_seen_at=contact, corrective_action=private)
+    roster.remove(actor)
+    if identity == "registered_peer":
+        roster.append(dict(actor, id=18, profile_id=28))
+        team["members"].append(dict(member, actor_id=18, actor_name="other-member", profile_key="other-profile",
+                                    runtime_ready=True, blocker_codes=[], last_seen_at=None))
+    elif identity == "replacement":
+        roster.append(dict(actor, id=18, name="replacement-member"))
+    elif identity == "disabled":
+        roster.append(dict(actor, enabled=False))
+    elif identity == "conflict":
+        roster.append(dict(actor, role="pm"))
+    elif identity == "ambiguous":
+        team["members"].append(dict(member, actor_id=18, actor_name="other-member", profile_key="other-profile"))
+
+    calls = []
+
+    def trace(request):
+        calls.append((request.method, request.url.path.removeprefix("/api")))
+        return respond(request)
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, credential), 0)
+        with pytest.raises(Pause, match="^reconnect_runtime$") as denied:
+            await tick(writer)
+    hold = denied.value
+    verified = identity in ("omitted", "registered_peer")
+    assert (hold.task, hold.owner, hold.contact, hold.codes) == (
+        task["id"], role, contact if verified else None, ["runtime_stale"],
+    )
+    assert "Reconnect the role's runtime" in hold.corrective_action
+    assert not hold.role_details
+    hidden = [private, member["actor_name"], credential, writer.session.credential]
+    if not verified:
+        hidden.append(contact)
+    assert all(value not in str(vars(hold)) for value in hidden)
+    assert calls[-2:] == [("GET", "/agent/team-setup/status"), ("GET", "/agent/actors")]
+    assert ("POST", "/agent/assignments") not in calls and not dispatched
+
+
+@pytest.mark.parametrize("failure, blocked_roles", [
+    (503, ("verifier",)), (503, ()), (401, ("verifier",)), (403, ("verifier",)),
+    ("timeout", ("verifier",)), (503, ("worker", "verifier")), ("timeout", ("worker", "verifier")),
+])
+async def test_routing_roster_failure_preserves_team_hold_or_terminal_read(failure, blocked_roles):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    first = add_earlier_leaf(views, 30)
+    second = views["/tasks/31"]
+    saved_route = deepcopy(second["brief"]["routing"])
+    private = "private roster response"
+    for task in (first, second):
+        task["brief"]["routing"]["first_rung"] = None
+        task["routing_check"]["issues"] = [dict(code="first_rung_missing", field="first_rung", severity="warning")]
+    if failure != 503:
+        later = add_earlier_leaf(views, 32)
+        later["priority"] += 1
+        later["brief"]["routing"] = deepcopy(saved_route)
+        later["routing_check"]["issues"] = []
+    team_path = "/agent/team-setup/status"
+    team = views[team_path]
+    pm, worker, verifier = team["members"]
+    now = datetime.fromisoformat(pm["last_seen_at"])
+    contact = verifier["last_seen_at"] = (now - timedelta(seconds=scope.freshness - 1)).isoformat()
+    blocked = deepcopy(team)
+    blocked["runtime_ready"] = False
+    team_details = {
+        "worker": (worker["last_seen_at"], "actor_scope_mismatch", "required scopes"),
+        "verifier": (contact, "runtime_stale", "Reconnect the role's runtime"),
+    }
+    for row in blocked["members"]:
+        if row["role"] in blocked_roles:
+            row.update(runtime_ready=False, blocker_codes=[team_details[row["role"]][1], private])
+    unverified = (now + timedelta(seconds=1)).isoformat()
+    recovered = False
+    calls, task_reads = [], []
+
+    def trace(request):
+        nonlocal now
+        path = request.url.path.removeprefix("/api")
+        calls.append((request.method, path))
+        if path in ("/tasks/30", "/tasks/31", "/tasks/32"):
+            task_reads.append(path)
+        if not recovered and task_reads[-1:] == ["/tasks/31"]:
+            if path == team_path and blocked_roles:
+                now += timedelta(seconds=2)
+                return httpx.Response(200, json=blocked)
+            if path == "/agent/actors":
+                if failure == "timeout":
+                    raise httpx.ReadTimeout(private, request=request)
+                return httpx.Response(failure, json=dict(detail=private, last_contact=unverified, corrective_action=private))
+        return respond(request)
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, credential), 0)
+        if failure == 503:
+            reason = {0: "complete_role_routing", 1: "reconnect_runtime", 2: "actor_scope_mismatch"}[len(blocked_roles)]
+        else:
+            reason = "retry_read" if failure == "timeout" else "check_access"
+        with pytest.raises(Pause, match=f"^{reason}$") as denied:
+            await tick(writer, clock=lambda: now)
+        hold = denied.value
+        if failure == 503 and blocked_roles:
+            primary = blocked_roles[0]
+            seen, code, action = team_details[primary]
+            assert (hold.task, hold.owner, hold.contact, hold.codes) == (31, primary, seen, [code])
+            assert action in hold.corrective_action
+        elif failure == 503:
+            assert (hold.task, hold.owner, hold.codes) == (30, "worker", ["first_rung_missing"])
+        elif failure in (401, 403):
+            assert (hold.task, hold.owner, hold.contact, hold.codes) == (31, "pm", pm["last_seen_at"], [])
+            assert "PM session, planning permission and project access" in hold.corrective_action
+        else:
+            assert (hold.task, hold.owner, hold.contact, hold.codes) == (31, "runtime", None, [])
+            assert "retry the routing diagnostic read on a new poll" in hold.corrective_action
+        expected_roles = set(blocked_roles) if failure == "timeout" or failure == 503 and len(blocked_roles) > 1 else set()
+        assert hold.role_details.keys() == expected_roles
+        for role in expected_roles:
+            seen, code, action = team_details[role]
+            detail = hold.role_details[role]
+            assert (detail["last_contact"], detail["blocker_codes"]) == (seen, [code])
+            assert action in detail["corrective_action"]
+        assert all(value not in str(vars(hold)) for value in (private, unverified, credential, writer.session.credential))
+        assert task_reads == ["/tasks/30", "/tasks/31"]
+        assert calls[-2:] == [("GET", team_path), ("GET", "/agent/actors")]
+        assert ("POST", "/agent/assignments") not in calls and not dispatched
+
+        recovered = True
+        verifier["last_seen_at"] = now.isoformat()
+        second["brief"]["routing"] = saved_route
+        second["routing_check"]["issues"] = []
+        assert (await tick(writer, clock=lambda: now))["task"] == second["id"]
+    assert calls.count(("POST", "/agent/assignments")) == 1
+    assert [command["task_id"] for command in dispatched] == [second["id"]]
+
+
+@pytest.mark.parametrize("routing_role, code, field, reason, action", [
+    ("worker", "first_rung_not_assignee_model", "first_rung", "verify_binding", "planned model binding"),
+    ("verifier", "reviewer_profile_lacks_model", "reviewer", "check_routing_eligibility", "active registered actor"),
+])
+@pytest.mark.parametrize("roster_result", ["success", "mixed", "omitted", "ambiguous", 404, 503, 401, 403, "timeout"])
+async def test_specific_routing_hold_preserves_independent_team_blockers(
+    routing_role, code, field, reason, action, roster_result,
+):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    first = add_earlier_leaf(views, 30)
+    candidate = views["/tasks/31"]
+    first["brief"]["routing"]["first_rung"] = None
+    first["routing_check"]["issues"] = [dict(code="first_rung_missing", field="first_rung", severity="warning")]
+    private = "private service detail"
+    candidate["brief"]["routing"][field]["catalog_key"] = "incompatible-model"
+    candidate["routing_check"].update(consistent=False, issues=[
+        dict(code=code, field=field, severity="conflict", message=private),
+    ])
+    if roster_result in {401, 403, "timeout"}:
+        later = add_earlier_leaf(views, 32)
+        later["priority"] += 1
+        later["brief"]["routing"][field]["catalog_key"] = routing_role
+        later["routing_check"].update(consistent=True, issues=[])
+
+    team_path = "/agent/team-setup/status"
+    team = views[team_path]
+    blocked = deepcopy(team)
+    blocked["runtime_ready"] = False
+    other_role = "verifier" if routing_role == "worker" else "worker"
+    other_code, other_field, other_action = (
+        ("reviewer_profile_lacks_model", "reviewer", "active registered actor") if other_role == "verifier"
+        else ("first_rung_not_assignee_model", "first_rung", "planned model binding")
+    )
+    if roster_result == "mixed":
+        candidate["brief"]["routing"][other_field]["catalog_key"] = "another-incompatible-model"
+        candidate["routing_check"]["issues"].append(dict(code=other_code, field=other_field, severity="conflict"))
+    other_actor = next(row for row in views["/agent/actors"] if row["role"] == other_role)
+    primary = next(row for row in team["members"] if row["role"] == routing_role)
+    pm = next(row for row in team["members"] if row["role"] == "pm")
+    now = datetime.fromisoformat(pm["last_seen_at"])
+    stale = now - timedelta(seconds=scope.freshness + 2)
+    next(row for row in team["members"] if row["role"] == other_role)["last_seen_at"] = stale.isoformat()
+    contact = (stale + timedelta(seconds=1)).isoformat()
+    next(row for row in blocked["members"] if row["role"] == other_role).update(
+        runtime_ready=False, blocker_codes=["runtime_stale", private], last_seen_at=contact, corrective_action=private,
+    )
+    unverified = (now - timedelta(seconds=1)).isoformat()
+    task_reads, calls = [], []
+
+    def trace(request):
+        path = request.url.path.removeprefix("/api")
+        calls.append((request.method, path))
+        if path in {"/tasks/30", "/tasks/31", "/tasks/32"}:
+            task_reads.append(path)
+        if task_reads[-1:] == ["/tasks/31"]:
+            if path == team_path:
+                return httpx.Response(200, json=blocked)
+            if path == "/agent/actors":
+                if roster_result == "timeout":
+                    raise httpx.ReadTimeout(private, request=request)
+                if isinstance(roster_result, int):
+                    return httpx.Response(roster_result, json=dict(last_contact=unverified, detail=private))
+                if roster_result == "omitted":
+                    return httpx.Response(200, json=[actor for actor in views[path] if actor is not other_actor])
+                if roster_result == "ambiguous":
+                    duplicate = dict(other_actor, id=18, last_seen_at=unverified)
+                    return httpx.Response(200, json=[*views[path], duplicate])
+        return respond(request)
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, credential), 0)
+        expected = {401: "check_access", 403: "check_access", "timeout": "retry_read"}.get(roster_result, reason)
+        with pytest.raises(Pause, match=f"^{expected}$") as denied:
+            await tick(writer, clock=lambda: now)
+    hold = denied.value
+    assert hold.task == candidate["id"]
+    if roster_result in {401, 403}:
+        assert (hold.owner, hold.contact, hold.codes) == ("pm", pm["last_seen_at"], [])
+        assert "PM session, planning permission and project access" in hold.corrective_action
+        assert not hold.role_details
+    else:
+        if roster_result == "timeout":
+            assert (hold.owner, hold.contact, hold.codes) == ("runtime", None, [])
+            assert "retry the routing diagnostic read" in hold.corrective_action
+            assert hold.role_details.keys() == {routing_role, other_role}
+            detail = hold.role_details[routing_role]
+            assert (detail["last_contact"], detail["blocker_codes"]) == (primary["last_seen_at"], [code])
+            assert action in detail["corrective_action"]
+        else:
+            assert (hold.owner, hold.contact, hold.codes) == (routing_role, primary["last_seen_at"], [code])
+            assert action in hold.corrective_action
+            expected_roles = {"ambiguous": set(), "mixed": {routing_role, other_role}}.get(roster_result, {other_role})
+            assert hold.role_details.keys() == expected_roles
+        if roster_result != "ambiguous":
+            detail = hold.role_details[other_role]
+            expected_codes = ["runtime_stale"]
+            if roster_result == "mixed":
+                expected_codes.append(other_code)
+                assert other_action in detail["corrective_action"]
+            assert (detail["last_contact"], detail["blocker_codes"]) == (contact, sorted(expected_codes))
+            assert "Reconnect the role's runtime" in detail["corrective_action"]
+    assert all(value not in str(vars(hold)) for value in (private, unverified, credential, writer.session.credential))
+    assert task_reads == ["/tasks/30", "/tasks/31"]
+    assert calls[-2:] == [("GET", team_path), ("GET", "/agent/actors")]
+    assert ("POST", "/agent/assignments") not in calls and not dispatched
+
+
+@pytest.mark.parametrize("missing_role, field, code, reason", [
+    ("verifier", "first_rung", "first_rung_not_assignee_model", "verify_binding"),
+    ("worker", "reviewer", "reviewer_profile_lacks_model", "check_routing_eligibility"),
+])
+@pytest.mark.parametrize("registration", ["missing", "ambiguous", "configured"])
+async def test_specific_routing_hold_retains_contactless_registration_blocker(missing_role, field, code, reason, registration):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    task = views["/tasks/31"]
+    private = "private registration diagnostic"
+    task["routing_check"].update(consistent=False, issues=[dict(code=code, field=field, severity="conflict", message=private)])
+    task["brief"]["routing"][field]["catalog_key"] = "other-catalog-entry"
+    team = views["/agent/team-setup/status"]
+    missing = next(row for row in team["members"] if row["role"] == missing_role)
+    planned = next(row for row in team["members"] if row["role"] not in ("pm", missing_role))
+    roster = views["/agent/actors"]
+    if missing_role == "worker":
+        reviewer = next(actor for actor in roster if actor["role"] == "verifier")
+        roster.append(dict(reviewer, id=18, profile_id=28, eligible_model_bindings=[
+            dict(reviewer["eligible_model_bindings"][0], id=48, model_catalog_key="other-catalog-entry"),
+        ]))
+    now = datetime.fromisoformat(planned["last_seen_at"])
+    unverified = (now - timedelta(seconds=3)).isoformat()
+    if registration != "configured":
+        team["runtime_ready"] = False
+        missing.update(configured=False, actor_id=None, last_seen_at=None, runtime_ready=False,
+                       blocker_codes=["member_not_configured", private], corrective_action=private)
+        next(actor for actor in roster if actor["role"] == missing_role)["last_seen_at"] = unverified
+    if registration == "ambiguous":
+        team["members"].append(dict(missing, profile_key="second-required-profile", last_seen_at=unverified))
+    calls = []
+
+    def trace(request):
+        calls.append((request.method, request.url.path.removeprefix("/api")))
+        return respond(request)
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, credential), 0)
+        with pytest.raises(Pause, match=f"^{reason}$") as denied:
+            await tick(writer, clock=lambda: now)
+    hold = denied.value
+    assert (hold.task, hold.owner, hold.contact, hold.codes) == (31, planned["role"], planned["last_seen_at"], [code])
+    if registration == "missing":
+        assert hold.role_details.keys() == {missing_role}
+        detail = hold.role_details[missing_role]
+        assert (detail["last_contact"], detail["blocker_codes"]) == (None, ["member_not_configured"])
+        assert "one registered actor for this role" in detail["corrective_action"]
+    else:
+        assert not hold.role_details
+    assert all(value not in str(vars(hold)) for value in (private, unverified, credential, writer.session.credential))
+    assert calls[-2:] == [("GET", "/agent/team-setup/status"), ("GET", "/agent/actors")]
+    assert ("POST", "/agent/assignments") not in calls and not dispatched
+
+
+@pytest.mark.parametrize("role", ["worker", "verifier"])
+@pytest.mark.parametrize("placement, outcome", [
+    ("primary", "success"), ("primary", "same_actor"), ("primary", "ambiguous_team"),
+    ("primary", "ambiguous_roster"), ("primary", "no_peer_contact"), ("primary", "later_leaf"),
+    ("primary", 503), ("primary", 401), ("primary", 403), ("primary", "timeout"), ("primary", "no_plan_contact"),
+    ("mixed_primary", "success"), ("mixed_primary", "timeout"),
+    ("secondary", "success"), ("secondary", 403), ("secondary", "profile_denied"),
+    ("team_primary", "success"), ("team_secondary", "timeout"),
+])
+async def test_routing_hold_preserves_distinct_same_role_diagnostics(role, placement, outcome, tmp_path, monkeypatch, capsys):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    earlier = add_earlier_leaf(views, 30)
+    earlier["brief"]["routing"]["first_rung"] = None
+    earlier["routing_check"]["issues"] = [dict(code="first_rung_missing", field="first_rung", severity="warning")]
+    candidate = views["/tasks/31"]
+    terminal = outcome in (401, 403, "timeout", "profile_denied", "no_plan_contact")
+    if terminal or outcome == "later_leaf":
+        later = add_earlier_leaf(views, 32)
+        later["priority"] += 1
+        if outcome == "later_leaf":
+            later["brief"]["routing"]["first_rung"] = None
+            later["routing_check"]["issues"] = earlier["routing_check"]["issues"]
+
+    private = "private service detail"
+    other_role = "verifier" if role == "worker" else "worker"
+    issues = {
+        "worker": dict(code="first_rung_not_assignee_model", field="first_rung", severity="conflict"),
+        "verifier": dict(code="reviewer_profile_lacks_model", field="reviewer", severity="warning"),
+    }
+    order = {
+        "mixed_primary": (role, other_role), "secondary": (other_role, role), "team_secondary": (other_role, role),
+    }.get(placement, (role,))
+    if placement.startswith("team_"):
+        for issue in issues.values():
+            issue.update(code="catalog_entry_unavailable", severity="warning")
+    for label in order:
+        issue = issues[label]
+        candidate["brief"]["routing"][issue["field"]]["catalog_key"] = f"unavailable-{label}-model"
+        issue["message"] = private
+    candidate["routing_check"].update(consistent=False, issues=[issues[label] for label in order])
+
+    team_path = "/agent/team-setup/status"
+    initial = views[team_path]
+    roster = views["/agent/actors"]
+    planned_row = next(row for row in initial["members"] if row["role"] == role)
+    planned_actor = next(actor for actor in roster if actor["role"] == role)
+    other_actor = next(actor for actor in roster if actor["role"] == other_role)
+    now = datetime.fromisoformat(initial["members"][0]["last_seen_at"])
+    old_plan, plan_seen, latest_plan, unverified = (
+        (now - timedelta(seconds=seconds)).isoformat() for seconds in (10, 9, 8, 4)
+    )
+    old_peer, peer_seen, latest_peer = (
+        (now - timedelta(seconds=scope.freshness + offset)).isoformat() for offset in (9, 8, -1)
+    )
+    if outcome == "same_actor":
+        old_plan, plan_seen = (
+            (now - timedelta(seconds=scope.freshness + offset)).isoformat() for offset in (3, 2)
+        )
+    planned_row["last_seen_at"] = None if outcome == "no_plan_contact" else old_plan
+    peer_key = "private-peer-profile"
+    peer_id = 18
+    peer_actor = dict(planned_actor, id=peer_id, profile_id=28, name="private peer name", eligible_model_bindings=[
+        dict(binding, id=peer_id + 30) for binding in planned_actor["eligible_model_bindings"]
+    ])
+    roster.append(peer_actor)
+    initial["members"].append(dict(planned_row, actor_id=peer_id, profile_key=peer_key,
+                                   configured=True, enabled=True,
+                                   last_seen_at=None if outcome == "no_peer_contact" else old_peer))
+    blocked = deepcopy(initial)
+    blocked["runtime_ready"] = False
+    planned, peer = (next(row for row in blocked["members"] if row["actor_id"] == actor_id)
+                     for actor_id in (planned_actor["id"], peer_id))
+    planned["last_seen_at"] = None if outcome == "no_plan_contact" else plan_seen
+    peer["last_seen_at"] = None if outcome == "no_peer_contact" else peer_seen
+    stale = planned if outcome == "same_actor" else peer
+    stale.update(runtime_ready=False, blocker_codes=["runtime_stale", private], corrective_action=private)
+    if outcome == "ambiguous_team":
+        blocked["members"].append(dict(peer, actor_id=19, profile_key="second-peer-profile"))
+    if outcome == "profile_denied":
+        blocked["members"] = [row for row in blocked["members"] if row["role"] != other_role]
+    newer = deepcopy(initial)
+    for row in newer["members"]:
+        if row["actor_id"] == planned_actor["id"]:
+            row["last_seen_at"] = latest_plan
+        elif row["actor_id"] == peer_id:
+            row["last_seen_at"] = latest_peer
+
+    task_reads, assignment_attempts, reads = [], [], []
+    profile_path = f"/team-member-profiles/{other_actor['profile_id']}"
+
+    def trace(request):
+        path = request.url.path.removeprefix("/api")
+        if path in {"/tasks/30", "/tasks/31", "/tasks/32"}:
+            task_reads.append(path)
+        if path == "/agent/assignments":
+            assignment_attempts.append(request.method)
+        if path in (team_path, "/agent/actors", profile_path):
+            reads.append((task_reads[-1], path))
+        if task_reads[-1:] == ["/tasks/32"] and path == team_path:
+            return httpx.Response(200, json=newer)
+        if task_reads[-1:] == ["/tasks/31"]:
+            if path == team_path:
+                return httpx.Response(200, json=blocked)
+            if path == "/agent/actors":
+                if outcome == "timeout":
+                    raise httpx.ReadTimeout(private, request=request)
+                if isinstance(outcome, int) or outcome == "no_plan_contact":
+                    status = 403 if outcome == "no_plan_contact" else outcome
+                    return httpx.Response(status, json=dict(last_contact=unverified, detail=private))
+                if outcome == "ambiguous_roster":
+                    return httpx.Response(200, json=[*roster, dict(peer_actor, id=19, last_seen_at=unverified)])
+                if outcome == "profile_denied":
+                    return httpx.Response(200, json=[actor for actor in roster if actor is not other_actor])
+            if path == profile_path and outcome == "profile_denied":
+                return httpx.Response(403, json=dict(last_seen_at=unverified, corrective_action=private))
+        return respond(request)
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    args = coordinator_args(tmp_path, monkeypatch, scope, credential)
+    args.once = outcome not in (401, 403, "no_plan_contact", "profile_denied")
+
+    async def unexpected_retry(_):
+        pytest.fail("The coordinator must stop after an access denial.")
+
+    monkeypatch.setattr(asyncio, "sleep", unexpected_retry)
+    client_class = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: client_class(transport=httpx.MockTransport(trace), **kw))
+    assert await host(args) == 2
+    output = capsys.readouterr()
+    hold = json.loads(output.out)
+    assert (hold["action"], hold["task"]) == ("hold", candidate["id"])
+    details = hold.get("role_details", {})
+    routing_reason = "verify_binding" if role == "worker" else "check_routing_eligibility"
+    plan_action = "planned model binding" if role == "worker" else "active registered actor"
+    expected_plan = {"later_leaf": latest_plan, "no_plan_contact": None}.get(outcome, plan_seen)
+    expected_peer = {"later_leaf": latest_peer, "no_peer_contact": None}.get(outcome, peer_seen)
+
+    if outcome in (401, 403, "no_plan_contact"):
+        assert (hold["reason"], hold["owner"], hold["blocker_codes"]) == ("check_access", "pm", [])
+        assert "PM session, planning permission and project access" in hold["corrective_action"]
+    elif outcome == "timeout":
+        assert (hold["reason"], hold["owner"], hold["last_contact"]) == ("retry_read", "runtime", None)
+    elif outcome == "profile_denied":
+        assert (hold["reason"], hold["owner"], hold["last_contact"]) == ("check_access", other_role, None)
+        assert "verify the PM session can read the planned profile" in hold["corrective_action"]
+    elif placement == "team_primary":
+        assert (hold["owner"], hold["reason"], hold["last_contact"]) == (role, "reconnect_runtime", expected_peer)
+    elif placement == "secondary":
+        assert (hold["owner"], hold["blocker_codes"]) == (other_role, [issues[other_role]["code"]])
+    else:
+        assert (hold["owner"], hold["reason"]) == (role, routing_reason)
+
+    if placement == "team_secondary":
+        runtime = details[role]
+        planning = runtime["routing_detail"]
+    elif placement == "team_primary":
+        runtime, planning = hold, hold["routing_summary"]
+    elif placement in ("mixed_primary", "secondary"):
+        planning = details[role]
+        runtime = planning["runtime_detail"]
+    else:
+        planning = hold["routing_summary"] if terminal else hold
+        runtime = details.get(role)
+    assert (planning["last_contact"], planning["blocker_codes"]) == (expected_plan, [issues[role]["code"]])
+    assert ("routing model" if placement.startswith("team_") else plan_action) in planning["corrective_action"]
+    if outcome in ("same_actor", "ambiguous_team", "ambiguous_roster"):
+        assert runtime is None and peer_seen not in output.out
+    else:
+        assert (runtime["last_contact"], runtime["blocker_codes"]) == (expected_peer, ["runtime_stale"])
+        assert "Reconnect the role's runtime" in runtime["corrective_action"]
+        assert "runtime_stale" not in planning["blocker_codes"]
+    assert all(value not in output.out + output.err for value in (
+        private, peer_key, peer_actor["name"], credential, SESSION_PREFIX, old_plan, old_peer, unverified,
+    ))
+    assert task_reads == ["/tasks/30", "/tasks/31"] + (["/tasks/32"] if outcome == "later_leaf" else [])
+    expected_reads = [(task, path) for task in task_reads for path in (team_path, "/agent/actors")]
+    if outcome == "profile_denied":
+        expected_reads.append(("/tasks/31", profile_path))
+    assert reads == expected_reads
+    assert not assignment_attempts and not dispatched
+
+
+@pytest.mark.parametrize("peer_role", ["worker", "verifier"])
+@pytest.mark.parametrize("outcome", ["verified", "ambiguous_team", "ambiguous_roster", "eligible_later"])
+async def test_runtime_companion_contact_breaks_routing_hold_ties(peer_role, outcome, tmp_path, monkeypatch, capsys):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    earlier = add_earlier_leaf(views, 30)
+    candidate = views["/tasks/31"]
+    if outcome == "eligible_later":
+        later = add_earlier_leaf(views, 32)
+        later["priority"] += 1
+    private = "private routing and team diagnostic"
+    earlier["brief"]["routing"]["reviewer"].update(profile_id=None, catalog_key="no-verifier-model")
+    earlier["routing_check"].update(consistent=False, issues=[
+        dict(code="reviewer_has_no_verifier", field="reviewer", severity="warning", message=private),
+    ])
+    route = candidate["brief"]["routing"]
+    if peer_role == "worker":
+        route["first_rung"] = None
+        route["reviewer"]["profile_id"] = 29
+        owner, blocker, field = "verifier", "reviewer_profile_lacks_model", "reviewer"
+        planning, planning_field = "first_rung_missing", "first_rung"
+    else:
+        route["first_rung"]["catalog_key"] = route["reviewer"]["catalog_key"]
+        candidate["routing_check"]["assignee_profile_id"] = 29
+        owner, blocker, field = "worker", "assignee_models_unknown", "assignee"
+        planning, planning_field = "reviewer_is_first_rung", "reviewer"
+    candidate["routing_check"].update(consistent=False, issues=[
+        dict(code=planning, field=planning_field, severity="warning", message=private),
+        dict(code=blocker, field=field, severity="warning", message=private),
+    ])
+
+    team_path = "/agent/team-setup/status"
+    team = views[team_path]
+    planned = next(row for row in team["members"] if row["role"] == peer_role)
+    now = datetime.fromisoformat(team["members"][0]["last_seen_at"])
+    plan_seen = planned["last_seen_at"] = (now - timedelta(seconds=2)).isoformat()
+    runtime_seen = (now - timedelta(seconds=scope.freshness + 2)).isoformat()
+    unverified = (now - timedelta(seconds=3)).isoformat()
+    peer_key = "private peer profile key"
+    peer = dict(planned, actor_id=18, profile_key=peer_key, last_seen_at=runtime_seen,
+                runtime_ready=False, blocker_codes=["runtime_stale", private], corrective_action=private)
+    blocked = dict(team, runtime_ready=False, members=[*team["members"], peer])
+    roster = views["/agent/actors"]
+    actor = next(row for row in roster if row["role"] == peer_role)
+    peer_actor = dict(actor, id=18, profile_id=28, last_seen_at=runtime_seen,
+                      eligible_model_bindings=[dict(binding, id=48) for binding in actor["eligible_model_bindings"]])
+    team["members"].append(dict(peer, runtime_ready=True, last_seen_at=now.isoformat(), blocker_codes=[]))
+    ready_peer_actor = dict(peer_actor, last_seen_at=now.isoformat())
+    if outcome == "ambiguous_team":
+        blocked["members"].append(dict(peer, actor_id=19, profile_key="second-peer-profile", last_seen_at=unverified))
+
+    task_reads, assignment_attempts = [], []
+
+    def trace(request):
+        path = request.url.path.removeprefix("/api")
+        if path in {"/tasks/30", "/tasks/31", "/tasks/32"}:
+            task_reads.append(path)
+        if path == "/agent/assignments":
+            assignment_attempts.append(request.method)
+        if task_reads[-1:] == ["/tasks/31"]:
+            if path == team_path:
+                return httpx.Response(200, json=blocked)
+            if path == "/agent/actors":
+                peers = [peer_actor]
+                if outcome == "ambiguous_roster":
+                    peers.append(dict(peer_actor, id=19, last_seen_at=unverified))
+                return httpx.Response(200, json=[*roster, *peers])
+            if path == "/team-member-profiles/29":
+                return httpx.Response(200, json=dict(id=29, seed_key="unmatched-profile", last_seen_at=unverified))
+        if path == "/agent/actors":
+            return httpx.Response(200, json=[*roster, ready_peer_actor])
+        return respond(request)
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    args = coordinator_args(tmp_path, monkeypatch, scope, credential)
+    args.once = True
+    client_class = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: client_class(transport=httpx.MockTransport(trace), **kw))
+    assert await host(args) == (0 if outcome == "eligible_later" else 2)
+    output = capsys.readouterr()
+    result = json.loads(output.out)
+    assert all(value not in output.out + output.err for value in (private, credential, SESSION_PREFIX, unverified, peer_key))
+    if outcome == "eligible_later":
+        assert (result["action"], result["task"]) == ("assigned", 32)
+        assert task_reads == ["/tasks/30", "/tasks/31", "/tasks/32"] * 2
+        assert assignment_attempts == ["POST"] and [command["task_id"] for command in dispatched] == [32]
+    else:
+        assert (result["action"], result["reason"], result["last_contact"]) == ("hold", "check_routing_eligibility", None)
+        assert task_reads == ["/tasks/30", "/tasks/31"] and not assignment_attempts and not dispatched
+        if outcome == "verified":
+            assert (result["task"], result["owner"], result["blocker_codes"]) == (31, owner, [blocker])
+            assert result["role_details"].keys() == {peer_role}
+            detail = result["role_details"][peer_role]
+            assert (detail["last_contact"], detail["blocker_codes"]) == (plan_seen, [planning])
+            runtime = detail["runtime_detail"]
+            assert (runtime["last_contact"], runtime["blocker_codes"]) == (runtime_seen, ["runtime_stale"])
+            assert "Reconnect the role's runtime" in runtime["corrective_action"]
+        else:
+            assert (result["task"], result["owner"], result["blocker_codes"]) == (30, "verifier", ["reviewer_has_no_verifier"])
+            assert "role_details" not in result and plan_seen not in output.out and runtime_seen not in output.out
+
+
+@pytest.mark.parametrize("role, field, code, reason", [
+    ("worker", "first_rung", "first_rung_not_assignee_model", "verify_binding"),
+    ("verifier", "reviewer", "reviewer_has_no_verifier", "check_routing_eligibility"),
+])
+@pytest.mark.parametrize("blocked_roles", [("worker",), ("verifier",), ("pm",), ("worker", "verifier")])
+@pytest.mark.parametrize("failure", [503, "timeout", "ambiguous_team", "disabled_member", 403])
+async def test_cold_routing_hold_ranks_attributable_team_blockers(role, field, code, reason, blocked_roles, failure):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    first = add_earlier_leaf(views, 30)
+    candidate = views["/tasks/31"]
+    later = add_earlier_leaf(views, 32)
+    later["priority"] += 1
+    issue = dict(code="reviewer_has_no_verifier", field="reviewer", severity="warning")
+    first["brief"]["routing"]["reviewer"].update(profile_id=None, catalog_key="no-verifier-model")
+    first["routing_check"]["issues"] = [issue]
+    private = "private service response"
+    candidate["brief"]["routing"][field]["catalog_key"] = "incompatible-model"
+    severity = "conflict" if role == "worker" else "warning"
+    candidate["routing_check"].update(consistent=severity == "warning", issues=[
+        dict(code=code, field=field, severity=severity, message=private),
+    ])
+    team_path = "/agent/team-setup/status"
+    blocked = deepcopy(views[team_path])
+    pm, worker, verifier = blocked["members"]
+    now = datetime.fromisoformat(pm["last_seen_at"])
+    denial_contact = (now - timedelta(seconds=1)).isoformat()
+    blocked_contacts = {}
+    blocked["runtime_ready"] = False
+    for row, seconds in ((pm, 4), (worker, 3), (verifier, 2)):
+        member_role = row["role"]
+        if member_role in blocked_roles:
+            contact = (now - timedelta(seconds=scope.freshness + seconds)).isoformat()
+            blocked_contacts[member_role] = contact
+            row.update(runtime_ready=False, configured=True, enabled=failure != "disabled_member",
+                       blocker_codes=["runtime_stale", private], last_seen_at=contact, corrective_action=private)
+            if failure == "ambiguous_team":
+                blocked["members"].append(dict(row, actor_id=row["actor_id"] + 10, primary_pm=True,
+                                               profile_key=f"other-{member_role}"))
+        else:
+            row["last_seen_at"] = (now - timedelta(seconds=seconds)).isoformat()
+
+    reads, writes = [], []
+
+    def trace(request):
+        path = request.url.path.removeprefix("/api")
+        if path in {"/tasks/30", "/tasks/31", "/tasks/32"}:
+            reads.append(path)
+        if path == "/agent/assignments":
+            writes.append(request.method)
+        if reads[-1:] == ["/tasks/31"]:
+            if path == team_path:
+                return httpx.Response(200, json=blocked)
+            if path == "/agent/actors":
+                if failure == "timeout":
+                    raise httpx.ReadTimeout(private, request=request)
+                return httpx.Response(403 if failure == 403 else 503,
+                                      json=dict(detail=private, last_contact=denial_contact))
+        return respond(request)
+
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        leaves = views[f"/iterations/{scope.iteration}/tasks"]
+        leaves.remove(later)
+        attributable = failure in (503, "timeout")
+        expected_reason = {503: reason, "timeout": "retry_read", 403: "check_access"}.get(
+            failure, "check_routing_eligibility",
+        )
+        with pytest.raises(Pause, match=f"^{expected_reason}$") as denied:
+            await tick(writer, clock=lambda: now)
+        hold = denied.value
+        assert hold.task == (31 if attributable or failure == 403 else 30)
+        expected_contact = pm["last_seen_at"] if failure == 403 else None
+        assert hold.contact == expected_contact
+        if attributable:
+            expected_roles = set(blocked_roles) | ({role} if failure == "timeout" else set())
+            assert hold.role_details.keys() == expected_roles
+            for blocked_role in blocked_roles:
+                detail = hold.role_details[blocked_role]
+                assert (detail["last_contact"], detail["blocker_codes"]) == (
+                    blocked_contacts[blocked_role], ["runtime_stale"],
+                )
+                assert "Reconnect the role's runtime" in detail["corrective_action"]
+            if failure == "timeout":
+                assert (hold.owner, hold.codes) == ("runtime", [])
+                assert "retry the routing diagnostic read" in hold.corrective_action
+                planning = hold.routing_summary if role in blocked_roles else hold.role_details[role]
+                assert (planning["last_contact"], planning["blocker_codes"]) == (None, [code])
+                assert planning["corrective_action"]
+            else:
+                assert (hold.owner, hold.codes) == (role, [code])
+                assert hold.corrective_action
+        else:
+            assert not hold.role_details and hold.routing_summary is None
+            assert hold.owner == ("pm" if failure == 403 else "verifier")
+        if failure == 403:
+            assert hold.codes == []
+            assert "PM session, planning permission and project access" in hold.corrective_action
+        assert all(value not in str(vars(hold)) for value in (private, denial_contact))
+        assert reads == ["/tasks/30", "/tasks/31"] and not writes and not dispatched
+
+        leaves.append(later)
+        reads.clear()
+        if failure in ("timeout", 403):
+            with pytest.raises(Pause, match=f"^{expected_reason}$") as denied:
+                await tick(writer, clock=lambda: now)
+            assert denied.value.contact == expected_contact
+            assert reads == ["/tasks/30", "/tasks/31"] and not writes and not dispatched
+        else:
+            assert (await tick(writer, clock=lambda: now))["task"] == later["id"]
+            assert reads == ["/tasks/30", "/tasks/31", "/tasks/32"] * 2
+            assert writes == ["POST"]
+            assert [command["task_id"] for command in dispatched] == [later["id"]]
+
+
+@pytest.mark.parametrize("read, failure, issues, unmatched", [
+    ("roster", 503, "binding", False),
+    ("roster", 503, "eligibility", False),
+    ("roster", 503, "mixed", False),
+    ("roster", 503, "mixed", "profile"),
+    ("roster", 503, "mixed", "team"),
+    ("roster", 503, "mixed", "worker"),
+    ("roster", "invalid_json", "mixed", False),
+    ("roster", "invalid_shape", "mixed", False),
+    ("roster", "timeout", "mixed", False),
+    ("team", 503, "mixed", False),
+    ("team", "invalid_json", "mixed", False),
+    ("team", "invalid_shape", "mixed", False),
+    ("team", "timeout", "mixed", False),
+    ("team", 403, "mixed", False),
+])
+async def test_routing_read_failure_retains_verified_specific_diagnostics(read, failure, issues, unmatched):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    earlier = add_earlier_leaf(views, 30)
+    candidate = views["/tasks/31"]
+    saved_route = deepcopy(candidate["brief"]["routing"])
+    assignee_profile = candidate["routing_check"]["assignee_profile_id"]
+    earlier["brief"]["routing"]["first_rung"] = None
+    earlier["routing_check"]["issues"] = [dict(code="first_rung_missing", field="first_rung", severity="warning")]
+    team_path = "/agent/team-setup/status"
+    pm, worker, verifier = views[team_path]["members"]
+    now = datetime.fromisoformat(pm["last_seen_at"])
+    worker["last_seen_at"] = (now - timedelta(seconds=5)).isoformat()
+    newer_worker_contact = (now - timedelta(seconds=1)).isoformat()
+    verifier["last_seen_at"] = (now - timedelta(seconds=3)).isoformat()
+    if unmatched == "profile":
+        candidate["brief"]["routing"]["reviewer"]["profile_id"] += 1
+    elif unmatched == "worker":
+        candidate["routing_check"]["assignee_profile_id"] += 2
+    binding_code, eligibility_code = "first_rung_not_assignee_model", "reviewer_profile_lacks_model"
+    private = "private routing diagnostic"
+    routing_issues = {
+        "worker": dict(code=binding_code, field="first_rung", severity="conflict", message=private),
+        "verifier": dict(code=eligibility_code, field="reviewer", severity="warning", message=private),
+    }
+    roles = {"binding": ["worker"], "eligibility": ["verifier"], "mixed": ["worker", "verifier"]}[issues]
+    if "worker" in roles:
+        candidate["brief"]["routing"]["first_rung"]["catalog_key"] = "other-execution-model"
+    if "verifier" in roles:
+        candidate["brief"]["routing"]["reviewer"]["catalog_key"] = "other-review-model"
+    candidate["routing_check"].update(consistent=False, issues=[routing_issues[role] for role in roles])
+    if failure in ("timeout", 403):
+        later = add_earlier_leaf(views, 32)
+        later["priority"] += 1
+        later["brief"]["routing"] = deepcopy(saved_route)
+        later["routing_check"].update(consistent=True, issues=[])
+    unverified = (now + timedelta(seconds=1)).isoformat()
+    recovered = False
+    task_reads, calls = [], []
+    failed_path = "/agent/actors" if read == "roster" else team_path
+
+    def trace(request):
+        path = request.url.path.removeprefix("/api")
+        calls.append((request.method, path))
+        if path in ("/tasks/30", "/tasks/31", "/tasks/32"):
+            task_reads.append(path)
+        if not recovered and task_reads[-1:] == ["/tasks/31"]:
+            if path == failed_path:
+                if failure == "timeout":
+                    raise httpx.ReadTimeout(private, request=request)
+                if failure == "invalid_json":
+                    return httpx.Response(200, text=private)
+                return httpx.Response(200 if failure == "invalid_shape" else failure,
+                                      json=dict(detail=private, last_contact=unverified, corrective_action=private))
+            if path == team_path:
+                team = deepcopy(views[team_path])
+                team["members"][1]["last_seen_at"] = newer_worker_contact
+                if unmatched == "team":
+                    team["members"][-1]["enabled"] = False
+                return httpx.Response(200, json=team)
+        return respond(request)
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, credential), 0)
+        primary = "verifier" if unmatched == "worker" else roles[0]
+        details = {
+            "worker": (newer_worker_contact if read == "roster" else worker["last_seen_at"],
+                       binding_code, "planned model binding"),
+            "verifier": (verifier["last_seen_at"], eligibility_code, "active registered actor"),
+        }
+        expected_reason = {"worker": "verify_binding", "verifier": "check_routing_eligibility"}[primary]
+        reason = {403: "check_access", "timeout": "retry_read"}.get(failure, expected_reason)
+        with pytest.raises(Pause, match=f"^{reason}$") as denied:
+            await tick(writer, clock=lambda: now)
+        hold = denied.value
+        assert hold.task == candidate["id"]
+        if failure == 403:
+            assert (hold.owner, hold.contact, hold.codes) == ("pm", pm["last_seen_at"], [])
+            assert not hold.role_details
+        elif failure == "timeout":
+            assert (hold.owner, hold.contact, hold.codes) == ("runtime", None, [])
+            assert "retry the routing diagnostic read on a new poll" in hold.corrective_action
+        else:
+            contact, code, action = details[primary]
+            assert (hold.owner, hold.contact, hold.codes) == (primary, contact, [code])
+            assert action in hold.corrective_action
+        if failure != 403:
+            expected_roles = set(roles) if issues == "mixed" else set()
+            if unmatched:
+                expected_roles.remove("worker" if unmatched == "worker" else "verifier")
+            assert hold.role_details.keys() == expected_roles
+            for role in expected_roles:
+                contact, code, action = details[role]
+                detail = hold.role_details[role]
+                assert (detail["last_contact"], detail["blocker_codes"]) == (contact, [code])
+                assert action in detail["corrective_action"]
+        assert all(value not in str(vars(hold)) for value in (private, unverified, credential, writer.session.credential))
+        assert task_reads == ["/tasks/30", "/tasks/31"]
+        assert calls[-1] == ("GET", failed_path)
+        assert ("POST", "/agent/assignments") not in calls and not dispatched
+
+        if failure == 503 and issues == "binding":
+            views["/iterations/9/tasks"] = [candidate]
+            with pytest.raises(Pause, match="^verify_binding$") as cold:
+                await tick(writer, clock=lambda: now)
+            assert cold.value.contact is None
+            assert ("POST", "/agent/assignments") not in calls and not dispatched
+        recovered = True
+        candidate["brief"]["routing"] = saved_route
+        candidate["routing_check"].update(consistent=True, issues=[], assignee_profile_id=assignee_profile)
+        assert (await tick(writer, clock=lambda: now))["task"] == candidate["id"]
+    assert calls.count(("POST", "/agent/assignments")) == 1
+    assert [command["task_id"] for command in dispatched] == [candidate["id"]]
 
 
 @pytest.mark.parametrize("earlier_code, field", [
@@ -2742,23 +4350,561 @@ async def test_initial_writer_access_denial_reports_latest_verified_pm_contact(
     assert [command["task_id"] for command in dispatched] == ([] if team_hold else [task["id"]])
 
 
-@pytest.mark.parametrize("phase, status", [
-    ("activation", 200), ("activation", 401), ("activation", 403), ("poll", 200),
-])
-def test_pm_access_guidance_at_activation_and_during_poll(phase, status, tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("observation_read", [1, 2, 3], ids=["initial", "candidate", "confirmation"])
+@pytest.mark.parametrize("future", [False, True])
+async def test_writer_observes_contact_at_status_response(observation_read, future):
     from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
 
     scope, views, _, dispatched, respond = workspace()
-    task, = views[f"/iterations/{scope.iteration}/tasks"]
+    writer_path = "/agent/me/pm-harnesses"
+    now = datetime.fromisoformat(views["/agent/team-setup/status"]["members"][0]["last_seen_at"])
+    prior = (now - timedelta(seconds=1)).isoformat()
+    views["/agent/team-setup/status"]["members"][0]["last_seen_at"] = prior
+    installation, = views[writer_path]["installations"]
+    installation["last_seen_at"] = prior
+    calls = []
+    writer_reads = 0
+    observed = None
+    private = "private service access detail"
+
+    def trace(request):
+        nonlocal now, writer_reads, observed
+        path = request.url.path.removeprefix("/api")
+        calls.append((request.method, path))
+        if not request.headers["X-Agent-API-Key"].startswith(SESSION_PREFIX):
+            return respond(request)
+        if path == writer_path:
+            writer_reads += 1
+            now += timedelta(seconds=1)
+            if writer_reads == observation_read:
+                observed = (now + timedelta(days=1) if future else now).isoformat()
+                installation["last_seen_at"] = observed
+                response = respond(request)
+                installation["last_seen_at"] = prior
+                return response
+        deny_at = 1 if observation_read == 1 else 3
+        if path == _CAPABILITIES and writer_reads >= deny_at:
+            return httpx.Response(403, json=dict(last_contact=observed, detail=private))
+        return respond(request)
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, credential), 0)
+        with pytest.raises(Pause, match="^check_access$") as denied:
+            await tick(writer, clock=lambda: now)
+        expected = observed
+        if future:
+            # Activation reads status with the installation credential. Only earlier
+            # checks in the writer session can establish prior contact here.
+            expected = None if observation_read == 1 else prior
+        hold = denied.value
+        assert observed is not None and (hold.owner, hold.contact) == ("pm", expected)
+        assert "PM session" in hold.corrective_action
+        assert all(value not in str(vars(hold)) for value in (private, writer.session.credential, credential))
+        if future:
+            assert observed not in str(vars(hold))
+        assert calls[-2:] == [("GET", writer_path), ("GET", _CAPABILITIES)]
+        assert ("POST", "/agent/assignments") not in calls
+
+        installation["last_seen_at"] = None
+        for owner, contact in ((replace(writer), None), (writer, expected)):
+            calls.clear()
+            with pytest.raises(Pause, match="^check_access$") as denied:
+                await tick(owner, clock=lambda: now)
+            assert (denied.value.owner, denied.value.contact) == ("pm", contact)
+            assert calls == [("GET", writer_path), ("GET", _CAPABILITIES)]
+    assert not dispatched
+
+
+async def test_writer_expiry_during_status_read_stops_poll():
+    from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    writer_path = "/agent/me/pm-harnesses"
+    now = datetime.fromisoformat(views["/agent/team-setup/status"]["members"][0]["last_seen_at"])
+    expiry = now + timedelta(seconds=1)
+    calls = []
+
+    def trace(request):
+        nonlocal now
+        if request.headers["X-Agent-API-Key"].startswith(SESSION_PREFIX):
+            path = request.url.path.removeprefix("/api")
+            calls.append((request.method, path))
+            if path == writer_path:
+                now = expiry
+        return respond(request)
+
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        writer = replace(writer, expiry=expiry)
+        views[writer_path]["expires_at"] = expiry.isoformat()
+        views[writer_path]["installations"][0]["last_seen_at"] = expiry.isoformat()
+        with pytest.raises(Pause, match="^writer_changed$") as denied:
+            await tick(writer, clock=lambda: now)
+    assert denied.value.owner == "operator" and denied.value.contact is None
+    assert calls == [("GET", writer_path)] and not dispatched
+
+
+@pytest.mark.parametrize("role", ["pm", "verifier", "worker"])
+@pytest.mark.parametrize("delayed_read, seconds, refreshed", [
+    pytest.param(2, 2, False, id="candidate-writer"),
+    pytest.param(4, 2, False, id="confirmation-writer"),
+    pytest.param("preview", 2, False, id="candidate-preview"),
+    pytest.param(5, 2, False, id="dispatch-writer"),
+    pytest.param(5, 1, False, id="freshness-limit"),
+    pytest.param(5, 2, True, id="confirmation-refresh"),
+])
+async def test_dispatch_rechecks_selected_team_freshness(role, delayed_read, seconds, refreshed):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    team_path = "/agent/team-setup/status"
+    writer_path = "/agent/me/pm-harnesses"
+    preview_path = "/agent/tasks/31/routing-preview"
+    team = views[team_path]
+    member = next(row for row in team["members"] if row["role"] == role)
+    now = datetime.fromisoformat(member["last_seen_at"])
+    diagnostic_contact = now.isoformat()
+    team_contact = member["last_seen_at"] = (now - timedelta(seconds=scope.freshness - 1)).isoformat()
+    actor = next(row for row in views["/agent/actors"] if row["role"] == role)
+    actor["last_seen_at"] = diagnostic_contact
+    installation, = views[writer_path]["installations"]
+    installation["last_seen_at"] = diagnostic_contact
+    writer_reads = team_reads = 0
+    calls = []
+
+    def trace(request):
+        nonlocal now, writer_reads, team_reads
+        path = request.url.path.removeprefix("/api")
+        if not request.headers["X-Agent-API-Key"].startswith(SESSION_PREFIX):
+            return respond(request)
+        calls.append((request.method, path))
+        if path == team_path:
+            team_reads += 1
+            if delayed_read == 5 and team_reads == (2 if refreshed else 1):
+                # The two passes may legitimately observe different team timestamps.
+                snapshot = deepcopy(team)
+                next(row for row in snapshot["members"] if row["role"] == role)["last_seen_at"] = diagnostic_contact
+                return httpx.Response(200, json=snapshot)
+        if path == writer_path:
+            writer_reads += 1
+            if writer_reads == delayed_read:
+                now += timedelta(seconds=seconds)
+        if path == preview_path and delayed_read == "preview":
+            now += timedelta(seconds=seconds)
+        return respond(request)
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, credential), 0)
+        if seconds == 1 or refreshed:
+            assert (await tick(writer, clock=lambda: now))["action"] == "assigned"
+            assert calls.count(("POST", "/agent/assignments")) == 1 and len(dispatched) == 1
+        else:
+            with pytest.raises(Pause, match="^reconnect_runtime$") as denied:
+                await tick(writer, clock=lambda: now)
+            hold = denied.value
+            assert (hold.task, hold.owner, hold.contact) == (31, role, diagnostic_contact)
+            assert "Reconnect the role's runtime" in hold.corrective_action
+            assert all(value not in str(vars(hold)) for value in (credential, writer.session.credential, team_contact))
+            last_call = ("POST", preview_path) if delayed_read == "preview" else ("GET", writer_path)
+            assert calls[-1] == last_call
+            assert ("POST", "/agent/assignments") not in calls and not dispatched
+    assert writer_reads == (6 if seconds == 1 or refreshed else 2 if delayed_read == "preview" else delayed_read)
+    expected_previews = {2: 0, 4: 1, "preview": 1, 5: 2}
+    assert calls.count(("POST", preview_path)) == expected_previews[delayed_read]
+
+
+@pytest.mark.parametrize("boundary, capacity_left, runtime_left, assigned", [
+    ("preview", 1, 1, None),
+    ("expired_preview", 1, 1, None),
+    ("approval", 1, 1, None),
+    ("feasibility", 1, 1, None),
+    ("confirmation_writer", 1, 1, None),
+    ("dispatch_writer", 1, 1, None),
+    ("preview", 3, 1, 31),
+    ("preview", 3, 3, 30),
+])
+async def test_expired_capacity_stops_before_falling_through_to_another_candidate(
+    boundary, capacity_left, runtime_left, assigned,
+):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
+
+    scope, views, capacity_rows, dispatched, respond = workspace()
+    add_earlier_leaf(views, 30)
+    team_path = "/agent/team-setup/status"
+    writer_path = "/agent/me/pm-harnesses"
+    preview_path = "/agent/tasks/30/routing-preview"
+    approval_path = "/tasks/30/approvals"
+    feasibility_path = "/agent/tasks/30/reviewer-feasibility"
+    team = views[team_path]
+    pm, worker, _ = team["members"]
+    now = datetime.fromisoformat(pm["last_seen_at"])
+    contact = now.isoformat()
+    worker["last_seen_at"] = (now - timedelta(seconds=scope.freshness - runtime_left)).isoformat()
+    views["/agent/actors"][1]["last_seen_at"] = contact
+    deadline = now + timedelta(seconds=capacity_left)
+    window, = capacity_rows[worker["actor_id"]]["windows"]
+    window["resets_at"] = deadline.isoformat()
+    if boundary == "expired_preview":
+        views[preview_path]["expires_at"] = deadline.isoformat()
+    if boundary == "feasibility":
+        views[feasibility_path].update(status="blocked", blocker_codes=["executor_required_skill_missing"])
+    delay_read = {"approval": approval_path, "feasibility": feasibility_path}.get(boundary, preview_path)
+    delay_writer_read = {"confirmation_writer": 4, "dispatch_writer": 5}.get(boundary)
+    if delay_writer_read:
+        delay_read = writer_path
+    delayed = False
+    writer_reads = 0
+    paths, task_reads, assignment_attempts = [], [], []
+
+    def trace(request):
+        nonlocal now, delayed, writer_reads
+        if not request.headers["X-Agent-API-Key"].startswith(SESSION_PREFIX):
+            return respond(request)
+        path = request.url.path.removeprefix("/api")
+        paths.append(path)
+        if path in {"/tasks/30", "/tasks/31"}:
+            task_reads.append(path)
+        if path == "/agent/assignments":
+            assignment_attempts.append(request.method)
+        if path == writer_path:
+            writer_reads += 1
+        if not delayed and path == delay_read and (delay_writer_read is None or writer_reads == delay_writer_read):
+            now += timedelta(seconds=2)
+            delayed = True
+        waited_for_approval = assigned == 31 and task_reads.count("/tasks/30") == 2
+        if path == approval_path and (boundary == "approval" or waited_for_approval):
+            return httpx.Response(200, json=dict(task_id=30, waiting_on=[12]))
+        later_candidate = task_reads[-1:] == ["/tasks/31"]
+        if path == "/supplier-capacity" and later_candidate and request.url.params["actor_id"] == str(worker["actor_id"]):
+            row = dict(capacity_rows[worker["actor_id"]], windows=[dict(window, resets_at=None)])
+            return httpx.Response(200, json=dict(agents=[row]))
+        if path == team_path and (later_candidate or waited_for_approval):
+            refreshed = deepcopy(team)
+            refreshed["members"][1]["last_seen_at"] = now.isoformat()
+            return httpx.Response(200, json=refreshed)
+        return respond(request)
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, credential), 0)
+        if assigned is None:
+            with pytest.raises(Pause, match="^refresh_capacity$") as denied:
+                await tick(writer, clock=lambda: now)
+            hold = denied.value
+            assert (hold.task, hold.owner, hold.contact, hold.codes) == (30, "worker", contact, [])
+            assert "Refresh the role's quota observations" in hold.corrective_action
+            assert all(value not in str(vars(hold)) for value in (credential, writer.session.credential))
+            assert task_reads == ["/tasks/30"] * (2 if delay_writer_read else 1)
+            assert paths[-1] == delay_read
+            assert not assignment_attempts and not dispatched
+        else:
+            assert (await tick(writer, clock=lambda: now))["task"] == assigned
+            expected_reads = ["/tasks/30", "/tasks/31"] if assigned == 31 else ["/tasks/30"]
+            assert task_reads == expected_reads * 2
+            assert assignment_attempts == ["POST"]
+            assert [command["task_id"] for command in dispatched] == [assigned]
+    assert delayed
+
+
+@pytest.mark.parametrize("boundary, writer_read, task_read_count", [("approval", None, 1), ("dispatch_writer", 5, 2)])
+@pytest.mark.parametrize("seconds_left", [1, 3], ids=["expired", "still-valid"])
+async def test_read_timeout_retains_expired_capacity_at_dispatch_boundaries(boundary, writer_read, task_read_count, seconds_left):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
+
+    scope, views, capacity_rows, dispatched, respond = workspace()
+    add_earlier_leaf(views, 30)
+    pm, worker, _ = views["/agent/team-setup/status"]["members"]
+    now = datetime.fromisoformat(pm["last_seen_at"])
+    contact = worker["last_seen_at"] = (now - timedelta(seconds=1)).isoformat()
+    window, = capacity_rows[worker["actor_id"]]["windows"]
+    window["resets_at"] = (now + timedelta(seconds=seconds_left)).isoformat()
+    writer_path = "/agent/me/pm-harnesses"
+    interrupted_path = "/tasks/30/approvals" if boundary == "approval" else writer_path
+    private = "private service timeout detail"
+    calls = []
+
+    def trace(request):
+        nonlocal now
+        if not request.headers["X-Agent-API-Key"].startswith(SESSION_PREFIX):
+            return respond(request)
+        path = request.url.path.removeprefix("/api")
+        calls.append((request.method, path))
+        if path == interrupted_path and (writer_read is None or calls.count(("GET", writer_path)) == writer_read):
+            now += timedelta(seconds=2)
+            raise httpx.ReadTimeout(private, request=request)
+        return respond(request)
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, credential), 0)
+        with pytest.raises(Pause, match="^retry_read$") as denied:
+            await tick(writer, clock=lambda: now)
+    hold = denied.value
+    assert (hold.task, hold.owner, hold.contact, hold.codes) == (30, "runtime", None, [])
+    assert "retry the interrupted read" in hold.corrective_action
+    if seconds_left == 1:
+        assert hold.role_details.keys() == {"worker"}
+        detail = hold.role_details["worker"]
+        assert (detail["last_contact"], detail["blocker_codes"]) == (contact, [])
+        assert "Refresh the role's quota observations" in detail["corrective_action"]
+    else:
+        assert not hold.role_details
+    assert not hold.routing_summary
+    assert all(value not in str(vars(hold)) for value in (private, credential, writer.session.credential))
+    assert [path for _, path in calls if path in {"/tasks/30", "/tasks/31"}] == ["/tasks/30"] * task_read_count
+    assert calls[-1] == ("GET", interrupted_path)
+    assert ("POST", "/agent/assignments") not in calls and not dispatched
+
+
+@pytest.mark.sqlite
+@pytest.mark.parametrize("boundary, failure, reason, owner_role, expired", [
+    pytest.param(boundary, failure, reason, owner_role, expired,
+                 id=f"{boundary}-{failure}-{'expired' if expired else 'still-valid'}")
+    for boundary, failure, reason, owner_role in [
+        ("selection", 503, "reconcile_server_state", "pm"),
+        ("confirmation", "timeout", "retry_read", "runtime"),
+        ("dispatch", 503, "reconcile_server_state", "pm"),
+        ("dispatch", "invalid_json", "check_server_data", "runtime"),
+    ]
+    for expired in (True, False)
+] + [
+    pytest.param("dispatch", 403, "check_access", "pm", True, id="dispatch-access-stop"),
+    pytest.param("candidate_confirmation", "installation", "check_installation", "operator", True,
+                 id="confirmation-installation-stop"),
+])
+async def test_failed_pre_dispatch_reads_preserve_verified_capacity(
+    db_session, db_session_factory, team_member_factory, task_factory, tmp_path, monkeypatch,
+    boundary, failure, reason, owner_role, expired,
+):
+    team, task, project, iteration = await routed_task_workspace(
+        db_session, db_session_factory, team_member_factory, task_factory, tmp_path, monkeypatch)
+    controller = team.manifest.controller
+    worker, verifier = team.manifest.workers[0], team.manifest.verifiers[0]
+    pm, owner, qa = (team.actors[spec.actor_key] for spec in (controller, worker, verifier))
+    writer_path = "/api/agent/me/pm-harnesses"
+    task_path = f"/api/tasks/{task.id}"
+    failure_path = f"{task_path}/approvals" if boundary == "selection" else writer_path
+    failure_read = {"selection": 1, "confirmation": 3, "candidate_confirmation": 4, "dispatch": 5}[boundary]
+    read = ("GET", failure_path)
+    private = "private service read detail"
+    unverified = "2024-01-02T03:04:05+00:00"
+    service = httpx.ASGITransport(app=app)
+    calls = []
+    deadline = stopped_at = pm_contact = None
+    worker_capacity_reads = 0
+
+    async def serve(request):
+        nonlocal deadline, stopped_at, pm_contact, worker_capacity_reads
+        path = request.url.path
+        call = (request.method, path)
+        calls.append(call)
+        fail = call == read and calls.count(read) == failure_read
+        if fail:
+            assert deadline is not None
+            stopped_at = deadline + timedelta(seconds=1 if expired else -1)
+            if failure == "timeout":
+                raise httpx.ReadTimeout(private, request=request)
+            if failure == "invalid_json":
+                return httpx.Response(200, text=private)
+            if isinstance(failure, int):
+                return httpx.Response(failure, json=dict(detail=private, last_contact=unverified,
+                                                        corrective_action=private))
+        response = await service.handle_async_request(request)
+        if not response.is_success:
+            return response
+        await response.aread()
+        if path == writer_path:
+            status = response.json()
+            installation, = status["installations"]
+            if fail:
+                installation["current"] = False
+                return httpx.Response(200, json=status)
+            if status["active_installation_id"] == installation["id"]:
+                pm_contact = datetime.fromisoformat(installation["last_seen_at"]).isoformat()
+        elif path == f"/api/agent/planning/iterations/{iteration.id}/readiness":
+            plan = response.json()
+            plan.update(checkpoints_done=6, risk_count=0, supplier_quota_issues=[])
+            return httpx.Response(200, json=plan)
+        elif path == "/api/supplier-capacity":
+            forecast = response.json()
+            row, = forecast["agents"]
+            observed = datetime.now(timezone.utc)
+            window = dict(stale=False, remaining="14", reset_pending=False, observed_at=observed.isoformat())
+            if row["actor_id"] == owner.id:
+                worker_capacity_reads += 1
+                if deadline is None:
+                    deadline = observed + timedelta(minutes=2)
+                reset = deadline
+                if boundary == "dispatch" and worker_capacity_reads == 1:
+                    # The final writer read should use the confirmation deadline.
+                    reset += timedelta(seconds=2 if expired else -2)
+                window["resets_at"] = reset.isoformat()
+            row.update(account_id=3, account_kind="subscription", status="available", available_units="14",
+                       windows=[window])
+            return httpx.Response(200, json=forecast)
+        return response
+
+    async with httpx.AsyncClient(base_url="http://localhost:8001", transport=httpx.MockTransport(serve)) as client:
+        await acknowledge_runtimes(client, team, worker, verifier)
+        installation, credential = await attach_installation(
+            client, pm, team.sink.keys[controller.actor_key], controller.default_model_binding_key, tmp_path, "host")
+        writer = await activate(Scope(project.id, iteration.id, pm.id, installation), Connection(client, credential), 0)
+        now = datetime.now(timezone.utc)
+        worker_seen = owner.last_seen_at = now - timedelta(seconds=10)
+        verifier_seen = qa.last_seen_at = now - timedelta(seconds=20)
+        await db_session.commit()
+        calls.clear()
+
+        with pytest.raises(Pause, match=f"^{reason}$") as denied:
+            await tick(writer, clock=lambda: stopped_at or datetime.now(timezone.utc))
+        hold = denied.value
+        assert stopped_at is not None and pm_contact is not None
+        assert (hold.task, hold.owner, hold.contact, hold.codes) == (
+            task.id, owner_role, pm_contact if owner_role == "pm" else None, [],
+        )
+        guidance = {
+            "reconcile_server_state": "HTTP 503",
+            "retry_read": "retry the interrupted read",
+            "check_server_data": "valid JSON",
+            "check_access": "verify the PM session",
+        }.get(reason)
+        if guidance is not None:
+            assert guidance in hold.corrective_action
+        if expired and reason not in ("check_access", "check_installation"):
+            assert hold.role_details.keys() == {"worker"}
+            detail = hold.role_details["worker"]
+            assert (detail["last_contact"], detail["blocker_codes"]) == (worker_seen.isoformat(), [])
+            assert "Refresh the role's quota observations" in detail["corrective_action"]
+        else:
+            assert not hold.role_details
+        assert hold.routing_summary is None
+        assert all(value not in str(vars(hold)) for value in (
+            private, unverified, credential, writer.session.credential, verifier_seen.isoformat(),
+        ))
+        assert calls[-1] == read and calls.count(read) == failure_read
+        assert calls.count(("GET", task_path)) == (1 if boundary in ("selection", "confirmation") else 2)
+        assert worker_capacity_reads == (2 if boundary == "dispatch" else 1)
+        assert ("POST", "/api/agent/assignments") not in calls
+
+        if boundary == "dispatch" and failure == 503 and expired:
+            calls.clear()
+            failure_read = 1
+            with pytest.raises(Pause, match="^reconcile_server_state$") as next_poll:
+                await tick(writer, clock=lambda: stopped_at)
+            assert next_poll.value.task is None and not next_poll.value.role_details
+            assert calls == [read]
+
+
+@pytest.mark.parametrize("limit", ["pm", "worker", "verifier", "preview", "review_preview", "window_age"])
+@pytest.mark.parametrize("seconds_left", [1, 2, 3])
+async def test_dispatch_rechecks_confirmation_capacity_and_preview(limit, seconds_left):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
+    from app.services.supplier_quota_service import STALE_AFTER
+
+    scope, views, capacity_rows, dispatched, respond = workspace()
+    writer_path = "/agent/me/pm-harnesses"
+    preview_path = "/agent/tasks/31/routing-preview"
+    members = {row["role"]: row for row in views["/agent/team-setup/status"]["members"]}
+    now = datetime.fromisoformat(members["pm"]["last_seen_at"])
+    selected_role = "worker" if limit == "window_age" else limit
+    actor_id = members[selected_role]["actor_id"] if selected_role in members else None
+    preview = views[preview_path]
+    purpose = "execution"
+    if limit == "review_preview":
+        purpose = "verification"
+        views["/tasks/31"]["status"] = "resolved"
+        preview["purpose"] = purpose
+        preview["eligible_candidates"][0].update(actor_id=17, profile_id=27, model_binding_id=47)
+    expires = seconds_left == 1 if limit == "window_age" else seconds_left <= 2
+    first_limit = now + timedelta(seconds=3 if expires else 1)
+    confirmation_limit = now + timedelta(seconds=seconds_left)
+    writer_reads = capacity_reads = preview_reads = 0
+    calls = []
+
+    def trace(request):
+        nonlocal now, writer_reads, capacity_reads, preview_reads
+        if not request.headers["X-Agent-API-Key"].startswith(SESSION_PREFIX):
+            return respond(request)
+        path = request.url.path.removeprefix("/api")
+        calls.append((request.method, path))
+        if path == writer_path:
+            writer_reads += 1
+            if writer_reads == 5:
+                now += timedelta(seconds=2)
+        if path == preview_path:
+            preview_reads += 1
+            if actor_id is None:
+                deadline = first_limit if preview_reads == 1 else confirmation_limit
+                return httpx.Response(200, json=dict(preview, expires_at=deadline.isoformat()))
+        if path == "/supplier-capacity" and int(request.url.params["actor_id"]) == actor_id:
+            capacity_reads += 1
+            deadline = first_limit if capacity_reads == 1 else confirmation_limit
+            row = deepcopy(capacity_rows[actor_id])
+            original, = row["windows"]
+            window = (dict(original, observed_at=(deadline - STALE_AFTER).isoformat()) if limit == "window_age"
+                      else dict(original, resets_at=deadline.isoformat()))
+            row["windows"].append(window)
+            return httpx.Response(200, json=dict(agents=[row]))
+        return respond(request)
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, credential), 0)
+        if expires:
+            reason = "refresh_routing_preview" if actor_id is None else "refresh_capacity"
+            with pytest.raises(Pause, match=f"^{reason}$") as denied:
+                await tick(writer, clock=lambda: now)
+            hold = denied.value
+            assert hold.task == 31
+            if actor_id is None:
+                assert (hold.owner, hold.contact) == ("pm", None)
+                assert "refresh the routing preview" in hold.corrective_action
+            else:
+                assert (hold.owner, hold.contact) == (selected_role, members[selected_role]["last_seen_at"])
+                assert "Refresh the role's quota observations" in hold.corrective_action
+            assert all(value not in str(vars(hold)) for value in (credential, writer.session.credential))
+            assert calls[-1] == ("GET", writer_path)
+            assert ("POST", "/agent/assignments") not in calls and not dispatched
+        else:
+            receipt = await tick(writer, clock=lambda: now)
+            assert (receipt["action"], receipt["purpose"]) == ("assigned", purpose)
+            assert calls.count(("POST", "/agent/assignments")) == 1 and len(dispatched) == 1
+    assert writer_reads == (5 if expires else 6)
+    assert preview_reads == 2
+    assert capacity_reads == (0 if actor_id is None else 2)
+
+
+@pytest.mark.parametrize("phase", ["activation", "poll"])
+@pytest.mark.parametrize("status, principal_id, handoff", [
+    pytest.param(200, 719_438_621_905, True, id="membership"),
+    pytest.param(200, "719438621905", False, id="string-id"),
+    pytest.param(200, True, False, id="bool-id"),
+    pytest.param(200, 0, False, id="zero-id"),
+    pytest.param(200, -1, False, id="negative-id"),
+    pytest.param(401, 719_438_621_905, False, id="unauthenticated"),
+    pytest.param(403, 719_438_621_905, False, id="forbidden"),
+])
+def test_pm_access_guidance_at_activation_and_during_poll(
+    phase, status, principal_id, handoff, tmp_path, monkeypatch, capsys,
+):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    tasks = views[f"/iterations/{scope.iteration}/tasks"]
+    task, = tasks
+    if phase == "poll":
+        tasks.clear()
     writer_path = "/agent/me/pm-harnesses"
     caps_path = "/agent/capabilities"
     installation, = views[writer_path]["installations"]
     pm = views["/agent/team-setup/status"]["members"][0]
     first_seen = datetime.fromisoformat(pm["last_seen_at"]) - timedelta(seconds=30)
-    pm["last_seen_at"] = first_seen.isoformat()
+    installation["last_seen_at"] = first_seen.isoformat()
     contact = (first_seen + timedelta(seconds=1)).isoformat()
     unverified = (first_seen + timedelta(seconds=2)).isoformat()
-    detail, next_step, principal_id = "private membership notice", "private server guidance", 719_438_621_905
+    detail, next_step = "private membership notice", "private server guidance"
     notice = dict(code="no_project_membership", message=detail, principal_id=principal_id,
                   next_step=dict(kind="ask_for_project_role", authority="project_grant", message=next_step))
     credential = INSTALLATION_PREFIX + "c" * 64
@@ -2776,9 +4922,10 @@ def test_pm_access_guidance_at_activation_and_during_poll(phase, status, tmp_pat
 
     async def next_poll(_):
         nonlocal second_poll
-        assert second_poll is None, "A membership denial must stop the host immediately"
+        assert phase == "poll" and second_poll is None, "An access denial must stop the host immediately"
         second_poll = len(calls)
         installation["last_seen_at"] = contact
+        tasks.append(task)
 
     args = coordinator_args(tmp_path, monkeypatch, scope, credential)
     client_class = httpx.AsyncClient
@@ -2791,25 +4938,29 @@ def test_pm_access_guidance_at_activation_and_during_poll(phase, status, tmp_pat
     hold = results[-1]
     assert (hold["action"], hold["reason"]) == ("hold", "check_access")
     assert "role_details" not in hold
-    hidden = (detail, next_step, str(principal_id), notice["code"], credential, SESSION_PREFIX,
-              pm["last_seen_at"], unverified)
+    hidden = [detail, next_step, notice["code"], credential, SESSION_PREFIX, first_seen.isoformat(), unverified]
+    if handoff:
+        assert f"Give the PM or workspace owner the principal ID {principal_id}." in hold["corrective_action"]
+    else:
+        assert "principal ID" not in hold["corrective_action"]
+        hidden.append("719438621905")
     assert all(value not in output.out + output.err for value in hidden)
+    assert ("POST", "/agent/assignments") not in calls and not dispatched
     if phase == "activation":
         assert len(results) == 1 and second_poll is None
         assert hold["owner"] == "operator" and hold.get("last_contact") is None
         expected_guidance = "project membership" if status == 200 else "PM credential, project access"
         assert expected_guidance in hold["corrective_action"]
-        assert calls == [("GET", caps_path)] and not dispatched
+        assert calls == [("GET", caps_path)]
         return
 
     first, _ = results
-    assert (first["action"], first["task"]) == ("assigned", task["id"])
+    assert first["action"] == "waiting"
     assert (hold["owner"], hold["task"]) == ("pm", None)
     assert (hold["last_contact"], hold["blocker_codes"]) == (contact, [])
-    assert "project membership" in hold["corrective_action"]
+    expected_guidance = "project membership" if status == 200 else "PM session, planning permission and project access"
+    assert expected_guidance in hold["corrective_action"]
     assert second_poll is not None and calls[second_poll:] == [("GET", writer_path), ("GET", caps_path)]
-    assert calls.count(("POST", "/agent/assignments")) == 1
-    assert [command["task_id"] for command in dispatched] == [task["id"]]
 
 
 @pytest.mark.parametrize("status", [401, 403])
@@ -3001,13 +5152,20 @@ async def test_pm_access_denial_uses_only_unambiguous_team_contact(status, pm_ch
     assert not dispatched
 
 
-@pytest.mark.parametrize("feature, recovered_topology", [
-    pytest.param("reviewer-feasibility-v1", False, id="reviewer-feasibility"),
-    pytest.param("model-aware-routing-v1", False, id="model-aware-routing"),
-    pytest.param("model-aware-routing-v1", True, id="recovered-topology"),
+@pytest.mark.parametrize("feature, topology_read, reason, guidance", [
+    pytest.param("actor-task-assignments", None, "check_routing_contract", None, id="actor-task-assignments"),
+    pytest.param("reviewer-feasibility-v1", None, "check_routing_contract", None, id="reviewer-feasibility"),
+    pytest.param("model-aware-routing-v1", None, "check_routing_contract", None, id="model-aware-routing"),
+    pytest.param("model-aware-routing-v1", "ready", "check_routing_contract", None, id="recovered-topology"),
+    pytest.param("model-aware-routing-v1", 503, "reconcile_server_state", "HTTP 503", id="topology-unavailable"),
+    pytest.param("model-aware-routing-v1", "timeout", "retry_read", "service connectivity", id="topology-timeout"),
+    pytest.param("model-aware-routing-v1", "invalid_json", "check_server_data", "valid JSON", id="topology-invalid-json"),
+    pytest.param("model-aware-routing-v1", "non_object", "check_server_data", "valid JSON object", id="topology-non-object"),
+    pytest.param("model-aware-routing-v1", 401, "check_access", "PM session", id="topology-unauthenticated"),
+    pytest.param("model-aware-routing-v1", 403, "check_access", "project access", id="topology-forbidden"),
 ])
 async def test_missing_routing_capability_holds_cold_and_repeated_polls(
-    feature, recovered_topology, tmp_path, monkeypatch, capsys,
+    feature, topology_read, reason, guidance, tmp_path, monkeypatch, capsys,
 ):
     from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
 
@@ -3024,7 +5182,7 @@ async def test_missing_routing_capability_holds_cold_and_repeated_polls(
     unverified = (seen + timedelta(seconds=1)).isoformat()
     installation["last_seen_at"] = writer_contact
     installations.append(dict(installation, id="2" * 32, last_seen_at=unverified))
-    expected_contact = pm["last_seen_at"] if recovered_topology else writer_contact
+    expected_contact = pm["last_seen_at"] if topology_read == "ready" else writer_contact
     caps = views[caps_path]
     caps["features"].remove(feature)
     private = "private routing contract detail"
@@ -3032,7 +5190,7 @@ async def test_missing_routing_capability_holds_cold_and_repeated_polls(
     caps["actor"]["last_seen_at"] = unverified
     routing = caps["model_aware_routing"]
     routing["blocker_codes"].append(private)
-    if recovered_topology:
+    if topology_read is not None:
         routing["effective_mode"] = "off"
         routing["blocker_codes"].append("model_aware_routing_topology_not_ready")
     credential = INSTALLATION_PREFIX + "c" * 64
@@ -3040,7 +5198,17 @@ async def test_missing_routing_capability_holds_cold_and_repeated_polls(
     second_poll = None
 
     def trace(request):
-        calls.append((request.method, request.url.path.removeprefix("/api")))
+        path = request.url.path.removeprefix("/api")
+        calls.append((request.method, path))
+        if path == team_path:
+            if topology_read == "timeout":
+                raise httpx.ReadTimeout(private, request=request)
+            if topology_read == "invalid_json":
+                return httpx.Response(200, content=private.encode())
+            if topology_read == "non_object":
+                return httpx.Response(200, json=[private, unverified])
+            if isinstance(topology_read, int):
+                return httpx.Response(topology_read, json=dict(last_contact=unverified, detail=private))
         return respond(request)
 
     async def next_poll(_):
@@ -3058,29 +5226,39 @@ async def test_missing_routing_capability_holds_cold_and_repeated_polls(
 
     assert await host(args) == 2
     output = capsys.readouterr()
-    first, repeated = map(json.loads, output.out.splitlines())
-    for hold in (first, repeated):
+    holds = [json.loads(line) for line in output.out.splitlines()]
+    terminal = reason == "check_access"
+    assert len(holds) == (1 if terminal else 2)
+    owner = {"check_access": "pm", "reconcile_server_state": "pm", "check_routing_contract": "operator"}.get(reason, "runtime")
+    for hold in holds:
         assert (hold["action"], hold["reason"], hold["owner"], hold["task"]) == (
-            "hold", "check_routing_contract", "operator", None,
+            "hold", reason, owner, None,
         )
         assert (hold["last_contact"], hold["blocker_codes"]) == (expected_contact, [])
-        assert f"restore the server's {feature} capability" in hold["corrective_action"]
+        diagnostic = hold if guidance is None else hold["routing_summary"]
+        assert (diagnostic["reason"], diagnostic["owner"], diagnostic["last_contact"], diagnostic["blocker_codes"]) == (
+            "check_routing_contract", "operator", expected_contact, [],
+        )
+        assert f"restore the server's {feature} capability" in diagnostic["corrective_action"]
+        if guidance is not None:
+            assert guidance in hold["corrective_action"]
         assert "role_details" not in hold
     hidden = (private, credential, SESSION_PREFIX, unverified, older, "model_aware_routing_topology_not_ready")
     assert all(value not in output.out + output.err for value in hidden)
     reads = [("GET", writer_path), ("GET", caps_path)]
-    if recovered_topology:
+    if topology_read is not None:
         reads.append(("GET", team_path))
-    assert second_poll is not None
+    assert (second_poll is None) == terminal
     assert calls[:second_poll] == [
         ("GET", caps_path), ("GET", f"/iterations/{scope.iteration}"), ("GET", writer_path),
         ("POST", f"{writer_path}/{scope.installation}/activate"), *reads,
     ]
-    assert calls[second_poll:] == reads
+    if not terminal:
+        assert calls[second_poll:] == reads
     assert not dispatched
 
 
-@pytest.mark.parametrize("feature", ["reviewer-feasibility-v1", "model-aware-routing-v1"])
+@pytest.mark.parametrize("feature", ["actor-task-assignments", "reviewer-feasibility-v1", "model-aware-routing-v1"])
 @pytest.mark.parametrize("actor_changes", [
     pytest.param({"id": 18}, id="other-pm"),
     pytest.param({"role": "worker"}, id="wrong-role"),
@@ -3107,13 +5285,311 @@ async def test_select_does_not_attribute_missing_capability_to_incompatible_pm(f
     assert not dispatched
 
 
+@pytest.mark.parametrize("features", [
+    pytest.param(["reviewer-feasibility-v1", "model-aware-routing-v1"], id="withdrawn"),
+    pytest.param("actor-task-assignments reviewer-feasibility-v1 model-aware-routing-v1", id="string"),
+    pytest.param(["actor-task-assignments", "reviewer-feasibility-v1", "model-aware-routing-v1", None], id="mixed-list"),
+])
+async def test_assignment_capability_hold_at_confirmation_can_recover(features, tmp_path, monkeypatch, capsys):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    writer_path = "/agent/me/pm-harnesses"
+    caps_path = "/agent/capabilities"
+    installation, = views[writer_path]["installations"]
+    pm, *_ = views["/agent/team-setup/status"]["members"]
+    installation["last_seen_at"] = pm["last_seen_at"]
+    calls = []
+
+    def trace(request):
+        call = (request.method, request.url.path.removeprefix("/api"))
+        calls.append(call)
+        if call == ("GET", caps_path) and calls.count(call) == 3:
+            return httpx.Response(200, json=dict(views[caps_path], features=features))
+        return respond(request)
+
+    async def next_poll(_):
+        assert not args.once
+        assert calls.count(("GET", "/tasks/31")) == 1
+        assert calls[-2:] == [("GET", writer_path), ("GET", caps_path)]
+        assert ("POST", "/agent/assignments") not in calls and not dispatched
+        args.once = True
+
+    args = coordinator_args(tmp_path, monkeypatch, scope, INSTALLATION_PREFIX + "c" * 64)
+    client_class = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: client_class(transport=httpx.MockTransport(trace), **kw))
+    monkeypatch.setattr(asyncio, "sleep", next_poll)
+
+    assert await host(args) == 0
+    hold, assigned = map(json.loads, capsys.readouterr().out.splitlines())
+    assert (hold["action"], hold["reason"], hold["owner"], hold["task"]) == (
+        "hold", "check_routing_contract", "operator", None,
+    )
+    assert (hold["last_contact"], hold["blocker_codes"]) == (installation["last_seen_at"], [])
+    assert "restore the server's actor-task-assignments capability" in hold["corrective_action"]
+    assert (assigned["action"], assigned["task"]) == ("assigned", 31)
+    assert calls.count(("POST", "/agent/assignments")) == len(dispatched) == 1
+
+
+@pytest.mark.parametrize("stage,occurrence", [("activation", 1), ("selection", 2), ("confirmation", 3)])
+@pytest.mark.parametrize("issue,reason,guidance", [
+    ("contract", "check_routing_contract", "workchord-agent/v1"),
+    ("malformed_scopes", "check_routing_contract", "authenticated PM actor's scopes"),
+    ("inconsistent_scopes", "check_routing_contract", "authenticated PM actor's scopes"),
+    ("planning:read", "check_access", "planning:read"),
+    ("assignments:write", "check_access", "assignments:write"),
+])
+async def test_pm_capabilities_stop_before_protected_operations(stage, occurrence, issue, reason, guidance):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    writer_path = "/agent/me/pm-harnesses"
+    contact = views["/agent/team-setup/status"]["members"][0]["last_seen_at"]
+    views[writer_path]["installations"][0]["last_seen_at"] = contact
+    private = "private capability detail"
+    caps = dict(deepcopy(views[_CAPABILITIES]), detail=private)
+    caps["actor"]["last_seen_at"] = "2024-02-01T00:00:00+00:00"
+    if issue == "contract":
+        caps["api_contract"] = "workchord-agent/v0"
+    elif issue == "malformed_scopes":
+        caps["scopes"] = [*caps["scopes"], {"detail": private}]
+    else:
+        caps["actor"]["scopes"].remove("assignments:write" if issue == "inconsistent_scopes" else issue)
+        if issue != "inconsistent_scopes":
+            caps["scopes"].remove(issue)
+
+    calls = []
+
+    def trace(request):
+        call = (request.method, request.url.path.removeprefix("/api"))
+        calls.append(call)
+        if call == ("GET", _CAPABILITIES) and calls.count(call) == occurrence:
+            return httpx.Response(200, json=caps)
+        return respond(request)
+
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        connection = Connection(http, INSTALLATION_PREFIX + "c" * 64)
+        if stage == "activation":
+            with pytest.raises(Pause, match=f"^{reason}$") as denied:
+                await activate(scope, connection, 0)
+            assert calls == [("GET", _CAPABILITIES)]
+        else:
+            writer = await activate(scope, connection, 0)
+            with pytest.raises(Pause, match=f"^{reason}$") as denied:
+                await tick(writer)
+            completed_passes = int(stage == "confirmation")
+            assert calls.count(("GET", "/agent/tasks/31/reviewer-feasibility")) == completed_passes
+            assert calls.count(("POST", "/agent/tasks/31/routing-preview")) == completed_passes
+            assert calls[-2:] == [("GET", writer_path), ("GET", _CAPABILITIES)]
+        hold = denied.value
+        assert hold.contact == (None if stage == "activation" else contact)
+        assert guidance in hold.corrective_action
+        assert all(value not in str(vars(hold)) for value in (
+            private, "workchord-agent/v0", caps["actor"]["last_seen_at"],
+        ))
+        assert ("POST", "/agent/assignments") not in calls and not dispatched
+        assert "planning:read" in views["/agent/actors"][0]["scopes"]
+        assert "assignments:write" in views["/agent/actors"][0]["scopes"]
+
+        if stage == "activation":
+            writer = await activate(scope, connection, 0)
+        assert (await tick(writer))["action"] == "assigned"
+    assert len(dispatched) == 1
+
+
+@pytest.mark.parametrize("stage,occurrence", [("selection", 2), ("confirmation", 3)])
+@pytest.mark.parametrize("section,changes,guidance", [
+    pytest.param(None, {"api_contract": "workchord-agent/v0"}, "workchord-agent/v1", id="api-contract"),
+    pytest.param(None, {"scopes": None}, "authenticated PM actor's scopes", id="malformed-scopes"),
+    pytest.param(None, {"access_notice": {"code": "other_notice", "principal_id": 719_438_621_905}},
+                 "active PM identity", id="unrelated-notice"),
+    pytest.param("actor", {"enabled": False}, "active PM identity", id="disabled-pm"),
+    pytest.param("actor", {"role": "worker"}, "active PM identity", id="wrong-role"),
+    pytest.param("actor", {"id": 18}, "active PM identity", id="different-pm"),
+    pytest.param("actor", {"lifecycle_state": "disabled"}, "active PM identity", id="inactive-pm"),
+])
+async def test_incompatible_pm_capabilities_stop_host(
+    stage, occurrence, section, changes, guidance, tmp_path, monkeypatch, capsys,
+):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    writer_path = "/agent/me/pm-harnesses"
+    installation, = views[writer_path]["installations"]
+    pm, *_ = views["/agent/team-setup/status"]["members"]
+    contact = installation["last_seen_at"] = pm["last_seen_at"]
+    pm["last_seen_at"] = (datetime.fromisoformat(contact) - timedelta(seconds=1)).isoformat()
+    unverified = "2025-01-02T03:04:05+00:00"
+    private = "private PM capability detail"
+    caps = dict(deepcopy(views[_CAPABILITIES]), detail=private, last_contact=unverified)
+    caps["actor"]["last_seen_at"] = unverified
+    (caps[section] if section else caps).update(changes)
+    calls = []
+
+    def trace(request):
+        call = (request.method, request.url.path.removeprefix("/api"))
+        calls.append(call)
+        if call == ("GET", _CAPABILITIES) and calls.count(call) == occurrence:
+            return httpx.Response(200, json=caps)
+        return respond(request)
+
+    async def unexpected_poll(_):
+        pytest.fail("An incompatible PM capability response must stop the host")
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    args = coordinator_args(tmp_path, monkeypatch, scope, credential)
+    client_class = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: client_class(transport=httpx.MockTransport(trace), **kw))
+    monkeypatch.setattr(asyncio, "sleep", unexpected_poll)
+
+    assert await host(args) == 2
+    output = capsys.readouterr()
+    hold = json.loads(output.out)
+    assert (hold["action"], hold["reason"], hold["owner"], hold["task"]) == (
+        "hold", "check_routing_contract", "operator", None,
+    )
+    verified_pm_contact = contact if section is None and "access_notice" not in changes else None
+    assert (hold["last_contact"], hold["blocker_codes"]) == (verified_pm_contact, [])
+    assert guidance in hold["corrective_action"] and "role_details" not in hold
+    hidden = [private, unverified, credential, SESSION_PREFIX, "workchord-agent/v0", pm["last_seen_at"],
+              "other_notice", "719438621905"]
+    if verified_pm_contact is None:
+        hidden.append(contact)
+    assert all(value not in output.out + output.err for value in hidden)
+    assert calls.count(("GET", _CAPABILITIES)) == occurrence
+    assert calls[-2:] == [("GET", writer_path), ("GET", _CAPABILITIES)]
+    assert calls.count(("GET", "/agent/tasks/31/reviewer-feasibility")) == int(stage == "confirmation")
+    assert calls.count(("POST", "/agent/tasks/31/routing-preview")) == int(stage == "confirmation")
+    assert ("POST", "/agent/assignments") not in calls and not dispatched
+
+
+@pytest.mark.parametrize("stage,occurrence", [("activation", 1), ("selection", 2), ("confirmation", 3)])
+@pytest.mark.parametrize("failure,reason,guidance", [
+    (503, "reconcile_server_state", "HTTP 503"),
+    ("timeout", "retry_read", "connectivity"),
+    ("invalid_json", "check_server_data", "valid JSON"),
+    ("non_object_json", "check_server_data", "valid JSON object"),
+])
+def test_unreadable_pm_capabilities_stop_host(stage, occurrence, failure, reason, guidance, tmp_path, monkeypatch, capsys):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    writer_path = "/agent/me/pm-harnesses"
+    installations = views[writer_path]["installations"]
+    installation, = installations
+    pm, *_ = views["/agent/team-setup/status"]["members"]
+    contact = installation["last_seen_at"] = pm["last_seen_at"]
+    pm["last_seen_at"] = (datetime.fromisoformat(contact) - timedelta(seconds=1)).isoformat()
+    unverified = "2025-01-02T03:04:05+00:00"
+    installations.append(dict(installation, id="2" * 32, last_seen_at=unverified))
+    private = "private capability read detail"
+    calls = []
+
+    def trace(request):
+        call = (request.method, request.url.path.removeprefix("/api"))
+        calls.append(call)
+        if call == ("GET", _CAPABILITIES) and calls.count(call) == occurrence:
+            if failure == "timeout":
+                raise httpx.ReadTimeout(private, request=request)
+            if failure == "invalid_json":
+                return httpx.Response(200, text=private)
+            if failure == "non_object_json":
+                return httpx.Response(200, json=[dict(detail=private, last_contact=unverified)])
+            return httpx.Response(failure, json=dict(detail=private, last_contact=unverified, corrective_action=private))
+        return respond(request)
+
+    async def unexpected_poll(_):
+        pytest.fail("An unreadable capability response must stop the host")
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    args = coordinator_args(tmp_path, monkeypatch, scope, credential)
+    client_class = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: client_class(transport=httpx.MockTransport(trace), **kw))
+    monkeypatch.setattr(asyncio, "sleep", unexpected_poll)
+
+    assert coordinate(args) == 2
+    output = capsys.readouterr()
+    hold = json.loads(output.out)
+    assert (hold["action"], hold["reason"], hold["owner"]) == ("hold", reason, "operator")
+    assert hold.get("last_contact") == (None if stage == "activation" else contact)
+    assert "PM capability read" in hold["corrective_action"] and guidance in hold["corrective_action"]
+    assert all(value not in output.out + output.err for value in (private, unverified, credential, SESSION_PREFIX))
+    last_reads = [("GET", _CAPABILITIES)]
+    if stage != "activation":
+        last_reads.insert(0, ("GET", writer_path))
+    assert calls[-len(last_reads):] == last_reads
+    assert calls.count(("GET", "/agent/tasks/31/reviewer-feasibility")) == int(stage == "confirmation")
+    assert ("POST", "/agent/assignments") not in calls and not dispatched
+
+
+async def test_activation_requires_the_pm_harness_write_scope():
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, _, respond = workspace()
+    caps = views[_CAPABILITIES]
+    caps["actor"]["scopes"].remove("planning:write")
+    caps["scopes"].remove("planning:write")
+    calls = []
+
+    def trace(request):
+        calls.append((request.method, request.url.path))
+        return respond(request)
+
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        with pytest.raises(Pause, match="^check_access$") as denied:
+            await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+    assert "planning:write" in denied.value.corrective_action
+    assert calls == [("GET", f"/api{_CAPABILITIES}")]
+
+
+@pytest.mark.parametrize("role,read_scope", [
+    ("worker", "assignments:read"), ("worker", "tasks:read"),
+    ("verifier", "verification:read"), ("verifier", "assignments:read"), ("verifier", "tasks:read"),
+])
+async def test_selected_role_requires_a_supported_queue_or_context_read_scope(role_queue, role, read_scope):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    actor = next(a for a in views["/agent/actors"] if a["role"] == role)
+    member = next(m for m in views["/agent/team-setup/status"]["members"] if m["role"] == role)
+    actor["scopes"] = [permission for permission in actor["scopes"] if not permission.endswith(":read")]
+    calls = []
+
+    def trace(request):
+        calls.append((request.method, request.url.path))
+        return respond(request)
+
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        with pytest.raises(Pause, match="^actor_scope_mismatch$") as denied:
+            await tick(writer)
+        assert (denied.value.task, denied.value.owner, denied.value.contact) == (31, role, member["last_seen_at"])
+        assert read_scope in denied.value.corrective_action
+        assert ("POST", "/api/agent/assignments") not in calls and not dispatched
+        actor["scopes"].append(read_scope)
+        assert (await tick(writer))["action"] == "assigned"
+    assert len(dispatched) == 1
+
+    runtime, handle, caps, _ = role_queue(role)
+    caps["actor"]["scopes"] = actor["scopes"].copy()
+    caps["scopes"] = actor["scopes"].copy()
+    async with runtime.connection.client:
+        operation = "begin" if role == "worker" else "review"
+        result = await run_queue_operation(runtime, handle, operation)
+        assert result is not None
+        if role == "verifier":
+            assert await run_queue_operation(runtime, result, "verdict")
+
+
 @pytest.mark.parametrize("duplicate_pm", [False, True])
 async def test_select_captures_pm_contact_from_team_when_routing_is_unready(duplicate_pm):
     from app.cli.iteration_coordinator import _PollEvidence, select as select_candidate
     from app.services.pm_harness_service import INSTALLATION_PREFIX
 
     scope, views, _, dispatched, respond = workspace()
-    views["/agent/capabilities"]["model_aware_routing"].update(
+    caps = views[_CAPABILITIES]
+    caps["features"].remove("model-aware-routing-v1")
+    caps["model_aware_routing"].update(
         effective_mode="off", blocker_codes=["model_aware_routing_topology_not_ready"],
     )
     members = views["/agent/team-setup/status"]["members"]
@@ -3127,7 +5603,7 @@ async def test_select_captures_pm_contact_from_team_when_routing_is_unready(dupl
         with pytest.raises(Pause, match="^check_routing_contract$") as denied:
             await select_candidate(writer, lambda: datetime.now(timezone.utc), evidence)
     assert denied.value.contact == evidence.pm_contact == expected_contact
-    assert "restore effective shadow mode" in denied.value.corrective_action
+    assert "restore the server's model-aware-routing-v1" in denied.value.corrective_action
     assert evidence.task is None
     assert not dispatched
 
@@ -3767,6 +6243,11 @@ async def test_missing_verifier_profile_read_preserves_global_stops(
         )
         assert receipt["last_contact"] is None and receipt["blocker_codes"] == []
         assert action in receipt["corrective_action"]
+        if failure == "timeout" and routing_warning:
+            assert receipt["role_details"].keys() == {"verifier"}
+            detail = receipt["role_details"]["verifier"]
+            assert detail["last_contact"] is None and detail["blocker_codes"] == ["reviewer_profile_lacks_model"]
+            assert "active registered actor" in detail["corrective_action"]
         assert task_reads == task_paths[:2]
         assert write_paths == [f"/api/agent/me/pm-harnesses/{scope.installation}/activate"]
         assert not dispatched
@@ -3801,6 +6282,870 @@ async def test_missing_team_status_uses_matching_roster_contact(seen, expected_c
     assert denied.value.owner == "verifier"
     assert denied.value.contact == expected_contact
     assert not dispatched
+
+
+@pytest.mark.parametrize("role, permission, code, field, severity", [
+    ("worker", "work:execute", "assignee_models_unknown", "assignee", "warning"),
+    ("verifier", "verification:write", "reviewer_has_no_verifier", "reviewer", "conflict"),
+])
+@pytest.mark.parametrize("cause, reason", [
+    ("routing", "check_routing_eligibility"),
+    ("scope", "check_role_access"),
+    ("stale_team", "reconnect_runtime"),
+])
+async def test_selected_role_hold_reports_advancing_roster_contact(
+    role, permission, code, field, severity, cause, reason, tmp_path, monkeypatch, capsys,
+):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    task = views["/tasks/31"]
+    pm, *members = views["/agent/team-setup/status"]["members"]
+    row = next(member for member in members if member["role"] == role)
+    actor = next(actor for actor in views["/agent/actors"] if actor["role"] == role)
+    latest = datetime.fromisoformat(pm["last_seen_at"]) - timedelta(seconds=1)
+    team_contact = latest - timedelta(seconds=scope.freshness + 1 if cause == "stale_team" else 1)
+    row["last_seen_at"] = team_contact.isoformat()
+    private = "private service detail"
+    other_contact = (latest + timedelta(milliseconds=500)).isoformat()
+    for other in views["/agent/actors"]:
+        if other is not actor:
+            other["last_seen_at"] = other_contact
+    if cause == "routing":
+        task["routing_check"].update(consistent=severity == "warning", issues=[
+            dict(code=code, field=field, severity=severity, message=private),
+            dict(code=private, field=field, severity=severity),
+        ])
+    elif cause == "scope":
+        actor["scopes"].remove(permission)
+        actor["scopes"].append(private)
+
+    reads, writes = [], []
+
+    def trace(request):
+        path = request.url.path.removeprefix("/api")
+        if request.method != "GET":
+            writes.append(path)
+        if path in {"/agent/team-setup/status", "/agent/actors", "/supplier-capacity"}:
+            reads.append(path)
+        if path == "/agent/actors":
+            assert request.url.params["include_disabled"] == "true"
+            assert request.headers["X-Agent-API-Key"].startswith(SESSION_PREFIX)
+            actor.update(last_seen_at=latest.isoformat(), detail=private)
+        return respond(request)
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    args = coordinator_args(tmp_path, monkeypatch, scope, credential)
+    args.once = True
+    client_class = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: client_class(transport=httpx.MockTransport(trace), **kw))
+
+    assert await host(args) == 2
+    output = capsys.readouterr()
+    hold = json.loads(output.out)
+    assert (hold["action"], hold["task"], hold["owner"], hold["reason"]) == ("hold", task["id"], role, reason)
+    assert (hold["last_contact"], hold["blocker_codes"]) == (latest.isoformat(), [code] if cause == "routing" else [])
+    assert hold["corrective_action"]
+    assert all(value not in output.out + output.err for value in (
+        private, credential, SESSION_PREFIX, other_contact, team_contact.isoformat(),
+    ))
+    assert reads == ["/agent/team-setup/status", "/agent/actors"]
+    assert writes == [f"/agent/me/pm-harnesses/{scope.installation}/activate"]
+    assert not dispatched
+
+
+@pytest.mark.parametrize("role, code, field, severity", [
+    ("worker", "assignee_models_unknown", "assignee", "warning"),
+    ("verifier", "reviewer_has_no_verifier", "reviewer", "conflict"),
+])
+@pytest.mark.parametrize("later", [
+    "same_actor", "older_contact", "different_actor", "ambiguous_first", "ambiguous_later", "eligible",
+])
+async def test_retained_routing_hold_refreshes_matching_roster_contact(
+    role, code, field, severity, later, tmp_path, monkeypatch, capsys,
+):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    first = add_earlier_leaf(views, 30)
+    second = views["/tasks/31"]
+    pm, *members = views["/agent/team-setup/status"]["members"]
+    row = next(member for member in members if member["role"] == role)
+    seen = datetime.fromisoformat(pm["last_seen_at"]) - timedelta(seconds=5)
+    team_contact, first_contact, later_contact = [(seen + timedelta(seconds=i)).isoformat() for i in range(3)]
+    if later == "older_contact":
+        first_contact, later_contact = later_contact, first_contact
+    row["last_seen_at"] = team_contact
+    private = "private service detail"
+    held_tasks = (first,) if later == "eligible" else (first, second)
+    for task in held_tasks:
+        task["routing_check"].update(consistent=severity == "warning", issues=[
+            dict(code=code, field=field, severity=severity, message=private),
+            dict(code=private, field=field, severity=severity),
+        ])
+    if later == "ambiguous_first":
+        second_field = "first_rung" if role == "worker" else "reviewer"
+        second["routing_check"].update(consistent=True, issues=[
+            dict(code="catalog_entry_unavailable", field=second_field, severity="warning"),
+        ])
+
+    first_path, second_path = f"/tasks/{first['id']}", f"/tasks/{second['id']}"
+    task_reads, observations, assignment_attempts = [], [], []
+
+    def trace(request):
+        path = request.url.path.removeprefix("/api")
+        if path in {first_path, second_path}:
+            task_reads.append(path)
+        if path == "/agent/assignments":
+            assignment_attempts.append(request.method)
+        if path == "/agent/actors":
+            assert request.url.params["include_disabled"] == "true"
+            assert request.headers["X-Agent-API-Key"].startswith(SESSION_PREFIX)
+            contact = first_contact if task_reads[-1] == first_path else later_contact
+            observations.append(contact)
+            actors = deepcopy(views[path])
+            actor = next(actor for actor in actors if actor["role"] == role)
+            actor.update(last_seen_at=contact, detail=private)
+            if contact == later_contact and later == "different_actor":
+                actor["id"] = 18
+            if (contact == first_contact and later == "ambiguous_first"
+                    or contact == later_contact and later == "ambiguous_later"):
+                actors.append(dict(actor, id=18))
+            return httpx.Response(200, json=actors)
+        return respond(request)
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    args = coordinator_args(tmp_path, monkeypatch, scope, credential)
+    args.once = True
+    client_class = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: client_class(transport=httpx.MockTransport(trace), **kw))
+
+    eligible = later == "eligible"
+    assert await host(args) == (0 if eligible else 2)
+    output = capsys.readouterr()
+    result = json.loads(output.out)
+    hidden = [private, credential, SESSION_PREFIX, team_contact, first_contact, later_contact]
+    if eligible:
+        assert (result["action"], result["task"]) == ("assigned", second["id"])
+        assert assignment_attempts == ["POST"]
+        assert [command["task_id"] for command in dispatched] == [second["id"]]
+        assert observations == [first_contact, later_contact] * 2
+    else:
+        expected = {"same_actor": later_contact, "ambiguous_first": None}.get(later, first_contact)
+        assert (result["action"], result["task"], result["owner"], result["reason"]) == (
+            "hold", first["id"], role, "check_routing_eligibility",
+        )
+        assert (result["last_contact"], result["blocker_codes"]) == (expected, [code])
+        assert result["corrective_action"]
+        assert not assignment_attempts and not dispatched
+        assert observations == [first_contact, later_contact]
+        if expected is not None:
+            hidden.remove(expected)
+    assert all(value not in output.out + output.err for value in hidden)
+
+
+@pytest.mark.parametrize("later_identity", ["matched", "profile_changed", "disabled", "duplicate"])
+async def test_joint_poll_evidence_breaks_ties_only_for_the_verified_profile(later_identity):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    earlier, middle = (add_earlier_leaf(views, tid) for tid in (29, 30))
+    later = views["/tasks/31"]
+    worker_code, verifier_code = "first_rung_not_assignee_model", "reviewer_has_no_verifier"
+    for task, field, code in ((earlier, "first_rung", worker_code), (middle, "reviewer", verifier_code),
+                              (later, "reviewer", "catalog_entry_unavailable")):
+        task["brief"]["routing"][field]["catalog_key"] = "other-model"
+        severity = "conflict" if code == worker_code else "warning"
+        task["routing_check"].update(consistent=severity == "warning", issues=[dict(code=code, field=field, severity=severity)])
+    pm, worker, verifier = views["/agent/team-setup/status"]["members"]
+    now = datetime.fromisoformat(pm["last_seen_at"])
+    latest = (now - timedelta(seconds=2)).isoformat()
+    worker["last_seen_at"] = None
+    tasks, attempts = [], []
+
+    def trace(request):
+        path = request.url.path.removeprefix("/api")
+        if path in {"/tasks/29", "/tasks/30", "/tasks/31"}:
+            tasks.append(path)
+        if path == "/agent/assignments":
+            attempts.append(request.method)
+        if path == "/agent/actors" and tasks[-1] == "/tasks/31":
+            actors = deepcopy(views[path])
+            actor = next(row for row in actors if row["role"] == "worker")
+            actor["last_seen_at"] = latest
+            if later_identity == "profile_changed":
+                actor["profile_id"] = 28
+            elif later_identity == "disabled":
+                actor["enabled"] = False
+            elif later_identity == "duplicate":
+                actors.append(dict(actor, id=18))
+            return httpx.Response(200, json=actors)
+        return respond(request)
+
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        with pytest.raises(Pause) as denied:
+            await tick(writer, clock=lambda: now)
+    hold = denied.value
+    expected = ((29, "worker", latest, [worker_code]) if later_identity == "matched"
+                else (30, "verifier", verifier["last_seen_at"], [verifier_code]))
+    assert (hold.task, hold.owner, hold.contact, hold.codes) == expected
+    assert tasks == ["/tasks/29", "/tasks/30", "/tasks/31"] and not attempts and not dispatched
+
+
+@pytest.mark.parametrize("detail_role", ["worker", "verifier"])
+@pytest.mark.parametrize("code, contact_counts", [
+    ("runtime_stale", True), ("actor_scope_mismatch", True),
+    ("reviewer_shares_assignee_publisher", False), ("first_rung_missing", False),
+])
+def test_routing_hold_priority_uses_contact_for_runtime_details(detail_role, code, contact_counts):
+    from app.cli.iteration_coordinator import _hold_priority
+
+    hold = Pause("verify_binding", "worker", codes=["first_rung_not_assignee_model"])
+    hold._set_role_detail(detail_role, "2024-01-02T03:04:05+00:00", [code], "Check the role.")
+    assert _hold_priority(hold) == (4, contact_counts)
+
+
+@pytest.mark.parametrize("source, later_source", [
+    ("routing", "routing"), ("team", "routing"), ("feasibility", "member"),
+])
+async def test_retained_role_details_refresh_within_one_poll(source, later_source):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    first = add_earlier_leaf(views, 30)
+    second = views["/tasks/31"]
+    team = views["/agent/team-setup/status"]
+    seen = datetime.fromisoformat(team["members"][0]["last_seen_at"]) - timedelta(seconds=10)
+    role_contacts = {
+        role: [(seen + timedelta(seconds=offset + i)).isoformat() for i in range(2)]
+        for role, offset in (("worker", 0), ("verifier", 3))
+    }
+    worker_issue = dict(code="assignee_models_unknown", field="assignee", severity="warning")
+    verifier_issue = dict(code="reviewer_has_no_verifier", field="reviewer", severity="conflict")
+    if later_source == "routing":
+        second["routing_check"]["issues"] = [worker_issue]
+    else:
+        views[f"/tasks/{second['id']}/approvals"]["waiting_on"] = [12]
+    if source == "routing":
+        first["routing_check"].update(consistent=False, issues=[worker_issue, verifier_issue])
+        codes = {"worker": worker_issue["code"], "verifier": verifier_issue["code"]}
+        reason, owner = "check_routing_eligibility", "worker"
+    elif source == "feasibility":
+        codes = {"worker": "executor_required_skill_missing", "verifier": "required_skill_missing"}
+        views[f"/agent/tasks/{first['id']}/reviewer-feasibility"].update(
+            status="blocked", blocker_codes=list(codes.values()),
+        )
+        reason, owner = "check_pair_capabilities", "pm"
+    else:
+        codes = dict.fromkeys(role_contacts, "runtime_stale")
+        reason, owner = "reconnect_runtime", "worker"
+    later_reads = False
+    first_path, second_path = f"/tasks/{first['id']}", f"/tasks/{second['id']}"
+    assignment_attempts = []
+
+    def trace(request):
+        nonlocal later_reads
+        path = request.url.path.removeprefix("/api")
+        if path in {first_path, second_path}:
+            later_reads = path == second_path
+        if path == "/agent/team-setup/status" and source == "team" and not later_reads:
+            blocked = deepcopy(team)
+            blocked["runtime_ready"] = False
+            for row in blocked["members"][1:]:
+                row.update(runtime_ready=False, blocker_codes=["runtime_stale"],
+                           last_seen_at=role_contacts[row["role"]][0])
+            return httpx.Response(200, json=blocked)
+        if path == "/agent/actors":
+            actors = deepcopy(views[path])
+            for actor in actors[1:]:
+                actor["last_seen_at"] = role_contacts[actor["role"]][later_reads]
+            return httpx.Response(200, json=actors)
+        if path == "/agent/assignments":
+            assignment_attempts.append(request.method)
+        return respond(request)
+
+    for row in team["members"][1:]:
+        row["last_seen_at"] = role_contacts[row["role"]][0]
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        for observation, leaves in ((1, [first, second]), (0, [first])):
+            views[f"/iterations/{scope.iteration}/tasks"] = leaves
+            with pytest.raises(Pause, match=f"^{reason}$") as denied:
+                await tick(writer)
+            hold = denied.value
+            assert (hold.task, hold.owner) == (first["id"], owner)
+            assert hold.contact == (None if owner == "pm" else role_contacts[owner][observation])
+            assert hold.codes == (sorted(codes.values()) if owner == "pm" else [codes[owner]])
+            assert hold.role_details.keys() == role_contacts.keys()
+            for role, code in codes.items():
+                detail = hold.role_details[role]
+                assert (detail["last_contact"], detail["blocker_codes"]) == (role_contacts[role][observation], [code])
+    assert not assignment_attempts and not dispatched
+
+
+@pytest.mark.parametrize("evidence", [
+    "advancing", "older_roster", "invalid_roster", "future_roster", "invalid_team", "ambiguous", "early_team",
+    "pair_feasibility",
+])
+async def test_mixed_hold_uses_attributable_contacts_from_reads_it_made(evidence):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    task = views["/tasks/31"]
+    team = views["/agent/team-setup/status"]
+    pm, worker, verifier = team["members"]
+    now = datetime.fromisoformat(pm["last_seen_at"])
+    age = timedelta(days=1) if evidence == "early_team" else timedelta(seconds=10)
+    worker_seen, verifier_seen = now - age, now - age + timedelta(seconds=3)
+    worker["last_seen_at"], verifier["last_seen_at"] = worker_seen.isoformat(), verifier_seen.isoformat()
+    worker_actor, verifier_actor = views["/agent/actors"][1:]
+    latest_worker = (worker_seen + timedelta(seconds=1)).isoformat()
+    latest_verifier = (verifier_seen + timedelta(seconds=1)).isoformat()
+    roster_seen = {
+        "older_roster": (verifier_seen - timedelta(seconds=1)).isoformat(),
+        "invalid_roster": {"detail": "private service detail"},
+        "future_roster": (now + timedelta(days=1)).isoformat(),
+    }.get(evidence, latest_verifier)
+    worker_code, verifier_code = "assignee_models_unknown", "reviewer_has_no_verifier"
+    reason = "check_routing_eligibility"
+    if evidence == "early_team":
+        team["runtime_ready"] = False
+        for row in (worker, verifier):
+            row.update(runtime_ready=False, blocker_codes=["runtime_stale"])
+        worker_code = verifier_code = "runtime_stale"
+        reason = "reconnect_runtime"
+    elif evidence == "pair_feasibility":
+        worker_code, verifier_code = "executor_required_skill_missing", "required_skill_missing"
+        views["/agent/tasks/31/reviewer-feasibility"].update(
+            status="blocked", blocker_codes=[worker_code, verifier_code],
+        )
+        reason = "check_pair_capabilities"
+    else:
+        task["routing_check"].update(consistent=False, issues=[
+            dict(code=worker_code, field="assignee", severity="warning"),
+            dict(code=verifier_code, field="reviewer", severity="conflict"),
+        ])
+    if evidence == "invalid_team":
+        verifier["last_seen_at"] = verifier_seen.replace(tzinfo=None).isoformat()
+    reads = []
+
+    def trace(request):
+        path = request.url.path.removeprefix("/api")
+        if path in {"/agent/team-setup/status", "/agent/actors"}:
+            reads.append(path)
+        if path == "/agent/actors":
+            worker_actor["last_seen_at"] = latest_worker
+            verifier_actor["last_seen_at"] = roster_seen
+            if evidence == "ambiguous":
+                views[path].append(dict(verifier_actor, id=18))
+        return respond(request)
+
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        with pytest.raises(Pause, match=f"^{reason}$") as denied:
+            await tick(writer)
+    hold = denied.value
+    worker_contact = worker_seen.isoformat() if evidence == "early_team" else latest_worker
+    if evidence == "pair_feasibility":
+        assert (hold.owner, hold.contact, hold.codes) == ("pm", None, sorted([worker_code, verifier_code]))
+    else:
+        assert (hold.owner, hold.contact, hold.codes) == ("worker", worker_contact, [worker_code])
+    assert hold.role_details.keys() == ({"worker"} if evidence == "ambiguous" else {"worker", "verifier"})
+    detail = hold.role_details["worker"]
+    assert (detail["last_contact"], detail["blocker_codes"]) == (worker_contact, [worker_code])
+    if evidence != "ambiguous":
+        verifier_contact = verifier["last_seen_at"]
+        if evidence in {"advancing", "invalid_team", "pair_feasibility"}:
+            verifier_contact = latest_verifier
+        detail = hold.role_details["verifier"]
+        assert (detail["last_contact"], detail["blocker_codes"]) == (verifier_contact, [verifier_code])
+    assert reads == (["/agent/team-setup/status"] if evidence == "early_team"
+                     else ["/agent/team-setup/status", "/agent/actors"])
+    assert not dispatched
+
+
+@pytest.mark.parametrize("source", ["team", "routing"])
+@pytest.mark.parametrize("secondary_role", ["worker", "verifier"])
+@pytest.mark.parametrize("identity", ["matched", "ambiguous", "missing", "disabled"])
+async def test_contactless_secondary_role_gains_detail_only_for_its_actor(source, secondary_role, identity):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    first = add_earlier_leaf(views, 30)
+    later = views["/tasks/31"]
+    team_path = "/agent/team-setup/status"
+    ready = views[team_path]
+    blocked = deepcopy(ready)
+    pm, *members = ready["members"]
+    primary_role = "verifier" if secondary_role == "worker" else "worker"
+    seen = datetime.fromisoformat(pm["last_seen_at"])
+    primary_contact = (seen - timedelta(seconds=5)).isoformat()
+    secondary_contact = (seen - timedelta(seconds=2)).isoformat()
+    private = "private service detail"
+    for row in members:
+        row["last_seen_at"] = secondary_contact if row["role"] == secondary_role else primary_contact
+    _, *initial = blocked["members"]
+    primary = next(row for row in initial if row["role"] == primary_role)
+    secondary = next(row for row in initial if row["role"] == secondary_role)
+    primary["last_seen_at"], secondary["last_seen_at"] = primary_contact, None
+    roster = deepcopy(views["/agent/actors"])
+    actor = next(actor for actor in roster if actor["role"] == secondary_role)
+    actor["last_seen_at"] = None
+    if source == "team":
+        blocked["runtime_ready"] = False
+        primary_code, secondary_code = "actor_scope_mismatch", "runtime_unobserved"
+        for row, code in ((primary, primary_code), (secondary, secondary_code)):
+            row.update(runtime_ready=False, blocker_codes=[code, private], corrective_action=private)
+        if identity == "ambiguous":
+            initial_duplicate = dict(secondary, role=primary_role, runtime_ready=True)
+            blocked["members"].append(initial_duplicate)
+        elif identity == "missing":
+            secondary["actor_id"] = None
+        elif identity == "disabled":
+            secondary["enabled"] = False
+        reason = "actor_scope_mismatch"
+        secondary_action = "Reconnect the role's runtime"
+    else:
+        issues = {
+            "worker": dict(code="assignee_models_unknown", field="assignee", severity="warning", message=private),
+            "verifier": dict(code="reviewer_has_no_verifier", field="reviewer", severity="conflict", message=private),
+        }
+        first["routing_check"].update(consistent=False, issues=[issues[primary_role], issues[secondary_role]])
+        primary_code, secondary_code = (issues[role]["code"] for role in (primary_role, secondary_role))
+        if identity == "ambiguous":
+            roster.append(dict(actor, id=18))
+        elif identity == "missing":
+            roster.remove(actor)
+        elif identity == "disabled":
+            actor["enabled"] = False
+        reason = "check_routing_eligibility"
+        secondary_action = "active registered actor"
+    views[f"/tasks/{later['id']}/approvals"]["waiting_on"] = [12]
+    task_reads, assignment_attempts = [], []
+
+    def trace(request):
+        path = request.url.path.removeprefix("/api")
+        if path in {"/tasks/30", "/tasks/31"}:
+            task_reads.append(path)
+        if path == team_path and task_reads[-1] == "/tasks/30":
+            return httpx.Response(200, json=blocked)
+        if path == "/agent/actors" and task_reads[-1] == "/tasks/30":
+            return httpx.Response(200, json=roster)
+        if path == "/agent/assignments":
+            assignment_attempts.append(request.method)
+        return respond(request)
+
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        for leaves in ([first, later], [first]):
+            views[f"/iterations/{scope.iteration}/tasks"] = leaves
+            with pytest.raises(Pause, match=f"^{reason}$") as denied:
+                await tick(writer)
+            hold = denied.value
+            assert (hold.task, hold.owner, hold.contact, hold.codes) == (
+                first["id"], primary_role, primary_contact, [primary_code],
+            )
+            has_secondary = identity == "matched" and len(leaves) == 2
+            assert hold.role_details.keys() == ({primary_role, secondary_role} if has_secondary else {primary_role})
+            if has_secondary:
+                detail = hold.role_details[secondary_role]
+                assert set(detail) == {"last_contact", "blocker_codes", "corrective_action"}
+                assert (detail["last_contact"], detail["blocker_codes"]) == (secondary_contact, [secondary_code])
+                assert secondary_action in detail["corrective_action"]
+            assert private not in json.dumps(hold.role_details)
+    assert task_reads == ["/tasks/30", "/tasks/31", "/tasks/30"]
+    assert not assignment_attempts and not dispatched
+
+
+@pytest.mark.parametrize("role", ["worker", "verifier"])
+@pytest.mark.parametrize("identity", [
+    "matched", "ambiguous", "different", "missing", "disabled", "wrong_role", "roster_unavailable",
+])
+async def test_retained_team_hold_observes_ready_member_before_roster(role, identity):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    first = add_earlier_leaf(views, 30)
+    team_path = "/agent/team-setup/status"
+    early, late = (deepcopy(views[team_path]) for _ in range(2))
+    early["runtime_ready"] = late["runtime_ready"] = False
+    seen = datetime.fromisoformat(early["members"][0]["last_seen_at"]) - timedelta(seconds=5)
+    contact, latest, other = [(seen + timedelta(seconds=i)).isoformat() for i in range(3)]
+    held = next(row for row in early["members"] if row["role"] == role)
+    restored = next(row for row in late["members"] if row["role"] == role)
+    blocked = next(row for row in late["members"] if row["role"] not in ("pm", role))
+    held.update(runtime_ready=False, blocker_codes=["actor_scope_mismatch"], last_seen_at=contact)
+    restored["last_seen_at"] = latest
+    blocked.update(runtime_ready=False, blocker_codes=["runtime_stale"], last_seen_at=other)
+    if identity == "ambiguous":
+        late["members"].append(dict(restored, actor_id=18))
+    elif identity == "different":
+        restored["actor_id"] = 18
+    elif identity == "missing":
+        late["members"].remove(restored)
+    elif identity == "disabled":
+        restored["enabled"] = False
+    elif identity == "wrong_role":
+        restored["role"] = blocked["role"]
+    elif identity == "roster_unavailable":
+        late["runtime_ready"] = True
+        blocked.update(runtime_ready=True, blocker_codes=[])
+    paths = []
+
+    def trace(request):
+        path = request.url.path.removeprefix("/api")
+        paths.append(path)
+        if path == team_path:
+            return httpx.Response(200, json=early if paths[-2] == "/tasks/30" else late)
+        if path == "/agent/actors":
+            assert identity == "roster_unavailable"
+            return httpx.Response(503, json={"last_contact": other})
+        return respond(request)
+
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        with pytest.raises(Pause, match="^actor_scope_mismatch$") as denied:
+            await tick(writer)
+    hold = denied.value
+    assert (hold.task, hold.owner, hold.contact, hold.codes) == (
+        first["id"], role, latest if identity in {"matched", "roster_unavailable"} else contact, ["actor_scope_mismatch"],
+    )
+    assert hold.role_details == {}
+    expected_reads = ["/tasks/30", team_path, "/tasks/31", team_path]
+    if identity == "roster_unavailable":
+        expected_reads.append("/agent/actors")
+    assert paths[-len(expected_reads):] == expected_reads
+    assert "/agent/assignments" not in paths and not dispatched
+
+
+@pytest.mark.parametrize("role", ["worker", "verifier"])
+@pytest.mark.parametrize("conflict", [
+    "duplicate", "wrong_role", "disabled", "replacement", "profile_changed", "ambiguous_team", "future_team", "missing",
+])
+async def test_retained_mixed_routing_hold_observes_actor_outside_later_profiles(role, conflict):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    first = add_earlier_leaf(views, 29)
+    middle = add_earlier_leaf(views, 30)
+    last = views["/tasks/31"]
+    first["routing_check"].update(consistent=False, issues=[
+        dict(code="assignee_models_unknown", field="assignee", severity="warning"),
+        dict(code="reviewer_has_no_verifier", field="reviewer", severity="conflict"),
+    ])
+    other_role = "worker" if role == "verifier" else "verifier"
+    roster = views["/agent/actors"]
+    actor = next(actor for actor in roster if actor["role"] == role)
+    alternate = dict(actor, id=18, profile_id=28)
+    field = "first_rung" if role == "worker" else "reviewer"
+    for task in (middle, last):
+        task["routing_check"]["issues"] = [dict(code="catalog_entry_unavailable", field=field, severity="warning")]
+        if role == "worker":
+            task["routing_check"]["assignee_profile_id"] = alternate["profile_id"]
+        else:
+            task["brief"]["routing"]["reviewer"]["profile_id"] = alternate["profile_id"]
+    team_path = "/agent/team-setup/status"
+    pm, *members = views[team_path]["members"]
+    response_time = datetime.fromisoformat(pm["last_seen_at"])
+    now = response_time
+    future = (response_time + timedelta(seconds=1)).isoformat()
+    seen = response_time - timedelta(seconds=10)
+    initial, latest, other, unverified = [(seen + timedelta(seconds=i)).isoformat() for i in range(4)]
+    for row in members:
+        row["last_seen_at"] = initial if row["role"] == role else other
+    private = "private service detail"
+    task_reads, roster_reads, assignment_attempts = [], [], []
+
+    def trace(request):
+        nonlocal now
+        path = request.url.path.removeprefix("/api")
+        if path in {"/tasks/29", "/tasks/30", "/tasks/31"}:
+            task_reads.append(path)
+        if path == "/agent/assignments":
+            assignment_attempts.append(request.method)
+        if path == team_path and task_reads[-1] == "/tasks/30":
+            team = deepcopy(views[team_path])
+            row = next(row for row in team["members"] if row["role"] == role)
+            row.update(last_seen_at={"missing": latest, "future_team": future}.get(conflict, unverified), detail=private)
+            if conflict == "ambiguous_team":
+                team["members"].append(dict(row))
+            return httpx.Response(200, json=team)
+        if path != "/agent/actors":
+            return respond(request)
+        roster_reads.append(task_reads[-1])
+        rows = deepcopy(roster)
+        tracked = next(row for row in rows if row["role"] == role)
+        if task_reads[-1] != "/tasks/29":
+            rows.append(dict(alternate, last_seen_at=unverified))
+            tracked["last_seen_at"] = latest
+        if task_reads[-1] == "/tasks/30":
+            tracked["last_seen_at"] = unverified
+            if conflict == "duplicate":
+                rows.append(dict(tracked, id=19))
+            elif conflict == "wrong_role":
+                tracked["role"] = other_role
+            elif conflict == "disabled":
+                tracked["enabled"] = False
+            elif conflict == "replacement":
+                tracked["id"] = 19
+            elif conflict == "profile_changed":
+                tracked["profile_id"] = 29
+            else:
+                rows.remove(tracked)
+            if conflict == "future_team":
+                now += timedelta(seconds=2)
+        return httpx.Response(200, json=rows)
+
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        middle_contact = latest if conflict == "missing" else initial
+        for leaves, expected in (([first, middle], middle_contact), ([first, middle, last], latest)):
+            now = response_time
+            views[f"/iterations/{scope.iteration}/tasks"] = leaves
+            with pytest.raises(Pause, match="^check_routing_eligibility$") as denied:
+                await tick(writer, clock=lambda: now)
+            hold = denied.value
+            assert (hold.task, hold.owner, hold.contact, hold.codes) == (
+                first["id"], "worker", expected if role == "worker" else other, ["assignee_models_unknown"],
+            )
+            assert hold.role_details.keys() == {"worker", "verifier"}
+            assert hold.role_details[role]["last_contact"] == expected
+            assert hold.role_details[other_role]["last_contact"] == other
+            hidden = (unverified, future, private, writer.session.credential)
+            assert all(value not in str(vars(hold)) for value in hidden)
+    assert roster_reads == task_reads == ["/tasks/29", "/tasks/30", "/tasks/29", "/tasks/30", "/tasks/31"]
+    assert not assignment_attempts and not dispatched
+
+
+@pytest.mark.parametrize("role", ["worker", "verifier"])
+@pytest.mark.parametrize("outcome", [
+    404, 503, 401, 403, "timeout", "merged", "different_profile", "replacement", "ambiguous_denial", "conflicting_denial",
+])
+async def test_missing_registered_role_uses_corroborated_poll_contact(role, outcome):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    first = add_earlier_leaf(views, 30)
+    first["brief"]["routing"]["first_rung"] = None
+    first["routing_check"]["issues"] = [dict(code="first_rung_missing", field="first_rung", severity="warning")]
+    profile_result = {"ambiguous_denial": 401, "conflicting_denial": 403}.get(outcome, outcome)
+    if profile_result in (401, 403, "timeout"):
+        later = add_earlier_leaf(views, 32)
+        later["priority"] += 1
+    team_path = "/agent/team-setup/status"
+    initial_team = views[team_path]
+    member = next(row for row in initial_team["members"] if row["role"] == role)
+    actor = next(row for row in views["/agent/actors"] if row["role"] == role)
+    now = datetime.fromisoformat(initial_team["members"][0]["last_seen_at"])
+    earlier, latest, unverified = [(now - timedelta(seconds=seconds)).isoformat() for seconds in (4, 3, 2)]
+    member["last_seen_at"] = earlier
+    later_team = deepcopy(initial_team)
+    current = next(row for row in later_team["members"] if row["role"] == role)
+    current["last_seen_at"] = latest
+    if outcome == "ambiguous_denial":
+        later_team["members"].append(dict(current, actor_id=18, last_seen_at=unverified))
+    elif outcome == "conflicting_denial":
+        current["profile_key"] = "different-profile"
+    profile_path = f"/team-member-profiles/{actor['profile_id']}"
+    private = "private profile read detail"
+    tasks, profile_reads, writes = [], [], []
+
+    def trace(request):
+        path = request.url.path.removeprefix("/api")
+        if path in {"/tasks/30", "/tasks/31", "/tasks/32"}:
+            tasks.append(path)
+        if path == "/agent/assignments":
+            writes.append(request.method)
+        if tasks[-1:] == ["/tasks/31"]:
+            if path == team_path:
+                return httpx.Response(200, json=later_team)
+            if path == "/agent/actors":
+                roster = [row for row in views[path] if row is not actor]
+                if outcome == "replacement":
+                    roster.append(dict(actor, id=18, enabled=False, last_seen_at=unverified))
+                return httpx.Response(200, json=roster)
+            if path == profile_path:
+                profile_reads.append(path)
+                if outcome == "timeout":
+                    raise httpx.ReadTimeout(private, request=request)
+                if outcome in ("merged", "different_profile"):
+                    profile = dict(id=actor["profile_id"], seed_key=member["profile_key"])
+                    if outcome == "merged":
+                        profile["merged_into_profile_id"] = 28
+                    else:
+                        profile["seed_key"] = "different-profile"
+                    return httpx.Response(200, json=profile)
+                return httpx.Response(profile_result, json=dict(
+                    id=actor["profile_id"], seed_key=member["profile_key"], detail=private,
+                    last_contact=unverified, last_seen_at=unverified,
+                ))
+        return respond(request)
+
+    reason = {401: "check_access", 403: "check_access", "timeout": "retry_read",
+              "replacement": "check_team_membership"}.get(profile_result, "check_registered_actor")
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        with pytest.raises(Pause, match=f"^{reason}$") as denied:
+            await tick(writer, clock=lambda: now)
+    hold = denied.value
+    expected_contact = latest if outcome in (404, 503, 401, 403, "timeout") else None
+    assert (hold.task, hold.owner, hold.contact, hold.codes) == (31, role, expected_contact, [])
+    if outcome == "timeout":
+        assert "retry the planned profile read" in hold.corrective_action
+        detail = hold.role_details[role]
+        assert detail["last_contact"] == latest and detail["blocker_codes"] == []
+        assert "one registered actor" in detail["corrective_action"]
+    else:
+        action = {"check_access": "verify the PM session can read", "check_team_membership": "reconcile the registered actor"}
+        action = action.get(reason, "one registered actor")
+        assert action in hold.corrective_action and not hold.role_details
+    hidden = [private, earlier, unverified, writer.session.credential]
+    if expected_contact is None:
+        hidden.append(latest)
+    assert all(value not in str(vars(hold)) for value in hidden)
+    assert tasks == ["/tasks/30", "/tasks/31"]
+    assert profile_reads == ([] if outcome == "replacement" else [profile_path])
+    assert not writes and not dispatched
+
+
+@pytest.mark.parametrize("role, code, field", [
+    ("worker", "assignee_models_unknown", "assignee"),
+    ("verifier", "reviewer_profile_lacks_model", "reviewer"),
+])
+@pytest.mark.parametrize("identity", [
+    "omitted", "duplicate", "disabled", "replacement", "profile_changed", "ambiguous_team", "team_conflict",
+])
+async def test_routing_contact_survives_only_a_corroborated_omission_before_roster_failure(role, code, field, identity):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    first, middle = (add_earlier_leaf(views, tid) for tid in (29, 30))
+    for task in (first, middle):
+        task["brief"]["routing"]["first_rung"] = None
+        task["routing_check"]["issues"] = [dict(code="first_rung_missing", field="first_rung", severity="warning")]
+    last = views["/tasks/31"]
+    if role == "verifier":
+        last["brief"]["routing"]["reviewer"]["catalog_key"] = "incompatible-review-model"
+    private = "private service detail"
+    last["routing_check"].update(consistent=False, issues=[
+        dict(code=code, field=field, severity="warning", message=private),
+    ])
+    team_path = "/agent/team-setup/status"
+    team = views[team_path]
+    now = datetime.fromisoformat(team["members"][0]["last_seen_at"])
+    row = next(row for row in team["members"] if row["role"] == role)
+    initial, latest, unverified = [(now - timedelta(seconds=seconds)).isoformat() for seconds in (5, 3, 1)]
+    row["last_seen_at"] = initial
+    actor = next(actor for actor in views["/agent/actors"] if actor["role"] == role)
+    task_reads, roster_reads, assignment_attempts = [], [], []
+
+    def trace(request):
+        path = request.url.path.removeprefix("/api")
+        if path in {"/tasks/29", "/tasks/30", "/tasks/31"}:
+            task_reads.append(path)
+        if path == team_path and task_reads[-1] == "/tasks/30":
+            snapshot = deepcopy(team)
+            member = next(row for row in snapshot["members"] if row["role"] == role)
+            member["last_seen_at"] = latest
+            if identity == "ambiguous_team":
+                snapshot["members"].append(dict(member, actor_id=18))
+            elif identity == "team_conflict":
+                member["profile_key"] = "replacement-profile"
+            return httpx.Response(200, json=snapshot)
+        if path == "/agent/actors":
+            roster_reads.append(task_reads[-1])
+            if task_reads[-1] == "/tasks/31" or task_reads[-1] == "/tasks/30" and identity == "team_conflict":
+                return httpx.Response(503, json=dict(last_contact=unverified, corrective_action=private))
+            if task_reads[-1] == "/tasks/30":
+                roster = [row for row in views[path] if row is not actor]
+                if identity == "duplicate":
+                    roster.extend([actor, dict(actor, id=18, last_seen_at=unverified)])
+                elif identity == "disabled":
+                    roster.append(dict(actor, enabled=False, last_seen_at=unverified))
+                elif identity == "replacement":
+                    roster.append(dict(actor, id=18, last_seen_at=unverified))
+                elif identity == "profile_changed":
+                    roster.append(dict(actor, profile_id=28, last_seen_at=unverified))
+                return httpx.Response(200, json=roster)
+        if path.startswith("/team-member-profiles/"):
+            return httpx.Response(404, json=dict(detail=private))
+        if path == "/agent/assignments":
+            assignment_attempts.append(request.method)
+        return respond(request)
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, credential), 0)
+        for leaves, contact in (([first, middle, last], latest if identity == "omitted" else None), ([last], None)):
+            views[f"/iterations/{scope.iteration}/tasks"] = leaves
+            with pytest.raises(Pause, match="^check_routing_eligibility$") as denied:
+                await tick(writer, clock=lambda: now)
+            hold = denied.value
+            assert (hold.task, hold.owner, hold.contact, hold.codes) == (last["id"], role, contact, [code])
+            assert "active registered actor" in hold.corrective_action
+            assert not hold.role_details
+            assert all(value not in str(vars(hold)) for value in (private, unverified, credential, writer.session.credential))
+    assert roster_reads == task_reads == ["/tasks/29", "/tasks/30", "/tasks/31", "/tasks/31"]
+    assert not assignment_attempts and not dispatched
+
+
+@pytest.mark.parametrize("role", ["worker", "verifier"])
+async def test_immediate_capacity_hold_uses_newest_attributable_poll_contact(role, tmp_path, monkeypatch, capsys):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    warning = add_earlier_leaf(views, 29)
+    held = add_earlier_leaf(views, 30)
+    field = "reviewer" if role == "worker" else "first_rung"
+    warning["routing_check"]["issues"] = [
+        dict(code="catalog_entry_unavailable", field=field, severity="warning"),
+    ]
+    team = views["/agent/team-setup/status"]
+    row = next(row for row in team["members"] if row["role"] == role)
+    seen = datetime.fromisoformat(row["last_seen_at"]) - timedelta(seconds=5)
+    contact, latest, unverified = [(seen + timedelta(seconds=i)).isoformat() for i in range(3)]
+    row["last_seen_at"] = contact
+    actor_id = row["actor_id"]
+    private = "private capacity service detail"
+    credential = INSTALLATION_PREFIX + "c" * 64
+    paths, task_reads, roster_contacts = [], [], []
+
+    def trace(request):
+        path = request.url.path.removeprefix("/api")
+        paths.append(path)
+        if path in {"/tasks/29", "/tasks/30", "/tasks/31"}:
+            task_reads.append(path)
+        if path == "/agent/actors":
+            rows = deepcopy(views[path])
+            actor = next(actor for actor in rows if actor["id"] == actor_id)
+            actor["last_seen_at"] = latest if task_reads[-1] == "/tasks/29" else contact
+            roster_contacts.append(actor["last_seen_at"])
+            return httpx.Response(200, json=rows)
+        if path == "/supplier-capacity" and request.url.params["actor_id"] == str(actor_id):
+            return httpx.Response(503, json=dict(
+                last_contact=unverified, blocker_codes=["runtime_stale"], detail=private, corrective_action=private,
+            ))
+        return respond(request)
+
+    args = coordinator_args(tmp_path, monkeypatch, scope, credential)
+    args.once = True
+    client_class = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: client_class(transport=httpx.MockTransport(trace), **kw))
+
+    assert await host(args) == 2
+    output = capsys.readouterr()
+    hold = json.loads(output.out)
+    assert (hold["action"], hold["task"], hold["owner"], hold["reason"]) == (
+        "hold", held["id"], role, "reconcile_server_state",
+    )
+    assert (hold["last_contact"], hold["blocker_codes"]) == (latest, [])
+    assert "capacity endpoint" in hold["corrective_action"]
+    assert "role_details" not in hold
+    assert all(value not in output.out + output.err for value in (private, credential, SESSION_PREFIX, contact, unverified))
+    assert roster_contacts == [latest, contact]
+    assert task_reads == ["/tasks/29", "/tasks/30"] and paths[-1] == "/supplier-capacity"
+    assert "/agent/assignments" not in paths and not dispatched
 
 
 async def test_busy_or_unapproved_first_task_and_late_receipt():
