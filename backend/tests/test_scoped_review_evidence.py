@@ -807,15 +807,43 @@ async def test_scoped_source_packet_from_submission_through_verdict(
             async with db_session_factory() as audit:
                 return bool(await workload_counts(audit, [reviewer_id]))
 
+        from tests.test_delivery_merge_gate import agent_api
+        from app.models.agent import AgentTaskAssignment
+
+        async def check_queue(*expected):
+            async with agent_api("rest", db_session_factory, monkeypatch) as call:
+                ok, queue = await call(reviewer_key, "", "GET", "/api/agent/me/reviews?limit=1")
+                assert ok, queue
+                assert [item["assignment"]["id"] for item in queue["items"]] == list(expected)
+                assert not queue["pagination"]["has_more"]
+                ok, receipt = await call(reviewer_key, "", "GET",
+                                         f"/api/agent/me/reviews/{review['id']}/merge-approval")
+                assert ok and receipt["id"] == approved["merge_approval"]["id"] and receipt["state"] == "pending"
+
         assert not await busy()
+        await check_queue()
         with monkeypatch.context() as expired:
             expired.setattr(review_evidence, "utc_now", lambda: submitted.run.started_at + timedelta(days=4))
             assert await busy()
+            await check_queue()
+        extra = await task_factory(assignee=base.member, project_id=task.project_id, status="resolved")
+        later = AgentTaskAssignment(task_id=extra.id, actor_id=reviewer_id, purpose="verification",
+                                    state="queued", task_version=extra.version, queue_rank=2000)
+        db.add(later)
+        await db.commit()
+        await check_queue(later.id)
+        with monkeypatch.context() as expired:
+            expired.setattr(review_evidence, "utc_now", lambda: submitted.run.started_at + timedelta(days=4))
+            await check_queue(later.id)
         db.info["authority"] = Authority(None, "system", workspace_role="operator")
         await record_review_evidence(db, operator, tid, {"action": "revoke", "evidence_id": eid},
                                      **command("revoke-pending"))
         await db.commit()
+        await check_queue(later.id)
+        later.state = "cancelled"
+        await db.commit()
         assert await busy()
+        await check_queue()
     elif terminal_case == "revoked":
         db.info["authority"] = Authority(None, "system", workspace_role="operator")
         revocation = await record_review_evidence(

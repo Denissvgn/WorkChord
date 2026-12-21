@@ -14,16 +14,14 @@ from app.services.merge_approval_service import latest_for_task, stale_reasons
 from app.utils.github_links import parse_github_url, pull_request_key
 
 
-async def _current_pass(db, assignment, approval, task):
+async def _releases_capacity(db, assignment, approval, task):
     from app.services.review_provenance import (
         compatibility_submission_candidate, latest_submitted_run, select_reviewer, worker_submission_receipt,
     )
 
-    if (approval.approver_kind != "agent" or approval.state != "pending"
-            or approval.assignment_id != assignment.id or approval.actor_id != assignment.actor_id
-            or not approval.commit_sha or not pull_request_key(approval.pr_url)
+    if (not approval.commit_sha or not pull_request_key(approval.pr_url)
             or not approval.candidate_digest or not approval.run_id or not approval.evidence
-            or task.claim_id or task.claimed_by or task.accepted_at or await stale_reasons(db, task, approval)):
+            or task.claim_id or task.claimed_by or task.accepted_at):
         return False
     run = await latest_submitted_run(db, task)
     if run is None or run.id != approval.run_id or run.actor_id == assignment.actor_id:
@@ -54,16 +52,15 @@ async def _current_pass(db, assignment, approval, task):
     if not receipt:
         return False
     selection = assignment.review_selection
-    if selection is not None:
-        from app.services.agent_routing_service import AgentRoutingConflictError
+    from app.services.agent_routing_service import AgentRoutingConflictError
 
-        # Recompute the same history, binding and scoped packet as a verdict, without
-        # taking command locks or treating a previous decision as fresh authority.
-        assignments = (await db.scalars(select(AgentTaskAssignment).where(
-            AgentTaskAssignment.task_id == task.id).order_by(AgentTaskAssignment.id)
-            .limit(MAX_BOUNDED_LIST_ITEMS + 1))).all()
-        if len(assignments) > MAX_BOUNDED_LIST_ITEMS:
-            return False
+    # Recompute the verdict inputs without taking command locks.
+    assignments = (await db.scalars(select(AgentTaskAssignment).where(
+        AgentTaskAssignment.task_id == task.id).order_by(AgentTaskAssignment.id)
+        .limit(MAX_BOUNDED_LIST_ITEMS + 1))).all()
+    if len(assignments) > MAX_BOUNDED_LIST_ITEMS:
+        return False
+    if selection is not None:
         try:
             packet = selection.get("review_evidence")
             if (packet or {}).get("packet_sha256") != approval.reviewed_packet_sha256:
@@ -79,7 +76,15 @@ async def _current_pass(db, assignment, approval, task):
             return False
         candidate = current["candidate"]
     else:
-        if assignment.reviewer_profile_id is None or approval.reviewed_packet_sha256 is not None:
+        from app.services.review_provenance import different_publisher_required, require_independent_profile
+
+        if approval.reviewed_packet_sha256 is not None or await different_publisher_required(db, task.project_id):
+            return False
+        # The profile hint is optional. Recheck the authenticated actor against
+        # the same execution history used to accept an ordinary verdict.
+        try:
+            await require_independent_profile(db, assignments, reviewer, assignment.reviewer_profile_id, task_id=task.id)
+        except AgentRoutingConflictError:
             return False
         candidate = await compatibility_submission_candidate(db, task, *receipt)
     # Both the immutable receipt and the current submission resolve a unique
@@ -110,12 +115,16 @@ async def closure_assignments(db, actor_ids, *, verdict_queue=False):
         with internal_authority(db):
             task = await db.get(Task, assignment.task_id)
             approval = await latest_for_task(db, assignment.task_id)
-            if task is None or approval is None or not await _current_pass(db, assignment, approval, task):
+            if (task is None or approval is None or approval.approver_kind != "agent"
+                    or approval.state != "pending" or approval.assignment_id != assignment.id
+                    or approval.actor_id != assignment.actor_id or await stale_reasons(db, task, approval)):
                 continue
-            # A current pass cannot be acted on with a second verdict. Conflicting
-            # delivery observations still reserve capacity for reconciliation.
+            # An outstanding receipt belongs to the closure path even if its
+            # packet expires or is revoked. Only capacity needs a fresh proof.
             if verdict_queue:
                 result.add(assignment.id)
+                continue
+            if not await _releases_capacity(db, assignment, approval, task):
                 continue
             hold = await merge_hold(db, task)
             if hold is None:

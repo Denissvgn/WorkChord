@@ -473,9 +473,10 @@ async def formal_preview(db, team, base):
     await db.commit()
 
 
+@pytest.mark.parametrize("implicit", [False, True])
 @DATABASES
 async def test_sequential_reviews_share_a_delivery_without_sharing_a_verdict(
-    db_session, db_session_factory, team_member_factory, task_factory, monkeypatch,
+    db_session, db_session_factory, team_member_factory, task_factory, monkeypatch, implicit,
 ):
     from app.models.task import Task
     from tests.support.merge import record_verified_merge
@@ -541,8 +542,12 @@ async def test_sequential_reviews_share_a_delivery_without_sharing_a_verdict(
         version = submitted["task"]["version"]
         if task is second:
             await formal_preview(db, team, base)
+        if implicit:
+            del common["reviewer_profile_id"]
         review = await request(pm, "assignments", dict(common, actor_id=reviewer.id, purpose="verification",
                                expected_task_version=version), f"review-{task.id}")
+        if implicit:
+            assert review["reviewer_profile_id"] is None and review["review_selection"] is None
         if task is first:
             assert "current_work_conflict" in (await preflight())["blocker_codes"]
         if task is second:
