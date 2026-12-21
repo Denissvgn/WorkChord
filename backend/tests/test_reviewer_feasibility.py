@@ -473,10 +473,11 @@ async def formal_preview(db, team, base):
     await db.commit()
 
 
+@pytest.mark.parametrize("outcome", ["agent", "person", "replace"])
 @pytest.mark.parametrize("implicit", [False, True])
 @DATABASES
 async def test_sequential_reviews_share_a_delivery_without_sharing_a_verdict(
-    db_session, db_session_factory, team_member_factory, task_factory, monkeypatch, implicit,
+    db_session, db_session_factory, team_member_factory, task_factory, monkeypatch, implicit, outcome,
 ):
     from app.models.task import Task
     from tests.support.merge import record_verified_merge
@@ -485,7 +486,7 @@ async def test_sequential_reviews_share_a_delivery_without_sharing_a_verdict(
 
     db = db_session
     team, base, worker, reviewer, fields = await setup(
-        db, team_member_factory, task_factory, monkeypatch, managed=True)
+        db, team_member_factory, task_factory, monkeypatch, managed=outcome == "agent")
     pm, executor, verifier = (team.sink.keys[m.actor_key] for m in (
         team.manifest.controller, team.manifest.workers[0], team.manifest.verifiers[0]))
     model = f"runtime-{team.manifest.workers[0].default_model_binding_key}"
@@ -562,6 +563,54 @@ async def test_sequential_reviews_share_a_delivery_without_sharing_a_verdict(
         receipts.append((task.id, review["id"], result["merge_approval"]["id"]))
         roster = await request(pm, "actors")
         assert not any(row[k] for row in roster for k in ("queued_assignments", "accepted_assignments", "running_runs"))
+        if outcome == "replace" and task is first:
+            async def update(fields, token):
+                await db.refresh(reviewer)
+                async with agent_api("rest", db_session_factory, monkeypatch) as call:
+                    ok, value = await call(pm, "", "PATCH", f"/api/agent/assignments/{review['id']}",
+                                           body=dict(fields, expected_queue_revision=reviewer.queue_revision),
+                                           receipt=token)
+                    assert ok, value
+                    return value
+
+            await update({"queue_rank": 5}, "order-only")
+            assert not (await request(verifier, "me/reviews"))["items"]
+            assert (await preflight())["status"] == "eligible"
+            assert (await update({"state": "cancelled"}, "cancel-old"))["state"] == "cancelled"
+            replacement = await request(pm, "assignments", dict(common, actor_id=reviewer.id, purpose="verification",
+                                        expected_task_version=version), "new-review")
+            assert replacement["id"] != review["id"]
+            assert "current_work_conflict" in (await preflight())["blocker_codes"]
+            assert [r["assignment"]["id"] for r in (await request(verifier, "me/reviews"))["items"]] == [replacement["id"]]
+            assert (await request(verifier, f"me/reviews/{review['id']}/merge-approval"))["id"] == receipts[0][2]
+            return
+        if outcome == "person" and task is first:
+            from app.models.team_member import TeamMemberProfile
+            from app.services.merge_approval_service import close_on_verified_merge
+
+            human = TeamMemberProfile(display_name="Coordinator", profile_kind="human")
+            db.add(human)
+            await db.commit()
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="https://test") as browser:
+                assert (await browser.put("/api/auth/local-profile", json={"profile_id": human.id})).is_success
+                held = await browser.post(f"/api/tasks/{task.id}/review", json={
+                    "expected_version": version, "brief_revision": result["task"]["brief_revision"],
+                    "artifact_revision": result["task"]["artifact_revision"], "verdict": "accept", "reason": "Verified"})
+                assert held.status_code == 200 and held.json()["merge_approval"]["approver_kind"] == "person"
+            own = await request(verifier, f"me/reviews/{review['id']}/merge-approval")
+            assert own["id"] == result["merge_approval"]["id"] and own["state"] == "pending"
+            assert not (await request(verifier, "me/reviews?limit=1"))["items"]
+            assert "current_work_conflict" in (await preflight())["blocker_codes"]
+            async with db_session_factory() as audit:
+                await record_verified_merge(audit, task.id, head="a" * 40)
+                assert await close_on_verified_merge(audit, task.id)
+                await audit.commit()
+                assert await close_on_verified_merge(audit, task.id) is None
+                assert (await audit.get(Task, task.id)).accepted_at
+                assert (await audit.get(AgentTaskAssignment, review["id"])).state == "queued"
+            assert not (await request(verifier, "me/reviews"))["items"]
+            assert next(row for row in await request(pm, "actors") if row["id"] == reviewer.id)["queued_assignments"] == 1
+            return
         if task is first:
             await check_held_workload(db_session_factory, reviewer.id, *receipts[0])
     assert not (await request(verifier, "me/reviews"))["items"]
@@ -599,7 +648,7 @@ async def check_held_workload(factory, reviewer_id, task_id, assignment_id, appr
         assert await counts() == []
         for field in ("brief_revision", "artifact_revision", "title", "candidate_digest", "actor_id",
                       "assignment_id", "run_id", "pr_url", "head_sha", "accepted", "newer",
-                      "scope", "grant", "role", "evidence"):
+                      "scope", "grant", "role", "evidence", "missing", "malformed", "contradictory"):
             task = await audit.get(Task, task_id)
             approval = await audit.get(TaskMergeApproval, approval_id)
             run = await audit.get(AgentRun, approval.run_id)
@@ -613,6 +662,19 @@ async def check_held_workload(factory, reviewer_id, task_id, assignment_id, appr
                 link.metadata_json = {**(link.metadata_json or {}), "head_sha": "b" * 40}
             elif field == "accepted":
                 (await audit.get(AgentTaskAssignment, assignment_id)).state = "accepted"
+            elif field in {"missing", "malformed", "contradictory"}:
+                from app.models.agent import AgentIdempotencyRecord
+                record = await audit.scalar(select(AgentIdempotencyRecord).where(
+                    AgentIdempotencyRecord.operation == "verification.verdict",
+                    AgentIdempotencyRecord.target_id == assignment_id).order_by(AgentIdempotencyRecord.id))
+                if field == "missing":
+                    await audit.delete(record)
+                elif field == "malformed":
+                    record.response_payload = "{"
+                else:
+                    data = json.loads(record.response_payload)
+                    data["response"]["review_assignment"]["actor_id"] = run.actor_id
+                    record.response_payload = json.dumps(data)
             elif field == "scope":
                 (await audit.get(AgentActor, reviewer_id)).scopes = '["verification:read"]'
             elif field == "grant":
@@ -660,7 +722,18 @@ async def check_mixed_queue(factory, reviewer_id, held_id, next_id, task_factory
         page = await service.get_reviews(actor, limit=1)
         assert [item.assignment.id for item in page.items] == [next_id]
         assert page.pagination.has_more
-        page = await service.get_reviews(actor, limit=1, cursor=page.pagination.next_cursor)
+        cursor = page.pagination.next_cursor
+        page = await service.get_reviews(actor, limit=1, cursor=cursor)
         assert [item.assignment.id for item in page.items] == [later.id]
         assert not page.pagination.has_more
+        from app.services.agent_service import AgentConflictError
+        from app.models.task_merge_approval import TaskMergeApproval
+
+        audit.info.pop("authority")
+        approval = await audit.scalar(select(TaskMergeApproval).where(TaskMergeApproval.assignment_id == held_id))
+        approval.artifact_revision += 1
+        await audit.flush()
+        audit.info["authority"] = await IdentityService(audit).actor_context(actor)
+        with pytest.raises(AgentConflictError, match="stale_cursor"):
+            await service.get_reviews(actor, limit=1, cursor=cursor)
         await audit.rollback()

@@ -1,17 +1,54 @@
 """Project live assignments into actionable work without changing closure ownership."""
 
 from dataclasses import replace
+import json
 
 from sqlalchemy import func, select
 
 from app.authority import internal_authority
-from app.models.agent import AgentActor, AgentRun, AgentTaskAssignment
+from app.models.agent import AgentActor, AgentIdempotencyRecord, AgentRun, AgentTaskAssignment, TaskEvent
 from app.models.task import Task
 from app.models.task_merge_approval import TaskMergeApproval
 from app.query_limits import CollectionLimitExceededError, MAX_BOUNDED_LIST_ITEMS
 from app.services.delivery_merge_gate import merge_hold
-from app.services.merge_approval_service import latest_for_task, stale_reasons
+from app.services.merge_approval_service import latest_for_assignment, latest_for_task, stale_reasons
 from app.utils.github_links import parse_github_url, pull_request_key
+
+
+async def _original_authorization(db, assignment, approval):
+    """Match the first approval event to its exact verdict response, including the original scoped issue."""
+    events = (await db.execute(select(TaskEvent.actor_id, TaskEvent.idempotency_key, TaskEvent.payload).where(
+        TaskEvent.task_id == approval.task_id, TaskEvent.event_type == "agent.verification_approval",
+    ).order_by(TaskEvent.id).limit(MAX_BOUNDED_LIST_ITEMS + 1))).all()
+    if len(events) > MAX_BOUNDED_LIST_ITEMS:
+        return False
+    try:
+        # A later pass may reuse the approval but snapshot a different selection.
+        for actor_id, key, payload in events:
+            event = json.loads(payload)
+            if event["approval_id"] == approval.id:
+                break
+        else:
+            return False
+        if not key or actor_id != approval.actor_id or event["assignment_id"] != assignment.id:
+            return False
+        raw = await db.scalar(select(AgentIdempotencyRecord.response_payload).where(
+            AgentIdempotencyRecord.actor_id == actor_id, AgentIdempotencyRecord.operation == "verification.verdict",
+            AgentIdempotencyRecord.target_type == "assignment", AgentIdempotencyRecord.target_id == assignment.id,
+            AgentIdempotencyRecord.idempotency_key == key,
+        ))
+        response = json.loads(raw)["response"]
+        owner = response["review_assignment"]
+        original = response["merge_approval"]
+        return (all(original[k] == getattr(approval, k) for k in (
+            "id", "task_id", "actor_id", "assignment_id", "approver_kind", "state", "run_id",
+            "candidate_digest", "commit_sha", "pr_url", "brief_revision", "artifact_revision", "reviewed_task_version",
+        )) and all(owner[k] == getattr(assignment, k) for k in (
+            "id", "actor_id", "task_id", "purpose", "reviewer_profile_id", "model_binding_id",
+            "model_binding_revision", "review_selection",
+        )))
+    except (ValueError, KeyError, TypeError, RecursionError):
+        return False
 
 
 async def _releases_capacity(db, assignment, approval, task):
@@ -49,7 +86,7 @@ async def _releases_capacity(db, assignment, approval, task):
     if reviewer.id not in await project_actors(db, task.project_id, scoped, review=True):
         return False
     receipt = await worker_submission_receipt(db, task, run)
-    if not receipt:
+    if not receipt or not await _original_authorization(db, assignment, approval):
         return False
     selection = assignment.review_selection
     from app.services.agent_routing_service import AgentRoutingConflictError
@@ -114,8 +151,8 @@ async def closure_assignments(db, actor_ids, *, verdict_queue=False):
     for assignment in rows:
         with internal_authority(db):
             task = await db.get(Task, assignment.task_id)
-            approval = await latest_for_task(db, assignment.task_id)
-            if (task is None or approval is None or approval.approver_kind != "agent"
+            approval = await latest_for_assignment(db, assignment.id, assignment.actor_id)
+            if (task is None or approval is None or approval.task_id != task.id or approval.approver_kind != "agent"
                     or approval.state != "pending" or approval.assignment_id != assignment.id
                     or approval.actor_id != assignment.actor_id or await stale_reasons(db, task, approval)):
                 continue
@@ -124,7 +161,8 @@ async def closure_assignments(db, actor_ids, *, verdict_queue=False):
             if verdict_queue:
                 result.add(assignment.id)
                 continue
-            if not await _releases_capacity(db, assignment, approval, task):
+            latest = await latest_for_task(db, task.id)
+            if latest is None or latest.id != approval.id or not await _releases_capacity(db, assignment, approval, task):
                 continue
             hold = await merge_hold(db, task)
             if hold is None:

@@ -99,9 +99,10 @@ async def record_approval(db, *, task, assignment, actor, data, candidate, submi
     pr_url = (hold.get("pull_request") or candidate.get("pr_url")
               or (submitted_run.pr_url if submitted_run is not None else None))
     run_id = candidate.get("run_id") or (submitted_run.id if submitted_run is not None else None)
-    # A repeated pass for the same candidate keeps the first approval.
+    # Only the same verifier can repeat its approval after a queue update.
     existing = await db.scalar(select(TaskMergeApproval).where(
-        TaskMergeApproval.assignment_id == assignment.id, TaskMergeApproval.approver_kind == "agent",
+        TaskMergeApproval.assignment_id == assignment.id, TaskMergeApproval.actor_id == actor.id,
+        TaskMergeApproval.approver_kind == "agent",
         TaskMergeApproval.state == "pending",
         TaskMergeApproval.reviewed_task_version == data.expected_task_version,
         TaskMergeApproval.artifact_revision == task.artifact_revision,

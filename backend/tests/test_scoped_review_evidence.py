@@ -223,7 +223,7 @@ async def test_scoped_source_packet_from_submission_through_verdict(
         model_binding_keys=["planning-default", "verification-advanced"],
         default_model_binding_key="planning-default",
     )
-    if terminal_case == "renew-assignment":
+    if terminal_case in {"renew-assignment", "pending", "pending-implicit"}:
         await profile_factory(seed_key="package-reviewer", assignment_modes=["verification"])
         payload["verifiers"].append({
             **payload["verifiers"][0], "actor_key": "package-reviewer", "actor_name": "package-reviewer",
@@ -263,7 +263,7 @@ async def test_scoped_source_packet_from_submission_through_verdict(
     task.end_date = iteration.end_date = _window_end(10, seeded_year)
     profile = reviewer.profile
     reviewer_member = await team_member_factory(profile=profile, iteration=iteration)
-    if terminal_case == "renew-assignment":
+    if terminal_case in {"renew-assignment", "pending", "pending-implicit"}:
         other_reviewer = team.actors["package-reviewer"]
         await team_member_factory(profile=other_reviewer.profile, iteration=iteration)
     model = await db.scalar(
@@ -844,6 +844,49 @@ async def test_scoped_source_packet_from_submission_through_verdict(
         await db.commit()
         assert await busy()
         await check_queue()
+        # A new issue of identical packet bytes cannot replace the authorization of an old verdict.
+        offer = await rpc(issue_tool, issue_url, "private-test-operator", {
+            **body, "expires_at": (utc_now() + timedelta(minutes=21)).isoformat()},
+            task_id=tid, receipt="fresh-same-packet")
+        updated = await update_review("replace-evidence", {"review_evidence_id": offer["event_id"]})
+        changed = updated["review_selection"]["review_evidence"]
+        assert changed["id"] != eid and changed["packet_sha256"] == body["packet_sha256"]
+        assert await busy()
+        await check_queue()
+        repeated = await rpc("agent_submit_review_verdict", "/api/agent/me/reviews/verdict", reviewer_key,
+                             verdict.model_dump(mode="json"), receipt="second-pass")
+        assert repeated["merge_approval"]["id"] == approved["merge_approval"]["id"]
+        assert await busy()
+        await check_queue()
+
+        # The same assignment can be transferred, but the prior actor's pass cannot.
+        other_binding = await db.scalar(select(AgentModelBinding).where(
+            AgentModelBinding.actor_id == other_reviewer.id, AgentModelBinding.model_catalog_id == rc.id))
+        fresh = await rpc(issue_tool, issue_url, "private-test-operator", {
+            **body, "reviewer_actor_id": other_reviewer.id, "binding_id": other_binding.id,
+            "expected_binding_revision": other_binding.revision}, task_id=tid, receipt="new-owner")
+        await update_review("reassign", {"actor_id": other_reviewer.id, "review_binding_id": other_binding.id,
+                            "reviewer_profile_id": other_reviewer.profile_id, "review_evidence_id": fresh["event_id"]})
+        other_key = team.sink.keys["package-reviewer"]
+        async with agent_api("rest", db_session_factory, monkeypatch) as call:
+            ok, queue = await call(other_key, "", "GET", "/api/agent/me/reviews")
+            assert ok and [item["assignment"]["id"] for item in queue["items"]] == [review["id"]]
+        passed = await rpc("agent_submit_review_verdict", "/api/agent/me/reviews/verdict", other_key,
+                           verdict.model_dump(mode="json"), receipt="new-owner-pass")
+        assert passed["merge_approval"]["actor_id"] == other_reviewer.id
+        assert passed["merge_approval"]["id"] != approved["merge_approval"]["id"]
+        from tests.support.merge import record_verified_merge
+        async with db_session_factory() as audit:
+            assert not await workload_counts(audit, [other_reviewer.id])
+            await record_verified_merge(audit, tid)
+            await audit.commit()
+        async with agent_api("rest", db_session_factory, monkeypatch) as call:
+            close = {"assignment_id": review["id"], "approval_id": passed["merge_approval"]["id"]}
+            path = "/api/agent/me/reviews/merge-close"
+            ok, _ = await call(reviewer_key, "", "POST", path, body=close, receipt="previous-owner")
+            assert not ok
+            ok, result = await call(other_key, "", "POST", path, body=close, receipt="new-owner-close")
+            assert ok and result["review_assignment"]["state"] == "fulfilled", result
     elif terminal_case == "revoked":
         db.info["authority"] = Authority(None, "system", workspace_role="operator")
         revocation = await record_review_evidence(

@@ -2490,6 +2490,10 @@ class AgentWorkService:
         queue_revision = int(actor.queue_revision)
         result = await self.db.execute(
             select(AgentTaskAssignment).where(
+                # A human merge closure can leave a live assignment for reconciliation.
+                # Preserve its ownership and workload without requesting another verdict.
+                ~select(Task.id).where(Task.id == AgentTaskAssignment.task_id, Task.status == "closed",
+                                       Task.accepted_at.is_not(None)).exists(),
                 AgentTaskAssignment.actor_id == actor.id,
                 AgentTaskAssignment.purpose == "verification",
                 AgentTaskAssignment.state.in_(LIVE_ASSIGNMENT_STATES),
