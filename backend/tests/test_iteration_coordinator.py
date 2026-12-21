@@ -11,7 +11,9 @@ import httpx
 import pytest
 from sqlalchemy import select
 
+from app.agent_contract import WORK_DELIVERY_LINKS_FEATURE
 from app.cli.iteration_coordinator import Connection, Pause, Scope, Writer, activate, coordinate, host, tick
+from app.cli.iteration_profiles import REVIEWER_ROLE_FEATURES, WORKER_ROLE_FEATURES
 from app.cli.iteration_publish import build_parser
 from app.cli.iteration_queue import Attempt, Review, Runtime
 from app.main import app
@@ -19,12 +21,13 @@ from app.models.agent import AgentTaskAssignment
 from app.models.calendar import Calendar
 from app.models.iteration import Iteration
 from app.models.operating_teams import OperatingTeam, OperatingTeamMember
-from app.schemas.agent_team_setup import AgentTeamRuntimeAcknowledgement
+from app.schemas.agent_team_setup import AgentTeamRuntimeAcknowledgement, AgentTeamRuntimeHandoff
 from app.schemas.task_brief import BriefCriterion, TaskBrief
 from app.schemas.task_routing import RoutingReviewer, RoutingRung, TaskRouting
 from app.services.agent_routing_policy import ROUTING_POLICY_VERSION
 from app.services.agent_team_setup_service import AgentTeamTopologyMember
 from app.services.task_brief_service import TaskBriefService
+from tests.test_agent_team_setup import example_payload
 from tests.test_agent_team_setup_qualification import default_candidate
 from tests.test_pm_harnesses_and_ownership import (
     ADMIN, DATABASES, attach_installation, create_project, routing_base, setup,
@@ -911,19 +914,26 @@ async def test_team_status_distinguishes_unconfigured_member_from_stale_runtime(
         assert not assignment_requests
 
 
+_PM_DISPATCH_FEATURES = {"actor-task-assignments", "reviewer-feasibility-v1", "model-aware-routing-v1"}
+_DISPATCH_FEATURES = WORKER_ROLE_FEATURES | REVIEWER_ROLE_FEATURES | _PM_DISPATCH_FEATURES
+
+
 def workspace():
     from app.cli.reviewer_preflight import REVISIONS
 
     when = datetime.now(timezone.utc)
     scope = Scope(4, 9, 15, "1" * 32)
     team = dict(runtime_ready=True, topology_key="delivery", topology_revision=2, members=[])
+    manifest = example_payload()
+    packages = {member["role"]: member["skill_package"]
+                for member in (manifest["controller"], manifest["workers"][0], manifest["verifiers"][0])}
     actors = []
     capacity_rows = {}
     for actor, role, scopes in [(15, "pm", ["planning:read", "planning:write", "assignments:write"]),
                                 (16, "worker", ["assignments:read", "work:execute", "runs:write"]),
                                 (17, "verifier", ["verification:read", "verification:write"])]:
         team["members"].append(dict(actor_id=actor, role=role, profile_key=f"{role}-profile", last_seen_at=when.isoformat(),
-            runtime_ready=True, acknowledgement_state="current",
+            runtime_ready=True, acknowledgement_state="current", skill_package=packages[role],
             runtime_identity={"state": "unknown" if role == "pm" else "current"},
             pm_harness_sessions_required=role == "pm", blocker_codes=[],
             binding_revisions={role: 1}))
@@ -953,8 +963,7 @@ def workspace():
         "/agent/capabilities": dict(api_contract="workchord-agent/v1", scopes=pm["scopes"].copy(), access_notice=None,
                                     actor=dict(id=pm["id"], profile_id=pm["profile_id"], role="pm", enabled=True,
                                                lifecycle_state="active", scopes=pm["scopes"].copy()),
-                                    features=["actor-task-assignments", "reviewer-feasibility-v1",
-                                              "model-aware-routing-v1", "my-work-v1", "verification-v1"],
+                                    features=sorted(_DISPATCH_FEATURES),
                                     model_aware_routing=dict(configured_mode="shadow", effective_mode="shadow",
                                                              blocker_codes=[])),
         "/iterations/9": dict(id=9, project_id=4, start_date="2024-01-01", end_date="2099-01-01", closed_on=None),
@@ -6300,6 +6309,553 @@ async def test_assignment_capability_hold_at_confirmation_can_recover(advertisem
     assert "restore the server's actor-task-assignments capability" in hold["corrective_action"]
     assert (assigned["action"], assigned["task"]) == ("assigned", 31)
     assert calls.count(("POST", "/agent/assignments")) == len(dispatched) == 1
+
+
+@pytest.mark.parametrize("feature", sorted(_DISPATCH_FEATURES))
+@pytest.mark.parametrize("stage", ["selection", "confirmation"])
+async def test_dispatch_requires_each_feature_for_the_pinned_roles(feature, stage):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    caps = views[_CAPABILITIES]
+    assert len(caps["features"]) == 17 and set(caps["features"]) == _DISPATCH_FEATURES
+    primary = views["/tasks/31"]
+    alternate = add_earlier_leaf(views, 32)
+    team_path = "/agent/team-setup/status"
+    pm, worker, verifier = views[team_path]["members"]
+    pm_seen = datetime.fromisoformat(pm["last_seen_at"])
+    now = pm_seen + timedelta(seconds=1)
+    worker["last_seen_at"] = (pm_seen - timedelta(seconds=2)).isoformat()
+    verifier["last_seen_at"] = (pm_seen - timedelta(seconds=3)).isoformat()
+    roles = [row for row, required in ((worker, WORKER_ROLE_FEATURES), (verifier, REVIEWER_ROLE_FEATURES))
+             if feature in required]
+    confirmed_read = stage == "confirmation"
+    pm_gate = feature in _PM_DISPATCH_FEATURES
+    withdraw_on = 3 if confirmed_read else 2
+    caps_reads = 0
+    calls = []
+
+    def trace(request):
+        nonlocal caps_reads
+        path = request.url.path.removeprefix("/api")
+        calls.append((request.method, path))
+        if path == _CAPABILITIES:
+            caps_reads += 1
+            if caps_reads == withdraw_on:
+                features = caps["features"].copy()
+                features.remove(feature)
+                return httpx.Response(200, json=dict(caps, features=features))
+        return respond(request)
+
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        calls.clear()
+        reason = "check_routing_contract" if pm_gate else "check_queue_capabilities"
+        with pytest.raises(Pause, match=f"^{reason}$") as denied:
+            await tick(writer, clock=lambda: now)
+        hold = denied.value
+        assert caps_reads == withdraw_on
+        assert hold.codes == []
+        assert not hold.queue_holds
+        if pm_gate:
+            # A cold PM stop precedes any team contact and the installation has no timestamp.
+            assert (hold.task, hold.owner, hold.contact) == (
+                None, "operator", pm["last_seen_at"] if confirmed_read else None,
+            )
+            assert f"restore the server's {feature} capability" in hold.corrective_action
+            assert ("in shadow mode" in hold.corrective_action) == (feature == "model-aware-routing-v1")
+            assert hold.role_details == {}
+        else:
+            first, *others = roles
+            assert (hold.task, hold.owner, hold.contact) == (primary["id"], first["role"], first["last_seen_at"])
+            assert f"restore the server's {feature} capability advertisement" in hold.corrective_action
+            assert f"for the {first['role']} queue before dispatch" in hold.corrective_action
+            assert set(hold.role_details) == {row["role"] for row in others}
+            for row in others:
+                detail = hold.role_details[row["role"]]
+                assert detail["last_contact"] == row["last_seen_at"] and detail["blocker_codes"] == []
+                assert f"restore the server's {feature} capability advertisement" in detail["corrective_action"]
+                assert f"for the {row['role']} queue before dispatch" in detail["corrective_action"]
+        assert calls.count(("GET", team_path)) == int(confirmed_read) + int(not pm_gate)
+        assert calls.count(("GET", "/agent/actors")) == calls.count(("GET", team_path))
+        assert calls.count(("GET", "/supplier-capacity")) == 3 * int(confirmed_read)
+        assert calls.count(("GET", "/agent/tasks/31/reviewer-feasibility")) == int(confirmed_read)
+        assert [path for method, path in calls if method != "GET"] == [
+            "/agent/tasks/31/routing-preview",
+        ] * int(confirmed_read)
+        assert not any(path.startswith((_WORK_QUEUE, _REVIEW_QUEUE)) for _, path in calls)
+        assert ("GET", f"/tasks/{alternate['id']}") not in calls
+        assert not dispatched and primary["claimed_by"] is alternate["claimed_by"] is None
+
+        calls.clear()
+        assigned = await tick(writer, clock=lambda: now)
+
+    assert caps_reads == withdraw_on + 2
+    assert (assigned["action"], assigned["task"], assigned["actor"]) == ("assigned", 31, 16)
+    assert "queue_holds" not in assigned
+    assert dispatched == [dict(task_id=31, actor_id=16, purpose="execution", expected_task_version=5,
+                               reviewer_profile_id=27, team_member_id=13)]
+    assert [path for method, path in calls if method != "GET"] == [
+        "/agent/tasks/31/routing-preview", "/agent/tasks/31/routing-preview", "/agent/assignments",
+    ]
+    assert not any(path.startswith((_WORK_QUEUE, _REVIEW_QUEUE)) for _, path in calls)
+    assert ("GET", f"/tasks/{alternate['id']}") not in calls
+    assert primary["claimed_by"] is alternate["claimed_by"] is None
+
+
+def _declare_alternate_worker_queue(team, worker):
+    package = dict(worker["skill_package"], name="external-queue-worker")
+    worker.update(actor_key="queue-worker", skill_package=package)
+    required = ("my-work-v1", "complete-task-context", "atomic-begin-submit", "fenced-claims", "atomic-renew-v1",
+                WORK_DELIVERY_LINKS_FEATURE)
+    worker["handoff"] = AgentTeamRuntimeHandoff(
+        topology_key=team["topology_key"], topology_revision=team["topology_revision"],
+        actor_id=worker["actor_id"], actor_key=worker["actor_key"], role="worker",
+        server_url="http://localhost", network_access=dict(mode="loopback_only", summary="Local queue"),
+        required_server_features=required, skill_package=package, profile_key=worker["profile_key"],
+        profile_revision="current", model_binding_revisions=worker["binding_revisions"],
+        supported_assignment_modes=("execution",), runtime_instance_id="queue-worker",
+        startup_instructions=("Listen on the assigned queue.",), credential_ref="runtime-store/queue-worker",
+    ).model_dump(mode="json")
+    return required
+
+
+async def test_dispatch_uses_alternate_queue_handoff_features():
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    team = views["/agent/team-setup/status"]
+    worker = team["members"][1]
+    required = _declare_alternate_worker_queue(team, worker)
+    advertised = _PM_DISPATCH_FEATURES.union(REVIEWER_ROLE_FEATURES, required)
+    features = views[_CAPABILITIES]["features"] = sorted(advertised - {WORK_DELIVERY_LINKS_FEATURE})
+    assert WORKER_ROLE_FEATURES - advertised
+    calls = []
+
+    def trace(request):
+        calls.append((request.method, request.url.path.removeprefix("/api")))
+        return respond(request)
+
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        calls.clear()
+        with pytest.raises(Pause, match="^check_queue_capabilities$") as denied:
+            await tick(writer)
+        hold = denied.value
+        assert (hold.owner, hold.contact, hold.role_details) == ("worker", worker["last_seen_at"], {})
+        assert f"restore the server's {WORK_DELIVERY_LINKS_FEATURE} capability advertisement" in hold.corrective_action
+        assert all(method == "GET" for method, _ in calls) and not dispatched
+        features.append(WORK_DELIVERY_LINKS_FEATURE)
+        assigned = await tick(writer)
+
+    assert (assigned["action"], assigned["task"], assigned["actor"]) == ("assigned", 31, worker["actor_id"])
+    assert calls.count(("POST", "/agent/assignments")) == len(dispatched) == 1
+    assert dispatched[0]["reviewer_profile_id"] == 27
+    assert not any(path.startswith((_WORK_QUEUE, _REVIEW_QUEUE)) for _, path in calls)
+    assert views["/tasks/31"]["claimed_by"] is None
+
+
+def mixed_queue_workspace(*, include_earlier=True):
+    scope, views, capacity_rows, dispatched, respond = workspace()
+    team = views["/agent/team-setup/status"]
+    worker = team["members"][1]
+    seen = datetime.fromisoformat(worker["last_seen_at"])
+    pinned = dict(deepcopy(worker), actor_id=26, actor_key="pinned-worker", profile_key="pinned-profile",
+                  last_seen_at=(seen - timedelta(seconds=2)).isoformat())
+    team["members"].append(pinned)
+    peer = dict(deepcopy(views["/agent/actors"][1]), id=26, profile_id=36)
+    peer["eligible_model_bindings"][0].update(id=56, model_catalog_id=26)
+    views["/agent/actors"].append(peer)
+    capacity_rows[26] = dict(capacity_rows[16], actor_id=26, catalog_entry_id=26)
+    if include_earlier:
+        first = add_earlier_leaf(views, 30)
+        first["routing_check"]["assignee_profile_id"] = 36
+        first["assignee"]["id"] = 14
+        views["/agent/tasks/30/reviewer-feasibility"].update(executor_actor_id=26, executor_binding_id=56)
+        views["/agent/tasks/30/routing-preview"]["eligible_candidates"][0].update(
+            actor_id=26, profile_id=36, model_binding_id=56,
+        )
+    required = _declare_alternate_worker_queue(team, worker)
+    views[_CAPABILITIES]["features"] = sorted(_DISPATCH_FEATURES.union(required))
+    missing = "agent-discovery-triage-v1"
+    assert missing in WORKER_ROLE_FEATURES and missing not in required
+    return scope, views, capacity_rows, dispatched, respond
+
+
+@pytest.mark.parametrize("case,task_reads,candidates", [
+    pytest.param("all_features", [30, 30], [30, 30], id="both-leaves-all-features"),
+    pytest.param("alternate_only", [31, 31], [31, 31], id="alternate-leaf-withdrawal"),
+    pytest.param("mixed", [30, 31, 30, 31], [31, 31], id="both-leaves-withdrawal"),
+    pytest.param("restored", [30, 31, 30], [31, 30], id="changed-selection-on-confirmation"),
+])
+async def test_dispatch_mixed_queue_contracts(case, task_reads, candidates):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = mixed_queue_workspace(include_earlier=case != "alternate_only")
+    features = views[_CAPABILITIES]["features"]
+    _, worker, _, pinned = views["/agent/team-setup/status"]["members"]
+    seen = datetime.fromisoformat(worker["last_seen_at"])
+    missing = "agent-discovery-triage-v1"
+    if case != "all_features":
+        features.remove(missing)
+    calls = []
+    caps_reads = 0
+    previews = []
+    feasibility = []
+    capacity_reads = []
+
+    def trace(request):
+        nonlocal caps_reads
+        path = request.url.path.removeprefix("/api")
+        calls.append((request.method, path))
+        if path == _CAPABILITIES:
+            caps_reads += 1
+            if case == "restored" and caps_reads == 3:
+                features.append(missing)
+        if path.endswith("/routing-preview"):
+            preview = json.loads(request.content)
+            previews.append((
+                preview["focus_actor_id"], preview["focus_model_binding_id"], preview["reviewer_profile_id"],
+            ))
+        if path.endswith("/reviewer-feasibility"):
+            params = request.url.params
+            feasibility.append(tuple(int(params[key]) for key in (
+                "executor_actor_id", "executor_binding_id", "reviewer_profile_id",
+            )))
+        if path == "/supplier-capacity":
+            capacity_reads.append(int(request.url.params["actor_id"]))
+        return respond(request)
+
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        calls.clear()
+        if case == "restored":
+            with pytest.raises(Pause, match="^refresh_selection$") as changed:
+                await tick(writer, clock=lambda: seen + timedelta(seconds=1))
+            assert not changed.value.queue_holds
+        else:
+            assigned = await tick(writer, clock=lambda: seen + timedelta(seconds=1))
+            assert (assigned["action"], assigned["task"], assigned["actor"]) == (
+                "assigned", candidates[0], 26 if case == "all_features" else 16,
+            )
+            if case == "mixed":
+                assert assigned["queue_holds"] == [dict(
+                    task=30, reason="check_queue_capabilities", owner="worker", last_contact=pinned["last_seen_at"],
+                    blocker_codes=[], corrective_action=(
+                        f"Have the operator restore the server's {missing} capability advertisement "
+                        "for the worker queue before dispatch."
+                    ),
+                )]
+            else:
+                assert "queue_holds" not in assigned
+
+    assert caps_reads == 3
+    assert [path for method, path in calls if method == "GET" and path in ("/tasks/30", "/tasks/31")] == [
+        f"/tasks/{task}" for task in task_reads
+    ]
+    assert [path for method, path in calls if method == "GET" and path.endswith("/reviewer-feasibility")] == [
+        f"/agent/tasks/{task}/reviewer-feasibility" for task in candidates
+    ]
+    gate_reads = [path for method, path in calls
+                  if method == "GET" and path.endswith(("/approvals", "/routing-assessment"))]
+    assert gate_reads == [
+        path for task in candidates
+        for path in (f"/tasks/{task}/approvals", f"/agent/planning/tasks/{task}/routing-assessment")
+    ]
+    assert capacity_reads == [actor for task in candidates for actor in (15, 26 if task == 30 else 16, 17)]
+    assert previews == feasibility == [(26, 56, 27) if task == 30 else (16, 46, 27) for task in candidates]
+    expected_posts = [f"/agent/tasks/{task}/routing-preview" for task in candidates]
+    if case == "restored":
+        assert not dispatched
+    else:
+        expected_posts.append("/agent/assignments")
+        assert dispatched == [dict(
+            task_id=candidates[0], actor_id=26 if case == "all_features" else 16, purpose="execution",
+            expected_task_version=5, reviewer_profile_id=27, team_member_id=14 if case == "all_features" else 13,
+        )]
+    assert [path for method, path in calls if method != "GET"] == expected_posts
+    assert not any(path.startswith((_WORK_QUEUE, _REVIEW_QUEUE)) for _, path in calls)
+    assert all(task["claimed_by"] is None and not task["agent_working"] for task in views["/iterations/9/tasks"])
+
+
+@pytest.mark.parametrize("scenario,passes,primary,queued_task,written_task,loop", [
+    pytest.param("stable-pinned", ("pinned", "pinned"), None, None, 30, "sleep"),
+    pytest.param("stable-alternate", ("alternate", "alternate"), None, 30, 31, "sleep"),
+    pytest.param("confirmation-withdrawal", ("pinned", "alternate"), "refresh_selection", 30, None, "sleep"),
+    pytest.param("confirmation-restoration", ("alternate", "pinned"), "refresh_selection", None, None, "sleep"),
+    pytest.param("empty-confirmation", ("alternate", "empty"), "refresh_selection", None, None, "sleep"),
+    pytest.param("role-access", ("role-stop",), "check_role_access", 30, None, None),
+    pytest.param("two-queue-holds", ("role-stop",), "check_queue_capabilities", 31, None, None),
+    pytest.param("denied-read", ("task-stop",), "check_access", 30, None, "stop"),
+    pytest.param("timed-out-read", ("task-stop",), "retry_read", 30, None, "sleep"),
+    pytest.param("capacity", ("capacity-stop",), "check_capacity_units", 30, None, None),
+    pytest.param("changed-version", ("alternate", "alternate"), "refresh_selection", 30, None, None),
+    pytest.param("uncertain-preview", ("alternate",), "reconcile_write", 30, None, None),
+    pytest.param("lost-assignment", ("alternate", "alternate"), "reconcile_write", 30, 31, "stop"),
+    pytest.param("bad-receipt", ("alternate", "alternate"), "reconcile_assignment", 30, 31, "stop"),
+    pytest.param("receipt-then-timeout", ("alternate", "alternate"), "retry_read", 30, 31, "sleep"),
+    pytest.param("changed-feature", ("alternate", "alternate"), None, 30, 31, None),
+    pytest.param("invalidated-writer", ("alternate", "alternate"), "writer_changed", None, None, None),
+    pytest.param("conflicting-recipient", ("alternate", "alternate"), None, 30, 31, None),
+    pytest.param("replacement-writer", ("pinned", "alternate"), "refresh_selection", 30, None, None),
+])
+async def test_host_finalizes_current_queue_diagnostics(
+    scenario, passes, primary, queued_task, written_task, loop, tmp_path, monkeypatch, capsys,
+):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
+
+    writer_path = "/agent/me/pm-harnesses"
+    team_path = "/agent/team-setup/status"
+    tasks_path = "/iterations/9/tasks"
+    assignment_path = "/agent/assignments"
+    missing, other_missing = "agent-discovery-triage-v1", "work-etag-v1"
+    private = "PRIVATE_RAW_DIAGNOSTIC"
+    withdrawal = {
+        "stable-pinned": (), "confirmation-withdrawal": (2,), "confirmation-restoration": (1,),
+        "empty-confirmation": (1,), "replacement-writer": (2,),
+    }.get(scenario, (1, 2))
+    request_stage = {
+        "uncertain-preview": "routing_preview", "lost-assignment": "assignment_request",
+        "bad-receipt": "assignment_request", "receipt-then-timeout": "assignment_receipt",
+    }.get(scenario)
+
+    def candidate_calls(task, actor):
+        return [("GET", f"/supplier-capacity?actor_id={a}") for a in (15, actor, 17)] + [
+            ("GET", "/agent/planning/iterations/9/readiness"), ("GET", f"/tasks/{task}/approvals"),
+            ("GET", f"/agent/planning/tasks/{task}/routing-assessment"),
+            ("GET", f"/agent/tasks/{task}/reviewer-feasibility"), ("POST", f"/agent/tasks/{task}/routing-preview"),
+        ]
+
+    selection_start = [("GET", path) for path in (writer_path, _CAPABILITIES, "/iterations/9", "/projects/4", tasks_path)]
+    earlier = [("GET", path) for path in ("/tasks/30", team_path, "/agent/actors", writer_path)]
+    later = [("GET", path) for path in ("/tasks/31", team_path, "/agent/actors", writer_path)]
+    scans = {
+        "pinned": earlier + candidate_calls(30, 26), "alternate": earlier + later + candidate_calls(31, 16),
+        "empty": [], "role-stop": earlier + later, "task-stop": earlier + later[:1],
+        "capacity-stop": earlier + later + candidate_calls(31, 16)[:2],
+    }
+    expected_calls = [call for scan in passes for call in selection_start + scans[scan]]
+    if written_task or scenario == "invalidated-writer":
+        expected_calls.append(("GET", writer_path))
+    if written_task:
+        expected_calls.append(("POST", assignment_path))
+        if scenario not in {"lost-assignment", "bad-receipt"}:
+            expected_calls.append(("GET", writer_path))
+
+    class FirstSleep(Exception):
+        pass
+
+    once_output = None
+    for once in (True,) if loop is None else (True, False):
+        scope, views, capacity_rows, dispatched, respond = mixed_queue_workspace()
+        pm, worker, _, pinned = views[team_path]["members"]
+        now = datetime.fromisoformat(pm["last_seen_at"]) + timedelta(seconds=1)
+        newer = (now - timedelta(seconds=2)).isoformat()
+        peer = views["/agent/actors"][-1]
+        if scenario == "role-access":
+            views["/agent/actors"][1]["project_access"] = False
+        if scenario == "two-queue-holds":
+            views["/tasks/31"]["routing_check"]["assignee_profile_id"] = 36
+            views["/tasks/31"]["assignee"]["id"] = 14
+        if scenario == "capacity":
+            capacity_rows[16]["available_units"] = "0"
+
+        state = views[writer_path]
+        replacement = replace(scope, installation="2" * 32)
+        activation_calls, calls, sleeps = [], [], []
+        credentials = set()
+        phase = -1
+        leaf = None
+        clean = False
+
+        def trace(request):
+            nonlocal phase, leaf
+            path = request.url.path.removeprefix("/api")
+            credential = request.headers["X-Agent-API-Key"]
+            credentials.add(credential)
+            if credential.startswith(SESSION_PREFIX):
+                query = f"?actor_id={request.url.params['actor_id']}" if path == "/supplier-capacity" else ""
+                calls.append((request.method, path + query))
+            else:
+                activation_calls.append((request.method, path))
+            if path == _CAPABILITIES:
+                phase += 1
+                if not clean and phase in withdrawal:
+                    caps = views[path]
+                    absent = other_missing if scenario == "changed-feature" and phase == 2 else missing
+                    return httpx.Response(200, json=dict(caps, features=[f for f in caps["features"] if f != absent]))
+            if path == tasks_path and phase == 2:
+                if scenario == "empty-confirmation":
+                    return httpx.Response(200, json=[])
+                if scenario == "changed-version":
+                    views["/tasks/31"]["version"] = 6
+                    views["/agent/planning/tasks/31/routing-assessment"]["assessment"]["task_version"] = 6
+                    feasibility = views["/agent/tasks/31/reviewer-feasibility"]
+                    feasibility["task_version"] = 6
+                    feasibility["revisions"]["task"] = "6"
+                    views["/agent/tasks/31/routing-preview"].update(current_task_version=6, assessment_task_version=6)
+            if path in {"/tasks/30", "/tasks/31"}:
+                leaf = path
+                if path == "/tasks/31" and scenario == "denied-read":
+                    return httpx.Response(403, json={"detail": private})
+                if path == "/tasks/31" and scenario == "timed-out-read":
+                    raise httpx.ReadTimeout(private, request=request)
+            if path == "/agent/actors" and phase == 2:
+                if scenario == "changed-feature" and leaf == "/tasks/31":
+                    peer["last_seen_at"] = newer
+                if scenario == "conflicting-recipient":
+                    peer["last_seen_at"] = newer
+                    if leaf == "/tasks/31":
+                        return httpx.Response(200, json=[*views[path], dict(peer, id=28, name=private)])
+            if path.endswith("/reviewer-feasibility"):
+                assert request.url.params["executor_actor_id"] == ("26" if leaf == "/tasks/30" else "16")
+                assert request.url.params["reviewer_profile_id"] == "27"
+            if path.endswith("/routing-preview"):
+                body = json.loads(request.content)
+                assert body["focus_actor_id"] == (26 if leaf == "/tasks/30" else 16)
+                assert body["reviewer_profile_id"] == 27
+                if scenario == "uncertain-preview":
+                    raise httpx.ReadTimeout(private, request=request)
+            if path == assignment_path and scenario in {"lost-assignment", "bad-receipt"}:
+                respond(request)
+                if scenario == "lost-assignment":
+                    raise httpx.ReadTimeout(private, request=request)
+                return httpx.Response(201, json={"detail": private})
+            if path == writer_path and scenario == "receipt-then-timeout" and dispatched:
+                raise httpx.ReadTimeout(private, request=request)
+            if path == writer_path and scenario == "invalidated-writer" and calls == expected_calls:
+                state["generation"] += 1
+            if clean and path == f"{writer_path}/{replacement.installation}/activate":
+                assert json.loads(request.content)["expected_generation"] == 1
+                state.update(active_installation_id=replacement.installation, generation=2)
+                return httpx.Response(200, json=dict(installation_id=replacement.installation, generation=2,
+                                                     expires_at=state["expires_at"]))
+            return respond(request)
+
+        async def first_sleep(interval):
+            sleeps.append(interval)
+            raise FirstSleep
+
+        async def timed_tick(writer):
+            return await tick(writer, clock=lambda: now)
+
+        client_class = httpx.AsyncClient
+        with monkeypatch.context() as patches:
+            args = coordinator_args(tmp_path, patches, scope, INSTALLATION_PREFIX + "e" * 64)
+            args.once = once
+            patches.setattr(httpx, "AsyncClient", lambda **kw: client_class(transport=httpx.MockTransport(trace), **kw))
+            patches.setattr("app.cli.iteration_coordinator.tick", timed_tick)
+            patches.setattr(asyncio, "sleep", first_sleep)
+            if not once and loop == "sleep":
+                with pytest.raises(FirstSleep):
+                    await host(args)
+                assert sleeps == [args.interval]
+            else:
+                assert await host(args) == (2 if primary else 0)
+                assert not sleeps
+            raw = capsys.readouterr().out
+            output = json.loads(raw)
+            comparable = {key: value for key, value in output.items() if key not in {"at", "last_contact", "queue_holds"}}
+            if once:
+                once_output = comparable
+            else:
+                assert comparable == once_output
+            assert activation_calls == [
+                ("GET", _CAPABILITIES), ("GET", "/iterations/9"), ("GET", writer_path),
+                ("POST", f"{writer_path}/{scope.installation}/activate"),
+            ]
+            assert calls == expected_calls
+            assert len(dispatched) == calls.count(("POST", assignment_path)) == int(written_task is not None)
+            if written_task:
+                assert dispatched == [dict(task_id=written_task, actor_id=26 if written_task == 30 else 16,
+                                           team_member_id=14 if written_task == 30 else 13, purpose="execution",
+                                           expected_task_version=5, reviewer_profile_id=27)]
+            assert not any(value in raw for value in (private, "runtime-store/queue-worker", *credentials))
+            assert (output["project"], output["iteration"], output["pm"], output["host"], output["generation"]) == (
+                scope.project, scope.iteration, scope.pm, scope.installation, 1,
+            )
+
+            if primary:
+                owner, task, contact = {
+                    "check_role_access": ("worker", 31, worker["last_seen_at"]),
+                    "check_queue_capabilities": ("worker", 30, pinned["last_seen_at"]),
+                    "check_access": ("pm", 31, pm["last_seen_at"]),
+                    "check_capacity_units": ("worker", 31, worker["last_seen_at"]),
+                    "refresh_selection": ("pm", None, None), "writer_changed": ("operator", None, None),
+                    "reconcile_write": ("runtime", 31 if scenario == "uncertain-preview" else None, None),
+                    "reconcile_assignment": ("pm", None, None),
+                    "retry_read": ("runtime", None if written_task else 31, None),
+                }[primary]
+                assert (output["action"], output["reason"], output["owner"], output["task"],
+                        output["last_contact"], output["blocker_codes"]) == ("hold", primary, owner, task, contact, [])
+                guidance = {
+                    "refresh_selection": "select again on a new poll before dispatch",
+                    "check_queue_capabilities": f"restore the server's {missing} capability",
+                    "check_role_access": "check project access, required scopes and team topology",
+                    "check_access": "verify the PM session, planning permission and project access",
+                    "check_capacity_units": "check the role's remaining quota and allocation",
+                    "retry_read": "observed assignment receipt" if written_task else "retry the interrupted read",
+                }.get(primary)
+                if guidance:
+                    assert guidance in output["corrective_action"]
+            else:
+                assert {k: output[k] for k in ("action", "task", "actor", "assignment", "version", "purpose")} == dict(
+                    action="assigned", task=written_task, actor=26 if written_task == 30 else 16,
+                    assignment=19, version=5, purpose="execution",
+                )
+            assert not {"role_details", "routing_summary", "prior_team_details"}.intersection(output)
+            if queued_task is None:
+                assert "queue_holds" not in output and pinned["last_seen_at"] not in raw
+            else:
+                feature = other_missing if scenario == "changed-feature" else missing
+                seen = {"changed-feature": newer, "conflicting-recipient": None}.get(scenario, pinned["last_seen_at"])
+                assert output["queue_holds"] == [dict(
+                    task=queued_task, owner="worker", reason="check_queue_capabilities", last_contact=seen,
+                    blocker_codes=[], corrective_action=(f"Have the operator restore the server's {feature} capability "
+                                                         "advertisement for the worker queue before dispatch."),
+                )]
+                if scenario in {"changed-feature", "conflicting-recipient"}:
+                    assert pinned["last_seen_at"] not in raw
+                if scenario == "changed-feature":
+                    assert missing not in raw
+                if scenario == "conflicting-recipient":
+                    assert newer not in raw
+            if request_stage:
+                assert output["request_stage"] == request_stage
+                assert "reconcile" in output["corrective_action"].lower()
+            else:
+                assert "request_stage" not in output
+            if scenario == "receipt-then-timeout":
+                assert output["assignment_receipt"] == {"assignment": 19, "task": 31}
+            else:
+                assert "assignment_receipt" not in output
+
+            if scenario == "replacement-writer":
+                clean = True
+                state["installations"].append(dict(state["installations"][0], id=replacement.installation))
+                args = coordinator_args(tmp_path, patches, replacement, INSTALLATION_PREFIX + "f" * 64,
+                                        generation=1, handover=True)
+                args.once = True
+                activation_calls.clear()
+                calls.clear()
+                assert await host(args) == 0
+                clean_raw = capsys.readouterr().out
+                assigned = json.loads(clean_raw)
+                assert (assigned["action"], assigned["task"], assigned["actor"], assigned["assignment"],
+                        assigned["host"], assigned["generation"]) == ("assigned", 30, 26, 19, replacement.installation, 2)
+                assert "queue_holds" not in assigned
+                assert activation_calls == [
+                    ("GET", _CAPABILITIES), ("GET", "/iterations/9"), ("GET", writer_path),
+                    ("POST", f"{writer_path}/{replacement.installation}/activate"),
+                ]
+                assert calls == (selection_start + scans["pinned"]) * 2 + [
+                    ("GET", writer_path), ("POST", assignment_path), ("GET", writer_path),
+                ]
+                assert dispatched == [dict(task_id=30, actor_id=26, team_member_id=14, purpose="execution",
+                                           expected_task_version=5, reviewer_profile_id=27)]
+                assert not any(value in clean_raw for value in (private, missing, pinned["last_seen_at"], *credentials))
+
+            assert all(task["claimed_by"] is None and not task["agent_working"] for task in views[tasks_path])
 
 
 @pytest.mark.parametrize("role, feature", [("worker", "my-work-v1"), ("verifier", "verification-v1")])

@@ -17,9 +17,12 @@ from zoneinfo import ZoneInfo
 
 import httpx
 
-from app.cli.iteration_profiles import _read, _service_origin
+from app.cli.iteration_profiles import REVIEWER_ROLE_FEATURES, WORKER_ROLE_FEATURES, _read, _service_origin
 from app.cli.reviewer_preflight import REVISIONS, check_reviewer
 from app.project_access import NO_PROJECT_MEMBERSHIP
+from app.schemas.agent_team_setup import (
+    AGENT_TEAM_HANDOFF_SCHEMA_VERSION, FEATURE_PATTERN, ROLE_ASSIGNMENT_MODE, ensure_agent_team_secret_free,
+)
 from app.services.agent_routing_policy import ROUTING_POLICY_VERSION, RoutingBlockerCode
 from app.services.agent_routing_rollout import AgentRoutingRolloutMode
 from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
@@ -146,6 +149,10 @@ _SCOPES = {"pm": {"planning:read", "assignments:write"}, "worker": {"work:execut
            "verifier": {"verification:write"}}
 _DISPATCH_ROLES = ("worker", "verifier")
 _QUEUE_FEATURES = {"worker": "my-work-v1", "verifier": "verification-v1"}
+_ROLE_PACKAGE_FEATURES = {
+    "worker": ("workchord-worker", WORKER_ROLE_FEATURES),
+    "verifier": ("workchord-reviewer", REVIEWER_ROLE_FEATURES),
+}
 _QUEUE_READ_SCOPES = {"worker": _WORK_READ, "verifier": _CONTEXT_READ}
 _PM_MEMBERSHIP_ACTION = "Have the operator check the PM principal's project membership and restore the required role."
 _PM_DISPATCH_ACCESS_ACTION = (
@@ -260,6 +267,9 @@ class Pause(Exception):
         self.routing_summary = None
         self._routing_summary_contact = None
         self.prior_team_details = {}
+        self.queue_holds = []
+        self.request_stage = None
+        self.assignment_receipt = None
 
     def _set_contact(self, contact):
         self._contact = contact if isinstance(contact, _RoleContact) else None
@@ -327,6 +337,11 @@ class _WritePause(Pause):
         super().__init__("reconcile_write", "runtime")
 
 
+class _ServerDataPause(Pause):
+    def __init__(self):
+        super().__init__("check_server_data", "operator")
+
+
 class _CapabilityReadPause(Pause):
     _ACTIONS = {
         "retry_read": "Check service connectivity and restore the PM capability read.",
@@ -349,6 +364,30 @@ class _RoutingContractPause(Pause):
 
 class _PMCapabilityContractPause(_RoutingContractPause):
     """The authenticated PM contract is incompatible with the current session."""
+
+
+class _QueueCapabilityPause(Pause):
+    def __init__(self, role, contact, missing, *, other_contract_available):
+        super().__init__("check_queue_capabilities", role, contact)
+        self.corrective_action = (
+            f"Have the operator restore the server's {', '.join(missing)} capability advertisement "
+            f"for the {role} queue before dispatch."
+        )
+        self.other_contract_available = other_contract_available
+        self._causes = set()
+
+
+@dataclass(frozen=True)
+class _QueueCause:
+    task: int
+    version: int
+    role: str
+    actor: int
+    profile: int
+    team_keys: tuple[str | None, str | None]
+    topology: tuple[str, int]
+    required: frozenset[str]
+    missing: tuple[str, ...]
 
 
 class _ProfileReadPause(Pause):
@@ -734,11 +773,13 @@ async def _routing_hold(call, check, route, evidence, pm, clock, *, verified_pm_
         if (not isinstance(status, dict) or not isinstance(status.get("members"), list)
                 or type(status.get("runtime_ready")) is not bool
                 or not all(isinstance(row, dict) and isinstance(row.get("role"), str) for row in status["members"])):
+            evidence._queue_identity_readable = False
             raise _ReadPause("check_server_data", "operator")
         team, team_now = status, clock()
         actors, observed = await evidence.read_roster(call, team, pm, team_now, clock)
         if not isinstance(actors, list) or not all(isinstance(actor, dict) and "id" in actor for actor in actors):
             observed = evidence.observe_team(team, pm["id"], team_now)
+            evidence._queue_identity_readable = False
             actors = None
             raise _ReadPause("check_server_data", "operator")
     except (_AccessPause, _ReadPause) as exc:
@@ -1120,6 +1161,61 @@ def _check_role_access(team, actor, role, contact):
     return scopes
 
 
+def _queue_features(team, row, role, contact):
+    required = {_QUEUE_FEATURES[role]}
+    if row is None:
+        return required
+    package = row.get("skill_package")
+    package_name, package_features = _ROLE_PACKAGE_FEATURES[role]
+    if isinstance(package, dict) and package.get("name") == package_name:
+        return required | package_features
+    handoff = row.get("handoff")
+    if handoff is None:
+        return required
+    # The handoff can declare requirements for a compatible queue adapter.
+    # Use only the declaration for this matched team member.
+    require(isinstance(handoff, dict) and handoff.get("schema_version") == AGENT_TEAM_HANDOFF_SCHEMA_VERSION
+            and _matches_ids(handoff, actor_id=row["actor_id"], topology_revision=team["topology_revision"])
+            and handoff.get("topology_key") == team["topology_key"] and handoff.get("role") == role
+            and all(isinstance(row.get(key), str) and row[key] and handoff.get(key) == row[key]
+                    for key in ("actor_key", "profile_key"))
+            and isinstance(package, dict) and handoff.get("skill_package") == package,
+            "check_team_contract", role, contact)
+    modes = handoff.get("supported_assignment_modes")
+    features = handoff.get("required_server_features")
+    require(_token_list(modes) and ROLE_ASSIGNMENT_MODE[role] in modes and _token_list(features)
+            and len(features) <= 64 and all(re.fullmatch(FEATURE_PATTERN, feature) for feature in features),
+            "check_team_contract", role, contact)
+    try:
+        ensure_agent_team_secret_free(features)
+    except ValueError:
+        raise Pause("check_team_contract", role, contact) from None
+    return required.union(features)
+
+
+def _compatible_queue_available(team, actors, evidence, role, features):
+    # Inspect only the contracts of already matched recipients. A compatible
+    # contract permits another leaf to be evaluated through the usual gates.
+    members = _team_members(team)
+    for actor in actors:
+        if actor.get("role") != role:
+            continue
+        contact = evidence.profile_contact(role, actor.get("profile_id"))
+        if contact is None or not _matches_ids(actor, id=contact.actor_id):
+            continue
+        row = next((row for row in members if row.get("role") == role
+                    and _matches_ids(row, actor_id=contact.actor_id)), None)
+        if row is None:
+            continue
+        try:
+            if _queue_features(team, row, role, contact).issubset(features):
+                return True
+        except Pause:
+            # An invalid peer declaration cannot justify continuing the scan.
+            continue
+    return False
+
+
 def _validate_member(scope, team, actor, row, role, catalog, now, contact, *, team_contact):
     blocker = _member_blocker(((row, contact),))
     if blocker:
@@ -1497,6 +1593,51 @@ class _PollEvidence:
     _profile_actors: dict[tuple[str, int], tuple[int, tuple[str | None, str | None] | None]] = field(
         default_factory=dict, init=False, repr=False,
     )
+    _queue_causes: dict[_QueueCause, object] = field(default_factory=dict, init=False, repr=False)
+    _queue_identity_readable: bool = field(default=True, init=False, repr=False)
+
+    def begin_selection(self):
+        # Contact history may corroborate this poll's identities. Queue causes require a fresh pass.
+        self._queue_causes.clear()
+
+    def record_queue_cause(self, group, task, team, row, role, contact, required, missing):
+        identity = _team_member_identity(row) if row is not None else None
+        topology_key, revision = team.get("topology_key"), team.get("topology_revision")
+        if (not self._queue_identity_readable or identity is None or contact is None or not positive(contact.profile_id)
+                or identity[:2] != (role, contact.actor_id) or identity[2:] != contact.team_keys
+                or not positive(task["id"]) or not positive(task["version"])
+                or not isinstance(topology_key, str) or not topology_key or not positive(revision)):
+            return None
+        cause = _QueueCause(task["id"], task["version"], role, contact.actor_id, contact.profile_id,
+                            identity[2:], (topology_key, revision), frozenset(required), tuple(missing))
+        # Roles examined together can share a JSON entry. Only identical causes are deduplicated.
+        self._queue_causes.setdefault(cause, group)
+        return cause
+
+    def finalize_queue_holds(self, writer, *, primary=None):
+        if str(primary) in {"writer_changed", "check_installation"}:
+            return []
+        represented = primary._causes if isinstance(primary, _QueueCapabilityPause) else set()
+        groups = {}
+        for cause, group in self._queue_causes.items():
+            if cause in represented:
+                continue
+            contact = _RoleContact(cause.actor, None, cause.profile, cause.team_keys)
+            hold = _QueueCapabilityPause(cause.role, contact, cause.missing, other_contract_available=False)
+            hold.task = cause.task
+            if group in groups:
+                groups[group]._retain_role_diagnostics(hold)
+            else:
+                groups[group] = hold
+        details = []
+        for hold in groups.values():
+            self.finalize_hold(hold, writer)
+            detail = dict(task=hold.task, reason=str(hold), owner=hold.owner, last_contact=hold.contact,
+                          blocker_codes=hold.codes, corrective_action=hold.corrective_action)
+            if hold.role_details:
+                detail["role_details"] = hold.role_details
+            details.append(detail)
+        return details
 
     def observe_role(self, role, actor_id, contact, *, profile_id=None, team_row=None):
         # Preserve the history of the exact association carried by each diagnostic.
@@ -1547,6 +1688,11 @@ class _PollEvidence:
 
     def finalize_hold(self, hold, writer):
         def latest(role, contact):
+            if isinstance(hold, _QueueCapabilityPause) and (
+                not self._queue_identity_readable or self._profile_actors.get((role, contact.profile_id))
+                != (contact.actor_id, contact.team_keys)
+            ):
+                return None
             pm_contact = writer._last_pm_contact if contact.actor_id == writer.scope.pm else None
             return self.latest_contact(role, contact, pm_contact=pm_contact)
 
@@ -1625,11 +1771,14 @@ class _PollEvidence:
         pm_id = pm["id"]
         try:
             actors = await call("/agent/actors?include_disabled=true")
-        except Pause:
+        except Pause as exc:
             self.observe_team(team, pm_id, team_now)
+            if str(exc) == "check_server_data" or not isinstance(members, list):
+                self._queue_identity_readable = False
             raise
         now = clock()
         observed = {}
+        self._queue_identity_readable = False
         if not isinstance(actors, list) or not all(isinstance(actor, dict) for actor in actors):
             return actors, observed
         prior_profiles, self._profile_actors = self._profile_actors, {}
@@ -1712,6 +1861,7 @@ class _PollEvidence:
                 role, actor_id, _diagnostic_contact(row, team_now),
                 profile_id=profile_id if identity is not None else None, team_row=row,
             )
+        self._queue_identity_readable = isinstance(members, list)
         return actors, observed
 
 
@@ -1769,6 +1919,7 @@ async def _corroborate_team_blockers(call, pm_id, clock, evidence, prior_blocker
     except _ReadPause:
         return {}
     if not _has_team_runtime_status(team):
+        evidence._queue_identity_readable = False
         return {}
     now = clock()
     observed = evidence.observe_team(team, pm_id, now)
@@ -1797,6 +1948,7 @@ async def _corroborate_team_blockers(call, pm_id, clock, evidence, prior_blocker
 
 async def select(writer, clock, evidence, *, selected=None):
     """Authorize a single operation from current WorkChord evidence, never from a heartbeat."""
+    evidence.begin_selection()
     scope = writer.scope
     call = writer.session.call
     await evidence.check_writer(writer, clock)
@@ -1882,8 +2034,8 @@ async def select(writer, clock, evidence, *, selected=None):
             exc.task = picked["id"]
             reason = str(exc)
             interrupted_read = isinstance(exc, _ReadPause)
-            if (reason in ("check_access", "writer_changed", "check_installation", "check_pm_project_responsibility",
-                           "check_queue_capabilities")
+            if (reason in ("check_access", "writer_changed", "check_installation", "check_pm_project_responsibility")
+                    or (isinstance(exc, _QueueCapabilityPause) and not exc.other_contract_available)
                     or isinstance(exc, _ProfileReadPause)
                     or (isinstance(exc, _CapacityPause) and not isinstance(exc, _PlanQuotaReadPause))):
                 raise
@@ -1941,6 +2093,8 @@ async def _candidate(writer, clock, evidence, pm, today, picked, task, project, 
     require(isinstance(route, dict), "complete_routing")
     team = await call("/agent/team-setup/status")
     team_now = clock()
+    if not _has_team_runtime_status(team):
+        evidence._queue_identity_readable = False
     _check_team(team, scope.pm, evidence, verified_pm_contact=writer._last_pm_contact, now=team_now,
                 verified_blockers=team_blockers)
     actors, observed = await evidence.read_roster(call, team, pm, team_now, clock)
@@ -1955,21 +2109,33 @@ async def _candidate(writer, clock, evidence, pm, today, picked, task, project, 
         ("worker", route["first_rung"], check.get("assignee_profile_id")),
         ("verifier", route["reviewer"], reviewer_profile),
     )
-    # The PM advertisement gates both queues. The matched roster supplies diagnostic contact only.
+    # The PM advertisement gates both queues. Roster matching identifies the team contract and contact.
     queue_holds = []
+    group = object()
+    members = _team_members(team)
     for role, _, profile_id in planned_roles:
-        feature = _QUEUE_FEATURES[role]
-        if feature not in features:
-            hold = Pause("check_queue_capabilities", role, evidence.profile_contact(role, profile_id))
-            hold.corrective_action = (
-                f"Have the operator restore the server's {feature} capability advertisement "
-                f"for the {role} queue before dispatch."
+        contact = evidence.profile_contact(role, profile_id)
+        row = None
+        if contact is not None:
+            row = next((row for row in members if row.get("role") == role
+                        and _matches_ids(row, actor_id=contact.actor_id)), None)
+        required = _queue_features(team, row, role, contact)
+        missing = sorted(required.difference(features))
+        if missing:
+            cause = evidence.record_queue_cause(group, task, team, row, role, contact, required, missing)
+            hold = _QueueCapabilityPause(
+                role, contact, missing,
+                other_contract_available=_compatible_queue_available(team, actors, evidence, role, features),
             )
+            if cause is not None:
+                hold._causes.add(cause)
             queue_holds.append(hold)
     if queue_holds:
         hold, *other_holds = queue_holds
         for other in other_holds:
             hold._retain_role_diagnostics(other)
+            hold._causes.update(other._causes)
+        hold.other_contract_available = all(issue.other_contract_available for issue in queue_holds)
         raise hold
     roles = {"pm": planner}
     ready_at = {"pm": pm_seen}
@@ -2043,6 +2209,7 @@ async def _candidate(writer, clock, evidence, pm, today, picked, task, project, 
             reviewer_profile_id=verifier["profile_id"], focus_actor_id=actor["id"],
             focus_model_binding_id=binding["id"]))
     except _WritePause as exc:
+        exc.request_stage = "routing_preview"
         exc.corrective_action = "Have the operator reconcile the outcome of the routing preview request before restarting."
         raise
     preview_validity = _check_routing_preview(preview, tid, purpose, basis, team, verifier, role, roles[role], clock())
@@ -2067,6 +2234,7 @@ def utcnow():
 
 async def tick(writer, *, clock=utcnow):
     evidence = _PollEvidence(pm_contact=writer._last_pm_contact)
+    receipt_reference = None
     try:
         selected = await select(writer, clock, evidence)
         if selected is None:
@@ -2089,22 +2257,44 @@ async def tick(writer, *, clock=utcnow):
         dispatch_now = clock()
         require(dispatch_now < writer.expiry, "writer_changed", "operator")
         confirmed.check_validity(writer.scope, dispatch_now)
-        receipt = await writer.session.call("/agent/assignments", command, key=key)
-        require(isinstance(receipt, dict) and all(receipt.get(k) == command[k] for k in ("purpose", "actor_id", "task_id"))
-                and positive(receipt.get("id")), "reconcile_assignment")
+        try:
+            receipt = await writer.session.call("/agent/assignments", command, key=key)
+            require(isinstance(receipt, dict) and all(receipt.get(k) == command[k]
+                    for k in ("purpose", "actor_id", "task_id")) and positive(receipt.get("id")), "reconcile_assignment")
+        except Pause as exc:
+            if isinstance(exc, _WritePause) or str(exc) == "reconcile_assignment":
+                exc.request_stage = "assignment_request"
+                exc.corrective_action = "Have the operator reconcile the outcome of the assignment request."
+            raise
+        receipt_reference = dict(task=tid, assignment=receipt["id"])
         await evidence.check_writer(writer, clock)
-    except Pause as exc:
-        if isinstance(exc, _AccessPause):
+    except (Pause, KeyError, ValueError, TypeError, ArithmeticError, AttributeError) as exc:
+        if not isinstance(exc, Pause):
+            if not evidence._queue_causes and receipt_reference is None:
+                raise
+            exc = _ServerDataPause()
+        elif isinstance(exc, _AccessPause):
             exc = evidence.pm_access_hold(_PM_DISPATCH_ACCESS_ACTION, task=evidence.task)
+        if str(exc) == "refresh_selection":
+            exc.corrective_action = "Refresh the queue and select again on a new poll before dispatch."
+        if receipt_reference is not None:
+            exc.assignment_receipt = receipt_reference
+            exc.request_stage = "assignment_receipt"
+            reconcile = "Reconcile the observed assignment receipt before any further dispatch."
+            exc.corrective_action = " ".join(filter(None, (exc.corrective_action, reconcile)))
         # Current responses govern selection. Refresh diagnostics only when the poll stops.
+        exc.queue_holds = evidence.finalize_queue_holds(writer, primary=exc)
         evidence.finalize_hold(exc, writer)
         raise exc from None
     finally:
         if evidence.pending_pm_contact:
             # This poll ended before confirming the pending contact.
             writer._set_pending_pm_contact(evidence.pending_pm_contact)
-    return {"action": "assigned", "task": tid, "version": command["expected_task_version"],
-            "assignment": receipt["id"], "actor": receipt["actor_id"], "purpose": receipt["purpose"]}
+    result = {"action": "assigned", "task": tid, "version": command["expected_task_version"],
+              "assignment": receipt["id"], "actor": receipt["actor_id"], "purpose": receipt["purpose"]}
+    if queue_holds := evidence.finalize_queue_holds(writer):
+        result["queue_holds"] = queue_holds
+    return result
 
 
 def add_arguments(commands):
@@ -2135,8 +2325,9 @@ async def host(args):
                 result = {"action": "hold", "reason": "check_server_data", "owner": "operator"}
             except Pause as exc:
                 stop = isinstance(exc, (_CapabilityReadPause, _PMCapabilityContractPause))
-                result = {"action": "hold", "task": exc.task, "reason": str(exc), "owner": exc.owner,
-                          "last_contact": exc.contact, "blocker_codes": exc.codes}
+                result = {"action": "hold", "reason": str(exc), "owner": exc.owner}
+                if not isinstance(exc, _ServerDataPause):
+                    result.update(task=exc.task, last_contact=exc.contact, blocker_codes=exc.codes)
                 if exc.corrective_action:
                     result["corrective_action"] = exc.corrective_action
                 if exc.role_details:
@@ -2145,6 +2336,12 @@ async def host(args):
                     result["routing_summary"] = exc.routing_summary
                 if exc.prior_team_details:
                     result["prior_team_details"] = exc.prior_team_details
+                if exc.queue_holds:
+                    result["queue_holds"] = exc.queue_holds
+                if exc.request_stage:
+                    result["request_stage"] = exc.request_stage
+                if exc.assignment_receipt:
+                    result["assignment_receipt"] = exc.assignment_receipt
             print(json.dumps(dict(result, project=scope.project, iteration=scope.iteration, pm=scope.pm,
                                   host=scope.installation, generation=writer.generation, at=utcnow().isoformat())),
                   flush=True)
