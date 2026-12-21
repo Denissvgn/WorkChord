@@ -145,6 +145,7 @@ _CONTEXT_READ = (*_WORK_READ, "verification:read")
 _SCOPES = {"pm": {"planning:read", "assignments:write"}, "worker": {"work:execute", "runs:write"},
            "verifier": {"verification:write"}}
 _DISPATCH_ROLES = ("worker", "verifier")
+_QUEUE_FEATURES = {"worker": "my-work-v1", "verifier": "verification-v1"}
 _QUEUE_READ_SCOPES = {"worker": _WORK_READ, "verifier": _CONTEXT_READ}
 _PM_MEMBERSHIP_ACTION = "Have the operator check the PM principal's project membership and restore the required role."
 _PM_DISPATCH_ACCESS_ACTION = (
@@ -1876,12 +1877,13 @@ async def select(writer, clock, evidence, *, selected=None):
             task = await call(f"/tasks/{picked['id']}")
             task_read = True
             return await _candidate(writer, clock, evidence, pm, today, picked, task, project,
-                                    capacity_windows, team_blockers)
+                                    capacity_windows, team_blockers, features=features)
         except Pause as exc:
             exc.task = picked["id"]
             reason = str(exc)
             interrupted_read = isinstance(exc, _ReadPause)
-            if (reason in ("check_access", "writer_changed", "check_installation", "check_pm_project_responsibility")
+            if (reason in ("check_access", "writer_changed", "check_installation", "check_pm_project_responsibility",
+                           "check_queue_capabilities")
                     or isinstance(exc, _ProfileReadPause)
                     or (isinstance(exc, _CapacityPause) and not isinstance(exc, _PlanQuotaReadPause))):
                 raise
@@ -1914,7 +1916,8 @@ async def select(writer, clock, evidence, *, selected=None):
     return None
 
 
-async def _candidate(writer, clock, evidence, pm, today, picked, task, project, capacity_windows, team_blockers):
+async def _candidate(writer, clock, evidence, pm, today, picked, task, project, capacity_windows, team_blockers,
+                     *, features):
     scope = writer.scope
     call = writer.session.call
     tid = picked["id"]
@@ -1952,6 +1955,22 @@ async def _candidate(writer, clock, evidence, pm, today, picked, task, project, 
         ("worker", route["first_rung"], check.get("assignee_profile_id")),
         ("verifier", route["reviewer"], reviewer_profile),
     )
+    # The PM advertisement gates both queues. The matched roster supplies diagnostic contact only.
+    queue_holds = []
+    for role, _, profile_id in planned_roles:
+        feature = _QUEUE_FEATURES[role]
+        if feature not in features:
+            hold = Pause("check_queue_capabilities", role, evidence.profile_contact(role, profile_id))
+            hold.corrective_action = (
+                f"Have the operator restore the server's {feature} capability advertisement "
+                f"for the {role} queue before dispatch."
+            )
+            queue_holds.append(hold)
+    if queue_holds:
+        hold, *other_holds = queue_holds
+        for other in other_holds:
+            hold._retain_role_diagnostics(other)
+        raise hold
     roles = {"pm": planner}
     ready_at = {"pm": pm_seen}
     incomplete = []

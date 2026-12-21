@@ -954,7 +954,7 @@ def workspace():
                                     actor=dict(id=pm["id"], profile_id=pm["profile_id"], role="pm", enabled=True,
                                                lifecycle_state="active", scopes=pm["scopes"].copy()),
                                     features=["actor-task-assignments", "reviewer-feasibility-v1",
-                                              "model-aware-routing-v1"],
+                                              "model-aware-routing-v1", "my-work-v1", "verification-v1"],
                                     model_aware_routing=dict(configured_mode="shadow", effective_mode="shadow",
                                                              blocker_codes=[])),
         "/iterations/9": dict(id=9, project_id=4, start_date="2024-01-01", end_date="2099-01-01", closed_on=None),
@@ -6254,17 +6254,19 @@ async def test_select_does_not_attribute_missing_capability_to_incompatible_pm(f
     assert not dispatched
 
 
-@pytest.mark.parametrize("features", [
-    pytest.param(["reviewer-feasibility-v1", "model-aware-routing-v1"], id="withdrawn"),
-    pytest.param("actor-task-assignments reviewer-feasibility-v1 model-aware-routing-v1", id="string"),
-    pytest.param(["actor-task-assignments", "reviewer-feasibility-v1", "model-aware-routing-v1", None], id="mixed-list"),
-])
-async def test_assignment_capability_hold_at_confirmation_can_recover(features, tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("advertisement", ["withdrawn", "string", "mixed-list"])
+async def test_assignment_capability_hold_at_confirmation_can_recover(advertisement, tmp_path, monkeypatch, capsys):
     from app.services.pm_harness_service import INSTALLATION_PREFIX
 
     scope, views, _, dispatched, respond = workspace()
     writer_path = "/agent/me/pm-harnesses"
     caps_path = "/agent/capabilities"
+    advertised = views[caps_path]["features"]
+    features = {
+        "withdrawn": [feature for feature in advertised if feature != "actor-task-assignments"],
+        "string": " ".join(advertised),
+        "mixed-list": [*advertised, None],
+    }[advertisement]
     installation, = views[writer_path]["installations"]
     pm, *_ = views["/agent/team-setup/status"]["members"]
     installation["last_seen_at"] = pm["last_seen_at"]
@@ -6298,6 +6300,74 @@ async def test_assignment_capability_hold_at_confirmation_can_recover(features, 
     assert "restore the server's actor-task-assignments capability" in hold["corrective_action"]
     assert (assigned["action"], assigned["task"]) == ("assigned", 31)
     assert calls.count(("POST", "/agent/assignments")) == len(dispatched) == 1
+
+
+@pytest.mark.parametrize("role, feature", [("worker", "my-work-v1"), ("verifier", "verification-v1")])
+@pytest.mark.parametrize("stage", ["selection", "confirmation"])
+@pytest.mark.parametrize("current_contact", [True, False], ids=["current-contact", "omitted-contact"])
+async def test_queue_capability_withdrawal_holds_dispatch_until_restored(role, feature, stage, current_contact):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    team_path = "/agent/team-setup/status"
+    member = next(row for row in views[team_path]["members"] if row["role"] == role)
+    seen = member["last_seen_at"]
+    now = datetime.fromisoformat(seen) + timedelta(seconds=1)
+    alternate = add_earlier_leaf(views, 32)
+    caps = views[_CAPABILITIES]
+    completed_passes = int(stage == "confirmation")
+    withdraw_on = 2 + completed_passes
+    caps_reads = 0
+    calls = []
+
+    def trace(request):
+        nonlocal caps_reads
+        path = request.url.path.removeprefix("/api")
+        calls.append((request.method, path))
+        if path == _CAPABILITIES:
+            caps_reads += 1
+            if caps_reads == withdraw_on:
+                features = caps["features"].copy()
+                features.remove(feature)
+                return httpx.Response(200, json=dict(caps, features=features))
+        if caps_reads == withdraw_on:
+            if path == "/agent/actors" and current_contact:
+                actors = deepcopy(views[path])
+                next(actor for actor in actors if actor["role"] == role)["last_seen_at"] = now.isoformat()
+                return httpx.Response(200, json=actors)
+            if path == team_path and not current_contact:
+                team = deepcopy(views[team_path])
+                next(row for row in team["members"] if row["role"] == role).pop("last_seen_at")
+                return httpx.Response(200, json=team)
+        return respond(request)
+
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        calls.clear()
+        with pytest.raises(Pause, match="^check_queue_capabilities$") as denied:
+            await tick(writer, clock=lambda: now)
+        hold = denied.value
+        assert (hold.task, hold.owner) == (31, role)
+        expected_contact = seen if completed_passes else None
+        if current_contact:
+            expected_contact = now.isoformat()
+        assert hold.contact == expected_contact
+        assert f"restore the server's {feature} capability advertisement" in hold.corrective_action
+        assert f"{role} queue before dispatch" in hold.corrective_action
+        assert caps_reads == withdraw_on
+        assert [path for method, path in calls if method == "POST"] == [
+            "/agent/tasks/31/routing-preview",
+        ] * completed_passes
+        assert not any(path.startswith((_WORK_QUEUE, _REVIEW_QUEUE)) for _, path in calls)
+        assert ("GET", f"/tasks/{alternate['id']}") not in calls
+        assert not dispatched and views["/tasks/31"]["claimed_by"] is None
+
+        assigned = await tick(writer, clock=lambda: now)
+
+    assert caps_reads == withdraw_on + 2
+    assert (assigned["action"], assigned["task"], assigned["actor"]) == ("assigned", 31, 16)
+    assert calls.count(("POST", "/agent/assignments")) == len(dispatched) == 1
+    assert dispatched[0]["reviewer_profile_id"] == 27
 
 
 @pytest.mark.parametrize("stage,occurrence", [("activation", 1), ("selection", 2), ("confirmation", 3)])
