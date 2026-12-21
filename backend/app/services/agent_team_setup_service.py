@@ -5254,21 +5254,9 @@ class AgentTeamSetupService:
         assignment_counts: dict[int, dict[str, int]] = {}
         running_counts: dict[int, int] = {}
         if actor_ids:
-            assignment_rows = await self.db.execute(
-                select(
-                    AgentTaskAssignment.actor_id,
-                    AgentTaskAssignment.state,
-                    func.count(AgentTaskAssignment.id),
-                )
-                .where(
-                    AgentTaskAssignment.actor_id.in_(actor_ids),
-                    AgentTaskAssignment.state.in_(("queued", "accepted")),
-                )
-                .group_by(
-                    AgentTaskAssignment.actor_id,
-                    AgentTaskAssignment.state,
-                )
-            )
+            from app.services.review_workload import workload_counts
+
+            assignment_rows = await workload_counts(self.db, actor_ids)
             for actor_id, state, count in assignment_rows:
                 assignment_counts.setdefault(actor_id, {})[state] = count
             run_rows = await self.db.execute(

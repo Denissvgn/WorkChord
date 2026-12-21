@@ -471,3 +471,155 @@ async def formal_preview(db, team, base):
     assert not preview.hard_blocker_codes and any(
         c.actor_id == verifier.id and c.eligible for c in preview.eligible_candidates), preview
     await db.commit()
+
+
+@DATABASES
+async def test_sequential_reviews_share_a_delivery_without_sharing_a_verdict(
+    db_session, db_session_factory, team_member_factory, task_factory, monkeypatch,
+):
+    from app.models.task import Task
+    from tests.support.merge import record_verified_merge
+    from tests.test_delivery_merge_gate import agent_api
+    from tests.test_review_provenance_transports import fence
+
+    db = db_session
+    team, base, worker, reviewer, fields = await setup(
+        db, team_member_factory, task_factory, monkeypatch, managed=True)
+    pm, executor, verifier = (team.sink.keys[m.actor_key] for m in (
+        team.manifest.controller, team.manifest.workers[0], team.manifest.verifiers[0]))
+    model = f"runtime-{team.manifest.workers[0].default_model_binding_key}"
+    second = base.task
+    from app.services import work_metrics
+
+    work_day = second.start_date
+    monkeypatch.setattr(work_metrics, "working_today", lambda *args, **kwargs: work_day)
+    first = await task_factory(assignee=base.member, project_id=second.project_id, status="planned",
+                               start_date=second.start_date, end_date=second.end_date,
+                               description=second.description, tags=second.tags, effort_hours=4, priority=1)
+    second.effort_hours = 4
+    await db.commit()
+    fields["assessment_id"] = (await assess(db, base, REQUIRED)).id
+    for skill in REQUIRED:
+        db.add(TeamMemberProfileSkill(profile_id=reviewer.profile_id, skill_key=skill, skill_name=skill, level=3))
+    await db.commit()
+    await acknowledge_all(team.service, team.manifest, team.sink.keys)
+
+    async def preflight():
+        await db.refresh(second)
+        if second.version != fields["expected_task_version"]:
+            current = await AgentRoutingService(db).create_assessment(
+                second.id, base.pm, _assessment_command(task_version=second.version, required_skill_levels=REQUIRED,
+                review_mode="independent"), _command_context(f"reassess-{second.version}"))
+            fields["assessment_id"] = current.assessment.id
+            await db.commit()
+        fields["expected_task_version"] = second.version
+        return await read("rest", db_session_factory, monkeypatch, second, pm, fields)
+
+    async def request(key, path, body=None, token=None):
+        async with agent_api("rest", db_session_factory, monkeypatch) as call:
+            ok, result = await call(key, "", "POST" if body else "GET", "/api/agent/" + path,
+                                    body=body, receipt=token)
+            assert ok, result
+            return result
+
+    receipts = []
+    for task in (first, second):
+        check = await preflight()
+        assert check["status"] == "eligible", check["blocker_codes"]
+        common = dict(task_id=task.id, reviewer_profile_id=reviewer.profile_id)
+        await request(pm, "assignments", dict(common, actor_id=worker.id, expected_task_version=task.version),
+                      f"assign-{task.id}")
+        work = await request(executor, "me/work")
+        assert work["state"] == "start_assigned", (work["state"], work["next"]["blocker_codes"], work["recovery_codes"])
+        begun = await request(executor, "me/work/begin", dict(assignment_id=work["next"]["assignment"]["id"],
+                              queue_revision=work["queue_revision"], model=model), f"begin-{task.id}")
+        submitted = await request(executor, "me/work/submit", dict(fence(begun), summary="Ready for review",
+            evidence={"checks": "passed"}, commit_url="https://github.com/example/result/commit/" + "a" * 40,
+            pr_url="https://github.com/example/result/pull/1"), f"submit-{task.id}")
+        version = submitted["task"]["version"]
+        if task is second:
+            await formal_preview(db, team, base)
+        review = await request(pm, "assignments", dict(common, actor_id=reviewer.id, purpose="verification",
+                               expected_task_version=version), f"review-{task.id}")
+        if task is first:
+            assert "current_work_conflict" in (await preflight())["blocker_codes"]
+        item, = (await request(verifier, "me/reviews?limit=1"))["items"]
+        assert item["assignment"]["id"] == review["id"]
+        payload = dict(assignment_id=review["id"], expected_task_version=version, verdict="pass",
+                       evidence={"checks": "verified"})
+        result = await request(verifier, "me/reviews/verdict", payload, f"pass-{task.id}")
+        assert result == await request(verifier, "me/reviews/verdict", payload, f"pass-{task.id}")
+        assert result["task"]["status"] == "resolved"
+        receipts.append((task.id, review["id"], result["merge_approval"]["id"]))
+        roster = await request(pm, "actors")
+        assert not any(row[k] for row in roster for k in ("queued_assignments", "accepted_assignments", "running_runs"))
+        if task is first:
+            await check_held_workload(db_session_factory, reviewer.id, *receipts[0])
+    assert not (await request(verifier, "me/reviews"))["items"]
+    for task_id, assignment_id, approval_id in receipts:
+        pending = await request(verifier, f"me/reviews/{assignment_id}/merge-approval")
+        assert pending["id"] == approval_id and not pending["close_ready"]
+        await record_verified_merge(db, task_id)
+    await db.commit()
+    for task_id, assignment_id, approval_id in receipts:
+        assert not (await request(verifier, "me/reviews"))["items"]
+        close = dict(assignment_id=assignment_id, approval_id=approval_id)
+        result = await request(verifier, "me/reviews/merge-close", close, f"close-{task_id}")
+        assert result == await request(verifier, "me/reviews/merge-close", close, f"close-{task_id}")
+        assert result["review_assignment"]["state"] == "fulfilled"
+        current = await db.get(Task, task_id, populate_existing=True)
+        assert current.accepted_at and not current.claim_id
+
+
+async def check_held_workload(factory, reviewer_id, task_id, assignment_id, approval_id):
+    """Mutate one fact per disposable transaction. No stale evidence can release capacity."""
+    from app.models.task import Task
+    from app.models.agent import AgentActor
+    from app.models.identity import Principal
+    from app.models.task_merge_approval import TaskMergeApproval
+    from app.services.github_reconciliation_service import GitHubReconciliationService
+    from app.services.review_workload import workload_counts
+
+    async with factory() as audit:
+        async def counts():
+            return [tuple(row) for row in await workload_counts(audit, [reviewer_id])]
+
+        assert await counts() == []
+        for field in ("brief_revision", "artifact_revision", "title", "candidate_digest", "actor_id",
+                      "assignment_id", "run_id", "pr_url", "head_sha", "accepted", "newer",
+                      "scope", "grant", "role", "evidence"):
+            task = await audit.get(Task, task_id)
+            approval = await audit.get(TaskMergeApproval, approval_id)
+            run = await audit.get(AgentRun, approval.run_id)
+            if field in ("brief_revision", "artifact_revision"):
+                setattr(task, field, getattr(task, field) + 1)
+            elif field == "title":
+                task.title += " changed"
+            elif field == "head_sha":
+                link, = await GitHubReconciliationService(audit)._pull_links(task_id)
+                link.status = "open"
+                link.metadata_json = {**(link.metadata_json or {}), "head_sha": "b" * 40}
+            elif field == "accepted":
+                (await audit.get(AgentTaskAssignment, assignment_id)).state = "accepted"
+            elif field == "scope":
+                (await audit.get(AgentActor, reviewer_id)).scopes = '["verification:read"]'
+            elif field == "grant":
+                grant = await audit.scalar(select(ProjectMembership).join(
+                    Principal, Principal.id == ProjectMembership.principal_id).where(
+                    Principal.agent_actor_id == reviewer_id, ProjectMembership.project_id == task.project_id))
+                await audit.delete(grant)
+            elif field == "role":
+                (await audit.get(AgentActor, reviewer_id)).role = "worker"
+            elif field == "evidence":
+                approval.evidence = {}
+            elif field == "newer":
+                audit.add(AgentRun(task_id=task_id, actor_id=run.actor_id, status="succeeded",
+                                   commit_url=run.commit_url, pr_url=run.pr_url))
+            else:
+                setattr(approval, field, dict(actor_id=run.actor_id, assignment_id=run.assignment_id,
+                        candidate_digest="0" * 64, pr_url="https://github.com/example/result/pull/2",
+                        run_id=None)[field])
+            await audit.flush()
+            assert await counts() == [(reviewer_id, "accepted" if field == "accepted" else "queued", 1)], field
+            await audit.rollback()
+        assert await counts() == []

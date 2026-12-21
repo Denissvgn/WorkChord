@@ -1,0 +1,123 @@
+"""Project live assignments into actionable work without changing closure ownership."""
+
+from dataclasses import replace
+
+from sqlalchemy import func, select
+
+from app.authority import internal_authority
+from app.models.agent import AgentActor, AgentRun, AgentTaskAssignment
+from app.models.task import Task
+from app.models.task_merge_approval import TaskMergeApproval
+from app.query_limits import CollectionLimitExceededError, MAX_BOUNDED_LIST_ITEMS
+from app.services.delivery_merge_gate import merge_hold
+from app.services.merge_approval_service import latest_for_task, stale_reasons
+from app.utils.github_links import pull_request_key
+
+
+async def _current_pass(db, assignment, approval, task):
+    from app.services.review_provenance import (
+        compatibility_submission_candidate, digest, latest_submitted_run, worker_submission_receipt,
+    )
+
+    if (approval.approver_kind != "agent" or approval.state != "pending"
+            or approval.assignment_id != assignment.id or approval.actor_id != assignment.actor_id
+            or not approval.commit_sha or not pull_request_key(approval.pr_url)
+            or not approval.candidate_digest or not approval.run_id or not approval.evidence
+            or task.claim_id or task.claimed_by or task.accepted_at or await stale_reasons(db, task, approval)):
+        return False
+    run = await latest_submitted_run(db, task)
+    if run is None or run.id != approval.run_id or run.actor_id == assignment.actor_id:
+        return False
+    newest = await db.scalar(select(AgentRun.id).where(
+        AgentRun.task_id == task.id, AgentRun.status.in_(("succeeded", "running"))
+    ).order_by(AgentRun.id.desc()).limit(1))
+    if newest != run.id:
+        return False
+    from app.services.agent_service import actor_has_scope
+    from app.services.operating_teams import resolve_project_team
+    from app.services.team_eligibility import project_actors
+
+    reviewer = await db.get(AgentActor, assignment.actor_id)
+    worker = await db.get(AgentActor, run.actor_id)
+    if (not reviewer or not reviewer.enabled or reviewer.role != "verifier" or reviewer.lifecycle_state != "active"
+            or not actor_has_scope(reviewer, "verification:write") or not reviewer.profile_id
+            or assignment.reviewer_profile_id != reviewer.profile_id
+            or not worker or not worker.profile_id or worker.profile_id == reviewer.profile_id):
+        return False
+    team = await resolve_project_team(db, task.project_id)
+    if (team.required or team.team_id is not None) and reviewer.id not in team.agent_ids:
+        return False
+    scoped = replace(team, required=True, agent_ids=frozenset({reviewer.id}))
+    if reviewer.id not in await project_actors(db, task.project_id, scoped, review=True):
+        return False
+    receipt = await worker_submission_receipt(db, task, run)
+    if not receipt:
+        return False
+    if assignment.review_selection is not None:
+        selection = assignment.review_selection
+        candidate = selection.get("candidate") if isinstance(selection, dict) else None
+        if (not isinstance(candidate, dict) or candidate.get("submission_sha256") != receipt[0].request_hash
+                or digest({k: v for k, v in candidate.items() if k != "digest"}) != approval.candidate_digest):
+            return False
+    else:
+        candidate = await compatibility_submission_candidate(db, task, *receipt)
+    return bool(candidate and candidate.get("digest") == approval.candidate_digest
+                and candidate.get("run_id") == run.id and candidate.get("commit_url") == run.commit_url
+                and pull_request_key(candidate.get("pr_url")) == pull_request_key(approval.pr_url))
+
+
+async def closure_assignments(db, actor_ids, *, verdict_queue=False):
+    """Only unmerged passes release capacity. Ready closures still need their owner, never a new verdict."""
+    from app.services.external_link_service import current_link_observation
+    from app.services.github_reconciliation_service import GitHubReconciliationService
+
+    # Apply caller visibility before reading the task's private submission proof.
+    rows = (await db.scalars(select(AgentTaskAssignment).where(
+        AgentTaskAssignment.actor_id.in_(actor_ids), AgentTaskAssignment.state == "queued",
+        AgentTaskAssignment.purpose == "verification",
+        select(TaskMergeApproval.id).where(TaskMergeApproval.assignment_id == AgentTaskAssignment.id,
+                                          TaskMergeApproval.state == "pending").exists(),
+    ).limit(MAX_BOUNDED_LIST_ITEMS + 1))).all()
+    if len(rows) > MAX_BOUNDED_LIST_ITEMS:
+        raise CollectionLimitExceededError("pending review closures", MAX_BOUNDED_LIST_ITEMS)
+    result = set()
+    for assignment in rows:
+        with internal_authority(db):
+            task = await db.get(Task, assignment.task_id)
+            approval = await latest_for_task(db, assignment.task_id)
+            if task is None or approval is None or not await _current_pass(db, assignment, approval, task):
+                continue
+            # A current pass cannot be acted on with a second verdict. Conflicting
+            # delivery observations still reserve capacity for reconciliation.
+            if verdict_queue:
+                result.add(assignment.id)
+                continue
+            hold = await merge_hold(db, task)
+            if hold is None:
+                continue
+            if (hold["reason"], hold.get("observed_state")) not in {
+                ("open", "open"), ("draft", "draft"), ("unconfirmed", "unobserved"),
+            }:
+                continue
+            links = await GitHubReconciliationService(db)._pull_links(task.id, limit=MAX_BOUNDED_LIST_ITEMS + 1)
+            matching = [link for link in links if pull_request_key(link.url) == hold["external_key"]]
+            if matching and len(links) <= MAX_BOUNDED_LIST_ITEMS and all(
+                not link.github_merge_observation
+                and current_link_observation(link)[1].get("head_sha") in (None, approval.commit_sha)
+                and (not hold["target_branches"] or not current_link_observation(link)[1].get("base_ref")
+                     or current_link_observation(link)[1]["base_ref"] in hold["target_branches"])
+                for link in matching
+            ):
+                result.add(assignment.id)
+    return result
+
+
+async def workload_counts(db, actor_ids):
+    """Keep accepted work and every ordinary queued assignment in roster and routing counts."""
+    held = await closure_assignments(db, actor_ids)
+    query = select(AgentTaskAssignment.actor_id, AgentTaskAssignment.state, func.count(AgentTaskAssignment.id)).where(
+        AgentTaskAssignment.actor_id.in_(actor_ids), AgentTaskAssignment.state.in_(("queued", "accepted")),
+    )
+    if held:
+        query = query.where((AgentTaskAssignment.state != "queued") | AgentTaskAssignment.id.not_in(held))
+    return (await db.execute(query.group_by(AgentTaskAssignment.actor_id, AgentTaskAssignment.state))).all()

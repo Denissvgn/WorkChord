@@ -1146,23 +1146,9 @@ class AgentWorkService:
         assignment_counts: dict[tuple[int, str], int] = {}
         running_counts: dict[int, int] = {}
         if actor_ids:
-            assignment_rows = (
-                await self.db.execute(
-                    select(
-                        AgentTaskAssignment.actor_id,
-                        AgentTaskAssignment.state,
-                        func.count(AgentTaskAssignment.id),
-                    )
-                    .where(
-                        AgentTaskAssignment.actor_id.in_(actor_ids),
-                        AgentTaskAssignment.state.in_(LIVE_ASSIGNMENT_STATES),
-                    )
-                    .group_by(
-                        AgentTaskAssignment.actor_id,
-                        AgentTaskAssignment.state,
-                    )
-                )
-            ).all()
+            from app.services.review_workload import workload_counts
+
+            assignment_rows = await workload_counts(self.db, actor_ids)
             assignment_counts = {
                 (actor_id, state): int(count)
                 for actor_id, state, count in assignment_rows
@@ -2509,9 +2495,12 @@ class AgentWorkService:
                 AgentTaskAssignment.state.in_(LIVE_ASSIGNMENT_STATES),
             )
         )
+        from app.services.review_workload import closure_assignments
+
+        closures = await closure_assignments(self.db, [actor.id], verdict_queue=True)
         items = [
             await self._work_item(assignment, 0, now)
-            for assignment in result.scalars().all()
+            for assignment in result.scalars().all() if assignment.id not in closures
         ]
         items.sort(key=lambda item: tuple(item.selection_key))
         for position, item in enumerate(items, start=1):
