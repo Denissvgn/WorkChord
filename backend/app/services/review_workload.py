@@ -11,12 +11,12 @@ from app.models.task_merge_approval import TaskMergeApproval
 from app.query_limits import CollectionLimitExceededError, MAX_BOUNDED_LIST_ITEMS
 from app.services.delivery_merge_gate import merge_hold
 from app.services.merge_approval_service import latest_for_task, stale_reasons
-from app.utils.github_links import pull_request_key
+from app.utils.github_links import parse_github_url, pull_request_key
 
 
 async def _current_pass(db, assignment, approval, task):
     from app.services.review_provenance import (
-        compatibility_submission_candidate, digest, latest_submitted_run, worker_submission_receipt,
+        compatibility_submission_candidate, latest_submitted_run, select_reviewer, worker_submission_receipt,
     )
 
     if (approval.approver_kind != "agent" or approval.state != "pending"
@@ -41,7 +41,7 @@ async def _current_pass(db, assignment, approval, task):
     worker = await db.get(AgentActor, run.actor_id)
     if (not reviewer or not reviewer.enabled or reviewer.role != "verifier" or reviewer.lifecycle_state != "active"
             or not actor_has_scope(reviewer, "verification:write") or not reviewer.profile_id
-            or assignment.reviewer_profile_id != reviewer.profile_id
+            or assignment.reviewer_profile_id not in (None, reviewer.profile_id)
             or not worker or not worker.profile_id or worker.profile_id == reviewer.profile_id):
         return False
     team = await resolve_project_team(db, task.project_id)
@@ -53,16 +53,40 @@ async def _current_pass(db, assignment, approval, task):
     receipt = await worker_submission_receipt(db, task, run)
     if not receipt:
         return False
-    if assignment.review_selection is not None:
-        selection = assignment.review_selection
-        candidate = selection.get("candidate") if isinstance(selection, dict) else None
-        if (not isinstance(candidate, dict) or candidate.get("submission_sha256") != receipt[0].request_hash
-                or digest({k: v for k, v in candidate.items() if k != "digest"}) != approval.candidate_digest):
+    selection = assignment.review_selection
+    if selection is not None:
+        from app.services.agent_routing_service import AgentRoutingConflictError
+
+        # Recompute the same history, binding and scoped packet as a verdict, without
+        # taking command locks or treating a previous decision as fresh authority.
+        assignments = (await db.scalars(select(AgentTaskAssignment).where(
+            AgentTaskAssignment.task_id == task.id).order_by(AgentTaskAssignment.id)
+            .limit(MAX_BOUNDED_LIST_ITEMS + 1))).all()
+        if len(assignments) > MAX_BOUNDED_LIST_ITEMS:
             return False
+        try:
+            packet = selection.get("review_evidence")
+            if (packet or {}).get("packet_sha256") != approval.reviewed_packet_sha256:
+                return False
+            current = await select_reviewer(
+                db, task, assignments, reviewer, binding_id=selection["reviewer"]["binding_id"],
+                reviewer_profile_id=assignment.reviewer_profile_id, review_evidence_id=packet["id"] if packet else None,
+                lock_reviewer=False,
+            )
+        except (AgentRoutingConflictError, KeyError, TypeError, AttributeError):
+            return False
+        if current != selection:
+            return False
+        candidate = current["candidate"]
     else:
+        if assignment.reviewer_profile_id is None or approval.reviewed_packet_sha256 is not None:
+            return False
         candidate = await compatibility_submission_candidate(db, task, *receipt)
+    # Both the immutable receipt and the current submission resolve a unique
+    # artifact commit when the worker omitted the direct commit URL.
     return bool(candidate and candidate.get("digest") == approval.candidate_digest
-                and candidate.get("run_id") == run.id and candidate.get("commit_url") == run.commit_url
+                and candidate.get("run_id") == run.id and candidate.get("commit_url")
+                and parse_github_url(candidate["commit_url"]).sha == approval.commit_sha
                 and pull_request_key(candidate.get("pr_url")) == pull_request_key(approval.pr_url))
 
 
@@ -73,7 +97,8 @@ async def closure_assignments(db, actor_ids, *, verdict_queue=False):
 
     # Apply caller visibility before reading the task's private submission proof.
     rows = (await db.scalars(select(AgentTaskAssignment).where(
-        AgentTaskAssignment.actor_id.in_(actor_ids), AgentTaskAssignment.state == "queued",
+        AgentTaskAssignment.actor_id.in_(actor_ids),
+        AgentTaskAssignment.state.in_(("queued", "accepted") if verdict_queue else ("queued",)),
         AgentTaskAssignment.purpose == "verification",
         select(TaskMergeApproval.id).where(TaskMergeApproval.assignment_id == AgentTaskAssignment.id,
                                           TaskMergeApproval.state == "pending").exists(),

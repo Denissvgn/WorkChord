@@ -195,6 +195,8 @@ async def through(
         ("source_only", "mcp", "renew-assignment"),
         ("source_and_tests", "rest", "enforced-update"),
         ("source_only", "rest", "expired-cancel"),
+        ("source_only", "rest", "pending"),
+        ("source_only", "rest", "pending-implicit"),
         ("source_only", "rest", "rework"),
     ],
 )
@@ -557,6 +559,8 @@ async def test_scoped_source_packet_from_submission_through_verdict(
         )
     else:
         req["review_binding_id"] = bid
+    if terminal_case == "pending-implicit":
+        del req["reviewer_profile_id"]
     other = dict(req)
     if method == "source_and_tests":
         other.update(model_binding_id=default_binding.id, model_binding_revision=default_binding.revision)
@@ -792,6 +796,26 @@ async def test_scoped_source_packet_from_submission_through_verdict(
             task_id=tid,
             error="verification_evidence_unavailable",
         )
+    elif terminal_case in {"pending", "pending-implicit"}:
+        from app.services.review_workload import workload_counts
+
+        approved = await rpc("agent_submit_review_verdict", "/api/agent/me/reviews/verdict", reviewer_key,
+                             verdict.model_dump(mode="json"), receipt="pass-before-merge")
+        assert approved["merge_approval"]["state"] == "pending"
+
+        async def busy():
+            async with db_session_factory() as audit:
+                return bool(await workload_counts(audit, [reviewer_id]))
+
+        assert not await busy()
+        with monkeypatch.context() as expired:
+            expired.setattr(review_evidence, "utc_now", lambda: submitted.run.started_at + timedelta(days=4))
+            assert await busy()
+        db.info["authority"] = Authority(None, "system", workspace_role="operator")
+        await record_review_evidence(db, operator, tid, {"action": "revoke", "evidence_id": eid},
+                                     **command("revoke-pending"))
+        await db.commit()
+        assert await busy()
     elif terminal_case == "revoked":
         db.info["authority"] = Authority(None, "system", workspace_role="operator")
         revocation = await record_review_evidence(

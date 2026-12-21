@@ -533,8 +533,10 @@ async def test_sequential_reviews_share_a_delivery_without_sharing_a_verdict(
         assert work["state"] == "start_assigned", (work["state"], work["next"]["blocker_codes"], work["recovery_codes"])
         begun = await request(executor, "me/work/begin", dict(assignment_id=work["next"]["assignment"]["id"],
                               queue_revision=work["queue_revision"], model=model), f"begin-{task.id}")
+        commit = "https://github.com/example/result/commit/" + "a" * 40
+        delivery = {"commit_url": commit} if task is first else {"artifact_links": [commit]}
         submitted = await request(executor, "me/work/submit", dict(fence(begun), summary="Ready for review",
-            evidence={"checks": "passed"}, commit_url="https://github.com/example/result/commit/" + "a" * 40,
+            evidence={"checks": "passed"}, **delivery,
             pr_url="https://github.com/example/result/pull/1"), f"submit-{task.id}")
         version = submitted["task"]["version"]
         if task is second:
@@ -543,6 +545,8 @@ async def test_sequential_reviews_share_a_delivery_without_sharing_a_verdict(
                                expected_task_version=version), f"review-{task.id}")
         if task is first:
             assert "current_work_conflict" in (await preflight())["blocker_codes"]
+        if task is second:
+            await check_mixed_queue(db_session_factory, reviewer.id, receipts[0][1], review["id"], task_factory, db, base)
         item, = (await request(verifier, "me/reviews?limit=1"))["items"]
         assert item["assignment"]["id"] == review["id"]
         payload = dict(assignment_id=review["id"], expected_task_version=version, verdict="pass",
@@ -559,7 +563,7 @@ async def test_sequential_reviews_share_a_delivery_without_sharing_a_verdict(
     for task_id, assignment_id, approval_id in receipts:
         pending = await request(verifier, f"me/reviews/{assignment_id}/merge-approval")
         assert pending["id"] == approval_id and not pending["close_ready"]
-        await record_verified_merge(db, task_id)
+        await record_verified_merge(db, task_id, head="a" * 40)
     await db.commit()
     for task_id, assignment_id, approval_id in receipts:
         assert not (await request(verifier, "me/reviews"))["items"]
@@ -569,6 +573,9 @@ async def test_sequential_reviews_share_a_delivery_without_sharing_a_verdict(
         assert result["review_assignment"]["state"] == "fulfilled"
         current = await db.get(Task, task_id, populate_existing=True)
         assert current.accepted_at and not current.claim_id
+        for event in ("agent.verification_approval", "agent.verification_verdict"):
+            ids = await db.scalars(select(TaskEvent.id).where(TaskEvent.task_id == task_id, TaskEvent.event_type == event))
+            assert len(ids.all()) == 1
 
 
 async def check_held_workload(factory, reviewer_id, task_id, assignment_id, approval_id):
@@ -623,3 +630,32 @@ async def check_held_workload(factory, reviewer_id, task_id, assignment_id, appr
             assert await counts() == [(reviewer_id, "accepted" if field == "accepted" else "queued", 1)], field
             await audit.rollback()
         assert await counts() == []
+
+
+async def check_mixed_queue(factory, reviewer_id, held_id, next_id, task_factory, db, base):
+    """Keep accepted ownership busy while paging only work still needing a verdict."""
+    from app.models.agent import AgentActor
+    from app.services.agent_work_service import AgentWorkService
+    from app.services.review_workload import workload_counts
+
+    extra = await task_factory(assignee=base.member, project_id=base.task.project_id, status="resolved")
+    await db.commit()
+    async with factory() as audit:
+        actor = await audit.get(AgentActor, reviewer_id)
+        held = await audit.get(AgentTaskAssignment, held_id)
+        held.state = "accepted"
+        later = AgentTaskAssignment(task_id=extra.id, actor_id=reviewer_id, purpose="verification",
+                                    state="queued", task_version=extra.version, queue_rank=2000)
+        audit.add(later)
+        await audit.flush()
+        audit.info["authority"] = await IdentityService(audit).actor_context(actor)
+        service = AgentWorkService(audit)
+        counts = {state: n for _, state, n in await workload_counts(audit, [reviewer_id])}
+        assert counts == {"accepted": 1, "queued": 2}
+        page = await service.get_reviews(actor, limit=1)
+        assert [item.assignment.id for item in page.items] == [next_id]
+        assert page.pagination.has_more
+        page = await service.get_reviews(actor, limit=1, cursor=page.pagination.next_cursor)
+        assert [item.assignment.id for item in page.items] == [later.id]
+        assert not page.pagination.has_more
+        await audit.rollback()
