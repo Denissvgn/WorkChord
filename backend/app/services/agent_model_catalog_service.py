@@ -57,6 +57,24 @@ MODEL_CATALOG_READ_SCOPES = ("planning:read", "admin")
 QUALIFICATION_EVIDENCE_FIELDS = ("configured_model_alias", "provider", "reasoning_tier", "effort")
 
 
+def assignment_binding_stale_reasons(
+    assignment: AgentTaskAssignment, binding: AgentModelBinding | None,
+) -> list[str]:
+    """Reasons a selected assignment binding no longer identifies a current model."""
+    if binding is None:
+        return ["model_binding_missing"]
+    reasons = []
+    if binding.actor_id != assignment.actor_id:
+        reasons.append("model_binding_actor_mismatch")
+    if not binding.enabled:
+        reasons.append("model_binding_disabled")
+    if binding.model_catalog is None or not binding.model_catalog.enabled:
+        reasons.append("model_catalog_disabled")
+    if assignment.model_binding_revision != binding.revision:
+        reasons.append("model_binding_revision_mismatch")
+    return reasons
+
+
 class AgentModelConflictError(AgentConflictError):
     """Stable model-control conflict shared by REST and MCP."""
 

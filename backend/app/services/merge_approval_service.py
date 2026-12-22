@@ -180,6 +180,20 @@ async def record_held_acceptance(db, *, task, data, hold, approver_kind: str,
     return approval, True
 
 
+def approval_assignment_identity(assignment) -> dict[str, Any]:
+    """The assignment facts that identify the authorization at verdict time."""
+    return {key: getattr(assignment, key) for key in (
+        "id", "actor_id", "task_id", "purpose", "state", "reviewer_profile_id",
+        "model_binding_id", "model_binding_revision", "review_selection",
+    )}
+
+
+def approval_authorization_digest(approval, assignment) -> str:
+    from app.services.review_provenance import digest
+
+    return digest({"approval_id": approval.id, "assignment": approval_assignment_identity(assignment)})
+
+
 def approval_event(approval: TaskMergeApproval, hold: dict[str, Any], *, task_version: int, rationale: str) -> dict[str, Any]:
     return {
         "summary": "Independent approval recorded; the task stays Implemented until its delivery merge is verified",

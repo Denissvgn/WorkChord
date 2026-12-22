@@ -197,6 +197,10 @@ async def through(
         ("source_only", "rest", "expired-cancel"),
         ("source_only", "rest", "pending"),
         ("source_only", "rest", "pending-implicit"),
+        ("source_only", "rest", "pending-person"),
+        ("source_only", "rest", "pending-person-implicit"),
+        ("source_only", "rest", "pending-binding"),
+        ("source_only", "rest", "pending-binding-implicit"),
         ("source_only", "rest", "rework"),
     ],
 )
@@ -559,7 +563,7 @@ async def test_scoped_source_packet_from_submission_through_verdict(
         )
     else:
         req["review_binding_id"] = bid
-    if terminal_case == "pending-implicit":
+    if terminal_case.endswith("-implicit"):
         del req["reviewer_profile_id"]
     other = dict(req)
     if method == "source_and_tests":
@@ -796,7 +800,7 @@ async def test_scoped_source_packet_from_submission_through_verdict(
             task_id=tid,
             error="verification_evidence_unavailable",
         )
-    elif terminal_case in {"pending", "pending-implicit"}:
+    elif terminal_case.startswith("pending"):
         from app.services.review_workload import workload_counts
 
         approved = await rpc("agent_submit_review_verdict", "/api/agent/me/reviews/verdict", reviewer_key,
@@ -822,6 +826,102 @@ async def test_scoped_source_packet_from_submission_through_verdict(
 
         assert not await busy()
         await check_queue()
+        from app.models.agent import AgentIdempotencyRecord, TaskEvent
+        from app.services.review_workload import _MAX_APPROVAL_RESPONSE_BYTES, closure_assignments
+        from tests.test_agent_runtime_recovery import peer
+
+        restarted = await peer(db_session_factory, reviewer_key, "held_review", assignment_id=review["id"],
+                               routing_mode="shadow")
+        assert restarted["ok"], restarted
+        assert restarted["response"]["queue"]["items"] == []
+        assert restarted["response"]["receipt"]["id"] == approved["merge_approval"]["id"]
+
+        if terminal_case in {"pending", "pending-implicit"}:
+            duplicate = await rpc("agent_submit_review_verdict", "/api/agent/me/reviews/verdict", reviewer_key,
+                                  verdict.model_dump(mode="json"), receipt="repeat-current-pass")
+            assert duplicate["merge_approval"]["id"] == approved["merge_approval"]["id"]
+            assert not await busy()
+        variants = ["boolean_identity", "missing", "malformed", "oversized"]
+        if terminal_case in {"pending", "pending-implicit"}:
+            variants.extend(("event_delivery", "receipt_delivery", "task_delivery"))
+        for variant in variants:
+            async with db_session_factory() as audit:
+                record = await audit.scalar(select(AgentIdempotencyRecord).where(
+                    AgentIdempotencyRecord.operation == "verification.verdict",
+                    AgentIdempotencyRecord.target_id == review["id"],
+                ).order_by(AgentIdempotencyRecord.id).limit(1))
+                if variant == "missing":
+                    await audit.delete(record)
+                elif variant == "malformed":
+                    record.response_payload = "{"
+                elif variant == "oversized":
+                    record.response_payload = " " * (_MAX_APPROVAL_RESPONSE_BYTES + 1)
+                elif variant == "event_delivery":
+                    original = await audit.scalar(select(TaskEvent).where(
+                        TaskEvent.task_id == task.id, TaskEvent.event_type == "agent.verification_approval",
+                    ).order_by(TaskEvent.id).limit(1))
+                    payload = json.loads(original.payload)
+                    payload["merge_hold"]["submitted_sha"] = "b" * 40
+                    original.payload = json.dumps(payload)
+                elif variant in {"receipt_delivery", "task_delivery"}:
+                    payload = json.loads(record.response_payload)
+                    section = "merge_approval" if variant == "receipt_delivery" else "task"
+                    payload["response"][section]["merge_hold"]["external_key"] = "example/result#2"
+                    record.response_payload = json.dumps(payload)
+                else:
+                    payload = json.loads(record.response_payload)
+                    payload["response"]["merge_approval"]["id"] = True
+                    record.response_payload = json.dumps(payload)
+                await audit.flush()
+                assert await workload_counts(audit, [reviewer_id]), variant
+                assert review["id"] in await closure_assignments(audit, [reviewer_id], verdict_queue=True)
+                await audit.rollback()
+
+        if terminal_case.startswith("pending-person"):
+            from app.models.task import Task
+            from app.models.team_member import TeamMemberProfile
+            from app.services.merge_approval_service import close_on_verified_merge
+            from tests.support.merge import record_verified_merge
+
+            person = TeamMemberProfile(display_name="Delivery reviewer", profile_kind="human")
+            db.add(person)
+            await db.commit()
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="https://test") as browser:
+                assert (await browser.put("/api/auth/local-profile", json={"profile_id": person.id})).is_success
+                refused = await browser.post(f"/api/tasks/{tid}/review", json={
+                    "expected_version": approved["task"]["version"], "brief_revision": approved["task"]["brief_revision"],
+                    "artifact_revision": approved["task"]["artifact_revision"], "verdict": "accept", "reason": "Verified",
+                })
+                assert refused.status_code == 403 and refused.json()["detail"]["code"] == "verified_publisher_review_required", refused.text
+            await check_queue()
+            assert not await busy()
+            async with db_session_factory() as audit:
+                await record_verified_merge(audit, tid)
+                assert await close_on_verified_merge(audit, tid) is None
+                await audit.commit()
+                assert await workload_counts(audit, [reviewer_id])
+                assert (await audit.get(Task, tid)).status == "resolved"
+                assert (await audit.get(AgentTaskAssignment, review["id"])).state == "queued"
+            await check_queue()
+            async with agent_api("rest", db_session_factory, monkeypatch) as call:
+                close = {"assignment_id": review["id"], "approval_id": approved["merge_approval"]["id"]}
+                ok, result = await call(reviewer_key, "", "POST", "/api/agent/me/reviews/merge-close", body=close, receipt="owner-close-after-merge")
+                assert ok and result["review_assignment"]["state"] == "fulfilled", result
+            return
+
+        if terminal_case.startswith("pending-binding"):
+            db.info["authority"] = Authority(None, "system", workspace_role="operator")
+            changed = await AgentModelCatalogService(db).update_binding(
+                rb.id, _admin_header_actor(), AgentModelBindingUpdate(expected_revision=rb.revision,
+                    tool_tags=["host-shell"], reconcile_live_assignments=True), command=_command_context("revise-review-binding"),
+            )
+            assert changed.authoritative_revision > approved["review_assignment"]["review_selection"]["reviewer"]["binding_revision"]
+            await db.commit()
+            db.info.pop("authority", None)
+            assert await busy()
+            await check_queue()
+            return
+
         with monkeypatch.context() as expired:
             expired.setattr(review_evidence, "utc_now", lambda: submitted.run.started_at + timedelta(days=4))
             assert await busy()
@@ -859,6 +959,29 @@ async def test_scoped_source_packet_from_submission_through_verdict(
         assert await busy()
         await check_queue()
 
+        # Original decision attribution is retained separately from any later
+        # receipt. Inconsistent historical snapshots stay busy even when the
+        # currently selected evidence is valid.
+        async with db_session_factory() as audit:
+            events = (await audit.scalars(select(TaskEvent).where(
+                TaskEvent.task_id == tid, TaskEvent.event_type == "agent.verification_approval",
+            ).order_by(TaskEvent.id))).all()
+            assert len(events) == 3
+            original_event, *duplicate_events = (json.loads(row.payload) for row in events)
+            assert original_event["authorization_digest"]
+            assert all(event["authorization_digest"] is None for event in duplicate_events)
+            receipts = (await audit.scalars(select(AgentIdempotencyRecord).where(
+                AgentIdempotencyRecord.operation == "verification.verdict",
+                AgentIdempotencyRecord.target_id == review["id"],
+            ).order_by(AgentIdempotencyRecord.id))).all()
+            assert len(receipts) == 3
+            receipts[0].response_payload = receipts[-1].response_payload
+            await audit.flush()
+            assert await workload_counts(audit, [reviewer_id])
+            assert review["id"] in await closure_assignments(audit, [reviewer_id], verdict_queue=True)
+            await audit.rollback()
+        await check_queue()
+
         # The same assignment can be transferred, but the prior actor's pass cannot.
         other_binding = await db.scalar(select(AgentModelBinding).where(
             AgentModelBinding.actor_id == other_reviewer.id, AgentModelBinding.model_catalog_id == rc.id))
@@ -866,15 +989,29 @@ async def test_scoped_source_packet_from_submission_through_verdict(
             **body, "reviewer_actor_id": other_reviewer.id, "binding_id": other_binding.id,
             "expected_binding_revision": other_binding.revision}, task_id=tid, receipt="new-owner")
         await update_review("reassign", {"actor_id": other_reviewer.id, "review_binding_id": other_binding.id,
-                            "reviewer_profile_id": other_reviewer.profile_id, "review_evidence_id": fresh["event_id"]})
+                            "reviewer_profile_id": None if terminal_case.endswith("-implicit") else other_reviewer.profile_id,
+                            "review_evidence_id": fresh["event_id"]})
         other_key = team.sink.keys["package-reviewer"]
         async with agent_api("rest", db_session_factory, monkeypatch) as call:
+            receipt_path = f"/api/agent/me/reviews/{review['id']}/merge-approval"
+            ok, original = await call(reviewer_key, "", "GET", receipt_path)
+            assert ok and original["id"] == approved["merge_approval"]["id"] and original["actor_id"] == reviewer_id
+            assert original["state"] == "pending"
+            ok, _ = await call(other_key, "", "GET", receipt_path)
+            assert not ok
             ok, queue = await call(other_key, "", "GET", "/api/agent/me/reviews")
             assert ok and [item["assignment"]["id"] for item in queue["items"]] == [review["id"]]
         passed = await rpc("agent_submit_review_verdict", "/api/agent/me/reviews/verdict", other_key,
                            verdict.model_dump(mode="json"), receipt="new-owner-pass")
         assert passed["merge_approval"]["actor_id"] == other_reviewer.id
         assert passed["merge_approval"]["id"] != approved["merge_approval"]["id"]
+        async with agent_api("rest", db_session_factory, monkeypatch) as call:
+            ok, historical = await call(reviewer_key, "", "GET", receipt_path)
+            assert ok and historical["id"] == original["id"] and historical["actor_id"] == reviewer_id
+            assert historical["state"] == "pending"
+            ok, replacement = await call(other_key, "", "GET", receipt_path)
+            assert ok and replacement["id"] == passed["merge_approval"]["id"]
+            assert replacement["actor_id"] == other_reviewer.id
         from tests.support.merge import record_verified_merge
         async with db_session_factory() as audit:
             assert not await workload_counts(audit, [other_reviewer.id])
