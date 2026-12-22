@@ -36,6 +36,10 @@ async def execute(packet):
                     result = await service.get_work(actor)
                 elif action == "context":
                     result = await service.get_task_context(actor, packet["task_id"], assignment_id=packet["assignment_id"])
+                elif action == "held_review":
+                    queue = await service.get_reviews(actor)
+                    receipt = await service.get_merge_approval(actor, packet["assignment_id"])
+                    result = {"queue": queue.model_dump(mode="json"), "receipt": receipt.model_dump(mode="json")}
                 elif action in {"begin", "renew", "submit", "fail"}:
                     model = {"begin": AgentWorkBegin, "renew": AgentWorkRenew,
                              "submit": AgentWorkSubmit, "fail": AgentWorkTerminal}[action]
@@ -51,7 +55,7 @@ async def execute(packet):
                     result = await service.create_assignment(actor, AgentTaskAssignmentCreate.model_validate(packet["body"]), idempotency_key=packet["idempotency_key"], rationale="Explicit supervised reassignment", correlation_id=packet["idempotency_key"])
                 else:
                     raise ValueError("Unsupported peer action")
-                response = result.model_dump(mode="json")
+                response = result if isinstance(result, dict) else result.model_dump(mode="json")
         return {"ok": True, "pid": os.getpid(), "response": response}
     except Exception as error:
         return {"ok": False, "pid": os.getpid(), "error_type": type(error).__name__, "error": str(error)}

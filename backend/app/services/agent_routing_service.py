@@ -1153,23 +1153,9 @@ class AgentRoutingService:
         assignment_counts: dict[int, tuple[int, int]] = {}
         running_counts: dict[int, int] = {}
         if actor_ids:
-            count_rows = (
-                await self.db.execute(
-                    select(
-                        AgentTaskAssignment.actor_id,
-                        AgentTaskAssignment.state,
-                        func.count(AgentTaskAssignment.id),
-                    )
-                    .where(
-                        AgentTaskAssignment.actor_id.in_(actor_ids),
-                        AgentTaskAssignment.state.in_(_LIVE_ASSIGNMENT_STATES),
-                    )
-                    .group_by(
-                        AgentTaskAssignment.actor_id,
-                        AgentTaskAssignment.state,
-                    )
-                )
-            ).all()
+            from app.services.review_workload import workload_counts
+
+            count_rows = await workload_counts(self.db, actor_ids)
             mutable_counts: dict[int, list[int]] = {
                 actor_id: [0, 0] for actor_id in actor_ids
             }

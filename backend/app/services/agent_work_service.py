@@ -135,7 +135,7 @@ from app.services.agent_routing_rollout import (
     AgentRoutingRolloutService,
     AgentRoutingTopologyReadinessStatus,
 )
-from app.services.agent_model_catalog_service import AgentModelCatalogService
+from app.services.agent_model_catalog_service import AgentModelCatalogService, assignment_binding_stale_reasons
 from app.services.profile_merge_service import refuse_merged_profile
 from app.services.review_provenance import (
     ReworkReadCache, actor_provenance, different_publisher_required, require_independent_profile,
@@ -536,25 +536,7 @@ class AgentWorkService:
         if assignment.model_binding_id is not None:
             binding_status = "unresolved"
             if binding_loaded:
-                if model_binding is None:
-                    binding_stale_reasons.append("model_binding_missing")
-                else:
-                    if model_binding.actor_id != assignment.actor_id:
-                        binding_stale_reasons.append("model_binding_actor_mismatch")
-                    if not model_binding.enabled:
-                        binding_stale_reasons.append("model_binding_disabled")
-                    if (
-                        model_binding.model_catalog is None
-                        or not model_binding.model_catalog.enabled
-                    ):
-                        binding_stale_reasons.append("model_catalog_disabled")
-                    if (
-                        assignment.model_binding_revision
-                        != model_binding.revision
-                    ):
-                        binding_stale_reasons.append(
-                            "model_binding_revision_mismatch"
-                        )
+                binding_stale_reasons = assignment_binding_stale_reasons(assignment, model_binding)
                 binding_status = (
                     "stale" if binding_stale_reasons else "current"
                 )
@@ -1146,23 +1128,11 @@ class AgentWorkService:
         assignment_counts: dict[tuple[int, str], int] = {}
         running_counts: dict[int, int] = {}
         if actor_ids:
-            assignment_rows = (
-                await self.db.execute(
-                    select(
-                        AgentTaskAssignment.actor_id,
-                        AgentTaskAssignment.state,
-                        func.count(AgentTaskAssignment.id),
-                    )
-                    .where(
-                        AgentTaskAssignment.actor_id.in_(actor_ids),
-                        AgentTaskAssignment.state.in_(LIVE_ASSIGNMENT_STATES),
-                    )
-                    .group_by(
-                        AgentTaskAssignment.actor_id,
-                        AgentTaskAssignment.state,
-                    )
-                )
-            ).all()
+            from app.services.review_workload import workload_counts
+
+            assignment_rows = await workload_counts(
+                self.db, actor_ids, reviewer_actor_ids=[item.id for item in actors if item.role == "verifier"],
+            )
             assignment_counts = {
                 (actor_id, state): int(count)
                 for actor_id, state, count in assignment_rows
@@ -2504,14 +2474,21 @@ class AgentWorkService:
         queue_revision = int(actor.queue_revision)
         result = await self.db.execute(
             select(AgentTaskAssignment).where(
+                # A human merge closure can leave a live assignment for reconciliation.
+                # Preserve its ownership and workload without requesting another verdict.
+                ~select(Task.id).where(Task.id == AgentTaskAssignment.task_id, Task.status == "closed",
+                                       Task.accepted_at.is_not(None)).exists(),
                 AgentTaskAssignment.actor_id == actor.id,
                 AgentTaskAssignment.purpose == "verification",
                 AgentTaskAssignment.state.in_(LIVE_ASSIGNMENT_STATES),
             )
         )
+        from app.services.review_workload import closure_assignments
+
+        closures = await closure_assignments(self.db, [actor.id], verdict_queue=True)
         items = [
             await self._work_item(assignment, 0, now)
-            for assignment in result.scalars().all()
+            for assignment in result.scalars().all() if assignment.id not in closures
         ]
         items.sort(key=lambda item: tuple(item.selection_key))
         for position, item in enumerate(items, start=1):
@@ -3980,13 +3957,20 @@ class AgentWorkService:
 
         if submitted_run is None:
             submitted_run = await latest_submitted_run(self.db, task)
+        previous = await approvals.latest_for_task(self.db, task.id)
         approval = await approvals.record_approval(
             self.db, task=task, assignment=assignment, actor=actor, data=data, candidate=candidate,
             submitted_run=submitted_run, hold=hold,
         )
+        event = approvals.approval_event(approval, hold, task_version=task.version, rationale=command.rationale)
+        # Only the creation event establishes authorization. Reused approvals
+        # must never acquire a new original authorization from a later verdict.
+        event["authorization_digest"] = (
+            approvals.approval_authorization_digest(approval, assignment)
+            if previous is None or approval.id > previous.id else None
+        )
         await self.task_service.record_task_event(
-            task.id, "agent.verification_approval",
-            approvals.approval_event(approval, hold, task_version=task.version, rationale=command.rationale),
+            task.id, "agent.verification_approval", event,
             actor_type="agent", actor_id=actor.id, correlation_id=command.correlation_id,
             idempotency_key=idempotency_key,
         )
