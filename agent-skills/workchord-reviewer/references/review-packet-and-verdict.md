@@ -84,6 +84,11 @@ Read the complete context with the review assignment ID, then record:
    notes for the PM under `limitations`; they are not criteria and never decide
    the verdict.
 
+10. Questions: answer each question that the PM put in the assignment's `reason`,
+    from a check of your own. Put the answer in the `note` of the criterion it
+    concerns, otherwise under `limitations`. The questions add no criterion and
+    do not limit where you look. An answer that shows a failed criterion or a
+    regression is a Request changes finding.
 Do not treat a succeeded run, a green local check, a commit link, or the
 worker's summary as enough by itself. Check the task's stated outcome.
 

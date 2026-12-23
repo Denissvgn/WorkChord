@@ -416,6 +416,10 @@ Went](claim-run-and-task-state.md#record-where-the-code-went).
 - **Name what did not run.** Put a missing service, database, tool or permission,
   and every skipped test that a criterion relies on, under `gaps` with what stays
   unproven. Never leave it out and never call it passed.
+- **Name what deserves a second look.** Put under `risks` every doubt you have,
+  every change that the brief does not name, and every sensitive behavior you
+  touched, such as access rights, deleting or migrating data, retries or a public
+  interface. The PM turns them into questions for the reviewer.
 - **Tie each result to its revision.** Repeat the check at the final head. When a
   result belongs to an earlier commit, say so. For "already true, verified", the
   revision is the base. For work outside a repository, it is the version of the

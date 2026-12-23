@@ -56,6 +56,7 @@ If the new verifier needs a scoped receipt to meet a tool requirement, it is not
 2. Choose a reviewer actor with the `verifier` role who did not do or report this work. Require a person or a separately scoped reviewer when independence cannot be established; the server refuses a non-independent verdict with `independent_review_required`.
 3. Confirm the typed brief, criterion progress, artifacts, and delivery trace are current enough to review: the task carries its branch, commit, and pull-request links (for a commit range without a pull request, the submission gives its base and head instead of the pull request), or the submission states in `delivery_trace.none` why no repository changed. When `task.brief` exists, evidence from an older `brief_revision` or `artifact_revision` cannot support acceptance; return incomplete submissions to the worker through recovery instead of routing them to review.
 4. Name the rework owner in the assignment reason when it should differ from the worker who submitted; otherwise the reviewer hands rework back to that worker.
+5. Write the rest of the handoff in the same `reason`: the actual implementer and every other contributor to the commits, each with the model and client it reported (the list from step 5 of [Route models across a batch](#route-models-across-a-batch)), the base and head to review as full commit IDs, and your questions from [Name the risks for the reviewer](#name-the-risks-for-the-reviewer). A reviewer stops when the actual implementer is not named.
 
 Create a verification-purpose assignment only after the task is `resolved`, its
 execution run is terminal, and its claim is released. Under
@@ -71,6 +72,26 @@ current task/run/assessment versions, selected binding, and fresh preview
 digest. Rank verification work in the verifier's own queue by explicit review
 rank and task priority; do not place it in an implementation queue or reserve
 execution capacity while the task is still active.
+
+### Name the risks for the reviewer
+
+Read the diff and the worker's `risks`, `gaps` and `consumers` before you hand
+the work over, and turn what you find into questions. A risk that you only
+think, or that you mention as a remark, is easily passed over.
+
+| What you see | Ask |
+| --- | --- |
+| A doubt, yours or the worker's | Does the result still hold in that case, and which check shows it? |
+| An incidental change: a file or a behavior that the brief does not name | Which criterion needs this change, and what else uses it? |
+| Sensitive behavior: access rights, secrets, deleting or migrating data, retries and concurrent use, a public interface, cost | What happens when it is refused, interrupted, repeated or called by someone without the right? |
+
+- Name the place and the criterion in each question, or say that no criterion
+  covers it.
+- Ask openly. Do not write the answer you expect, and do not ask for a
+  confirmation.
+- Say that the questions do not limit the review. When you see no particular
+  risk, write that instead of leaving the questions out.
+- Ask again about the later commits when work comes back to the reviewer.
 
 ## Handle Model Evidence and Escalation
 
