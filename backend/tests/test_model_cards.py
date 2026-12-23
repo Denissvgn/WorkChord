@@ -321,6 +321,10 @@ async def test_every_write_is_audited_even_when_an_earlier_written_object_was_fr
     db_session.info["authority"] = Authority(
         principal_id, "agent", source="agent_rest", scopes=frozenset({CATALOG_WRITE_SCOPE})
     )
+    # Set everything that exists already aside, so that each collection below
+    # looks only at the objects of this test and not at the whole test process.
+    gc.collect()
+    gc.freeze()
     try:
         for round_ in range(2):
             for index in range(20):
@@ -333,6 +337,7 @@ async def test_every_write_is_audited_even_when_an_earlier_written_object_was_fr
                 gc.collect()
             await db_session.commit()
     finally:
+        gc.unfreeze()
         db_session.info.pop("authority", None)
 
     actions = (

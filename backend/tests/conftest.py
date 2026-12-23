@@ -9,6 +9,7 @@ import json
 import os
 os.environ.setdefault("WORKCHORD_AUTH_MODE", "trusted_local")
 from pathlib import Path
+import shutil
 import socket
 import subprocess
 import sys
@@ -17,6 +18,7 @@ from typing import Any
 import pytest
 import pytest_asyncio
 from sqlalchemy import create_engine, event
+from sqlalchemy.engine import make_url
 from sqlalchemy.pool import NullPool
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -158,8 +160,22 @@ def sqlite_database_url(tmp_path: Path) -> str:
     return f"sqlite+aiosqlite:///{path}"
 
 
+@pytest.fixture(scope="session")
+def sqlite_schema_template(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """One SQLite file per test process that holds the mapped schema, copied by each test."""
+
+    path = tmp_path_factory.mktemp("sqlite-template") / "workchord_test_template.db"
+    engine = create_engine(f"sqlite:///{path}", poolclass=NullPool)
+    try:
+        Base.metadata.create_all(engine)
+    finally:
+        engine.dispose()
+    return path
+
+
 @pytest_asyncio.fixture
-async def sqlite_engine(sqlite_database_url: str) -> AsyncIterator[AsyncEngine]:
+async def sqlite_engine(sqlite_database_url: str, sqlite_schema_template: Path) -> AsyncIterator[AsyncEngine]:
+    shutil.copyfile(sqlite_schema_template, make_url(sqlite_database_url).database)
     engine = create_async_engine(sqlite_database_url)
 
     @event.listens_for(engine.sync_engine, "connect")
@@ -168,13 +184,9 @@ async def sqlite_engine(sqlite_database_url: str) -> AsyncIterator[AsyncEngine]:
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.close()
 
-    async with engine.begin() as connection:
-        await connection.run_sync(Base.metadata.create_all)
     try:
         yield engine
     finally:
-        async with engine.begin() as connection:
-            await connection.run_sync(Base.metadata.drop_all)
         await engine.dispose()
 
 

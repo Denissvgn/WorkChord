@@ -21,6 +21,9 @@ ROOT = Path(__file__).resolve().parents[2]
 # Files outside frontend/ that the frontend tests read, relative to the repository root.
 SHARED_FRONTEND_FILES = tuple(json.loads((Path(__file__).resolve().parent / 'shared_frontend_files.json').read_text()))
 PLAYWRIGHT_VERSION = "1.59.1"
+# Parallel pytest workers per database shard on a four-core hosted runner. The
+# PostgreSQL server needs a core of its own.
+SHARD_WORKERS = {'sqlite': 4, 'postgresql': 3}
 
 
 def runtime_environment():
@@ -183,7 +186,8 @@ def main():
                 'test_identity_lifecycle.py', 'test_work_correctness.py', 'test_authority_migrations.py']]
             for scope, marker in (('sqlite', 'not postgresql'), ('postgresql', 'postgresql')):
                 if scope in selected:
-                    shard_args = (['-p', 'tests.support.database_shards', '--database-shard', args.shard,
+                    workers = min(SHARD_WORKERS[scope], os.cpu_count() or 1)
+                    shard_args = (['-n', str(workers), '--dist', 'worksteal', '-p', 'tests.support.database_shards', '--database-shard', args.shard,
                                    '--shard-manifest', str(run.output / 'shard.json')] if args.shard else [])
                     run.run(scope, [sys.executable, '-m', 'pytest', *shard_args, '-q', '--durations=25', '-o',
                         f"cache_dir={scratch / 'pytest-cache'}", '-m', marker,

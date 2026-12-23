@@ -1,4 +1,10 @@
-"""Partition a fully collected, marker-selected database lane by whole file."""
+"""Partition a fully collected, marker-selected database lane by whole file.
+
+With pytest-xdist every worker collects the whole lane, plans the same
+partition and reports its plan to the controller. The controller requires equal
+plans and compares them with every case the workers finished, so a parallel
+shard proves the same coverage as a serial one.
+"""
 
 from collections import Counter
 import hashlib
@@ -25,11 +31,23 @@ def pytest_addoption(parser):
 
 
 def pytest_configure(config):
-    # The shard check compares every executed case with the plan, so it needs
-    # the whole shard in one process.
-    if getattr(config.option, "numprocesses", None):
-        raise pytest.UsageError("--database-shard runs in one process; drop -n")
-    config.pluginmanager.register(DatabaseShard(config.option.database_shard, config.option.shard_manifest))
+    shard = DatabaseShard(config.option.database_shard, config.option.shard_manifest)
+    config.pluginmanager.register(shard)
+    if hasattr(config, "workerinput"):
+        shard.role = "worker"
+    elif getattr(config.option, "numprocesses", None):
+        shard.role = "controller"
+        config.pluginmanager.register(WorkerPlans(shard))
+
+
+class WorkerPlans:
+    """Collect the plan of each worker; registered only when pytest-xdist runs workers."""
+
+    def __init__(self, shard):
+        self.shard = shard
+
+    def pytest_testnodedown(self, node, error):
+        self.shard.worker_plans.append(getattr(node, "workeroutput", {}).get("database_shard_plan"))
 
 
 class DatabaseShard:
@@ -38,6 +56,8 @@ class DatabaseShard:
         self.output = output
         self.plan = {"heavy": [], "rest": []}
         self.finished = []
+        self.role = "serial"
+        self.worker_plans = []
 
     @pytest.hookimpl(hookwrapper=True, tryfirst=True)
     def pytest_collection_modifyitems(self, config, items):
@@ -51,13 +71,19 @@ class DatabaseShard:
             (keep if group == self.name else omit).append(item)
         config.hook.pytest_deselected(items=omit)
         items[:] = keep
+        if self.role == "worker":
+            config.workeroutput["database_shard_plan"] = self.plan
 
     def pytest_runtest_logfinish(self, nodeid):
         self.finished.append(nodeid)
 
     def pytest_sessionfinish(self, session, exitstatus):
-        if exitstatus != pytest.ExitCode.OK:
+        if exitstatus != pytest.ExitCode.OK or self.role == "worker":
             return
+        if self.role == "controller":
+            if not self.worker_plans or not all(plan and plan == self.worker_plans[0] for plan in self.worker_plans):
+                raise pytest.UsageError("Workers planned different database shards")
+            self.plan = self.worker_plans[0]
         expected = self.plan[self.name]
         if not expected or len(set(expected)) != len(expected) or Counter(expected) != Counter(self.finished):
             raise pytest.UsageError("Executed database cases differ from the selected shard")

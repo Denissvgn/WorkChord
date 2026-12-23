@@ -26,6 +26,15 @@ process that already holds `Base.metadata.create_all`. A copy takes a fraction
 of the time `create_all` takes. Use `postgres_database` for an empty database,
 for example to run migrations.
 
+`sqlite_engine`, and every fixture built on it, works the same way: each test
+gets its own copy of one SQLite file per test process that already holds the
+mapped schema.
+
+Tests that drive the iteration CLI as a separate process start it with
+`tests/support/preloaded_cli.py`. `PreloadedCli` forks each process from a
+server that has already imported the CLI, which saves over a second per call;
+`InterpreterCli` starts a fresh interpreter.
+
 ## Before a pull request
 
 From the checkout root, run the tests selected by your committed changes
@@ -49,8 +58,10 @@ to `backend/`. Quote each path containing spaces and pass pytest options after
 worker is a separate process with its own temporary directory, SQLite files,
 settings cache and PostgreSQL schema template, so a parallel run needs no
 extra setup, with or without `POSTGRES_ADMIN_URL`. On a shared machine keep the
-worker count at or below the free cores. CI keeps its serial file shards, and
-`tests/support/database_shards.py` refuses `-n`.
+worker count at or below the free cores. CI splits each database lane into two
+file shards and runs each shard with several workers (`SHARD_WORKERS` in
+`scripts/ci/run_disposable_checks.py`); `tests/support/database_shards.py`
+checks that the workers together ran every planned test exactly once.
 
 Run one test on both dialects with the shared fixture. Import it once in the
 test module and decorate each test; `db_session` and every fixture built on

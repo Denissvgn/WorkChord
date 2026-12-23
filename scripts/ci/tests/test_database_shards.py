@@ -53,7 +53,7 @@ class DatabaseShards(unittest.TestCase):
                 expected = hashlib.sha256(json.dumps(partition, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
                 self.assertEqual(manifests, [expected, expected])
 
-    def test_a_shard_refuses_parallel_workers(self):
+    def test_a_parallel_shard_records_the_serial_inventory(self):
         try:
             import xdist  # noqa: F401
         except ImportError:
@@ -64,12 +64,56 @@ class DatabaseShards(unittest.TestCase):
             helpers.mkdir()
             (helpers / "__init__.py").touch()
             shutil.copyfile(ROOT / "backend/tests/support/database_shards.py", helpers / "database_shards.py")
-            (root / "test_case.py").write_text("def test_case(): pass\n")
-            result = subprocess.run(
-                [sys.executable, "-m", "pytest", "-q", "-n", "2", "-p", "support.database_shards",
-                 "--database-shard", "rest", "--shard-manifest", str(root / "shard.json")],
-                cwd=root, capture_output=True, text=True,
-            )
-            self.assertEqual(result.returncode, 4, result.stdout + result.stderr)
-            self.assertIn("--database-shard runs in one process", result.stderr)
-            self.assertFalse((root / "shard.json").exists())
+            for name in ("iteration_supervisor", "first", "second"):
+                (root / f"test_{name}.py").write_text(
+                    'import pytest\n\n@pytest.mark.parametrize("n", range(5))\ndef test_case(n): assert n >= 0\n'
+                    '\n@pytest.mark.skip(reason="fixture")\ndef test_skip(): pass\n')
+
+            def run(*options):
+                manifest = root / "shard.json"
+                manifest.unlink(missing_ok=True)
+                result = subprocess.run(
+                    [sys.executable, "-m", "pytest", "-q", *options, "-p", "support.database_shards",
+                     "--database-shard", "rest", "--shard-manifest", str(manifest)],
+                    cwd=root, capture_output=True, text=True)
+                return result, json.loads(manifest.read_text()) if manifest.exists() else None
+
+            serial, expected = run()
+            parallel, recorded = run("-n", "2", "--dist", "worksteal")
+            self.assertEqual((serial.returncode, parallel.returncode), (0, 0), parallel.stdout + parallel.stderr)
+            self.assertEqual(len(expected["nodeids"]), 12)
+            self.assertEqual(recorded, expected)
+
+            (root / "test_second.py").write_text("def test_case(): assert False\n")
+            failed, recorded = run("-n", "2")
+            self.assertEqual(failed.returncode, 1, failed.stdout + failed.stderr)
+            self.assertIsNone(recorded)
+
+    def test_a_parallel_shard_requires_equal_plans_and_every_planned_case(self):
+        sys.path.insert(0, str(ROOT / "backend/tests/support"))
+        try:
+            import database_shards
+            import pytest
+        except ImportError:
+            self.skipTest("pytest is not installed")
+        finally:
+            sys.path.pop(0)
+        plan = {"heavy": ["h::a"], "rest": ["r::a", "r::b"]}
+        other = {"heavy": [], "rest": ["r::a", "r::b", "h::a"]}
+        for plans, finished, accepted in (
+            ([plan, plan], ["r::b", "r::a"], True),
+            ([plan, plan], ["r::a"], False),
+            ([plan, plan], ["r::a", "r::b", "r::b"], False),
+            ([plan, other], ["r::a", "r::b"], False),
+            ([plan, None], ["r::a", "r::b"], False),
+            ([], ["r::a", "r::b"], False),
+        ):
+            with self.subTest(plans=plans, finished=finished), tempfile.TemporaryDirectory() as directory:
+                shard = database_shards.DatabaseShard("rest", Path(directory) / "shard.json")
+                shard.role, shard.worker_plans, shard.finished = "controller", plans, finished
+                if accepted:
+                    shard.pytest_sessionfinish(None, pytest.ExitCode.OK)
+                else:
+                    with self.assertRaises(pytest.UsageError):
+                        shard.pytest_sessionfinish(None, pytest.ExitCode.OK)
+                self.assertEqual(shard.output.exists(), accepted)
