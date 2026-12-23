@@ -108,6 +108,20 @@ class FixtureDriver:
     writes: list
     start_process: type[PreloadedCli] | type[InterpreterCli] = PreloadedCli
 
+    async def _kill(self, process, argv):
+        """Kill the CLI and wait until a Git process it left behind has released its locks.
+
+        Git removes a lock by its original path, so a test that moves the
+        checkout before that would keep the lock forever.
+        """
+        process.kill()
+        assert await asyncio.to_thread(process.wait, timeout=10) == -signal.SIGKILL
+        git_directory = Path(argv[argv.index("--repository-root") + 1]) / ".git"
+        async with asyncio.timeout(30):
+            while any(git_directory.rglob("*.lock")):
+                await asyncio.sleep(0.01)
+        return -signal.SIGKILL, "", ""
+
     async def cli(self, argv, *, kill_after=None, kill_before=None, kill_before_occurrence=1, fail_before=None,
                   timeout_before=None, read_delays=None, now=NOW, github_adapter=False, denied_submit=False,
                   intent_delay=None, before_work_decision=None):
@@ -136,9 +150,7 @@ class FixtureDriver:
                 if boundary is not None and boundary == kill_before:
                     kill_before_occurrence -= 1
                     if kill_before_occurrence == 0:
-                        process.kill()
-                        assert await asyncio.to_thread(process.wait, timeout=10) == -signal.SIGKILL
-                        return -signal.SIGKILL, "", ""
+                        return await self._kill(process, argv)
                 if boundary is not None and boundary == timeout_before:
                     result = "read_timeout"
                 elif boundary is not None and boundary == fail_before:
@@ -168,9 +180,7 @@ class FixtureDriver:
                         assert response.status_code == expected, response.text
                         self.writes.append((boundary, headers["idempotency-key"], json.loads(body)["expected_task_version"]))
                 if kill_after and boundary == kill_after:
-                    process.kill()
-                    assert await asyncio.to_thread(process.wait, timeout=10) == -signal.SIGKILL
-                    return -signal.SIGKILL, "", ""
+                    return await self._kill(process, argv)
                 process.stdin.write(json.dumps(result) + "\n")
                 process.stdin.flush()
             code = await asyncio.to_thread(process.wait, timeout=10)
