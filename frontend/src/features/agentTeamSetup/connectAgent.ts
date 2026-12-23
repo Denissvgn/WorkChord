@@ -60,10 +60,12 @@ const runtimeSpellings = new Map<string, AgentRuntime>([
  * without a runtime segment (the server template writes `runtime://<actor key>`) and an unknown spelling take the
  * manual path, `other`.
  */
-export const runtimeOfMember = (member: AgentTeamMemberSpec): AgentRuntime => {
-    const segment = /^runtime:\/\/([^/]+)\//.exec(member.runtime_ref)?.[1];
+export const runtimeOfReference = (runtimeRef: string | undefined): AgentRuntime => {
+    const segment = /^runtime:\/\/([^/]+)\//.exec(runtimeRef ?? '')?.[1];
     return (segment && runtimeSpellings.get(segment.toLowerCase())) || 'other';
 };
+
+export const runtimeOfMember = (member: AgentTeamMemberSpec): AgentRuntime => runtimeOfReference(member.runtime_ref);
 
 /**
  * The one reading of a team member's connection, in the order a person has to act on it:

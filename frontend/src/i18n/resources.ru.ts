@@ -13,6 +13,7 @@ import { quotaAdminRussian } from './quotaAdmin.ru';
 import { landingRussian } from './landing.ru';
 import { agentTeamSetupRussian } from './agentTeamSetup.ru';
 import { planRussian } from './plan.ru';
+import { waitingWorkRussian } from './waitingWork.ru';
 import { surfacesRussian } from './surfaces.ru';
 import { literalsRussian } from './literals.ru';
 export const russianResources = {
@@ -1372,6 +1373,7 @@ export const russianResources = {
                 task: 'Задача вне зоны риска', choose: 'Выберите задачу', reason: 'Причина решения',
                 hold: 'Отозвать разрешение', allow: 'Разрешить эту задачу', failed: 'Обновите план и проверьте расход.',
             },
+            waitingWork: waitingWorkRussian,
             agentDispatch: {
                 retained: 'Результат сохранён и ждёт передачи',
                 estimateCurrent: 'Сохранено · оценка актуальна',

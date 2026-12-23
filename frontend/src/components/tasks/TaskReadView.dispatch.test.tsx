@@ -8,6 +8,7 @@ import { TaskReadView } from './TaskReadView';
 const services = vi.hoisted(() => ({ team: vi.fn(), actions: vi.fn(), detail: vi.fn(), task: vi.fn(), reviews: vi.fn().mockResolvedValue([]) }));
 vi.mock('../../services/teamService', () => ({ teamService: { getByIteration: services.team } }));
 vi.mock('../../services/taskService', () => ({ taskService: { actions: services.actions, getDetail: services.detail, getById: services.task, reviews: services.reviews, briefHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }), progressHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }) } }));
+vi.mock('../../services/agentService', () => ({ agentService: { listTaskAssignmentsAsPerson: vi.fn().mockResolvedValue([]) } }));
 vi.mock('../../services/iterationService', () => ({ iterationService: { getAll: vi.fn().mockResolvedValue([]) } }));
 vi.mock('./DeliveryDependencies', () => ({ DeliveryDependencies: () => null }));
 vi.mock('./GitHubReconciliationPanel', () => ({ GitHubReconciliationPanel: () => null }));
@@ -46,6 +47,10 @@ describe('dispatch in the task view', () => {
         services.team.mockResolvedValue(teamWith(true));
         renderWork();
         expect(await screen.findByText('Not sent to the agent yet')).toBeInTheDocument();
+        // The reason it waits is shown here too; this session has no admin access, so no team facts come with it.
+        const waiting = await screen.findByRole('complementary', { name: 'Why this is waiting' });
+        expect(waiting).toHaveTextContent('Not sent to an agent yet.');
+        expect(waiting).toHaveTextContent('Runtime contact needs workspace owner or operator access.');
         expect(screen.getByRole('link', { name: 'Send to the agent' })).toHaveAttribute('href', expect.stringContaining('layout=pipeline'));
         expect(screen.queryByRole('button', { name: 'Start work' })).not.toBeInTheDocument();
         // Work & review still offers the other manual actions, but not Start work.

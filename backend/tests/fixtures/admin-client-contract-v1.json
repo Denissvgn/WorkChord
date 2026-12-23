@@ -4758,6 +4758,208 @@
         "type": "object",
         "x-secret-free": true
       },
+      "AgentTeamTopologyMemberRead": {
+        "additionalProperties": false,
+        "description": "Which actor a team member is and which runtime reference runs it.\n\nCredential references, handoffs and acknowledgement payloads are never part\nof this read.",
+        "properties": {
+          "actor_id": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Id"
+          },
+          "actor_key": {
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Actor Key",
+            "type": "string"
+          },
+          "actor_name": {
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Actor Name",
+            "type": "string"
+          },
+          "default_model_binding_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Model Binding Key"
+          },
+          "desired": {
+            "title": "Desired",
+            "type": "boolean"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "lifecycle_state": {
+            "$ref": "#/components/schemas/AgentTeamMemberLifecycle"
+          },
+          "model_binding_keys": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Model Binding Keys",
+            "type": "array"
+          },
+          "primary_pm": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Pm"
+          },
+          "profile_key": {
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Profile Key",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "pm",
+              "worker",
+              "verifier"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "runtime_ready": {
+            "title": "Runtime Ready",
+            "type": "boolean"
+          },
+          "runtime_ref": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Runtime Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "actor_key",
+          "actor_name",
+          "display_name",
+          "role",
+          "desired",
+          "lifecycle_state",
+          "profile_key",
+          "runtime_ready",
+          "runtime_ref"
+        ],
+        "title": "AgentTeamTopologyMemberRead",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamTopologyResponse": {
+        "additionalProperties": false,
+        "description": "The team as a reader sees it: members, roles, model bindings and runtime references.",
+        "properties": {
+          "availability": {
+            "const": "availability_unknown",
+            "default": "availability_unknown",
+            "title": "Availability",
+            "type": "string"
+          },
+          "manifest_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manifest Digest"
+          },
+          "members": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AgentTeamTopologyMemberRead"
+            },
+            "maxItems": 128,
+            "title": "Members",
+            "type": "array"
+          },
+          "pm_project_owners": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PMProjectOwnerRead"
+            },
+            "title": "Pm Project Owners",
+            "type": "array"
+          },
+          "runtime_ready": {
+            "title": "Runtime Ready",
+            "type": "boolean"
+          },
+          "schema_version": {
+            "const": "agent-team-topology-v1",
+            "default": "agent-team-topology-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "topology_key": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topology Key"
+          },
+          "topology_revision": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topology Revision"
+          },
+          "topology_state": {
+            "enum": [
+              "absent",
+              "configured",
+              "onboarding",
+              "runtime_ready",
+              "blocked",
+              "disabled"
+            ],
+            "title": "Topology State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topology_state",
+          "runtime_ready"
+        ],
+        "title": "AgentTeamTopologyResponse",
+        "type": "object",
+        "x-secret-free": true
+      },
       "AgentTeamValidateResponse": {
         "additionalProperties": false,
         "properties": {
@@ -17675,6 +17877,72 @@
           }
         },
         "summary": "Remove Waiting Agent",
+        "tags": [
+          "Agent"
+        ]
+      }
+    },
+    "/api/agent/team-setup/topology": {
+      "get": {
+        "description": "Return team members, roles, model binding keys and runtime references; never credentials.",
+        "operationId": "get_agent_team_topology_api_agent_team_setup_topology_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "topology_key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Topology Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agent-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agent-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentTeamTopologyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Agent Team Topology",
         "tags": [
           "Agent"
         ]

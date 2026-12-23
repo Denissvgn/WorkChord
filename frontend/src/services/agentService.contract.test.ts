@@ -58,6 +58,7 @@ type Case = { name: string; send: () => Promise<unknown>; method: string; url: s
 const cases: Case[] = [
     { name: 'reads the team status', send: () => agentService.getAgentTeamStatus(), method: 'get', url: '/agent/team-setup/status' },
     { name: 'reads the status of one topology', send: () => agentService.getAgentTeamStatus('delivery-team'), method: 'get', url: '/agent/team-setup/status' },
+    { name: 'reads the team members of one topology', send: () => agentService.getAgentTeamTopology('delivery-team'), method: 'get', url: '/agent/team-setup/topology' },
     { name: 'reads the starting points', send: () => agentService.getAgentTeamStartingPoints(), method: 'get', url: '/agent/team-setup/starting-points' },
     { name: 'reads the visible actor roster', send: () => agentService.getActorRoster(true, true), method: 'get', url: '/agent/actors' },
     { name: 'validates a manifest', send: () => agentService.validateAgentTeamMaster(manifest), method: 'post', url: '/agent/team-setup/validate' },
