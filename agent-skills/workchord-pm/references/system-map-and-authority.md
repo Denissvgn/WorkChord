@@ -47,6 +47,48 @@ Track all five dimensions independently:
 
 Never infer one dimension from another. In particular, do not interpret a matching profile, `agent` label, ready result, capacity assignee, active task, or running trace as an exact actor assignment.
 
+### Separate the actor, runtime, model and publisher
+
+Four facts describe who did a piece of work. Record each one for itself:
+
+| Fact | What it is | Where to read it |
+| --- | --- | --- |
+| WorkChord actor | The authenticated identity with its role, scopes and profile | The actor roster, the assignment and the run |
+| Runtime | The client that runs the agent's session, also called the harness | The session the actor declared on its run or review, or its report |
+| Bound model | The model an operator's binding lets this actor run, with its effort | The binding's ID and revision and its `configured_model_alias` |
+| Model publisher | Who publishes the model, whatever service or client serves it | The model catalog's `publisher_key` |
+
+One runtime can offer several models, one actor can hold several bindings, and
+one model can be reached through different clients. So no fact stands in for
+another:
+
+- **Route by actor and binding, not by client.** The same steps apply when the
+  roles run in different clients and when a client is new. An operator first
+  registers the new client's actor, profile and binding. `harness` in
+  `brief.routing` is a label for people, not a check.
+- **Resolve required capabilities for each role.** Check the PM, the worker and
+  the reviewer each against its own actor and binding: scopes and skills come
+  from the actor and its profile, tools and data policy from the binding, and
+  reasoning and context tiers from the catalog entry. A client that can edit
+  and build for the worker proves nothing about the reviewer's client. The
+  server checks execution and verification candidates against the task's one
+  current assessment, so write what only the reviewer needs in
+  `reviewer.instructions`.
+- **Prove review independence from the work.** The reviewer is another actor
+  with another profile and contributed nothing to the task. Where the project
+  requires a different review publisher, its publisher is known and differs
+  from every contributor's. A shared client does not disprove independence,
+  and another client, a renamed model or a new alias does not prove it.
+- **Treat a swapped client as a new check, not a transfer.** When one role
+  moves to another client, read the roster, bindings, project access and
+  [reviewer feasibility](assignment-scheduling-and-delivery-control.md#check-reviewer-feasibility)
+  again. Finished work keeps the attribution it was recorded with. Moving open
+  work to another actor needs an explicit reassignment with its reason, and
+  the owner's approval where the owner or the project restricts who may do it.
+
+For several tasks delivered together, follow [Route models across a
+batch](verification-rework-and-recovery.md#route-models-across-a-batch).
+
 ## Establish Authority and Scope
 
 Treat this as PM phase 1.
@@ -152,7 +194,7 @@ Record these five facts for each task:
 
 | Fact | What to write | Where |
 | --- | --- | --- |
-| Implementer model | The model and harness that did the work, as the worker reported it. | The `reason` of the review call (below), and the run journal. |
+| Implementer model | The model and harness that actually did this task, as the worker reported them, and every other contributor to its commits. When the model is not the task's first choice, also the planned choice, the reason and who decided. | The `reason` of the review call (below), and the run journal. |
 | Reviewer model | The model and harness of the independent reviewer, as it reported it. | The `reason` of the review call, and the run journal. |
 | Commit range | The base and head commits of the reviewed work, and the pull request when there is one. | The `evidence` of the review call; the pull request or commit as a task link with `workspace_create_task_github_link` (`POST /api/tasks/{task_id}/external-links/github`); and the run journal. |
 | Verdict | The reviewer's verdict per acceptance criterion and its reason. | The review call `POST /api/tasks/{task_id}/review` with `verdict`, `reason` and `evidence`, and the run journal. |
@@ -167,6 +209,13 @@ Follow these rules when you record them:
   Write in `reason` the
   reviewer's verdict, the reviewer's model and the implementer's model, so the
   task history shows who reviewed what.
+- **Record what ran, not what was planned.** Take each model from the worker's
+  or reviewer's own report and compare it with the model you started that
+  subagent on. Settle a difference before the review. Write "not observed" when
+  neither shows it, and never fill the gap from `brief.routing`. These are
+  reports, not attestation. The [worked
+  example](verification-rework-and-recovery.md#worked-example-mixed-first-choices)
+  shows one record per task.
 - **Do not count an override as an independent verdict.** Release acceptance
   does not count a review recorded with an operator override as an independent
   verdict. Report such tasks in the project update as accepted by an operator

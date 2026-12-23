@@ -832,7 +832,9 @@ merge gate.
    commit on the subtask with `workspace_create_task_github_link` as the
    delivery record.
 5. **Review each range.** Route each subtask to an independent reviewer with
-   its base and head. The reviewer reviews exactly that range and records the
+   its base and head. Choose the reviewer against the range's actual
+   contributors, as in [Route models across a batch](#route-models-across-a-batch).
+   The reviewer reviews exactly that range and records the
    reviewed head. Its pass is held until the batch merges, as in step 7.
 6. **Fix an earlier subtask with a follow-up commit.** Never rebase, amend or
    rewrite commits that were already reviewed. Add a follow-up commit on top of
@@ -889,6 +891,105 @@ branch before any work starts.
    release its number when you plan it, across all batches, not only among the
    members of one batch (see [Write the complete task
    brief](intake-planning-and-task-briefs.md#write-the-complete-task-brief)).
+
+### Route models across a batch
+
+A batch has no model of its own. Each task keeps its own first choice,
+escalation ladder and reviewer in `brief.routing`, and a subtask inherits none
+of them from its parent. [Separate the actor, runtime, model and
+publisher](system-map-and-authority.md#separate-the-actor-runtime-model-and-publisher)
+defines the terms.
+
+1. **Group by compatible first choice.** Read each task's `first_rung` and any
+   [saved model choice](assignment-scheduling-and-delivery-control.md#check-quota-cost-and-model-choice-before-assigning).
+   One worker can take consecutive tasks when its actor and binding match the
+   first choice of each task and meet that task's required skills, tools and
+   data policy. Dependencies set the order; group only within an order they
+   allow. Each task still gets its own assignment and run or, in a coordinator
+   run, its own record.
+2. **Change workers where the first choice changes.** In a serial lane, hand
+   the next worker the batch branch and the exact head. In the integration
+   shape, each member has its own worker. Mixed first choices need neither a
+   common model nor a separate batch.
+3. **Decide a change of model openly.** Accept an observed reason, such as a
+   quota hold, an unavailable runtime, a missing tool, or failed runs that
+   reached `escalate_after_failed_runs`. Keeping one working context is not a
+   reason by itself. Decide before the attempt starts, and get the owner's
+   approval where the owner or the project fixed the model, actor or reviewer.
+   Record the planned choice, the new choice, the reason and who decided.
+   - For work dispatched through WorkChord, update the task's assignee and
+     routing, read `routing_check`, and dispatch again. Begin refuses a reported
+     model that differs from the bound model's configured alias. A changed assignee
+     or `first_rung` clears the saved model choice, so check what is left before
+     you dispatch.
+   - In a coordinator run whose workers hold no agent keys, leave
+     `brief.routing` as the plan and record the actual model and the reason
+     beside it.
+   - Never edit the routing afterwards to match what ran.
+4. **Record what ran for each task.** Planned routing never proves execution:
+
+   | Evidence | Shows | Does not show |
+   | --- | --- | --- |
+   | `brief.routing` | The planned first choice, ladder and reviewer | Who or what ran |
+   | The saved model choice and the assignment's binding | The actor and binding the PM selected | That this model ran |
+   | The run's `configured_model_alias`, `resolved_model_id`, `model_trust_state` and declared harness session | The bound model, and the model and session the worker reported | Independent attestation |
+   | The worker's report in a coordinator run | The model and client the worker reported | Independent attestation |
+
+   Leave a model that nobody observed as unknown.
+5. **Choose the reviewer against the actual contributors.** After submission,
+   list everyone who contributed to the task: its implementer, a follow-up or
+   rework by another worker, and an interrupted attempt whose commits were
+   kept. Compare the reviewer with that list, not with the planned first
+   choice; a change of implementer can rule out the planned reviewer. Prefer a
+   reviewer on a model none of them used. Keep every stricter rule: a separate
+   actor and profile, the reviewer the assignment names, and, under
+   `require_different_review_publisher`, a known publisher that differs from
+   every contributor's. Naming another reviewer is an explicit change to the
+   assignment.
+
+### Worked example: mixed first choices
+
+Subtasks A to D form a serial lane in that order. Models X, Y and Z have
+different publishers. Worker 1 runs X in client One, and worker 2 runs Y in
+client Two. Reviewer 1 runs X in client Two, and reviewer 2 runs Z in client
+One. All four have their own actor and profile.
+
+| Subtask | Planned: first choice, reviewer | Range | Actual implementer | Actual reviewer |
+| --- | --- | --- | --- | --- |
+| A | X, Z | `base..a2` | Worker 1, X, client One | Reviewer 2, Z, client One |
+| B | X, Z | `a2..b1` | Worker 1, X, client One | Reviewer 2, Z, client One |
+| C | Y, X | `b1..c3` | Worker 1, X, client One | Reviewer 2, Z, client One |
+| D | Y, X | `c3..d1` | Worker 2, Y, client Two | Reviewer 1, X, client Two |
+
+- **Grouping.** A and B share a first choice, so worker 1 takes both. The first
+  choice changes at C.
+- **Deviation.** Before C started, Y's quota was exhausted until a later reset,
+  and C could not wait. X met C's requirements, so the PM moved C to worker 1
+  and recorded the reason. By D the quota had reset, so D kept its first choice.
+- **Reviewer.** C's planned reviewer runs X. It differs from the planned Y but
+  not from the X that did the work, so the PM named reviewer 2. That reviewer
+  shares client One with worker 1, which does not matter. Reviewer 1 uses
+  another client than worker 1, which would not have helped.
+- **Later contributor.** If worker 2 adds a follow-up commit for A after D, A
+  gains the range `d1..a3` and a second contributor on Y. A's reviewer must now
+  be independent of X and Y; reviewer 2 still is, and reviews the new range.
+
+Write one record per task, with full commit IDs. For C:
+
+```text
+Planned: first choice Y, reviewer X.
+Changed: Y's quota exhausted until <reset time>; decided by <PM> on <date>.
+Implementer: worker 1, model X with effort, client One (self-reported).
+Other contributors: none.
+Range: <b1>..<c3>, pull request <URL>.
+Reviewer: reviewer 2, model Z with effort, client One (self-reported).
+Verdict: pass, with the result for each criterion.
+```
+
+In a coordinator run this goes into the fields that [Run as a
+coordinator](system-map-and-authority.md#run-as-a-coordinator) names.
+Otherwise the run, the submission and the verdict carry the actual models and
+the range, and your assignment rationale carries the reason for the change.
 
 ## Return Work for Rework
 

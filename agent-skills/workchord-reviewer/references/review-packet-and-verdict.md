@@ -40,6 +40,15 @@ changes, and hand rework to an explicit owner.
    enforced model-aware routing refuses the same profile with
    `verification_profile_not_independent`. Where the server does not check it,
    stop and report to the PM all the same.
+6. Compare yourself with who actually did the work: the implementer and every
+   other contributor to the commits you review, including an earlier or
+   follow-up range of the same task. Read them from the runs,
+   `review_selection.contributors` or the PM's handoff. The brief's routing
+   states the plan and proves neither who ran nor that you are independent. A
+   shared client does not disqualify you, and another client or model name does
+   not qualify you. Stop and report to the PM when the actual implementer is not
+   named, or when a contributor's model or publisher breaks the project's review
+   rule. Only the PM names another reviewer.
 
 ## Build The Review Packet
 
@@ -248,7 +257,9 @@ or coordinator hands you the base and the head of the range.
    (`git merge-base --is-ancestor <head> <pull-request-head>`), not that the two
    are equal.
 2. **Record the reviewed range.** Name the base and the head (full SHAs) in your
-   evidence, under `delivery_trace`, so the verdict is bound to that head.
+   evidence, under `delivery_trace`, so the verdict is bound to that head. Name
+   the range's actual implementer as reported to you, and your own observed
+   model and client.
 3. **Review a follow-up as a new range.** A follow-up commit for an earlier
    subtask arrives as a new range with that subtask's trailer. Review that range
    for that subtask; your earlier approval does not cover it.

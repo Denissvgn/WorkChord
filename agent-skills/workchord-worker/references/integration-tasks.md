@@ -172,7 +172,9 @@ task is one of these subtasks:
    `base_commit_url` and `commit_url`, with every commit of the range in
    `commit_urls`. Under a supervising coordinator that keeps the WorkChord
    state, put them in your report instead. The reviewer reviews exactly that
-   range.
+   range. Report the model and client you actually ran on, and anyone else who
+   contributed to the range. The task's routing states the plan, not what ran;
+   when they differ, say so.
 4. **Fix an earlier subtask only when you are assigned to.** A follow-up for an
    earlier subtask is a new commit on top of the branch with that subtask's
    trailer, and it is reported as a new range for that subtask.
