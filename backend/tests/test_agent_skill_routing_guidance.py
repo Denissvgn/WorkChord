@@ -694,7 +694,7 @@ def test_role_guidance_states_the_session_and_recovery_limits_the_server_enforce
 
 
 # Keys the guidance asks an agent to send or read that no server module spells out.
-UNSPELLED_GUIDANCE_TOKENS = {"plan_gaps", "scheduled_start_future"}
+UNSPELLED_GUIDANCE_TOKENS = {"failing_assertion", "negative_controls", "plan_gaps", "scheduled_start_future"}
 
 
 @pytest.mark.contract
