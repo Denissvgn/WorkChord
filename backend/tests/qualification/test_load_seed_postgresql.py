@@ -26,6 +26,7 @@ from scripts.load.seed import _target_identifier, seed_database
 @pytest.mark.postgresql
 @pytest.mark.integration
 @pytest.mark.allow_network
+@pytest.mark.runs_alone  # It measures a live server under load; busy neighbours cause lock timeouts.
 def test_small_postgresql_seed_is_exact_and_resumable(
     postgres_database,
     configure_database,
