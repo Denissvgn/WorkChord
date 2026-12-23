@@ -1148,7 +1148,8 @@ async def _submission_candidate(db, task, submitted_run, source, *, receipt_only
     return {**basis, "digest": digest(basis)}
 
 
-async def select_reviewer(db, task, assignments, reviewer, *, binding_id=None, reviewer_profile_id=None, review_evidence_id=None):
+async def select_reviewer(db, task, assignments, reviewer, *, binding_id=None, reviewer_profile_id=None,
+                          review_evidence_id=None, lock_reviewer=True):
     if task.status == "postponed":
         _conflict("task_postponed", "Postponed work cannot be verified. Reactivate it first.")
     if not await different_publisher_required(db, task.project_id):
@@ -1163,7 +1164,7 @@ async def select_reviewer(db, task, assignments, reviewer, *, binding_id=None, r
         _conflict("replacement_contribution_unattributed",
                   "This replacement carries commits from an unattributed run and stays held.",
                   missing=[{"run_id": run_id, "facts": ["carried_contribution_attribution"]} for run_id in held])
-    receipt = await actor_provenance(db, reviewer, binding_id=binding_id, lock=True)
+    receipt = await actor_provenance(db, reviewer, binding_id=binding_id, lock=lock_reviewer)
     if not receipt["profile_id"] or any(row["profile_id"] is None for row in history.contributors):
         _conflict("verification_independence_unverifiable", "An implementation or verifier profile lacks historical evidence.",
                  step="carried_run_unattributed" if _carries_unattributed_run(history.contributors) else "profile_evidence_missing",

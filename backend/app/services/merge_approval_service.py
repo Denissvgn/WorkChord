@@ -99,9 +99,10 @@ async def record_approval(db, *, task, assignment, actor, data, candidate, submi
     pr_url = (hold.get("pull_request") or candidate.get("pr_url")
               or (submitted_run.pr_url if submitted_run is not None else None))
     run_id = candidate.get("run_id") or (submitted_run.id if submitted_run is not None else None)
-    # A repeated pass for the same candidate keeps the first approval.
+    # Only the same verifier can repeat its approval after a queue update.
     existing = await db.scalar(select(TaskMergeApproval).where(
-        TaskMergeApproval.assignment_id == assignment.id, TaskMergeApproval.approver_kind == "agent",
+        TaskMergeApproval.assignment_id == assignment.id, TaskMergeApproval.actor_id == actor.id,
+        TaskMergeApproval.approver_kind == "agent",
         TaskMergeApproval.state == "pending",
         TaskMergeApproval.reviewed_task_version == data.expected_task_version,
         TaskMergeApproval.artifact_revision == task.artifact_revision,
@@ -177,6 +178,20 @@ async def record_held_acceptance(db, *, task, data, hold, approver_kind: str,
     db.add(approval)
     await db.flush()
     return approval, True
+
+
+def approval_assignment_identity(assignment) -> dict[str, Any]:
+    """The assignment facts that identify the authorization at verdict time."""
+    return {key: getattr(assignment, key) for key in (
+        "id", "actor_id", "task_id", "purpose", "state", "reviewer_profile_id",
+        "model_binding_id", "model_binding_revision", "review_selection",
+    )}
+
+
+def approval_authorization_digest(approval, assignment) -> str:
+    from app.services.review_provenance import digest
+
+    return digest({"approval_id": approval.id, "assignment": approval_assignment_identity(assignment)})
 
 
 def approval_event(approval: TaskMergeApproval, hold: dict[str, Any], *, task_version: int, rationale: str) -> dict[str, Any]:
