@@ -171,11 +171,11 @@ task is one of these subtasks:
 
 1. **Start from the head you are given.** The brief or the coordinator names the
    batch branch and the exact commit to start from. Check out that branch, confirm
-   its head is that commit, and stop and ask when it is not. When the worker
-   before you used the same working copy, check it as in [Check before you
-   write](claim-run-and-task-state.md#check-before-you-write). The commits below
-   it belong to earlier subtasks: do not change them and do not count them as your
-   work.
+   its head is that commit, and stop and ask when it is not. Another worker may have
+   used the working copy before you, so do the rest of [Check before you
+   write](claim-run-and-task-state.md#check-before-you-write) too. The commits below
+   your start commit belong to earlier subtasks: do not change them and do not count
+   them as your work.
 2. **Commit with your trailer.** End every commit message with
    `WorkChord-Task: WC-<task-id>` for your own subtask. Never rebase, amend or
    squash commits on the batch branch, yours after review included.

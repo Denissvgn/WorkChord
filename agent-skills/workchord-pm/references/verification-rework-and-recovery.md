@@ -1078,9 +1078,9 @@ together](#worked-example-green-alone-red-together).
 
 1. **One worktree and one branch.** Create one worktree and one batch branch
    for the parent from the base. Name the base and the batch branch in every
-   subtask's brief. Subtasks get no branches of their own. The worktree has one
-   user at a time and is handed over, and its other resources are given out, as in
-   [Give each lane its own
+   subtask's brief. Subtasks get no branches of their own. The subtasks
+   take turns in the worktree. Hand it over, and give out everything else they use,
+   as in [Give each lane its own
    resources](assignment-scheduling-and-delivery-control.md#give-each-lane-its-own-resources).
    A worker on another machine uses its own worktree of the batch branch.
 2. **Work in dependency order.** Record the order as dependencies between the
