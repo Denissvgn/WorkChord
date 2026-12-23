@@ -108,21 +108,27 @@ independent verification when assessing historical evidence.
    the step when the runtime gives no identifier; the verdict does not require
    it. It needs the `verification-harness-sessions-v1` feature that
    `GET /api/auth/me` lists.
-4. Build the review packet described in
+4. Work in a copy of your own at the exact head, and never in the worker's working
+   copy, environment or browser. Before you run or write anything, confirm the
+   connections your commands really use. Use an exclusive service or browser only
+   while the PM names you as its one user, and pause and tell the PM when someone
+   else uses what you write to. Follow
+   [Use Only What Is Yours](references/review-packet-and-verdict.md#use-only-what-is-yours).
+5. Build the review packet described in
    [review-packet-and-verdict.md](references/review-packet-and-verdict.md):
    one result for every acceptance criterion, with evidence you checked.
    Challenge evidence without a revision, a test run without counts or without
    tests, and a check that did not run. Repeat the new and changed tests from a
    clean export, and show with a change of your own that they can fail, as in
    [Probe Beyond The Diff](references/review-packet-and-verdict.md#probe-beyond-the-diff).
-5. Stop and report to the PM, without a verdict, when the task is not
+6. Stop and report to the PM, without a verdict, when the task is not
    Implemented (`resolved`), a run is still active, the review assignment is
    stale, or you did any part of this work yourself. Being bound to the same
    profile as the task's assignee also counts as doing the work.
-6. Note where the plan around the task is incomplete: no assignee, no
+7. Note where the plan around the task is incomplete: no assignee, no
    calculated dates, or no milestone while sibling tasks have one. A plan gap
    never changes your verdict; name it for the PM in your result.
-7. When the work is a batch or integration task, or a branch brought up to
+8. When the work is a batch or integration task, or a branch brought up to
    date with its base by a merge, review the merge resolution: read the remerge
    diff, check that no change from either side was silently reverted, and that
    ordered chains such as migrations stay linear with one head. Follow
@@ -130,14 +136,21 @@ independent verification when assessing historical evidence.
    When tasks built in parallel meet in one pull request, with or without an
    integration task, also confirm the combined head and its full test run, as in
    [Confirm the combined head](references/review-packet-and-verdict.md#confirm-the-combined-head).
-8. When the work is a subtask of a serial lane, review exactly the commit range
+9. When the work is a subtask of a serial lane, review exactly the commit range
    from the base to the head you are given, record that base and reviewed head
    in your evidence, and hold a passing verdict until the PM reports that the
    batch pull request merged, as in
    [Review A Commit Range](references/review-packet-and-verdict.md#review-a-commit-range).
-9. When commits or a changed decision follow your verdict, it does not cover them,
-   whoever made them and in whatever client. Recheck what the PM sends you, as in
-   [Recheck After Your Verdict](references/review-packet-and-verdict.md#recheck-after-your-verdict).
+10. When commits or a changed decision follow your verdict, it does not cover them,
+    whoever made them and in whatever client. Recheck what the PM sends you, as in
+    [Recheck After Your Verdict](references/review-packet-and-verdict.md#recheck-after-your-verdict).
+11. End only what you started, by its own ID, never by name or pattern, leave
+    shared services alone, and give every experiment, fuzz run and timing script a
+    hard time limit, as in
+    [End only what you started](references/review-packet-and-verdict.md#end-only-what-you-started).
+    Before you give a verdict, stop your unfinished background jobs, and state that
+    none is left and which resources you keep, as in
+    [Leave nothing behind](references/review-packet-and-verdict.md#leave-nothing-behind).
 
 ## Accept Or Request Changes
 

@@ -6,6 +6,7 @@ changes, and hand rework to an explicit owner.
 ## Contents
 
 - [Confirm the review is yours](#confirm-the-review-is-yours)
+- [Use only what is yours](#use-only-what-is-yours)
 - [Build the review packet](#build-the-review-packet)
 - [Check the delivery trace](#check-the-delivery-trace)
 - [Check model evidence](#check-model-evidence)
@@ -50,6 +51,136 @@ changes, and hand rework to an explicit owner.
    not qualify you. Stop and report to the PM when the actual implementer is not
    named, or when a contributor's model or publisher breaks the project's review
    rule. Only the PM names another reviewer.
+
+## Use Only What Is Yours
+
+Workers, other reviewers and people can work at the same time, on the same
+machine or with the same services, also in another client. A review writes too:
+it creates copies, test data and sign-ins. Use only what you created for this
+review or what the PM gave you for it. In a coordinator run, the coordinator
+gives it out and takes your reports about it.
+
+- **Your own:** a copy of the code, an environment, a database or an instance that
+  nobody else uses.
+- **Exclusive:** something that two users would disturb, such as a service with
+  one set of data, a device, a browser whose window, profile or sign-in is
+  shared, or a machine that must be quiet for a measurement. It has one assigned
+  user at a time.
+- **Shared:** something that others rely on too, whoever started it, such as a
+  database server, the service that runs your containers, or WorkChord itself.
+
+Know a resource by its machine, by what it reports about itself and by who was
+given it for which task. A folder name, a client's own directory or a session
+identifier proves none of this.
+
+### Get the work without a shared folder
+
+Expect that the worker used another machine, and work the same way when it did
+not. Get the commits by their full IDs, from a repository that you can reach, into
+a copy of your own. Never review in the worker's working copy, environment,
+database or browser. A commit or a result that exists only on the worker's machine
+is not there for you yet: ask the PM to have it shared, and hold. Give your own
+evidence in the same way: full commit IDs, commands and the output lines that
+decide. Remove credentials, personal data and private addresses first, and say
+what you removed.
+
+### Check before you write
+
+Do this before your first write, and again after a restart, a handoff, a
+collision or a move to another machine.
+
+1. **Your copy.** Confirm the repository and the head commit you were given, and
+   that every uncommitted change in the copy is yours.
+2. **Environment.** Confirm that the dependencies, settings, caches and temporary
+   folders your commands write to are your own.
+3. **Effective connections.** List each server, database, account and browser that
+   your commands reach after inherited variables, settings files, saved sign-ins
+   and defaults are applied. Ask the target itself which server, database and
+   account it is, with a request that only reads. An address alone does not show
+   it. Never print a credential.
+4. **Settings of the run.** Give the run its connection settings explicitly and
+   remove the inherited ones it does not need. Set them for your own process, not
+   for the machine or the user's account.
+
+Write only when every target is your own or assigned to you. When something
+differs, or you cannot find out, stop and ask the PM.
+
+### Take turns on an exclusive resource
+
+- Use it only while the PM names you as its user. It is not free because it looks
+  idle, or because the worker has submitted.
+- When you are done, sign out of what you signed in to and tell the PM that it is
+  free and in which state you leave it. Only the PM names the next user.
+
+### Pause on a collision
+
+A collision is any sign that someone else uses what you write to, or that you use
+what is theirs: a change in your copy that you did not make, data you did not
+write, a lock, a browser page you did not open, or two agents named for one
+exclusive resource.
+
+1. Pause the affected operation at once. Go on only with checks that do not touch
+   the resource.
+2. Do not take the resource over, clean it or restart it, and do not end the
+   other user's program.
+3. Tell the PM the resource and its machine, what you saw and when, what you
+   paused and what you may already have changed. When no other check is left, hold
+   the verdict.
+4. Go on when the PM has answered. Check again before you write, and repeat every
+   check that ran during the collision: its result proves nothing, neither for the
+   work nor against it.
+
+A taken address is no collision when you start an instance of your own: choose a
+free address and record it.
+
+### End only what you started
+
+1. **Record it when you start it:** the process, job, task or container ID, the
+   command, the start time and the machine. Keep the record where you can read it
+   after a restart.
+2. **End it by its own ID, one at a time.** Never end anything by name, by a
+   pattern or by a list that a search produced. Such a match also hits other
+   agents' programs and shared services, and a tool can read an option as one more
+   pattern. First confirm that the ID still belongs to your command and start
+   time, because systems use IDs again.
+3. **Include what it started.** Note the IDs of the processes your job started
+   before you end it. Confirm that they are gone, and end one that is left by its
+   own ID.
+4. **Leave what you cannot show to be yours,** also when the worker or an earlier
+   review left it, and report it to the PM. After a restart, only your record
+   shows what you started.
+5. **Never stop, restart or reconfigure a shared service without its owner's
+   word,** also when it blocks you or runs something of yours. End your own
+   container, not the service that runs it. The word is the owner's decision for
+   this service and this occasion, given to you or passed on by the PM.
+6. **Give every experiment, fuzz run and timing script its own hard time limit**
+   when you start it. The limit ends the script and what it started, also when you
+   are gone. A client that stops waiting is not a limit: the job runs on.
+
+### Leave nothing behind
+
+Do this before you give a verdict, also one that you hold and only report, and
+whenever you stop with the review unfinished. Clean up what the review created,
+and only that.
+
+- **Stop your unfinished background jobs,** as in [End only what you
+  started](#end-only-what-you-started), or let them finish first. A result that
+  did not arrive is a gap. A CI run that the project started for the commit is
+  not your job: leave it.
+- Remove the copies, scratch files, databases and containers you created, naming
+  each one explicitly. Do not remove anything you did not create, and never
+  remove by pattern or by a wildcard that could match another run's files.
+- Give each exclusive resource back, as in [Take turns on an exclusive
+  resource](#take-turns-on-an-exclusive-resource).
+- **Keep a service, a container, a database or a file only when the PM asked for
+  it or agreed,** and never an unfinished job. Report what it is, its machine and
+  ID, that you started it, why it stays and until when. You end it when the PM no
+  longer needs it.
+- **State the result.** Look once more, then write in your result to the PM, or in
+  the `reason` of the verdict when you send no other result, that no background
+  job of yours is left, and list each resource you keep, or say that you keep
+  none. When you cannot end a job, do not write this: give the PM its ID, and give
+  the verdict after it has ended.
 
 ## Build The Review Packet
 
@@ -423,7 +554,7 @@ check these fields, so you do:
 | A lint, a type check, a build or another check that runs no tests, without counts | Complete when `observed` says what it covered and reported; a gap when it does not, or when it covered nothing |
 | Skipped tests, or a service, database or tool that was missing | A gap for every criterion that relies on them |
 | A migration tested only on a database created from the current schema | A gap: a failure can appear only after the migration |
-| A local folder, a chat transcript or a link you cannot open | No evidence until it is shared: ask for it and hold |
+| A local folder, a chat transcript or a link you cannot open | No evidence until it is shared: ask for it and hold, as in [Get the work without a shared folder](#get-the-work-without-a-shared-folder) |
 | An awaited CI run for this head that is missing or still pending | Not a result yet: hold |
 | No CI run for a head that never gets one, such as a commit inside a serial lane or a project without CI | No gap in itself: the worker's checks and your own have to prove the criteria. The PM gates the merge on the run of the final head |
 | A search for consumers inside the edited area only | Unfinished: search the whole repository, the test tree included, for the old values at the base |
@@ -469,7 +600,8 @@ migrated from the previous revision with rows in it.
    of the range and run them there. A test of changed behavior must fail at its
    own assertion. An import error or a failed setup proves nothing. Record this run
    in `checks` with the base as its `revision` and say that the failure is expected.
-4. Record each edit, command and failing assertion, and delete the copies.
+4. Record each edit, command and failing assertion, and clean up, as in [Leave
+   nothing behind](#leave-nothing-behind).
 
 ### When a check does not apply
 
@@ -681,6 +813,7 @@ Stop without a verdict and report to the PM when:
 - you cannot establish independence from the work, as an actor or as a profile;
 - model trust is `mismatch` or `unreported`;
 - evidence conflicts and you cannot resolve it by checking;
+- a [collision](#pause-on-a-collision) keeps you from checking a criterion;
 - the rework owner is unknown or ineligible;
 - an approval is `stale`, or a close is refused, and the current submission has
   not been reviewed again;
