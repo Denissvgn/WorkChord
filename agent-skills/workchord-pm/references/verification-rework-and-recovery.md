@@ -749,7 +749,9 @@ The two file lists show only the first kind. Read the base's changes for the
 others, and treat a case you cannot decide as an overlap.
 
 1. **No overlap: merge.** The run and the review still stand, and the branch
-   needs no refresh.
+   needs no refresh. Only the last pull request of a release always contains the
+   current base (see [Several batches in one
+   release](#several-batches-in-one-release)).
 2. **Overlap: refresh first.** Have a worker or the coordinator merge the
    current base into the branch, regenerate generated files, and fix what the
    combination breaks. Never rebase reviewed commits. The new head needs its
@@ -767,7 +769,8 @@ others, and treat a case you cannot decide as an overlap.
    later base commit instead. Then refresh the next pull request from that
    commit and gate it again. When the base run fails, repair the base first.
    When the project runs no CI on its base, the refreshed head's run is the
-   integrated result.
+   integrated result. A stacked pull request that already contains the first
+   one's final head was tested with it and does not wait.
 
 A canceled, superseded or unfinished run never counts, and neither does a run
 that skipped a required check or a success for an earlier head. A rerun can
