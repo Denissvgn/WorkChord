@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from datetime import date
 from itertools import count
+import gc
 import json
 import os
 os.environ.setdefault("WORKCHORD_AUTH_MODE", "trusted_local")
@@ -49,6 +50,12 @@ from tests.support import (
     PostgresTestDatabase,
     PostgresTestDatabaseManager,
 )
+
+
+# The mapped application keeps over half a million long-lived objects, and the
+# default threshold rescans them so often that collection takes about a third of
+# the test time. Collecting less often costs a few hundred megabytes per process.
+gc.set_threshold(50_000, 10, 10)
 
 
 @pytest.fixture(scope="session")
