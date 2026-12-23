@@ -11,6 +11,7 @@ import shutil
 import signal
 from pathlib import Path
 import subprocess
+import time
 
 import httpx
 import pytest
@@ -291,6 +292,12 @@ async def version_five_runner(runner):
 
 
 def _relocate(args, tmp_path, *, retain_packet=False):
+    # A killed CLI process can leave its git child to release a ref lock. Git removes
+    # the lock by its original path, so moving the checkout first would keep it forever.
+    deadline = time.monotonic() + 10
+    while locks := list((args.repository_root / ".git").rglob("*.lock")):
+        assert time.monotonic() < deadline, f"git did not release {locks}"
+        time.sleep(0.005)
     replacement = tmp_path / "replacement-checkout"
     shutil.move(args.repository_root, replacement)
     args.repository_root = replacement
