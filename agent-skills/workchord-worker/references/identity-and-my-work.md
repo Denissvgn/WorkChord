@@ -194,6 +194,9 @@ On process restart:
    `POST /api/agent/recovery/{task_id}/requeue`, or
    `agent_list_recovery_tasks` plus `agent_requeue_recovery`. Never invoke the
    PM command or claim a replacement task yourself.
+6. Before you write again, repeat [Check before you
+   write](claim-run-and-task-state.md#check-before-you-write), and use your record
+   to find the jobs you started.
 
 Polling is the portable acquisition baseline. Use the server cursor, ETag, and
 bounded backoff as described above. Treat webhooks and MCP notifications only

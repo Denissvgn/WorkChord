@@ -183,6 +183,10 @@ Read [claim-run-and-task-state.md](references/claim-run-and-task-state.md).
   candidate before you submit.
 - Name the branch `wc-<task-id>-<short-slug>` and record it at begin, as in
   [Record Where The Code Went](references/claim-run-and-task-state.md#record-where-the-code-went).
+- Before you change a file, a database or a page, confirm your working copy, your
+  environment and the connections your commands really use, as in
+  [Check before you write](references/claim-run-and-task-state.md#check-before-you-write).
+  Use an exclusive service or browser only while the PM names you as its one user.
 - Replace cached assignment, task version, claim/fence, expiry, and run values
   with every authoritative response.
 - For normal work, accept only the server-owned `planned -> active` transition.
@@ -198,7 +202,14 @@ Read [claim-run-and-task-state.md](references/claim-run-and-task-state.md).
   task-bound writes immediately after lease or fence loss.
 - Emit bounded progress/checkpoint events and durable artifact links. Keep raw
   logs and sensitive data elsewhere.
-- Give the coordinator the existing job handle for long-running work. Use the
+- When someone else uses what you write to, pause that operation and tell the PM,
+  as in [Pause on a collision](references/claim-run-and-task-state.md#pause-on-a-collision).
+- End only what you started, by its own ID, never by name or pattern, leave shared
+  services alone, and give every experiment, fuzz run and timing script a hard
+  time limit, as in
+  [End only what you started](references/claim-run-and-task-state.md#end-only-what-you-started).
+- Give the coordinator the existing job handle for long-running work while you
+  work on the task. Use the
   [first submission checklist](references/claim-run-and-task-state.md#submit)
   when handing the candidate to review.
 - Use the claim-bound discovery action to create linked Triage for genuine
@@ -266,7 +277,9 @@ test before you submit, and report its result in the evidence.
    check, the passed, failed and skipped counts of every test run, and every gap,
    as in
    [Check What The Change Reaches](references/task-context-and-scope.md#check-what-the-change-reaches)
-   and the sections after it.
+   and the sections after it. Stop your unfinished background jobs, and state that
+   none is left and which resources you keep, as in
+   [Leave nothing behind](references/claim-run-and-task-state.md#leave-nothing-behind).
 3. Prefer atomic submit to record final evidence, finish the run, transition
    `active -> resolved`, fulfill the assignment, and release the claim. Send
    the branch, every commit, and the pull request, or the base commit of a range
@@ -318,7 +331,8 @@ pull request, and the merge. In any server mode:
 - Clean up what you started, as in
   [Leave nothing behind](references/claim-run-and-task-state.md#leave-nothing-behind).
 - End with a short report: branch, head commit, where the description is, test
-  results, gaps, and each defect or friction you noticed in WorkChord itself
+  results, gaps, the statement that no background job of yours is left, the
+  resources you keep, and each defect or friction you noticed in WorkChord itself
   (server, interface, role skills, workflow) with what you observed, as
   candidate Triage items.
 - Start that report with your model and harness, the head commit and the

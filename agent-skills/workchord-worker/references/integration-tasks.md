@@ -113,8 +113,8 @@ that each passed alone can still fail together:
 
 Fix only integration breakage: a failure that exists because members meet. When
 a member's own test fails the same way on that member's branch, report it with
-the member's name instead of fixing it. Stop the throwaway databases and
-containers you started.
+the member's name instead of fixing it. End what you started, as in [Leave
+nothing behind](claim-run-and-task-state.md#leave-nothing-behind).
 
 ## Write The Batch Description
 
@@ -169,11 +169,13 @@ In a serial lane the parent task has one batch branch, and its subtasks are
 committed on it one after another; there is no integration task. When your
 task is one of these subtasks:
 
-1. **Start from the head you are given.** The brief or the coordinator names
-   the batch branch and the exact commit to start from. Check out that branch,
-   confirm its head is that commit, and stop and ask when it is not. The
-   commits below it belong to earlier subtasks: do not change them and do not
-   count them as your work.
+1. **Start from the head you are given.** The brief or the coordinator names the
+   batch branch and the exact commit to start from. Check out that branch, confirm
+   its head is that commit, and stop and ask when it is not. When the worker
+   before you used the same working copy, check it as in [Check before you
+   write](claim-run-and-task-state.md#check-before-you-write). The commits below
+   it belong to earlier subtasks: do not change them and do not count them as your
+   work.
 2. **Commit with your trailer.** End every commit message with
    `WorkChord-Task: WC-<task-id>` for your own subtask. Never rebase, amend or
    squash commits on the batch branch, yours after review included.

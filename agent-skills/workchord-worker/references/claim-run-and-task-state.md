@@ -256,7 +256,9 @@ Before you submit:
   undoes a schema change made on the same connection. A test that passes on
   SQLite alone does not show either is absent.
 
-Send one final report, not a series of partial ones.
+Stop your background jobs and clean up, as in [Leave nothing
+behind](#leave-nothing-behind). Then send one final report, not a series of
+partial ones.
 
 Re-fetch context, then supply atomic submit with:
 
@@ -339,22 +341,6 @@ A submission without a pull request is not held for a merge, so the
 reviewer's accepting verdict closes the task at once. Under a supervising
 coordinator, give the same facts in your report instead of submitting.
 
-### Leave nothing behind
-
-Clean up what the run created, and only that.
-
-- Never park work in a stash; push a branch instead, so the work survives the
-  session and the coordinator can see it.
-- Remove the scratch files and containers you created before you submit, naming
-  each one explicitly. Do not remove anything you did not create, and never remove
-  by pattern or by a wildcard that could match another run's files.
-- Keep the task's worktree and branch until the merge is confirmed and the head
-  commit's CI run has finished. The task context or the coordinator tells you
-  when both have happened; the submission is not that confirmation. Then remove
-  the worktree, delete the merged branch locally and on the remote, and remove
-  what is left. When you will not learn that, name the worktree, branch, scratch
-  files and containers in the submission, so that the coordinator can remove them.
-
 ### Fail Or Cancel
 
 Use the typed terminal action with the same assignment/task/claim/run/fence
@@ -367,6 +353,134 @@ context, modality, or tool insufficiency. Report access denial, missing
 credentials, unavailable dependencies, external-service failure, scheduling,
 or invalid scope as their actual blocker class. Never request a higher model
 tier as a generic retry and never weaken an independent verifier requirement.
+
+## Use Only What Is Yours
+
+Other workers, reviewers and people can work at the same time, on the same
+machine or with the same services, also in another client. Use only what you
+created for this task or what the PM gave you for it. Under a supervising
+coordinator, the coordinator gives it out and takes your reports about it.
+
+- **Your own:** a working copy, an environment, a database or an instance that
+  nobody else uses.
+- **Exclusive:** something that two users would disturb, such as a service with
+  one set of data, a device, a browser whose window, profile or sign-in is
+  shared, or a machine that must be quiet for a measurement. It has one assigned
+  user at a time.
+- **Shared:** something that others rely on too, whoever started it, such as a
+  database server, the service that runs your containers, or WorkChord itself.
+
+Know a resource by its machine, by what it reports about itself and by who was
+given it for which task. A folder name, a client's own directory or a session
+identifier proves none of this.
+
+### Check before you write
+
+Do this before your first write, and again after a restart, a handoff, a
+collision or a move to another machine.
+
+1. **Working copy.** Confirm the repository, the branch and the start commit you
+   were given, and that every uncommitted change in it is yours or was named to
+   you. When you were given none, make one that no other agent uses and report it.
+2. **Environment.** Confirm that the dependencies, settings, caches and temporary
+   folders your commands write to are your own.
+3. **Effective connections.** List each server, database, account and browser that
+   your commands reach after inherited variables, settings files, saved sign-ins
+   and defaults are applied. Ask the target itself which server, database and
+   account it is, with a request that only reads. An address alone does not show
+   it. Never print a credential.
+4. **Settings of the run.** Give the run its connection settings explicitly and
+   remove the inherited ones it does not need. Set them for your own process, not
+   for the machine or the user's account.
+
+Write only when every target is your own or assigned to you. When something
+differs, or you cannot find out, stop and ask the PM. Do not clean, reset, stash
+or switch a working copy to make it fit.
+
+### Take turns on an exclusive resource
+
+- Use it only while the PM names you as its user. It is not free because it looks
+  idle, or because an earlier user stopped.
+- When you are done, sign out of what you signed in to and tell the PM that it is
+  free and in which state you leave it. Only the PM names the next user.
+
+### Pause on a collision
+
+A collision is any sign that someone else uses what you write to, or that you use
+what is theirs: a change or commit in your working copy that you did not make,
+data you did not write, a lock, a browser page you did not open, or two agents
+named for one exclusive resource.
+
+1. Pause the affected operation at once. Go on only with work that does not touch
+   the resource.
+2. Do not take the resource over, clean it or restart it, and do not end the
+   other user's program.
+3. Tell the PM the resource and its machine, what you saw and when, what you
+   paused and what you may already have changed. When no other work is left,
+   report a blocker.
+4. Go on when the PM has answered. Check again before you write, and repeat every
+   check that ran during the collision: its result proves nothing.
+
+A taken address is no collision when you start an instance of your own: choose a
+free address and record it.
+
+### End only what you started
+
+1. **Record it when you start it:** the process, job, task or container ID, the
+   command, the start time and the machine. Keep the record where you can read it
+   after a restart.
+2. **End it by its own ID, one at a time.** Never end anything by name, by a
+   pattern or by a list that a search produced. Such a match also hits other
+   agents' programs and shared services, and a tool can read an option as one more
+   pattern. First confirm that the ID still belongs to your command and start
+   time, because systems use IDs again.
+3. **Include what it started.** Note the IDs of the processes your job started
+   before you end it. Confirm that they are gone, and end one that is left by its
+   own ID.
+4. **Leave what you cannot show to be yours,** also when an earlier attempt on
+   your task left it, and report it to the PM. After a restart, only your record
+   shows what you started.
+5. **Never stop, restart or reconfigure a shared service without its owner's
+   word,** also when it blocks you or runs something of yours. End your own
+   container, not the service that runs it. The word is the owner's decision for
+   this service and this occasion, given to you or passed on by the PM.
+6. **Give every experiment, fuzz run and timing script its own hard time limit**
+   when you start it. The limit ends the script and what it started, also when you
+   are gone. A client that stops waiting is not a limit: the job runs on.
+
+### Leave nothing behind
+
+Do this before you submit, fail, cancel or hand over, and whenever you stop with
+the task unfinished. Clean up what the run created, and only that.
+
+- **Stop your unfinished background jobs,** as in [End only what you
+  started](#end-only-what-you-started), or let them finish first. A result that
+  did not arrive is a gap. A CI run that the project started for your commit is
+  not your job: leave it.
+- Never park work in a stash; push a branch instead, so the work survives the
+  session and the coordinator can see it.
+- Remove the scratch files, databases and containers you created before you
+  submit, naming each one explicitly. Do not remove anything you did not create,
+  and never remove by pattern or by a wildcard that could match another run's
+  files.
+- Give each exclusive resource back, as in [Take turns on an exclusive
+  resource](#take-turns-on-an-exclusive-resource).
+- **Keep a service, a container, a database or a file only when the PM asked for
+  it or agreed,** and never an unfinished job. Report what it is, its machine and
+  ID, that you started it, why it stays and until when. You end it when the PM no
+  longer needs it.
+- Keep the task's worktree and branch until the merge is confirmed and the head
+  commit's CI run has finished. The task context or the coordinator tells you
+  when both have happened; the submission is not that confirmation. Then remove
+  the worktree, delete the merged branch locally and on the remote, and remove
+  what is left. When you will not learn that, name the worktree, the branch and
+  the files that are left in the submission, so that the coordinator can remove
+  them.
+- **State the result.** Look once more, then write in the summary of the
+  submission, or in your report to the coordinator, that no background job of
+  yours is left, and list each resource you keep, or say that you keep none. When
+  you cannot end a job, do not write this: give the PM its ID, and submit after it
+  has ended.
 
 ## Use Supervised V0 Only For An Explicit Task
 

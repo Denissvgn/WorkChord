@@ -424,10 +424,13 @@ Went](claim-run-and-task-state.md#record-where-the-code-went).
   result belongs to an earlier commit, say so. For "already true, verified", the
   revision is the base. For work outside a repository, it is the version of the
   deliverable.
-- **Keep it portable.** Another person on another client must be able to use it.
-  Never rely on a chat transcript, a private folder, a local log or a provider's
-  session token. Link only what the reader can open, and otherwise quote the
-  deciding output lines. When the commits are not pushed yet, say who shares them.
+- **Keep it portable.** Another person on another client and another machine must
+  be able to use it, without a folder you both can open. Never rely on a chat
+  transcript, a private folder, a local log or a provider's session token. Link
+  only what the reader can open, and otherwise quote the deciding output lines.
+  Before you quote a command, a log or a receipt, remove credentials, personal
+  data and private addresses, and say what you removed. When the commits are not
+  pushed yet, say who shares them.
 
 Name the matching check `id` in each criterion's `evidence` text. Under a
 supervising coordinator, put the same fields in your report.
