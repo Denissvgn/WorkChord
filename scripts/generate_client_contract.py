@@ -70,6 +70,7 @@ ADMIN_PATHS = (
     "/api/iterations/{iteration_id}/model-targets", "/api/iterations/{iteration_id}/model-targets/{catalog_key}",
     # Agent team setup: the reads and commands the Team page sends.
     "/api/agent/team-setup/status", "/api/agent/team-setup/starting-points", "/api/agent/team-setup/validate",
+    "/api/agent/team-setup/topology",
     "/api/agent/team-setup/plan", "/api/agent/team-setup/apply",
     "/api/agent/team-setup/connection/plan", "/api/agent/team-setup/connection/apply",
     "/api/agent/team-setup/teams", "/api/agent/team-setup/teams/{topology_key}/removal",

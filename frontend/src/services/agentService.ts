@@ -39,6 +39,7 @@ import type {
     AgentTeamStartingPoints,
     AgentTeamWaitingRemovalPreview,
     AgentTeamStatus,
+    AgentTeamTopology,
     AgentTeamValidation,
     ModelAwareAgentTaskAssignmentCreate,
     ModelAwareAgentTaskAssignmentUpdate,
@@ -77,6 +78,14 @@ export const agentService = {
     async getAgentTeamStatus(topologyKey?: string): Promise<AgentTeamStatus> {
         const response = await api.get<AgentTeamStatus>('/agent/team-setup/status', {
             params: topologyKey ? { topology_key: topologyKey } : undefined,
+            ...keyGatedRead,
+        });
+        return response.data;
+    },
+
+    async getAgentTeamTopology(topologyKey: string): Promise<AgentTeamTopology> {
+        const response = await api.get<AgentTeamTopology>('/agent/team-setup/topology', {
+            params: { topology_key: topologyKey },
             ...keyGatedRead,
         });
         return response.data;

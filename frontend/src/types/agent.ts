@@ -1274,6 +1274,13 @@ export interface AgentTeamMemberStatus {
     pm_harness_sessions_required?: boolean;
 }
 
+/** The team as any workspace reader sees it: who fills each role and which runtime reference runs it. */
+export interface AgentTeamTopology {
+    schema_version: 'agent-team-topology-v1';
+    topology_key: string | null;
+    members: { actor_key: string; actor_id: number | null; runtime_ref: string }[];
+}
+
 export interface PMHarnessAttach {
     label: string;
     kind: string;

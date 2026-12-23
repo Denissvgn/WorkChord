@@ -26,6 +26,7 @@ import { emptyTaskBrief } from './taskEditorContract';
 import { TaskBriefEditor } from './TaskBriefEditor';
 import { TaskWorkPanel } from './TaskWorkPanel';
 import { TaskRoutingSummary } from './TaskRoutingSummary';
+import { WaitingWorkNotice } from './WaitingWorkNotice';
 import { TeamRecordLink } from '../team/TeamRecordLink';
 import { TaskReassign } from './TaskReassign';
 import { DeliveryDependencies } from './DeliveryDependencies';
@@ -274,6 +275,7 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
                     ))}
                 </nav>
             </header>
+            <WaitingWorkNotice task={task} agentAssignee={assigneeDisplay.kind === 'agent'} assigneeProfileId={assigneeDisplay.profileId} />
             {task.status === 'active' && task.retained_work && !task.claimed_by && !task.agent_working && (
                 <aside className="space-y-1 rounded-md border border-border bg-surface-subtle p-3 text-sm">
                     <strong>{t('agentDispatch.retained')}</strong>
