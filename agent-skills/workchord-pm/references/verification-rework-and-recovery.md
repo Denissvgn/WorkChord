@@ -349,8 +349,9 @@ merge never closes a task by itself.
   `closed_unmerged`, `unconfirmed`, `wrong_target`, `stale_head` or
   `too_many_links`. Its `next_step` (`wait_for_delivery_merge`) says what to do and
   carries the catch-up route and tool. Link the pull request for `not_linked`, mark
-  it ready or merge it for `draft` and `open`, have the worker submit again for
-  `stale_head` or for a submission that names no commit, and merge into the
+  it ready or merge it for `draft` and `open`, [send the task
+  back](#send-an-implemented-task-back-for-a-new-head) so that the worker submits
+  again for `stale_head` or for a submission that names no commit, merge into the
   project's target branch for `wrong_target`, and reopen and merge it, or record a
   replacement task, for `closed_unmerged`. Once the pull request has merged, run
   GitHub catch-up (`agent_run_github_catch_up`) and read
@@ -360,7 +361,9 @@ merge never closes a task by itself.
   closes the task from its approval with `agent_close_review_after_merge`. A
   person's or operator's approval closes itself when the merge is verified. You do
   not close it, and you never record the verdict. When the approval is `stale`,
-  the submission changed and the reviewer reviews the current submission again.
+  the submission, its evidence or the task changed, and the reviewer reviews the
+  current submission again (see [Decide what later commits
+  need](#decide-what-later-commits-need)).
   When the queued verification is stale after the merge, see [Renew and read
   review through the iteration CLI](#renew-and-read-review-through-the-iteration-cli).
 - These routes close a task, so they are refused with `delivery_merge_pending`
@@ -730,10 +733,10 @@ head and starts the gate again.
   take minutes. After you mark it ready, wait until each configured automated
   reviewer has posted a review or a decline for the current head, then read the
   threads. A push replaces the head and starts the wait again. A decline, such
-  as a reviewer that has no quota left, is written in the merge note (the
-  comment or merge commit message you record with the merge) with the
-  reviewer's name and the head it declined; it never replaces the independent
-  review.
+  as a reviewer that has no quota left, is written in the merge note
+  (see [Check the base before you merge](#check-the-base-before-you-merge)) with
+  the reviewer's name and the head it declined; it never replaces the
+  independent review.
 - Do not delete the head branch until its CI run has finished; the run is the
   evidence that the merged head was green.
 - Report a merge that happened before the run existed as a gap, and do not
@@ -747,7 +750,7 @@ immediately before each merge and make three comparisons:
 
 | Compare the pull request head with | Merge only when |
 | --- | --- |
-| The reviewed range | Every commit the pull request adds was reviewed, and the last review confirmed this exact head. |
+| The reviewed range | Every commit the pull request adds is covered for this exact head, as in [Decide what later commits need](#decide-what-later-commits-need). |
 | Its CI run | The newest run for this exact head has completed successfully. |
 | The current base head | The head contains it, or nothing the base gained since the merge base overlaps the pull request. |
 
@@ -776,14 +779,11 @@ others, and treat a case you cannot decide as an overlap.
 2. **Overlap: refresh first.** Have a worker or the coordinator merge the
    current base into the branch, regenerate generated files, and fix what the
    combination breaks. Never rebase reviewed commits. The new head needs its
-   own successful CI run and a new review that fits what changed: the reviewer
-   confirms the merge and the combined head, and reviews every conflict
-   resolution and fix as new work. An earlier approval does not cover the new
-   head. A submission that names the pull request must name its final head, or
-   the merge is held as `stale_head` (see [Wait for the merge before
-   acceptance](#wait-for-the-merge-before-acceptance)). Refresh before the final
-   submission when you can; a task that is already Implemented has to come back
-   as rework before its worker can submit the new head.
+   own successful CI run and the review that [Decide what later commits
+   need](#decide-what-later-commits-need) names. Refresh before the final
+   submission when you can; a task that is already Implemented and whose
+   submission names the pull request has to [come back
+   first](#send-an-implemented-task-back-for-a-new-head).
 3. **Overlapping pull requests: one at a time.** After you merge the first,
    wait until the base's own CI run for the resulting commit has completed
    successfully. When a later merge canceled that run, wait for the run of a
@@ -804,7 +804,10 @@ merge, compare again.
 that integrates can work in separate directories and sessions. Put this record
 in the merge note, with full commit IDs that are pushed and links that everyone
 on the project can open. A local path, a local log or an unpushed commit is not
-evidence.
+evidence. The merge note is a comment on the pull request, written immediately
+before the merge. A second comment adds the line `After the merge` when that run
+has completed. A merge commit message cannot take that line, so it never
+replaces the comment.
 
 ```text
 Base checked: <base head>; the head contains <merge base>
@@ -815,6 +818,122 @@ Overlap: none, or <what overlapped>, refreshed in <merge commit>
 After the merge: <base commit>, <run URL>, <result>
 ```
 
+The reviewer records its confirmation of the combined head in its verdict. When
+no verdict carries it, for example because no integration task exists and the
+verdicts name only the separate ranges, quote the reviewer's report in the note
+with its model and date. Commits that followed a verdict add the lines of
+[Record the decision](#record-the-decision).
+
+### Decide what later commits need
+
+A verdict covers one head: the commit the reviewer reviewed. This section alone
+defines when a later commit, or a changed decision, needs another verdict. The
+reviewer's own reference lists what it rechecks in each case.
+
+List the commits after the reviewed head (`git log <old-head>..<new-head>`) and
+the files they change. Classify by what a commit does, not by who asked for it
+or how small it is: a correction that a review, a failed CI run or an automated
+reviewer caused is judged like any other. When several rows fit a commit, or you
+cannot decide, take the first that fits. A changed decision adds its own row to
+what the commits need.
+
+| What followed the verdict | What it needs |
+| --- | --- |
+| **Behavior change,** or any other commit that no row below describes: code, a setting, an interface, data, generated output, documentation | Independent review of the affected range on the new head: the later commits and everything that relies on what they change |
+| **Conflict resolution:** a merge in which someone decided a conflict, or a base integration that overlaps the pull request although it merged without a conflict (see [Check the base before you merge](#check-the-base-before-you-merge)) | Independent review of the merge and of the affected range on the new head |
+| **Narrow test-only correction:** only test files change, every test still checks the same thing (no assertion, expected value, skip or selection changes, and no test is removed), and it does not answer a Request changes | Independent review, or a [PM comparison](#compare-the-heads-yourself-only-where-policy-permits) where permitted |
+| **Clean base integration:** a merge of the current base without a conflict, without an overlap and without any other change | Independent review, or a [PM comparison](#compare-the-heads-yourself-only-where-policy-permits) where permitted |
+| **Changed decision:** the brief, a criterion, the scope or a fact that the verdict relied on changed, with or without a commit | The task back from review, an updated brief, and a new verdict against the changed criteria |
+| **Only the client, the account, the session or the model changed** | No new verdict. The verdict stays with the reviewer who gave it and with its head; it passes to nobody else. What a new contributor commits is a later commit in one of the rows above, and the reviewer has to be independent of that contributor too. A new reviewer reviews the work and gives its own verdict |
+
+Whether the submission names the pull request decides the route:
+
+- **It names the pull request.** Every new head needs a new submission and a new
+  verdict, in every row. WorkChord binds a held approval to the submitted commit
+  and counts only a merge of that commit. A push alone leaves the approval
+  `pending`, and the merge is then held as `stale_head`. A new submission makes
+  the approval `stale`.
+- **It names a commit range without a pull request,** as in a [serial
+  lane](#serial-lane). The later commits are a new range of the task they belong
+  to, and a merge of the base belongs to none. Send the reviewer the old head,
+  the new head and the row, or compare the heads where that is permitted.
+
+A changed task makes a held approval `stale` even when no commit follows, so read
+the approval's `state` after every change:
+
+- A changed brief, title or dependency also clears the worker's progress. [Send
+  the task back](#send-an-implemented-task-back-for-a-new-head) for new progress,
+  even when its commits stay the same.
+- After another change, such as the priority or the assignee, refresh the review
+  assignment. The reviewer gives its pass again for the same head.
+
+#### Compare the heads yourself only where policy permits
+
+A PM comparison replaces the reviewer's recheck only for the two rows that name
+it, and only when all of these hold:
+
+1. No task that the pull request delivers has a submission that names it, so no
+   held approval and no merge check is bound to an earlier head.
+2. The project does not set `require_different_review_publisher`, and no rule of
+   the owner, the project or the brief asks for a review of every commit. When
+   you have not read the policy, a comparison is not permitted.
+3. You made none of the commits that you compare.
+4. You read the whole difference between the old and the new head, and it holds
+   nothing outside the row. For a base integration, `git show --remerge-diff
+   <merge-commit>` is empty, and you read what the base gained for an overlap,
+   because an empty result does not show that nothing overlaps.
+
+A comparison is your decision, not a verdict, and it closes nothing. It never
+replaces a completed, successful CI run for the new head, an approval that the
+code host, the project or the owner requires (including one that the host
+dismissed after the push), a hold on a protected merge, or the wait for
+automated reviewers. When one condition fails, send the range to the reviewer.
+
+#### Send an Implemented task back for a new head
+
+A worker can submit only a task that is Active. You decide that the new head is
+needed; the reviewer returns the task:
+
+1. Tell the assigned reviewer what the new head needs, such as a refresh from a
+   named base commit, a fix or a changed criterion, and which worker takes it.
+   Do this before anyone pushes. When the task changed after the review
+   assignment was made, for example because WorkChord observed a push, the
+   assignment is stale: refresh it first.
+2. The reviewer records Request changes with that as the minimum change. A pass
+   that is still held does not prevent it, and the task becomes Active as rework.
+   Where a person reviews, that person requests changes. On a project with a
+   strict publisher policy you can return released work yourself with
+   `return_for_evidence`, as in [Handle model evidence and
+   escalation](#handle-model-evidence-and-escalation).
+3. Change the brief only now, when the decision changed. That makes the queued
+   rework assignment stale: cancel it and create it again for the same worker,
+   with `purpose` `execution` and `queue_class` `rework`. When the brief changed
+   before the return, no submission belongs to the new revision. The receipt then
+   holds the rework with `rework_submission_owner_unavailable`, and you create the
+   assignment in the same way.
+4. The worker submits the new head, and the reviewer gives a new verdict on it.
+
+WorkChord counts this return as a rejected candidate. At the task's
+`escalate_after_failed_runs` limit the rework is held for you with
+`rework_retry_budget_exhausted`, so bring the branch up to date before the
+submission when you can.
+
+#### Record the decision
+
+Add these lines to the merge note for each step from one head to the next,
+whether the reviewer rechecked it or you compared it:
+
+```text
+Later commits: <old head>..<new head>, <row of the table>
+Changed files: <every path>, or for a base integration <merge base>..<base commit>
+Decided by: <reviewer, with its verdict> or <PM, comparison>, <date>
+Permitted by: <why no submission is bound to the old head>, <the policy that was read>
+Remaining risks: <what the check did not show>, or none known
+```
+
+`Permitted by` is only for a comparison. See [Worked example: commits after the
+verdict](#worked-example-commits-after-the-verdict).
+
 ### Stacked pull requests
 
 Stack pull requests only when each branch contains its predecessor's final head.
@@ -824,8 +943,11 @@ mergeable, so the pull request behind a merged one needs no new run unless its
 head changed or the base gained an overlapping change from outside the stack (see
 [Check the base before you merge](#check-the-base-before-you-merge)). Put a fix
 in the earliest pull request that owns the file, then update the pull requests
-behind it so each still contains its predecessor's final head. Say in each description what it is stacked on, so a reviewer does not read
-the predecessor's changes as out of scope.
+behind it so each still contains its predecessor's final head. Each of them then
+has a new head, and its predecessor counts as its base in [Decide what later
+commits need](#decide-what-later-commits-need). Say in each description what it
+is stacked on, so a reviewer does not read the predecessor's changes as out of
+scope.
 
 ## Merge Pull Requests That Share Regenerated Files
 
@@ -885,8 +1007,8 @@ or the coordinator carry it out when you do not work in the repository.
    from step 1.
 4. **Ask for the final review last.** Give the reviewer the combined head, the
    base revision it contains, each task's range and the CI run. The reviewer
-   confirms that head, not only the separate ranges. A later push needs a new
-   confirmation.
+   confirms that head, not only the separate ranges. For a later push, see
+   [Decide what later commits need](#decide-what-later-commits-need).
 
 See [Worked example: green alone, red
 together](#worked-example-green-alone-red-together).
@@ -895,7 +1017,11 @@ together](#worked-example-green-alone-red-together).
 
 1. **Review the members first.** Each member task is implemented on its own
    branch from the same base and passes its independent review before it joins
-   the batch. Until the merge, that pass is a held approval, not acceptance.
+   the batch. That pass is not acceptance. A member submitted as a commit range
+   is held by its reviewer until the batch merges, as in step 7 of the [serial
+   lane](#serial-lane). A submission that names the batch pull request has to
+   name its final head (see [Decide what later commits
+   need](#decide-what-later-commits-need)).
 2. **Hand out shared numbers.** When members add entries to a shared ordered
    sequence, such as database migrations, give each worker its number in member
    order when it asks, so the chain is already close to linear. Take the
@@ -919,11 +1045,11 @@ together](#worked-example-green-alone-red-together).
 6. **Merge on the gate.** Merge only when the batch head has a completed,
    successful CI run for that exact SHA, as in [Gate every merge on the head's
    CI run](#gate-every-merge-on-the-heads-ci-run), the [base
-   check](#check-the-base-before-you-merge) passed, the independent review passed
-   for that head, each configured automated reviewer has posted a review or a
-   decline for that head, and you re-read the review threads after that,
-   immediately before the merge. Write a decline in the merge note; it never
-   replaces the independent review.
+   check](#check-the-base-before-you-merge) passed, that head is covered as in
+   [Decide what later commits need](#decide-what-later-commits-need), each
+   configured automated reviewer has posted a review or a decline for that head,
+   and you re-read the review threads after that, immediately before the merge.
+   Write a decline in the merge note; it never replaces the independent review.
 7. **Merge one at a time when generated files conflict.** When the project
    keeps generated files in the repository and open pull requests share them,
    merge one, then bring each remaining one up to date with the base, reset its
@@ -933,8 +1059,8 @@ together](#worked-example-green-alone-red-together).
    applies.
 8. **Close by review.** Link the merged pull request to every member task, as
    in [One pull request, several tasks](#one-pull-request-several-tasks), run
-   GitHub catch-up, and let each task's reviewer close it from its approval.
-   Never close a member with a status change.
+   GitHub catch-up, and let each task's reviewer close it from its approval or
+   record the verdict it held. Never close a member with a status change.
 9. **Delete only listed branches.** Write down the member and batch branches
    you will delete, confirm each one is merged into the base and its head's CI
    run has finished, and delete exactly those. Never delete branches by pattern
@@ -970,10 +1096,9 @@ together](#worked-example-green-alone-red-together).
 6. **Fix an earlier subtask with a follow-up commit.** Never rebase, amend or
    rewrite commits that were already reviewed. Add a follow-up commit on top of
    the batch branch with the earlier subtask's trailer, report it as a new range
-   for that subtask, and send that range to the subtask's reviewer. The
-   subtask's earlier approval does not cover the follow-up. When the follow-up
-   changes files of a later subtask, have that subtask's range reviewed again
-   too.
+   for that subtask, and handle it as in [Decide what later commits
+   need](#decide-what-later-commits-need). When the follow-up changes files of a
+   later subtask, that subtask's range is part of the affected range.
 7. **Hold every approval until the batch merges.** No subtask is accepted
    before the batch pull request is merged. A subtask's submission names its
    commit range, not a pull request, and a submission without a pull request is
@@ -990,12 +1115,11 @@ together](#worked-example-green-alone-red-together).
    in the pull request description with its commit range. When the base has moved
    in files the batch uses, merge it into the batch branch, as in [Combine the
    work before the final review](#combine-the-work-before-the-final-review).
-   That merge commit belongs to no subtask's range and gets its own merge
-   review; without one, there is no merge resolution to review. Merge only when
-   every subtask's range has a passed independent review, a reviewer has
-   confirmed the batch head, which is the head of the last reviewed range or a
-   reviewed merge of the base on top of it (any later commit, such as a CI fix,
-   is reviewed as a new range of the subtask it belongs to), the [base
+   That merge commit belongs to no subtask's range; without one, there is no
+   merge resolution to review. Merge only when every subtask's range has a passed
+   independent review, the batch head is the head of the last reviewed range or
+   every commit after it is covered as in [Decide what later commits
+   need](#decide-what-later-commits-need), the [base
    check](#check-the-base-before-you-merge) passed, CI has completed
    successfully for that exact head, as in [Gate every merge on the head's CI
    run](#gate-every-merge-on-the-heads-ci-run), and you re-read the threads
@@ -1176,6 +1300,39 @@ Overlap: the required setting from <m1>, refreshed in <c1>
 After the merge: <m2>, <run URL>, success
 ```
 
+### Worked example: commits after the verdict
+
+Subtasks A and B are a serial lane, submitted as commit ranges. Reviewer R
+passed both and confirmed the batch head `b2`. Task C has its own pull request,
+its submission names that pull request at `c1`, and R's pass on `c1` is a held
+approval. The project has no publisher policy and no rule for a review of every
+commit.
+
+| What happens then | Row | What the PM does |
+| --- | --- | --- |
+| R finds a wrong limit in A, and the worker corrects it | Behavior change | A comes back as rework. R reviews the correction and what uses the limit on the new head |
+| CI fails on `b2` because B's code misses a setting | Behavior change | Sends the fix to R as a new range of B |
+| CI fails on `b2` because a new test writes to a folder that does not exist there. The fix changes only that path in the test | Narrow test-only correction | Compares the heads, and writes the note below |
+| The same fix is needed for C | Narrow test-only correction | Has R send C back. C is submitted again at `c2`, and R gives a new verdict |
+| The base renamed a field that B reads. The merge has no conflict, and the full tests fail | Conflict resolution, because of the overlap | Sends the merge and the fix to R, who confirms the new combined head |
+| The base gained only an unrelated help page, and this pull request is the last of the release, so it must contain the current base | Clean base integration | For the lane: has a worker merge the base, then compares the heads. For C: has R send C back, for a new submission and a new verdict |
+| The owner decides after R's pass that B must refuse an empty value | Changed decision | Has R send B back, updates B's brief, queues the rework again, and gets a new verdict, also if the code already refuses it |
+| The worker's quota ends. Another worker continues A in another client and adds a commit | Behavior change | Sends the commit to R after checking that R is independent of the second worker too. R's pass still covers only the earlier range |
+| R's session ends. R continues in another client, with the same actor | Only the client changed | Nothing: R's verdict stays R's, for the same head |
+| R is replaced by reviewer S | A new reviewer | S reviews the work and gives its own verdict. R's pass is not S's |
+
+The PM's note for the third case:
+
+```text
+Later commits: <b2>..<b3>, narrow test-only correction
+Changed files: <path of the test>
+Decided by: <PM>, comparison of the whole difference, <date>
+Permitted by: A and B are submitted as commit ranges; no publisher policy and no rule for a review of every commit
+Remaining risks: the test was not repeated on another operating system
+Combined head: <b3>; <b2> confirmed by <reviewer>
+CI: <run URL>, completed, success, for <b3>
+```
+
 ## Return Work for Rework
 
 In assigned-work v1:
@@ -1241,7 +1398,7 @@ evidence, and closes a held approval after the merge.
 
 The PM agent reads this view with `agent_get_github_reconciliation` and runs `agent_run_github_catch_up` (`POST /api/tasks/{task_id}/github-reconciliation/catch-up`), which reads the task's own pull requests from GitHub for events a deployment never received, then returns the same view. A person can run the same from the task page (**Run catch-up**, with edit access). Use it when an entry is `unobserved` or its checks are not observed for the current head. A catch-up reads up to 25 linked pull requests first and records the observations in one task-context revision; a provider error is cached per link and the call still succeeds. Acceptance is kept across an observed merge when the observed head equals the latest submitted commit; a head pushed after acceptance, or a missing head, makes it stale.
 
-When a merge has been observed and the task is awaiting review, the reconciliation shows `merged_without_acceptance`. The independent verdict on the current delivery is required before the task can be Accepted: either a pass now that the merge is recorded, or the reviewer closing a pending approval. If the head differs from the submitted commit, have the worker submit the current head before review. The task's `merge_hold` and the reconciliation's `merge_hold` both clear only when the merge counts as described in [Wait for the merge before acceptance](#wait-for-the-merge-before-acceptance).
+When a merge has been observed and the task is awaiting review, the reconciliation shows `merged_without_acceptance`. The independent verdict on the current delivery is required before the task can be Accepted: either a pass now that the merge is recorded, or the reviewer closing a pending approval. If the head differs from the submitted commit, [send the task back](#send-an-implemented-task-back-for-a-new-head) so that the worker submits the current head before review. The task's `merge_hold` and the reconciliation's `merge_hold` both clear only when the merge counts as described in [Wait for the merge before acceptance](#wait-for-the-merge-before-acceptance).
 
 ### Replace unattributable work
 

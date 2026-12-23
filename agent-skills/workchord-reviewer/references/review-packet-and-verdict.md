@@ -11,6 +11,7 @@ changes, and hand rework to an explicit owner.
 - [Check model evidence](#check-model-evidence)
 - [Review a merge resolution](#review-a-merge-resolution)
 - [Review a commit range](#review-a-commit-range)
+- [Recheck after your verdict](#recheck-after-your-verdict)
 - [Probe beyond the diff](#probe-beyond-the-diff)
 - [Check interface changes](#check-interface-changes)
 - [Accept](#accept)
@@ -83,12 +84,12 @@ Read the complete context with the review assignment ID, then record:
    assignee, without calculated dates, or outside its milestone. These are
    notes for the PM under `limitations`; they are not criteria and never decide
    the verdict.
-
 10. Questions: answer each question that the PM put in the assignment's `reason`,
     from a check of your own. Put the answer in the `note` of the criterion it
     concerns, otherwise under `limitations`. The questions add no criterion and
     do not limit where you look. An answer that shows a failed criterion or a
     regression is a Request changes finding.
+
 Do not treat a succeeded run, a green local check, a commit link, or the
 worker's summary as enough by itself. Check the task's stated outcome.
 
@@ -165,9 +166,11 @@ review only the changes it owns.
 
 When the head does not contain the current base, read what the base gained since
 the merge base. When that affects files the change touches or uses, a shared
-registry or an input of a generated file, hold the pass and tell the PM that the
-branch needs a refresh. After the refresh, [confirm the combined
-head](#confirm-the-combined-head).
+registry or an input of a generated file, hold the pass and tell the PM, who
+decides on a refresh of the branch. When the submission names the pull request,
+the task then goes back to the worker first, as in [Recheck after your
+verdict](#recheck-after-your-verdict). Review the refreshed head with its merge,
+and [confirm the combined head](#confirm-the-combined-head).
 
 When the task changes no repository, accept an empty link list only with a
 stated reason in `delivery_trace.none` that fits the task's brief. `none`
@@ -200,7 +203,7 @@ On `POST /api/agent/me/reviews/verdict`, or in the
 and the `reviewed_candidate_digest` from the candidate you inspected, along
 with the assignment ID, current expected task version, verdict and evidence.
 The server rechecks contributor independence, the selected reviewer and the
-exact candidate. A changed head needs a fresh submission and review.
+exact candidate. A changed candidate needs a fresh submission and review.
 On the strict attribution path, indeterminate model identity or a co-author
 trailer keeps acceptance pending.
 Report the returned blocker to the PM.
@@ -277,13 +280,14 @@ what the merge decided, not the members again:
 ### Confirm the combined head
 
 Do this for every pull request that joins tasks built in parallel, with or
-without an integration task, and for every branch refreshed from its base. A pass
-for each task alone does not cover the combination.
+without an integration task, and for every refreshed branch that the PM sends
+you. A pass for each task alone does not cover the combination.
 
 1. **Check what the head contains.** Every task's reviewed head and the base
    revision the PM names are ancestors of the pull request head
    (`git merge-base --is-ancestor <commit> <pull-request-head>`). Every other
-   commit is a merge you reviewed or a reviewed range of its own.
+   commit is a merge you reviewed, a reviewed range of its own, or covered by a
+   PM comparison that the PM shows you.
 2. **Check the tests of that head.** CI has completed successfully for that
    exact SHA, and the project's full tests passed on it, in that run or in a
    shared result that names the SHA. Results for the separate branches do not
@@ -296,8 +300,10 @@ for each task alone does not cover the combination.
    someone's machine, ask for it to be shared and hold the pass.
 5. **Name the combined head.** Record its full SHA, the base revision it
    contains and the link of the CI run in the `note` of `delivery_trace` in your
-   evidence. `base` and `head` there stay the range you reviewed. A later push
-   needs a new confirmation.
+   evidence. `base` and `head` there stay the range you reviewed. When you have
+   no verdict left to record, give the PM the same three facts for the merge
+   note. Later commits follow [Recheck after your
+   verdict](#recheck-after-your-verdict).
 
 A combination that fails is a Request changes finding, even when every task
 passed alone: for the integration task when there is one, otherwise for the task
@@ -326,13 +332,65 @@ or coordinator hands you the base and the head of the range.
    model and client.
 3. **Review a follow-up as a new range.** A follow-up commit for an earlier
    subtask arrives as a new range with that subtask's trailer. Review that range
-   for that subtask; your earlier approval does not cover it.
+   for that subtask, as in [Recheck after your
+   verdict](#recheck-after-your-verdict), and name it in the `note` of
+   `delivery_trace` when you record the verdict.
 4. **Hold the verdict until the batch merges.** The subtask's submission names
    its commit range, not a pull request, so an accepting verdict would close it
    at once. Report your verdict for the range to the PM and keep the review
    assignment. Record the verdict, for the same reviewed head, only after the
    PM reports that the batch pull request merged and is linked to the subtask.
    A Request changes verdict is not held: record it at once.
+
+## Recheck After Your Verdict
+
+Your verdict covers one head, the commit you reviewed, whether you recorded it,
+gave it as a held approval or only reported it. Nothing moves it to a later
+commit. A new client, account, session or model, on your side or the worker's,
+neither transfers a verdict nor withdraws one. Another reviewer gives a verdict
+of its own, and only you can close a task from your approval.
+
+The PM decides what later commits need and sends you the old head, the new head
+and what followed. Read `git log <old-head>..<new-head>` and the whole difference
+yourself. When you see another kind of change than the PM names, say so and
+recheck for the first row that fits.
+
+| What followed | Your minimum recheck, on the new head |
+| --- | --- |
+| **Behavior change,** or any other commit that no row below describes, also when you, a failed CI run or an automated reviewer asked for it | The later commits and everything that relies on what they change: callers, settings, interfaces and tests. Every criterion they can affect, with evidence from the new head |
+| **Conflict resolution,** or a base integration that overlaps the work | The merge, as in [Review a merge resolution](#review-a-merge-resolution). [The combined head](#confirm-the-combined-head). Every criterion that relies on code where the two sides meet |
+| **Narrow test-only correction** | That only tests changed and each still checks the same thing. That each changed test still fails without the behavior it proves |
+| **Clean base integration** | That the merge decided nothing and overlaps nothing. [The combined head](#confirm-the-combined-head) |
+| **Changed decision:** the brief, a criterion, the scope or a fact you relied on, with or without a commit | Every criterion whose text, verification or meaning changed, against the current revision, with progress that the worker recorded for it |
+
+- **The submission names the pull request.** A new head then always needs a new
+  submission and a new verdict from you, in every row, because WorkChord binds
+  your approval to the submitted commit. Give a result for every criterion. For
+  one that the later commits cannot affect, you can refer to your earlier check,
+  its head and the reason why it still holds.
+- **The submission names a commit range without a pull request.** Report your
+  result for the new range to the PM.
+- **A PM comparison.** For a narrow test-only correction or a clean base
+  integration, and only when no submission names the pull request, the commit does
+  not answer your Request changes and the project's policy permits it, the PM can
+  compare the heads itself. The PM's own reference holds the conditions. A
+  comparison is not your verdict: never record or report it as one.
+- **The task has to be submitted again,** because its submission names the pull
+  request and the PM needs a new head, such as a refresh or a fix, or because a
+  decision changed. The worker can submit again only after you return the task.
+  Record Request changes with what the PM named as the minimum change. A held
+  pass does not prevent it. A stale review assignment does: ask the PM to refresh
+  it. When the brief has already changed, WorkChord refuses every entry under
+  `criteria` with `verification_criterion_stale`; leave `criteria` out and name
+  the criterion in the `reason`.
+- **Neither a commit nor a criterion changed,** but the PM refreshed your review
+  assignment, for example after a new priority. Your result for that head stands.
+  Give the verdict again on the refreshed assignment.
+- **You find a defect after your pass.** Record Request changes while your review
+  assignment is live, and tell the PM at once, so nobody merges.
+- **Someone else contributed a later commit.** Check first that you are
+  independent of that contributor too, as in [Confirm the review is
+  yours](#confirm-the-review-is-yours).
 
 ## Probe Beyond The Diff
 
@@ -366,7 +424,8 @@ check these fields, so you do:
 | Skipped tests, or a service, database or tool that was missing | A gap for every criterion that relies on them |
 | A migration tested only on a database created from the current schema | A gap: a failure can appear only after the migration |
 | A local folder, a chat transcript or a link you cannot open | No evidence until it is shared: ask for it and hold |
-| A CI run for this head that is missing or still pending | Not a result yet: hold |
+| An awaited CI run for this head that is missing or still pending | Not a result yet: hold |
+| No CI run for a head that never gets one, such as a commit inside a serial lane or a project without CI | No gap in itself: the worker's checks and your own have to prove the criteria. The PM gates the merge on the run of the final head |
 | A search for consumers inside the edited area only | Unfinished: search the whole repository, the test tree included, for the old values at the base |
 | Selected tests for a central module | A gap: it needs the wider suite that the project's rules require, or the whole suite when the project has no such rule, run by the worker or in a completed, successful CI run for this head |
 | A check left out without a reason | A gap |
@@ -375,13 +434,16 @@ Close a gap with your own run at the reviewed head where you can, and record it
 in your own `checks`. Never complete a missing result from the worker's words.
 When a criterion stays unproven, decide by who has to act:
 
-- **Hold the verdict** when the result can arrive without a new submission: a CI
-  run for this head that is missing, pending or has to run again because it was
-  canceled or skipped a required check, a commit or a result that someone still has to share, or a refresh of the branch
-  that the PM has to order. Tell the PM what you wait for and from whom.
+- **Hold the verdict** when the result can arrive without a new submission: an
+  awaited CI run for this head that is missing, pending or has to run again
+  because it was canceled or skipped a required check, a commit or a result that
+  someone still has to share, or the PM's decision on a refresh of the branch.
+  Tell the PM what you wait for and from whom.
 - **Request changes** when the worker has to run a missing check, correct the
-  evidence or change the work, when the awaited run failed, or when a result
-  cannot be shared. Name that as the minimum change.
+  evidence or change the work, when the awaited run failed, when a result cannot
+  be shared, or when the PM decided that the task has to be submitted again, as in
+  [Recheck after your verdict](#recheck-after-your-verdict). Name that as the
+  minimum change.
 
 ### Repeat the new tests as CI does
 

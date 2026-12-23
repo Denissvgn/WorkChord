@@ -302,6 +302,13 @@ because the run succeeded; the coordinator or a person publishes and merges it,
 and WorkChord records the merge it verified. If the task comes back as rework,
 you receive it as a new assignment through `/api/agent/me/work`.
 
+The review covers the commit you submitted. Do not add a commit afterwards on
+your own, not even a corrected test or a merge of the base: report the need, and
+the PM decides what a later commit requires. When you are asked for one, report
+the old and the new head and, for each commit, the files it changes and whether
+it changes behavior, resolves a conflict, corrects only a test or only brings in
+the base.
+
 ### Already True, Verified
 
 Sometimes every acceptance criterion already holds at the base commit, and the

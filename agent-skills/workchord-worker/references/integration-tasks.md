@@ -152,8 +152,9 @@ The coordinator may bring you back:
   files, every merge into the base can make the others conflict, so expect this
   loop.
 
-Each push replaces the head, so CI and review start again for the new head.
-Never force-push to make the history look tidy.
+Each push replaces the head, so CI starts again. Report the later commits as in
+[Submit](claim-run-and-task-state.md#submit); the PM decides what the reviewer
+rechecks. Never force-push to make the history look tidy.
 
 ## Finish
 

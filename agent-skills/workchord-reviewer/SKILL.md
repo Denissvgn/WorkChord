@@ -135,6 +135,9 @@ independent verification when assessing historical evidence.
    in your evidence, and hold a passing verdict until the PM reports that the
    batch pull request merged, as in
    [Review A Commit Range](references/review-packet-and-verdict.md#review-a-commit-range).
+9. When commits or a changed decision follow your verdict, it does not cover them,
+   whoever made them and in whatever client. Recheck what the PM sends you, as in
+   [Recheck After Your Verdict](references/review-packet-and-verdict.md#recheck-after-your-verdict).
 
 ## Accept Or Request Changes
 
