@@ -359,7 +359,7 @@ recheck for the first row that fits.
 | --- | --- |
 | **Behavior change,** or any other commit that no row below describes, also when you, a failed CI run or an automated reviewer asked for it | The later commits and everything that relies on what they change: callers, settings, interfaces and tests. Every criterion they can affect, with evidence from the new head |
 | **Conflict resolution,** or a base integration that overlaps the work | The merge, as in [Review a merge resolution](#review-a-merge-resolution). [The combined head](#confirm-the-combined-head). Every criterion that relies on code where the two sides meet |
-| **Narrow test-only correction** | That only tests changed and each still checks the same thing. That each changed test still fails without the behavior it proves |
+| **Narrow test-only correction,** and it does not answer your Request changes | That only tests changed and each still checks the same thing. That each changed test still fails without the behavior it proves |
 | **Clean base integration** | That the merge decided nothing and overlaps nothing. [The combined head](#confirm-the-combined-head) |
 | **Changed decision:** the brief, a criterion, the scope or a fact you relied on, with or without a commit | Every criterion whose text, verification or meaning changed, against the current revision, with progress that the worker recorded for it |
 
@@ -377,12 +377,12 @@ recheck for the first row that fits.
   comparison is not your verdict: never record or report it as one.
 - **The task has to be submitted again,** because its submission names the pull
   request and the PM needs a new head, such as a refresh or a fix, or because a
-  decision changed. The worker can submit again only after you return the task.
-  Record Request changes with what the PM named as the minimum change. A held
-  pass does not prevent it. A stale review assignment does: ask the PM to refresh
-  it. When the brief has already changed, WorkChord refuses every entry under
-  `criteria` with `verification_criterion_stale`; leave `criteria` out and name
-  the criterion in the `reason`.
+  decision changed. The worker can submit again only when the task is Active, so
+  return it: record Request changes with what the PM named as the minimum change.
+  A held pass does not prevent it. A stale review assignment does: ask the PM to
+  refresh it. When the brief already has a new revision, WorkChord refuses every
+  entry under `criteria` with `verification_criterion_stale`; leave `criteria` out
+  and name the criterion in the `reason`.
 - **Neither a commit nor a criterion changed,** but the PM refreshed your review
   assignment, for example after a new priority. Your result for that head stands.
   Give the verdict again on the refreshed assignment.

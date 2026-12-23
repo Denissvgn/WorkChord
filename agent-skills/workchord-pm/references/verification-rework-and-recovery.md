@@ -841,7 +841,7 @@ what the commits need.
 | --- | --- |
 | **Behavior change,** or any other commit that no row below describes: code, a setting, an interface, data, generated output, documentation | Independent review of the affected range on the new head: the later commits and everything that relies on what they change |
 | **Conflict resolution:** a merge in which someone decided a conflict, or a base integration that overlaps the pull request although it merged without a conflict (see [Check the base before you merge](#check-the-base-before-you-merge)) | Independent review of the merge and of the affected range on the new head |
-| **Narrow test-only correction:** only test files change, every test still checks the same thing (no assertion, expected value, skip or selection changes, and no test is removed), and it does not answer a Request changes | Independent review, or a [PM comparison](#compare-the-heads-yourself-only-where-policy-permits) where permitted |
+| **Narrow test-only correction:** only test files change, every test still checks the same thing (no assertion, expected value, skip or selection changes, no fixture, mock or test data weakens a check, and no test is removed), and it does not answer a Request changes | Independent review, or a [PM comparison](#compare-the-heads-yourself-only-where-policy-permits) where permitted |
 | **Clean base integration:** a merge of the current base without a conflict, without an overlap and without any other change | Independent review, or a [PM comparison](#compare-the-heads-yourself-only-where-policy-permits) where permitted |
 | **Changed decision:** the brief, a criterion, the scope or a fact that the verdict relied on changed, with or without a commit | The task back from review, an updated brief, and a new verdict against the changed criteria |
 | **Only the client, the account, the session or the model changed** | No new verdict. The verdict stays with the reviewer who gave it and with its head; it passes to nobody else. What a new contributor commits is a later commit in one of the rows above, and the reviewer has to be independent of that contributor too. A new reviewer reviews the work and gives its own verdict |
@@ -858,14 +858,18 @@ Whether the submission names the pull request decides the route:
   to, and a merge of the base belongs to none. Send the reviewer the old head,
   the new head and the row, or compare the heads where that is permitted.
 
-A changed task makes a held approval `stale` even when no commit follows, so read
-the approval's `state` after every change:
+A changed task can make a held approval `stale` even when no commit follows, so
+read the approval's `state` after every change. When it is `stale`:
 
-- A changed brief, title or dependency also clears the worker's progress. [Send
-  the task back](#send-an-implemented-task-back-for-a-new-head) for new progress,
-  even when its commits stay the same.
-- After another change, such as the priority or the assignee, refresh the review
-  assignment. The reviewer gives its pass again for the same head.
+- A changed title, project or dependency, or a change that gives the brief a new
+  revision, also clears the worker's progress. [Send the task
+  back](#send-an-implemented-task-back-for-a-new-head) for new progress, even when
+  its commits stay the same.
+- A change that keeps the progress needs no new submission. Examples are another
+  priority, another assignee, and a brief in which only `routing` or
+  `owner_approval_gate` changed, because that keeps the brief revision. Refresh
+  the review assignment: cancel it and create it again, because an update leaves
+  it stale. The reviewer then gives its pass again for the same head.
 
 #### Compare the heads yourself only where policy permits
 
@@ -879,9 +883,11 @@ it, and only when all of these hold:
    you have not read the policy, a comparison is not permitted.
 3. You made none of the commits that you compare.
 4. You read the whole difference between the old and the new head, and it holds
-   nothing outside the row. For a base integration, `git show --remerge-diff
-   <merge-commit>` is empty, and you read what the base gained for an overlap,
-   because an empty result does not show that nothing overlaps.
+   nothing outside the row. For a test-only correction, that includes changed
+   fixtures, mocks and test data: they can weaken a test without touching an
+   assertion. For a base integration, `git show --remerge-diff <merge-commit>` is
+   empty, and you read what the base gained for an overlap, because an empty
+   result does not show that nothing overlaps.
 
 A comparison is your decision, not a verdict, and it closes nothing. It never
 replaces a completed, successful CI run for the new head, an approval that the
@@ -896,9 +902,10 @@ needed; the reviewer returns the task:
 
 1. Tell the assigned reviewer what the new head needs, such as a refresh from a
    named base commit, a fix or a changed criterion, and which worker takes it.
-   Do this before anyone pushes. When the task changed after the review
-   assignment was made, for example because WorkChord observed a push, the
-   assignment is stale: refresh it first.
+   Do this before anyone pushes. A push that WorkChord observed makes the review
+   assignment stale, and so do most changes of the task (see [Queued assignments
+   after a change](assignment-scheduling-and-delivery-control.md#queued-assignments-after-a-change)):
+   refresh a stale assignment first.
 2. The reviewer records Request changes with that as the minimum change. A pass
    that is still held does not prevent it, and the task becomes Active as rework.
    Where a person reviews, that person requests changes. On a project with a
@@ -907,16 +914,17 @@ needed; the reviewer returns the task:
    escalation](#handle-model-evidence-and-escalation).
 3. Change the brief only now, when the decision changed. That makes the queued
    rework assignment stale: cancel it and create it again for the same worker,
-   with `purpose` `execution` and `queue_class` `rework`. When the brief changed
-   before the return, no submission belongs to the new revision. The receipt then
-   holds the rework with `rework_submission_owner_unavailable`, and you create the
-   assignment in the same way.
+   with `purpose` `execution` and `queue_class` `rework`. When the brief got a new
+   revision before the return, no submission belongs to that revision. The receipt
+   then holds the rework with `rework_submission_owner_unavailable`, and you create
+   the assignment in the same way.
 4. The worker submits the new head, and the reviewer gives a new verdict on it.
 
-WorkChord counts this return as a rejected candidate. At the task's
-`escalate_after_failed_runs` limit the rework is held for you with
-`rework_retry_budget_exhausted`, so bring the branch up to date before the
-submission when you can.
+WorkChord counts every Request changes as a rejected candidate, also this one;
+`return_for_evidence` records no verdict. At the task's
+`escalate_after_failed_runs` limit the rework from the reviewer's verdict is held
+for you with `rework_retry_budget_exhausted`, so bring the branch up to date
+before the submission when you can.
 
 #### Record the decision
 
