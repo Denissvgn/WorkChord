@@ -167,7 +167,9 @@ otherwise label this as supervised planning evidence rather than a
 model-aware selection.
 
 ### Dependencies and inputs
-External inputs and the state that satisfies each one. Record predecessor
+External inputs and the state that satisfies each one. Name each service,
+database, device or browser that the work writes to or needs to itself, so that
+parallel work can be separated. Record predecessor
 tasks as real dependency links, not only as prose. When parallel branches will
 add database migrations, assign each branch its revision number when you plan
 it, so the chain has one order. Hand out these numbers once for the whole

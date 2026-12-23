@@ -1078,7 +1078,11 @@ together](#worked-example-green-alone-red-together).
 
 1. **One worktree and one branch.** Create one worktree and one batch branch
    for the parent from the base. Name the base and the batch branch in every
-   subtask's brief. Subtasks get no branches of their own.
+   subtask's brief. Subtasks get no branches of their own. The worktree has one
+   user at a time and is handed over, and its other resources are given out, as in
+   [Give each lane its own
+   resources](assignment-scheduling-and-delivery-control.md#give-each-lane-its-own-resources).
+   A worker on another machine uses its own worktree of the batch branch.
 2. **Work in dependency order.** Record the order as dependencies between the
    subtasks, and start a subtask only after the one before it is committed.
    Only one subtask is worked on at a time.
@@ -1490,7 +1494,10 @@ For each recovery:
 3. Choose the smallest safe typed recovery action.
 4. Reuse the same idempotency key only for an identical retried request.
 5. Re-read every execution dimension and pipeline placement.
-6. Record the recovery cause, action, response, next owner, and follow-up prevention.
+6. Before another attempt starts, [check for
+   leftovers](assignment-scheduling-and-delivery-control.md#check-for-leftovers) of
+   the stopped one.
+7. Record the recovery cause, action, response, next owner, and follow-up prevention.
 
 For model-aware recovery, preserve the original assessment, selected binding,
 routing snapshot, run model evidence, and recovery cause. Read the immutable

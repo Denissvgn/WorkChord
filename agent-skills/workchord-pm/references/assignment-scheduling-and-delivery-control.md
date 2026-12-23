@@ -8,6 +8,7 @@ Use this reference to route definition-ready work, create an ordered dispatch, s
 - [Route exact actor and model bindings](#route-exact-actor-and-model-bindings)
 - [Check quota, cost, and model choice before assigning](#check-quota-cost-and-model-choice-before-assigning)
 - [Dispatch exact actors](#dispatch-exact-actors)
+- [Give each lane its own resources](#give-each-lane-its-own-resources)
 - [Order assigned work](#order-assigned-work)
 - [Schedule and re-read](#schedule-and-re-read)
 - [When a transition is refused](#when-a-transition-is-refused)
@@ -274,6 +275,112 @@ actor roster/profile binding. Apply all constraints:
 Keep unattended parallel dispatch disabled in supervised v0. Assigned-work v1
 adds durable controls but still permits only one current task per actor; higher
 concurrency requires a later API and skill version.
+
+## Give Each Lane Its Own Resources
+
+A lane here is one worker or reviewer at work while others are; in a serial lane,
+the subtasks take turns in one. A separate folder separates only files: lanes on
+one machine still share services, addresses, saved sign-ins, browsers and
+computing time, also when they run in different clients. Decide who uses what
+before the lanes start. In a coordinator run, the coordinator does this.
+
+### Allocate before dispatch
+
+| Resource | Give each lane |
+| --- | --- |
+| Working copy | One of its own, with the repository, the branch and the start commit. A reviewer gets the commits to review and makes a copy of its own, never the worker's working copy. |
+| Environment | Its own dependencies, settings, caches and temporary folders, wherever the work writes to them. |
+| Connections | The server, database and account it may write to, preferably an instance of its own, and what it may only read. Never a credential. |
+| Exclusive: a service with one set of data, a device, a browser whose window, profile or sign-in is shared, a machine that must be quiet for a measurement | One named user at a time, and who comes next. |
+| Shared: something that others rely on too, whoever started it, such as a database server, the service that runs the containers, or WorkChord itself | The name of its owner. Lanes use it and never stop, restart or reconfigure it. |
+
+1. **Read the needs from the briefs.** When two lanes cannot be separated and
+   cannot take turns, run one after the other.
+2. **Tell each lane before its first write.** Put its allocation in the `reason` of
+   its assignment, or in the message that starts it in a coordinator run. Others can
+   read a `reason`: put no credential and no private address in it, and say in words
+   which server or folder you mean. Keep the whole list, with every change, in your
+   run record. For rework, a worker's own resources stay its own, but name the user
+   of an exclusive resource again.
+3. **Identify a resource by verified ownership and scope:** its machine, what it
+   reports about itself, who was given it, and for which task. A folder name, a
+   client's own directory or a session identifier proves none of this.
+4. **Do not assume a shared folder.** On a machine you cannot see, name what has
+   to be separate, and let the agent there choose it, check it and report it.
+   Lanes on different machines exchange commits by full ID through a repository
+   that both reach, and results as quoted receipts without credentials, personal
+   data and private addresses. Have the commits shared before you hand them to a
+   reviewer or to the next worker on another machine.
+
+Every lane checks its allocation before it writes. When it reports a difference,
+correct the allocation; do not tell it to go on.
+
+### Settle a collision or an interrupted handoff
+
+- **Collision.** The lane that sees it pauses the affected operation and tells you.
+  Name one user of the resource and tell every lane concerned. The others wait, or
+  get an instance of their own. Do not leave it to the lanes, and have each check
+  that ran during the collision repeated.
+- **Handoff.** Give an exclusive resource or a working copy to the next lane only
+  after the present user said that it is free and in which state, and you checked
+  for leftovers.
+- **Interrupted handoff.** Silence is not a release. An ended run or an expired
+  lease changes a record; it does not show that the processes ended. Start the
+  present user again to give the resource back. When it cannot return, check for
+  leftovers without it, ask the owner of the resource whether it may be reset, and
+  only then name the next user.
+
+### Check for leftovers
+
+Do this after every hand-in, a worker's or a reviewer's, and after an attempt that
+stopped or was interrupted, before you use the result or give the resources on.
+
+1. **Read the statement.** The agent states that no background job of its own is
+   left and which resources it keeps. Ask for it when it is missing.
+2. **Look for yourself.** Compare the running jobs, containers and services, the
+   working copies and the scratch files on the machine with your list. When you
+   cannot reach the machine, ask an agent or a person there to look. The statement
+   alone is not the check.
+3. **Send a leftover job back to the agent that started it.** That agent ends it by
+   its own ID, corrects its statement and says whether any evidence relied on it.
+   Hold the lanes that the job disturbs.
+4. **When that agent cannot return,** or nobody knows who started something that
+   runs, give the ID, the command, the start time and the machine to the person
+   responsible for that machine, who decides and ends it.
+5. **Record each resource that is kept:** what it is, its machine and ID, who
+   started it, why and until when. Ask that agent to end it when it is no longer
+   needed. Remove files, working copies and branches only when their agent named
+   them to you, one by one.
+
+### Follow the same rules yourself
+
+These rules bind you and a coordinator as they bind the lanes:
+
+- End only what you started, by its own process or task ID, after you confirmed
+  that the ID still belongs to it. A session you started is yours to end; a job
+  that this session started is not. Never end anything by name, by a pattern or by a
+  list that a search produced: such a match also hits other agents' programs and
+  shared services, and a tool can read an option as one more pattern.
+- Never stop, restart or reconfigure a shared service without its owner's word,
+  given for this service and this occasion. When you pass it on, say who gave it.
+  Your own wish is not the owner's word.
+- Give every experiment, fuzz run and timing script its own hard time limit that
+  ends it also when you are gone, and stop your unfinished background jobs before
+  you hand your work to someone else.
+
+### Worked example: two lanes, one service, a remote reviewer
+
+Workers A and B run on one machine, in two different clients. Reviewer R runs on
+another machine. One test service S with one set of data is exclusive, and A is
+named as its user, then B.
+
+| What happens | What each one does |
+| --- | --- |
+| **Collision.** B's settings inherit a saved address, and B's check before writing shows that its test would write to S, which holds A's data. | B pauses that test, goes on with work that does not touch S, and tells the PM. It does not clean or restart S. The PM confirms A as the user and lets B start an instance of its own. B sets its address explicitly and checks again. B wrote nothing to S, so A's results stand; otherwise A would repeat the checks that ran meanwhile. |
+| **Interrupted handoff.** A's client stops at a session limit before A says that S is free. B's turn is next. | The PM does not give S to B, although A's lease has expired. It starts A again. A finds its test job in its own record by ID, command and start time, ends it by that ID, and says that S is free and which data it holds. The PM checks for leftovers and then names B. If A cannot return, the person responsible for the machine ends the job, and the owner of S decides about its data. |
+| **Leftover job.** A submits and states that no job is left. The PM finds a timing script that still runs. | The PM ends nothing. A ends the script by its own ID and corrects its statement; no commit changes. A result of that script that the evidence already names has to come from a run that finished. The script should have had its own time limit. |
+| **Remote review.** R cannot open A's folder or reach S. | The PM has A's commits shared and gives R the full base and head IDs and A's quoted receipts, without credentials and private addresses. R makes its own copy at the head and runs the checks on its own instance. One result exists only in a log on A's machine: R holds its verdict until A has quoted the deciding lines. |
+| **Kept resource.** The PM asks A to keep a migrated test database for a follow-up. | A reports the database, its machine and ID, that A started it, why it stays and until when, and states that no job is left. The PM records it and later asks A to end it. |
 
 ## Order Assigned Work
 
@@ -578,7 +685,8 @@ Before routing a submitted candidate for review, check that the reviewer can
 open its criterion evidence and delivery links. Supply the applicable project
 review policy, verification assignment type and authenticated contributor
 run-to-artifact links from authorized reads if the worker could not see them.
-Identify any missing evidence and who can supply it.
+Identify any missing evidence and who can supply it. First [check for
+leftovers](#check-for-leftovers) of the worker.
 If a review returns to the same decision a second time, route one consolidated
 set of cases to the assigned worker and keep the independent reviewer.
 
@@ -691,6 +799,9 @@ An operator may announce a coordinated maintenance window for a release. While a
   codes, and the next owner.
 - Confirm every execution assignment names the task's assignee as its team
   member and carries a reviewer profile.
+- Confirm that each lane that runs beside others knows its [own
+  resources](#give-each-lane-its-own-resources), and that every exclusive resource
+  has one named user.
 
 **Evidence and stop rules**
 
@@ -722,6 +833,8 @@ An operator may announce a coordinated maintenance window for a release. While a
 
 - Re-read all affected execution dimensions and pipeline placement.
 - Leave exactly one accountable next owner and no silently abandoned active work.
+- Leave no unfinished background job and no unrecorded resource behind a hand-in or
+  a stopped attempt, as in [Check for leftovers](#check-for-leftovers).
 
 **Evidence and stop rules**
 
