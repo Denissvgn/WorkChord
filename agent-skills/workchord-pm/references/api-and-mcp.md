@@ -71,6 +71,7 @@ Begin invariant: send `assignment_id` and `queue_revision`, not `task_id`, `expe
 - [Use the current MCP tools](#use-the-current-mcp-tools)
 - [Send the planning fields that make a plan readable](#send-the-planning-fields-that-make-a-plan-readable)
 - [Use the application planning API carefully](#use-the-application-planning-api-carefully)
+- [Human review and acceptance](#human-review-and-acceptance)
 - [Detect assigned-work v1](#detect-assigned-work-v1)
 - [Supply concurrency and audit fields](#supply-concurrency-and-audit-fields)
 - [Handle responses](#handle-responses)
@@ -436,6 +437,30 @@ The application REST API exposes the planning operations below, but a normal age
   session-attributed.
 
 Never downgrade to an application route merely because MCP lacks a feature. Obtain the required human/session authority or stop with a clear handoff.
+
+## Human review and acceptance
+
+Each route is a `POST` under `/api/tasks/{task_id}` for uncanceled leaf work. Send the current task `version` as `expected_version` (positive integer), plus `brief_revision` and `artifact_revision` (nonnegative integers). `evidence` is a string up to 8,000 characters and defaults to empty where optional.
+
+| Route | State and result | Caller | Additional body fields |
+| --- | --- | --- | --- |
+| `/review` | `resolved`. Accept closes or leaves the task `resolved` with `merge_approval` pending a verified merge. Reject returns it to `active`. | An attributable independent person with project review authority or an accountable operator, where policy permits. | `verdict` of `accept` or `reject`, `reason` of 1–8,000 characters, optional `evidence`. |
+| `/acceptance` | `closed` with no current acceptance. Records the earlier decision, advances the version and preserves status, dates and progress. | An attributable independent person with project review authority or an accountable operator. Under `require_different_review_publisher`, only a signed-in workspace owner or operator, recorded as `owner_override`. | `verdict` of `accept`, nonblank `reason` up to 2,000 characters and nonblank `evidence` of the earlier acceptance. |
+| `/owner-acceptance` | `resolved` under that publisher policy. Closes as `owner_override` for the supplied revisions. The policy stays enabled. | A signed-in workspace owner or operator. | Nonblank `reason` up to 2,000 characters explaining the exception, optional `evidence`. Omit `verdict`. |
+
+Historical acceptance requires an acting principal. Even under the publisher policy, a contributor needs an accountable override.
+
+For `/review` and `/acceptance`, an accountable operator override requires `X-Review-Override: true` and a written `X-Command-Reason` alongside the body reason. An operator API key needs both to accept where eligible. On `/owner-acceptance`, a contributing caller sends `X-Review-Override: true` and the body reason. The header waives only self-review independence. Criterion evidence, merge, prerequisite, work-package and replacement checks still apply.
+
+- For `review_requires_resolved_leaf`, check for resolved, uncanceled leaf work before reviewing. For `task_replaced`, follow the named successor and leave the original for audit. If `replacement_contribution_unattributed` blocks acceptance, establish the contributor provenance first.
+- An ineligible task state for `/acceptance` or a blank body reason for `/owner-acceptance` fails validation. Check the task state and supply a meaningful reason before retrying.
+- `verified_publisher_review_required` calls for assigned verification or an eligible owner exception. `owner_acceptance_required` requires an owner or operator sign-in. `owner_override_not_required` points to `/review`.
+- `accountable_review_required` calls for both headers where eligible. `command_reason_malformed` calls for one printable header line. `override_reason_required` calls for a nonblank body reason.
+- `agent_protocol_required` directs agents to assigned verification. `attributable_reviewer_required` and `independent_review_required` call for an eligible independent reviewer.
+- For `criterion_evidence_missing` or `brief_evidence_stale`, have the executor refresh current criterion evidence. For `delivery_prerequisites_not_accepted`, accept the outstanding delivery prerequisites first. For `package_verification_required` or `package_context_stale`, verify the current work package again.
+- Follow `merge_hold.next_step` for `delivery_merge_pending`. Read the current review for `acceptance_already_recorded`. Reread the task and reassess after `task_version_conflict` or stale revisions.
+
+See the [worked example](verification-rework-and-recovery.md#choose-a-human-or-operator-review-route). If `owner_approval_gate` is enabled and no owner approval is recorded, dependent tasks still wait after acceptance. See [Record an owner's approval](intake-planning-and-task-briefs.md#record-an-owners-approval) for recording and readback.
 
 ## Manage Releases and Their Deployments
 

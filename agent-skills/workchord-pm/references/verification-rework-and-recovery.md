@@ -7,6 +7,7 @@ Use this reference to route resolved work to an independent reviewer, follow its
 - [Route work to review](#route-work-to-review)
 - [Handle model evidence and escalation](#handle-model-evidence-and-escalation)
 - [Read the verdict](#read-the-verdict)
+- [Choose a human or operator review route](#choose-a-human-or-operator-review-route)
 - [Close work with its delivery trace](#close-work-with-its-delivery-trace)
 - [Close out a release](#close-out-a-release)
 - [Move tasks through their statuses](#move-tasks-through-their-statuses)
@@ -209,11 +210,105 @@ from `GET /api/releases/{release_id}` with the task IDs from
 acceptance unknown, and a task whose pull request is not verified as merged is
 not counted accepted. Report `kind=owner_override` separately.
 
-When a person performs an independent review, use the task's Review action
-(`POST /api/tasks/{task_id}/review`) with the current task, brief and artifact
-revisions where the project permits human review.
-
 Do not close partially accepted work. Split follow-up work only when the original criterion can be truthfully accepted without it; otherwise the reviewer requests changes on the current task.
+
+### Choose a human or operator review route
+
+For request fields, headers and refusal codes, see [Human review and acceptance](api-and-mcp.md#human-review-and-acceptance).
+
+Each row is a `POST` under `/api/tasks/{task_id}` and applies to uncanceled
+leaf work. In managed sign-in, project reviewers, project managers and workspace
+owners or operators have review authority. Use an attributable person for an
+independent review. In trusted-local mode a selected human profile can provide
+that attribution. Assigned agent verifiers use their own verdict command.
+
+| Route | Task state and result | Caller | Body fields in addition to the current versions |
+| --- | --- | --- | --- |
+| `/review` | `resolved`. Accept closes the task when delivery checks pass, or records `merge_approval` and leaves it `resolved` while the merge is pending. Reject returns it to `active`. | An independent person with project review authority where the project permits human review. A workspace operator can use an accountable override. Acceptance by the operator API key requires that override. | `verdict` (`accept` or `reject`), `reason` (1–8,000 characters), optional `evidence`. |
+| `/acceptance` | `closed`, with no current recorded task acceptance. Records an acceptance actually given, advances the version and preserves status, dates and progress. | An attributable, independent person with project review authority, or an accountable operator. Under `require_different_review_publisher`, only a signed-in workspace owner or operator can record it, as `owner_override`. | `verdict` (`accept`), nonblank `reason` (up to 2,000 characters) and nonblank `evidence` of the earlier acceptance. |
+| `/owner-acceptance` | `resolved`, with `require_different_review_publisher` enabled. Closes as `owner_override` when the remaining acceptance checks pass. A pending merge is refused with `delivery_merge_pending`. The exception covers the current revisions of that task and the project policy stays enabled. | A signed-in workspace owner or operator. The operator API key, agent keys, project-only roles, paired observers and trusted-local sessions without a signed-in owner or operator are ineligible. | Nonblank `reason` (up to 2,000 characters) explaining the exception, optional `evidence`. Omit `verdict`. |
+
+An `/acceptance` record always needs an identifiable acting principal. Even
+under the publisher policy a contributor needs an accountable operator
+override. Signing in as an owner alone does not waive independence.
+
+For all three bodies, read `GET /api/tasks/{task_id}` and send its `version`
+as `expected_version` and its `brief_revision` and `artifact_revision` under
+those same names. The version is a positive integer and the two revisions are
+nonnegative integers. `evidence` is a string of up to 8,000 characters and
+defaults to an empty string on `/review` and `/owner-acceptance`. Use it for
+the basis of the decision. For new acceptance of a structured brief, the
+executor's current completed progress supplies the criterion evidence separately.
+
+- On `/review` and `/acceptance`, an accountable operator override uses both
+  `X-Review-Override: true` and a written `X-Command-Reason` header, alongside
+  the required body `reason`. This covers a contributing operator and is required
+  for an operator API key to accept where the project permits it. The ordinary
+  review override can waive independence and the criterion-progress check.
+  An accepting override is recorded as `owner_override`.
+- On `/owner-acceptance`, a contributing owner or operator must send
+  `X-Review-Override: true`. The body `reason` supplies the recorded reason.
+  Here the header waives only self-review independence. Current criterion
+  evidence, the verified delivery merge, prerequisite and work-package checks,
+  and replacement holds still apply.
+
+Read `GET /api/tasks/{task_id}/reviews/current` after a recorded verdict or
+acceptance. Match `reviewed_task_version`, brief and artifact revisions,
+principal and verdict to the decision. For a held acceptance, match the
+original version to `merge_approval.reviewed_task_version`. The closing review
+can name a later version after the merge observation. Use
+`GET /api/tasks/{task_id}/reviews` for history. An `owner_override` can count as
+task acceptance. Independent release acceptance requires a qualifying
+`kind=review` verdict and delivery evidence.
+
+#### Worked example
+
+An independent reviewer checks a resolved design task with completed criterion
+evidence. The project permits human review. The newest submission identifies
+the linked open delivery pull request and its current head commit. The reviewer
+sends this body to `/review` using the task's current values.
+
+```json
+{
+  "expected_version": 7,
+  "brief_revision": 2,
+  "artifact_revision": 3,
+  "verdict": "accept",
+  "reason": "The design satisfies the agreed criteria.",
+  "evidence": "Checked the submitted design and the recorded result for each criterion."
+}
+```
+
+The response carries `accepted_awaiting_merge`, `merge_approval` and
+`merge_hold` with `reason=open`. The task stays Implemented with
+`is_accepted=false` while it waits. This successful response records a held
+decision. A `delivery_merge_pending` refusal on `/owner-acceptance` records
+no such decision. Follow [Wait for the merge before
+acceptance](#wait-for-the-merge-before-acceptance). Closure after a verified
+merge still depends on the remaining acceptance checks. Confirm the closed
+status and current verdict.
+
+If the design brief also sets `owner_approval_gate: true`, even a closed and
+accepted design leaves that decision gate waiting until the owner's approval is
+recorded. On the owner's instruction, a workspace operator or the project's PM
+agent records it on the design task with `POST /api/tasks/{task_id}/approvals`
+(`agent_record_owner_approval`). Identify the approver by `approver_name`
+or `approver_principal_id`, include the current `brief_revision` and
+`artifact_revision` and give a body `reason` or `X-Command-Reason` header.
+Use `GET /api/tasks/{task_id}/approvals` (`agent_get_task_approvals`) twice.
+Read the design task to confirm the record in `approvals`. Then use the
+dependent task's ID to confirm the design no longer appears in `waiting_on`.
+See [Record an owner's approval](intake-planning-and-task-briefs.md#record-an-owners-approval).
+
+For an older design already closed with acceptance unknown, use `/acceptance`
+with that task's current versions, `verdict: "accept"`, a reason and evidence of
+the earlier decision. The history gains an acceptance and the task stays closed.
+For a resolved design under the publisher policy, an ordinary human review
+returns `verified_publisher_review_required`. If the signed-in workspace owner
+chooses the exception after WorkChord verifies the merge, the owner sends the
+current versions and a reason to `/owner-acceptance`, omitting `verdict`. An
+operator API key gets `owner_acceptance_required` on that route even if both
+override headers are present.
 
 ### Wait for the merge before acceptance
 
@@ -254,21 +349,21 @@ merge never closes a task by itself.
   bullet describes. A rejection is never held for the merge. Work that has no pull
   request in its newest submission is not held.
 - A person, the independent reviewer, can accept work whose delivery pull request
-  is not merged yet with `POST /api/tasks/{task_id}/review`. WorkChord runs every
-  acceptance check except the merge, then keeps the accept as a held acceptance.
+  is not merged yet with `POST /api/tasks/{task_id}/review`. WorkChord checks
+  review authority, evidence and delivery prerequisites for the held acceptance.
+  It checks the merge and any remaining open task prerequisites at closure.
   The response carries `accepted_awaiting_merge: true`, `merge_hold` and
   `merge_approval` with `approver_kind` `person`, and the task stays Implemented.
   An operator holds the same way with `X-Review-Override: true` and a written
   reason in `X-Command-Reason` (`approver_kind` `operator`). A contributing
   operator without the override is refused with `independent_review_required`,
-  and the override without a reason or from an integration credential with
-  `accountable_review_required`. A caller with no attributable identity, such as
-  an anonymous trusted-local browser or an observer, is refused with
-  `attributable_reviewer_required`. A repeated accept of the same delivery by the
-  same approver returns the first approval. A changed candidate makes the approval
-  stale, as for an agent's. When WorkChord verifies the merge of exactly that
-  delivery, through the webhook or GitHub catch-up, it closes the task itself,
-  after it checks acceptance again under the approver's current authority. A
+  and a hold requested with an incomplete operator override is refused with
+  `accountable_review_required`. A held acceptance requires an attributable
+  identity (`attributable_reviewer_required`) and write access. A repeated accept
+  of the same delivery by the same approver returns the first approval. A changed
+  candidate makes the approval stale, as for an agent's. When WorkChord verifies
+  the merge of exactly that delivery through the webhook or GitHub catch-up, it
+  rechecks acceptance under the approver's current authority and closes the task. A
   person's close is recorded as a review. An operator's close is an owner
   override, so a release counts it as acceptance unknown. Nobody merge-closes a
   person's or an operator's approval; merge-close is only for the reviewer
@@ -581,16 +676,10 @@ task, then read the dependent again. Never retry the refused call unchanged.
 
 ### Record acceptance on closed work
 
-A task that was closed without an acceptance record (acceptance unknown) is not
-reopened. A person with review authority who did not contribute to the work, or
-an owner under the different-publisher policy, records the acceptance that was
-really given with `POST /api/tasks/{task_id}/acceptance` (`expected_version`,
-`brief_revision`, `artifact_revision`, `verdict=accept`, `reason`, `evidence`).
-Agents are refused with `agent_protocol_required`, so hand each such task to that
-person; the owner decides each task, and there is no bulk record. A record made
-with an operator credential needs `X-Review-Override: true` and
-`X-Command-Reason`, and it is not an independent release verdict. A second record
-is refused with `acceptance_already_recorded`.
+Use the `/acceptance` row in [Choose a human or operator review
+route](#choose-a-human-or-operator-review-route) to record the earlier decision
+on each eligible task. Check the `closed_acceptance_recorded` timeline event
+and the current review against the supplied reason, evidence and revisions.
 
 A task whose prerequisites are still open cannot start, so work begun early on
 an unmerged branch stays `planned` until they are resolved or, for delivery prerequisites,
@@ -884,7 +973,9 @@ When resolved work was delivered outside recorded runs, the verifier cannot be s
 
 ## Follow a Verification Refusal's Next Step
 
-A verification refusal carries `next_step` (`kind`, `authority`, `message`, `commands`, `ui_action`). Follow it instead of retrying.
+Follow the refusal's `next_step` when supplied. For `409 task_version_conflict`
+or a stale brief or artifact revision (`422`), re-read the task and confirm
+that the decision and evidence still apply before using the fresh versions.
 
 | Refusal | What to do |
 | --- | --- |
@@ -893,12 +984,17 @@ A verification refusal carries `next_step` (`kind`, `authority`, `message`, `com
 | `verification_independence_unverifiable` | The assigned reviewer submits its own verdict with its own observed model. A replacement history that is too long or cyclic, or a run with no recorded profile, is for an owner decision or a replacement, not a provenance record. |
 | `verification_contributors_unverifiable` | Every candidate commit must be attributed to the executor and carry no Co-authored-by trailer; resubmit with a pull request that holds only such commits, or retry when GitHub is reachable. |
 | `verified_publisher_review_required` | Assign an agent verifier (record provenance first for work with no recorded runs), or ask a signed-in owner or operator to accept as owner with a reason. |
-| `accountable_review_required` | Repeat with `X-Review-Override: true` and a written reason in `X-Command-Reason`, or have a person review. |
+| `accountable_review_required` | An authorized operator supplies both override headers where that route permits an accountable override, or an eligible person records the decision under their own identity. |
+| `command_reason_malformed` | Send `X-Command-Reason` as one printable line. For text outside Latin-1, use `utf-8''` followed by the percent-encoded UTF-8. |
+| `agent_protocol_required`, `attributable_reviewer_required` | Route an agent verdict through assigned verification on resolved work. For a human decision or historical record, use an eligible attributed caller as listed above. |
 | `independent_review_required` | Another reviewer, one who did not execute or submit the work, reviews it; an agent reviewer needs the verifier role. |
-| `delivery_merge_pending` | The delivery pull request is not verified as merged. Read `merge_hold` (`reason`, `pull_request`, `next_step`): link, ready or merge the pull request as its reason says, run GitHub catch-up and read again. A reviewer's pass is kept as an approval meanwhile, and a person's or operator's accept is kept as accepted, awaiting merge. Never route around it with a status closure or an owner acceptance; both are refused too. |
+| `owner_acceptance_required`, `owner_override_not_required`, `override_reason_required` | Ask a signed-in workspace owner or operator where the publisher policy applies. Use `/review` for resolved work where the policy is off. Supply a nonblank body `reason` for the owner exception. |
+| `acceptance_already_recorded` | Read `/reviews/current` and the review history. A current acceptance already exists. |
+| `delivery_merge_pending` | A refused `/owner-acceptance` records no approval. A successful held `/review` returns `accepted_awaiting_merge` and `merge_approval`. A verifier's held pass also records an approval. In either response, follow `merge_hold.next_step` to link, ready or merge the delivery pull request. Run GitHub catch-up and read the task again. A status change cannot bypass the merge check. |
 | `merge_approval_not_found`, `merge_approval_closed`, `merge_approval_stale` | The reviewer's close from its approval was refused. Read `merge_approval` in the GitHub reconciliation: `closed` means the task already closed from it, and `stale` (with `stale_reasons`) means the submission or context changed, so the reviewer reviews the current submission again. |
 | `review_requires_resolved_leaf` | Review applies to uncanceled leaf work its executor resolved. Read the task's status: wait for the executor to submit it as resolved, or review the leaf tasks instead of a summary, then review again. |
 | `task_replaced` | A replaced original is kept for audit and is never accepted. Review the replacement task the refusal names. |
+| `package_verification_required`, `package_context_stale` | Verify the authoritative work package against the current task, brief and artifact revisions. Obtain a passing result before retrying acceptance. |
 | `brief_evidence_stale` | The recorded evidence belongs to an earlier brief revision. Have the executor record progress against the task's current brief, then review again. |
 | `criterion_evidence_missing` | Every current acceptance criterion needs completed progress with evidence. Have the executor record each missing or outdated criterion with its evidence, then review again. |
 | `delivery_prerequisites_not_accepted` | Accept each delivery prerequisite the task waits for first: `GET /api/tasks/{task_id}/delivery-dependencies` names them and why each holds. Then accept this work again. |
