@@ -373,6 +373,7 @@ class PostgresOwnership(unittest.TestCase):
                 self.assertEqual(postgres_runtime.main(), 0)
             self.assertIn('--locale-provider=builtin', calls[0])
             self.assertIn('--builtin-locale=PG_UNICODE_FAST', calls[0])
+            self.assertIn(postgres_runtime.DISPOSABLE_SETTINGS, calls[1][calls[1].index('-o') + 1])
             self.assertTrue((data / postgres_runtime.MARKER).is_file())
             self.assertEqual(list(Path(directory).glob('workchord-pg-password-*')), [])
 

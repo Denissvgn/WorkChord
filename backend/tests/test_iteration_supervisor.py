@@ -11,13 +11,13 @@ import shutil
 import signal
 from pathlib import Path
 import subprocess
-import sys
 
 import httpx
 import pytest
 
 from app.cli import iteration_publish, iteration_supervisor
 from app.main import app
+from tests.support.preloaded_cli import InterpreterCli, PreloadedCli
 from tests.test_agent_discovery_report import NOW, begin_as_worker, frozen_working_day
 from tests.test_delivery_scenarios import delivery_store
 from tests.test_iteration_publish import FakeProvider, qualification_store, setup
@@ -106,17 +106,14 @@ class FixtureDriver:
     coordinator_key: str
     requests: Counter
     writes: list
+    start_process: type[PreloadedCli] | type[InterpreterCli] = PreloadedCli
 
     async def cli(self, argv, *, kill_after=None, kill_before=None, kill_before_occurrence=1, fail_before=None,
                   timeout_before=None, read_delays=None, now=NOW, github_adapter=False, denied_submit=False,
                   intent_delay=None, before_work_decision=None):
-        process = subprocess.Popen(
-            [sys.executable, "-m", "tests.support.iteration_cli_child",
-             json.dumps({"now": now.isoformat(), "github_adapter": github_adapter,
-                         "read_delays": read_delays or {}, "intent_delay": intent_delay}), *argv],
-            cwd=Path(__file__).resolve().parents[1], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE, text=True,
-        )
+        process = self.start_process(
+            {"now": now.isoformat(), "github_adapter": github_adapter,
+             "read_delays": read_delays or {}, "intent_delay": intent_delay}, list(argv))
         lines = []
         try:
             while line := await asyncio.wait_for(asyncio.to_thread(process.stdout.readline), timeout=30):
@@ -321,6 +318,8 @@ async def test_replacement_process_reconciles_committed_operations(runner, tmp_p
     from app.models.agent import TaskEvent
 
     driver, args, begun, factory = runner
+    if boundary == "push":
+        driver.start_process = InterpreterCli  # Keep one crash and recovery on ordinary process start-up.
     if boundary == "submit":
         packet = json.loads(args.submission.read_text())
         packet["payload"]["artifact_links"] = ["  https://example.invalid/artifact  "]
