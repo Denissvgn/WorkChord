@@ -250,7 +250,8 @@ edited. A refusal with a new code or message is the usual case.
    such as the type check, the lint and the contract checks. For a central
    module, one that many parts of the project use, run the wider suite that the
    project's own rules require, not your own selection. When the project has no
-   such rule, run the whole suite. A wider suite that you could not run is a gap.
+   such rule, run the whole suite. A completed, successful CI run that ran the
+   required suite for your exact head counts. Without either, it is a gap.
 
 Record the values you searched for and each consumer with its decision. "No
 consumer found" is a result only together with the values you searched for.
@@ -346,7 +347,7 @@ Before success, map every acceptance criterion to:
 
 - the resulting artifact or observable behavior;
 - the exact verification command/check, the revision it ran on and its result,
-  with counts for tests, as in [Record Each Check](#record-each-check);
+  with counts for a test run, as in [Record Each Check](#record-each-check);
 - any remaining limitation or risk;
 - durable commit, pull request, report, or log link where relevant, and a
   screenshot when your runtime can save one.
@@ -367,22 +368,30 @@ scope requires recovery and a fresh assignment, not relabeling old evidence.
 
 WorkChord stores the submit `evidence` as you send it, shows it to the reviewer
 in the task timeline, and checks its size but not its content. It does not
-notice a missing count or a run that tested nothing. Use these fields beside
-`delivery_trace`, which also names the repository, the base and the head as full
-SHAs. A reader with only the repository and this evidence must be able to repeat
-your work:
+notice a missing count or a run that tested nothing. Use these fields. A reader
+with only the repository and this evidence must be able to repeat your work. The
+keys of `delivery_trace`, also for work without a pull request or without any
+commit, are defined in [Record Where The Code
+Went](claim-run-and-task-state.md#record-where-the-code-went).
 
 ```json
 {
+  "delivery_trace": {
+    "repository": "<URL>", "base": "<full SHA>", "head": "<full SHA>",
+    "branch": "<name>", "commits": ["<full SHA>"], "pull_request": "<URL or null>"
+  },
   "checks": [
-    {"id": "expiry", "revision": "<full SHA tested>",
+    {"id": "expiry", "kind": "test", "revision": "<full SHA tested>",
      "environment": "clean export; <runtime and version>; <database and version, new or migrated>",
      "command": "<folder to start in, variable names and the full command>",
      "passed": 12, "failed": 0, "skipped": 0, "result": "passed"},
-    {"id": "expiry-by-name", "revision": "<full SHA tested>",
+    {"id": "expiry-by-name", "kind": "test", "revision": "<full SHA tested>",
      "environment": "clean export; <runtime and version>",
      "command": "<full command with a name filter>",
-     "passed": 0, "failed": 0, "skipped": 0, "result": "gap"}
+     "passed": 0, "failed": 0, "skipped": 0, "result": "gap"},
+    {"id": "lint", "kind": "other", "revision": "<full SHA checked>",
+     "environment": "<tool and version>", "command": "<full command>",
+     "observed": "214 files checked, no problem", "result": "passed"}
   ],
   "consumers": {"searched": ["invalid"], "found": ["<path>: updated", "<path>: reported as a discovery"]},
   "negative_controls": [
@@ -390,19 +399,27 @@ your work:
      "command": "<full command>", "failing_assertion": "expected expired, got accepted"}
   ],
   "gaps": ["expiry-by-name: the filter matched no test", "Migrated database not tested: no database server available"],
-  "not_applicable": [{"check": "<name>", "reason": "<why>"}]
+  "not_applicable": [{"check": "<name>", "reason": "<why>"}],
+  "risks": ["<what stays uncertain although the checks passed>"]
 }
 ```
 
-- **Count every run.** Copy passed, failed and skipped from the runner's own
-  summary, and count an error as failed. `result` is `passed`, `failed` or `gap`.
-  A run in which no test passed or failed is a gap, even when the command
+- **Count every test run** (`kind` `test`). Copy passed, failed and skipped from
+  the runner's own summary, and count an error as failed. A test run without
+  counts, or in which no test passed or failed, is a gap, even when the command
   succeeded.
+- **Say what every other check observed** (`kind` `other`): a lint, a type check,
+  a build, a link check, or a look at a page or a record. It runs no tests, so
+  leave the counts out; that is not a gap. Give in `observed` what it covered and
+  reported. A check that covered nothing, such as a lint over no files, is a gap.
+- **Give every check a `result`:** `passed`, `failed` or `gap`.
 - **Name what did not run.** Put a missing service, database, tool or permission,
   and every skipped test that a criterion relies on, under `gaps` with what stays
   unproven. Never leave it out and never call it passed.
 - **Tie each result to its revision.** Repeat the check at the final head. When a
-  result belongs to an earlier commit, say so.
+  result belongs to an earlier commit, say so. For "already true, verified", the
+  revision is the base. For work outside a repository, it is the version of the
+  deliverable.
 - **Keep it portable.** Another person on another client must be able to use it.
   Never rely on a chat transcript, a private folder, a local log or a provider's
   session token. Link only what the reader can open, and otherwise quote the

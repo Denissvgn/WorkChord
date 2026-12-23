@@ -54,7 +54,7 @@ If the new verifier needs a scoped receipt to meet a tool requirement, it is not
 
 1. Confirm the task is Implemented (`resolved`), no run remains active, and no worker still holds a live execution lease.
 2. Choose a reviewer actor with the `verifier` role who did not do or report this work. Require a person or a separately scoped reviewer when independence cannot be established; the server refuses a non-independent verdict with `independent_review_required`.
-3. Confirm the typed brief, criterion progress, artifacts, and delivery trace are current enough to review: the task carries its branch, commit, and pull-request links, or the submission states in `delivery_trace.none` why no repository changed. When `task.brief` exists, evidence from an older `brief_revision` or `artifact_revision` cannot support acceptance; return incomplete submissions to the worker through recovery instead of routing them to review.
+3. Confirm the typed brief, criterion progress, artifacts, and delivery trace are current enough to review: the task carries its branch, commit, and pull-request links (for a commit range without a pull request, the submission gives its base and head instead of the pull request), or the submission states in `delivery_trace.none` why no repository changed. When `task.brief` exists, evidence from an older `brief_revision` or `artifact_revision` cannot support acceptance; return incomplete submissions to the worker through recovery instead of routing them to review.
 4. Name the rework owner in the assignment reason when it should differ from the worker who submitted; otherwise the reviewer hands rework back to that worker.
 
 Create a verification-purpose assignment only after the task is `resolved`, its

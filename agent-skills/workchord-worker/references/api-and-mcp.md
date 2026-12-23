@@ -256,7 +256,7 @@ close the worker's task.
 | V1 event/write | assignment/task, live claim/fence, supported version fields, trace, idempotency key |
 | V1 discovery | assignment, task/version, running run, live claim/fence, classification, bounded evidence, idempotency key, and `triage:write` |
 | V1 run session | run ID of your own running run, `kind`, `session_id`; no claim fence and no idempotency key, because repeating a pair changes nothing |
-| V1 submit/fail/cancel | assignment/task/version, claim/fence, run, evidence/outcome, idempotency key; a submit also sends the delivery trace (`branch_url`, `commit_urls`, `pr_url` with `work-delivery-links-v1`) |
+| V1 submit/fail/cancel | assignment/task/version, claim/fence, run, evidence/outcome, idempotency key; a submit also sends the delivery trace (`commit_url`, `pr_url` or, without a pull request, `base_commit_url`; `branch_url` and `commit_urls` with `work-delivery-links-v1`; `delivery_trace` in the evidence) |
 | V0 claim/renew | explicit task ID, lease, deterministic idempotency key |
 | V0 patch | explicit task ID, latest `expected_version`, status-only payload, deterministic idempotency key |
 | V0 task event | explicit task ID, event payload, trace/correlation, deterministic idempotency key |

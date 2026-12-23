@@ -147,20 +147,39 @@ written `WC-<task-id>`; people see the same task as "Task #<task-id>".
    pull request exists. WorkChord links each one to the task and skips a link
    the task already has, so resending the branch or an earlier commit is safe.
 5. **Repeat the trace in the evidence.** Add a `delivery_trace` object to the
-   submit `evidence`: `branch`, `commits` (full SHAs), and `pull_request`
-   (URL or `null`), so a reviewer reads the trace next to the
-   acceptance-criterion evidence.
+   submit `evidence`, so a reviewer reads the trace next to the
+   acceptance-criterion evidence. These are its keys, and each agrees with the
+   submit field beside it:
+
+   | Key | Value | Submit field |
+   | --- | --- | --- |
+   | `repository` | URL of the repository | the repository in every link |
+   | `base` | full SHA of the commit your range starts from; after you merged the base branch in again, the base commit you merged | `base_commit_url`, required for a commit range without a pull request |
+   | `head` | full SHA of the last commit | `commit_url` |
+   | `branch` | name of the branch | `branch_url` |
+   | `commits` | full SHAs of every commit after `base` up to and including `head`, oldest first | `commit_urls` |
+   | `pull_request` | URL, or `null` when none exists yet; then the `summary` says who opens it | `pr_url`, left out when `null` |
+   | `none` | why nothing was delivered to a repository; only in the case of step 7 | no link field |
+
+   When another worker made some of the commits, `commit_urls` names only the
+   ones your run contributed, and the `summary` says who made the others.
 6. **Without the feature or outside GitHub**, send no `branch_url` or
    `commit_urls`: an older server refuses unknown fields. Put the branch,
    commit, and pull-request URLs in `artifact_links`, the pull request in
-   `pr_url`, and the same values in `delivery_trace`.
+   `pr_url`, and the keys of step 5 in `delivery_trace`. Outside GitHub, also
+   leave out `base_commit_url`, which takes only a GitHub commit URL.
 7. **When the task changes no repository** (an analysis, a decision, a review,
    or content kept outside version control), record no links and give the
    reason as `delivery_trace: {"none": "<why no commit or pull request exists>"}`.
-   Never invent a commit or pull request to fill the trace.
+   `none` replaces `head`, `branch`, `commits` and `pull_request`. When your
+   checks ran against a repository, add its `repository` and, as `base`, the
+   commit they ran on. Commits without a pull request are a delivery: use the
+   keys of step 5 and no `none`. Never invent a commit or pull request to fill
+   the trace.
 
 For rework, keep the same branch when the repository allows it, and send the new
 commits at the next submit; the links from earlier attempts stay on the task.
+`base` and `commits` in `delivery_trace` still cover the whole range.
 
 Before the call, compare the task/version returned in complete context with the
 assignment's bound task/version. Atomic begin does not accept a caller-supplied
@@ -220,7 +239,8 @@ Before you submit:
 - run the new and changed tests from a clean export of the commit, isolated
   from the user's settings, as in
   [Run Tests As CI Does](task-context-and-scope.md#run-tests-as-ci-does);
-- show that each new test fails without the behavior, as in
+- show that each new or changed test that a criterion relies on fails without the
+  behavior, as in
   [Prove That A New Test Can Fail](task-context-and-scope.md#prove-that-a-new-test-can-fail);
 - test against the server's real response shapes, not mocks of data the server
   never sends;
@@ -242,19 +262,21 @@ Re-fetch context, then supply atomic submit with:
 - assignment, task, current version, claim/fence, and run IDs;
 - deterministic submit idempotency key;
 - criterion-by-criterion evidence and concise summary, with the revision and
-  counts of every check and the gaps, as in
+  result of every check, the counts of every test run, and the gaps, as in
   [Record Each Check](task-context-and-scope.md#record-each-check);
-- the branch, commit, and pull-request links described in
+- the branch, commit, and pull-request links, and the base commit link of a
+  commit range without a pull request, described in
   [Record Where The Code Went](#record-where-the-code-went), with
   `delivery_trace` in the evidence;
 - other artifact links when applicable;
-- disclosed residual risks.
+- disclosed residual risks, under `risks` in the evidence.
 
 Include the review evidence on the **first submission**. In the existing
 criterion progress and evidence fields, match each criterion ID and revision
 to its observed result and an artifact the reviewer can open. For repository
-work, identify the repository, intended base and base SHA, exact head, and
-published PR when applicable. For other work, link the versioned deliverable.
+work, `delivery_trace` identifies the repository, base SHA, exact head, and
+published PR when applicable; name the intended base branch in the summary. For
+other work, link the versioned deliverable.
 Include the check environment, result or receipt, prior findings and remaining
 gaps. Link detailed logs from the concise summary.
 
@@ -297,9 +319,10 @@ verification, never an implementation.
    base SHA, the check you ran and the result you observed. Start the
    `summary` with "Already true, verified".
 4. **Claim no change and no delivery.** Make no commit, and send no
-   `commit_url`, `commit_urls` or `pr_url`. Put the reason in the evidence as
-   `delivery_trace: {"none": "already true, verified at <base SHA>; no change
-   made"}`. Never describe the work as implemented or fixed, and never make an
+   `commit_url`, `commit_urls`, `base_commit_url`, `branch_url` or `pr_url`. Put
+   the reason in the evidence as `delivery_trace: {"none": "already true, verified
+   at <base SHA>; no change made", "repository": "<URL>", "base": "<base SHA>"}`.
+   Never describe the work as implemented or fixed, and never make an
    empty or cosmetic commit to have something to link.
 5. **Name the delivering task.** When another task delivered the outcome, name
    it in the summary, so the PM can record a supersession instead.

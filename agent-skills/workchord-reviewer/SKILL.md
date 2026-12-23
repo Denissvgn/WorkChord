@@ -111,9 +111,9 @@ independent verification when assessing historical evidence.
 4. Build the review packet described in
    [review-packet-and-verdict.md](references/review-packet-and-verdict.md):
    one result for every acceptance criterion, with evidence you checked.
-   Challenge evidence without a revision or counts, a run that tested nothing
-   and a check that did not run. Repeat the new tests from a clean export, and
-   show with a change of your own that they can fail, as in
+   Challenge evidence without a revision, a test run without counts or without
+   tests, and a check that did not run. Repeat the new and changed tests from a
+   clean export, and show with a change of your own that they can fail, as in
    [Probe Beyond The Diff](references/review-packet-and-verdict.md#probe-beyond-the-diff).
 5. Stop and report to the PM, without a verdict, when the task is not
    Implemented (`resolved`), a run is still active, the review assignment is
@@ -181,7 +181,9 @@ in the receipt before reporting the verdict to the PM.
 - **Request changes** when any criterion fails, evidence is missing or cannot be
   trusted, the delivery trace is missing or does not match, or the work went
   outside its scope. Name each failed criterion, what
-  you expected, what you observed, and the minimum change required.
+  you expected, what you observed, and the minimum change required. Hold the
+  verdict instead when a result only has to arrive, such as a pending CI run, as in
+  [Challenge the evidence](references/review-packet-and-verdict.md#challenge-the-evidence).
   When a finding recurs, group the reachable cases under the shared rule in
   [Request Changes](references/review-packet-and-verdict.md#request-changes).
 - Send rework to the worker the PM named, or else to the worker whose submission

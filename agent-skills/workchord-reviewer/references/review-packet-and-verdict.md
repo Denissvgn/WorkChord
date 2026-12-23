@@ -71,8 +71,8 @@ Read the complete context with the review assignment ID, then record:
    order: the closed-prerequisite check runs when the command finishes.
 6. For each criterion, check the evidence yourself. Re-run or inspect the
    stated verification when authorized and safe. Record the check, environment,
-   revision, counts, result, and limitations. A run that tested nothing and a
-   check that did not run are gaps, as in [Challenge the
+   revision, result, limitations, and the counts of a test run. A test run that
+   tested nothing and a check that did not run are gaps, as in [Challenge the
    evidence](#challenge-the-evidence).
 7. Scope: look for silent expansion, missing deliverables, skipped tests, and
    unresolved risks or warnings.
@@ -89,14 +89,22 @@ worker's summary as enough by itself. Check the task's stated outcome.
 
 Shape `evidence` as one entry per criterion plus the trace check, for example
 `{"criteria": [{"id": "...", "revision": 1, "result": "pass", "note": "..."}],
-"delivery_trace": {"result": "pass", "note": "..."}, "limitations": "..."}`,
-within 100 bounded fields. `result` is `pass`, `fail`,
-or `not_checked`, and `note` says what you checked or what must change. Add your
-own `checks` (`revision`, `environment`, `command`, `passed`, `failed`, `skipped`,
-`result`), `negative_controls` (`test`, `edit`, `command`, `failing_assertion`),
-`gaps` and `not_applicable` in the form the worker's submission uses. People
-who review in WorkChord record the same `criteria` packet, so a worker reads one
-rework format.
+"delivery_trace": {"result": "pass", "note": "...", "base": "<full SHA>", "head":
+"<full SHA>"}, "limitations": "..."}`, within 100 bounded fields. `result` is
+`pass`, `fail`, or `not_checked`, and `note` says what you checked or what must
+change. `base` and `head` are the range you reviewed; leave out `head` when the
+worker's trace says `none`. Add your own findings in the form the worker's
+submission uses:
+
+- `checks`: `id`, `kind`, `revision`, `environment`, `command` and `result`
+  (`passed`, `failed` or `gap`). A `kind` of `test` adds `passed`, `failed` and
+  `skipped`; a `kind` of `other`, such as a lint, a type check, a build or a link
+  check, has no counts and adds `observed`, what it covered and reported;
+- `negative_controls`: `test`, `edit`, `command` and `failing_assertion`;
+- `gaps`, and `not_applicable` with `check` and `reason`.
+
+People who review in WorkChord record the same `criteria` packet, so a worker
+reads one rework format.
 
 ## Check The Delivery Trace
 
@@ -111,8 +119,14 @@ the task. Read `task.external_links` in the complete context and the worker's
 2. **They match the diff you reviewed.** The commits you inspected are exactly
    the linked commits (compare full SHAs), they are on the linked branch, and
    the linked pull request's head is that branch. A commit you reviewed that is
-   not linked, or a linked commit you did not review, is a mismatch.
-3. **The key goes both ways.** The branch name holds `wc-<task-id>`, and the
+   not linked, or a linked commit you did not review, is a mismatch, unless the
+   submission names the other worker or task it belongs to.
+3. **The trace agrees with the links.** `delivery_trace` names `repository`,
+   `base`, `head`, `branch`, `commits` (every commit after `base` up to `head`) and
+   `pull_request`, which is `null` for a commit range without a pull request. They
+   match the submitted links. A key that is missing although the links give its
+   value is a note in your evidence and not a reason to request changes.
+4. **The key goes both ways.** The branch name holds `wc-<task-id>`, and the
    commit messages and the pull request name `WC-<task-id>`, unless the worker
    stated that the repository's rules forbid it.
 
@@ -151,7 +165,9 @@ branch needs a refresh. After the refresh, [confirm the combined
 head](#confirm-the-combined-head).
 
 When the task changes no repository, accept an empty link list only with a
-stated reason in `delivery_trace.none` that fits the task's brief.
+stated reason in `delivery_trace.none` that fits the task's brief. `none`
+replaces `head`, `branch`, `commits` and `pull_request`. `repository` and `base`
+then name the commit that the worker's checks ran on, when they ran on one.
 
 Record the check as `delivery_trace` in your evidence. A missing or mismatched
 link, or a missing reason, is a Request changes: name what is missing and the
@@ -274,8 +290,9 @@ for each task alone does not cover the combination.
    from its link. When a commit is not pushed, or a result exists only on
    someone's machine, ask for it to be shared and hold the pass.
 5. **Name the combined head.** Record its full SHA, the base revision it
-   contains and the CI run in your evidence, under `delivery_trace`. A later
-   push needs a new confirmation.
+   contains and the link of the CI run in the `note` of `delivery_trace` in your
+   evidence. `base` and `head` there stay the range you reviewed. A later push
+   needs a new confirmation.
 
 A combination that fails is a Request changes finding, even when every task
 passed alone: for the integration task when there is one, otherwise for the task
@@ -299,7 +316,7 @@ or coordinator hands you the base and the head of the range.
    are equal. When the PM asks you to confirm the final batch head as well,
    follow [Confirm the combined head](#confirm-the-combined-head).
 2. **Record the reviewed range.** Name the base and the head (full SHAs) in your
-   evidence, under `delivery_trace`, so the verdict is bound to that head. Name
+   evidence, as `base` and `head` under `delivery_trace`, so the verdict is bound to that head. Name
    the range's actual implementer as reported to you, and your own observed
    model and client.
 3. **Review a follow-up as a new range.** A follow-up commit for an earlier
@@ -330,38 +347,49 @@ describes. Always look for:
 
 ### Challenge the evidence
 
-Rebuild the submission from its evidence alone: the repository, the base and the
-head (from `delivery_trace`), each command, and each outcome. You must not need the worker's chat, folder
-or session. The worker records `checks`, `consumers`, `negative_controls`, `gaps`
-and `not_applicable`. The server does not check these fields, so you do:
+Rebuild the submission from its evidence alone: `repository`, `base` and `head`
+from `delivery_trace`, each command, and each outcome. You must not need the
+worker's chat, folder or session. The worker records `checks`, `consumers`,
+`negative_controls`, `gaps`, `not_applicable` and `risks`. The server does not
+check these fields, so you do:
 
 | The evidence shows | Treat it as |
 | --- | --- |
-| No revision, or another revision than the head you review | No result for this head |
-| No counts, or a run in which no test passed or failed | A gap, even when the command succeeded |
+| No `revision`, or another one than the head you review (the base for "already true, verified", the version of a deliverable outside a repository) | No result for this candidate |
+| A test run without counts, or in which no test passed or failed | A gap, even when the command succeeded |
+| A lint, a type check, a build or another check that runs no tests, without counts | Complete when `observed` says what it covered and reported; a gap when it does not, or when it covered nothing |
 | Skipped tests, or a service, database or tool that was missing | A gap for every criterion that relies on them |
 | A migration tested only on a database created from the current schema | A gap: a failure can appear only after the migration |
-| A local folder, a chat transcript or a link you cannot open | No evidence until it is shared |
+| A local folder, a chat transcript or a link you cannot open | No evidence until it is shared: ask for it and hold |
+| A CI run for this head that is missing or still pending | Not a result yet: hold |
 | A search for consumers inside the edited area only | Unfinished: search the whole repository, the test tree included, for the old values at the base |
-| Selected tests for a central module | A gap when the project's rules require its wider suite |
+| Selected tests for a central module | A gap: it needs the wider suite that the project's rules require, or the whole suite when the project has no such rule, run by the worker or in a completed, successful CI run for this head |
 | A check left out without a reason | A gap |
 
-Close a gap with your own run at the reviewed head where you can, and record its
-revision and counts as yours. When the criterion stays unproven, return Request
-changes and name the missing run as the minimum change. Never complete a missing
-result from the worker's words.
+Close a gap with your own run at the reviewed head where you can, and record it
+in your own `checks`. Never complete a missing result from the worker's words.
+When a criterion stays unproven, decide by who has to act:
+
+- **Hold the verdict** when the result can arrive without a new submission: a CI
+  run for this head that is missing, pending or has to run again because it was
+  canceled or skipped a required check, a commit or a result that someone still has to share, or a refresh of the branch
+  that the PM has to order. Tell the PM what you wait for and from whom.
+- **Request changes** when the worker has to run a missing check, correct the
+  evidence or change the work, when the awaited run failed, or when a result
+  cannot be shared. Name that as the minimum change.
 
 ### Repeat the new tests as CI does
 
-Run the new and changed tests from a clean export of the head, without untracked
-files or Git data (for example `git archive <head> | tar -x -C <empty-folder>`),
-and in the CI environment when the project has one you can run. Check that the
-tests load the export's code. Point the home and configuration variables at a
-temporary folder that holds a recognizable saved configuration, and compare the
-files before and after the run. A test that uses or changes that configuration, writes into the
-source tree, or gives another result alone or in another order is a finding. For
-a migration, also run the tests on a database migrated from the previous revision
-with rows in it.
+Run the new and changed tests, and every other test the evidence relies on, from
+a clean export of the head, without untracked files or Git data (for example
+`git archive <head> | tar -x -C <empty-folder>`), and in the CI environment when
+the project has one you can run. Check that the tests load the export's code.
+Point the home and configuration variables at a temporary folder that holds a
+recognizable saved configuration, and compare the files before and after the run.
+A test that uses or changes that configuration, writes into the source tree, or
+gives another result alone or in another order is a finding. When the change has
+a migration or the tests read a migrated schema, also run them on a database
+migrated from the previous revision with rows in it.
 
 ### Prove that the new tests can fail
 
@@ -372,7 +400,8 @@ with rows in it.
    effect. A test that still passes does not prove that part of the criterion.
 3. Where it applies, put the new and changed test files on an export of the base
    of the range and run them there. A test of changed behavior must fail at its
-   own assertion. An import error or a failed setup proves nothing.
+   own assertion. An import error or a failed setup proves nothing. Record this run
+   in `checks` with the base as its `revision` and say that the failure is expected.
 4. Record each edit, command and failing assertion, and delete the copies.
 
 ### When a check does not apply
@@ -503,7 +532,8 @@ Use this only after a verdict response carried `merge_approval`.
 Request changes (`verdict: "reject"`) when any criterion fails, evidence is
 missing or untrustworthy, the delivery trace is missing or does not match the
 reviewed diff, or the work exceeded its scope. Never accept part of
-a task.
+a task. Evidence that only has to arrive, such as a pending CI run, is a hold and
+not a rejection, as in [Challenge the evidence](#challenge-the-evidence).
 
 Agent keys cannot post task comments (`human_identity_required`). Put the reason
 and evidence in the verdict itself, never in a comment; a refused comment is not

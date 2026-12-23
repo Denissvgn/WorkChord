@@ -260,16 +260,18 @@ test before you submit, and report its result in the evidence.
 1. Re-fetch the work decision and complete context.
 2. Confirm that the assignment, task version, live claim/fence, and running run
    still match. Confirm that you searched beyond the edited files for what the
-   change reaches, ran the new tests from a clean export of the commit, and saw
-   each of them fail without the behavior, or say why a check does not apply. Give
-   the revision and the passed, failed and skipped counts of every check, and
-   name every gap, as in
+   change reaches, ran the new and changed tests from a clean export of the
+   commit, and saw each one that a criterion relies on fail without the behavior,
+   or say why a check does not apply. Give the revision and the result of every
+   check, the passed, failed and skipped counts of every test run, and every gap,
+   as in
    [Check What The Change Reaches](references/task-context-and-scope.md#check-what-the-change-reaches)
    and the sections after it.
 3. Prefer atomic submit to record final evidence, finish the run, transition
    `active -> resolved`, fulfill the assignment, and release the claim. Send
-   the branch, every commit, and the pull request when one exists, and put the
-   task's `WC-<task-id>` key in commit and pull-request text, as in
+   the branch, every commit, and the pull request, or the base commit of a range
+   without one, and put the task's `WC-<task-id>` key in commit and pull-request
+   text, as in
    [Record Where The Code Went](references/claim-run-and-task-state.md#record-where-the-code-went).
    A task that changes no repository states why in `delivery_trace.none`.
    When every acceptance criterion already holds at the base commit, the
