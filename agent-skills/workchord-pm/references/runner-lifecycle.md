@@ -103,7 +103,7 @@ your scopes would allow it.
   WorkChord links the branch, commits and pull request to the task. Without it,
   send no `branch_url` or `commit_urls`, because an older server refuses unknown
   fields; keep `pr_url` and the `delivery_trace` in `evidence`, and put the branch
-  and commit URLs in `artifact_links`.
+  and commit URLs there too.
 - **Reviewer to PM and runner.** The verdict receipt carries the fulfilled
   assignment, the task and, when present, `merge_approval` or `rework_handoff`.
   Report the verdict and the next owner from that receipt.

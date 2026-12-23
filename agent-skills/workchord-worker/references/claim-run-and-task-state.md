@@ -166,8 +166,9 @@ written `WC-<task-id>`; people see the same task as "Task #<task-id>".
 6. **Without the feature or outside GitHub**, send no `branch_url` or
    `commit_urls`: an older server refuses unknown fields. Put the branch,
    commit, and pull-request URLs in `artifact_links`, the pull request in
-   `pr_url`, and the keys of step 5 in `delivery_trace`. Outside GitHub, also
-   leave out `base_commit_url`, which takes only a GitHub commit URL.
+   `pr_url`, and the keys of step 5 in `delivery_trace`, where `repository` with
+   `branch` and `commits` gives the branch and commit URLs too. Outside GitHub,
+   also leave out `base_commit_url`, which takes only a GitHub commit URL.
 7. **When the task changes no repository** (an analysis, a decision, a review,
    or content kept outside version control), record no links and give the
    reason as `delivery_trace: {"none": "<why no commit or pull request exists>"}`.
