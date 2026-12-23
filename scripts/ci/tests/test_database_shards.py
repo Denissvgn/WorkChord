@@ -89,6 +89,38 @@ class DatabaseShards(unittest.TestCase):
             self.assertEqual(failed.returncode, 1, failed.stdout + failed.stderr)
             self.assertIsNone(recorded)
 
+    def test_a_test_that_runs_alone_never_overlaps_another_worker(self):
+        try:
+            import xdist  # noqa: F401
+        except ImportError:
+            self.skipTest("pytest-xdist is not installed")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            helpers = root / "support"
+            helpers.mkdir()
+            (helpers / "__init__.py").touch()
+            shutil.copyfile(ROOT / "backend/tests/support/database_shards.py", helpers / "database_shards.py")
+            (root / "test_turns.py").write_text(
+                'import json, pathlib, time\nimport pytest\n\n'
+                'def record(name):\n    start = time.monotonic()\n    time.sleep(0.1)\n'
+                '    pathlib.Path(__file__).with_name(f"{name}.span").write_text(json.dumps([start, time.monotonic()]))\n\n'
+                '@pytest.mark.parametrize("n", range(12))\ndef test_shared(n): record(f"shared-{n}")\n\n'
+                '@pytest.mark.runs_alone\n@pytest.mark.parametrize("n", range(2))\ndef test_alone(n): record(f"alone-{n}")\n')
+            result = subprocess.run(
+                [sys.executable, "-m", "pytest", "-q", "-n", "3", "--dist", "worksteal",
+                 "-p", "support.database_shards", "--database-shard", "rest", "--shard-manifest", str(root / "shard.json")],
+                cwd=root, capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            spans = {path.stem: json.loads(path.read_text()) for path in root.glob("*.span")}
+            self.assertEqual(len(spans), 14)
+
+            def overlaps(name):
+                start, end = spans[name]
+                return [other for other, (begin, finish) in spans.items() if other != name and begin < end and start < finish]
+
+            self.assertEqual([overlaps("alone-0"), overlaps("alone-1")], [[], []])
+            self.assertTrue(any(overlaps(name) for name in spans), "the other tests should still run in parallel")
+
     def test_a_parallel_shard_requires_equal_plans_and_every_planned_case(self):
         sys.path.insert(0, str(ROOT / "backend/tests/support"))
         try:

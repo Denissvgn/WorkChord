@@ -3,13 +3,17 @@
 With pytest-xdist every worker collects the whole lane, plans the same
 partition and reports its plan to the controller. The controller requires equal
 plans and compares them with every case the workers finished, so a parallel
-shard proves the same coverage as a serial one.
+shard proves the same coverage as a serial one. A test marked ``runs_alone``
+never overlaps a test of another worker.
 """
 
 from collections import Counter
+from contextlib import contextmanager
+import fcntl
 import hashlib
 import json
 from pathlib import Path
+import tempfile
 
 import pytest
 
@@ -35,9 +39,47 @@ def pytest_configure(config):
     config.pluginmanager.register(shard)
     if hasattr(config, "workerinput"):
         shard.role = "worker"
+        config.pluginmanager.register(TurnTaking(config.workerinput["testrunuid"]))
     elif getattr(config.option, "numprocesses", None):
         shard.role = "controller"
         config.pluginmanager.register(WorkerPlans(shard))
+
+
+@contextmanager
+def locked(file, mode):
+    fcntl.flock(file, mode)
+    try:
+        yield
+    finally:
+        fcntl.flock(file, fcntl.LOCK_UN)
+
+
+class TurnTaking:
+    """Let the workers of one run share the machine, except during a ``runs_alone`` test."""
+
+    def __init__(self, run_id):
+        base = Path(tempfile.gettempdir()) / f"shard-turns-{run_id}"
+        self.gate = open(f"{base}-gate", "w")
+        self.floor = open(f"{base}-floor", "w")
+
+    @pytest.hookimpl(hookwrapper=True, tryfirst=True)
+    def pytest_runtest_protocol(self, item):
+        if item.get_closest_marker("runs_alone"):
+            # Holding the gate stops new tests from starting while the running ones finish.
+            with locked(self.gate, fcntl.LOCK_EX), locked(self.floor, fcntl.LOCK_EX):
+                yield
+        else:
+            with locked(self.gate, fcntl.LOCK_EX):
+                fcntl.flock(self.floor, fcntl.LOCK_SH)
+            try:
+                yield
+            finally:
+                fcntl.flock(self.floor, fcntl.LOCK_UN)
+
+    def pytest_unconfigure(self):
+        for file in (self.gate, self.floor):
+            file.close()
+            Path(file.name).unlink(missing_ok=True)
 
 
 class WorkerPlans:

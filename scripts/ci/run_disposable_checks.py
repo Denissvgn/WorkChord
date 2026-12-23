@@ -14,6 +14,7 @@ import tempfile
 from uuid import uuid4
 from urllib.parse import urlsplit
 
+from lane_report import report as report_lane_time
 from ci_runtime import RunReceipt, junit_counts, positive_seconds, stop_process_group
 
 
@@ -189,6 +190,10 @@ def main():
                     workers = min(SHARD_WORKERS[scope], os.cpu_count() or 1)
                     shard_args = (['-n', str(workers), '--dist', 'worksteal', '-p', 'tests.support.database_shards', '--database-shard', args.shard,
                                    '--shard-manifest', str(run.output / 'shard.json')] if args.shard else [])
+                    if args.shard:
+                        run.finalizers.append(lambda scope=scope: report_lane_time(
+                            f'{scope}, {args.shard}', run.output / f'{scope}.xml',
+                            run.data['commands'][-1]['duration_seconds'], args.timeout_seconds))
                     run.run(scope, [sys.executable, '-m', 'pytest', *shard_args, '-q', '--durations=25', '-o',
                         f"cache_dir={scratch / 'pytest-cache'}", '-m', marker,
                         f"--junitxml={run.output / (scope + '.xml')}", *map(str, targets)],

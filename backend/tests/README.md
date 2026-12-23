@@ -61,7 +61,11 @@ extra setup, with or without `POSTGRES_ADMIN_URL`. On a shared machine keep the
 worker count at or below the free cores. CI splits each database lane into two
 file shards and runs each shard with several workers (`SHARD_WORKERS` in
 `scripts/ci/run_disposable_checks.py`); `tests/support/database_shards.py`
-checks that the workers together ran every planned test exactly once.
+checks that the workers together ran every planned test exactly once. Mark a
+test that measures a live server `runs_alone` to keep other workers idle while
+it runs; the marker has no effect outside a parallel CI shard. Each
+lane's job summary lists its slowest files, and the job shows a warning when the
+lane uses 60% of its time limit (`scripts/ci/lane_report.py`).
 
 Run one test on both dialects with the shared fixture. Import it once in the
 test module and decorate each test; `db_session` and every fixture built on
