@@ -623,7 +623,8 @@ through the iteration CLI above.
    it in the final project update.
 5. **Cut from a green base.** Cut, tag and publish only from a base commit that
    has a completed, successful CI run for that exact SHA, as in [Gate every
-   merge on the head's CI run](#gate-every-merge-on-the-heads-ci-run).
+   merge on the head's CI run](#gate-every-merge-on-the-heads-ci-run). The run
+   of the last pull request's head does not replace it.
 6. **Record the deployment and ship the release.** Record each deployment with
    `workspace_record_release_deployment`, and make sure the release reads as
    shipped: publishing the full GitHub release for its tag ships it when the
@@ -717,15 +718,89 @@ head and starts the gate again.
 - Report a merge that happened before the run existed as a gap, and do not
   describe it as green.
 
+### Check the base before you merge
+
+A green run covers only the code it tested. The base can move after it, and two
+changes that are each green can fail together without any merge conflict. Fetch
+immediately before each merge and make three comparisons:
+
+| Compare the pull request head with | Merge only when |
+| --- | --- |
+| The reviewed range | Every commit the pull request adds was reviewed, and the last review confirmed this exact head. |
+| Its CI run | The newest run for this exact head has completed successfully. |
+| The current base head | The head contains it, or nothing the base gained since the merge base overlaps the pull request. |
+
+```text
+git merge-base <base> <head>                the base commit that the head contains
+git diff --name-only <merge-base> <base>    what the base gained since then
+git diff --name-only <merge-base> <head>    what the pull request changes
+```
+
+What the base gained overlaps the pull request when it affects any of these:
+
+- a path that the pull request also changes;
+- a shared registry that the pull request adds to or reads, such as a
+  catalogue, a settings schema, a translation file or a migration chain;
+- an input of a generated file that the pull request also feeds or regenerates;
+- a file that the pull request uses without changing it: code it calls, a
+  setting it needs, or output that its tests read.
+
+The two file lists show only the first kind. Read the base's changes for the
+others, and treat a case you cannot decide as an overlap.
+
+1. **No overlap: merge.** The run and the review still stand, and the branch
+   needs no refresh.
+2. **Overlap: refresh first.** Have a worker or the coordinator merge the
+   current base into the branch, regenerate generated files, and fix what the
+   combination breaks. Never rebase reviewed commits. The new head needs its
+   own successful CI run and a new review that fits what changed: the reviewer
+   confirms the merge and the combined head, and reviews every conflict
+   resolution and fix as new work. An earlier approval does not cover the new
+   head. A submission that names the pull request must name its final head, or
+   the merge is held as `stale_head` (see [Wait for the merge before
+   acceptance](#wait-for-the-merge-before-acceptance)). Refresh before the final
+   submission when you can; a task that is already Implemented has to come back
+   as rework before its worker can submit the new head.
+3. **Overlapping pull requests: one at a time.** After you merge the first,
+   wait until the base's own CI run for the resulting commit has completed
+   successfully. When a later merge canceled that run, wait for the run of a
+   later base commit instead. Then refresh the next pull request from that
+   commit and gate it again. When the base run fails, repair the base first.
+   When the project runs no CI on its base, the refreshed head's run is the
+   integrated result.
+
+A canceled, superseded or unfinished run never counts, and neither does a run
+that skipped a required check or a success for an earlier head. A rerun can
+repeat the old combination, so it does not replace a refresh. Read the run
+itself: `checks` in the GitHub reconciliation names no base revision and does
+not treat a skipped check as a failure. When the base moves again before you
+merge, compare again.
+
+**Leave evidence that others can read.** The worker, the reviewer and the host
+that integrates can work in separate directories and sessions. Put this record
+in the merge note, with full commit IDs that are pushed and links that everyone
+on the project can open. A local path, a local log or an unpushed commit is not
+evidence.
+
+```text
+Base checked: <base head>; the head contains <merge base>
+Reviewed: <base>..<head> for each task, by <reviewer>
+Combined head: <head>, confirmed by <reviewer>
+CI: <run URL>, completed, success, for <head>
+Overlap: none, or <what overlapped>, refreshed in <merge commit>
+After the merge: <base commit>, <run URL>, <result>
+```
+
 ### Stacked pull requests
 
 Stack pull requests only when each branch contains its predecessor's final head.
 Merge them in order, bottom first, with merge commits. A completed green run
 stays valid while the pull request's head is unchanged and the pull request is
 mergeable, so the pull request behind a merged one needs no new run unless its
-head changed. Put a fix in the earliest pull request that owns the file, then
-update the pull requests behind it so each still contains its predecessor's final
-head. Say in each description what it is stacked on, so a reviewer does not read
+head changed or the base gained an overlapping change from outside the stack (see
+[Check the base before you merge](#check-the-base-before-you-merge)). Put a fix
+in the earliest pull request that owns the file, then update the pull requests
+behind it so each still contains its predecessor's final head. Say in each description what it is stacked on, so a reviewer does not read
 the predecessor's changes as out of scope.
 
 ## Merge Pull Requests That Share Regenerated Files
@@ -762,6 +837,36 @@ merge gate.
   its own commit range. Choose it when the subtasks depend on one another or
   change the same files, so that parallel branches would conflict.
 
+### Combine the work before the final review
+
+This holds for every shape, and also when tasks built in parallel end up in one
+pull request without an integration task. A pass for each task alone does not
+show that they work together, or with the current base.
+
+Combine first when work built in parallel meets in the pull request, or when
+the base has moved in files the pull request uses, as in [Check the base before
+you merge](#check-the-base-before-you-merge). You own this step; have a worker
+or the coordinator carry it out when you do not work in the repository.
+
+1. **Put everything on one head.** Bring the final commits of every task onto
+   the pull request's branch and merge the current base into it.
+2. **Run the full tests on that head.** Run the project's whole test suite, not
+   only the tests selected for one task. A completed, successful CI run for
+   that exact head counts when it runs the whole suite. When CI runs only part
+   of it, run the rest too and share that result with the commit ID.
+3. **Send a failure to its owner.** A failure that appears only in the
+   combination is real, even when every task passed alone. Fix it in a new
+   commit: under the integration task when there is one, otherwise under the
+   task whose assumption no longer holds. Have that commit reviewed, and repeat
+   from step 1.
+4. **Ask for the final review last.** Give the reviewer the combined head, the
+   base revision it contains, each task's range and the CI run. The reviewer
+   confirms that head, not only the separate ranges. A later push needs a new
+   confirmation.
+
+See [Worked example: green alone, red
+together](#worked-example-green-alone-red-together).
+
 ### Integration shape
 
 1. **Review the members first.** Each member task is implemented on its own
@@ -778,9 +883,9 @@ merge gate.
    name the base, the batch branch, the members in order, and where their
    descriptions are. The worker follows the worker skill's integration
    reference, which resolves conflicts by kind of file, resets any generated
-   directories to the base exactly, verifies the combined result, and splits a
-   description longer than the host's limit (GitHub: 65,536 characters) into
-   comments.
+   directories to the base exactly, verifies the combined result with the full
+   tests, and splits a description longer than the host's limit (GitHub: 65,536
+   characters) into comments.
 5. **Review the merge resolution.** Route the batch to an independent reviewer,
    on a different model from the ones that implemented and integrated it when
    the team has one, otherwise an independent reviewer session or a person. A
@@ -789,7 +894,8 @@ merge gate.
    immediately, and a reviewer reasoning the same way accepts it.
 6. **Merge on the gate.** Merge only when the batch head has a completed,
    successful CI run for that exact SHA, as in [Gate every merge on the head's
-   CI run](#gate-every-merge-on-the-heads-ci-run), the independent review passed
+   CI run](#gate-every-merge-on-the-heads-ci-run), the [base
+   check](#check-the-base-before-you-merge) passed, the independent review passed
    for that head, each configured automated reviewer has posted a review or a
    decline for that head, and you re-read the review threads after that,
    immediately before the merge. Write a decline in the merge note; it never
@@ -798,8 +904,9 @@ merge gate.
    keeps generated files in the repository and open pull requests share them,
    merge one, then bring each remaining one up to date with the base, reset its
    generated files to the base, regenerate them with the project's own tool, and
-   wait for its new CI run before you merge it. Without shared generated files,
-   only the merge gate applies.
+   wait for its new CI run and the confirmation of its new head before you merge
+   it. Without shared generated files, only the merge gate with its base check
+   applies.
 8. **Close by review.** Link the merged pull request to every member task, as
    in [One pull request, several tasks](#one-pull-request-several-tasks), run
    GitHub catch-up, and let each task's reviewer close it from its approval.
@@ -856,12 +963,17 @@ merge gate.
    that adds a migration builds on the one before it on the same branch;
    numbers are still handed out across the batches of a release, as below.
 9. **Open one pull request and merge on the serial gate.** List each subtask
-   in the pull request description with its commit range. There is no review of
-   a merge resolution in a serial lane. Merge only when every subtask's range
-   has a passed independent review, the batch head is the head of the last
-   reviewed range (any later commit, such as a CI fix, is reviewed as a new
-   range of the subtask it belongs to), CI has completed successfully for that
-   exact head, as in [Gate every merge on the head's CI
+   in the pull request description with its commit range. When the base has moved
+   in files the batch uses, merge it into the batch branch, as in [Combine the
+   work before the final review](#combine-the-work-before-the-final-review).
+   That merge commit belongs to no subtask's range and gets its own merge
+   review; without one, there is no merge resolution to review. Merge only when
+   every subtask's range has a passed independent review, a reviewer has
+   confirmed the batch head, which is the head of the last reviewed range or a
+   reviewed merge of the base on top of it (any later commit, such as a CI fix,
+   is reviewed as a new range of the subtask it belongs to), the [base
+   check](#check-the-base-before-you-merge) passed, CI has completed
+   successfully for that exact head, as in [Gate every merge on the head's CI
    run](#gate-every-merge-on-the-heads-ci-run), and you re-read the threads
    after the automated reviewers posted or declined.
 10. **Close and clean up.** Follow steps 7 to 9 of the [integration
@@ -879,7 +991,11 @@ branch before any work starts.
    review, as in [Gate every merge on the head's CI
    run](#gate-every-merge-on-the-heads-ci-run). Do not collect green pull
    requests to merge together later: each merge moves the base, and pull
-   requests left waiting conflict in shared files and need a new CI run.
+   requests left waiting conflict in shared files and need a new CI run. A batch
+   that overlaps the one just merged is not ready yet: it waits for the
+   integrated result and a refresh, as in [Check the base before you
+   merge](#check-the-base-before-you-merge). A batch that does not overlap goes
+   ahead.
 2. **Name the shared hand-edited files when you cut the batches.** List the
    files that several batches would edit by hand, such as error or refusal
    catalogues and their tests, translation resources, lists of files that CI
@@ -891,6 +1007,11 @@ branch before any work starts.
    release its number when you plan it, across all batches, not only among the
    members of one batch (see [Write the complete task
    brief](intake-planning-and-task-briefs.md#write-the-complete-task-brief)).
+4. **Test the final candidate on its exact base.** Before the last pull request
+   of the release merges, its head contains the current base head, with or
+   without an overlap, and that head has a completed, successful CI run. After
+   the merge, the resulting base commit needs its own run before the cut, as in
+   [Close a release](#close-a-release).
 
 ### Route models across a batch
 
@@ -990,6 +1111,46 @@ In a coordinator run this goes into the fields that [Run as a
 coordinator](system-map-and-authority.md#run-as-a-coordinator) names.
 Otherwise the run, the submission and the verdict carry the actual models and
 the range, and your assignment rationale carries the reason for the change.
+
+### Worked example: green alone, red together
+
+Tasks A and B start from base `m0`, on separate branches and with separate
+workers. The PM joins them in one pull request without an integration task.
+Meanwhile the base gains `m1`.
+
+| Change | Alone | What it affects |
+| --- | --- | --- |
+| A renames a column of an exported report | Green on `m0`, review passed | The report's output |
+| B adds a check that reads the old column name | Green on `m0`, review passed | Reads that output |
+| `m1` makes a new setting required, and B's code starts without it | Green on the base | A setting B needs |
+
+- **Together.** A and B change different files, so they merge without a
+  conflict. The full tests still fail twice: B's check cannot find the column,
+  and B's code lacks the setting. The two separate passes showed neither.
+- **What the PM does.** The PM has A, B and `m1` combined at head `c1` and the
+  full tests run before the final review. Both failures belong to B. Its worker
+  adds a fix, `c2`, which is reviewed for B. The full tests pass at `c2`, and
+  the reviewer confirms `c2` as the combined head.
+- **The next overlapping pull request.** Another pull request, green on `m0`,
+  adds a second reader of the report. It waits for the base's successful run
+  after the merge, is refreshed from that commit, and needs its own run and
+  confirmation. Its green run on `m0` no longer counts, and a run that the
+  refresh canceled never did.
+- **An unrelated pull request.** Another one, also green on `m0`, corrects a
+  help page that nothing above reads or generates. Nothing overlaps, so its run
+  and review stand and it merges without a refresh.
+
+The merge note for the first pull request lets someone in another session check
+all of this without asking the PM:
+
+```text
+Base checked: <m1>; the head contains <m1>
+Reviewed: <m0>..<a1> for A, <m0>..<b1> and <c1>..<c2> for B, by <reviewer>
+Combined head: <c2>, confirmed by <reviewer>
+CI: <run URL>, completed, success, for <c2>
+Overlap: the required setting from <m1>, refreshed in <c1>
+After the merge: <m2>, <run URL>, success
+```
 
 ## Return Work for Rework
 

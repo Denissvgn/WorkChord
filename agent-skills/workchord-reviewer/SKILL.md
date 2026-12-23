@@ -123,6 +123,9 @@ independent verification when assessing historical evidence.
    diff, check that no change from either side was silently reverted, and that
    ordered chains such as migrations stay linear with one head. Follow
    [Review A Merge Resolution](references/review-packet-and-verdict.md#review-a-merge-resolution).
+   When tasks built in parallel meet in one pull request, with or without an
+   integration task, also confirm the combined head and its full test run, as in
+   [Confirm the combined head](references/review-packet-and-verdict.md#confirm-the-combined-head).
 8. When the work is a subtask of a serial lane, review exactly the commit range
    from the base to the head you are given, record that base and reviewed head
    in your evidence, and hold a passing verdict until the PM reports that the

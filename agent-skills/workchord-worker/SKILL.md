@@ -320,7 +320,9 @@ pull request, and the merge. In any server mode:
 An integration task combines already-reviewed member branches into one batch
 branch. Follow [integration-tasks.md](references/integration-tasks.md) for the
 merge order, the conflict policy by kind of file, verification, and the batch
-description.
+description. When the coordinator asks you to bring a branch up to date with its
+base, follow [When CI fails or the base
+moves](references/integration-tasks.md#when-ci-fails-or-the-base-moves) there.
 
 A serial subtask is committed on its parent's batch branch after the subtask
 before it. Start from the exact head commit the coordinator names, end every

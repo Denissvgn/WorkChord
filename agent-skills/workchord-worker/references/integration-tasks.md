@@ -97,10 +97,14 @@ Reset to the base after the merge, then regenerate.
 
 ## Verify The Combined Result
 
-Test the batch, not each member again:
+Test the batch at its final head, after the current base is merged in. Members
+that each passed alone can still fail together:
 
-- Run the focused tests every member named in its description, on every
+- Start with the focused tests every member named in its description, on every
   database the project supports.
+- Then run the project's full test suite, or name a completed, successful CI run
+  that ran it for this exact head. Do this before the final review. A canceled
+  or superseded run, or one that skipped a required check, does not count.
 - Run all tests for the ordered chains you touched and every generator in its
   check mode.
 - When any member touched the interface, run the type check, the full lint, and
@@ -140,18 +144,23 @@ The coordinator may bring you back:
   rewriting it.
 - **The base moved or conflicts.** Merge the base into the batch branch with
   the same rules, reset any generated directories to the base after the merge,
-  verify again, and push. When open batches share generated files, every merge
-  into the base can make the others conflict, so expect this loop.
+  verify again with the full tests, and push. Report the base commit you merged,
+  the merge commit and the new head as full SHAs; a submission lists the merge
+  commit with your other commits and names the new head. Do the same on any other
+  pull request branch the coordinator asks you to refresh. In a serial lane the
+  merge commit belongs to no subtask's range. When open batches share generated
+  files, every merge into the base can make the others conflict, so expect this
+  loop.
 
 Each push replaces the head, so CI and review start again for the new head.
 Never force-push to make the history look tidy.
 
 ## Finish
 
-Report the batch branch, its head commit, the members merged in order, each
-conflict and its resolution, the head of every ordered chain you touched, the
-test results, and anything you could not resolve. Name the WorkChord defects you
-noticed as candidate Triage items.
+Report the batch branch, its head commit, the base commit it contains, the
+members merged in order, each conflict and its resolution, the head of every
+ordered chain you touched, the test results, and anything you could not resolve.
+Name the WorkChord defects you noticed as candidate Triage items.
 
 ## Work On A Serial Lane
 

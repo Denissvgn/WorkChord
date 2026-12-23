@@ -132,10 +132,18 @@ Checks are green only as a completed, successful CI run for the exact head
 commit you reviewed. A pull request that shows no failing checks is not green,
 because the run can start minutes after the push: report a pending or missing
 run as pending and hold the verdict until it has completed, and never describe
-it as passing. Every review thread needs a fix or a reasoned reply and must be
-resolved; a thread that is still open is a Request changes finding that names
-the thread. When the pull request is stacked on another, check that its
-description says what it is stacked on, and review only the changes it owns.
+it as passing. A canceled or superseded run, a run that skipped a required
+check, and a success for an earlier head are not a pass. Every review thread
+needs a fix or a reasoned reply and must be resolved; a thread that is still
+open is a Request changes finding that names the thread. When the pull request
+is stacked on another, check that its description says what it is stacked on, and
+review only the changes it owns.
+
+When the head does not contain the current base, read what the base gained since
+the merge base. When that affects files the change touches or uses, a shared
+registry or an input of a generated file, hold the pass and tell the PM that the
+branch needs a refresh. After the refresh, [confirm the combined
+head](#confirm-the-combined-head).
 
 When the task changes no repository, accept an empty link list only with a
 stated reason in `delivery_trace.none` that fits the task's brief.
@@ -240,6 +248,34 @@ what the merge decided, not the members again:
    was resolved, and the combined test results. When it is split into comments
    because of the host's size limit, every member's section is present.
 
+### Confirm the combined head
+
+Do this for every pull request that joins tasks built in parallel, with or
+without an integration task, and for every branch refreshed from its base. A pass
+for each task alone does not cover the combination.
+
+1. **Check what the head contains.** Every task's reviewed head and the base
+   revision the PM names are ancestors of the pull request head
+   (`git merge-base --is-ancestor <commit> <pull-request-head>`). Every other
+   commit is a merge you reviewed or a reviewed range of its own.
+2. **Check the tests of that head.** CI has completed successfully for that
+   exact SHA, and the project's full tests passed on it, in that run or in a
+   shared result that names the SHA. Results for the separate branches do not
+   replace it.
+3. **Look where the changes meet.** Read what one task or the base changed and
+   another uses: output that a test reads, a setting, a shared registry, an
+   input of a generated file.
+4. **Work from shared evidence.** Fetch the commits yourself and open the CI run
+   from its link. When a commit is not pushed, or a result exists only on
+   someone's machine, ask for it to be shared and hold the pass.
+5. **Name the combined head.** Record its full SHA, the base revision it
+   contains and the CI run in your evidence, under `delivery_trace`. A later
+   push needs a new confirmation.
+
+A combination that fails is a Request changes finding, even when every task
+passed alone: for the integration task when there is one, otherwise for the task
+whose assumption no longer holds.
+
 ## Review A Commit Range
 
 In a serial lane, the subtasks of one parent are committed one after another on
@@ -255,7 +291,8 @@ or coordinator hands you the base and the head of the range.
    the batch pull request is later than your range when later subtasks follow,
    so check that your head is contained in it
    (`git merge-base --is-ancestor <head> <pull-request-head>`), not that the two
-   are equal.
+   are equal. When the PM asks you to confirm the final batch head as well,
+   follow [Confirm the combined head](#confirm-the-combined-head).
 2. **Record the reviewed range.** Name the base and the head (full SHAs) in your
    evidence, under `delivery_trace`, so the verdict is bound to that head. Name
    the range's actual implementer as reported to you, and your own observed
