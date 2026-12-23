@@ -11,6 +11,8 @@ import tempfile
 
 
 MARKER = '.workchord-ci-cluster'
+# The cluster never outlives its job, so it does not need to survive a power loss.
+DISPOSABLE_SETTINGS = '-c fsync=off -c synchronous_commit=off -c full_page_writes=off'
 
 
 def main():
@@ -49,7 +51,7 @@ def main():
             '--encoding=UTF8', '--locale-provider=builtin', '--builtin-locale=PG_UNICODE_FAST'], check=True)
     (data / MARKER).write_text('isolated runner cluster\n')
     subprocess.run([str(binaries / 'pg_ctl'), '-D', str(data), '-l', str(data / 'server.log'),
-        '-o', f'-h 127.0.0.1 -p {args.port} -k {shlex.quote(str(data))} -c max_connections=150', '-w', 'start'], check=True)
+        '-o', f'-h 127.0.0.1 -p {args.port} -k {shlex.quote(str(data))} -c max_connections=150 {DISPOSABLE_SETTINGS}', '-w', 'start'], check=True)
     return 0
 
 

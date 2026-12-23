@@ -26,6 +26,15 @@ process that already holds `Base.metadata.create_all`. A copy takes a fraction
 of the time `create_all` takes. Use `postgres_database` for an empty database,
 for example to run migrations.
 
+`sqlite_engine`, and every fixture built on it, works the same way: each test
+gets its own copy of one SQLite file per test process that already holds the
+mapped schema.
+
+Tests that drive the iteration CLI as a separate process start it with
+`tests/support/preloaded_cli.py`. `PreloadedCli` forks each process from a
+server that has already imported the CLI, which saves over a second per call;
+`InterpreterCli` starts a fresh interpreter.
+
 ## Before a pull request
 
 From the checkout root, run the tests selected by your committed changes
