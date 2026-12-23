@@ -192,7 +192,7 @@ class Runtime:
         if submission is None:
             raise _hold("reconcile_submitted_revision", "verifier",
                         "Have the PM check what changed on the task after the worker's submission, "
-                        "then arrange a new submission or verification assignment.", contact)
+                        "then return the work to the worker for a new submission.", contact)
         author = submission["actor_id"]
         require(positive(author) and author != self.actor, "independent_review_required", "verifier")
         candidate = selection.get("candidate") or {}
