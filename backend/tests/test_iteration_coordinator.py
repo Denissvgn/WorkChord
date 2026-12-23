@@ -17,9 +17,10 @@ from app.cli.iteration_profiles import REVIEWER_ROLE_FEATURES, WORKER_ROLE_FEATU
 from app.cli.iteration_publish import build_parser
 from app.cli.iteration_queue import Attempt, Review, Runtime
 from app.main import app
-from app.models.agent import AgentTaskAssignment
+from app.models.agent import AgentRun, AgentTaskAssignment
 from app.models.calendar import Calendar
 from app.models.iteration import Iteration
+from app.models.task import Task
 from app.models.operating_teams import OperatingTeam, OperatingTeamMember
 from app.schemas.agent_team_setup import AgentTeamRuntimeAcknowledgement, AgentTeamRuntimeHandoff
 from app.schemas.task_brief import BriefCriterion, TaskBrief
@@ -29,6 +30,7 @@ from app.services.agent_team_setup_service import AgentTeamTopologyMember
 from app.services.task_brief_service import TaskBriefService
 from tests.test_agent_team_setup import example_payload
 from tests.test_agent_team_setup_qualification import default_candidate
+from tests.test_github_reconciliation import FakeGitHub, _deliver_webhook, _delivery_payload
 from tests.test_pm_harnesses_and_ownership import (
     ADMIN, DATABASES, attach_installation, create_project, routing_base, setup,
 )
@@ -203,6 +205,214 @@ async def test_independent_queues(db_session, db_session_factory, team_member_fa
         await winner.check(lambda: datetime.now(timezone.utc))
         with pytest.raises(Pause, match="writer_changed"):
             await winner.check(lambda: winner.expiry)
+
+
+_REPOSITORY = "https://github.com/example/project"
+_CRITERIA = [dict(criterion_id="example", criterion_revision=1, state="completed", evidence="Repeated example")]
+
+
+@pytest.fixture
+async def linked_delivery(db_session, db_session_factory, team_member_factory, task_factory, tmp_path, monkeypatch):
+    """One task with real assignment, role and webhook transactions; ``lose`` drops the next reply on a path."""
+    team = await setup(monkeypatch, db_session, db_session_factory, "trusted_local", tmp_path)
+    controller, worker, verifier = team.manifest.controller, team.manifest.workers[0], team.manifest.verifiers[0]
+    pm, owner, qa = (team.actors[x.actor_key] for x in (controller, worker, verifier))
+    base = await routing_base(db_session, topology=team, actor_key=worker.actor_key,
+                              team_member_factory=team_member_factory, task_factory=task_factory, title="Update guide")
+    task = base.task
+    project = await create_project(db_session, "Guides", (pm,), task, "trusted_local")
+    task.effort_hours = 4
+    await TaskBriefService(db_session).apply_brief(task, TaskBrief(
+        goal="Update guide", scope="Check instructions", verification="Repeat the example",
+        acceptance_criteria=[BriefCriterion(id="example", text="The example is reproducible")]), enforce=False)
+    await db_session.commit()
+    task_id, iteration_id, lost = task.id, task.iteration_id, []
+
+    class Transport(httpx.ASGITransport):
+        async def handle_async_request(self, request):
+            response = await super().handle_async_request(request)
+            if lost and request.url.path.endswith(lost[0]):
+                lost.pop()
+                await response.aread()
+                raise httpx.ReadTimeout("The reply was lost")
+            return response
+
+    async with AsyncExitStack() as stack:
+        async def new_client():
+            return await stack.enter_async_context(
+                httpx.AsyncClient(transport=Transport(app=app), base_url="http://localhost:8001"))
+
+        client = await new_client()
+        identifier, credential = await attach_installation(
+            client, pm, team.sink.keys[controller.actor_key], controller.default_model_binding_key, tmp_path, "pi")
+        writer = await activate(Scope(project.id, iteration_id, pm.id, identifier), Connection(client, credential), 0)
+
+        class Delivery:
+            worker_actor = owner.id
+
+            async def runtime(self, role):
+                spec = worker if role == "worker" else verifier
+                return Runtime(Connection(await new_client(), team.sink.keys[spec.actor_key]),
+                               team.actors[spec.actor_key].id, project.id, iteration_id,
+                               "runtime-" + spec.default_model_binding_key, "remote")
+
+            async def state(self):
+                async with db_session_factory() as session:
+                    current = await session.get(Task, task_id)
+                    runs = (await session.scalars(select(AgentRun.id).where(AgentRun.task_id == task_id))).all()
+                    return current.version, current.status, len(runs)
+
+            async def assign(self, purpose):
+                version = (await self.state())[0]
+                return await writer.session.call("/agent/assignments", dict(
+                    task_id=task_id, purpose=purpose, expected_task_version=version,
+                    actor_id=owner.id if purpose == "execution" else qa.id, team_member_id=base.member.id,
+                    reviewer_profile_id=qa.profile_id), key=f"{purpose}-{version}")
+
+            async def webhook(self, action, head, updated):
+                async with db_session_factory() as session:
+                    result = await _deliver_webhook(
+                        session, f"{action}-{updated}", _delivery_payload(action, FakeGitHub.payload(head, updated)))
+                    await session.commit()
+                assert result.matched
+
+            def lose(self, path):
+                lost.append(path)
+
+        yield Delivery()
+
+
+def _submission(head, revision=0):
+    return dict(summary="Revised instructions", evidence={"revision": revision}, criteria=_CRITERIA,
+                commit_url=f"{_REPOSITORY}/commit/{head}", pr_url=f"{_REPOSITORY}/pull/39")
+
+
+@pytest.mark.parametrize("db_session_factory", DATABASES, indirect=True)
+@pytest.mark.parametrize("actions", [
+    ("edited",), ("synchronize",), ("ready_for_review",), ("edited", "synchronize", "ready_for_review"),
+])
+async def test_review_survives_pull_request_updates_through_rework(linked_delivery, db_session_factory, actions):
+    await linked_delivery.assign("execution")
+    attempt = await (await linked_delivery.runtime("worker")).begin()
+    for revision, head in enumerate(("a" * 40, "b" * 40)):
+        submitted = await attempt.submit(**_submission(head, revision))
+        for minute, action in enumerate(actions):
+            await linked_delivery.webhook(action, head, f"2026-07-0{revision + 1}T10:{minute:02}:00Z")
+        version = (await linked_delivery.state())[0]
+        assert version == submitted + len(actions)
+        await linked_delivery.assign("verification")
+        review = await (await linked_delivery.runtime("verifier")).review()
+        assert (review.version, review.author) == (version, linked_delivery.worker_actor)
+        assert review.submission["task_version"] == submitted
+        assert review.submission["evidence"] == {"revision": revision}
+        if revision == 0:
+            rejected = await review.decide("reject", reason="Missing a step", evidence={"issue": "missing command"})
+            assert rejected["rework_assignment"]["actor_id"] == linked_delivery.worker_actor
+            stale = review
+            attempt = await (await linked_delivery.runtime("worker")).begin()
+            assert "missing command" in str(attempt.context["timeline"])
+    before = await linked_delivery.state()
+    with pytest.raises(Pause):
+        await stale.decide("pass", reason="Old revision", evidence={"revision": 0})
+    with pytest.raises(Pause):
+        await replace(review, version=stale.version).decide("pass", reason="Old revision", evidence={"revision": 0})
+    assert await linked_delivery.state() == before
+    accepted = await review.decide("pass", reason="Reproduced", evidence={"revision": 1})
+    assert accepted["task"]["status"] == "resolved" and accepted["merge_approval"]["state"] == "pending"
+    assert accepted["merge_approval"]["commit_sha"] == "b" * 40
+
+
+@pytest.mark.parametrize("db_session_factory", DATABASES, indirect=True)
+async def test_reviewer_can_reject_after_a_pass_that_awaits_its_merge(linked_delivery, db_session_factory):
+    await linked_delivery.assign("execution")
+    attempt = await (await linked_delivery.runtime("worker")).begin()
+    await attempt.submit(**_submission("a" * 40))
+    await linked_delivery.assign("verification")
+    review = await (await linked_delivery.runtime("verifier")).review()
+    passed = await review.decide("pass", reason="Reproduced", evidence={"revision": 0})
+    assert passed["merge_approval"]["state"] == "pending"
+    linked_delivery.lose("/reviews/verdict")
+    finding = dict(reason="The example fails on a clean checkout", evidence={"issue": "missing command"})
+    with pytest.raises(Pause, match="^reconcile_write$"):
+        await review.decide("reject", **finding)
+    before = await linked_delivery.state()
+    rejected = await review.decide("reject", **finding)
+    assert await linked_delivery.state() == before
+    assert rejected["task"]["status"] == "active"
+    assert rejected["rework_assignment"]["actor_id"] == linked_delivery.worker_actor
+
+
+@pytest.mark.parametrize("db_session_factory", DATABASES, indirect=True)
+async def test_lost_renewal_reply_replays_the_recorded_renewal(linked_delivery, db_session_factory):
+    await linked_delivery.assign("execution")
+    attempt = await (await linked_delivery.runtime("worker")).begin()
+    linked_delivery.lose("/work/renew")
+    with pytest.raises(Pause, match="^reconcile_write$"):
+        await attempt.renew()
+    before = await linked_delivery.state()
+    renewed = await attempt.renew()
+    assert await linked_delivery.state() == before
+    assert renewed.fence()["expected_task_version"] == before[0]
+    again = await renewed.renew()
+    assert again.fence()["expected_task_version"] == before[0] + 1
+    with pytest.raises(Pause):
+        await attempt.submit(**_submission("a" * 40))
+    await again.submit(**_submission("a" * 40))
+    before = await linked_delivery.state()
+    with pytest.raises(Pause):
+        await attempt.renew()
+    assert await linked_delivery.state() == before
+
+
+def _observation(version, **changes):
+    payload = dict(context_kind="external_link", action="github_webhook_update", version=version,
+                   details=dict(external_link_id=7))
+    payload.update(changes)
+    return dict(title="task_context_changed", item_type="task_event", actor_type="system", actor_id=None,
+                payload=payload)
+
+
+@pytest.mark.parametrize("events,accepted", [
+    ([_observation(6), _observation(7)], True),
+    ([_observation(7), _observation(6, action="github_status_refresh", details=dict(external_link_ids=[7]))], True),
+    ([], False),
+    ([_observation(6)], False),
+    ([_observation(7)], False),
+    ([_observation(6), _observation(6), _observation(7)], False),
+    ([_observation(6), _observation(7, action="update")], False),
+    ([_observation(6), _observation(7, action="delete")], False),
+    ([_observation(6), _observation(7, context_kind="request")], False),
+    ([_observation(6), _observation(7, details={})], False),
+    ([_observation(6), _observation(7, details=dict(external_link_id=8))], False),
+    ([_observation(6), _observation(7, details=dict(external_link_id=9))], False),
+    ([_observation(6), dict(_observation(7), actor_type="agent")], False),
+    ([_observation(6), dict(_observation(7), title="task_brief_changed")], False),
+    ([_observation(6), dict(_observation(7), payload=None)], False),
+])
+async def test_review_accepts_only_recorded_pull_request_updates_after_submission(role_queue, events, accepted):
+    runtime, handle, _, calls = role_queue("verifier")
+    handle.task["version"] = 7
+    handle.task["external_links"] = [
+        dict(id=7, provider="github", metadata_json=dict(github_type="pull_request")),
+        dict(id=8, provider="github", metadata_json=dict(github_type="issue")),
+    ]
+    context = json.loads((await runtime.connection.client.get(
+        "/api/agent/tasks/31/context", headers={"X-Agent-API-Key": runtime.connection.credential})).content)
+    context["timeline"] += events
+    original = runtime.connection.call
+
+    async def call(path, *args, **options):
+        return context if path.startswith("/agent/tasks/31/context") else await original(path, *args, **options)
+
+    object.__setattr__(runtime.connection, "call", call)
+    if accepted:
+        review = await runtime.review()
+        assert (review.version, review.submission["task_version"], review.author) == (7, 5, 1)
+    else:
+        with pytest.raises(Pause, match="^reconcile_submitted_revision$") as held:
+            await runtime.review()
+        assert held.value.owner == "verifier" and "Have the PM check" in held.value.corrective_action
+    assert all(method == "GET" for method, _ in calls)
 
 
 _CAPABILITIES = "/agent/capabilities"

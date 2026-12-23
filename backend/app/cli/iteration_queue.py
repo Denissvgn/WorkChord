@@ -8,6 +8,8 @@ from app.cli.iteration_coordinator import (
     Connection, Pause, _AccessPause, _AGENT_CONTRACT, _CONTEXT_READ, _WORK_READ, _diagnostic_contact,
     _latest_diagnostic_contact, _matches_ids, _token_list, positive, require, utcnow,
 )
+from app.cli.iteration_ci import Hold
+from app.cli.iteration_publish import _observed_link_ids
 from app.project_access import NO_PROJECT_MEMBERSHIP
 
 
@@ -24,6 +26,32 @@ def _context_matches(context, assignment, task):
     return (isinstance(a, dict) and isinstance(t, dict)
             and _matches_ids(a, id=assignment["id"], actor_id=assignment["actor_id"], task_id=task["id"])
             and _matches_ids(t, id=task["id"], version=task["version"]))
+
+
+def _latest_submission(timeline, task):
+    """Return the submission under review, or None when the task changed in any other way since.
+
+    WorkChord gives every recorded pull request observation its own task version. Those
+    observations leave the submitted work as it was. Each version since the submission must
+    be one of them, on a pull request linked to this task.
+    """
+    try:
+        submissions = [e for e in timeline if e["title"] == "agent.work_submitted"
+                       and e["item_type"] == "task_event" and e["actor_type"] == "agent"]
+        latest = max(e["payload"]["task_version"] for e in submissions)
+        submission, = [e for e in submissions if e["payload"]["task_version"] == latest]
+        if latest == task["version"]:
+            return submission
+        pulls = {row["id"] for row in task["external_links"] if row["provider"] == "github"
+                 and row["metadata_json"].get("github_type") == "pull_request"}
+        changes = [e for e in timeline if e["title"] == "task_context_changed" and e["item_type"] == "task_event"
+                   and latest < e["payload"]["version"] <= task["version"]]
+        if (sorted(e["payload"]["version"] for e in changes) == list(range(latest + 1, task["version"] + 1))
+                and all(_observed_link_ids(e) <= pulls for e in changes)):
+            return submission
+    except (Hold, KeyError, TypeError, ValueError, AttributeError):
+        pass
+    return None
 
 
 @dataclass(frozen=True)
@@ -160,15 +188,16 @@ class Runtime:
             require(_matches_ids(a, reviewer_profile_id=actor.get("profile_id")), "refresh_verification", "verifier")
             events = await self.connection.call(f"/agent/tasks/{t['id']}/context?assignment_id={a['id']}")
         require(_context_matches(events, a, t), "refresh_verification", "verifier")
-        matches = [e for e in events["timeline"] if e["title"] == "agent.work_submitted"
-                   and e["item_type"] == "task_event" and e["actor_type"] == "agent"
-                   and e["payload"]["task_version"] == t["version"]]
-        require(len(matches) == 1, "reconcile_submitted_revision", "verifier")
-        author = matches[0]["actor_id"]
+        submission = _latest_submission(events.get("timeline"), events["task"])
+        if submission is None:
+            raise _hold("reconcile_submitted_revision", "verifier",
+                        "Have the PM check what changed on the task after the worker's submission, "
+                        "then arrange a new submission or verification assignment.", contact)
+        author = submission["actor_id"]
         require(positive(author) and author != self.actor, "independent_review_required", "verifier")
         candidate = selection.get("candidate") or {}
-        require(not candidate or candidate["run_id"] == matches[0]["payload"]["run_id"], "refresh_candidate", "verifier")
-        return Review(self, a["id"], t["version"], t, matches[0]["payload"], author, candidate.get("digest"))
+        require(not candidate or candidate["run_id"] == submission["payload"]["run_id"], "refresh_candidate", "verifier")
+        return Review(self, a["id"], t["version"], t, submission["payload"], author, candidate.get("digest"))
 
 
 @dataclass(frozen=True)
@@ -203,7 +232,9 @@ class Attempt:
         data = self.fence()
         async with self.runtime._authorize("worker", "work:execute", features=("atomic-renew-v1",),
                                            operation="renewing work"):
-            result = await self.runtime.connection.call("/agent/me/work/renew", data, key="renew-" + secrets.token_hex(16))
+            # Repeating a renewal whose reply was lost returns the receipt WorkChord already recorded.
+            result = await self.runtime.connection.call("/agent/me/work/renew", data,
+                                                        key=f"renew-{data['run_id']}-{data['expected_task_version']}")
         refreshed = Attempt(self.runtime, result, self.context)
         require(refreshed.fence() == {**data, "expected_task_version": result["task"]["version"]},
                 "reconcile_renewal", "worker")
@@ -243,8 +274,9 @@ class Review:
             data["rework_actor_id"] = self.author
         async with self.runtime._authorize("verifier", "verification:write", features=("verification-v1",),
                                            operation="recording a verdict"):
+            # A rejection after a pass that awaits its merge is a new decision, not a repeat of the pass.
             result = await self.runtime.connection.call("/agent/me/reviews/verdict", data,
-                                                        key=f"verdict-{self.assignment}-{self.version}")
+                                                        key=f"verdict-{self.assignment}-{self.version}-{verdict}")
         require(result["task"]["id"] == self.task["id"] and result["review_assignment"]["id"] == self.assignment,
                 "reconcile_verdict", "verifier")
         return result
