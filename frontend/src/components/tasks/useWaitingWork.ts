@@ -3,6 +3,7 @@ import type { Task } from '../../types/task';
 import { agentService } from '../../services/agentService';
 import { teamService } from '../../services/teamService';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
+import { useIdentity } from '../../features/identity/identityContext';
 import { useReadOnly } from '../../features/identity/useReadOnly';
 import { refusedRead } from '../../features/agentTeamSetup/teamQueries';
 import {
@@ -35,7 +36,12 @@ export const useWaitingWork = (task: Task, assignee: { agent: boolean; profileId
     const relevant = mayWaitForAgent(task, assignee.agent);
     const { hasAdminAccess } = useAdminAccess();
     const { readOnly } = useReadOnly();
-    const readContact = relevant && hasAdminAccess;
+    const identity = useIdentity()?.identity;
+    // A read-only session changes nothing and so holds no admin view, but the server serves these
+    // reads to one that belongs to an owner or operator, and to an agent's read-only admin session.
+    const mayReadContact = hasAdminAccess || Boolean(identity?.agent_admin_session)
+        || (identity?.access === 'observe' && (identity.workspace_role === 'owner' || identity.workspace_role === 'operator'));
+    const readContact = relevant && mayReadContact;
 
     // feedback-policy: query loading,error,retry,empty - the notice shows loading and a retry; with nothing to say it is left out.
     const assignments = useQuery({
@@ -70,17 +76,21 @@ export const useWaitingWork = (task: Task, assignee: { agent: boolean; profileId
     const rosterRows = readContact && !roster.isError && roster.fetchStatus !== 'paused' ? roster.data ?? null : null;
     const reviewerProfileId = task.brief?.routing?.reviewer?.profile_id;
     const reviewerHasAgent = rosterRows?.some(actor => actor.role === 'verifier' && actor.profile_id === reviewerProfileId);
-    const step = assignments.isSuccess ? waitingStep(task, assignee.agent, execution, verification) : null;
+    // A session refused the assignments, such as an agent's read-only one, still gets the contact it may read.
+    const withoutAssignments = relevant && mayReadContact && assignments.isError && refusedRead(assignments.error);
+    let step = assignments.isSuccess ? waitingStep(task, assignee.agent, execution, verification) : null;
+    if (withoutAssignments) step = task.status === 'resolved' ? 'reviewUnread' : 'unread';
+    const toReviewer = step === 'reviewRouting' || step === 'reviewUnread';
     // A planned reviewer with no agent may be a person, whom no runtime holds up.
     const needsProfiles = Boolean(reviewerProfileId) && !reviewerHasAgent
-        && (step === 'reviewRouting' || (step === 'dispatch' && readContact && rosterRows !== null));
+        && (toReviewer || ((step === 'dispatch' || step === 'unread') && readContact && rosterRows !== null));
     // feedback-policy: query loading,error,retry,empty - until the profile kind is known a reviewer with no agent reads as unknown.
     const profiles = useQuery({ queryKey: ['teamMemberProfiles'], queryFn: teamService.getProfiles, enabled: needsProfiles });
     const reviewerKind = profiles.data?.find(profile => profile.id === reviewerProfileId)?.profile_kind;
     const held = step === 'execution' ? execution : step === 'review' ? verification : undefined;
 
     let contact: ContactReads = 'ready';
-    if (!hasAdminAccess) contact = 'restricted';
+    if (!mayReadContact) contact = 'restricted';
     else if (teams.reading || (roster.isLoading || needsProfiles && profiles.isLoading) && !teams.paused) contact = 'reading';
     // Team statuses and the roster stand in for each other, but with neither there is nothing to show.
     else if (teams.paused || roster.fetchStatus === 'paused' || (!teams.teams.length && (teams.errors.length > 0 || roster.isError))) {
@@ -96,7 +106,7 @@ export const useWaitingWork = (task: Task, assignee: { agent: boolean; profileId
         reviewerIsPerson: reviewerHasAgent ? false : reviewerKind === undefined ? undefined : reviewerKind === 'human',
     }, { teams: reads, roster: rosterRows, runtimeRefs }) : [];
     // A review that a person gives is not an agent wait. Until that is known, nothing is claimed.
-    const personReview = step === 'reviewRouting' && (contact === 'reading' || (needsProfiles && profiles.isLoading)
+    const personReview = toReviewer && (contact === 'reading' || (needsProfiles && profiles.isLoading)
         || (!reviewerHasAgent && reviewerKind === 'human') || (contact === 'ready' && roles.length === 0));
 
     const work: WaitingWork | null = step && !personReview ? {
@@ -112,8 +122,9 @@ export const useWaitingWork = (task: Task, assignee: { agent: boolean; profileId
 
     return {
         work,
-        /** The assignment read failed, so whether the task waits is not known. */
-        unreadable: relevant && assignments.isError,
+        /** The assignment read did not succeed, so whether the task waits is not known. */
+        unreadable: relevant && assignments.isError && !withoutAssignments
+            ? (refusedRead(assignments.error) ? 'refused' as const : 'failed' as const) : null,
         retryAssignments: () => { void assignments.refetch(); },
     };
 };

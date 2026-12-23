@@ -3,8 +3,12 @@ import type { Task } from '../../types/task';
 import { isEndedState, stateOf } from '../../utils/taskState';
 import { memberConnection, runtimeOfReference, type AgentRuntime, type MemberConnectionState } from './connectAgent';
 
-/** What open agent work is waiting for: to be sent, to be begun, to be reviewed, or to be given to a reviewer. */
-export type WaitingStep = 'dispatch' | 'execution' | 'review' | 'reviewRouting';
+/**
+ * What open agent work is waiting for: to be sent, to be begun, to be reviewed, or to be given to a
+ * reviewer. The `unread` steps are for a session that may not read the task's assignments, so it
+ * cannot tell whether work was sent or who reviews it.
+ */
+export type WaitingStep = 'dispatch' | 'execution' | 'review' | 'reviewRouting' | 'unread' | 'reviewUnread';
 
 /**
  * Whether one agent can take the step, as far as the reads show. `unknown` is never treated as
@@ -181,7 +185,7 @@ export const waitingRoles = (plan: WaitingPlan, sources: WaitingSources): RoleWa
     const workers = plan.assigneeProfileId ? profileCandidates(plan.assigneeProfileId, 'worker', sources) : [];
     const workerUnknown = sources.roster === null || plan.assigneeProfileId === undefined;
     const roles: RoleWait[] = [];
-    if (plan.step === 'dispatch') {
+    if (plan.step === 'dispatch' || plan.step === 'unread') {
         roles.push(roleWait('worker', workers, workerUnknown ? 'unknown' : 'missing', plan.assigneeProfileId ?? undefined));
     }
     const planned = plan.reviewerProfileId ? profileCandidates(plan.reviewerProfileId, 'verifier', sources) : null;
@@ -196,7 +200,7 @@ export const waitingRoles = (plan: WaitingPlan, sources: WaitingSources): RoleWa
         if (reviewers) roles.push(roleWait('verifier', reviewers));
     }
     // A reviewer who is a person needs no agent to route the work to.
-    if (plan.step === 'reviewRouting' && !roles.length) return [];
+    if ((plan.step === 'reviewRouting' || plan.step === 'reviewUnread') && !roles.length) return [];
     const managers = teamRole('pm', [...workers, ...roles.flatMap(role => role.candidates)], sources);
     if (managers) roles.push(roleWait('pm', managers));
     return roles;

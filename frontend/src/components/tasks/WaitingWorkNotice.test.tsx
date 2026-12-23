@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { onlineManager } from '@tanstack/react-query';
 import { changeAppLanguage } from '../../i18n/i18n';
 import { renderWithProviders, createTestQueryClient } from '../../test/renderWithProviders';
-import { confirmedLocalIdentity, memberIdentity, ownerIdentity } from '../../test/identityFixtures';
+import { confirmedLocalIdentity, localIdentity, memberIdentity, ownerIdentity } from '../../test/identityFixtures';
 import type { AgentTeamMemberStatus, AgentTeamRole } from '../../types/agent';
 import {
     ACTOR, NAMES, REVIEWER_PROFILE, WORKER_PROFILE, agentTask, assignment, defaultMembers, rosterActor, teamMember, teamStatus,
@@ -49,6 +49,14 @@ beforeEach(async () => {
         runtimeRefs: {}, profiles: [], failing: {},
     };
     api.get.mockImplementation(respond);
+});
+
+/** An owner's paired observer: it reads, holds no admin view and sends nothing. */
+const observer = () => ownerIdentity({ admin: false, access: 'observe' });
+/** An agent's read-only admin session, which the server refuses the assignment list. */
+const agentReader = () => localIdentity({
+    authenticated: true, principal: { id: 12, kind: 'agent', display_name: 'Reading Agent' }, access: 'observe',
+    agent_admin_session: { actor_id: 90, expires_at: '2999-01-01T00:00:00Z', renewable: false },
 });
 
 const notice = (task = agentTask(), profileId: number | null | undefined = WORKER_PROFILE) => (
@@ -310,9 +318,15 @@ describe('access to runtime contact', () => {
         expect(rowRoles()).toEqual([]);
     });
 
+    it('reads no team facts for an observer of a person without workspace admin access', async () => {
+        show(agentTask(), memberIdentity({ access: 'observe' }));
+        expect(await screen.findByText(/Runtime contact needs workspace owner or operator access/)).toBeInTheDocument();
+        expect(api.get.mock.calls.map(([url]) => url)).toEqual(['/agent/assignments']);
+    });
+
     it('lets a read-only owner session reconstruct the wait from the default team', async () => {
         inState('worker', 'stale');
-        show(agentTask(), ownerIdentity({ access: 'observe' }));
+        show(agentTask(), observer());
         const row = await roleRow('worker');
         await waitFor(() => expect(row).toHaveAttribute('data-role-state', 'stale'));
         // The team list is an operator's read; an observer reads the default team only.
@@ -380,10 +394,43 @@ describe('access to runtime contact', () => {
     });
 
     it('reports an assignment read that failed, with a retry', async () => {
-        server.failing = { '/agent/assignments': 403 };
+        server.failing = { '/agent/assignments': 503 };
         show();
         expect(await screen.findByRole('alert')).toHaveTextContent('Who holds this task could not be read.');
         expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+    });
+
+    it('says plainly that the session may not read who holds the task, with nothing to retry', async () => {
+        server.failing = { '/agent/assignments': 403 };
+        show(agentTask(), memberIdentity());
+        expect(await screen.findByText('This session may not read who holds this task, so why it waits is not shown.')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+        expect(api.get.mock.calls.map(([url]) => url)).toEqual(['/agent/assignments']);
+    });
+
+    it('shows a session that is refused the assignments the contact it may read, without claiming what was sent', async () => {
+        server.failing = { '/agent/assignments': 403 };
+        // The one queued entry may be this task.
+        server.members = [teamMember('pm'), teamMember('worker', { queued_assignments: 1 }), teamMember('verifier', { connection_state: 'stale' })];
+        show(agentTask({ agent_working: true }), agentReader());
+        expect(await screen.findByText('Not begun. This session may not read whether it was sent.')).toBeInTheDocument();
+        const worker = await roleRow('worker');
+        await waitFor(() => expect(worker).toHaveAttribute('data-role-state', 'busy'));
+        expect(within(worker).getByText('Connected, has assigned work')).toBeInTheDocument();
+        expect(within(worker).getByText('Next: Build Agent finishes its assigned work.')).toBeInTheDocument();
+        expect(document.body).not.toHaveTextContent('other work');
+        expect(await roleRow('verifier')).toHaveAttribute('data-role-state', 'stale');
+        expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+        for (const write of [api.post, api.put, api.patch, api.delete]) expect(write).not.toHaveBeenCalled();
+    });
+
+    it('shows such a session the reviewer contact for submitted work', async () => {
+        server.failing = { '/agent/assignments': 403 };
+        show(agentTask({ status: 'resolved' }), agentReader());
+        expect(await screen.findByText('Waiting for review. This session may not read who reviews it.')).toBeInTheDocument();
+        await roleRow('verifier');
+        expect(rowRoles()).toEqual(['verifier', 'pm']);
+        expect(screen.getByTestId('waiting-next')).toHaveTextContent('Next: someone who can read assignments checks who reviews it.');
     });
 
     it('reads in Russian', async () => {

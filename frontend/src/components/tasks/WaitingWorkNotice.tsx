@@ -17,8 +17,13 @@ const ACTIONABLE = new Set<RuntimeState>(['stale', 'unseen', 'unacknowledged', '
 /** States whose wording is this view's own; the others use the team view's connection states. */
 const OWN_WORDS = new Set<RuntimeState>(['busy', 'notReady', 'unsupported', 'missing']);
 
-const stateText = (candidate: Candidate, t: TFunction) => {
-    if (OWN_WORDS.has(candidate.state)) return t(`${P}.state.${candidate.state}`);
+const unreadStep = (step: WaitingStep) => step === 'unread' || step === 'reviewUnread';
+
+/** Without the assignments, the work an agent holds may be this task, so it is not called other work. */
+const wording = (state: RuntimeState, step: WaitingStep) => (state === 'busy' && unreadStep(step) ? 'hasWork' : state);
+
+const stateText = (candidate: Candidate, step: WaitingStep, t: TFunction) => {
+    if (OWN_WORDS.has(candidate.state)) return t(`${P}.state.${wording(candidate.state, step)}`);
     return candidate.connection ? t(`agentTeamSetup.connectionState.states.${candidate.connection}`) : t(`${P}.state.unknown`);
 };
 
@@ -28,15 +33,16 @@ const runtimeName = (runtime: AgentRuntime, t: TFunction) => (runtime === 'other
 
 /** Who moves next when every role this step needs has current contact. */
 const readyText = (step: WaitingStep, roles: RoleWait[], t: TFunction) => {
+    if (unreadStep(step)) return t(`${P}.ready.${step}`);
     const role: AgentTeamRole = step === 'execution' ? 'worker' : step === 'review' ? 'verifier' : 'pm';
     const name = roles.find(item => item.role === role)?.candidates.find(item => item.state === 'connected')?.name;
     return name ? t(`${P}.ready.${step}`, { name }) : t(`${P}.ready.${step}NoName`);
 };
 
 /** The one next action for a role that cannot do its part, from the agent nearest to being able to. */
-const RoleNext = ({ role, t }: { role: RoleWait; t: TFunction }) => {
+const RoleNext = ({ role, step, t }: { role: RoleWait; step: WaitingStep; t: TFunction }) => {
     const nearest = role.candidates.find(item => item.state === role.state);
-    const key = nearest ? role.state : role.state === 'missing' ? 'missing' : 'unknownRole';
+    const key = nearest ? wording(role.state, step) : role.state === 'missing' ? 'missing' : 'unknownRole';
     return <p>{t(`${P}.next.${key}`, { name: nearest?.name })}</p>;
 };
 
@@ -53,8 +59,12 @@ export const WaitingWorkNotice = ({ task, agentAssignee, assigneeProfileId }: {
     if (unreadable) {
         return (
             <aside aria-label={t(`${P}.title`)} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-surface-subtle p-3 text-sm">
-                <p role="alert">{t(`${P}.assignmentsFailed`)}</p>
-                <Button type="button" variant="secondary" size="sm" onClick={retryAssignments}>{t('queryFeedback.retry')}</Button>
+                {unreadable === 'refused' ? <p>{t(`${P}.assignmentsRefused`)}</p> : (
+                    <>
+                        <p role="alert">{t(`${P}.assignmentsFailed`)}</p>
+                        <Button type="button" variant="secondary" size="sm" onClick={retryAssignments}>{t('queryFeedback.retry')}</Button>
+                    </>
+                )}
             </aside>
         );
     }
@@ -102,7 +112,7 @@ export const WaitingWorkNotice = ({ task, agentAssignee, assigneeProfileId }: {
                                                 : candidate.name}
                                             <span className="text-content-secondary"> · {runtimeName(candidate.runtime, t)}{candidate.teamName ? ` · ${candidate.teamName}` : ''}</span>
                                         </p>
-                                        <p className={clsx(ACTIONABLE.has(candidate.state) && 'text-feedback-warning-foreground')}>{stateText(candidate, t)}</p>
+                                        <p className={clsx(ACTIONABLE.has(candidate.state) && 'text-feedback-warning-foreground')}>{stateText(candidate, work.step, t)}</p>
                                         <p className="text-content-secondary">
                                             {candidate.lastSeen
                                                 ? t(`${P}.lastContact`, { time: formatDateTime(candidate.lastSeen, i18n.language) })
@@ -110,7 +120,7 @@ export const WaitingWorkNotice = ({ task, agentAssignee, assigneeProfileId }: {
                                         </p>
                                     </div>
                                 ))}
-                                {role.state !== 'connected' && <RoleNext role={role} t={t} />}
+                                {role.state !== 'connected' && <RoleNext role={role} step={work.step} t={t} />}
                                 {role.candidates.length === 0 && (
                                     <p>
                                         <TeamRecordLink taskId={task.id}
