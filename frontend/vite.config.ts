@@ -28,6 +28,7 @@ export default defineConfig({
             { name: 'app-agent-team-i18n-ru', test: /\/src\/i18n\/agentTeamSetup\.ru\.ts$/, priority: 100 },
             { name: 'app-operating-teams-i18n-ru', test: /\/src\/i18n\/(operatingTeams|modelSelection)\.ru\.ts$/, priority: 100 },
             { name: 'app-plan-i18n-ru', test: /\/src\/i18n\/plan\.ru\.ts$/, priority: 100 },
+            { name: 'app-waiting-work-i18n-ru', test: /\/src\/i18n\/waitingWork\.ru\.ts$/, priority: 100 },
             { name: 'app-landing-i18n-ru', test: /\/src\/i18n\/landing\.ru\.ts$/, priority: 100 },
             { name: 'app-surfaces-i18n-ru', test: /\/src\/i18n\/surfaces\.ru\.ts$/, priority: 100 },
             { name: 'app-literals-i18n-ru', test: /\/src\/i18n\/literals\.ru\.ts$/, priority: 100 },
