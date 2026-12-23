@@ -58,8 +58,10 @@ to `backend/`. Quote each path containing spaces and pass pytest options after
 worker is a separate process with its own temporary directory, SQLite files,
 settings cache and PostgreSQL schema template, so a parallel run needs no
 extra setup, with or without `POSTGRES_ADMIN_URL`. On a shared machine keep the
-worker count at or below the free cores. CI keeps its serial file shards, and
-`tests/support/database_shards.py` refuses `-n`.
+worker count at or below the free cores. CI splits each database lane into two
+file shards and runs each shard with several workers (`SHARD_WORKERS` in
+`scripts/ci/run_disposable_checks.py`); `tests/support/database_shards.py`
+checks that the workers together ran every planned test exactly once.
 
 Run one test on both dialects with the shared fixture. Import it once in the
 test module and decorate each test; `db_session` and every fixture built on
