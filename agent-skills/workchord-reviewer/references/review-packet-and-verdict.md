@@ -71,7 +71,9 @@ Read the complete context with the review assignment ID, then record:
    order: the closed-prerequisite check runs when the command finishes.
 6. For each criterion, check the evidence yourself. Re-run or inspect the
    stated verification when authorized and safe. Record the check, environment,
-   result, and limitations.
+   revision, counts, result, and limitations. A run that tested nothing and a
+   check that did not run are gaps, as in [Challenge the
+   evidence](#challenge-the-evidence).
 7. Scope: look for silent expansion, missing deliverables, skipped tests, and
    unresolved risks or warnings.
 8. Delivery trace: check the task's GitHub links against the diff you
@@ -89,7 +91,10 @@ Shape `evidence` as one entry per criterion plus the trace check, for example
 `{"criteria": [{"id": "...", "revision": 1, "result": "pass", "note": "..."}],
 "delivery_trace": {"result": "pass", "note": "..."}, "limitations": "..."}`,
 within 100 bounded fields. `result` is `pass`, `fail`,
-or `not_checked`, and `note` says what you checked or what must change. People
+or `not_checked`, and `note` says what you checked or what must change. Add your
+own `checks` (`revision`, `environment`, `command`, `passed`, `failed`, `skipped`,
+`result`), `negative_controls` (`test`, `edit`, `command`, `failing_assertion`),
+`gaps` and `not_applicable` in the form the worker's submission uses. People
 who review in WorkChord record the same `criteria` packet, so a worker reads one
 rework format.
 
@@ -319,7 +324,69 @@ describes. Always look for:
 - caches keyed by a version that goes stale;
 - a next step that points at an action the server would refuse;
 - pagination swamped by permanent history;
-- work done before the authority check.
+- work done before the authority check;
+- a consumer outside the edited files that still expects the old message, code,
+  log line, shared-list entry or helper result.
+
+### Challenge the evidence
+
+Rebuild the submission from its evidence alone: the repository, the base and the
+head (from `delivery_trace`), each command, and each outcome. You must not need the worker's chat, folder
+or session. The worker records `checks`, `consumers`, `negative_controls`, `gaps`
+and `not_applicable`. The server does not check these fields, so you do:
+
+| The evidence shows | Treat it as |
+| --- | --- |
+| No revision, or another revision than the head you review | No result for this head |
+| No counts, or a run in which no test passed or failed | A gap, even when the command succeeded |
+| Skipped tests, or a service, database or tool that was missing | A gap for every criterion that relies on them |
+| A migration tested only on a database created from the current schema | A gap: a failure can appear only after the migration |
+| A local folder, a chat transcript or a link you cannot open | No evidence until it is shared |
+| A search for consumers inside the edited area only | Unfinished: search the whole repository, the test tree included, for the old values at the base |
+| Selected tests for a central module | A gap when the project's rules require its wider suite |
+| A check left out without a reason | A gap |
+
+Close a gap with your own run at the reviewed head where you can, and record its
+revision and counts as yours. When the criterion stays unproven, return Request
+changes and name the missing run as the minimum change. Never complete a missing
+result from the worker's words.
+
+### Repeat the new tests as CI does
+
+Run the new and changed tests from a clean export of the head, without untracked
+files or Git data (for example `git archive <head> | tar -x -C <empty-folder>`),
+and in the CI environment when the project has one you can run. Check that the
+tests load the export's code. Point the home and configuration variables at a
+temporary folder that holds a recognizable saved configuration, and compare the
+files before and after the run. A test that uses or changes that configuration, writes into the
+source tree, or gives another result alone or in another order is a finding. For
+a migration, also run the tests on a database migrated from the previous revision
+with rows in it.
+
+### Prove that the new tests can fail
+
+1. Read the worker's `negative_controls` and repeat one: the edit, the command
+   and the failing assertion must match.
+2. Make at least one different change in a temporary copy: when the worker
+   removed the whole rule, reverse one condition, drop one entry or skip one side
+   effect. A test that still passes does not prove that part of the criterion.
+3. Where it applies, put the new and changed test files on an export of the base
+   of the range and run them there. A test of changed behavior must fail at its
+   own assertion. An import error or a failed setup proves nothing.
+4. Record each edit, command and failing assertion, and delete the copies.
+
+### When a check does not apply
+
+| Check | Does not apply when |
+| --- | --- |
+| Search for consumers | Nothing that other code, tests, clients or people rely on changed. |
+| Clean export, isolation and order | The change adds or changes no test and uses none as evidence. |
+| Proof that a test can fail | The change alters no behavior and adds or changes no test, such as a change to text only. |
+| New tests at the base | The proof above does not apply, the test guards behavior that the base already had, or the base lacks what the test loads. |
+
+Text that a program or a test reads, such as a message, a translation, a
+template or a setting, is behavior and not text only. Give each check that does
+not apply, with its reason, under `not_applicable`.
 
 ## Check Interface Changes
 

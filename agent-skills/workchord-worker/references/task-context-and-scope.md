@@ -227,12 +227,126 @@ the current work. Those are PM decisions.
   and each language you checked. A reviewer can repeat these steps; that
   record is the evidence. Never claim a screenshot you could not save.
 
+## Check What The Change Reaches
+
+A change to shared behavior can break code and tests far from the files you
+edited. A refusal with a new code or message is the usual case.
+
+1. **List what changed.** Write down the old and new value of each message,
+   code, status, log line, field, setting and shared-list entry, and each helper
+   whose result, error or side effect changed. Take the old values from the base
+   commit.
+2. **Search the whole repository, the test tree included,** for the old values
+   and for the names that hold them. Search a distinctive part of a message as
+   well as all of it, because messages are often built from parts. Follow the
+   callers of a changed helper until its result is no longer passed on.
+3. **Look for expectations that do not repeat the value:** a test that counts,
+   lists or orders every entry of a shared list, a saved snapshot, a generated
+   contract, a check that something is absent, a translation, a log filter, or a
+   client that maps the code.
+4. **Decide for each consumer.** Update it when it is in scope, say why it can
+   stay, or report it as a discovery.
+5. **Run the tests of every consumer** and the project-wide checks that apply,
+   such as the type check, the lint and the contract checks. For a central
+   module, one that many parts of the project use, run the wider suite that the
+   project's own rules require, not your own selection. When the project has no
+   such rule, run the whole suite. A wider suite that you could not run is a gap.
+
+Record the values you searched for and each consumer with its decision. "No
+consumer found" is a result only together with the values you searched for.
+
+**Worked example.** Accepting an expired invitation was refused with the code
+`invalid` and is now refused with `expired`. The edit is in the invitation
+module, and its own tests pass. The search for `invalid` and for the name of the
+refusal finds four consumers outside that module: a command-line client that
+maps the code to its exit status, a contract test that compares the list of all
+refusal codes, a translation table with one entry per code, and a log filter
+that counts the old code. The first three are updated in the same change and
+their tests run. The log filter belongs to another team, so it is reported as a
+discovery. The refusal list is a central module, so the project's wider suite
+runs too.
+
+## Run Tests As CI Does
+
+A test can pass in your working copy only because of a file you never committed,
+Git data, your own settings or a test that ran before it. Before you submit, run
+the new and changed tests, and every other test you use as evidence, like this:
+
+1. **From a clean export of the commit.** Commit, then export the head into a
+   new empty folder outside the repository, for example
+   `git archive <head> | tar -x -C <empty-folder>`. The export has no untracked,
+   ignored or uncommitted file and no Git data. Install the dependencies there in
+   the documented way, and check that the tests load the export's code and not an
+   installed link to your working copy.
+2. **In the CI environment, when the project has one you can run,** such as a
+   container image or a documented command. Otherwise a completed CI run for that
+   exact head is the evidence, and until it exists the check is a gap.
+3. **Away from the user's settings.** Each test creates its own temporary home
+   and configuration folders. It never reads or writes the user's, and it does
+   not depend on variables you set by hand. To check this, point the home and
+   configuration variables of the run at a temporary folder that holds a
+   recognizable saved configuration, and remove the user's own settings
+   variables. The tests must pass without using that configuration and must leave
+   the folder unchanged.
+4. **Without changing the source tree.** List the files with their checksums
+   before and after the run and compare the lists. A file that a test added,
+   changed or deleted is a defect in the test. Turn off the runner's own caches,
+   or name them.
+5. **In more than one order.** Run each new test file alone and together with
+   its suite, and in another order when the runner supports it. A result that
+   depends on the order is a defect.
+6. **On a migrated database, when the change has a migration or the tests read a
+   migrated schema.** Migrate a database that holds rows from the previous
+   revision, then run the tests on it. A database created from the current schema
+   does not show a failure that appears only after the migration.
+
+A test that needs Git data creates its own repository in a temporary folder.
+When a test fails in the export, commit the missing file or correct the test.
+Never repair the export.
+
+## Prove That A New Test Can Fail
+
+A passing test shows nothing until it has failed for the right reason. Do this
+for each new or changed test that a criterion relies on. When a behavior change
+has no new test, do it with the existing test that covers the behavior, or name
+the gap.
+
+1. Make a temporary copy of the head. Remove or reverse the behavior there and
+   leave the test as it is. Never do this in the worktree you submit from.
+2. Run the same command. The test must fail at the assertion that describes the
+   missing behavior. An import error, a failed setup, a timeout or the failure of
+   another test proves nothing.
+3. When the test still passes, it does not detect the behavior. Correct the test,
+   commit it and start again.
+4. Record the edit, the command and the failing assertion, and delete the copy.
+
+**Example.** The rule is that an expired invitation is refused and creates no
+member. In a temporary copy the expiry check is removed. A test that expects the
+code `expired` and an unchanged member list fails with "expected expired, got
+accepted", so it detects the missing rule. A test that checks only that the reply
+has a code still passes, so it proves nothing about expiry and needs a stronger
+assertion.
+
+### When A Check Does Not Apply
+
+| Check | Does not apply when |
+| --- | --- |
+| Search for consumers | Nothing that other code, tests, clients or people rely on changed. |
+| Clean export, isolation and order | The change adds or changes no test and uses none as evidence. |
+| Proof that a test can fail | The change alters no behavior and adds or changes no test, such as a change to text only. |
+
+Text that a program or a test reads, such as a message, a translation, a
+template or a setting, is behavior and not text only. Give each check that does
+not apply, with its reason, under `not_applicable`. A check that applies and did
+not run is a gap instead.
+
 ## Prepare Final Evidence
 
 Before success, map every acceptance criterion to:
 
 - the resulting artifact or observable behavior;
-- the exact verification command/check and result;
+- the exact verification command/check, the revision it ran on and its result,
+  with counts for tests, as in [Record Each Check](#record-each-check);
 - any remaining limitation or risk;
 - durable commit, pull request, report, or log link where relevant, and a
   screenshot when your runtime can save one.
@@ -248,3 +362,51 @@ one entry per current criterion with `criterion_id`, `criterion_revision`,
 assignment/run/claim-generation tuple. Submit records implementation evidence;
 independent review records acceptance. A stale criterion revision or changed
 scope requires recovery and a fresh assignment, not relabeling old evidence.
+
+### Record Each Check
+
+WorkChord stores the submit `evidence` as you send it, shows it to the reviewer
+in the task timeline, and checks its size but not its content. It does not
+notice a missing count or a run that tested nothing. Use these fields beside
+`delivery_trace`, which also names the repository, the base and the head as full
+SHAs. A reader with only the repository and this evidence must be able to repeat
+your work:
+
+```json
+{
+  "checks": [
+    {"id": "expiry", "revision": "<full SHA tested>",
+     "environment": "clean export; <runtime and version>; <database and version, new or migrated>",
+     "command": "<folder to start in, variable names and the full command>",
+     "passed": 12, "failed": 0, "skipped": 0, "result": "passed"},
+    {"id": "expiry-by-name", "revision": "<full SHA tested>",
+     "environment": "clean export; <runtime and version>",
+     "command": "<full command with a name filter>",
+     "passed": 0, "failed": 0, "skipped": 0, "result": "gap"}
+  ],
+  "consumers": {"searched": ["invalid"], "found": ["<path>: updated", "<path>: reported as a discovery"]},
+  "negative_controls": [
+    {"test": "<path and test name>", "edit": "removed the expiry check",
+     "command": "<full command>", "failing_assertion": "expected expired, got accepted"}
+  ],
+  "gaps": ["expiry-by-name: the filter matched no test", "Migrated database not tested: no database server available"],
+  "not_applicable": [{"check": "<name>", "reason": "<why>"}]
+}
+```
+
+- **Count every run.** Copy passed, failed and skipped from the runner's own
+  summary, and count an error as failed. `result` is `passed`, `failed` or `gap`.
+  A run in which no test passed or failed is a gap, even when the command
+  succeeded.
+- **Name what did not run.** Put a missing service, database, tool or permission,
+  and every skipped test that a criterion relies on, under `gaps` with what stays
+  unproven. Never leave it out and never call it passed.
+- **Tie each result to its revision.** Repeat the check at the final head. When a
+  result belongs to an earlier commit, say so.
+- **Keep it portable.** Another person on another client must be able to use it.
+  Never rely on a chat transcript, a private folder, a local log or a provider's
+  session token. Link only what the reader can open, and otherwise quote the
+  deciding output lines. When the commits are not pushed yet, say who shares them.
+
+Name the matching check `id` in each criterion's `evidence` text. Under a
+supervising coordinator, put the same fields in your report.

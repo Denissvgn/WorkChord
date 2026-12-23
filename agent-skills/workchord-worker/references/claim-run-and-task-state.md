@@ -215,6 +215,13 @@ Send the acknowledgement with your own key. A repeat returns the same receipt. T
 
 Before you submit:
 
+- search the whole repository for what relied on the old behavior, as in
+  [Check What The Change Reaches](task-context-and-scope.md#check-what-the-change-reaches);
+- run the new and changed tests from a clean export of the commit, isolated
+  from the user's settings, as in
+  [Run Tests As CI Does](task-context-and-scope.md#run-tests-as-ci-does);
+- show that each new test fails without the behavior, as in
+  [Prove That A New Test Can Fail](task-context-and-scope.md#prove-that-a-new-test-can-fail);
 - test against the server's real response shapes, not mocks of data the server
   never sends;
 - run the project's real type check, the full lint, and, when the project
@@ -234,7 +241,9 @@ Re-fetch context, then supply atomic submit with:
 
 - assignment, task, current version, claim/fence, and run IDs;
 - deterministic submit idempotency key;
-- criterion-by-criterion evidence and concise summary;
+- criterion-by-criterion evidence and concise summary, with the revision and
+  counts of every check and the gaps, as in
+  [Record Each Check](task-context-and-scope.md#record-each-check);
 - the branch, commit, and pull-request links described in
   [Record Where The Code Went](#record-where-the-code-went), with
   `delivery_trace` in the evidence;

@@ -111,6 +111,10 @@ independent verification when assessing historical evidence.
 4. Build the review packet described in
    [review-packet-and-verdict.md](references/review-packet-and-verdict.md):
    one result for every acceptance criterion, with evidence you checked.
+   Challenge evidence without a revision or counts, a run that tested nothing
+   and a check that did not run. Repeat the new tests from a clean export, and
+   show with a change of your own that they can fail, as in
+   [Probe Beyond The Diff](references/review-packet-and-verdict.md#probe-beyond-the-diff).
 5. Stop and report to the PM, without a verdict, when the task is not
    Implemented (`resolved`), a run is still active, the review assignment is
    stale, or you did any part of this work yourself. Being bound to the same
