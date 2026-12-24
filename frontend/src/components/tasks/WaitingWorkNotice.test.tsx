@@ -450,6 +450,7 @@ describe('an assignment read kept from an earlier view', () => {
     const submitted = agentTask({ status: 'resolved' });
     const keeping = () => {
         const client = createTestQueryClient();
+        client.setQueryDefaults(['agent-assignments'], { staleTime: 15_000 });
         client.setQueryData(['agent-assignments', 'person', submitted.id], [assignment('verification')], { updatedAt: Date.now() - 1_000 });
         return client;
     };

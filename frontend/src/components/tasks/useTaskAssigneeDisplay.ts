@@ -32,8 +32,8 @@ export const useTaskAssigneeDisplay = (task: Task | GanttTask, iterationId: numb
     const [arrived, setArrived] = useState(() => ({ task, readAt: detail.dataUpdatedAt }));
     if (followDispatch && arrived.task !== task) setArrived({ task, readAt: detail.dataUpdatedAt });
     const version = (task as Partial<Task>).version ?? 0;
-    // Only a read this task still asks for, and never one of an older version.
-    const separate = needsDetail && detail.data?.id === task.id && detail.data.version >= version ? detail.data : undefined;
+    // Never a read of an older version than the row.
+    const separate = detail.data?.id === task.id && detail.data.version >= version ? detail.data : undefined;
     const fresh = followDispatch && separate && detail.isSuccess && separate.assignee?.id === task.assignee?.id
         && (separate.version > version || detail.dataUpdatedAt > arrived.readAt) ? separate : null;
     const evidence = (task as Partial<Task>).delivery_evidence ?? listed?.row?.delivery_evidence;

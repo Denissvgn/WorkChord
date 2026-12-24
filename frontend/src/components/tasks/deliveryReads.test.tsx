@@ -55,6 +55,8 @@ const panel = (current: Task) => <TaskReadView task={current} draftKey={null} on
 /** A client that already holds `data` under `queryKey`, read `age` milliseconds ago by an earlier view. */
 const holding = (queryKey: unknown[], data: unknown, age = 1_000) => {
     const client = createTestQueryClient();
+    // As in the app, a task read stays fresh for a while, so only a view that asks reads it again.
+    client.setQueryDefaults(['tasks'], { staleTime: 15_000 });
     client.setQueryData(queryKey, data, { updatedAt: Date.now() - age });
     return client;
 };
@@ -125,6 +127,16 @@ describe('a list kept from an earlier view', () => {
         renderWithProviders(gantt([kept]), { queryClient: client });
         await waitFor(() => expect(client.getQueryState(['tasks', 2])?.status).toBe('error'));
         expect(lines()).toEqual(['Implemented']);
+    });
+
+    it('leaves out a list row that disagrees with a Gantt row about the hold', async () => {
+        // The Gantt was read after the pass was withdrawn, the list before.
+        tasksApi.getByIteration.mockResolvedValue([submitted(deliveryEvidence('approved'), { accepted_awaiting_merge: true })]);
+        const client = createTestQueryClient();
+        renderWithProviders(gantt([task({ accepted_awaiting_merge: false })]), { queryClient: client });
+        await waitFor(() => expect(client.getQueryState(['tasks', 2])?.status).toBe('success'));
+        expect(lines()).toEqual(['Implemented']);
+        expect(marked()).toEqual([]);
     });
 
     it('names no Reviewer on a pipeline card while it is read again', async () => {

@@ -342,6 +342,7 @@ describe('My Work rows', () => {
             fullTask(2, 1, { status: 'active', claimed_by: { id: 4, name: 'runtime', display_name: 'Runtime connection' } }),
         ];
         const client = createTestQueryClient();
+        client.setQueryDefaults(['tasks'], { staleTime: 15_000 });
         client.setQueryData(['tasks', 1], kept, { updatedAt: Date.now() - 1_000 });
         arrange(kept, { more: path => path === '/iterations/1/tasks'
             ? outcome === 'slow' ? new Promise(() => undefined) : Promise.reject(new Error('Read failed')) : undefined });
