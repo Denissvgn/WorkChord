@@ -158,8 +158,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_agent_team_starting_points | service.starting_points | 931 | `service.starting_points(actor, server_url=external_server_url(...), topology_key=topology_key)` |
-| get_agent_team_starting_points | external_server_url | 931 | `external_server_url(request)` |
+| get_agent_team_starting_points | service.starting_points | 936 | `service.starting_points(actor, server_url=external_server_url(...), topology_key=topology_key)` |
+| get_agent_team_starting_points | external_server_url | 936 | `external_server_url(request)` |
 | external_server_url | configured_public_origin | 35 | `configured_public_origin(data not statically known)` |
 | configured_public_origin | (…).strip | 13 | `(get_settings().public_base_url or '').strip(data not statically known)` |
 | configured_public_origin | get_settings | 13 | `get_settings(data not statically known)` |
@@ -167,8 +167,8 @@ flowchart LR
 | configured_public_origin | urlsplit | 17 | `urlsplit(raw)` |
 | external_server_url | str(…).rstrip | 35 | `str(request.base_url).rstrip('/')` |
 | external_server_url | str (backend/app/utils/public_…gin.py:external_server_url) | 35 | `str(request.base_url)` |
-| get_agent_team_starting_points | _handle_agent_error | 933 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 644 | `isinstance(exc, AgentPermissionError)` |
+| get_agent_team_starting_points | _handle_agent_error | 938 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 649 | `isinstance(exc, AgentPermissionError)` |
 
 ### Boundary effects
 
@@ -178,11 +178,11 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_agent_team_starting_points` | `service.starting_points` | 931 |
+| unresolved_call | `get_agent_team_starting_points` | `service.starting_points` | 936 |
 | unresolved_call | `configured_public_origin` | `(get_settings().public_base_url or '').strip` | 13 |
 | external_call | `configured_public_origin` | `urlsplit` | 17 |
 | unresolved_call | `external_server_url` | `str(request.base_url).rstrip` | 35 |
-| external_call | `_handle_agent_error` | `isinstance` | 644 |
+| external_call | `_handle_agent_error` | `isinstance` | 649 |
 | step_limit | `get_agent_team_starting_points` | `first 12 steps` | 0 |
 
 ## Behavior

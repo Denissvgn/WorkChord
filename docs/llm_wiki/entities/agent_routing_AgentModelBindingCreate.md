@@ -31,12 +31,14 @@ flowchart LR
     n4["AgentModelCatalogService.create_binding (backend/app/services/agent_model_catalog_service.py)"]
     n5["backend/tests/test_agent_routing_contract.py"]
     n6["test_catalog_and_binding_schemas_are_secret_free_and_deterministic (backend/tests/test_agent_routing_data.py)"]
+    n7["test_commands_on_one_session_never_share_a_reason_or_correlation (backend/tests/test_model_command_audit.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
     n5 --> n0
     n6 --> n0
+    n7 --> n0
     click n0 "../modules/agent_routing.md"
     click n1 "../modules/agent_routing.md"
     click n2 "../modules/mcp_agent_tools.md"
@@ -44,6 +46,7 @@ flowchart LR
     click n4 "../modules/agent_model_catalog_service.md"
     click n5 "../modules/test_agent_routing_contract.md"
     click n6 "../modules/test_agent_routing_data.md"
+    click n7 "../modules/test_model_command_audit.md"
 ```
 
 ### Summary
@@ -67,3 +70,4 @@ flowchart LR
 | `AgentModelCatalogService.create_binding` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `test_agent_routing_contract` | import | [test_agent_routing_contract](../modules/test_agent_routing_contract.md) | — |
 | `test_catalog_and_binding_schemas_are_secret_free_and_deterministic` | call | [test_agent_routing_data](../modules/test_agent_routing_data.md) | 2 |
+| `test_commands_on_one_session_never_share_a_reason_or_correlation` | call | [test_model_command_audit](../modules/test_model_command_audit.md) | 1 |

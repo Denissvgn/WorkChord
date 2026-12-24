@@ -11,6 +11,7 @@ Read-only HTTP delivery for immutable agent role-skill artifacts.
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
+| `app.authority` | `refuse_person_without_agent_key` |
 | `app.config` | `get_settings` |
 | `app.database` | `get_db` |
 | `app.schemas.agent_skill_bundle` | `SkillBundleCatalogResponse`, `SkillBundleDiscoveryResponse`, `SkillBundleManifestResponse` |
@@ -26,49 +27,64 @@ Read-only HTTP delivery for immutable agent role-skill artifacts.
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/config.py"]
-    n1["backend/app/database.py"]
-    n2["backend/app/main.py"]
-    n3["backend/app/routers/__init__.py"]
-    n4["backend/app/routers/agent.py"]
-    n5["backend/app/routers/agent_skill_bundles.py"]
-    n6["backend/app/schemas/agent_skill_bundle.py"]
-    n7["backend/app/services/agent_service.py"]
-    n8["backend/app/services/agent_skill_bundle_service.py"]
-    n9["backend/app/services/identity_service.py"]
-    n1 --> n0
-    n2 --> n0
+    n0["backend/app/authority.py"]
+    n1["backend/app/config.py"]
+    n2["backend/app/database.py"]
+    n3["backend/app/main.py"]
+    n4["backend/app/routers/__init__.py"]
+    n5["backend/app/routers/agent.py"]
+    n6["backend/app/routers/agent_skill_bundles.py"]
+    n7["backend/app/schemas/agent_skill_bundle.py"]
+    n8["backend/app/services/agent_service.py"]
+    n9["backend/app/services/agent_skill_bundle_service.py"]
+    n10["backend/app/services/identity_service.py"]
+    n11["backend/tests/test_agent_route_permission_matrix.py"]
+    n0 --> n1
+    n0 --> n2
     n2 --> n1
-    n2 --> n4
-    n2 --> n5
-    n3 --> n4
+    n3 --> n0
+    n3 --> n1
+    n3 --> n2
     n3 --> n5
-    n4 --> n0
-    n4 --> n1
+    n3 --> n6
     n4 --> n5
     n4 --> n6
-    n4 --> n7
-    n4 --> n8
     n5 --> n0
     n5 --> n1
+    n5 --> n2
     n5 --> n6
     n5 --> n7
     n5 --> n8
     n5 --> n9
-    n7 --> n0
+    n6 --> n0
+    n6 --> n1
+    n6 --> n2
+    n6 --> n7
+    n6 --> n8
+    n6 --> n9
+    n6 --> n10
     n8 --> n0
-    n8 --> n6
-    n9 --> n0
-    click n0 "../modules/config.md"
-    click n1 "../modules/app_database.md"
-    click n2 "../modules/app_main.md"
-    click n3 "../modules/routers___init__.md"
-    click n4 "../modules/routers_agent.md"
-    click n5 "../modules/agent_skill_bundles.md"
-    click n6 "../modules/agent_skill_bundle.md"
-    click n7 "../modules/agent_service.md"
-    click n8 "../modules/agent_skill_bundle_service.md"
-    click n9 "../modules/identity_service.md"
+    n8 --> n1
+    n9 --> n1
+    n9 --> n7
+    n10 --> n0
+    n10 --> n1
+    n11 --> n1
+    n11 --> n6
+    n11 --> n8
+    n11 --> n10
+    click n0 "../modules/app_authority.md"
+    click n1 "../modules/config.md"
+    click n2 "../modules/app_database.md"
+    click n3 "../modules/app_main.md"
+    click n4 "../modules/routers___init__.md"
+    click n5 "../modules/routers_agent.md"
+    click n6 "../modules/agent_skill_bundles.md"
+    click n7 "../modules/agent_skill_bundle.md"
+    click n8 "../modules/agent_service.md"
+    click n9 "../modules/agent_skill_bundle_service.md"
+    click n10 "../modules/identity_service.md"
+    click n11 "../modules/test_agent_route_permission_matrix.md"
 ```
 
 ### Internal neighbors
@@ -78,6 +94,8 @@ flowchart LR
 | Inbound | [app_main](../modules/app_main.md) |
 | Inbound | [routers___init__](../modules/routers___init__.md) |
 | Inbound | [routers_agent](../modules/routers_agent.md) |
+| Inbound | [test_agent_route_permission_matrix](../modules/test_agent_route_permission_matrix.md) |
+| Outbound | [app_authority](../modules/app_authority.md) |
 | Outbound | [config](../modules/config.md) |
 | Outbound | [app_database](../modules/app_database.md) |
 | Outbound | [agent_skill_bundle](../modules/agent_skill_bundle.md) |

@@ -76,7 +76,7 @@ flowchart LR
 | [TaskAgentReadiness](../entities/schemas_task_TaskAgentReadiness.md) | Pydantic model | 200 | `BaseModel` | Computed advisory readiness for agent execution. |
 | [PrerequisiteAcceptanceFlag](../entities/schemas_task_PrerequisiteAcceptanceFlag.md) | Pydantic model | 217 | `BaseModel` | A prerequisite this work started on while it was accepted, awaiting merge, whose acceptance later changed. |
 | [RetainedWork](../entities/RetainedWork.md) | Pydantic model | 229 | `BaseModel` | A released attempt with output awaiting a new, authorized delivery. |
-| [TaskResponse](../entities/TaskResponse.md) | Class | 250 | `TaskMetricSignals` | Schema for task response. |
+| [TaskResponse](../entities/TaskResponse.md) | Pydantic model | 250 | `TaskMetricSignals` | Schema for task response. |
 | [TaskMerge](../entities/TaskMerge.md) | Pydantic model | 361 | `BaseModel` | Request schema for merging tasks under a new parent. |
 | [TaskUnmerge](../entities/TaskUnmerge.md) | Pydantic model | 370 | `BaseModel` | Request schema for unmerging a parent task. |
 | [TaskBulkAction](../entities/schemas_task_TaskBulkAction.md) | Type alias | 377 | `Literal['set_assignee', 'clear_assignee', 'auto_assign', 'set_project', 'clear_project', 'set_milestone', 'clear_milestone', 'set_priority', 'add_labels', 'remove_labels', 'set_flags', 'change_status', 'delete']` | — |

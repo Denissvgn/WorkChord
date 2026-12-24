@@ -120,4 +120,4 @@ flowchart LR
 | `update_agent_model_catalog_entry` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `create_agent_model_binding` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
 
-> References: showing 12 of 32 logical references; 20 omitted by the 12-row generated summary limit.
+> References: showing 12 of 34 logical references; 22 omitted by the 12-row generated summary limit.

@@ -1,6 +1,6 @@
 # DeliveryMergePending
 
-**Location:** `backend/app/services/delivery_merge_gate.py:56`
+**Location:** `backend/app/services/delivery_merge_gate.py:62`
 **Kind:** Class
 **Bases:** `PlanningConflict`
 **Module:** [delivery_merge_gate](../modules/delivery_merge_gate.md)

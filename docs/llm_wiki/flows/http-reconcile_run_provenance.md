@@ -217,14 +217,14 @@ flowchart LR
 |---|---|---:|---|
 | reconcile_run_provenance | reconcile_execution_request | 160 | `reconcile_execution_request(db, actor, run_id, apply=apply, expected_evidence_digest=expected_evidence_digest, archived_acknowledgement=archived_acknowledgement, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
 | reconcile_execution_request | require_operator | 479 | `require_operator(db)` |
-| require_operator | require_workspace_admin_authority | 152 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
+| require_operator | require_workspace_admin_authority | 165 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
 | require_workspace_admin_authority | is_workspace_admin | 125 | `is_workspace_admin(authority, write=write)` |
 | require_workspace_admin_authority | local_integrity_refusal | 129 | `local_integrity_refusal(authority)` |
 | local_integrity_refusal | request_integrity_refusal | 294 | `request_integrity_refusal(reason, origin, own_origin=True)` |
 | request_integrity_refusal | AuthorityError | 281 | `AuthorityError('request_integrity_required', ..., extra={...})` |
 | request_integrity_refusal | AuthorityError | 286 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
 | require_workspace_admin_authority | AuthorityError | 130 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
-| require_operator | db.info.get (backend/app/authority.py:require_operator) | 152 | `db.info.get('authority')` |
+| require_operator | db.info.get (backend/app/authority.py:require_operator) | 165 | `db.info.get('authority')` |
 | reconcile_execution_request | acts_as_authenticated_operator | 482 | `acts_as_authenticated_operator(actor, authority)` |
 
 ### Boundary effects
@@ -235,7 +235,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `require_operator` | `db.info.get` | 152 |
+| unresolved_call | `require_operator` | `db.info.get` | 165 |
 | step_limit | `reconcile_run_provenance` | `first 12 steps` | 0 |
 | truncated_flow | `reconcile_run_provenance` | `depth limit` | 0 |
 

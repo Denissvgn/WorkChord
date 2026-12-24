@@ -12,8 +12,9 @@
 2. `delivery_merge_gate.target_branches_by_project`
 3. `github_links.pull_request_key`
 4. `external_link_service.current_link_observation`
-5. `github_status_service.parse_github_time`
-6. `schemas_delivery_evidence.DeliveryChecks`
+5. `github_links.full_commit_sha`
+6. `github_status_service.parse_github_time`
+7. `schemas_delivery_evidence.DeliveryChecks`
 
 ## Touches
 

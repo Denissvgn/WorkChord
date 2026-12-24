@@ -1,6 +1,6 @@
 # ModelTaskPage
 
-**Location:** `frontend/src/types/task.ts:624`
+**Location:** `frontend/src/types/task.ts:626`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

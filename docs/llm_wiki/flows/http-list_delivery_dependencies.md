@@ -60,9 +60,9 @@ sequenceDiagram
     participant p23 as candidate_version
     participant p24 as current_window
     participant p25 as current_submission
-    participant p26 as qualifying_acceptance
-    participant p27 as pull_request_key
-    participant p28 as NotFoundError
+    participant p26 as _approved_delivery
+    participant p27 as qualifying_acceptance
+    participant p28 as pull_request_key
     participant p29 as HTTPException
     participant p30 as self.db.scalar (backend/app/services/deli…endencyService.projection)
     p0->>p1: DeliveryDependencyService.projection
@@ -90,16 +90,16 @@ sequenceDiagram
     p15->>p23: candidate_version
     p23->>p24: current_window
     p19->>p25: current_submission
-    p21->>p26: qualifying_acceptance
-    p20->>p27: pull_request_key
-    p1->>p28: NotFoundError
+    p19->>p26: _approved_delivery
+    p21->>p27: qualifying_acceptance
+    p20->>p28: pull_request_key
     p2-->>p29: HTTPException(409, detail=exc.detail(...))
     p1-->>p30: self.db.scalar (backend/app/services/deli…endencyService.projection)(...)
 ```
 
-> Call sequence diagram shows 30 of 355 interactions; 325 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 363 interactions; 333 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 84 (83 omitted); unresolved 1 of 192 (191 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 85 (84 omitted); unresolved 1 of 193 (192 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -109,11 +109,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 9 |
 | `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 16 | - | unresolved | 23 |
 | `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 16 | - | external | 6 |
+| `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 16 | [backend/app/utils/not_found.py](../modules/not_found.md) | internal | 1 |
 | `backend/app/authority.py:require_project` | 21 | - | unresolved | 3 |
 | `backend/app/config.py:get_settings` | 23 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/authority.py:require_project` | 21 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
-| `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 16 | [backend/app/models/delivery_dependency.py](../modules/models_delivery_dependency.md) | internal | 1 |
-> Omission summary shows 8 of 79 groups; 71 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 83 groups; 75 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -126,9 +126,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 80; effect analysis evaluated: 64, partial: 1, unavailable: 15. Counts include steps omitted from the displayed trace.
+Source steps: 86; effect analysis evaluated: 69, partial: 1, unavailable: 16. Counts include steps omitted from the displayed trace.
 
-Collector observations for 65 source steps with known totals: observed: 348, emitted: 342, omitted: 6. Unavailable totals are excluded.
+Collector observations for 70 source steps with known totals: observed: 365, emitted: 359, omitted: 6. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

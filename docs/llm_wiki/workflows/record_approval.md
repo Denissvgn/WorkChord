@@ -5,10 +5,12 @@
 
 > Keep a verified pass of the exact candidate without closing the task.
 
+Refused as ``delivery_unidentified`` when the submission names no single commit to wait for.
+
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `delivery_merge_gate.current_submission`
+1. `delivery_merge_gate.identified_submission`
 2. `github_links.parse_github_url`
 3. `task_merge_approval.TaskMergeApproval`
 4. `identity_service.acting_principal_id`

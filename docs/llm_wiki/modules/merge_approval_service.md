@@ -22,7 +22,9 @@ of the exact submitted candidate: *accepted, awaiting merge*.
 Either closure records one accepted review on the exact delivery. A receipt is
 stale once the task's sealed context (brief, evidence, artifact revision,
 status, ...) or its latest submission changed after the approval: provider
-observations of the pull request change neither. A stale receipt never closes
+observations of the pull request change neither. It is stale as well when the
+approval or the submission names no single pull request and full commit: such a
+delivery can never be confirmed as merged. A stale receipt never closes
 anything.
 
 ## Imports
@@ -36,15 +38,16 @@ anything.
 | `app.models.identity` | `LOCAL_PROFILE_ISSUER`, `IdentitySubject`, `Principal` |
 | `app.models.task` | `Task` |
 | `app.models.task_merge_approval` | `TaskMergeApproval` |
+| `app.refusal_next_steps` | `next_step_for` |
 | `app.schemas.merge_approval` | `AgentMergeApprovalReceipt` |
 | `app.services.accepted_prerequisites` | `PrerequisitesNotClosed` |
-| `app.services.delivery_merge_gate` | `current_submission`, `merge_hold` |
+| `app.services.delivery_merge_gate` | `DELIVERY_UNIDENTIFIED`, `current_submission`, `identified_submission`, `merge_hold` |
 | `app.services.execution_planning_window` | `task_context` |
 | `app.services.identity_service` | `acting_principal_id`, `acting_principal_id`, `acting_principal_id`, `IdentityService` |
 | `app.services.review_provenance` | `digest` |
 | `app.services.task_brief_service` | `TaskBriefService` |
 | `app.services.task_service` | `TaskService`, `TaskService` |
-| `app.utils.github_links` | `parse_github_url`, `pull_request_key` |
+| `app.utils.github_links` | `full_commit_sha`, `parse_github_url`, `pull_request_key` |
 | `app.utils.time` | `utc_now` |
 | `copy` | `copy` |
 | `dataclasses` | `dataclasses`, `replace` |
@@ -71,7 +74,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (11) |
-| Outbound | `backend` (16) |
+| Outbound | `backend` (17) |
 
 ### External packages
 
@@ -79,19 +82,23 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 26 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [_CloseRefused](../entities/CloseRefused.md) | 268 | `Exception` | — |
+| [MergeApprovalStale](../entities/MergeApprovalStale.md) | 243 | `PlanningConflict` | A close refused because the approval no longer describes the work, with the next step when resubmitting is due. |
+| [_CloseRefused](../entities/CloseRefused.md) | 312 | `Exception` | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `stale_reasons` | *(async)* `(db, task, approval: TaskMergeApproval, *, submission = None) -> list[str]` | — | Why this approval can no longer close the task; empty while it still describes the current work. |
+| `_approved_delivery` | `(approval: TaskMergeApproval) -> tuple[Optional[str], Optional[str]]` | — | — |
+| `_identified` | `(approval: TaskMergeApproval) -> bool` | — | Whether the approval names the pull request and the full commit it approved. |
+| `_stale_next_step` | `(task_id: int, reasons: list[str]) -> Optional[dict[str, Any]]` | — | — |
 | `receipt` | *(async)* `(db, task, approval: TaskMergeApproval) -> AgentMergeApprovalReceipt` | — | — |
 | `latest_for_assignment` | *(async)* `(db, assignment_id: int, actor_id: int) -> Optional[TaskMergeApproval]` | — | — |
 | `latest_for_task` | *(async)* `(db, task_id: int) -> Optional[TaskMergeApproval]` | — | — |

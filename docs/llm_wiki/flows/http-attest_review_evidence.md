@@ -140,7 +140,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 252; effect analysis evaluated: 198, partial: 6, unavailable: 48. Counts include steps omitted from the displayed trace.
 
-Collector observations for 204 source steps with known totals: observed: 1118, emitted: 1085, omitted: 33. Unavailable totals are excluded.
+Collector observations for 204 source steps with known totals: observed: 1119, emitted: 1086, omitted: 33. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -226,14 +226,14 @@ flowchart LR
 |---|---|---:|---|
 | attest_review_evidence | record_review_evidence | 136 | `record_review_evidence(db, actor, task_id, data, idempotency_key=command.idempotency_key, rationale=command.rationale, correlation_id=command.correlation_id)` |
 | record_review_evidence | require_operator | 325 | `require_operator(db)` |
-| require_operator | require_workspace_admin_authority | 152 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
+| require_operator | require_workspace_admin_authority | 165 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
 | require_workspace_admin_authority | is_workspace_admin | 125 | `is_workspace_admin(authority, write=write)` |
 | require_workspace_admin_authority | local_integrity_refusal | 129 | `local_integrity_refusal(authority)` |
 | local_integrity_refusal | request_integrity_refusal | 294 | `request_integrity_refusal(reason, origin, own_origin=True)` |
 | request_integrity_refusal | AuthorityError | 281 | `AuthorityError('request_integrity_required', ..., extra={...})` |
 | request_integrity_refusal | AuthorityError | 286 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
 | require_workspace_admin_authority | AuthorityError | 130 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
-| require_operator | db.info.get (backend/app/authority.py:require_operator) | 152 | `db.info.get('authority')` |
+| require_operator | db.info.get (backend/app/authority.py:require_operator) | 165 | `db.info.get('authority')` |
 | record_review_evidence | acts_as_authenticated_operator | 328 | `acts_as_authenticated_operator(actor, authority)` |
 
 ### Boundary effects
@@ -246,7 +246,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `require_operator` | `db.info.get` | 152 |
+| unresolved_call | `require_operator` | `db.info.get` | 165 |
 | step_limit | `attest_review_evidence` | `first 12 steps` | 0 |
 | truncated_flow | `attest_review_evidence` | `depth limit` | 0 |
 

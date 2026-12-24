@@ -121,9 +121,9 @@ sequenceDiagram
     p1-->>p30: sha256(…).hexdigest
 ```
 
-> Call sequence diagram shows 30 of 1041 interactions; 1011 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1046 interactions; 1016 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 242 (241 omitted); unresolved 1 of 524 (523 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 242 (241 omitted); unresolved 1 of 526 (525 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -137,7 +137,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/pipeline_read_service.py:PipelineReadService._eligible` | 13 | - | unresolved | 6 |
 | `backend/app/services/pipeline_read_service.py:PipelineReadService._eligible` | 13 | - | external | 1 |
 | `backend/app/services/pipeline_read_service.py:PipelineReadService._eligible` | 13 | [backend/app/services/work_metrics.py](../modules/services_work_metrics.md) | internal | 1 |
-> Omission summary shows 8 of 248 groups; 240 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 250 groups; 242 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -150,9 +150,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 276; effect analysis evaluated: 233, partial: 11, unavailable: 32. Counts include steps omitted from the displayed trace.
+Source steps: 279; effect analysis evaluated: 235, partial: 11, unavailable: 33. Counts include steps omitted from the displayed trace.
 
-Collector observations for 244 source steps with known totals: observed: 1644, emitted: 1532, omitted: 112. Unavailable totals are excluded.
+Collector observations for 246 source steps with known totals: observed: 1650, emitted: 1538, omitted: 112. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -232,7 +232,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_agent_pipeline_page | PipelineReadService.page | 2297 | `PipelineReadService(service.db, service.task_service).page(query)` |
+| get_agent_pipeline_page | PipelineReadService.page | 2303 | `PipelineReadService(service.db, service.task_service).page(query)` |
 | PipelineReadService.page | sha256(…).hexdigest | 97 | `sha256(query.model_dump_json(exclude={'stage', 'limit', 'cursor'}).encode()).hexdigest(data not statically known)` |
 | PipelineReadService.page | sha256 | 97 | `sha256(...)` |
 | PipelineReadService.page | query.model_dump_json(…).encode | 97 | `query.model_dump_json(exclude={'stage', 'limit', 'cursor'}).encode(data not statically known)` |

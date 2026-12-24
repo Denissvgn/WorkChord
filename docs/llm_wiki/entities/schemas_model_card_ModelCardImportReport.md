@@ -32,14 +32,17 @@ flowchart LR
     n0["ModelCardImportReport (backend/app/schemas/model_card.py)"]
     n1["_CardModel (backend/app/schemas/model_card.py)"]
     n2["import_model_cards (backend/app/routers/agent_catalog.py)"]
-    n3["ModelCardService.import_cards (backend/app/services/model_card_service.py)"]
+    n3["ModelCardService._import_cards (backend/app/services/model_card_service.py)"]
+    n4["ModelCardService.import_cards (backend/app/services/model_card_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
+    n4 --> n0
     click n0 "../modules/schemas_model_card.md"
     click n1 "../modules/schemas_model_card.md"
     click n2 "../modules/agent_catalog.md"
     click n3 "../modules/model_card_service.md"
+    click n4 "../modules/model_card_service.md"
 ```
 
 ### Summary
@@ -59,5 +62,6 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `import_model_cards` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
-| `ModelCardService.import_cards` | call | [model_card_service](../modules/model_card_service.md) | 1 |
+| `ModelCardService._import_cards` | call | [model_card_service](../modules/model_card_service.md) | 1 |
+| `ModelCardService._import_cards` | type_reference | [model_card_service](../modules/model_card_service.md) | — |
 | `ModelCardService.import_cards` | type_reference | [model_card_service](../modules/model_card_service.md) | — |

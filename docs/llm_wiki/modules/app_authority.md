@@ -32,8 +32,8 @@ A validated controller command grants one queue-revision update for a named acto
 | `app.refusal_next_steps` | `with_next_step` |
 | `app.services.pm_ownership_service` | `PMOwnership` |
 | `collections.abc` | `Callable` |
-| `contextlib` | `contextmanager` |
-| `dataclasses` | `dataclass`, `field` |
+| `contextlib` | `asynccontextmanager`, `contextmanager` |
+| `dataclasses` | `dataclass`, `field`, `replace` |
 | `datetime` | `datetime` |
 | `json` | `json` |
 | `sqlalchemy` | `and_`, `event`, `false`, `func`, `inspect`, `or_`, `select`, `true` |
@@ -62,7 +62,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (178) |
+| Inbound | `backend` (182) |
 | Inbound | `scripts` (1) |
 | Outbound | `backend` (9) |
 
@@ -72,24 +72,26 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 186 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 190 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [AuthorityError](../entities/AuthorityError.md) | 27 | `RuntimeError` | — |
-| [Authority](../entities/Authority.md) | 40 | — | — |
-| [ProjectlessWrite](../entities/ProjectlessWrite.md) | 188 | — | Which agent, short of an operator, may write a table that belongs to no project. |
+| [Authority](../entities/Authority.md) | 53 | — | — |
+| [ProjectlessWrite](../entities/ProjectlessWrite.md) | 223 | — | Which agent, short of an operator, may write a table that belongs to no project. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
+| `refuse_person_without_agent_key` | `(authority) -> None` | — | Refuse a signed-in person, or a paired observer, on a route only an agent key opens. |
 | `require_project` | `(db, project_id, action = 'read')` | — | — |
 | `require_operator` | `(db)` | — | Require a workspace admin for a command on this session. |
 | `require_owner_override` | `(db)` | — | Only a signed-in workspace owner or operator may set aside publisher independence. |
 | `internal_authority` | `(db)` | `@contextmanager` | Allow identity resolution or verified automation inside a trusted server boundary. |
+| `attributed_command` | *(async)* `(db, *, reason, correlation_id)` | `@asynccontextmanager` | Give one command's audit rows its own reason and correlation id, one for each object it writes. |
 | `_model_card_audit` | `(obj)` | — | — |
 | `_pm_team_read_scope` | `(authority, tables)` | — | Peers on the caller's live team with a role in a project the PM manages. |
 | `_scope_conditions` | `(authority, *, reading = False)` | — | — |

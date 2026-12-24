@@ -11,7 +11,8 @@ Operator-owned model catalog, binding administration, and audit receipts.
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
-| `app.commands` | `commit_or_flush` |
+| `app.authority` | `attributed_command` |
+| `app.commands` | `command_transaction` |
 | `app.models.agent` | `AgentActor`, `AgentIdempotencyRecord`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun`, `AgentTaskAssignment`, `TaskEvent` |
 | `app.models.model_card` | `ModelCard`, `ModelCardCatalogLink` |
 | `app.models.supplier_quota` | `SupplierModelSetting` |
@@ -52,8 +53,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (17) |
-| Outbound | `backend` (12) |
+| Inbound | `backend` (18) |
+| Outbound | `backend` (13) |
 
 ### External packages
 
@@ -61,7 +62,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 28 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 30 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

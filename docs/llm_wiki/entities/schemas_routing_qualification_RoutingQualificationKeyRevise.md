@@ -43,15 +43,18 @@ flowchart LR
     n2["revise_routing_qualification_key (backend/app/routers/agent_catalog.py)"]
     n3["RoutingQualificationKeyRevise.require_change (backend/app/schemas/routing_qualification.py)"]
     n4["RoutingQualificationKeyService.revise (backend/app/services/routing_qualification_key_service.py)"]
+    n5["test_commands_on_one_session_never_share_a_reason_or_correlation (backend/tests/test_model_command_audit.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
+    n5 --> n0
     click n0 "../modules/schemas_routing_qualification.md"
     click n1 "../modules/schemas_routing_qualification.md"
     click n2 "../modules/agent_catalog.md"
     click n3 "../modules/schemas_routing_qualification.md"
     click n4 "../modules/routing_qualification_key_service.md"
+    click n5 "../modules/test_model_command_audit.md"
 ```
 
 ### Summary
@@ -73,3 +76,4 @@ flowchart LR
 | `revise_routing_qualification_key` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
 | `RoutingQualificationKeyRevise.require_change` | type_reference | [schemas_routing_qualification](../modules/schemas_routing_qualification.md) | — |
 | `RoutingQualificationKeyService.revise` | type_reference | [routing_qualification_key_service](../modules/routing_qualification_key_service.md) | — |
+| `test_commands_on_one_session_never_share_a_reason_or_correlation` | call | [test_model_command_audit](../modules/test_model_command_audit.md) | 1 |

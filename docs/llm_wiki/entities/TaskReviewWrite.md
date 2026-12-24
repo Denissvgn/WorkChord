@@ -45,10 +45,10 @@ flowchart LR
     n7["test_local_executor_identity_on_review_and_release (backend/tests/test_acceptance_attribution.py)"]
     n8["test_operator_acceptance_records_the_operator_only_with_an_accountable_override (backend/tests/test_acceptance_attribution.py)"]
     n9["test_signed_in_acceptance_records_the_signed_in_person (backend/tests/test_acceptance_attribution.py)"]
-    n10["accepted_work (backend/tests/test_delivery_metrics.py)"]
-    n11["_operator_hold (backend/tests/test_held_acceptance.py)"]
-    n12["test_an_operator_holds_only_with_the_override_and_a_written_reason (backend/tests/test_held_acceptance.py)"]
-    n13["test_one_command_that_accepts_a_dependency_chain_keeps_acceptance (backend/tests/test_planning_only_edit_fence.py)"]
+    n10["test_an_operator_override_cannot_hold_an_unidentified_delivery (backend/tests/test_delivery_commit_identity.py)"]
+    n11["accepted_work (backend/tests/test_delivery_metrics.py)"]
+    n12["_operator_hold (backend/tests/test_held_acceptance.py)"]
+    n13["test_an_operator_holds_only_with_the_override_and_a_written_reason (backend/tests/test_held_acceptance.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -71,10 +71,10 @@ flowchart LR
     click n7 "../modules/test_acceptance_attribution.md"
     click n8 "../modules/test_acceptance_attribution.md"
     click n9 "../modules/test_acceptance_attribution.md"
-    click n10 "../modules/test_delivery_metrics.md"
-    click n11 "../modules/test_held_acceptance.md"
+    click n10 "../modules/test_delivery_commit_identity.md"
+    click n11 "../modules/test_delivery_metrics.md"
     click n12 "../modules/test_held_acceptance.md"
-    click n13 "../modules/test_planning_only_edit_fence.md"
+    click n13 "../modules/test_held_acceptance.md"
 ```
 
 ### Summary
@@ -101,9 +101,9 @@ flowchart LR
 | `test_local_executor_identity_on_review_and_release` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 1 |
 | `test_operator_acceptance_records_the_operator_only_with_an_accountable_override` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 2 |
 | `test_signed_in_acceptance_records_the_signed_in_person` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 1 |
+| `test_an_operator_override_cannot_hold_an_unidentified_delivery` | call | [test_delivery_commit_identity](../modules/test_delivery_commit_identity.md) | 1 |
 | `accepted_work` | call | [test_delivery_metrics](../modules/test_delivery_metrics.md) | 1 |
 | `_operator_hold` | call | [test_held_acceptance](../modules/test_held_acceptance.md) | 1 |
 | `test_an_operator_holds_only_with_the_override_and_a_written_reason` | call | [test_held_acceptance](../modules/test_held_acceptance.md) | 1 |
-| `test_one_command_that_accepts_a_dependency_chain_keeps_acceptance` | call | [test_planning_only_edit_fence](../modules/test_planning_only_edit_fence.md) | 1 |
 
-> References: showing 12 of 18 logical references; 6 omitted by the 12-row generated summary limit.
+> References: showing 12 of 19 logical references; 7 omitted by the 12-row generated summary limit.

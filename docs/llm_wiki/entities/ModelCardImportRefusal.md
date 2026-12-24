@@ -30,7 +30,7 @@ _Auto-generated from `ModelCardImportRefusal` in `backend/app/schemas/model_card
 flowchart LR
     n0["ModelCardImportRefusal (backend/app/schemas/model_card.py)"]
     n1["_CardModel (backend/app/schemas/model_card.py)"]
-    n2["ModelCardService.import_cards (backend/app/services/model_card_service.py)"]
+    n2["ModelCardService._import_cards (backend/app/services/model_card_service.py)"]
     n0 --> n1
     n2 --> n0
     click n0 "../modules/schemas_model_card.md"
@@ -54,4 +54,4 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `ModelCardService.import_cards` | call | [model_card_service](../modules/model_card_service.md) | 1 |
+| `ModelCardService._import_cards` | call | [model_card_service](../modules/model_card_service.md) | 1 |

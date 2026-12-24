@@ -39,27 +39,27 @@ sequenceDiagram
     participant p5 as TaskService
     participant p6 as stale_reasons
     participant p7 as merge_hold
-    participant p8 as task_signals
-    participant p9 as evaluate_agent_readiness
-    participant p10 as ExternalLinkService.task_links_to_response
-    participant p11 as working_today
-    participant p12 as ExternalLinkService.link_to_response
-    participant p13 as ExternalLinkService.legacy_task_link_response
-    participant p14 as GitHubReconciliationService._pull_links
-    participant p15 as task_context
-    participant p16 as current_submission
-    participant p17 as _hold
-    participant p18 as evaluate_delivery
-    participant p19 as project_target_branches
-    participant p20 as _add_criterion
-    participant p21 as brief_definition_blockers
-    participant p22 as current_link_observation
-    participant p23 as ExternalLinkService.iter_task_pull_links
-    participant p24 as submission_identity
-    participant p25 as submitted_commit
-    participant p26 as pull_request_key
-    participant p27 as current_command
-    participant p28 as AgentMergeApprovalReceipt
+    participant p8 as _stale_next_step
+    participant p9 as task_signals
+    participant p10 as evaluate_agent_readiness
+    participant p11 as ExternalLinkService.task_links_to_response
+    participant p12 as working_today
+    participant p13 as ExternalLinkService.link_to_response
+    participant p14 as next_step_for
+    participant p15 as ExternalLinkService.legacy_task_link_response
+    participant p16 as GitHubReconciliationService._pull_links
+    participant p17 as task_context
+    participant p18 as current_submission
+    participant p19 as _hold
+    participant p20 as _approved_delivery
+    participant p21 as evaluate_delivery
+    participant p22 as project_target_branches
+    participant p23 as _identified
+    participant p24 as _add_criterion
+    participant p25 as brief_definition_blockers
+    participant p26 as current_link_observation
+    participant p27 as ExternalLinkService.iter_task_pull_links
+    participant p28 as submission_identity
     participant p29 as HTTPException (backend/app/routers/task_domain.py:review_task)
     participant p30 as TaskBriefService(…).review_or_hold
     p0->>p1: TaskService.task_to_response
@@ -69,34 +69,34 @@ sequenceDiagram
     p0->>p5: TaskService
     p2->>p6: stale_reasons
     p2->>p7: merge_hold
-    p1->>p8: task_signals
-    p1->>p9: evaluate_agent_readiness
-    p1->>p10: ExternalLinkService.task_links_to_response
-    p8->>p11: working_today
-    p10->>p12: ExternalLinkService.link_to_response
-    p10->>p13: ExternalLinkService.legacy_task_link_response
-    p7->>p14: GitHubReconciliationService._pull_links
-    p6->>p15: task_context
-    p6->>p16: current_submission
-    p7->>p17: _hold
-    p7->>p18: evaluate_delivery
-    p7->>p19: project_target_branches
-    p9->>p20: _add_criterion
-    p9->>p21: brief_definition_blockers
-    p12->>p22: current_link_observation
-    p14->>p23: ExternalLinkService.iter_task_pull_links
-    p16->>p24: submission_identity
-    p24->>p25: submitted_commit
-    p22->>p26: pull_request_key
-    p1->>p27: current_command
-    p2->>p28: AgentMergeApprovalReceipt
+    p2->>p8: _stale_next_step
+    p1->>p9: task_signals
+    p1->>p10: evaluate_agent_readiness
+    p1->>p11: ExternalLinkService.task_links_to_response
+    p9->>p12: working_today
+    p11->>p13: ExternalLinkService.link_to_response
+    p8->>p14: next_step_for
+    p11->>p15: ExternalLinkService.legacy_task_link_response
+    p7->>p16: GitHubReconciliationService._pull_links
+    p6->>p17: task_context
+    p6->>p18: current_submission
+    p7->>p19: _hold
+    p6->>p20: _approved_delivery
+    p7->>p21: evaluate_delivery
+    p7->>p22: project_target_branches
+    p6->>p23: _identified
+    p10->>p24: _add_criterion
+    p10->>p25: brief_definition_blockers
+    p13->>p26: current_link_observation
+    p16->>p27: ExternalLinkService.iter_task_pull_links
+    p18->>p28: submission_identity
     p0-->>p29: HTTPException (backend/app/routers/task_domain.py:review_task)(404, detail='Task not found or inaccessible')
     p0-->>p30: TaskBriefService(…).review_or_hold(task_id, data)
 ```
 
-> Call sequence diagram shows 30 of 280 interactions; 250 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 299 interactions; 269 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 85 (84 omitted); unresolved 1 of 114 (113 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 88 (87 omitted); unresolved 1 of 120 (119 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -104,13 +104,13 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | --- | --- | --- | --- | --- |
 | `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 10 |
 | `backend/app/routers/task_domain.py:domain_result` | 2 | - | unresolved | 3 |
+| `backend/app/services/task_service.py:TaskService.task_to_response` | 19 | [backend/app/commands.py](../modules/commands.md) | internal | 1 |
 | `backend/app/commands.py:current_command` | 20 | - | external | 2 |
 | `backend/app/commands.py:current_command` | 20 | - | unresolved | 1 |
 | `backend/app/services/task_service.py:TaskService.task_to_response` | 19 | - | unresolved | 11 |
 | `backend/app/services/task_service.py:TaskService.task_to_response` | 19 | - | external | 7 |
 | `backend/app/services/work_metrics.py:working_today` | 29 | - | unresolved | 2 |
-| `backend/app/services/work_metrics.py:working_today` | 29 | [backend/app/utils/time.py](../modules/time.md) | internal | 2 |
-> Omission summary shows 8 of 83 groups; 75 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 93 groups; 85 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -123,9 +123,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 82; effect analysis evaluated: 71, partial: 0, unavailable: 11. Counts include steps omitted from the displayed trace.
+Source steps: 92; effect analysis evaluated: 81, partial: 0, unavailable: 11. Counts include steps omitted from the displayed trace.
 
-Collector observations for 71 source steps with known totals: observed: 405, emitted: 405, omitted: 0. Unavailable totals are excluded.
+Collector observations for 81 source steps with known totals: observed: 443, emitted: 443, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.

@@ -131,7 +131,7 @@ sequenceDiagram
     p1-->>p30: self.db.info.get (backend/app/services/task…TaskDetailService.my_work)('authority')
 ```
 
-> Call sequence diagram shows 30 of 1379 interactions; 1349 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1382 interactions; 1352 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
 > Captured boundary calls: external 1 of 285 (284 omitted); unresolved 1 of 695 (694 omitted). These counts cover the captured static trace.
 
@@ -147,7 +147,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_detail_service.py:TaskDetailService.references` | 13 | - | unresolved | 7 |
 | `backend/app/services/task_detail_service.py:TaskDetailService.references` | 13 | - | external | 2 |
 | `backend/app/services/task_display_state.py:displayed_state_expression` | 18 | - | external | 1 |
-> Omission summary shows 8 of 346 groups; 338 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 349 groups; 341 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -160,9 +160,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 400; effect analysis evaluated: 331, partial: 12, unavailable: 57. Counts include steps omitted from the displayed trace.
+Source steps: 403; effect analysis evaluated: 333, partial: 12, unavailable: 58. Counts include steps omitted from the displayed trace.
 
-Collector observations for 343 source steps with known totals: observed: 1999, emitted: 1901, omitted: 98. Unavailable totals are excluded.
+Collector observations for 345 source steps with known totals: observed: 2012, emitted: 1914, omitted: 98. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -243,7 +243,7 @@ flowchart LR
 | TaskDetailService.my_work | self.db.info.get (backend/app/services/task…TaskDetailService.my_work) | 118 | `self.db.info.get('authority')` |
 | TaskDetailService.my_work | local_work_profile | 126 | `local_work_profile(self.db, authority.profile_id)` |
 | local_work_profile | internal_authority | 63 | `internal_authority(db)` |
-| internal_authority | db.info.get (backend/app/authority.py:internal_authority) | 172 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get (backend/app/authority.py:internal_authority) | 185 | `db.info.get('authority_internal', False)` |
 | local_work_profile | db.get (backend/app/services/iden…ice.py:local_work_profile) | 64 | `db.get(TeamMemberProfile, profile_id)` |
 | TaskDetailService.my_work | select(…).where (backend/app/services/task…TaskDetailService.my_work) | 132 | `select(TeamMember.id).where(...)` |
 | TaskDetailService.my_work | select (backend/app/services/task…TaskDetailService.my_work) | 132 | `select(TeamMember.id)` |
@@ -262,7 +262,7 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | unresolved_call | `TaskDetailService.my_work` | `self.db.info.get` | 118 |
-| unresolved_call | `internal_authority` | `db.info.get` | 172 |
+| unresolved_call | `internal_authority` | `db.info.get` | 185 |
 | unresolved_call | `local_work_profile` | `db.get` | 64 |
 | unresolved_call | `TaskDetailService.my_work` | `select(TeamMember.id).where` | 132 |
 | external_call | `TaskDetailService.my_work` | `select` | 132 |

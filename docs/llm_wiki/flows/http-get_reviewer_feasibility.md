@@ -2,7 +2,7 @@
 
 **Entry point:** `get_reviewer_feasibility` (`http`)
 **Source:** [routers_agent](../modules/routers_agent.md)
-**Modules touched:** [not_found](../modules/not_found.md), [routers_agent](../modules/routers_agent.md)
+**Modules touched:** [app_authority](../modules/app_authority.md), [not_found](../modules/not_found.md), [routers_agent](../modules/routers_agent.md)
 
 ## Call sequence
 
@@ -12,60 +12,62 @@
 ```mermaid
 sequenceDiagram
     participant p0 as get_reviewer_feasibility
-    participant p1 as _handle_agent_error
-    participant p2 as is_plain_lookup_error
-    participant p3 as HTTPException (backend/app/routers/agent…y:get_reviewer_feasibility)
-    participant p4 as service.db.info.get
-    participant p5 as service.db.get
-    participant p6 as service.reviewer_feasibility
-    participant p7 as isinstance (backend/app/routers/agent.py:_handle_agent_error)
-    participant p8 as exc.detail
-    participant p9 as getattr
-    participant p10 as str
-    participant p11 as HTTPException (backend/app/routers/agent.py:_handle_agent_error)
-    p0->>p1: _handle_agent_error
-    p1->>p2: is_plain_lookup_error
-    p0-->>p3: HTTPException (backend/app/routers/agent…y:get_reviewer_feasibility)(status_code=401, detail='A PM agent credential is required')
-    p0-->>p4: service.db.info.get('authority')
-    p0-->>p4: service.db.info.get('agent_request_key')
-    p0-->>p5: service.db.get(AgentActor, authority.actor_id)
-    p0-->>p6: service.reviewer_feasibility(task_id, actor, data)
-    p1-->>p7: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentPermissionError)
-    p1-->>p7: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupPermissionError)
-    p1-->>p8: exc.detail
-    p1-->>p9: getattr(exc, 'code', 'agent_permission_denied')
-    p1-->>p10: str(exc)
-    p1-->>p10: str(exc)
-    p1-->>p11: HTTPException (backend/app/routers/agent.py:_handle_agent_error)(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
-    p1-->>p7: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentRoutingConflictError)
-    p1-->>p11: HTTPException (backend/app/routers/agent.py:_handle_agent_error)(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p1-->>p8: exc.detail
-    p1-->>p7: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupConflictError)
-    p1-->>p11: HTTPException (backend/app/routers/agent.py:_handle_agent_error)(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p1-->>p8: exc.detail
-    p1-->>p7: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, TaskVersionConflictError)
-    p1-->>p11: HTTPException (backend/app/routers/agent.py:_handle_agent_error)(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p1-->>p8: exc.detail
-    p1-->>p7: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentConflictError)
-    p1-->>p10: str(exc)
-    p1-->>p10: str(exc)
-    p1-->>p11: HTTPException (backend/app/routers/agent.py:_handle_agent_error)(status_code=status.HTTP_409_CONFLICT, detail=detail)
-    p1-->>p10: str(exc)
-    p1-->>p10: str(exc)
-    p1-->>p11: HTTPException (backend/app/routers/agent.py:_handle_agent_error)(status_code=status.HTTP_404_NOT_FOUND, detail=detail)
+    participant p1 as refuse_person_without_agent_key
+    participant p2 as _handle_agent_error
+    participant p3 as AuthorityError
+    participant p4 as is_plain_lookup_error
+    participant p5 as HTTPException (backend/app/routers/agent…y:get_reviewer_feasibility)
+    participant p6 as service.db.info.get
+    participant p7 as service.db.get
+    participant p8 as service.reviewer_feasibility
+    participant p9 as isinstance (backend/app/routers/agent.py:_handle_agent_error)
+    participant p10 as exc.detail
+    participant p11 as getattr
+    participant p12 as str
+    participant p13 as HTTPException (backend/app/routers/agent.py:_handle_agent_error)
+    p0->>p1: refuse_person_without_agent_key
+    p0->>p2: _handle_agent_error
+    p1->>p3: AuthorityError
+    p2->>p4: is_plain_lookup_error
+    p0-->>p5: HTTPException (backend/app/routers/agent…y:get_reviewer_feasibility)(status_code=401, detail='A PM agent credential is required')
+    p0-->>p6: service.db.info.get('authority')
+    p0-->>p6: service.db.info.get('agent_request_key')
+    p0-->>p7: service.db.get(AgentActor, authority.actor_id)
+    p0-->>p8: service.reviewer_feasibility(task_id, actor, data)
+    p2-->>p9: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentPermissionError)
+    p2-->>p9: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupPermissionError)
+    p2-->>p10: exc.detail
+    p2-->>p11: getattr(exc, 'code', 'agent_permission_denied')
+    p2-->>p12: str(exc)
+    p2-->>p12: str(exc)
+    p2-->>p13: HTTPException (backend/app/routers/agent.py:_handle_agent_error)(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
+    p2-->>p9: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentRoutingConflictError)
+    p2-->>p13: HTTPException (backend/app/routers/agent.py:_handle_agent_error)(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p2-->>p10: exc.detail
+    p2-->>p9: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupConflictError)
+    p2-->>p13: HTTPException (backend/app/routers/agent.py:_handle_agent_error)(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p2-->>p10: exc.detail
+    p2-->>p9: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, TaskVersionConflictError)
+    p2-->>p13: HTTPException (backend/app/routers/agent.py:_handle_agent_error)(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p2-->>p10: exc.detail
+    p2-->>p9: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentConflictError)
+    p2-->>p12: str(exc)
+    p2-->>p12: str(exc)
+    p2-->>p13: HTTPException (backend/app/routers/agent.py:_handle_agent_error)(status_code=status.HTTP_409_CONFLICT, detail=detail)
+    p2-->>p12: str(exc)
 ```
 
-> Call sequence diagram shows 30 of 40 interactions; 10 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 42 interactions; 12 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 20 of 29 (9 omitted); unresolved 8 of 9 (1 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 18 of 29 (11 omitted); unresolved 8 of 9 (1 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/utils/not_found.py:is_plain_lookup_error` | 28 | - | external | 2 |
-| `backend/app/routers/agent.py:_handle_agent_error` | 7 | - | external | 7 |
-| `backend/app/routers/agent.py:_handle_agent_error` | 7 | - | unresolved | 1 |
+| `backend/app/utils/not_found.py:is_plain_lookup_error` | 30 | - | external | 2 |
+| `backend/app/routers/agent.py:_handle_agent_error` | 9 | - | external | 9 |
+| `backend/app/routers/agent.py:_handle_agent_error` | 9 | - | unresolved | 1 |
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -76,17 +78,21 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 3; effect analysis evaluated: 2, partial: 1, unavailable: 0. Counts include steps omitted from the displayed trace.
+Source steps: 5; effect analysis evaluated: 3, partial: 1, unavailable: 1. Counts include steps omitted from the displayed trace.
 
-Collector observations for 3 source steps with known totals: observed: 25, emitted: 18, omitted: 7. Unavailable totals are excluded.
+Collector observations for 4 source steps with known totals: observed: 27, emitted: 20, omitted: 7. Unavailable totals are excluded.
 
+- Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
+- Effect collector totals unavailable; observed counts cover captured records only.
 
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `get_reviewer_feasibility` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 | `service.db.info.get` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `service.db.info.get` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `refuse_person_without_agent_key` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
+| `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `HTTPException (backend/app/routers/agent…y:get_reviewer_feasibility)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `service.db.get` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `service.reviewer_feasibility` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -94,36 +100,36 @@ Collector observations for 3 source steps with known totals: observed: 25, emitt
 | `isinstance (backend/app/routers/agent.py:_handle_agent_error)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `isinstance (backend/app/routers/agent.py:_handle_agent_error)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `getattr` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
     s1["1. get_reviewer_feasibility"]
     s2["2. service.db.info.get"]
     s3["3. service.db.info.get"]
-    s4["4. HTTPException (backend/app/routers/agent…y:get_reviewer_feasibility)"]
-    s5["5. service.db.get"]
-    s6["6. service.reviewer_feasibility"]
-    s7["7. _handle_agent_error"]
-    s8["8. isinstance (backend/app/routers/agent.py:_handle_agent_error)"]
-    s9["9. isinstance (backend/app/routers/agent.py:_handle_agent_error)"]
-    s10["10. exc.detail"]
-    s11["11. getattr"]
-    s12["12. str"]
+    s4["4. refuse_person_without_agent_key"]
+    s5["5. AuthorityError"]
+    s6["6. HTTPException (backend/app/routers/agent…y:get_reviewer_feasibility)"]
+    s7["7. service.db.get"]
+    s8["8. service.reviewer_feasibility"]
+    s9["9. _handle_agent_error"]
+    s10["10. isinstance (backend/app/routers/agent.py:_handle_agent_error)"]
+    s11["11. isinstance (backend/app/routers/agent.py:_handle_agent_error)"]
+    s12["12. exc.detail"]
     s1 -. "service.db.info.get('authority')" .-> s2
     s1 -. "service.db.info.get('agent_request_key')" .-> s3
-    s1 -. "HTTPException (backend/app/routers/agent…y:get_reviewer_feasibility)(status_code=401, detail='A PM agent credential is required')" .-> s4
-    s1 -. "service.db.get(AgentActor, authority.actor_id)" .-> s5
-    s1 -. "service.reviewer_feasibility(task_id, actor, data)" .-> s6
-    s1 -->|"_handle_agent_error(exc, structured=True)"| s7
-    s7 -. "isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentPermissionError)" .-> s8
-    s7 -. "isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupPermissionError)" .-> s9
-    s7 -. "exc.detail(data not statically known)" .-> s10
-    s7 -. "getattr(exc, 'code', 'agent_permission_denied')" .-> s11
-    s7 -. "str(exc)" .-> s12
+    s1 -->|"refuse_person_without_agent_key(authority)"| s4
+    s4 -->|"AuthorityError('agent_key_required', 'This request needs an agent key; signing in does not provide one.')"| s5
+    s1 -. "HTTPException (backend/app/routers/agent…y:get_reviewer_feasibility)(status_code=401, detail='A PM agent credential is required')" .-> s6
+    s1 -. "service.db.get(AgentActor, authority.actor_id)" .-> s7
+    s1 -. "service.reviewer_feasibility(task_id, actor, data)" .-> s8
+    s1 -->|"_handle_agent_error(exc, structured=True)"| s9
+    s9 -. "isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentPermissionError)" .-> s10
+    s9 -. "isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupPermissionError)" .-> s11
+    s9 -. "exc.detail(data not statically known)" .-> s12
     click s1 "../modules/routers_agent.md"
-    click s7 "../modules/routers_agent.md"
+    click s4 "../modules/app_authority.md"
+    click s5 "../modules/app_authority.md"
+    click s9 "../modules/routers_agent.md"
 ```
 
 ### Step data
@@ -133,6 +139,8 @@ flowchart LR
 | `get_reviewer_feasibility` | `task_id: int`, `data: Annotated[ReviewerFeasibilityRequest, Query()]`, `service: Annotated[AgentRoutingService, Depends(get_agent_routing_service)]` | `AgentActor` | - | `...` |
 | `service.db.info.get` | - | - | - | - |
 | `service.db.info.get` | - | - | - | - |
+| `refuse_person_without_agent_key` | `authority` | - | - | `none` |
+| `AuthorityError` | - | - | - | - |
 | `HTTPException (backend/app/routers/agent…y:get_reviewer_feasibility)` | - | - | - | - |
 | `service.db.get` | - | - | - | - |
 | `service.reviewer_feasibility` | - | - | - | - |
@@ -140,24 +148,22 @@ flowchart LR
 | `isinstance (backend/app/routers/agent.py:_handle_agent_error)` | - | - | - | - |
 | `isinstance (backend/app/routers/agent.py:_handle_agent_error)` | - | - | - | - |
 | `exc.detail` | - | - | - | - |
-| `getattr` | - | - | - | - |
-| `str` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_reviewer_feasibility | service.db.info.get | 1270 | `service.db.info.get('authority')` |
-| get_reviewer_feasibility | service.db.info.get | 1271 | `service.db.info.get('agent_request_key')` |
-| get_reviewer_feasibility | HTTPException (backend/app/routers/agent…y:get_reviewer_feasibility) | 1272 | `HTTPException(status_code=401, detail='A PM agent credential is required')` |
-| get_reviewer_feasibility | service.db.get | 1273 | `service.db.get(AgentActor, authority.actor_id)` |
-| get_reviewer_feasibility | service.reviewer_feasibility | 1275 | `service.reviewer_feasibility(task_id, actor, data)` |
-| get_reviewer_feasibility | _handle_agent_error | 1277 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 644 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 646 | `isinstance(exc, AgentTeamSetupPermissionError)` |
-| _handle_agent_error | exc.detail | 648 | `exc.detail(data not statically known)` |
-| _handle_agent_error | getattr | 650 | `getattr(exc, 'code', 'agent_permission_denied')` |
-| _handle_agent_error | str | 650 | `str(exc)` |
+| get_reviewer_feasibility | service.db.info.get | 1275 | `service.db.info.get('authority')` |
+| get_reviewer_feasibility | service.db.info.get | 1276 | `service.db.info.get('agent_request_key')` |
+| get_reviewer_feasibility | refuse_person_without_agent_key | 1277 | `refuse_person_without_agent_key(authority)` |
+| refuse_person_without_agent_key | AuthorityError | 49 | `AuthorityError('agent_key_required', 'This request needs an agent key; signing in does not provide one.')` |
+| get_reviewer_feasibility | HTTPException (backend/app/routers/agent…y:get_reviewer_feasibility) | 1278 | `HTTPException(status_code=401, detail='A PM agent credential is required')` |
+| get_reviewer_feasibility | service.db.get | 1279 | `service.db.get(AgentActor, authority.actor_id)` |
+| get_reviewer_feasibility | service.reviewer_feasibility | 1281 | `service.reviewer_feasibility(task_id, actor, data)` |
+| get_reviewer_feasibility | _handle_agent_error | 1283 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 649 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 651 | `isinstance(exc, AgentTeamSetupPermissionError)` |
+| _handle_agent_error | exc.detail | 653 | `exc.detail(data not statically known)` |
 
 ### Boundary effects
 
@@ -167,15 +173,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_reviewer_feasibility` | `service.db.info.get` | 1270 |
-| unresolved_call | `get_reviewer_feasibility` | `service.db.info.get` | 1271 |
-| external_call | `get_reviewer_feasibility` | `HTTPException` | 1272 |
-| unresolved_call | `get_reviewer_feasibility` | `service.db.get` | 1273 |
-| unresolved_call | `get_reviewer_feasibility` | `service.reviewer_feasibility` | 1275 |
-| external_call | `_handle_agent_error` | `isinstance` | 644 |
-| external_call | `_handle_agent_error` | `isinstance` | 646 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 648 |
-| external_call | `_handle_agent_error` | `getattr` | 650 |
+| unresolved_call | `get_reviewer_feasibility` | `service.db.info.get` | 1275 |
+| unresolved_call | `get_reviewer_feasibility` | `service.db.info.get` | 1276 |
+| external_call | `get_reviewer_feasibility` | `HTTPException` | 1278 |
+| unresolved_call | `get_reviewer_feasibility` | `service.db.get` | 1279 |
+| unresolved_call | `get_reviewer_feasibility` | `service.reviewer_feasibility` | 1281 |
+| external_call | `_handle_agent_error` | `isinstance` | 649 |
+| external_call | `_handle_agent_error` | `isinstance` | 651 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 653 |
 | step_limit | `get_reviewer_feasibility` | `first 12 steps` | 0 |
 
 ## Behavior

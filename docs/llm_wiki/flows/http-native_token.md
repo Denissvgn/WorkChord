@@ -191,7 +191,7 @@ flowchart LR
 | native_token | AuthorityError | 592 | `AuthorityError(data not statically known)` |
 | native_token | request.headers.get (backend/app/routers/identity.py:native_token) | 594 | `request.headers.get('Authorization')` |
 | native_token | internal_authority | 596 | `internal_authority(db)` |
-| internal_authority | db.info.get | 172 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get | 185 | `db.info.get('authority_internal', False)` |
 | native_token | _get_session_by_token | 597 | `_get_session_by_token(db, ...)` |
 | _get_session_by_token | _SESSION_TOKEN_PATTERN.fullmatch | 143 | `_SESSION_TOKEN_PATTERN.fullmatch(token)` |
 | _get_session_by_token | db.execute | 145 | `db.execute(...)` |
@@ -207,7 +207,7 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | unresolved_call | `native_token` | `request.headers.get` | 594 |
-| unresolved_call | `internal_authority` | `db.info.get` | 172 |
+| unresolved_call | `internal_authority` | `db.info.get` | 185 |
 | unresolved_call | `_get_session_by_token` | `_SESSION_TOKEN_PATTERN.fullmatch` | 143 |
 | unresolved_call | `_get_session_by_token` | `db.execute` | 145 |
 | unresolved_call | `_get_session_by_token` | `select(UserSession).where` | 146 |

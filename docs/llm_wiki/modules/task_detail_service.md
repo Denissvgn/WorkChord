@@ -29,7 +29,7 @@ Human ownership queues apply complete inherited deferral policy to every bounded
 | `app.schemas.task` | `TaskAgentReadiness` |
 | `app.schemas.task_detail` | `TaskDetailResponse`, `TaskReference`, `TaskReferencePage` |
 | `app.services` | `merge_approval_service`, `delivery_evidence` |
-| `app.services.accepted_prerequisites` | `awaiting_merge_approval` |
+| `app.services.accepted_prerequisites` | `awaiting_merge_approval`, `acceptance_flags` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
 | `app.services.delivery_merge_gate` | `merge_hold` |
 | `app.services.identity_service` | `local_work_profile` |

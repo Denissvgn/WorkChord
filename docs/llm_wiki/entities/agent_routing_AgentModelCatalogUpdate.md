@@ -62,6 +62,8 @@ flowchart LR
     n5["AgentModelCatalogService.update_catalog (backend/app/services/agent_model_catalog_service.py)"]
     n6["test_model_updates_reject_null_for_non_nullable_fields (backend/tests/test_agent_model_catalog_api.py)"]
     n7["test_catalog_effort_defaults_to_unknown_and_refuses_values_outside_the_vocabulary (backend/tests/test_agent_routing_wave3_contract.py)"]
+    n8["test_a_rejected_command_leaves_nothing_and_its_key_stays_free (backend/tests/test_model_command_audit.py)"]
+    n9["test_commands_on_one_session_never_share_a_reason_or_correlation (backend/tests/test_model_command_audit.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -69,6 +71,8 @@ flowchart LR
     n5 --> n0
     n6 --> n0
     n7 --> n0
+    n8 --> n0
+    n9 --> n0
     click n0 "../modules/agent_routing.md"
     click n1 "../modules/agent_routing.md"
     click n2 "../modules/mcp_agent_tools.md"
@@ -77,6 +81,8 @@ flowchart LR
     click n5 "../modules/agent_model_catalog_service.md"
     click n6 "../modules/test_agent_model_catalog_api.md"
     click n7 "../modules/test_agent_routing_wave3_contract.md"
+    click n8 "../modules/test_model_command_audit.md"
+    click n9 "../modules/test_model_command_audit.md"
 ```
 
 ### Summary
@@ -101,3 +107,5 @@ flowchart LR
 | `AgentModelCatalogService.update_catalog` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `test_model_updates_reject_null_for_non_nullable_fields` | type_reference | [test_agent_model_catalog_api](../modules/test_agent_model_catalog_api.md) | — |
 | `test_catalog_effort_defaults_to_unknown_and_refuses_values_outside_the_vocabulary` | call | [test_agent_routing_wave3_contract](../modules/test_agent_routing_wave3_contract.md) | 3 |
+| `test_a_rejected_command_leaves_nothing_and_its_key_stays_free` | call | [test_model_command_audit](../modules/test_model_command_audit.md) | 1 |
+| `test_commands_on_one_session_never_share_a_reason_or_correlation` | call | [test_model_command_audit](../modules/test_model_command_audit.md) | 1 |

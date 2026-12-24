@@ -8,13 +8,14 @@
 The caller has run every acceptance check except the merge. The approval is attributed to the
 acting principal; work without an attributable person or operator is refused. Returns the
 approval and whether it is new: a repeated accept of the same delivery keeps the first.
+Refused as ``delivery_unidentified`` when the submission names no single commit to wait for.
 
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `identity_service.acting_principal_id`
 2. `app_authority.AuthorityError`
-3. `delivery_merge_gate.current_submission`
+3. `delivery_merge_gate.identified_submission`
 4. `github_links.parse_github_url`
 5. `task_merge_approval.TaskMergeApproval`
 6. `execution_planning_window.task_context`

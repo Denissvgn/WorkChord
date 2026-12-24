@@ -52,7 +52,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_agent_team_setup_targets | service.list_setup_targets | 955 | `service.list_setup_targets(data not statically known)` |
+| list_agent_team_setup_targets | service.list_setup_targets | 960 | `service.list_setup_targets(data not statically known)` |
 
 ### Boundary effects
 
@@ -62,7 +62,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `list_agent_team_setup_targets` | `service.list_setup_targets` | 955 |
+| unresolved_call | `list_agent_team_setup_targets` | `service.list_setup_targets` | 960 |
 
 ## Behavior
 

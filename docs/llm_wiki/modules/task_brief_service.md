@@ -28,7 +28,7 @@ Formal review on a project with the different-publisher policy requires the assi
 | `app.services` | `merge_approval_service`, `merge_approval_service` |
 | `app.services.accepted_prerequisites` | `require_closed_prerequisites` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
-| `app.services.delivery_merge_gate` | `require_merged_delivery`, `merge_hold` |
+| `app.services.delivery_merge_gate` | `require_merged_delivery`, `identified_submission`, `merge_hold` |
 | `app.services.identity_service` | `acting_principal_id` |
 | `app.services.operating_teams` | `clear_planned_choice` |
 | `app.services.review_provenance` | `different_publisher_required`, `different_publisher_required`, `different_publisher_required` |
@@ -63,7 +63,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (43) |
+| Inbound | `backend` (44) |
 | Outbound | `backend` (23) |
 
 ### External packages
@@ -72,7 +72,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 60 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 61 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

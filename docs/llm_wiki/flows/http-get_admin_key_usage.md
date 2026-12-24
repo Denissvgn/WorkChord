@@ -153,7 +153,7 @@ flowchart LR
 | get_admin_key_usage | db.info.get (backend/app/routers/identity.py:get_admin_key_usage) | 422 | `db.info.get('authority')` |
 | get_admin_key_usage | admin_key_usage | 424 | `admin_key_usage(db)` |
 | admin_key_usage | internal_authority | 61 | `internal_authority(db)` |
-| internal_authority | db.info.get (backend/app/authority.py:internal_authority) | 172 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get (backend/app/authority.py:internal_authority) | 185 | `db.info.get('authority_internal', False)` |
 
 ### Boundary effects
 
@@ -164,7 +164,7 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | unresolved_call | `get_admin_key_usage` | `db.info.get` | 422 |
-| unresolved_call | `internal_authority` | `db.info.get` | 172 |
+| unresolved_call | `internal_authority` | `db.info.get` | 185 |
 | step_limit | `get_admin_key_usage` | `first 12 steps` | 0 |
 
 ## Behavior

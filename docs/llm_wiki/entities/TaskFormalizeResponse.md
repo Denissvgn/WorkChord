@@ -1,6 +1,6 @@
 # TaskFormalizeResponse
 
-**Location:** `frontend/src/types/task.ts:353`
+**Location:** `frontend/src/types/task.ts:355`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

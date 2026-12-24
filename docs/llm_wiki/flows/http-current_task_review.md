@@ -67,22 +67,22 @@ sequenceDiagram
     participant p10 as merge_hold
     participant p11 as receipt
     participant p12 as awaiting_merge_approval
-    participant p13 as annotate
-    participant p14 as TaskDetailService.page
-    participant p15 as TaskDetailService.references
-    participant p16 as postponement_record
-    participant p17 as TaskApprovalService.read
-    participant p18 as current_submission
-    participant p19 as stale_reasons
-    participant p20 as _current
-    participant p21 as get_settings
-    participant p22 as GitHubReconciliationService._pull_links
-    participant p23 as start_eligible (backend/app/services/accepted_prerequisites.py)
-    participant p24 as _hold
-    participant p25 as displayed_state_expression
-    participant p26 as task_signals
-    participant p27 as check_routing
-    participant p28 as evaluate_delivery
+    participant p13 as acceptance_flags
+    participant p14 as annotate
+    participant p15 as TaskDetailService.page
+    participant p16 as TaskDetailService.references
+    participant p17 as postponement_record
+    participant p18 as TaskApprovalService.read
+    participant p19 as current_submission
+    participant p20 as stale_reasons
+    participant p21 as _current
+    participant p22 as get_settings
+    participant p23 as GitHubReconciliationService._pull_links
+    participant p24 as _stale_next_step
+    participant p25 as start_eligible (backend/app/services/accepted_prerequisites.py)
+    participant p26 as _hold
+    participant p27 as displayed_state_expression
+    participant p28 as task_signals
     participant p29 as HTTPException
     participant p30 as self.db.scalar (backend/app/services/task…:TaskDetailService.detail)
     p0->>p1: TaskDetailService.detail
@@ -97,29 +97,29 @@ sequenceDiagram
     p1->>p10: merge_hold
     p1->>p11: receipt
     p1->>p12: awaiting_merge_approval
-    p1->>p13: annotate
-    p1->>p14: TaskDetailService.page
-    p1->>p15: TaskDetailService.references
-    p1->>p16: postponement_record
-    p1->>p17: TaskApprovalService.read
-    p10->>p18: current_submission
-    p11->>p19: stale_reasons
-    p12->>p20: _current
-    p5->>p21: get_settings
-    p10->>p22: GitHubReconciliationService._pull_links
-    p12->>p23: start_eligible (backend/app/services/accepted_prerequisites.py)
-    p10->>p24: _hold
-    p15->>p25: displayed_state_expression
-    p7->>p26: task_signals
-    p9->>p27: check_routing
-    p10->>p28: evaluate_delivery
+    p1->>p13: acceptance_flags
+    p1->>p14: annotate
+    p1->>p15: TaskDetailService.page
+    p1->>p16: TaskDetailService.references
+    p1->>p17: postponement_record
+    p1->>p18: TaskApprovalService.read
+    p10->>p19: current_submission
+    p11->>p20: stale_reasons
+    p12->>p21: _current
+    p5->>p22: get_settings
+    p10->>p23: GitHubReconciliationService._pull_links
+    p11->>p24: _stale_next_step
+    p12->>p25: start_eligible (backend/app/services/accepted_prerequisites.py)
+    p10->>p26: _hold
+    p16->>p27: displayed_state_expression
+    p7->>p28: task_signals
     p3-->>p29: HTTPException(409, detail=exc.detail(...))
     p1-->>p30: self.db.scalar (backend/app/services/task…:TaskDetailService.detail)(...)
 ```
 
-> Call sequence diagram shows 30 of 1127 interactions; 1097 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1179 interactions; 1149 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 277 (276 omitted); unresolved 1 of 573 (572 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 286 (285 omitted); unresolved 1 of 601 (600 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -127,13 +127,13 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | --- | --- | --- | --- | --- |
 | `backend/app/routers/task_domain.py:domain_result` | 2 | - | unresolved | 3 |
 | `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 9 |
-| `backend/app/services/task_detail_service.py:TaskDetailService.detail` | 16 | - | unresolved | 14 |
+| `backend/app/services/task_detail_service.py:TaskDetailService.detail` | 16 | - | unresolved | 15 |
 | `backend/app/services/task_detail_service.py:TaskDetailService.detail` | 16 | - | external | 14 |
 | `backend/app/authority.py:require_project` | 28 | - | unresolved | 3 |
 | `backend/app/config.py:get_settings` | 30 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/authority.py:require_project` | 28 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
 | `backend/app/services/task_service.py:TaskService.load_owner_names` | 36 | [backend/app/authority.py](../modules/app_authority.md) | internal | 3 |
-> Omission summary shows 8 of 294 groups; 286 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 309 groups; 301 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -146,9 +146,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 278; effect analysis evaluated: 223, partial: 3, unavailable: 52. Counts include steps omitted from the displayed trace.
+Source steps: 293; effect analysis evaluated: 238, partial: 3, unavailable: 52. Counts include steps omitted from the displayed trace.
 
-Collector observations for 226 source steps with known totals: observed: 1180, emitted: 1160, omitted: 20. Unavailable totals are excluded.
+Collector observations for 241 source steps with known totals: observed: 1243, emitted: 1222, omitted: 21. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

@@ -164,13 +164,13 @@ flowchart LR
 | brief_history_page | db.get | 390 | `db.get(Task, task_id)` |
 | brief_history_page | HTTPException | 392 | `HTTPException(404, detail='Task not found or inaccessible')` |
 | brief_history_page | require_project | 393 | `require_project(db, task.project_id)` |
-| require_project | db.info.get | 134 | `db.info.get('authority')` |
-| require_project | get_settings | 136 | `get_settings(data not statically known)` |
+| require_project | db.info.get | 147 | `db.info.get('authority')` |
+| require_project | get_settings | 149 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| require_project | AuthorityError | 138 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
-| require_project | authority.allows_project_role | 139 | `authority.allows_project_role(project_id, action)` |
-| require_project | AuthorityError | 140 | `AuthorityError(data not statically known)` |
-| require_project | authority.pm_ownership.require | 142 | `authority.pm_ownership.require(authority.actor_id, project_id)` |
+| require_project | AuthorityError | 151 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
+| require_project | authority.allows_project_role | 152 | `authority.allows_project_role(project_id, action)` |
+| require_project | AuthorityError | 153 | `AuthorityError(data not statically known)` |
+| require_project | authority.pm_ownership.require | 155 | `authority.pm_ownership.require(authority.actor_id, project_id)` |
 
 ### Boundary effects
 
@@ -182,9 +182,9 @@ flowchart LR
 |---|---|---|---:|
 | unresolved_call | `brief_history_page` | `db.get` | 390 |
 | external_call | `brief_history_page` | `HTTPException` | 392 |
-| unresolved_call | `require_project` | `db.info.get` | 134 |
-| unresolved_call | `require_project` | `authority.allows_project_role` | 139 |
-| unresolved_call | `require_project` | `authority.pm_ownership.require` | 142 |
+| unresolved_call | `require_project` | `db.info.get` | 147 |
+| unresolved_call | `require_project` | `authority.allows_project_role` | 152 |
+| unresolved_call | `require_project` | `authority.pm_ownership.require` | 155 |
 | step_limit | `task_brief_history` | `first 12 steps` | 0 |
 
 ## Behavior

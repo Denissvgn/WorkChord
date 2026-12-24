@@ -138,17 +138,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| discover_agent_skill_bundles | get_settings().api_prefix.rstrip | 139 | `get_settings().api_prefix.rstrip('/')` |
-| discover_agent_skill_bundles | get_settings | 139 | `get_settings(data not statically known)` |
+| discover_agent_skill_bundles | get_settings().api_prefix.rstrip | 143 | `get_settings().api_prefix.rstrip('/')` |
+| discover_agent_skill_bundles | get_settings | 143 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| discover_agent_skill_bundles | _resolve_payload | 140 | `_resolve_payload(...)` |
-| _resolve_payload | action | 73 | `action(data not statically known)` |
-| _resolve_payload | HTTPException | 75 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
-| _resolve_payload | str | 79 | `str(exc)` |
-| _resolve_payload | HTTPException | 88 | `HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail={...})` |
-| _resolve_payload | str | 92 | `str(exc)` |
-| discover_agent_skill_bundles | service.discovery_payload | 141 | `service.discovery_payload(...)` |
-| discover_agent_skill_bundles | _response | 143 | `_response(payload, request)` |
+| discover_agent_skill_bundles | _resolve_payload | 144 | `_resolve_payload(...)` |
+| _resolve_payload | action | 77 | `action(data not statically known)` |
+| _resolve_payload | HTTPException | 79 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
+| _resolve_payload | str | 83 | `str(exc)` |
+| _resolve_payload | HTTPException | 92 | `HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail={...})` |
+| _resolve_payload | str | 96 | `str(exc)` |
+| discover_agent_skill_bundles | service.discovery_payload | 145 | `service.discovery_payload(...)` |
+| discover_agent_skill_bundles | _response | 147 | `_response(payload, request)` |
 
 ### Boundary effects
 
@@ -158,11 +158,11 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `discover_agent_skill_bundles` | `get_settings().api_prefix.rstrip` | 139 |
-| unresolved_call | `_resolve_payload` | `action` | 73 |
-| external_call | `_resolve_payload` | `HTTPException` | 75 |
-| external_call | `_resolve_payload` | `HTTPException` | 88 |
-| unresolved_call | `discover_agent_skill_bundles` | `service.discovery_payload` | 141 |
+| unresolved_call | `discover_agent_skill_bundles` | `get_settings().api_prefix.rstrip` | 143 |
+| unresolved_call | `_resolve_payload` | `action` | 77 |
+| external_call | `_resolve_payload` | `HTTPException` | 79 |
+| external_call | `_resolve_payload` | `HTTPException` | 92 |
+| unresolved_call | `discover_agent_skill_bundles` | `service.discovery_payload` | 145 |
 | step_limit | `discover_agent_skill_bundles` | `first 12 steps` | 0 |
 
 ## Behavior
