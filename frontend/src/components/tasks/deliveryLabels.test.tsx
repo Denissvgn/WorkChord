@@ -161,6 +161,16 @@ describe('delivery labels across list, board, detail, project tree and Gantt', (
         }
     }, 30_000);
 
+    it('ignores a cached list row that describes another version of a Gantt row', async () => {
+        const task = { ...base, status: 'resolved', delivery_evidence: deliveryEvidence('assigned') } as Task;
+        tasksApi.getByIteration.mockResolvedValue([task]);
+        renderWithProviders(<GanttChart iterationId={2} startDate="2026-11-16" endDate="2026-11-30" tasks={[{ ...ganttRow(task), version: task.version! + 1 }]} weekends={[]} holidays={[]} memberVacations={{}} />);
+        await waitFor(() => expect(tasksApi.getByIteration).toHaveBeenCalled());
+        await waitFor(() => document.querySelectorAll('[data-agent-dispatch]').forEach(line => expect(line).toHaveTextContent('Implemented')));
+        expect(document.querySelectorAll('[data-agent-dispatch]').length).toBeGreaterThan(0);
+        expect(screen.queryByText(/In review/)).not.toBeInTheDocument();
+    });
+
     it('reads a list of many submitted tasks once, with no read per task', async () => {
         const submitted = Array.from({ length: 60 }, (_, index) => ({
             ...base, id: index + 1, title: `Task ${index + 1}`, status: 'resolved', assignee: index % 2 ? agent : null,
