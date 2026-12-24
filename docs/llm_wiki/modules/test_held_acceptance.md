@@ -47,6 +47,7 @@ approver's own authority. Work that depends on it starts only once it closed.
 flowchart LR
     n0["backend"]
     n1["backend/tests/test_held_acceptance.py"]
+    n0 --> n1
     n1 --> n0
     click n1 "../modules/test_held_acceptance.md"
 ```
@@ -57,6 +58,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
+| Inbound | `backend` (1) |
 | Outbound | `backend` (19) |
 
 ### External packages
@@ -65,7 +67,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

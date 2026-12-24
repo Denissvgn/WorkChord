@@ -1,6 +1,6 @@
 # RoutingRung
 
-**Location:** `frontend/src/types/task.ts:588`
+**Location:** `frontend/src/types/task.ts:590`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

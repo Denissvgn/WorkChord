@@ -94,4 +94,4 @@ flowchart LR
 | `reconcile_execution` | call | [execution_reconciliation](../modules/execution_reconciliation.md) | 2 |
 | `ModelCardService._entries` | call | [model_card_service](../modules/model_card_service.md) | 1 |
 
-> References: showing 12 of 32 logical references; 20 omitted by the 12-row generated summary limit.
+> References: showing 12 of 33 logical references; 21 omitted by the 12-row generated summary limit.

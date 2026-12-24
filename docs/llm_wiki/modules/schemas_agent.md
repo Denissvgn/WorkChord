@@ -89,7 +89,7 @@ flowchart LR
 | [TaskTimelinePageItem](../entities/TaskTimelinePageItem.md) | Pydantic model | 568 | `TaskTimelineItem` | — |
 | [TaskTimelinePage](../entities/TaskTimelinePage.md) | Pydantic model | 572 | `BaseModel` | — |
 | [AgentReworkHandoff](../entities/AgentReworkHandoff.md) | Pydantic model | 581 | `BaseModel` | Current disposition of work returned by a verifier. |
-| [AgentPipelineRecoveryTask](../entities/AgentPipelineRecoveryTask.md) | Class | 594 | `TaskResponse` | Recovery stage task with the outstanding rework hold, when present. |
+| [AgentPipelineRecoveryTask](../entities/AgentPipelineRecoveryTask.md) | Pydantic model | 594 | `TaskResponse` | Recovery stage task with the outstanding rework hold, when present. |
 | [AgentPipelineResponse](../entities/AgentPipelineResponse.md) | Pydantic model | 600 | `BaseModel` | Agent supervision pipeline; every open, non-deferred task appears in exactly one stage. |
 | [AgentPipelineStage](../entities/AgentPipelineStage.md) | Type alias | 618 | `Literal['needs_definition', 'ready_to_assign', 'assigned_waiting', 'start_ready', 'executing', 'active_outside_run', 'verification_required', 'recovery_required']` | — |
 | [AgentPipelinePageQuery](../entities/AgentPipelinePageQuery.md) | Pydantic model | 624 | `BaseModel` | Column, scope and filters for a bounded Pipeline read. |
@@ -148,9 +148,9 @@ flowchart LR
 | [AgentActorDrain](../entities/AgentActorDrain.md) | Pydantic model | 1562 | `BaseModel` | PM command to take every queued assignment and stale run away from one actor. |
 | [AgentActorDrainResponse](../entities/AgentActorDrainResponse.md) | Pydantic model | 1570 | `BaseModel` | Every ownership a drain ended, by kind. |
 | [AgentProjectUpdateCreate](../entities/AgentProjectUpdateCreate.md) | Pydantic model | 1581 | `BaseModel` | Agent-authored append-only project status report. |
-| [AgentProjectUpdateResponse](../entities/AgentProjectUpdateResponse.md) | Class | 1605 | `ProjectUpdateEntryResponse` | Agent project-update response with attribution and evidence. |
+| [AgentProjectUpdateResponse](../entities/AgentProjectUpdateResponse.md) | Pydantic model | 1605 | `ProjectUpdateEntryResponse` | Agent project-update response with attribution and evidence. |
 | [AgentDiscoveryTriageCreate](../entities/AgentDiscoveryTriageCreate.md) | Pydantic model | 1609 | `BaseModel` | Claim-bound report of work discovered outside the assigned scope. |
-| [AgentDiscoveryTriageResponse](../entities/AgentDiscoveryTriageResponse.md) | Class | 1634 | `TriageItemResponse` | Created discovery Triage item with source linkage metadata. |
+| [AgentDiscoveryTriageResponse](../entities/AgentDiscoveryTriageResponse.md) | Pydantic model | 1634 | `TriageItemResponse` | Created discovery Triage item with source linkage metadata. |
 
 ## Functions
 

@@ -22,6 +22,7 @@ An independent approval of the exact submitted delivery that waits for its merge
 | `override_reason` | `string \| null` | No | — | — |
 | `state` | `'pending' \| 'closed' \| 'stale'` | Yes | — | — |
 | `stale_reasons` | `string[]` | Yes | — | — |
+| `next_step` | `RefusalNextStep \| null` | No | — | — |
 | `close_ready` | `boolean` | Yes | — | — |
 | `merge_hold` | `TaskMergeHold \| null` | No | — | — |
 | `reviewed_task_version` | `number` | Yes | — | — |

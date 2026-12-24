@@ -1,6 +1,6 @@
 # TaskBatchUpdateRequest
 
-**Location:** `frontend/src/types/task.ts:547`
+**Location:** `frontend/src/types/task.ts:549`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

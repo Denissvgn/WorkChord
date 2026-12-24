@@ -236,7 +236,7 @@ flowchart LR
 | reconcile_window | _EVIDENCE_DIGEST.fullmatch | 319 | `_EVIDENCE_DIGEST.fullmatch(expected_evidence_digest)` |
 | reconcile_window | ValueError (backend/app/services/plan…ation.py:reconcile_window) | 321 | `ValueError(INVALID_EVIDENCE_DIGEST_MESSAGE)` |
 | reconcile_window | require_operator | 322 | `require_operator(db)` |
-| require_operator | require_workspace_admin_authority | 152 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
+| require_operator | require_workspace_admin_authority | 165 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
 | require_workspace_admin_authority | is_workspace_admin | 125 | `is_workspace_admin(authority, write=write)` |
 | require_workspace_admin_authority | local_integrity_refusal | 129 | `local_integrity_refusal(authority)` |
 | local_integrity_refusal | request_integrity_refusal | 294 | `request_integrity_refusal(reason, origin, own_origin=True)` |

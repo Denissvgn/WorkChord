@@ -198,7 +198,7 @@ flowchart LR
 | list_supplier_runs | SupplierRunService.list_runs | 289 | `SupplierRunService(db).list_runs(account_id, access=_access(...), before_id=before_id, limit=limit, flag=flag)` |
 | SupplierRunService.list_runs | AuthorityError | 767 | `AuthorityError('run_charges_read_not_permitted', 'Run charges are visible to operators and PM agents.')` |
 | SupplierRunService.list_runs | internal_authority | 769 | `internal_authority(self.db)` |
-| internal_authority | db.info.get | 172 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get | 185 | `db.info.get('authority_internal', False)` |
 | SupplierRunService.list_runs | self.quota._account | 770 | `self.quota._account(account_id)` |
 | SupplierRunService.list_runs | SupplierRunService.sweep | 771 | `self.sweep(account_id)` |
 | SupplierRunService.sweep | self.db.flush (backend/app/services/supp…:SupplierRunService.sweep) | 746 | `self.db.flush(data not statically known)` |
@@ -217,7 +217,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `internal_authority` | `db.info.get` | 172 |
+| unresolved_call | `internal_authority` | `db.info.get` | 185 |
 | unresolved_call | `SupplierRunService.list_runs` | `self.quota._account` | 770 |
 | unresolved_call | `SupplierRunService.sweep` | `self.db.flush` | 746 |
 | unresolved_call | `lock_supplier_account` | `db.flush` | 144 |

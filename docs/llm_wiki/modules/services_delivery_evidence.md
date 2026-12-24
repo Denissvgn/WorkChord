@@ -32,7 +32,7 @@ submitted commit and the intended target; everything else stays unknown.
 | `app.services.external_link_service` | `current_link_observation` |
 | `app.services.github_reconciliation_service` | `pull_state` |
 | `app.services.github_status_service` | `parse_github_time` |
-| `app.utils.github_links` | `GitHubLinkError`, `parse_github_url`, `pull_request_key` |
+| `app.utils.github_links` | `GitHubLinkError`, `full_commit_sha`, `parse_github_url`, `pull_request_key` |
 | `app.utils.time` | `as_utc` |
 | `json` | `json` |
 | `sqlalchemy` | `and_`, `func`, `select` |
@@ -56,7 +56,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (3) |
+| Inbound | `backend` (4) |
 | Outbound | `backend` (18) |
 
 ### External packages
@@ -65,7 +65,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

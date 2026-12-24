@@ -109,7 +109,7 @@ sequenceDiagram
 
 > Call sequence diagram shows 30 of 829 interactions; 799 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 242 (241 omitted); unresolved 1 of 415 (414 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 242 (241 omitted); unresolved 1 of 413 (412 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -123,7 +123,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/agent_service.py:validate_idempotency_key` | 9 | - | unresolved | 1 |
 | `backend/app/commands.py:command_transaction` | 18 | [backend/app/commands.py](../modules/commands.md) | internal | 2 |
 | `backend/app/commands.py:current_command` | 19 | - | external | 2 |
-> Omission summary shows 8 of 179 groups; 171 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 178 groups; 170 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -136,9 +136,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 173; effect analysis evaluated: 132, partial: 5, unavailable: 36. Counts include steps omitted from the displayed trace.
+Source steps: 175; effect analysis evaluated: 133, partial: 5, unavailable: 37. Counts include steps omitted from the displayed trace.
 
-Collector observations for 137 source steps with known totals: observed: 700, emitted: 677, omitted: 23. Unavailable totals are excluded.
+Collector observations for 138 source steps with known totals: observed: 707, emitted: 684, omitted: 23. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -214,7 +214,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| attest_my_retained_output | attest_retained_output | 1589 | `attest_retained_output(service.db, actor, run_id, data, idempotency_key=idempotency_key)` |
+| attest_my_retained_output | attest_retained_output | 1595 | `attest_retained_output(service.db, actor, run_id, data, idempotency_key=idempotency_key)` |
 | attest_retained_output | require_scope | 295 | `require_scope(actor, 'work:execute')` |
 | require_scope | actor_has_scope | 215 | `actor_has_scope(actor, scope)` |
 | actor_has_scope | actor_scopes | 154 | `actor_scopes(actor)` |

@@ -1,6 +1,6 @@
 # TaskModelSaved
 
-**Location:** `frontend/src/types/task.ts:663`
+**Location:** `frontend/src/types/task.ts:665`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

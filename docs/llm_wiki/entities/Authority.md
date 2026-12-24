@@ -1,6 +1,6 @@
 # Authority
 
-**Location:** `backend/app/authority.py:40`
+**Location:** `backend/app/authority.py:53`
 **Kind:** Class
 **Bases:** —
 **Module:** [app_authority](../modules/app_authority.md)
@@ -114,4 +114,4 @@ flowchart LR
 | `test_retargeted_pull_uses_its_own_observations` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 1 |
 | `as_authority` | call | [support_authority](../modules/support_authority.md) | 1 |
 
-> References: showing 12 of 141 logical references; 129 omitted by the 12-row generated summary limit.
+> References: showing 12 of 144 logical references; 132 omitted by the 12-row generated summary limit.

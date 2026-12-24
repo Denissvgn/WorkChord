@@ -53,9 +53,9 @@ flowchart LR
     n6["revise_routing_qualification_key (backend/app/routers/agent_catalog.py)"]
     n7["test_a_project_scoped_agent_can_require_a_declared_key (backend/tests/test_agent_routing_service.py)"]
     n8["test_declared_qualification_key_is_a_requirement_the_candidate_must_hold (backend/tests/test_agent_routing_service.py)"]
-    n9["test_contracts_are_submitted_approved_and_read_on_postgresql (backend/tests/test_routing_calibration_contracts.py)"]
-    n10["test_retire_and_validation_serialize_across_postgresql_sessions (backend/tests/test_routing_qualification_keys.py)"]
-    n11["test_usage_and_share_locked_validation_work_on_postgresql (backend/tests/test_routing_qualification_keys.py)"]
+    n9["test_commands_on_one_session_never_share_a_reason_or_correlation (backend/tests/test_model_command_audit.py)"]
+    n10["test_contracts_are_submitted_approved_and_read_on_postgresql (backend/tests/test_routing_calibration_contracts.py)"]
+    n11["test_retire_and_validation_serialize_across_postgresql_sessions (backend/tests/test_routing_qualification_keys.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -76,8 +76,8 @@ flowchart LR
     click n6 "../modules/agent_catalog.md"
     click n7 "../modules/test_agent_routing_service.md"
     click n8 "../modules/test_agent_routing_service.md"
-    click n9 "../modules/test_routing_calibration_contracts.md"
-    click n10 "../modules/test_routing_qualification_keys.md"
+    click n9 "../modules/test_model_command_audit.md"
+    click n10 "../modules/test_routing_calibration_contracts.md"
     click n11 "../modules/test_routing_qualification_keys.md"
 ```
 
@@ -100,6 +100,8 @@ flowchart LR
 | `revise_routing_qualification_key` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
 | `test_a_project_scoped_agent_can_require_a_declared_key` | call | [test_agent_routing_service](../modules/test_agent_routing_service.md) | 2 |
 | `test_declared_qualification_key_is_a_requirement_the_candidate_must_hold` | call | [test_agent_routing_service](../modules/test_agent_routing_service.md) | 1 |
+| `test_commands_on_one_session_never_share_a_reason_or_correlation` | call | [test_model_command_audit](../modules/test_model_command_audit.md) | 1 |
 | `test_contracts_are_submitted_approved_and_read_on_postgresql` | call | [test_routing_calibration_contracts](../modules/test_routing_calibration_contracts.md) | 1 |
 | `test_retire_and_validation_serialize_across_postgresql_sessions` | call | [test_routing_qualification_keys](../modules/test_routing_qualification_keys.md) | 2 |
-| `test_usage_and_share_locked_validation_work_on_postgresql` | call | [test_routing_qualification_keys](../modules/test_routing_qualification_keys.md) | 1 |
+
+> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.

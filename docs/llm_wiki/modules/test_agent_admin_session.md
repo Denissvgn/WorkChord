@@ -34,90 +34,29 @@ An agent's read-only admin browser session: issued for admin:read only, reads, n
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/admin_read.py"]
-    n1["backend/app/authority.py"]
-    n2["backend/app/config.py"]
-    n3["backend/app/main.py"]
-    n4["backend/app/models/identity.py"]
-    n5["backend/app/models/user_session.py"]
-    n6["backend/app/services/identity_service.py"]
-    n7["backend/app/utils/time.py"]
-    n8["backend/tests/support/routes.py"]
-    n9["backend/tests/test_agent_admin_session.py"]
-    n10["backend/tests/test_delivery_scenarios.py"]
-    n11["backend/tests/test_managed_authority.py"]
+    n0["backend"]
+    n1["backend/tests/test_agent_admin_session.py"]
     n0 --> n1
-    n0 --> n2
-    n0 --> n4
-    n1 --> n2
-    n1 --> n4
-    n3 --> n0
-    n3 --> n1
-    n3 --> n2
-    n4 --> n7
-    n5 --> n4
-    n5 --> n7
-    n6 --> n1
-    n6 --> n2
-    n6 --> n4
-    n6 --> n5
-    n6 --> n7
-    n8 --> n3
-    n9 --> n0
-    n9 --> n1
-    n9 --> n2
-    n9 --> n3
-    n9 --> n4
-    n9 --> n5
-    n9 --> n6
-    n9 --> n7
-    n9 --> n8
-    n9 --> n10
-    n9 --> n11
-    n10 --> n3
-    n11 --> n1
-    n11 --> n2
-    n11 --> n3
-    n11 --> n4
-    n11 --> n5
-    n11 --> n6
-    n11 --> n7
-    n11 --> n10
-    click n0 "../modules/admin_read.md"
-    click n1 "../modules/app_authority.md"
-    click n2 "../modules/config.md"
-    click n3 "../modules/app_main.md"
-    click n4 "../modules/models_identity.md"
-    click n5 "../modules/user_session.md"
-    click n6 "../modules/identity_service.md"
-    click n7 "../modules/time.md"
-    click n8 "../modules/routes.md"
-    click n9 "../modules/test_agent_admin_session.md"
-    click n10 "../modules/test_delivery_scenarios.md"
-    click n11 "../modules/test_managed_authority.md"
+    n1 --> n0
+    click n1 "../modules/test_agent_admin_session.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Outbound | [admin_read](../modules/admin_read.md) |
-| Outbound | [app_authority](../modules/app_authority.md) |
-| Outbound | [config](../modules/config.md) |
-| Outbound | [app_main](../modules/app_main.md) |
-| Outbound | [models_identity](../modules/models_identity.md) |
-| Outbound | [user_session](../modules/user_session.md) |
-| Outbound | [identity_service](../modules/identity_service.md) |
-| Outbound | [time](../modules/time.md) |
-| Outbound | [routes](../modules/routes.md) |
-| Outbound | [test_delivery_scenarios](../modules/test_delivery_scenarios.md) |
-| Outbound | [test_managed_authority](../modules/test_managed_authority.md) |
+| Inbound | `backend` (1) |
+| Outbound | `backend` (11) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | python | 4 | 1 |
+
+> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

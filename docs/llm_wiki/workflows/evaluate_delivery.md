@@ -12,6 +12,8 @@
 2. `external_link_service.current_link_observation`
 3. `github_reconciliation_service.pull_state`
 4. `github_reconciliation_service.pull_state`
+5. `github_links.full_commit_sha`
+6. `github_links.full_commit_sha`
 
 ## Touches
 

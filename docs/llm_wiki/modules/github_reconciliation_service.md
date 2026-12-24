@@ -31,7 +31,7 @@ task: acceptance stays with the independent reviewer's verdict.
 | `app.services.task_replacement_service` | `relation_for` |
 | `app.services.task_review_projection` | `has_current_acceptance` |
 | `app.sql_semantics` | `json_text_field` |
-| `app.utils.github_links` | `GitHubLinkError`, `parse_github_url`, `pull_request_key` |
+| `app.utils.github_links` | `GitHubLinkError`, `commit_url_sha`, `full_commit_sha`, `parse_github_url`, `pull_request_key` |
 | `contextlib` | `aclosing` |
 | `json` | `json` |
 | `sqlalchemy` | `func`, `select` |
@@ -55,7 +55,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (17) |
+| Inbound | `backend` (18) |
 | Outbound | `backend` (16) |
 
 ### External packages
@@ -64,19 +64,18 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 30 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 31 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [GitHubReconciliationService](../entities/GitHubReconciliationService.md) | 226 | — | Read and catch up the GitHub reconciliation of one task. |
+| [GitHubReconciliationService](../entities/GitHubReconciliationService.md) | 220 | — | Read and catch up the GitHub reconciliation of one task. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `_sha` | `(url: Optional[str]) -> Optional[str]` | — | — |
 | `_same_repository` | `(commit_url: Optional[str], pull_key: Optional[str]) -> bool` | — | Whether a commit URL is in the repository of a pull request key (``owner/repo#n``, casefolded). |
 | `pull_state` | `(status: Optional[str]) -> str` | — | open, draft, merged, closed_unmerged, or unobserved. |
 | `pull_merge_matches` | `(state: str, base_ref: Optional[str], merge_sha: Optional[str], branch: str) -> bool` | — | A merge needs a recorded merge commit and the exact intended base ref. |

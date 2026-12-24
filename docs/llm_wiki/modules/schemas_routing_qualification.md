@@ -30,8 +30,9 @@ flowchart LR
     n2["backend/app/schemas/routing_qualification.py"]
     n3["backend/app/services/routing_qualification_key_service.py"]
     n4["backend/tests/test_agent_routing_service.py"]
-    n5["backend/tests/test_routing_calibration_contracts.py"]
-    n6["backend/tests/test_routing_qualification_keys.py"]
+    n5["backend/tests/test_model_command_audit.py"]
+    n6["backend/tests/test_routing_calibration_contracts.py"]
+    n7["backend/tests/test_routing_qualification_keys.py"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
@@ -41,18 +42,22 @@ flowchart LR
     n4 --> n1
     n4 --> n2
     n4 --> n3
+    n5 --> n1
     n5 --> n2
     n5 --> n3
-    n6 --> n1
     n6 --> n2
     n6 --> n3
+    n7 --> n1
+    n7 --> n2
+    n7 --> n3
     click n0 "../modules/agent_catalog.md"
     click n1 "../modules/agent_routing.md"
     click n2 "../modules/schemas_routing_qualification.md"
     click n3 "../modules/routing_qualification_key_service.md"
     click n4 "../modules/test_agent_routing_service.md"
-    click n5 "../modules/test_routing_calibration_contracts.md"
-    click n6 "../modules/test_routing_qualification_keys.md"
+    click n5 "../modules/test_model_command_audit.md"
+    click n6 "../modules/test_routing_calibration_contracts.md"
+    click n7 "../modules/test_routing_qualification_keys.md"
 ```
 
 ### Internal neighbors
@@ -62,6 +67,7 @@ flowchart LR
 | Inbound | [agent_catalog](../modules/agent_catalog.md) |
 | Inbound | [routing_qualification_key_service](../modules/routing_qualification_key_service.md) |
 | Inbound | [test_agent_routing_service](../modules/test_agent_routing_service.md) |
+| Inbound | [test_model_command_audit](../modules/test_model_command_audit.md) |
 | Inbound | [test_routing_calibration_contracts](../modules/test_routing_calibration_contracts.md) |
 | Inbound | [test_routing_qualification_keys](../modules/test_routing_qualification_keys.md) |
 | Outbound | [agent_routing](../modules/agent_routing.md) |

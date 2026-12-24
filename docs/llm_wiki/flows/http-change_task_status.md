@@ -106,9 +106,9 @@ sequenceDiagram
     p0-->>p30: service.get_by_id(task_id)
 ```
 
-> Call sequence diagram shows 30 of 370 interactions; 340 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 380 interactions; 350 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 86 (85 omitted); unresolved 1 of 153 (152 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 85 (84 omitted); unresolved 1 of 153 (152 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -122,7 +122,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_brief_service.py:TaskBriefService.review_or_hold` | 9 | - | unresolved | 5 |
 | `backend/app/services/task_brief_service.py:TaskBriefService.review_or_hold` | 9 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/services/task_brief_service.py:TaskBriefService.review_or_hold` | 9 | - | external | 1 |
-> Omission summary shows 8 of 107 groups; 99 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 112 groups; 104 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -135,9 +135,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 132; effect analysis evaluated: 101, partial: 1, unavailable: 30. Counts include steps omitted from the displayed trace.
+Source steps: 143; effect analysis evaluated: 110, partial: 1, unavailable: 32. Counts include steps omitted from the displayed trace.
 
-Collector observations for 102 source steps with known totals: observed: 522, emitted: 496, omitted: 26. Unavailable totals are excluded.
+Collector observations for 111 source steps with known totals: observed: 547, emitted: 521, omitted: 26. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -219,7 +219,7 @@ flowchart LR
 | _close_as_review | HTTPException (backend/app/routers/tasks.py:_close_as_review) | 938 | `HTTPException(status_code=422, detail=[...])` |
 | _close_as_review | TaskBriefService.review | 940 | `TaskBriefService(db).review(task_id, TaskReviewWrite(...))` |
 | TaskBriefService.review | TaskBriefService.review_or_hold | 600 | `self.review_or_hold(task_id, data, hold_on_merge=False)` |
-| TaskBriefService.review_or_hold | TaskBriefService._locked | 636 | `self._locked(task_id, data.expected_version)` |
+| TaskBriefService.review_or_hold | TaskBriefService._locked | 638 | `self._locked(task_id, data.expected_version)` |
 | TaskBriefService._locked | self.tasks._lock_task_scope | 437 | `self.tasks._lock_task_scope(task_id)` |
 | TaskBriefService._locked | self.tasks.get_by_id | 438 | `self.tasks.get_by_id(task_id)` |
 

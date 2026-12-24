@@ -12,7 +12,7 @@ Agent integration API router.
 |--------|---------|
 | `app.admin_read` | `ADMIN_READ_SCOPE`, `ADMIN_READ_SERVICE_SCOPES` |
 | `app.agent_contract` | `agent_contract_features` |
-| `app.authority` | `AGENT_TASK_WRITE_SCOPES`, `AuthorityError`, `internal_authority` |
+| `app.authority` | `AGENT_TASK_WRITE_SCOPES`, `AuthorityError`, `refuse_person_without_agent_key`, `internal_authority` |
 | `app.config` | `get_settings` |
 | `app.database` | `get_db` |
 | `app.http_authority` | `is_workspace_admin`, `require_workspace_admin_authority` |
@@ -95,8 +95,8 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [PMOperator](../entities/PMOperator.md) | Type alias | 307 | `Annotated[Any, Depends(require_pm_operator)]` | — |
-| [AgentRequestDB](../entities/AgentRequestDB.md) | Type alias | 308 | `Annotated[AsyncSession, Depends(get_db, scope='function')]` | — |
+| [PMOperator](../entities/PMOperator.md) | Type alias | 308 | `Annotated[Any, Depends(require_pm_operator)]` | — |
+| [AgentRequestDB](../entities/AgentRequestDB.md) | Type alias | 309 | `Annotated[AsyncSession, Depends(get_db, scope='function')]` | — |
 
 ## Functions
 

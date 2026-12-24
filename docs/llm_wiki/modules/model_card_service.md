@@ -15,8 +15,8 @@ a routing decision.
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
-| `app.authority` | `CATALOG_WRITE_SCOPE` |
-| `app.commands` | `commit_or_flush` |
+| `app.authority` | `CATALOG_WRITE_SCOPE`, `attributed_command` |
+| `app.commands` | `command_transaction` |
 | `app.models.agent` | `AgentActor`, `AgentModelCatalogEntry`, `TaskEvent` |
 | `app.models.model_card` | `ModelCard`, `ModelCardCatalogLink` |
 | `app.query_limits` | `CollectionLimitExceededError`, `MAX_BOUNDED_LIST_ITEMS` |
@@ -53,7 +53,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (5) |
+| Inbound | `backend` (6) |
 | Outbound | `backend` (11) |
 
 ### External packages
@@ -62,7 +62,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

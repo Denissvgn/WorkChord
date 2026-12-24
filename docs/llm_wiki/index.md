@@ -6,9 +6,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2589 | [Open section](#entities) |
-| Modules | 1663 | [Open section](#modules) |
-| Workflows | 423 | [Open section](#workflows) |
+| Entities | 2591 | [Open section](#entities) |
+| Modules | 1666 | [Open section](#modules) |
+| Workflows | 422 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 803 | [Open section](#entry-point-flows) |
 | Infrastructure | 15 | [Open section](#infrastructure) |
@@ -834,6 +834,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [MemoryAttemptBackend](entities/MemoryAttemptBackend.md)
 - [MemoryDagJournal](entities/MemoryDagJournal.md)
 - [MemoryWormStore](entities/MemoryWormStore.md)
+- [MergeApprovalStale](entities/MergeApprovalStale.md)
 - [MergeFacts](entities/MergeFacts.md)
 - [MessageResponse](entities/MessageResponse.md)
 - [MetricMatchItem](entities/MetricMatchItem.md)
@@ -1446,6 +1447,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [StatusTone](entities/StatusTone.md)
 - [StepUpKind](entities/StepUpKind.md)
 - [StepUpRequest](entities/StepUpRequest.md)
+- [Stop](entities/Stop.md)
 - [StopMode](entities/StopMode.md)
 - [StopRequest](entities/StopRequest.md)
 - [StoppedState](entities/StoppedState.md)
@@ -3872,6 +3874,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_agent_person_profile_links](modules/test_agent_person_profile_links.md) - An agent actor is never newly linked to a person's profile; a link it already has is kept and reported.
 - [test_agent_project_access_notice](modules/test_agent_project_access_notice.md) - An agent key without a project role is told why it sees nothing; one with a role sees no notice.
 - [test_agent_project_role_grants](modules/test_agent_project_role_grants.md) - An agent key changes project roles only for other principals and only within its own role on the project.
+- [test_agent_route_permission_matrix](modules/test_agent_route_permission_matrix.md) - Every agent route answers each kind of caller as decided in the table below.
 - [test_agent_routing_contract](modules/test_agent_routing_contract.md) - Focused contract tests for model-aware routing vocabulary and compatibility.
 - [test_agent_routing_data](modules/test_agent_routing_data.md) - Focused model and schema coverage for MAR-DATA-001 and MAR-DATA-002.
 - [test_agent_routing_harness](modules/test_agent_routing_harness.md) - Smoke tests for the isolated routing database harness.
@@ -3933,6 +3936,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_database_configuration](modules/test_database_configuration.md) - DBM-DEP-001 and DBM-CFG-001 configuration contract tests.
 - [test_database_harness](modules/test_database_harness.md) - Fast unit coverage for the Wave 0 database test infrastructure.
 - [test_database_shards](modules/test_database_shards.md) - Exercise the database partition with pytest's real collector and marker selection.
+- [test_delivery_commit_identity](modules/test_delivery_commit_identity.md) - A delivery without one full commit can neither hold a usable approval nor close its task.
 - [test_delivery_dependencies](modules/test_delivery_dependencies.md) - Cross-project readiness, cycle prevention and retained acceptance history.
 - [test_delivery_evidence](modules/test_delivery_evidence.md) - Task reads show only verified, current review and delivery evidence of submitted work.
 - [test_delivery_merge_gate](modules/test_delivery_merge_gate.md) - Work delivered through a pull request stays Implemented until WorkChord verifies the merge.
@@ -4003,6 +4007,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_model_cards_migration](modules/test_model_cards_migration.md) - The model card upgrade adds empty tables and its downgrade never drops stored cards silently.
 - [test_model_cards_rules](modules/test_model_cards_rules.md) - Model card rules that span a batch or several fields.
 - [test_model_catalog_cleanup](modules/test_model_catalog_cleanup.md) - Model cleanup operates on reviewed catalog entries and retains execution evidence.
+- [test_model_command_audit](modules/test_model_command_audit.md) - Model commands: one transaction, one receipt and an exact audit trail for each.
 - [test_mutation_versions](modules/test_mutation_versions.md) - Version rollout rejects missing inputs without weakening identity or rollback.
 - [test_native_connections](modules/test_native_connections.md) - Browser-approved native sessions preserve proof, identity and revocation.
 - [test_native_runtimes](modules/test_native_runtimes.md) - Native orchestration preserves isolation, real result requirements and cleanup.
@@ -4380,6 +4385,7 @@ Retained history; these declarations are absent from the selected source invento
 - [ExternalLinkService_create_task_github_link](workflows/ExternalLinkService_create_task_github_link.md) - entry: `external_link_service.ExternalLinkService.create_task_github_link`
 - [ExternalLinkService_delete_link](workflows/ExternalLinkService_delete_link.md) - entry: `external_link_service.ExternalLinkService.delete_link`
 - [ExternalLinkService_update](workflows/ExternalLinkService_update.md) - entry: `external_link_service.ExternalLinkService.update`
+- [GitHubReconciliationService__pull](workflows/GitHubReconciliationService__pull.md) - entry: `github_reconciliation_service.GitHubReconciliationService._pull`
 - [GitHubReconciliationService_view](workflows/GitHubReconciliationService_view.md) - entry: `github_reconciliation_service.GitHubReconciliationService.view`
 - [GitHubStatusAutomationService_apply_merge_rules](workflows/GitHubStatusAutomationService_apply_merge_rules.md) - entry: `github_status_automation_service.GitHubStatusAutomationService.apply_merge_rules`
 - [GitHubStatusAutomationService_apply_rules](workflows/GitHubStatusAutomationService_apply_rules.md) - entry: `github_status_automation_service.GitHubStatusAutomationService.apply_rules`
@@ -4414,7 +4420,6 @@ Retained history; these declarations are absent from the selected source invento
 - [MaintenanceWindowService_announce](workflows/MaintenanceWindowService_announce.md) - entry: `maintenance_window_service.MaintenanceWindowService.announce`
 - [ManualProvenanceService__agent_recorder](workflows/ManualProvenanceService__agent_recorder.md) - entry: `manual_provenance_service.ManualProvenanceService._agent_recorder`
 - [ManualProvenanceService__verify_candidate](workflows/ManualProvenanceService__verify_candidate.md) - entry: `manual_provenance_service.ManualProvenanceService._verify_candidate`
-- [ModelCardService_import_cards](workflows/ModelCardService_import_cards.md) - entry: `model_card_service.ModelCardService.import_cards`
 - [NativeSessionService_approve](workflows/NativeSessionService_approve.md) - entry: `native_session_service.NativeSessionService.approve`
 - [NativeSessionService_connection](workflows/NativeSessionService_connection.md) - entry: `native_session_service.NativeSessionService.connection`
 - [NativeSessionService_deny](workflows/NativeSessionService_deny.md) - entry: `native_session_service.NativeSessionService.deny`
@@ -4691,7 +4696,6 @@ Retained history; these declarations are absent from the selected source invento
 - [sequence_facts](workflows/sequence_facts.md) - entry: `transfer._sequence_facts`
 - [service_worksets_flow](workflows/service_worksets_flow.md) - entry: `service_worksets.run`
 - [source_phase](workflows/source_phase.md) - entry: `installed_wheel_postgresql_qualification._source_phase`
-- [stale_reasons](workflows/stale_reasons.md) - entry: `merge_approval_service.stale_reasons`
 - [step_up_refusal](workflows/step_up_refusal.md) - entry: `http_authority.step_up_refusal`
 - [submissions](workflows/submissions.md) - entry: `delivery_evidence._submissions`
 - [summarize](workflows/summarize.md) - entry: `local_baseline.summarize`

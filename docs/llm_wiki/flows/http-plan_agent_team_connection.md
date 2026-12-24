@@ -158,8 +158,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| plan_agent_team_connection | service.plan_connection | 886 | `service.plan_connection(actor, data, server_url=external_server_url(...))` |
-| plan_agent_team_connection | external_server_url | 886 | `external_server_url(request)` |
+| plan_agent_team_connection | service.plan_connection | 891 | `service.plan_connection(actor, data, server_url=external_server_url(...))` |
+| plan_agent_team_connection | external_server_url | 891 | `external_server_url(request)` |
 | external_server_url | configured_public_origin | 35 | `configured_public_origin(data not statically known)` |
 | configured_public_origin | (…).strip | 13 | `(get_settings().public_base_url or '').strip(data not statically known)` |
 | configured_public_origin | get_settings | 13 | `get_settings(data not statically known)` |
@@ -167,8 +167,8 @@ flowchart LR
 | configured_public_origin | urlsplit | 17 | `urlsplit(raw)` |
 | external_server_url | str(…).rstrip | 35 | `str(request.base_url).rstrip('/')` |
 | external_server_url | str (backend/app/utils/public_…gin.py:external_server_url) | 35 | `str(request.base_url)` |
-| plan_agent_team_connection | _handle_agent_error | 888 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 644 | `isinstance(exc, AgentPermissionError)` |
+| plan_agent_team_connection | _handle_agent_error | 893 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 649 | `isinstance(exc, AgentPermissionError)` |
 
 ### Boundary effects
 
@@ -178,11 +178,11 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `plan_agent_team_connection` | `service.plan_connection` | 886 |
+| unresolved_call | `plan_agent_team_connection` | `service.plan_connection` | 891 |
 | unresolved_call | `configured_public_origin` | `(get_settings().public_base_url or '').strip` | 13 |
 | external_call | `configured_public_origin` | `urlsplit` | 17 |
 | unresolved_call | `external_server_url` | `str(request.base_url).rstrip` | 35 |
-| external_call | `_handle_agent_error` | `isinstance` | 644 |
+| external_call | `_handle_agent_error` | `isinstance` | 649 |
 | step_limit | `plan_agent_team_connection` | `first 12 steps` | 0 |
 
 ## Behavior

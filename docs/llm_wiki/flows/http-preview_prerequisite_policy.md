@@ -61,8 +61,8 @@ sequenceDiagram
     participant p24 as candidate_version
     participant p25 as current_window
     participant p26 as current_submission
-    participant p27 as qualifying_acceptance
-    participant p28 as pull_request_key
+    participant p27 as _approved_delivery
+    participant p28 as qualifying_acceptance
     participant p29 as HTTPException
     participant p30 as (…).all (backend/app/routers/itera…eview_prerequisite_policy)
     p0->>p1: require_project
@@ -91,15 +91,15 @@ sequenceDiagram
     p16->>p24: candidate_version
     p24->>p25: current_window
     p20->>p26: current_submission
-    p22->>p27: qualifying_acceptance
-    p21->>p28: pull_request_key
+    p20->>p27: _approved_delivery
+    p22->>p28: qualifying_acceptance
     p0-->>p29: HTTPException(status_code=404, detail='Iteration not found')
     p0-->>p30: (…).all (backend/app/routers/itera…eview_prerequisite_policy)
 ```
 
-> Call sequence diagram shows 30 of 362 interactions; 332 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 370 interactions; 340 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 81 (80 omitted); unresolved 1 of 200 (199 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 82 (81 omitted); unresolved 1 of 201 (200 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -113,7 +113,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/routers/iterations.py:preview_prerequisite_policy` | 1 | - | unresolved | 5 |
 | `backend/app/routers/iterations.py:preview_prerequisite_policy` | 1 | - | external | 3 |
 | `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 31 | - | unresolved | 24 |
-> Omission summary shows 8 of 83 groups; 75 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 87 groups; 79 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -126,9 +126,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 82; effect analysis evaluated: 66, partial: 1, unavailable: 15. Counts include steps omitted from the displayed trace.
+Source steps: 88; effect analysis evaluated: 71, partial: 1, unavailable: 16. Counts include steps omitted from the displayed trace.
 
-Collector observations for 67 source steps with known totals: observed: 352, emitted: 346, omitted: 6. Unavailable totals are excluded.
+Collector observations for 72 source steps with known totals: observed: 369, emitted: 363, omitted: 6. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

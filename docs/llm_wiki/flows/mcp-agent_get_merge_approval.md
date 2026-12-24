@@ -71,9 +71,9 @@ sequenceDiagram
     participant p23 as AgentService.authenticate
     participant p24 as require_quota_report_scope
     participant p25 as lock_pm_team
-    participant p26 as process_reactivation_checks
-    participant p27 as require_identity_writes
-    participant p28 as DeliveryDependencyService.reconcile
+    participant p26 as _stale_next_step
+    participant p27 as process_reactivation_checks
+    participant p28 as require_identity_writes
     participant p29 as ToolError
     participant p30 as (…).model_dump
     p0->>p1: _tool_call
@@ -101,16 +101,16 @@ sequenceDiagram
     p12->>p23: AgentService.authenticate
     p14->>p24: require_quota_report_scope
     p16->>p25: lock_pm_team
-    p11->>p26: process_reactivation_checks
-    p15->>p27: require_identity_writes
-    p11->>p28: DeliveryDependencyService.reconcile
+    p13->>p26: _stale_next_step
+    p11->>p27: process_reactivation_checks
+    p15->>p28: require_identity_writes
     p1-->>p29: ToolError(_structured_tool_error(...))
     p2-->>p30: (…).model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 547 interactions; 517 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 552 interactions; 522 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 128 (127 omitted); unresolved 1 of 234 (233 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 126 (125 omitted); unresolved 1 of 234 (233 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -137,9 +137,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 186; effect analysis evaluated: 147, partial: 2, unavailable: 37. Counts include steps omitted from the displayed trace.
+Source steps: 193; effect analysis evaluated: 154, partial: 2, unavailable: 37. Counts include steps omitted from the displayed trace.
 
-Collector observations for 149 source steps with known totals: observed: 673, emitted: 655, omitted: 18. Unavailable totals are excluded.
+Collector observations for 156 source steps with known totals: observed: 689, emitted: 671, omitted: 18. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

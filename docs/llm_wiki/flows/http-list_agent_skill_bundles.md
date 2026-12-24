@@ -133,17 +133,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_agent_skill_bundles | _response | 153 | `_response(_resolve_payload(...), request)` |
-| _response | get_settings | 114 | `get_settings(data not statically known)` |
+| list_agent_skill_bundles | _response | 157 | `_response(_resolve_payload(...), request)` |
+| _response | get_settings | 118 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| _response | cache_control.replace | 115 | `cache_control.replace('public,', 'private,', 1)` |
-| _response | _etag_matches | 124 | `_etag_matches(request.headers.get(...), payload.etag)` |
-| _etag_matches | if_none_match.split | 105 | `if_none_match.split(',')` |
-| _etag_matches | candidate.strip | 106 | `candidate.strip(data not statically known)` |
-| _etag_matches | value.removeprefix | 107 | `value.removeprefix('W/')` |
-| _response | request.headers.get | 124 | `request.headers.get('if-none-match')` |
-| _response | Response | 125 | `Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)` |
-| _response | Response | 126 | `Response(content=payload.content, media_type=payload.media_type, headers=headers)` |
+| _response | cache_control.replace | 119 | `cache_control.replace('public,', 'private,', 1)` |
+| _response | _etag_matches | 128 | `_etag_matches(request.headers.get(...), payload.etag)` |
+| _etag_matches | if_none_match.split | 109 | `if_none_match.split(',')` |
+| _etag_matches | candidate.strip | 110 | `candidate.strip(data not statically known)` |
+| _etag_matches | value.removeprefix | 111 | `value.removeprefix('W/')` |
+| _response | request.headers.get | 128 | `request.headers.get('if-none-match')` |
+| _response | Response | 129 | `Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)` |
+| _response | Response | 130 | `Response(content=payload.content, media_type=payload.media_type, headers=headers)` |
 
 ### Boundary effects
 
@@ -153,13 +153,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `_response` | `cache_control.replace` | 115 |
-| unresolved_call | `_etag_matches` | `if_none_match.split` | 105 |
-| unresolved_call | `_etag_matches` | `candidate.strip` | 106 |
-| unresolved_call | `_etag_matches` | `value.removeprefix` | 107 |
-| unresolved_call | `_response` | `request.headers.get` | 124 |
-| external_call | `_response` | `Response` | 125 |
-| external_call | `_response` | `Response` | 126 |
+| unresolved_call | `_response` | `cache_control.replace` | 119 |
+| unresolved_call | `_etag_matches` | `if_none_match.split` | 109 |
+| unresolved_call | `_etag_matches` | `candidate.strip` | 110 |
+| unresolved_call | `_etag_matches` | `value.removeprefix` | 111 |
+| unresolved_call | `_response` | `request.headers.get` | 128 |
+| external_call | `_response` | `Response` | 129 |
+| external_call | `_response` | `Response` | 130 |
 | step_limit | `list_agent_skill_bundles` | `first 12 steps` | 0 |
 
 ## Behavior

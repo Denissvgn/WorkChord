@@ -102,4 +102,4 @@ flowchart LR
 | `_triage_command_context` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `apply_agent_profile_preset` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 
-> References: showing 12 of 158 logical references; 146 omitted by the 12-row generated summary limit.
+> References: showing 12 of 161 logical references; 149 omitted by the 12-row generated summary limit.

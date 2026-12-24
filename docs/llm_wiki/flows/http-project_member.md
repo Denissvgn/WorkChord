@@ -173,7 +173,7 @@ flowchart LR
 | require_identity_writes | get_settings | 36 | `get_settings(data not statically known)` |
 | project_member | AuthorityError | 524 | `AuthorityError('invalid_project_role', 'Choose a project role.', 422)` |
 | project_member | internal_authority | 526 | `internal_authority(db)` |
-| internal_authority | db.info.get | 172 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get | 185 | `db.info.get('authority_internal', False)` |
 | project_member | db.get | 527 | `db.get(Principal, principal_id)` |
 
 ### Boundary effects
@@ -188,7 +188,7 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | unresolved_call | `project_member` | `authority.allows` | 520 |
-| unresolved_call | `internal_authority` | `db.info.get` | 172 |
+| unresolved_call | `internal_authority` | `db.info.get` | 185 |
 | unresolved_call | `project_member` | `db.get` | 527 |
 | step_limit | `project_member` | `first 12 steps` | 0 |
 

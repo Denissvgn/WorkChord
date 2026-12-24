@@ -1,6 +1,6 @@
 # _CloseRefused
 
-**Location:** `backend/app/services/merge_approval_service.py:268`
+**Location:** `backend/app/services/merge_approval_service.py:312`
 **Kind:** Class
 **Bases:** `Exception`
 **Module:** [merge_approval_service](../modules/merge_approval_service.md)

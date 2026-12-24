@@ -190,13 +190,13 @@ flowchart LR
 | explain_schedule | db.get (backend/app/routers/llm.py:explain_schedule) | 301 | `db.get(Iteration, iteration_id)` |
 | explain_schedule | HTTPException | 303 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
 | explain_schedule | require_project | 308 | `require_project(db, project_id, 'edit')` |
-| require_project | db.info.get (backend/app/authority.py:require_project) | 134 | `db.info.get('authority')` |
-| require_project | get_settings | 136 | `get_settings(data not statically known)` |
+| require_project | db.info.get (backend/app/authority.py:require_project) | 147 | `db.info.get('authority')` |
+| require_project | get_settings | 149 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| require_project | AuthorityError | 138 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
-| require_project | authority.allows_project_role | 139 | `authority.allows_project_role(project_id, action)` |
-| require_project | AuthorityError | 140 | `AuthorityError(data not statically known)` |
-| require_project | authority.pm_ownership.require | 142 | `authority.pm_ownership.require(authority.actor_id, project_id)` |
+| require_project | AuthorityError | 151 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
+| require_project | authority.allows_project_role | 152 | `authority.allows_project_role(project_id, action)` |
+| require_project | AuthorityError | 153 | `AuthorityError(data not statically known)` |
+| require_project | authority.pm_ownership.require | 155 | `authority.pm_ownership.require(authority.actor_id, project_id)` |
 | explain_schedule | SchedulerService | 312 | `SchedulerService(db)` |
 
 ### Boundary effects
@@ -209,9 +209,9 @@ flowchart LR
 |---|---|---|---:|
 | unresolved_call | `explain_schedule` | `db.get` | 301 |
 | external_call | `explain_schedule` | `HTTPException` | 303 |
-| unresolved_call | `require_project` | `db.info.get` | 134 |
-| unresolved_call | `require_project` | `authority.allows_project_role` | 139 |
-| unresolved_call | `require_project` | `authority.pm_ownership.require` | 142 |
+| unresolved_call | `require_project` | `db.info.get` | 147 |
+| unresolved_call | `require_project` | `authority.allows_project_role` | 152 |
+| unresolved_call | `require_project` | `authority.pm_ownership.require` | 155 |
 | step_limit | `explain_schedule` | `first 12 steps` | 0 |
 
 ## Behavior

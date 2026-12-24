@@ -52,16 +52,16 @@ sequenceDiagram
     participant p16 as ExternalLinkService.iter_task_pull_links
     participant p17 as replacing
     participant p18 as GitHubReconciliationService._submissions
-    participant p19 as require_project
-    participant p20 as acceptance_exists
-    participant p21 as _hold
-    participant p22 as evaluate_delivery
-    participant p23 as project_target_branches
-    participant p24 as worker_submission_receipt
-    participant p25 as compatibility_submission_candidate
-    participant p26 as _submission_candidate
-    participant p27 as get_settings
-    participant p28 as _sha (backend/app/services/gith…reconciliation_service.py)
+    participant p19 as _stale_next_step
+    participant p20 as require_project
+    participant p21 as acceptance_exists
+    participant p22 as _hold
+    participant p23 as evaluate_delivery
+    participant p24 as project_target_branches
+    participant p25 as worker_submission_receipt
+    participant p26 as compatibility_submission_candidate
+    participant p27 as _submission_candidate
+    participant p28 as next_step_for
     participant p29 as HTTPException
     participant p30 as exc.detail
     p0->>p1: GitHubReconciliationService.view
@@ -82,23 +82,23 @@ sequenceDiagram
     p7->>p16: ExternalLinkService.iter_task_pull_links
     p8->>p17: replacing
     p9->>p18: GitHubReconciliationService._submissions
-    p4->>p19: require_project
-    p5->>p20: acceptance_exists
-    p10->>p21: _hold
-    p10->>p22: evaluate_delivery
-    p10->>p23: project_target_branches
-    p6->>p24: worker_submission_receipt
-    p6->>p25: compatibility_submission_candidate
-    p25->>p26: _submission_candidate
-    p19->>p27: get_settings
-    p18->>p28: _sha (backend/app/services/gith…reconciliation_service.py)
+    p11->>p19: _stale_next_step
+    p4->>p20: require_project
+    p5->>p21: acceptance_exists
+    p10->>p22: _hold
+    p10->>p23: evaluate_delivery
+    p10->>p24: project_target_branches
+    p6->>p25: worker_submission_receipt
+    p6->>p26: compatibility_submission_candidate
+    p26->>p27: _submission_candidate
+    p19->>p28: next_step_for
     p2-->>p29: HTTPException(409, detail=exc.detail(...))
     p2-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 397 interactions; 367 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 418 interactions; 388 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 93 (92 omitted); unresolved 1 of 192 (191 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 96 (95 omitted); unresolved 1 of 198 (197 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -109,10 +109,10 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/github_reconciliation_service.py:GitHubReconciliationService._task` | 17 | - | unresolved | 2 |
 | `backend/app/services/github_reconciliation_service.py:GitHubReconciliationService._task` | 17 | - | external | 2 |
 | `backend/app/authority.py:require_project` | 22 | - | unresolved | 3 |
+| `backend/app/authority.py:require_project` | 22 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/config.py:get_settings` | 24 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/authority.py:require_project` | 22 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
-| `backend/app/services/task_review_projection.py:has_current_acceptance` | 30 | - | external | 2 |
-> Omission summary shows 8 of 120 groups; 112 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 130 groups; 122 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -125,9 +125,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 113; effect analysis evaluated: 98, partial: 3, unavailable: 12. Counts include steps omitted from the displayed trace.
+Source steps: 125; effect analysis evaluated: 109, partial: 3, unavailable: 13. Counts include steps omitted from the displayed trace.
 
-Collector observations for 101 source steps with known totals: observed: 607, emitted: 600, omitted: 7. Unavailable totals are excluded.
+Collector observations for 112 source steps with known totals: observed: 654, emitted: 647, omitted: 7. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -144,9 +144,9 @@ Collector observations for 101 source steps with known totals: observed: 607, em
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `str (backend/app/routers/task_domain.py:domain_result)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `str (backend/app/routers/task_domain.py:domain_result)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -159,9 +159,9 @@ flowchart LR
     s7["7. HTTPException"]
     s8["8. exc.detail"]
     s9["9. HTTPException"]
-    s10["10. str"]
+    s10["10. str (backend/app/routers/task_domain.py:domain_result)"]
     s11["11. HTTPException"]
-    s12["12. str"]
+    s12["12. str (backend/app/routers/task_domain.py:domain_result)"]
     s1 -->|"domain_result(...)"| s2
     s2 -. "HTTPException(409, detail=exc.detail(...))" .-> s3
     s2 -. "exc.detail(data not statically known)" .-> s4
@@ -170,9 +170,9 @@ flowchart LR
     s2 -. "HTTPException(422, detail=exc.detail(...))" .-> s7
     s2 -. "exc.detail(data not statically known)" .-> s8
     s2 -. "HTTPException(422, detail=[...])" .-> s9
-    s2 -. "str(exc)" .-> s10
+    s2 -. "str (backend/app/routers/task_domain.py:domain_result)(exc)" .-> s10
     s2 -. "HTTPException(404, detail=str(...))" .-> s11
-    s2 -. "str(exc)" .-> s12
+    s2 -. "str (backend/app/routers/task_domain.py:domain_result)(exc)" .-> s12
     click s1 "../modules/routers_task_domain.md"
     click s2 "../modules/routers_task_domain.md"
 ```
@@ -190,9 +190,9 @@ flowchart LR
 | `HTTPException` | - | - | - | - |
 | `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
-| `str` | - | - | - | - |
+| `str (backend/app/routers/task_domain.py:domain_result)` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
-| `str` | - | - | - | - |
+| `str (backend/app/routers/task_domain.py:domain_result)` | - | - | - | - |
 
 ### Call data
 
@@ -206,9 +206,9 @@ flowchart LR
 | domain_result | HTTPException | 78 | `HTTPException(422, detail=exc.detail(...))` |
 | domain_result | exc.detail | 78 | `exc.detail(data not statically known)` |
 | domain_result | HTTPException | 81 | `HTTPException(422, detail=[...])` |
-| domain_result | str | 81 | `str(exc)` |
+| domain_result | str (backend/app/routers/task_domain.py:domain_result) | 81 | `str(exc)` |
 | domain_result | HTTPException | 83 | `HTTPException(404, detail=str(...))` |
-| domain_result | str | 83 | `str(exc)` |
+| domain_result | str (backend/app/routers/task_domain.py:domain_result) | 83 | `str(exc)` |
 
 ### Boundary effects
 

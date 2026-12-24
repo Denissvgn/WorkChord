@@ -70,10 +70,9 @@ flowchart LR
     n7["ModelCardService._comparable (backend/app/services/model_card_service.py)"]
     n8["ModelCardService._content (backend/app/services/model_card_service.py)"]
     n9["ModelCardService._field_errors (backend/app/services/model_card_service.py)"]
-    n10["ModelCardService._response (backend/app/services/model_card_service.py)"]
-    n11["ModelCardService._result (backend/app/services/model_card_service.py)"]
-    n12["ModelCardService._retired (backend/app/services/model_card_service.py)"]
-    n13["ModelCardService._stale (backend/app/services/model_card_service.py)"]
+    n10["ModelCardService._import_cards (backend/app/services/model_card_service.py)"]
+    n11["ModelCardService._response (backend/app/services/model_card_service.py)"]
+    n12["ModelCardService._result (backend/app/services/model_card_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -86,7 +85,6 @@ flowchart LR
     n10 --> n0
     n11 --> n0
     n12 --> n0
-    n13 --> n0
     click n0 "../modules/models_model_card.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
@@ -100,7 +98,6 @@ flowchart LR
     click n10 "../modules/model_card_service.md"
     click n11 "../modules/model_card_service.md"
     click n12 "../modules/model_card_service.md"
-    click n13 "../modules/model_card_service.md"
 ```
 
 ### Summary
@@ -127,9 +124,9 @@ flowchart LR
 | `ModelCardService._comparable` | type_reference | [model_card_service](../modules/model_card_service.md) | — |
 | `ModelCardService._content` | type_reference | [model_card_service](../modules/model_card_service.md) | — |
 | `ModelCardService._field_errors` | type_reference | [model_card_service](../modules/model_card_service.md) | — |
+| `ModelCardService._import_cards` | call | [model_card_service](../modules/model_card_service.md) | 1 |
+| `ModelCardService._import_cards` | type_reference | [model_card_service](../modules/model_card_service.md) | — |
 | `ModelCardService._response` | type_reference | [model_card_service](../modules/model_card_service.md) | — |
 | `ModelCardService._result` | type_reference | [model_card_service](../modules/model_card_service.md) | — |
-| `ModelCardService._retired` | type_reference | [model_card_service](../modules/model_card_service.md) | — |
-| `ModelCardService._stale` | type_reference | [model_card_service](../modules/model_card_service.md) | — |
 
-> References: showing 12 of 24 logical references; 12 omitted by the 12-row generated summary limit.
+> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.

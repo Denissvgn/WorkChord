@@ -41,7 +41,7 @@ loses that acceptance is flagged without changing the dependant.
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
-| `tests.test_schedule_follows_actual_dates` | `TODAY`, `_begin_next`, `_client`, `_headers`, `_seed`, `fixed_clock` |
+| `tests.test_schedule_follows_actual_dates` | `TODAY`, `_begin_next`, `_client`, `_headers`, `_seed`, `_submit`, `fixed_clock` |
 
 ## Local dependency map
 
@@ -91,5 +91,9 @@ flowchart LR
 | `test_an_iteration_that_requires_merged_prerequisites_still_refuses` | *(async)* `(delivery_store)` | — | — |
 | `test_a_withdrawn_or_superseded_acceptance_flags_the_dependant_without_changing_it` | *(async)* `(delivery_store)` | — | — |
 | `test_a_worker_and_a_pm_agent_start_on_an_accepted_prerequisite` | *(async)* `(delivery_store, fixed_clock)` | — | — |
+| `_forget_commit` | *(async)* `(factory, task_id, *started)` | — | Leave the approval, its submission and the start records as an earlier server kept them without a commit. |
+| `test_work_started_on_an_approval_without_a_commit_is_flagged_and_goes_on` | *(async)* `(delivery_store, fixed_clock)` | — | — |
+| `_state` | *(async)* `(factory, task_id)` | — | — |
+| `test_no_work_starts_on_an_approval_without_a_commit` | *(async)* `(delivery_store, fixed_clock)` | — | — |
 | `test_an_ordinary_link_counts_once_when_it_is_also_a_delivery_prerequisite` | *(async)* `(delivery_store)` | — | — |
 | `test_the_dispatcher_follows_the_server_start_decision_and_strict_merges_still_hold` | `()` | — | — |

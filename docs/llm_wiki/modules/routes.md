@@ -56,28 +56,32 @@ flowchart LR
     n1["backend/tests/support/routes.py"]
     n2["backend/tests/test_agent_admin_read.py"]
     n3["backend/tests/test_agent_admin_session.py"]
-    n4["backend/tests/test_agent_write_route_authority.py"]
-    n5["backend/tests/test_runtime_boundaries.py"]
-    n6["backend/tests/test_support_routes.py"]
+    n4["backend/tests/test_agent_route_permission_matrix.py"]
+    n5["backend/tests/test_agent_write_route_authority.py"]
+    n6["backend/tests/test_runtime_boundaries.py"]
+    n7["backend/tests/test_support_routes.py"]
     n1 --> n0
     n2 --> n0
     n2 --> n1
-    n2 --> n4
+    n2 --> n5
     n3 --> n0
     n3 --> n1
     n4 --> n1
-    n4 --> n2
-    n5 --> n0
+    n4 --> n3
     n5 --> n1
+    n5 --> n2
     n6 --> n0
     n6 --> n1
+    n7 --> n0
+    n7 --> n1
     click n0 "../modules/app_main.md"
     click n1 "../modules/routes.md"
     click n2 "../modules/test_agent_admin_read.md"
     click n3 "../modules/test_agent_admin_session.md"
-    click n4 "../modules/test_agent_write_route_authority.md"
-    click n5 "../modules/test_runtime_boundaries.md"
-    click n6 "../modules/test_support_routes.md"
+    click n4 "../modules/test_agent_route_permission_matrix.md"
+    click n5 "../modules/test_agent_write_route_authority.md"
+    click n6 "../modules/test_runtime_boundaries.md"
+    click n7 "../modules/test_support_routes.md"
 ```
 
 ### Internal neighbors
@@ -86,6 +90,7 @@ flowchart LR
 |---|---|
 | Inbound | [test_agent_admin_read](../modules/test_agent_admin_read.md) |
 | Inbound | [test_agent_admin_session](../modules/test_agent_admin_session.md) |
+| Inbound | [test_agent_route_permission_matrix](../modules/test_agent_route_permission_matrix.md) |
 | Inbound | [test_agent_write_route_authority](../modules/test_agent_write_route_authority.md) |
 | Inbound | [test_runtime_boundaries](../modules/test_runtime_boundaries.md) |
 | Inbound | [test_support_routes](../modules/test_support_routes.md) |

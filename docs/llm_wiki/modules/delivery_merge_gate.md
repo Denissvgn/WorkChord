@@ -15,6 +15,10 @@ the submitted commit. Anything else (draft, open, closed without merging, never
 observed, merged elsewhere, a head that is not the submission, or a submission
 whose commit is unknown) is a merge hold.
 
+A submission that names a pull request but not one full commit can never be
+confirmed as merged, so it is refused for approval as well (``delivery_unidentified``)
+until the work is submitted again with its commit.
+
 The hold blocks every acceptance path: an agent verdict, a person's review or
 status close, and an owner override. It never blocks a rejection, and work
 whose delivery needs no pull request is unaffected.
@@ -28,10 +32,10 @@ whose delivery needs no pull request is unaffected.
 | `app.models.agent` | `AgentRun` |
 | `app.models.github` | `GitHubStatusAutomationRule` |
 | `app.query_limits` | `MAX_BOUNDED_LIST_ITEMS` |
-| `app.refusal_next_steps` | `AUTHORITY_ANY`, `_step` |
+| `app.refusal_next_steps` | `ReviewRefused`, `AUTHORITY_ANY`, `_step` |
 | `app.services.external_link_service` | `current_link_observation` |
-| `app.services.github_reconciliation_service` | `_sha`, `GitHubReconciliationService`, `pull_state` |
-| `app.utils.github_links` | `pull_request_key` |
+| `app.services.github_reconciliation_service` | `GitHubReconciliationService`, `pull_state` |
+| `app.utils.github_links` | `commit_url_sha`, `full_commit_sha`, `pull_request_key` |
 | `json` | `json` |
 | `sqlalchemy` | `func`, `select` |
 | `typing` | `Any`, `Optional` |
@@ -54,7 +58,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (15) |
+| Inbound | `backend` (16) |
 | Outbound | `backend` (8) |
 
 ### External packages
@@ -63,25 +67,25 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [DeliveryMergePending](../entities/DeliveryMergePending.md) | 56 | `PlanningConflict` | Acceptance refused because the delivery pull request is not verified as merged. |
+| [DeliveryMergePending](../entities/DeliveryMergePending.md) | 62 | `PlanningConflict` | Acceptance refused because the delivery pull request is not verified as merged. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `_sha` | `(url: Optional[str]) -> Optional[str]` | — | — |
 | `project_target_branches` | *(async)* `(db, project_id: Optional[int]) -> set[str]` | — | The target branches named by the project's enabled merge rules; empty when none is named. |
 | `target_branches_by_project` | *(async)* `(db, project_ids) -> dict[int, set[str]]` | — | ``project_target_branches`` of several projects in one query; a project naming none is absent. |
 | `current_submission` | *(async)* `(db, task_id: int) -> tuple[Optional[str], Optional[str]]` | — | The pull request key and commit of the task's newest submitted run. |
 | `current_submissions` | *(async)* `(db, task_ids) -> dict[int, tuple[Optional[str], Optional[str]]]` | — | ``current_submission`` of several tasks in one query; a task without a submitted run is absent. |
 | `submission_identity` | `(run: Optional[AgentRun]) -> tuple[Optional[str], Optional[str]]` | — | The pull request key and commit a submitted run delivers; (None, None) when it names no pull request. |
 | `submitted_commit` | `(run: AgentRun) -> Optional[str]` | — | The commit a submitted run names, or None when it names none unambiguously. |
+| `identified_submission` | *(async)* `(db, task) -> tuple[Optional[str], Optional[str]]` | — | ``current_submission`` for recording an approval: refused when it names a pull request but no single commit. |
 | `_hold` | `(task_id, reason, key, url = None, *, message_key = None, **facts)` | — | — |
 | `merge_hold` | *(async)* `(db, task) -> Optional[dict[str, Any]]` | — | The reason this task cannot be accepted yet, or None when its delivery merge is verified or not required. |
 | `evaluate_delivery` | `(task_id: int, key: str, sha: Optional[str], links, targets: set[str]) -> Optional[dict[str, Any]]` | — | The hold of one submitted pull request against the task's pull request links, without reading anything. |

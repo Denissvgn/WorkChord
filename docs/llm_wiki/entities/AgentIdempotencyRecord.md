@@ -104,4 +104,4 @@ flowchart LR
 | `planning_window_reconciliation` | import | [planning_window_reconciliation](../modules/planning_window_reconciliation.md) | — |
 | `retained_planning_output` | import | [retained_planning_output](../modules/retained_planning_output.md) | — |
 
-> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.
+> References: showing 12 of 31 logical references; 19 omitted by the 12-row generated summary limit.

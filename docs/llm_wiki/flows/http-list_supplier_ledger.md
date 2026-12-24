@@ -176,7 +176,7 @@ flowchart LR
 | list_supplier_ledger | SupplierQuotaService.ledger | 268 | `SupplierQuotaService(db).ledger(account_id, access=_access(...), before_id=before_id, limit=limit)` |
 | SupplierQuotaService.ledger | AuthorityError | 442 | `AuthorityError('ledger_read_not_permitted', 'The quota ledger is visible to operators and PM agents.')` |
 | SupplierQuotaService.ledger | internal_authority | 443 | `internal_authority(self.db)` |
-| internal_authority | db.info.get | 172 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get | 185 | `db.info.get('authority_internal', False)` |
 | SupplierQuotaService.ledger | SupplierQuotaService._account | 444 | `self._account(account_id)` |
 | SupplierQuotaService._account | self.db.get | 250 | `self.db.get(SupplierAccount, account_id)` |
 | SupplierQuotaService._account | LookupError | 252 | `LookupError('Supplier account not found')` |
@@ -195,7 +195,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `internal_authority` | `db.info.get` | 172 |
+| unresolved_call | `internal_authority` | `db.info.get` | 185 |
 | unresolved_call | `SupplierQuotaService._account` | `self.db.get` | 250 |
 | external_call | `SupplierQuotaService._account` | `LookupError` | 252 |
 | unresolved_call | `SupplierQuotaService.ledger` | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierQuotaLedgerEntry.window_state_id).outerjoin(SupplierQuotaWindow, SupplierQuotaWindow.id == SupplierQuotaWindowState.window_id).where` | 445 |

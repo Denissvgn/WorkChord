@@ -16,7 +16,7 @@ Model cards: the catalog of what each model is good at, costs and how fast it is
 | `app.config` | `get_settings` |
 | `app.database` | `get_db` |
 | `app.main` | `app` |
-| `app.models.agent` | `AgentActor`, `AgentModelCatalogEntry`, `TaskEvent` |
+| `app.models.agent` | `AgentActor`, `AgentIdempotencyRecord`, `AgentModelCatalogEntry`, `TaskEvent` |
 | `app.models.identity` | `CommandAudit`, `Principal`, `WorkspaceAuthorityState` |
 | `app.models.model_card` | `ModelCard`, `ModelCardCatalogLink` |
 | `app.services.agent_service` | `hash_api_key` |
@@ -49,7 +49,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (1) |
+| Inbound | `backend` (2) |
 | Outbound | `backend` (11) |
 
 ### External packages
@@ -58,7 +58,7 @@ flowchart LR
 |---|---:|---:|
 | python | 4 | 1 |
 
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -83,3 +83,4 @@ flowchart LR
 | `test_prices_are_exact_decimals` | *(async)* `(db_session: AsyncSession) -> None` | `@pytest.mark.sqlite`, `@pytest.mark.asyncio` | — |
 | `test_at_most_one_active_card_describes_a_catalog_entry` | *(async)* `(db_session: AsyncSession) -> None` | `@pytest.mark.sqlite`, `@pytest.mark.asyncio` | — |
 | `test_undated_benchmarks_price_ends_and_domain_titles_save_and_read_back` | *(async)* `(db_session: AsyncSession) -> None` | `@pytest.mark.sqlite`, `@pytest.mark.asyncio` | — |
+| `test_importing_an_unchanged_card_writes_nothing_to_it` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |

@@ -1,6 +1,6 @@
 # ReviewRefused
 
-**Location:** `backend/app/refusal_next_steps.py:456`
+**Location:** `backend/app/refusal_next_steps.py:462`
 **Kind:** Class
 **Bases:** `ValueError`
 **Module:** [refusal_next_steps](../modules/refusal_next_steps.md)
@@ -33,11 +33,13 @@ flowchart LR
     n2["backend/app/mcp_server.py"]
     n3["backend/app/routers/agent.py"]
     n4["backend/app/routers/task_domain.py"]
-    n5["TaskBriefService._owner_accept (backend/app/services/task_brief_service.py)"]
-    n6["TaskBriefService.require_review (backend/app/services/task_brief_service.py)"]
-    n7["test_a_refused_review_body_matches_the_declared_refusal (backend/tests/test_client_contract.py)"]
-    n8["test_every_cause_has_its_own_next_step (backend/tests/test_review_refusal_causes.py)"]
-    n9["test_the_http_refusal_names_the_code_and_next_step_while_the_message_stays (backend/tests/test_review_refusal_causes.py)"]
+    n5["identified_submission (backend/app/services/delivery_merge_gate.py)"]
+    n6["TaskBriefService._owner_accept (backend/app/services/task_brief_service.py)"]
+    n7["TaskBriefService.require_review (backend/app/services/task_brief_service.py)"]
+    n8["test_a_refused_review_body_matches_the_declared_refusal (backend/tests/test_client_contract.py)"]
+    n9["backend/tests/test_delivery_commit_identity.py"]
+    n10["test_every_cause_has_its_own_next_step (backend/tests/test_review_refusal_causes.py)"]
+    n11["test_the_http_refusal_names_the_code_and_next_step_while_the_message_stays (backend/tests/test_review_refusal_causes.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -47,15 +49,19 @@ flowchart LR
     n7 --> n0
     n8 --> n0
     n9 --> n0
+    n10 --> n0
+    n11 --> n0
     click n0 "../modules/refusal_next_steps.md"
     click n2 "../modules/mcp_server.md"
     click n3 "../modules/routers_agent.md"
     click n4 "../modules/routers_task_domain.md"
-    click n5 "../modules/task_brief_service.md"
+    click n5 "../modules/delivery_merge_gate.md"
     click n6 "../modules/task_brief_service.md"
-    click n7 "../modules/test_client_contract.md"
-    click n8 "../modules/test_review_refusal_causes.md"
-    click n9 "../modules/test_review_refusal_causes.md"
+    click n7 "../modules/task_brief_service.md"
+    click n8 "../modules/test_client_contract.md"
+    click n9 "../modules/test_delivery_commit_identity.md"
+    click n10 "../modules/test_review_refusal_causes.md"
+    click n11 "../modules/test_review_refusal_causes.md"
 ```
 
 ### Summary
@@ -77,8 +83,10 @@ flowchart LR
 | `mcp_server` | import | [mcp_server](../modules/mcp_server.md) | — |
 | `agent` | import | [routers_agent](../modules/routers_agent.md) | — |
 | `task_domain` | import | [routers_task_domain](../modules/routers_task_domain.md) | — |
+| `identified_submission` | call | [delivery_merge_gate](../modules/delivery_merge_gate.md) | 1 |
 | `TaskBriefService._owner_accept` | call | [task_brief_service](../modules/task_brief_service.md) | 1 |
 | `TaskBriefService.require_review` | call | [task_brief_service](../modules/task_brief_service.md) | 4 |
 | `test_a_refused_review_body_matches_the_declared_refusal` | call | [test_client_contract](../modules/test_client_contract.md) | 1 |
+| `test_delivery_commit_identity` | import | [test_delivery_commit_identity](../modules/test_delivery_commit_identity.md) | — |
 | `test_every_cause_has_its_own_next_step` | call | [test_review_refusal_causes](../modules/test_review_refusal_causes.md) | 1 |
 | `test_the_http_refusal_names_the_code_and_next_step_while_the_message_stays` | call | [test_review_refusal_causes](../modules/test_review_refusal_causes.md) | 1 |

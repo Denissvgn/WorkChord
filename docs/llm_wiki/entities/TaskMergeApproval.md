@@ -57,10 +57,10 @@ flowchart LR
     n7["awaiting_merge_approvals (backend/app/services/accepted_prerequisites.py)"]
     n8["start_eligible (backend/app/services/accepted_prerequisites.py)"]
     n9["backend/app/services/agent_work_service.py"]
-    n10["_approver_authority (backend/app/services/merge_approval_service.py)"]
-    n11["approval_event (backend/app/services/merge_approval_service.py)"]
-    n12["close_on_verified_merge (backend/app/services/merge_approval_service.py)"]
-    n13["latest_for_assignment (backend/app/services/merge_approval_service.py)"]
+    n10["_approved_delivery (backend/app/services/merge_approval_service.py)"]
+    n11["_approver_authority (backend/app/services/merge_approval_service.py)"]
+    n12["_identified (backend/app/services/merge_approval_service.py)"]
+    n13["approval_event (backend/app/services/merge_approval_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -114,9 +114,9 @@ flowchart LR
 | `awaiting_merge_approvals` | type_reference | [accepted_prerequisites](../modules/accepted_prerequisites.md) | — |
 | `start_eligible` | type_reference | [accepted_prerequisites](../modules/accepted_prerequisites.md) | — |
 | `agent_work_service` | import | [agent_work_service](../modules/agent_work_service.md) | — |
+| `_approved_delivery` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
 | `_approver_authority` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
+| `_identified` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
 | `approval_event` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
-| `close_on_verified_merge` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
-| `latest_for_assignment` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
 
-> References: showing 12 of 29 logical references; 17 omitted by the 12-row generated summary limit.
+> References: showing 12 of 33 logical references; 21 omitted by the 12-row generated summary limit.

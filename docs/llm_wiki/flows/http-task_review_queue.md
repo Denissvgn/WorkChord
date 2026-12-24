@@ -195,8 +195,8 @@ flowchart LR
 | task_review_queue | Task.is_summary.is_ | 229 | `Task.is_summary.is_(False)` |
 | task_review_queue | HTTPException | 231 | `HTTPException(422, detail='Select backlog or an iteration, not both')` |
 | task_review_queue | require_project | 234 | `require_project(db, project_id)` |
-| require_project | db.info.get (backend/app/authority.py:require_project) | 134 | `db.info.get('authority')` |
-| require_project | get_settings | 136 | `get_settings(data not statically known)` |
+| require_project | db.info.get (backend/app/authority.py:require_project) | 147 | `db.info.get('authority')` |
+| require_project | get_settings | 149 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 
 ### Boundary effects
@@ -213,7 +213,7 @@ flowchart LR
 | unresolved_call | `task_review_queue` | `Task.canceled_at.is_` | 229 |
 | unresolved_call | `task_review_queue` | `Task.is_summary.is_` | 229 |
 | external_call | `task_review_queue` | `HTTPException` | 231 |
-| unresolved_call | `require_project` | `db.info.get` | 134 |
+| unresolved_call | `require_project` | `db.info.get` | 147 |
 | step_limit | `task_review_queue` | `first 12 steps` | 0 |
 
 ## Behavior

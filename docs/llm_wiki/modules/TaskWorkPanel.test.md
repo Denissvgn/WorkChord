@@ -19,7 +19,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskWorkPanel.test.tsx`._
 | `@testing-library/react` | `screen`, `waitFor`, `within` | — | compiler-dependent |
 | `vitest` | `afterEach`, `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
 | Unresolved `dynamic-import` | — (line 10; deferred) | — | unclassified |
-| Unresolved `dynamic-import` | — (line 382; deferred) | — | unclassified |
+| Unresolved `dynamic-import` | — (line 404; deferred) | — | unclassified |
 
 ## Module Signals
 

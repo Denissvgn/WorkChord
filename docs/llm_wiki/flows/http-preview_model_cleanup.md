@@ -219,7 +219,7 @@ flowchart LR
 | current_command | info.get | 105 | `info.get('command')` |
 | lock_planning | RuntimeError | 82 | `RuntimeError('Shared planning requires a command transaction')` |
 | lock_planning | internal_authority | 89 | `internal_authority(db)` |
-| internal_authority | db.info.get | 172 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get | 185 | `db.info.get('authority_internal', False)` |
 | lock_planning | db.execute (backend/app/commands.py:lock_planning) | 90 | `db.execute(...)` |
 | lock_planning | insert(…).values(…).on_conflict_do_nothing | 90 | `insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing(data not statically known)` |
 
@@ -244,7 +244,7 @@ flowchart LR
 | external_call | `current_command` | `isinstance` | 105 |
 | unresolved_call | `current_command` | `info.get` | 105 |
 | external_call | `lock_planning` | `RuntimeError` | 82 |
-| unresolved_call | `internal_authority` | `db.info.get` | 172 |
+| unresolved_call | `internal_authority` | `db.info.get` | 185 |
 | unresolved_call | `lock_planning` | `db.execute` | 90 |
 | unresolved_call | `lock_planning` | `insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing` | 90 |
 | step_limit | `preview_model_cleanup` | `first 12 steps` | 0 |

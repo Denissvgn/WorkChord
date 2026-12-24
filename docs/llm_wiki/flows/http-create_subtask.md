@@ -36,21 +36,21 @@ sequenceDiagram
     participant p12 as submitted_commit
     participant p13 as task_context
     participant p14 as current_submission
-    participant p15 as response_tree
-    participant p16 as _latest_start_records
-    participant p17 as _latest_approvals
-    participant p18 as start_eligible (backend/app/services/merge_approval_service.py)
-    participant p19 as _sha
-    participant p20 as digest
-    participant p21 as parse_github_url
-    participant p22 as HTTPException
-    participant p23 as service.create_subtask
-    participant p24 as str
-    participant p25 as service.task_to_response
-    participant p26 as self.db.execute
-    participant p27 as select(…).options(…).where(…).execution_options
-    participant p28 as (…).all (backend/app/services/acce…prerequisites.py:annotate)
-    participant p29 as select(…).options(…).where
+    participant p15 as _approved_delivery
+    participant p16 as _identified
+    participant p17 as response_tree
+    participant p18 as _latest_start_records
+    participant p19 as _latest_approvals
+    participant p20 as start_eligible (backend/app/services/merge_approval_service.py)
+    participant p21 as commit_url_sha
+    participant p22 as digest
+    participant p23 as parse_github_url
+    participant p24 as full_commit_sha
+    participant p25 as HTTPException
+    participant p26 as service.create_subtask
+    participant p27 as str
+    participant p28 as service.task_to_response
+    participant p29 as self.db.execute
     p0->>p1: annotate
     p0->>p2: IterationService
     p0->>p3: IterationService.get_by_id
@@ -65,41 +65,41 @@ sequenceDiagram
     p10->>p12: submitted_commit
     p9->>p13: task_context
     p9->>p14: current_submission
-    p1->>p15: response_tree
-    p1->>p16: _latest_start_records
-    p4->>p17: _latest_approvals
-    p8->>p18: start_eligible (backend/app/services/merge_approval_service.py)
-    p12->>p19: _sha
-    p13->>p20: digest
-    p11->>p21: parse_github_url
-    p0-->>p22: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))
-    p0-->>p23: service.create_subtask(task_id, data)
-    p0-->>p24: str(e)
-    p0-->>p22: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
-    p0-->>p25: service.task_to_response(task, ...)
-    p3-->>p26: self.db.execute(...)
-    p3-->>p27: select(…).options(…).where(…).execution_options(populate_existing=refresh)
-    p1-->>p28: (…).all (backend/app/services/acce…prerequisites.py:annotate)
-    p3-->>p29: select(…).options(…).where(...)
+    p9->>p15: _approved_delivery
+    p9->>p16: _identified
+    p1->>p17: response_tree
+    p1->>p18: _latest_start_records
+    p4->>p19: _latest_approvals
+    p8->>p20: start_eligible (backend/app/services/merge_approval_service.py)
+    p12->>p21: commit_url_sha
+    p13->>p22: digest
+    p11->>p23: parse_github_url
+    p15->>p24: full_commit_sha
+    p0-->>p25: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))
+    p0-->>p26: service.create_subtask(task_id, data)
+    p0-->>p27: str(e)
+    p0-->>p25: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
+    p0-->>p28: service.task_to_response(task, ...)
+    p3-->>p29: self.db.execute(...)
 ```
 
-> Call sequence diagram shows 30 of 131 interactions; 101 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 137 interactions; 107 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 3 of 36 (33 omitted); unresolved 6 of 69 (63 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 3 of 37 (34 omitted); unresolved 3 of 70 (67 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/services/iteration_service.py:IterationService.get_by_id` | 7 | - | unresolved | 2 |
+| `backend/app/services/iteration_service.py:IterationService.get_by_id` | 7 | - | unresolved | 4 |
 | `backend/app/services/iteration_service.py:IterationService.get_by_id` | 7 | - | external | 3 |
 | `backend/app/services/accepted_prerequisites.py:response_tree` | 18 | - | external | 5 |
 | `backend/app/services/accepted_prerequisites.py:response_tree` | 18 | - | unresolved | 4 |
-| `backend/app/services/accepted_prerequisites.py:annotate` | 17 | - | unresolved | 9 |
+| `backend/app/services/accepted_prerequisites.py:annotate` | 17 | - | unresolved | 10 |
 | `backend/app/services/accepted_prerequisites.py:annotate` | 17 | - | external | 4 |
 | `backend/app/services/accepted_prerequisites.py:_latest_start_records` | 33 | - | unresolved | 7 |
 | `backend/app/services/accepted_prerequisites.py:_latest_start_records` | 33 | - | external | 4 |
-> Omission summary shows 8 of 27 groups; 19 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 28 groups; 20 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -112,9 +112,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis evaluated.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 27; effect analysis evaluated: 27, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
+Source steps: 31; effect analysis evaluated: 31, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 27 source steps with known totals: observed: 119, emitted: 119, omitted: 0. Unavailable totals are excluded.
+Collector observations for 31 source steps with known totals: observed: 132, emitted: 132, omitted: 0. Unavailable totals are excluded.
 
 ```mermaid
 flowchart LR

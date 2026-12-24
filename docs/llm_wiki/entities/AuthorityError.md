@@ -31,14 +31,14 @@ flowchart LR
     n3["_guard_bulk_project_review_policy (backend/app/authority.py)"]
     n4["authorize_domain_writes (backend/app/authority.py)"]
     n5["ProjectlessWrite.refusal (backend/app/authority.py)"]
-    n6["require_owner_override (backend/app/authority.py)"]
-    n7["require_project (backend/app/authority.py)"]
-    n8["scope_orm_operation (backend/app/authority.py)"]
-    n9["command_transaction (backend/app/commands.py)"]
-    n10["lock_iterations (backend/app/commands.py)"]
-    n11["_agent_admin_session_context (backend/app/http_authority.py)"]
-    n12["enforce_http_authority (backend/app/http_authority.py)"]
-    n13["refuse_agent_session_writes (backend/app/http_authority.py)"]
+    n6["refuse_person_without_agent_key (backend/app/authority.py)"]
+    n7["require_owner_override (backend/app/authority.py)"]
+    n8["require_project (backend/app/authority.py)"]
+    n9["scope_orm_operation (backend/app/authority.py)"]
+    n10["command_transaction (backend/app/commands.py)"]
+    n11["lock_iterations (backend/app/commands.py)"]
+    n12["_agent_admin_session_context (backend/app/http_authority.py)"]
+    n13["enforce_http_authority (backend/app/http_authority.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -60,9 +60,9 @@ flowchart LR
     click n6 "../modules/app_authority.md"
     click n7 "../modules/app_authority.md"
     click n8 "../modules/app_authority.md"
-    click n9 "../modules/commands.md"
+    click n9 "../modules/app_authority.md"
     click n10 "../modules/commands.md"
-    click n11 "../modules/http_authority.md"
+    click n11 "../modules/commands.md"
     click n12 "../modules/http_authority.md"
     click n13 "../modules/http_authority.md"
 ```
@@ -87,6 +87,7 @@ flowchart LR
 | `_guard_bulk_project_review_policy` | call | [app_authority](../modules/app_authority.md) | 2 |
 | `authorize_domain_writes` | call | [app_authority](../modules/app_authority.md) | 15 |
 | `ProjectlessWrite.refusal` | call | [app_authority](../modules/app_authority.md) | 2 |
+| `refuse_person_without_agent_key` | call | [app_authority](../modules/app_authority.md) | 1 |
 | `require_owner_override` | call | [app_authority](../modules/app_authority.md) | 1 |
 | `require_project` | call | [app_authority](../modules/app_authority.md) | 2 |
 | `scope_orm_operation` | call | [app_authority](../modules/app_authority.md) | 4 |
@@ -94,6 +95,5 @@ flowchart LR
 | `lock_iterations` | call | [commands](../modules/commands.md) | 1 |
 | `_agent_admin_session_context` | call | [http_authority](../modules/http_authority.md) | 1 |
 | `enforce_http_authority` | call | [http_authority](../modules/http_authority.md) | 13 |
-| `refuse_agent_session_writes` | call | [http_authority](../modules/http_authority.md) | 1 |
 
-> References: showing 12 of 181 logical references; 169 omitted by the 12-row generated summary limit.
+> References: showing 12 of 182 logical references; 170 omitted by the 12-row generated summary limit.

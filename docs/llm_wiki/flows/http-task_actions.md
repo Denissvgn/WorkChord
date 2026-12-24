@@ -99,8 +99,8 @@ sequenceDiagram
     participant p24 as DeliveryDependencyService.projection
     participant p25 as require_acceptable
     participant p26 as different_publisher_required
-    participant p27 as TaskRootBlockerService._walk
-    participant p28 as recovery_attestation_hint
+    participant p27 as identified_submission
+    participant p28 as TaskRootBlockerService._walk
     participant p29 as HTTPException
     participant p30 as exc.detail
     p0->>p1: TaskDomainService.allowed_actions
@@ -129,15 +129,15 @@ sequenceDiagram
     p5->>p24: DeliveryDependencyService.projection
     p11->>p25: require_acceptable
     p11->>p26: different_publisher_required
-    p8->>p27: TaskRootBlockerService._walk
-    p15->>p28: recovery_attestation_hint
+    p12->>p27: identified_submission
+    p8->>p28: TaskRootBlockerService._walk
     p2-->>p29: HTTPException(409, detail=exc.detail(...))
     p2-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 2236 interactions; 2206 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 2241 interactions; 2211 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 541 (540 omitted); unresolved 1 of 1125 (1124 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 540 (539 omitted); unresolved 1 of 1125 (1124 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -151,7 +151,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_domain_service.py:TaskDomainService.allowed_actions` | 16 | [backend/app/services/task_domain_service.py](../modules/task_domain_service.md) | internal | 1 |
 | `backend/app/services/task_domain_service.py:TaskDomainService.ownership` | 21 | - | unresolved | 11 |
 | `backend/app/services/task_domain_service.py:TaskDomainService.ownership` | 21 | - | external | 4 |
-> Omission summary shows 8 of 489 groups; 481 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 492 groups; 484 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -164,9 +164,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 571; effect analysis evaluated: 471, partial: 14, unavailable: 86. Counts include steps omitted from the displayed trace.
+Source steps: 577; effect analysis evaluated: 475, partial: 14, unavailable: 88. Counts include steps omitted from the displayed trace.
 
-Collector observations for 485 source steps with known totals: observed: 2767, emitted: 2661, omitted: 106. Unavailable totals are excluded.
+Collector observations for 489 source steps with known totals: observed: 2797, emitted: 2691, omitted: 106. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

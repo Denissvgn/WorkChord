@@ -45,9 +45,9 @@ flowchart LR
     n8["backend/app/services/task_timeline_service.py"]
     n9["backend/tests/database/test_github_closure_concurrency.py"]
     n10["backend/tests/migrations/test_task_postponement_migration.py"]
-    n11["backend/tests/test_delivery_merge_gate.py"]
-    n12["backend/tests/test_delivery_prerequisite_tools.py"]
-    n13["backend/tests/test_effective_deferral.py"]
+    n11["backend/tests/test_delivery_commit_identity.py"]
+    n12["backend/tests/test_delivery_merge_gate.py"]
+    n13["backend/tests/test_delivery_prerequisite_tools.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -72,9 +72,9 @@ flowchart LR
     click n8 "../modules/task_timeline_service.md"
     click n9 "../modules/test_github_closure_concurrency.md"
     click n10 "../modules/test_task_postponement_migration.md"
-    click n11 "../modules/test_delivery_merge_gate.md"
-    click n12 "../modules/test_delivery_prerequisite_tools.md"
-    click n13 "../modules/test_effective_deferral.md"
+    click n11 "../modules/test_delivery_commit_identity.md"
+    click n12 "../modules/test_delivery_merge_gate.md"
+    click n13 "../modules/test_delivery_prerequisite_tools.md"
 ```
 
 ### Summary
@@ -102,8 +102,8 @@ flowchart LR
 | `task_timeline_service` | import | [task_timeline_service](../modules/task_timeline_service.md) | — |
 | `test_github_closure_concurrency` | import | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | — |
 | `test_task_postponement_migration` | import | [test_task_postponement_migration](../modules/test_task_postponement_migration.md) | — |
+| `test_delivery_commit_identity` | import | [test_delivery_commit_identity](../modules/test_delivery_commit_identity.md) | — |
 | `test_delivery_merge_gate` | import | [test_delivery_merge_gate](../modules/test_delivery_merge_gate.md) | — |
 | `test_delivery_prerequisite_tools` | import | [test_delivery_prerequisite_tools](../modules/test_delivery_prerequisite_tools.md) | — |
-| `test_effective_deferral` | import | [test_effective_deferral](../modules/test_effective_deferral.md) | — |
 
-> References: showing 12 of 18 logical references; 6 omitted by the 12-row generated summary limit.
+> References: showing 12 of 19 logical references; 7 omitted by the 12-row generated summary limit.

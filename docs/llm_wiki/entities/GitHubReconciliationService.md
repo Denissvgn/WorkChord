@@ -1,6 +1,6 @@
 # GitHubReconciliationService
 
-**Location:** `backend/app/services/github_reconciliation_service.py:226`
+**Location:** `backend/app/services/github_reconciliation_service.py:220`
 **Kind:** Class
 **Bases:** —
 **Module:** [github_reconciliation_service](../modules/github_reconciliation_service.md)
@@ -94,4 +94,4 @@ flowchart LR
 | `GitHubStatusAutomationService.apply_merge_rules` | call | [github_status_automation_service](../modules/github_status_automation_service.md) | 1 |
 | `closure_assignments` | call | [review_workload](../modules/review_workload.md) | 1 |
 
-> References: showing 12 of 47 logical references; 35 omitted by the 12-row generated summary limit.
+> References: showing 12 of 48 logical references; 36 omitted by the 12-row generated summary limit.

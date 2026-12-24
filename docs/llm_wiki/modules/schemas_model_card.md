@@ -34,7 +34,8 @@ flowchart LR
     n3["backend/app/schemas/model_card.py"]
     n4["backend/app/services/model_card_service.py"]
     n5["backend/tests/test_model_card_explorer_converter.py"]
-    n6["backend/tests/test_projectless_agent_writes.py"]
+    n6["backend/tests/test_model_command_audit.py"]
+    n7["backend/tests/test_projectless_agent_writes.py"]
     n0 --> n2
     n0 --> n3
     n0 --> n4
@@ -45,15 +46,20 @@ flowchart LR
     n4 --> n2
     n4 --> n3
     n5 --> n3
+    n6 --> n0
+    n6 --> n2
     n6 --> n3
     n6 --> n4
+    n7 --> n3
+    n7 --> n4
     click n0 "../modules/mcp_agent_tools.md"
     click n1 "../modules/agent_catalog.md"
     click n2 "../modules/agent_routing.md"
     click n3 "../modules/schemas_model_card.md"
     click n4 "../modules/model_card_service.md"
     click n5 "../modules/test_model_card_explorer_converter.md"
-    click n6 "../modules/test_projectless_agent_writes.md"
+    click n6 "../modules/test_model_command_audit.md"
+    click n7 "../modules/test_projectless_agent_writes.md"
 ```
 
 ### Internal neighbors
@@ -64,6 +70,7 @@ flowchart LR
 | Inbound | [agent_catalog](../modules/agent_catalog.md) |
 | Inbound | [model_card_service](../modules/model_card_service.md) |
 | Inbound | [test_model_card_explorer_converter](../modules/test_model_card_explorer_converter.md) |
+| Inbound | [test_model_command_audit](../modules/test_model_command_audit.md) |
 | Inbound | [test_projectless_agent_writes](../modules/test_projectless_agent_writes.md) |
 | Outbound | [agent_routing](../modules/agent_routing.md) |
 

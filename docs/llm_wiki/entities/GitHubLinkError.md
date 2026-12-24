@@ -90,7 +90,7 @@ flowchart LR
 | `review_provenance` | import | [review_provenance](../modules/review_provenance.md) | — |
 | `task_replacement_service` | import | [task_replacement_service](../modules/task_replacement_service.md) | — |
 | `_commit` | call | [github_links](../modules/github_links.md) | 1 |
-| `parse_github_url` | call | [github_links](../modules/github_links.md) | 4 |
+| `parse_github_url` | call | [github_links](../modules/github_links.md) | 5 |
 | `require_github_link` | call | [github_links](../modules/github_links.md) | 1 |
 
-> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.
+> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.

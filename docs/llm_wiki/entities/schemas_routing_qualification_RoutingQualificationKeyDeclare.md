@@ -44,17 +44,20 @@ flowchart LR
     n3["RoutingQualificationKeyService.declare (backend/app/services/routing_qualification_key_service.py)"]
     n4["test_a_project_scoped_agent_can_require_a_declared_key (backend/tests/test_agent_routing_service.py)"]
     n5["test_declared_qualification_key_is_a_requirement_the_candidate_must_hold (backend/tests/test_agent_routing_service.py)"]
+    n6["test_commands_on_one_session_never_share_a_reason_or_correlation (backend/tests/test_model_command_audit.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
     n5 --> n0
+    n6 --> n0
     click n0 "../modules/schemas_routing_qualification.md"
     click n1 "../modules/schemas_routing_qualification.md"
     click n2 "../modules/agent_catalog.md"
     click n3 "../modules/routing_qualification_key_service.md"
     click n4 "../modules/test_agent_routing_service.md"
     click n5 "../modules/test_agent_routing_service.md"
+    click n6 "../modules/test_model_command_audit.md"
 ```
 
 ### Summary
@@ -77,3 +80,4 @@ flowchart LR
 | `RoutingQualificationKeyService.declare` | type_reference | [routing_qualification_key_service](../modules/routing_qualification_key_service.md) | — |
 | `test_a_project_scoped_agent_can_require_a_declared_key` | call | [test_agent_routing_service](../modules/test_agent_routing_service.md) | 1 |
 | `test_declared_qualification_key_is_a_requirement_the_candidate_must_hold` | call | [test_agent_routing_service](../modules/test_agent_routing_service.md) | 1 |
+| `test_commands_on_one_session_never_share_a_reason_or_correlation` | call | [test_model_command_audit](../modules/test_model_command_audit.md) | 1 |

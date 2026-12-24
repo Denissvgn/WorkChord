@@ -12,8 +12,8 @@ Record a provider-confirmed merge of a task's pull requests, so its review can a
 |--------|---------|
 | `app.authority` | `internal_authority` |
 | `app.models.agent` | `AgentRun` |
-| `app.services.github_reconciliation_service` | `GitHubReconciliationService`, `_sha` |
-| `app.utils.github_links` | `pull_request_key` |
+| `app.services.github_reconciliation_service` | `GitHubReconciliationService` |
+| `app.utils.github_links` | `commit_url_sha`, `pull_request_key` |
 | `sqlalchemy` | `select` |
 
 ## Local dependency map

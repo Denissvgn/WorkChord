@@ -168,13 +168,13 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | task_owner_options | require_project | 201 | `require_project(db, project_id)` |
-| require_project | db.info.get (backend/app/authority.py:require_project) | 134 | `db.info.get('authority')` |
-| require_project | get_settings | 136 | `get_settings(data not statically known)` |
+| require_project | db.info.get (backend/app/authority.py:require_project) | 147 | `db.info.get('authority')` |
+| require_project | get_settings | 149 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| require_project | AuthorityError | 138 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
-| require_project | authority.allows_project_role | 139 | `authority.allows_project_role(project_id, action)` |
-| require_project | AuthorityError | 140 | `AuthorityError(data not statically known)` |
-| require_project | authority.pm_ownership.require | 142 | `authority.pm_ownership.require(authority.actor_id, project_id)` |
+| require_project | AuthorityError | 151 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
+| require_project | authority.allows_project_role | 152 | `authority.allows_project_role(project_id, action)` |
+| require_project | AuthorityError | 153 | `AuthorityError(data not statically known)` |
+| require_project | authority.pm_ownership.require | 155 | `authority.pm_ownership.require(authority.actor_id, project_id)` |
 | task_owner_options | select(…).where (backend/app/routers/task_…n.py:task_owner_options, 1) | 202 | `select(TeamMemberProfile.id, TeamMemberProfile.display_name.label('name')).where(..., ...)` |
 | task_owner_options | select | 202 | `select(TeamMemberProfile.id, TeamMemberProfile.display_name.label(...))` |
 | task_owner_options | TeamMemberProfile.display_name.label | 202 | `TeamMemberProfile.display_name.label('name')` |
@@ -187,9 +187,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `require_project` | `db.info.get` | 134 |
-| unresolved_call | `require_project` | `authority.allows_project_role` | 139 |
-| unresolved_call | `require_project` | `authority.pm_ownership.require` | 142 |
+| unresolved_call | `require_project` | `db.info.get` | 147 |
+| unresolved_call | `require_project` | `authority.allows_project_role` | 152 |
+| unresolved_call | `require_project` | `authority.pm_ownership.require` | 155 |
 | unresolved_call | `task_owner_options` | `select(TeamMemberProfile.id, TeamMemberProfile.display_name.label('name')).where` | 202 |
 | external_call | `task_owner_options` | `select` | 202 |
 | unresolved_call | `task_owner_options` | `TeamMemberProfile.display_name.label` | 202 |

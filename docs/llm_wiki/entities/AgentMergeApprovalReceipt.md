@@ -1,6 +1,6 @@
 # AgentMergeApprovalReceipt
 
-**Location:** `backend/app/schemas/merge_approval.py:9`
+**Location:** `backend/app/schemas/merge_approval.py:11`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [merge_approval](../modules/merge_approval.md)
@@ -20,8 +20,9 @@ A non-closing independent approval of one exact submitted candidate, waiting for
 | `actor_id` | `Optional[int]` | `actor_id` | No | Yes | `None` | — | — | The verifier actor of an agent's approval. |
 | `principal_id` | `Optional[int]` | `principal_id` | No | Yes | `None` | — | — | The principal the approval is attributed to. |
 | `override_reason` | `Optional[str]` | `override_reason` | No | Yes | `None` | — | — | An operator's recorded reason for the override. |
-| `state` | `Literal['pending', 'closed', 'stale']` | `state` | Yes | No | — | — | — | pending waits for a verified merge, closed closed the task, stale can never close it because the task's context or submission changed after the approval. |
-| `stale_reasons` | `list[str]` | `stale_reasons` | No | No | factory: `list` | — | — | — |
+| `state` | `Literal['pending', 'closed', 'stale']` | `state` | Yes | No | — | — | — | pending waits for a verified merge, closed closed the task, stale can never close it because the task's context or submission changed after the approval, or because the delivery is not identified. |
+| `stale_reasons` | `list[str]` | `stale_reasons` | No | No | factory: `list` | — | — | Why the approval is stale: task_not_implemented, evidence_changed, task_context_changed, submission_changed, or delivery_unidentified when the approval or the submission names no single pull request and full commit. |
+| `next_step` | `Optional[RefusalNextStep]` | `next_step` | No | Yes | `None` | — | — | How to resubmit and review the work again when the delivery is not identified; null otherwise. |
 | `close_ready` | `bool` | `close_ready` | Yes | No | — | — | — | The task can close from this receipt now. |
 | `merge_hold` | `Optional[dict[str, Any]]` | `merge_hold` | No | Yes | `None` | — | — | Why the delivery pull request does not count as merged yet; null once WorkChord verified the merge. |
 | `reviewed_task_version` | `int` | `reviewed_task_version` | Yes | No | — | — | — | — |

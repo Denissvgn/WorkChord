@@ -31,23 +31,24 @@ flowchart LR
     n3["DeliveryMergePending (backend/app/services/delivery_merge_gate.py)"]
     n4["ImportReviewRefused (backend/app/services/import_review_service.py)"]
     n5["ProvenanceConflict (backend/app/services/manual_provenance_service.py)"]
-    n6["ProfileMergeRefused (backend/app/services/profile_merge_service.py)"]
-    n7["ReleaseRefusal (backend/app/services/release_service.py)"]
-    n8["MissingCalendarYear (backend/app/services/scheduler_service.py)"]
-    n9["RoutingConsistencyConflict (backend/app/services/task_routing_service.py)"]
-    n10["TimeEntryVersionConflict (backend/app/services/time_entry_service.py)"]
-    n11["lock_iterations (backend/app/commands.py)"]
-    n12["lock_planning (backend/app/commands.py)"]
-    n13["planning_input_reservation (backend/app/commands.py)"]
-    n14["planning_conflict (backend/app/main.py)"]
-    n15["backend/app/mcp_server.py"]
-    n16["TaskUpdate.refuse_scheduler_dates (backend/app/schemas/task.py)"]
-    n17["_owned_rows (backend/app/services/agent_deletion.py)"]
-    n18["agent_deletion (backend/app/services/agent_deletion.py)"]
-    n19["backend/app/services/agent_planning_service.py"]
-    n20["AgentService.create_actor (backend/app/services/agent_service.py)"]
-    n21["refuse_person_profile_link (backend/app/services/agent_service.py)"]
-    n22["refuse_pm_work_execute (backend/app/services/agent_service.py)"]
+    n6["MergeApprovalStale (backend/app/services/merge_approval_service.py)"]
+    n7["ProfileMergeRefused (backend/app/services/profile_merge_service.py)"]
+    n8["ReleaseRefusal (backend/app/services/release_service.py)"]
+    n9["MissingCalendarYear (backend/app/services/scheduler_service.py)"]
+    n10["RoutingConsistencyConflict (backend/app/services/task_routing_service.py)"]
+    n11["TimeEntryVersionConflict (backend/app/services/time_entry_service.py)"]
+    n12["lock_iterations (backend/app/commands.py)"]
+    n13["lock_planning (backend/app/commands.py)"]
+    n14["planning_input_reservation (backend/app/commands.py)"]
+    n15["planning_conflict (backend/app/main.py)"]
+    n16["backend/app/mcp_server.py"]
+    n17["TaskUpdate.refuse_scheduler_dates (backend/app/schemas/task.py)"]
+    n18["_owned_rows (backend/app/services/agent_deletion.py)"]
+    n19["agent_deletion (backend/app/services/agent_deletion.py)"]
+    n20["backend/app/services/agent_planning_service.py"]
+    n21["AgentService.create_actor (backend/app/services/agent_service.py)"]
+    n22["refuse_person_profile_link (backend/app/services/agent_service.py)"]
+    n23["refuse_pm_work_execute (backend/app/services/agent_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -70,28 +71,30 @@ flowchart LR
     n20 --> n0
     n21 --> n0
     n22 --> n0
+    n23 --> n0
     click n0 "../modules/commands.md"
     click n2 "../modules/agent_work_service.md"
     click n3 "../modules/delivery_merge_gate.md"
     click n4 "../modules/import_review_service.md"
     click n5 "../modules/manual_provenance_service.md"
-    click n6 "../modules/profile_merge_service.md"
-    click n7 "../modules/release_service.md"
-    click n8 "../modules/scheduler_service.md"
-    click n9 "../modules/task_routing_service.md"
-    click n10 "../modules/time_entry_service.md"
-    click n11 "../modules/commands.md"
+    click n6 "../modules/merge_approval_service.md"
+    click n7 "../modules/profile_merge_service.md"
+    click n8 "../modules/release_service.md"
+    click n9 "../modules/scheduler_service.md"
+    click n10 "../modules/task_routing_service.md"
+    click n11 "../modules/time_entry_service.md"
     click n12 "../modules/commands.md"
     click n13 "../modules/commands.md"
-    click n14 "../modules/app_main.md"
-    click n15 "../modules/mcp_server.md"
-    click n16 "../modules/schemas_task.md"
-    click n17 "../modules/agent_deletion.md"
+    click n14 "../modules/commands.md"
+    click n15 "../modules/app_main.md"
+    click n16 "../modules/mcp_server.md"
+    click n17 "../modules/schemas_task.md"
     click n18 "../modules/agent_deletion.md"
-    click n19 "../modules/agent_planning_service.md"
-    click n20 "../modules/agent_service.md"
+    click n19 "../modules/agent_deletion.md"
+    click n20 "../modules/agent_planning_service.md"
     click n21 "../modules/agent_service.md"
     click n22 "../modules/agent_service.md"
+    click n23 "../modules/agent_service.md"
 ```
 
 ### Summary
@@ -109,6 +112,7 @@ flowchart LR
 | Subclass | `DeliveryMergePending` | [delivery_merge_gate](../modules/delivery_merge_gate.md) |
 | Subclass | `ImportReviewRefused` | [import_review_service](../modules/import_review_service.md) |
 | Subclass | `ProvenanceConflict` | [manual_provenance_service](../modules/manual_provenance_service.md) |
+| Subclass | `MergeApprovalStale` | [merge_approval_service](../modules/merge_approval_service.md) |
 | Subclass | `ProfileMergeRefused` | [profile_merge_service](../modules/profile_merge_service.md) |
 | Subclass | `ReleaseRefusal` | [release_service](../modules/release_service.md) |
 | Subclass | `MissingCalendarYear` | [scheduler_service](../modules/scheduler_service.md) |

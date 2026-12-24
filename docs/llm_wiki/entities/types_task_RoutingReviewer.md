@@ -1,6 +1,6 @@
 # RoutingReviewer
 
-**Location:** `frontend/src/types/task.ts:596`
+**Location:** `frontend/src/types/task.ts:598`
 **Kind:** Interface
 **Bases:** `RoutingRung`
 **Module:** [types_task](../modules/types_task.md)

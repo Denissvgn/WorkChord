@@ -135,17 +135,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_agent_skill_bundle_manifest | _resolve_payload | 168 | `_resolve_payload(...)` |
-| _resolve_payload | action | 73 | `action(data not statically known)` |
-| _resolve_payload | HTTPException | 75 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
-| _resolve_payload | str | 79 | `str(exc)` |
-| _resolve_payload | HTTPException | 88 | `HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail={...})` |
-| _resolve_payload | str | 92 | `str(exc)` |
-| get_agent_skill_bundle_manifest | service.manifest_payload | 168 | `service.manifest_payload(skill_name, version)` |
-| get_agent_skill_bundle_manifest | _response | 169 | `_response(payload, request)` |
-| _response | get_settings | 114 | `get_settings(data not statically known)` |
+| get_agent_skill_bundle_manifest | _resolve_payload | 172 | `_resolve_payload(...)` |
+| _resolve_payload | action | 77 | `action(data not statically known)` |
+| _resolve_payload | HTTPException | 79 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
+| _resolve_payload | str | 83 | `str(exc)` |
+| _resolve_payload | HTTPException | 92 | `HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail={...})` |
+| _resolve_payload | str | 96 | `str(exc)` |
+| get_agent_skill_bundle_manifest | service.manifest_payload | 172 | `service.manifest_payload(skill_name, version)` |
+| get_agent_skill_bundle_manifest | _response | 173 | `_response(payload, request)` |
+| _response | get_settings | 118 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| _response | cache_control.replace | 115 | `cache_control.replace('public,', 'private,', 1)` |
+| _response | cache_control.replace | 119 | `cache_control.replace('public,', 'private,', 1)` |
 
 ### Boundary effects
 
@@ -155,11 +155,11 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `_resolve_payload` | `action` | 73 |
-| external_call | `_resolve_payload` | `HTTPException` | 75 |
-| external_call | `_resolve_payload` | `HTTPException` | 88 |
-| unresolved_call | `get_agent_skill_bundle_manifest` | `service.manifest_payload` | 168 |
-| unresolved_call | `_response` | `cache_control.replace` | 115 |
+| unresolved_call | `_resolve_payload` | `action` | 77 |
+| external_call | `_resolve_payload` | `HTTPException` | 79 |
+| external_call | `_resolve_payload` | `HTTPException` | 92 |
+| unresolved_call | `get_agent_skill_bundle_manifest` | `service.manifest_payload` | 172 |
+| unresolved_call | `_response` | `cache_control.replace` | 119 |
 | step_limit | `get_agent_skill_bundle_manifest` | `first 12 steps` | 0 |
 
 ## Behavior

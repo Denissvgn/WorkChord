@@ -40,16 +40,19 @@ flowchart LR
     n1["Base (backend/app/database.py)"]
     n2["backend/app/models/__init__.py"]
     n3["RoutingQualificationKeyService._record (backend/app/services/routing_qualification_key_service.py)"]
-    n4["backend/tests/test_routing_qualification_keys.py"]
+    n4["backend/tests/test_model_command_audit.py"]
+    n5["backend/tests/test_routing_qualification_keys.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
+    n5 --> n0
     click n0 "../modules/models_routing_qualification.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
     click n3 "../modules/routing_qualification_key_service.md"
-    click n4 "../modules/test_routing_qualification_keys.md"
+    click n4 "../modules/test_model_command_audit.md"
+    click n5 "../modules/test_routing_qualification_keys.md"
 ```
 
 ### Summary
@@ -70,4 +73,5 @@ flowchart LR
 |---|---|---|---:|
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `RoutingQualificationKeyService._record` | call | [routing_qualification_key_service](../modules/routing_qualification_key_service.md) | 1 |
+| `test_model_command_audit` | import | [test_model_command_audit](../modules/test_model_command_audit.md) | — |
 | `test_routing_qualification_keys` | import | [test_routing_qualification_keys](../modules/test_routing_qualification_keys.md) | — |

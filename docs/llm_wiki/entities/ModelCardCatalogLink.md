@@ -37,8 +37,9 @@ flowchart LR
     n5["backend/app/services/model_catalog_cleanup.py"]
     n6["backend/app/services/supplier_run_service.py"]
     n7["backend/tests/test_model_cards.py"]
-    n8["store (backend/tests/test_projectless_agent_writes.py)"]
-    n9["test_card_estimates_read_the_linked_model_card_row (backend/tests/test_supplier_run_charges.py)"]
+    n8["backend/tests/test_model_command_audit.py"]
+    n9["store (backend/tests/test_projectless_agent_writes.py)"]
+    n10["test_card_estimates_read_the_linked_model_card_row (backend/tests/test_supplier_run_charges.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -48,6 +49,7 @@ flowchart LR
     n7 --> n0
     n8 --> n0
     n9 --> n0
+    n10 --> n0
     click n0 "../modules/models_model_card.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
@@ -56,8 +58,9 @@ flowchart LR
     click n5 "../modules/model_catalog_cleanup.md"
     click n6 "../modules/supplier_run_service.md"
     click n7 "../modules/test_model_cards.md"
-    click n8 "../modules/test_projectless_agent_writes.md"
-    click n9 "../modules/test_supplier_run_charges.md"
+    click n8 "../modules/test_model_command_audit.md"
+    click n9 "../modules/test_projectless_agent_writes.md"
+    click n10 "../modules/test_supplier_run_charges.md"
 ```
 
 ### Summary
@@ -82,5 +85,6 @@ flowchart LR
 | `model_catalog_cleanup` | import | [model_catalog_cleanup](../modules/model_catalog_cleanup.md) | — |
 | `supplier_run_service` | import | [supplier_run_service](../modules/supplier_run_service.md) | — |
 | `test_model_cards` | import | [test_model_cards](../modules/test_model_cards.md) | — |
+| `test_model_command_audit` | import | [test_model_command_audit](../modules/test_model_command_audit.md) | — |
 | `store` | call | [test_projectless_agent_writes](../modules/test_projectless_agent_writes.md) | 1 |
 | `test_card_estimates_read_the_linked_model_card_row` | call | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) | 2 |

@@ -188,7 +188,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| transfer_agent_team_primary_pm | PMOwnershipService.transfer_primary | 416 | `PMOwnershipService(db).transfer_primary(topology_key, data, authority=operator)` |
+| transfer_agent_team_primary_pm | PMOwnershipService.transfer_primary | 417 | `PMOwnershipService(db).transfer_primary(topology_key, data, authority=operator)` |
 | PMOwnershipService.transfer_primary | lock_pm_team | 217 | `lock_pm_team(self.db, topology_key=topology_key, exclusive=True)` |
 | lock_pm_team | select(…).where(…).scalar_subquery | 57 | `select(AgentTeamTopologyMember.topology_id).where(AgentTeamTopologyMember.actor_id == actor_id).scalar_subquery(data not statically known)` |
 | lock_pm_team | select(…).where (backend/app/services/pm_o…ip_service.py:lock_pm_team) | 57 | `select(AgentTeamTopologyMember.topology_id).where(...)` |
