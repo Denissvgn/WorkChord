@@ -1,28 +1,66 @@
 import { createElement } from 'react';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { InternalAxiosRequestConfig } from 'axios';
 import type { TeamMemberProfileMergePreview } from '../types/team';
-import { callFromAxiosArgs, contractViolations, expectContractCall, loadContract, type ContractCall } from '../test/apiContract';
+import {
+    callFromRequestConfig, contractRoute, contractViolations, expectContractCall, loadContract, revisionContextViolations,
+    type ContractCall, type RevisionContextPlace,
+} from '../test/apiContract';
 import { renderWithProviders } from '../test/renderWithProviders';
 import { PersonCapacity } from '../components/tasks/PersonCapacity';
+import api from './api';
 import { teamService } from './teamService';
 
-const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() }));
-vi.mock('./api', () => ({ default: api }));
-
 const contract = loadContract('admin-client-contract-v1');
-type Method = keyof typeof api;
+
+/** Every request as the real client hands it to its transport, which is replaced here. */
+const sent: ContractCall[] = [];
+let answer: (call: ContractCall) => unknown;
+const originalAdapter = api.defaults.adapter;
 
 beforeEach(() => {
-    for (const mock of Object.values(api)) mock.mockReset().mockResolvedValue({ data: {} });
+    sent.length = 0;
+    answer = () => ({});
+    api.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
+        const call = callFromRequestConfig(config);
+        sent.push(call);
+        return { data: answer(call), status: 200, statusText: 'OK', headers: {}, config };
+    };
 });
+afterEach(() => { api.defaults.adapter = originalAdapter; });
 
 /** The single request the service sent, in the shape the contract check reads. */
 const sentCall = (): ContractCall => {
-    const used = (Object.keys(api) as Method[]).filter((method) => api[method].mock.calls.length > 0);
-    expect(used).toHaveLength(1);
-    expect(api[used[0]].mock.calls).toHaveLength(1);
-    return callFromAxiosArgs(used[0], api[used[0]].mock.calls[0]);
+    expect(sent).toHaveLength(1);
+    return sent[0];
+};
+
+/**
+ * Where each profile and skill mutation has to carry the planning revisions it observed, as the description
+ * of its operation says. A server setting decides whether they are demanded, so the contract declares the
+ * header optional and the places are stated here. `none`: the operation takes no observed context.
+ */
+const revisionContext: Record<string, RevisionContextPlace> = {
+    'post /api/team-member-profiles': 'none',
+    'put /api/team-member-profiles/{profile_id}': 'header or body',
+    'delete /api/team-member-profiles/{profile_id}': 'header',
+    'post /api/team-member-profiles/{profile_id}/merge': 'body',
+    'post /api/team-member-profiles/{profile_id}/skills': 'header or body',
+    'put /api/team-member-profiles/{profile_id}/skills/{skill_id}': 'header or body',
+    'delete /api/team-member-profiles/{profile_id}/skills/{skill_id}': 'header',
+    'put /api/team-member-profiles/{profile_id}/availability': 'none',
+    'post /api/team-member-profiles/{profile_id}/absences': 'none',
+    'put /api/team-member-profiles/{profile_id}/absences/{absence_id}': 'none',
+};
+
+/** A call that fits the contract and, where it is a mutation, says which revisions it observed. */
+const expectProfileCall = (call: ContractCall) => {
+    expectContractCall(contract, call);
+    if (call.method === 'get') return;
+    const place = revisionContext[contractRoute(contract, call)!];
+    expect(place).toBeDefined();
+    expect(revisionContextViolations(call, place)).toEqual([]);
 };
 
 const revisions = { 4: 2, 9: 1 };
@@ -54,11 +92,18 @@ const profileCases: Record<ProfileMethod, Case[]> = {
             method: 'post', url: '/team-member-profiles',
         },
     ],
-    updateProfile: [{
-        name: 'updates a profile at observed revisions',
-        send: () => teamService.updateProfile(4, { display_name: 'Ana B', headline: null, assignment_modes: ['ownership'] }, revisions),
-        method: 'put', url: '/team-member-profiles/4',
-    }],
+    updateProfile: [
+        {
+            name: 'updates a profile at observed revisions',
+            send: () => teamService.updateProfile(4, { display_name: 'Ana B', headline: null, assignment_modes: ['ownership'] }, revisions),
+            method: 'put', url: '/team-member-profiles/4',
+        },
+        {
+            name: 'clears every nullable field of a profile',
+            send: () => teamService.updateProfile(4, { email: null, headline: null, summary: null, notes: null }, revisions),
+            method: 'put', url: '/team-member-profiles/4',
+        },
+    ],
     deleteProfile: [{ name: 'deletes a profile', send: () => teamService.deleteProfile(4, revisions), method: 'delete', url: '/team-member-profiles/4' }],
     getProfileMergePreview: [{ name: 'previews a merge', send: () => teamService.getProfileMergePreview(4, 9), method: 'get', url: '/team-member-profiles/4/merge-preview' }],
     mergeProfile: [{ name: 'applies a previewed merge', send: () => teamService.mergeProfile(4, preview, 'Same person'), method: 'post', url: '/team-member-profiles/4/merge' }],
@@ -70,7 +115,14 @@ const profileCases: Record<ProfileMethod, Case[]> = {
             method: 'post', url: '/team-member-profiles/4/skills',
         },
     ],
-    updateProfileSkill: [{ name: 'changes a skill level', send: () => teamService.updateProfileSkill(4, 12, { level: 5 }, revisions), method: 'put', url: '/team-member-profiles/4/skills/12' }],
+    updateProfileSkill: [
+        { name: 'changes a skill level', send: () => teamService.updateProfileSkill(4, 12, { level: 5 }, revisions), method: 'put', url: '/team-member-profiles/4/skills/12' },
+        {
+            name: 'clears every nullable field of a skill',
+            send: () => teamService.updateProfileSkill(4, 12, { category: null, notes: null }, revisions),
+            method: 'put', url: '/team-member-profiles/4/skills/12',
+        },
+    ],
     deleteProfileSkill: [{ name: 'removes a skill', send: () => teamService.deleteProfileSkill(4, 12, revisions), method: 'delete', url: '/team-member-profiles/4/skills/12' }],
     getProfileCapacity: [{ name: 'reads capacity for a range', send: () => teamService.getProfileCapacity(4, '2027-01-04', '2027-01-08'), method: 'get', url: '/team-member-profiles/4/capacity' }],
 };
@@ -80,43 +132,41 @@ describe('team member profile calls match the admin client contract', () => {
         await send();
         const call = sentCall();
         expect({ method: call.method, url: call.url }).toEqual({ method, url });
-        expectContractCall(contract, call);
+        expectProfileCall(call);
     });
 });
 
 describe('the availability panel sends only contract calls', () => {
     it('reads capacity and availability, saves a calendar, and adds, edits and removes an absence', async () => {
-        api.get.mockImplementation(async (path: string) => ({
-            data: path === '/calendars'
-                ? [{ id: 1, name: 'Current calendar', year: 2026, timezone: 'UTC' }, { id: 2, name: 'Next calendar', year: 2026, timezone: 'UTC' }]
-                : path.endsWith('/availability')
-                    ? {
-                        version: 1, calendar_id: 1, calendar_selection_required: false, allocation_calendar_conflicts: [],
-                        absences: [{ id: 7, version: 3, start_date: '2027-01-04', end_date: '2027-01-08' }],
-                    }
-                    : { days: [], allocations: [], timezone: 'UTC' },
-        }));
+        answer = ({ url }) => url === '/calendars'
+            ? [{ id: 1, name: 'Current calendar', year: 2026, timezone: 'UTC' }, { id: 2, name: 'Next calendar', year: 2026, timezone: 'UTC' }]
+            : url.endsWith('/availability')
+                ? {
+                    version: 1, calendar_id: 1, calendar_selection_required: false, allocation_calendar_conflicts: [],
+                    absences: [{ id: 7, version: 3, start_date: '2027-01-04', end_date: '2027-01-08' }],
+                }
+                : { days: [], allocations: [], timezone: 'UTC' };
+        const writesOf = (method: string) => sent.filter((call) => call.method === method);
         const view = renderWithProviders(createElement(PersonCapacity, { profileId: 42, manage: true, startDate: '2026-12-14', endDate: '2026-12-18' }));
         await view.user.click(screen.getByText('My availability'));
         await view.user.selectOptions(await screen.findByLabelText('Person calendar'), '2');
         await view.user.click(screen.getByRole('button', { name: 'Save calendar' }));
-        await waitFor(() => expect(api.put).toHaveBeenCalledTimes(1));
+        await waitFor(() => expect(writesOf('put')).toHaveLength(1));
 
         fireEvent.change(screen.getByLabelText('Absent from'), { target: { value: '2027-02-01' } });
         fireEvent.change(screen.getByLabelText('Absent through'), { target: { value: '2027-02-03' } });
         await view.user.click(screen.getByRole('button', { name: 'Add absence' }));
-        await waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
+        await waitFor(() => expect(writesOf('post')).toHaveLength(1));
 
         await view.user.click(await screen.findByRole('button', { name: 'Edit' }));
         fireEvent.change(screen.getByLabelText('Absent through'), { target: { value: '2027-01-09' } });
         await view.user.click(screen.getByRole('button', { name: 'Update absence' }));
-        await waitFor(() => expect(api.put).toHaveBeenCalledTimes(2));
+        await waitFor(() => expect(writesOf('put')).toHaveLength(2));
 
         await view.user.click(await screen.findByRole('button', { name: 'Remove' }));
-        await waitFor(() => expect(api.put).toHaveBeenCalledTimes(3));
+        await waitFor(() => expect(writesOf('put')).toHaveLength(3));
 
-        const calls = (['get', 'post', 'put'] as const).flatMap((method) => api[method].mock.calls.map((args) => callFromAxiosArgs(method, args)))
-            .filter((call) => call.url.startsWith('/team-member-profiles/'));
+        const calls = sent.filter((call) => call.url.startsWith('/team-member-profiles/'));
         expect(new Set(calls.map((call) => `${call.method} ${call.url}`))).toEqual(new Set([
             'get /team-member-profiles/42/capacity',
             'get /team-member-profiles/42/availability',
@@ -124,7 +174,69 @@ describe('the availability panel sends only contract calls', () => {
             'post /team-member-profiles/42/absences',
             'put /team-member-profiles/42/absences/7',
         ]));
-        for (const call of calls) expectContractCall(contract, call);
+        for (const call of calls) expectProfileCall(call);
+    });
+});
+
+describe('the observed revision context of profile and skill mutations', () => {
+    it('is stated for every one the contract declares, as its description says', () => {
+        const phrases: [string, RevisionContextPlace][] = [
+            ['reads it from this header only', 'header'],
+            ['The body field expected_revisions carries the same context', 'header or body'],
+            ['this header does not replace it', 'body'],
+        ];
+        const declared = Object.entries(contract.paths)
+            .filter(([path]) => path.startsWith('/api/team-member-profiles'))
+            .flatMap(([path, operations]) => Object.entries(operations).filter(([method]) => method !== 'get').map(([method, operation]) => {
+                const header = operation.parameters?.find((parameter) => parameter.name === 'X-Expected-Revisions') as { description?: string } | undefined;
+                const place = header ? phrases.find(([phrase]) => header.description?.includes(phrase))?.[1] : 'none';
+                return [`${method} ${path}`, place ?? `unreadable description: ${header?.description}`];
+            }));
+        expect(Object.fromEntries(declared)).toEqual(revisionContext);
+    });
+
+    /** Each mutation of the client that has to send a context, as it is captured with the context taken away. */
+    const bare = (call: ContractCall): ContractCall => {
+        const headers = Object.fromEntries(Object.entries(call.headers ?? {}).filter(([name]) => name !== 'X-Expected-Revisions'));
+        const data = call.data && { ...(call.data as Record<string, unknown>), expected_revisions: undefined };
+        return { ...call, headers, data };
+    };
+    const contextCases = Object.values(profileCases).flat()
+        .filter(({ method, url }) => (revisionContext[contractRoute(contract, { method, url }) ?? ''] ?? 'none') !== 'none');
+
+    it.each(contextCases)('$name: fails when the call sends none', async ({ send }) => {
+        await send();
+        const call = sentCall();
+        const place = revisionContext[contractRoute(contract, call)!];
+        expect(revisionContextViolations(bare(call), place)).toEqual([expect.stringMatching(
+            new RegExp(`^${call.method.toUpperCase()} /api${call.url}: no observed revision context in `),
+        )]);
+    });
+});
+
+describe('a captured profile request that breaks a declared limit fails at its field', () => {
+    const broken: [string, () => Promise<unknown>, string][] = [
+        ['a blank display name', () => teamService.createProfile({ display_name: '', automation_enabled: false, profile_kind: 'human', assignment_modes: [] }),
+            'POST /api/team-member-profiles body.display_name: length 0 is less than minLength 1'],
+        ['a headline one character too long', () => teamService.updateProfile(4, { headline: 'h'.repeat(256) }, revisions),
+            'PUT /api/team-member-profiles/4 body.headline: length 256 is greater than maxLength 255'],
+        ['an unknown assignment mode', () => teamService.updateProfile(4, { assignment_modes: ['execution', 'planning' as 'execution'] }, revisions),
+            'PUT /api/team-member-profiles/4 body.assignment_modes[1]: "planning" is not one of ["ownership","execution","verification","design_handoff"]'],
+        ['a level above the scale', () => teamService.createProfileSkill(4, { ...skill, level: 6 }, revisions),
+            'POST /api/team-member-profiles/4/skills body.level: 6 is greater than maximum 5'],
+        ['an interest below the scale', () => teamService.updateProfileSkill(4, 12, { interest: 0 }, revisions),
+            'PUT /api/team-member-profiles/4/skills/12 body.interest: 0 is less than minimum 1'],
+        ['a preview digest that is too short', () => teamService.mergeProfile(4, { ...preview, preview_digest: 'b' }, 'Same person'),
+            'POST /api/team-member-profiles/4/merge body.preview_digest: length 1 is less than minLength 16'],
+        ['a revision of zero in the body', () => teamService.mergeProfile(4, { ...preview, expected_revisions: { 4: 0 } }, 'Same person'),
+            'POST /api/team-member-profiles/4/merge body.expected_revisions.4: 0 is not greater than exclusiveMinimum 0'],
+        ['a capacity range that is no date', () => teamService.getProfileCapacity(4, '2027-01-04', 'Friday'),
+            'GET /api/team-member-profiles/4/capacity query `end`: "Friday" is not a valid date'],
+    ];
+
+    it.each(broken)('%s', async (_name, send, problem) => {
+        await send();
+        expect(contractViolations(contract, sentCall())).toEqual([problem]);
     });
 });
 
