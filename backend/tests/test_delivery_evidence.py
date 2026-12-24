@@ -150,7 +150,7 @@ async def test_the_evidence_follows_review_checks_merge_and_deployment(delivery_
         # Submitted without any verification assignment.
         found = await read()
         assert (found["review"]["state"], found["next_owner"]) == ("unassigned", "pm")
-        assert found["review"]["reviewer_name"] is None and found["review"]["assignment_id"] is None
+        assert found["review"] == {"state": "unassigned"}
         assert (found["submission"]["commit_sha"], found["submission"]["pull_request"]) == (SHA_A, PR_URL)
         assert (found["submission"]["actor_id"], found["submission"]["run_id"]) == (scenario.actors[0], first["run"]["id"])
         assert found["submission"]["assignment_id"] == first["assignment"]["id"]
@@ -172,7 +172,7 @@ async def test_the_evidence_follows_review_checks_merge_and_deployment(delivery_
 
         await cancel(assignment, "cancel-first")
         found = await read()
-        assert (found["review"]["state"], found["review"]["reviewer_name"], found["next_owner"]) == ("unassigned", None, "pm")
+        assert (found["review"], found["next_owner"]) == ({"state": "unassigned"}, "pm")
 
         # A provider observation moves the task on, so the assignment issued before it is superseded.
         assignment = await assign("assign-second")
@@ -229,7 +229,8 @@ async def test_the_evidence_follows_review_checks_merge_and_deployment(delivery_
         async with factory() as db:
             await refresh(db, link_id)
         found = await read()
-        assert (found["checks"], found["merge"]["state"]) == ({"state": "success", "total": 1}, "open")
+        assert (found["checks"]["state"], found["checks"]["total"], found["merge"]["state"]) == ("success", 1, "open")
+        assert found["checks"]["observed_at"] and found["merge"]["observed_at"]
         await cancel(assignment, "cancel-before-checks")
         assignment = await assign("assign-checked")
 
@@ -259,7 +260,7 @@ async def test_the_evidence_follows_review_checks_merge_and_deployment(delivery_
         await command(http, reviewer_key, "POST", "/api/agent/me/reviews/merge-close",
                       {"assignment_id": assignment["id"], "approval_id": approved["merge_approval"]["id"]}, "close")
         found = await read()
-        assert (found["review"]["state"], found["review"]["reviewer_name"], found["next_owner"]) == ("accepted", None, "none")
+        assert (found["review"], found["next_owner"]) == ({"state": "accepted"}, "none")
         assert (found["merge"]["state"], found["deployment"]["state"]) == ("merged", "unknown")
 
         # A blocked deployment is shown as such and leaves the closure in place.
@@ -547,22 +548,19 @@ async def test_equivalent_submissions_from_either_adapter_read_alike(delivery_st
         ok, sent = await call(scenario.actor_keys[0], "agent_submit_my_work", "POST", "/api/agent/me/work/submit",
                               body=submission_body(receipt, SHA_A), receipt="submit")
         assert ok, sent
+        ok, read = await call(PM_KEY, "agent_get_task_detail", "GET", f"/api/tasks/{ids['work']}/detail",
+                              arguments={"task_id": ids["work"]})
+        assert ok, read
     async with _client() as http:
         found = await shown(http, {"X-Agent-API-Key": PM_KEY}, scenario.iterations[0], ids["work"])
+    assert read["task"]["delivery_evidence"] == found  # The adapter's own detail read says the same.
     submission = found.pop("submission")
     assert submission.pop("submitted_at") == found.pop("last_activity_at")
     assert submission == {"actor_id": scenario.actors[0], "assignment_id": receipt["assignment"]["id"],
                           "run_id": receipt["run"]["id"], "commit_sha": SHA_A, "pull_request": PR_URL}
     assert found == {
-        "artifact_revision": 1,
-        "review": {"state": "unassigned", "assignment_id": None, "actor_id": None, "reviewer_name": None,
-                   "approval_id": None, "approver_kind": None},
-        "checks": {"state": "unknown", "total": None},
-        "merge": {"state": "unknown", "target_branch": None, "head_sha": None, "merge_commit_sha": None,
-                  "merged_at": None},
-        "deployment": {"state": "unknown", "acceptance_decision": None, "environment": None, "source_revision": None,
-                       "release_id": None, "deployed_at": None},
-        "next_owner": "pm",
+        "artifact_revision": 1, "review": {"state": "unassigned"}, "checks": {"state": "unknown"},
+        "merge": {"state": "unknown"}, "deployment": {"state": "unknown"}, "next_owner": "pm",
     }
 
 

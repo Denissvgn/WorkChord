@@ -272,13 +272,13 @@ A malformed digest is refused with HTTP 422 and `import_review_digest_invalid`. 
 
 ## Review and delivery evidence
 
-Task lists, `GET /api/tasks/{task_id}` and the task detail return `delivery_evidence` for Implemented and closed leaf tasks. It is absent for other tasks, for canceled work, for agent credentials without task read access and in the responses of most commands: absent means not read here, never that nothing happened. The read uses what WorkChord already stored and calls no provider.
+Task lists, `GET /api/tasks/{task_id}` and the task detail return `delivery_evidence` for Implemented and closed leaf tasks. It is absent for other tasks, for canceled work, for agent credentials without task read access and in responses that do not fill it, such as assigned-work submissions and review verdicts: absent means not read here, never that nothing happened. The read uses what WorkChord already stored and calls no provider.
 
-Each part states only its own fact, and `unknown` means WorkChord has no verified result:
+Each part states only its own fact, and `unknown` means WorkChord has no verified result. Details without a record are left out:
 
 - `submission` is the newest submitted run that still delivers the task's evidence: its agent actor, assignment, run, commit and pull request. It is `null` for work a person resolved, for work returned to Active since, and once a later evidence revision did not come from that run.
 - `review.state` is `unassigned`, `assigned`, `stale`, `approved`, `accepted` or `unknown`. Only a live verification assignment or a current approval counts; canceled or fulfilled assignments, the owner's advisory approvals and task events do not. `stale` means the assignment no longer covers the task or its actor may not verify, so review must be assigned again. `approved` is a current approval waiting for the delivery merge. `accepted` needs recorded acceptance; a closed task without it is `unknown`.
-- `checks.state` is GitHub's check result for exactly the submitted commit, read by a refresh. Checks can pass or fail while review is still open.
+- `checks.state` is GitHub's check result for exactly the submitted commit, read by a refresh. Checks can pass or fail while review is still open. `checks.observed_at` and `merge.observed_at` say when GitHub was last heard from; an unmerged or pending state may have changed since.
 - `merge.state` is `draft`, `open`, `closed_unmerged`, `head_changed`, `wrong_target`, `merged` or `unknown`. `merged` means the submitted pull request merged the submitted commit into the project's target branch, or into any branch when no merge rule names one.
 - `deployment` is `deployed` only when a release that holds the task recorded a deployment of the submitted or verified merge commit, in the release's environment when it names one. Read `acceptance_decision` for the result; `blocked` changes nothing about the task's closure.
 

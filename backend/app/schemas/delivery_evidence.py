@@ -3,23 +3,29 @@
 Every state starts from ``unknown`` or from a recorded WorkChord fact. A state
 never follows from another one: a passed review says nothing about the merge, a
 merge nothing about a deployment, and a closed status nothing about acceptance.
+A detail WorkChord has no record of is left out of the response.
 """
 
 from datetime import datetime
-from typing import Literal, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
+
+
+def _detail(description: Optional[str] = None) -> Any:
+    """An optional detail that the response omits while nothing is recorded."""
+    return Field(default=None, exclude_if=lambda value: value is None, description=description)
 
 
 class DeliverySubmission(BaseModel):
     """The submitted run that delivers the task's current evidence."""
 
     actor_id: int = Field(description="The agent actor that submitted the run.")
-    assignment_id: Optional[int] = Field(default=None, description="The execution assignment of the run.")
+    assignment_id: Optional[int] = _detail("The execution assignment of the run.")
     run_id: int = Field(description="The submitted attempt.")
-    commit_sha: Optional[str] = Field(default=None, description="The submitted commit; null when none is named.")
-    pull_request: Optional[str] = Field(default=None, description="The submitted pull request URL, if any.")
-    submitted_at: Optional[datetime] = Field(default=None, description="When the run ended.")
+    commit_sha: Optional[str] = _detail("The submitted commit, when the run names one.")
+    pull_request: Optional[str] = _detail("The submitted pull request URL, if any.")
+    submitted_at: Optional[datetime] = _detail("When the run ended.")
 
 
 class DeliveryReview(BaseModel):
@@ -29,18 +35,19 @@ class DeliveryReview(BaseModel):
         "the task, or its actor may not verify; the review must be assigned again before a verdict counts. "
         "approved: a current approval waits for the delivery merge. accepted: closed with recorded acceptance. "
         "unknown: closed without recorded acceptance."))
-    assignment_id: Optional[int] = None
-    actor_id: Optional[int] = Field(default=None, description="The verifier actor of the assignment or approval.")
-    reviewer_name: Optional[str] = Field(default=None, description="The verifier agent's name; null for a person's approval.")
-    approval_id: Optional[int] = None
-    approver_kind: Optional[Literal["agent", "person", "operator"]] = None
+    assignment_id: Optional[int] = _detail()
+    actor_id: Optional[int] = _detail("The verifier actor of the assignment or approval.")
+    reviewer_name: Optional[str] = _detail("The verifier agent's name; absent for a person's approval.")
+    approval_id: Optional[int] = _detail()
+    approver_kind: Optional[Literal["agent", "person", "operator"]] = _detail()
 
 
 class DeliveryChecks(BaseModel):
     """Check runs GitHub reported for exactly the submitted commit."""
 
     state: Literal["unknown", "none", "pending", "success", "failure"] = "unknown"
-    total: Optional[int] = None
+    total: Optional[int] = _detail()
+    observed_at: Optional[datetime] = _detail("When a refresh read these checks.")
 
 
 class DeliveryMerge(BaseModel):
@@ -49,21 +56,23 @@ class DeliveryMerge(BaseModel):
             "What GitHub showed for the submitted pull request and commit. head_changed: the pull request now has "
             "another head, so nothing is known about the submitted commit's merge. wrong_target: merged outside the "
             "project's target branch. merged: verified on the intended target."))
-    target_branch: Optional[str] = Field(default=None, description="The observed base branch of the pull request.")
-    head_sha: Optional[str] = Field(default=None, description="The observed head of the pull request.")
-    merge_commit_sha: Optional[str] = None
-    merged_at: Optional[datetime] = None
+    target_branch: Optional[str] = _detail("The observed base branch of the pull request.")
+    head_sha: Optional[str] = _detail("The observed head of the pull request.")
+    merge_commit_sha: Optional[str] = _detail()
+    merged_at: Optional[datetime] = _detail()
+    observed_at: Optional[datetime] = _detail(
+        "When GitHub last reported on the pull request; an unmerged state may have changed since.")
 
 
 class DeliveryDeployment(BaseModel):
     """The newest recorded deployment of exactly this delivery, from a release that holds the task."""
 
     state: Literal["unknown", "deployed"] = "unknown"
-    acceptance_decision: Optional[Literal["accepted", "blocked", "not_run"]] = None
-    environment: Optional[str] = None
-    source_revision: Optional[str] = None
-    release_id: Optional[int] = None
-    deployed_at: Optional[datetime] = None
+    acceptance_decision: Optional[Literal["accepted", "blocked", "not_run"]] = _detail()
+    environment: Optional[str] = _detail()
+    source_revision: Optional[str] = _detail()
+    release_id: Optional[int] = _detail()
+    deployed_at: Optional[datetime] = _detail()
 
 
 class DeliveryEvidence(BaseModel):
@@ -75,6 +84,6 @@ class DeliveryEvidence(BaseModel):
     merge: DeliveryMerge = Field(default_factory=DeliveryMerge)
     deployment: DeliveryDeployment = Field(default_factory=DeliveryDeployment)
     next_owner: Literal["worker", "pm", "reviewer", "none"]
-    last_activity_at: Optional[datetime] = Field(default=None, description=(
+    last_activity_at: Optional[datetime] = _detail(
         "The newest recorded time among the submission, review assignment, approval, merge, deployment "
-        "and acceptance shown here."))
+        "and acceptance shown here.")

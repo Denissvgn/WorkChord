@@ -1599,6 +1599,19 @@
         "DeliveryChecks": {
           "description": "Check runs GitHub reported for exactly the submitted commit.",
           "properties": {
+            "observed_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "When a refresh read these checks.",
+              "title": "Observed At"
+            },
             "state": {
               "default": "unknown",
               "enum": [
@@ -1801,6 +1814,19 @@
                 }
               ],
               "title": "Merged At"
+            },
+            "observed_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "When GitHub last reported on the pull request; an unmerged state may have changed since.",
+              "title": "Observed At"
             },
             "state": {
               "default": "unknown",
@@ -2041,7 +2067,7 @@
                   "type": "null"
                 }
               ],
-              "description": "The verifier agent's name; null for a person's approval.",
+              "description": "The verifier agent's name; absent for a person's approval.",
               "title": "Reviewer Name"
             },
             "state": {
@@ -2093,7 +2119,7 @@
                   "type": "null"
                 }
               ],
-              "description": "The submitted commit; null when none is named.",
+              "description": "The submitted commit, when the run names one.",
               "title": "Commit Sha"
             },
             "pull_request": {

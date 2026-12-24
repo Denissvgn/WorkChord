@@ -106,7 +106,8 @@ export interface TaskMergeHold {
     external_key?: string | null;
 }
 
-/** Verified review and delivery facts of submitted work; each state stands alone and `unknown` is not a result. */
+/** Verified review and delivery facts of submitted work; each state stands alone and `unknown` is not a result.
+ *  A detail with no record is absent. */
 export interface TaskDeliveryEvidence {
     artifact_revision: number;
     /** The submitted run behind the current evidence; null for work a person resolved. */
@@ -130,6 +131,7 @@ export interface TaskDeliveryEvidence {
     checks: {
         state: 'unknown' | 'none' | 'pending' | 'success' | 'failure';
         total?: number | null;
+        observed_at?: string | null;
     };
     merge: {
         state: 'unknown' | 'draft' | 'open' | 'closed_unmerged' | 'head_changed' | 'wrong_target' | 'merged';
@@ -137,6 +139,8 @@ export interface TaskDeliveryEvidence {
         head_sha?: string | null;
         merge_commit_sha?: string | null;
         merged_at?: string | null;
+        /** When GitHub last reported on the pull request. */
+        observed_at?: string | null;
     };
     deployment: {
         state: 'unknown' | 'deployed';

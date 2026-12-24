@@ -241,7 +241,9 @@ async def _pull_facts(db, tasks, submissions):
                 and all((task.id, link.id) in refreshed for link in rows)):
             state, total = results.pop()
             if state in {"none", "pending", "success", "failure"}:
-                checks[task.id] = DeliveryChecks(state=state, total=total)
+                read_at = [parse_github_time(item.get("status_refreshed_at")) for item in metadata]
+                checks[task.id] = DeliveryChecks(state=state, total=total,
+                                                 observed_at=min(filter(None, read_at), default=None))
     return merges, checks
 
 
@@ -257,12 +259,14 @@ def _merge(task_id, key, sha, task_links, rows, targets, *, head, confirmed) -> 
             return DeliveryMerge(state="head_changed", target_branch=base, head_sha=merged_head)
         return DeliveryMerge(state=state, target_branch=base, head_sha=merged_head,
                              merge_commit_sha=proof["merge_commit_sha"],
-                             merged_at=parse_github_time(metadata.get("merged_at")))
+                             merged_at=parse_github_time(metadata.get("merged_at")),
+                             observed_at=parse_github_time(metadata.get("observed_at")))
     states = {pull_state(current_link_observation(link)[0]) for link in rows}
     if not confirmed or head is None or hold["reason"] not in {"open", "draft", "closed_unmerged"} or len(states) != 1:
         return DeliveryMerge()
     return DeliveryMerge(state=hold["reason"] if head == sha else "head_changed",
-                         target_branch=metadata.get("base_ref"), head_sha=head)
+                         target_branch=metadata.get("base_ref"), head_sha=head,
+                         observed_at=parse_github_time(metadata.get("observed_at")))
 
 
 async def _deployments(db, tasks, submissions, merges) -> dict[int, DeliveryDeployment]:
