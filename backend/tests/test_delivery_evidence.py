@@ -506,6 +506,13 @@ async def test_a_refresh_records_only_the_links_it_applied(db_session, task_fact
     await db_session.refresh(task)
     assert (await evidence_of(db_session, task)).checks.state == "success"
 
+    # An applied pull request answer whose check runs could not be read names no commit as read.
+    github.failing_checks = True
+    await refresh(db_session, ids["39"])
+    events = await _events(db_session, task_id, "task_context_changed")
+    applied = json.loads(events[-1].payload)["details"]["applied"]
+    assert [(entry["external_link_id"], entry["checks_sha"]) for entry in applied] == [(ids["39"], None)]
+
 
 @pytest.mark.parametrize("recorded", [
     ("github_status_refresh", {"external_link_ids": "all", "outcome": "refreshed"}),
