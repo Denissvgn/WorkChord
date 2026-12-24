@@ -18,6 +18,7 @@ from uuid import uuid4
 if TYPE_CHECKING:
     from app.services.pm_ownership_service import PMOwnership
 
+from pydantic import ValidationError
 from sqlalchemy import func, or_, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
@@ -106,6 +107,7 @@ from app.schemas.agent_team_setup import (
     load_stored_agent_team_member,
     parse_agent_team_master,
     reconcile_agent_team_master,
+    validation_error_item,
 )
 from app.utils.not_found import NotFoundError
 from app.schemas.agent_planning import AgentPlanningCommandContext
@@ -1623,10 +1625,14 @@ class AgentTeamSetupService:
             encoded = _canonical_json(payload)
             manifest = load_stored_agent_team_master(encoded)
         except ValueError as exc:
+            # One code covers every manifest rule a connection can break, so name the rules, located in the
+            # proposed manifest, as the plan and apply of a whole manifest name them.
+            broken = exc.errors(include_url=False) if isinstance(exc, ValidationError) else []
             raise AgentTeamSetupConflictError(
                 "agent_team_connect_manifest_conflict",
                 "The proposed member cannot be added to this topology",
                 actor_key=member.actor_key,
+                errors=[validation_error_item({**error, "loc": ("manifest", *error["loc"])}) for error in broken],
             ) from exc
         if topology is None:
             encoded = manifest.canonical_bytes().decode("utf-8")
@@ -6030,20 +6036,20 @@ class AgentTeamSetupService:
                 "A runtime that lists the runtime instance identity feature must return it",
                 actor_key=member.actor_key,
             )
-        if not set(desired.assignment_modes).issubset(
-            acknowledgement.supported_assignment_modes
-        ):
+        missing_modes = set(desired.assignment_modes).difference(acknowledgement.supported_assignment_modes)
+        if missing_modes:
             raise AgentTeamSetupConflictError(
                 "agent_team_ack_assignment_mode_mismatch",
                 "Runtime does not support every assigned mode",
+                missing_assignment_modes=sorted(missing_modes),
             )
         manifest = load_stored_agent_team_master(topology.manifest_payload)
-        if not set(manifest.required_server_features).issubset(
-            acknowledgement.server_features
-        ):
+        missing_features = set(manifest.required_server_features).difference(acknowledgement.server_features)
+        if missing_features:
             raise AgentTeamSetupConflictError(
                 "agent_team_ack_feature_mismatch",
                 "Runtime did not acknowledge required server features",
+                missing_server_features=sorted(missing_features),
             )
         if member.credential_delivery_state not in {
             "delivered",

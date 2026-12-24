@@ -7,6 +7,7 @@ from copy import deepcopy
 from datetime import UTC, datetime
 import json
 from pathlib import Path
+import re
 from types import MappingProxyType
 
 import pytest
@@ -60,7 +61,8 @@ from app.services.agent_routing_policy import (
     routing_skills_for_capability_labels,
     validate_routing_packet_size,
 )
-from app.services.label_service import CAPABILITY_LABEL_DESCRIPTIONS
+from app.services import label_service
+from app.services.label_service import CAPABILITY_LABEL_DESCRIPTIONS, DEFAULT_LABEL_GROUP_DEFINITIONS
 from app.services.agent_work_service import AgentWorkService
 
 
@@ -678,6 +680,26 @@ def test_capability_labels_only_expose_explicit_skill_choices() -> None:
         label: sorted(skill_keys)
         for label, skill_keys in CAPABILITY_LABEL_SKILL_KEYS.items()
     }
+
+
+@pytest.mark.contract
+def test_capability_descriptions_are_plain_texts_a_display_test_can_enumerate() -> None:
+    """A client's display test reads the table from the source, so each text is one literal on one line."""
+
+    source = Path(label_service.__file__).read_text(encoding="utf-8")
+    start = source.index("CAPABILITY_LABEL_DESCRIPTIONS = {")
+    table = source[start:source.index("\n}\n", start)]
+    read = dict(re.findall(r'^    "(cap:[a-z]+)": "([^"\\]*)",$', table, re.MULTILINE))
+
+    assert read == CAPABILITY_LABEL_DESCRIPTIONS
+    assert len(table.splitlines()) == len(read) + 1, "the table holds nothing but one line per description"
+    seeded = next(group for group in DEFAULT_LABEL_GROUP_DEFINITIONS if group["key"] == "capability")
+    assert set(read) == {slug for slug, _name, _color in seeded["labels"]}
+    for label, skill_keys in CAPABILITY_LABEL_SKILL_KEYS.items():
+        assert read[label] == (
+            "Readiness category only; exact routing requires one or more explicit "
+            f"profile skills: {', '.join(sorted(skill_keys))}."
+        )
 
 
 @pytest.mark.contract

@@ -21,6 +21,7 @@ from app.schemas.network_access import NetworkAccess
 from app.schemas.pm import PMProjectOwnerRead
 from app.schemas.project_access import ProjectAccessNotice
 from app.autonomy.canonical import (
+    ContractRuleError,
     StrictContractModel,
     canonical_json_bytes,
     ensure_secret_free,
@@ -122,18 +123,63 @@ SECRET_QUERY_KEYS = frozenset(
 
 
 class ManifestRuleError(ValueError):
-    """A manifest rule broken, with a stable ``code`` so the setup page can word it in the reader's language.
+    """A manifest or request rule broken, with a stable ``code`` so a client can word it in the reader's language.
 
     The 422 body keeps the usual ``type``, ``loc`` and ``msg`` of the item and adds ``code`` and ``params`` beside them;
-    ``msg`` stays the English sentence for every other client. The codes are listed in
-    config/agent-team-schema-error-codes.json, which backend/tests/test_agent_team_manifest_codes.py keeps equal to
-    the codes raised here.
+    ``msg`` stays the English sentence for every other client. A team setup 400 lists the same items in
+    ``detail.errors``. Every code raised is listed once: in config/agent-team-schema-error-codes.json when the setup
+    page words it, otherwise in config/agent-team-request-error-codes.json.
+    backend/tests/test_agent_team_manifest_codes.py keeps the lists equal to the codes raised.
+
+    Parameters carry ids, counts, field names, paths, kinds and limits, never a value a user typed.
     """
 
     def __init__(self, code: str, message: str, **params: Any) -> None:
         super().__init__(message)
         self.code = code
         self.params = params
+
+
+def validation_error_item(error: Mapping[str, Any]) -> dict[str, Any]:
+    """One refused rule as a client reads it, without the input.
+
+    ``type``, ``loc`` and ``msg`` come from the schema library. A coded rule adds its ``code`` and ``params``.
+    """
+
+    item = {
+        "type": error.get("type", "value_error"),
+        "loc": list(error.get("loc", ())),
+        "msg": error.get("msg", "Request validation failed"),
+    }
+    cause = (error.get("ctx") or {}).get("error")
+    code = getattr(cause, "code", None)
+    if isinstance(code, str):
+        item["code"] = code
+        item["params"] = {
+            key: value
+            for key, value in (getattr(cause, "params", None) or {}).items()
+            if isinstance(value, (str, int, float, bool))
+        }
+    return item
+
+
+def _ensure_secret_free(value: Any) -> None:
+    """Run the shared contract checks and name the rule they refuse."""
+
+    try:
+        ensure_secret_free(value)
+    except ContractRuleError as exc:
+        if exc.rule == "secret_field":
+            raise ManifestRuleError("secret_field_forbidden", str(exc), **exc.details) from exc
+        if exc.rule == "secret_value":
+            raise ManifestRuleError("secret_value_forbidden", str(exc), **exc.details) from exc
+        if exc.rule == "nested_items":
+            raise ManifestRuleError("manifest_too_many_items", str(exc), **exc.details) from exc
+        if exc.rule == "string_bytes":
+            raise ManifestRuleError("manifest_value_too_long", str(exc), **exc.details) from exc
+        # The nesting depth and non-finite number rules cannot be broken: the setup schemas fix the shape
+        # and hold no floating point field.
+        raise
 
 
 class UnsupportedAgentTeamMasterVersion(ValueError):
@@ -184,7 +230,10 @@ def _validate_reference(value: str, *, label: str) -> str:
         raise ManifestRuleError(
             "reference_not_bounded", f"{label} must be a bounded nonblank reference", field=label
         )
-    parsed = urlsplit(normalized)
+    try:
+        parsed = urlsplit(normalized)
+    except ValueError as exc:
+        raise ManifestRuleError("reference_not_parseable", str(exc), field=label) from exc
     if parsed.username is not None or parsed.password is not None:
         raise ManifestRuleError(
             "reference_has_user_information", f"{label} must not contain user information", field=label
@@ -193,7 +242,13 @@ def _validate_reference(value: str, *, label: str) -> str:
         raise ManifestRuleError(
             "reference_has_secret_query", f"{label} must not contain secret-like query fields", field=label
         )
-    ensure_secret_free(normalized)
+    try:
+        _ensure_secret_free(normalized)
+    except ManifestRuleError as exc:
+        # The check sees only the value, so the field is named here.
+        if exc.params.get("path") == "$":
+            exc.params["path"] = label
+        raise
     return normalized
 
 
@@ -301,7 +356,7 @@ class AgentTeamMemberSpec(AgentTeamSetupModel):
                 raise ManifestRuleError(
                     "binding_keys_too_long", "model_binding_keys must be bounded"
                 )
-            if not key[0].isalnum() or not key[-1].isalnum() or any(
+            if not key or not key[0].isalnum() or not key[-1].isalnum() or any(
                 character not in "abcdefghijklmnopqrstuvwxyz0123456789._-"
                 for character in key
             ):
@@ -550,7 +605,7 @@ def ensure_agent_team_secret_free(value: Any) -> None:
                 visit(nested, f"{path}[{index}]")
 
     visit(value)
-    ensure_secret_free(value)
+    _ensure_secret_free(value)
 
 
 def parse_agent_team_master(value: Any) -> AgentTeamMaster:
@@ -706,8 +761,10 @@ class AgentTeamReconciliationPlan(AgentTeamSetupModel):
     @model_validator(mode="after")
     def validate_plan_size(self) -> "AgentTeamReconciliationPlan":
         if len(canonical_json_bytes(self)) > MAX_AGENT_TEAM_PLAN_BYTES:
-            raise ValueError(
-                f"Agent-team plan exceeds {MAX_AGENT_TEAM_PLAN_BYTES} canonical bytes"
+            raise ManifestRuleError(
+                "plan_too_large",
+                f"Agent-team plan exceeds {MAX_AGENT_TEAM_PLAN_BYTES} canonical bytes",
+                maximum=MAX_AGENT_TEAM_PLAN_BYTES,
             )
         return self
 
@@ -782,7 +839,10 @@ def reconcile_agent_team_master(
     """Derive a deterministic, non-destructive baseline reconciliation plan."""
 
     if current.topology_key != desired.topology_key:
-        raise ValueError("Current snapshot belongs to another topology")
+        raise ManifestRuleError(
+            "agent_team_topology_identity_mismatch",
+            "Current snapshot belongs to another topology",
+        )
     by_key = {member.actor_key: member for member in current.members}
     desired_by_key = {member.actor_key: member for member in desired.all_members}
     actions: list[AgentTeamPlanAction] = []
@@ -986,9 +1046,9 @@ class AgentTeamConnectPlanRequest(AgentTeamSetupModel):
     @model_validator(mode="after")
     def validate_additional_pm(self):
         if self.additional_pm and self.member.role != "pm":
-            raise ValueError("An additional PM must have the PM role")
+            raise ManifestRuleError("additional_pms_wrong_role", "An additional PM must have the PM role")
         if self.team_display_name is not None and self.expected_topology_revision != 0:
-            raise ValueError("Set the team name when creating a team")
+            raise ManifestRuleError("team_name_only_at_creation", "Set the team name when creating a team")
         return self
 
 
@@ -1007,7 +1067,9 @@ class AgentTeamSetupTarget(AgentTeamSetupModel):
 def validate_team_display_name(value: str) -> str:
     name = value.strip()
     if not name or len(name) > 255 or any(ord(char) < 32 or ord(char) == 127 for char in name):
-        raise ValueError("Enter a team name with 1 to 255 characters on one line")
+        raise ManifestRuleError(
+            "team_name_invalid", "Enter a team name with 1 to 255 characters on one line", maximum=255
+        )
     return name
 
 
@@ -1081,8 +1143,13 @@ class AgentTeamApplyRequest(AgentTeamSetupModel):
 
     @model_validator(mode="after")
     def confirmations_are_approved(self) -> "AgentTeamApplyRequest":
-        if not set(self.confirmed_action_ids).issubset(self.approved_action_ids):
-            raise ValueError("confirmed_action_ids must also be approved")
+        unapproved = set(self.confirmed_action_ids).difference(self.approved_action_ids)
+        if unapproved:
+            raise ManifestRuleError(
+                "confirmed_actions_not_approved",
+                "confirmed_action_ids must also be approved",
+                count=len(unapproved),
+            )
         return self
 
 
@@ -1185,7 +1252,12 @@ class AgentTeamRuntimeAcknowledgement(AgentTeamSetupModel):
             or revision < 1
             for revision in value.values()
         ):
-            raise ValueError("model_binding_revisions must be positive integers")
+            raise ManifestRuleError(
+                "binding_revisions_not_positive",
+                "model_binding_revisions must be positive integers",
+                field="model_binding_revisions",
+                minimum=1,
+            )
         return dict(sorted(value.items()))
 
 
