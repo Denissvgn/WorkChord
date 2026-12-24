@@ -33,6 +33,8 @@ describe.each(RUNTIMES)('deliveryStateOf $label', ({ claimed_by, assigned, unass
         ['a valid verifier assignment', { status: 'resolved', delivery_evidence: assigned }, 'inReview'],
         ['a stale assignment', { status: 'resolved', delivery_evidence: deliveryEvidence('stale') }, 'awaitingReview'],
         ['a current pass', { status: 'resolved', delivery_evidence: deliveryEvidence('approved') }, 'acceptedAwaitingMerge'],
+        ['a held flag whose review was canceled', { status: 'resolved', accepted_awaiting_merge: true, delivery_evidence: unassigned }, 'awaitingReview'],
+        ['a held flag whose review went stale', { status: 'resolved', accepted_awaiting_merge: true, delivery_evidence: deliveryEvidence('stale') }, 'awaitingReview'],
         ['a current pass named by the row alone', { status: 'resolved', accepted_awaiting_merge: true }, 'acceptedAwaitingMerge'],
         ['a pass for a head the pull request moved past', { status: 'resolved', accepted_awaiting_merge: true,
             delivery_evidence: deliveryEvidence('approved', { merge: { state: 'head_changed' } }) }, 'implemented'],

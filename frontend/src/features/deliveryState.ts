@@ -46,11 +46,15 @@ export const deliveryStateOf = (task: DeliveryFacts, now: number = Date.now()): 
     if (task.status === 'resolved') {
         // The pull request moved past the submitted commit: neither a review of it nor its pass still stands.
         if (evidence?.merge.state === 'head_changed') return 'implemented';
-        if (task.accepted_awaiting_merge || evidence?.review.state === 'approved') return 'acceptedAwaitingMerge';
-        if (!evidence?.submission) return 'implemented';
-        if (evidence.review.state === 'assigned') return 'inReview';
-        // A stale assignment no longer covers the task, so the review has to be assigned again.
-        return evidence.review.state === 'unassigned' || evidence.review.state === 'stale' ? 'awaitingReview' : 'implemented';
+        const review = evidence?.review.state;
+        if (review === 'approved') return 'acceptedAwaitingMerge';
+        if (evidence?.submission) {
+            if (review === 'assigned') return 'inReview';
+            // No assignment, or one that no longer covers the task, so a pass it gave counts for nothing
+            // either: the review evidence outranks the row's own held flag.
+            if (review === 'unassigned' || review === 'stale') return 'awaitingReview';
+        }
+        return task.accepted_awaiting_merge ? 'acceptedAwaitingMerge' : 'implemented';
     }
     if (task.status !== 'active') return null;
     if (hasLiveClaim(task, now)) return 'working';

@@ -217,6 +217,7 @@ export const englishResources = {
                 "heldAgentClosesOnMerge": "The verifier closes the task from its receipt once WorkChord verifies the merge of {{pr}}.",
                 "heldStale": "This acceptance no longer describes the work: the task or its submission changed after it. Review the current submission again.",
                 "heldThePullRequest": "the delivery pull request",
+                "heldReviewLapsed": "The review behind this acceptance no longer counts. Assign the review again.",
                 "heldHeadChanged": "The pull request has moved past the submitted commit. Submit the current revision and have it reviewed again.",
                 "requestRework": "Request changes",
                 "reviewer": "Reviewer",

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { taskService } from '../../services/taskService';
+import { deliveryStateOf } from '../../features/deliveryState';
 import type { Task } from '../../types/task';
 import type { GanttTask } from '../../types/gantt';
 
@@ -31,10 +32,10 @@ export const useTaskDeliveryFacts = (task: Task | GanttTask, iterationId: number
 };
 
 /**
- * Rows held as accepted whose pull request has since moved past the submitted commit, read from the
- * same list. Their pass no longer waits for a merge, so the hold is not shown for them.
+ * Rows held as accepted whose pass the same list's evidence says no longer stands: its review was
+ * canceled or went stale, or the pull request moved past the submitted commit.
  */
-export const useSupersededAcceptances = (tasks: GanttTask[], iterationId: number): ReadonlySet<number> => {
+export const useLapsedAcceptances = (tasks: GanttTask[], iterationId: number): ReadonlySet<number> => {
     const held = tasks.filter(task => task.accepted_awaiting_merge);
     // feedback-policy: query loading,error,retry,empty - without the list the row's own current-pass flag stands.
     const list = useQuery({
@@ -44,6 +45,6 @@ export const useSupersededAcceptances = (tasks: GanttTask[], iterationId: number
     });
     return new Set(held.filter(task => {
         const row = findTask(list.data ?? [], task.id);
-        return row?.version === task.version && row?.delivery_evidence?.merge.state === 'head_changed';
+        return row !== undefined && row.version === task.version && deliveryStateOf(row) !== 'acceptedAwaitingMerge';
     }).map(task => task.id));
 };

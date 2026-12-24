@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { Task } from '../../types/task';
+import { deliveryStateOf } from '../../features/deliveryState';
 
 /** The pending approval of Implemented work that waits for its delivery merge: accepted, awaiting merge. */
 export const TaskHeldAcceptance = ({ task }: { task: Task }) => {
@@ -7,14 +8,16 @@ export const TaskHeldAcceptance = ({ task }: { task: Task }) => {
     const receipt = task.merge_approval;
     if (task.status !== 'resolved' || !receipt || receipt.state === 'closed') return null;
     const pr = receipt.merge_hold?.external_key ?? receipt.pr_url ?? t('domain.heldThePullRequest');
-    // A pass for a changed task, submission or head no longer waits for a merge, so it loses the heading.
-    const headChanged = task.delivery_evidence?.merge.state === 'head_changed';
-    const current = receipt.state !== 'stale' && !headChanged;
+    // A pass for a changed task, submission or head, or for a review that no longer counts, waits
+    // for no merge: it loses the heading and says why.
+    const lapsed = task.delivery_evidence?.merge.state === 'head_changed' ? 'domain.heldHeadChanged'
+        : receipt.state === 'stale' ? 'domain.heldStale'
+        : deliveryStateOf(task) !== 'acceptedAwaitingMerge' ? 'domain.heldReviewLapsed' : null;
     return <div role="status" className="space-y-1 text-sm">
-        {current && <p className="font-medium text-content-primary">{t('domain.heldAcceptance')}</p>}
+        {!lapsed && <p className="font-medium text-content-primary">{t('domain.heldAcceptance')}</p>}
         <p className="text-content-secondary">{t(`domain.heldBy_${receipt.approver_kind}`, { reason: receipt.override_reason ?? '' })}</p>
-        {!current
-            ? <p className="text-feedback-warning-foreground">{t(headChanged ? 'domain.heldHeadChanged' : 'domain.heldStale')}</p>
+        {lapsed
+            ? <p className="text-feedback-warning-foreground">{t(lapsed)}</p>
             : <p className="text-content-secondary">{t(receipt.approver_kind === 'agent' ? 'domain.heldAgentClosesOnMerge' : 'domain.heldClosesOnMerge', { pr })}</p>}
     </div>;
 };

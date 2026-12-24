@@ -115,6 +115,7 @@ const STEPS: Step[] = [
     { name: 'a resubmission', task: { status: 'resolved', delivery_evidence: deliveryEvidence('unassigned', { artifact_revision: 2 }) }, chip: 'awaiting' },
     { name: 'a current pass', task: { status: 'resolved', accepted_awaiting_merge: true, delivery_evidence: deliveryEvidence('approved') }, chip: 'awaitingMerge', held: true },
     { name: 'a superseded head', task: { status: 'resolved', accepted_awaiting_merge: true, delivery_evidence: deliveryEvidence('approved', { merge: headChanged }) }, chip: 'implemented' },
+    { name: 'the pass canceled with its assignment', task: { status: 'resolved', accepted_awaiting_merge: true, delivery_evidence: deliveryEvidence('unassigned') }, chip: 'awaiting' },
     { name: 'verified closure', task: { status: 'closed', delivery_evidence: deliveryEvidence('accepted') }, chip: 'accepted', line: null },
     { name: 'a cancellation', task: { status: 'resolved', canceled_at: '2026-11-20T10:00:00Z', displayed_state: 'canceled' }, chip: null, line: null },
 ];
@@ -210,6 +211,9 @@ describe('the review panel beside the labels', () => {
         rerender(<TaskHeldAcceptance task={held({ delivery_evidence: deliveryEvidence('approved', { merge: { state: 'head_changed' } }) })} />);
         expect(screen.getByRole('status')).not.toHaveTextContent('Accepted, awaiting merge');
         expect(screen.getByRole('status')).toHaveTextContent('moved past the submitted commit');
+        rerender(<TaskHeldAcceptance task={held({ delivery_evidence: deliveryEvidence('unassigned') })} />);
+        expect(screen.getByRole('status')).not.toHaveTextContent('Accepted, awaiting merge');
+        expect(screen.getByRole('status')).toHaveTextContent('no longer counts');
         rerender(<TaskHeldAcceptance task={held({ merge_approval: { ...receipt, state: 'stale' } as never })} />);
         expect(screen.getByRole('status')).not.toHaveTextContent('Accepted, awaiting merge');
         expect(screen.getByRole('status')).toHaveTextContent('no longer describes the work');
