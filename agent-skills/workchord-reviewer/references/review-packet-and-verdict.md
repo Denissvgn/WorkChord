@@ -771,7 +771,9 @@ the second. Put a proposal for the whole [acceptance matrix](#acceptance-matrix)
 with your signature, into the `evidence` of this verdict, as the next version when
 one exists. When it does not fit there, send it to the PM and say so in the `reason`.
 From the second rejection on, WorkChord normally holds the rework for the PM's
-decision, with `rework_retry_budget_exhausted`; that is expected. When you only return the task for a new head or a changed decision, wait
+decision, with `rework_retry_budget_exhausted`; that is expected. When the receipt
+shows a queued `rework_assignment` instead, tell the PM at once, because the worker
+could begin without the matrix. When you only return the task for a new head or a changed decision, wait
 with the proposal until the PM sends you the current brief. The PM then decides about
 the next round and signs, or sends you another version. Read that version and the
 brief it sends you, and answer with your signature or with the rows that you would
@@ -842,13 +844,15 @@ and the matrix gets a new version.
 
 | Who signs | What the signature says | Where it is recorded |
 | --- | --- | --- |
-| Reviewer | The rows cover every criterion, and I test against them. It is not a verdict and promises none | In the `evidence` of a Request changes that proposes this version, as `acceptance_matrix_proposal`. For a version agreed later, in the reviewer's answer to the PM: the PM copies it word for word into the `reason` of the rework assignment, and the reviewer repeats it in the evidence of its next verdict. A person who reviews can use a task comment instead |
-| PM | The rows fit the current brief, and no criterion is weakened | In the `reason` of the rework assignment, written before the assignment is created. For a version agreed after the submission, in the `reason` of the review assignment |
+| Reviewer | The rows cover every criterion, and I test against them. It is not a verdict and promises none | In the `evidence` of a Request changes that proposes this version, as `acceptance_matrix_proposal`. For a version agreed later, in the reviewer's answer to the PM: the PM copies it word for word next to its own signature, and the reviewer repeats it in the evidence of its next verdict. A person who reviews can use a task comment instead |
+| PM | The rows fit the current brief, and no criterion is weakened | In the `reason` of the rework assignment, written before the assignment is created. For a version agreed after the submission, in the `reason` of the review assignment. The PM can update the `reason` of an assignment that is still queued |
 
 - The two are different actors, and neither signs for the other. Agreeing on the
   cases is not doing the work, so the reviewer stays independent.
 - A reviewer agent without a live review assignment can neither read nor write the
-  task. The PM sends it the matrix and the current brief.
+  task, and WorkChord has no channel between the two. The PM sends it the matrix and
+  the current brief, and gets its answer, through the person or the coordinator that
+  runs the reviewer's session.
 - The `reason` holds up to 8,000 characters, and the whole `evidence` of a verdict up
   to 32,768 bytes. Name in the `reason` the version, the brief revision and the place
   of the full matrix: the verdict that proposed exactly this version, the `reason`
@@ -862,12 +866,15 @@ and the matrix gets a new version.
 WorkChord stores this text and checks none of it. The PM checks before it
 dispatches, the worker before it begins, and the reviewer before it reviews. One
 mismatch stops the handoff: do not dispatch, begin or judge the work, and tell the PM
-which row of this table fits.
+which row of this table fits. A failure that the reviewer finds during its review is
+not a mismatch: it blocks by itself, as in [Classify each
+finding](#classify-each-finding). A Request changes that only returns stale work is
+allowed too, because it judges nothing.
 
 | Mismatch | Who must act |
 | --- | --- |
 | A current criterion, one of its clauses, or its positive or negative row is missing | The PM writes the next version, then both sign |
-| An open contract failure has no row | The PM writes the next version with a row for it, then both sign |
+| A contract failure from an earlier verdict has no row when the next round is about to start | The PM writes the next version with a row for it, then both sign |
 | The reviewer's signature is missing or names another version or brief revision | The reviewer, when the PM asks it |
 | The PM's signature is missing or names another version or brief revision | The PM |
 | One actor signed for both | The PM gets the signature of the reviewer itself |

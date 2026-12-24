@@ -1419,7 +1419,7 @@ its answer.
 | What they show | Decision | How |
 | --- | --- | --- |
 | Findings keep coming from work that the brief did not ask for | **Smaller scope** | Move the work beyond the acceptance criteria to Triage, name it in the brief's `exclusions`, and have it taken out of the candidate. The criteria stay as they are |
-| The same reasoning, context or tool gap returns, or this worker does not get further | **Another model or worker** | Another model only on the evidence that [Handle model evidence and escalation](#handle-model-evidence-and-escalation) asks for: take the next entry of `escalation` in `brief.routing`, or follow `after_last_rung` when none is left. Change it as in step 3 of [Route models across a batch](#route-models-across-a-batch), and check the reviewer against every contributor again |
+| The same reasoning, context or tool gap returns, or this worker does not get further | **Another model or worker** | Another model only on the evidence that [Handle model evidence and escalation](#handle-model-evidence-and-escalation) asks for: take the next entry of `escalation` in `brief.routing`, or do what `after_last_rung` there says when none is left (ask the owner when it says nothing). Change it as in step 3 of [Route models across a batch](#route-models-across-a-batch), and check the reviewer against every contributor again |
 | A criterion is unclear, contradictory or cannot be met, the cost is no longer what the owner expects, or you want to go on with the same scope and worker | **A question to the owner** | Ask one question with the options and what each costs. Dispatch nothing until the answer is there |
 
 Never weaken an acceptance criterion without the owner's decision. Dropping one of
@@ -1451,8 +1451,7 @@ Next: <who does what>
 1. Change the brief first when the decision needs it.
 2. Agree on the matrix for the current brief, as in [Acceptance
    matrix](#acceptance-matrix). Start from the version that the reviewer proposed
-   with its verdict. Send it the current brief with your changes, because it cannot
-   read the task now.
+   with its verdict, and send it the current brief with your changes.
 3. [Check the handoff](#check-the-handoff).
 4. Create the assignment with `purpose` `execution` and `queue_class` `rework`. Under
    enforced model-aware routing, use a fresh preview as described above.
@@ -1514,13 +1513,15 @@ and the matrix gets a new version.
 
 | Who signs | What the signature says | Where it is recorded |
 | --- | --- | --- |
-| Reviewer | The rows cover every criterion, and I test against them. It is not a verdict and promises none | In the `evidence` of a Request changes that proposes this version, as `acceptance_matrix_proposal`. For a version agreed later, in the reviewer's answer to the PM: the PM copies it word for word into the `reason` of the rework assignment, and the reviewer repeats it in the evidence of its next verdict. A person who reviews can use a task comment instead |
-| PM | The rows fit the current brief, and no criterion is weakened | In the `reason` of the rework assignment, written before the assignment is created. For a version agreed after the submission, in the `reason` of the review assignment |
+| Reviewer | The rows cover every criterion, and I test against them. It is not a verdict and promises none | In the `evidence` of a Request changes that proposes this version, as `acceptance_matrix_proposal`. For a version agreed later, in the reviewer's answer to the PM: the PM copies it word for word next to its own signature, and the reviewer repeats it in the evidence of its next verdict. A person who reviews can use a task comment instead |
+| PM | The rows fit the current brief, and no criterion is weakened | In the `reason` of the rework assignment, written before the assignment is created. For a version agreed after the submission, in the `reason` of the review assignment. The PM can update the `reason` of an assignment that is still queued |
 
 - The two are different actors, and neither signs for the other. Agreeing on the
   cases is not doing the work, so the reviewer stays independent.
 - A reviewer agent without a live review assignment can neither read nor write the
-  task. The PM sends it the matrix and the current brief.
+  task, and WorkChord has no channel between the two. The PM sends it the matrix and
+  the current brief, and gets its answer, through the person or the coordinator that
+  runs the reviewer's session.
 - The `reason` holds up to 8,000 characters, and the whole `evidence` of a verdict up
   to 32,768 bytes. Name in the `reason` the version, the brief revision and the place
   of the full matrix: the verdict that proposed exactly this version, the `reason`
@@ -1534,12 +1535,15 @@ and the matrix gets a new version.
 WorkChord stores this text and checks none of it. The PM checks before it
 dispatches, the worker before it begins, and the reviewer before it reviews. One
 mismatch stops the handoff: do not dispatch, begin or judge the work, and tell the PM
-which row of this table fits.
+which row of this table fits. A failure that the reviewer finds during its review is
+not a mismatch: it blocks by itself, as in [Classify each
+finding](#classify-each-finding). A Request changes that only returns stale work is
+allowed too, because it judges nothing.
 
 | Mismatch | Who must act |
 | --- | --- |
 | A current criterion, one of its clauses, or its positive or negative row is missing | The PM writes the next version, then both sign |
-| An open contract failure has no row | The PM writes the next version with a row for it, then both sign |
+| A contract failure from an earlier verdict has no row when the next round is about to start | The PM writes the next version with a row for it, then both sign |
 | The reviewer's signature is missing or names another version or brief revision | The reviewer, when the PM asks it |
 | The PM's signature is missing or names another version or brief revision | The PM |
 | One actor signed for both | The PM gets the signature of the reviewer itself |
