@@ -28,11 +28,14 @@ from app.cli.iteration_coordinator import (
     Connection, Pause, Scope, _read_pm_capabilities, _validate_pm_capabilities, activate, utcnow,
 )
 from app.cli.iteration_profiles import ProfileError, _check, _path, _service_origin, load_profiles
-from app.cli.iteration_supervisor import READBACK_ERRORS, coordinate_delivery
+from app.cli.iteration_supervisor import READBACK_ERRORS, acceptance_receipt, coordinate_delivery
 
 
+FINISHED_RUNS = {"succeeded", "completed"}
 OPERATOR, HOST_OWNER, PROFILE_OWNER = "operator", "host owner", "instance profile owner"
 RESUME_MODES = {"session", "queue"}
+# What a damaged journal or an unexpected answer raises. One such delivery must not hide the others.
+SHAPE_ERRORS = (KeyError, TypeError, ValueError, AttributeError)
 
 
 class Blocked(Hold):
@@ -179,13 +182,14 @@ class Setup:
             try:
                 record = load_json(path)
                 if record.get("kind") == "release-closeout":
+                    releases.validate_plan(record["plan"])
                     self.release_journals[path] = record
                     # A finished deployment no longer needs its hooks on this host.
                     if record["stages"].get("deployment", {}).get("state") != "complete":
                         plans.append((path.name, record["plan"]))
                 elif record.get("schema_version") == 2 and "supervisor" in record:
                     self.journals.append(path)
-            except (Hold, OSError, ValueError, KeyError, AttributeError):
+            except (Hold, OSError, *SHAPE_ERRORS):
                 self.check(f"journal: {path.name}", OPERATOR, False,
                            "restore this unreadable journal; nothing is inferred from it")
         self.plan = None
@@ -219,6 +223,10 @@ class Setup:
                    and plan["repository"] == self.repository and _service_origin(self.origin)
                    and plan["instance"] == publication._endpoint(self.origin),
                    "the plan names another project, repository or WorkChord instance than the profile")
+        for entry in plan["tasks"]:
+            if "journal" in entry:
+                self.check(f"{name}: task {entry['task_id']} journal", HOST_OWNER, (self.directory / entry["journal"]).is_file(),
+                           f"copy {entry['journal']} into the deliveries directory of this host")
         deployment = plan["deployment"]
         host = self.release_host(0, lambda: None)
         for hook, spec in deployment["hooks"].items():
@@ -299,20 +307,70 @@ def _confirmation(setup, writer):
 # -- one pass -------------------------------------------------------------------------------------
 
 
-def _worker_route(setup, record, workchord):
+def _worker_run(record, workchord):
+    run = workchord.get(f"agent/runs/{record['run_id']}")
+    if any(run.get(key) != record[key] for key in ("task_id", "actor_id", "assignment_id")):
+        raise Hold("WorkChord's run belongs to another actor or assignment; the claim cannot be adopted")
+    return run
+
+
+def _task_route(setup, record, run, coordinator, workchord):
+    """Let the task's state on the server decide before this journal does.
+
+    The journal may belong to an attempt that was given up or returned. Work
+    that is accepted or waits for its review is never sent to a new attempt.
+    None means that the journal's own next step still applies.
+    """
+    # The run was read first: a submission that commits in between then shows as finished work, not as rework.
+    task = workchord.get(f"tasks/{record['task_id']}")
+    newer = max((row for row in coordinator.assignments(record["task_id"], "execution")
+                 if row["id"] > record["assignment_id"] and row["state"] != "cancelled"),
+                key=lambda row: row["id"], default=None)
+    submitted = run is None or run["status"] in FINISHED_RUNS
+    state = task.get("displayed_state") or task["status"]
+
+    def route(role, action, blocker, *, stage=record["stage"], actor=None, **extra):
+        return {"stage": stage, "next_owner": role and {"role": role, "actor_id": actor}, "next_action": action,
+                "blocker": blocker, **extra}
+
+    if state in releases.WITHDRAWN:
+        return route(None, None, None, stage="withdrawn")
+    if state == "postponed":
+        return route("pm", "hold", "The task is postponed; the PM decides when it continues", actor=setup.scope.pm)
+    if state == "closed" and task.get("is_accepted") is not True:
+        return route("pm", "reconcile", "The task was closed without an acceptance; the PM must reconcile it",
+                     actor=setup.scope.pm)
+    if state in {"closed", "resolved"}:
+        if submitted and newer is None:
+            if state == "resolved" or run is None:
+                return None
+            return route("worker", "confirm_submit", "WorkChord already accepted this run's submission; the same worker "
+                         "resumes the journal to confirm it", actor=record["actor_id"], acceptance=True)
+        if state == "closed":
+            return route("coordinator", "deliver_release", "Another attempt of this task was accepted; its release and "
+                         "deployment are not finished", stage="superseded", acceptance=True)
+        return route("reviewer", "review", "Another attempt of this task is implemented and waits for its review and merge",
+                     stage="superseded")
+    if newer and newer["state"] in {"queued", "accepted"}:
+        return route("worker", "continue_newer_attempt", f"Assignment {newer['id']} carries this task now",
+                     stage="superseded", actor=newer["actor_id"])
+    if submitted or newer:
+        return route("pm", "requeue_for_new_attempt", "The submitted work was returned; the PM must authorize a new attempt",
+                     actor=setup.scope.pm)
+    return None
+
+
+def _worker_route(setup, record, run):
     """Say how the worker's unfinished step can continue without the session that started it.
 
     The runtime's own adapter decides whether its session can continue. The
     original claim stays with its actor: nothing here can hand it to another.
     """
-    run = workchord.get(f"agent/runs/{record['run_id']}")
-    if any(run.get(key) != record[key] for key in ("task_id", "actor_id", "assignment_id")):
-        raise Hold("WorkChord's run belongs to another actor or assignment; the claim cannot be adopted")
     sessions = run.get("harness_sessions") or []
     kind = sessions[-1]["kind"] if sessions else run.get("tool_name")
     route = {"runtime": {"kind": kind, "model": run.get("model")}}
     requeue = {"next_owner": {"role": "pm", "actor_id": setup.scope.pm}, "next_action": "requeue_for_new_attempt"}
-    if run["status"] in {"succeeded", "completed"}:
+    if run["status"] in FINISHED_RUNS:
         # Its reply was lost, not its work: a new attempt here would implement the task twice.
         return {**route, "next_owner": {"role": "worker", "actor_id": record["actor_id"]}, "next_action": "confirm_submit",
                 "blocker": "WorkChord already holds this run's submission; the same worker resumes the journal to confirm it"}
@@ -358,19 +416,31 @@ def _delivery(setup, path, host, clients):
     try:
         record = load_json(path)
         claim(dict(record))
+        entry.update(task_id=record["task_id"], revision=record["head"], base_revision=record["base_head"])
+        run = None if record["stage"] in publication.SUBMITTED else _worker_run(record, workchord)
+        if not acceptance_receipt(record["supervisor"]):
+            if settled := _task_route(setup, record, run, coordinator, workchord):
+                return {**entry, **settled}
         view = coordinate_delivery(path, setup.root, provider=provider, coordinator=coordinator, claim=claim,
                                    confirm_merge=confirm_merge)
-        entry.update({key: view[key] for key in (
-            "task_id", "revision", "base_revision", "stage", "next_owner", "next_action", "blocker")})
+        entry.update({key: view[key] for key in ("stage", "next_owner", "next_action", "blocker")})
         if view["stage"] == "accepted":
             entry["acceptance"] = view["operations"]["acceptance"]["verified"]
-        if view["next_owner"]["role"] in {"worker", "pm"} and record["stage"] not in publication.SUBMITTED:
+        if view["next_owner"]["role"] in {"worker", "pm"} and run is not None:
             entry.update(journal_action=view["next_action"])
-            entry.update(_worker_route(setup, record, workchord))
+            entry.update(_worker_route(setup, record, run))
     except (Hold, *READBACK_ERRORS) as exc:
         entry.update(next_owner={"role": "coordinator", "actor_id": None}, next_action="reconcile",
                      blocker=str(exc) if isinstance(exc, Hold) else "Read unavailable; retry the pass")
+    except SHAPE_ERRORS as exc:
+        entry.update(_unexpected(path, exc))
     return entry
+
+
+def _unexpected(path, exc):
+    return {"next_owner": {"role": OPERATOR, "actor_id": None}, "next_action": "reconcile",
+            "blocker": f"{path.name} or a WorkChord answer about it has an unexpected form ({type(exc).__name__}); "
+                       "have the operator inspect it"}
 
 
 def _release(setup, path, plan, decisions, host, clients):
@@ -391,6 +461,8 @@ def _release(setup, path, plan, decisions, host, clients):
             following = journal.get("next") or {}
             entry.update(next_owner={"role": following.get("owner", "coordinator"), "actor_id": None},
                          next_action=following.get("action", "reconcile"), blocker=blocker)
+        except SHAPE_ERRORS as exc:
+            entry.update(_unexpected(path, exc))
         view = releases.status_view(journal)
         return {**entry, **{key: view[key] for key in ("version", "release_commit", "stages", "shipped", "deployment")}}
 
@@ -408,11 +480,14 @@ def _pass(setup, host, clients):
         except Hold as exc:
             results.append({"journal": path.name, "release_id": release_id, "blocker": str(exc), "next_action": "reconcile",
                             "next_owner": {"role": "coordinator", "actor_id": None}})
+        except SHAPE_ERRORS as exc:
+            results.append({"journal": path.name, "release_id": release_id, **_unexpected(path, exc)})
     done = {entry["task_id"] for result in results if "next_action" not in result
             for entry in load_json(setup.directory / result["journal"])["plan"]["tasks"]}
     for entry in deliveries:
-        if entry.get("stage") == "accepted" and entry["task_id"] in done and entry["next_action"] == "deliver_release":
-            entry.update(stage="deployed", next_owner=None, next_action=None, blocker=None)
+        if entry.get("acceptance") and entry["task_id"] in done and entry["next_action"] in {"deliver_release", "confirm_submit"}:
+            entry.update(stage="deployed" if entry["stage"] == "accepted" else entry["stage"], next_owner=None,
+                         next_action=None, blocker=None)
     return deliveries, results
 
 

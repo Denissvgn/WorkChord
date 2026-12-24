@@ -406,7 +406,10 @@ class CoordinatorReadbackClient:
 
     def verification_assignments(self, task_id: int) -> list[dict[str, Any]]:
         """Every verification assignment the server recorded for this task."""
-        pages = self._pages("agent/assignments/page", {"task_id": task_id, "purpose": "verification"}, "assignment")
+        return self.assignments(task_id, "verification")
+
+    def assignments(self, task_id: int, purpose: str) -> list[dict[str, Any]]:
+        pages = self._pages("agent/assignments/page", {"task_id": task_id, "purpose": purpose}, "assignment")
         return [row for page in pages for row in page["items"]]
 
     def _pages(self, path, params, subject):

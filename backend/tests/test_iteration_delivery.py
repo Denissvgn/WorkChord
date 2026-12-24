@@ -28,6 +28,7 @@ class Authority:
     def __init__(self, world):
         self.world, self.generation, self.active, self.session = world, 0, None, None
         self.closed_on, self.writes, self.runs, self.contract = None, [], {}, "workchord-agent/v1"
+        self.assignments = [{"id": 41, "actor_id": 16, "state": "accepted"}]
         self.lock = threading.Lock()
 
     def status(self):
@@ -42,6 +43,9 @@ class Authority:
         if "X-Agent-API-Key" not in request.headers:
             if path.startswith("/agent/runs/"):
                 return httpx.Response(200, json=self.runs[int(path.rsplit("/", 1)[1])])
+            if path == "/agent/assignments/page":
+                assert request.url.params["purpose"] == "execution"
+                return httpx.Response(200, json={"items": self.assignments, "has_more": False, "next_cursor": None})
             if request.headers["X-Admin-API-Key"] != ADMIN:
                 return httpx.Response(401, json={})
             return self.world.server.handler(request)
@@ -133,7 +137,7 @@ release-hook = "{hook}"
                                     "decided_by": "release owner", "reason": f"Approve {stage}", **extra}))
         return "--decision", path
 
-    def task_journal(self, task_id=1, stage="accepted", **changes):
+    def task_journal(self, task_id=1, stage="accepted", name=None, **changes):
         """The delivery journal the supervisor leaves behind for one task."""
         self.deliveries.mkdir(parents=True, exist_ok=True)
         world, head = self.fleet.world, self.fleet.world.heads[task_id]
@@ -148,7 +152,7 @@ release-hook = "{hook}"
                            "publication_authorized": True, "required_ci_checks": ["backend"], "lease_seconds": 3600,
                            "next_owner": {"role": "coordinator", "actor_id": None},
                            "fence": {"generation": 1, "task_version": 3, "state": "unconfirmed", "expires_at": None}}, **changes}
-        (self.deliveries / f"task-{task_id}.json").write_text(json.dumps(record))
+        (self.deliveries / f"{name or f'task-{task_id}'}.json").write_text(json.dumps(record))
 
 
 class Fleet:
@@ -174,6 +178,14 @@ class Fleet:
         self.world.provider.tags.clear()
         self.plan.write_text(json.dumps({**self.target.plan, "instance": "http://127.0.0.1:9"}))
         self.first, self.second = Machine(self, "host-a", "1" * 32), Machine(self, "host-b", "2" * 32)
+
+    def run_state(self, status, *, session="gone-session"):
+        self.authority.runs[51] = {
+            "id": 51, "task_id": 1, "actor_id": 16, "assignment_id": 41, "status": status, "model": "m",
+            "tool_name": "desk", "harness_sessions": [{"kind": "desk", "session_id": session}]}
+
+    def task_state(self, status, *, displayed=None, accepted=False):
+        self.world.server.tasks[1].update(status=status, displayed_state=displayed or status, is_accepted=accepted)
 
     def authorize_deployment(self, machine):
         machine.task_journal()
@@ -226,21 +238,25 @@ def test_clean_checkout_delivers_an_accepted_task_and_finds_it_again_after_resta
     (lambda f, h: h.host.write_text(h.host.read_text().replace(str(h.state), str(h.checkout / "state"))), "state root"),
     (lambda f, h: h.instance.write_text(h.instance.read_text() + f'note = "{INSTALLATIONS["1" * 32]}"\n'), "profile secrets"),
     (lambda f, h: f.plan.write_text("{}"), "release plan"),
+    (lambda f, h: (h.deliveries / "task-1.json").unlink(), "release plan: task 1 journal"),
 ])
 def test_missing_prerequisite_stops_before_any_write(fleet, remove, check):
     host = fleet.first
+    host.task_journal()
     remove(fleet, host)
     code, result = host.run("--plan", fleet.plan, generation=0)
     assert code == 2 and result["reason"] == "missing_prerequisites"
     blocked = [row for row in result["checks"] if row["status"] == "blocked"]
     assert check in {row["check"] for row in blocked} and all(row["owner"] and row["reason"] for row in blocked)
-    assert fleet.authority.writes == [] and not host.state.exists() and fleet.target.effects() == []
+    assert fleet.authority.writes == [] and fleet.target.effects() == []
+    assert {path.name for path in host.state.rglob("*")} <= {"deliveries", "task-1.json"}
 
 
 def test_check_reports_readiness_without_a_write(fleet):
+    fleet.first.task_journal()
     code, result = fleet.first.run("--plan", fleet.plan, "--check")
     assert code == 0 and result["action"] == "ready"
-    assert fleet.authority.writes == [] and not fleet.first.state.exists()
+    assert fleet.authority.writes == [] and not fleet.first.journal.exists()
 
 
 def test_second_host_with_other_paths_finishes_an_interrupted_deployment(fleet):
@@ -342,8 +358,8 @@ def test_unfinished_worker_step_is_routed_by_its_runtime_adapter(fleet, configur
     host.write_profiles(runtimes=runtimes(fleet, configured) if configured else "")
     host.task_journal(stage="pushing")
     before = (host.deliveries / "task-1.json").read_bytes()
-    fleet.authority.runs[51] = {"id": 51, "task_id": 1, "actor_id": 16, "assignment_id": 41, "status": run_status, "model": "m",
-                                "tool_name": "desk", "harness_sessions": [{"kind": "desk", "session_id": session}]}
+    fleet.run_state(run_status, session=session)
+    fleet.task_state("resolved" if run_status == "succeeded" else "active")
     code, result = host.run()
     entry, = result["deliveries"]
     assert code == 2 and (entry["next_action"], entry["next_owner"]["role"]) == (action, owner)
@@ -351,6 +367,83 @@ def test_unfinished_worker_step_is_routed_by_its_runtime_adapter(fleet, configur
     # The coordinator has no worker credential and leaves the worker's journal and claim alone.
     assert (host.deliveries / "task-1.json").read_bytes() == before
     assert {path for _, path in fleet.authority.writes} == {f"/agent/me/pm-harnesses/{'1' * 32}/activate"}
+
+
+REWORK = {"id": 44, "actor_id": 18, "state": "queued"}
+DONE = {"id": 44, "actor_id": 18, "state": "fulfilled"}
+
+
+@pytest.mark.parametrize("journal,run_status,task,newer,action,owner,stage", [
+    # Accepted and closed: nothing sends the task to another attempt.
+    ("pushing", "abandoned", ("closed", None, True), [DONE], "deliver_release", "coordinator", "superseded"),
+    ("pushing", "abandoned", ("closed", None, True), [], "deliver_release", "coordinator", "superseded"),
+    ("submitting", "succeeded", ("closed", None, True), [], "confirm_submit", "worker", "submitting"),
+    ("submitting", "succeeded", ("closed", None, True), [DONE], "deliver_release", "coordinator", "superseded"),
+    ("submitted", None, ("closed", None, True), [DONE], "deliver_release", "coordinator", "superseded"),
+    ("pushing", "abandoned", ("closed", None, False), [], "reconcile", "pm", "pushing"),
+    # Implemented, and waiting for its review or merge.
+    ("pushing", "abandoned", ("resolved", None, False), [DONE], "review", "reviewer", "superseded"),
+    ("submitted", None, ("resolved", None, False), [DONE], "review", "reviewer", "superseded"),
+    # Returned for rework.
+    ("pushing", "abandoned", ("active", None, False), [REWORK], "continue_newer_attempt", "worker", "superseded"),
+    ("submitting", "succeeded", ("active", None, False), [REWORK], "continue_newer_attempt", "worker", "superseded"),
+    ("submitted", None, ("active", None, False), [REWORK], "continue_newer_attempt", "worker", "superseded"),
+    ("submitted", None, ("active", None, False), [], "requeue_for_new_attempt", "pm", "submitted"),
+    ("submitted", None, ("active", None, False), [{**REWORK, "state": "cancelled"}], "requeue_for_new_attempt", "pm", "submitted"),
+    ("submitted", None, ("active", None, False), [DONE], "requeue_for_new_attempt", "pm", "submitted"),
+    # Withdrawn or postponed.
+    ("pushing", "abandoned", ("active", "canceled", False), [], None, None, "withdrawn"),
+    ("submitted", None, ("resolved", "superseded", False), [], None, None, "withdrawn"),
+    ("pushing", "abandoned", ("postponed", None, False), [], "hold", "pm", "pushing"),
+])
+def test_task_state_decides_before_a_leftover_journal(fleet, journal, run_status, task, newer, action, owner, stage):
+    host = fleet.first
+    status, displayed, accepted = task
+    known = {"submitted": iteration_publish.VERIFIED}
+    host.task_journal(stage=known.get(journal, journal))
+    before = (host.deliveries / "task-1.json").read_bytes()
+    fleet.run_state(run_status)
+    fleet.task_state(status, displayed=displayed, accepted=accepted)
+    fleet.authority.assignments += newer
+    code, result = host.run()
+    entry, = result["deliveries"]
+    assert (entry["next_action"], (entry["next_owner"] or {}).get("role")) == (action, owner), entry
+    assert entry["stage"] == known.get(stage, stage) and code == (2 if action else 0)
+    if action == "continue_newer_attempt":
+        assert entry["next_owner"]["actor_id"] == 18 and "Assignment 44" in entry["blocker"]
+    assert (host.deliveries / "task-1.json").read_bytes() == before
+
+
+def test_leftover_journals_of_a_deployed_task_do_not_keep_the_delivery_open(fleet):
+    host = fleet.first
+    host.task_journal(stage="pushing", name="abandoned", assignment_id=40, run_id=50)
+    host.task_journal(stage="submitting", name="unconfirmed")
+    fleet.run_state("succeeded")
+    fleet.authority.runs[50] = {**fleet.authority.runs[51], "id": 50, "assignment_id": 40, "status": "abandoned"}
+    code, result = host.run()
+    assert code == 2 and "requeue_for_new_attempt" not in json.dumps(result)
+    code, result = host.run(*fleet.authorize_deployment(host))
+    assert code == 0 and result["action"] == "complete", result
+    assert {row["journal"]: row["stage"] for row in result["deliveries"]} == {
+        "abandoned.json": "superseded", "task-1.json": "deployed", "unconfirmed.json": "submitting"}
+    assert fleet.target.effects() == ["maintenance", "deploy", "acceptance"]
+
+
+def test_damaged_journal_is_named_and_does_not_hide_the_others(fleet):
+    host = fleet.first
+    host.task_journal()
+    host.task_journal(name="damaged", supervisor={"operations": {}})
+    code, result = host.run()
+    rows = {row["journal"]: row for row in result["deliveries"]}
+    assert code == 2 and rows["task-1.json"]["next_action"] == "deliver_release"
+    assert rows["damaged.json"]["next_owner"]["role"] == "operator" and "damaged.json" in rows["damaged.json"]["blocker"]
+    fleet.authorize_deployment(host)
+    journal = load_json(host.journal)
+    del journal["plan"]["project_id"]
+    host.journal.write_text(json.dumps(journal))
+    code, result = host.run()
+    assert code == 2 and result["reason"] == "missing_prerequisites"
+    assert {row["check"] for row in result["checks"] if row["status"] == "blocked"} == {"journal: release-10.json"}
 
 
 def test_run_of_another_actor_cannot_be_adopted(fleet):
