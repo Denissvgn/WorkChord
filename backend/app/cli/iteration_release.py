@@ -67,6 +67,10 @@ class StaleOwner(Hold):
     """A newer coordinator owns this work; this process must not write anything."""
 
 
+class TaskReopened(Hold):
+    """A task of this release lost its acceptance after the cut; the PM acts before the release continues."""
+
+
 class AwaitingDecision(Hold):
     """The runner reached a stage that no recorded decision authorizes."""
 
@@ -539,6 +543,7 @@ class Context:
         return operation
 
     def dispatch(self, operation: dict, action):
+        _confirm_tasks(self)
         self.confirm_owner()
         attempt = {"number": len(operation["attempts"]) + 1, "outcome": "in_flight", "started_at": _now()}
         operation["attempts"].append(attempt)
@@ -635,9 +640,14 @@ def _task_readback(ctx: Context, entry: dict) -> dict:
     task = ctx.workchord.get(f"tasks/{task_id}")
     if task["id"] != task_id or task["project_id"] != ctx.plan["project_id"]:
         raise Hold(f"Task {task_id} identity differs from the release plan")
+    accepted = task["status"] == "closed" and task.get("is_accepted") is True and task.get("accepted_at")
+    if "cut" in ctx.journal["stages"] and (not accepted or task.get("displayed_state") in WITHDRAWN):
+        raise TaskReopened(f"Task {task_id} was reopened after its acceptance; it is now "
+                           f"{task.get('displayed_state') or task['status']} and not accepted. The PM must reconcile it "
+                           f"before release {ctx.plan['version']} continues")
     if task.get("displayed_state") in WITHDRAWN:
         raise Hold(f"Required task {task_id} is {task['displayed_state']}; revise the release plan")
-    if task["status"] != "closed" or task.get("is_accepted") is not True or not task.get("accepted_at"):
+    if not accepted:
         raise Hold(f"Required task {task_id} is not accepted and closed")
     pulls = _merged_pulls(ctx.plan, task)
     if not pulls:
@@ -649,6 +659,23 @@ def _task_readback(ctx: Context, entry: dict) -> dict:
         branches.add(readback["journal"]["branch"])
     readback["branches"] = sorted(branches)
     return readback
+
+
+def _confirm_tasks(ctx: Context) -> None:
+    """Confirm that every task is still accepted, with the work that the release commit contains.
+
+    The acceptance was read at the cut. A task reopened since then stops a supervised release before its next effect.
+    """
+    if ctx.host is None or "cut" not in ctx.journal["stages"]:
+        return
+    commit = _release_commit(ctx.journal)
+    cut = {pull["merge_commit"] for task in ctx.journal["stages"]["cut"]["receipt"]["tasks"] for pull in task["pulls"]}
+    for entry in ctx.plan["tasks"]:
+        for pull in _task_readback(ctx, entry)["pulls"]:
+            if pull["merge_commit"] not in cut and not ctx.provider.target_contains(
+                    ctx.plan["repository"], pull["merge_commit"], commit):
+                raise Hold(f"Task {entry['task_id']} was accepted again with merge {pull['merge_commit']}, which the release "
+                           f"commit {commit} does not contain; cut the release again with a new release journal")
 
 
 def _final_ci(ctx: Context, commit: str) -> dict:
@@ -1100,8 +1127,6 @@ def _verified_deployment(ctx: Context, operation: dict, attempt: int, commit: st
             shipped = {"shipped"} if plan["ship_at"] != "deployment" else set()
             if _release(ctx)["status"] not in OPEN_RELEASE_STATES | shipped:
                 raise Hold("The WorkChord release is no longer open; nothing is deployed for it")
-            for entry in plan["tasks"]:
-                _task_readback(ctx, entry)
             if not ctx.provider.target_contains(plan["repository"], commit,
                                                 ctx.provider.current_base(plan["repository"], plan["target"])):
                 raise Hold("The release commit is no longer on the release target")
@@ -1116,6 +1141,7 @@ def _verified_deployment(ctx: Context, operation: dict, attempt: int, commit: st
                 state, ran = hooks.get(name), False
                 if state is None or (state["outcome"] != "succeeded"
                                      and _reconcile_hook(ctx, operation, attempt, name, commit, read)):
+                    _confirm_tasks(ctx)
                     if name != "acceptance":
                         # The window covers every hook that changes the target, on every pass. Acceptance only
                         # inspects what was deployed inside it, so a window that ended cannot strand that build.
@@ -1405,6 +1431,7 @@ def _advance(ctx: Context) -> None:
         state = journal["stages"].get(stage)
         try:
             if state is None:
+                _confirm_tasks(ctx)
                 decision = _decision(journal, stage)
                 if decision is None:
                     raise AwaitingDecision(stage)
@@ -1420,8 +1447,8 @@ def _advance(ctx: Context) -> None:
             ctx.save()
             raise
         except Hold as exc:
-            journal["next"] = {"owner": "coordinator", "action": "reconcile_and_resume", "stage": stage,
-                               "blocker": str(exc)}
+            owner, action = ("pm", "reconcile") if isinstance(exc, TaskReopened) else ("coordinator", "reconcile_and_resume")
+            journal["next"] = {"owner": owner, "action": action, "stage": stage, "blocker": str(exc)}
             ctx.save()
             raise
     journal["next"] = None

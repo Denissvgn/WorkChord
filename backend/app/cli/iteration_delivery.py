@@ -319,6 +319,7 @@ def _task_route(setup, record, run, coordinator, workchord):
 
     The journal may belong to an attempt that was given up or returned. Work
     that is accepted or waits for its review is never sent to a new attempt.
+    A recorded acceptance counts only while the server still confirms it.
     None means that the journal's own next step still applies.
     """
     # The run was read first: a submission that commits in between then shows as finished work, not as rework.
@@ -333,6 +334,12 @@ def _task_route(setup, record, run, coordinator, workchord):
         return {"stage": stage, "next_owner": role and {"role": role, "actor_id": actor}, "next_action": action,
                 "blocker": blocker, **extra}
 
+    live = newer is not None and newer["state"] in {"queued", "accepted"}
+    if acceptance_receipt(record["supervisor"]) and not (state == "closed" and task.get("is_accepted") is True):
+        # Why it was reopened is not known here, so only the PM or an attempt that already exists can continue.
+        if not (state == "resolved" and newer or live and state not in {*releases.WITHDRAWN, "postponed"}):
+            return route("pm", "reconcile", f"The task was reopened after its acceptance; it is now {state} and not "
+                         "accepted. The PM must reconcile it", stage="reopened", actor=setup.scope.pm)
     if state in releases.WITHDRAWN:
         return route(None, None, None, stage="withdrawn")
     if state == "postponed":
@@ -351,7 +358,7 @@ def _task_route(setup, record, run, coordinator, workchord):
                          "deployment are not finished", stage="superseded", acceptance=True)
         return route("reviewer", "review", "Another attempt of this task is implemented and waits for its review and merge",
                      stage="superseded")
-    if newer and newer["state"] in {"queued", "accepted"}:
+    if live:
         return route("worker", "continue_newer_attempt", f"Assignment {newer['id']} carries this task now",
                      stage="superseded", actor=newer["actor_id"])
     if submitted or newer:
@@ -418,9 +425,8 @@ def _delivery(setup, path, host, clients):
         claim(dict(record))
         entry.update(task_id=record["task_id"], revision=record["head"], base_revision=record["base_head"])
         run = None if record["stage"] in publication.SUBMITTED else _worker_run(record, workchord)
-        if not acceptance_receipt(record["supervisor"]):
-            if settled := _task_route(setup, record, run, coordinator, workchord):
-                return {**entry, **settled}
+        if settled := _task_route(setup, record, run, coordinator, workchord):
+            return {**entry, **settled}
         view = coordinate_delivery(path, setup.root, provider=provider, coordinator=coordinator, claim=claim,
                                    confirm_merge=confirm_merge)
         entry.update({key: view[key] for key in ("stage", "next_owner", "next_action", "blocker")})
@@ -459,7 +465,8 @@ def _release(setup, path, plan, decisions, host, clients):
         except (Hold, *READBACK_ERRORS) as exc:
             blocker = str(exc) if isinstance(exc, Hold) else "Read unavailable; retry the pass"
             following = journal.get("next") or {}
-            entry.update(next_owner={"role": following.get("owner", "coordinator"), "actor_id": None},
+            role = following.get("owner", "coordinator")
+            entry.update(next_owner={"role": role, "actor_id": setup.scope.pm if role == "pm" else None},
                          next_action=following.get("action", "reconcile"), blocker=blocker)
         except SHAPE_ERRORS as exc:
             entry.update(_unexpected(path, exc))

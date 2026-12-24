@@ -16,7 +16,7 @@ import pytest
 
 from app.cli import iteration_release
 from app.cli.iteration_ci import Hold, load_json
-from app.cli.iteration_release import AwaitingDecision, Context, Host, StaleOwner, _advance, _record_decision, validate_plan
+from app.cli.iteration_release import AwaitingDecision, Context, Host, StaleOwner, TaskReopened, _advance, _record_decision, validate_plan
 from tests.support import delivery_target
 from tests.test_iteration_release import World, digest
 
@@ -41,7 +41,7 @@ def install_hook(directory: Path) -> Path:
 class Target:
     """A release cut and authorized for deployment, one host, and the target it deploys to."""
 
-    def __init__(self, root: Path, monkeypatch, *, ship_at="deployment", window=None):
+    def __init__(self, root: Path, monkeypatch, *, ship_at="deployment", window=None, publish=False):
         self.world, self.root, self.monkeypatch = World(root), root / "target", monkeypatch
         self.root.mkdir()
         self.set(commit=OLD, version="1.1.0", idle=True, healthy=True, fence=None, deployment_id=None, backup=None)
@@ -57,7 +57,7 @@ class Target:
             deployment={"environment": "shared", "acceptance_key": KEY, "pass_environment": ["TARGET_STATE", "TARGET_PASSWORD"],
                         "hooks": {name: {"ref": "release-hook", "sha256": sha256, "args": [name], "timeout_seconds": 60}
                                   for name in ("target", "maintenance", "deploy", "acceptance")}}))
-        for name in ("protected_docs", "provider_release"):
+        for name in () if publish else ("protected_docs", "provider_release"):
             del self.plan[name]
         self.plan["ship_at"] = ship_at
         if window:
@@ -70,6 +70,12 @@ class Target:
                    "owner": self.host.identity})
         self.commit = self.world.merges[2]
         self.decide("cut")
+        if publish:
+            with pytest.raises(AwaitingDecision, match="before docs"):
+                self.run()
+            self.commit = self.world.land_docs()
+            self.decide("docs", commit=self.commit)
+            self.decide("provider_release", commit=self.commit)
         self.decide("tag", commit=self.commit)
         with pytest.raises(AwaitingDecision, match="before deployment"):
             self.run()
@@ -127,6 +133,19 @@ class Target:
                 self.run()
         assert self.operation()["hooks"][name]["outcome"] == "in_flight"
 
+
+    def reopen(self):
+        self.world.server.tasks[1].update(status="active", displayed_state="active", is_accepted=False, accepted_at=None)
+
+    def accept_again(self):
+        self.world.server.tasks[1].update(status="closed", displayed_state="closed", is_accepted=True,
+                                          accepted_at="2026-12-05T10:00:00Z")
+
+    def holds_for_the_pm(self):
+        with pytest.raises(TaskReopened, match="Task 1 was reopened after its acceptance; it is now active"):
+            self.run()
+        following = load_json(self.journal)["next"]
+        assert (following["owner"], following["action"]) == ("pm", "reconcile")
 
     def window(self, state):
         self.world.server.windows[2]["state"] = state
@@ -380,7 +399,7 @@ def test_plan_with_hook_references_refuses_host_paths(target):
 
 def test_withdrawn_acceptance_or_closed_release_stops_the_deployment(target):
     target.world.server.tasks[1]["is_accepted"] = False
-    with pytest.raises(Hold, match="not accepted and closed"):
+    with pytest.raises(Hold, match="reopened after its acceptance"):
         target.run()
     target.world.server.tasks[1]["is_accepted"] = True
     target.world.server.releases[10]["status"] = "canceled"
@@ -443,3 +462,79 @@ def test_release_shipped_at_its_tag_still_deploys(tmp_path, monkeypatch):
     assert target.world.server.releases[10]["status"] == "shipped"
     target.run()
     assert target.effects() == ["maintenance", "deploy", "acceptance"] and len(target.world.server.deployments) == 1
+
+
+@pytest.mark.parametrize("stage", ["tag", "provider_release", "deployment"])
+def test_reopened_task_stops_each_stage_before_its_effect(tmp_path, monkeypatch, stage):
+    target = Target(tmp_path, monkeypatch, publish=True)
+    provider, journal = target.world.provider, load_json(target.journal)
+    # Go back to just before this stage; its decision stays recorded.
+    for later in ("tag", "provider_release", "deployment")[("tag", "provider_release", "deployment").index(stage):]:
+        journal["stages"].pop(later, None)
+        journal["operations"].pop(later, None)
+        {"tag": provider.tags, "provider_release": provider.releases}.get(later, {}).clear()
+    target.save(journal)
+    created, reads = dict(provider.created), []
+    real = iteration_release._read_target
+    monkeypatch.setattr(iteration_release, "_read_target", lambda *args: (reads.append(args[-1]), real(*args))[1])
+    target.reopen()
+    for _ in range(2):
+        target.holds_for_the_pm()
+    assert dict(provider.created) == created and reads == [] and target.effects() == [] and target.world.server.puts == []
+    # The same work was accepted again, so the release commit still holds all of it.
+    target.accept_again()
+    target.run()
+    assert target.effects() == ["maintenance", "deploy", "acceptance"] and len(target.world.server.puts) == 1
+
+
+@pytest.mark.parametrize("stage", ["tag", "provider_release"])
+def test_task_reopened_during_a_stage_stops_its_effect(tmp_path, monkeypatch, stage):
+    target = Target(tmp_path, monkeypatch, publish=True)
+    provider, journal = target.world.provider, load_json(target.journal)
+    del journal["stages"][stage], journal["operations"][stage]
+    target.save(journal)
+    objects = {"tag": provider.tags, "provider_release": provider.releases}[stage]
+    objects.clear()
+    created, name = dict(provider.created), {"tag": "tag", "provider_release": "release"}[stage]
+    real = getattr(provider, name)
+    monkeypatch.setattr(provider, name, lambda *args: (target.reopen() if real(*args) is None else None, real(*args))[1])
+    target.holds_for_the_pm()
+    assert dict(provider.created) == created and not objects
+
+
+@pytest.mark.parametrize("name,effects", [("maintenance", ["maintenance"]), ("deploy", ["maintenance", "deploy"])])
+def test_task_reopened_between_two_hooks_stops_the_next_one(target, name, effects):
+    real = subprocess.run
+
+    def reopened_during(argv, **kwargs):
+        result = real(argv, **kwargs)
+        if argv[-1] == name:
+            target.reopen()
+        return result
+
+    with target.monkeypatch.context() as patch:
+        patch.setattr(iteration_release.subprocess, "run", reopened_during)
+        target.holds_for_the_pm()
+    target.holds_for_the_pm()
+    assert target.effects() == effects and target.world.server.deployment_posts == []
+    target.accept_again()
+    target.run()
+    assert target.effects() == ["maintenance", "deploy", "acceptance"]
+
+
+def test_task_reopened_after_the_deployment_was_accepted_stops_the_ship(target):
+    real = target.world.server.record_deployment
+    target.monkeypatch.setattr(target.world.server, "record_deployment", lambda *args: (real(*args), target.reopen())[0])
+    target.holds_for_the_pm()
+    target.holds_for_the_pm()
+    assert target.effects() == ["maintenance", "deploy", "acceptance"] and target.world.server.puts == []
+    target.accept_again()
+    target.run()
+    assert target.world.server.releases[10]["status"] == "shipped" and len(target.effects()) == 3
+
+
+def test_failed_task_read_stops_the_release(target):
+    del target.world.server.tasks[1]
+    with pytest.raises(Hold, match="refused with HTTP 404"):
+        target.run()
+    assert target.effects() == [] and target.world.server.puts == []

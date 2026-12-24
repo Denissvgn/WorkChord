@@ -89,6 +89,8 @@ The command prints one JSON object. Exit 0 means every delivery is deployed or t
 
 The task's state in WorkChord decides before a journal does. A journal of an earlier attempt can stay in the directory. The pass marks it `superseded`, or `withdrawn` for a canceled task, and never asks for a new attempt while the task is implemented or accepted. A postponed task, or one that was closed without an acceptance, waits for the PM.
 
+Every pass reads each task again, also after its acceptance and deployment. If an accepted task was reopened, its journal shows `reopened` and waits for the PM, unless a newer attempt already carries the task. The release holds before its next tag, provider release, hook or shipping. It continues when the task is accepted again with work that the release commit contains. If the new acceptance brought a merge that the release commit lacks, move the release journal out of the directory and start the release again with its `cut`. Use a new version and tag if the old tag already exists.
+
 While the claim is live, the same worker actor can always resume its journal with `workchord-iteration resume`, on any host and without its original session. Another actor cannot use that claim. If the runner reports that the provider cannot enforce the authorized target revision, merge the pull request by hand. The next pass confirms the merge.
 
 A `session` adapter is a program of your own that reads `{"kind", "session_id", "model"}` as JSON on its input and prints `{"resumable": true}` or `{"resumable": false}`. All knowledge of the runtime's sessions stays in that program.
