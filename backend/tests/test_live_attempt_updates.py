@@ -333,7 +333,8 @@ async def test_a_prerequisite_changed_by_the_same_delivery_stops_the_attempt(att
 
 
 @databases
-@pytest.mark.parametrize("damage", ["missing", "unreadable", "repeated", "agent", "person", "other_link", "nothing_applied"])
+@pytest.mark.parametrize("damage", ["missing", "unreadable", "repeated", "agent", "person", "other_link", "nothing_applied",
+                                    "other_action", "other_kind"])
 async def test_only_the_servers_own_complete_record_counts(attempt, damage):
     async with attempt() as work:
         await work.update(NEWER)
@@ -356,9 +357,13 @@ async def test_only_the_servers_own_complete_record_counts(attempt, damage):
                 event.actor_type = "user"
             elif damage == "other_link":
                 payload["details"].update(external_link_id=10 ** 6, applied=[{"external_link_id": 10 ** 6}])
-            else:
+            elif damage == "nothing_applied":
                 payload["details"]["applied"] = []
-            if damage in {"other_link", "nothing_applied"}:
+            elif damage == "other_action":
+                payload["action"] = "update"
+            else:
+                payload["context_kind"] = "request_source"
+            if damage not in {"missing", "unreadable"}:
                 event.payload = json.dumps(payload)
             await session.commit()
         await work.refused()
@@ -393,6 +398,21 @@ async def test_an_attempt_without_its_receipt_stops(attempt):
                 AgentIdempotencyRecord.operation == "work.begin",
                 AgentIdempotencyRecord.target_id == work.receipt["assignment"]["id"]))
             await session.commit()
+        await work.refused()
+
+
+@databases
+async def test_an_assignment_moved_without_a_receipt_stops(attempt):
+    """The scope that the worker received belongs to one version; a later version proves nothing about it."""
+    async with attempt() as work:
+        async with work.server() as session:
+            await unexplained(work, session)
+        async with work.factory() as session:
+            await session.execute(update(AgentTaskAssignment).where(
+                AgentTaskAssignment.id == work.receipt["assignment"]["id"]).values(
+                task_version=(await work.state()).version))
+            await session.commit()
+        await work.update(NEW)
         await work.refused()
 
 
@@ -464,6 +484,10 @@ async def test_an_ended_attempt_stays_ended_after_an_update(attempt, ended):
                     AgentTaskAssignment.id == work.receipt["assignment"]["id"]).values(state="cancelled"))
             await session.commit()
         await work.refused("Claim fence" if ended == "expired" else "not active")
+        async with work.factory() as session:
+            task = await session.get(Task, work.task_id)
+            assignment = await session.get(AgentTaskAssignment, work.receipt["assignment"]["id"])
+            assert await live_attempt.only_observed_updates(session, task, assignment) == (ended == "expired")
 
 
 @databases
@@ -491,6 +515,20 @@ async def test_an_attempt_holds_a_bounded_number_of_updates(attempt, monkeypatch
         await work.submit(OLD, key="old", error="submission_head_stale")
         await work.update(NEW, "edited")
         await work.refused()
+
+
+@databases
+async def test_a_head_updated_long_ago_is_still_compared(attempt, monkeypatch):
+    monkeypatch.setattr(live_attempt, "MAX_ATTEMPT_UPDATES", 2)
+    async with attempt(linked=40) as work:
+        await work.deliver(work.pull(OTHER, number=40))
+        for key in ("first", "second"):
+            await work.update(NEW, "edited")
+            work.receipt = await work.renew(key=key)
+        await work.update(NEW, "edited")
+        # The other pull request's update is older than the events one check reads.
+        await work.submit(OLD, key="old", pr_url=f"{REPO}/pull/40", error="submission_head_stale")
+        assert (await work.submit(OTHER, pr_url=f"{REPO}/pull/40"))["task"]["status"] == "resolved"
 
 
 @databases
