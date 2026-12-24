@@ -1334,6 +1334,28 @@ async def test_interrupted_merge_is_read_back_and_kept_as_interrupted(delivery, 
     assert done["stage"] == "merged" and [row["outcome"] for row in merge["attempts"]] == ["interrupted"], merge
 
 
+def live_action(f, provider):
+    """What `status --live` names as the next action, read without a write."""
+    from app.cli import iteration_supervisor
+
+    before = f.journal.read_bytes()
+    journal = iteration_supervisor.Journal(f.journal, json.loads(before))
+    step = iteration_supervisor._live_step(journal, provider, f.journal.parent, None).step
+    assert f.journal.read_bytes() == before
+    return step.action
+
+
+async def test_merge_that_changed_at_the_provider_before_the_acceptance_is_reconciled(delivery, monkeypatch):
+    f = delivery
+    provider = await authorized_merge(f)
+    assert (await coordinator_pass(f, monkeypatch, provider, lambda: None)())["stage"] == "merged"
+    assert live_action(f, provider) == "review"
+    real = provider.pull_request_for_merge
+    provider.pull_request_for_merge = lambda *args: {**real(*args), "mergeCommit": {"oid": "e" * 40}}
+    held = await coordinator_pass(f, monkeypatch, provider)()
+    assert held["next_action"] == "reconcile" and "differs from the journaled receipt" in held["blocker"], held
+
+
 async def test_pass_reads_a_submission_that_no_coordinator_confirmed_yet(delivery, monkeypatch):
     f = delivery
     supervised(f, merge_head=None)
@@ -1344,6 +1366,7 @@ async def test_pass_reads_a_submission_that_no_coordinator_confirmed_yet(deliver
     held = await coordinator_pass(f, monkeypatch, provider)()
     stored = json.loads(f.journal.read_text())
     assert (held["next_action"], held["next_owner"]["role"]) == ("authorize_merge", "coordinator"), held
+    assert held["stage"] == iteration_publish.VERIFIED
     # The journal now also names the coordinator that continued it.
     assert stored["stage"] == iteration_publish.VERIFIED and stored["owner"] == {
         "actor_id": 15, "installation_id": "1" * 32, "generation": 1}
@@ -1372,6 +1395,7 @@ async def test_accepted_candidate_takes_no_merge_authorization_and_only_its_own_
     merged["mergeCommit"] = {"oid": MERGE}
     done = await coordinator_pass(f, monkeypatch, provider)()
     assert (done["stage"], done["next_action"]) == ("accepted", "deliver_release")
+    assert live_action(f, provider) == "deliver_release"
     assert json.loads(f.journal.read_text())["supervisor"]["next_owner"]["role"] == "coordinator"
 
 

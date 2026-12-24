@@ -558,6 +558,16 @@ def test_argv_release_names_an_unreadable_task_journal_with_its_path(world):
     assert str(path) in world.state()["next"]["blocker"]
 
 
+def test_argv_hook_that_fails_keeps_its_evidence_as_it_was_written(world):
+    plan = json.loads(world.plan().read_text())
+    script = plan["deployment"]["hooks"]["deploy"]["argv"][2]
+    commit = simple(world, deploy=script.replace("'accepted': True", "'note': 'ghp_' + 'A' * 36") + "sys.exit(4)\n")
+    with pytest.raises(Hold, match="failed at the deploy hook"):
+        world.run(world.decision("deployment", commit=commit, attempt=1))
+    evidence, = world.root.rglob("deployment-1-deploy.json")
+    assert "ghp_" in evidence.read_text()
+
+
 def test_argv_lost_record_and_another_decision_start_another_attempt(world):
     world.server.features = ["release-deployments-v1"]
     commit = simple(world)

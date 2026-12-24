@@ -1943,6 +1943,24 @@ async def test_competing_fulfillment_cannot_confirm_journaled_submit(runner, tmp
         assert event.idempotency_key == key and json.loads(event.payload)["evidence"] == competing_evidence
 
 
+def test_failed_attachment_is_remembered_for_its_own_checkout_only(tmp_path):
+    from types import SimpleNamespace
+
+    def step(recheck, root):
+        journal = SimpleNamespace(state={"recheck": recheck}, record={"actor_id": 16})
+        found = iteration_supervisor._attachment_step(journal, root)
+        return found.recheck, found.if_action_fails.blocker
+
+    here, failed = tmp_path / "checkout", {"action": "attach_published_branch", "blocker": "no upstream"}
+    # The journal names the checkout by a digest; an earlier journal holds its path.
+    for name in (iteration_supervisor.digest(str(here)), str(here)):
+        for root in (here, None):
+            assert step({**failed, "checkout": name}, root) == (True, "Last attachment attempt failed: no upstream")
+        assert step({**failed, "checkout": name}, tmp_path / "other")[0] is False
+    for recheck in (None, failed):
+        assert step(recheck, None) == (False, "Coordinator must resolve the checkout attachment failure")
+
+
 @pytest.mark.parametrize("github_adapter", [False, True])
 async def test_merge_holds_without_exact_target_at_dispatch(runner, tmp_path, github_adapter):
     driver, args, _, _ = runner

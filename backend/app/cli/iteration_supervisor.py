@@ -1138,7 +1138,7 @@ def coordinate_delivery(path, root, *, provider, coordinator, claim, confirm_mer
                 publication._coordinator_readback(path, coordinator, resources, record=record)
             if not (acceptance_receipt(state) and state["operations"].get("merge", {}).get("receipt")):
                 _merge(provider, journal, coordinator, resources, confirm_owner=confirm_merge)
-            if not acceptance_receipt(state) and state["operations"].get("merge", {}).get("receipt"):
+            if not acceptance_receipt(state):
                 publication._coordinator_readback(path, coordinator, resources, record=record)
         except (Hold, *READBACK_ERRORS) as exc:
             step = _remember_hold(journal, exc, root)

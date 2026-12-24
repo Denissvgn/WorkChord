@@ -426,6 +426,11 @@ def test_plan_does_not_mix_the_two_kinds_of_hooks(target):
     validate_plan({**target.plan, "tasks": resources, "cleanup": {}})
     with pytest.raises(Hold, match="portable"):
         validate_plan({**target.plan, "tasks": resources, "cleanup": {"repository_root": "/work/repo"}})
+    argv_plan = {**target.plan, "tasks": resources, "deployment": {**plain, "hooks": argv}}
+    validate_plan({**argv_plan, "cleanup": {"repository_root": "/work/repo"}})
+    for cleanup in ({}, {"repository_root": "work/repo"}):
+        with pytest.raises(Hold, match="incomplete"):
+            validate_plan({**argv_plan, "cleanup": cleanup})
 
 
 def test_first_deployment_needs_an_explicitly_empty_target(target):
@@ -863,6 +868,23 @@ def test_target_that_is_not_ready_after_the_acceptance_is_not_shipped(target, st
     assert target.world.server.puts == [] and target.world.server.deployment_posts == []
 
 
+def test_result_of_a_hook_is_saved_before_the_target_is_read_again(target):
+    real = iteration_release._read_target
+
+    def dies(ctx, operation, commit, step):
+        if step == "after maintenance":
+            raise Killed
+        return real(ctx, operation, commit, step)
+
+    with target.monkeypatch.context() as patch:
+        patch.setattr(iteration_release, "_read_target", dies)
+        with pytest.raises(Killed):
+            target.run()
+    assert target.operation()["hooks"]["maintenance"]["outcome"] == "succeeded"
+    target.run()
+    assert target.effects() == ["maintenance", "deploy", "acceptance"] and "interrupted_hooks" not in target.operation()
+
+
 def test_hook_that_cannot_be_started_fails_the_attempt(target):
     real = subprocess.run
 
@@ -1223,6 +1245,10 @@ def test_ordinary_values_stay_in_the_output(target):
     target.run()
     log = target.journal.parent / "release.json.evidence" / "deployment-1-maintenance.log"
     assert log.read_text() == f"using {target.root}\n"
+    # Output without a credential is not written again.
+    written = log.stat().st_ino
+    target.resume()
+    assert log.stat().st_ino == written
 
 
 def test_credential_that_only_the_profile_names_is_removed_from_the_output(target):
@@ -1244,6 +1270,11 @@ def test_backup_evidence_counts_only_when_every_field_is_right(change):
         # A name stands for a field that is missing.
         iteration_release._backup({key: value for key, value in backup.items() if key != change} if isinstance(change, str)
                                   else change and {**backup, **change}, "b" * 64)
+
+
+def test_task_without_a_displayed_state_is_named_by_its_status(target):
+    target.world.server.tasks[1].update(status="active", displayed_state=None, is_accepted=False)
+    holds_for(target, "pm", "reconcile", "Task 1 was reopened after its acceptance; it is now active")
 
 
 def test_failed_task_read_stops_the_release(target):

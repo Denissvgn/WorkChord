@@ -1,5 +1,6 @@
 """Exercise one coordinator pass from a clean checkout, on two hosts, against a disposable target."""
 
+import asyncio
 import json
 import os
 from pathlib import Path
@@ -527,6 +528,8 @@ def test_active_writer_is_replaced_only_with_an_explicit_handover(fleet):
     blocked, = (row for row in json.loads(fleet.capsys.readouterr().out)["checks"] if row["status"] == "blocked")
     assert (blocked["check"], blocked["owner"]) == ("writer", "operator") and "check_existing_writer" in blocked["reason"]
     assert fleet.authority.writes == [] and host.run()[1]["generation"] == 2
+    # The journal names the coordinator that continued it last, also when nothing else changed.
+    assert load_json(host.deliveries / "task-1.json")["owner"] == {"actor_id": 15, "installation_id": "1" * 32, "generation": 2}
 
 
 def test_attempt_of_a_dead_coordinator_is_recorded_as_interrupted(fleet):
@@ -546,6 +549,21 @@ def test_attempt_of_a_dead_coordinator_is_recorded_as_interrupted(fleet):
     host.run()
     tag = load_json(host.journal)["operations"]["tag"]
     assert [attempt["outcome"] for attempt in tag["attempts"]] == ["interrupted"] and tag["receipt"]
+
+
+def test_only_a_delivery_may_take_the_writer_of_a_closed_iteration(fleet):
+    from app.cli.iteration_coordinator import Connection, Pause, Scope, activate
+
+    async def take(**options):
+        async with httpx.AsyncClient(base_url="http://127.0.0.1:9") as client:
+            return await activate(Scope(9, 9, 15, "1" * 32), Connection(client, INSTALLATIONS["1" * 32]), fleet.authority.generation,
+                                  handover=True, **options)
+
+    assert asyncio.run(take()).generation == 1
+    fleet.authority.closed_on = "2026-12-20"
+    with pytest.raises(Pause, match="check_iteration"):
+        asyncio.run(take())
+    assert fleet.authority.generation == 1 and asyncio.run(take(require_open=False)).generation == 2
 
 
 def test_journal_that_another_process_holds_is_left_alone(fleet):
