@@ -526,6 +526,7 @@ class DeliveryDependencyService:
             return
         from app.services.task_service import TaskService
         from app.services.task_brief_service import clear_execution_evidence
+        from app.services.task_context_revision_service import record_shared_prerequisite_change
         graph = await self.graph()
         reverse = defaultdict(set)
         for source, targets in graph.items():
@@ -557,6 +558,7 @@ class DeliveryDependencyService:
                     if iteration and iteration.require_merged_prerequisites:
                         continue
                     await TaskService(self.db).reserve_task_version(task, task.version)
+                    record_shared_prerequisite_change(self.db, task)
                     clear_execution_evidence(task)
                     # A changed prerequisite ends any planning-only fence on the dependent.
                     task.execution_planning_window = None

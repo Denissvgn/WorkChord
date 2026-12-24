@@ -42,6 +42,8 @@ If an edit changes only planning-only fields, a queued or accepted assignment on
 
 Every other field is an execution input. These include the title, description and brief, assignee, waits-for dependencies, project, dates and date limits, effort, priority, labels, the deferred and optional flags, and source fields. An edit that changes any execution input still makes issued work stale, even if it also changes a milestone. To restart that work, use a recovery requeue.
 
+Recorded updates of a linked pull request also raise the task version. They keep an attempt that has already begun valid, but not a queued assignment. See [Pull request updates during an attempt](external-agent-runtime.md#pull-request-updates-during-an-attempt).
+
 ## Deferred and optional work
 
 `is_deferred` and `is_optional` are scheduling policy fields inherited through a task's complete ancestry. Deferred leaves are excluded from active required work and ordinary queue/execution eligibility. Optional leaves remain distinguishable from required commitments. Structural parents do not add delivered work; canceled and deferred work do not increase required completion or acceptance denominators. Deferral retains identity, content and history. Use the current actions projection to determine which commands are available after policy or ownership changes.

@@ -192,6 +192,35 @@ current criterion. A successful execution resolves implementation work;
 acceptance requires an eligible independent verifier or accountable human
 reviewer with the current task, brief and artifact revisions.
 
+### Pull request updates during an attempt
+
+When WorkChord records an update of a linked pull request, from a GitHub webhook
+or a refresh, the task gets a new version. A begun attempt stays valid if every
+version since the worker's last begin or renew receipt is such an update, the
+pull request was already linked in that receipt, and nothing else about the task
+changed. This applies to first attempts and rework, over REST and MCP:
+
+- Send the task version from your last begin or renew receipt as
+  `expected_task_version`, as before. Renew, submit, fail, cancel and discovery
+  reports accept it, and also accept each version recorded since. No extra read
+  is needed. The receipt returns the new version, which you use next. My Work
+  also shows the current version and stays at `resume`.
+- After a renewal, use the version from the new receipt. An earlier one is refused.
+- Submit the current head commit of the pull request. If an update was recorded
+  since you began, a submission with another commit, or without exactly one
+  commit, is refused with HTTP 409 `submission_head_stale`. The refusal lists
+  each pull request with its `recorded_head_sha`. If you pushed after that
+  update, have the pull request refreshed from GitHub, then submit again.
+- Any other change still stops the attempt: a changed brief, title or priority,
+  a link that was created, edited or deleted, a refresh that could not read the
+  pull request, or a version without a recorded cause. A planning-only edit
+  combined with a pull request update also stops it. Ask the PM to recover it.
+- One attempt can hold up to 500 updates between two receipts. Renewing starts a
+  new count.
+
+A queued assignment and a review have no such allowance. If an update is recorded
+before you begin, the PM must requeue the assignment.
+
 For a rejection, retain artifacts and the recorded criterion failures. The PM
 makes the fresh rework/routing decision. In supervised routing, provisional
 lineage remains blocked until an explicit supervised exact reassignment.
@@ -272,6 +301,8 @@ Preserve the logical request and idempotency key after an ambiguous response.
 Replay only identical supported content, then read current work and context.
 Stop on expired/lost fences, stale versions or unauthorized scope; never
 blindly resubmit against a newer version or select another task to recover.
+Recorded [pull request updates](#pull-request-updates-during-an-attempt) do not
+make a begun attempt stale.
 Typed fail/cancel and PM recovery retain historical attempts and require
 current ownership/revision inputs. A provider outage or missing credential is
 an external blocker, not evidence that a higher model tier is needed.
