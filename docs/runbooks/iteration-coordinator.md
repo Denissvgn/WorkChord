@@ -30,7 +30,7 @@ Read `GET /api/agent/me/pm-harnesses` with the enrolled installation. Check the 
 workchord-iteration coordinate --instance-profile "$instance_profile" --expected-generation "$generation" --interval 60
 ```
 
-Polling accepts intervals from 10 to 300 seconds. `--once` runs a single pass and **can write**. Stopping the process leaves its generation in force until replaced or expired. After a restart, timeout or lost receipt, inspect the task timeline, assignments and live runs. Preserve existing work. Have the operator authorize `--handover` with the current generation to replace an active writer. A stale process cannot take control by guessing the next generation. Hand control back to a previously enrolled installation the same way. Keep credentials and session tokens out of logs.
+Polling accepts intervals from 10 to 300 seconds. `--once` runs a single pass and **can write**. To continue accepted work through its release and deployment, use [`workchord-iteration deliver`](iteration-deliver.md) with another PM actor. Stopping the process leaves its generation in force until replaced or expired. After a restart, timeout or lost receipt, inspect the task timeline, assignments and live runs. Preserve existing work. Have the operator authorize `--handover` with the current generation to replace an active writer. A stale process cannot take control by guessing the next generation. Hand control back to a previously enrolled installation the same way. Keep credentials and session tokens out of logs.
 
 ## Scope and holds
 

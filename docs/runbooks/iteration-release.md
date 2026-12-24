@@ -2,6 +2,8 @@
 
 `workchord-iteration release` takes a WorkChord release from its accepted tasks to a shipped release. Each stage runs only after a recorded decision authorizes it. The runner stops at the first stage without one and continues from there when the next decision is recorded. Every task must already be merged and accepted, as described in [Reviewing and accepting a delivered pull request](iteration-review.md).
 
+To resume deliveries on another host, or to check the backup, the deployed build and its acceptance against the target itself, use [`workchord-iteration deliver`](iteration-deliver.md). It runs the same stages and decisions.
+
 Run the command in the coordinator's process with `WORKCHORD_BASE_URL`, `WORKCHORD_ADMIN_API_KEY` and an authenticated `gh`. Keep the release journal, plan and decisions in a coordinator-owned directory outside any checkout.
 
 ## Stages
