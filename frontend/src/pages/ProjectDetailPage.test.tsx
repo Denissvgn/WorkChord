@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { renderWithProviders } from '../test/renderWithProviders';
+import { createTestQueryClient, renderWithProviders } from '../test/renderWithProviders';
+import { deliveryEvidence } from '../test/fixtures/deliveryEvidence';
 import ProjectDetailPage from './ProjectDetailPage';
 import { memberIdentity } from '../test/identityFixtures';
 
@@ -231,5 +232,36 @@ describe('Project detail in a read-only session', () => {
         await user.click(screen.getByRole('tab', { name: 'Tasks' }));
         expect(await screen.findByRole('button', { name: 'New task' })).toBeEnabled();
         expect(screen.queryByText(READ_ONLY)).not.toBeInTheDocument();
+    });
+});
+
+describe('project tasks kept from an earlier view', () => {
+    const task = (state: 'approved' | 'unassigned') => ({ id: 101, title: 'Import holidays', version: 3, iteration_id: 2, project_id: 1, status: 'resolved',
+        priority: 3, effort_days: 2, dependencies: [], children: [], tags: [], external_links: [], is_composite: false,
+        delivery_evidence: deliveryEvidence(state), agent_readiness: { is_ready: true, blockers: [], warnings: [], criteria: [] } });
+    const open = () => {
+        const client = createTestQueryClient();
+        client.setQueryDefaults(['projectTasks'], { staleTime: 15_000 });
+        client.setQueryData(['projectTasks', 1], [task('approved')], { updatedAt: Date.now() - 1_000 });
+        renderWithProviders(<Routes><Route path="/projects/:projectId" element={<ProjectDetailPage />} /></Routes>,
+            { queryClient: client, initialEntries: ['/projects/1?tab=tasks'] });
+    };
+    const chips = () => Array.from(document.querySelectorAll('[data-state-chip]'), chip => chip.textContent);
+
+    it('are asked for again at once, and the rows follow the new read', async () => {
+        let answer!: (value: unknown) => void;
+        services.project.getTasks.mockReturnValue(new Promise(resolve => { answer = resolve; }));
+        open();
+        await waitFor(() => expect(services.project.getTasks).toHaveBeenCalledTimes(1));
+        await waitFor(() => expect(chips()).toEqual(['Accepted, awaiting merge']));
+        answer([task('unassigned')]);
+        await waitFor(() => expect(chips()).toEqual(['Awaiting review']));
+    });
+
+    it('give way to the page error when the new read fails', async () => {
+        services.project.getTasks.mockRejectedValue(new Error('Read failed'));
+        open();
+        expect(await screen.findByRole('alert')).toBeInTheDocument();
+        expect(chips()).toEqual([]);
     });
 });

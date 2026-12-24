@@ -113,6 +113,11 @@ const STEPS: Step[] = [
     { name: 'assigned again', task: { status: 'resolved', delivery_evidence: deliveryEvidence('assigned') }, chip: 'inReview' },
     { name: 'a rejection', task: { status: 'active', retained_work: retained, delivery_evidence: deliveryEvidence('unassigned', { submission: null }) }, chip: 'saved', line: 'retained' },
     { name: 'a resubmission', task: { status: 'resolved', delivery_evidence: deliveryEvidence('unassigned', { artifact_revision: 2 }) }, chip: 'awaiting' },
+    // The withdrawn pass stays in the history of the task.
+    { name: 'a resubmission after a pass that no longer counts', task: { status: 'resolved', merge_approval: { id: 8, task_id: 101, approver_kind: 'agent', state: 'stale', stale_reasons: ['submission_changed'] } as never,
+        delivery_evidence: deliveryEvidence('unassigned', { artifact_revision: 3 }) }, chip: 'awaiting' },
+    { name: 'a new assignment after that resubmission', task: { status: 'resolved', merge_approval: { id: 8, task_id: 101, approver_kind: 'agent', state: 'stale', stale_reasons: ['submission_changed'] } as never,
+        delivery_evidence: deliveryEvidence('assigned', { artifact_revision: 3 }) }, chip: 'inReview' },
     { name: 'a current pass', task: { status: 'resolved', accepted_awaiting_merge: true, delivery_evidence: deliveryEvidence('approved') }, chip: 'awaitingMerge', held: true },
     { name: 'a superseded head', task: { status: 'resolved', accepted_awaiting_merge: true, delivery_evidence: deliveryEvidence('approved', { merge: headChanged }) }, chip: 'implemented' },
     { name: 'the pass canceled with its assignment', task: { status: 'resolved', accepted_awaiting_merge: true, delivery_evidence: deliveryEvidence('unassigned') }, chip: 'awaiting' },

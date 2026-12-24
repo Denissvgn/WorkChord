@@ -130,6 +130,7 @@ A task's label says where its work stands:
 - **Accepted**: the task is closed with a recorded acceptance.
 
 A blocker or an unmet prerequisite is shown in place of these labels on an open task.
+A view that has not yet read the review, or cannot read it, shows Implemented until it can.
 An approval note on its own is not a review assignment and does not change the label.
 
 ## Capture and assign tasks

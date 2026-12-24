@@ -6,6 +6,8 @@ import type { Task, TaskActions, TaskDetail } from '../../types/task';
 import { emptyTaskBrief } from './taskEditorContract';
 import { TaskEditorDrawer } from './TaskEditorDrawer';
 
+import { deliveryEvidence } from '../../test/fixtures/deliveryEvidence';
+
 const service = await vi.hoisted(async () => (await import('../../test/taskServiceMock')).createTaskServiceMock());
 vi.mock('../../services/taskService', () => ({ taskService: service }));
 vi.mock('../../services/iterationService', () => ({ iterationService: { getAll: vi.fn().mockResolvedValue([]) } }));
@@ -163,7 +165,7 @@ describe('task drawer work summary', () => {
     });
 
     it('shows the progress count and pending row for approval awaiting merge', async () => {
-        const { user } = openDrawer({ ...submitted, accepted_awaiting_merge: true, merge_approval: {
+        const { user } = openDrawer({ ...submitted, accepted_awaiting_merge: true, delivery_evidence: deliveryEvidence('approved'), merge_approval: {
             id: 8, task_id: submitted.id, approver_kind: 'person', state: 'pending', stale_reasons: [], close_ready: false,
             reviewed_task_version: submitted.version, brief_revision: 1, artifact_revision: 0, hold_reason: 'open', created_at: '2026-11-22T10:00:00Z',
         } });

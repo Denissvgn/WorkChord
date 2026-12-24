@@ -12,9 +12,10 @@ export const REVIEWER_PAGE_SIZE = 20;
 
 /**
  * A row the page shows. A Reviewer is read for a submitted one only when its own read says nothing
- * about the review; `evidencePending` holds that back while the read that may say it is loading.
+ * about the review. `evidenceOnly` rules that read out: the row's evidence alone may name a reviewer,
+ * because it comes from a list that is read once for all rows, or is not there to be believed.
  */
-export interface DisplayedTask { id: number; status: TaskStatus; delivery_evidence?: TaskDeliveryEvidence | null; evidencePending?: boolean }
+export interface DisplayedTask { id: number; status: TaskStatus; delivery_evidence?: TaskDeliveryEvidence | null; evidenceOnly?: boolean }
 
 /**
  * The reviewer the review evidence names: the agent of a live assignment or approval, null while
@@ -46,8 +47,8 @@ export interface AgentRowFacts {
 export const useAgentRowFacts = (tasks: DisplayedTask[], known?: ReadonlyMap<number, string | null>): AgentRowFacts => {
     const submittedKey = [...new Set(tasks.filter(task => task.status === 'resolved').map(task => task.id))].sort((a, b) => a - b).join(',');
     const submittedIds = useMemo(() => (submittedKey === '' ? [] : submittedKey.split(',').map(Number)), [submittedKey]);
-    // Rows of this render that need no read: their evidence already answers, or is still loading.
-    const answered = new Map<number, string | null | undefined>(tasks.flatMap(task => (task.status === 'resolved' && (task.delivery_evidence || task.evidencePending))
+    // Rows of this render that need no read: their evidence answers, or nothing else may.
+    const answered = new Map<number, string | null | undefined>(tasks.flatMap(task => (task.status === 'resolved' && (task.delivery_evidence || task.evidenceOnly))
         ? [[task.id, task.delivery_evidence ? evidenceReviewer(task.delivery_evidence) : undefined] as const] : []));
     const answeredKey = JSON.stringify([...answered].map(([id, name]) => [id, name === undefined ? false : name]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -67,15 +68,19 @@ export const useAgentRowFacts = (tasks: DisplayedTask[], known?: ReadonlyMap<num
                 return reads.flatMap((read, index) => read.status === 'fulfilled' ? [[ids[index], read.value.reviewer_name ?? null] as const] : []);
             },
             staleTime: 30_000,
+            refetchOnMount: 'always' as const,
         })),
     });
+    // A review changes without a new task version, so a reviewer read counts only when it was made
+    // for this view and its latest attempt succeeded.
+    const counted = reviewerQueries.map(query => query.isSuccess && query.isFetchedAfterMount);
 
     // The query array is new on every render; the time of the last load says when its data changed.
-    const reviewerStamp = reviewerQueries.map(query => query.dataUpdatedAt).join(',');
+    const reviewerStamp = reviewerQueries.map((query, index) => `${query.dataUpdatedAt}:${counted[index]}`).join(',');
     const reviewerById = useMemo(() => {
         const map = new Map<number, string | null>();
         submittedIds.forEach(id => { if (known?.has(id)) map.set(id, known.get(id) ?? null); });
-        reviewerQueries.forEach(query => query.data?.forEach(([id, name]) => map.set(id, name)));
+        reviewerQueries.forEach((query, index) => { if (counted[index]) query.data?.forEach(([id, name]) => map.set(id, name)); });
         // The evidence of the row is newer and narrower than either: it counts no stale assignment.
         answered.forEach((name, id) => { if (name === undefined) map.delete(id); else map.set(id, name); });
         return map;

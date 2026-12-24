@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { taskService } from '../../services/taskService';
 import type { Task, TaskDeliveryEvidence, TaskStatus } from '../../types/task';
@@ -13,8 +14,8 @@ export interface UnevidencedRow {
     children?: UnevidencedRow[];
 }
 
-/** The iteration list's row for a submitted task, and whether the list that may hold it is still on its way. */
-export interface ListedDelivery { row: Task | null; pending: boolean }
+/** What a surface knows about one row beyond its own read: the iteration list's row for it, and when the surface opened. */
+export interface ListedDelivery { row: Task | null; openedAt: number }
 
 const flatten = <T extends { children?: T[] }>(rows: readonly T[]): T[] => rows.flatMap(row => [row, ...flatten(row.children ?? [])]);
 
@@ -31,6 +32,7 @@ export const useListedDelivery = (
     rows: readonly UnevidencedRow[],
     { iterationId = null, rowsNameHeld = false }: { iterationId?: number | null; rowsNameHeld?: boolean } = {},
 ) => {
+    const [openedAt] = useState(() => Date.now());
     const iterationOf = (row: UnevidencedRow) => row.iteration_id ?? iterationId;
     const needs = (row: UnevidencedRow) => row.status === 'resolved' && !row.delivery_evidence && iterationOf(row) !== null;
     const ids = [...new Set(flatten(rows).filter(needs).map(row => iterationOf(row)!))].sort((a, b) => a - b);
@@ -40,11 +42,9 @@ export const useListedDelivery = (
     });
     const listed = new Map(lists.flatMap(list => (list.isSuccess && list.isFetchedAfterMount ? flatten(list.data) : [])).map(task => [task.id, task]));
     return (task: UnevidencedRow): ListedDelivery => {
-        if (!needs(task)) return { row: null, pending: false };
-        const list = lists[ids.indexOf(iterationOf(task)!)];
-        const row = listed.get(task.id);
+        const row = needs(task) ? listed.get(task.id) : undefined;
         const same = row && row.status === 'resolved' && row.version === task.version
             && (!rowsNameHeld || Boolean(row.accepted_awaiting_merge) === Boolean(task.accepted_awaiting_merge));
-        return { row: same ? row : null, pending: Boolean(list && !list.isFetchedAfterMount && list.isFetching) };
+        return { row: same ? row : null, openedAt };
     };
 };

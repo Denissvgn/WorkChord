@@ -104,7 +104,8 @@ export const TaskAgentReadinessBadge = ({ readiness, mode = 'compact', delivery 
             <p className="text-left text-content-secondary">
                 {t('surfaces.taskReadiness.explanation')}
             </p>
-            {stage && stage !== 'in_review' && readiness.stage_reason && (
+            {/* The server words the wait for a merge from its held flag, which can outlive the pass. */}
+            {stage && stage !== 'in_review' && (stage !== 'waiting_on_merge' || delivery === undefined || delivery === 'acceptedAwaitingMerge') && readiness.stage_reason && (
                 <p className="text-left text-content-primary">{readiness.stage_reason}</p>
             )}
             {readiness.blockers.length > 0 && (

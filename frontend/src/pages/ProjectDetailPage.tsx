@@ -111,6 +111,8 @@ const ProjectDetailPage = () => {
         queryKey: ['projectTasks', numericProjectId],
         queryFn: () => projectService.getTasks(numericProjectId),
         enabled,
+        // A review changes without a new task version, so an opened view reads again at once.
+        refetchOnMount: 'always',
     });
 
     const { data: projectUpdates = [], isLoading: areUpdatesLoading, error: updatesError, refetch: refetchUpdates } = useQuery({

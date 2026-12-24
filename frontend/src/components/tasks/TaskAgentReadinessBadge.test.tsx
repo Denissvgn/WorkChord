@@ -94,3 +94,21 @@ describe('TaskAgentReadinessBadge', () => {
         expect(screen.getByRole('button', { name: 'Not agent-ready' })).toBeInTheDocument();
     });
 });
+
+describe('readiness details of held work', () => {
+    const REASON = 'Work is accepted and waits only for its delivery merge; start rules apply only to planned tasks.';
+    const waiting: TaskAgentReadiness = { stage: 'waiting_on_merge', stage_reason: REASON, is_ready: false, blockers: [], warnings: [], criteria: [] };
+
+    it.each(['compact', 'panel'] as const)('repeat no acceptance that the label does not name, in the %s badge', async mode => {
+        const user = userEvent.setup();
+        const view = (delivery: 'awaitingReview' | 'implemented' | 'acceptedAwaitingMerge') => (
+            <MemoryRouter><TaskAgentReadinessBadge readiness={waiting} mode={mode} delivery={delivery} /></MemoryRouter>);
+        const { rerender } = render(view('awaitingReview'));
+        if (mode === 'compact') await user.click(screen.getByRole('button', { name: 'Awaiting review' }));
+        expect(screen.queryByText(REASON)).not.toBeInTheDocument();
+        rerender(view('implemented'));
+        expect(screen.queryByText(REASON)).not.toBeInTheDocument();
+        rerender(view('acceptedAwaitingMerge'));
+        expect(screen.getByText(REASON)).toBeInTheDocument();
+    });
+});

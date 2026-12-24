@@ -45,7 +45,10 @@ describe.each(RUNTIMES)('deliveryStateOf $label', ({ claimed_by, assigned, unass
             { submission: { actor_id: 1, run_id: 41, pull_request: 'https://github.com/example/project/pull/39' } }) }, 'implemented'],
         ['a valid assignment on an identified pull request', { status: 'resolved', delivery_evidence: deliveryEvidence('assigned',
             { submission: { actor_id: 1, run_id: 41, pull_request: 'https://github.com/example/project/pull/39', commit_sha: 'a'.repeat(40) } }) }, 'inReview'],
-        ['a current pass named by the row alone', { status: 'resolved', accepted_awaiting_merge: true }, 'acceptedAwaitingMerge'],
+        ['a held flag alone', { status: 'resolved', accepted_awaiting_merge: true }, 'implemented'],
+        ['a held flag over a review state the server calls unknown', { status: 'resolved', accepted_awaiting_merge: true, delivery_evidence: deliveryEvidence('unknown') }, 'implemented'],
+        ['an approval of work that nothing submitted', { status: 'resolved', accepted_awaiting_merge: true, delivery_evidence: deliveryEvidence('approved', { submission: null }) }, 'implemented'],
+        ['a current pass after the merge is verified and before the closure', { status: 'resolved', delivery_evidence: deliveryEvidence('approved', { merge: { state: 'merged' } }) }, 'acceptedAwaitingMerge'],
         ['a pass for a head the pull request moved past', { status: 'resolved', accepted_awaiting_merge: true,
             delivery_evidence: deliveryEvidence('approved', { merge: { state: 'head_changed' } }) }, 'implemented'],
         ['an assignment on a head the pull request moved past', { status: 'resolved',
@@ -107,6 +110,13 @@ describe('work that waits for an agent', () => {
         const stale = task({ delivery_evidence: deliveryEvidence('stale', { review: { assignment_id: 71 } }) });
         expect(waitingStep(stale, true, undefined, verification)).toBe('reviewRouting');
         expect(waitingStep(task({}), true, undefined, verification)).toBe('review');
+    });
+
+    it('claims no missing review for held work whose review evidence is unknown', () => {
+        const receipted = task({ accepted_awaiting_merge: true, delivery_evidence: undefined });
+        expect(waitingStep(receipted, true, undefined, undefined)).toBeNull();
+        expect(waitingStep(task({ accepted_awaiting_merge: true, delivery_evidence: deliveryEvidence('unknown') }), true, undefined, undefined)).toBeNull();
+        expect(waitingStep(task({ accepted_awaiting_merge: true, delivery_evidence: deliveryEvidence('unassigned') }), true, undefined, undefined)).toBe('reviewRouting');
     });
 
     it('stops waiting for an agent once a current pass is recorded', () => {

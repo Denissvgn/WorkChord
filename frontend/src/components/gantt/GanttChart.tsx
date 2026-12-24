@@ -568,9 +568,8 @@ export const GanttChart = ({
     };
 
     const listed = useListedDelivery(tasks, { iterationId, rowsNameHeld: true });
-    // Held work keeps its mark unless the list's review evidence says the pass no longer stands.
-    const awaitsMerge = (task: GanttTask) => Boolean(task.accepted_awaiting_merge)
-        && deliveryStateOf({ ...task, delivery_evidence: listed(task).row?.delivery_evidence }) === 'acceptedAwaitingMerge';
+    // A Gantt row carries no review evidence, so only the list's can mark it.
+    const awaitsMerge = (task: GanttTask) => deliveryStateOf({ ...task, delivery_evidence: listed(task).row?.delivery_evidence }) === 'acceptedAwaitingMerge';
     const changedPrerequisites = (task: GanttTask) => task.prerequisite_acceptance_flags ?? [];
     const taskTimingFlags = (task: GanttTask) => [
         task.is_overdue ? t('gantt.flagOverdue') : null,

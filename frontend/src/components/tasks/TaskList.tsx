@@ -153,6 +153,8 @@ export const TaskList = ({
     const { data: tasks, isLoading, error: tasksError, refetch: refetchTasks, isRefetchError, isFetching } = useQuery({
         queryKey: ['tasks', iterationId],
         queryFn: () => taskService.getByIteration(iterationId),
+        // A review changes without a new task version, so an opened view reads again at once.
+        refetchOnMount: 'always',
     });
 
     const iterationRevision = tasks?.[0]?.iteration_revision;

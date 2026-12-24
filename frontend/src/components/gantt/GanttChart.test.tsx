@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n, { ensureLanguageResources } from '../../i18n/i18n';
 import { renderWithProviders } from '../../test/renderWithProviders';
@@ -6,6 +6,7 @@ import type { GanttTask, SchedulePreviewResponse, ScheduleResult } from '../../t
 import { formatDate } from '../../utils/formatDate';
 import { GanttChart } from './GanttChart';
 import { memberIdentity } from '../../test/identityFixtures';
+import { deliveryEvidence } from '../../test/fixtures/deliveryEvidence';
 
 const ganttServiceMock = vi.hoisted(() => ({
     previewSchedule: vi.fn(),
@@ -28,6 +29,9 @@ vi.mock('@tanstack/react-virtual', () => ({
 }));
 
 vi.mock('./TaskEditDrawer', () => ({ TaskEditDrawer: () => null }));
+// The iteration list is where a Gantt row gets its review evidence.
+const taskServiceMock = vi.hoisted(() => ({ getByIteration: vi.fn().mockResolvedValue([]), getById: vi.fn(), getDetail: vi.fn() }));
+vi.mock('../../services/taskService', () => ({ taskService: taskServiceMock }));
 const teamServiceMock = vi.hoisted(() => ({ getByIteration: vi.fn().mockResolvedValue([{ id: 7, name: 'Sam' }]) }));
 vi.mock('../../services/teamService', () => ({ teamService: teamServiceMock }));
 
@@ -488,9 +492,12 @@ describe('Gantt acceptance awaiting merge', () => {
         prerequisite_acceptance_flags: [{ task_id: 401, title: 'Shared parser', reason: 'acceptance_withdrawn', approval_id: 9 }],
     };
 
-    it('marks a prerequisite accepted and awaiting merge and flags work whose prerequisite acceptance changed', () => {
+    beforeEach(() => { taskServiceMock.getByIteration.mockResolvedValue([{ ...accepted, delivery_evidence: deliveryEvidence('approved') }]); });
+    const mark = () => document.querySelector('[data-gantt-accepted-awaiting-merge="401"]');
+
+    it('marks a prerequisite accepted and awaiting merge and flags work whose prerequisite acceptance changed', async () => {
         renderChart(false, [accepted, dependant]);
-        expect(document.querySelector('[data-gantt-accepted-awaiting-merge="401"]')).toHaveTextContent('Accepted, awaiting merge');
+        await waitFor(() => expect(mark()).toHaveTextContent('Accepted, awaiting merge'));
         const flag = document.querySelector('[data-gantt-prerequisite-acceptance-changed="402"]');
         expect(flag).toHaveTextContent('Prerequisite acceptance changed');
         expect(flag).toHaveAttribute('title', 'Started on a prerequisite whose acceptance changed: #401 Shared parser.');
@@ -503,7 +510,7 @@ describe('Gantt acceptance awaiting merge', () => {
         await i18n.changeLanguage('ru');
         try {
             renderChart(false, [accepted, dependant]);
-            expect(document.querySelector('[data-gantt-accepted-awaiting-merge="401"]')).toHaveTextContent('Принято, ждёт слияния');
+            await waitFor(() => expect(mark()).toHaveTextContent('Принято, ждёт слияния'));
             expect(document.querySelector('[data-gantt-prerequisite-acceptance-changed="402"]')).toHaveTextContent('Приёмка предпосылки изменилась');
         } finally {
             await i18n.changeLanguage('en');

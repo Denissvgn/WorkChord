@@ -299,7 +299,8 @@ describe('review by a person', () => {
         const receipt = { id: 9, task_id: 42, approver_kind: 'operator' as const, override_reason: 'Holding for the release merge',
             state: 'pending' as const, stale_reasons: [], close_ready: false, reviewed_task_version: 3, brief_revision: 1,
             artifact_revision: 0, pr_url: 'https://github.com/example/project/pull/39', hold_reason: 'open', created_at: '2026-12-08T10:00:00Z' };
-        const { unmount } = renderPanel2({ ...resolved, accepted_awaiting_merge: true, merge_approval: receipt });
+        const { unmount } = renderPanel2({ ...resolved, accepted_awaiting_merge: true, merge_approval: receipt,
+            delivery_evidence: deliveryEvidence('approved') });
         expect(screen.getByText(i18n.t('domain.heldAcceptance'))).toBeInTheDocument();
         expect(screen.getByText(i18n.t('domain.heldBy_operator', { reason: 'Holding for the release merge' }))).toBeInTheDocument();
         expect(screen.getByText(i18n.t('domain.heldClosesOnMerge', { pr: 'https://github.com/example/project/pull/39' }))).toBeInTheDocument();

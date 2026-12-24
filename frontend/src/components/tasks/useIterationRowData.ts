@@ -44,16 +44,12 @@ export const useIterationRowData = (iterationIds: (number | null | undefined)[],
     }, [teamStamp, ids]);
     const failed = [...taskQueries, ...teamQueries].find(query => query.isError);
 
-    // Iterations whose tasks are still on their way; a failed read is not pending.
-    const pendingKey = ids.filter((_, index) => taskQueries[index]?.isFetching && !taskQueries[index].isFetchedAfterMount).join(',');
-    const pendingIterations = useMemo(() => new Set(pendingKey.split(',').filter(Boolean).map(Number)), [pendingKey]);
     // Iterations whose tasks were read for this view and whose latest read succeeded.
     const currentKey = ids.filter((_, index) => taskQueries[index]?.isSuccess && taskQueries[index].isFetchedAfterMount).join(',');
     const currentIterations = useMemo(() => new Set(currentKey.split(',').filter(Boolean).map(Number)), [currentKey]);
 
     return {
         currentIterations,
-        pendingIterations,
         tasksById,
         optionsByIteration,
         error: failed?.error ?? null,
