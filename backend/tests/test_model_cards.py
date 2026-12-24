@@ -17,7 +17,7 @@ from app.commands import command_transaction
 from app.config import get_settings
 from app.database import get_db
 from app.main import app as main_app
-from app.models.agent import AgentActor, AgentModelCatalogEntry, TaskEvent
+from app.models.agent import AgentActor, AgentIdempotencyRecord, AgentModelCatalogEntry, TaskEvent
 from app.models.identity import CommandAudit, Principal, WorkspaceAuthorityState
 from app.models.model_card import ModelCard, ModelCardCatalogLink
 from app.services.agent_service import hash_api_key
@@ -300,13 +300,40 @@ async def test_a_catalog_author_writes_cards_through_the_authority_layer(
     assert [(link.card_id, link.active) for link in links] == [(cards[0].id, False)]
     author = await db_session.scalar(select(AgentActor).where(AgentActor.name == "cards-author"))
     principal = await db_session.scalar(select(Principal).where(Principal.agent_actor_id == author.id))
-    actions = (
-        await db_session.execute(select(CommandAudit.action).where(CommandAudit.principal_id == principal.id))
+    audits = (
+        await db_session.execute(select(CommandAudit).where(CommandAudit.principal_id == principal.id))
     ).scalars().all()
-    tables = [action.split(":")[0] for action in actions]
-    assert {"model_cards", "model_card_catalog_links", "task_events"} <= set(tables)
-    # Two links added, one removed by the relink.
-    assert tables.count("model_card_catalog_links") >= 3
+    rows: dict[str, list[tuple[str, int]]] = {}
+    for audit in audits:
+        rows.setdefault(audit.correlation_id, []).append((audit.action.split(":")[0], audit.details["entity_id"]))
+    events = {
+        event.correlation_id: event.id
+        for event in (await db_session.execute(select(TaskEvent))).scalars().all()
+    }
+    receipts = {
+        record.idempotency_key: record.id
+        for record in (await db_session.execute(select(AgentIdempotencyRecord))).scalars().all()
+    }
+    large, small = cards
+    # The relink removed the first link and added the one that stayed; retiring wrote that one.
+    first_link = next(entity for table, entity in rows["correlation-author-create"] if table == "model_card_catalog_links")
+    second_link = links[0].id
+    assert first_link != second_link
+
+    def command(key: str, card: ModelCard, *written: int, receipt: bool = True) -> list[tuple[str, int]]:
+        expected = [("model_cards", card.id), ("task_events", events[f"correlation-{key}"])]
+        expected += [("model_card_catalog_links", link) for link in written]
+        if receipt:
+            expected.append(("agent_idempotency_records", receipts[key]))
+        return sorted(expected)
+
+    assert {correlation: sorted(written) for correlation, written in rows.items()} == {
+        "correlation-author-create": command("author-create", large, first_link),
+        "correlation-author-relink": command("author-relink", large, first_link, second_link),
+        "correlation-author-import": command("author-import", small, receipt=False),
+        "correlation-author-retire": command("author-retire", large, second_link),
+    }
+    assert {audit.reason for audit in audits} == {"Keep the model reference current."}
 
 
 @both_databases
@@ -844,6 +871,28 @@ async def test_undated_benchmarks_price_ends_and_domain_titles_save_and_read_bac
         row = (await db_session.execute(select(ModelCard).where(ModelCard.key == "example-large"))).scalar_one()
         await db_session.refresh(row)
         assert str(row.price_effective_until) == "2026-12-01"
+    finally:
+        main_app.dependency_overrides.pop(get_db, None)
+        await client.aclose()
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_importing_an_unchanged_card_writes_nothing_to_it(db_session: AsyncSession) -> None:
+    await _setup(db_session)
+    client = await _client(main_app, db_session)
+
+    async def stored() -> list[tuple[Any, ...]]:
+        return [tuple(row) for row in await db_session.execute(select(ModelCard.__table__))]
+
+    try:
+        assert (await _create(client, _card(), "create-large")).status_code == 201
+        before = await stored()
+        repeated = await client.post(
+            f"{CARDS}/import", headers=_headers(ADMIN_KEY, "import-same"), json={"cards": [_card()]}
+        )
+        assert repeated.json()["unchanged"] == ["example-large"]
+        assert await stored() == before
     finally:
         main_app.dependency_overrides.pop(get_db, None)
         await client.aclose()

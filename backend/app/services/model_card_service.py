@@ -17,8 +17,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.authority import CATALOG_WRITE_SCOPE
-from app.commands import commit_or_flush
+from app.authority import CATALOG_WRITE_SCOPE, attributed_command
+from app.commands import command_transaction
 from app.models.agent import AgentActor, AgentModelCatalogEntry, TaskEvent
 from app.models.model_card import ModelCard, ModelCardCatalogLink
 from app.query_limits import CollectionLimitExceededError, MAX_BOUNDED_LIST_ITEMS
@@ -179,10 +179,11 @@ class ModelCardService:
         if for_update:
             if self.db.get_bind().dialect.name == "sqlite":
                 # SQLite has no row locks; a no-op write makes a concurrent writer wait.
+                # The timestamp is named so that taking the lock does not move it.
                 await self.db.execute(
                     update(ModelCard)
                     .where(ModelCard.key == name)
-                    .values(id=ModelCard.id)
+                    .values(id=ModelCard.id, updated_at=ModelCard.updated_at)
                     .execution_options(synchronize_session=False)
                 )
             else:
@@ -578,6 +579,23 @@ class ModelCardService:
         """
 
         self._require_write(actor)
+        # A dry run writes nothing, so it needs no transaction of its own.
+        if request.dry_run:
+            return await self._import_cards(actor, request, command)
+        async with command_transaction(self.db):
+            async with attributed_command(
+                self.db, reason=command.rationale, correlation_id=command.correlation_id,
+            ):
+                report = await self._import_cards(actor, request, command)
+                await self.db.flush()
+        return report
+
+    async def _import_cards(
+        self,
+        actor: AgentActor,
+        request: ModelCardImportRequest,
+        command: AgentPlanningCommandContext,
+    ) -> ModelCardImportReport:
         dry = request.dry_run
         report = ModelCardImportReport(dry_run=dry)
         seen: set[str] = set()
@@ -695,9 +713,6 @@ class ModelCardService:
                 )
                 await self.db.flush()
                 report.audit_event_ids = [event.id]
-                await commit_or_flush(self.db)
-            elif not dry:
-                await commit_or_flush(self.db)
         except Exception:
             await self.db.rollback()
             raise
