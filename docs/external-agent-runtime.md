@@ -206,16 +206,37 @@ changed. This applies to first attempts and rework, over REST and MCP:
   is needed. The receipt returns the new version, which you use next. My Work
   also shows the current version and stays at `resume`.
 - After a renewal, use the version from the new receipt. An earlier one is refused.
-- Submit the current head commit of the pull request as `commit_url`. If an
-  update was recorded since you began, a submission with another commit, or
-  without a clear head commit, is refused with HTTP 409 `submission_head_stale`.
-  The refusal lists each pull request with its `recorded_head_sha`. If you pushed
-  after that update and no webhook records the push, ask the PM to run the task's
-  GitHub catch-up (`agent_run_github_catch_up`), then submit again.
+- If an update was recorded since you began, the submission must deliver the
+  current head. Name the pull request in `pr_url` and its head as `commit_url`.
+  `commit_urls` may list your other commits. The server then decides:
+
+  | `pr_url` names | Accepted commit |
+  | --- | --- |
+  | A linked pull request, open, merged or closed | Only its recorded head |
+  | A pull request that is not linked | One full commit, but only when every updated linked pull request is merged or closed. The review checks the commit. |
+  | No pull request | Only the recorded head of an updated linked pull request |
+
+  Without `pr_url`, a single pull request in `artifact_links` counts as the named
+  one. Any other linked and open pull request in `artifact_links` must have the
+  same recorded head. A submission without a full commit, or with several and no
+  `commit_url`, is refused.
+- A refusal is HTTP 409 `submission_head_stale`. It lists the linked pull requests
+  with their `recorded_head_sha`, and the next step. If that head is missing or
+  older than your last push, the pull request has to be read from GitHub first.
+  With a GitHub webhook this happens by itself. Without one, the PM or a person
+  with edit rights runs the task's GitHub catch-up (`agent_run_github_catch_up`);
+  a worker cannot start it. Then submit again in the same attempt. No requeue is
+  needed.
+- The server compares with the head it has recorded. It cannot see a push that
+  nobody has recorded yet, so always submit your last push. Without an update
+  since you began, the submission is not compared with a recorded head at all.
+  The review compares the submitted commit again.
 - Any other change still stops the attempt: a changed brief, title or priority,
-  a link that was created, edited or deleted, a refresh that could not read the
-  pull request, or a version without a recorded cause. A planning-only edit
-  combined with a pull request update also stops it. Ask the PM to recover it.
+  a link that was created, edited or deleted, or a version without a recorded
+  cause. So does a refresh in which any pull request could not be read, even if
+  it read the others. A read that is only older than the stored state changes
+  nothing. A planning-only edit combined with a pull request update also stops
+  the attempt. Ask the PM to recover it.
 - One attempt can hold up to 500 updates between two receipts. Renewing starts a
   new count.
 

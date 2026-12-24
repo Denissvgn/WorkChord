@@ -139,6 +139,13 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
         "refresh_review_assignment", AUTHORITY_VERIFIER,
         "Refresh the review assignment so it names the task's current candidate, then review that exact candidate.",
         _REVIEW_QUEUE_COMMANDS),
+    "submission_head_stale": _step(
+        "submit_current_head", AUTHORITY_EXECUTOR,
+        "Submit again with the pull request in pr_url and its current head as commit_url. The refusal lists the recorded heads."
+        " If the recorded head is missing or older than the last push, the pull request has to be read from GitHub first. A"
+        " webhook does that by itself. Without one, the PM or a person with edit rights runs the task's GitHub catch-up. The"
+        " same attempt then goes on, without a requeue.",
+        {"rest": "POST /api/agent/me/work/submit", "mcp": "agent_submit_my_work"}),
     "verification_criterion_stale": _step(
         "refresh_review_criteria", AUTHORITY_VERIFIER,
         "Read the submitted brief for your current review assignment and submit the verdict again with each finding's"

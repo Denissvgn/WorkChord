@@ -26,8 +26,10 @@ from app.services import live_attempt
 from app.services.delivery_evidence import delivery_evidence
 from app.services.external_link_service import ExternalLinkService
 from app.services.github_status_service import FetchedPullRequest, GitHubStatusService
+from app.services.review_provenance import _submission_candidate
 from app.services.task_brief_service import TaskBriefService
 from app.services.task_service import TaskService
+from app.utils.github_links import parse_github_url
 from app.utils.time import utc_now
 from tests import test_team_pm_dispatch
 from tests.test_github_reconciliation import FakeGitHub, _deliver_webhook, _delivery_payload
@@ -132,6 +134,26 @@ class Attempt:
             return await session.scalar(select(ExternalLink.id).where(
                 ExternalLink.entity_id == self.task_id, ExternalLink.url == PULL))
 
+    async def pull_links(self):
+        async with self.factory() as session:
+            return (await session.scalars(select(ExternalLink.id).where(
+                ExternalLink.entity_id == self.task_id, ExternalLink.url.like("%/pull/%")).order_by(ExternalLink.id))).all()
+
+    async def last_change(self, replace=None):
+        async with self.factory() as session:
+            event = await session.scalar(select(TaskEvent).where(
+                TaskEvent.task_id == self.task_id, TaskEvent.event_type == "task_context_changed"
+            ).order_by(TaskEvent.id.desc()).limit(1))
+            if replace is not None:
+                event.payload = json.dumps(replace)
+                await session.commit()
+            return json.loads(event.payload)
+
+    async def catch_up(self, key):
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost:8001") as client:
+            return await client.post(f"/api/tasks/{self.task_id}/github-reconciliation/catch-up",
+                                     headers={"X-Agent-API-Key": key})
+
     async def state(self):
         async with self.factory() as session:
             task = await session.get(Task, self.task_id)
@@ -153,7 +175,7 @@ class Attempt:
 
 @asynccontextmanager
 async def started(db, factory, task_factory, team_member_factory, monkeypatch, transport="rest", *, rework=True,
-                  linked=None, brief=None):
+                  linked=None, brief=None, recorded=None):
     monkeypatch.setenv("WORKCHORD_AUTH_MODE", "managed")
     monkeypatch.setenv("MODEL_AWARE_ROUTING_MODE", "shadow")
     get_settings.cache_clear()
@@ -162,6 +184,9 @@ async def started(db, factory, task_factory, team_member_factory, monkeypatch, t
         attempt = Attempt(scope, call, factory)
         if linked:
             await attempt.link(linked)
+        if recorded:
+            # Known before the attempt begins, and not updated during it.
+            await attempt.deliver(attempt.pull(recorded, number=linked))
         if brief:
             async with attempt.server() as session:
                 task = await TaskService(session).get_by_id(attempt.task_id)
@@ -447,10 +472,74 @@ async def test_submission_names_the_current_head(attempt, transport, renewed):
 
 
 @databases
-async def test_submission_without_a_recorded_update_is_unchanged(attempt):
-    async with attempt() as work:
-        # The link still stores no head for this push. The review compares it.
-        assert (await work.submit(NEW))["task"]["status"] == "resolved"
+@pytest.mark.parametrize("values", [
+    {}, {"pr_url": f"{REPO}/pull/9999"}, {"pr_url": None}, {"commit_url": None},
+    {"commit_url": None, "commit_urls": [f"{REPO}/commit/{OLD}", f"{REPO}/commit/{NEW}"]},
+], ids=["old_head", "unlinked", "no_pull_request", "no_commit", "several_commits"])
+async def test_submission_without_an_update_since_begin_is_unchanged(attempt, values):
+    async with attempt(linked=39, recorded=NEW) as work:
+        # The head was recorded before this attempt began. The review compares it.
+        assert (await work.submit(OLD, **values))["task"]["status"] == "resolved"
+
+
+FORK = "https://github.com/example/fork"
+
+
+@pytest.mark.parametrize("values", [
+    {"commit_url": f"{REPO}/commit/{NEW}"},
+    {"commit_url": f"{REPO}/commit/{NEW}", "commit_urls": [f"{REPO}/commit/{OLD}", f"{REPO}/commit/{NEW}"]},
+    {"commit_url": f"{REPO}/commit/{NEW}", "artifact_links": [f"{REPO}/commit/{OLD}"]},
+    {"commit_urls": [f"{REPO}/commit/{NEW}"]},
+    {"artifact_links": [f"{REPO}/commit/{NEW}"]},
+    {"commit_urls": [f"{REPO}/commit/{NEW}"], "artifact_links": [f"{REPO}/commit/{NEW}"]},
+    {"commit_urls": [f"{REPO}/commit/{OLD}", f"{REPO}/commit/{NEW}"]},
+    {"commit_urls": [f"{REPO}/commit/{NEW}"], "artifact_links": [f"{REPO}/commit/{OLD}"]},
+    {"artifact_links": [f"{REPO}/commit/{NEW}", f"{FORK}/commit/{NEW}"]},
+    {"commit_url": f"{REPO}/tree/main", "commit_urls": [f"{REPO}/commit/{NEW}"]},
+    {"commit_url": f"{REPO}/commit/abc1234", "commit_urls": [f"{REPO}/commit/{NEW}"]},
+    {"commit_url": f"{PULL}/commits/{NEW}"},
+    {},
+])
+async def test_the_head_commit_is_read_as_for_the_review_candidate(values):
+    data = SimpleNamespace(**{"commit_url": None, "commit_urls": [], "artifact_links": [], **values})
+    candidate = await _submission_candidate(None, SimpleNamespace(
+        id=1, version=2, brief_revision=1, artifact_revision=1, execution_planning_window=None, accepted_version=None,
+    ), {"pr_url": PULL, "commit_url": data.commit_url, "artifact_links": data.artifact_links,
+        "execution_provenance": {"submitted_commit_urls": data.commit_urls}}, {}, receipt_only=True)
+    assert live_attempt.submitted_commit(data) == (parse_github_url(candidate["commit_url"]).sha if candidate else None)
+
+
+# Each task column that the scope comparison leaves out, with the reason. A new column needs a decision here
+# or an entry in _SCOPE_FIELDS: a refresh can change it under the same version as the observation it records.
+NOT_COMPARED = {
+    **dict.fromkeys(("id", "version", "updated_at", "sort_order"), "identity, revision or display order"),
+    **dict.fromkeys(("claim_id", "claim_generation", "claimed_by", "claim_expires_at"), "checked by the claim fence"),
+    "blocked_reason": "the worker's own blocker sets it without a new version",
+    "assignee_id": "compared as the receipt's assignee",
+    **dict.fromkeys(("started_at", "resolved_at", "accepted_at", "accepted_version", "actual_start_date", "actual_end_date",
+                     "executed_by_principal_id", "accepted_by_principal_id"), "follows the status, which is compared"),
+    **dict.fromkeys(("canceled_reason", "canceled_by_principal_id"), "follows canceled_at, which is compared"),
+    **dict.fromkeys(("baseline_start_date", "baseline_end_date", "baseline_revision", "baseline_provenance"),
+                    "a recorded comparison plan, not an input for the worker"),
+    **dict.fromkeys(("effort_days", "nominal_day_hours", "calculated_effort_days", "legacy_estimate", "estimate_provenance"),
+                    "derived from or describes effort_hours, which is compared"),
+    **dict.fromkeys(("legacy_description", "brief_provenance", "brief_migration_notes"),
+                    "history of the description and brief, which are compared"),
+    **dict.fromkeys(("domain_backfill_version", "domain_migration_notes"), "database migration bookkeeping"),
+    "ownership_provenance": "describes owner_profile_id, which is compared",
+    "is_summary": "a task with a running attempt has no subtasks",
+    "execution_planning_window": "a planning fence with its own check",
+    **dict.fromkeys(("planned_actor_id", "planned_binding_id", "planned_binding_revision", "planned_team_revision"),
+                    "plans the next assignment, not the begun one"),
+}
+
+
+def test_every_task_column_is_compared_or_left_out_for_a_reason():
+    columns = {column.name for column in Task.__table__.columns}
+    compared = set(live_attempt._SCOPE_FIELDS)
+    assert compared <= columns
+    assert not compared & NOT_COMPARED.keys()
+    assert columns - compared == NOT_COMPARED.keys(), "Decide whether a pull request update may leave the column unchecked"
 
 
 @databases
@@ -560,26 +649,164 @@ async def test_a_status_rule_that_an_update_triggers_ends_the_attempt(attempt):
 
 
 @databases
-@pytest.mark.parametrize("together", [False, True], ids=["one_updated", "both_in_one_read"])
-async def test_two_linked_pull_requests(attempt, together):
+async def test_two_pull_requests_updated_in_one_read(attempt):
     async with attempt(linked=40) as work:
-        other = await work.deliver(work.pull(OTHER, number=40))
-        assert other.matched and other.ignored_reason is None
-        if not together:
-            # Only the other pull request was updated, so only its head is known to be current.
-            await work.submit(NEW, key="unnamed", pr_url=None, error="submission_head_stale")
-            assert (await work.submit(NEW))["task"]["status"] == "resolved"
-            return
-        async with work.factory() as session:
-            links = (await session.scalars(select(ExternalLink.id).where(
-                ExternalLink.entity_id == work.task_id, ExternalLink.url.like("%/pull/%")))).all()
-        assert len(links) == 2
         before, fake = (await work.state()).version, FakeGitHub()
         fake.pulls = {39: work.pull(NEW), 40: work.pull(OTHER, number=40)}
-        await work.refresh(*links, fake=fake)
+        await work.refresh(*await work.pull_links(), fake=fake)
         assert (await work.state()).version == before + 1
         await work.submit(OTHER, key="swapped", error="submission_head_stale")
         assert (await work.submit(NEW))["task"]["status"] == "resolved"
+
+
+OPEN, MERGED, CLOSED = "open", "merged", "closed"
+UPDATED_STATES = {OPEN: {}, MERGED: {"state": "closed", "merged_at": "2026-07-01T10:30:00Z"}, CLOSED: {"state": "closed"}}
+NEW_PULL, OTHER_PULL = f"{REPO}/pull/9999", f"{REPO}/pull/40"
+# What a submission names, and its current head. The updated pull request is 39 with head NEW. Number 40 is
+# linked, still open and has the recorded head OTHER from before the attempt. Number 9999 is not linked.
+NAMED = {
+    "updated": ({"pr_url": PULL}, NEW),
+    "linked_not_updated": ({"pr_url": OTHER_PULL}, OTHER),
+    "unlinked": ({"pr_url": NEW_PULL}, NEWER),
+    "unlinked_artifact": ({"pr_url": None, "artifact_links": [NEW_PULL]}, NEWER),
+    "none": ({"pr_url": None}, NEW),
+    "updated_and_linked": ({"pr_url": PULL, "artifact_links": [OTHER_PULL]}, NEW),
+    "updated_and_unlinked": ({"pr_url": PULL, "artifact_links": [NEW_PULL]}, NEW),
+    "unlinked_and_updated": ({"pr_url": NEW_PULL, "artifact_links": [PULL]}, NEW),
+    "only_artifacts": ({"pr_url": None, "artifact_links": [PULL, NEW_PULL]}, NEW),
+}
+COMMITS = {
+    "current": lambda head: {"commit_url": f"{REPO}/commit/{head}", "commit_urls": [f"{REPO}/commit/{OLD}", f"{REPO}/commit/{head}"]},
+    "old": lambda head: {"commit_url": f"{REPO}/commit/{OLD}"},
+    "none": lambda head: {"commit_url": None},
+    "several": lambda head: {"commit_url": None, "commit_urls": [f"{REPO}/commit/{OLD}", f"{REPO}/commit/{head}"]},
+}
+
+
+def accepted_commits(named, state):
+    """The decided table. Everything it does not list is refused."""
+    if named in {"updated", "linked_not_updated", "none", "updated_and_unlinked", "only_artifacts"}:
+        return ["current"]
+    if named in {"unlinked", "unlinked_artifact", "unlinked_and_updated"} and state != OPEN:
+        # A new pull request has no recorded head, so its review compares the commit.
+        return ["current", "old"]
+    return []
+
+
+TABLE = [(named, state, commit) for named in NAMED for state in UPDATED_STATES
+         for commit in accepted_commits(named, state) or [None]]
+
+
+@databases
+@transports
+@pytest.mark.parametrize(("named", "state", "accepted"), TABLE)
+async def test_what_a_submission_may_name_after_an_update(attempt, transport, named, state, accepted):
+    async with attempt(transport, linked=40, recorded=OTHER) as work:
+        await work.update(NEW, "synchronize" if state == OPEN else "closed", **UPDATED_STATES[state])
+        names, head = NAMED[named]
+        before = vars(await work.state())
+        for commit in COMMITS.keys() - accepted_commits(named, state):
+            await work.submit(None, key=f"refused-{commit}", error="submission_head_stale", **names, **COMMITS[commit](head))
+        assert vars(await work.state()) == before
+        if accepted:
+            done = await work.submit(None, **names, **COMMITS[accepted](head))
+            assert done["task"]["status"] == "resolved"
+
+
+@databases
+async def test_a_head_of_another_linked_pull_request_is_refused(attempt):
+    async with attempt(linked=40, recorded=OTHER) as work:
+        await work.update(NEW)
+        await work.submit(NEW, key="named-40", pr_url=OTHER_PULL, error="submission_head_stale")
+        await work.submit(OTHER, key="named-39", error="submission_head_stale")
+        await work.submit(OTHER, key="unnamed", pr_url=None, error="submission_head_stale")
+
+
+@databases
+async def test_a_closed_pull_request_may_be_mentioned(attempt):
+    async with attempt(linked=40) as work:
+        await work.deliver(work.pull(OTHER, number=40, state="closed"), "closed")
+        await work.update(NEW)
+        assert (await work.submit(NEW, artifact_links=[OTHER_PULL]))["task"]["status"] == "resolved"
+
+
+@databases
+async def test_a_reopened_or_draft_pull_request_is_open(attempt):
+    async with attempt() as work:
+        await work.update(NEW, "closed", state="closed")
+        await work.update(NEW, "reopened", draft=True)
+        await work.submit(NEWER, key="open", pr_url=NEW_PULL, error="submission_head_stale")
+        await work.update(NEW, "closed", state="closed", draft=True)
+        assert (await work.submit(NEWER, pr_url=NEW_PULL))["task"]["status"] == "resolved"
+
+
+@databases
+@transports
+@pytest.mark.parametrize("read", ["webhook", "catch_up"])
+async def test_a_missing_head_is_read_and_the_same_attempt_goes_on(attempt, transport, read, monkeypatch):
+    async with attempt(transport, linked=40) as work:
+        await work.deliver(work.pull(OTHER, number=40))
+        # Nothing was recorded for the named pull request yet. The refusal names the next step.
+        await work.submit(NEW, key="unread", error="submission_head_stale")
+        await work.submit(NEW, key="unread-step", error="submit_current_head")
+        if read == "webhook":
+            await work.update(NEW)
+        else:
+            fake = FakeGitHub()
+            fake.pulls = {39: work.pull(NEW), 40: work.pull(OTHER, number=40)}
+            monkeypatch.setattr(GitHubStatusService, "from_runtime", classmethod(_with(fake)))
+            before = (await work.state()).version
+            refused = await work.catch_up(work.scope.wk)
+            assert refused.status_code == 403 and (await work.state()).version == before
+            read_by_pm = await work.catch_up(work.scope.pk)
+            assert read_by_pm.status_code == 200, read_by_pm.text
+            assert (await work.state()).version == before + 1
+        done = await work.submit(NEW)
+        assert done["task"]["status"] == "resolved" and done["run"]["id"] == work.receipt["run"]["id"]
+        assert len((await work.state()).runs) == 2
+
+
+def _with(fake):
+    async def from_runtime(cls, db):
+        return cls(db, transport=fake.transport())
+    return from_runtime
+
+
+@databases
+@pytest.mark.parametrize("reverse", [False, True], ids=["first_read_first", "last_read_first"])
+@pytest.mark.parametrize("failing", [39, 40])
+async def test_one_failed_read_in_a_refresh_stops_the_attempt(attempt, failing, reverse):
+    async with attempt(linked=40) as work:
+        fake = FakeGitHub()
+        fake.pulls = {39: work.pull(NEW), 40: work.pull(OTHER, number=40)}
+        fake.pulls[failing] = {**fake.pulls[failing], "base": {"ref": "main", "repo": {"full_name": "example/renamed"}}}
+        links = await work.pull_links()
+        await work.refresh(*(reversed(links) if reverse else links), fake=fake)
+        assert sorted(read["result"] for read in (await work.last_change())["details"]["reads"]) == ["applied", "failed"]
+        await work.refused()
+
+
+@databases
+@pytest.mark.parametrize("result", ["stale", "unrecorded", "failed_too"])
+async def test_a_stale_read_in_a_refresh_changes_nothing(attempt, result):
+    async with attempt(linked=40, recorded=OTHER) as work:
+        old = {**work.pull(OLD, number=40), "updated_at": "2026-06-01T10:00:00Z"}
+        fake = FakeGitHub()
+        fake.pulls = {39: work.pull(NEW), 40: old}
+        if result == "failed_too":
+            fake.pulls[39] = {**fake.pulls[39], "base": {"ref": "main", "repo": {"full_name": "example/renamed"}}}
+        await work.refresh(*await work.pull_links(), fake=fake)
+        change = await work.last_change()
+        results = {read["external_link_id"]: read["result"] for read in change["details"]["reads"]}
+        assert sorted(results.values()) == sorted(["stale", "failed" if result == "failed_too" else "applied"])
+        if result == "unrecorded":
+            # A server that did not record results left it open whether the other read failed.
+            change["details"].pop("reads")
+            await work.last_change(replace=change)
+        if result == "stale":
+            assert (await work.submit(NEW))["task"]["status"] == "resolved"
+        else:
+            await work.refused()
 
 
 @databases

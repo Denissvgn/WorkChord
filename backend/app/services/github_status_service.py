@@ -508,6 +508,12 @@ class GitHubStatusService:
                     "external_link_id": link.id, "read_at": item.refreshed_at,
                     "checks_sha": None if item.checks.get("checks_error") else item.checks.get("checks_sha"),
                 } for link, item in applied]
+                # A read older than the stored observation is stale and changes nothing. A failed read is not.
+                stored = {link.id for link, _ in applied}
+                details["reads"] = [{
+                    "external_link_id": link.id,
+                    "result": "failed" if item.error is not None else "applied" if link.id in stored else "stale",
+                } for link, item in locked]
                 await reserve_task_context_revision(
                     self.db, task_id, context_kind="external_link", action="github_status_refresh", details=details,
                     preserve_acceptance=(lambda task: observations_keep_acceptance(self.db, task, observations))

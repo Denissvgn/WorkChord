@@ -41,7 +41,8 @@ _SCOPE_FIELDS = (
 
 class _ContextChange(NamedTuple):
     version: int
-    # Every link the event names, and those that store what it read. Both are empty for any other change.
+    # Every link the event names, and those that store what it read. Both are empty for any other
+    # change, and for a refresh in which a read failed.
     links: frozenset[int]
     applied: frozenset[int]
 
@@ -67,8 +68,12 @@ def _context_change(payload: str) -> Optional[_ContextChange]:
         entries = details.get("applied")
         applied = _link_ids([entry.get("external_link_id") if isinstance(entry, dict) else None for entry in entries]
                             if isinstance(entries, list) else None)
-        if not applied or not applied <= links:
-            # A read that stored nothing, such as a failed one, observed no pull request.
+        # A read older than the stored state changed nothing. A failed read, or one without a recorded
+        # result, leaves the pull request unknown, also when the same refresh read another one.
+        reads = details.get("reads")
+        stale = _link_ids([read.get("external_link_id") for read in reads if isinstance(read, dict)
+                           and read.get("result") == "stale"] if isinstance(reads, list) else None)
+        if not applied or applied | stale != links:
             links = applied = frozenset()
     return _ContextChange(change["version"], links, applied)
 
@@ -163,34 +168,72 @@ async def live_task_versions(db, task, assignment) -> range:
     raise AgentConflictError("Assignment scope changed during execution; recovery and redispatch are required")
 
 
-def _submitted_commit(data) -> Optional[str]:
-    """The one commit a submission delivers, read the same way as for its review candidate."""
-    for urls in ([data.commit_url], {*data.commit_urls, *data.artifact_links}):
-        found = set()
-        for url in urls:
-            try:
-                parsed = parse_github_url(url) if url else None
-            except GitHubLinkError:
-                continue
-            if parsed is not None and parsed.github_type == "commit":
-                found.add(parsed.sha.casefold())
-        if found:
-            return found.pop() if len(found) == 1 else None
-    return None
+def submitted_commit(data) -> Optional[str]:
+    """The one head commit a submission names, read the same way as for its review candidate."""
+    urls = [data.commit_url] if data.commit_url else {*data.commit_urls, *data.artifact_links}
+    commits = {}
+    for url in urls:
+        try:
+            parsed = parse_github_url(url)
+        except GitHubLinkError:
+            continue
+        if parsed.github_type == "commit":
+            commits[parsed.url] = parsed.sha
+    return next(iter(commits.values())) if len(commits) == 1 else None
+
+
+class _LinkedPull(NamedTuple):
+    # The recorded head commits: one, unless the task links the pull request twice and the records differ.
+    heads: frozenset[Optional[str]]
+    open: bool
+    updated: bool
+
+
+def _linked_pulls(rows, updated: set[int]) -> dict[str, _LinkedPull]:
+    from app.services.external_link_service import current_link_observation
+
+    pulls: dict[str, _LinkedPull] = {}
+    for link, key in rows:
+        record = current_link_observation(link)[1]
+        head = record.get("head_sha")
+        pull = pulls.get(key, _LinkedPull(frozenset(), False, False))
+        # GitHub also reports a merged pull request as closed. The link status can say draft for a closed one.
+        pulls[key] = _LinkedPull(pull.heads | {head.casefold() if isinstance(head, str) else None},
+                                 pull.open or record.get("github_state") != "closed",
+                                 pull.updated or link.id in updated)
+    return pulls
+
+
+def _delivers_current_head(data, commit: Optional[str], pulls: dict[str, _LinkedPull]) -> bool:
+    """Whether a submission delivers the current head, after an update of a linked pull request."""
+    if commit is None:
+        return False
+    named = {pull_request_key(url) for url in data.artifact_links} - {None}
+    # As for the review candidate: the named pull request, else the only one among the artifacts.
+    delivered = pull_request_key(data.pr_url) or (next(iter(named)) if len(named) == 1 else None)
+    matching = {key for key, pull in pulls.items() if pull.heads == {commit}}
+    if any(key == delivered or key in named and pulls[key].open for key in pulls.keys() - matching):
+        return False
+    if delivered in pulls:
+        return True
+    if delivered is not None:
+        # A new pull request can replace updated ones that are merged or closed, not one that is still open.
+        return not any(pull.open for pull in pulls.values() if pull.updated)
+    return any(pulls[key].updated for key in matching)
 
 
 async def require_observed_head(db, task, assignment, data) -> None:
-    """Refuse a submission whose commit is not the head of a pull request updated during the attempt.
+    """After an update recorded since begin, refuse a submission that does not deliver the current head.
 
-    A pull request without an update recorded since begin is not checked here: its stored
-    head can be older than the worker's own push. Its head is checked at review.
+    Without such an update nothing is checked here: a stored head can be older than the worker's
+    own push. The review compares it.
     """
     from app.services.agent_routing_service import AgentRoutingConflictError
-    from app.services.external_link_service import ExternalLinkService, current_link_observation
+    from app.services.external_link_service import ExternalLinkService
 
-    async with aclosing(ExternalLinkService(db).iter_task_pull_links(task_id=task.id)) as rows:
-        pulls = [(link, key) async for link, key in rows]
-    begun = await _receipt_task(db, assignment, "work.begin") if pulls else None
+    async with aclosing(ExternalLinkService(db).iter_task_pull_links(task_id=task.id)) as links:
+        rows = [(link, key) async for link, key in links]
+    begun = await _receipt_task(db, assignment, "work.begin") if rows else None
     if begun is None:
         return
     updated: set[int] = set()
@@ -201,23 +244,19 @@ async def require_observed_head(db, task, assignment, data) -> None:
         updated |= change.applied
     else:
         if len(changes) > MAX_ATTEMPT_UPDATES:
-            # Too many updates to read back to begin: check every linked pull request.
-            updated = {link.id for link, _ in pulls}
-    named = {pull_request_key(data.pr_url)} - {None} or {pull_request_key(url) for url in data.artifact_links} - {None}
-    heads: dict[str, set] = {}
-    for link, key in pulls:
-        if link.id in updated and (not named or key in named):
-            head = current_link_observation(link)[1].get("head_sha")
-            heads.setdefault(key, set()).add(head.casefold() if isinstance(head, str) else None)
-    commit = _submitted_commit(data)
-    if not heads or commit is not None and {commit} in heads.values():
+            # Too many updates to read back to begin: treat every linked pull request as updated.
+            updated = {link.id for link, _ in rows}
+    pulls, commit = _linked_pulls(rows, updated), submitted_commit(data)
+    if not any(pull.updated for pull in pulls.values()) or _delivers_current_head(data, commit, pulls):
         return
     raise AgentRoutingConflictError(
         "submission_head_stale",
-        "WorkChord recorded an update of the linked pull request during this attempt, and the submission does not name "
-        "its recorded head commit. Submit the pull request's current head. If you pushed it after the recorded update, "
-        "have the pull request read from GitHub again, then submit.",
+        "WorkChord recorded an update of a linked pull request during this attempt, and this submission does not deliver "
+        "the current head. Name the pull request in pr_url and its recorded head as commit_url. If the recorded head is "
+        "missing or older than your last push, the pull request has to be read from GitHub first: a webhook does that by "
+        "itself, otherwise the PM or a person with edit rights runs the task's GitHub catch-up. The attempt goes on.",
         submitted_commit_sha=commit,
-        pull_requests=[{"external_key": key, "recorded_head_sha": next(iter(values)) if len(values) == 1 else None}
-                       for key, values in sorted(heads.items())],
+        pull_requests=[{"external_key": key, "state": "open" if pull.open else "closed",
+                        "recorded_head_sha": next(iter(pull.heads)) if len(pull.heads) == 1 else None}
+                       for key, pull in sorted(pulls.items())],
     )
