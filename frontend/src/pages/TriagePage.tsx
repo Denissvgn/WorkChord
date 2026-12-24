@@ -22,6 +22,7 @@ import { useReadOnly } from '../features/identity/useReadOnly';
 import { iterationService } from '../services/iterationService';
 import { projectService } from '../services/projectService';
 import { savedViewService } from '../services/savedViewService';
+import { savedViewDisplay } from '../i18n/seedDisplay';
 import { triageService } from '../services/triageService';
 import { useIterationStore } from '../store/iterationStore';
 import type {
@@ -387,7 +388,7 @@ const TriagePage = () => {
                     if (id === 'details') setNeedsDetailsOnly(value === 'needs');
                 }}
                 onView={value => { clearRequestedViewParam(); setActiveOnly(value); }} onClear={resetFilters} />
-            {activeSavedView && <p className="text-sm text-content-secondary">{t('surfaces.projectsPage.savedView')}: {activeSavedView.name}</p>}
+            {activeSavedView && <p className="text-sm text-content-secondary">{t('surfaces.projectsPage.savedView')}: {savedViewDisplay(activeSavedView).name}</p>}
             {supportingQueryError && <QueryErrorState error={supportingQueryError} fallback={t('queryFeedback.optionLoadFailed')}
                 onRetry={() => { void refetchSavedView(); void refetchAllTriage(); void refetchIterations(); void refetchProjects(); }} />}
 
