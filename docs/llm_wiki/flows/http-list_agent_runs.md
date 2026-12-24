@@ -193,15 +193,15 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_agent_runs | get_agent_actor | 2327 | `get_agent_actor(service, agent_api_key)` |
-| get_agent_actor | service.db.info.get (backend/app/routers/agent.py:get_agent_actor) | 235 | `service.db.info.get('agent_request_key')` |
-| get_agent_actor | refuse_person_without_agent_key | 237 | `refuse_person_without_agent_key(service.db.info.get(...))` |
+| list_agent_runs | get_agent_actor | 2360 | `get_agent_actor(service, agent_api_key)` |
+| get_agent_actor | service.db.info.get (backend/app/routers/agent.py:get_agent_actor) | 238 | `service.db.info.get('agent_request_key')` |
+| get_agent_actor | refuse_person_without_agent_key | 240 | `refuse_person_without_agent_key(service.db.info.get(...))` |
 | refuse_person_without_agent_key | AuthorityError | 49 | `AuthorityError('agent_key_required', 'This request needs an agent key; signing in does not provide one.')` |
-| get_agent_actor | service.db.info.get (backend/app/routers/agent.py:get_agent_actor) | 237 | `service.db.info.get('authority')` |
-| get_agent_actor | HTTPException (backend/app/routers/agent.py:get_agent_actor) | 238 | `HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Missing X-Agent-API-Key header')` |
-| get_agent_actor | service.authenticate | 242 | `service.authenticate(api_key)` |
-| get_agent_actor | HTTPException (backend/app/routers/agent.py:get_agent_actor) | 244 | `HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Invalid or disabled agent API key')` |
-| list_agent_runs | require_scope | 2329 | `require_scope(actor, 'planning:read')` |
+| get_agent_actor | service.db.info.get (backend/app/routers/agent.py:get_agent_actor) | 240 | `service.db.info.get('authority')` |
+| get_agent_actor | HTTPException (backend/app/routers/agent.py:get_agent_actor) | 241 | `HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Missing X-Agent-API-Key header')` |
+| get_agent_actor | service.authenticate | 245 | `service.authenticate(api_key)` |
+| get_agent_actor | HTTPException (backend/app/routers/agent.py:get_agent_actor) | 247 | `HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Invalid or disabled agent API key')` |
+| list_agent_runs | require_scope | 2362 | `require_scope(actor, 'planning:read')` |
 | require_scope | actor_has_scope | 215 | `actor_has_scope(actor, scope)` |
 | actor_has_scope | actor_scopes | 154 | `actor_scopes(actor)` |
 
@@ -213,11 +213,11 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_agent_actor` | `service.db.info.get` | 235 |
-| unresolved_call | `get_agent_actor` | `service.db.info.get` | 237 |
-| external_call | `get_agent_actor` | `HTTPException` | 238 |
-| unresolved_call | `get_agent_actor` | `service.authenticate` | 242 |
-| external_call | `get_agent_actor` | `HTTPException` | 244 |
+| unresolved_call | `get_agent_actor` | `service.db.info.get` | 238 |
+| unresolved_call | `get_agent_actor` | `service.db.info.get` | 240 |
+| external_call | `get_agent_actor` | `HTTPException` | 241 |
+| unresolved_call | `get_agent_actor` | `service.authenticate` | 245 |
+| external_call | `get_agent_actor` | `HTTPException` | 247 |
 | step_limit | `list_agent_runs` | `first 12 steps` | 0 |
 
 ## Behavior

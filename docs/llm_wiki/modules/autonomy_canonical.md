@@ -53,7 +53,8 @@ flowchart LR
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [StrictContractModel](../entities/StrictContractModel.md) | 22 | `BaseModel` | Base class shared by immutable, extra-forbidden contracts. |
-| [SecretMaterialError](../entities/SecretMaterialError.md) | 103 | `ValueError` | Raised when a portable/evidence contract contains credential material. |
+| [ContractRuleError](../entities/ContractRuleError.md) | 103 | `ValueError` | A contract broke a size or secrecy rule; ``rule`` and ``details`` name it without the message. |
+| [SecretMaterialError](../entities/SecretMaterialError.md) | 112 | `ContractRuleError` | Raised when a portable/evidence contract contains credential material. |
 
 ## Functions
 

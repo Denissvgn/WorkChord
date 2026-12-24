@@ -211,31 +211,31 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_agent_capabilities | AgentRoutingRolloutService.status | 739 | `AgentRoutingRolloutService().status(data not statically known)` |
+| get_agent_capabilities | AgentRoutingRolloutService.status | 772 | `AgentRoutingRolloutService().status(data not statically known)` |
 | AgentRoutingRolloutService.status | AgentRoutingRolloutMode | 253 | `AgentRoutingRolloutMode(self.settings.model_aware_routing_mode)` |
 | AgentRoutingRolloutService.status | AgentRoutingRolloutStatus | 258 | `AgentRoutingRolloutStatus(configured_mode=configured, effective_mode=AgentRoutingRolloutMode.OFF, feature_advertised=False, blocker_codes=(...), topology_readiness=readiness)` |
 | AgentRoutingRolloutService.status | AgentRoutingRolloutStatus | 266 | `AgentRoutingRolloutStatus(configured_mode=configured, effective_mode=AgentRoutingRolloutMode.OFF, feature_advertised=False, blocker_codes=(...), topology_readiness=readiness)` |
 | AgentRoutingRolloutService.status | AgentRoutingRolloutStatus | 273 | `AgentRoutingRolloutStatus(configured_mode=configured, effective_mode=configured, feature_advertised=True, blocker_codes=(...), topology_readiness=readiness)` |
-| get_agent_capabilities | AgentRoutingRolloutService | 739 | `AgentRoutingRolloutService(data not statically known)` |
-| get_agent_capabilities | AgentTeamSetupService.routing_readiness | 741 | `AgentTeamSetupService(service.db).routing_readiness(actor)` |
-| AgentTeamSetupService.routing_readiness | self.db.info.get (backend/app/services/agen…Service.routing_readiness) | 6448 | `self.db.info.get('authority')` |
-| AgentTeamSetupService.routing_readiness | authority.allows (backend/app/services/agen…Service.routing_readiness) | 6451 | `authority.allows(project_id)` |
-| AgentTeamSetupService.routing_readiness | internal_authority | 6454 | `internal_authority(self.db)` |
+| get_agent_capabilities | AgentRoutingRolloutService | 772 | `AgentRoutingRolloutService(data not statically known)` |
+| get_agent_capabilities | AgentTeamSetupService.routing_readiness | 774 | `AgentTeamSetupService(service.db).routing_readiness(actor)` |
+| AgentTeamSetupService.routing_readiness | self.db.info.get (backend/app/services/agen…Service.routing_readiness) | 6454 | `self.db.info.get('authority')` |
+| AgentTeamSetupService.routing_readiness | authority.allows (backend/app/services/agen…Service.routing_readiness) | 6457 | `authority.allows(project_id)` |
+| AgentTeamSetupService.routing_readiness | internal_authority | 6460 | `internal_authority(self.db)` |
 | internal_authority | db.info.get | 185 | `db.info.get('authority_internal', False)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `features.extend` | `get_agent_capabilities` | 757 |
-| mutation | `features.append` | `get_agent_capabilities` | 774 |
+| mutation | `features.extend` | `get_agent_capabilities` | 790 |
+| mutation | `features.append` | `get_agent_capabilities` | 807 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `AgentTeamSetupService.routing_readiness` | `self.db.info.get` | 6448 |
-| unresolved_call | `AgentTeamSetupService.routing_readiness` | `authority.allows` | 6451 |
+| unresolved_call | `AgentTeamSetupService.routing_readiness` | `self.db.info.get` | 6454 |
+| unresolved_call | `AgentTeamSetupService.routing_readiness` | `authority.allows` | 6457 |
 | unresolved_call | `internal_authority` | `db.info.get` | 185 |
 | step_limit | `get_agent_capabilities` | `first 12 steps` | 0 |
 | truncated_flow | `get_agent_capabilities` | `depth limit` | 0 |

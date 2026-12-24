@@ -1,6 +1,6 @@
 # AgentTeamDirectoryEntry
 
-**Location:** `backend/app/schemas/agent_team_setup.py:1014`
+**Location:** `backend/app/schemas/agent_team_setup.py:1076`
 **Kind:** Pydantic model
 **Bases:** `AgentTeamSetupTarget`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)

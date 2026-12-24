@@ -6995,3 +6995,35 @@ Members, the member drawer and Connect read one shared connection state from `co
 - Pages deprecated: 0
 - Semantic fields preserved: 0
 - Moved entities: none
+
+## 2026-12-24
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.5.0`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:b874841e8e3660e7c69fa200ed2cdfeef0ccc06ac6c54e5cda563cfbf78bc455`
+- Pages created: 4
+- Pages updated: 7
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 5476
+- Pages deprecated: 0
+- Semantic fields preserved: 0
+- Moved entities: none
+
+## 2026-12-24
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.5.0`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:233e9551b15f52507c45f6c83237263f4f013a48a96e4e59eb606d320ebc7c6f`
+- Pages created: 1
+- Pages updated: 178
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 5309
+- Pages deprecated: 0
+- Semantic fields preserved: 7
+- Moved entities: none

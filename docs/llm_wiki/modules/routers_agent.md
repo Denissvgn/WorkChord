@@ -27,7 +27,7 @@ Agent integration API router.
 | `app.schemas.agent_routing` | `AgentRoutingPreviewCreate`, `ReviewerFeasibility`, `ReviewerFeasibilityRequest`, `AgentRoutingPreviewResponse` |
 | `app.schemas.agent_run_read` | `AgentRunReadItem` |
 | `app.schemas.agent_skill_bundle` | `SkillBundleCatalogResponse` |
-| `app.schemas.agent_team_setup` | `AgentTeamDirectoryEntry`, `AgentTeamDirectoryTeam`, `AgentTeamRename`, `AgentTeamStartingPoints`, `AgentTeamWaitingRemovalPreview`, `STABLE_KEY_PATTERN`, `AgentTeamApplyRequest`, `AgentTeamApplyResponse`, `AgentTeamConnectApplyRequest`, `AgentTeamConnectPlanRequest`, `AgentTeamManifestRequest`, `AgentTeamPlanRequest`, `AgentTeamReconciliationPlan`, `AgentTeamRemovalConfirmation`, `AgentTeamRemovalPreview`, `AgentTeamRuntimeAcknowledgement`, `AgentTeamRuntimeAcknowledgementResponse`, `AgentTeamRuntimeIdentityChangeAcknowledgement`, `AgentTeamRuntimeIdentityChangeReceipt`, `AgentTeamSetupReport`, `AgentTeamSetupTarget`, `AgentTeamStatusResponse`, `AgentTeamTopologyResponse`, `AgentTeamValidateResponse` |
+| `app.schemas.agent_team_setup` | `AgentTeamDirectoryEntry`, `AgentTeamDirectoryTeam`, `AgentTeamRename`, `AgentTeamStartingPoints`, `AgentTeamWaitingRemovalPreview`, `STABLE_KEY_PATTERN`, `AgentTeamApplyRequest`, `AgentTeamApplyResponse`, `AgentTeamConnectApplyRequest`, `AgentTeamConnectPlanRequest`, `AgentTeamManifestRequest`, `AgentTeamPlanRequest`, `AgentTeamReconciliationPlan`, `AgentTeamRemovalConfirmation`, `AgentTeamRemovalPreview`, `AgentTeamRuntimeAcknowledgement`, `AgentTeamRuntimeAcknowledgementResponse`, `AgentTeamRuntimeIdentityChangeAcknowledgement`, `AgentTeamRuntimeIdentityChangeReceipt`, `AgentTeamSetupReport`, `AgentTeamSetupTarget`, `AgentTeamStatusResponse`, `AgentTeamTopologyResponse`, `AgentTeamValidateResponse`, `ManifestRuleError`, `validation_error_item` |
 | `app.schemas.common` | `MessageResponse` |
 | `app.schemas.execution_usage` | `ExecutionUsageResponse`, `ExecutionUsageWrite` |
 | `app.schemas.maintenance` | `MaintenanceOwnerAcknowledgement` |
@@ -59,6 +59,7 @@ Agent integration API router.
 | `fastapi` | `APIRouter`, `Depends`, `Header`, `HTTPException`, `Query`, `Request`, `Response`, `status` |
 | `json` | `json` |
 | `logging` | `logging` |
+| `pydantic` | `ValidationError` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
 | `typing` | `Annotated`, `Any`, `NoReturn`, `Optional` |
 
@@ -80,23 +81,23 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (21) |
+| Inbound | `backend` (22) |
 | Outbound | `backend` (45) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| python | 2 | 0 |
+| python | 3 | 0 |
 
-> All 66 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 67 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [PMOperator](../entities/PMOperator.md) | Type alias | 308 | `Annotated[Any, Depends(require_pm_operator)]` | — |
-| [AgentRequestDB](../entities/AgentRequestDB.md) | Type alias | 309 | `Annotated[AsyncSession, Depends(get_db, scope='function')]` | — |
+| [PMOperator](../entities/PMOperator.md) | Type alias | 311 | `Annotated[Any, Depends(require_pm_operator)]` | — |
+| [AgentRequestDB](../entities/AgentRequestDB.md) | Type alias | 312 | `Annotated[AsyncSession, Depends(get_db, scope='function')]` | — |
 
 ## Functions
 
@@ -133,6 +134,7 @@ flowchart LR
 | `get_assignment_reader` | *(async)* `(service: Annotated[AgentService, Depends(get_agent_service)], api_key: Annotated[Optional[str], Header(alias='X-Agent-API-Key')] = None) -> AgentActor \| None` | — | An agent key reads assignments as its actor; None means a person reads them. |
 | `get_topology_reader` | *(async)* `(service: Annotated[AgentService, Depends(get_agent_service)], agent_api_key: Annotated[Optional[str], Header(alias='X-Agent-API-Key')] = None) -> AgentActor \| None` | — | An agent key reads the team on the status rule; None means a person reads it. |
 | `_handle_agent_error` | `(exc: Exception, *, structured: bool = False) -> NoReturn` | — | Convert service errors to HTTP errors. |
+| `_handle_team_setup_error` | `(exc: Exception) -> NoReturn` | — | Convert a team setup error, naming each broken rule of a 400 in ``detail.errors``. |
 | `_claim_response` | `(service: AgentService, task) -> TaskClaimResponse` | — | — |
 | `_actor_response` | `(actor: AgentActor) -> AgentActorResponse` | — | — |
 | `get_agent_capabilities` | *(async)* `(request: Request, actor: Annotated[AgentActor, Depends(get_agent_actor)], service: Annotated[AgentWorkService, Depends(get_agent_work_service)], bundle_service: Annotated[AgentSkillBundleService, Depends(get_agent_skill_bundle_service)])` | `@router.get('/agent/capabilities', response_model=AgentCapabilitiesResponse)` | Return the authenticated actor and supported agent contract features. |

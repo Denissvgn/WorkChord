@@ -132,38 +132,38 @@ TypeScript binding imports are possible startup constraints: their emission depe
 122. [database_runtime](modules/database_runtime.md)
 123. [app_maintenance](modules/app_maintenance.md)
 124. [mutation_versions](modules/mutation_versions.md)
-125. [schemas_agent_planning](modules/schemas_agent_planning.md)
-126. [agent_skill_bundle](modules/agent_skill_bundle.md)
-127. [schemas_autonomy](modules/schemas_autonomy.md)
-128. [schemas_common](modules/schemas_common.md)
-129. [schemas_delivery_dependency](modules/schemas_delivery_dependency.md)
-130. [schemas_delivery_evidence](modules/schemas_delivery_evidence.md)
-131. [delivery_metrics](modules/delivery_metrics.md)
-132. [schemas_execution_usage](modules/schemas_execution_usage.md)
-133. [import_review](modules/import_review.md)
-134. [schemas_intake](modules/schemas_intake.md)
-135. [schemas_label](modules/schemas_label.md)
-136. [schemas_maintenance](modules/schemas_maintenance.md)
-137. [manual_provenance](modules/manual_provenance.md)
-138. [schemas_network_access](modules/schemas_network_access.md)
-139. [schemas_agent_connect](modules/schemas_agent_connect.md)
-140. [schemas_operating_teams](modules/schemas_operating_teams.md)
-141. [schemas_plan_share](modules/schemas_plan_share.md)
-142. [planning_inputs](modules/planning_inputs.md)
-143. [schemas_calendar](modules/schemas_calendar.md)
-144. [schemas_pm](modules/schemas_pm.md)
-145. [schemas_review_evidence](modules/schemas_review_evidence.md)
-146. [schemas_saved_view](modules/schemas_saved_view.md)
-147. [schemas_scheduling_rules](modules/schemas_scheduling_rules.md)
-148. [schemas_session](modules/schemas_session.md)
-149. [snapshot](modules/snapshot.md)
-150. [schemas_system_settings](modules/schemas_system_settings.md)
-151. [schemas_email_settings](modules/schemas_email_settings.md)
-152. [schemas_task_approval](modules/schemas_task_approval.md)
-153. [schemas_task_domain](modules/schemas_task_domain.md)
-154. [merge_approval](modules/merge_approval.md)
-155. [schemas_project_access](modules/schemas_project_access.md)
-156. [agent_team_setup](modules/agent_team_setup.md)
+125. [agent_skill_bundle](modules/agent_skill_bundle.md)
+126. [schemas_autonomy](modules/schemas_autonomy.md)
+127. [schemas_common](modules/schemas_common.md)
+128. [schemas_delivery_dependency](modules/schemas_delivery_dependency.md)
+129. [schemas_delivery_evidence](modules/schemas_delivery_evidence.md)
+130. [delivery_metrics](modules/delivery_metrics.md)
+131. [schemas_execution_usage](modules/schemas_execution_usage.md)
+132. [import_review](modules/import_review.md)
+133. [schemas_intake](modules/schemas_intake.md)
+134. [schemas_label](modules/schemas_label.md)
+135. [schemas_maintenance](modules/schemas_maintenance.md)
+136. [manual_provenance](modules/manual_provenance.md)
+137. [schemas_network_access](modules/schemas_network_access.md)
+138. [schemas_agent_connect](modules/schemas_agent_connect.md)
+139. [schemas_operating_teams](modules/schemas_operating_teams.md)
+140. [schemas_plan_share](modules/schemas_plan_share.md)
+141. [planning_inputs](modules/planning_inputs.md)
+142. [schemas_calendar](modules/schemas_calendar.md)
+143. [schemas_pm](modules/schemas_pm.md)
+144. [schemas_review_evidence](modules/schemas_review_evidence.md)
+145. [schemas_saved_view](modules/schemas_saved_view.md)
+146. [schemas_scheduling_rules](modules/schemas_scheduling_rules.md)
+147. [schemas_session](modules/schemas_session.md)
+148. [snapshot](modules/snapshot.md)
+149. [schemas_system_settings](modules/schemas_system_settings.md)
+150. [schemas_email_settings](modules/schemas_email_settings.md)
+151. [schemas_task_approval](modules/schemas_task_approval.md)
+152. [schemas_task_domain](modules/schemas_task_domain.md)
+153. [merge_approval](modules/merge_approval.md)
+154. [schemas_project_access](modules/schemas_project_access.md)
+155. [agent_team_setup](modules/agent_team_setup.md)
+156. [schemas_agent_planning](modules/schemas_agent_planning.md)
 157. [schemas_supplier_quota](modules/schemas_supplier_quota.md)
 158. [schemas_task_model_choice](modules/schemas_task_model_choice.md)
 159. [schemas_task_replacement](modules/schemas_task_replacement.md)
@@ -2286,7 +2286,7 @@ TypeScript binding imports are possible startup constraints: their emission depe
 | [browser_managed_work](modules/browser_managed_work.md) | `on`, `on` |
 | [browser_performance](modules/browser_performance.md) | `on` |
 | [browser_write_readback](modules/browser_write_readback.md) | `on` |
-| [check_markdown_links](modules/check_markdown_links.md) | `LINK_PATTERN = re.compile` |
+| [check_markdown_links](modules/check_markdown_links.md) | `LINK_PATTERN = re.compile`, `DESTINATION_PATTERN = re.compile`, `FENCE_PATTERN = re.compile`, `ATX_PATTERN = re.compile`, `SETEXT_PATTERN = re.compile`, `TABLE_DELIMITER = re.compile`, `BREAK_PATTERN = re.compile`, `QUOTE_PATTERN = re.compile`, `LIST_PATTERN = re.compile`, `HTML_TAG_LINE = re.compile`, `HTML_HEADING = re.compile`, `HTML_ANCHOR = re.compile`, `REFERENCE_DEFINITION = re.compile`, `INLINE_LITERAL = re.compile` |
 | [check_postgresql_documentation](modules/check_postgresql_documentation.md) | `sys.path.insert`, `DOCUMENTS = tuple`, `LINK_PATTERN = re.compile`, `SHELL_FENCE_PATTERN = re.compile`, `LIVE_SQLITE_COPY_PATTERN = re.compile` |
 | [classify_change_scope](modules/classify_change_scope.md) | `sys.path.insert`, `CLASSIFIED_EVENTS = frozenset` |
 | [run_disposable_checks](modules/run_disposable_checks.md) | `SHARED_FRONTEND_FILES = tuple` |
@@ -2396,6 +2396,7 @@ TypeScript binding imports are possible startup constraints: their emission depe
 | `create_agent` | factory | [test_agent_admin_read](modules/test_agent_admin_read.md) |
 | `create_agent` | factory | [test_agent_admin_session](modules/test_agent_admin_session.md) |
 | `setup_request` | wiring | [test_agent_team_removal](modules/test_agent_team_removal.md) |
+| `setup_api` | wiring | [test_agent_team_setup](modules/test_agent_team_setup.md) |
 | `create_lanes` | factory | [test_iteration_dispatch](modules/test_iteration_dispatch.md) |
 | `setup` | wiring | [test_iteration_publish](modules/test_iteration_publish.md) |
 | `create_link` | factory | [test_live_attempt_updates](modules/test_live_attempt_updates.md) |

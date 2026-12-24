@@ -1,6 +1,6 @@
 # AgentTeamSetupService
 
-**Location:** `backend/app/services/agent_team_setup_service.py:416`
+**Location:** `backend/app/services/agent_team_setup_service.py:418`
 **Kind:** Class
 **Bases:** —
 **Module:** [agent_team_setup_service](../modules/agent_team_setup_service.md)
@@ -181,4 +181,4 @@ flowchart LR
 | `get_agent_team_setup_report` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 | `get_agent_team_setup_service` | call | [routers_agent](../modules/routers_agent.md) | 1 |
 
-> References: showing 12 of 100 logical references; 88 omitted by the 12-row generated summary limit.
+> References: showing 12 of 101 logical references; 89 omitted by the 12-row generated summary limit.

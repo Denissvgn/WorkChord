@@ -1,6 +1,6 @@
 # AgentPlanningCommandContext
 
-**Location:** `backend/app/schemas/agent_planning.py:9`
+**Location:** `backend/app/schemas/agent_planning.py:11`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent_planning](../modules/schemas_agent_planning.md)
@@ -33,7 +33,7 @@ Required audit metadata carried by every PM setup command.
 
 | Method | Signature | Decorators | Description |
 |--------|-----------|------------|-------------|
-| `validate_log_safe_text` | `(value: str) -> str` | `@field_validator('idempotency_key', 'rationale', 'correlation_id')`, `@classmethod` | Reject outer whitespace and control characters in audit metadata. |
+| `validate_log_safe_text` | `(value: str, info: ValidationInfo) -> str` | `@field_validator('idempotency_key', 'rationale', 'correlation_id')`, `@classmethod` | Reject outer whitespace and control characters in audit metadata. |
 
 ## Relationships
 

@@ -1,6 +1,6 @@
 # AgentTeamPlanAction
 
-**Location:** `backend/app/schemas/agent_team_setup.py:618`
+**Location:** `backend/app/schemas/agent_team_setup.py:673`
 **Kind:** Pydantic model
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)

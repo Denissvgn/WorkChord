@@ -170,7 +170,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_agent_team_project_owners | PMOwnershipService.list | 388 | `PMOwnershipService(db).list(topology_key)` |
+| list_agent_team_project_owners | PMOwnershipService.list | 391 | `PMOwnershipService(db).list(topology_key)` |
 | PMOwnershipService.list | internal_authority | 154 | `internal_authority(self.db)` |
 | internal_authority | db.info.get | 185 | `db.info.get('authority_internal', False)` |
 | PMOwnershipService.list | self.db.scalar | 155 | `self.db.scalar(...)` |

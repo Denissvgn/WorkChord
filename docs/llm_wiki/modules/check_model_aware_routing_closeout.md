@@ -34,6 +34,7 @@ flowchart LR
     n1["backend/app/main.py"]
     n2["backend/app/schemas/agent_team_setup.py"]
     n3["scripts/ci/check_model_aware_routing_closeout.py"]
+    n1 --> n2
     n3 --> n0
     n3 --> n1
     n3 --> n2

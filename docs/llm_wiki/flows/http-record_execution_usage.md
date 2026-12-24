@@ -145,17 +145,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| record_execution_usage | ExecutionUsageService(…).write | 2374 | `ExecutionUsageService(db).write(actor, run_id, data)` |
-| record_execution_usage | ExecutionUsageService | 2374 | `ExecutionUsageService(db)` |
-| record_execution_usage | _handle_agent_error | 2376 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 649 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 651 | `isinstance(exc, AgentTeamSetupPermissionError)` |
-| _handle_agent_error | exc.detail | 653 | `exc.detail(data not statically known)` |
-| _handle_agent_error | getattr | 655 | `getattr(exc, 'code', 'agent_permission_denied')` |
-| _handle_agent_error | str | 655 | `str(exc)` |
-| _handle_agent_error | str | 657 | `str(exc)` |
-| _handle_agent_error | HTTPException | 658 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 659 | `isinstance(exc, AgentRoutingConflictError)` |
+| record_execution_usage | ExecutionUsageService(…).write | 2407 | `ExecutionUsageService(db).write(actor, run_id, data)` |
+| record_execution_usage | ExecutionUsageService | 2407 | `ExecutionUsageService(db)` |
+| record_execution_usage | _handle_agent_error | 2409 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 652 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 654 | `isinstance(exc, AgentTeamSetupPermissionError)` |
+| _handle_agent_error | exc.detail | 656 | `exc.detail(data not statically known)` |
+| _handle_agent_error | getattr | 658 | `getattr(exc, 'code', 'agent_permission_denied')` |
+| _handle_agent_error | str | 658 | `str(exc)` |
+| _handle_agent_error | str | 660 | `str(exc)` |
+| _handle_agent_error | HTTPException | 661 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 662 | `isinstance(exc, AgentRoutingConflictError)` |
 
 ### Boundary effects
 
@@ -165,13 +165,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `record_execution_usage` | `ExecutionUsageService(db).write` | 2374 |
-| external_call | `_handle_agent_error` | `isinstance` | 649 |
-| external_call | `_handle_agent_error` | `isinstance` | 651 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 653 |
-| external_call | `_handle_agent_error` | `getattr` | 655 |
-| external_call | `_handle_agent_error` | `HTTPException` | 658 |
-| external_call | `_handle_agent_error` | `isinstance` | 659 |
+| unresolved_call | `record_execution_usage` | `ExecutionUsageService(db).write` | 2407 |
+| external_call | `_handle_agent_error` | `isinstance` | 652 |
+| external_call | `_handle_agent_error` | `isinstance` | 654 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 656 |
+| external_call | `_handle_agent_error` | `getattr` | 658 |
+| external_call | `_handle_agent_error` | `HTTPException` | 661 |
+| external_call | `_handle_agent_error` | `isinstance` | 662 |
 | step_limit | `record_execution_usage` | `first 12 steps` | 0 |
 
 ## Behavior

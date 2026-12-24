@@ -200,7 +200,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| activate_my_pm_harness | PMHarnessService.activate | 379 | `PMHarnessService(db).activate(actor.id, installation_id, data)` |
+| activate_my_pm_harness | PMHarnessService.activate | 382 | `PMHarnessService(db).activate(actor.id, installation_id, data)` |
 | PMHarnessService.activate | self.db.info.get (backend/app/services/pm_h…PMHarnessService.activate) | 260 | `self.db.info.get('pm_harness_credential')` |
 | PMHarnessService.activate | AuthorityError | 262 | `AuthorityError('pm_harness_installation_required', "Use this installation's credential to take control.")` |
 | PMHarnessService.activate | PMHarnessService._member | 263 | `self._member(actor_id, locked=True)` |

@@ -10,8 +10,9 @@ Schemas for idempotent, agent-authenticated PM setup commands.
 
 | Source | Symbols |
 |--------|---------|
+| `app.schemas.agent_team_setup` | `ManifestRuleError` |
 | `datetime` | `date` |
-| `pydantic` | `BaseModel`, `ConfigDict`, `Field`, `field_validator` |
+| `pydantic` | `BaseModel`, `ConfigDict`, `Field`, `ValidationInfo`, `field_validator` |
 | `typing` | `Any` |
 
 ## Local dependency map
@@ -22,6 +23,7 @@ flowchart LR
     n0["backend"]
     n1["backend/app/schemas/agent_planning.py"]
     n0 --> n1
+    n1 --> n0
     click n1 "../modules/schemas_agent_planning.md"
 ```
 
@@ -31,7 +33,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (35) |
+| Inbound | `backend` (36) |
+| Outbound | `backend` (1) |
 
 ### External packages
 
@@ -39,14 +42,14 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 35 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 37 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AgentPlanningCommandContext](../entities/AgentPlanningCommandContext.md) | 9 | `BaseModel` | Required audit metadata carried by every PM setup command. |
-| [AgentPlanningReceipt](../entities/AgentPlanningReceipt.md) | 31 | `BaseModel` | Exact durable response stored for one PM setup mutation. |
-| [AgentScheduleCommand](../entities/AgentScheduleCommand.md) | 46 | `BaseModel` | Optimistic scheduling command bound to observed task versions. |
-| [AgentScheduleTaskState](../entities/AgentScheduleTaskState.md) | 70 | `BaseModel` | One task state produced by schedule preview or apply. |
-| [AgentScheduleResult](../entities/AgentScheduleResult.md) | 80 | `BaseModel` | Schedule outcome plus the complete optimistic task-version token set. |
+| [AgentPlanningCommandContext](../entities/AgentPlanningCommandContext.md) | 11 | `BaseModel` | Required audit metadata carried by every PM setup command. |
+| [AgentPlanningReceipt](../entities/AgentPlanningReceipt.md) | 35 | `BaseModel` | Exact durable response stored for one PM setup mutation. |
+| [AgentScheduleCommand](../entities/AgentScheduleCommand.md) | 50 | `BaseModel` | Optimistic scheduling command bound to observed task versions. |
+| [AgentScheduleTaskState](../entities/AgentScheduleTaskState.md) | 74 | `BaseModel` | One task state produced by schedule preview or apply. |
+| [AgentScheduleResult](../entities/AgentScheduleResult.md) | 84 | `BaseModel` | Schedule outcome plus the complete optimistic task-version token set. |

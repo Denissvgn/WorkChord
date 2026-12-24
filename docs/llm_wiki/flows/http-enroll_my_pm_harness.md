@@ -189,7 +189,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| enroll_my_pm_harness | PMHarnessService.enroll | 364 | `PMHarnessService(db).enroll(actor.id, installation_id, data, raw_key=db.info[...])` |
+| enroll_my_pm_harness | PMHarnessService.enroll | 367 | `PMHarnessService(db).enroll(actor.id, installation_id, data, raw_key=db.info[...])` |
 | PMHarnessService.enroll | PMHarnessService._member | 233 | `self._member(actor_id, locked=True)` |
 | PMHarnessService._member | lock_pm_team | 131 | `lock_pm_team(self.db, actor_id=actor_id)` |
 | lock_pm_team | select(…).where(…).scalar_subquery | 57 | `select(AgentTeamTopologyMember.topology_id).where(AgentTeamTopologyMember.actor_id == actor_id).scalar_subquery(data not statically known)` |
