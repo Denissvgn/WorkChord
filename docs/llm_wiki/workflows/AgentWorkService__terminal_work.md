@@ -1,7 +1,7 @@
 # AgentWorkService__terminal_work
 
 **Entry point:** `agent_work_service.AgentWorkService._terminal_work`
-**Modules involved:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [commands](../modules/commands.md), [execution_planning_window](../modules/execution_planning_window.md), [not_found](../modules/not_found.md), [review_provenance](../modules/review_provenance.md), [schemas_agent](../modules/schemas_agent.md), [schemas_task_brief](../modules/schemas_task_brief.md), [task_brief_service](../modules/task_brief_service.md), [task_service](../modules/task_service.md), [time](../modules/time.md)
+**Modules involved:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [commands](../modules/commands.md), [live_attempt](../modules/live_attempt.md), [not_found](../modules/not_found.md), [review_provenance](../modules/review_provenance.md), [schemas_agent](../modules/schemas_agent.md), [schemas_task_brief](../modules/schemas_task_brief.md), [task_brief_service](../modules/task_brief_service.md), [task_service](../modules/task_service.md), [time](../modules/time.md)
 
 ## Sequence
 
@@ -17,25 +17,24 @@
 9. `not_found.NotFoundError`
 10. `agent_service.AgentPermissionError`
 11. `agent_service.AgentConflictError`
-12. `execution_planning_window.assignment_matches`
-13. `agent_service.AgentConflictError`
-14. `execution_planning_window.require_window_authority`
-15. `task_service.TaskVersionConflictError`
-16. `review_provenance.different_publisher_required`
-17. `review_provenance.record_terminal_observation`
-18. `time.utc_now`
-19. `task_brief_service.TaskBriefService`
-20. `schemas_task_brief.ProgressWrite`
-21. `agent_service.AgentConflictError`
-22. `schemas_agent.AgentWorkTerminalResponse`
-23. `commands.commit_or_flush`
+12. `live_attempt.live_task_versions`
+13. `task_service.TaskVersionConflictError`
+14. `live_attempt.require_observed_head`
+15. `review_provenance.different_publisher_required`
+16. `review_provenance.record_terminal_observation`
+17. `time.utc_now`
+18. `task_brief_service.TaskBriefService`
+19. `schemas_task_brief.ProgressWrite`
+20. `agent_service.AgentConflictError`
+21. `schemas_agent.AgentWorkTerminalResponse`
+22. `commands.commit_or_flush`
 
 ## Touches
 
 - [agent_service](../modules/agent_service.md)
 - [agent_work_service](../modules/agent_work_service.md)
 - [commands](../modules/commands.md)
-- [execution_planning_window](../modules/execution_planning_window.md)
+- [live_attempt](../modules/live_attempt.md)
 - [not_found](../modules/not_found.md)
 - [review_provenance](../modules/review_provenance.md)
 - [schemas_agent](../modules/schemas_agent.md)

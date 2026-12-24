@@ -56,6 +56,7 @@ flowchart LR
     n8["test_a_refresh_records_only_the_links_it_applied (backend/tests/test_delivery_evidence.py)"]
     n9["backend/tests/test_delivery_merge_prerequisites.py"]
     n10["backend/tests/test_github_reconciliation.py"]
+    n11["update_link (backend/tests/test_live_attempt_updates.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -66,6 +67,7 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
+    n11 --> n0
     click n0 "../modules/schemas_external_link.md"
     click n2 "../modules/tasks.md"
     click n3 "../modules/schemas___init__.md"
@@ -76,6 +78,7 @@ flowchart LR
     click n8 "../modules/test_delivery_evidence.md"
     click n9 "../modules/test_delivery_merge_prerequisites.md"
     click n10 "../modules/test_github_reconciliation.md"
+    click n11 "../modules/test_live_attempt_updates.md"
 ```
 
 ### Summary
@@ -103,3 +106,4 @@ flowchart LR
 | `test_a_refresh_records_only_the_links_it_applied` | call | [test_delivery_evidence](../modules/test_delivery_evidence.md) | 1 |
 | `test_delivery_merge_prerequisites` | import | [test_delivery_merge_prerequisites](../modules/test_delivery_merge_prerequisites.md) | — |
 | `test_github_reconciliation` | import | [test_github_reconciliation](../modules/test_github_reconciliation.md) | — |
+| `update_link` | call | [test_live_attempt_updates](../modules/test_live_attempt_updates.md) | 1 |

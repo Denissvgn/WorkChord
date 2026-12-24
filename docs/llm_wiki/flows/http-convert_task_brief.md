@@ -2,7 +2,7 @@
 
 **Entry point:** `convert_task_brief` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 19 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 21 more
 
 **Complete modules touched:**
 
@@ -13,6 +13,7 @@
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
 - [discussion_service](../modules/discussion_service.md)
 - [identity_service](../modules/identity_service.md)
+- [models_agent](../modules/models_agent.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [models_task_brief](../modules/models_task_brief.md)
 - [mutation_versions](../modules/mutation_versions.md)
@@ -23,6 +24,7 @@
 - [services_operating_teams](../modules/services_operating_teams.md)
 - [snapshot_service](../modules/snapshot_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
+- [task_context_revision_service](../modules/task_context_revision_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [task_routing](../modules/task_routing.md)
 - [task_routing_service](../modules/task_routing_service.md)
@@ -61,11 +63,11 @@ sequenceDiagram
     participant p21 as DeliveryDependencyService.validate_cycles
     participant p22 as DiscussionService.recipient_authorized
     participant p23 as TaskService.reserve_task_version
-    participant p24 as clear_execution_evidence
-    participant p25 as DeliveryDependencyService.graph
-    participant p26 as lock_iterations
-    participant p27 as project_policy
-    participant p28 as IdentityService.context
+    participant p24 as record_shared_prerequisite_change
+    participant p25 as clear_execution_evidence
+    participant p26 as DeliveryDependencyService.graph
+    participant p27 as lock_iterations
+    participant p28 as _add_context_change
     participant p29 as HTTPException
     participant p30 as self.tasks.get_by_id (backend/app/services/task…skBriefService.conversion)
     p0->>p1: TaskBriefService.conversion
@@ -91,18 +93,18 @@ sequenceDiagram
     p9->>p21: DeliveryDependencyService.validate_cycles
     p12->>p22: DiscussionService.recipient_authorized
     p9->>p23: TaskService.reserve_task_version
-    p9->>p24: clear_execution_evidence
-    p21->>p25: DeliveryDependencyService.graph
-    p23->>p26: lock_iterations
-    p15->>p27: project_policy
-    p22->>p28: IdentityService.context
+    p9->>p24: record_shared_prerequisite_change
+    p9->>p25: clear_execution_evidence
+    p21->>p26: DeliveryDependencyService.graph
+    p23->>p27: lock_iterations
+    p24->>p28: _add_context_change
     p2-->>p29: HTTPException(409, detail=exc.detail(...))
     p1-->>p30: self.tasks.get_by_id (backend/app/services/task…skBriefService.conversion)(task_id)
 ```
 
-> Call sequence diagram shows 30 of 662 interactions; 632 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 668 interactions; 638 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 128 (127 omitted); unresolved 1 of 380 (379 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 129 (128 omitted); unresolved 1 of 381 (380 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -116,7 +118,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_brief_service.py:import_legacy_brief` | 20 | - | external | 10 |
 | `backend/app/services/task_brief_service.py:import_legacy_brief` | 20 | - | unresolved | 23 |
 | `backend/app/commands.py:command_transaction` | 54 | [backend/app/commands.py](../modules/commands.md) | internal | 2 |
-> Omission summary shows 8 of 138 groups; 130 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 142 groups; 134 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -129,9 +131,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 155; effect analysis evaluated: 112, partial: 4, unavailable: 39. Counts include steps omitted from the displayed trace.
+Source steps: 159; effect analysis evaluated: 115, partial: 4, unavailable: 40. Counts include steps omitted from the displayed trace.
 
-Collector observations for 116 source steps with known totals: observed: 632, emitted: 622, omitted: 10. Unavailable totals are excluded.
+Collector observations for 119 source steps with known totals: observed: 644, emitted: 634, omitted: 10. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

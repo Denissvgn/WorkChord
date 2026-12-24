@@ -112,4 +112,4 @@ flowchart LR
 | `test_delivery_evidence` | import | [test_delivery_evidence](../modules/test_delivery_evidence.md) | — |
 | `test_delivery_merge_prerequisites` | import | [test_delivery_merge_prerequisites](../modules/test_delivery_merge_prerequisites.md) | — |
 
-> References: showing 12 of 24 logical references; 12 omitted by the 12-row generated summary limit.
+> References: showing 12 of 26 logical references; 14 omitted by the 12-row generated summary limit.

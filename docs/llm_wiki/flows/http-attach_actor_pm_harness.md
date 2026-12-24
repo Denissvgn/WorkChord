@@ -203,9 +203,9 @@ flowchart LR
 | lock_pm_team | select (backend/app/services/pm_o…p_service.py:lock_pm_team) | 57 | `select(AgentTeamTopologyMember.topology_id)` |
 | lock_pm_team | db.get_bind | 59 | `db.get_bind(data not statically known)` |
 | lock_pm_team | lock_planning | 63 | `lock_planning(db, observe_only=True)` |
-| lock_planning | current_command | 80 | `current_command(db)` |
-| current_command | getattr (backend/app/commands.py:current_command) | 104 | `getattr(db, 'info', None)` |
-| current_command | isinstance (backend/app/commands.py:current_command) | 105 | `isinstance(info, dict)` |
+| lock_planning | current_command | 82 | `current_command(db)` |
+| current_command | getattr (backend/app/commands.py:current_command) | 106 | `getattr(db, 'info', None)` |
+| current_command | isinstance (backend/app/commands.py:current_command) | 107 | `isinstance(info, dict)` |
 
 ### Boundary effects
 
@@ -221,8 +221,8 @@ flowchart LR
 | unresolved_call | `lock_pm_team` | `select(AgentTeamTopologyMember.topology_id).where` | 57 |
 | external_call | `lock_pm_team` | `select` | 57 |
 | unresolved_call | `lock_pm_team` | `db.get_bind` | 59 |
-| external_call | `current_command` | `getattr` | 104 |
-| external_call | `current_command` | `isinstance` | 105 |
+| external_call | `current_command` | `getattr` | 106 |
+| external_call | `current_command` | `isinstance` | 107 |
 | step_limit | `attach_actor_pm_harness` | `first 12 steps` | 0 |
 
 ## Behavior

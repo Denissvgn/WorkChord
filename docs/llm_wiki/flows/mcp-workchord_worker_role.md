@@ -2,7 +2,7 @@
 
 **Entry point:** `workchord_worker_role` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 17 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 18 more
 
 **Complete modules touched:**
 
@@ -24,6 +24,7 @@
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
+- [task_context_revision_service](../modules/task_context_revision_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [task_service](../modules/task_service.md)
 - [time](../modules/time.md)
@@ -99,7 +100,7 @@ sequenceDiagram
     p30-->>p31: _http_agent_key.get
 ```
 
-> Call sequence diagram shows 30 of 404 interactions; 374 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 407 interactions; 377 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
 > Captured boundary calls: external 1 of 77 (76 omitted); unresolved 1 of 187 (186 omitted). These counts cover the captured static trace.
 
@@ -115,7 +116,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/commands.py:current_command` | 12 | - | external | 2 |
 | `backend/app/commands.py:current_command` | 12 | - | unresolved | 1 |
 | `backend/app/commands.py:command_transaction` | 11 | - | external | 4 |
-> Omission summary shows 8 of 136 groups; 128 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 139 groups; 131 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -128,9 +129,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 141; effect analysis evaluated: 107, partial: 0, unavailable: 34. Counts include steps omitted from the displayed trace.
+Source steps: 144; effect analysis evaluated: 110, partial: 0, unavailable: 34. Counts include steps omitted from the displayed trace.
 
-Collector observations for 107 source steps with known totals: observed: 410, emitted: 410, omitted: 0. Unavailable totals are excluded.
+Collector observations for 110 source steps with known totals: observed: 422, emitted: 422, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -238,19 +239,19 @@ flowchart LR
 | _open_db_session | _session_factory | 197 | `_session_factory(data not statically known)` |
 | _open_db_session | hasattr (backend/app/mcp_server.py:_open_db_session) | 198 | `hasattr(session_context, '__aenter__')` |
 | _agent_context | command_transaction | 322 | `command_transaction(db, mode=...)` |
-| command_transaction | current_command | 118 | `current_command(db)` |
+| command_transaction | current_command | 120 | `current_command(db)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
 | environment_read | `os.getenv` | `_current_agent_key` | 216 |
-| mutation | `db.info.pop` | `command_transaction` | 146 |
-| mutation | `db.info.pop` | `command_transaction` | 165 |
-| mutation | `db.info.pop` | `command_transaction` | 166 |
+| mutation | `db.info.pop` | `command_transaction` | 148 |
 | mutation | `db.info.pop` | `command_transaction` | 167 |
 | mutation | `db.info.pop` | `command_transaction` | 168 |
+| mutation | `db.info.pop` | `command_transaction` | 169 |
 | mutation | `db.info.pop` | `command_transaction` | 170 |
+| mutation | `db.info.pop` | `command_transaction` | 172 |
 
 ### Static analysis gaps
 

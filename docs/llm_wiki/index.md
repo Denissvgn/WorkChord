@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2598 | [Open section](#entities) |
-| Modules | 1668 | [Open section](#modules) |
+| Entities | 2601 | [Open section](#entities) |
+| Modules | 1670 | [Open section](#modules) |
 | Workflows | 422 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 803 | [Open section](#entry-point-flows) |
@@ -433,6 +433,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ConstraintsSchema](entities/ConstraintsSchema.md)
 - [ContactReads](entities/ContactReads.md)
 - [Context](entities/Context.md)
+- [ContextChange](entities/ContextChange.md)
 - [ContextInput](entities/ContextInput.md)
 - [ContextTier](entities/ContextTier.md)
 - [ContractBundleError](entities/ContractBundleError.md)
@@ -792,6 +793,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [LegacySnapshotImportRequest](entities/LegacySnapshotImportRequest.md)
 - [LinkProfileError](entities/LinkProfileError.md)
 - [LinkStoppedError](entities/LinkStoppedError.md)
+- [LinkedPull](entities/LinkedPull.md)
 - [LiveOwnership](entities/LiveOwnership.md)
 - [LiveStatus](entities/LiveStatus.md)
 - [LoadedRelease](entities/LoadedRelease.md)
@@ -2308,6 +2310,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [test_iteration_release_Provider](entities/test_iteration_release_Provider.md)
 - [test_iteration_release_Server](entities/test_iteration_release_Server.md)
 - [test_iteration_release_World](entities/test_iteration_release_World.md)
+- [test_live_attempt_updates_Attempt](entities/test_live_attempt_updates_Attempt.md)
 - [test_llm_service_FakeProvider](entities/test_llm_service_FakeProvider.md)
 - [test_team_revision_headers_World](entities/test_team_revision_headers_World.md)
 - [test_team_revision_headers_Write](entities/test_team_revision_headers_Write.md)
@@ -3440,6 +3443,7 @@ Retained history; these declarations are absent from the selected source invento
 - [legacy_iteration](modules/legacy_iteration.md) - Insert iterations using the schema shared by the historical revisions.
 - [lintRules.test](modules/lintRules.test.md) - `frontend/src/test/lintRules.test.ts`
 - [literals.ru](modules/literals.ru.md) - /** Russian copy for shared literal strings; its own chunk keeps the main Russian catalog under the route budget. */
+- [live_attempt](modules/live_attempt.md) - Keep a begun attempt valid across recorded updates of its linked pull requests.
 - [llm_service](modules/llm_service.md) - LLM service for task formalization and schedule explanation.
 - [load_common](modules/load_common.md) - Shared, fail-closed contracts for the WorkChord load and qualification tools.
 - [loader](modules/loader.md) - Installed-resource loader for the PostgreSQL machine contract bundle.
@@ -3992,6 +3996,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_iteration_watch](modules/test_iteration_watch.md) - Compact WorkChord reads and blocking waits through scripted server, provider and host state.
 - [test_lan_gateway_configuration](modules/test_lan_gateway_configuration.md) - Contracts for the optional private-network HTTPS gateway.
 - [test_lane_report](modules/test_lane_report.md) - The lane report warns early and never needs a complete test report.
+- [test_live_attempt_updates](modules/test_live_attempt_updates.md) - A begun attempt stays valid across recorded updates of its linked pull request, and across nothing else.
 - [test_llm_service](modules/test_llm_service.md) - AI provider calls against a fake OpenAI-compatible provider: request bodies, retry and failure logs.
 - [test_load_seed_postgresql](modules/test_load_seed_postgresql.md) - Real-PostgreSQL small seed and resumability qualification.
 - [test_load_tooling](modules/test_load_tooling.md) - Unit contracts for deterministic, sealed, fail-closed load tooling.

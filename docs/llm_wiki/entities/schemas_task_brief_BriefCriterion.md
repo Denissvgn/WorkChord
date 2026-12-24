@@ -52,9 +52,9 @@ flowchart LR
     n8["routed_task_workspace (backend/tests/test_iteration_coordinator.py)"]
     n9["test_independent_queues (backend/tests/test_iteration_coordinator.py)"]
     n10["submitted_delivery (backend/tests/test_iteration_review.py)"]
-    n11["test_review_override_header_waives_only_self_review_on_an_owner_override (backend/tests/test_owner_override_acceptance.py)"]
-    n12["test_compatibility_review_uses_receipted_worker_and_evidence (backend/tests/test_review_provenance_transports.py)"]
-    n13["test_open_pr_rework_follows_effective_policy (backend/tests/test_review_provenance_transports.py)"]
+    n11["change_brief (backend/tests/test_live_attempt_updates.py)"]
+    n12["test_criterion_progress_is_submitted_after_an_update (backend/tests/test_live_attempt_updates.py)"]
+    n13["test_review_override_header_waives_only_self_review_on_an_owner_override (backend/tests/test_owner_override_acceptance.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -78,9 +78,9 @@ flowchart LR
     click n8 "../modules/test_iteration_coordinator.md"
     click n9 "../modules/test_iteration_coordinator.md"
     click n10 "../modules/test_iteration_review.md"
-    click n11 "../modules/test_owner_override_acceptance.md"
-    click n12 "../modules/test_review_provenance_transports.md"
-    click n13 "../modules/test_review_provenance_transports.md"
+    click n11 "../modules/test_live_attempt_updates.md"
+    click n12 "../modules/test_live_attempt_updates.md"
+    click n13 "../modules/test_owner_override_acceptance.md"
 ```
 
 ### Summary
@@ -108,8 +108,8 @@ flowchart LR
 | `routed_task_workspace` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
 | `test_independent_queues` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
 | `submitted_delivery` | call | [test_iteration_review](../modules/test_iteration_review.md) | 1 |
+| `change_brief` | call | [test_live_attempt_updates](../modules/test_live_attempt_updates.md) | 1 |
+| `test_criterion_progress_is_submitted_after_an_update` | call | [test_live_attempt_updates](../modules/test_live_attempt_updates.md) | 1 |
 | `test_review_override_header_waives_only_self_review_on_an_owner_override` | call | [test_owner_override_acceptance](../modules/test_owner_override_acceptance.md) | 1 |
-| `test_compatibility_review_uses_receipted_worker_and_evidence` | call | [test_review_provenance_transports](../modules/test_review_provenance_transports.md) | 1 |
-| `test_open_pr_rework_follows_effective_policy` | call | [test_review_provenance_transports](../modules/test_review_provenance_transports.md) | 1 |
 
-> References: showing 12 of 24 logical references; 12 omitted by the 12-row generated summary limit.
+> References: showing 12 of 26 logical references; 14 omitted by the 12-row generated summary limit.

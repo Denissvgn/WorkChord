@@ -12,7 +12,7 @@ Relationship-backed execution context uses the same iteration-before-task lock o
 
 | Source | Symbols |
 |--------|---------|
-| `app.commands` | `command_transaction` |
+| `app.commands` | `command_transaction`, `current_command` |
 | `app.models.agent` | `TaskEvent` |
 | `app.models.task` | `Task` |
 | `app.services.snapshot_service` | `SnapshotService` |
@@ -42,7 +42,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (8) |
+| Inbound | `backend` (9) |
 | Outbound | `backend` (6) |
 
 ### External packages
@@ -51,7 +51,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -63,5 +63,7 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
+| `_add_context_change` | `(db, task_id: int, version: int, context_kind: str, action: str, details = None) -> None` | — | — |
+| `record_shared_prerequisite_change` | `(db: AsyncSession, task: Task) -> None` | — | Show that a claimed task's version, reserved for a context change, also covers a changed prerequisite. |
 | `lock_task_context` | *(async)* `(db: AsyncSession, task_id: int) -> bool` | — | Lock the iteration before task context, including SQLite's writer reservation. |
 | `reserve_task_context_revision` | *(async)* `(db: AsyncSession, task_id: int, *, context_kind: str, action: str, details: dict[str, Any] \| None = None, preserve_acceptance: bool \| Callable[[Task], Awaitable[bool]] = False, preservation_reason: str = 'A provider observation was recorded without changing the accepted work') -> int \| None` | — | Reserve the shared task version and append context evidence under its command owner. |

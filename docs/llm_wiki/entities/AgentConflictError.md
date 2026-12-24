@@ -105,4 +105,4 @@ flowchart LR
 | `AgentPlanningService._replay` | call | [agent_planning_service](../modules/agent_planning_service.md) | 2 |
 | `AgentPlanningService._schedule_input_digest` | call | [agent_planning_service](../modules/agent_planning_service.md) | 1 |
 
-> References: showing 12 of 70 logical references; 58 omitted by the 12-row generated summary limit.
+> References: showing 12 of 71 logical references; 59 omitted by the 12-row generated summary limit.

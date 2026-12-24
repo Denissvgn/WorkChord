@@ -213,15 +213,15 @@ flowchart LR
 |---|---|---:|---|
 | apply_model_cleanup | model_cleanup | 140 | `model_cleanup(db, confirmation)` |
 | model_cleanup | lock_planning | 32 | `lock_planning(db, observe_only=True)` |
-| lock_planning | current_command | 80 | `current_command(db)` |
-| current_command | getattr | 104 | `getattr(db, 'info', None)` |
-| current_command | isinstance | 105 | `isinstance(info, dict)` |
-| current_command | info.get | 105 | `info.get('command')` |
-| lock_planning | RuntimeError | 82 | `RuntimeError('Shared planning requires a command transaction')` |
-| lock_planning | internal_authority | 89 | `internal_authority(db)` |
+| lock_planning | current_command | 82 | `current_command(db)` |
+| current_command | getattr | 106 | `getattr(db, 'info', None)` |
+| current_command | isinstance | 107 | `isinstance(info, dict)` |
+| current_command | info.get | 107 | `info.get('command')` |
+| lock_planning | RuntimeError | 84 | `RuntimeError('Shared planning requires a command transaction')` |
+| lock_planning | internal_authority | 91 | `internal_authority(db)` |
 | internal_authority | db.info.get | 185 | `db.info.get('authority_internal', False)` |
-| lock_planning | db.execute (backend/app/commands.py:lock_planning) | 90 | `db.execute(...)` |
-| lock_planning | insert(…).values(…).on_conflict_do_nothing | 90 | `insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing(data not statically known)` |
+| lock_planning | db.execute (backend/app/commands.py:lock_planning) | 92 | `db.execute(...)` |
+| lock_planning | insert(…).values(…).on_conflict_do_nothing | 92 | `insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing(data not statically known)` |
 
 ### Boundary effects
 
@@ -240,13 +240,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `current_command` | `getattr` | 104 |
-| external_call | `current_command` | `isinstance` | 105 |
-| unresolved_call | `current_command` | `info.get` | 105 |
-| external_call | `lock_planning` | `RuntimeError` | 82 |
+| external_call | `current_command` | `getattr` | 106 |
+| external_call | `current_command` | `isinstance` | 107 |
+| unresolved_call | `current_command` | `info.get` | 107 |
+| external_call | `lock_planning` | `RuntimeError` | 84 |
 | unresolved_call | `internal_authority` | `db.info.get` | 185 |
-| unresolved_call | `lock_planning` | `db.execute` | 90 |
-| unresolved_call | `lock_planning` | `insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing` | 90 |
+| unresolved_call | `lock_planning` | `db.execute` | 92 |
+| unresolved_call | `lock_planning` | `insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing` | 92 |
 | step_limit | `apply_model_cleanup` | `first 12 steps` | 0 |
 
 ## Behavior

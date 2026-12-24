@@ -2,7 +2,7 @@
 
 **Entry point:** `__main__` (`process`)
 **Source:** [runtime_peer](../modules/runtime_peer.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 43 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 46 more
 
 **Complete modules touched:**
 
@@ -25,9 +25,11 @@
 - [github_links](../modules/github_links.md)
 - [github_reconciliation_service](../modules/github_reconciliation_service.md)
 - [identity_service](../modules/identity_service.md)
+- [live_attempt](../modules/live_attempt.md)
 - [manual_provenance_service](../modules/manual_provenance_service.md)
 - [merge_approval](../modules/merge_approval.md)
 - [merge_approval_service](../modules/merge_approval_service.md)
+- [models_agent](../modules/models_agent.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [mutation_versions](../modules/mutation_versions.md)
 - [not_found](../modules/not_found.md)
@@ -46,6 +48,7 @@
 - [supplier_limit_service](../modules/supplier_limit_service.md)
 - [task_approval_service](../modules/task_approval_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
+- [task_context_revision_service](../modules/task_context_revision_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [task_replacement_service](../modules/task_replacement_service.md)
 - [task_service](../modules/task_service.md)
@@ -125,9 +128,9 @@ sequenceDiagram
     p1-->>p30: <dynamic>
 ```
 
-> Call sequence diagram shows 30 of 1477 interactions; 1447 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1486 interactions; 1456 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 343 (342 omitted); unresolved 1 of 688 (687 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 346 (345 omitted); unresolved 1 of 690 (689 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -141,7 +144,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/commands.py:command_transaction` | 9 | - | external | 4 |
 | `backend/app/commands.py:command_transaction` | 9 | - | unresolved | 17 |
 | `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 19 | [backend/app/services/task_reactivation_service.py](../modules/task_reactivation_service.md) | internal | 2 |
-> Omission summary shows 8 of 392 groups; 384 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 398 groups; 390 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -154,9 +157,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 447; effect analysis evaluated: 379, partial: 9, unavailable: 59. Counts include steps omitted from the displayed trace.
+Source steps: 451; effect analysis evaluated: 383, partial: 8, unavailable: 60. Counts include steps omitted from the displayed trace.
 
-Collector observations for 388 source steps with known totals: observed: 2276, emitted: 2176, omitted: 100. Unavailable totals are excluded.
+Collector observations for 391 source steps with known totals: observed: 2270, emitted: 2174, omitted: 96. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -256,20 +259,20 @@ flowchart LR
 | execute | <dynamic> | 28 | `<dynamic>(data not statically known)` |
 | execute | async_sessionmaker | 28 | `async_sessionmaker(engine, expire_on_commit=False)` |
 | execute | command_transaction | 29 | `command_transaction(db)` |
-| command_transaction | current_command | 118 | `current_command(db)` |
-| current_command | getattr (backend/app/commands.py:current_command) | 104 | `getattr(db, 'info', None)` |
-| current_command | isinstance (backend/app/commands.py:current_command) | 105 | `isinstance(info, dict)` |
+| command_transaction | current_command | 120 | `current_command(db)` |
+| current_command | getattr (backend/app/commands.py:current_command) | 106 | `getattr(db, 'info', None)` |
+| current_command | isinstance (backend/app/commands.py:current_command) | 107 | `isinstance(info, dict)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.info.pop` | `command_transaction` | 146 |
-| mutation | `db.info.pop` | `command_transaction` | 165 |
-| mutation | `db.info.pop` | `command_transaction` | 166 |
+| mutation | `db.info.pop` | `command_transaction` | 148 |
 | mutation | `db.info.pop` | `command_transaction` | 167 |
 | mutation | `db.info.pop` | `command_transaction` | 168 |
+| mutation | `db.info.pop` | `command_transaction` | 169 |
 | mutation | `db.info.pop` | `command_transaction` | 170 |
+| mutation | `db.info.pop` | `command_transaction` | 172 |
 
 ### Static analysis gaps
 
@@ -281,8 +284,8 @@ flowchart LR
 | external_call | `execute` | `create_async_engine` | 22 |
 | unresolved_call | `execute` | `<dynamic>` | 28 |
 | external_call | `execute` | `async_sessionmaker` | 28 |
-| external_call | `current_command` | `getattr` | 104 |
-| external_call | `current_command` | `isinstance` | 105 |
+| external_call | `current_command` | `getattr` | 106 |
+| external_call | `current_command` | `isinstance` | 107 |
 | step_limit | `__main__` | `first 12 steps` | 0 |
 | truncated_flow | `__main__` | `depth limit` | 0 |
 

@@ -22,7 +22,6 @@ the task is locked. Every other context change leaves acceptance stale.
 4. `task_service.TaskService.reserve_task_version`
 5. `task_service.TaskService`
 6. `models_agent.TaskEvent`
-7. `models_agent.TaskEvent`
 
 ## Touches
 

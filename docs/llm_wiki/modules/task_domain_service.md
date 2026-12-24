@@ -33,6 +33,7 @@ Progress availability follows open-leaf execution permission and excludes direct
 | `app.services.agent_work_service` | `AgentWorkService` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
 | `app.services.delivery_merge_gate` | `DeliveryMergePending`, `merge_hold` |
+| `app.services.live_attempt` | `only_observed_updates` |
 | `app.services.manual_provenance_service` | `provenance_blockers` |
 | `app.services.operating_teams` | `resolve_project_team`, `clear_planned_choice` |
 | `app.services.profile_merge_service` | `refuse_merged_profile` |
@@ -71,7 +72,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (30) |
-| Outbound | `backend` (30) |
+| Outbound | `backend` (31) |
 
 ### External packages
 
@@ -79,7 +80,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 57 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 58 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

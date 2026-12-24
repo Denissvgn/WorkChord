@@ -2,7 +2,7 @@
 
 **Entry point:** `batch_update_tasks` (`http`)
 **Source:** [tasks](../modules/tasks.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 13 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 15 more
 
 **Complete modules touched:**
 
@@ -14,11 +14,13 @@
 - [discussion_service](../modules/discussion_service.md)
 - [identity_service](../modules/identity_service.md)
 - [iteration_service](../modules/iteration_service.md)
+- [models_agent](../modules/models_agent.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [mutation_versions](../modules/mutation_versions.md)
 - [not_found](../modules/not_found.md)
 - [schemas_task](../modules/schemas_task.md)
 - [task_brief_service](../modules/task_brief_service.md)
+- [task_context_revision_service](../modules/task_context_revision_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [task_service](../modules/task_service.md)
 - [tasks](../modules/tasks.md)
@@ -49,17 +51,17 @@ sequenceDiagram
     participant p15 as DeliveryDependencyService.validate_cycles
     participant p16 as DiscussionService.recipient_authorized
     participant p17 as TaskService.reserve_task_version
-    participant p18 as clear_execution_evidence
-    participant p19 as DeliveryDependencyService.graph
-    participant p20 as IdentityService.context
-    participant p21 as ReactivationService._evaluate_isolated
-    participant p22 as ReactivationService._due
-    participant p23 as lock_planning
-    participant p24 as ReactivationService._save_state
-    participant p25 as ReactivationService._evaluate
-    participant p26 as ReactivationService._restore_state
-    participant p27 as require_mutation_revision
-    participant p28 as current_command
+    participant p18 as record_shared_prerequisite_change
+    participant p19 as clear_execution_evidence
+    participant p20 as DeliveryDependencyService.graph
+    participant p21 as _add_context_change
+    participant p22 as IdentityService.context
+    participant p23 as ReactivationService._evaluate_isolated
+    participant p24 as ReactivationService._due
+    participant p25 as lock_planning
+    participant p26 as ReactivationService._save_state
+    participant p27 as ReactivationService._evaluate
+    participant p28 as ReactivationService._restore_state
     participant p29 as HTTPException (backend/app/routers/tasks.py:batch_update_tasks)
     participant p30 as scheduler_service.schedule_iteration
     p0->>p1: command_transaction
@@ -79,24 +81,24 @@ sequenceDiagram
     p6->>p15: DeliveryDependencyService.validate_cycles
     p12->>p16: DiscussionService.recipient_authorized
     p6->>p17: TaskService.reserve_task_version
-    p6->>p18: clear_execution_evidence
-    p15->>p19: DeliveryDependencyService.graph
-    p16->>p20: IdentityService.context
-    p13->>p21: ReactivationService._evaluate_isolated
-    p21->>p22: ReactivationService._due
-    p21->>p23: lock_planning
-    p21->>p24: ReactivationService._save_state
-    p21->>p25: ReactivationService._evaluate
-    p21->>p26: ReactivationService._restore_state
-    p5->>p27: require_mutation_revision
-    p1->>p28: current_command
+    p6->>p18: record_shared_prerequisite_change
+    p6->>p19: clear_execution_evidence
+    p15->>p20: DeliveryDependencyService.graph
+    p18->>p21: _add_context_change
+    p16->>p22: IdentityService.context
+    p13->>p23: ReactivationService._evaluate_isolated
+    p23->>p24: ReactivationService._due
+    p23->>p25: lock_planning
+    p23->>p26: ReactivationService._save_state
+    p23->>p27: ReactivationService._evaluate
+    p23->>p28: ReactivationService._restore_state
     p0-->>p29: HTTPException (backend/app/routers/tasks.py:batch_update_tasks)(status_code=status.HTTP_404_NOT_FOUND, detail=...)
     p0-->>p30: scheduler_service.schedule_iteration(iteration_id, expected_planning_revision=data.expected_planning_revision)
 ```
 
-> Call sequence diagram shows 30 of 388 interactions; 358 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 394 interactions; 364 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 92 (91 omitted); unresolved 1 of 207 (206 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 93 (92 omitted); unresolved 1 of 208 (207 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -104,13 +106,13 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | --- | --- | --- | --- | --- |
 | `backend/app/services/iteration_service.py:IterationService.get_by_id` | 3 | - | unresolved | 5 |
 | `backend/app/services/iteration_service.py:IterationService.get_by_id` | 3 | - | external | 3 |
+| `backend/app/commands.py:command_transaction` | 13 | [backend/app/commands.py](../modules/commands.md) | internal | 2 |
 | `backend/app/commands.py:current_command` | 14 | - | external | 2 |
 | `backend/app/commands.py:current_command` | 14 | - | unresolved | 1 |
 | `backend/app/commands.py:command_transaction` | 13 | - | external | 4 |
-| `backend/app/commands.py:command_transaction` | 13 | [backend/app/commands.py](../modules/commands.md) | internal | 1 |
 | `backend/app/commands.py:command_transaction` | 13 | - | unresolved | 17 |
 | `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 23 | [backend/app/services/task_reactivation_service.py](../modules/task_reactivation_service.md) | internal | 1 |
-> Omission summary shows 8 of 94 groups; 86 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 99 groups; 91 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -123,9 +125,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 90; effect analysis evaluated: 67, partial: 0, unavailable: 23. Counts include steps omitted from the displayed trace.
+Source steps: 94; effect analysis evaluated: 70, partial: 0, unavailable: 24. Counts include steps omitted from the displayed trace.
 
-Collector observations for 67 source steps with known totals: observed: 312, emitted: 312, omitted: 0. Unavailable totals are excluded.
+Collector observations for 70 source steps with known totals: observed: 325, emitted: 325, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
