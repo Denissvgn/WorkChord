@@ -1,6 +1,6 @@
 # Session
 
-**Location:** `backend/app/routers/operating_teams.py:16`
+**Location:** `backend/app/routers/operating_teams.py:17`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [routers_operating_teams](../modules/routers_operating_teams.md)

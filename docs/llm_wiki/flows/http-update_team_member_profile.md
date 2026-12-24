@@ -57,8 +57,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| update_team_member_profile | service.update_profile | 214 | `service.update_profile(profile_id, data)` |
-| update_team_member_profile | HTTPException | 216 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| update_team_member_profile | service.update_profile | 224 | `service.update_profile(profile_id, data)` |
+| update_team_member_profile | HTTPException | 226 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
 
 ### Boundary effects
 
@@ -68,8 +68,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `update_team_member_profile` | `service.update_profile` | 214 |
-| external_call | `update_team_member_profile` | `HTTPException` | 216 |
+| unresolved_call | `update_team_member_profile` | `service.update_profile` | 224 |
+| external_call | `update_team_member_profile` | `HTTPException` | 226 |
 
 ## Behavior
 

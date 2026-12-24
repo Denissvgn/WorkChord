@@ -62,9 +62,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_team_member | service.get_by_id | 382 | `service.get_by_id(member_id)` |
-| get_team_member | HTTPException | 384 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| get_team_member | service.attach_active_adjustments | 388 | `service.attach_active_adjustments([...])` |
+| get_team_member | service.get_by_id | 399 | `service.get_by_id(member_id)` |
+| get_team_member | HTTPException | 401 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| get_team_member | service.attach_active_adjustments | 405 | `service.attach_active_adjustments([...])` |
 
 ### Boundary effects
 
@@ -74,9 +74,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_team_member` | `service.get_by_id` | 382 |
-| external_call | `get_team_member` | `HTTPException` | 384 |
-| unresolved_call | `get_team_member` | `service.attach_active_adjustments` | 388 |
+| unresolved_call | `get_team_member` | `service.get_by_id` | 399 |
+| external_call | `get_team_member` | `HTTPException` | 401 |
+| unresolved_call | `get_team_member` | `service.attach_active_adjustments` | 405 |
 
 ## Behavior
 

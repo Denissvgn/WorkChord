@@ -181,7 +181,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| coverage | transition_report | 32 | `transition_report(db)` |
+| coverage | transition_report | 33 | `transition_report(db)` |
 | transition_report | require_workspace_admin_authority | 335 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
 | require_workspace_admin_authority | is_workspace_admin | 125 | `is_workspace_admin(authority, write=write)` |
 | require_workspace_admin_authority | local_integrity_refusal | 129 | `local_integrity_refusal(authority)` |

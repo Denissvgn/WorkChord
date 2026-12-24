@@ -202,7 +202,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| preview_team_cleanup | observe_team_cleanup | 71 | `observe_team_cleanup(db, operator)` |
+| preview_team_cleanup | observe_team_cleanup | 75 | `observe_team_cleanup(db, operator)` |
 | observe_team_cleanup | TeamService.list_profiles | 18 | `TeamService(db).list_profiles(data not statically known)` |
 | TeamService.list_profiles | self.db.execute (backend/app/services/team…TeamService.list_profiles) | 196 | `self.db.execute(...)` |
 | TeamService.list_profiles | select(…).options(…).where(…).order_by(…).limit | 197 | `select(TeamMemberProfile).options(self._profile_options()).where(TeamMemberProfile.merged_into_profile_id.is_(None)).order_by(TeamMemberProfile.display_name, TeamMemberProfile.id).limit(...)` |

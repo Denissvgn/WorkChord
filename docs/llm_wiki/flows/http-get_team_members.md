@@ -57,8 +57,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_team_members | service.get_by_iteration | 49 | `service.get_by_iteration(iteration_id)` |
-| get_team_members | service.attach_active_adjustments | 50 | `service.attach_active_adjustments(members)` |
+| get_team_members | service.get_by_iteration | 53 | `service.get_by_iteration(iteration_id)` |
+| get_team_members | service.attach_active_adjustments | 54 | `service.attach_active_adjustments(members)` |
 
 ### Boundary effects
 
@@ -68,8 +68,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_team_members` | `service.get_by_iteration` | 49 |
-| unresolved_call | `get_team_members` | `service.attach_active_adjustments` | 50 |
+| unresolved_call | `get_team_members` | `service.get_by_iteration` | 53 |
+| unresolved_call | `get_team_members` | `service.attach_active_adjustments` | 54 |
 
 ## Behavior
 

@@ -68,10 +68,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_team | OperatingTeamService(…).save | 49 | `OperatingTeamService(db).save(data)` |
-| create_team | OperatingTeamService | 49 | `OperatingTeamService(db)` |
-| create_team | HTTPException | 51 | `HTTPException(400, str(...))` |
-| create_team | str | 51 | `str(exc)` |
+| create_team | OperatingTeamService(…).save | 52 | `OperatingTeamService(db).save(data)` |
+| create_team | OperatingTeamService | 52 | `OperatingTeamService(db)` |
+| create_team | HTTPException | 54 | `HTTPException(400, str(...))` |
+| create_team | str | 54 | `str(exc)` |
 
 ### Boundary effects
 
@@ -81,8 +81,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `create_team` | `OperatingTeamService(db).save` | 49 |
-| external_call | `create_team` | `HTTPException` | 51 |
+| unresolved_call | `create_team` | `OperatingTeamService(db).save` | 52 |
+| external_call | `create_team` | `HTTPException` | 54 |
 
 ## Behavior
 

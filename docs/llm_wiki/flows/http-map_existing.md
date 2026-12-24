@@ -76,12 +76,12 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| map_existing | TeamTransition(…).map_existing | 39 | `TeamTransition(db).map_existing(data)` |
-| map_existing | TeamTransition | 39 | `TeamTransition(db)` |
-| map_existing | HTTPException | 41 | `HTTPException(404, str(...))` |
-| map_existing | str | 41 | `str(exc)` |
-| map_existing | HTTPException | 43 | `HTTPException(400, str(...))` |
-| map_existing | str | 43 | `str(exc)` |
+| map_existing | TeamTransition(…).map_existing | 42 | `TeamTransition(db).map_existing(data)` |
+| map_existing | TeamTransition | 42 | `TeamTransition(db)` |
+| map_existing | HTTPException | 44 | `HTTPException(404, str(...))` |
+| map_existing | str | 44 | `str(exc)` |
+| map_existing | HTTPException | 46 | `HTTPException(400, str(...))` |
+| map_existing | str | 46 | `str(exc)` |
 
 ### Boundary effects
 
@@ -91,9 +91,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `map_existing` | `TeamTransition(db).map_existing` | 39 |
-| external_call | `map_existing` | `HTTPException` | 41 |
-| external_call | `map_existing` | `HTTPException` | 43 |
+| unresolved_call | `map_existing` | `TeamTransition(db).map_existing` | 42 |
+| external_call | `map_existing` | `HTTPException` | 44 |
+| external_call | `map_existing` | `HTTPException` | 46 |
 
 ## Behavior
 

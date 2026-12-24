@@ -105,4 +105,4 @@ flowchart LR
 | `TeamService.update_profile_skill` | type_reference | [team_service](../modules/team_service.md) | — |
 | `_seed_roster_actors` | call | [test_agent_model_catalog_api](../modules/test_agent_model_catalog_api.md) | 1 |
 
-> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.
+> References: showing 12 of 29 logical references; 17 omitted by the 12-row generated summary limit.

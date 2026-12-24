@@ -113,4 +113,4 @@ flowchart LR
 | `AgentPlanningService.create_profile` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
 | `AgentPlanningService.create_team_member` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
 
-> References: showing 12 of 145 logical references; 133 omitted by the 12-row generated summary limit.
+> References: showing 12 of 148 logical references; 136 omitted by the 12-row generated summary limit.

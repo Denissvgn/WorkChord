@@ -116,4 +116,4 @@ flowchart LR
 | `test_scheduler_and_capacity_honour_dated_adjustments` | call | [test_capacity_adjustments](../modules/test_capacity_adjustments.md) | 2 |
 | `test_capacity_transfers` | import | [test_capacity_transfers](../modules/test_capacity_transfers.md) | — |
 
-> References: showing 12 of 18 logical references; 6 omitted by the 12-row generated summary limit.
+> References: showing 12 of 19 logical references; 7 omitted by the 12-row generated summary limit.

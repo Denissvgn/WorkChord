@@ -76,12 +76,12 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| change_team | OperatingTeamService(…).save | 57 | `OperatingTeamService(db).save(data, team_id)` |
-| change_team | OperatingTeamService | 57 | `OperatingTeamService(db)` |
-| change_team | HTTPException | 59 | `HTTPException(404, str(...))` |
-| change_team | str | 59 | `str(exc)` |
-| change_team | HTTPException | 61 | `HTTPException(400, str(...))` |
-| change_team | str | 61 | `str(exc)` |
+| change_team | OperatingTeamService(…).save | 60 | `OperatingTeamService(db).save(data, team_id)` |
+| change_team | OperatingTeamService | 60 | `OperatingTeamService(db)` |
+| change_team | HTTPException | 62 | `HTTPException(404, str(...))` |
+| change_team | str | 62 | `str(exc)` |
+| change_team | HTTPException | 64 | `HTTPException(400, str(...))` |
+| change_team | str | 64 | `str(exc)` |
 
 ### Boundary effects
 
@@ -91,9 +91,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `change_team` | `OperatingTeamService(db).save` | 57 |
-| external_call | `change_team` | `HTTPException` | 59 |
-| external_call | `change_team` | `HTTPException` | 61 |
+| unresolved_call | `change_team` | `OperatingTeamService(db).save` | 60 |
+| external_call | `change_team` | `HTTPException` | 62 |
+| external_call | `change_team` | `HTTPException` | 64 |
 
 ## Behavior
 
