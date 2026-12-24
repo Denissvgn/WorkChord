@@ -117,6 +117,9 @@ const STEPS: Step[] = [
     { name: 'a superseded head', task: { status: 'resolved', accepted_awaiting_merge: true, delivery_evidence: deliveryEvidence('approved', { merge: headChanged }) }, chip: 'implemented' },
     { name: 'the pass canceled with its assignment', task: { status: 'resolved', accepted_awaiting_merge: true, delivery_evidence: deliveryEvidence('unassigned') }, chip: 'awaiting' },
     { name: 'a stale review of a held task with no submitted run', task: { status: 'resolved', accepted_awaiting_merge: true, delivery_evidence: deliveryEvidence('stale', { submission: null }) }, chip: 'implemented' },
+    // The server calls the old approval stale: the submission names its pull request and no commit.
+    { name: 'an approval of a delivery with no commit', task: { status: 'resolved', accepted_awaiting_merge: false,
+        delivery_evidence: deliveryEvidence('assigned', { submission: { actor_id: 1, run_id: 41, pull_request: 'https://github.com/example/project/pull/39' } }) }, chip: 'implemented' },
     { name: 'verified closure', task: { status: 'closed', delivery_evidence: deliveryEvidence('accepted') }, chip: 'accepted', line: null },
     { name: 'a cancellation', task: { status: 'resolved', canceled_at: '2026-11-20T10:00:00Z', displayed_state: 'canceled' }, chip: null, line: null },
 ];

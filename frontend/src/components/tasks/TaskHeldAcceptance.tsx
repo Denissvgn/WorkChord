@@ -10,8 +10,9 @@ export const TaskHeldAcceptance = ({ task }: { task: Task }) => {
     const pr = receipt.merge_hold?.external_key ?? receipt.pr_url ?? t('domain.heldThePullRequest');
     // A pass for a changed task, submission or head, or for a review that no longer counts, waits
     // for no merge: it loses the heading and says why.
-    const lapsed = task.delivery_evidence?.merge.state === 'head_changed' ? 'domain.heldHeadChanged'
-        : receipt.state === 'stale' ? 'domain.heldStale'
+    const lapsed = receipt.state === 'stale'
+        ? receipt.stale_reasons.includes('delivery_unidentified') ? 'domain.heldUnidentified' : 'domain.heldStale'
+        : task.delivery_evidence?.merge.state === 'head_changed' ? 'domain.heldHeadChanged'
         : deliveryStateOf(task) !== 'acceptedAwaitingMerge' ? 'domain.heldReviewLapsed' : null;
     return <div role="status" className="space-y-1 text-sm">
         {!lapsed && <p className="font-medium text-content-primary">{t('domain.heldAcceptance')}</p>}

@@ -44,6 +44,9 @@ export const deliveryStateOf = (task: DeliveryFacts, now: number = Date.now()): 
     const evidence = task.delivery_evidence;
     if (task.status === 'closed') return evidence?.review.state === 'accepted' ? 'accepted' : null;
     if (task.status === 'resolved') {
+        // A pull request submitted without one full commit can never be confirmed as merged, so it
+        // cannot be approved: it has to be submitted again, whatever assignment is still open on it.
+        if (evidence?.submission?.pull_request && !evidence.submission.commit_sha) return 'implemented';
         // The pull request moved past the submitted commit: neither a review of it nor its pass still stands.
         if (evidence?.merge.state === 'head_changed') return 'implemented';
         const review = evidence?.review.state;

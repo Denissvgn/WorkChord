@@ -216,6 +216,7 @@ export const englishResources = {
                 "heldClosesOnMerge": "The task closes when WorkChord verifies the merge of {{pr}}; work that depends on it starts after that.",
                 "heldAgentClosesOnMerge": "The verifier closes the task from its receipt once WorkChord verifies the merge of {{pr}}.",
                 "heldStale": "This acceptance no longer describes the work: the task or its submission changed after it. Review the current submission again.",
+                "heldUnidentified": "This acceptance cannot close the task: it or the current submission names no single pull request and full commit, so no merge can be confirmed as this delivery.",
                 "heldThePullRequest": "the delivery pull request",
                 "heldReviewLapsed": "The review behind this acceptance no longer counts. Assign the review again.",
                 "heldHeadChanged": "The pull request has moved past the submitted commit. Submit the current revision and have it reviewed again.",
@@ -255,6 +256,7 @@ export const englishResources = {
                 "nextStepKinds": {
                     "refresh_verifier_binding": "Refresh the review assignment after any change to the reviewer's binding or profile, then submit the verdict again with the reviewer's own observed model, which must match its selected binding.",
                     "resubmit_artifact": "Link exactly one pull request to the task, or have the executor resubmit the artifact with a pull request or a GitHub compare URL, then ask for the review again.",
+                    "resubmit_identified_delivery": "Check that the newest submission names its pull request and one full GitHub commit URL. If it does not, request changes so that the executor submits the work again with both. Then review the current submission again.",
                     "rewrite_brief": "Write the task's structured brief again with a full update of the task, because the stored brief no longer passes validation and agents would see no brief.",
                     "submit_own_verdict": "The verdict must come from the assigned reviewer itself, submitted with its own observed model. If you are not the assigned reviewer, ask the project manager to assign you.",
                     "use_agent_or_hybrid_profile": "Choose an agent or hybrid profile for this agent, or create one, then repeat the request; a person's profile cannot carry an agent's work.",

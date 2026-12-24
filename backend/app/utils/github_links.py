@@ -11,7 +11,7 @@ SUPPORTED_GITHUB_LINKS_MESSAGE = (
 )
 # A full SHA-1 or SHA-256 object name. A short SHA can become ambiguous, and two
 # spellings of one commit would defeat duplicate detection.
-_FULL_COMMIT_SHA = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")
+_FULL_COMMIT_SHA = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 
 
 class GitHubLinkError(ValueError):
@@ -54,9 +54,18 @@ class ParsedGitHubLink:
         return metadata
 
 
+def full_commit_sha(value: Any) -> Optional[str]:
+    """The canonical spelling of a full commit SHA; None for a missing, short or malformed one.
+
+    Two unusable values never name the same commit, so test for None before comparing results.
+    """
+    sha = value.lower() if isinstance(value, str) else ""
+    return sha if _FULL_COMMIT_SHA.fullmatch(sha) else None
+
+
 def _commit(owner: str, repo: str, raw_sha: str) -> ParsedGitHubLink:
-    sha = raw_sha.lower()
-    if not _FULL_COMMIT_SHA.match(sha):
+    sha = full_commit_sha(raw_sha)
+    if sha is None:
         raise GitHubLinkError("GitHub commit URLs must use the full commit SHA")
     repo_full_name = f"{owner}/{repo}"
     return ParsedGitHubLink(
@@ -79,8 +88,11 @@ def parse_github_url(raw_url: str) -> ParsedGitHubLink:
     if not url:
         raise GitHubLinkError("GitHub URL is required")
 
-    parsed = urlparse(url if "://" in url else f"https://{url}")
-    hostname = (parsed.hostname or "").lower()
+    try:
+        parsed = urlparse(url if "://" in url else f"https://{url}")
+        hostname = (parsed.hostname or "").lower()
+    except ValueError as exc:  # for example an unclosed IPv6 bracket
+        raise GitHubLinkError(SUPPORTED_GITHUB_LINKS_MESSAGE) from exc
     if parsed.scheme not in {"http", "https"} or hostname not in {
         "github.com",
         "www.github.com",
@@ -94,7 +106,7 @@ def parse_github_url(raw_url: str) -> ParsedGitHubLink:
     owner, repo, link_type = parts[0], parts[1], parts[2]
     repo_full_name = f"{owner}/{repo}"
 
-    if link_type == "pull" and parts[3].isdigit():
+    if link_type == "pull" and parts[3].isdecimal():
         if len(parts) >= 6 and parts[4] == "commits":
             return _commit(owner, repo, parts[5])
         number = int(parts[3])
@@ -110,7 +122,7 @@ def parse_github_url(raw_url: str) -> ParsedGitHubLink:
             title=f"{repo_full_name} PR #{number}",
         )
 
-    if link_type == "issues" and parts[3].isdigit():
+    if link_type == "issues" and parts[3].isdecimal():
         number = int(parts[3])
         return ParsedGitHubLink(
             github_type="issue",
@@ -169,6 +181,19 @@ def require_github_link(raw_url: str, github_type: str) -> str:
             f"Expected a GitHub {github_type.replace('_', ' ')} URL, got a {parsed.github_type.replace('_', ' ')} URL"
         )
     return parsed.url
+
+
+def commit_url_sha(url: Any) -> Optional[str]:
+    """The canonical SHA a GitHub commit URL names; None for anything else.
+
+    Every reader of a submitted commit uses this one: the merge check, approvals, the GitHub
+    reconciliation and the delivery evidence.
+    """
+    try:
+        parsed = parse_github_url(url) if isinstance(url, str) else None
+    except ValueError:
+        return None
+    return parsed.sha if parsed is not None and parsed.github_type == "commit" else None
 
 
 def pull_request_key(url: Optional[str]) -> Optional[str]:
