@@ -56,7 +56,7 @@ resume = "queue"
 - Without `merge` in the stages, the pass reads merges back but issues none.
 - Name a credential that hooks need in `secret_refs` too, so it is removed from their output.
 
-Keep these files together in `<state_root>/deliveries`: the operation journals that `workchord-iteration run` writes, the reviewer journals that merge authorizations name, and `release-<release id>.json`, which the command creates.
+Keep these files together in `<state_root>/deliveries`: the operation journals that `workchord-iteration run` writes, the reviewer journals that merge authorizations name, and `release-<release id>.json`, which the command creates. A task journal that a release plan names must be there before the pass starts.
 
 ## Run a pass
 
@@ -76,15 +76,18 @@ The command prints one JSON object. Exit 0 means every delivery is deployed or t
 | `next_action` | What it means |
 | --- | --- |
 | `resume_session` | The worker's runtime can continue its original session |
-| `requeue_for_new_attempt` | The runtime takes work only from its queue, its session is gone, or the run ended. The PM authorizes a new attempt |
+| `requeue_for_new_attempt` | The runtime takes work only from its queue, its session is gone, the run ended, or the submitted work was returned. The PM authorizes a new attempt |
+| `continue_newer_attempt` | A newer assignment carries the task. The worker of that assignment continues |
 | `confirm_submit` | WorkChord already holds the submission. The same worker resumes the journal. Do not requeue the task |
-| `hold` | This host has no adapter for the worker's runtime. Configure one, or have the PM requeue the task |
+| `hold` | This host has no adapter for the worker's runtime, or the task is postponed. `blocker` says which. Configure an adapter, or let the PM decide |
 | `authorize_merge` | The reviewed merge has no recorded authorization |
 | `review` | The reviewer has to finish the acceptance |
 | `confirm_merge` | The merge is not confirmed at the provider yet. Run the pass again when the provider answers |
-| `deliver_release` | The task is accepted. Its release plan, a decision or the deployment is outstanding |
+| `deliver_release` | The task is accepted, from this or another attempt. Its release plan, a decision or the deployment is outstanding |
 | `authorize_<stage>` | The release approver has to record a decision for that stage |
 | `reconcile`, `reconcile_and_resume` | The states disagree. `blocker` says what to check |
+
+The task's state in WorkChord decides before a journal does. A journal of an earlier attempt can stay in the directory. The pass marks it `superseded`, or `withdrawn` for a canceled task, and never asks for a new attempt while the task is implemented or accepted. A postponed task, or one that was closed without an acceptance, waits for the PM.
 
 While the claim is live, the same worker actor can always resume its journal with `workchord-iteration resume`, on any host and without its original session. Another actor cannot use that claim. If the runner reports that the provider cannot enforce the authorized target revision, merge the pull request by hand. The next pass confirms the merge.
 
@@ -118,8 +121,10 @@ Hooks receive the variables listed in [Deployment hooks and evidence](iteration-
 | Variable | Use |
 | --- | --- |
 | `WORKCHORD_RELEASE_DEPLOYMENT_ID` | Identifies this deployment attempt. Store it on the target |
-| `WORKCHORD_RELEASE_FENCE` | `<PM actor>:<generation>` of the coordinator. Store the newest one, and refuse a change from an older generation |
+| `WORKCHORD_RELEASE_FENCE` | `<PM actor>:<generation>` of the coordinator. Store the one you accepted last. Refuse a change from an older generation of the same actor, and any change from another actor |
 | `WORKCHORD_RELEASE_PREVIOUS_COMMIT` | The commit the target ran before this attempt. Refuse the deployment if the target runs another |
+
+Generations of two PM actors have no order, so a target cannot tell which of the two is newer. When another PM actor takes over deployments, first make sure that the earlier coordinator has stopped and no hook of it is running. Then have the target's operator clear the stored fence.
 
 Every hook writes a JSON object to `WORKCHORD_RELEASE_EVIDENCE`.
 
@@ -129,7 +134,9 @@ Every hook writes a JSON object to `WORKCHORD_RELEASE_EVIDENCE`.
 
 **`deploy`** writes `commit`, `version` and `deployment_id`.
 
-**`acceptance`** writes the same three fields, `"accepted": true` and `"healthy": true`. It signs the exact bytes of that file with the Ed25519 private key that belongs to `acceptance_key`, and writes the base64 signature beside it with `.sig` added to the name. It can run twice after an interruption, so it must be repeatable.
+**`acceptance`** writes the same three fields, `"accepted": true` and `"healthy": true`. It signs the exact bytes of that file with the Ed25519 private key that belongs to `acceptance_key`, and writes the base64 signature beside it with `.sig` added to the name. It inspects the target and must not change it. It can run twice after an interruption.
+
+With `maintenance_window_id` in the plan, that window must be in progress right before the `maintenance` and the `deploy` hook, on every pass and also before a repeat. If it ends after the backup, nothing is deployed. If it ends after the build was deployed, the pass can still run the `acceptance` hook, because that hook changes nothing and the build would otherwise stay unverified. A finished window cannot be started again, so a delivery that still needs its backup or deploy hook then needs a new window and a new release plan. Move the old release journal out of the directory before you start the new one.
 
 The runner reads the target before the backup and after each hook. The journal keeps every reading, the backup, the build and backup to roll back to, the signed evidence and the digests. The release is marked shipped only when the target is healthy and idle on the released commit.
 
@@ -139,7 +146,8 @@ The runner reads the target before the backup and after each hook. The journal k
 - **The target is busy, or runs the release commit from an unknown deployment.** Have the operator reconcile the target.
 - **A hook fails, a backup does not verify, the acceptance signature is wrong or the target is unhealthy.** The release stays unshipped. After you corrected the cause, record a deployment decision for the next attempt. The journal still names the build and backup from before the first attempt. The runner does not roll back by itself.
 - **A hook was interrupted.** The next pass asks the target. If the target proves the effect, the pass adopts it and continues. If the target is unchanged and idle, the same host runs the hook once more. In every other case, check that the hook has ended on the host that started it, then record a decision for the next attempt.
-- **A hook of an earlier pass is still running on this host.** Let it finish and run the pass again.
+- **A hook of an earlier pass is still running on this host.** Let it finish and run the pass again. The runner sees a hook process that it started and the children that keep its open files. It does not see a process that a hook detached or started with closed files, as Python does by default. After a timeout the runner ends only the hook itself. Such work must show in the target's `idle: false`.
+- **The maintenance window is not in progress.** Begin it and run the pass again.
 
 ## One owner at a time
 
@@ -152,6 +160,8 @@ The runner reads the target before the backup and after each hook. The journal k
 
 Stop the first host. Copy the whole `deliveries` directory, including the evidence directory, and configure the second host with its own installation, profiles and paths. Then run a pass with the generation you observed. Always copy the newest state: if the target shows a deployment that the journal does not record, the pass holds.
 
-Journals and evidence contain no credential, claim token or path of a host. The log of an interrupted hook can still contain what the hook printed until the next pass on that host cleans it. The logs are readable only by the coordinator's account.
+The runner writes no credential, claim token or host path into the journals. It removes known values from hook output: the credentials in `secret_refs`, the passed variables whose name marks a secret, and tokens in the form that WorkChord and GitHub issue. This is a safety net with limits. It does not find a value that is encoded or escaped, a value shorter than eight characters, or a secret that no profile or variable names. Hooks must not print secrets.
+
+The log of an interrupted hook keeps what the hook printed until the next pass cleans it. Run a pass before you copy the directory, or leave the `.log` files out. The logs are readable only by the coordinator's account.
 
 Existing release plans with `argv` hooks, and their journals, continue to work with `workchord-iteration release`. `deliver` refuses them and says why.
