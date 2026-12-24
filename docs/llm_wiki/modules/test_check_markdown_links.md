@@ -4,7 +4,7 @@
 
 ## Description
 
-The documentation job fails on relative links that point nowhere.
+The documentation job fails on relative links that point nowhere, down to the section.
 
 ## Imports
 
@@ -36,4 +36,5 @@ The documentation job fails on relative links that point nowhere.
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [BrokenLinks](../entities/BrokenLinks.md) | 16 | `unittest.TestCase` | — |
-| [CommittedBranch](../entities/CommittedBranch.md) | 60 | `unittest.TestCase` | The link check diffs a committed branch against its base, from a real git repository. |
+| [SectionLinks](../entities/SectionLinks.md) | 116 | `unittest.TestCase` | — |
+| [CommittedBranch](../entities/CommittedBranch.md) | 175 | `unittest.TestCase` | The link check diffs a committed branch against its base, from a real git repository. |

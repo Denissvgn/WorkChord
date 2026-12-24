@@ -6,7 +6,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2608 | [Open section](#entities) |
+| Entities | 2612 | [Open section](#entities) |
 | Modules | 1678 | [Open section](#modules) |
 | Workflows | 422 | [Open section](#workflows) |
 | Guides | 0 | No pages |
@@ -544,6 +544,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DisplayedTask](entities/DisplayedTask.md)
 - [DisposableProvider](entities/DisposableProvider.md)
 - [DndContextMockProps](entities/DndContextMockProps.md)
+- [Document](entities/Document.md)
 - [DocumentationContractError](entities/DocumentationContractError.md)
 - [Domain](entities/Domain.md)
 - [DomainRole](entities/DomainRole.md)
@@ -804,6 +805,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [LocalAdminConfirmation](entities/LocalAdminConfirmation.md)
 - [LocalGit](entities/LocalGit.md)
 - [LocalProfileChoice](entities/LocalProfileChoice.md)
+- [Locate](entities/Locate.md)
 - [LockedAcceptanceObject](entities/LockedAcceptanceObject.md)
 - [MCPAgentKeyMiddleware](entities/MCPAgentKeyMiddleware.md)
 - [MCPAuthError](entities/MCPAuthError.md)
@@ -1372,9 +1374,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ScopeStore](entities/ScopeStore.md)
 - [ScopedReviewEvidence](entities/ScopedReviewEvidence.md)
 - [SecretMaterialError](entities/SecretMaterialError.md)
+- [Section](entities/Section.md)
 - [SectionDirty](entities/SectionDirty.md)
 - [SectionId](entities/SectionId.md)
 - [SectionLinkKey](entities/SectionLinkKey.md)
+- [SectionLinks](entities/SectionLinks.md)
 - [SeedTemplateText](entities/SeedTemplateText.md)
 - [SegmentedOption](entities/SegmentedOption.md)
 - [SelectProps](entities/SelectProps.md)
@@ -3285,7 +3289,7 @@ Retained history; these declarations are absent from the selected source invento
 - [check-query-feedback.test](modules/check-query-feedback.test.md) - `frontend/scripts/check-query-feedback.test.mjs`
 - [check-tailwind-classes](modules/check-tailwind-classes.md) - `frontend/scripts/check-tailwind-classes.mjs`
 - [check-task-selection-layout](modules/check-task-selection-layout.md) - `frontend/scripts/check-task-selection-layout.mjs`
-- [check_markdown_links](modules/check_markdown_links.md) - Fail when a changed Markdown document links to a repository file that does not exist.
+- [check_markdown_links](modules/check_markdown_links.md) - Fail when a Markdown link points to a repository file or section that does not exist.
 - [check_model_aware_routing_closeout](modules/check_model_aware_routing_closeout.md) - Validate the tracked model-aware routing closure inventory.
 - [check_postgresql_documentation](modules/check_postgresql_documentation.md) - Fail closed when the PostgreSQL pre-cutover documentation drifts.
 - [ci_runtime](modules/ci_runtime.md) - Bounded native commands with streamed logs and atomic progress receipts.
@@ -3948,7 +3952,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_capacity_transfers](modules/test_capacity_transfers.md) - A temporary capacity transfer lends availability between rows of one person and returns it after its dates.
 - [test_catalog_effort_migration](modules/test_catalog_effort_migration.md) - Catalog effort upgrades a populated catalog to an explicit unknown value and is never dropped silently.
 - [test_catalog_read_scope](modules/test_catalog_read_scope.md) - Read scope of the workspace-wide tables and of the model catalog entries.
-- [test_check_markdown_links](modules/test_check_markdown_links.md) - The documentation job fails on relative links that point nowhere.
+- [test_check_markdown_links](modules/test_check_markdown_links.md) - The documentation job fails on relative links that point nowhere, down to the section.
 - [test_ci_runtime](modules/test_ci_runtime.md) - Exercise cancellation, deadlines and durable command results with real processes.
 - [test_classify_change_scope](modules/test_classify_change_scope.md) - Documentation-only classification skips CI only for unchecked documentation.
 - [test_client_address_forwarding](modules/test_client_address_forwarding.md) - A client cannot choose the address the server records for it.

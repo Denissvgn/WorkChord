@@ -18,7 +18,7 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2608,
+      "entities": 2612,
       "flows": 803,
       "guides": 0,
       "index": 1,
@@ -29,7 +29,7 @@
       "workflows": 422
     },
     "dependency_architecture": 2,
-    "total": 5530
+    "total": 5534
   },
   "dependency_pages": {
     "count": 2,
@@ -60344,7 +60344,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 154,
+              "line": 578,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -60352,7 +60352,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 158,
+              "line": 582,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -60360,7 +60360,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 165,
+              "line": 589,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -60368,7 +60368,7 @@
             {
               "confidence": "unknown",
               "kind": "environment_read",
-              "line": 168,
+              "line": 592,
               "step": "main",
               "step_index": 1,
               "target": "os.environ.get"
@@ -60376,7 +60376,7 @@
             {
               "confidence": "unknown",
               "kind": "environment_read",
-              "line": 169,
+              "line": 593,
               "step": "main",
               "step_index": 1,
               "target": "os.environ.get"
@@ -60384,7 +60384,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 172,
+              "line": 596,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -60392,7 +60392,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 178,
+              "line": 602,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -60400,7 +60400,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 185,
+              "line": 609,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -60409,43 +60409,43 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 139,
+              "line": 563,
               "step": "parse_args",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "unresolved_call",
-              "line": 140,
+              "line": 564,
               "step": "parse_args",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 142,
+              "line": 566,
               "step": "parse_args",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 144,
+              "line": 568,
               "step": "parse_args",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 145,
+              "line": 569,
               "step": "parse_args",
               "target": "parser.parse_args"
             },
             {
               "kind": "external_call",
-              "line": 150,
+              "line": 574,
               "step": "main",
               "target": "Path.cwd"
             },
             {
               "kind": "unresolved_call",
-              "line": 156,
+              "line": 580,
               "step": "main",
               "target": "(root / p).exists"
             },
@@ -60454,19 +60454,25 @@
               "line": 0,
               "step": "main",
               "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "main",
+              "target": "depth limit"
             }
           ],
           "generated": true,
           "step_count": 12,
           "transfer_count": 11,
-          "truncated": false
+          "truncated": true
         },
         "flow": {
           "modules_touched": [
             "scripts/ci/check_markdown_links.py"
           ],
-          "step_count": 85,
-          "truncated": false
+          "step_count": 182,
+          "truncated": true
         }
       },
       "id": "process-check_markdown_links",
@@ -66466,7 +66472,7 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 282,
+              "line": 574,
               "step": "__main__",
               "target": "unittest.main"
             }
@@ -67998,6 +68004,7 @@
         "entities/DisplayedTask.md",
         "entities/DisposableProvider.md",
         "entities/DndContextMockProps.md",
+        "entities/Document.md",
         "entities/DocumentationContractError.md",
         "entities/Domain.md",
         "entities/DomainRole.md",
@@ -68277,6 +68284,7 @@
         "entities/LocalGit.md",
         "entities/LocalizedStepStatus.md",
         "entities/LocalProfileChoice.md",
+        "entities/Locate.md",
         "entities/LockedAcceptanceObject.md",
         "entities/MaintenanceModeError.md",
         "entities/MaintenanceOwnerAcknowledgement.md",
@@ -69203,9 +69211,11 @@
         "entities/ScopeRequirement.md",
         "entities/ScopeStore.md",
         "entities/SecretMaterialError.md",
+        "entities/Section.md",
         "entities/SectionDirty.md",
         "entities/SectionId.md",
         "entities/SectionLinkKey.md",
+        "entities/SectionLinks.md",
         "entities/SeedTemplateText.md",
         "entities/SegmentedOption.md",
         "entities/Selection.md",
@@ -81025,6 +81035,18 @@
       "title": "DndContextMockProps"
     },
     {
+      "canonical_path": "entities/Document.md",
+      "id": "Document",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Document",
+      "outgoing_internal_links": [
+        "modules/check_markdown_links.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/check_markdown_links.py",
+      "title": "Document"
+    },
+    {
       "canonical_path": "entities/DocumentationContractError.md",
       "id": "DocumentationContractError",
       "kind": "entities",
@@ -84647,6 +84669,18 @@
       "role": "semantic",
       "source_path": "backend/app/routers/identity.py",
       "title": "LocalProfileChoice"
+    },
+    {
+      "canonical_path": "entities/Locate.md",
+      "id": "Locate",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Locate",
+      "outgoing_internal_links": [
+        "modules/check_markdown_links.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/check_markdown_links.py",
+      "title": "Locate"
     },
     {
       "canonical_path": "entities/LockedAcceptanceObject.md",
@@ -97615,6 +97649,18 @@
       "title": "SecretMaterialError"
     },
     {
+      "canonical_path": "entities/Section.md",
+      "id": "Section",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Section",
+      "outgoing_internal_links": [
+        "modules/check_markdown_links.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/check_markdown_links.py",
+      "title": "Section"
+    },
+    {
       "canonical_path": "entities/SectionDirty.md",
       "id": "SectionDirty",
       "kind": "entities",
@@ -97649,6 +97695,18 @@
       "role": "semantic",
       "source_path": "frontend/src/navigation/helpContexts.ts",
       "title": "SectionLinkKey"
+    },
+    {
+      "canonical_path": "entities/SectionLinks.md",
+      "id": "SectionLinks",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/SectionLinks",
+      "outgoing_internal_links": [
+        "modules/test_check_markdown_links.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_check_markdown_links.py",
+      "title": "SectionLinks"
     },
     {
       "canonical_path": "entities/SeedTemplateText.md",
@@ -112806,7 +112864,11 @@
       "id": "check_markdown_links",
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/check_markdown_links",
-      "outgoing_internal_links": [],
+      "outgoing_internal_links": [
+        "entities/Document.md",
+        "entities/Locate.md",
+        "entities/Section.md"
+      ],
       "role": "semantic",
       "source_path": "scripts/ci/check_markdown_links.py",
       "title": "check_markdown_links Module"
@@ -130385,7 +130447,8 @@
       "mcp_uri": "llm-wiki://modules/test_check_markdown_links",
       "outgoing_internal_links": [
         "entities/BrokenLinks.md",
-        "entities/CommittedBranch.md"
+        "entities/CommittedBranch.md",
+        "entities/SectionLinks.md"
       ],
       "role": "semantic",
       "source_path": "scripts/ci/tests/test_check_markdown_links.py",
@@ -165544,5 +165607,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:e9287d6656b692a6e06c03e12f1e8793ae05bf444f772bd96d42ebdccd3d0347"
+  "source_hash": "sha256:b8643860b3b3afdef91f1ae2f5995e010064645a16ed91949daad605d22019a6"
 }

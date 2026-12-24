@@ -1,6 +1,6 @@
 # CommittedBranch
 
-**Location:** `scripts/ci/tests/test_check_markdown_links.py:60`
+**Location:** `scripts/ci/tests/test_check_markdown_links.py:175`
 **Kind:** Class
 **Bases:** `unittest.TestCase`
 **Module:** [test_check_markdown_links](../modules/test_check_markdown_links.md)
@@ -37,6 +37,18 @@ The link check diffs a committed branch against its base, from a real git reposi
 | `test_diff_reads_markdown_through_a_file_symlink` | `()` | — | — |
 | `test_unreadable_selected_document_fails` | `()` | — | — |
 | `test_diff_ignores_deleted_documents_wiki_and_non_markdown` | `()` | — | — |
+| `_main_has` | `(files)` | — | — |
+| `test_renamed_heading_is_found_through_an_unchanged_link` | `()` | — | — |
+| `test_renamed_heading_fails_the_script_the_documentation_job_runs` | `()` | — | — |
+| `test_sections_come_from_the_requested_head_not_the_working_copy` | `()` | — | — |
+| `test_sections_broken_before_the_change_are_listed_without_failing` | `()` | — | — |
+| `test_the_baseline_is_the_merge_base` | `()` | — | — |
+| `test_range_skips_wiki_sources_deleted_files_and_documents_out_of_scope` | `()` | — | — |
+| `test_changed_documents_outside_the_scanned_folders_have_their_sections_checked` | `()` | — | — |
+| `test_range_resolves_sections_through_symlinks` | `()` | — | — |
+| `test_unreadable_destinations_and_git_failures_fail_the_run` | `()` | — | — |
+| `test_a_document_unreadable_at_the_base_does_not_excuse_a_missing_section` | `()` | — | — |
+| `test_every_spelling_excludes_generated_pages_and_counts_other_documents` | `()` | — | — |
 | `test_missing_positional_path_exits_nonzero` | `()` | — | — |
 
 ## Relationships
@@ -54,7 +66,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [test_check_markdown_links](../modules/test_check_markdown_links.md) | 21 | — |
+| [test_check_markdown_links](../modules/test_check_markdown_links.md) | 33 | — |
 
 ### Structure
 
