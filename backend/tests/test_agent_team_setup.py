@@ -99,7 +99,8 @@ class CapturingCredentialSink:
         assert credential_ref.startswith(f"{self.reference}/")
         assert actor_name
         self.keys[actor_key] = api_key
-        return ("a" * 63) + str(len(self.keys))
+        # A digest column holds 64 characters, also for the tenth delivery and later ones.
+        return str(len(self.keys)).rjust(64, "a")
 
 
 class FailingOnceCredentialSink(CapturingCredentialSink):
