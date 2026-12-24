@@ -29,20 +29,11 @@ sequenceDiagram
 
 ### Analysis coverage
 
-**Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
+**Effect analysis evaluated.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 2; effect analysis evaluated: 1, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
+Source steps: 2; effect analysis evaluated: 2, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 1 source steps with known totals: observed: 3, emitted: 3, omitted: 0. Unavailable totals are excluded.
-
-- Callable record unavailable for one or more source steps; those steps have no represented callable body.
-- Effect collector totals unavailable; observed counts cover captured records only.
-
-| Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
-|---|---|---|---|---:|---:|---:|
-| `apply_capacity_transfer` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `CapacityTransferService(…).apply` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `CapacityTransferService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+Collector observations for 2 source steps with known totals: observed: 6, emitted: 6, omitted: 0. Unavailable totals are excluded.
 
 ```mermaid
 flowchart LR
@@ -61,7 +52,7 @@ flowchart LR
 |---|---|---|---|---|
 | `apply_capacity_transfer` | `data: CapacityTransferCommand`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]` | - | - | `...` |
 | `CapacityTransferService(…).apply` | - | - | - | - |
-| `CapacityTransferService` | - | - | - | - |
+| `CapacityTransferService` | `db` | - | `self.db`, `self.adjustments` | - |
 
 ### Call data
 

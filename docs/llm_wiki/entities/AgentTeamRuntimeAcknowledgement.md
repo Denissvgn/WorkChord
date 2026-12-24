@@ -115,4 +115,4 @@ flowchart LR
 | `refused_acknowledgement` | type_reference | [test_agent_team_runtime_identity](../modules/test_agent_team_runtime_identity.md) | — |
 | `test_fresh_apply_replay_onboarding_and_runtime_readiness` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 2 |
 
-> References: showing 12 of 18 logical references; 6 omitted by the 12-row generated summary limit.
+> References: showing 12 of 19 logical references; 7 omitted by the 12-row generated summary limit.

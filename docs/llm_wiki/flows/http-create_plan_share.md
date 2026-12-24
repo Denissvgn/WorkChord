@@ -118,9 +118,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 47; effect analysis evaluated: 31, partial: 0, unavailable: 16. Counts include steps omitted from the displayed trace.
+Source steps: 47; effect analysis evaluated: 38, partial: 0, unavailable: 9. Counts include steps omitted from the displayed trace.
 
-Collector observations for 31 source steps with known totals: observed: 116, emitted: 116, omitted: 0. Unavailable totals are excluded.
+Collector observations for 38 source steps with known totals: observed: 137, emitted: 137, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -128,7 +128,7 @@ Collector observations for 31 source steps with known totals: observed: 116, emi
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `create_plan_share` | `available` | `evaluated` | `available` | `7` | `7` | `0` |
-| `PlanShareService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `PlanShareService` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `PlanShareService.create` | `available` | `evaluated` | `available` | `8` | `8` | `0` |
 | `SnapshotService.build_snapshot_data` | `available` | `evaluated` | `available` | `7` | `7` | `0` |
 | `SnapshotService._validate_reason` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
@@ -136,7 +136,7 @@ Collector observations for 31 source steps with known totals: observed: 116, emi
 | `str (backend/app/services/snap…tService._validate_reason)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `SNAPSHOT_REASON_PATTERN.fullmatch` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `SnapshotPathError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `IterationService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `IterationService` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `IterationService.get_by_id` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `self.db.execute (backend/app/services/iter…terationService.get_by_id)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
@@ -184,7 +184,7 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `create_plan_share` | `iteration_id: int`, `response: Response`, `current_session: Annotated[UserSession, Depends(session_service.get_current_session)]`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]` | `status` | `response.headers[...]` | `service.to_response(...)` |
-| `PlanShareService` | - | - | - | - |
+| `PlanShareService` | `db: AsyncSession` | - | `self.db` | - |
 | `PlanShareService.create` | `iteration_id: int`, `session: UserSession` | `PlanShare`, `self.db`, `PlanShare` | - | `None`, `result.scalar_one(...)` |
 | `SnapshotService.build_snapshot_data` | `iteration_id: int`, `reason: str` | `self.db`, `self.db` | `payload[...]` | `None`, `payload` |
 | `SnapshotService._validate_reason` | `reason: str` | - | - | `normalized` |
@@ -192,7 +192,7 @@ flowchart LR
 | `str (backend/app/services/snap…tService._validate_reason)` | - | - | - | - |
 | `SNAPSHOT_REASON_PATTERN.fullmatch` | - | - | - | - |
 | `SnapshotPathError` | - | - | - | - |
-| `IterationService` | - | - | - | - |
+| `IterationService` | `db: AsyncSession` | - | `self.db` | - |
 | `IterationService.get_by_id` | `iteration_id: int`, `refresh: bool` | - | - | `result.scalar_one_or_none(...)` |
 | `self.db.execute (backend/app/services/iter…terationService.get_by_id)` | - | - | - | - |
 

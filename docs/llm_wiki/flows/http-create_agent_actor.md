@@ -160,17 +160,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_agent_actor | require_scope | 1184 | `require_scope(actor, 'admin')` |
+| create_agent_actor | require_scope | 1188 | `require_scope(actor, 'admin')` |
 | require_scope | actor_has_scope | 215 | `actor_has_scope(actor, scope)` |
 | actor_has_scope | actor_scopes | 154 | `actor_scopes(actor)` |
 | actor_scopes | json.loads | 146 | `json.loads(actor.scopes)` |
 | actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 149 | `isinstance(scopes, list)` |
 | require_scope | AgentPermissionError | 216 | `AgentPermissionError(...)` |
-| create_agent_actor | service.create_actor | 1185 | `service.create_actor(data, principal=actor)` |
-| create_agent_actor | _handle_agent_error | 1190 | `_handle_agent_error(exc)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 640 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 642 | `isinstance(exc, AgentTeamSetupPermissionError)` |
-| _handle_agent_error | exc.detail | 644 | `exc.detail(data not statically known)` |
+| create_agent_actor | service.create_actor | 1189 | `service.create_actor(data, principal=actor)` |
+| create_agent_actor | _handle_agent_error | 1194 | `_handle_agent_error(exc)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 644 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 646 | `isinstance(exc, AgentTeamSetupPermissionError)` |
+| _handle_agent_error | exc.detail | 648 | `exc.detail(data not statically known)` |
 
 ### Boundary effects
 
@@ -182,10 +182,10 @@ flowchart LR
 |---|---|---|---:|
 | external_call | `actor_scopes` | `json.loads` | 146 |
 | external_call | `actor_scopes` | `isinstance` | 149 |
-| unresolved_call | `create_agent_actor` | `service.create_actor` | 1185 |
-| external_call | `_handle_agent_error` | `isinstance` | 640 |
-| external_call | `_handle_agent_error` | `isinstance` | 642 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 644 |
+| unresolved_call | `create_agent_actor` | `service.create_actor` | 1189 |
+| external_call | `_handle_agent_error` | `isinstance` | 644 |
+| external_call | `_handle_agent_error` | `isinstance` | 646 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 648 |
 | step_limit | `create_agent_actor` | `first 12 steps` | 0 |
 
 ## Behavior

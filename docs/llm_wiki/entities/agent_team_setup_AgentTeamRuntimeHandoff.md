@@ -56,7 +56,8 @@ flowchart LR
     n4["acknowledgement_for (backend/tests/test_agent_team_runtime_identity.py)"]
     n5["refused_acknowledgement (backend/tests/test_agent_team_runtime_identity.py)"]
     n6["acknowledgement_for (backend/tests/test_agent_team_setup_stored_contract.py)"]
-    n7["backend/tests/test_network_access.py"]
+    n7["_declare_alternate_worker_queue (backend/tests/test_iteration_coordinator.py)"]
+    n8["backend/tests/test_network_access.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -64,6 +65,7 @@ flowchart LR
     n5 --> n0
     n6 --> n0
     n7 --> n0
+    n8 --> n0
     click n0 "../modules/agent_team_setup.md"
     click n1 "../modules/agent_team_setup.md"
     click n2 "../modules/agent_team_setup.md"
@@ -71,7 +73,8 @@ flowchart LR
     click n4 "../modules/test_agent_team_runtime_identity.md"
     click n5 "../modules/test_agent_team_runtime_identity.md"
     click n6 "../modules/test_agent_team_setup_stored_contract.md"
-    click n7 "../modules/test_network_access.md"
+    click n7 "../modules/test_iteration_coordinator.md"
+    click n8 "../modules/test_network_access.md"
 ```
 
 ### Summary
@@ -96,4 +99,5 @@ flowchart LR
 | `acknowledgement_for` | type_reference | [test_agent_team_runtime_identity](../modules/test_agent_team_runtime_identity.md) | — |
 | `refused_acknowledgement` | type_reference | [test_agent_team_runtime_identity](../modules/test_agent_team_runtime_identity.md) | — |
 | `acknowledgement_for` | type_reference | [test_agent_team_setup_stored_contract](../modules/test_agent_team_setup_stored_contract.md) | — |
+| `_declare_alternate_worker_queue` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
 | `test_network_access` | import | [test_network_access](../modules/test_network_access.md) | — |

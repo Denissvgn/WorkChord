@@ -99,9 +99,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 14; effect analysis evaluated: 11, partial: 0, unavailable: 3. Counts include steps omitted from the displayed trace.
+Source steps: 14; effect analysis evaluated: 12, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
 
-Collector observations for 11 source steps with known totals: observed: 37, emitted: 37, omitted: 0. Unavailable totals are excluded.
+Collector observations for 12 source steps with known totals: observed: 39, emitted: 39, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -111,7 +111,7 @@ Collector observations for 11 source steps with known totals: observed: 37, emit
 | `agent_admin_session` | `available` | `evaluated` | `available` | `7` | `7` | `0` |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `IdentityService(…).issue_agent_admin_session` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `IdentityService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `IdentityService` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `get_client_ip` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `ip_network` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
@@ -162,7 +162,7 @@ flowchart LR
 | `agent_admin_session` | `request: Request`, `response: Response`, `db: Database` | `ADMIN_READ_SCOPE` | `options[...]`, `response.headers[...]` | `{...}` |
 | `AuthorityError` | - | - | - | - |
 | `IdentityService(…).issue_agent_admin_session` | - | - | - | - |
-| `IdentityService` | - | - | - | - |
+| `IdentityService` | `db` | - | `self.db` | - |
 | `get_client_ip` | `request: Request` | - | - | `direct_ip`, `...`, `nearest`, `str(...)`, `nearest` |
 | `ip_network` | - | - | - | - |
 | `get_settings` | - | - | - | `Settings(...)` |

@@ -47,9 +47,9 @@ sequenceDiagram
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 5; effect analysis evaluated: 3, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
+Source steps: 5; effect analysis evaluated: 4, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
 
-Collector observations for 3 source steps with known totals: observed: 11, emitted: 11, omitted: 0. Unavailable totals are excluded.
+Collector observations for 4 source steps with known totals: observed: 17, emitted: 17, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -59,7 +59,7 @@ Collector observations for 3 source steps with known totals: observed: 11, emitt
 | `update_scheduling_rules` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 | `get_rules_service` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `SchedulingRulesService.get_instance` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
-| `SchedulingRulesService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `SchedulingRulesService` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `service.save_override` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `rules.model_dump` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `SchedulingRulesResponse` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
@@ -108,7 +108,7 @@ flowchart LR
 | `update_scheduling_rules` | `rules: SchedulingRulesSchema`, `db: AsyncSession` | `status`, `status` | - | `SchedulingRulesResponse(...)` |
 | `get_rules_service` | - | - | - | `SchedulingRulesService.get_instance(...)` |
 | `SchedulingRulesService.get_instance` | `config_path: Optional[Path]` | `cls._instance`, `cls._instance` | `cls._instance` | `cls._instance` |
-| `SchedulingRulesService` | - | - | - | - |
+| `SchedulingRulesService` | `config_path: Optional[Path]` | - | `self.config_path`, `self._default_rules`, `self._override_fingerprint`, `self._using_override`, `self._override_invalid` | - |
 | `service.save_override` | - | - | - | - |
 | `rules.model_dump` | - | - | - | - |
 | `SchedulingRulesResponse` | - | - | - | - |

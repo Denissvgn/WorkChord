@@ -88,4 +88,4 @@ flowchart LR
 | `operator_call` | call | [test_execution_planning_window](../modules/test_execution_planning_window.md) | 1 |
 | `worker_attest` | call | [test_execution_planning_window](../modules/test_execution_planning_window.md) | 1 |
 
-> References: showing 12 of 26 logical references; 14 omitted by the 12-row generated summary limit.
+> References: showing 12 of 27 logical references; 15 omitted by the 12-row generated summary limit.

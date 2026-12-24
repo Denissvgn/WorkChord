@@ -11,7 +11,7 @@ _Auto-generated from `frontend/src/components/team/QuotaAccountPanel.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../services/supplierQuotaService` | `supplierQuotaService` | — | compiler-dependent |
-| `../../types/supplierQuota` | `SupplierAccount`, `SupplierWindow` | Declaration | erased |
+| `../../types/supplierQuota` | `SupplierAccount` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `../../utils/formatDate` | `formatDateTime` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
@@ -24,7 +24,8 @@ _Auto-generated from `frontend/src/components/team/QuotaAccountPanel.tsx`._
 | `./QuotaCostLimits` | `QuotaCostLimits` | — | compiler-dependent |
 | `./QuotaLedger` | `QuotaLedger` | — | compiler-dependent |
 | `./QuotaModelWeights` | `QuotaModelWeights` | — | compiler-dependent |
-| `./quotaAdminModel` | `ageParts`, `formatQuotaAmount`, `parseAmount`, `sessionLimited`, `toNumber` | — | compiler-dependent |
+| `./QuotaWindowRow` | `QuotaWindowRow` | — | compiler-dependent |
+| `./quotaAdminModel` | `parseAmount`, `sessionLimited` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQueryClient` | — | compiler-dependent |
 | `react` | `FormEvent` | Specifier | compiler-dependent |
 | `react` | `useState` | — | compiler-dependent |
@@ -57,7 +58,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (1) |
-| Outbound | `frontend` (15) |
+| Outbound | `frontend` (16) |
 
 ### External packages
 
@@ -65,13 +66,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 3 | 0 |
 
-> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Dialog](../entities/QuotaAccountPanel_Dialog.md) | Type alias | 20 | `'rename' \| 'merge' \| 'observe' \| null` | — |
+| [Dialog](../entities/QuotaAccountPanel_Dialog.md) | Type alias | 21 | `'rename' \| 'merge' \| 'observe' \| null` | — |
 
 ## Functions
 

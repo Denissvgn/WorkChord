@@ -1,7 +1,7 @@
 # IterationService_get_planning_readiness_summary
 
 **Entry point:** `iteration_service.IterationService.get_planning_readiness_summary`
-**Modules involved:** [agent_definition_gaps](../modules/agent_definition_gaps.md), [app_authority](../modules/app_authority.md), [calendar_rules](../modules/calendar_rules.md), [capacity_service](../modules/capacity_service.md), [dependency_order](../modules/dependency_order.md), [iteration_service](../modules/iteration_service.md), [plan_checkpoints](../modules/plan_checkpoints.md), [schemas_iteration](../modules/schemas_iteration.md), [services_work_metrics](../modules/services_work_metrics.md), [team_service](../modules/team_service.md)
+**Modules involved:** [agent_definition_gaps](../modules/agent_definition_gaps.md), [app_authority](../modules/app_authority.md), [calendar_rules](../modules/calendar_rules.md), [capacity_service](../modules/capacity_service.md), [dependency_order](../modules/dependency_order.md), [iteration_service](../modules/iteration_service.md), [plan_checkpoints](../modules/plan_checkpoints.md), [quota_review](../modules/quota_review.md), [schemas_iteration](../modules/schemas_iteration.md), [services_work_metrics](../modules/services_work_metrics.md), [team_service](../modules/team_service.md)
 
 > Return bounded aggregate planning inputs without loading task graphs.
 
@@ -22,6 +22,7 @@
 12. `calendar_rules.AnnualCalendars.for_iteration`
 13. `plan_checkpoints.plan_checkpoints`
 14. `schemas_iteration.IterationPlanningReadinessSummary`
+15. `quota_review.current_review`
 
 ## Touches
 
@@ -32,6 +33,7 @@
 - [dependency_order](../modules/dependency_order.md)
 - [iteration_service](../modules/iteration_service.md)
 - [plan_checkpoints](../modules/plan_checkpoints.md)
+- [quota_review](../modules/quota_review.md)
 - [schemas_iteration](../modules/schemas_iteration.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
 - [team_service](../modules/team_service.md)

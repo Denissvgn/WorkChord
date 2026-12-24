@@ -1,6 +1,6 @@
 # AgentTeamActionReceipt
 
-**Location:** `frontend/src/types/agent.ts:1111`
+**Location:** `frontend/src/types/agent.ts:1142`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

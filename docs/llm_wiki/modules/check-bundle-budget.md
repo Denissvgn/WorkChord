@@ -19,6 +19,7 @@ _Auto-generated from `frontend/scripts/check-bundle-budget.mjs`._
 
 | Signal | Values |
 |--------|--------|
+| Exports | `BUDGETS`, `classifyChunk`, `evaluateBudget`, `inspectBundle`, `run` |
 | Constants | `BUDGETS`, `isCli` |
 | Module calls | `BUDGETS = freeze` |
 

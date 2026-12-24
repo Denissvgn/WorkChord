@@ -19,7 +19,7 @@ For scheduled work, the forecast follows what happened: a start moves the task t
 | Source | Symbols |
 |--------|---------|
 | `app.authority` | `AuthorityError`, `require_project`, `internal_authority` |
-| `app.commands` | `atomic_command`, `command_transaction`, `commit_or_flush`, `lock_iterations`, `PlanningConflict`, `current_command`, `current_command`, `PlanningConflict` |
+| `app.commands` | `atomic_command`, `command_transaction`, `commit_or_flush`, `current_command`, `lock_iterations`, `PlanningConflict`, `PlanningConflict` |
 | `app.models.calendar` | `Calendar` |
 | `app.models.iteration` | `Iteration` |
 | `app.models.project` | `Project` |
@@ -46,6 +46,7 @@ For scheduled work, the forecast follows what happened: a start moves the task t
 | `app.services.work_metrics` | `effective_work_flags`, `working_today`, `task_signals` |
 | `app.utils.time` | `utc_now` |
 | `collections` | `deque` |
+| `contextlib` | `nullcontext` |
 | `datetime` | `date`, `timedelta` |
 | `json` | `json` |
 | `sqlalchemy` | `desc`, `func`, `select` |
@@ -71,7 +72,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (7) |
+| Inbound | `backend` (8) |
 | Outbound | `backend` (27) |
 
 ### External packages
@@ -80,13 +81,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 33 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 34 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskStatusService](../entities/TaskStatusService.md) | 35 | — | Own status transitions, dependent cascades, and parent reconciliation. |
+| [TaskStatusService](../entities/TaskStatusService.md) | 36 | — | Own status transitions, dependent cascades, and parent reconciliation. |
 
 ## Functions
 

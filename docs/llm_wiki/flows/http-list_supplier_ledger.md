@@ -94,9 +94,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 11; effect analysis evaluated: 7, partial: 0, unavailable: 4. Counts include steps omitted from the displayed trace.
+Source steps: 11; effect analysis evaluated: 8, partial: 0, unavailable: 3. Counts include steps omitted from the displayed trace.
 
-Collector observations for 7 source steps with known totals: observed: 41, emitted: 41, omitted: 0. Unavailable totals are excluded.
+Collector observations for 8 source steps with known totals: observed: 44, emitted: 44, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -173,7 +173,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_supplier_ledger | SupplierQuotaService.ledger | 266 | `SupplierQuotaService(db).ledger(account_id, access=_access(...), before_id=before_id, limit=limit)` |
+| list_supplier_ledger | SupplierQuotaService.ledger | 268 | `SupplierQuotaService(db).ledger(account_id, access=_access(...), before_id=before_id, limit=limit)` |
 | SupplierQuotaService.ledger | AuthorityError | 442 | `AuthorityError('ledger_read_not_permitted', 'The quota ledger is visible to operators and PM agents.')` |
 | SupplierQuotaService.ledger | internal_authority | 443 | `internal_authority(self.db)` |
 | internal_authority | db.info.get | 172 | `db.info.get('authority_internal', False)` |

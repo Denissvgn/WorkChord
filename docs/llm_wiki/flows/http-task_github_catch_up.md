@@ -61,8 +61,8 @@ sequenceDiagram
     participant p24 as GitHubReconciliationService._submissions
     participant p25 as acceptance_exists
     participant p26 as _hold
-    participant p27 as pull_request_key
-    participant p28 as json_text_field
+    participant p27 as evaluate_delivery
+    participant p28 as project_target_branches
     participant p29 as HTTPException
     participant p30 as exc.detail
     p0->>p1: GitHubReconciliationService.catch_up
@@ -91,15 +91,15 @@ sequenceDiagram
     p14->>p24: GitHubReconciliationService._submissions
     p10->>p25: acceptance_exists
     p15->>p26: _hold
-    p9->>p27: pull_request_key
-    p11->>p28: json_text_field
+    p15->>p27: evaluate_delivery
+    p15->>p28: project_target_branches
     p2-->>p29: HTTPException(409, detail=exc.detail(...))
     p2-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 417 interactions; 387 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 419 interactions; 389 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 93 (92 omitted); unresolved 1 of 183 (182 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 91 (90 omitted); unresolved 1 of 186 (185 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -113,7 +113,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/config.py:get_settings` | 24 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/authority.py:require_project` | 22 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
 | `backend/app/services/github_reconciliation_service.py:GitHubReconciliationService._pull_links` | 30 | - | external | 2 |
-> Omission summary shows 8 of 122 groups; 114 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 128 groups; 120 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -126,9 +126,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 142; effect analysis evaluated: 105, partial: 3, unavailable: 34. Counts include steps omitted from the displayed trace.
+Source steps: 143; effect analysis evaluated: 111, partial: 3, unavailable: 29. Counts include steps omitted from the displayed trace.
 
-Collector observations for 108 source steps with known totals: observed: 643, emitted: 636, omitted: 7. Unavailable totals are excluded.
+Collector observations for 114 source steps with known totals: observed: 659, emitted: 652, omitted: 7. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

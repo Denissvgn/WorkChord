@@ -101,4 +101,4 @@ flowchart LR
 | `AgentRoutingService._require_assessment_write` | call | [agent_routing_service](../modules/agent_routing_service.md) | 2 |
 | `AgentRoutingService._require_read` | call | [agent_routing_service](../modules/agent_routing_service.md) | 1 |
 
-> References: showing 12 of 54 logical references; 42 omitted by the 12-row generated summary limit.
+> References: showing 12 of 56 logical references; 44 omitted by the 12-row generated summary limit.

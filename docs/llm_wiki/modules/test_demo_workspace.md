@@ -33,26 +33,31 @@ The demo workspace: a seed with every admin state, and a published credential th
 | `app.services.operating_teams` | `initialize_team_policy` |
 | `app.utils.time` | `utc_now` |
 | `app.utils.url_policy` | `normalize_provider_api_url` |
-| `datetime` | `datetime`, `timezone`, `timedelta` |
+| `contextlib` | `ExitStack`, `ExitStack` |
+| `datetime` | `datetime`, `timezone`, `timedelta`, `datetime`, `timezone` |
+| `errno` | `errno`, `errno` |
 | `fastapi` | `Depends`, `FastAPI`, `Request` |
+| `http.server` | `BaseHTTPRequestHandler`, `HTTPServer` |
 | `httpx` | `httpx` |
 | `importlib.util` | `importlib.util` |
-| `os` | `os`, `os`, `os`, `os`, `os` |
+| `os` | `os`, `os` |
 | `pathlib` | `Path` |
 | `pydantic` | `ValidationError` |
 | `pytest` | `pytest` |
 | `pytest_asyncio` | `pytest_asyncio` |
 | `shlex` | `shlex` |
 | `shutil` | `shutil` |
-| `signal` | `signal`, `signal`, `signal` |
+| `signal` | `signal`, `signal`, `signal`, `signal` |
 | `socket` | `socket` |
 | `sqlalchemy` | `func`, `select` |
 | `sqlalchemy.ext.asyncio` | `async_sessionmaker`, `create_async_engine` |
 | `stat` | `stat`, `stat` |
-| `subprocess` | `subprocess`, `subprocess`, `subprocess`, `subprocess` |
-| `sys` | `sys`, `sys` |
-| `threading` | `threading` |
-| `time` | `time`, `time` |
+| `subprocess` | `subprocess`, `subprocess`, `subprocess`, `subprocess`, `subprocess` |
+| `sys` | `sys`, `sys`, `sys` |
+| `threading` | `Thread`, `threading` |
+| `time` | `time`, `time`, `time` |
+| `types` | `SimpleNamespace` |
+| `unittest.mock` | `Mock`, `Mock` |
 | `urllib.parse` | `urlparse` |
 
 ## Local dependency map
@@ -105,7 +110,20 @@ flowchart LR
 | `test_the_start_command_says_where_the_code_goes_and_how_to_get_another` | `(monkeypatch, tmp_path)` | — | — |
 | `test_the_start_command_issues_codes_that_confirm_a_demo_browser` | *(async)* `(monkeypatch, tmp_path)` | `@pytest.mark.sqlite` | — |
 | `free_port` | `() -> int` | — | — |
+| `test_the_demo_checks_both_loopback_families_before_setup` | `(monkeypatch, tmp_path, capsys, service, host)` | `@pytest.mark.allow_network`, `@pytest.mark.skipif(os.name != 'posix', reason='The demo launcher passes listener descriptors on POSIX')`, `@pytest.mark.parametrize('service', ['backend', 'frontend'])`, `@pytest.mark.parametrize('host', ['127.0.0.1', '0.0.0.0', '::1'])` | — |
+| `demo_http_servers` | `()` | `@pytest.fixture` | Disposable loopback servers that answer readiness requests with controlled headers. |
+| `test_readiness_does_not_follow_a_redirect` | `(demo_http_servers)` | `@pytest.mark.allow_network` | — |
+| `test_reserved_listener_requires_ready_child_identity` | `(demo_http_servers)` | `@pytest.mark.allow_network`, `@pytest.mark.skipif(os.name != 'posix', reason='The demo launcher passes listener descriptors on POSIX')` | — |
+| `fake_demo_launch` | `(monkeypatch, tmp_path, demo_http_servers)` | `@pytest.fixture` | — |
+| `assert_demo_cleanup` | `(demo, *, backend_only = False, retain = False)` | — | — |
+| `assert_no_announcement` | `(demo, capsys)` | — | — |
+| `test_an_unexpected_readiness_identity_never_publishes_the_demo` | `(fake_demo_launch, capsys, service, backend_only, boundary, retain)` | `@pytest.mark.allow_network`, `@pytest.mark.parametrize(('service', 'backend_only', 'boundary', 'retain'), [('backend', True, 'startup', False), ('frontend', False, 'startup', False), ('frontend', False, 'startup', True), ('backend', False, 'before-code', False), ('frontend', False, 'before-code', False), ('backend', True, 'before-code', True), ('backend', False, 'after-code', False), ('frontend', False, 'after-code', True), ('backend', True, 'after-code', False)])` | — |
+| `assert_replacement_cannot_bind` | `(port)` | — | — |
+| `test_required_ports_are_reserved_during_seeding` | `(fake_demo_launch, capsys, backend_only)` | `@pytest.mark.allow_network`, `@pytest.mark.parametrize('backend_only', [False, True])` | — |
+| `test_a_live_backend_that_releases_its_listener_cannot_be_replaced` | `(fake_demo_launch, capsys, monkeypatch, backend_only, after_code)` | `@pytest.mark.allow_network`, `@pytest.mark.parametrize('backend_only', [False, True])`, `@pytest.mark.parametrize('after_code', [False, True])` | — |
+| `test_a_failed_announcement_flush_cleans_the_demo` | `(fake_demo_launch, monkeypatch, retain, failed_flush)` | `@pytest.mark.allow_network`, `@pytest.mark.parametrize('retain', [False, True])`, `@pytest.mark.parametrize('failed_flush', [1, 5])` | — |
 | `process_is_alive` | `(pid: int) -> bool` | — | — |
+| `test_sigterm_cancels_startup_and_reaps_its_children` | `(tmp_path, demo_http_servers, retain, blocked_stage)` | `@pytest.mark.allow_network`, `@pytest.mark.skipif(os.name != 'posix', reason='The demo launcher passes listener descriptors on POSIX')`, `@pytest.mark.parametrize('retain', [False, True])`, `@pytest.mark.parametrize('blocked_stage', ['seed', 'issuer'])` | — |
 | `running_demo` | `(tmp_path)` | `@pytest.fixture` | The start command running for real without the frontend, with the ids of what it started. |
 | `wait_until_gone` | `(pids: list[int], seconds: float = 15) -> None` | — | — |
 | `test_the_running_demo_has_an_empty_owner_only_credential_folder` | `(running_demo)` | — | — |

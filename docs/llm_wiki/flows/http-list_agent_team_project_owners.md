@@ -95,9 +95,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 8; effect analysis evaluated: 4, partial: 1, unavailable: 3. Counts include steps omitted from the displayed trace.
+Source steps: 8; effect analysis evaluated: 5, partial: 1, unavailable: 2. Counts include steps omitted from the displayed trace.
 
-Collector observations for 5 source steps with known totals: observed: 31, emitted: 24, omitted: 7. Unavailable totals are excluded.
+Collector observations for 6 source steps with known totals: observed: 33, emitted: 26, omitted: 7. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -170,7 +170,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_agent_team_project_owners | PMOwnershipService.list | 383 | `PMOwnershipService(db).list(topology_key)` |
+| list_agent_team_project_owners | PMOwnershipService.list | 387 | `PMOwnershipService(db).list(topology_key)` |
 | PMOwnershipService.list | internal_authority | 154 | `internal_authority(self.db)` |
 | internal_authority | db.info.get | 172 | `db.info.get('authority_internal', False)` |
 | PMOwnershipService.list | self.db.scalar | 155 | `self.db.scalar(...)` |

@@ -18,7 +18,8 @@ The workspace factory owns both query freshness and planning invalidation. Accou
 | `../../i18n/i18n` | `i18n`, `changeAppLanguage` | — | compiler-dependent |
 | `../../services/api` | `setSessionIntegrity`, `IDENTITY_EXPIRED_EVENT` | — | compiler-dependent |
 | `../../services/stepUp` | `ELEVATION_COMPLETE_PATH` | — | compiler-dependent |
-| `../../utils/agentAccess` | `clearAgentApiKey`, `AGENT_API_KEY_CHANGED_EVENT` | — | compiler-dependent |
+| `../../utils/agentAccess` | `AgentApiKeyChange` | Specifier | compiler-dependent |
+| `../../utils/agentAccess` | `AGENT_API_KEY_CHANGED_EVENT`, `clearAgentApiKey` | — | compiler-dependent |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `../../utils/sessionMode` | `setAgentAdminSessionMode` | — | compiler-dependent |
 | `../MutationSuccessFeedback` | `MutationSuccessFeedback` | — | compiler-dependent |
@@ -27,7 +28,6 @@ The workspace factory owns both query freshness and planning invalidation. Accou
 | `./ElevationComplete` | `ElevationComplete` | — | compiler-dependent |
 | `./IdentityBanners` | `IdentityBanners` | — | compiler-dependent |
 | `./StepUpPrompt` | `StepUpPrompt` | — | compiler-dependent |
-| `./credentialRemount` | `markCredentialRemount` | — | compiler-dependent |
 | `./identityContext` | `IdentityContext` | — | compiler-dependent |
 | `./identityService` | `WorkspaceIdentity` | Declaration | erased |
 | `./identityService` | `identityService` | — | compiler-dependent |
@@ -65,7 +65,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (7) |
-| Outbound | `frontend` (16) |
+| Outbound | `frontend` (15) |
 
 ### External packages
 
@@ -73,7 +73,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

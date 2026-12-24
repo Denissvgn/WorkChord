@@ -16,7 +16,7 @@ Contract coverage for MAR-SKILL-001, MAR-SKILL-002, and MAR-PKG-001.
 | `app.main` | `app` |
 | `app.mcp_server` | `mcp` |
 | `app.routers` | `agent` |
-| `app.schemas.agent` | `AgentActorDrain`, `AgentHarnessSession`, `AgentMergeClose`, `AgentRecoveryRelease`, `AgentWorkSubmit`, `ModelAwareAgentTaskAssignmentCreate`, `ModelAwareAgentTaskAssignmentUpdate`, `ModelAwareAgentWorkBegin`, `MAX_ASSIGNMENT_HARNESS_SESSIONS`, `MAX_RUN_HARNESS_SESSIONS` |
+| `app.schemas.agent` | `AgentActorDrain`, `AgentHarnessSession`, `AgentMergeClose`, `AgentRecoveryRelease`, `AgentRetainedEstimate`, `AgentWorkSubmit`, `ModelAwareAgentTaskAssignmentCreate`, `ModelAwareAgentTaskAssignmentUpdate`, `ModelAwareAgentWorkBegin`, `MAX_ASSIGNMENT_HARNESS_SESSIONS`, `MAX_RUN_HARNESS_SESSIONS` |
 | `app.schemas.agent_routing` | `AgentRoutingPreviewCreate`, `TaskRoutingAssessmentCommand` |
 | `app.schemas.agent_team_setup` | `ROLE_PACKAGE_COMPATIBILITY`, `ROLE_SCOPE_PRESETS` |
 | `app.schemas.execution_usage` | `ExecutionUsageWrite` |

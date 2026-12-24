@@ -1,6 +1,6 @@
 # TaskMilestone
 
-**Location:** `backend/app/schemas/task.py:179`
+**Location:** `backend/app/schemas/task.py:180`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task](../modules/schemas_task.md)

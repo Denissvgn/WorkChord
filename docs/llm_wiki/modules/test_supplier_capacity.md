@@ -19,7 +19,7 @@ Model capacity: weights learned from recorded usage, person overrides, and avail
 | `app.services.agent_model_catalog_service` | `AgentModelCatalogService` |
 | `app.services.supplier_capacity_service` | `SupplierCapacityService`, `median` |
 | `app.services.supplier_limit_service` | `SupplierLimitService` |
-| `app.services.supplier_quota_service` | `SupplierQuotaError`, `SupplierQuotaService` |
+| `app.services.supplier_quota_service` | `SupplierQuotaError`, `SupplierQuotaService`, `PERCENT`, `WORKER` |
 | `app.services.upgrade_service` | `alembic_config` |
 | `contextlib` | `contextmanager` |
 | `datetime` | `timedelta` |
@@ -29,7 +29,7 @@ Model capacity: weights learned from recorded usage, person overrides, and avail
 | `sqlalchemy` | `sa`, `create_engine`, `event`, `inspect`, `select` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
 | `tests.test_supplier_quota` | `CATALOG_KEY`, `OPERATOR`, `PM`, `_client`, `_store`, `_subscription_account`, `operator_key` |
-| `tests.test_supplier_run_charges` | `NOW`, `_api_account`, `_charge`, `_end`, `_grant`, `_measure`, `_report`, `_report_usage`, `_start`, `_weekly`, `clock` |
+| `tests.test_supplier_run_charges` | `NOW`, `_api_account`, `_attribute`, `_matched_session`, `_charge`, `_end`, `_grant`, `_measure`, `_report`, `_report_usage`, `_start`, `_weekly`, `clock` |
 
 ## Local dependency map
 
@@ -69,6 +69,7 @@ flowchart LR
 | `_measured_run` | *(async)* `(factory, clock, actor_id, task_id, start, hours, before, after)` | — | A run measured on its own: a measurement at its start and one at its end. |
 | `test_median_of_odd_and_even_samples` | `()` | — | — |
 | `test_subscription_weight_is_learned_and_capacity_follows_the_worked_example` | *(async)* `(delivery_store, clock)` | — | — |
+| `test_sustained_change_replaces_old_intervals_and_masked_reads_hide_bounds` | *(async)* `(delivery_store, clock)` | — | — |
 | `test_quota_samples_are_scoped_to_the_runtime_at_begin` | *(async)* `(delivery_store, clock)` | — | — |
 | `test_catalog_edit_keeps_past_charges_and_resets_learning` | *(async)* `(delivery_store, clock, operator_key)` | — | — |
 | `test_a_person_weight_wins_until_cleared` | *(async)* `(delivery_store, clock)` | — | — |

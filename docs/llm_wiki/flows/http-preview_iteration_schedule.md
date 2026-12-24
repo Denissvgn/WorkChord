@@ -128,9 +128,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 112; effect analysis evaluated: 73, partial: 0, unavailable: 39. Counts include steps omitted from the displayed trace.
+Source steps: 112; effect analysis evaluated: 82, partial: 0, unavailable: 30. Counts include steps omitted from the displayed trace.
 
-Collector observations for 73 source steps with known totals: observed: 356, emitted: 356, omitted: 0. Unavailable totals are excluded.
+Collector observations for 82 source steps with known totals: observed: 385, emitted: 385, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -138,8 +138,8 @@ Collector observations for 73 source steps with known totals: observed: 356, emi
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `preview_iteration_schedule` | `available` | `evaluated` | `available` | `9` | `9` | `0` |
-| `IterationService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `TaskService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `IterationService` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
+| `TaskService` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 | `IterationService.get_by_id` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `self.db.execute (backend/app/services/iter…terationService.get_by_id)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select(…).options(…).where(…).execution_options` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -190,8 +190,8 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `preview_iteration_schedule` | `iteration_id: int`, `data: SchedulePreviewRequest`, `service: Annotated[SchedulerService, Depends(get_scheduler_service)]`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]` | `status`, `status`, `status` | - | `SchedulePreviewResponse(...)` |
-| `IterationService` | - | - | - | - |
-| `TaskService` | - | - | - | - |
+| `IterationService` | `db: AsyncSession` | - | `self.db` | - |
+| `TaskService` | `db: AsyncSession` | - | `self.db`, `self.agent_capability_slugs`, `self._status_service`, `self._import_service` | - |
 | `IterationService.get_by_id` | `iteration_id: int`, `refresh: bool` | - | - | `result.scalar_one_or_none(...)` |
 | `self.db.execute (backend/app/services/iter…terationService.get_by_id)` | - | - | - | - |
 | `select(…).options(…).where(…).execution_options` | - | - | - | - |

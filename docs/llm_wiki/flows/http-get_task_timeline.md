@@ -110,9 +110,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 15; effect analysis evaluated: 10, partial: 0, unavailable: 5. Counts include steps omitted from the displayed trace.
+Source steps: 15; effect analysis evaluated: 12, partial: 0, unavailable: 3. Counts include steps omitted from the displayed trace.
 
-Collector observations for 10 source steps with known totals: observed: 55, emitted: 55, omitted: 0. Unavailable totals are excluded.
+Collector observations for 12 source steps with known totals: observed: 62, emitted: 62, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -120,7 +120,7 @@ Collector observations for 10 source steps with known totals: observed: 55, emit
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `get_task_timeline` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
-| `AgentService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `AgentService` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `db.scalar` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select(…).where (backend/app/routers/tasks.py:get_task_timeline)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select (backend/app/routers/tasks.py:get_task_timeline)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -175,7 +175,7 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `get_task_timeline` | `task_id: int`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]` | `Task`, `status` | - | `TaskTimelineResponse(...)` |
-| `AgentService` | - | - | - | - |
+| `AgentService` | `db: AsyncSession` | - | `self.db`, `self.task_service` | - |
 | `db.scalar` | - | - | - | - |
 | `select(…).where (backend/app/routers/tasks.py:get_task_timeline)` | - | - | - | - |
 | `select (backend/app/routers/tasks.py:get_task_timeline)` | - | - | - | - |

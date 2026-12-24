@@ -112,9 +112,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 72; effect analysis evaluated: 64, partial: 0, unavailable: 8. Counts include steps omitted from the displayed trace.
+Source steps: 72; effect analysis evaluated: 68, partial: 0, unavailable: 4. Counts include steps omitted from the displayed trace.
 
-Collector observations for 64 source steps with known totals: observed: 309, emitted: 309, omitted: 0. Unavailable totals are excluded.
+Collector observations for 68 source steps with known totals: observed: 324, emitted: 324, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -193,7 +193,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_supplier_account | SupplierQuotaService.get_account | 146 | `SupplierQuotaService(db).get_account(account_id, access=_access(...))` |
+| get_supplier_account | SupplierQuotaService.get_account | 148 | `SupplierQuotaService(db).get_account(account_id, access=_access(...))` |
 | SupplierQuotaService.get_account | internal_authority | 436 | `internal_authority(self.db)` |
 | internal_authority | db.info.get | 172 | `db.info.get('authority_internal', False)` |
 | SupplierQuotaService.get_account | SupplierQuotaService.account_view | 437 | `self.account_view(..., access=access)` |

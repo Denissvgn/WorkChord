@@ -12,6 +12,8 @@
     refresh: () => void;
     signOut: () => Promise<void>;
     banners?: IdentityBannerState;
+    /** Records the first-visit decision across workspace cache rebuilds and returns true only the first time. */
+    tryDecideFirstRunLanding?: () => boolean;
     /** A page layout that shows the banners itself claims them; the provider then stops showing its own copy. */
     claimBanners?: () => () => void;
 }

@@ -20,6 +20,7 @@ _Auto-generated from `frontend/scripts/check-query-feedback.mjs`._
 
 | Signal | Values |
 |--------|--------|
+| Exports | `baselineEntry`, `checkQueryFeedback`, `findHookCalls`, `formatChanges`, `loadBaseline`, `saveBaseline`, `updateBaseline`, `validateNewHookAnnotations` |
 | Constants | `HOOK_KINDS`, `defaultBaselinePath`, `MAX_CALL_TEXT`, `isMain` |
 | Module calls | `HOOK_KINDS = Map`, `defaultBaselinePath = join` |
 

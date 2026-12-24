@@ -46,12 +46,14 @@ flowchart LR
     n0["ReleaseDeployment (backend/app/models/release.py)"]
     n1["Base (backend/app/database.py)"]
     n2["backend/app/models/__init__.py"]
-    n3["ReleaseDeploymentService._existing (backend/app/services/release_deployment_service.py)"]
-    n4["ReleaseDeploymentService._replay (backend/app/services/release_deployment_service.py)"]
-    n5["ReleaseDeploymentService._same_deployment (backend/app/services/release_deployment_service.py)"]
-    n6["ReleaseDeploymentService.list_for_release (backend/app/services/release_deployment_service.py)"]
-    n7["ReleaseDeploymentService.record (backend/app/services/release_deployment_service.py)"]
-    n8["backend/tests/test_release_deployments.py"]
+    n3["backend/app/services/delivery_evidence.py"]
+    n4["ReleaseDeploymentService._existing (backend/app/services/release_deployment_service.py)"]
+    n5["ReleaseDeploymentService._replay (backend/app/services/release_deployment_service.py)"]
+    n6["ReleaseDeploymentService._same_deployment (backend/app/services/release_deployment_service.py)"]
+    n7["ReleaseDeploymentService.list_for_release (backend/app/services/release_deployment_service.py)"]
+    n8["ReleaseDeploymentService.record (backend/app/services/release_deployment_service.py)"]
+    n9["deployment (backend/tests/test_delivery_evidence.py)"]
+    n10["backend/tests/test_release_deployments.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -60,15 +62,19 @@ flowchart LR
     n6 --> n0
     n7 --> n0
     n8 --> n0
+    n9 --> n0
+    n10 --> n0
     click n0 "../modules/models_release.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
-    click n3 "../modules/release_deployment_service.md"
+    click n3 "../modules/services_delivery_evidence.md"
     click n4 "../modules/release_deployment_service.md"
     click n5 "../modules/release_deployment_service.md"
     click n6 "../modules/release_deployment_service.md"
     click n7 "../modules/release_deployment_service.md"
-    click n8 "../modules/test_release_deployments.md"
+    click n8 "../modules/release_deployment_service.md"
+    click n9 "../modules/test_delivery_evidence.md"
+    click n10 "../modules/test_release_deployments.md"
 ```
 
 ### Summary
@@ -88,10 +94,12 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
+| `delivery_evidence` | import | [services_delivery_evidence](../modules/services_delivery_evidence.md) | — |
 | `ReleaseDeploymentService._existing` | type_reference | [release_deployment_service](../modules/release_deployment_service.md) | — |
 | `ReleaseDeploymentService._replay` | type_reference | [release_deployment_service](../modules/release_deployment_service.md) | — |
 | `ReleaseDeploymentService._same_deployment` | type_reference | [release_deployment_service](../modules/release_deployment_service.md) | — |
 | `ReleaseDeploymentService.list_for_release` | type_reference | [release_deployment_service](../modules/release_deployment_service.md) | — |
 | `ReleaseDeploymentService.record` | call | [release_deployment_service](../modules/release_deployment_service.md) | 1 |
 | `ReleaseDeploymentService.record` | type_reference | [release_deployment_service](../modules/release_deployment_service.md) | — |
+| `deployment` | call | [test_delivery_evidence](../modules/test_delivery_evidence.md) | 1 |
 | `test_release_deployments` | import | [test_release_deployments](../modules/test_release_deployments.md) | — |

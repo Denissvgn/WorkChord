@@ -45,10 +45,10 @@ flowchart LR
     n6["backend/app/services/operating_teams.py"]
     n7["backend/app/services/planning_input_context.py"]
     n8["backend/app/services/profile_merge_service.py"]
-    n9["TeamService.add_profile_skill (backend/app/services/team_service.py)"]
-    n10["TeamService.update_profile_skill (backend/app/services/team_service.py)"]
-    n11["_seed_roster_actors (backend/tests/test_agent_model_catalog_api.py)"]
-    n12["test_rest_and_mcp_rosters_are_identical_and_secret_free (backend/tests/test_agent_model_catalog_api.py)"]
+    n9["backend/app/services/retained_work.py"]
+    n10["TeamService.add_profile_skill (backend/app/services/team_service.py)"]
+    n11["TeamService.update_profile_skill (backend/app/services/team_service.py)"]
+    n12["_seed_roster_actors (backend/tests/test_agent_model_catalog_api.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -70,9 +70,9 @@ flowchart LR
     click n6 "../modules/services_operating_teams.md"
     click n7 "../modules/planning_input_context.md"
     click n8 "../modules/profile_merge_service.md"
-    click n9 "../modules/team_service.md"
+    click n9 "../modules/retained_work.md"
     click n10 "../modules/team_service.md"
-    click n11 "../modules/test_agent_model_catalog_api.md"
+    click n11 "../modules/team_service.md"
     click n12 "../modules/test_agent_model_catalog_api.md"
 ```
 
@@ -99,10 +99,10 @@ flowchart LR
 | `operating_teams` | import | [services_operating_teams](../modules/services_operating_teams.md) | — |
 | `planning_input_context` | import | [planning_input_context](../modules/planning_input_context.md) | — |
 | `profile_merge_service` | import | [profile_merge_service](../modules/profile_merge_service.md) | — |
+| `retained_work` | import | [retained_work](../modules/retained_work.md) | — |
 | `TeamService.add_profile_skill` | call | [team_service](../modules/team_service.md) | 1 |
 | `TeamService.add_profile_skill` | type_reference | [team_service](../modules/team_service.md) | — |
 | `TeamService.update_profile_skill` | type_reference | [team_service](../modules/team_service.md) | — |
 | `_seed_roster_actors` | call | [test_agent_model_catalog_api](../modules/test_agent_model_catalog_api.md) | 1 |
-| `test_rest_and_mcp_rosters_are_identical_and_secret_free` | call | [test_agent_model_catalog_api](../modules/test_agent_model_catalog_api.md) | 1 |
 
-> References: showing 12 of 21 logical references; 9 omitted by the 12-row generated summary limit.
+> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.

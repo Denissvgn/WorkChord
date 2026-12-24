@@ -1,7 +1,7 @@
 # AgentWorkService_get_reviews
 
 **Entry point:** `agent_work_service.AgentWorkService.get_reviews`
-**Modules involved:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [schemas_agent](../modules/schemas_agent.md), [time](../modules/time.md)
+**Modules involved:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [review_workload](../modules/review_workload.md), [schemas_agent](../modules/schemas_agent.md), [time](../modules/time.md)
 
 > Return the separate verifier-assignment queue.
 
@@ -9,13 +9,15 @@
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `time.utc_now`
-2. `agent_service.AgentConflictError`
-3. `schemas_agent.AgentReviewQueueResponse`
+2. `review_workload.closure_assignments`
+3. `agent_service.AgentConflictError`
+4. `schemas_agent.AgentReviewQueueResponse`
 
 ## Touches
 
 - [agent_service](../modules/agent_service.md)
 - [agent_work_service](../modules/agent_work_service.md)
+- [review_workload](../modules/review_workload.md)
 - [schemas_agent](../modules/schemas_agent.md)
 - [time](../modules/time.md)
 

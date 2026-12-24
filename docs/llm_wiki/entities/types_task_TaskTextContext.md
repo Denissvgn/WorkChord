@@ -1,6 +1,6 @@
 # TaskTextContext
 
-**Location:** `frontend/src/types/task.ts:362`
+**Location:** `frontend/src/types/task.ts:423`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

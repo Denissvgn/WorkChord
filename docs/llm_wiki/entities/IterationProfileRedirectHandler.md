@@ -1,6 +1,6 @@
 # _IterationProfileRedirectHandler
 
-**Location:** `backend/app/cli/iteration_profiles.py:48`
+**Location:** `backend/app/cli/iteration_profiles.py:49`
 **Kind:** Class
 **Bases:** `HTTPRedirectHandler`
 **Module:** [iteration_profiles](../modules/iteration_profiles.md)

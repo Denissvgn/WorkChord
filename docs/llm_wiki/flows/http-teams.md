@@ -2,7 +2,7 @@
 
 **Entry point:** `teams` (`http`)
 **Source:** [routers_operating_teams](../modules/routers_operating_teams.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [agent_team_setup](../modules/agent_team_setup.md), [agent_team_setup_service](../modules/agent_team_setup_service.md), and 10 more
+**Modules touched:** [agent_service](../modules/agent_service.md), [agent_team_setup](../modules/agent_team_setup.md), [agent_team_setup_service](../modules/agent_team_setup_service.md), and 11 more
 
 **Complete modules touched:**
 
@@ -13,6 +13,7 @@
 - [pm_harness_service](../modules/pm_harness_service.md)
 - [pm_ownership_service](../modules/pm_ownership_service.md)
 - [query_limits](../modules/query_limits.md)
+- [review_workload](../modules/review_workload.md)
 - [routers_operating_teams](../modules/routers_operating_teams.md)
 - [schemas_operating_teams](../modules/schemas_operating_teams.md)
 - [schemas_pm](../modules/schemas_pm.md)
@@ -35,27 +36,27 @@ sequenceDiagram
     participant p5 as project_ownership
     participant p6 as AgentTeamSetupService._status_for_topology
     participant p7 as _iso_or_none
-    participant p8 as _member_contract_outdated
-    participant p9 as AgentTeamSetupService._handoff
-    participant p10 as preset_scopes_missing
-    participant p11 as unconfirmed_privileged_scopes
-    participant p12 as stored_privileged_confirmations
-    participant p13 as AgentTeamSetupService._runtime_identity_status
-    participant p14 as PMHarnessService.status_for_member
-    participant p15 as _canonical_json
-    participant p16 as CollectionLimitExceededError
-    participant p17 as OperatingTeamResponse
-    participant p18 as ActorRef
-    participant p19 as AgentTeamSetupService
-    participant p20 as AgentTeamSetupService._topology
-    participant p21 as load_stored_agent_team_master
-    participant p22 as AgentTeamMembershipBoundary
-    participant p23 as internal_authority
-    participant p24 as AgentTeamSetupConflictError
-    participant p25 as as_utc
-    participant p26 as utc_now
-    participant p27 as PMOwnership
-    participant p28 as AgentTeamRuntimeIdentityStatus
+    participant p8 as workload_counts
+    participant p9 as _member_contract_outdated
+    participant p10 as AgentTeamSetupService._handoff
+    participant p11 as preset_scopes_missing
+    participant p12 as unconfirmed_privileged_scopes
+    participant p13 as stored_privileged_confirmations
+    participant p14 as AgentTeamSetupService._runtime_identity_status
+    participant p15 as PMHarnessService.status_for_member
+    participant p16 as _canonical_json
+    participant p17 as CollectionLimitExceededError
+    participant p18 as OperatingTeamResponse
+    participant p19 as ActorRef
+    participant p20 as AgentTeamSetupService
+    participant p21 as AgentTeamSetupService._topology
+    participant p22 as load_stored_agent_team_master
+    participant p23 as AgentTeamMembershipBoundary
+    participant p24 as internal_authority
+    participant p25 as AgentTeamSetupConflictError
+    participant p26 as as_utc
+    participant p27 as utc_now
+    participant p28 as PMOwnership
     participant p29 as select (backend/app/services/operating_teams.py:list_teams)
     participant p30 as (…).all (backend/app/services/operating_teams.py:list_teams)
     p0->>p1: list_teams
@@ -65,34 +66,34 @@ sequenceDiagram
     p4->>p5: project_ownership
     p4->>p6: AgentTeamSetupService._status_for_topology
     p4->>p7: _iso_or_none
-    p6->>p8: _member_contract_outdated
-    p6->>p9: AgentTeamSetupService._handoff
-    p6->>p10: preset_scopes_missing
-    p6->>p11: unconfirmed_privileged_scopes
-    p6->>p12: stored_privileged_confirmations
-    p6->>p13: AgentTeamSetupService._runtime_identity_status
-    p6->>p14: PMHarnessService.status_for_member
-    p6->>p15: _canonical_json
-    p1->>p16: CollectionLimitExceededError
-    p1->>p17: OperatingTeamResponse
-    p3->>p18: ActorRef
-    p2->>p19: AgentTeamSetupService
-    p4->>p20: AgentTeamSetupService._topology
-    p4->>p21: load_stored_agent_team_master
-    p4->>p22: AgentTeamMembershipBoundary
-    p5->>p23: internal_authority
-    p6->>p24: AgentTeamSetupConflictError
-    p7->>p25: as_utc
-    p6->>p26: utc_now
-    p5->>p27: PMOwnership
-    p6->>p28: AgentTeamRuntimeIdentityStatus
+    p6->>p8: workload_counts
+    p6->>p9: _member_contract_outdated
+    p6->>p10: AgentTeamSetupService._handoff
+    p6->>p11: preset_scopes_missing
+    p6->>p12: unconfirmed_privileged_scopes
+    p6->>p13: stored_privileged_confirmations
+    p6->>p14: AgentTeamSetupService._runtime_identity_status
+    p6->>p15: PMHarnessService.status_for_member
+    p6->>p16: _canonical_json
+    p1->>p17: CollectionLimitExceededError
+    p1->>p18: OperatingTeamResponse
+    p3->>p19: ActorRef
+    p2->>p20: AgentTeamSetupService
+    p4->>p21: AgentTeamSetupService._topology
+    p4->>p22: load_stored_agent_team_master
+    p4->>p23: AgentTeamMembershipBoundary
+    p5->>p24: internal_authority
+    p6->>p25: AgentTeamSetupConflictError
+    p7->>p26: as_utc
+    p6->>p27: utc_now
+    p5->>p28: PMOwnership
     p1-->>p29: select (backend/app/services/operating_teams.py:list_teams)(OperatingTeam)
     p1-->>p30: (…).all (backend/app/services/operating_teams.py:list_teams)
 ```
 
-> Call sequence diagram shows 30 of 275 interactions; 245 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 281 interactions; 251 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 86 (85 omitted); unresolved 1 of 119 (118 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 87 (86 omitted); unresolved 1 of 122 (121 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -106,7 +107,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/agent_team_setup_service.py:AgentTeamSetupService._topology` | 13 | - | external | 5 |
 | `backend/app/authority.py:internal_authority` | 36 | - | unresolved | 1 |
 | `backend/app/services/pm_ownership_service.py:project_ownership` | 35 | - | unresolved | 4 |
-> Omission summary shows 8 of 50 groups; 42 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 53 groups; 45 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -119,9 +120,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 71; effect analysis evaluated: 46, partial: 1, unavailable: 24. Counts include steps omitted from the displayed trace.
+Source steps: 73; effect analysis evaluated: 50, partial: 1, unavailable: 22. Counts include steps omitted from the displayed trace.
 
-Collector observations for 47 source steps with known totals: observed: 224, emitted: 209, omitted: 15. Unavailable totals are excluded.
+Collector observations for 51 source steps with known totals: observed: 247, emitted: 232, omitted: 15. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -200,11 +201,11 @@ flowchart LR
 | _visibility | authority.scopes.intersection | 69 | `authority.scopes.intersection({...})` |
 | _visibility | frozenset (backend/app/services/operating_teams.py:_visibility) | 70 | `frozenset(data not statically known)` |
 | _visibility | AgentTeamSetupService.membership_boundary | 72 | `AgentTeamSetupService(db).membership_boundary(authority.actor_id)` |
-| AgentTeamSetupService.membership_boundary | self.db.execute (backend/app/services/agen…rvice.membership_boundary) | 6251 | `self.db.execute(...)` |
-| AgentTeamSetupService.membership_boundary | select(…).join(…).where | 6252 | `select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, AgentTeamTopologyMember.topology_id == AgentTeamTopology.id).where(..., ...)` |
-| AgentTeamSetupService.membership_boundary | select(…).join | 6252 | `select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, ...)` |
-| AgentTeamSetupService.membership_boundary | select (backend/app/services/agen…rvice.membership_boundary) | 6252 | `select(AgentTeamTopology.topology_key)` |
-| AgentTeamSetupService.membership_boundary | result.scalar_one_or_none (backend/app/services/agen…rvice.membership_boundary) | 6263 | `result.scalar_one_or_none(data not statically known)` |
+| AgentTeamSetupService.membership_boundary | self.db.execute (backend/app/services/agen…rvice.membership_boundary) | 6239 | `self.db.execute(...)` |
+| AgentTeamSetupService.membership_boundary | select(…).join(…).where | 6240 | `select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, AgentTeamTopologyMember.topology_id == AgentTeamTopology.id).where(..., ...)` |
+| AgentTeamSetupService.membership_boundary | select(…).join | 6240 | `select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, ...)` |
+| AgentTeamSetupService.membership_boundary | select (backend/app/services/agen…rvice.membership_boundary) | 6240 | `select(AgentTeamTopology.topology_key)` |
+| AgentTeamSetupService.membership_boundary | result.scalar_one_or_none (backend/app/services/agen…rvice.membership_boundary) | 6251 | `result.scalar_one_or_none(data not statically known)` |
 
 ### Boundary effects
 
@@ -217,11 +218,11 @@ flowchart LR
 | unresolved_call | `_visibility` | `db.info.get` | 66 |
 | unresolved_call | `_visibility` | `authority.scopes.intersection` | 69 |
 | external_call | `_visibility` | `frozenset` | 70 |
-| unresolved_call | `AgentTeamSetupService.membership_boundary` | `self.db.execute` | 6251 |
-| unresolved_call | `AgentTeamSetupService.membership_boundary` | `select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, AgentTeamTopologyMember.topology_id == AgentTeamTopology.id).where` | 6252 |
-| unresolved_call | `AgentTeamSetupService.membership_boundary` | `select(AgentTeamTopology.topology_key).join` | 6252 |
-| external_call | `AgentTeamSetupService.membership_boundary` | `select` | 6252 |
-| unresolved_call | `AgentTeamSetupService.membership_boundary` | `result.scalar_one_or_none` | 6263 |
+| unresolved_call | `AgentTeamSetupService.membership_boundary` | `self.db.execute` | 6239 |
+| unresolved_call | `AgentTeamSetupService.membership_boundary` | `select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, AgentTeamTopologyMember.topology_id == AgentTeamTopology.id).where` | 6240 |
+| unresolved_call | `AgentTeamSetupService.membership_boundary` | `select(AgentTeamTopology.topology_key).join` | 6240 |
+| external_call | `AgentTeamSetupService.membership_boundary` | `select` | 6240 |
+| unresolved_call | `AgentTeamSetupService.membership_boundary` | `result.scalar_one_or_none` | 6251 |
 | step_limit | `teams` | `first 12 steps` | 0 |
 | truncated_flow | `teams` | `depth limit` | 0 |
 

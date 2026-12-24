@@ -103,9 +103,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 25; effect analysis evaluated: 20, partial: 1, unavailable: 4. Counts include steps omitted from the displayed trace.
+Source steps: 25; effect analysis evaluated: 21, partial: 1, unavailable: 3. Counts include steps omitted from the displayed trace.
 
-Collector observations for 21 source steps with known totals: observed: 69, emitted: 62, omitted: 7. Unavailable totals are excluded.
+Collector observations for 22 source steps with known totals: observed: 71, emitted: 64, omitted: 7. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -185,7 +185,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| record_maintenance_notice_receipt | MaintenanceWindowService.record_own_notice | 1650 | `MaintenanceWindowService(db).record_own_notice(actor, window_id)` |
+| record_maintenance_notice_receipt | MaintenanceWindowService.record_own_notice | 1676 | `MaintenanceWindowService(db).record_own_notice(actor, window_id)` |
 | MaintenanceWindowService.record_own_notice | MaintenanceWindowService._window | 476 | `self._window(window_id, lock=True)` |
 | MaintenanceWindowService._window | select(…).where (backend/app/services/main…nanceWindowService._window) | 134 | `select(MaintenanceWindow).where(...)` |
 | MaintenanceWindowService._window | select (backend/app/services/main…nanceWindowService._window) | 134 | `select(MaintenanceWindow)` |

@@ -1,6 +1,6 @@
 # AgentAssignmentReadItem
 
-**Location:** `frontend/src/types/agent.ts:814`
+**Location:** `frontend/src/types/agent.ts:845`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)
@@ -46,14 +46,23 @@ flowchart LR
     n0["AgentAssignmentReadItem (frontend/src/types/agent.ts)"]
     n1["frontend/src/components/agent/AssignedAgentsSummary.test.tsx"]
     n2["frontend/src/components/agent/AssignedAgentsSummary.tsx"]
-    n3["frontend/src/services/agentService.ts"]
+    n3["liveAssignment (frontend/src/features/agentTeamSetup/waitingWork.ts)"]
+    n4["waitingStep (frontend/src/features/agentTeamSetup/waitingWork.ts)"]
+    n5["frontend/src/services/agentService.ts"]
+    n6["assignment (frontend/src/test/fixtures/waitingWork.ts)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
+    n4 --> n0
+    n5 --> n0
+    n6 --> n0
     click n0 "../modules/types_agent.md"
     click n1 "../modules/AssignedAgentsSummary.test.md"
     click n2 "../modules/AssignedAgentsSummary.md"
-    click n3 "../modules/agentService.md"
+    click n3 "../modules/agentTeamSetup_waitingWork.md"
+    click n4 "../modules/agentTeamSetup_waitingWork.md"
+    click n5 "../modules/agentService.md"
+    click n6 "../modules/fixtures_waitingWork.md"
 ```
 
 ### Summary
@@ -68,4 +77,7 @@ flowchart LR
 |---|---|---|---:|
 | `AssignedAgentsSummary.test` | import | [AssignedAgentsSummary.test](../modules/AssignedAgentsSummary.test.md) | — |
 | `AssignedAgentsSummary` | import | [AssignedAgentsSummary](../modules/AssignedAgentsSummary.md) | — |
+| `liveAssignment` | type_reference | [agentTeamSetup_waitingWork](../modules/agentTeamSetup_waitingWork.md) | — |
+| `waitingStep` | type_reference | [agentTeamSetup_waitingWork](../modules/agentTeamSetup_waitingWork.md) | — |
 | `agentService` | import | [agentService](../modules/agentService.md) | — |
+| `assignment` | type_reference | [fixtures_waitingWork](../modules/fixtures_waitingWork.md) | — |

@@ -124,4 +124,4 @@ flowchart LR
 | `record_supplier_observation` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
 | `record_supplier_quota_measurement` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
 
-> References: showing 12 of 47 logical references; 35 omitted by the 12-row generated summary limit.
+> References: showing 12 of 50 logical references; 38 omitted by the 12-row generated summary limit.

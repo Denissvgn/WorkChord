@@ -56,8 +56,8 @@ sequenceDiagram
     participant p17 as AgentService.authenticate
     participant p18 as require_quota_report_scope
     participant p19 as lock_pm_team
-    participant p20 as require_identity_writes
-    participant p21 as process_reactivation_checks
+    participant p20 as process_reactivation_checks
+    participant p21 as require_identity_writes
     participant p22 as DeliveryDependencyService.reconcile
     participant p23 as check_pending_prerequisites
     participant p24 as DiscussionService.enqueue
@@ -86,8 +86,8 @@ sequenceDiagram
     p9->>p17: AgentService.authenticate
     p10->>p18: require_quota_report_scope
     p12->>p19: lock_pm_team
-    p11->>p20: require_identity_writes
-    p8->>p21: process_reactivation_checks
+    p8->>p20: process_reactivation_checks
+    p11->>p21: require_identity_writes
     p8->>p22: DeliveryDependencyService.reconcile
     p8->>p23: check_pending_prerequisites
     p8->>p24: DiscussionService.enqueue
@@ -99,9 +99,9 @@ sequenceDiagram
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 453 interactions; 423 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 457 interactions; 427 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 104 (103 omitted); unresolved 1 of 202 (201 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 106 (105 omitted); unresolved 1 of 202 (201 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -115,7 +115,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 150 groups; 142 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 151 groups; 143 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -128,9 +128,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 148; effect analysis evaluated: 103, partial: 2, unavailable: 43. Counts include steps omitted from the displayed trace.
+Source steps: 150; effect analysis evaluated: 113, partial: 2, unavailable: 35. Counts include steps omitted from the displayed trace.
 
-Collector observations for 105 source steps with known totals: observed: 451, emitted: 433, omitted: 18. Unavailable totals are excluded.
+Collector observations for 115 source steps with known totals: observed: 483, emitted: 465, omitted: 18. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -139,7 +139,7 @@ Collector observations for 105 source steps with known totals: observed: 451, em
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `agent_list_directory_actors` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
-| `_tool_call` | `available` | `partial` | `available` | `21` | `12` | `9` |
+| `_tool_call` | `available` | `partial` | `available` | `22` | `13` | `9` |
 | `enforce_mcp_access` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
@@ -189,7 +189,7 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `agent_list_directory_actors` | `offset: Annotated[int, Field(ge=0)]`, `limit: Annotated[int, Field(ge=1, le=100)]`, `q: Annotated[str \| None, Field(max_length=255)]`, `team_id: Annotated[int \| None, Field(gt=0)]` | - | - | `...` |
-| `_tool_call` | `required_scope: ScopeRequirement`, `func: Callable[[Any, AgentActor], Any]`, `preview` | `ToolError`, `MissingMutationRevision`, `AggregateVersionConflict`, `HierarchyScopeError`, `PlanningConflict`, `AuthorityError`, `MCPAuthError`, `MaintenanceModeError` | - | `...` |
+| `_tool_call` | `required_scope: ScopeRequirement`, `func: Callable[[Any, AgentActor], Any]`, `preview`, `observe` | `ToolError`, `MissingMutationRevision`, `AggregateVersionConflict`, `HierarchyScopeError`, `PlanningConflict`, `AuthorityError`, `MCPAuthError`, `MaintenanceModeError` | - | `...` |
 | `enforce_mcp_access` | `required_scope: Any` | - | - | `none` |
 | `get_settings` | - | - | - | `Settings(...)` |
 | `Settings` | - | - | - | - |
@@ -205,8 +205,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_list_directory_actors | _tool_call | 588 | `_tool_call((...), read_directory)` |
-| _tool_call | enforce_mcp_access | 452 | `enforce_mcp_access(required_scope)` |
+| agent_list_directory_actors | _tool_call | 590 | `_tool_call((...), read_directory)` |
+| _tool_call | enforce_mcp_access | 454 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

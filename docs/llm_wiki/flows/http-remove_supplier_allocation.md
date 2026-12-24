@@ -45,9 +45,9 @@ sequenceDiagram
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 4; effect analysis evaluated: 2, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
+Source steps: 4; effect analysis evaluated: 3, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
 
-Collector observations for 2 source steps with known totals: observed: 9, emitted: 9, omitted: 0. Unavailable totals are excluded.
+Collector observations for 3 source steps with known totals: observed: 13, emitted: 13, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -56,7 +56,7 @@ Collector observations for 2 source steps with known totals: observed: 9, emitte
 |---|---|---|---|---:|---:|---:|
 | `remove_supplier_allocation` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `SupplierLimitService(…).remove_allocation` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `SupplierLimitService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `SupplierLimitService` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
 | `SupplierAllocationSet` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `_refuse` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `isinstance` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -101,7 +101,7 @@ flowchart LR
 |---|---|---|---|---|
 | `remove_supplier_allocation` | `account_id: int`, `actor_id: int`, `db: Database`, `expected_revision: Optional[int]`, `reason: Optional[str]` | - | - | `...` |
 | `SupplierLimitService(…).remove_allocation` | - | - | - | - |
-| `SupplierLimitService` | - | - | - | - |
+| `SupplierLimitService` | `db`, `quota: Optional[SupplierQuotaService]` | - | `self.db`, `self.quota` | - |
 | `SupplierAllocationSet` | - | - | - | - |
 | `_refuse` | `exc: Exception` | `SupplierQuotaError`, `status` | - | - |
 | `isinstance` | - | - | - | - |
@@ -115,16 +115,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| remove_supplier_allocation | SupplierLimitService(…).remove_allocation | 241 | `SupplierLimitService(db).remove_allocation(account_id, actor_id, SupplierAllocationSet(...))` |
-| remove_supplier_allocation | SupplierLimitService | 241 | `SupplierLimitService(db)` |
-| remove_supplier_allocation | SupplierAllocationSet | 242 | `SupplierAllocationSet(amount=0, reason=reason, expected_revision=expected_revision)` |
-| remove_supplier_allocation | _refuse | 244 | `_refuse(exc)` |
-| _refuse | isinstance | 51 | `isinstance(exc, SupplierQuotaError)` |
-| _refuse | HTTPException | 52 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
-| _refuse | exc.detail | 52 | `exc.detail(data not statically known)` |
-| _refuse | isinstance | 53 | `isinstance(exc, LookupError)` |
-| _refuse | HTTPException | 54 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
-| _refuse | str | 55 | `str(exc)` |
+| remove_supplier_allocation | SupplierLimitService(…).remove_allocation | 243 | `SupplierLimitService(db).remove_allocation(account_id, actor_id, SupplierAllocationSet(...))` |
+| remove_supplier_allocation | SupplierLimitService | 243 | `SupplierLimitService(db)` |
+| remove_supplier_allocation | SupplierAllocationSet | 244 | `SupplierAllocationSet(amount=0, reason=reason, expected_revision=expected_revision)` |
+| remove_supplier_allocation | _refuse | 246 | `_refuse(exc)` |
+| _refuse | isinstance | 53 | `isinstance(exc, SupplierQuotaError)` |
+| _refuse | HTTPException | 54 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
+| _refuse | exc.detail | 54 | `exc.detail(data not statically known)` |
+| _refuse | isinstance | 55 | `isinstance(exc, LookupError)` |
+| _refuse | HTTPException | 56 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
+| _refuse | str | 57 | `str(exc)` |
 
 ### Boundary effects
 
@@ -134,12 +134,12 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `remove_supplier_allocation` | `SupplierLimitService(db).remove_allocation` | 241 |
-| external_call | `_refuse` | `isinstance` | 51 |
-| external_call | `_refuse` | `HTTPException` | 52 |
-| unresolved_call | `_refuse` | `exc.detail` | 52 |
+| unresolved_call | `remove_supplier_allocation` | `SupplierLimitService(db).remove_allocation` | 243 |
 | external_call | `_refuse` | `isinstance` | 53 |
 | external_call | `_refuse` | `HTTPException` | 54 |
+| unresolved_call | `_refuse` | `exc.detail` | 54 |
+| external_call | `_refuse` | `isinstance` | 55 |
+| external_call | `_refuse` | `HTTPException` | 56 |
 
 ## Behavior
 

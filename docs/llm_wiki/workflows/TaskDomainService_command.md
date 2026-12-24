@@ -14,7 +14,8 @@
 6. `task_brief_service.clear_acceptance`
 7. `task_brief_service.clear_acceptance`
 8. `task_brief_service.clear_acceptance`
-9. `task_status_log.TaskStatusLog`
+9. `commands.current_command`
+10. `task_status_log.TaskStatusLog`
 
 ## Touches
 

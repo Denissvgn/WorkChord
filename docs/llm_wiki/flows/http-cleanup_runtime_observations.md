@@ -100,9 +100,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 15; effect analysis evaluated: 10, partial: 0, unavailable: 5. Counts include steps omitted from the displayed trace.
+Source steps: 15; effect analysis evaluated: 11, partial: 0, unavailable: 4. Counts include steps omitted from the displayed trace.
 
-Collector observations for 10 source steps with known totals: observed: 36, emitted: 36, omitted: 0. Unavailable totals are excluded.
+Collector observations for 11 source steps with known totals: observed: 38, emitted: 38, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -181,7 +181,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| cleanup_runtime_observations | RuntimeObservationService.cleanup | 2386 | `RuntimeObservationService(db).cleanup(limit=limit)` |
+| cleanup_runtime_observations | RuntimeObservationService.cleanup | 2440 | `RuntimeObservationService(db).cleanup(limit=limit)` |
 | RuntimeObservationService.cleanup | require_operator | 115 | `require_operator(self.db)` |
 | require_operator | require_workspace_admin_authority | 152 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
 | require_workspace_admin_authority | is_workspace_admin | 125 | `is_workspace_admin(authority, write=write)` |

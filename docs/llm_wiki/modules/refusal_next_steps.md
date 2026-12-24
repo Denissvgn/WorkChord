@@ -13,8 +13,8 @@ from this catalogue, so the three never drift apart. A code with no entry here g
 
 A code has one default step. A code that is raised for different causes also has named
 variants, and the raise site that knows its cause picks the variant, so a step is never
-offered where it would be refused. Each ``kind`` names exactly one sentence: the task page
-translates the sentence by its kind.
+offered where it would be refused. Each ``kind`` names one audience, instruction and set of
+actions. The task page translates the instruction by its kind.
 
 ## Imports
 
@@ -49,13 +49,14 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ReviewRefused](../entities/ReviewRefused.md) | 432 | `ValueError` | A review or acceptance refused for one specific cause. |
+| [ReviewRefused](../entities/ReviewRefused.md) | 456 | `ValueError` | A review or acceptance refused for one specific cause. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `_step` | `(kind: str, authority: str, message: str, commands: dict[str, str] \| None = None, ui_action: str \| None = None)` | — | — |
+| `_index_kinds` | `(defaults: dict[str, dict[str, Any]], variants: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]` | — | Index definitions by public kind and report both catalogue locations on a conflict. |
 | `_fill` | `(step: dict[str, Any], task_id: int \| None) -> dict[str, Any]` | — | — |
 | `next_step_for` | `(code: str \| None, *, task_id: int \| None = None, variant: str \| None = None) -> dict[str, Any] \| None` | — | The machine-readable next step for a refusal code, or None when the code has none. |
 | `with_next_step` | `(detail: dict[str, Any], *, task_id: int \| None = None) -> dict[str, Any]` | — | Add the code's next step to a refusal envelope that does not carry one yet. |

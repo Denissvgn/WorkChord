@@ -41,14 +41,14 @@ flowchart LR
     n2["TaskRoutingAssessmentResponse.from_record (backend/app/schemas/agent_routing.py)"]
     n3["TaskRoutingAssessmentResponse.require_conformant_current_assessment (backend/app/schemas/agent_routing.py)"]
     n4["backend/app/services/agent_routing_service.py"]
-    n5["backend/tests/test_agent_routing_contract.py"]
-    n6["backend/tests/test_agent_routing_data.py"]
-    n7["_history (backend/tests/test_agent_routing_history_surfaces.py)"]
-    n8["_assessment_response (backend/tests/test_agent_routing_wave3_contract.py)"]
-    n9["_assert_selected_snapshot (backend/tests/test_agent_routing_wave6_qualification.py)"]
-    n10["_create_assessment_with_parity (backend/tests/test_agent_routing_wave6_qualification.py)"]
-    n11["_dispatch (backend/tests/test_agent_routing_wave6_qualification.py)"]
-    n12["_preview_with_parity (backend/tests/test_agent_routing_wave6_qualification.py)"]
+    n5["backend/app/services/reviewer_feasibility.py"]
+    n6["backend/tests/test_agent_routing_contract.py"]
+    n7["backend/tests/test_agent_routing_data.py"]
+    n8["_history (backend/tests/test_agent_routing_history_surfaces.py)"]
+    n9["_assessment_response (backend/tests/test_agent_routing_wave3_contract.py)"]
+    n10["_assert_selected_snapshot (backend/tests/test_agent_routing_wave6_qualification.py)"]
+    n11["_create_assessment_with_parity (backend/tests/test_agent_routing_wave6_qualification.py)"]
+    n12["_dispatch (backend/tests/test_agent_routing_wave6_qualification.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -66,11 +66,11 @@ flowchart LR
     click n2 "../modules/agent_routing.md"
     click n3 "../modules/agent_routing.md"
     click n4 "../modules/agent_routing_service.md"
-    click n5 "../modules/test_agent_routing_contract.md"
-    click n6 "../modules/test_agent_routing_data.md"
-    click n7 "../modules/test_agent_routing_history_surfaces.md"
-    click n8 "../modules/test_agent_routing_wave3_contract.md"
-    click n9 "../modules/test_agent_routing_wave6_qualification.md"
+    click n5 "../modules/reviewer_feasibility.md"
+    click n6 "../modules/test_agent_routing_contract.md"
+    click n7 "../modules/test_agent_routing_data.md"
+    click n8 "../modules/test_agent_routing_history_surfaces.md"
+    click n9 "../modules/test_agent_routing_wave3_contract.md"
     click n10 "../modules/test_agent_routing_wave6_qualification.md"
     click n11 "../modules/test_agent_routing_wave6_qualification.md"
     click n12 "../modules/test_agent_routing_wave6_qualification.md"
@@ -95,6 +95,7 @@ flowchart LR
 | `TaskRoutingAssessmentResponse.from_record` | type_reference | [agent_routing](../modules/agent_routing.md) | — |
 | `TaskRoutingAssessmentResponse.require_conformant_current_assessment` | type_reference | [agent_routing](../modules/agent_routing.md) | — |
 | `agent_routing_service` | import | [agent_routing_service](../modules/agent_routing_service.md) | — |
+| `reviewer_feasibility` | import | [reviewer_feasibility](../modules/reviewer_feasibility.md) | — |
 | `test_agent_routing_contract` | import | [test_agent_routing_contract](../modules/test_agent_routing_contract.md) | — |
 | `test_agent_routing_data` | import | [test_agent_routing_data](../modules/test_agent_routing_data.md) | — |
 | `_history` | call | [test_agent_routing_history_surfaces](../modules/test_agent_routing_history_surfaces.md) | 1 |
@@ -103,4 +104,5 @@ flowchart LR
 | `_assert_selected_snapshot` | type_reference | [test_agent_routing_wave6_qualification](../modules/test_agent_routing_wave6_qualification.md) | — |
 | `_create_assessment_with_parity` | type_reference | [test_agent_routing_wave6_qualification](../modules/test_agent_routing_wave6_qualification.md) | — |
 | `_dispatch` | type_reference | [test_agent_routing_wave6_qualification](../modules/test_agent_routing_wave6_qualification.md) | — |
-| `_preview_with_parity` | type_reference | [test_agent_routing_wave6_qualification](../modules/test_agent_routing_wave6_qualification.md) | — |
+
+> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.

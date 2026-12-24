@@ -62,7 +62,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (18) |
+| Inbound | `backend` (19) |
 | Outbound | `backend` (19) |
 
 ### External packages
@@ -71,7 +71,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 35 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 36 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -93,5 +93,5 @@ flowchart LR
 | `request_integrity_refusal` | `(reason, origin, *, own_origin = False)` | — | The request_integrity_required refusal, naming which half of the check failed. |
 | `local_integrity_refusal` | `(authority)` | — | The refusal for a confirmed trusted-local admin write that failed the integrity check. |
 | `local_request_integrity` | `(request, session)` | — | Why a write from a confirmed trusted-local session is not an admin write, or None. |
-| `resolve_http_identity` | *(async)* `(request, db)` | — | — |
+| `resolve_http_identity` | *(async)* `(request, db, *, observe = True)` | — | — |
 | `enforce_http_authority` | *(async)* `(request: Request, db: Annotated[object, Depends(get_db, scope='function')])` | — | — |

@@ -1,6 +1,6 @@
 # SupplierCapacityService
 
-**Location:** `backend/app/services/supplier_capacity_service.py:88`
+**Location:** `backend/app/services/supplier_capacity_service.py:104`
 **Kind:** Class
 **Bases:** —
 **Module:** [supplier_capacity_service](../modules/supplier_capacity_service.md)
@@ -19,7 +19,7 @@ _Auto-generated from `SupplierCapacityService` in `backend/app/services/supplier
 |--------|-----------|------------|-------------|
 | `__init__` | `(db, quota: Optional[SupplierQuotaService] = None)` | — | — |
 | `_setting` | *(async)* `(account_id: int, catalog_entry_id: int) -> Optional[SupplierModelSetting]` | — | — |
-| `samples` | *(async)* `(account: SupplierAccount, catalog_entry_id: int) -> list[Decimal]` | — | The model's last samples, newest first (at most 10). |
+| `samples` | *(async)* `(account: SupplierAccount, catalog_entry_id: int) -> list[Decimal]` | — | The latest point samples. Flat subscription intervals only contribute to exposure and bounds. |
 | `_apply_weight` | `(setting: SupplierModelSetting) -> None` | `@staticmethod` | — |
 | `_measure` | *(async)* `(account: SupplierAccount, setting: SupplierModelSetting) -> None` | — | — |
 | `refresh_weight` | *(async)* `(account: SupplierAccount, catalog_entry_id: Optional[int]) -> None` | — | Recalculate the model's measured weight after a new sample. Call under the account lock. |
@@ -58,10 +58,10 @@ flowchart LR
     n6["CapacityService.capacity_basis (backend/app/services/capacity_service.py)"]
     n7["QuotaPlanner.__init__ (backend/app/services/quota_planning.py)"]
     n8["SupplierRunService._book_report (backend/app/services/supplier_run_service.py)"]
-    n9["SupplierRunService._weight_sample (backend/app/services/supplier_run_service.py)"]
-    n10["SupplierRunService.expected_charge (backend/app/services/supplier_run_service.py)"]
+    n9["SupplierRunService.expected_charge (backend/app/services/supplier_run_service.py)"]
+    n10["SupplierRunService.record_attribution (backend/app/services/supplier_run_service.py)"]
     n11["TaskModelChoiceService.options (backend/app/services/task_model_choice.py)"]
-    n12["_read (backend/tests/test_supplier_capacity.py)"]
+    n12["test_retained_checkpoint_stops_work_before_lease_expiry (backend/tests/test_release_disconnected_work.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -86,7 +86,7 @@ flowchart LR
     click n9 "../modules/supplier_run_service.md"
     click n10 "../modules/supplier_run_service.md"
     click n11 "../modules/services_task_model_choice.md"
-    click n12 "../modules/test_supplier_capacity.md"
+    click n12 "../modules/test_release_disconnected_work.md"
 ```
 
 ### Summary
@@ -107,9 +107,9 @@ flowchart LR
 | `CapacityService.capacity_basis` | call | [capacity_service](../modules/capacity_service.md) | 1 |
 | `QuotaPlanner.__init__` | call | [quota_planning](../modules/quota_planning.md) | 1 |
 | `SupplierRunService._book_report` | call | [supplier_run_service](../modules/supplier_run_service.md) | 1 |
-| `SupplierRunService._weight_sample` | call | [supplier_run_service](../modules/supplier_run_service.md) | 1 |
 | `SupplierRunService.expected_charge` | call | [supplier_run_service](../modules/supplier_run_service.md) | 1 |
+| `SupplierRunService.record_attribution` | call | [supplier_run_service](../modules/supplier_run_service.md) | 1 |
 | `TaskModelChoiceService.options` | call | [services_task_model_choice](../modules/services_task_model_choice.md) | 1 |
-| `_read` | call | [test_supplier_capacity](../modules/test_supplier_capacity.md) | 1 |
+| `test_retained_checkpoint_stops_work_before_lease_expiry` | call | [test_release_disconnected_work](../modules/test_release_disconnected_work.md) | 1 |
 
-> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.
+> References: showing 12 of 21 logical references; 9 omitted by the 12-row generated summary limit.

@@ -97,9 +97,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 14; effect analysis evaluated: 10, partial: 0, unavailable: 4. Counts include steps omitted from the displayed trace.
+Source steps: 14; effect analysis evaluated: 11, partial: 0, unavailable: 3. Counts include steps omitted from the displayed trace.
 
-Collector observations for 10 source steps with known totals: observed: 52, emitted: 52, omitted: 0. Unavailable totals are excluded.
+Collector observations for 11 source steps with known totals: observed: 55, emitted: 55, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -175,15 +175,15 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| resolve_supplier_account | _access | 112 | `_access(request)` |
-| _access | read_access | 65 | `read_access(getattr(...))` |
+| resolve_supplier_account | _access | 114 | `_access(request)` |
+| _access | read_access | 67 | `read_access(getattr(...))` |
 | read_access | authority.scopes.intersection | 189 | `authority.scopes.intersection({...})` |
 | read_access | AuthorityError | 192 | `AuthorityError('agent_scope_required', 'Reading supplier accounts needs planning:read or team:read.')` |
 | read_access | any | 198 | `any(...)` |
 | read_access | authority.allows | 198 | `authority.allows(project_id, 'read')` |
 | read_access | AuthorityError | 201 | `AuthorityError(data not statically known)` |
-| _access | getattr | 65 | `getattr(request.state, 'authority', None)` |
-| resolve_supplier_account | SupplierQuotaService.resolve | 114 | `SupplierQuotaService(db).resolve(actor_id=actor_id, catalog_key=catalog_key)` |
+| _access | getattr | 67 | `getattr(request.state, 'authority', None)` |
+| resolve_supplier_account | SupplierQuotaService.resolve | 116 | `SupplierQuotaService(db).resolve(actor_id=actor_id, catalog_key=catalog_key)` |
 | SupplierQuotaService.resolve | SupplierQuotaError | 470 | `SupplierQuotaError('supplier_resolution_target', 'Name exactly one actor or catalog key.', 422)` |
 | SupplierQuotaService.resolve | internal_authority | 471 | `internal_authority(self.db)` |
 
@@ -198,7 +198,7 @@ flowchart LR
 | unresolved_call | `read_access` | `authority.scopes.intersection` | 189 |
 | external_call | `read_access` | `any` | 198 |
 | unresolved_call | `read_access` | `authority.allows` | 198 |
-| external_call | `_access` | `getattr` | 65 |
+| external_call | `_access` | `getattr` | 67 |
 | step_limit | `resolve_supplier_account` | `first 12 steps` | 0 |
 
 ## Behavior

@@ -2,7 +2,7 @@
 
 **Entry point:** `get_profile_capacity` (`http`)
 **Source:** [routers_capacity](../modules/routers_capacity.md)
-**Modules touched:** [agent_dispatchability](../modules/agent_dispatchability.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_service](../modules/agent_service.md), and 13 more
+**Modules touched:** [agent_dispatchability](../modules/agent_dispatchability.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_service](../modules/agent_service.md), and 14 more
 
 **Complete modules touched:**
 
@@ -18,6 +18,7 @@
 - [quota_planning](../modules/quota_planning.md)
 - [routers_capacity](../modules/routers_capacity.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
+- [subscription_learning](../modules/subscription_learning.md)
 - [supplier_capacity_service](../modules/supplier_capacity_service.md)
 - [supplier_limit_service](../modules/supplier_limit_service.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
@@ -52,13 +53,13 @@ sequenceDiagram
     participant p19 as profile_dispatchability
     participant p20 as working_today
     participant p21 as CapacityService._finished_iterations
-    participant p22 as model_binding_required
-    participant p23 as SupplierCapacityService._load
-    participant p24 as SupplierCapacityService._compute
-    participant p25 as _actor_reason
-    participant p26 as PlanningConflict
-    participant p27 as internal_authority
-    participant p28 as SupplierCapacityService
+    participant p22 as planning_weights
+    participant p23 as model_binding_required
+    participant p24 as recent_intervals
+    participant p25 as estimate
+    participant p26 as SupplierCapacityService._load
+    participant p27 as SupplierCapacityService._compute
+    participant p28 as _actor_reason
     participant p29 as SimpleNamespace (backend/app/services/capa…rvice._committed_overflow)
     participant p30 as result.update
     p0->>p1: CapacityService.projection
@@ -82,34 +83,34 @@ sequenceDiagram
     p8->>p19: profile_dispatchability
     p7->>p20: working_today
     p7->>p21: CapacityService._finished_iterations
-    p19->>p22: model_binding_required
-    p18->>p23: SupplierCapacityService._load
-    p18->>p24: SupplierCapacityService._compute
-    p19->>p25: _actor_reason
-    p1->>p26: PlanningConflict
-    p3->>p27: internal_authority
-    p4->>p28: SupplierCapacityService
+    p8->>p22: planning_weights
+    p19->>p23: model_binding_required
+    p22->>p24: recent_intervals
+    p22->>p25: estimate
+    p18->>p26: SupplierCapacityService._load
+    p18->>p27: SupplierCapacityService._compute
+    p19->>p28: _actor_reason
     p5-->>p29: SimpleNamespace (backend/app/services/capa…rvice._committed_overflow)(id=None, working_timezone=None)
     p1-->>p30: result.update(...)
 ```
 
-> Call sequence diagram shows 30 of 434 interactions; 404 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 486 interactions; 456 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 110 (109 omitted); unresolved 1 of 250 (249 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 126 (125 omitted); unresolved 1 of 273 (272 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
+| `backend/app/services/capacity_service.py:CapacityService.projection` | 2 | [backend/app/commands.py](../modules/commands.md) | internal | 1 |
 | `backend/app/services/capacity_service.py:CapacityService.require_visible` | 5 | - | unresolved | 8 |
 | `backend/app/services/capacity_service.py:CapacityService.require_visible` | 5 | - | external | 2 |
 | `backend/app/services/capacity_service.py:CapacityService.require_visible` | 5 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
 | `backend/app/authority.py:internal_authority` | 16 | - | unresolved | 1 |
 | `backend/app/services/capacity_service.py:CapacityService.require_visible` | 5 | [backend/app/commands.py](../modules/commands.md) | internal | 1 |
 | `backend/app/services/capacity_service.py:CapacityService._projection` | 4 | - | unresolved | 37 |
-| `backend/app/services/capacity_service.py:CapacityService._projection` | 4 | - | external | 35 |
-| `backend/app/services/capacity_service.py:CapacityService._projection` | 4 | [backend/app/services/calendar_rules.py](../modules/calendar_rules.md) | internal | 1 |
-> Omission summary shows 8 of 75 groups; 67 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/services/capacity_service.py:CapacityService._projection` | 4 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
+> Omission summary shows 8 of 87 groups; 79 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -122,9 +123,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 75; effect analysis evaluated: 55, partial: 2, unavailable: 18. Counts include steps omitted from the displayed trace.
+Source steps: 88; effect analysis evaluated: 70, partial: 5, unavailable: 13. Counts include steps omitted from the displayed trace.
 
-Collector observations for 57 source steps with known totals: observed: 329, emitted: 327, omitted: 2. Unavailable totals are excluded.
+Collector observations for 75 source steps with known totals: observed: 460, emitted: 449, omitted: 11. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

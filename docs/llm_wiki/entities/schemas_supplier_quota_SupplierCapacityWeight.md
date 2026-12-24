@@ -1,6 +1,6 @@
 # SupplierCapacityWeight
 
-**Location:** `backend/app/schemas/supplier_quota.py:471`
+**Location:** `backend/app/schemas/supplier_quota.py:506`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)
@@ -20,6 +20,7 @@ Quota units per hour of planned work: the weight in use, the person's entry and 
 | `sample_count` | `int` | `sample_count` | Yes | No | — | — | — | — |
 | `samples_required` | `int` | `samples_required` | Yes | No | — | — | — | — |
 | `revision` | `Optional[int]` | `revision` | Yes | Yes | — | — | — | — |
+| `subscription_learning` | `SubscriptionLearning \| None` | `subscription_learning` | No | Yes | `None` | — | — | — |
 
 ## Methods
 
@@ -40,7 +41,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_supplier_quota](../modules/schemas_supplier_quota.md) | 0 | `person_weight`, `revision`, `sample_count`, `samples_required`, `source`, `suggested_weight_per_hour`, `weight_per_hour` |
+| [schemas_supplier_quota](../modules/schemas_supplier_quota.md) | 0 | `person_weight`, `revision`, `sample_count`, `samples_required`, `source`, `subscription_learning`, `suggested_weight_per_hour`, `weight_per_hour` |
 
 ### Structure
 

@@ -1,6 +1,6 @@
 # AgentRoutingPreviewCreate
 
-**Location:** `backend/app/schemas/agent_routing.py:1017`
+**Location:** `backend/app/schemas/agent_routing.py:1050`
 **Kind:** Pydantic model
 **Bases:** `RoutingContractModel`
 **Module:** [agent_routing](../modules/agent_routing.md)
@@ -111,4 +111,4 @@ flowchart LR
 | `test_preview_is_deterministic_and_relevant_mutation_invalidates_it` | call | [test_agent_routing_service](../modules/test_agent_routing_service.md) | 1 |
 | `test_preview_states_an_approved_calibration_contract_and_ranks_exactly_as_before` | call | [test_agent_routing_service](../modules/test_agent_routing_service.md) | 1 |
 
-> References: showing 12 of 26 logical references; 14 omitted by the 12-row generated summary limit.
+> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.

@@ -43,7 +43,7 @@ flowchart LR
     n9["linked_pull_keeps_acceptance (backend/app/services/github_reconciliation_service.py)"]
     n10["observations_keep_acceptance (backend/app/services/github_reconciliation_service.py)"]
     n11["GitHubStatusAutomationService.apply_merge_rules (backend/app/services/github_status_automation_service.py)"]
-    n12["test_batch_catch_up_racing_second_link_webhook_resolves_once (backend/tests/database/test_github_closure_concurrency.py)"]
+    n12["closure_assignments (backend/app/services/review_workload.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -68,7 +68,7 @@ flowchart LR
     click n9 "../modules/github_reconciliation_service.md"
     click n10 "../modules/github_reconciliation_service.md"
     click n11 "../modules/github_status_automation_service.md"
-    click n12 "../modules/test_github_closure_concurrency.md"
+    click n12 "../modules/review_workload.md"
 ```
 
 ### Summary
@@ -92,6 +92,6 @@ flowchart LR
 | `linked_pull_keeps_acceptance` | call | [github_reconciliation_service](../modules/github_reconciliation_service.md) | 1 |
 | `observations_keep_acceptance` | call | [github_reconciliation_service](../modules/github_reconciliation_service.md) | 1 |
 | `GitHubStatusAutomationService.apply_merge_rules` | call | [github_status_automation_service](../modules/github_status_automation_service.md) | 1 |
-| `test_batch_catch_up_racing_second_link_webhook_resolves_once` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 1 |
+| `closure_assignments` | call | [review_workload](../modules/review_workload.md) | 1 |
 
-> References: showing 12 of 44 logical references; 32 omitted by the 12-row generated summary limit.
+> References: showing 12 of 47 logical references; 35 omitted by the 12-row generated summary limit.

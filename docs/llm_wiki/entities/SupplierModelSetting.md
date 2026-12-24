@@ -10,7 +10,7 @@
 How fast one catalog model (and effort) consumes an account's quota, per hour of planned work.
 
 ``weight_per_hour`` is the weight in use: the person-entered weight while
-one is set, else the median of the model's last measured samples once there
+one is set, else the learned rate from the model's qualified samples once there
 are enough of them, else null (the model is still learning).
 
 ## Attributes
@@ -44,13 +44,13 @@ flowchart LR
     n2["backend/app/models/__init__.py"]
     n3["backend/app/services/agent_model_catalog_service.py"]
     n4["backend/app/services/model_catalog_cleanup.py"]
-    n5["backend/app/services/quota_planning.py"]
-    n6["SupplierCapacityService._apply_weight (backend/app/services/supplier_capacity_service.py)"]
-    n7["SupplierCapacityService._measure (backend/app/services/supplier_capacity_service.py)"]
-    n8["SupplierCapacityService._setting (backend/app/services/supplier_capacity_service.py)"]
-    n9["SupplierCapacityService.refresh_weight (backend/app/services/supplier_capacity_service.py)"]
-    n10["SupplierCapacityService.set_model (backend/app/services/supplier_capacity_service.py)"]
-    n11["_agent (backend/tests/test_quota_planning.py)"]
+    n5["SupplierCapacityService._apply_weight (backend/app/services/supplier_capacity_service.py)"]
+    n6["SupplierCapacityService._measure (backend/app/services/supplier_capacity_service.py)"]
+    n7["SupplierCapacityService._setting (backend/app/services/supplier_capacity_service.py)"]
+    n8["SupplierCapacityService.refresh_weight (backend/app/services/supplier_capacity_service.py)"]
+    n9["SupplierCapacityService.set_model (backend/app/services/supplier_capacity_service.py)"]
+    n10["_agent (backend/tests/test_quota_planning.py)"]
+    n11["test_old_subscription_median_cannot_silently_clear_a_planning_warning (backend/tests/test_quota_planning.py)"]
     n12["_add_models (backend/tests/test_supplier_capacity.py)"]
     n0 --> n1
     n2 --> n0
@@ -69,12 +69,12 @@ flowchart LR
     click n2 "../modules/models___init__.md"
     click n3 "../modules/agent_model_catalog_service.md"
     click n4 "../modules/model_catalog_cleanup.md"
-    click n5 "../modules/quota_planning.md"
+    click n5 "../modules/supplier_capacity_service.md"
     click n6 "../modules/supplier_capacity_service.md"
     click n7 "../modules/supplier_capacity_service.md"
     click n8 "../modules/supplier_capacity_service.md"
     click n9 "../modules/supplier_capacity_service.md"
-    click n10 "../modules/supplier_capacity_service.md"
+    click n10 "../modules/test_quota_planning.md"
     click n11 "../modules/test_quota_planning.md"
     click n12 "../modules/test_supplier_capacity.md"
 ```
@@ -98,7 +98,6 @@ flowchart LR
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `agent_model_catalog_service` | import | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `model_catalog_cleanup` | import | [model_catalog_cleanup](../modules/model_catalog_cleanup.md) | — |
-| `quota_planning` | import | [quota_planning](../modules/quota_planning.md) | — |
 | `SupplierCapacityService._apply_weight` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
 | `SupplierCapacityService._measure` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
 | `SupplierCapacityService._setting` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
@@ -106,4 +105,7 @@ flowchart LR
 | `SupplierCapacityService.set_model` | call | [supplier_capacity_service](../modules/supplier_capacity_service.md) | 1 |
 | `SupplierCapacityService.set_model` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
 | `_agent` | call | [test_quota_planning](../modules/test_quota_planning.md) | 1 |
+| `test_old_subscription_median_cannot_silently_clear_a_planning_warning` | call | [test_quota_planning](../modules/test_quota_planning.md) | 1 |
 | `_add_models` | call | [test_supplier_capacity](../modules/test_supplier_capacity.md) | 1 |
+
+> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.

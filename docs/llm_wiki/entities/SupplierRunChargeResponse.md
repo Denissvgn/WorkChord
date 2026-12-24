@@ -1,6 +1,6 @@
 # SupplierRunChargeResponse
 
-**Location:** `backend/app/schemas/supplier_quota.py:399`
+**Location:** `backend/app/schemas/supplier_quota.py:434`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)

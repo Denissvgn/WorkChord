@@ -19,7 +19,7 @@ Progress availability follows open-leaf execution permission and excludes direct
 | Source | Symbols |
 |--------|---------|
 | `app.authority` | `AuthorityError`, `internal_authority`, `require_project` |
-| `app.commands` | `atomic_command`, `lock_iterations`, `PlanningConflict`, `PlanningConflict` |
+| `app.commands` | `atomic_command`, `current_command`, `lock_iterations`, `PlanningConflict`, `PlanningConflict` |
 | `app.config` | `get_settings`, `get_settings` |
 | `app.models.agent` | `AgentActor`, `AgentRun`, `AgentTaskAssignment` |
 | `app.models.calendar` | `Calendar` |

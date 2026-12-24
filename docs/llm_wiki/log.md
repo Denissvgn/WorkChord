@@ -6872,3 +6872,25 @@ Members, the member drawer and Connect read one shared connection state from `co
 - Workflow pages created: 22
 - Dependency pages initialized: 0
 - Surface policy updated: no
+
+## 2026-12-24
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.5.0`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:9f967f494049776c6331def3e8491ffca24d17df7ff2b781993061ac55e9650c`
+- Pages created: 154
+- Pages updated: 1148
+- Pages metadata-only: 3
+- Pages skipped (unchanged): 4146
+- Pages deprecated: 5
+- Generated modules retired: 1 (`modules/credentialRemount.md`)
+- Semantic fields preserved: 311
+- Moved entities: none
+- Flow pages initialized: 8 (http=4, mcp=2, process=2)
+- Workflow pages created: 26
+- Dependency pages initialized: 0
+- Surface policy updated: no
+- Generated surface pages retired: 2

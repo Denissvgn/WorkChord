@@ -1,6 +1,6 @@
 # PrerequisitesNotClosed
 
-**Location:** `backend/app/services/accepted_prerequisites.py:183`
+**Location:** `backend/app/services/accepted_prerequisites.py:187`
 **Kind:** Class
 **Bases:** `ValueError`
 **Module:** [accepted_prerequisites](../modules/accepted_prerequisites.md)

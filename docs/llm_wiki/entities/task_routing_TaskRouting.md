@@ -60,7 +60,7 @@ flowchart LR
     n10["resolve_routing (backend/app/services/task_routing_service.py)"]
     n11["suggest_routing (backend/app/services/task_routing_service.py)"]
     n12["backend/tests/test_agent_dispatchability.py"]
-    n13["test_a_merged_profile_is_refused_as_a_reviewer (backend/tests/test_profile_merge.py)"]
+    n13["routed_task_workspace (backend/tests/test_iteration_coordinator.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -86,7 +86,7 @@ flowchart LR
     click n10 "../modules/task_routing_service.md"
     click n11 "../modules/task_routing_service.md"
     click n12 "../modules/test_agent_dispatchability.md"
-    click n13 "../modules/test_profile_merge.md"
+    click n13 "../modules/test_iteration_coordinator.md"
 ```
 
 ### Summary
@@ -116,6 +116,6 @@ flowchart LR
 | `resolve_routing` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |
 | `suggest_routing` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |
 | `test_agent_dispatchability` | import | [test_agent_dispatchability](../modules/test_agent_dispatchability.md) | — |
-| `test_a_merged_profile_is_refused_as_a_reviewer` | call | [test_profile_merge](../modules/test_profile_merge.md) | 2 |
+| `routed_task_workspace` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
 
-> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.
+> References: showing 12 of 16 logical references; 4 omitted by the 12-row generated summary limit.

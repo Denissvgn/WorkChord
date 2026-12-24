@@ -17,6 +17,7 @@ _Auto-generated from `QueryErrorStateProps` in `frontend/src/components/feedback
 | `fallback` | `string` | No | — | — |
 | `headingLevel` | `2 \| 3` | No | — | — |
 | `isRetrying` | `boolean` | No | — | — |
+| `keepRetryFocus` | `boolean` | No | — | — |
 | `message` | `string` | No | — | — |
 | `onRetry` | `() => void` | No | — | — |
 | `retryButtonRef` | `Ref<HTMLButtonElement>` | No | — | — |
@@ -46,7 +47,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [QueryState](../modules/QueryState.md) | 0 | `error`, `fallback`, `headingLevel`, `isRetrying`, `message`, `onRetry`, `retryButtonRef`, `retryLabel`, `title` |
+| [QueryState](../modules/QueryState.md) | 0 | `error`, `fallback`, `headingLevel`, `isRetrying`, `keepRetryFocus`, `message`, `onRetry`, `retryButtonRef`, `retryLabel`, `title` |
 
 ### Structure
 

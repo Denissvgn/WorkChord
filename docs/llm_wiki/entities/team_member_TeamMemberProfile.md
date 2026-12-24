@@ -112,4 +112,4 @@ flowchart LR
 | `AgentProfileCatalogService.apply_preset` | type_reference | [agent_profile_catalog_service](../modules/agent_profile_catalog_service.md) | — |
 | `AgentRoutingService._profile_evidence` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 
-> References: showing 12 of 155 logical references; 143 omitted by the 12-row generated summary limit.
+> References: showing 12 of 159 logical references; 147 omitted by the 12-row generated summary limit.

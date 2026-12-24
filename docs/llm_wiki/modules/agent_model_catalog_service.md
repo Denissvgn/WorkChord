@@ -52,7 +52,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (15) |
+| Inbound | `backend` (17) |
 | Outbound | `backend` (12) |
 
 ### External packages
@@ -61,12 +61,18 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 26 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 28 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AgentModelConflictError](../entities/AgentModelConflictError.md) | 60 | `AgentConflictError` | Stable model-control conflict shared by REST and MCP. |
-| [_MutationResult](../entities/MutationResult.md) | 78 | — | — |
-| [AgentModelCatalogService](../entities/AgentModelCatalogService.md) | 92 | — | Expose secret-free reads and replay-safe admin model mutations. |
+| [AgentModelConflictError](../entities/AgentModelConflictError.md) | 78 | `AgentConflictError` | Stable model-control conflict shared by REST and MCP. |
+| [_MutationResult](../entities/MutationResult.md) | 96 | — | — |
+| [AgentModelCatalogService](../entities/AgentModelCatalogService.md) | 110 | — | Expose secret-free reads and replay-safe admin model mutations. |
+
+## Functions
+
+| Function | Signature | Decorators | Description |
+|----------|-----------|------------|-------------|
+| `assignment_binding_stale_reasons` | `(assignment: AgentTaskAssignment, binding: AgentModelBinding \| None) -> list[str]` | — | Reasons a selected assignment binding no longer identifies a current model. |

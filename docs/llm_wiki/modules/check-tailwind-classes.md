@@ -19,6 +19,7 @@ _Auto-generated from `frontend/scripts/check-tailwind-classes.mjs`._
 
 | Signal | Values |
 |--------|--------|
+| Exports | `findInvalidSemanticClasses`, `semanticColorNames`, `themeColorNames`, `validateFiles` |
 | Constants | `semanticRoots`, `colorUtilityPrefixes`, `colorUtilitySource`, `semanticRootSource`, `paletteSource`, `variantSource`, `semanticClassPattern`, `legacyClassPattern`, `rawPaletteClassPattern`, `darkVariantClassPattern`, `arbitraryColorClassPattern`, `translucentSemanticTextPattern`, `globalsCss`, `semanticColorNames` |
 | Module calls | `semanticRoots = Set`, `colorUtilityPrefixes = sort`, `colorUtilitySource = join`, `semanticRootSource = join`, `semanticClassPattern = RegExp`, `legacyClassPattern = RegExp`, `rawPaletteClassPattern = RegExp`, `darkVariantClassPattern = RegExp`, `arbitraryColorClassPattern = RegExp`, `translucentSemanticTextPattern = RegExp`, `globalsCss = readFileSync`, `semanticColorNames = Set` |
 

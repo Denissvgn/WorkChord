@@ -83,8 +83,8 @@ sequenceDiagram
     participant p24 as brief_from_draft
     participant p25 as evaluate_agent_readiness
     participant p26 as RequestSourceService.copy_triage_links_to_task
-    participant p27 as ExternalLinkService.task_links_to_response
-    participant p28 as TriageService._record_triage_event
+    participant p27 as TriageService._record_triage_event
+    participant p28 as ExternalLinkService.task_links_to_response
     participant p29 as ToolError
     participant p30 as TriageConvertToBacklogRequest.model_validate
     p0->>p1: _tool_call
@@ -113,15 +113,15 @@ sequenceDiagram
     p4->>p24: brief_from_draft
     p8->>p25: evaluate_agent_readiness
     p4->>p26: RequestSourceService.copy_triage_links_to_task
-    p8->>p27: ExternalLinkService.task_links_to_response
-    p4->>p28: TriageService._record_triage_event
+    p4->>p27: TriageService._record_triage_event
+    p8->>p28: ExternalLinkService.task_links_to_response
     p1-->>p29: ToolError(_structured_tool_error(...))
     p2-->>p30: TriageConvertToBacklogRequest.model_validate(payload)
 ```
 
-> Call sequence diagram shows 30 of 868 interactions; 838 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 873 interactions; 843 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 187 (186 omitted); unresolved 1 of 404 (403 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 189 (188 omitted); unresolved 1 of 405 (404 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -135,7 +135,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 282 groups; 274 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 283 groups; 275 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -148,9 +148,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 278; effect analysis evaluated: 190, partial: 3, unavailable: 85. Counts include steps omitted from the displayed trace.
+Source steps: 280; effect analysis evaluated: 208, partial: 3, unavailable: 69. Counts include steps omitted from the displayed trace.
 
-Collector observations for 193 source steps with known totals: observed: 954, emitted: 930, omitted: 24. Unavailable totals are excluded.
+Collector observations for 211 source steps with known totals: observed: 1024, emitted: 1000, omitted: 24. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -159,7 +159,7 @@ Collector observations for 193 source steps with known totals: observed: 954, em
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `agent_convert_triage_to_backlog` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `_tool_call` | `available` | `partial` | `available` | `21` | `12` | `9` |
+| `_tool_call` | `available` | `partial` | `available` | `22` | `13` | `9` |
 | `enforce_mcp_access` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
@@ -209,7 +209,7 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `agent_convert_triage_to_backlog` | `triage_item_id: int`, `payload: dict[str, Any]` | - | - | `...` |
-| `_tool_call` | `required_scope: ScopeRequirement`, `func: Callable[[Any, AgentActor], Any]`, `preview` | `ToolError`, `MissingMutationRevision`, `AggregateVersionConflict`, `HierarchyScopeError`, `PlanningConflict`, `AuthorityError`, `MCPAuthError`, `MaintenanceModeError` | - | `...` |
+| `_tool_call` | `required_scope: ScopeRequirement`, `func: Callable[[Any, AgentActor], Any]`, `preview`, `observe` | `ToolError`, `MissingMutationRevision`, `AggregateVersionConflict`, `HierarchyScopeError`, `PlanningConflict`, `AuthorityError`, `MCPAuthError`, `MaintenanceModeError` | - | `...` |
 | `enforce_mcp_access` | `required_scope: Any` | - | - | `none` |
 | `get_settings` | - | - | - | `Settings(...)` |
 | `Settings` | - | - | - | - |
@@ -225,8 +225,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_convert_triage_to_backlog | _tool_call | 1460 | `_tool_call('triage:write', ...)` |
-| _tool_call | enforce_mcp_access | 452 | `enforce_mcp_access(required_scope)` |
+| agent_convert_triage_to_backlog | _tool_call | 1509 | `_tool_call('triage:write', ...)` |
+| _tool_call | enforce_mcp_access | 454 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

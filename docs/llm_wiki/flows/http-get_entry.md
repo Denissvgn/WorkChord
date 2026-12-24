@@ -97,9 +97,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 15; effect analysis evaluated: 8, partial: 0, unavailable: 7. Counts include steps omitted from the displayed trace.
+Source steps: 15; effect analysis evaluated: 9, partial: 0, unavailable: 6. Counts include steps omitted from the displayed trace.
 
-Collector observations for 8 source steps with known totals: observed: 24, emitted: 24, omitted: 0. Unavailable totals are excluded.
+Collector observations for 9 source steps with known totals: observed: 26, emitted: 26, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -107,7 +107,7 @@ Collector observations for 8 source steps with known totals: observed: 24, emitt
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `get_entry` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `TimeEntryService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `TimeEntryService` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `service.serialize` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `domain_result` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -154,7 +154,7 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `get_entry` | `entry_id: int`, `db: DB` | - | - | `service.serialize(...)` |
-| `TimeEntryService` | - | - | - | - |
+| `TimeEntryService` | `db` | - | `self.db` | - |
 | `service.serialize` | - | - | - | - |
 | `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed`, `ReviewRefused`, `NotFoundError` | - | `result` |
 | `HTTPException` | - | - | - | - |

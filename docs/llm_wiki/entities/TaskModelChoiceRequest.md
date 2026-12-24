@@ -1,6 +1,6 @@
 # TaskModelChoiceRequest
 
-**Location:** `frontend/src/types/task.ts:594`
+**Location:** `frontend/src/types/task.ts:655`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

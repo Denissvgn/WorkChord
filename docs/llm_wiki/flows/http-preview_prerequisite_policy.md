@@ -97,9 +97,9 @@ sequenceDiagram
     p0-->>p30: (…).all (backend/app/routers/itera…eview_prerequisite_policy)
 ```
 
-> Call sequence diagram shows 30 of 368 interactions; 338 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 362 interactions; 332 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 84 (83 omitted); unresolved 1 of 201 (200 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 81 (80 omitted); unresolved 1 of 200 (199 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -113,7 +113,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/routers/iterations.py:preview_prerequisite_policy` | 1 | - | unresolved | 5 |
 | `backend/app/routers/iterations.py:preview_prerequisite_policy` | 1 | - | external | 3 |
 | `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 31 | - | unresolved | 24 |
-> Omission summary shows 8 of 84 groups; 76 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 83 groups; 75 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -126,9 +126,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 84; effect analysis evaluated: 62, partial: 1, unavailable: 21. Counts include steps omitted from the displayed trace.
+Source steps: 82; effect analysis evaluated: 66, partial: 1, unavailable: 15. Counts include steps omitted from the displayed trace.
 
-Collector observations for 63 source steps with known totals: observed: 341, emitted: 335, omitted: 6. Unavailable totals are excluded.
+Collector observations for 67 source steps with known totals: observed: 352, emitted: 346, omitted: 6. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -146,7 +146,7 @@ Collector observations for 63 source steps with known totals: observed: 341, emi
 | `selectinload` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `selectinload` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `result.scalar_one_or_none` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `IterationService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `IterationService` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
@@ -193,14 +193,14 @@ flowchart LR
 | `selectinload` | - | - | - | - |
 | `selectinload` | - | - | - | - |
 | `result.scalar_one_or_none` | - | - | - | - |
-| `IterationService` | - | - | - | - |
+| `IterationService` | `db: AsyncSession` | - | `self.db` | - |
 | `HTTPException` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| preview_prerequisite_policy | IterationService.get_by_id | 190 | `IterationService(db).get_by_id(iteration_id)` |
+| preview_prerequisite_policy | IterationService.get_by_id | 192 | `IterationService(db).get_by_id(iteration_id)` |
 | IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 359 | `self.db.execute(...)` |
 | IterationService.get_by_id | select(…).options(…).where(…).execution_options | 360 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
 | IterationService.get_by_id | select(…).options(…).where | 360 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
@@ -209,8 +209,8 @@ flowchart LR
 | IterationService.get_by_id | selectinload | 362 | `selectinload(Iteration.calendar)` |
 | IterationService.get_by_id | selectinload | 363 | `selectinload(Iteration.project)` |
 | IterationService.get_by_id | result.scalar_one_or_none | 368 | `result.scalar_one_or_none(data not statically known)` |
-| preview_prerequisite_policy | IterationService | 190 | `IterationService(db)` |
-| preview_prerequisite_policy | HTTPException | 192 | `HTTPException(status_code=404, detail='Iteration not found')` |
+| preview_prerequisite_policy | IterationService | 192 | `IterationService(db)` |
+| preview_prerequisite_policy | HTTPException | 194 | `HTTPException(status_code=404, detail='Iteration not found')` |
 
 ### Boundary effects
 
@@ -228,7 +228,7 @@ flowchart LR
 | external_call | `IterationService.get_by_id` | `selectinload` | 362 |
 | external_call | `IterationService.get_by_id` | `selectinload` | 363 |
 | unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 368 |
-| external_call | `preview_prerequisite_policy` | `HTTPException` | 192 |
+| external_call | `preview_prerequisite_policy` | `HTTPException` | 194 |
 | step_limit | `preview_prerequisite_policy` | `first 12 steps` | 0 |
 | truncated_flow | `preview_prerequisite_policy` | `depth limit` | 0 |
 

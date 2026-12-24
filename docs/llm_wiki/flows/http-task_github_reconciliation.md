@@ -55,13 +55,13 @@ sequenceDiagram
     participant p19 as require_project
     participant p20 as acceptance_exists
     participant p21 as _hold
-    participant p22 as worker_submission_receipt
-    participant p23 as compatibility_submission_candidate
-    participant p24 as _submission_candidate
-    participant p25 as get_settings
-    participant p26 as _sha (backend/app/services/gith…reconciliation_service.py)
-    participant p27 as _same_repository
-    participant p28 as qualifying_acceptance
+    participant p22 as evaluate_delivery
+    participant p23 as project_target_branches
+    participant p24 as worker_submission_receipt
+    participant p25 as compatibility_submission_candidate
+    participant p26 as _submission_candidate
+    participant p27 as get_settings
+    participant p28 as _sha (backend/app/services/gith…reconciliation_service.py)
     participant p29 as HTTPException
     participant p30 as exc.detail
     p0->>p1: GitHubReconciliationService.view
@@ -85,20 +85,20 @@ sequenceDiagram
     p4->>p19: require_project
     p5->>p20: acceptance_exists
     p10->>p21: _hold
-    p6->>p22: worker_submission_receipt
-    p6->>p23: compatibility_submission_candidate
-    p23->>p24: _submission_candidate
-    p19->>p25: get_settings
-    p18->>p26: _sha (backend/app/services/gith…reconciliation_service.py)
-    p18->>p27: _same_repository
-    p20->>p28: qualifying_acceptance
+    p10->>p22: evaluate_delivery
+    p10->>p23: project_target_branches
+    p6->>p24: worker_submission_receipt
+    p6->>p25: compatibility_submission_candidate
+    p25->>p26: _submission_candidate
+    p19->>p27: get_settings
+    p18->>p28: _sha (backend/app/services/gith…reconciliation_service.py)
     p2-->>p29: HTTPException(409, detail=exc.detail(...))
     p2-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 389 interactions; 359 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 397 interactions; 367 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 92 (91 omitted); unresolved 1 of 188 (187 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 93 (92 omitted); unresolved 1 of 192 (191 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -112,7 +112,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/config.py:get_settings` | 24 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/authority.py:require_project` | 22 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
 | `backend/app/services/task_review_projection.py:has_current_acceptance` | 30 | - | external | 2 |
-> Omission summary shows 8 of 112 groups; 104 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 120 groups; 112 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -125,9 +125,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 110; effect analysis evaluated: 92, partial: 3, unavailable: 15. Counts include steps omitted from the displayed trace.
+Source steps: 113; effect analysis evaluated: 98, partial: 3, unavailable: 12. Counts include steps omitted from the displayed trace.
 
-Collector observations for 95 source steps with known totals: observed: 600, emitted: 593, omitted: 7. Unavailable totals are excluded.
+Collector observations for 101 source steps with known totals: observed: 607, emitted: 600, omitted: 7. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

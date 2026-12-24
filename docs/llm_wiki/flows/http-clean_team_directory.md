@@ -2,7 +2,7 @@
 
 **Entry point:** `clean_team_directory` (`http`)
 **Source:** [routers_team](../modules/routers_team.md)
-**Modules touched:** [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing](../modules/agent_routing.md), [agent_service](../modules/agent_service.md), and 16 more
+**Modules touched:** [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing](../modules/agent_routing.md), [agent_service](../modules/agent_service.md), and 17 more
 
 **Complete modules touched:**
 
@@ -19,6 +19,7 @@
 - [pm_harness_service](../modules/pm_harness_service.md)
 - [pm_ownership_service](../modules/pm_ownership_service.md)
 - [query_limits](../modules/query_limits.md)
+- [review_workload](../modules/review_workload.md)
 - [routers_team](../modules/routers_team.md)
 - [schemas_agent](../modules/schemas_agent.md)
 - [schemas_team](../modules/schemas_team.md)
@@ -60,8 +61,8 @@ sequenceDiagram
     participant p24 as TeamService._profile_options
     participant p25 as CollectionLimitExceededError
     participant p26 as AgentTeamSetupService
-    participant p27 as AgentModelCatalogService
-    participant p28 as AgentActorRosterItem
+    participant p27 as workload_counts
+    participant p28 as AgentModelCatalogService
     participant p29 as sorted (backend/app/services/team…nup.py:apply_team_cleanup)
     participant p30 as work.update_actor
     p0->>p1: apply_team_cleanup
@@ -90,15 +91,15 @@ sequenceDiagram
     p4->>p24: TeamService._profile_options
     p4->>p25: CollectionLimitExceededError
     p5->>p26: AgentTeamSetupService
-    p5->>p27: AgentModelCatalogService
-    p5->>p28: AgentActorRosterItem
+    p5->>p27: workload_counts
+    p5->>p28: AgentModelCatalogService
     p1-->>p29: sorted (backend/app/services/team…nup.py:apply_team_cleanup)(profiles.items(...))
     p1-->>p30: work.update_actor(…)
 ```
 
-> Call sequence diagram shows 30 of 349 interactions; 319 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 336 interactions; 306 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 102 (101 omitted); unresolved 1 of 163 (162 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 98 (97 omitted); unresolved 1 of 152 (151 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -112,7 +113,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/commands.py:lock_planning` | 3 | [backend/app/commands.py](../modules/commands.md) | internal | 1 |
 | `backend/app/services/team_service.py:TeamService.list_profiles` | 22 | - | unresolved | 9 |
 | `backend/app/services/team_service.py:TeamService.list_profiles` | 22 | - | external | 3 |
-> Omission summary shows 8 of 53 groups; 45 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 54 groups; 46 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -125,9 +126,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 85; effect analysis evaluated: 46, partial: 2, unavailable: 37. Counts include steps omitted from the displayed trace.
+Source steps: 87; effect analysis evaluated: 55, partial: 2, unavailable: 30. Counts include steps omitted from the displayed trace.
 
-Collector observations for 48 source steps with known totals: observed: 224, emitted: 205, omitted: 19. Unavailable totals are excluded.
+Collector observations for 57 source steps with known totals: observed: 262, emitted: 242, omitted: 20. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -203,15 +204,15 @@ flowchart LR
 |---|---|---:|---|
 | clean_team_directory | apply_team_cleanup | 82 | `apply_team_cleanup(db, operator, confirmation)` |
 | apply_team_cleanup | lock_planning | 51 | `lock_planning(db, observe_only=True)` |
-| lock_planning | current_command | 79 | `current_command(db)` |
-| current_command | getattr | 103 | `getattr(db, 'info', None)` |
-| current_command | isinstance (backend/app/commands.py:current_command) | 104 | `isinstance(info, dict)` |
-| current_command | info.get | 104 | `info.get('command')` |
-| lock_planning | RuntimeError | 81 | `RuntimeError('Shared planning requires a command transaction')` |
-| lock_planning | internal_authority | 88 | `internal_authority(db)` |
+| lock_planning | current_command | 80 | `current_command(db)` |
+| current_command | getattr | 104 | `getattr(db, 'info', None)` |
+| current_command | isinstance (backend/app/commands.py:current_command) | 105 | `isinstance(info, dict)` |
+| current_command | info.get | 105 | `info.get('command')` |
+| lock_planning | RuntimeError | 82 | `RuntimeError('Shared planning requires a command transaction')` |
+| lock_planning | internal_authority | 89 | `internal_authority(db)` |
 | internal_authority | db.info.get | 172 | `db.info.get('authority_internal', False)` |
-| lock_planning | db.execute (backend/app/commands.py:lock_planning) | 89 | `db.execute(...)` |
-| lock_planning | insert(…).values(…).on_conflict_do_nothing | 89 | `insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing(data not statically known)` |
+| lock_planning | db.execute (backend/app/commands.py:lock_planning) | 90 | `db.execute(...)` |
+| lock_planning | insert(…).values(…).on_conflict_do_nothing | 90 | `insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing(data not statically known)` |
 
 ### Boundary effects
 
@@ -221,13 +222,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `current_command` | `getattr` | 103 |
-| external_call | `current_command` | `isinstance` | 104 |
-| unresolved_call | `current_command` | `info.get` | 104 |
-| external_call | `lock_planning` | `RuntimeError` | 81 |
+| external_call | `current_command` | `getattr` | 104 |
+| external_call | `current_command` | `isinstance` | 105 |
+| unresolved_call | `current_command` | `info.get` | 105 |
+| external_call | `lock_planning` | `RuntimeError` | 82 |
 | unresolved_call | `internal_authority` | `db.info.get` | 172 |
-| unresolved_call | `lock_planning` | `db.execute` | 89 |
-| unresolved_call | `lock_planning` | `insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing` | 89 |
+| unresolved_call | `lock_planning` | `db.execute` | 90 |
+| unresolved_call | `lock_planning` | `insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing` | 90 |
 | step_limit | `clean_team_directory` | `first 12 steps` | 0 |
 | truncated_flow | `clean_team_directory` | `depth limit` | 0 |
 

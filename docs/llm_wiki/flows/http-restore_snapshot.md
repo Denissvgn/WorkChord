@@ -58,29 +58,11 @@ sequenceDiagram
 
 ### Analysis coverage
 
-**Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
+**Effect analysis evaluated.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 4; effect analysis evaluated: 2, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
+Source steps: 4; effect analysis evaluated: 4, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 2 source steps with known totals: observed: 12, emitted: 12, omitted: 0. Unavailable totals are excluded.
-
-- Callable record unavailable for one or more source steps; those steps have no represented callable body.
-- Effect collector totals unavailable; observed counts cover captured records only.
-
-| Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
-|---|---|---|---|---:|---:|---:|
-| `restore_snapshot` | `available` | `evaluated` | `available` | `9` | `9` | `0` |
-| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `IterationService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `IterationService.get_by_id` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `self.db.execute` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `select(…).options(…).where(…).execution_options` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `select(…).options(…).where` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `select(…).options` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `select` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `selectinload` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `selectinload` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `result.scalar_one_or_none` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+Collector observations for 4 source steps with known totals: observed: 16, emitted: 16, omitted: 0. Unavailable totals are excluded.
 
 ```mermaid
 flowchart LR
@@ -118,7 +100,7 @@ flowchart LR
 |---|---|---|---|---|
 | `restore_snapshot` | `iteration_id: int`, `filename: str`, `data: SnapshotRestoreRequest`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]`, `_admin: Annotated[object, Depends(require_workspace_admin)]` | `status`, `status`, `NotFoundError` | - | `...` |
 | `HTTPException` | - | - | - | - |
-| `IterationService` | - | - | - | - |
+| `IterationService` | `db: AsyncSession` | - | `self.db` | - |
 | `IterationService.get_by_id` | `iteration_id: int`, `refresh: bool` | - | - | `result.scalar_one_or_none(...)` |
 | `self.db.execute` | - | - | - | - |
 | `select(…).options(…).where(…).execution_options` | - | - | - | - |

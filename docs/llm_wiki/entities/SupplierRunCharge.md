@@ -54,16 +54,16 @@ flowchart LR
     n0["SupplierRunCharge (backend/app/models/supplier_quota.py)"]
     n1["Base (backend/app/database.py)"]
     n2["backend/app/models/__init__.py"]
-    n3["backend/app/services/supplier_capacity_service.py"]
-    n4["backend/app/services/supplier_limit_service.py"]
-    n5["SupplierRunService._book (backend/app/services/supplier_run_service.py)"]
-    n6["SupplierRunService._book_report (backend/app/services/supplier_run_service.py)"]
-    n7["SupplierRunService._charge (backend/app/services/supplier_run_service.py)"]
-    n8["SupplierRunService._ensure_charge (backend/app/services/supplier_run_service.py)"]
-    n9["SupplierRunService._weight_sample (backend/app/services/supplier_run_service.py)"]
-    n10["backend/tests/test_quota_coverage.py"]
-    n11["backend/tests/test_supplier_cost_limits.py"]
-    n12["backend/tests/test_supplier_run_charges.py"]
+    n3["backend/app/services/subscription_learning.py"]
+    n4["backend/app/services/supplier_capacity_service.py"]
+    n5["backend/app/services/supplier_limit_service.py"]
+    n6["SupplierRunService._book (backend/app/services/supplier_run_service.py)"]
+    n7["SupplierRunService._book_report (backend/app/services/supplier_run_service.py)"]
+    n8["SupplierRunService._charge (backend/app/services/supplier_run_service.py)"]
+    n9["SupplierRunService._ensure_charge (backend/app/services/supplier_run_service.py)"]
+    n10["SupplierRunService._measurement_exclusion (backend/app/services/supplier_run_service.py)"]
+    n11["backend/tests/test_quota_coverage.py"]
+    n12["backend/tests/test_supplier_cost_limits.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -79,16 +79,16 @@ flowchart LR
     click n0 "../modules/models_supplier_quota.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
-    click n3 "../modules/supplier_capacity_service.md"
-    click n4 "../modules/supplier_limit_service.md"
-    click n5 "../modules/supplier_run_service.md"
+    click n3 "../modules/subscription_learning.md"
+    click n4 "../modules/supplier_capacity_service.md"
+    click n5 "../modules/supplier_limit_service.md"
     click n6 "../modules/supplier_run_service.md"
     click n7 "../modules/supplier_run_service.md"
     click n8 "../modules/supplier_run_service.md"
     click n9 "../modules/supplier_run_service.md"
-    click n10 "../modules/test_quota_coverage.md"
-    click n11 "../modules/test_supplier_cost_limits.md"
-    click n12 "../modules/test_supplier_run_charges.md"
+    click n10 "../modules/supplier_run_service.md"
+    click n11 "../modules/test_quota_coverage.md"
+    click n12 "../modules/test_supplier_cost_limits.md"
 ```
 
 ### Summary
@@ -108,6 +108,7 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
+| `subscription_learning` | import | [subscription_learning](../modules/subscription_learning.md) | — |
 | `supplier_capacity_service` | import | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
 | `supplier_limit_service` | import | [supplier_limit_service](../modules/supplier_limit_service.md) | — |
 | `SupplierRunService._book` | type_reference | [supplier_run_service](../modules/supplier_run_service.md) | — |
@@ -115,7 +116,8 @@ flowchart LR
 | `SupplierRunService._charge` | type_reference | [supplier_run_service](../modules/supplier_run_service.md) | — |
 | `SupplierRunService._ensure_charge` | call | [supplier_run_service](../modules/supplier_run_service.md) | 1 |
 | `SupplierRunService._ensure_charge` | type_reference | [supplier_run_service](../modules/supplier_run_service.md) | — |
-| `SupplierRunService._weight_sample` | type_reference | [supplier_run_service](../modules/supplier_run_service.md) | — |
+| `SupplierRunService._measurement_exclusion` | type_reference | [supplier_run_service](../modules/supplier_run_service.md) | — |
 | `test_quota_coverage` | import | [test_quota_coverage](../modules/test_quota_coverage.md) | — |
 | `test_supplier_cost_limits` | import | [test_supplier_cost_limits](../modules/test_supplier_cost_limits.md) | — |
-| `test_supplier_run_charges` | import | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) | — |
+
+> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.

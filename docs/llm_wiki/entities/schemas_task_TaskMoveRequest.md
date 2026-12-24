@@ -1,6 +1,6 @@
 # TaskMoveRequest
 
-**Location:** `backend/app/schemas/task.py:136`
+**Location:** `backend/app/schemas/task.py:137`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task](../modules/schemas_task.md)

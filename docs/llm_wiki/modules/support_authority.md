@@ -178,7 +178,7 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `_resolve_test_authority` | *(async)* `(request, db)` | — | — |
+| `_resolve_test_authority` | *(async)* `(request, db, **options)` | — | — |
 | `http_authority_override` | `(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]` | `@pytest.fixture` | Resolve requests carrying the test authority header to their registered authority. |
 | `as_authority` | `(client: httpx.AsyncClient, kind: str \| Authority = 'human', *, scopes: Iterable[str] = (), project_roles: Mapping[int, str] \| None = None, workspace_role: str \| None = None, principal_id: int \| None = None, agent_key: str \| None = None, **fields: Any) -> AuthorityClient` | — | Wrap ``client`` so its requests resolve to this authority; see the module docstring. |
 | `mint_agent_key` | *(async)* `(db: Any, actor_id: int) -> str` | — | Give an existing agent actor a new key and return it; see the module docstring. |

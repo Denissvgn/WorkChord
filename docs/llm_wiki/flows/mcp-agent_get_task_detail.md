@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_get_task_detail` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_readiness](../modules/agent_readiness.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), and 41 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_readiness](../modules/agent_readiness.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), and 45 more
 
 **Complete modules touched:**
 
@@ -21,6 +21,7 @@
 - [external_link_service](../modules/external_link_service.md)
 - [github_links](../modules/github_links.md)
 - [github_reconciliation_service](../modules/github_reconciliation_service.md)
+- [github_status_service](../modules/github_status_service.md)
 - [identity_service](../modules/identity_service.md)
 - [mcp_agent_tools](../modules/mcp_agent_tools.md)
 - [mcp_server](../modules/mcp_server.md)
@@ -32,9 +33,12 @@
 - [pm_harness_service](../modules/pm_harness_service.md)
 - [pm_ownership_service](../modules/pm_ownership_service.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
+- [retained_work](../modules/retained_work.md)
 - [review_provenance](../modules/review_provenance.md)
+- [schemas_delivery_evidence](../modules/schemas_delivery_evidence.md)
 - [schemas_external_link](../modules/schemas_external_link.md)
 - [schemas_task](../modules/schemas_task.md)
+- [services_delivery_evidence](../modules/services_delivery_evidence.md)
 - [services_operating_teams](../modules/services_operating_teams.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
@@ -83,11 +87,11 @@ sequenceDiagram
     participant p21 as merge_hold
     participant p22 as receipt
     participant p23 as awaiting_merge_approval
-    participant p24 as TaskDetailService.page
-    participant p25 as TaskDetailService.references
-    participant p26 as postponement_record
-    participant p27 as TaskApprovalService.read
-    participant p28 as with_next_step
+    participant p24 as annotate
+    participant p25 as TaskDetailService.page
+    participant p26 as TaskDetailService.references
+    participant p27 as postponement_record
+    participant p28 as TaskApprovalService.read
     participant p29 as ToolError
     participant p30 as detail.model_dump
     p0->>p1: _tool_call
@@ -113,18 +117,18 @@ sequenceDiagram
     p4->>p21: merge_hold
     p4->>p22: receipt
     p4->>p23: awaiting_merge_approval
-    p4->>p24: TaskDetailService.page
-    p4->>p25: TaskDetailService.references
-    p4->>p26: postponement_record
-    p4->>p27: TaskApprovalService.read
-    p9->>p28: with_next_step
+    p4->>p24: annotate
+    p4->>p25: TaskDetailService.page
+    p4->>p26: TaskDetailService.references
+    p4->>p27: postponement_record
+    p4->>p28: TaskApprovalService.read
     p1-->>p29: ToolError(_structured_tool_error(...))
     p2-->>p30: detail.model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 1101 interactions; 1071 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1357 interactions; 1327 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 262 (261 omitted); unresolved 1 of 512 (511 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 312 (311 omitted); unresolved 1 of 659 (658 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -138,7 +142,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 337 groups; 329 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 391 groups; 383 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -151,9 +155,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 328; effect analysis evaluated: 240, partial: 4, unavailable: 84. Counts include steps omitted from the displayed trace.
+Source steps: 387; effect analysis evaluated: 301, partial: 5, unavailable: 81. Counts include steps omitted from the displayed trace.
 
-Collector observations for 244 source steps with known totals: observed: 1194, emitted: 1170, omitted: 24. Unavailable totals are excluded.
+Collector observations for 306 source steps with known totals: observed: 1492, emitted: 1454, omitted: 38. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -162,13 +166,13 @@ Collector observations for 244 source steps with known totals: observed: 1194, e
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `agent_get_task_detail` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `_tool_call` | `available` | `partial` | `available` | `21` | `12` | `9` |
+| `_tool_call` | `available` | `partial` | `available` | `22` | `13` | `9` |
 | `enforce_mcp_access` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `scope_requirement_is_mutating` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `isinstance (backend/app/maintenance.p…e_requirement_is_mutating)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `tuple` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `tuple (backend/app/maintenance.p…e_requirement_is_mutating)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `any (backend/app/maintenance.p…e_requirement_is_mutating)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `scope.endswith` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `any (backend/app/maintenance.p…e_requirement_is_mutating)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -183,7 +187,7 @@ flowchart LR
     s5["5. Settings"]
     s6["6. scope_requirement_is_mutating"]
     s7["7. isinstance (backend/app/maintenance.p…e_requirement_is_mutating)"]
-    s8["8. tuple"]
+    s8["8. tuple (backend/app/maintenance.p…e_requirement_is_mutating)"]
     s9["9. any (backend/app/maintenance.p…e_requirement_is_mutating)"]
     s10["10. scope.endswith"]
     s11["11. any (backend/app/maintenance.p…e_requirement_is_mutating)"]
@@ -194,7 +198,7 @@ flowchart LR
     s4 -->|"Settings(data not statically known)"| s5
     s3 -->|"scope_requirement_is_mutating(required_scope)"| s6
     s6 -. "isinstance (backend/app/maintenance.p…e_requirement_is_mutating)(required_scope, str)" .-> s7
-    s6 -. "tuple(required_scope)" .-> s8
+    s6 -. "tuple (backend/app/maintenance.p…e_requirement_is_mutating)(required_scope)" .-> s8
     s6 -. "any (backend/app/maintenance.p…e_requirement_is_mutating)(...)" .-> s9
     s6 -. "scope.endswith(':read')" .-> s10
     s6 -. "any (backend/app/maintenance.p…e_requirement_is_mutating)(...)" .-> s11
@@ -212,13 +216,13 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `agent_get_task_detail` | `task_id: int`, `limit: int` | - | - | `...` |
-| `_tool_call` | `required_scope: ScopeRequirement`, `func: Callable[[Any, AgentActor], Any]`, `preview` | `ToolError`, `MissingMutationRevision`, `AggregateVersionConflict`, `HierarchyScopeError`, `PlanningConflict`, `AuthorityError`, `MCPAuthError`, `MaintenanceModeError` | - | `...` |
+| `_tool_call` | `required_scope: ScopeRequirement`, `func: Callable[[Any, AgentActor], Any]`, `preview`, `observe` | `ToolError`, `MissingMutationRevision`, `AggregateVersionConflict`, `HierarchyScopeError`, `PlanningConflict`, `AuthorityError`, `MCPAuthError`, `MaintenanceModeError` | - | `...` |
 | `enforce_mcp_access` | `required_scope: Any` | - | - | `none` |
 | `get_settings` | - | - | - | `Settings(...)` |
 | `Settings` | - | - | - | - |
 | `scope_requirement_is_mutating` | `required_scope: Any` | - | - | `False`, `...` |
 | `isinstance (backend/app/maintenance.p…e_requirement_is_mutating)` | - | - | - | - |
-| `tuple` | - | - | - | - |
+| `tuple (backend/app/maintenance.p…e_requirement_is_mutating)` | - | - | - | - |
 | `any (backend/app/maintenance.p…e_requirement_is_mutating)` | - | - | - | - |
 | `scope.endswith` | - | - | - | - |
 | `any (backend/app/maintenance.p…e_requirement_is_mutating)` | - | - | - | - |
@@ -228,13 +232,13 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_get_task_detail | _tool_call | 1470 | `_tool_call('tasks:read', ...)` |
-| _tool_call | enforce_mcp_access | 452 | `enforce_mcp_access(required_scope)` |
+| agent_get_task_detail | _tool_call | 1519 | `_tool_call('tasks:read', ...)` |
+| _tool_call | enforce_mcp_access | 454 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |
 | scope_requirement_is_mutating | isinstance (backend/app/maintenance.p…e_requirement_is_mutating) | 100 | `isinstance(required_scope, str)` |
-| scope_requirement_is_mutating | tuple | 100 | `tuple(required_scope)` |
+| scope_requirement_is_mutating | tuple (backend/app/maintenance.p…e_requirement_is_mutating) | 100 | `tuple(required_scope)` |
 | scope_requirement_is_mutating | any (backend/app/maintenance.p…e_requirement_is_mutating) | 101 | `any(...)` |
 | scope_requirement_is_mutating | scope.endswith | 101 | `scope.endswith(':read')` |
 | scope_requirement_is_mutating | any (backend/app/maintenance.p…e_requirement_is_mutating) | 102 | `any(...)` |

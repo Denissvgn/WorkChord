@@ -1,7 +1,7 @@
 # AgentRoutingService__build_preview
 
 **Entry point:** `agent_routing_service.AgentRoutingService._build_preview`
-**Modules involved:** [agent_routing](../modules/agent_routing.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_service](../modules/agent_routing_service.md), [agent_service](../modules/agent_service.md), [agent_team_setup_service](../modules/agent_team_setup_service.md), [query_limits](../modules/query_limits.md), [quota_coverage](../modules/quota_coverage.md), [review_provenance](../modules/review_provenance.md), [routing_calibration_contract_service](../modules/routing_calibration_contract_service.md), [routing_qualification_key_service](../modules/routing_qualification_key_service.md), [services_operating_teams](../modules/services_operating_teams.md), [services_review_evidence](../modules/services_review_evidence.md), [supplier_limit_service](../modules/supplier_limit_service.md), [task_service](../modules/task_service.md), [team_eligibility](../modules/team_eligibility.md), [time](../modules/time.md)
+**Modules involved:** [agent_routing](../modules/agent_routing.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_service](../modules/agent_routing_service.md), [agent_team_setup_service](../modules/agent_team_setup_service.md), [query_limits](../modules/query_limits.md), [quota_coverage](../modules/quota_coverage.md), [review_provenance](../modules/review_provenance.md), [routing_calibration_contract_service](../modules/routing_calibration_contract_service.md), [routing_qualification_key_service](../modules/routing_qualification_key_service.md), [services_operating_teams](../modules/services_operating_teams.md), [services_review_evidence](../modules/services_review_evidence.md), [supplier_limit_service](../modules/supplier_limit_service.md), [task_service](../modules/task_service.md), [team_eligibility](../modules/team_eligibility.md), [time](../modules/time.md)
 
 ## Sequence
 
@@ -25,25 +25,18 @@
 17. `services_review_evidence.assignment_observation`
 18. `agent_routing_policy.canonical_routing_json_bytes`
 19. `review_provenance.historical_profile`
-20. `agent_routing_policy.evaluate_actor_authorization`
-21. `agent_service.actor_scopes`
-22. `agent_routing_policy.evaluate_assignment_compatibility`
-23. `agent_routing_policy.evaluate_required_skills`
-24. `query_limits.CollectionLimitExceededError`
-25. `agent_routing_policy.evaluate_model_envelope`
-26. `services_review_evidence.requirements_for`
-27. `agent_routing_policy.routing_candidate_rank_key`
-28. `time.as_utc`
-29. `routing_calibration_contract_service.approved_calibration_contract_count`
-30. `agent_routing_policy.canonical_routing_json_bytes`
-31. `agent_routing.AgentRoutingPreviewResponse`
+20. `query_limits.CollectionLimitExceededError`
+21. `agent_routing_policy.routing_candidate_rank_key`
+22. `time.as_utc`
+23. `routing_calibration_contract_service.approved_calibration_contract_count`
+24. `agent_routing_policy.canonical_routing_json_bytes`
+25. `agent_routing.AgentRoutingPreviewResponse`
 
 ## Touches
 
 - [agent_routing](../modules/agent_routing.md)
 - [agent_routing_policy](../modules/agent_routing_policy.md)
 - [agent_routing_service](../modules/agent_routing_service.md)
-- [agent_service](../modules/agent_service.md)
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
 - [query_limits](../modules/query_limits.md)
 - [quota_coverage](../modules/quota_coverage.md)

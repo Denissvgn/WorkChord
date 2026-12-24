@@ -8,14 +8,10 @@ Model capacity: how much planned work a catalog model, and each agent bound to i
 
 A model's consumption weight on an account is the quota units one hour of
 planned work uses (subscription: percent of the weekly window per hour; API:
-money per hour). It is learned from recorded usage: the median of the model's
-last 10 samples once at least 3 exist (``weight_source: measured``). A weight a
-person enters wins until it is cleared (``weight_source: person``); the
-measured median stays visible beside it as the suggested weight. Until a weight
-exists the model is ``learning``.
-
-Subscription samples are the weight samples written when a run is measured on
-its own. API samples are settled runs: booked cost ÷ run hours.
+money per hour). Subscription rates need enough independently reviewed active
+time and meter precision. API rates use the median of settled costs per hour.
+The last ten samples inform a suggestion. An explicit person weight wins until
+cleared and is shown alongside the suggestion.
 
 Available capacity follows the approved formula: the account's remaining units
 now (the smallest remainder of the windows that apply to the model), capped by
@@ -31,9 +27,11 @@ account or measurement reads as ``unknown`` and a missing weight as
 | `app.authority` | `AuthorityError`, `internal_authority` |
 | `app.commands` | `atomic_command` |
 | `app.models.agent` | `AgentActor`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun` |
-| `app.models.supplier_quota` | `SupplierAccount`, `SupplierModelSetting`, `SupplierQuotaWindow`, `SupplierQuotaWindowState`, `SupplierRunCharge`, `SupplierWeightSample` |
+| `app.models.supplier_quota` | `SupplierAccount`, `SupplierModelSetting`, `SupplierQuotaWindow`, `SupplierQuotaWindowState`, `SupplierRunCharge` |
 | `app.models.task` | `Task` |
 | `app.schemas.supplier_quota` | `SupplierModelSettingUpdate` |
+| `app.services.retained_work` | `recovery_hours` |
+| `app.services.subscription_learning` | `Estimate`, `SAMPLE_WINDOW`, `SAMPLES_REQUIRED`, `estimate`, `recent_intervals` |
 | `app.services.supplier_limit_service` | `SupplierLimitService` |
 | `app.services.supplier_quota_service` | `API_WINDOW`, `FULL`, `PERCENT`, `WORKER`, `ZERO`, `SupplierQuotaError`, `SupplierQuotaService`, `_amount`, `lock_supplier_account`, `require_admin` |
 | `app.utils.time` | `as_utc`, `utc_now` |
@@ -60,8 +58,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (8) |
-| Outbound | `backend` (9) |
+| Inbound | `backend` (11) |
+| Outbound | `backend` (11) |
 
 ### External packages
 
@@ -69,13 +67,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [SupplierCapacityService](../entities/SupplierCapacityService.md) | 88 | — | — |
+| [SupplierCapacityService](../entities/SupplierCapacityService.md) | 104 | — | — |
 
 ## Functions
 
@@ -83,3 +81,4 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `median` | `(values: list[Decimal]) -> Decimal` | — | — |
 | `_applies` | `(window: SupplierQuotaWindow, catalog_key: Optional[str]) -> bool` | — | — |
+| `planning_weights` | *(async)* `(db, account_ids, catalog_entry_id: int \| None = None) -> dict[tuple[int, int], Decimal \| None]` | — | Resolve all settings in one batch, including previously learned rates now lacking evidence. |

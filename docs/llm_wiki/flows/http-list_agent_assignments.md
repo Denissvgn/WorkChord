@@ -144,17 +144,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_agent_assignments | service.list_assignments_for_people | 1351 | `service.list_assignments_for_people(task_id=task_id, actor_id=actor_id, purpose=purpose, state=state, limit=limit)` |
-| list_agent_assignments | service.list_assignments | 1358 | `service.list_assignments(actor, task_id=task_id, actor_id=actor_id, purpose=purpose, state=state, limit=limit)` |
-| list_agent_assignments | _handle_agent_error | 1367 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 640 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 642 | `isinstance(exc, AgentTeamSetupPermissionError)` |
-| _handle_agent_error | exc.detail | 644 | `exc.detail(data not statically known)` |
-| _handle_agent_error | getattr | 646 | `getattr(exc, 'code', 'agent_permission_denied')` |
-| _handle_agent_error | str | 646 | `str(exc)` |
-| _handle_agent_error | str | 648 | `str(exc)` |
-| _handle_agent_error | HTTPException | 649 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 650 | `isinstance(exc, AgentRoutingConflictError)` |
+| list_agent_assignments | service.list_assignments_for_people | 1377 | `service.list_assignments_for_people(task_id=task_id, actor_id=actor_id, purpose=purpose, state=state, limit=limit)` |
+| list_agent_assignments | service.list_assignments | 1384 | `service.list_assignments(actor, task_id=task_id, actor_id=actor_id, purpose=purpose, state=state, limit=limit)` |
+| list_agent_assignments | _handle_agent_error | 1393 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 644 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 646 | `isinstance(exc, AgentTeamSetupPermissionError)` |
+| _handle_agent_error | exc.detail | 648 | `exc.detail(data not statically known)` |
+| _handle_agent_error | getattr | 650 | `getattr(exc, 'code', 'agent_permission_denied')` |
+| _handle_agent_error | str | 650 | `str(exc)` |
+| _handle_agent_error | str | 652 | `str(exc)` |
+| _handle_agent_error | HTTPException | 653 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 654 | `isinstance(exc, AgentRoutingConflictError)` |
 
 ### Boundary effects
 
@@ -164,14 +164,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `list_agent_assignments` | `service.list_assignments_for_people` | 1351 |
-| unresolved_call | `list_agent_assignments` | `service.list_assignments` | 1358 |
-| external_call | `_handle_agent_error` | `isinstance` | 640 |
-| external_call | `_handle_agent_error` | `isinstance` | 642 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 644 |
-| external_call | `_handle_agent_error` | `getattr` | 646 |
-| external_call | `_handle_agent_error` | `HTTPException` | 649 |
-| external_call | `_handle_agent_error` | `isinstance` | 650 |
+| unresolved_call | `list_agent_assignments` | `service.list_assignments_for_people` | 1377 |
+| unresolved_call | `list_agent_assignments` | `service.list_assignments` | 1384 |
+| external_call | `_handle_agent_error` | `isinstance` | 644 |
+| external_call | `_handle_agent_error` | `isinstance` | 646 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 648 |
+| external_call | `_handle_agent_error` | `getattr` | 650 |
+| external_call | `_handle_agent_error` | `HTTPException` | 653 |
+| external_call | `_handle_agent_error` | `isinstance` | 654 |
 | step_limit | `list_agent_assignments` | `first 12 steps` | 0 |
 
 ## Behavior

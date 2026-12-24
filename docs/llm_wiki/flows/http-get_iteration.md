@@ -62,9 +62,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_iteration | service.get_by_id | 123 | `service.get_by_id(iteration_id)` |
-| get_iteration | HTTPException | 125 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| get_iteration | service.to_response | 129 | `service.to_response(iteration)` |
+| get_iteration | service.get_by_id | 125 | `service.get_by_id(iteration_id)` |
+| get_iteration | HTTPException | 127 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| get_iteration | service.to_response | 131 | `service.to_response(iteration)` |
 
 ### Boundary effects
 
@@ -74,9 +74,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_iteration` | `service.get_by_id` | 123 |
-| external_call | `get_iteration` | `HTTPException` | 125 |
-| unresolved_call | `get_iteration` | `service.to_response` | 129 |
+| unresolved_call | `get_iteration` | `service.get_by_id` | 125 |
+| external_call | `get_iteration` | `HTTPException` | 127 |
+| unresolved_call | `get_iteration` | `service.to_response` | 131 |
 
 ## Behavior
 

@@ -113,9 +113,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 23; effect analysis evaluated: 14, partial: 0, unavailable: 9. Counts include steps omitted from the displayed trace.
+Source steps: 23; effect analysis evaluated: 16, partial: 0, unavailable: 7. Counts include steps omitted from the displayed trace.
 
-Collector observations for 14 source steps with known totals: observed: 60, emitted: 60, omitted: 0. Unavailable totals are excluded.
+Collector observations for 16 source steps with known totals: observed: 69, emitted: 69, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -123,7 +123,7 @@ Collector observations for 14 source steps with known totals: observed: 60, emit
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `formalize_task` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
-| `TaskService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `TaskService` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 | `TaskService.get_by_id` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `(…).first` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `self.db.execute (backend/app/services/task…e.py:TaskService.get_by_id)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -179,7 +179,7 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `formalize_task` | `task_id: int`, `data: FormalizeRequest`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]`, `llm_service: Annotated[LLMService, Depends(get_llm_service)]` | `status` | - | `...` |
-| `TaskService` | - | - | - | - |
+| `TaskService` | `db: AsyncSession` | - | `self.db`, `self.agent_capability_slugs`, `self._status_service`, `self._import_service` | - |
 | `TaskService.get_by_id` | `task_id: int` | - | - | `None`, `tasks_by_id.get(...)` |
 | `(…).first` | - | - | - | - |
 | `self.db.execute (backend/app/services/task…e.py:TaskService.get_by_id)` | - | - | - | - |
@@ -197,12 +197,12 @@ flowchart LR
 |---|---|---:|---|
 | formalize_task | TaskService | 229 | `TaskService(db)` |
 | formalize_task | TaskService.get_by_id | 230 | `task_service.get_by_id(task_id)` |
-| TaskService.get_by_id | (…).first | 620 | `(await self.db.execute(select(Task.iteration_id, Task.project_id).where(Task.id == task_id))).first(data not statically known)` |
-| TaskService.get_by_id | self.db.execute (backend/app/services/task…e.py:TaskService.get_by_id) | 620 | `self.db.execute(...)` |
-| TaskService.get_by_id | select(…).where (backend/app/services/task…e.py:TaskService.get_by_id) | 620 | `select(Task.iteration_id, Task.project_id).where(...)` |
-| TaskService.get_by_id | select (backend/app/services/task…e.py:TaskService.get_by_id) | 620 | `select(Task.iteration_id, Task.project_id)` |
-| TaskService.get_by_id | TaskService._load_iteration_tree | 623 | `self._load_iteration_tree(row.iteration_id, project_id=row.project_id)` |
-| TaskService._load_iteration_tree | TaskHierarchyService._load_iteration_tree | 611 | `TaskHierarchyService(self.db, self.load_owner_names)._load_iteration_tree(iteration_id, max_tasks=max_tasks, project_id=project_id)` |
+| TaskService.get_by_id | (…).first | 623 | `(await self.db.execute(select(Task.iteration_id, Task.project_id).where(Task.id == task_id))).first(data not statically known)` |
+| TaskService.get_by_id | self.db.execute (backend/app/services/task…e.py:TaskService.get_by_id) | 623 | `self.db.execute(...)` |
+| TaskService.get_by_id | select(…).where (backend/app/services/task…e.py:TaskService.get_by_id) | 623 | `select(Task.iteration_id, Task.project_id).where(...)` |
+| TaskService.get_by_id | select (backend/app/services/task…e.py:TaskService.get_by_id) | 623 | `select(Task.iteration_id, Task.project_id)` |
+| TaskService.get_by_id | TaskService._load_iteration_tree | 626 | `self._load_iteration_tree(row.iteration_id, project_id=row.project_id)` |
+| TaskService._load_iteration_tree | TaskHierarchyService._load_iteration_tree | 614 | `TaskHierarchyService(self.db, self.load_owner_names)._load_iteration_tree(iteration_id, max_tasks=max_tasks, project_id=project_id)` |
 | TaskHierarchyService._load_iteration_tree | select(…).where(…).limit | 46 | `select(Task.id).where(Task.iteration_id == iteration_id, *([Task.project_id == project_id] if iteration_id is None else [])).limit(...)` |
 | TaskHierarchyService._load_iteration_tree | select(…).where (backend/app/services/task…rvice._load_iteration_tree) | 46 | `select(Task.id).where(..., ...)` |
 | TaskHierarchyService._load_iteration_tree | select (backend/app/services/task…rvice._load_iteration_tree) | 46 | `select(Task.id)` |
@@ -218,10 +218,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `TaskService.get_by_id` | `(await self.db.execute(select(Task.iteration_id, Task.project_id).where(Task.id == task_id))).first` | 620 |
-| unresolved_call | `TaskService.get_by_id` | `self.db.execute` | 620 |
-| unresolved_call | `TaskService.get_by_id` | `select(Task.iteration_id, Task.project_id).where` | 620 |
-| external_call | `TaskService.get_by_id` | `select` | 620 |
+| unresolved_call | `TaskService.get_by_id` | `(await self.db.execute(select(Task.iteration_id, Task.project_id).where(Task.id == task_id))).first` | 623 |
+| unresolved_call | `TaskService.get_by_id` | `self.db.execute` | 623 |
+| unresolved_call | `TaskService.get_by_id` | `select(Task.iteration_id, Task.project_id).where` | 623 |
+| external_call | `TaskService.get_by_id` | `select` | 623 |
 | unresolved_call | `TaskHierarchyService._load_iteration_tree` | `select(Task.id).where(Task.iteration_id == iteration_id, *([Task.project_id == project_id] if iteration_id is None else [])).limit` | 46 |
 | unresolved_call | `TaskHierarchyService._load_iteration_tree` | `select(Task.id).where` | 46 |
 | external_call | `TaskHierarchyService._load_iteration_tree` | `select` | 46 |

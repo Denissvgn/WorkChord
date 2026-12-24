@@ -101,4 +101,4 @@ flowchart LR
 | `AgentTeamSetupService.remove_waiting_member` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
 | `AgentTeamSetupService.rename_team` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
 
-> References: showing 12 of 81 logical references; 69 omitted by the 12-row generated summary limit.
+> References: showing 12 of 82 logical references; 70 omitted by the 12-row generated summary limit.

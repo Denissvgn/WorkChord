@@ -1,6 +1,6 @@
 # ScopeRequirement
 
-**Location:** `backend/app/mcp_server.py:248`
+**Location:** `backend/app/mcp_server.py:249`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [mcp_server](../modules/mcp_server.md)

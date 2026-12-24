@@ -1,6 +1,6 @@
 # DraftSection
 
-**Location:** `frontend/src/components/tasks/TaskReadView.tsx:64`
+**Location:** `frontend/src/components/tasks/TaskReadView.tsx:65`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [TaskReadView](../modules/TaskReadView.md)

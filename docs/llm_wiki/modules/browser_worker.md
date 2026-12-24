@@ -14,6 +14,12 @@ _Auto-generated from `scripts/ci/browser_worker.mjs`._
 | `node:path` | `isAbsolute` |
 | `node:util` | `promisify` |
 
+## Module Signals
+
+| Signal | Values |
+|--------|--------|
+| Exports | `backupBrowserDatabase`, `dispatchInbox` |
+
 ## Local dependency map
 
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->

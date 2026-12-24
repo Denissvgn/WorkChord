@@ -1,6 +1,6 @@
 # NetworkAccessPlatformSteps
 
-**Location:** `frontend/src/types/agent.ts:1140`
+**Location:** `frontend/src/types/agent.ts:1171`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

@@ -13,6 +13,7 @@ Compact WorkChord reads and blocking waits through scripted server, provider and
 | `app.cli` | `iteration_publish`, `iteration_watch` |
 | `app.cli.iteration_ci` | `Hold` |
 | `app.cli.iteration_profiles` | `ProfileError` |
+| `app.cli.iteration_throttle` | `ReadThrottle`, `ReadThrottle`, `ReadThrottle` |
 | `json` | `json` |
 | `pytest` | `pytest` |
 | `subprocess` | `subprocess` |
@@ -26,22 +27,29 @@ flowchart LR
     n0["backend/app/cli/iteration_ci.py"]
     n1["backend/app/cli/iteration_profiles.py"]
     n2["backend/app/cli/iteration_publish.py"]
-    n3["backend/app/cli/iteration_watch.py"]
-    n4["backend/tests/test_iteration_watch.py"]
+    n3["backend/app/cli/iteration_throttle.py"]
+    n4["backend/app/cli/iteration_watch.py"]
+    n5["backend/tests/test_iteration_watch.py"]
+    n1 --> n3
     n2 --> n0
     n2 --> n1
     n2 --> n3
-    n3 --> n0
+    n2 --> n4
     n3 --> n1
     n4 --> n0
     n4 --> n1
-    n4 --> n2
     n4 --> n3
+    n5 --> n0
+    n5 --> n1
+    n5 --> n2
+    n5 --> n3
+    n5 --> n4
     click n0 "../modules/iteration_ci.md"
     click n1 "../modules/iteration_profiles.md"
     click n2 "../modules/iteration_publish.md"
-    click n3 "../modules/iteration_watch.md"
-    click n4 "../modules/test_iteration_watch.md"
+    click n3 "../modules/iteration_throttle.md"
+    click n4 "../modules/iteration_watch.md"
+    click n5 "../modules/test_iteration_watch.md"
 ```
 
 ### Internal neighbors
@@ -51,6 +59,7 @@ flowchart LR
 | Outbound | [iteration_ci](../modules/iteration_ci.md) |
 | Outbound | [iteration_profiles](../modules/iteration_profiles.md) |
 | Outbound | [iteration_publish](../modules/iteration_publish.md) |
+| Outbound | [iteration_throttle](../modules/iteration_throttle.md) |
 | Outbound | [iteration_watch](../modules/iteration_watch.md) |
 
 ### External packages
@@ -91,3 +100,7 @@ flowchart LR
 | `test_wait_ends_when_a_process_exits_or_a_result_file_appears` | `(tmp_path, capsys)` | — | — |
 | `test_wait_never_overwrites_a_file_that_is_not_its_baseline` | `(tmp_path, content)` | `@pytest.mark.parametrize('content', ['{"unrelated": true}', '{}', '{"identity": [], "sample": {}}', 'not json'])` | — |
 | `test_wait_refuses_an_incomplete_request` | `(tmp_path, argv)` | `@pytest.mark.parametrize('argv', [[], ['--task', '1'], ['--pr', '7'], ['--pid', '1', '--timeout', '0']])` | — |
+| `test_throttle_persists_only_for_the_affected_service` | `(profile, tmp_path, capsys)` | — | — |
+| `test_github_rate_limit_survives_restart_and_caps_failed_probes` | `(tmp_path, capsys)` | — | — |
+| `test_healthy_sibling_does_not_reset_retry_budget` | `(profile, tmp_path, capsys)` | — | — |
+| `test_alternating_failures_leave_the_previous_watch_budget_intact` | `(profile, tmp_path, capsys)` | — | — |

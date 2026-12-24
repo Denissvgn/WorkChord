@@ -40,7 +40,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (114) |
+| Inbound | `frontend` (116) |
 | Outbound | `frontend` (2) |
 
 ### External packages
@@ -49,7 +49,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 3 | 0 |
 
-> All 116 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 118 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -58,14 +58,14 @@ flowchart LR
 | [SharedStateProps](../entities/SharedStateProps.md) | Interface | 7 | — | — |
 | [QueryLoadingStateProps](../entities/QueryLoadingStateProps.md) | Interface | 11 | `SharedStateProps` | — |
 | [QueryErrorStateProps](../entities/QueryErrorStateProps.md) | Interface | 15 | `SharedStateProps` | — |
-| [QueryEmptyStateProps](../entities/QueryEmptyStateProps.md) | Interface | 27 | `SharedStateProps` | — |
-| [QueryStaleStateProps](../entities/QueryStaleStateProps.md) | Interface | 32 | `SharedStateProps` | — |
+| [QueryEmptyStateProps](../entities/QueryEmptyStateProps.md) | Interface | 28 | `SharedStateProps` | — |
+| [QueryStaleStateProps](../entities/QueryStaleStateProps.md) | Interface | 33 | `SharedStateProps` | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `QueryLoadingState` | `({ message, className = '' }: QueryLoadingStateProps)` | — | — |
-| `QueryErrorState` | <pre><code>&#40;&#123;&#10;    error&#44;&#10;    fallback&#44;&#10;    headingLevel&#44;&#10;    isRetrying &#61; false&#44;&#10;    message&#44;&#10;    onRetry&#44;&#10;    retryButtonRef&#44;&#10;    retryLabel&#44;&#10;    title&#44;&#10;    className &#61; &#39;&#39;&#44;&#10;&#125;&#58; QueryErrorStateProps&#41;</code></pre> | — | — |
+| `QueryErrorState` | <pre><code>&#40;&#123;&#10;    error&#44;&#10;    fallback&#44;&#10;    headingLevel&#44;&#10;    isRetrying &#61; false&#44;&#10;    keepRetryFocus &#61; false&#44;&#10;    message&#44;&#10;    onRetry&#44;&#10;    retryButtonRef&#44;&#10;    retryLabel&#44;&#10;    title&#44;&#10;    className &#61; &#39;&#39;&#44;&#10;&#125;&#58; QueryErrorStateProps&#41;</code></pre> | — | — |
 | `QueryEmptyState` | `({ title, description, className = '' }: QueryEmptyStateProps)` | — | — |
 | `QueryStaleState` | `({ message, onRetry, className = '' }: QueryStaleStateProps)` | — | — |

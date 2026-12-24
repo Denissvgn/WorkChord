@@ -1,6 +1,6 @@
 # TaskFiltersBarProps
 
-**Location:** `frontend/src/components/tasks/TaskFiltersBar.tsx:35`
+**Location:** `frontend/src/components/tasks/TaskFiltersBar.tsx:36`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TaskFiltersBar](../modules/TaskFiltersBar.md)
@@ -16,8 +16,10 @@ _Auto-generated from `TaskFiltersBarProps` in `frontend/src/components/tasks/Tas
 | `iterationId` | `number` | Yes | — | — |
 | `filters` | `TaskFilters` | Yes | — | — |
 | `onFiltersChange` | `(filters: TaskFilters) => void` | Yes | — | — |
+| `optionFeedbackHost` | `HTMLElement \| null` | No | — | — |
 | `agentFilter` | `{ value: string; options: string[]; onChange: (value: string) => void }` | No | — | — |
 | `hideProject` | `boolean` | No | — | — |
+| `showAll` | `boolean` | No | — | — |
 | `onClear` | `() => void` | No | — | — |
 
 ## Methods
@@ -40,7 +42,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [TaskFiltersBar](../modules/TaskFiltersBar.md) | 0 | `agentFilter`, `filters`, `hideProject`, `iterationId`, `onClear`, `onFiltersChange` |
+| [TaskFiltersBar](../modules/TaskFiltersBar.md) | 0 | `agentFilter`, `filters`, `hideProject`, `iterationId`, `onClear`, `onFiltersChange`, `optionFeedbackHost`, `showAll` |
 
 ### References
 

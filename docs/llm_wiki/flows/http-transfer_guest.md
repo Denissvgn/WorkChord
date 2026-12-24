@@ -41,9 +41,9 @@ sequenceDiagram
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 5; effect analysis evaluated: 3, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
+Source steps: 5; effect analysis evaluated: 4, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
 
-Collector observations for 3 source steps with known totals: observed: 7, emitted: 7, omitted: 0. Unavailable totals are excluded.
+Collector observations for 4 source steps with known totals: observed: 9, emitted: 9, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -52,7 +52,7 @@ Collector observations for 3 source steps with known totals: observed: 7, emitte
 |---|---|---|---|---:|---:|---:|
 | `transfer_guest` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 | `IdentityService(…).transfer_guest` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `IdentityService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `IdentityService` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `request.cookies.get` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `response.delete_cookie` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `_cookie_options` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
@@ -89,7 +89,7 @@ flowchart LR
 |---|---|---|---|---|
 | `transfer_guest` | `data: GuestTransferRequest`, `request: Request`, `response: Response`, `db: Database` | - | - | `result` |
 | `IdentityService(…).transfer_guest` | - | - | - | - |
-| `IdentityService` | - | - | - | - |
+| `IdentityService` | `db` | - | `self.db` | - |
 | `request.cookies.get` | - | - | - | - |
 | `response.delete_cookie` | - | - | - | - |
 | `_cookie_options` | - | - | - | `{...}` |

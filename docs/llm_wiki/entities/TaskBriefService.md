@@ -107,4 +107,4 @@ flowchart LR
 | `review_task` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
 | `write_task_brief` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
 
-> References: showing 12 of 60 logical references; 48 omitted by the 12-row generated summary limit.
+> References: showing 12 of 63 logical references; 51 omitted by the 12-row generated summary limit.

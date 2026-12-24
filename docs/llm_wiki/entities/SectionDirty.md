@@ -1,6 +1,6 @@
 # SectionDirty
 
-**Location:** `frontend/src/components/tasks/TaskReadView.tsx:66`
+**Location:** `frontend/src/components/tasks/TaskReadView.tsx:67`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [TaskReadView](../modules/TaskReadView.md)

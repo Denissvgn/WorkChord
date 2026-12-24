@@ -1,6 +1,6 @@
 # QuotaPlanner
 
-**Location:** `backend/app/services/quota_planning.py:220`
+**Location:** `backend/app/services/quota_planning.py:221`
 **Kind:** Class
 **Bases:** —
 **Module:** [quota_planning](../modules/quota_planning.md)
@@ -43,11 +43,14 @@ flowchart LR
     n0["QuotaPlanner (backend/app/services/quota_planning.py)"]
     n1["CapacityService.schedule_issues (backend/app/services/capacity_service.py)"]
     n2["IterationModelTargetService._plan (backend/app/services/quota_planning.py)"]
+    n3["test_retained_checkpoint_stops_work_before_lease_expiry (backend/tests/test_release_disconnected_work.py)"]
     n1 --> n0
     n2 --> n0
+    n3 --> n0
     click n0 "../modules/quota_planning.md"
     click n1 "../modules/capacity_service.md"
     click n2 "../modules/quota_planning.md"
+    click n3 "../modules/test_release_disconnected_work.md"
 ```
 
 ### Summary
@@ -62,3 +65,4 @@ flowchart LR
 |---|---|---|---:|
 | `CapacityService.schedule_issues` | call | [capacity_service](../modules/capacity_service.md) | 1 |
 | `IterationModelTargetService._plan` | call | [quota_planning](../modules/quota_planning.md) | 1 |
+| `test_retained_checkpoint_stops_work_before_lease_expiry` | call | [test_release_disconnected_work](../modules/test_release_disconnected_work.md) | 2 |

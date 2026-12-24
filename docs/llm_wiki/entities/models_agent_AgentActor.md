@@ -36,6 +36,7 @@ Automated agent identity authorized to operate on tasks.
 | `supplier_account_assignment_source` | `Mapped[Optional[str]]` | `mapped_column(String(12), nullable=True)` | — |
 | `supplier_account_assigned_at` | `Mapped[Optional[datetime]]` | `mapped_column(UTCDateTime(), nullable=True)` | — |
 | `session_limited_until` | `Mapped[Optional[datetime]]` | `mapped_column(UTCDateTime(), nullable=True)` | — |
+| `session_limit_observed_at` | `Mapped[Optional[datetime]]` | `mapped_column(UTCDateTime(), nullable=True)` | — |
 | `claimed_tasks` | `Mapped[list['Task']]` | `relationship('Task', back_populates='claimed_agent', foreign_keys='Task.claimed_by')` | — |
 | `task_events` | `Mapped[list['TaskEvent']]` | `relationship('TaskEvent', back_populates='actor')` | — |
 | `runs` | `Mapped[list['AgentRun']]` | `relationship('AgentRun', back_populates='actor')` | — |
@@ -127,4 +128,4 @@ flowchart LR
 | `admin_read_settings` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `admin_read_team_setup_status` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 
-> References: showing 12 of 700 logical references; 688 omitted by the 12-row generated summary limit.
+> References: showing 12 of 712 logical references; 700 omitted by the 12-row generated summary limit.

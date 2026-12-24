@@ -105,9 +105,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 14; effect analysis evaluated: 8, partial: 0, unavailable: 6. Counts include steps omitted from the displayed trace.
+Source steps: 14; effect analysis evaluated: 9, partial: 0, unavailable: 5. Counts include steps omitted from the displayed trace.
 
-Collector observations for 8 source steps with known totals: observed: 22, emitted: 22, omitted: 0. Unavailable totals are excluded.
+Collector observations for 9 source steps with known totals: observed: 26, emitted: 26, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -115,7 +115,7 @@ Collector observations for 8 source steps with known totals: observed: 22, emitt
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `create_absence` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
-| `CapacityService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `CapacityService` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
 | `service.save_absence` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `CapacityService.detail` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
 | `CapacityService.require_owner` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
@@ -168,7 +168,7 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `create_absence` | `profile_id: int`, `data: AbsenceInput`, `db: Database` | - | - | `...` |
-| `CapacityService` | - | - | - | - |
+| `CapacityService` | `db` | - | `self.db`, `self.quota_plan`, `self.commitments` | - |
 | `service.save_absence` | - | - | - | - |
 | `CapacityService.detail` | `profile_id` | `self.db`, `ProfileAvailability` | - | `{...}` |
 | `CapacityService.require_owner` | `profile_id`, `write` | - | - | - |

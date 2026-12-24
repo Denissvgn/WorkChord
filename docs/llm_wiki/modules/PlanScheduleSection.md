@@ -12,6 +12,7 @@ _Auto-generated from `frontend/src/components/planning/PlanScheduleSection.tsx`.
 |--------|---------|-----------|------------------|
 | `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../features/planningMasters/planningReturn` | `withPlanReturn` | — | compiler-dependent |
+| `../../features/planningMasters/scheduleCapacityIssues` | `blockingCapacityIssues` | — | compiler-dependent |
 | `../../features/planningMasters/scheduleEvidence` | `scheduleLeaves` | — | compiler-dependent |
 | `../../features/planningMasters/usePlanScheduleWorkloads` | `usePlanScheduleWorkloads` | — | compiler-dependent |
 | `../../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
@@ -40,8 +41,7 @@ _Auto-generated from `frontend/src/components/planning/PlanScheduleSection.tsx`.
 | Signal | Values |
 |--------|--------|
 | Exports | `PlanScheduleSection` |
-| Constants | `ADVISORY_CAPACITY_ISSUE_CODES`, `COMMITTED_OVERFLOW`, `REBASELINE_REASON_MIN_LENGTH` |
-| Module calls | `ADVISORY_CAPACITY_ISSUE_CODES = Set` |
+| Constants | `COMMITTED_OVERFLOW`, `REBASELINE_REASON_MIN_LENGTH` |
 
 ## Local dependency map
 
@@ -64,7 +64,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (1) |
-| Outbound | `frontend` (20) |
+| Outbound | `frontend` (21) |
 
 ### External packages
 
@@ -72,13 +72,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ListedTask](../entities/PlanScheduleSection_ListedTask.md) | Type alias | 43 | `Pick<Task, 'id' \| 'start_date' \| 'end_date' \| 'is_deferred' \| 'effective_is_deferred'> & { children?: ListedTask[] }` | — |
+| [ListedTask](../entities/PlanScheduleSection_ListedTask.md) | Type alias | 33 | `Pick<Task, 'id' \| 'start_date' \| 'end_date' \| 'is_deferred' \| 'effective_is_deferred'> & { children?: ListedTask[] }` | — |
 
 ## Functions
 

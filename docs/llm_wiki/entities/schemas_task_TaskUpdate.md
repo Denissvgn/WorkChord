@@ -1,6 +1,6 @@
 # TaskUpdate
 
-**Location:** `backend/app/schemas/task.py:74`
+**Location:** `backend/app/schemas/task.py:75`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task](../modules/schemas_task.md)

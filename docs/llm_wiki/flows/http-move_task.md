@@ -60,29 +60,11 @@ sequenceDiagram
 
 ### Analysis coverage
 
-**Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
+**Effect analysis evaluated.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 4; effect analysis evaluated: 3, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
+Source steps: 4; effect analysis evaluated: 4, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 3 source steps with known totals: observed: 14, emitted: 14, omitted: 0. Unavailable totals are excluded.
-
-- Callable record unavailable for one or more source steps; those steps have no represented callable body.
-- Effect collector totals unavailable; observed counts cover captured records only.
-
-| Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
-|---|---|---|---|---:|---:|---:|
-| `move_task` | `available` | `evaluated` | `available` | `9` | `9` | `0` |
-| `service.move_task` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `_raise_task_version_conflict` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
-| `HTTPException (backend/app/routers/tasks…aise_task_version_conflict)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `HTTPException (backend/app/routers/tasks.py:move_task)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `HTTPException (backend/app/routers/tasks.py:move_task)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `HTTPException (backend/app/routers/tasks.py:move_task)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `IterationService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `IterationService.get_by_id` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `self.db.execute` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+Collector observations for 4 source steps with known totals: observed: 16, emitted: 16, omitted: 0. Unavailable totals are excluded.
 
 ```mermaid
 flowchart LR
@@ -128,7 +110,7 @@ flowchart LR
 | `HTTPException (backend/app/routers/tasks.py:move_task)` | - | - | - | - |
 | `HTTPException (backend/app/routers/tasks.py:move_task)` | - | - | - | - |
 | `HTTPException (backend/app/routers/tasks.py:move_task)` | - | - | - | - |
-| `IterationService` | - | - | - | - |
+| `IterationService` | `db: AsyncSession` | - | `self.db` | - |
 | `IterationService.get_by_id` | `iteration_id: int`, `refresh: bool` | - | - | `result.scalar_one_or_none(...)` |
 | `self.db.execute` | - | - | - | - |
 

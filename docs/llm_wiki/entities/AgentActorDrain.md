@@ -1,6 +1,6 @@
 # AgentActorDrain
 
-**Location:** `backend/app/schemas/agent.py:1539`
+**Location:** `backend/app/schemas/agent.py:1562`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

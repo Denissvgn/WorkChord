@@ -48,18 +48,24 @@ flowchart LR
     n2["create_team_member_profile_skill (backend/app/routers/team.py)"]
     n3["backend/app/schemas/__init__.py"]
     n4["TeamService.add_profile_skill (backend/app/services/team_service.py)"]
-    n5["test_skill_create_uses_initial_profile_map_and_exposes_current_skill_resource (backend/tests/test_shared_profile_revisions.py)"]
+    n5["test_profile_edits_preserve_the_forecast_but_expire_the_allowance (backend/tests/test_retained_estimate_revalidation.py)"]
+    n6["review_before_recovery (backend/tests/test_reviewer_feasibility.py)"]
+    n7["test_skill_create_uses_initial_profile_map_and_exposes_current_skill_resource (backend/tests/test_shared_profile_revisions.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
     n5 --> n0
+    n6 --> n0
+    n7 --> n0
     click n0 "../modules/schemas_team.md"
     click n1 "../modules/planning_inputs.md"
     click n2 "../modules/routers_team.md"
     click n3 "../modules/schemas___init__.md"
     click n4 "../modules/team_service.md"
-    click n5 "../modules/test_shared_profile_revisions.md"
+    click n5 "../modules/test_retained_estimate_revalidation.md"
+    click n6 "../modules/test_reviewer_feasibility.md"
+    click n7 "../modules/test_shared_profile_revisions.md"
 ```
 
 ### Summary
@@ -81,4 +87,6 @@ flowchart LR
 | `create_team_member_profile_skill` | type_reference | [routers_team](../modules/routers_team.md) | — |
 | `__init__` | import | [schemas___init__](../modules/schemas___init__.md) | — |
 | `TeamService.add_profile_skill` | type_reference | [team_service](../modules/team_service.md) | — |
+| `test_profile_edits_preserve_the_forecast_but_expire_the_allowance` | call | [test_retained_estimate_revalidation](../modules/test_retained_estimate_revalidation.md) | 1 |
+| `review_before_recovery` | call | [test_reviewer_feasibility](../modules/test_reviewer_feasibility.md) | 1 |
 | `test_skill_create_uses_initial_profile_map_and_exposes_current_skill_resource` | call | [test_shared_profile_revisions](../modules/test_shared_profile_revisions.md) | 2 |

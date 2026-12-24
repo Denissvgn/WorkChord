@@ -1,7 +1,7 @@
 # AgentWorkService_release_recovery
 
 **Entry point:** `agent_work_service.AgentWorkService.release_recovery`
-**Modules involved:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [commands](../modules/commands.md), [not_found](../modules/not_found.md), [schemas_agent](../modules/schemas_agent.md), [task_service](../modules/task_service.md), [time](../modules/time.md)
+**Modules involved:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [commands](../modules/commands.md), [not_found](../modules/not_found.md), [retained_work](../modules/retained_work.md), [schemas_agent](../modules/schemas_agent.md), [task_service](../modules/task_service.md), [time](../modules/time.md)
 
 > End stale execution ownership and leave the task active and unowned.
 
@@ -24,10 +24,11 @@ team, whether it is ready, stale or disabled.
 9. `agent_service.AgentConflictError`
 10. `agent_service.AgentConflictError`
 11. `agent_service.AgentConflictError`
-12. `time.utc_now`
-13. `agent_service.AgentConflictError`
-14. `schemas_agent.AgentRecoveryReleaseResponse`
-15. `commands.commit_or_flush`
+12. `retained_work.unstarted_output`
+13. `time.utc_now`
+14. `agent_service.AgentConflictError`
+15. `schemas_agent.AgentRecoveryReleaseResponse`
+16. `commands.commit_or_flush`
 
 ## Touches
 
@@ -35,6 +36,7 @@ team, whether it is ready, stale or disabled.
 - [agent_work_service](../modules/agent_work_service.md)
 - [commands](../modules/commands.md)
 - [not_found](../modules/not_found.md)
+- [retained_work](../modules/retained_work.md)
 - [schemas_agent](../modules/schemas_agent.md)
 - [task_service](../modules/task_service.md)
 - [time](../modules/time.md)

@@ -96,3 +96,4 @@ flowchart LR
 | `_code` | `(response)` | — | — |
 | `test_a_trusted_local_browser_writes_supplier_accounts_only_after_a_local_admin_code` | *(async)* `(local_store, monkeypatch)` | — | — |
 | `test_a_signed_in_admin_confirms_supplier_limit_and_allocation_changes` | *(async)* `(managed_store, provider, monkeypatch)` | — | — |
+| `test_session_limit_ordering_is_per_actor_and_includes_session_only_reports` | *(async)* `(delivery_store, clock)` | — | — |

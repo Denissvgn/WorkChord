@@ -43,11 +43,14 @@ flowchart LR
     n0["TaskRoutingAssessment (frontend/src/types/agent.ts)"]
     n1["frontend/src/components/agent/TaskRoutingPanel.test.tsx"]
     n2["frontend/src/components/agent/TaskRoutingPanel.tsx"]
+    n3["frontend/src/components/agent/useReviewerFeasibility.ts"]
     n1 --> n0
     n2 --> n0
+    n3 --> n0
     click n0 "../modules/types_agent.md"
     click n1 "../modules/TaskRoutingPanel.test.md"
     click n2 "../modules/TaskRoutingPanel.md"
+    click n3 "../modules/useReviewerFeasibility.md"
 ```
 
 ### Summary
@@ -62,3 +65,4 @@ flowchart LR
 |---|---|---|---:|
 | `TaskRoutingPanel.test` | import | [TaskRoutingPanel.test](../modules/TaskRoutingPanel.test.md) | — |
 | `TaskRoutingPanel` | import | [TaskRoutingPanel](../modules/TaskRoutingPanel.md) | — |
+| `useReviewerFeasibility` | import | [useReviewerFeasibility](../modules/useReviewerFeasibility.md) | — |

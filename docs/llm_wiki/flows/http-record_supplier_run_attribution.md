@@ -1,0 +1,122 @@
+# record_supplier_run_attribution
+
+**Entry point:** `record_supplier_run_attribution` (`http`)
+**Source:** [supplier_accounts](../modules/supplier_accounts.md)
+**Modules touched:** [supplier_accounts](../modules/supplier_accounts.md), [supplier_run_service](../modules/supplier_run_service.md)
+
+## Call sequence
+
+> Static overview in presentation order, not runtime execution order. Arrows retain captured callers; representative internal continuations and boundary examples precede repeated helper detail.
+
+<!-- Auto-generated from static call edges. Dashed arrows are external or unresolved calls. Reviewed runtime conditions and side effects belong in Behavior. -->
+```mermaid
+sequenceDiagram
+    participant p0 as record_supplier_run_attribution
+    participant p1 as SupplierRunService(…).record_attribution
+    participant p2 as SupplierRunService
+    participant p3 as _refuse
+    participant p4 as isinstance
+    participant p5 as HTTPException
+    participant p6 as exc.detail
+    participant p7 as str
+    p0-->>p1: SupplierRunService(…).record_attribution(account_id, run_id, data)
+    p0->>p2: SupplierRunService
+    p0->>p3: _refuse
+    p3-->>p4: isinstance(exc, SupplierQuotaError)
+    p3-->>p5: HTTPException(status_code=exc.status, detail=exc.detail(...))
+    p3-->>p6: exc.detail
+    p3-->>p4: isinstance(exc, LookupError)
+    p3-->>p5: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})
+    p3-->>p7: str(exc)
+```
+
+> Call sequence diagram shows 9 of 9 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+
+> Captured boundary calls: external 5 of 5 (0 omitted); unresolved 2 of 2 (0 omitted). These counts cover the captured static trace.
+> Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
+
+## Data flow
+
+<!-- Auto-generated static analysis. Treat values and boundaries as best-effort hints, not runtime proof. -->
+
+### Analysis coverage
+
+**Effect analysis evaluated.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
+
+Source steps: 3; effect analysis evaluated: 3, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
+
+Collector observations for 3 source steps with known totals: observed: 12, emitted: 12, omitted: 0. Unavailable totals are excluded.
+
+```mermaid
+flowchart LR
+    s1["1. record_supplier_run_attribution"]
+    s2["2. SupplierRunService(…).record_attribution"]
+    s3["3. SupplierRunService"]
+    s4["4. _refuse"]
+    s5["5. isinstance"]
+    s6["6. HTTPException"]
+    s7["7. exc.detail"]
+    s8["8. isinstance"]
+    s9["9. HTTPException"]
+    s10["10. str"]
+    s1 -. "SupplierRunService(…).record_attribution(account_id, run_id, data)" .-> s2
+    s1 -->|"SupplierRunService(db)"| s3
+    s1 -->|"_refuse(exc)"| s4
+    s4 -. "isinstance(exc, SupplierQuotaError)" .-> s5
+    s4 -. "HTTPException(status_code=exc.status, detail=exc.detail(...))" .-> s6
+    s4 -. "exc.detail(data not statically known)" .-> s7
+    s4 -. "isinstance(exc, LookupError)" .-> s8
+    s4 -. "HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})" .-> s9
+    s4 -. "str(exc)" .-> s10
+    click s1 "../modules/supplier_accounts.md"
+    click s3 "../modules/supplier_run_service.md"
+    click s4 "../modules/supplier_accounts.md"
+```
+
+### Step data
+
+| Step | Inputs | Reads | Writes | Returns |
+|---|---|---|---|---|
+| `record_supplier_run_attribution` | `account_id: int`, `run_id: int`, `data: SupplierRunAttribution`, `db: Database` | - | - | `...` |
+| `SupplierRunService(…).record_attribution` | - | - | - | - |
+| `SupplierRunService` | `db`, `quota: Optional[SupplierQuotaService]` | - | `self.db`, `self.quota` | - |
+| `_refuse` | `exc: Exception` | `SupplierQuotaError`, `status` | - | - |
+| `isinstance` | - | - | - | - |
+| `HTTPException` | - | - | - | - |
+| `exc.detail` | - | - | - | - |
+| `isinstance` | - | - | - | - |
+| `HTTPException` | - | - | - | - |
+| `str` | - | - | - | - |
+
+### Call data
+
+| From | To | Line | Call |
+|---|---|---:|---|
+| record_supplier_run_attribution | SupplierRunService(…).record_attribution | 300 | `SupplierRunService(db).record_attribution(account_id, run_id, data)` |
+| record_supplier_run_attribution | SupplierRunService | 300 | `SupplierRunService(db)` |
+| record_supplier_run_attribution | _refuse | 302 | `_refuse(exc)` |
+| _refuse | isinstance | 53 | `isinstance(exc, SupplierQuotaError)` |
+| _refuse | HTTPException | 54 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
+| _refuse | exc.detail | 54 | `exc.detail(data not statically known)` |
+| _refuse | isinstance | 55 | `isinstance(exc, LookupError)` |
+| _refuse | HTTPException | 56 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
+| _refuse | str | 57 | `str(exc)` |
+
+### Boundary effects
+
+*No boundary-effect observations were captured in this static trace.*
+
+### Static analysis gaps
+
+| Kind | Step | Target | Line |
+|---|---|---|---:|
+| unresolved_call | `record_supplier_run_attribution` | `SupplierRunService(db).record_attribution` | 300 |
+| external_call | `_refuse` | `isinstance` | 53 |
+| external_call | `_refuse` | `HTTPException` | 54 |
+| unresolved_call | `_refuse` | `exc.detail` | 54 |
+| external_call | `_refuse` | `isinstance` | 55 |
+| external_call | `_refuse` | `HTTPException` | 56 |
+
+## Behavior
+
+This flow starts at `record_supplier_run_attribution` and is classified as `http`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.

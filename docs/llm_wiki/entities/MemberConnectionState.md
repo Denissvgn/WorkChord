@@ -1,6 +1,6 @@
 # MemberConnectionState
 
-**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:89`
+**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:91`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [connectAgent](../modules/connectAgent.md)
@@ -48,9 +48,12 @@ The one reading of a team member's connection, in the order a person has to act 
 flowchart LR
     n0["MemberConnectionState (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
     n1["frontend/src/components/team/ConnectionSteps.tsx"]
+    n2["frontend/src/features/agentTeamSetup/waitingWork.ts"]
     n1 --> n0
+    n2 --> n0
     click n0 "../modules/connectAgent.md"
     click n1 "../modules/ConnectionSteps.md"
+    click n2 "../modules/agentTeamSetup_waitingWork.md"
 ```
 
 ### Summary
@@ -64,3 +67,4 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `ConnectionSteps` | import | [ConnectionSteps](../modules/ConnectionSteps.md) | — |
+| `waitingWork` | import | [agentTeamSetup_waitingWork](../modules/agentTeamSetup_waitingWork.md) | — |

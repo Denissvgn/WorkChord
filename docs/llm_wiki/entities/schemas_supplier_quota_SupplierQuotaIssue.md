@@ -1,6 +1,6 @@
 # SupplierQuotaIssue
 
-**Location:** `backend/app/schemas/supplier_quota.py:591`
+**Location:** `backend/app/schemas/supplier_quota.py:627`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)
@@ -48,6 +48,9 @@ and ``utilization_percent`` how much of that share the scheduler fills. Money is
 | `iterations` | `list[SupplierQuotaIssueIteration]` | `iterations` | No | No | factory: `list` | — | — | — |
 | `hidden_iteration_count` | `int` | `hidden_iteration_count` | No | No | `0` | — | — | — |
 | `tasks_at_risk` | `list[SupplierQuotaTaskAtRisk]` | `tasks_at_risk` | No | No | factory: `list` | — | — | — |
+| `observed_at` | `datetime \| None` | `observed_at` | No | Yes | `None` | — | — | — |
+| `observation_revision` | `int \| None` | `observation_revision` | No | Yes | `None` | — | — | — |
+| `observation_stale` | `bool` | `observation_stale` | No | No | `True` | — | — | — |
 
 ## Methods
 

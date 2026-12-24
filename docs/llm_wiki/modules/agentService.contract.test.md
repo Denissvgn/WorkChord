@@ -21,7 +21,7 @@ _Auto-generated from `frontend/src/services/agentService.contract.test.ts`._
 | Signal | Values |
 |--------|--------|
 | Constants | `api`, `contract`, `digest`, `manifest`, `plan`, `connection`, `metadata`, `cases` |
-| Module calls | `api = hoisted`, `mock`, `contract = loadContract`, `beforeEach`, `digest = repeat`, `describe`, `describe`, `describe` |
+| Module calls | `api = hoisted`, `mock`, `contract = loadContract`, `beforeEach`, `digest = repeat`, `describe`, `it`, `describe`, `describe` |
 
 ## Local dependency map
 

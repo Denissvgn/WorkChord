@@ -33,22 +33,11 @@ sequenceDiagram
 
 ### Analysis coverage
 
-**Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
+**Effect analysis evaluated.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 2; effect analysis evaluated: 1, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
+Source steps: 2; effect analysis evaluated: 2, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 1 source steps with known totals: observed: 5, emitted: 5, omitted: 0. Unavailable totals are excluded.
-
-- Callable record unavailable for one or more source steps; those steps have no represented callable body.
-- Effect collector totals unavailable; observed counts cover captured records only.
-
-| Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
-|---|---|---|---|---:|---:|---:|
-| `preview_iteration_date_move` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
-| `IterationDateMoveService(…).preview` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `IterationDateMoveService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+Collector observations for 2 source steps with known totals: observed: 7, emitted: 7, omitted: 0. Unavailable totals are excluded.
 
 ```mermaid
 flowchart LR
@@ -71,7 +60,7 @@ flowchart LR
 |---|---|---|---|---|
 | `preview_iteration_date_move` | `iteration_id: int`, `data: IterationDateMoveRequest`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]` | `status` | - | `...` |
 | `IterationDateMoveService(…).preview` | - | - | - | - |
-| `IterationDateMoveService` | - | - | - | - |
+| `IterationDateMoveService` | `db` | - | `self.db` | - |
 | `HTTPException` | - | - | - | - |
 | `str` | - | - | - | - |
 
@@ -79,10 +68,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| preview_iteration_date_move | IterationDateMoveService(…).preview | 172 | `IterationDateMoveService(db).preview(iteration_id, data)` |
-| preview_iteration_date_move | IterationDateMoveService | 172 | `IterationDateMoveService(db)` |
-| preview_iteration_date_move | HTTPException | 174 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
-| preview_iteration_date_move | str | 174 | `str(e)` |
+| preview_iteration_date_move | IterationDateMoveService(…).preview | 174 | `IterationDateMoveService(db).preview(iteration_id, data)` |
+| preview_iteration_date_move | IterationDateMoveService | 174 | `IterationDateMoveService(db)` |
+| preview_iteration_date_move | HTTPException | 176 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
+| preview_iteration_date_move | str | 176 | `str(e)` |
 
 ### Boundary effects
 
@@ -92,8 +81,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `preview_iteration_date_move` | `IterationDateMoveService(db).preview` | 172 |
-| external_call | `preview_iteration_date_move` | `HTTPException` | 174 |
+| unresolved_call | `preview_iteration_date_move` | `IterationDateMoveService(db).preview` | 174 |
+| external_call | `preview_iteration_date_move` | `HTTPException` | 176 |
 
 ## Behavior
 

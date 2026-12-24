@@ -2,11 +2,12 @@
 
 **Entry point:** `__main__` (`process`)
 **Source:** [runtime_peer](../modules/runtime_peer.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 36 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 43 more
 
 **Complete modules touched:**
 
 - [accepted_prerequisites](../modules/accepted_prerequisites.md)
+- [agent_model_catalog_service](../modules/agent_model_catalog_service.md)
 - [agent_routing_policy](../modules/agent_routing_policy.md)
 - [agent_routing_rollout](../modules/agent_routing_rollout.md)
 - [agent_service](../modules/agent_service.md)
@@ -24,6 +25,9 @@
 - [github_links](../modules/github_links.md)
 - [github_reconciliation_service](../modules/github_reconciliation_service.md)
 - [identity_service](../modules/identity_service.md)
+- [manual_provenance_service](../modules/manual_provenance_service.md)
+- [merge_approval](../modules/merge_approval.md)
+- [merge_approval_service](../modules/merge_approval_service.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [mutation_versions](../modules/mutation_versions.md)
 - [not_found](../modules/not_found.md)
@@ -33,14 +37,17 @@
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [retained_planning_output](../modules/retained_planning_output.md)
 - [review_provenance](../modules/review_provenance.md)
+- [review_workload](../modules/review_workload.md)
 - [runtime_peer](../modules/runtime_peer.md)
 - [schemas_agent](../modules/schemas_agent.md)
 - [services_operating_teams](../modules/services_operating_teams.md)
+- [services_review_evidence](../modules/services_review_evidence.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
 - [supplier_limit_service](../modules/supplier_limit_service.md)
 - [task_approval_service](../modules/task_approval_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
+- [task_replacement_service](../modules/task_replacement_service.md)
 - [task_service](../modules/task_service.md)
 - [task_timeline_service](../modules/task_timeline_service.md)
 - [team_eligibility](../modules/team_eligibility.md)
@@ -61,29 +68,29 @@ sequenceDiagram
     participant p3 as AgentService.authenticate
     participant p4 as AgentWorkService.get_work
     participant p5 as AgentWorkService.get_task_context
-    participant p6 as AgentWorkService._require_any_scope
-    participant p7 as authenticate_pm_harness
-    participant p8 as process_reactivation_checks
-    participant p9 as DeliveryDependencyService.reconcile
-    participant p10 as check_pending_prerequisites
-    participant p11 as AgentService._runtime_instance_refused
-    participant p12 as DiscussionService.enqueue
-    participant p13 as commit_or_flush
-    participant p14 as AgentWorkService._current_recovery_codes
-    participant p15 as AgentWorkService._work_item
-    participant p16 as AgentWorkService._definition_blockers
-    participant p17 as AgentWorkService._paginate_work_collections
-    participant p18 as AgentWorkService._read_actor_queue_revision
-    participant p19 as AgentWorkService.actor_response
-    participant p20 as AgentWorkService._execution_assignment_view
-    participant p21 as AgentService.get_task_timeline
-    participant p22 as merge_hold
-    participant p23 as _digest
-    participant p24 as AgentWorkService._validate_assignment_actor
-    participant p25 as current_submission
-    participant p26 as actor_has_scope
-    participant p27 as GitHubReconciliationService._pull_links
-    participant p28 as AgentWorkService.assignment_response
+    participant p6 as AgentWorkService.get_reviews
+    participant p7 as AgentWorkService.get_merge_approval
+    participant p8 as AgentWorkService._require_any_scope
+    participant p9 as authenticate_pm_harness
+    participant p10 as receipt
+    participant p11 as process_reactivation_checks
+    participant p12 as DeliveryDependencyService.reconcile
+    participant p13 as check_pending_prerequisites
+    participant p14 as closure_assignments
+    participant p15 as AgentService._runtime_instance_refused
+    participant p16 as DiscussionService.enqueue
+    participant p17 as commit_or_flush
+    participant p18 as AgentWorkService._current_recovery_codes
+    participant p19 as AgentWorkService._work_item
+    participant p20 as AgentWorkService._paginate_single_collection
+    participant p21 as AgentWorkService._paginate_work_collections
+    participant p22 as AgentWorkService._read_actor_queue_revision
+    participant p23 as AgentWorkService.actor_response
+    participant p24 as AgentWorkService._healthy_execution
+    participant p25 as AgentWorkService._live_claim
+    participant p26 as AgentWorkService._execution_assignment_view
+    participant p27 as AgentWorkService._definition_blockers
+    participant p28 as AgentService.get_task_timeline
     participant p29 as print
     participant p30 as <dynamic>
     p0->>p1: execute
@@ -91,50 +98,50 @@ sequenceDiagram
     p1->>p3: AgentService.authenticate
     p1->>p4: AgentWorkService.get_work
     p1->>p5: AgentWorkService.get_task_context
-    p4->>p6: AgentWorkService._require_any_scope
-    p3->>p7: authenticate_pm_harness
-    p2->>p8: process_reactivation_checks
-    p2->>p9: DeliveryDependencyService.reconcile
-    p2->>p10: check_pending_prerequisites
-    p3->>p11: AgentService._runtime_instance_refused
-    p2->>p12: DiscussionService.enqueue
-    p3->>p13: commit_or_flush
-    p4->>p14: AgentWorkService._current_recovery_codes
-    p4->>p15: AgentWorkService._work_item
-    p5->>p16: AgentWorkService._definition_blockers
-    p4->>p17: AgentWorkService._paginate_work_collections
-    p4->>p18: AgentWorkService._read_actor_queue_revision
-    p4->>p19: AgentWorkService.actor_response
-    p5->>p20: AgentWorkService._execution_assignment_view
-    p5->>p21: AgentService.get_task_timeline
-    p5->>p22: merge_hold
-    p7->>p23: _digest
-    p14->>p24: AgentWorkService._validate_assignment_actor
-    p22->>p25: current_submission
-    p6->>p26: actor_has_scope
-    p22->>p27: GitHubReconciliationService._pull_links
-    p15->>p28: AgentWorkService.assignment_response
+    p1->>p6: AgentWorkService.get_reviews
+    p1->>p7: AgentWorkService.get_merge_approval
+    p4->>p8: AgentWorkService._require_any_scope
+    p3->>p9: authenticate_pm_harness
+    p7->>p10: receipt
+    p2->>p11: process_reactivation_checks
+    p2->>p12: DeliveryDependencyService.reconcile
+    p2->>p13: check_pending_prerequisites
+    p6->>p14: closure_assignments
+    p3->>p15: AgentService._runtime_instance_refused
+    p2->>p16: DiscussionService.enqueue
+    p3->>p17: commit_or_flush
+    p4->>p18: AgentWorkService._current_recovery_codes
+    p4->>p19: AgentWorkService._work_item
+    p6->>p20: AgentWorkService._paginate_single_collection
+    p4->>p21: AgentWorkService._paginate_work_collections
+    p4->>p22: AgentWorkService._read_actor_queue_revision
+    p4->>p23: AgentWorkService.actor_response
+    p5->>p24: AgentWorkService._healthy_execution
+    p5->>p25: AgentWorkService._live_claim
+    p5->>p26: AgentWorkService._execution_assignment_view
+    p5->>p27: AgentWorkService._definition_blockers
+    p5->>p28: AgentService.get_task_timeline
     p0-->>p29: print(json.dumps(...))
     p1-->>p30: <dynamic>
 ```
 
-> Call sequence diagram shows 30 of 1186 interactions; 1156 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1463 interactions; 1433 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 293 (292 omitted); unresolved 1 of 564 (563 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 343 (342 omitted); unresolved 1 of 684 (683 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
 | `backend/tests/support/runtime_peer.py:__main__` | 1 | - | external | 3 |
-| `backend/tests/support/runtime_peer.py:execute` | 5 | - | external | 9 |
+| `backend/tests/support/runtime_peer.py:execute` | 5 | - | external | 10 |
 | `backend/app/commands.py:command_transaction` | 9 | [backend/app/commands.py](../modules/commands.md) | internal | 2 |
 | `backend/app/commands.py:current_command` | 10 | - | external | 2 |
 | `backend/app/commands.py:current_command` | 10 | - | unresolved | 1 |
 | `backend/app/commands.py:command_transaction` | 9 | - | external | 4 |
 | `backend/app/commands.py:command_transaction` | 9 | - | unresolved | 17 |
 | `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 19 | [backend/app/services/task_reactivation_service.py](../modules/task_reactivation_service.md) | internal | 2 |
-> Omission summary shows 8 of 301 groups; 293 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 385 groups; 377 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -147,9 +154,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 330; effect analysis evaluated: 247, partial: 8, unavailable: 75. Counts include steps omitted from the displayed trace.
+Source steps: 437; effect analysis evaluated: 369, partial: 9, unavailable: 59. Counts include steps omitted from the displayed trace.
 
-Collector observations for 255 source steps with known totals: observed: 1603, emitted: 1512, omitted: 91. Unavailable totals are excluded.
+Collector observations for 378 source steps with known totals: observed: 2237, emitted: 2137, omitted: 100. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -241,41 +248,41 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| __main__ | print | 63 | `print(json.dumps(...))` |
-| __main__ | json.dumps (backend/tests/support/runtime_peer.py:__main__) | 63 | `json.dumps(asyncio.run(...))` |
-| __main__ | asyncio.run | 63 | `asyncio.run(execute(...))` |
-| __main__ | execute | 63 | `execute(json.load(...))` |
+| __main__ | print | 67 | `print(json.dumps(...))` |
+| __main__ | json.dumps (backend/tests/support/runtime_peer.py:__main__) | 67 | `json.dumps(asyncio.run(...))` |
+| __main__ | asyncio.run | 67 | `asyncio.run(execute(...))` |
+| __main__ | execute | 67 | `execute(json.load(...))` |
 | execute | create_async_engine | 22 | `create_async_engine(packet[...])` |
 | execute | <dynamic> | 28 | `<dynamic>(data not statically known)` |
 | execute | async_sessionmaker | 28 | `async_sessionmaker(engine, expire_on_commit=False)` |
 | execute | command_transaction | 29 | `command_transaction(db)` |
-| command_transaction | current_command | 117 | `current_command(db)` |
-| current_command | getattr (backend/app/commands.py:current_command) | 103 | `getattr(db, 'info', None)` |
-| current_command | isinstance (backend/app/commands.py:current_command) | 104 | `isinstance(info, dict)` |
+| command_transaction | current_command | 118 | `current_command(db)` |
+| current_command | getattr (backend/app/commands.py:current_command) | 104 | `getattr(db, 'info', None)` |
+| current_command | isinstance (backend/app/commands.py:current_command) | 105 | `isinstance(info, dict)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.info.pop` | `command_transaction` | 145 |
-| mutation | `db.info.pop` | `command_transaction` | 164 |
+| mutation | `db.info.pop` | `command_transaction` | 146 |
 | mutation | `db.info.pop` | `command_transaction` | 165 |
 | mutation | `db.info.pop` | `command_transaction` | 166 |
 | mutation | `db.info.pop` | `command_transaction` | 167 |
-| mutation | `db.info.pop` | `command_transaction` | 169 |
+| mutation | `db.info.pop` | `command_transaction` | 168 |
+| mutation | `db.info.pop` | `command_transaction` | 170 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `__main__` | `print` | 63 |
-| external_call | `__main__` | `json.dumps` | 63 |
-| external_call | `__main__` | `asyncio.run` | 63 |
+| external_call | `__main__` | `print` | 67 |
+| external_call | `__main__` | `json.dumps` | 67 |
+| external_call | `__main__` | `asyncio.run` | 67 |
 | external_call | `execute` | `create_async_engine` | 22 |
 | unresolved_call | `execute` | `<dynamic>` | 28 |
 | external_call | `execute` | `async_sessionmaker` | 28 |
-| external_call | `current_command` | `getattr` | 103 |
-| external_call | `current_command` | `isinstance` | 104 |
+| external_call | `current_command` | `getattr` | 104 |
+| external_call | `current_command` | `isinstance` | 105 |
 | step_limit | `__main__` | `first 12 steps` | 0 |
 | truncated_flow | `__main__` | `depth limit` | 0 |
 

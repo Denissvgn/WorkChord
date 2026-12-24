@@ -13,7 +13,7 @@ Iteration schemas.
 | `app.schemas.planning_inputs` | `PlanningInputRevisions`, `WorkingZone` |
 | `app.schemas.supplier_quota` | `QuotaUtilization`, `SupplierQuotaIssue` |
 | `app.schemas.work_metrics` | `WorkMetricSummary` |
-| `datetime` | `date` |
+| `datetime` | `date`, `datetime` |
 | `pydantic` | `BaseModel`, `Field`, `model_validator` |
 | `typing` | `Literal`, `Optional` |
 
@@ -35,7 +35,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (18) |
+| Inbound | `backend` (21) |
 | Outbound | `backend` (3) |
 
 ### External packages
@@ -44,7 +44,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -66,11 +66,13 @@ flowchart LR
 | [UndispatchableAgentRow](../entities/schemas_iteration_UndispatchableAgentRow.md) | 185 | `BaseModel` | An agent capacity row carrying open work whose profile has no agent the team's PM can dispatch. |
 | [ReleasedHoursRow](../entities/schemas_iteration_ReleasedHoursRow.md) | 204 | `BaseModel` | The hours one capacity row released when its iteration closed. |
 | [IterationClosure](../entities/schemas_iteration_IterationClosure.md) | 213 | `BaseModel` | — |
-| [IterationPlanningReadinessSummary](../entities/schemas_iteration_IterationPlanningReadinessSummary.md) | 225 | `BaseModel` | Compact planning inputs used by persistent navigation. |
-| [IterationPage](../entities/IterationPage.md) | 267 | `BaseModel` | — |
-| [IterationDateMoveRequest](../entities/IterationDateMoveRequest.md) | 275 | `PlanningInputRevisions` | A proposed iteration start, end and calendar to check against shared capacity. |
-| [IterationPeriod](../entities/IterationPeriod.md) | 300 | `BaseModel` | An iteration's dates and annual calendars. |
-| [DateMoveBooking](../entities/DateMoveBooking.md) | 311 | `BaseModel` | Hours one other iteration books from the same person on one date. |
-| [DateMoveShortfall](../entities/DateMoveShortfall.md) | 319 | `BaseModel` | One person and date where the proposed period requests more than the person has. |
-| [DateMoveProfile](../entities/DateMoveProfile.md) | 336 | `BaseModel` | How the proposed period fits one person of the iteration team. |
-| [IterationDateMovePreview](../entities/IterationDateMovePreview.md) | 348 | `BaseModel` | Shared capacity for a proposed iteration period. Nothing is saved. |
+| [QuotaReview](../entities/schemas_iteration_QuotaReview.md) | 225 | `BaseModel` | A weekly drift decision only applies to this exact plan and observation. |
+| [QuotaReviewDecision](../entities/QuotaReviewDecision.md) | 235 | `BaseModel` | — |
+| [IterationPlanningReadinessSummary](../entities/schemas_iteration_IterationPlanningReadinessSummary.md) | 243 | `BaseModel` | Compact planning inputs used by persistent navigation. |
+| [IterationPage](../entities/IterationPage.md) | 286 | `BaseModel` | — |
+| [IterationDateMoveRequest](../entities/IterationDateMoveRequest.md) | 294 | `PlanningInputRevisions` | A proposed iteration start, end and calendar to check against shared capacity. |
+| [IterationPeriod](../entities/IterationPeriod.md) | 319 | `BaseModel` | An iteration's dates and annual calendars. |
+| [DateMoveBooking](../entities/DateMoveBooking.md) | 330 | `BaseModel` | Hours one other iteration books from the same person on one date. |
+| [DateMoveShortfall](../entities/DateMoveShortfall.md) | 338 | `BaseModel` | One person and date where the proposed period requests more than the person has. |
+| [DateMoveProfile](../entities/DateMoveProfile.md) | 355 | `BaseModel` | How the proposed period fits one person of the iteration team. |
+| [IterationDateMovePreview](../entities/IterationDateMovePreview.md) | 367 | `BaseModel` | Shared capacity for a proposed iteration period. Nothing is saved. |

@@ -1,6 +1,6 @@
 # SupplierRunMeasurement
 
-**Location:** `backend/app/schemas/supplier_quota.py:384`
+**Location:** `backend/app/schemas/supplier_quota.py:419`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)

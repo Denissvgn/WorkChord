@@ -65,29 +65,11 @@ sequenceDiagram
 
 ### Analysis coverage
 
-**Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
+**Effect analysis evaluated.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 6; effect analysis evaluated: 5, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
+Source steps: 6; effect analysis evaluated: 6, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 5 source steps with known totals: observed: 19, emitted: 19, omitted: 0. Unavailable totals are excluded.
-
-- Callable record unavailable for one or more source steps; those steps have no represented callable body.
-- Effect collector totals unavailable; observed counts cover captured records only.
-
-| Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
-|---|---|---|---|---:|---:|---:|
-| `get_current_plan_share` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
-| `PlanShareService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `PlanShareService.get_owned_current` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `self.db.execute` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `self._query().where(…).order_by(…).limit` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `self._query().where(…).order_by` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `self._query().where` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `PlanShareService._query` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
-| `select` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `PlanShareService._owner_filter` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
-| `self.db.info.get` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `or_ (backend/app/services/plan…ShareService._owner_filter)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+Collector observations for 6 source steps with known totals: observed: 21, emitted: 21, omitted: 0. Unavailable totals are excluded.
 
 ```mermaid
 flowchart LR
@@ -126,7 +108,7 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `get_current_plan_share` | `iteration_id: int`, `response: Response`, `current_session: Annotated[UserSession, Depends(session_service.get_current_session)]`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]` | - | `response.headers[...]` | `...` |
-| `PlanShareService` | - | - | - | - |
+| `PlanShareService` | `db: AsyncSession` | - | `self.db` | - |
 | `PlanShareService.get_owned_current` | `iteration_id: int`, `session_id: int` | - | - | `result.scalar_one_or_none(...)` |
 | `self.db.execute` | - | - | - | - |
 | `self._query().where(…).order_by(…).limit` | - | - | - | - |

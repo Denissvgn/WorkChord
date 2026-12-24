@@ -1,6 +1,6 @@
 # PlanningConflict
 
-**Location:** `backend/app/commands.py:61`
+**Location:** `backend/app/commands.py:62`
 **Kind:** Class
 **Bases:** `RuntimeError`
 **Module:** [commands](../modules/commands.md)
@@ -132,4 +132,4 @@ flowchart LR
 | `refuse_person_profile_link` | call | [agent_service](../modules/agent_service.md) | 1 |
 | `refuse_pm_work_execute` | call | [agent_service](../modules/agent_service.md) | 1 |
 
-> References: showing 12 of 141 logical references; 129 omitted by the 12-row generated summary limit.
+> References: showing 12 of 143 logical references; 131 omitted by the 12-row generated summary limit.

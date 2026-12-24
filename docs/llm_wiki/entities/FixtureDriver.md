@@ -1,6 +1,6 @@
 # FixtureDriver
 
-**Location:** `backend/tests/test_iteration_supervisor.py:102`
+**Location:** `backend/tests/test_iteration_supervisor.py:103`
 **Kind:** Class
 **Bases:** —
 **Module:** [test_iteration_supervisor](../modules/test_iteration_supervisor.md)
@@ -21,6 +21,7 @@ _Auto-generated from `FixtureDriver` in `backend/tests/test_iteration_supervisor
 | `coordinator_key` | `str` | *required* | — |
 | `requests` | `Counter` | *required* | — |
 | `writes` | `list` | *required* | — |
+| `start_process` | `type[PreloadedCli] \| type[InterpreterCli]` | `PreloadedCli` | — |
 
 ## Methods
 
@@ -44,7 +45,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [test_iteration_supervisor](../modules/test_iteration_supervisor.md) | 1 | `client`, `coordinator_key`, `provider`, `requests`, `worker_key`, `writes` |
+| [test_iteration_supervisor](../modules/test_iteration_supervisor.md) | 1 | `client`, `coordinator_key`, `provider`, `requests`, `start_process`, `worker_key`, `writes` |
 
 ### References
 

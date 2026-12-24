@@ -62,7 +62,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (171) |
+| Inbound | `backend` (178) |
 | Inbound | `scripts` (1) |
 | Outbound | `backend` (9) |
 
@@ -72,7 +72,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 179 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 186 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -91,7 +91,8 @@ flowchart LR
 | `require_owner_override` | `(db)` | — | Only a signed-in workspace owner or operator may set aside publisher independence. |
 | `internal_authority` | `(db)` | `@contextmanager` | Allow identity resolution or verified automation inside a trusted server boundary. |
 | `_model_card_audit` | `(obj)` | — | — |
-| `_scope_conditions` | `(authority)` | — | — |
+| `_pm_team_read_scope` | `(authority, tables)` | — | Peers on the caller's live team with a role in a project the PM manages. |
+| `_scope_conditions` | `(authority, *, reading = False)` | — | — |
 | `scope_orm_operation` | `(state)` | `@event.listens_for(Session, 'do_orm_execute')` | — |
 | `_guard_bulk_project_review_policy` | `(state)` | — | Protect policy columns in explicit SQLAlchemy writes as well as ORM flushes. |
 | `_check_bulk_write` | `(state, authority)` | — | — |

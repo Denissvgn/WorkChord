@@ -17,7 +17,7 @@ Preserves authenticated saved-view ownership and legacy predicate adaptation. It
 | `./useSavedViewManager` | `SavedViewManager` | Declaration | erased |
 | `clsx` | `clsx` | — | compiler-dependent |
 | `lucide-react` | `Check`, `ChevronDown`, `Copy`, `RotateCcw`, `Save`, `Trash2` | — | compiler-dependent |
-| `react` | `KeyboardEvent`, `ReactNode` | Declaration | erased |
+| `react` | `KeyboardEvent`, `ReactNode`, `RefObject` | Declaration | erased |
 | `react` | `useEffect`, `useId`, `useRef`, `useState` | — | compiler-dependent |
 
 ## Module Signals
@@ -93,4 +93,4 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `SavedViewPicker` | <pre><code>&#40;&#123; manager&#44; label&#44; readOnlyReason &#125;&#58; &#123;&#10;    manager&#58; SavedViewManager&#59;&#10;    label&#58; string&#59;&#10;    &#47;&#42;&#42; Why this session may save&#44; copy or delete no view &#40;a read&#45;only session&#41;&#59; choosing a view stays open&#46; &#42;&#47;&#10;    readOnlyReason&#63;&#58; string &#124; null&#59;&#10;&#125;&#41;</code></pre> | — | The page title of Tasks: the name of the view shown, opening a menu with every saved view and |
+| `SavedViewPicker` | <pre><code>&#40;&#123; manager&#44; label&#44; readOnlyReason&#44; triggerRef &#125;&#58; &#123;&#10;    manager&#58; SavedViewManager&#59;&#10;    label&#58; string&#59;&#10;    &#47;&#42;&#42; Why this session may save&#44; copy or delete no view &#40;a read&#45;only session&#41;&#59; choosing a view stays open&#46; &#42;&#47;&#10;    readOnlyReason&#63;&#58; string &#124; null&#59;&#10;    triggerRef&#58; RefObject&#60;HTMLButtonElement &#124; null&#62;&#59;&#10;&#125;&#41;</code></pre> | — | The page title of Tasks: the name of the view shown, opening a menu with every saved view and |

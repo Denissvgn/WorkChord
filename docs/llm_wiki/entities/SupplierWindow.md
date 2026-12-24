@@ -29,13 +29,13 @@ _Auto-generated from `SupplierWindow` in `frontend/src/types/supplierQuota.ts`._
 ```mermaid
 flowchart LR
     n0["SupplierWindow (frontend/src/types/supplierQuota.ts)"]
-    n1["frontend/src/components/team/QuotaAccountPanel.tsx"]
-    n2["monthWindow (frontend/src/components/team/quotaAdminModel.ts)"]
+    n1["monthWindow (frontend/src/components/team/quotaAdminModel.ts)"]
+    n2["QuotaWindowRow (frontend/src/components/team/QuotaWindowRow.tsx)"]
     n1 --> n0
     n2 --> n0
     click n0 "../modules/supplierQuota.md"
-    click n1 "../modules/QuotaAccountPanel.md"
-    click n2 "../modules/quotaAdminModel.md"
+    click n1 "../modules/quotaAdminModel.md"
+    click n2 "../modules/QuotaWindowRow.md"
 ```
 
 ### Summary
@@ -48,5 +48,5 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `QuotaAccountPanel` | import | [QuotaAccountPanel](../modules/QuotaAccountPanel.md) | — |
 | `monthWindow` | type_reference | [quotaAdminModel](../modules/quotaAdminModel.md) | — |
+| `QuotaWindowRow` | type_reference | [QuotaWindowRow](../modules/QuotaWindowRow.md) | — |

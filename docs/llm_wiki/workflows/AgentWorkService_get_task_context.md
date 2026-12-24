@@ -18,13 +18,14 @@
 8. `agent_service.actor_has_scope`
 9. `agent_service.AgentPermissionError`
 10. `time.utc_now`
-11. `schemas_agent.AgentDependencyContext`
-12. `agent_service.AgentService.get_task_timeline`
-13. `agent_service.AgentService`
-14. `delivery_dependency_service.DeliveryDependencyService.holds`
-15. `delivery_dependency_service.DeliveryDependencyService`
-16. `delivery_merge_gate.merge_hold`
-17. `schemas_agent.AgentTaskContextResponse`
+11. `time.utc_now`
+12. `schemas_agent.AgentDependencyContext`
+13. `agent_service.AgentService.get_task_timeline`
+14. `agent_service.AgentService`
+15. `delivery_dependency_service.DeliveryDependencyService.holds`
+16. `delivery_dependency_service.DeliveryDependencyService`
+17. `delivery_merge_gate.merge_hold`
+18. `schemas_agent.AgentTaskContextResponse`
 
 ## Touches
 

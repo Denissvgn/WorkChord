@@ -69,11 +69,11 @@ flowchart LR
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
 | [AgentDispatchFacts](../entities/AgentDispatchFacts.md) | Interface | 9 | — | — |
-| [AgentDispatchState](../entities/AgentDispatchState.md) | Type alias | 7 | `'noAgentConnected' \| 'notSentYet' \| 'queued' \| 'working' \| 'waitingForReview' \| 'unknown'` | Where an agent's work on a task stands, as one line under the agent's name. `unknown` is the |
+| [AgentDispatchState](../entities/AgentDispatchState.md) | Type alias | 7 | `'noAgentConnected' \| 'notSentYet' \| 'queued' \| 'working' \| 'waitingForReview' \| 'retained' \| 'estimateCurrent' \| 'estimateStale' \| 'estimateMissing' \| 'unknown'` | Where an agent's work on a task stands, as one line under the agent's name. `unknown` is the |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `agentDispatchState` | `({ status, liveAssignment, runBegun, agentConnected }: AgentDispatchFacts) -> AgentDispatchState \| null` | — | The dispatch state of a task given to an agent, from fields the task and team APIs return. |
-| `taskAgentDispatchState` | `(task: Pick<Task, 'status' \| 'agent_working' \| 'claimed_by'>, agentConnected: boolean \| undefined) -> AgentDispatchState \| null` | — | The dispatch facts a loaded task carries; whether the agent is connected comes from the team read. |
+| `agentDispatchState` | `({ status, liveAssignment, runBegun, agentConnected, retained, estimateState }: AgentDispatchFacts) -> AgentDispatchState \| null` | — | The dispatch state of a task given to an agent, from fields the task and team APIs return. |
+| `taskAgentDispatchState` | `(task: Pick<Task, 'status' \| 'agent_working' \| 'claimed_by' \| 'retained_work'>, agentConnected: boolean \| undefined) -> AgentDispatchState \| null` | — | The dispatch facts a loaded task carries; whether the agent is connected comes from the team read. |

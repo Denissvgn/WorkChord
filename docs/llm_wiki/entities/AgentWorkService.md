@@ -1,6 +1,6 @@
 # AgentWorkService
 
-**Location:** `backend/app/services/agent_work_service.py:252`
+**Location:** `backend/app/services/agent_work_service.py:248`
 **Kind:** Class
 **Bases:** —
 **Module:** [agent_work_service](../modules/agent_work_service.md)
@@ -97,9 +97,11 @@ Coordinate PM dispatch and low-freedom worker lifecycle commands.
 | `list_recovery_tasks` | *(async)* `(actor: AgentActor, *, limit: int = 50, cursor: Optional[str] = None) -> AgentRecoveryListResponse` | — | Return typed active/resolved recovery diagnoses and ownership tuples. |
 | `_rework_recovery` | *(async)* `(task, queued, verdict, now, read)` | — | Diagnose both blocked handbacks and rejected work whose queue entry was released. |
 | `_live_claim` | `(task: Task, locked_actors: dict[int, AgentActor], now: datetime) -> bool` | — | Whether the task's claim is unexpired and held by an actor that may still execute. |
-| `_healthy_execution` | *(async)* `(task: Task, accepted_assignments: list[AgentTaskAssignment], running_runs: list[AgentRun], live_claim: bool) -> bool` | — | Whether one accepted assignment, one run and a live claim form current, uninterrupted ownership. |
+| `_interrupted` | `(runs: list[AgentRun]) -> bool` | `@staticmethod` | — |
+| `_healthy_execution` | *(async)* `(task: Task, accepted_assignments: list[AgentTaskAssignment], running_runs: list[AgentRun], live_claim: bool, *, lock: bool = True) -> bool` | — | Whether one accepted assignment, one run and a live claim form current, uninterrupted ownership. |
 | `_end_recovered_run` | *(async)* `(task: Task, run: AgentRun, now: datetime, error: str) -> None` | — | End a stale run with its server-recorded profile, as recovery does. |
 | `requeue_recovery` | *(async)* `(principal: AgentActor, task_id: int, data: AgentRecoveryRequeue, *, idempotency_key: str, rationale: str, correlation_id: str) -> AgentRecoveryRequeueResponse` | `@atomic_command` | Cancel stale ownership and create one ordered recovery assignment. |
+| `estimate_retained_work` | *(async)* `(principal: AgentActor, task_id: int, data: AgentRetainedEstimate, *, idempotency_key: str, rationale: str, correlation_id: str) -> AgentRetainedEstimateReceipt` | `@atomic_command` | Review one retained candidate without starting work or changing its baseline. |
 | `release_recovery` | *(async)* `(principal: AgentActor, task_id: int, data: AgentRecoveryRelease, *, idempotency_key: str, rationale: str, correlation_id: str) -> AgentRecoveryReleaseResponse` | `@atomic_command` | End stale execution ownership and leave the task active and unowned. |
 | `_held_task_ids` | *(async)* `(actor_id: int) -> set[int]` | — | Tasks on which an actor holds a live assignment, a running run or a claim. |
 | `held_work` | *(async)* `(actor_id: int) -> dict[str, list[int]]` | — | List the live assignments, running runs and claims an actor still holds. |
@@ -110,7 +112,7 @@ Coordinate PM dispatch and low-freedom worker lifecycle commands.
 | `update_actor` | *(async)* `(principal: AgentActor, actor_id: int, data: AgentActorUpdate, *, drain_held_work: bool = False, preserve_other_work: bool = False, reason: str = 'The actor was disabled', expected_queue_revision: int \| None = None) -> AgentActorResponse` | `@atomic_command` | Apply an administrative actor update in one transaction, never leaving a disabled actor holding work. |
 | `create_project_update` | *(async)* `(actor: AgentActor, project_id: int, data: AgentProjectUpdateCreate, *, idempotency_key: str, rationale: str, correlation_id: str) -> AgentProjectUpdateResponse` | `@atomic_command` | Append one evidence-backed project update with agent attribution. |
 | `report_discovery` | *(async)* `(actor: AgentActor, data: AgentDiscoveryTriageCreate, *, idempotency_key: str) -> AgentDiscoveryTriageResponse` | `@atomic_command` | Create one claim-bound discovery Triage item without expanding scope. |
-| `_definition_blockers` | `(task: Task) -> list[str]` | — | — |
+| `_definition_blockers` | `(task: Task, *, started: bool = False) -> list[str]` | — | — |
 | `_working_today` | *(async)* `(task: Task, now: datetime) -> date` | — | Today in the task's project time zone, as the schedule counts days. |
 | `_follow_actual_dates` | *(async)* `(task: Task, *, started: bool) -> None` | — | Recalculate planned work around a task that just started or was submitted. |
 | `_started_blockers` | *(async)* `(task: Task, assignment: AgentTaskAssignment) -> list[str]` | — | Blockers that remain for an accepted assignment whose run already began. |
@@ -151,12 +153,12 @@ flowchart LR
     n4["create_agent_project_update (backend/app/mcp_agent_tools.py)"]
     n5["declare_review_harness_session (backend/app/mcp_agent_tools.py)"]
     n6["drain_agent_actor (backend/app/mcp_agent_tools.py)"]
-    n7["fail_my_work (backend/app/mcp_agent_tools.py)"]
-    n8["get_agent_capabilities (backend/app/mcp_agent_tools.py)"]
-    n9["get_complete_task_context (backend/app/mcp_agent_tools.py)"]
-    n10["get_merge_approval (backend/app/mcp_agent_tools.py)"]
-    n11["get_my_reviews (backend/app/mcp_agent_tools.py)"]
-    n12["get_my_work (backend/app/mcp_agent_tools.py)"]
+    n7["estimate_agent_retained_work (backend/app/mcp_agent_tools.py)"]
+    n8["fail_my_work (backend/app/mcp_agent_tools.py)"]
+    n9["get_agent_capabilities (backend/app/mcp_agent_tools.py)"]
+    n10["get_complete_task_context (backend/app/mcp_agent_tools.py)"]
+    n11["get_merge_approval (backend/app/mcp_agent_tools.py)"]
+    n12["get_my_reviews (backend/app/mcp_agent_tools.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -188,7 +190,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_work_service](../modules/agent_work_service.md) | 121 | — |
+| [agent_work_service](../modules/agent_work_service.md) | 123 | — |
 
 ### References
 
@@ -200,11 +202,11 @@ flowchart LR
 | `create_agent_project_update` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `declare_review_harness_session` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `drain_agent_actor` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
+| `estimate_agent_retained_work` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `fail_my_work` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_agent_capabilities` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_complete_task_context` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_merge_approval` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_my_reviews` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
-| `get_my_work` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 
-> References: showing 12 of 111 logical references; 99 omitted by the 12-row generated summary limit.
+> References: showing 12 of 117 logical references; 105 omitted by the 12-row generated summary limit.

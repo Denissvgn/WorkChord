@@ -74,7 +74,7 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [Attempt](../entities/Attempt.md) | 69 | — | — |
+| [Attempt](../entities/run_Attempt.md) | 69 | — | — |
 | [Recorder](../entities/Recorder.md) | 84 | — | — |
 | [OperationBuilder](../entities/OperationBuilder.md) | 225 | — | Build bounded, deterministic request payloads without response lookups. |
 | [VirtualClient](../entities/VirtualClient.md) | 568 | — | — |
