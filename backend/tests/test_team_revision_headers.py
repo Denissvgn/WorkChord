@@ -530,7 +530,10 @@ async def test_the_header_limits(world):
     assert len(longest) == 16_384
     for accepted in ('{"4": 2, "9": 1}', most_entries, longest):
         refused(await world.call(request, header=accepted), 409, "planning_scope_changed")
-    for too_large in ({**most_entries, "501": 1}, longest + " x"):
+    # One character or one entry more is refused, although the map is as well formed as before.
+    one_more_character = longest.replace("1}", " 1}")
+    assert len(one_more_character) == 16_385 and json.loads(one_more_character) == {"1": 1}
+    for too_large in ({**most_entries, "501": 1}, one_more_character):
         refused(await world.call(request, header=too_large), 422, "invalid_revision_context")
 
 
