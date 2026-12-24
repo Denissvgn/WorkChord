@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from app import mcp_agent_tools, mcp_server
 from app.authority import Authority
 from app.commands import command_transaction
+from app.config import get_settings
 from app.database import get_db
 from app.main import app as main_app
 from app.models.agent import (
@@ -26,7 +27,7 @@ from app.models.agent import (
     AgentTaskAssignment,
     TaskEvent,
 )
-from app.models.identity import CommandAudit, Principal
+from app.models.identity import CommandAudit, Principal, WorkspaceAuthorityState
 from app.models.model_card import ModelCard, ModelCardCatalogLink
 from app.models.routing_qualification import RoutingQualificationKey, RoutingQualificationKeyRevision
 from app.schemas.agent_planning import AgentPlanningCommandContext
@@ -427,6 +428,73 @@ async def test_every_http_command_writes_one_exact_trail_and_replays_without_wri
         assert await _state(db_session_factory) == stored
     finally:
         await engine.dispose()
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_a_repeated_operator_command_is_refused_without_writing(
+    db_session_factory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The operator has no stored actor and so no receipt: its keys and revisions refuse a repeat."""
+
+    async with db_session_factory() as db:
+        operator = Principal(kind="system", display_name="Operator API")
+        db.add(operator)
+        await db.flush()
+        db.add(WorkspaceAuthorityState(id=1, operator_principal_id=operator.id))
+        await db.commit()
+    monkeypatch.setenv("WORKCHORD_ADMIN_API_KEY", "audit-operator-key")
+    get_settings.cache_clear()
+
+    def headers(key: str) -> dict[str, str]:
+        command = {name: value for name, value in _headers(key).items() if name != "X-Agent-API-Key"}
+        return {**command, "X-Admin-API-Key": "audit-operator-key"}
+
+    try:
+        async with _client(db_session_factory) as client:
+
+            async def run(key: str, method: str, path: str, body: dict[str, Any], refusal: str) -> int:
+                response = await client.request(method, API + path, headers=headers(key), json=body)
+                assert response.status_code in {200, 201}, (key, response.text)
+                stored = await _state(db_session_factory)
+                repeated = await client.request(method, API + path, headers=headers(key), json=body)
+                assert repeated.status_code == 409, (key, repeated.text)
+                assert repeated.json()["detail"]["code"] == refusal
+                assert await _state(db_session_factory) == stored, key
+                return response.json()["target_id"]
+
+            entry = await run(
+                "op-entry",
+                "POST",
+                "/model-catalog",
+                _entry("anthropic.model.high", "anthropic"),
+                "agent_model_catalog_key_conflict",
+            )
+            await run(
+                "op-entry-update",
+                "PATCH",
+                f"/model-catalog/{entry}",
+                {"expected_revision": 1, "cost_tier": "high"},
+                "agent_model_revision_conflict",
+            )
+            card = await run("op-card", "POST", "/model-cards", _card(), "model_card_exists")
+            await run(
+                "op-card-update",
+                "PATCH",
+                "/model-cards/example-large",
+                {"expected_revision": 1, "verdict": "Second."},
+                "model_card_revision_conflict",
+            )
+    finally:
+        monkeypatch.undo()
+        get_settings.cache_clear()
+    for key, rows, event_type in (
+        ("op-entry", {"agent_model_catalog_entries": [entry]}, CONFIGURED),
+        ("op-entry-update", {"agent_model_catalog_entries": [entry]}, CONFIGURED),
+        ("op-card", {"model_cards": [card]}, CARD_CHANGED),
+        ("op-card-update", {"model_cards": [card]}, CARD_CHANGED),
+    ):
+        await _expect_trail(db_session_factory, key, rows, event_types=[event_type], receipt=False)
 
 
 @both_databases
