@@ -7,6 +7,7 @@ import { renderWithProviders } from '../test/renderWithProviders';
 import { memberIdentity } from '../test/identityFixtures';
 import TriagePage from './TriagePage';
 import { sourceLinkHref } from '../utils/safeUrl';
+import { changeAppLanguage } from '../i18n/i18n';
 import { TaskForm } from '../components/tasks/TaskForm';
 import { TriageActionModal } from '../components/triage/TriageActionModal';
 import { ConvertTriageDrawer } from '../components/triage/ConvertTriageDrawer';
@@ -198,6 +199,23 @@ describe('Triage shared page parts', () => {
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expectPageChrome(container);
     });
+    it.each([
+        { record: 'untouched', seed: 'triage_needs_triage', name: 'Needs triage', en: 'Needs triage', ru: 'Ждут решения' },
+        { record: 'untouched', seed: 'triage_agent_discovery', name: 'Agent discoveries', en: 'Agent discoveries', ru: 'Находки агентов' },
+        { record: 'renamed', seed: 'triage_needs_triage', name: 'Sort these', en: 'Sort these', ru: 'Sort these' },
+    ].flatMap(view => (['en', 'ru'] as const).map(language => ({ ...view, language, shown: view[language] }))))(
+        'names the $record $seed view it was opened with in $language', async ({ seed, name, language, shown }) => {
+            await changeAppLanguage(language);
+            const base = api.get.getMockImplementation()!;
+            api.get.mockImplementation(async (path: string) => path === '/saved-views/5' ? { data: {
+                id: 5, seed_key: seed, name, view_type: 'triage', scope: 'system', is_valid: true, schema_version: 2,
+                filters_json: {}, sort_json: {}, columns_json: {}, created_at: '2026-11-01T10:00:00Z', updated_at: '2026-11-01T10:00:00Z',
+            } } : base(path));
+            renderWithProviders(<TriagePage />, { initialEntries: ['/triage?view=5'] });
+            const label = language === 'ru' ? 'Сохранённое представление' : 'Saved view';
+            expect(await screen.findByText(new RegExp(`^${label}: `), { selector: 'p' })).toHaveTextContent(new RegExp(`^${label}: ${shown}$`));
+        });
+
     it('restores the labels and needs-details filters of a saved triage view and asks the server for them', async () => {
         const base = api.get.getMockImplementation()!;
         api.get.mockImplementation(async (path: string) => path === '/saved-views/5' ? { data: {

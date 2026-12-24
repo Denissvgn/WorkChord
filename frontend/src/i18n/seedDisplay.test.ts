@@ -228,7 +228,8 @@ const backendSavedViewSeeds = () => {
         const line = (field: string) => chunk.match(new RegExp(`\n\\s*"${field}": "([^"\\\\]*)",\n`))?.[1] ?? '';
         views[chunk.match(/^([^"]+)"/)?.[1] ?? ''] = { name: line('name'), description: line('description') };
     }
-    // Every definition has one view type, so an entry this reader does not recognise cannot go unnoticed.
+    // A definition written as a dict literal has one view type, so one this reader does not recognise fails the count.
+    // Entries built with dict(...) or unpacked from another list are not seen.
     expect(Object.keys(views)).toHaveLength([...table.matchAll(/["']view_type["']:/g)].length);
     return views;
 };

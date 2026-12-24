@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom';
 import { addDays, format } from 'date-fns';
-import i18n from '../i18n/i18n';
+import i18n, { changeAppLanguage } from '../i18n/i18n';
 import { ToastProvider } from '../components/feedback/ToastProvider';
 import { LegacyRedirect } from '../navigation/LegacyRedirect';
 import { expectPageChrome } from '../test/pageChrome';
@@ -128,6 +128,21 @@ describe('ProjectsPage', () => {
             target_date_risk: 'on_track',
         }]);
     });
+
+    it.each([
+        { record: 'untouched', name: 'At risk projects', en: 'At risk projects', ru: 'Проекты с риском' },
+        { record: 'renamed', name: 'Watch list', en: 'Watch list', ru: 'Watch list' },
+    ].flatMap(view => (['en', 'ru'] as const).map(language => ({ ...view, language, shown: view[language] }))))(
+        'names the $record projects view it was opened with in $language', async ({ name, language, shown }) => {
+            await changeAppLanguage(language);
+            savedViewServiceMock.getById.mockResolvedValue({
+                id: 11, seed_key: 'projects_at_risk', name, view_type: 'projects', scope: 'system', is_valid: true,
+                schema_version: 2, filters_json: { health: 'at_risk' }, sort_json: {}, columns_json: {},
+            });
+            renderPage('/projects?view=11');
+            const label = language === 'ru' ? 'Сохранённое представление' : 'Saved view';
+            expect(await screen.findByText(new RegExp(`^${label}: `))).toHaveTextContent(new RegExp(`^${label}: ${shown}$`));
+        });
 
     it('offers filter recovery instead of project creation when a view has no matches', async () => {
         const { user } = renderPage('/projects');
