@@ -522,7 +522,9 @@ class Context:
         return Path((self.plan.get("cleanup") or {}).get("repository_root") or self.host.repository_root)
 
     def secrets(self) -> list[bytes]:
-        values = [os.environ.get(name, "") for name in PRIVATE_ENVIRONMENT - {"WORKCHORD_BASE_URL"}]
+        passed = [name for name in self.plan.get("deployment", {}).get("pass_environment", [])
+                  if any(marker in name.lower().replace("_", "-") for marker in (*RECOVERY_POINT_SECRET_MARKERS, "key"))]
+        values = [os.environ.get(name, "") for name in (*(PRIVATE_ENVIRONMENT - {"WORKCHORD_BASE_URL"}), *passed)]
         return [value.encode() for value in (*values, *(self.host.secrets if self.host else ())) if len(value) >= 8]
 
     @property
@@ -1046,7 +1048,6 @@ def _reconcile_hook(ctx: Context, operation: dict, attempt: int, name: str, comm
     """Adopt an interrupted hook whose effect the target proves; True means it may run once more."""
     state, deployment_id = operation["hooks"][name], operation["deployment_id"]
     state["outcome"] = "interrupted"
-    _scrub(ctx, ctx.evidence_dir / state["log"])
     evidence = ctx.evidence_dir / state["evidence_name"]
     _scrub(ctx, evidence)
     proven = {}
@@ -1090,6 +1091,9 @@ def _verified_deployment(ctx: Context, operation: dict, attempt: int, commit: st
                        f"record a deployment decision for attempt {attempt + 1} to retry")
     deployed = {"commit": commit, "version": plan["version"], "deployment_id": operation["deployment_id"]}
     with _hook_lock(ctx) as lock:
+        # A coordinator that died during a hook could not clean what the hook had printed.
+        for log in ctx.evidence_dir.glob("*.log"):
+            _scrub(ctx, log)
         if "receipt" not in operation or operation["receipt"] is None:
             shipped = {"shipped"} if plan["ship_at"] != "deployment" else set()
             if _release(ctx)["status"] not in OPEN_RELEASE_STATES | shipped:

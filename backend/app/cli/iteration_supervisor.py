@@ -779,10 +779,9 @@ def _merge(provider, journal, coordinator, resources, *, authorization=None, aut
         # Keep where the reviewer journal lives, so a later resume can check the review again.
         state.pop("merge_review_journal", None)
         if "reviewer_id" in approval:
-            review = _review_journal_path(supplied, authorization).resolve()
-            # Beside the operation journal the name is enough, so both can move to another host.
-            beside = review.parent == journal.path.resolve().parent
-            state["merge_review_journal"] = review.name if beside else str(review)
+            # Relative to the operation journal, so both can move to another host together.
+            state["merge_review_journal"] = os.path.relpath(_review_journal_path(supplied, authorization).resolve(),
+                                                            journal.path.resolve().parent)
         journal.save()
 
     pr = provider.pull_request_for_merge(repository, number)
@@ -811,7 +810,7 @@ def _merge(provider, journal, coordinator, resources, *, authorization=None, aut
     publication._coordinator_readback(journal.path, coordinator, resources, record=record, read_only=journal.read_only)
     if not authorization:
         _revalidate_review(record, state, approval,
-                           lambda: publication.coordinator_client(record, coordinator, resources), journal.path.parent)
+                           lambda: publication.coordinator_client(record, coordinator, resources), journal.path.resolve().parent)
     if provider.current_base(repository, base) != record["base_head"] or pr.get("isDraft") is not False:
         raise Hold("Merge requires the authorized base and a pull request ready for review")
     if not provider.required_checks_passed(repository, number, state["required_ci_checks"]):

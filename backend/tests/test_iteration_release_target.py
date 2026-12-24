@@ -75,7 +75,7 @@ class Target:
 
     def on(self, installation, generation, hook=None):
         return Host(actor_id=15, installation_id=installation, generation=generation, confirm=lambda: None,
-                    hooks={"release-hook": hook or self.hook}, secrets=(SECRET,), repository_root=self.world.repo)
+                    hooks={"release-hook": hook or self.hook}, repository_root=self.world.repo)
 
     def save(self, journal):
         self.journal.write_text(json.dumps(journal))
@@ -339,6 +339,16 @@ def test_hook_output_keeps_no_credential_or_claim(target):
     target.run()
     log = (target.journal.parent / "release.json.evidence" / "deployment-1-deploy.log").read_text()
     assert log == "using [redacted] [redacted]\n"
+
+
+def test_restart_cleans_the_output_of_a_hook_its_coordinator_did_not_see_finish(target):
+    target.fault(deploy="leak")
+    target.kill("deploy")
+    log = target.journal.parent / "release.json.evidence" / "deployment-1-deploy.log"
+    target.world.server.releases[10]["status"] = "canceled"
+    with pytest.raises(Hold, match="no longer open"):
+        target.run()
+    assert log.read_text() == "using [redacted] [redacted]\n"
 
 
 def test_plan_with_hook_references_refuses_host_paths(target):

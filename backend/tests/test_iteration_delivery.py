@@ -363,6 +363,18 @@ def test_run_of_another_actor_cannot_be_adopted(fleet):
     assert code == 2 and "cannot be adopted" in result["deliveries"][0]["blocker"]
 
 
+def test_each_journal_kind_gets_its_own_provider_adapter(fleet):
+    host, used = fleet.first, []
+    host.task_journal()
+    real = iteration_delivery.coordinate_delivery
+    fleet.monkeypatch.setattr(iteration_delivery, "coordinate_delivery", lambda *args, provider, **kwargs: (
+        used.append(provider), real(*args, provider=provider, **kwargs))[1])
+    fleet.monkeypatch.setattr(iteration_release, "continue_release", lambda ctx, decisions: (used.append(ctx.provider), ctx.save()))
+    fleet.monkeypatch.setenv("PM_INSTALLATION", INSTALLATIONS[host.installation])
+    deliver(host.args("--plan", fleet.plan))
+    assert [type(provider) for provider in used] == [iteration_publish.GitHubCli, iteration_release.ReleaseGitHub]
+
+
 def test_journal_of_another_project_and_unreadable_journal_are_named(fleet):
     host = fleet.first
     host.task_journal(project_id=8)

@@ -73,7 +73,8 @@ class Setup:
         return os.environ.get(self.environment.get(name, ""), "")
 
     def secrets(self):
-        return tuple(value for value in (os.environ.get(name, "") for name in self.environment.values()) if value)
+        names = self._table(self.instance, "secret_refs").values() if getattr(self, "instance", None) else ()
+        return tuple(value for value in (os.environ.get(name, "") for name in names if isinstance(name, str)) if value)
 
     def read(self):
         """Check everything this host can know without the network, and report all of it at once."""
@@ -337,7 +338,7 @@ def _worker_route(setup, record, workchord):
 
 
 def _delivery(setup, path, host, clients):
-    provider, coordinator, workchord = clients
+    provider, _, coordinator, workchord = clients
     entry = {"journal": path.name}
 
     def claim(record):
@@ -371,7 +372,7 @@ def _delivery(setup, path, host, clients):
 
 
 def _release(setup, path, plan, decisions, host, clients):
-    provider, _, workchord = clients
+    _, provider, _, workchord = clients
     with publication._journal_lock(path):
         journal = load_json(path) if path.exists() else None
         if journal is None:
@@ -447,7 +448,8 @@ def deliver(args, *, provider=None):
         resources.callback(workchord.close)
         coordinator = publication.CoordinatorReadbackClient(setup.origin, setup.secret("operator reader"))
         resources.callback(coordinator.client.close)
-        clients = (provider or releases.ReleaseGitHub(), coordinator, workchord)
+        clients = (provider or publication.GitHubCli(repository_root=setup.root), provider or releases.ReleaseGitHub(),
+                   coordinator, workchord)
         deliveries, results = _pass(setup, host, clients)
     waiting = any(entry.get("next_action") for entry in (*deliveries, *results))
     _emit(setup, {"action": "waiting" if waiting else "complete", "deliveries": deliveries, "releases": results,
