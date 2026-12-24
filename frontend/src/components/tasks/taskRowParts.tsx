@@ -31,14 +31,15 @@ const chipLabelKey = {
     ...DELIVERY_STATE_LABEL_KEY,
 } as const;
 
-/** The one state chip of a task; `className` adds visibility rules such as hiding it on narrow rows. */
-export const TaskStateChipBadge = ({ chip, className }: { chip: TaskStateChip; className?: string }) => {
+/** The one state chip of a task; `className` adds visibility rules such as hiding it on narrow rows.
+ * `wraps` lets a long label take a second line where the chip has no room to grow, as on a board card. */
+export const TaskStateChipBadge = ({ chip, className, wraps = false }: { chip: TaskStateChip; className?: string; wraps?: boolean }) => {
     const { t } = useTranslation();
     if (chip.kind === 'needsDefinition' && chip.reasons.length > 0) {
         return <DefinitionReasonsChip taskId={chip.taskId} reasons={chip.reasons} className={className} />;
     }
     return (
-        <span className={clsx('shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-xs', chipClassName[chip.kind], className)}>
+        <span data-state-chip={chip.kind} className={clsx(wraps ? 'box-decoration-clone leading-5' : 'shrink-0 whitespace-nowrap', 'rounded-full px-2 py-0.5 text-xs', chipClassName[chip.kind], className)}>
             {chip.kind === 'waits' ? t('taskList.dependsOnCount', { count: chip.count })
                 : chip.kind === 'prerequisiteAcceptanceChanged' ? t('taskList.prerequisiteAcceptanceChanged', { count: chip.count })
                 : t(chipLabelKey[chip.kind])}

@@ -72,7 +72,7 @@ const Views = () => {
 
 const ROWS = ['List', 'Board', 'Detail', 'Project tree'];
 const region = (name: string) => screen.getByRole('region', { name });
-const chipsIn = (name: string) => Array.from(region(name).querySelectorAll('span.whitespace-nowrap.rounded-full'), chip => chip.textContent);
+const chipsIn = (name: string) => Array.from(region(name).querySelectorAll('[data-state-chip]'), chip => chip.textContent);
 const linesIn = (name: string) => Array.from(region(name).querySelectorAll('[data-agent-dispatch]'), line => line.textContent!.replace(/^[^:]+:\s*/, ''));
 
 interface Step {
