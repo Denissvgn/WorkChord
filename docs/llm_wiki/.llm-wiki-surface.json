@@ -93413,8 +93413,8 @@
         "modules/ProjectsPage.md",
         "modules/savedView.md",
         "modules/savedViewService.md",
-        "modules/savedViewState.test.md",
         "modules/seedDisplay.md",
+        "modules/seedDisplay.test.md",
         "modules/TasksPage.md",
         "modules/TasksPage.toolbar.test.md",
         "modules/taskViewState.md",
@@ -125265,6 +125265,7 @@
         "modules/i18n.md",
         "modules/resources.en.md",
         "modules/resources.ru.md",
+        "modules/savedView.md",
         "modules/seedDisplay.md",
         "modules/seedDisplay.test.md",
         "modules/types_label.md",
@@ -134666,18 +134667,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/TriagePage.test",
       "outgoing_internal_links": [
-        "modules/ConvertTriageDrawer.md",
-        "modules/identityFixtures.md",
-        "modules/pageChrome.md",
-        "modules/renderWithProviders.md",
-        "modules/safeUrl.md",
-        "modules/TaskForm.md",
-        "modules/TriageActionModal.md",
-        "modules/TriagePage.md",
-        "modules/TriagePage.test.md",
-        "modules/types_iteration.md",
-        "modules/types_project.md",
-        "modules/types_triage.md"
+        "modules/TriagePage.test.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/pages/TriagePage.test.tsx",
@@ -165554,5 +165544,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:055b94281e96340462b2ae58c0cb37dee5d6c4b1a342bdb996c9fc70f4e00324"
+  "source_hash": "sha256:e9287d6656b692a6e06c03e12f1e8793ae05bf444f772bd96d42ebdccd3d0347"
 }

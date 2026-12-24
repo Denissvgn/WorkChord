@@ -1,6 +1,6 @@
 # EditableScope
 
-**Location:** `frontend/src/components/tasks/useSavedViewManager.tsx:21`
+**Location:** `frontend/src/components/tasks/useSavedViewManager.tsx:22`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [useSavedViewManager](../modules/useSavedViewManager.md)

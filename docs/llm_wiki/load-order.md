@@ -2186,7 +2186,7 @@ TypeScript binding imports are possible startup constraints: their emission depe
 | [nextStepKinds.test](modules/nextStepKinds.test.md) | `serverKinds = keys`, `describe` |
 | [planWork.test](modules/planWork.test.md) | `describe` |
 | [russianNames.test](modules/russianNames.test.md) | `ALLOWED_STRINGS = Set`, `describe` |
-| [seedDisplay.test](modules/seedDisplay.test.md) | `LATIN_WORD_ALLOW_LIST = Set`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe` |
+| [seedDisplay.test](modules/seedDisplay.test.md) | `LATIN_WORD_ALLOW_LIST = Set`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe` |
 | [workflowVocabulary.test](modules/workflowVocabulary.test.md) | `describe` |
 | [src_main](modules/src_main.md) | `queryClient = QueryClient`, `router = createBrowserRouter`, `render` |
 | [CalendarRedirect.test](modules/CalendarRedirect.test.md) | `it` |

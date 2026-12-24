@@ -1,6 +1,6 @@
 # ActionMutationInput
 
-**Location:** `frontend/src/pages/TriagePage.tsx:47`
+**Location:** `frontend/src/pages/TriagePage.tsx:48`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [TriagePage](../modules/TriagePage.md)

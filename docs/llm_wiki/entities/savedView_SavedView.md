@@ -47,12 +47,12 @@ flowchart LR
     n4["triageFiltersFromSavedView (frontend/src/components/triage/triageUtils.ts)"]
     n5["filtersFromSavedView (frontend/src/features/savedViews/taskViewState.ts)"]
     n6["sortKeyFromSavedView (frontend/src/features/savedViews/taskViewState.ts)"]
-    n7["savedViewDisplay (frontend/src/i18n/seedDisplay.ts)"]
-    n8["frontend/src/pages/ProjectsPage.tsx"]
-    n9["frontend/src/pages/TasksPage.toolbar.test.tsx"]
-    n10["frontend/src/pages/TasksPage.tsx"]
-    n11["frontend/src/services/savedViewService.ts"]
-    n12["frontend/src/utils/savedViewState.test.ts"]
+    n7["frontend/src/i18n/seedDisplay.test.ts"]
+    n8["savedViewDisplay (frontend/src/i18n/seedDisplay.ts)"]
+    n9["frontend/src/pages/ProjectsPage.tsx"]
+    n10["frontend/src/pages/TasksPage.toolbar.test.tsx"]
+    n11["frontend/src/pages/TasksPage.tsx"]
+    n12["frontend/src/services/savedViewService.ts"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -72,12 +72,12 @@ flowchart LR
     click n4 "../modules/triageUtils.md"
     click n5 "../modules/taskViewState.md"
     click n6 "../modules/taskViewState.md"
-    click n7 "../modules/seedDisplay.md"
-    click n8 "../modules/ProjectsPage.md"
-    click n9 "../modules/TasksPage.toolbar.test.md"
-    click n10 "../modules/TasksPage.md"
-    click n11 "../modules/savedViewService.md"
-    click n12 "../modules/savedViewState.test.md"
+    click n7 "../modules/seedDisplay.test.md"
+    click n8 "../modules/seedDisplay.md"
+    click n9 "../modules/ProjectsPage.md"
+    click n10 "../modules/TasksPage.toolbar.test.md"
+    click n11 "../modules/TasksPage.md"
+    click n12 "../modules/savedViewService.md"
 ```
 
 ### Summary
@@ -96,11 +96,11 @@ flowchart LR
 | `triageFiltersFromSavedView` | type_reference | [triageUtils](../modules/triageUtils.md) | — |
 | `filtersFromSavedView` | type_reference | [taskViewState](../modules/taskViewState.md) | — |
 | `sortKeyFromSavedView` | type_reference | [taskViewState](../modules/taskViewState.md) | — |
+| `seedDisplay.test` | import | [seedDisplay.test](../modules/seedDisplay.test.md) | — |
 | `savedViewDisplay` | type_reference | [seedDisplay](../modules/seedDisplay.md) | — |
 | `ProjectsPage` | import | [ProjectsPage](../modules/ProjectsPage.md) | — |
 | `TasksPage.toolbar.test` | import | [TasksPage.toolbar.test](../modules/TasksPage.toolbar.test.md) | — |
 | `TasksPage` | import | [TasksPage](../modules/TasksPage.md) | — |
 | `savedViewService` | import | [savedViewService](../modules/savedViewService.md) | — |
-| `savedViewState.test` | import | [savedViewState.test](../modules/savedViewState.test.md) | — |
 
-> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.
+> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.
