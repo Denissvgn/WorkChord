@@ -1,0 +1,15 @@
+{
+  "codes": [
+    "agent_team_topology_identity_mismatch",
+    "binding_revisions_not_positive",
+    "command_metadata_unsafe",
+    "confirmed_actions_not_approved",
+    "manifest_too_many_items",
+    "manifest_value_too_long",
+    "plan_too_large",
+    "reference_not_parseable",
+    "secret_value_forbidden",
+    "team_name_invalid",
+    "team_name_only_at_creation"
+  ]
+}

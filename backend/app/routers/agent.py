@@ -5,6 +5,7 @@ from collections.abc import Callable
 from typing import Annotated, Any, NoReturn, Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
+from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.utils.not_found import NotFoundError, is_plain_lookup_error
@@ -129,6 +130,8 @@ from app.schemas.agent_team_setup import (
     AgentTeamStatusResponse,
     AgentTeamTopologyResponse,
     AgentTeamValidateResponse,
+    ManifestRuleError,
+    validation_error_item,
 )
 from app.schemas.agent_planning import AgentPlanningCommandContext
 from app.schemas.task import TaskResponse
@@ -688,6 +691,36 @@ def _handle_agent_error(exc: Exception, *, structured: bool = False) -> NoReturn
     raise exc
 
 
+# The command context names its fields; a client knows the headers, as in the 422 for a missing one.
+_COMMAND_HEADERS = {
+    "idempotency_key": "Idempotency-Key",
+    "rationale": "X-Agent-Rationale",
+    "correlation_id": "X-Correlation-ID",
+}
+
+
+def _handle_team_setup_error(exc: Exception) -> NoReturn:
+    """Convert a team setup error, naming each broken rule of a 400 in ``detail.errors``.
+
+    A rule a request breaks inside the service (a command header, a size limit) answers 400 with the same items a
+    422 lists, so a client never matches the English message. Every other error keeps its envelope.
+    """
+    errors: list[dict[str, Any]] = []
+    if isinstance(exc, ValidationError):
+        errors = [validation_error_item(error) for error in exc.errors(include_url=False)]
+        if exc.title == AgentPlanningCommandContext.__name__:
+            for error in errors:
+                error["loc"] = ["header", _COMMAND_HEADERS[error["loc"][0]]]
+    elif isinstance(exc, ManifestRuleError):
+        errors = [validation_error_item({"loc": (), "msg": str(exc), "ctx": {"error": exc}})]
+    if errors:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"code": "agent_validation_error", "message": str(exc), "errors": errors},
+        )
+    _handle_agent_error(exc, structured=True)
+
+
 def _claim_response(service: AgentService, task) -> TaskClaimResponse:
     claim_expires_at = task.claim_expires_at
     claim_id = task.claim_id
@@ -822,7 +855,7 @@ async def validate_agent_team_master(
     try:
         return await service.validate(actor, data)
     except Exception as exc:
-        _handle_agent_error(exc, structured=True)
+        _handle_team_setup_error(exc)
 
 
 @router.post(
@@ -841,7 +874,7 @@ async def plan_agent_team_reconciliation(
     try:
         return await service.plan(actor, data)
     except Exception as exc:
-        _handle_agent_error(exc, structured=True)
+        _handle_team_setup_error(exc)
 
 
 @router.post(
@@ -869,7 +902,7 @@ async def apply_agent_team_reconciliation(
         )
         result = await service.apply(actor, data, command=command)
     except Exception as exc:
-        _handle_agent_error(exc, structured=True)
+        _handle_team_setup_error(exc)
     response.headers["Cache-Control"] = "no-store"
     response.headers["Pragma"] = "no-cache"
     return result
@@ -890,7 +923,7 @@ async def plan_agent_team_connection(
     try:
         return await service.plan_connection(actor, data, server_url=external_server_url(request))
     except Exception as exc:
-        _handle_agent_error(exc, structured=True)
+        _handle_team_setup_error(exc)
 
 
 @router.post(
@@ -917,7 +950,7 @@ async def apply_agent_team_connection(
         )
         result = await service.apply_connection(actor, data, command=command, server_url=external_server_url(request))
     except Exception as exc:
-        _handle_agent_error(exc, structured=True)
+        _handle_team_setup_error(exc)
     response.headers["Cache-Control"] = "no-store"
     response.headers["Pragma"] = "no-cache"
     return result
@@ -935,7 +968,7 @@ async def get_agent_team_starting_points(
     try:
         result = await service.starting_points(actor, server_url=external_server_url(request), topology_key=topology_key)
     except Exception as exc:
-        _handle_agent_error(exc, structured=True)
+        _handle_team_setup_error(exc)
     response.headers["Cache-Control"] = "private, no-store"
     return result
 
@@ -975,7 +1008,7 @@ async def rename_agent_team(
     try:
         return await service.rename_team(operator, topology_key, data)
     except Exception as exc:
-        _handle_agent_error(exc, structured=True)
+        _handle_team_setup_error(exc)
 
 
 @router.get("/agent/team-setup/teams/{topology_key}/removal", response_model=AgentTeamRemovalPreview)
@@ -992,7 +1025,7 @@ async def preview_agent_team_removal(
     except NotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except Exception as exc:
-        _handle_agent_error(exc, structured=True)
+        _handle_team_setup_error(exc)
 
 
 @router.get(
@@ -1011,7 +1044,7 @@ async def preview_waiting_agent_removal(
     try:
         return await service.preview_waiting_removal(topology_key, actor_key)
     except Exception as exc:
-        _handle_agent_error(exc, structured=True)
+        _handle_team_setup_error(exc)
 
 
 @router.post(
@@ -1030,7 +1063,7 @@ async def remove_waiting_agent(
     try:
         await service.remove_waiting_member(operator, topology_key, actor_key, data.revision)
     except Exception as exc:
-        _handle_agent_error(exc, structured=True)
+        _handle_team_setup_error(exc)
 
 
 @router.post(
@@ -1048,7 +1081,7 @@ async def remove_agent_team(
     try:
         await service.remove_team(operator, topology_key, data.revision)
     except Exception as exc:
-        _handle_agent_error(exc, structured=True)
+        _handle_team_setup_error(exc)
 
 
 @router.get(
@@ -1065,7 +1098,7 @@ async def get_agent_team_topology(
     try:
         result = await service.topology(reader, topology_key=topology_key)
     except Exception as exc:
-        _handle_agent_error(exc, structured=True)
+        _handle_team_setup_error(exc)
     response.headers["Cache-Control"] = "private, no-store"
     return result
 
@@ -1087,7 +1120,7 @@ async def get_agent_team_setup_status(
     try:
         result = await service.status(actor, topology_key=topology_key)
     except Exception as exc:
-        _handle_agent_error(exc, structured=True)
+        _handle_team_setup_error(exc)
     result = with_access_notice(result, getattr(request.state, "authority", None))
     response.headers["Cache-Control"] = "private, no-store"
     response.headers["Pragma"] = "no-cache"
@@ -1110,7 +1143,7 @@ async def get_agent_team_setup_report(
     try:
         result = await service.report(actor, topology_key=topology_key)
     except Exception as exc:
-        _handle_agent_error(exc, structured=True)
+        _handle_team_setup_error(exc)
     response.headers["Cache-Control"] = "private, no-store"
     response.headers["Pragma"] = "no-cache"
     return result
@@ -1144,7 +1177,7 @@ async def acknowledge_agent_team_runtime_identity_change(
             actor, actor_key, data, command=command
         )
     except Exception as exc:
-        _handle_agent_error(exc, structured=True)
+        _handle_team_setup_error(exc)
     response.headers["Cache-Control"] = "no-store"
     return result
 
@@ -1170,7 +1203,7 @@ async def acknowledge_agent_team_runtime(
     try:
         result = await service.acknowledge_runtime(api_key, data)
     except Exception as exc:
-        _handle_agent_error(exc, structured=True)
+        _handle_team_setup_error(exc)
     response.headers["Cache-Control"] = "no-store"
     response.headers["Pragma"] = "no-cache"
     return result
