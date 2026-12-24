@@ -573,6 +573,22 @@ def test_mismatched_hook_build_stops_before_any_hook(target):
     assert target.effects() == []
 
 
+@pytest.mark.parametrize("changed", ["target", "maintenance", "deploy", "acceptance"])
+def test_each_hook_file_is_compared_with_its_own_digest(target, changed):
+    """Give every hook its own file and change one: whichever it is, no hook with an effect runs."""
+    journal, files = load_json(target.journal), {}
+    for name, hook in journal["plan"]["deployment"]["hooks"].items():
+        files[name] = target.hook.with_name(name)
+        shutil.copy(target.hook, files[name])
+        hook["ref"] = name
+    target.save(journal)
+    target.host = replace(target.host, hooks=files)
+    files[changed].write_text(files[changed].read_text() + "# changed\n")
+    with pytest.raises(Hold, match=f"The {changed} hook on this host differs"):
+        target.run()
+    assert target.effects() == []
+
+
 def test_failed_attempt_keeps_the_build_from_before_it_as_rollback(target):
     target.fault(acceptance="exit")
     with pytest.raises(Hold, match="failed at the acceptance hook"):
@@ -811,6 +827,22 @@ def test_accepted_deployment_is_finished_before_another_attempt(target):
     journal = load_json(target.journal)
     first = next(row for row in journal["decisions"] if row["stage"] == "deployment")
     assert journal["stages"]["deployment"]["decision_sha256"] == first["sha256"]
+
+
+def test_restart_does_not_adopt_a_backup_that_was_not_verified(target):
+    target.fault(maintenance="corrupt")
+    target.kill("maintenance")
+    target.fault()
+    target.run()
+    # The target is unchanged, so the backup is made once more, and the first one counts for nothing.
+    assert target.effects() == ["maintenance", "maintenance", "deploy", "acceptance"]
+    assert target.operation()["backup"]["verified"] is True
+
+
+def test_credential_in_the_answer_of_the_target_does_not_reach_the_journal(target):
+    target.set(version=f"1.1.0-{SECRET}")
+    target.run()
+    assert SECRET not in target.journal.read_text() and "1.1.0-[redacted]" in target.journal.read_text()
 
 
 @pytest.mark.parametrize("suffix", ["json", "log"])

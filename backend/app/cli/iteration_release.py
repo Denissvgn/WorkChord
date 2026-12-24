@@ -1228,15 +1228,15 @@ def _reconcile_hook(ctx: Context, operation: dict, attempt: int, name: str, comm
     state, deployment_id = operation["hooks"][name], operation["deployment_id"]
     state["outcome"] = "interrupted"
     evidence, proven = ctx.evidence_dir / state["evidence_name"], {}
-    if name == "maintenance" and (read.get("backup") or {}).get("deployment_id") == deployment_id:
-        proven = {"backup": _backup(read["backup"], deployment_id)}
-    elif name == "deploy" and _runs(read, {"commit": commit, "version": ctx.plan["version"], "deployment_id": deployment_id}):
-        proven = {"deployment_id": deployment_id}
-    elif name == "acceptance":
-        try:
+    try:
+        if name == "maintenance":
+            proven = {"backup": _backup(read.get("backup"), deployment_id)}
+        elif name == "acceptance":
             proven = _hook_evidence(ctx, operation, name, evidence, commit)
-        except Hold:
-            pass
+        elif _runs(read, {"commit": commit, "version": ctx.plan["version"], "deployment_id": deployment_id}):
+            proven = {"deployment_id": deployment_id}
+    except Hold:
+        pass
     if proven:
         state.update(proven, outcome="succeeded", confirmed_by="signed evidence" if name == "acceptance" else "target readback",
                      finished_at=_now())

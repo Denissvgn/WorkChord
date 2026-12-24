@@ -863,6 +863,10 @@ def test_damaged_journal_is_named_and_does_not_hide_the_others(fleet):
     code, result = host.run()
     assert code == 2 and result["reason"] == "missing_prerequisites"
     assert {row["check"] for row in result["checks"] if row["status"] == "blocked"} == {"journal: release-10.json"}
+    complete = {**journal, "plan": {**load_json(fleet.plan), "instance": "http://127.0.0.1:9/api", "unknown": 1}}
+    host.journal.write_text(json.dumps(complete))
+    code, result = host.run()
+    assert {row["check"] for row in result["checks"] if row["status"] == "blocked"} == {"journal: release-10.json"}
     host.journal.write_text(json.dumps({"kind": "release-closeout"}))
     code, result = host.run()
     assert {(row["check"], row["owner"]) for row in result["checks"] if row["status"] == "blocked"} == {
