@@ -984,6 +984,25 @@ def test_accepted_evidence_keeps_the_bytes_its_digest_names(target):
     assert evidence.read_bytes() == accepted and target.effects() == ["maintenance", "deploy", "acceptance"]
 
 
+def test_credential_that_only_the_profile_names_is_removed_from_the_output(target):
+    log = target.journal.parent / "release.json.evidence" / "deployment-1-maintenance.log"
+    value = str(target.root)
+    target.host = replace(target.host, secrets=(value,))
+    target.fault(maintenance="leak-path")
+    target.run()
+    assert value not in log.read_text() and "using [redacted]" in log.read_text()
+
+
+@pytest.mark.parametrize("change", [
+    {"verified": False}, {"verified": "true"}, {"deployment_id": "0" * 64}, {"sha256": None}, {"sha256": "abc"}, {"reference": None},
+    {"reference": "not a reference"}, {"reference": "backup:password-1"}, None])
+def test_backup_evidence_counts_only_when_every_field_is_right(change):
+    backup = {"reference": "backup:one", "sha256": "a" * 64, "verified": True, "deployment_id": "b" * 64}
+    assert iteration_release._backup({**backup, "note": "x"}, "b" * 64) == backup
+    with pytest.raises(Hold, match="No verified backup"):
+        iteration_release._backup(change and {**backup, **change}, "b" * 64)
+
+
 def test_failed_task_read_stops_the_release(target):
     del target.world.server.tasks[1]
     with pytest.raises(Hold, match="refused with HTTP 404"):

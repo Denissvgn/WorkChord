@@ -842,6 +842,20 @@ def test_unfinished_release_whose_hooks_are_not_ready_stops_the_whole_pass(fleet
     assert code == 0 and fleet.target.effects() == ALL_HOOKS, result
 
 
+def test_deployed_release_needs_no_hooks_on_the_host(fleet):
+    host = fleet.first
+    decision = fleet.authorize_deployment(host)
+    real = fleet.authority.handler
+    with fleet.monkeypatch.context() as patch:
+        patch.setattr(fleet.authority, "handler", lambda request: httpx.Response(503, json={}) if request.method == "PUT" else real(request))
+        code, result = host.run(*decision)
+    assert code == 2 and not releases(result)[10]["shipped"]
+    path, _ = correct_hook(host)
+    path.unlink()
+    code, result = host.run()
+    assert code == 0 and len(fleet.world.server.puts) == 1 and deliveries(result)["task-1"]["stage"] == "deployed", result
+
+
 @pytest.mark.parametrize("ship_at", ["deployment", "tag"])
 @pytest.mark.parametrize("failed", ["maintenance", "acceptance"])
 def test_release_whose_hook_needed_a_correction_is_withdrawn_and_cut_again(fleet, ship_at, failed):

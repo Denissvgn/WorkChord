@@ -1430,6 +1430,22 @@ async def test_way_out_of_a_pull_request_that_was_not_observed_works_on_the_serv
     assert task["is_accepted"] and pulls(task) == [PR]
 
 
+async def test_shipped_release_can_be_opened_again_on_the_server_for_another_cut(delivery, monkeypatch):
+    f = delivery
+    monkeypatch.setenv("WORKCHORD_ADMIN_API_KEY", f.coordinator_key)
+    get_settings.cache_clear()
+    headers = {"X-Admin-API-Key": f.coordinator_key, "X-Command-Reason": "Cut the release again"}
+    created = await f.api.post(f"/api/projects/{f.task['project_id']}/releases", headers=headers, json={
+        "name": "1.2.0", "version": "1.2.0", "status": "building", "task_ids": [f.task["id"]]})
+    assert created.status_code == 201, created.text
+    for body, status in (({"status": "shipped", "shipped_at": "2026-01-20T10:00:00+00:00"}, "shipped"),
+                         ({"status": "building", "version": "1.2.1"}, "building"),
+                         ({"status": "shipped", "shipped_at": "2026-01-21T10:00:00+00:00"}, "shipped")):
+        changed = await f.api.put(f"/api/releases/{created.json()['id']}", headers=headers, json=body)
+        assert changed.status_code == 200 and changed.json()["status"] == status, changed.text
+    assert changed.json()["version"] == "1.2.1" and changed.json()["shipped_at"].startswith("2026-01-21")
+
+
 async def test_acceptance_of_another_merge_is_refused(delivery, capsys):
     f = delivery
     supervised(f, merge_head="e" * 40)

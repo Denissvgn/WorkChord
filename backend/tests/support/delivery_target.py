@@ -84,6 +84,8 @@ def main(kind):
         result.update(accepted=fault != "declined", healthy=state["healthy"] or fault == "optimistic")
     if fault == "leak":
         print("using", env["TARGET_PASSWORD"], "pmag_" + "x" * 43)
+    if fault == "leak-path":
+        print("using", env["TARGET_STATE"])
     if fault == "leak-evidence":
         result["note"] = env["TARGET_PASSWORD"]
     if fault == "other-deployment":

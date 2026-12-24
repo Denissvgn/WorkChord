@@ -112,7 +112,10 @@ def _hold_step(record, exc):
     if isinstance(exc, READBACK_ERRORS):
         blocker = str(exc) if isinstance(exc, publication.WorkChordReadUnavailable) else "Read unavailable; retry reconciliation"
         return _retry_read_step(record, blocker)
-    return NextStep(_owner(getattr(exc, "owner", "coordinator")), getattr(exc, "action", "reconcile"), str(exc))
+    if owner := getattr(exc, "owner", None):
+        # The caller that confirms a merge knows who has to act.
+        return NextStep(_owner(owner), exc.action, str(exc))
+    return NextStep(_owner("coordinator"), "reconcile", str(exc))
 
 
 @dataclass(frozen=True)
