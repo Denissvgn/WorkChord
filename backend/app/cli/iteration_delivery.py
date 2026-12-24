@@ -362,8 +362,8 @@ def _task_route(setup, record, run, coordinator, workchord):
         return route("worker", "continue_newer_attempt", f"Assignment {newer['id']} carries this task now",
                      stage="superseded", actor=newer["actor_id"])
     # The acceptance may have passed while no coordinator ran, but the merge it needed is on record.
-    if record.get("pr") and any(link["url"] == record["pr"]["url"] and (link.get("metadata_json") or {}).get("merged") is True
-                                for link in task.get("external_links", [])):
+    merged = [link["url"] for link in task.get("external_links", []) if (link.get("metadata_json") or {}).get("merged") is True]
+    if submitted and record.get("pr") and record["pr"]["url"] in merged:
         return route("pm", "reconcile", f"The task is {state}, but this attempt's pull request is already merged. The PM must "
                      "reconcile it", stage="reopened", actor=setup.scope.pm)
     if submitted or newer:
