@@ -308,6 +308,28 @@ describe('review by a person', () => {
         expect(screen.getByText(i18n.t('domain.heldStale'))).toBeInTheDocument();
     });
 
+    it.each([['en', 'the same cause'], ['ru', 'the same cause'], ['en', 'another cause']])('explains an acceptance without a usable commit and how to resubmit, once, in %s when accepting is refused for %s', async (language, cause) => {
+        await ensureLanguageResources(language);
+        await i18n.changeLanguage(language);
+        const step = { kind: 'resubmit_identified_delivery', authority: 'any_signed_in_member', message: 'Server sentence.',
+            commands: { mcp: 'agent_submit_my_work' }, ui_action: null };
+        service.actions.mockResolvedValue({ actions: [
+            { action: 'review', allowed: true, blockers: [] },
+            { action: 'accept_review', allowed: false, blockers: [cause === 'the same cause'
+                ? { code: 'delivery_unidentified', message: 'No commit.', next_step: step } : { code: 'permission_denied', message: 'No commit access.' }] },
+        ] });
+        renderPanel2({ ...resolved, merge_approval: { id: 9, task_id: 42, approver_kind: 'person', state: 'stale',
+            stale_reasons: ['delivery_unidentified'], next_step: step, close_ready: false, reviewed_task_version: 3, brief_revision: 1,
+            artifact_revision: 0, commit_sha: null, pr_url: 'https://github.com/example/project/pull/39', hold_reason: 'open',
+            created_at: '2026-12-08T10:00:00Z' } });
+        expect(screen.getByText(i18n.t('domain.heldUnidentified'))).toBeInTheDocument();
+        expect(screen.queryByText(i18n.t('domain.heldStale'))).not.toBeInTheDocument();
+        await waitFor(() => expect(screen.getByRole('button', { name: i18n.t('domain.accept') })).toHaveAccessibleDescription(expect.stringContaining('No commit')));
+        const [note, ...others] = screen.getAllByTestId('refusal-next-step');
+        expect(others).toEqual([]);
+        expect(note).toHaveTextContent(i18n.t('domain.nextStepKinds.resubmit_identified_delivery'));
+    });
+
     it('names the reviewer and the rework owner', async () => {
         renderPanel2(resolved);
         expect(await screen.findByText('Independent Verification Runtime')).toBeInTheDocument();

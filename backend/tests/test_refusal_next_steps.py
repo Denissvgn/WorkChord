@@ -33,6 +33,8 @@ NO_NEXT_STEP = {
     # The agent work-package protocol reports these and its own verification is the remedy.
     "package_verification_required": "the work package must pass its own verification protocol first",
     "package_context_stale": "the work package must be verified again against the current task revision",
+    # The merge hold builds its own next step, because the step depends on what the pull request shows.
+    "delivery_merge_pending": "the refusal carries the next step of its own merge hold",
     # Nothing is left to do, or the work itself must change first.
     "acceptance_already_recorded": "the acceptance already stands; there is nothing to record",
     "task_postponed": "postponed work is reactivated through planning before it can be verified",

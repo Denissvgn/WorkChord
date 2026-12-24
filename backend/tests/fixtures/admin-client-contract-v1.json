@@ -917,6 +917,17 @@
             "description": "Why the delivery pull request does not count as merged yet; null once WorkChord verified the merge.",
             "title": "Merge Hold"
           },
+          "next_step": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RefusalNextStep"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How to resubmit and review the work again when the delivery is not identified; null otherwise."
+          },
           "override_reason": {
             "anyOf": [
               {
@@ -968,6 +979,7 @@
             "title": "Run Id"
           },
           "stale_reasons": {
+            "description": "Why the approval is stale: task_not_implemented, evidence_changed, task_context_changed, submission_changed, or delivery_unidentified when the approval or the submission names no single pull request and full commit.",
             "items": {
               "type": "string"
             },
@@ -975,7 +987,7 @@
             "type": "array"
           },
           "state": {
-            "description": "pending waits for a verified merge, closed closed the task, stale can never close it because the task's context or submission changed after the approval.",
+            "description": "pending waits for a verified merge, closed closed the task, stale can never close it because the task's context or submission changed after the approval, or because the delivery is not identified.",
             "enum": [
               "pending",
               "closed",

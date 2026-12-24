@@ -9,6 +9,10 @@ the submitted commit. Anything else (draft, open, closed without merging, never
 observed, merged elsewhere, a head that is not the submission, or a submission
 whose commit is unknown) is a merge hold.
 
+A submission that names a pull request but not one full commit can never be
+confirmed as merged, so it is refused for approval as well (``delivery_unidentified``)
+until the work is submitted again with its commit.
+
 The hold blocks every acceptance path: an agent verdict, a person's review or
 status close, and an owner override. It never blocks a rejection, and work
 whose delivery needs no pull request is unaffected.
@@ -25,9 +29,11 @@ from app.commands import PlanningConflict
 from app.models.agent import AgentRun
 from app.models.github import GitHubStatusAutomationRule
 from app.query_limits import MAX_BOUNDED_LIST_ITEMS
-from app.utils.github_links import pull_request_key
+from app.refusal_next_steps import ReviewRefused
+from app.utils.github_links import commit_url_sha, full_commit_sha, pull_request_key
 
 MERGE_HOLD_CODE = "delivery_merge_pending"
+DELIVERY_UNIDENTIFIED = "delivery_unidentified"
 
 _MESSAGES = {
     "draft": "Pull request {key} is still a draft.",
@@ -62,11 +68,6 @@ class DeliveryMergePending(PlanningConflict):
 
     def detail(self):
         return {"code": self.code, "message": str(self), "merge_hold": self.hold, "next_step": self.hold["next_step"]}
-
-
-def _sha(url: Optional[str]) -> Optional[str]:
-    from app.services.github_reconciliation_service import _sha as commit_sha
-    return commit_sha(url)
 
 
 async def project_target_branches(db, project_id: Optional[int]) -> set[str]:
@@ -123,16 +124,31 @@ def submission_identity(run: Optional[AgentRun]) -> tuple[Optional[str], Optiona
 
 def submitted_commit(run: AgentRun) -> Optional[str]:
     """The commit a submitted run names, or None when it names none unambiguously."""
-    sha = _sha(run.commit_url)
+    sha = commit_url_sha(run.commit_url)
     if sha is None:
         # A submission may name its commit only among its artifacts; one commit is unambiguous.
         try:
             artifacts = json.loads(run.artifact_links or "[]")
         except (TypeError, ValueError):
             artifacts = []
-        commits = {commit for url in artifacts if isinstance(url, str) and (commit := _sha(url))}
+        commits = {commit for url in artifacts if (commit := commit_url_sha(url))} if isinstance(artifacts, list) else set()
         sha = commits.pop() if len(commits) == 1 else None
     return sha
+
+
+async def identified_submission(db, task) -> tuple[Optional[str], Optional[str]]:
+    """``current_submission`` for recording an approval: refused when it names a pull request but no single commit.
+
+    Such a delivery can never be confirmed as merged, so an approval of it could never close the task.
+    A submission without a pull request needs no commit and passes.
+    """
+    key, sha = await current_submission(db, task.id)
+    if key is not None and sha is None:
+        raise ReviewRefused(
+            DELIVERY_UNIDENTIFIED,
+            f"The submission for pull request {key} names no single full commit, so no merge can be confirmed as it"
+            " and it cannot be approved. Submit the work again with its commit.", task_id=task.id)
+    return key, sha
 
 
 def _hold(task_id, reason, key, url=None, *, message_key=None, **facts):
@@ -176,10 +192,11 @@ def evaluate_delivery(task_id: int, key: str, sha: Optional[str], links, targets
     proofs = []
     for link, status, metadata in observed:
         proof = link.github_merge_observation
+        # A merge or head that is not a full commit confirms nothing; an unknown head never equals the submitted one.
         if (pull_state(status) == "merged" and isinstance(proof, dict) and proof.get("external_key") == key
-                and isinstance(proof.get("merge_commit_sha"), str) and proof["merge_commit_sha"]
+                and full_commit_sha(proof.get("merge_commit_sha"))
                 and isinstance(proof.get("base_ref"), str) and proof["base_ref"]):
-            proofs.append((proof["base_ref"], proof["merge_commit_sha"], metadata.get("head_sha")))
+            proofs.append((proof["base_ref"], proof["merge_commit_sha"], full_commit_sha(metadata.get("head_sha"))))
     observed_state = sorted(states)[0] if len(states) == 1 else "mixed"
     if not proofs or len(set(proofs)) != 1 or len(proofs) != len(rows):
         reason = next((state for state in ("closed_unmerged", "draft", "open") if state in states), "unconfirmed")

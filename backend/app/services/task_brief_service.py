@@ -624,6 +624,8 @@ class TaskBriefService:
         """Every acceptance check except the delivery merge, for a person's or operator's accept on a merge hold."""
         approver = self.held_acceptance_approver()
         await self.require_review(task, accepting=True, merge_gate=False, defer_prerequisites=defer_prerequisites)
+        from app.services.delivery_merge_gate import identified_submission
+        await identified_submission(self.db, task)
         return approver
 
     @atomic_command

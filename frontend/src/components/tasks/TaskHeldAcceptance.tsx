@@ -11,7 +11,7 @@ export const TaskHeldAcceptance = ({ task }: { task: Task }) => {
         <p className="font-medium text-content-primary">{t('domain.heldAcceptance')}</p>
         <p className="text-content-secondary">{t(`domain.heldBy_${receipt.approver_kind}`, { reason: receipt.override_reason ?? '' })}</p>
         {receipt.state === 'stale'
-            ? <p className="text-feedback-warning-foreground">{t('domain.heldStale')}</p>
+            ? <p className="text-feedback-warning-foreground">{t(receipt.stale_reasons.includes('delivery_unidentified') ? 'domain.heldUnidentified' : 'domain.heldStale')}</p>
             : <p className="text-content-secondary">{t(receipt.approver_kind === 'agent' ? 'domain.heldAgentClosesOnMerge' : 'domain.heldClosesOnMerge', { pr })}</p>}
     </div>;
 };

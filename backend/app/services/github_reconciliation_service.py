@@ -24,17 +24,11 @@ from app.services.external_link_service import ExternalLinkService, ExternalLink
 from app.services.github_status_service import GitHubStatusService, parse_github_time
 from app.services.task_replacement_service import relation_for
 from app.sql_semantics import json_text_field
-from app.utils.github_links import GitHubLinkError, parse_github_url, pull_request_key
+from app.utils.github_links import (
+    GitHubLinkError, commit_url_sha, full_commit_sha, parse_github_url, pull_request_key,
+)
 
 MAX_CATCH_UP_LINKS = 25
-
-
-def _sha(url: Optional[str]) -> Optional[str]:
-    try:
-        parsed = parse_github_url(url) if isinstance(url, str) else None
-    except GitHubLinkError:
-        return None
-    return parsed.sha if parsed is not None and parsed.github_type == "commit" else None
 
 
 def _same_repository(commit_url: Optional[str], pull_key: Optional[str]) -> bool:
@@ -118,8 +112,8 @@ async def observations_keep_acceptance(db, task: Task, observations: list[tuple[
     selection = await _accepted_selection(db, task)
     only_link = selection is None and len(await GitHubReconciliationService(db)._pull_links(task.id, limit=2)) == 1
     for link, payload in observations:
-        head = GitHubStatusService.observation_from_payload(payload)["head_sha"]
-        if not isinstance(head, str) or not head:
+        head = full_commit_sha(GitHubStatusService.observation_from_payload(payload)["head_sha"])
+        if head is None:
             return False
         if selection is not None:
             if not await _matches_reviewed_candidate(db, task, selection, link, head):
@@ -160,7 +154,7 @@ async def linked_pull_keeps_acceptance(db, task: Task, url: str) -> bool:
     ).order_by(AgentRun.id).limit(MAX_BOUNDED_LIST_ITEMS + 1))).all()
     if len(runs) > MAX_BOUNDED_LIST_ITEMS:
         return False
-    submitted = [run for run in runs if _sha(run.commit_url)]
+    submitted = [run for run in runs if commit_url_sha(run.commit_url)]
     if any(pull_request_key(run.pr_url) == key for run in submitted):
         return True
     if not secondary and unlinked and any(pull_request_key(run.pr_url) is None and _same_repository(run.commit_url, key)
@@ -170,7 +164,7 @@ async def linked_pull_keeps_acceptance(db, task: Task, url: str) -> bool:
         TaskProgressRecord.task_id == task.id, TaskProgressRecord.brief_revision == task.brief_revision,
         TaskProgressRecord.artifact_revision == task.artifact_revision))
     artifacts = (progress or {}).get("artifacts") or []
-    if not any(_sha(item) for item in artifacts):
+    if not any(commit_url_sha(item) for item in artifacts):
         return False
     pulls = {pull for item in artifacts if (pull := pull_request_key(item))}
     if secondary:
@@ -188,7 +182,7 @@ async def _matches_reviewed_candidate(db, task, selection, link, head):
     if reviewed_pr is None:
         return False
     if reviewed_pr == pull_request_key(link.url):
-        return _sha(candidate.get("commit_url")) == head
+        return commit_url_sha(candidate.get("commit_url")) == head
     return await _matches_submission(db, task, link, only_link=False, head=head, secondary=True)
 
 
@@ -207,7 +201,7 @@ async def _matches_submission(db, task, link, only_link, head, *, secondary=Fals
         TaskProgressRecord.task_id == task.id, TaskProgressRecord.brief_revision == task.brief_revision,
         TaskProgressRecord.artifact_revision == task.artifact_revision))
     artifacts = (progress or {}).get("artifacts") or []
-    commits = {parse_github_url(url) for url in artifacts if _sha(url)}
+    commits = {parse_github_url(url) for url in artifacts if commit_url_sha(url)}
     pulls = {key for url in artifacts if (key := pull_request_key(url))}
     link_key = pull_request_key(link.url)
     if commits and (not secondary or link_key in pulls):
@@ -220,7 +214,7 @@ async def _matches_submission(db, task, link, only_link, head, *, secondary=Fals
         return (len(commits) == 1 or bool(submissions)) and any(
             commit.repo_full_name.casefold() == repo and commit.sha == head for commit in commits
         )
-    return bool(submissions) or current_link_observation(link)[1].get("head_sha") == head
+    return bool(submissions) or full_commit_sha(current_link_observation(link)[1].get("head_sha")) == head
 
 
 class GitHubReconciliationService:
@@ -309,7 +303,7 @@ class GitHubReconciliationService:
             commit_url, pr_url = run.commit_url, run.pr_url
             if candidate and candidate.get("run_id") == run.id and candidate.get("pr_url"):
                 commit_url, pr_url = candidate["commit_url"], candidate["pr_url"]
-            sha = _sha(commit_url)
+            sha = commit_url_sha(commit_url)
             if sha is None:
                 continue
             pull = pull_request_key(pr_url)
@@ -321,7 +315,7 @@ class GitHubReconciliationService:
                 "submitted_at": run.ended_at or run.started_at,
                 "reviews": [{"assignment_id": review.id, "actor_id": review.actor_id, "state": review.state}
                             for review in reviews
-                            if _sha(((review.review_selection or {}).get("candidate") or {}).get("commit_url")) == sha],
+                            if commit_url_sha(((review.review_selection or {}).get("candidate") or {}).get("commit_url")) == sha],
             })
         return rows
 
@@ -331,7 +325,7 @@ class GitHubReconciliationService:
         submissions = self._submissions(link, runs, reviews, link_count == 1, candidate)
         submitted = submissions[-1] if submissions else None
         head = meta.get("head_sha")
-        head_differs = bool(submitted and head and head != submitted["commit_sha"])
+        head_differs = bool(submitted and head and full_commit_sha(head) != submitted["commit_sha"])
         checked = bool(head) and meta.get("checks_sha") == head
         checks_state = meta.get("checks_state") if checked else None
         differences = []
