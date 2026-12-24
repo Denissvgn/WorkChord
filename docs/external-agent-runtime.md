@@ -15,7 +15,7 @@ compatibility period. Upgrade the server and every agent runtime together:
    `workchord-worker`, and the new `workchord-reviewer`. The catalog requires
    server 1.8.0 or later.
 2. Move every verifier to `workchord-reviewer`, as described in
-   [agent-team setup](agent-team-setup.md#move-verifiers-to-the-reviewer-package),
+   [agent-team setup](agent-team-setup.md#move-reviewers-to-the-reviewer-package),
    and acknowledge each runtime's new handoff.
 3. Update any client that reads `GET /api/agent/pipeline`: the
    `ready_for_agent` and `definition_ready_unassigned` lists are replaced by
