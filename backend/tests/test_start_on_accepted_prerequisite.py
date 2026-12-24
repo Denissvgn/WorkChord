@@ -33,7 +33,9 @@ from app.services.task_root_blocker_service import TaskRootBlockerService
 from app.services.task_service import TaskService
 from app.utils.time import utc_now
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
-from tests.test_schedule_follows_actual_dates import TODAY, _begin_next, _client, _headers, _seed, fixed_clock  # noqa: F401
+from tests.test_schedule_follows_actual_dates import (  # noqa: F401
+    TODAY, _begin_next, _client, _headers, _seed, _submit, fixed_clock,
+)
 
 REPO = "https://github.com/example/project"
 SHA_A, SHA_B = "a" * 40, "b" * 40
@@ -388,6 +390,128 @@ async def test_a_worker_and_a_pm_agent_start_on_an_accepted_prerequisite(deliver
         started = await AgentService(db).patch_task(third.id, pm, AgentTaskPatch(status="active", expected_version=third.version))
         assert started.status == "active"
         assert await start_records(db, ids["third"]) == [[(ids["first"], approval.id)]]
+
+
+async def _forget_commit(factory, task_id, *started):
+    """Leave the approval, its submission and the start records as an earlier server kept them without a commit."""
+    async with factory() as db:
+        approval = await db.scalar(select(TaskMergeApproval).where(TaskMergeApproval.task_id == task_id))
+        run = await db.scalar(select(AgentRun).where(AgentRun.task_id == task_id))
+        approval.commit_sha = run.commit_url = None
+        for event in (await db.scalars(select(TaskEvent).where(
+                TaskEvent.task_id.in_(started), TaskEvent.event_type == START_EVENT))).all():
+            payload = json.loads(event.payload)
+            for entry in payload["prerequisites"]:
+                entry["commit_sha"] = None
+            event.payload = json.dumps(payload)
+        await db.commit()
+        return approval.id
+
+
+async def test_work_started_on_an_approval_without_a_commit_is_flagged_and_goes_on(delivery_store, fixed_clock):
+    factory, scenario, _ = delivery_store
+    ids = await _seed(factory, scenario, {
+        "first": (TODAY, TODAY, (), 1, False),
+        "second": (date(2026, 1, 21), date(2026, 1, 21), (), 1, True),
+    })
+    first, second = ids["first"], ids["second"]
+    async with factory() as db:
+        db.add(DeliveryDependency(task_id=second, prerequisite_task_id=first))
+        await db.commit()
+        await approve(db, await db.get(Task, first), scenario.actors[1])
+    async with _client() as client:
+        receipt = await _begin_next(client, scenario, "begin-second")
+        approval_id = await _forget_commit(factory, first, second)
+        before = await _state(factory, second)
+
+        async def flagged(stage):
+            """Every read of the started task names the prerequisite whose acceptance no longer counts."""
+            flag = {"task_id": first, "title": "Work first", "reason": "acceptance_withdrawn",
+                    "approval_id": approval_id, "current_approval_id": None}
+            one = (await client.get(f"/api/tasks/{second}")).json()
+            detail = (await client.get(f"/api/tasks/{second}/detail")).json()["task"]
+            rows = (await client.get(f"/api/iterations/{scenario.iterations[0]}/tasks")).json()
+            board = {row["id"]: row for row in rows}
+            chart = {row["id"]: row for row in (await client.get(
+                f"/api/iterations/{scenario.iterations[0]}/gantt")).json()["tasks"]}
+            for read in (one, detail, board[second], chart[second]):
+                assert read["prerequisite_acceptance_flags"] == [flag]
+            for read in (board[first], chart[first]):
+                assert read["accepted_awaiting_merge"] is False
+            assert (board[first]["agent_readiness"] or {}).get("stage") != "waiting_on_merge"
+            assert (board[second]["agent_readiness"] or {}).get("stage") == stage
+
+        await flagged("active")
+        # The delivery prerequisite reads as not accepted again, with its reason.
+        (edge,) = (await client.get(f"/api/tasks/{second}/delivery-dependencies")).json()
+        assert (edge["ready"], edge["reason"], edge["accepted_awaiting_merge"]) == (
+            False, "prerequisite_acceptance_required", False)
+        # The reads changed nothing: the worker still holds its run and is told to go on with it.
+        assert await _state(factory, second) == before
+        decision = (await client.get("/api/agent/me/work", headers=_headers(scenario, "poll"))).json()
+        assert decision["state"] == "resume", decision
+
+        renewed = await client.post("/api/agent/me/work/renew", headers=_headers(scenario, "renew-second"), json={
+            "assignment_id": receipt["assignment"]["id"], "run_id": receipt["run"]["id"], "claim_id": receipt["claim_id"],
+            "claim_generation": receipt["claim_generation"], "expected_task_version": receipt["task"]["version"],
+            "lease_seconds": 120})
+        assert renewed.status_code == 200, renewed.text
+
+        submitted = await _submit(client, scenario, renewed.json(), "submit-second")
+        assert submitted["task"]["status"] == "resolved"
+        await flagged("in_review")
+        actions = (await client.get(f"/api/tasks/{second}/actions")).json()["actions"]
+        accept = next(item for item in actions if item["action"] == "accept_review")
+        # The finished work waits for its prerequisite, and the refusal says so.
+        assert not accept["allowed"]
+        assert [(item["code"], item["next_step"]["kind"]) for item in accept["blockers"]] == [
+            ("delivery_prerequisites_not_accepted", "accept_delivery_prerequisites")]
+        async with factory() as db:
+            assert (await db.get(Task, first)).status == "resolved"
+            # The flag names a newer approval once one exists, and ends when the prerequisite closes.
+            newer = (await approve(db, await db.get(Task, first), scenario.actors[1], sha=SHA_B)).id
+        (flag,) = (await client.get(f"/api/tasks/{second}")).json()["prerequisite_acceptance_flags"]
+        assert (flag["reason"], flag["current_approval_id"]) == ("acceptance_superseded", newer)
+
+
+async def _state(factory, task_id):
+    async with factory() as db:
+        task = await db.get(Task, task_id)
+        return (task.status, task.version, task.start_date, task.end_date, task.blocked_reason,
+                [(row.id, row.state) for row in (await db.scalars(select(AgentTaskAssignment).where(
+                    AgentTaskAssignment.task_id == task_id).order_by(AgentTaskAssignment.id))).all()],
+                [(row.id, row.status) for row in (await db.scalars(select(AgentRun).where(
+                    AgentRun.task_id == task_id).order_by(AgentRun.id))).all()])
+
+
+async def test_no_work_starts_on_an_approval_without_a_commit(delivery_store, fixed_clock):
+    factory, scenario, _ = delivery_store
+    ids = await _seed(factory, scenario, {
+        "first": (TODAY, TODAY, (), 1, False),
+        "second": (date(2026, 1, 21), date(2026, 1, 21), (), 1, True),
+        "third": (date(2026, 1, 21), date(2026, 1, 21), (), 2, False),
+        "linked": (date(2026, 1, 21), date(2026, 1, 21), ("first",), 3, False),
+    })
+    async with factory() as db:
+        for key in ("second", "third"):
+            db.add(DeliveryDependency(task_id=ids[key], prerequisite_task_id=ids["first"]))
+        await db.commit()
+        await approve(db, await db.get(Task, ids["first"]), scenario.actors[1])
+    await _forget_commit(factory, ids["first"])
+
+    async with _client() as client:
+        decision = (await client.get("/api/agent/me/work", headers=_headers(scenario, "poll"))).json()
+        assert decision["state"] == "wait", decision
+        assert "delivery_prerequisite_unavailable" in decision["blocked_assigned"][0]["blocker_codes"]
+        actions = (await client.get(f"/api/tasks/{ids['third']}/actions")).json()["actions"]
+        assert not next(item for item in actions if item["action"] == "start_manual")["allowed"]
+    await refuse(factory, ids["third"], "Delivery prerequisites must be accepted")
+
+    # An ordinary link needs only implemented work, so this start relies on no approval and records none.
+    async with factory() as db:
+        started, _, _ = await start(db, await db.get(Task, ids["linked"]))
+        assert started.status == "active"
+        assert await start_records(db, ids["linked"]) == []
 
 
 async def test_an_ordinary_link_counts_once_when_it_is_also_a_delivery_prerequisite(delivery_store):

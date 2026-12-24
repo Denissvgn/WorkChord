@@ -7,7 +7,7 @@ import pytest
 from sqlalchemy import func, select
 
 from app.authority import Authority
-from app.models.agent import AgentRun, AgentTaskAssignment, TaskEvent
+from app.models.agent import AgentIdempotencyRecord, AgentRun, AgentTaskAssignment, TaskEvent
 from app.models.identity import Principal, WorkspaceMembership
 from app.models.task import Task
 from app.models.task_brief import TaskReviewRecord
@@ -296,6 +296,62 @@ async def test_a_stored_approval_without_a_commit_is_stale_everywhere_and_closes
             assert not ok and "merge_approval_stale" in refused and STEP in refused, refused
     await _assert_open(db, task_id)
     assert [row.state for row in await _approvals(db, task_id)] == ["pending"]
+
+
+@databases
+@pytest.mark.parametrize("transport", ["rest", "mcp"])
+async def test_a_replayed_verdict_without_a_commit_closes_nothing_and_adds_no_approval(
+    db_session, db_session_factory, task_factory, actor_factory, profile_factory, monkeypatch, transport,
+):
+    db = db_session
+    project, task, _, _, assignment_id, key = await _reviewed_delivery(db, task_factory, actor_factory, profile_factory)
+    task_id, body = task.id, _verdict(assignment_id, task.version)
+    async with agent_api(transport, db_session_factory, monkeypatch) as call:
+        async def verdict(receipt):
+            return await call(key, "agent_submit_review_verdict", "POST", "/api/agent/me/reviews/verdict",
+                              body=body, receipt=receipt)
+
+        ok, first = await verdict("pass")
+        assert ok, first
+        # The verdict as an earlier server stored it: no commit, and a receipt that knows no next step.
+        approval_id = first["merge_approval"]["id"]
+        await _unidentify(db, task_id)
+        (await db.get(TaskMergeApproval, approval_id, populate_existing=True)).commit_sha = None
+        record = await db.scalar(select(AgentIdempotencyRecord).where(
+            AgentIdempotencyRecord.operation == "verification.verdict", AgentIdempotencyRecord.idempotency_key == "pass"))
+        payload = json.loads(record.response_payload)
+        receipt = payload["response"]["merge_approval"]
+        receipt["commit_sha"] = None
+        receipt.pop("next_step")
+        record.response_payload = json.dumps(payload)
+        await db.commit()
+
+        async def read_after_replay():
+            ok, replayed = await verdict("pass")
+            # The stored answer comes back as it was given; only a read tells the present state.
+            assert ok, replayed
+            assert (replayed["merge_approval"]["id"], replayed["merge_approval"]["state"]) == (approval_id, "pending")
+            assert [(row.id, row.state) for row in await _approvals(db, task_id)] == [(approval_id, "pending")]
+            await _assert_open(db, task_id)
+            assert (await db.get(AgentTaskAssignment, assignment_id, populate_existing=True)).state == "queued"
+            ok, read = await call(key, "agent_get_merge_approval", "GET",
+                                  f"/api/agent/me/reviews/{assignment_id}/merge-approval",
+                                  arguments={"assignment_id": assignment_id})
+            assert ok, read
+            async with _reviewer(db, db_session_factory, monkeypatch) as browser:
+                detail = (await browser.get(f"/api/tasks/{task_id}/detail")).json()["task"]["merge_approval"]
+            for view in (read, detail):
+                assert (view["id"], view["state"], view["stale_reasons"], view["next_step"]["kind"]) == (
+                    approval_id, "stale", ["delivery_unidentified"], STEP)
+
+        await read_after_replay()
+        # A new request with the same verdict is no replay, and it is refused.
+        ok, refused = await verdict("pass-again")
+        assert not ok and "delivery_unidentified" in refused, refused
+        assert len(await _approvals(db, task_id)) == 1
+        # A merge between two replays changes nothing either.
+        await _merge(db, project)
+        await read_after_replay()
 
 
 async def test_an_approval_that_names_no_pull_request_never_matches_work_without_one(
