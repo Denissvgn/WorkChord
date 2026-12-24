@@ -1,3 +1,4 @@
+import { deliveryEvidence } from '../../test/fixtures/deliveryEvidence';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { renderWithProviders } from '../../test/renderWithProviders';
@@ -38,7 +39,7 @@ const rowOf = (title: string) => screen.getByRole('button', { name: title }).clo
 describe('ProjectTaskTree', () => {
     it('shows each task as the shared row: status, priority, title, state, assignee and effort', () => {
         services.team.mockResolvedValue([]);
-        renderWithProviders(<ProjectTaskTree sections={sections(task(1, { children: [task(2, { parent_id: 1, status: 'resolved' })], is_composite: true }))} />);
+        renderWithProviders(<ProjectTaskTree sections={sections(task(1, { children: [task(2, { parent_id: 1, status: 'resolved', delivery_evidence: deliveryEvidence('assigned') })], is_composite: true }))} />);
         const parent = rowOf('Task 1');
         const child = rowOf('Task 2');
         expect(parent).toHaveClass('h-11');
@@ -74,7 +75,7 @@ describe('ProjectTaskTree', () => {
         const lineOf = (title: string) => rowOf(title).querySelector('[data-agent-dispatch]')?.textContent;
         await waitFor(() => expect(lineOf('Task 1')).toBe('Agent status: Queued'));
         expect(lineOf('Task 2')).toBe('Agent status: Working');
-        expect(lineOf('Task 3')).toBe('Agent status: Waiting for review');
+        expect(lineOf('Task 3')).toBe('Agent status: Implemented');
         expect(lineOf('Task 4')).toBeUndefined();
         await waitFor(() => expect(rowOf('Task 3')).toHaveTextContent('Reviewer: anyone'));
         expect(rowOf('Task 1')).not.toHaveTextContent('Reviewer');

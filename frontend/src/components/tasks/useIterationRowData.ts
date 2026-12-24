@@ -19,7 +19,8 @@ export const useIterationRowData = (iterationIds: (number | null | undefined)[],
     const ids = useMemo(() => (key === '' ? [] : key.split(',').map(Number)), [key]);
     // feedback-policy: query loading,error,retry,empty - the rows stay usable without these; the page shows the load failure with a retry and the pickers keep Unassigned and the current assignee.
     const taskQueries = useQueries({
-        queries: ids.map(id => ({ queryKey: ['tasks', id], queryFn: () => taskService.getByIteration(id), enabled: loadTasks })),
+        // Read again for each view that opens: a review changes without a new task version.
+        queries: ids.map(id => ({ queryKey: ['tasks', id], queryFn: () => taskService.getByIteration(id), enabled: loadTasks, refetchOnMount: 'always' as const })),
     });
     // feedback-policy: query loading,error,retry,empty - the rows stay usable without these; the page shows the load failure with a retry and the pickers keep Unassigned and the current assignee.
     const teamQueries = useQueries({
@@ -43,7 +44,12 @@ export const useIterationRowData = (iterationIds: (number | null | undefined)[],
     }, [teamStamp, ids]);
     const failed = [...taskQueries, ...teamQueries].find(query => query.isError);
 
+    // Iterations whose tasks were read for this view and whose latest read succeeded.
+    const currentKey = ids.filter((_, index) => taskQueries[index]?.isSuccess && taskQueries[index].isFetchedAfterMount).join(',');
+    const currentIterations = useMemo(() => new Set(currentKey.split(',').filter(Boolean).map(Number)), [currentKey]);
+
     return {
+        currentIterations,
         tasksById,
         optionsByIteration,
         error: failed?.error ?? null,

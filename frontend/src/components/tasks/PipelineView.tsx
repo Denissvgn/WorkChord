@@ -1,4 +1,5 @@
 import { TaskAssigneeDisplay } from './TaskAssigneeDisplay';
+import { useListedDelivery } from './useTaskDeliveryFacts';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { isGraphLimitError } from '../../utils/graphLimitError';
@@ -44,6 +45,8 @@ export function PipelineView({ query, onOpenTask, hasActiveFilters = false, onCl
         tasks: page?.stage === id ? page.items : [],
     }));
     const activeStage = columns.find(column => column.id === page?.stage) ?? columns[0];
+    // The pipeline read carries no review evidence; the iteration lists do.
+    const listed = useListedDelivery(activeStage.tasks);
     const setStageParam = (stage: string) => setParams(previous => {
         const next = new URLSearchParams(previous);
         next.set('stage', stage);
@@ -165,7 +168,7 @@ export function PipelineView({ query, onOpenTask, hasActiveFilters = false, onCl
                                         <p className="flex flex-wrap gap-x-3 text-xs text-content-secondary">
                                             {task.project && <span className="inline-flex items-center gap-1"><Folder aria-hidden="true" className="h-3.5 w-3.5" />{task.project.name}</span>}
                                             <span className="inline-flex items-center gap-1"><Calendar aria-hidden="true" className="h-3.5 w-3.5" />{effort}</span>
-                                            <TaskAssigneeDisplay task={task} iterationId={task.iteration_id} />
+                                            <TaskAssigneeDisplay task={task} iterationId={task.iteration_id} listed={listed(task)} />
                                             {task.priority === 1 && <span className={`rounded px-1 ${priorityChipClassName(task.priority)}`}>{t('agentPipeline.urgent')}</span>}
                                         </p>
                                     </div>

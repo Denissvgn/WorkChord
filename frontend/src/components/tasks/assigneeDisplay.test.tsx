@@ -1,3 +1,4 @@
+import { deliveryEvidence } from '../../test/fixtures/deliveryEvidence';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import { renderWithProviders } from '../../test/renderWithProviders';
@@ -12,9 +13,9 @@ import { GanttChart } from '../gantt/GanttChart';
 import { PipelineView } from './PipelineView';
 import type { usePipelineBoard } from './usePipelineBoard';
 
-const services = vi.hoisted(() => ({ team: vi.fn(), detail: vi.fn(), task: vi.fn() }));
+const services = vi.hoisted(() => ({ team: vi.fn(), detail: vi.fn(), task: vi.fn(), iteration: vi.fn() }));
 vi.mock('../../services/teamService', () => ({ teamService: { getByIteration: services.team } }));
-vi.mock('../../services/taskService', () => ({ taskService: { getDetail: services.detail, getById: services.task } }));
+vi.mock('../../services/taskService', () => ({ taskService: { getDetail: services.detail, getById: services.task, getByIteration: services.iteration } }));
 vi.mock('./TaskWorkPanel', () => ({ TaskWorkPanel: () => null }));
 vi.mock('./DeliveryDependencies', () => ({ DeliveryDependencies: () => null }));
 vi.mock('./GitHubReconciliationPanel', () => ({ GitHubReconciliationPanel: () => null }));
@@ -51,7 +52,10 @@ const readView = (task: Task) => <TaskReadView task={task} draftKey={null} onTas
 
 beforeEach(() => {
     services.team.mockResolvedValue([{ id: 7, name: 'Builder', profile_id: 9, profile: { profile_kind: 'agent', agent_connected: false } }]);
-    services.detail.mockResolvedValue({ reviewer_name: 'Morgan' });
+    services.detail.mockReset();
+    services.detail.mockResolvedValue({ reviewer_name: 'Morgan', task: {} });
+    services.iteration.mockReset();
+    services.iteration.mockResolvedValue([]);
 });
 
 describe('assignee consistency across task views', () => {
@@ -60,17 +64,21 @@ describe('assignee consistency across task views', () => {
         ['Not sent to the agent yet', 'planned', false, null],
         ['Queued', 'planned', true, null],
         ['Working', 'active', true, { id: 4, name: 'runtime', display_name: 'Runtime connection' }],
-        ['Waiting for review', 'resolved', false, null],
+        ['Awaiting review', 'resolved', false, null],
+        ['In review', 'resolved', false, null],
     ] as const)('shows the same assignee and %s in list, board, Gantt, pipeline and read view', async (label, status, agent_working, claimed_by) => {
         const connected = label !== 'No agent connected';
         services.team.mockResolvedValue([{ id: 7, name: 'Builder', profile_id: 9, profile: { profile_kind: 'agent', agent_connected: connected } }]);
         listOptions.splice(0, 1, { ...options[0], agentConnected: connected });
-        const task: Task = { ...base, status, agent_working, claimed_by };
+        const task: Task = { ...base, status, agent_working, claimed_by,
+            delivery_evidence: status === 'resolved' ? deliveryEvidence(label === 'In review' ? 'assigned' : 'unassigned') : undefined };
         services.task.mockResolvedValue(task);
+        services.iteration.mockResolvedValue([task]);
         const gantt = { ...task, agent_readiness: undefined } as unknown as GanttTask;
         delete (gantt as unknown as Partial<Task>).agent_readiness;
         delete (gantt as unknown as Partial<Task>).agent_working;
         delete (gantt as unknown as Partial<Task>).claimed_by;
+        delete (gantt as unknown as Partial<Task>).delivery_evidence;
         renderWithProviders(<>
             <section aria-label="List"><ListRow task={task} /></section>
             <section aria-label="Board"><KanbanCard task={task} /></section>
@@ -83,7 +91,15 @@ describe('assignee consistency across task views', () => {
             await waitFor(() => expect(region.querySelector('[data-assignee-cell]')).toHaveTextContent('Builder'));
             await waitFor(() => expect(region.querySelector('[data-agent-dispatch]')).toHaveTextContent(label));
             expect(within(region).queryByText('Runtime connection')).not.toBeInTheDocument();
-            if (status === 'resolved') await waitFor(() => expect(region.querySelector('[data-reviewer-cell]')).toHaveTextContent('Reviewer: Morgan'));
+            if (status === 'resolved') {
+                const reviewer = label === 'In review' ? 'Reviewer: Morgan' : 'Reviewer: anyone';
+                await waitFor(() => expect(region.querySelector('[data-reviewer-cell]')).toHaveTextContent(reviewer));
+            }
+        }
+        // Submitted work names its reviewer from the evidence, and the Gantt rows share one list read.
+        if (status === 'resolved') {
+            expect(services.detail).not.toHaveBeenCalled();
+            expect(services.iteration).toHaveBeenCalledTimes(1);
         }
     });
 
@@ -219,7 +235,7 @@ describe('assignee consistency across task views', () => {
         services.team.mockImplementation(read);
         const { queryClient, rerender } = renderWithProviders(readView({ ...agentTask, status: 'resolved' }));
         await waitFor(() => expect(settled(state)(queryClient.getQueryState(['team', 2]))).toBe(true));
-        expect(await screen.findByText('Waiting for review', { selector: '[data-agent-dispatch]' })).toBeInTheDocument();
+        expect(await screen.findByText('Implemented', { selector: '[data-agent-dispatch]' })).toBeInTheDocument();
         rerender(readView({ ...agentTask, status: 'closed' }));
         await waitFor(() => expect(document.querySelector('[data-agent-dispatch]')).toBeNull());
         rerender(readView({ ...base, assignee: { id: 8, name: 'Priya', kind: 'human' } }));

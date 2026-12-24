@@ -23,6 +23,7 @@ import { useTaskSelection } from '../components/tasks/useTaskSelection';
 import { agentRowValues, useAgentRowFacts } from '../components/tasks/useAgentRowFacts';
 import { taskStateChip } from '../components/tasks/taskStateChip';
 import type { TaskStateChip } from '../components/tasks/taskStateChip';
+import { deliveryStateOf } from '../features/deliveryState';
 import { Button } from '../components/common/Button';
 import { DisabledControl } from '../components/common/DisabledControl';
 import { useReadOnly } from '../features/identity/useReadOnly';
@@ -123,7 +124,22 @@ const MyWorkPage = () => {
     const knownReviewers = useMemo(() => workQueue
         ? new Map(items.filter(item => item.status === 'resolved').map(item => [item.id, item.reviewer_name ?? null] as const))
         : undefined, [workQueue, items]);
-    const agentFacts = useAgentRowFacts(items, knownReviewers);
+    // A reference carries no review evidence or claim. The full task does, while both name one version.
+    // They change without a new version, so of a list not read for this page, or whose last read
+    // failed, the facts that name a delivery state or an agent's progress are left out.
+    const listIsCurrent = useCallback((item: TaskReference) => item.iteration_id !== null && rowData.currentIterations.has(item.iteration_id)
+        && rowData.tasksById.get(item.id)?.version === item.version, [rowData.tasksById, rowData.currentIterations]);
+    const current = useCallback((item: TaskReference) => {
+        const full = rowData.tasksById.get(item.id);
+        if (!full || full.version !== item.version) return undefined;
+        return listIsCurrent(item) ? full
+            : { ...full, delivery_evidence: undefined, claimed_by: null, retained_work: null, agent_working: undefined };
+    }, [rowData.tasksById, listIsCurrent]);
+    // Without a current list nobody is named as the reviewer, and no reviewer is read for the row.
+    const displayedItems = useMemo(() => items.map(item => ({
+        id: item.id, status: item.status, delivery_evidence: current(item)?.delivery_evidence, evidenceOnly: !listIsCurrent(item),
+    })), [items, current, listIsCurrent]);
+    const agentFacts = useAgentRowFacts(displayedItems, knownReviewers);
     const leaves = useMemo(() => items.flatMap(item => {
         const full = rowData.tasksById.get(item.id);
         return full && item.iteration_id !== null && !full.is_composite && (full.children?.length ?? 0) === 0 ? [full] : [];
@@ -169,10 +185,12 @@ const MyWorkPage = () => {
             const full = rowData.tasksById.get(task.id);
             const canPick = selectableIds.has(task.id);
             const assigneeOptions = rowData.optionsByIteration.get(task.iteration_id ?? -1);
-            const agentRow = agentRowValues(full ?? task, assigneeOptions, agentFacts);
+            const fresh = current(task);
+            const agentRow = agentRowValues(fresh ?? { ...task, assignee: full?.assignee }, assigneeOptions, agentFacts);
             // The same chip as the Tasks list once the iteration's tasks load; until then only what the reference says.
-            const chip: TaskStateChip | null = full ? taskStateChip(full, rowData.tasksById)
-                : task.blocked_reason ? { kind: 'blocked' } : task.status === 'resolved' ? { kind: 'inReview' } : null;
+            const delivery = fresh ? null : deliveryStateOf(task);
+            const chip: TaskStateChip | null = fresh ? taskStateChip(fresh, rowData.tasksById)
+                : task.blocked_reason ? { kind: 'blocked' } : delivery ? { kind: delivery } : null;
             return <li key={task.id}>
                 <TaskRow id={task.id} title={task.title} titleText={`#${task.id} · ${task.title}`} status={task.status} state={stateOf(task)}
                     successor={full?.successor_task_id ? { id: full.successor_task_id, onOpen: () => selectTask(full.successor_task_id as number) } : null}

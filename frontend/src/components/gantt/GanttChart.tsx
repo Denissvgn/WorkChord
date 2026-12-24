@@ -1,4 +1,6 @@
 import { ButtonLink } from '../common/ButtonLink';
+import { useListedDelivery } from '../tasks/useTaskDeliveryFacts';
+import { deliveryStateOf } from '../../features/deliveryState';
 import { TaskAssigneeDisplay } from '../tasks/TaskAssigneeDisplay';
 import { Select } from '../../components/common/Select';
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- The native scroll region is focusable for keyboard scrolling and supports optional pointer panning. */
@@ -565,11 +567,14 @@ export const GanttChart = ({
         return toneSolidClassName[STATUS_TONE[task.status]];
     };
 
+    const listed = useListedDelivery(tasks, { iterationId, rowsNameHeld: true });
+    // A Gantt row carries no review evidence, so only the list's can mark it.
+    const awaitsMerge = (task: GanttTask) => deliveryStateOf({ ...task, delivery_evidence: listed(task).row?.delivery_evidence }) === 'acceptedAwaitingMerge';
     const changedPrerequisites = (task: GanttTask) => task.prerequisite_acceptance_flags ?? [];
     const taskTimingFlags = (task: GanttTask) => [
         task.is_overdue ? t('gantt.flagOverdue') : null,
         task.is_delayed ? t('gantt.flagLateStart') : null,
-        task.accepted_awaiting_merge ? t('gantt.flagAcceptedAwaitingMerge') : null,
+        awaitsMerge(task) ? t('gantt.flagAcceptedAwaitingMerge') : null,
         changedPrerequisites(task).length > 0 ? t('gantt.flagPrerequisiteAcceptanceChanged', {
             tasks: changedPrerequisites(task).map(flag => `#${flag.task_id} ${flag.title}`).join(', '),
         }) : null,
@@ -1289,7 +1294,7 @@ export const GanttChart = ({
                                         <div className="font-medium truncate text-sm flex-1 text-content-primary" title={task.title}>{task.title}</div>
                                     </div>
                                     <div className="mt-1 flex items-center gap-1.5 pl-6 text-wc-micro text-content-tertiary">
-                                        {!taskPosition && <TaskAssigneeDisplay task={task} iterationId={iterationId} />}
+                                        {!taskPosition && <TaskAssigneeDisplay task={task} iterationId={iterationId} listed={listed(task)} />}
                                         <span
                                             aria-label={t('surfaces.ganttChart.priorityScale', { priority: task.priority })}
                                             title={t('surfaces.ganttChart.priorityScale', { priority: task.priority })}
@@ -1297,7 +1302,7 @@ export const GanttChart = ({
                                         >
                                             {t('surfaces.ganttChart.priority', { priority: task.priority })}
                                         </span>
-                                        {task.accepted_awaiting_merge && (
+                                        {awaitsMerge(task) && (
                                             <span data-gantt-accepted-awaiting-merge={task.id}
                                                 className="shrink-0 truncate rounded bg-feedback-success-muted px-1 text-feedback-success-foreground">
                                                 {t('taskList.acceptedAwaitingMerge')}
@@ -1385,7 +1390,7 @@ export const GanttChart = ({
                                                 <ChevronLeft aria-hidden="true" data-testid="gantt-started-earlier" className="-ml-1.5 mr-0.5 h-3.5 w-3.5 shrink-0" />
                                             )}
                                             {/* The label follows the visible part of a long bar instead of scrolling away with its start. */}
-                                            <span className="sticky left-2 min-w-0 max-w-96 truncate font-medium sm:left-[calc(var(--gantt-task-column)+0.5rem)]"><TaskAssigneeDisplay task={task} iterationId={iterationId} bar durationDays={hasCompleteTimelineDates(taskDates) ? differenceInCalendarDays(parseISO(taskDates.end), parseISO(taskDates.start)) + 1 : undefined} /></span>
+                                            <span className="sticky left-2 min-w-0 max-w-96 truncate font-medium sm:left-[calc(var(--gantt-task-column)+0.5rem)]"><TaskAssigneeDisplay task={task} iterationId={iterationId} listed={listed(task)} bar durationDays={hasCompleteTimelineDates(taskDates) ? differenceInCalendarDays(parseISO(taskDates.end), parseISO(taskDates.start)) + 1 : undefined} /></span>
                                             {sandboxMode && (
                                                 <>
                                                     {/* Right edge: drag to change effort. */}

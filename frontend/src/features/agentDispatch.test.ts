@@ -23,8 +23,20 @@ describe('agentDispatchState', () => {
         expect(agentDispatchState({ status: 'active', liveAssignment: true, runBegun: true, agentConnected: true })).toBe('working');
     });
 
-    it('says waiting for review once the work is submitted', () => {
-        expect(agentDispatchState({ status: 'resolved', liveAssignment: false, runBegun: false, agentConnected: true })).toBe('waitingForReview');
+    it('names the same state as the chip once the work is submitted', () => {
+        const submitted = { status: 'resolved', liveAssignment: false, runBegun: false, agentConnected: true } as const;
+        expect(agentDispatchState(submitted)).toBe('submitted');
+        expect(agentDispatchState({ ...submitted, delivery: 'implemented' })).toBe('submitted');
+        expect(agentDispatchState({ ...submitted, delivery: 'awaitingReview' })).toBe('waitingForReview');
+        expect(agentDispatchState({ ...submitted, delivery: 'inReview' })).toBe('inReview');
+        expect(agentDispatchState({ ...submitted, delivery: 'acceptedAwaitingMerge' })).toBe('acceptedAwaitingMerge');
+    });
+
+    it('says the claim expired, not working, once an agent claim ran out', () => {
+        const claim = { id: 3, name: 'builder', display_name: 'Builder' };
+        const running = { status: 'active', agent_working: true, claimed_by: claim } as const;
+        expect(taskAgentDispatchState({ ...running, claim_expires_at: '2999-01-01T00:00:00Z' }, true)).toBe('working');
+        expect(taskAgentDispatchState({ ...running, claim_expires_at: '2001-01-01T00:00:00Z' }, true)).toBe('claimExpired');
     });
 
     it('shows no line on a closed task', () => {
@@ -41,7 +53,7 @@ describe('agentDispatchState', () => {
     });
 
     it('gives an open agent task exactly one of the listed lines, each with its own label', () => {
-        const listed = new Set(['noAgentConnected', 'notSentYet', 'queued', 'working', 'waitingForReview', 'unknown', 'retained',
+        const listed = new Set(['noAgentConnected', 'notSentYet', 'queued', 'working', 'submitted', 'unknown', 'retained',
             'estimateCurrent', 'estimateStale', 'estimateMissing']);
         const seen = new Set<string>();
         for (const status of ['planned', 'active', 'resolved'] as const)
@@ -61,7 +73,8 @@ describe('agentDispatchState', () => {
                     }
         expect(seen).toEqual(listed);
         const labels = Object.values(AGENT_DISPATCH_LABEL_KEY).map(key => key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], englishResources.translation));
-        expect(labels).toEqual(['No agent connected', 'Not sent to the agent yet', 'Queued', 'Working', 'Waiting for review', 'Agent status unknown', 'Retained work awaiting delivery',
+        expect(labels).toEqual(['No agent connected', 'Not sent to the agent yet', 'Queued', 'Working', 'Claim expired', 'Implemented',
+            'Awaiting review', 'In review', 'Accepted, awaiting merge', 'Agent status unknown', 'Retained work awaiting delivery',
             'Saved · estimate current', 'Saved · review estimate', 'Saved · no estimate yet']);
     });
 
@@ -71,7 +84,7 @@ describe('agentDispatchState', () => {
         expect(taskAgentDispatchState({ status: 'planned', agent_working: false, claimed_by: null }, true)).toBe('notSentYet');
         expect(taskAgentDispatchState({ status: 'planned', agent_working: true, claimed_by: null }, true)).toBe('queued');
         expect(taskAgentDispatchState({ status: 'active', agent_working: true, claimed_by: claim }, true)).toBe('working');
-        expect(taskAgentDispatchState({ status: 'resolved', agent_working: false, claimed_by: null }, true)).toBe('waitingForReview');
+        expect(taskAgentDispatchState({ status: 'resolved', agent_working: false, claimed_by: null }, true)).toBe('submitted');
         expect(taskAgentDispatchState({ status: 'closed', agent_working: false, claimed_by: null }, true)).toBeNull();
         expect(taskAgentDispatchState({ status: 'planned', agent_working: false, claimed_by: null }, undefined)).toBe('unknown');
     });

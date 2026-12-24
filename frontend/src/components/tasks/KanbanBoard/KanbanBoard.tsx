@@ -100,6 +100,8 @@ export const KanbanBoard = ({ iterationId, filters, onCreateTask, hasActiveFilte
     const tasksQuery = useQuery({
         queryKey: ['tasks', iterationId],
         queryFn: () => taskService.getByIteration(iterationId),
+        // A review changes without a new task version, so an opened view reads again at once.
+        refetchOnMount: 'always',
     });
 
     const teamQuery = useQuery({

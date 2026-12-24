@@ -820,7 +820,7 @@ export const surfacesRussian = {
         notReady: "Не готово для агента",
         stage: {
             active: "В работе",
-            in_review: "На проверке",
+            in_review: "Реализовано",
             waiting_on_merge: "Ждёт слияния",
             done: "Завершено",
             canceled: "Отменено",

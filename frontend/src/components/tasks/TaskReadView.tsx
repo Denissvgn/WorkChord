@@ -22,6 +22,7 @@ import type { MutationFeedbackMeta } from '../../features/mutationFeedback';
 import { formatDate, formatDateTime } from '../../utils/formatDate';
 import { pillToneClassName, STATE_TONE } from '../ui/tone';
 import { isEndedState, stateOf } from '../../utils/taskState';
+import { TaskStateChipBadge } from './taskRowParts';
 import { emptyTaskBrief } from './taskEditorContract';
 import { TaskBriefEditor } from './TaskBriefEditor';
 import { TaskWorkPanel } from './TaskWorkPanel';
@@ -187,6 +188,8 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
     const criteria = task.brief?.acceptance_criteria ?? [];
     const doneCount = criteria.filter(criterion => progressFor(criterion.id)?.state === 'completed').length;
     const closedAccepted = isClosedAccepted(task);
+    // The same state the row and the card name, from the same read as the status line beside it.
+    const { delivery } = assigneeDisplay;
     // A connected agent that has not been sent the task gets it through dispatch, not a manual start,
     // in the header and in Work & review alike. The link opens the pipeline's dispatch panel; in the
     // pipeline that panel is already above.
@@ -220,6 +223,7 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
                     <span data-task-state={stateOf(task)} className={clsx('rounded-full px-2.5 py-0.5 text-xs font-semibold', pillToneClassName[STATE_TONE[stateOf(task)]])}>
                         {t(`statuses.${stateOf(task)}`)}
                     </span>
+                    {delivery && <TaskStateChipBadge chip={{ kind: delivery }} />}
                     {stateOf(task) === 'superseded' && task.successor_task_id && (
                         <Button type="button" variant="ghost" size="sm" onClick={() => {
                             if (onOpenTask) { onOpenTask(task.successor_task_id as number); return; }

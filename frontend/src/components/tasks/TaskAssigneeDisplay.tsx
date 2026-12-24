@@ -5,11 +5,12 @@ import type { Task } from '../../types/task';
 import type { GanttTask } from '../../types/gantt';
 import { AGENT_DISPATCH_LABEL_KEY } from '../../features/agentDispatch';
 import { useTaskAssigneeDisplay } from './useTaskAssigneeDisplay';
+import type { ListedDelivery } from './useTaskDeliveryFacts';
 
 /** The same capacity identity and dispatch line used by the task row, with its Reviewer beside it. */
-export const TaskAssigneeDisplay = ({ task, iterationId, bar = false, durationDays, linkProfile = false }: { task: Task | GanttTask; iterationId: number | null; bar?: boolean; linkProfile?: boolean; durationDays?: number }) => {
+export const TaskAssigneeDisplay = ({ task, iterationId, bar = false, durationDays, linkProfile = false, listed }: { task: Task | GanttTask; iterationId: number | null; bar?: boolean; linkProfile?: boolean; durationDays?: number; listed?: ListedDelivery }) => {
     const { t } = useTranslation();
-    const { dispatch, reviewer, kind, profileId } = useTaskAssigneeDisplay(task, iterationId, linkProfile);
+    const { dispatch, reviewer, kind, profileId } = useTaskAssigneeDisplay(task, iterationId, linkProfile, listed);
     const Icon = kind === 'agent' ? Bot : User;
     return <span data-task-people={task.id} className={`inline-flex min-w-0 items-start gap-3 text-xs ${bar ? 'max-w-full rounded bg-surface-card px-1 text-content-primary' : 'text-content-secondary'}`}>
         <span data-assignee-cell="" className="flex min-w-0 flex-col">

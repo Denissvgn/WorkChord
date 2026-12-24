@@ -30,6 +30,7 @@ import { TaskSelectionBar } from './TaskSelectionBar';
 import { TaskRow } from './TaskRow';
 import { useTaskSelection } from './useTaskSelection';
 import { taskStateChip } from './taskStateChip';
+import { deliveryStateOf } from '../../features/deliveryState';
 import { getEffectiveEffort } from './taskRowValues';
 import type { TaskRowAssigneeOption } from './TaskRow';
 import { useAssigneeOptions, useTaskRowEdits } from './useTaskRowEdits';
@@ -152,6 +153,8 @@ export const TaskList = ({
     const { data: tasks, isLoading, error: tasksError, refetch: refetchTasks, isRefetchError, isFetching } = useQuery({
         queryKey: ['tasks', iterationId],
         queryFn: () => taskService.getByIteration(iterationId),
+        // A review changes without a new task version, so an opened view reads again at once.
+        refetchOnMount: 'always',
     });
 
     const iterationRevision = tasks?.[0]?.iteration_revision;
@@ -834,7 +837,7 @@ const TaskItemContent = ({ task, level, ctx, dragHandleProps, dragging = false }
                                 : t('taskList.claimedBy', { name: task.claimed_by.display_name })}
                         </span>
                     )}
-                    <TaskAgentReadinessBadge readiness={task.agent_readiness} />
+                    <TaskAgentReadinessBadge readiness={task.agent_readiness} delivery={deliveryStateOf(task)} />
                     {task.dependencies.length > 0 && (
                         <span>
                             {t('taskList.dependsOn')}: {getDependencyNames(task.dependencies, ctx.taskMap).join(', ')}
