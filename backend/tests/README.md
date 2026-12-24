@@ -110,3 +110,57 @@ runs both dialect lanes, and validates the installed wheel outside the source
 tree, including the `workchord-mcp`, `workchord-worker`,
 `workchord-db-migrate`, `workchord-db-cutover`, and
 `workchord-db-closeout` entry points plus their packaged evidence schemas.
+
+## What a change selects
+
+The selector serves `run_backend_checks.sh selected` only. The database shards
+in CI run the whole suite for every code change.
+
+Measured on 2026-12-25 at commit `c4c08bba47`: 315 test files and 9163 tests,
+6582 on the SQLite path and 2581 on the PostgreSQL path.
+
+| Changed file | Selection | Tests (SQLite + PostgreSQL) |
+| --- | --- | --- |
+| `app/http_authority.py` | full, by the shared-file rule | 9163 (6582 + 2581) |
+| `app/project_access.py` | full, the import graph reaches every test file | 9163 (6582 + 2581) |
+| `app/cli/iteration_throttle.py` | 39 files | 3074 (2656 + 418) |
+| `app/cli/agent_preflight.py` | 14 files, the always-run set | 340 (276 + 64) |
+
+The authority layer is not a leaf. The shared `conftest.py` imports
+`app.database`, which reaches `app/http_authority.py` through `app.commands` and
+`app.authority` by imports inside functions, so every test file depends on it in
+the static graph. Counting only imports at module level, 224 of the 315 files
+still do. Of 449 modules under `app/`, 134 select the full suite by rule, 275
+more because the graph reaches every test file, and 40 select 14 to 40 files.
+Removing the two authority files from the shared list would change nothing.
+
+A narrower selection for shared inputs needs all of this first, and the owner's
+approval:
+
+1. A record from running the whole suite on both databases of which authority
+   code each test file executes, including through the route dependency, MCP,
+   the CLIs and subprocesses. The import graph cannot supply it.
+2. A stated set of past changes and planted defects for which the narrower
+   selection finds every failure the whole suite finds, order-dependent ones
+   included.
+3. A period in which both selections are computed and every miss is recorded.
+
+## The early signal
+
+`scripts/ci/run_early_signal.py` runs a fixed set of existing tests at the end of
+the "Packaging and contracts" job: agent, admin and project permissions, MCP
+write scopes, and logging across an in-process migration, on both databases. It
+adds to the suite and replaces no part of it. A test that moves or is renamed
+must be updated in `EARLY_SIGNAL`; the CI helper suite fails otherwise. To run it
+from `backend/`, with the PostgreSQL variables above:
+
+```bash
+PYTHONPATH=.. UV_PROJECT_ENVIRONMENT=<scratch>/backend-venv \
+  ../.venv/bin/uv run --frozen --all-extras --all-groups python ../scripts/ci/run_early_signal.py
+```
+
+On 2026-12-25 it ran 383 tests in under 50 seconds with three workers on an
+18-core computer. A planted write-scope defect failed it after 39 seconds and a
+planted migration logging defect after 49. Without it, both first
+fail when the SQLite `rest` shard ends, 19 to 32 minutes after its job starts
+(CI runs for `main` and pull requests on 2026-12-24).
