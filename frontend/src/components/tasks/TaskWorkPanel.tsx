@@ -237,11 +237,12 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
     const canSupersede = actions.isSuccess && (supersedeAction ? supersedeAction.allowed : hasManageAccess) && task.project_id != null
         && stateOf(task) !== 'superseded' && !task.accepted_at && !task.is_composite;
     const canReactivate = Boolean(actions.data?.actions.find(item => item.action === 'reactivate')?.allowed);
-    // The next step of every refusal on this page, from the action blockers and from a refused command.
+    // The next step of every refusal on this page: the action blockers, a stale acceptance and a refused command.
     const reviewAction = actions.data?.actions.find(item => item.action === 'review');
     const blockerSteps = [...(acceptAction?.blockers ?? []), ...(reviewAction?.blockers ?? [])].flatMap(blocker => blocker.next_step ? [blocker.next_step] : []);
     const refusedStep = command.isError ? getApiNextStep(command.error) : null;
-    const shownSteps = uniqueSteps([...blockerSteps, ...(refusedStep ? [refusedStep] : [])]);
+    const heldStep = task.merge_approval?.next_step;
+    const shownSteps = uniqueSteps([...blockerSteps, ...(heldStep ? [heldStep] : []), ...(refusedStep ? [refusedStep] : [])]);
     const offers = (uiAction: string) => shownSteps.some(step => step.ui_action === uiAction);
     const needsOwnerAcceptance = task.status === 'resolved' && (Boolean(acceptAction?.blockers.some(blocker => blocker.code === VERIFIED_PUBLISHER_CODE)) || offers('accept_as_owner'));
     // The server says whether a record would be accepted; a person who may not record still sees why, when a refusal points at it.

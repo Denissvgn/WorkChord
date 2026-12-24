@@ -114,6 +114,12 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
         "accept_delivery_prerequisites", AUTHORITY_REVIEWER,
         "Accept each delivery prerequisite this task waits for first: the task's delivery dependencies name them and why each"
         " one holds. Then accept this work again.", {"rest": "GET /api/tasks/{task_id}/delivery-dependencies"}),
+    # The submission names a pull request but no single full commit, so no merge can ever be confirmed as it.
+    "delivery_unidentified": _step(
+        "resubmit_identified_delivery", AUTHORITY_ANY,
+        "Check that the newest submission names its pull request and one full GitHub commit URL. If it does not, request"
+        " changes so that the executor submits the work again with both. Then review the current submission again.",
+        {"mcp": "agent_submit_my_work"}),
     "prerequisites_not_closed": _step(
         "close_prerequisites", AUTHORITY_REVIEWER,
         "Close each prerequisite the refusal names first: it is accepted once its own delivery merge is verified."

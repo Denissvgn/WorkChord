@@ -16,7 +16,9 @@ of the exact submitted candidate: *accepted, awaiting merge*.
 Either closure records one accepted review on the exact delivery. A receipt is
 stale once the task's sealed context (brief, evidence, artifact revision,
 status, ...) or its latest submission changed after the approval: provider
-observations of the pull request change neither. A stale receipt never closes
+observations of the pull request change neither. It is stale as well when the
+approval or the submission names no single pull request and full commit: such a
+delivery can never be confirmed as merged. A stale receipt never closes
 anything.
 """
 
@@ -34,9 +36,10 @@ from app.authority import AuthorityError, internal_authority
 from app.commands import PlanningConflict, current_command
 from app.models.task_merge_approval import TaskMergeApproval
 from app.schemas.merge_approval import AgentMergeApprovalReceipt
-from app.services.delivery_merge_gate import current_submission, merge_hold
+from app.refusal_next_steps import next_step_for
+from app.services.delivery_merge_gate import DELIVERY_UNIDENTIFIED, current_submission, identified_submission, merge_hold
 from app.services.execution_planning_window import task_context
-from app.utils.github_links import parse_github_url, pull_request_key
+from app.utils.github_links import full_commit_sha, parse_github_url, pull_request_key
 from app.utils.time import utc_now
 
 logger = logging.getLogger(__name__)
@@ -58,9 +61,28 @@ async def stale_reasons(db, task, approval: TaskMergeApproval, *, submission=Non
         reasons.append("task_context_changed")
     submitted_key, submitted_sha = submission if submission is not None else await current_submission(db, task.id)
     # The approval covers exactly the submitted pull request and commit; any other submission is new work.
-    if (submitted_key, submitted_sha) != (pull_request_key(approval.pr_url), approval.commit_sha):
+    if (submitted_key, submitted_sha) != _approved_delivery(approval):
         reasons.append("submission_changed")
+    # Two missing commits are no match: neither side says which merge would deliver the work.
+    if not _identified(approval) or submitted_key is not None and submitted_sha is None:
+        reasons.append(DELIVERY_UNIDENTIFIED)
     return reasons
+
+
+def _approved_delivery(approval: TaskMergeApproval) -> tuple[Optional[str], Optional[str]]:
+    return pull_request_key(approval.pr_url), full_commit_sha(approval.commit_sha)
+
+
+def _identified(approval: TaskMergeApproval) -> bool:
+    """Whether the approval names the pull request and the full commit it approved."""
+    return None not in _approved_delivery(approval)
+
+
+def _stale_next_step(task_id: int, reasons: list[str]) -> Optional[dict[str, Any]]:
+    # Work that is no longer Implemented has nothing to resubmit for this approval.
+    if DELIVERY_UNIDENTIFIED not in reasons or "task_not_implemented" in reasons:
+        return None
+    return next_step_for(DELIVERY_UNIDENTIFIED, task_id=task_id)
 
 
 async def receipt(db, task, approval: TaskMergeApproval) -> AgentMergeApprovalReceipt:
@@ -71,6 +93,7 @@ async def receipt(db, task, approval: TaskMergeApproval) -> AgentMergeApprovalRe
         assignment_id=approval.assignment_id, actor_id=approval.actor_id, principal_id=approval.principal_id,
         override_reason=approval.override_reason,
         state="stale" if reasons else approval.state, stale_reasons=reasons,
+        next_step=_stale_next_step(approval.task_id, reasons),
         close_ready=approval.state == "pending" and not reasons and hold is None, merge_hold=hold,
         reviewed_task_version=approval.reviewed_task_version, brief_revision=approval.brief_revision,
         artifact_revision=approval.artifact_revision, run_id=approval.run_id,
@@ -92,13 +115,17 @@ async def latest_for_task(db, task_id: int) -> Optional[TaskMergeApproval]:
 
 
 async def record_approval(db, *, task, assignment, actor, data, candidate, submitted_run, hold) -> TaskMergeApproval:
-    """Keep a verified pass of the exact candidate without closing the task."""
+    """Keep a verified pass of the exact candidate without closing the task.
+
+    Refused as ``delivery_unidentified`` when the submission names no single commit to wait for.
+    """
     from app.services.identity_service import acting_principal_id
 
     candidate = candidate or {}
     # The approval names the delivery exactly as the merge check reads it: the newest submission's
-    # pull request and commit (None when the submission names no commit, which the check holds).
-    _, commit_sha = await current_submission(db, task.id)
+    # pull request and commit.
+    submission = await identified_submission(db, task)
+    _, commit_sha = submission
     pr_url = (hold.get("pull_request") or candidate.get("pr_url")
               or (submitted_run.pr_url if submitted_run is not None else None))
     run_id = candidate.get("run_id") or (submitted_run.id if submitted_run is not None else None)
@@ -110,7 +137,8 @@ async def record_approval(db, *, task, assignment, actor, data, candidate, submi
         TaskMergeApproval.reviewed_task_version == data.expected_task_version,
         TaskMergeApproval.artifact_revision == task.artifact_revision,
     ).order_by(TaskMergeApproval.id.desc()).limit(1))
-    if existing is not None and existing.candidate_digest == candidate.get("digest") and existing.commit_sha == commit_sha:
+    if (existing is not None and existing.candidate_digest == candidate.get("digest")
+            and _approved_delivery(existing) == submission):
         return existing
     try:
         pr_url = parse_github_url(pr_url).url if pr_url else None
@@ -146,6 +174,7 @@ async def record_held_acceptance(db, *, task, data, hold, approver_kind: str,
     The caller has run every acceptance check except the merge. The approval is attributed to the
     acting principal; work without an attributable person or operator is refused. Returns the
     approval and whether it is new: a repeated accept of the same delivery keeps the first.
+    Refused as ``delivery_unidentified`` when the submission names no single commit to wait for.
     """
     from app.models.agent import AgentRun
     from app.services.identity_service import acting_principal_id
@@ -156,7 +185,8 @@ async def record_held_acceptance(db, *, task, data, hold, approver_kind: str,
     if principal_id is None:
         raise AuthorityError("attributable_reviewer_required",
                              "Recording accepted, awaiting merge needs an attributable person or operator identity.")
-    _, commit_sha = await current_submission(db, task.id)
+    submission = await identified_submission(db, task)
+    _, commit_sha = submission
     run = await db.scalar(select(AgentRun).where(AgentRun.task_id == task.id, AgentRun.status == "succeeded")
                           .order_by(AgentRun.id.desc()).limit(1))
     pr_url = hold.get("pull_request") or (run.pr_url if run is not None else None)
@@ -164,7 +194,7 @@ async def record_held_acceptance(db, *, task, data, hold, approver_kind: str,
     latest = await latest_for_task(db, task.id)
     if (latest is not None and latest.state == "pending" and latest.approver_kind == approver_kind
             and latest.principal_id == principal_id and latest.reviewed_task_version == data.expected_version
-            and latest.artifact_revision == task.artifact_revision and latest.commit_sha == commit_sha):
+            and latest.artifact_revision == task.artifact_revision and _approved_delivery(latest) == submission):
         return latest, False
     try:
         pr_url = parse_github_url(pr_url).url if pr_url else None
@@ -210,16 +240,30 @@ def approval_event(approval: TaskMergeApproval, hold: dict[str, Any], *, task_ve
     }
 
 
+class MergeApprovalStale(PlanningConflict):
+    """A close refused because the approval no longer describes the work, with the next step when resubmitting is due."""
+
+    def __init__(self, approval: TaskMergeApproval, reasons: list[str]):
+        self.next_step = _stale_next_step(approval.task_id, reasons)
+        codes = ", ".join(reasons)
+        if self.next_step is not None:
+            message = (f"This approval or the submission names no single pull request and full commit ({codes}), so no"
+                       f" merge can close the task from it. {self.next_step['message']}")
+        else:
+            message = f"The task changed after this approval ({codes}); review the current submission again."
+        super().__init__("merge_approval_stale", message)
+
+    def detail(self):
+        return {**super().detail(), **({"next_step": self.next_step} if self.next_step else {})}
+
+
 def require_redeemable(approval: Optional[TaskMergeApproval], reasons: list[str]) -> TaskMergeApproval:
     if approval is None:
         raise PlanningConflict("merge_approval_not_found", "This review assignment has no merge approval of yours with that ID.")
     if approval.state == "closed":
         raise PlanningConflict("merge_approval_closed", "This approval already closed the task.")
     if reasons:
-        raise PlanningConflict(
-            "merge_approval_stale",
-            "The task changed after this approval (" + ", ".join(reasons) + "); review the current submission again.",
-        )
+        raise MergeApprovalStale(approval, reasons)
     return approval
 
 
@@ -228,7 +272,7 @@ async def mark_closed_by_review(db, task) -> Optional[TaskMergeApproval]:
     from app.services.identity_service import acting_principal_id
     approval = await latest_for_task(db, task.id)
     if (approval is None or approval.state != "pending" or approval.approver_kind not in HELD_ACCEPTANCE_KINDS
-            or task.status != "closed" or approval.principal_id != await acting_principal_id(db, create=False)):
+            or task.status != "closed" or not _identified(approval) or approval.principal_id != await acting_principal_id(db, create=False)):
         return None
     approval.state, approval.closed_task_version, approval.closed_at = "closed", task.version, utc_now()
     return approval

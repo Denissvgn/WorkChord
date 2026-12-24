@@ -261,6 +261,16 @@ submission, another status) has `state: stale` and can never close the task;
 review the current submission again. A server without the feature either
 closes on the verdict or refuses it.
 
+A submission that names a pull request must also name one full commit: a
+GitHub commit URL with the full SHA in `commit_url`, or exactly one such URL
+among its `artifact_links`. Without it no merge can be confirmed as the
+delivery, so an approval by an agent, a person or an operator is refused with
+code `delivery_unidentified` and nothing is recorded. An approval stored
+earlier without such a commit reads `state: stale` with `delivery_unidentified`
+in `stale_reasons` and a `next_step`: request changes, submit the work again
+with its pull request and commit, then review it again. Work that names no pull
+request needs no commit.
+
 A task closed before its pull request merged can return to Implemented with
 the task command `hold_for_merge` (`POST /api/tasks/{task_id}/commands`, manage
 permission). It keeps progress, execution attribution and review history, and

@@ -166,6 +166,8 @@ export interface TaskMergeApprovalReceipt {
     override_reason?: string | null;
     state: 'pending' | 'closed' | 'stale';
     stale_reasons: string[];
+    /** How to resubmit and review again when the delivery is not identified. */
+    next_step?: RefusalNextStep | null;
     close_ready: boolean;
     merge_hold?: TaskMergeHold | null;
     reviewed_task_version: number;

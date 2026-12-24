@@ -5,6 +5,8 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas.task_domain import RefusalNextStep
+
 
 class AgentMergeApprovalReceipt(BaseModel):
     """A non-closing independent approval of one exact submitted candidate, waiting for its merge."""
@@ -22,8 +24,13 @@ class AgentMergeApprovalReceipt(BaseModel):
     override_reason: Optional[str] = Field(default=None, description="An operator's recorded reason for the override.")
     state: Literal["pending", "closed", "stale"] = Field(description=(
         "pending waits for a verified merge, closed closed the task, stale can never close it because the "
-        "task's context or submission changed after the approval."))
-    stale_reasons: list[str] = Field(default_factory=list)
+        "task's context or submission changed after the approval, or because the delivery is not identified."))
+    stale_reasons: list[str] = Field(default_factory=list, description=(
+        "Why the approval is stale: task_not_implemented, evidence_changed, task_context_changed, "
+        "submission_changed, or delivery_unidentified when the approval or the submission names no single pull "
+        "request and full commit."))
+    next_step: Optional[RefusalNextStep] = Field(default=None, description=(
+        "How to resubmit and review the work again when the delivery is not identified; null otherwise."))
     close_ready: bool = Field(description="The task can close from this receipt now.")
     merge_hold: Optional[dict[str, Any]] = Field(default=None, description=(
         "Why the delivery pull request does not count as merged yet; null once WorkChord verified the merge."))

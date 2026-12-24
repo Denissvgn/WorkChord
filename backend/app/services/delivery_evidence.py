@@ -29,7 +29,7 @@ from app.services.execution_planning_window import assignment_matches
 from app.services.external_link_service import current_link_observation
 from app.services.github_reconciliation_service import pull_state
 from app.services.github_status_service import parse_github_time
-from app.utils.github_links import GitHubLinkError, parse_github_url, pull_request_key
+from app.utils.github_links import GitHubLinkError, full_commit_sha, parse_github_url, pull_request_key
 from app.utils.time import as_utc
 
 _REFRESH, _WEBHOOK = "github_status_refresh", "github_webhook_update"
@@ -239,7 +239,7 @@ async def _pull_facts(db, tasks, submissions):
         confirmed = all((task.id, link.id) in observed for link in rows) and not any(
             item.get("status_refresh_error") for item in metadata)
         # Metadata no observation has confirmed can hold any JSON value, so it is not collected.
-        heads = {item.get("head_sha") for item in metadata} if confirmed else set()
+        heads = {full_commit_sha(item.get("head_sha")) for item in metadata} if confirmed else set()
         head = heads.pop() if len(heads) == 1 else None
         merges[task.id] = _merge(task.id, key, sha, task_links, rows, branches.get(task.project_id, set()),
                                  head=head, confirmed=confirmed)
@@ -261,7 +261,7 @@ def _merge(task_id, key, sha, task_links, rows, targets, *, head, confirmed) -> 
     metadata = current_link_observation(rows[0])[1]
     if hold is None or hold["reason"] in {"wrong_target", "stale_head"}:
         proof = rows[0].github_merge_observation
-        base, merged_head = proof["base_ref"], metadata.get("head_sha")
+        base, merged_head = proof["base_ref"], full_commit_sha(metadata.get("head_sha"))
         state = "merged" if hold is None else "wrong_target"
         delivered = merged_head == sha
         return DeliveryMerge(state=state if delivered else "head_changed", target_branch=base, head_sha=merged_head,
