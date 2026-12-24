@@ -32,6 +32,14 @@ If the backend or the frontend stops on its own, the command exits with status 1
 keeps the data and prints its path; remove the folder when you are done. A stop you
 ask for with Ctrl-C removes the data as described.
 
+A stop does not wait for anyone to read the output. If the output goes to a pipe
+that is full, or to a terminal that has stopped taking output, Ctrl-C or SIGTERM
+still ends the command within 10 seconds. The command writes nothing more after
+the stop, so messages that were not read can be lost; text that the pipe or
+terminal had already taken can still appear. The processes it started get 2
+seconds to exit before they are killed. The data is removed or kept as described
+above.
+
 The data directory also holds a `credentials` folder (owner-only, mode 0700) that the
 demo server uses as its agent-team credential sink. Connect can deliver a one-time
 agent key there, so the sink shows as available. Nothing is put in it at start: the

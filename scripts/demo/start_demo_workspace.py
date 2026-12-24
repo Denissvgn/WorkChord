@@ -13,7 +13,8 @@ one. It also creates a mode-0700 ``credentials`` folder in the data directory an
 there; the seed itself stores no credential. It never reads ``backend/.env`` values for the database or the admin key:
 every setting that decides what the server is, is set here. Press Ctrl-C to stop
 both and remove the data. A failed start removes temporary data. If a running
-demo stops on its own, the data is kept and its path is printed.
+demo stops on its own, the data is kept and its path is printed. A stop does not
+wait for a reader of the output, and nothing more is written after it.
 """
 
 import argparse
@@ -25,6 +26,7 @@ import importlib.util
 import os
 from pathlib import Path
 import re
+import select
 import shlex
 import shutil
 import signal
@@ -217,6 +219,8 @@ def serve_backend(fd: int, launch_id: str) -> None:
 # group, so the children can be seen dead a moment before the launcher's own signal handler has run.
 STOP_GRACE_SECONDS = 2.0
 CHILD_EXIT_TIMEOUT = 2.0
+# The announcement's writes are interrupted this often, so a stop whose signal did not interrupt one is still handled.
+OUTPUT_CHECK_SECONDS = 0.2
 
 
 class StopRequest:
@@ -254,6 +258,28 @@ class StopRequest:
         while not self.requested and time.monotonic() < deadline:
             time.sleep(min(0.1, max(0.0, deadline - time.monotonic())))
         return self.requested
+
+
+def discard_output(descriptor: int) -> None:
+    """Point a standard descriptor at the null device."""
+    null = os.open(os.devnull, os.O_WRONLY)
+    try:
+        os.dup2(null, descriptor)
+    finally:
+        os.close(null)
+
+
+def release_output_after_stop() -> None:
+    """Print nothing more after a stop, and do not let output that nobody reads hold it up.
+
+    Called from a signal handler: the signal interrupts a blocked write, which is then retried on the null
+    device. Standard error is left alone while it still takes data, so that cleanup errors stay visible.
+    """
+    # A stream that was closed at launch is None, and its number may belong to something else by now.
+    if sys.__stdout__ is not None:
+        discard_output(1)
+    if sys.__stderr__ is not None and not select.select([], [2], [], 0)[1]:
+        discard_output(2)
 
 
 def stop_children(children: list[subprocess.Popen]) -> None:
@@ -388,11 +414,14 @@ def launch_demo(args: argparse.Namespace, ports: dict[str, int], reservations: E
     stop = StopRequest()
 
     def request_stop(signum: int, frame: object) -> None:
+        release_output_after_stop()
         # Startup can register each child before the stop interrupts a wait.
         stop.set()
 
     signal.signal(signal.SIGINT, request_stop)
     signal.signal(signal.SIGTERM, request_stop)
+    # Nothing to do on the timer itself: interrupting a write lets a pending stop handler run.
+    signal.signal(signal.SIGALRM, lambda signum, frame: None)
     if args.data_dir is not None:
         if args.data_dir.exists() and any(args.data_dir.iterdir()):
             raise SystemExit(f"{args.data_dir} is not empty; the demo needs a new directory.")
@@ -461,13 +490,17 @@ def launch_demo(args: argparse.Namespace, ports: dict[str, int], reservations: E
         require_ready_listeners()
         instructions = admin_code_instructions(code, expires, None if args.no_frontend else address, environment, cwd)
         stop.check_startup()
-        print(f"\nWorkChord demo workspace: {address}", flush=True)
-        print(f"Data directory: {data_dir}", flush=True)
-        print(instructions, flush=True)
-        print(f"Demo admin key for scripts and API calls, not the browser (published, valid only on this demo server): "
-              f"{DEMO_ADMIN_API_KEY}", flush=True)
-        print("Press Ctrl-C to stop and remove the demo data." if remove else f"Data kept in {data_dir}. Press Ctrl-C to stop.",
-              flush=True)
+        signal.setitimer(signal.ITIMER_REAL, OUTPUT_CHECK_SECONDS, OUTPUT_CHECK_SECONDS)
+        try:
+            print(f"\nWorkChord demo workspace: {address}", flush=True)
+            print(f"Data directory: {data_dir}", flush=True)
+            print(instructions, flush=True)
+            print(f"Demo admin key for scripts and API calls, not the browser (published, valid only on this demo "
+                  f"server): {DEMO_ADMIN_API_KEY}", flush=True)
+            print("Press Ctrl-C to stop and remove the demo data." if remove
+                  else f"Data kept in {data_dir}. Press Ctrl-C to stop.", flush=True)
+        finally:
+            signal.setitimer(signal.ITIMER_REAL, 0)
         # A failed flush leaves startup incomplete and the default data directory disposable.
         announced = True
         reservations.close()
