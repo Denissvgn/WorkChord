@@ -43,6 +43,8 @@ def main(kind):
             evidence.write_text("not json")
         elif fault == "omits":
             evidence.write_text(json.dumps({"idle": True, "healthy": True}))
+        elif fault == "omits-version":
+            evidence.write_text(json.dumps({key: value for key, value in state.items() if key != "version"}))
         else:
             evidence.write_text(json.dumps(state))
         return 0

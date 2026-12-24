@@ -242,6 +242,10 @@ def test_unreadable_target_is_uncertain_not_empty(target, fault):
 
 def test_first_deployment_needs_an_explicitly_empty_target(target):
     target.set(commit=None, version=None)
+    target.fault(target="omits-version")
+    with pytest.raises(Hold, match="state is uncertain"):
+        target.run()
+    target.fault()
     target.run()
     assert target.operation()["rollback"]["commit"] is None
 
