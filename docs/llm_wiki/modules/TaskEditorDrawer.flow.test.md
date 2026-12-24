@@ -10,6 +10,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskEditorDrawer.flow.test.t
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../test/fixtures/deliveryEvidence` | `deliveryEvidence` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../../types/task` | `Task`, `TaskActions`, `TaskDetail` | Declaration | erased |
 | `./TaskEditorDrawer` | `TaskEditorDrawer` | — | compiler-dependent |
@@ -17,7 +18,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskEditorDrawer.flow.test.t
 | `@testing-library/react` | `screen`, `waitFor`, `within` | — | compiler-dependent |
 | `react-router-dom` | `useLocation` | — | compiler-dependent |
 | `vitest` | `afterEach`, `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
-| Unresolved `dynamic-import` | — (line 9; deferred) | — | unclassified |
+| Unresolved `dynamic-import` | — (line 11; deferred) | — | unclassified |
 
 ## Module Signals
 
@@ -36,19 +37,23 @@ flowchart LR
     n0["frontend/src/components/tasks/taskEditorContract.ts"]
     n1["frontend/src/components/tasks/TaskEditorDrawer.flow.test.tsx"]
     n2["frontend/src/components/tasks/TaskEditorDrawer.tsx"]
-    n3["frontend/src/test/renderWithProviders.tsx"]
-    n4["frontend/src/types/task.ts"]
-    n0 --> n4
+    n3["frontend/src/test/fixtures/deliveryEvidence.ts"]
+    n4["frontend/src/test/renderWithProviders.tsx"]
+    n5["frontend/src/types/task.ts"]
+    n0 --> n5
     n1 --> n0
     n1 --> n2
     n1 --> n3
     n1 --> n4
-    n2 --> n4
+    n1 --> n5
+    n2 --> n5
+    n3 --> n5
     click n0 "../modules/taskEditorContract.md"
     click n1 "../modules/TaskEditorDrawer.flow.test.md"
     click n2 "../modules/TaskEditorDrawer.md"
-    click n3 "../modules/renderWithProviders.md"
-    click n4 "../modules/types_task.md"
+    click n3 "../modules/deliveryEvidence.md"
+    click n4 "../modules/renderWithProviders.md"
+    click n5 "../modules/types_task.md"
 ```
 
 ### Internal neighbors
@@ -57,6 +62,7 @@ flowchart LR
 |---|---|
 | Outbound | [taskEditorContract](../modules/taskEditorContract.md) |
 | Outbound | [TaskEditorDrawer](../modules/TaskEditorDrawer.md) |
+| Outbound | [deliveryEvidence](../modules/deliveryEvidence.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 | Outbound | [types_task](../modules/types_task.md) |
 

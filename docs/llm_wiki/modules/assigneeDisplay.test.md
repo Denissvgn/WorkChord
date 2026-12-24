@@ -10,6 +10,7 @@ _Auto-generated from `frontend/src/components/tasks/assigneeDisplay.test.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../test/fixtures/deliveryEvidence` | `deliveryEvidence` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../../types/agent` | `AgentPipelineColumn` | Declaration | erased |
 | `../../types/gantt` | `GanttTask` | Declaration | erased |
@@ -38,73 +39,24 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/gantt/GanttChart.tsx"]
+    n0["frontend"]
     n1["frontend/src/components/tasks/assigneeDisplay.test.tsx"]
-    n2["frontend/src/components/tasks/KanbanBoard/KanbanCard.tsx"]
-    n3["frontend/src/components/tasks/PipelineView.tsx"]
-    n4["frontend/src/components/tasks/TaskReadView.tsx"]
-    n5["frontend/src/components/tasks/TaskRow.tsx"]
-    n6["frontend/src/components/tasks/useAgentRowFacts.ts"]
-    n7["frontend/src/components/tasks/usePipelineBoard.ts"]
-    n8["frontend/src/test/renderWithProviders.tsx"]
-    n9["frontend/src/types/agent.ts"]
-    n10["frontend/src/types/gantt.ts"]
-    n11["frontend/src/types/task.ts"]
-    n0 --> n10
     n1 --> n0
-    n1 --> n2
-    n1 --> n3
-    n1 --> n4
-    n1 --> n5
-    n1 --> n6
-    n1 --> n7
-    n1 --> n8
-    n1 --> n9
-    n1 --> n10
-    n1 --> n11
-    n2 --> n11
-    n3 --> n7
-    n3 --> n9
-    n3 --> n11
-    n4 --> n11
-    n5 --> n11
-    n6 --> n5
-    n6 --> n11
-    n7 --> n9
-    n9 --> n11
-    n10 --> n11
-    click n0 "../modules/GanttChart.md"
     click n1 "../modules/assigneeDisplay.test.md"
-    click n2 "../modules/KanbanCard.md"
-    click n3 "../modules/PipelineView.md"
-    click n4 "../modules/TaskReadView.md"
-    click n5 "../modules/TaskRow.md"
-    click n6 "../modules/useAgentRowFacts.md"
-    click n7 "../modules/usePipelineBoard.md"
-    click n8 "../modules/renderWithProviders.md"
-    click n9 "../modules/types_agent.md"
-    click n10 "../modules/types_gantt.md"
-    click n11 "../modules/types_task.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Outbound | [GanttChart](../modules/GanttChart.md) |
-| Outbound | [KanbanCard](../modules/KanbanCard.md) |
-| Outbound | [PipelineView](../modules/PipelineView.md) |
-| Outbound | [TaskReadView](../modules/TaskReadView.md) |
-| Outbound | [TaskRow](../modules/TaskRow.md) |
-| Outbound | [useAgentRowFacts](../modules/useAgentRowFacts.md) |
-| Outbound | [usePipelineBoard](../modules/usePipelineBoard.md) |
-| Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
-| Outbound | [types_agent](../modules/types_agent.md) |
-| Outbound | [types_gantt](../modules/types_gantt.md) |
-| Outbound | [types_task](../modules/types_task.md) |
+| Outbound | `frontend` (12) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | typescript | 2 | 0 |
+
+> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

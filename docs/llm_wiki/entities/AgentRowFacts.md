@@ -1,6 +1,6 @@
 # AgentRowFacts
 
-**Location:** `frontend/src/components/tasks/useAgentRowFacts.ts:15`
+**Location:** `frontend/src/components/tasks/useAgentRowFacts.ts:30`
 **Kind:** Interface
 **Bases:** —
 **Module:** [useAgentRowFacts](../modules/useAgentRowFacts.md)

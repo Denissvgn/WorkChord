@@ -1,6 +1,6 @@
 # GanttChartProps
 
-**Location:** `frontend/src/components/gantt/GanttChart.tsx:27`
+**Location:** `frontend/src/components/gantt/GanttChart.tsx:29`
 **Kind:** Interface
 **Bases:** —
 **Module:** [GanttChart](../modules/GanttChart.md)

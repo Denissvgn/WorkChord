@@ -10,6 +10,7 @@ Merge drafts capture the aggregate revision when their confirmation editor opens
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../features/deliveryState` | `deliveryStateOf` | — | compiler-dependent |
 | `../../features/firstRun/NextStepEmptyState` | `NextStepEmptyState` | — | compiler-dependent |
 | `../../features/firstRun/firstRunSteps` | `firstRunPlanHref` | — | compiler-dependent |
 | `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
@@ -87,8 +88,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (6) |
-| Outbound | `frontend` (34) |
+| Inbound | `frontend` (9) |
+| Outbound | `frontend` (35) |
 
 ### External packages
 
@@ -96,21 +97,21 @@ flowchart LR
 |---|---:|---:|
 | typescript | 11 | 0 |
 
-> All 40 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 44 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TaskListProps](../entities/TaskListProps.md) | Interface | 88 | — | — |
-| [RowContext](../entities/RowContext.md) | Interface | 616 | — | What every row of the list shares: selection, hierarchy state and inline edits. |
-| [TaskItemProps](../entities/TaskItemProps.md) | Interface | 647 | — | — |
-| [TaskItemContentProps](../entities/TaskItemContentProps.md) | Interface | 682 | `TaskItemProps` | — |
-| [SortKey](../entities/TaskList_SortKey.md) | Type alias | 67 | `'priority' \| 'sort_order' \| 'status' \| 'title'` | — |
-| [TaskMode](../entities/TaskMode.md) | Type alias | 68 | `'bulk' \| 'merge'` | — |
-| [RowItem](../entities/RowItem.md) | Type alias | 75 | `{ kind: 'group'; status: string; count: number; collapsed: boolean } \| { kind: 'task'; task: Task }` | — |
-| [TaskOrderRequest](../entities/TaskOrderRequest.md) | Type alias | 77 | `Parameters<typeof taskService.reorder>[0]` | — |
-| [ReorderVariables](../entities/ReorderVariables.md) | Type alias | 78 | <pre><code>&#123;&#10;    order&#58; TaskOrderRequest&#59;&#10;    undoOrder&#58; TaskOrderRequest&#59;&#10;&#125;</code></pre> | — |
+| [TaskListProps](../entities/TaskListProps.md) | Interface | 89 | — | — |
+| [RowContext](../entities/RowContext.md) | Interface | 619 | — | What every row of the list shares: selection, hierarchy state and inline edits. |
+| [TaskItemProps](../entities/TaskItemProps.md) | Interface | 650 | — | — |
+| [TaskItemContentProps](../entities/TaskItemContentProps.md) | Interface | 685 | `TaskItemProps` | — |
+| [SortKey](../entities/TaskList_SortKey.md) | Type alias | 68 | `'priority' \| 'sort_order' \| 'status' \| 'title'` | — |
+| [TaskMode](../entities/TaskMode.md) | Type alias | 69 | `'bulk' \| 'merge'` | — |
+| [RowItem](../entities/RowItem.md) | Type alias | 76 | `{ kind: 'group'; status: string; count: number; collapsed: boolean } \| { kind: 'task'; task: Task }` | — |
+| [TaskOrderRequest](../entities/TaskOrderRequest.md) | Type alias | 78 | `Parameters<typeof taskService.reorder>[0]` | — |
+| [ReorderVariables](../entities/ReorderVariables.md) | Type alias | 79 | <pre><code>&#123;&#10;    order&#58; TaskOrderRequest&#59;&#10;    undoOrder&#58; TaskOrderRequest&#59;&#10;&#125;</code></pre> | — |
 
 ## Functions
 

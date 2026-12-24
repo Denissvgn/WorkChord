@@ -12,7 +12,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskReviewer.tsx`._
 |--------|---------|-----------|------------------|
 | `../../types/task` | `Task` | Declaration | erased |
 | `../feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
-| `./useTaskReviewer` | `useTaskReviewer` | — | compiler-dependent |
+| `./useTaskReviewer` | `reviewerOf`, `useTaskReviewer` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 
 ## Module Signals
@@ -29,29 +29,44 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 ```mermaid
 flowchart LR
     n0["frontend/src/components/feedback/QueryState.tsx"]
-    n1["frontend/src/components/tasks/TaskReviewer.tsx"]
-    n2["frontend/src/components/tasks/TaskWorkPanel.tsx"]
-    n3["frontend/src/components/tasks/useTaskReviewer.ts"]
-    n4["frontend/src/types/task.ts"]
-    n1 --> n0
-    n1 --> n3
+    n1["frontend/src/components/tasks/deliveryCases.test.tsx"]
+    n2["frontend/src/components/tasks/deliveryLabels.test.tsx"]
+    n3["frontend/src/components/tasks/deliveryReads.test.tsx"]
+    n4["frontend/src/components/tasks/TaskReviewer.tsx"]
+    n5["frontend/src/components/tasks/TaskWorkPanel.tsx"]
+    n6["frontend/src/components/tasks/useTaskReviewer.ts"]
+    n7["frontend/src/types/task.ts"]
     n1 --> n4
-    n2 --> n0
-    n2 --> n1
-    n2 --> n3
+    n1 --> n7
     n2 --> n4
+    n2 --> n7
     n3 --> n4
+    n3 --> n7
+    n4 --> n0
+    n4 --> n6
+    n4 --> n7
+    n5 --> n0
+    n5 --> n4
+    n5 --> n6
+    n5 --> n7
+    n6 --> n7
     click n0 "../modules/QueryState.md"
-    click n1 "../modules/TaskReviewer.md"
-    click n2 "../modules/TaskWorkPanel.md"
-    click n3 "../modules/useTaskReviewer.md"
-    click n4 "../modules/types_task.md"
+    click n1 "../modules/deliveryCases.test.md"
+    click n2 "../modules/deliveryLabels.test.md"
+    click n3 "../modules/deliveryReads.test.md"
+    click n4 "../modules/TaskReviewer.md"
+    click n5 "../modules/TaskWorkPanel.md"
+    click n6 "../modules/useTaskReviewer.md"
+    click n7 "../modules/types_task.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [deliveryCases.test](../modules/deliveryCases.test.md) |
+| Inbound | [deliveryLabels.test](../modules/deliveryLabels.test.md) |
+| Inbound | [deliveryReads.test](../modules/deliveryReads.test.md) |
 | Inbound | [TaskWorkPanel](../modules/TaskWorkPanel.md) |
 | Outbound | [QueryState](../modules/QueryState.md) |
 | Outbound | [useTaskReviewer](../modules/useTaskReviewer.md) |

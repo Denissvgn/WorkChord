@@ -30,10 +30,43 @@ Verified review and delivery facts of submitted work; each state stands alone an
 ## Relationships
 
 <!-- Auto-generated relationship summary. Do not edit by hand. -->
-*No generated relationships detected.*
+```mermaid
+flowchart LR
+    n0["TaskDeliveryEvidence (frontend/src/types/task.ts)"]
+    n1["frontend/src/components/tasks/deliveryCases.test.tsx"]
+    n2["frontend/src/components/tasks/deliveryReads.test.tsx"]
+    n3["evidenceReviewer (frontend/src/components/tasks/useAgentRowFacts.ts)"]
+    n4["frontend/src/components/tasks/useTaskDeliveryFacts.ts"]
+    n5["frontend/src/features/deliveryState.ts"]
+    n6["deliveryEvidence (frontend/src/test/fixtures/deliveryEvidence.ts)"]
+    n1 --> n0
+    n2 --> n0
+    n3 --> n0
+    n4 --> n0
+    n5 --> n0
+    n6 --> n0
+    click n0 "../modules/types_task.md"
+    click n1 "../modules/deliveryCases.test.md"
+    click n2 "../modules/deliveryReads.test.md"
+    click n3 "../modules/useAgentRowFacts.md"
+    click n4 "../modules/useTaskDeliveryFacts.md"
+    click n5 "../modules/deliveryState.md"
+    click n6 "../modules/deliveryEvidence.md"
+```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
 | [types_task](../modules/types_task.md) | 0 | `artifact_revision`, `checks`, `deployment`, `last_activity_at`, `merge`, `next_owner`, `review`, `submission` |
+
+### References
+
+| Reference | Kind | Source | Call sites |
+|---|---|---|---:|
+| `deliveryCases.test` | import | [deliveryCases.test](../modules/deliveryCases.test.md) | — |
+| `deliveryReads.test` | import | [deliveryReads.test](../modules/deliveryReads.test.md) | — |
+| `evidenceReviewer` | type_reference | [useAgentRowFacts](../modules/useAgentRowFacts.md) | — |
+| `useTaskDeliveryFacts` | import | [useTaskDeliveryFacts](../modules/useTaskDeliveryFacts.md) | — |
+| `deliveryState` | import | [deliveryState](../modules/deliveryState.md) | — |
+| `deliveryEvidence` | type_reference | [deliveryEvidence](../modules/deliveryEvidence.md) | — |

@@ -1,6 +1,6 @@
 # TeamRead
 
-**Location:** `frontend/src/features/agentTeamSetup/waitingWork.ts:76`
+**Location:** `frontend/src/features/agentTeamSetup/waitingWork.ts:85`
 **Kind:** Interface
 **Bases:** —
 **Module:** [agentTeamSetup_waitingWork](../modules/agentTeamSetup_waitingWork.md)

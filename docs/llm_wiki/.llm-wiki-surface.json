@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2601,
+      "entities": 2608,
       "flows": 803,
       "guides": 0,
       "index": 1,
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1670,
+      "modules": 1678,
       "workflows": 422
     },
     "dependency_architecture": 2,
-    "total": 5515
+    "total": 5530
   },
   "dependency_pages": {
     "count": 2,
@@ -67944,7 +67944,9 @@
         "entities/DeliveryDependencyService.md",
         "entities/DeliveryDeployment.md",
         "entities/DeliveryEvidence.md",
+        "entities/DeliveryFacts.md",
         "entities/DeliveryFields.md",
+        "entities/deliveryLabels.test_Label.md",
         "entities/DeliveryMerge.md",
         "entities/DeliveryMergePending.md",
         "entities/DeliveryMetrics.md",
@@ -67959,6 +67961,7 @@
         "entities/DeliveryReview.md",
         "entities/DeliveryRisk.md",
         "entities/DeliveryScenario.md",
+        "entities/DeliveryState.md",
         "entities/DeliverySubmission.md",
         "entities/DemoSink.md",
         "entities/DemoWorkspaceRefusal.md",
@@ -68259,6 +68262,7 @@
         "entities/LinkedPull.md",
         "entities/LinkProfileError.md",
         "entities/LinkStoppedError.md",
+        "entities/ListedDelivery.md",
         "entities/LiveOwnership.md",
         "entities/LiveStatus.md",
         "entities/LLMCallResult.md",
@@ -68798,6 +68802,7 @@
         "entities/ReviewHistory.md",
         "entities/ReviewMode.md",
         "entities/ReviewRefused.md",
+        "entities/ReviewState.md",
         "entities/ReviewTestEvidence.md",
         "entities/RevocationObservation.md",
         "entities/RevocationResolver.md",
@@ -69289,6 +69294,7 @@
         "entities/StatusRulesContract.md",
         "entities/StatusSegment.md",
         "entities/StatusTone.md",
+        "entities/Step.md",
         "entities/StepState.md",
         "entities/stepUp_Pending.md",
         "entities/StepUpKind.md",
@@ -69915,6 +69921,7 @@
         "entities/types_triage_TriageTaskDraftRequest.md",
         "entities/types_triage_TriageTaskDraftResponse.md",
         "entities/UndispatchableReason.md",
+        "entities/UnevidencedRow.md",
         "entities/UnknownRecord.md",
         "entities/UnknownRoutingKeyError.md",
         "entities/UnsafeDatabaseTarget.md",
@@ -71085,6 +71092,7 @@
         "modules/Checkbox.md",
         "modules/ci_runtime.md",
         "modules/ci_scope.md",
+        "modules/claimExpiry.test.md",
         "modules/claimTime.md",
         "modules/classify_change_scope.md",
         "modules/cli_closeout.md",
@@ -71148,10 +71156,16 @@
         "modules/delivery_observation.md",
         "modules/DeliveryAnalytics.md",
         "modules/DeliveryAnalytics.test.md",
+        "modules/deliveryCases.test.md",
         "modules/DeliveryDependencies.md",
         "modules/DeliveryDependencies.test.md",
+        "modules/deliveryEvidence.md",
+        "modules/deliveryLabels.test.md",
         "modules/deliveryMetrics.md",
         "modules/deliveryMetricsService.md",
+        "modules/deliveryReads.test.md",
+        "modules/deliveryState.md",
+        "modules/deliveryState.test.md",
         "modules/demo_mode.md",
         "modules/demo_workspace.md",
         "modules/dependency_order.md",
@@ -72459,6 +72473,7 @@
         "modules/useSingleKeyShortcutPreference.test.md",
         "modules/useStaffingRoster.md",
         "modules/useTaskAssigneeDisplay.md",
+        "modules/useTaskDeliveryFacts.md",
         "modules/useTaskReviewer.md",
         "modules/useTaskRowEdits.md",
         "modules/useTaskSelection.md",
@@ -80298,6 +80313,21 @@
       "title": "DeliveryEvidence"
     },
     {
+      "canonical_path": "entities/DeliveryFacts.md",
+      "id": "DeliveryFacts",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DeliveryFacts",
+      "outgoing_internal_links": [
+        "modules/agentDispatch.md",
+        "modules/deliveryState.md",
+        "modules/deliveryState.test.md",
+        "modules/useAgentRowFacts.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/features/deliveryState.ts",
+      "title": "DeliveryFacts"
+    },
+    {
       "canonical_path": "entities/DeliveryFields.md",
       "id": "DeliveryFields",
       "kind": "entities",
@@ -80308,6 +80338,18 @@
       "role": "semantic",
       "source_path": "frontend/src/features/planningMasters/planningTaskIssues.ts",
       "title": "DeliveryFields"
+    },
+    {
+      "canonical_path": "entities/deliveryLabels.test_Label.md",
+      "id": "deliveryLabels.test_Label",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/deliveryLabels.test_Label",
+      "outgoing_internal_links": [
+        "modules/deliveryLabels.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/deliveryLabels.test.tsx",
+      "title": "Label"
     },
     {
       "canonical_path": "entities/DeliveryMerge.md",
@@ -80504,6 +80546,21 @@
       "role": "semantic",
       "source_path": "backend/tests/support/delivery.py",
       "title": "DeliveryScenario"
+    },
+    {
+      "canonical_path": "entities/DeliveryState.md",
+      "id": "DeliveryState",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DeliveryState",
+      "outgoing_internal_links": [
+        "modules/agentDispatch.md",
+        "modules/deliveryState.md",
+        "modules/TaskAgentReadinessBadge.md",
+        "modules/taskStateChip.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/features/deliveryState.ts",
+      "title": "DeliveryState"
     },
     {
       "canonical_path": "entities/DeliverySubmission.md",
@@ -84397,6 +84454,20 @@
       "role": "semantic",
       "source_path": "frontend/src/components/team/TeamProfileManager.tsx",
       "title": "LinkStoppedError"
+    },
+    {
+      "canonical_path": "entities/ListedDelivery.md",
+      "id": "ListedDelivery",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ListedDelivery",
+      "outgoing_internal_links": [
+        "modules/TaskAssigneeDisplay.md",
+        "modules/useTaskAssigneeDisplay.md",
+        "modules/useTaskDeliveryFacts.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/useTaskDeliveryFacts.ts",
+      "title": "ListedDelivery"
     },
     {
       "canonical_path": "entities/LiveOwnership.md",
@@ -91911,6 +91982,18 @@
       "title": "ReviewRefused"
     },
     {
+      "canonical_path": "entities/ReviewState.md",
+      "id": "ReviewState",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ReviewState",
+      "outgoing_internal_links": [
+        "modules/deliveryEvidence.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/test/fixtures/deliveryEvidence.ts",
+      "title": "ReviewState"
+    },
+    {
       "canonical_path": "entities/ReviewTestEvidence.md",
       "id": "ReviewTestEvidence",
       "kind": "entities",
@@ -98715,6 +98798,18 @@
       "title": "StatusTone"
     },
     {
+      "canonical_path": "entities/Step.md",
+      "id": "Step",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Step",
+      "outgoing_internal_links": [
+        "modules/deliveryLabels.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/deliveryLabels.test.tsx",
+      "title": "Step"
+    },
+    {
       "canonical_path": "entities/StepState.md",
       "id": "StepState",
       "kind": "entities",
@@ -100578,7 +100673,13 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/TaskDeliveryEvidence",
       "outgoing_internal_links": [
-        "modules/types_task.md"
+        "modules/deliveryCases.test.md",
+        "modules/deliveryEvidence.md",
+        "modules/deliveryReads.test.md",
+        "modules/deliveryState.md",
+        "modules/types_task.md",
+        "modules/useAgentRowFacts.md",
+        "modules/useTaskDeliveryFacts.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/types/task.ts",
@@ -100647,7 +100748,8 @@
         "modules/TaskEditorDrawer.flow.test.md",
         "modules/TaskEditorDrawer.test.md",
         "modules/taskService.md",
-        "modules/types_task.md"
+        "modules/types_task.md",
+        "modules/useTaskReviewer.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/types/task.ts",
@@ -100716,6 +100818,7 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/TaskDisplayedState",
       "outgoing_internal_links": [
+        "modules/deliveryState.md",
         "modules/ProjectTasksTab.md",
         "modules/StatusDistribution.md",
         "modules/TaskList.md",
@@ -100933,6 +101036,7 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/TaskFilters",
       "outgoing_internal_links": [
+        "modules/deliveryCases.test.md",
         "modules/KanbanBoard.md",
         "modules/overviewSignals.md",
         "modules/StoppedWork.test.md",
@@ -105070,18 +105174,18 @@
       "mcp_uri": "llm-wiki://entities/types_gantt_GanttTask",
       "outgoing_internal_links": [
         "modules/assigneeDisplay.test.md",
+        "modules/claimExpiry.test.md",
+        "modules/deliveryCases.test.md",
+        "modules/deliveryLabels.test.md",
+        "modules/deliveryReads.test.md",
         "modules/GanttBarInputs.md",
         "modules/GanttChart.md",
         "modules/GanttChart.test.md",
         "modules/PlanScheduleSection.md",
-        "modules/scheduleEvidence.md",
         "modules/ScheduleExplanationDetails.md",
-        "modules/TaskAssigneeDisplay.md",
         "modules/TaskEditDrawer.md",
         "modules/TaskEditDrawer.test.md",
-        "modules/types_gantt.md",
-        "modules/usePlanningReadiness.test.md",
-        "modules/useTaskAssigneeDisplay.md"
+        "modules/types_gantt.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/types/gantt.ts",
@@ -106959,7 +107063,6 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/types_task_TaskStatus",
       "outgoing_internal_links": [
-        "modules/agentDispatch.md",
         "modules/GitHubSettingsPanel.md",
         "modules/KanbanBoard.md",
         "modules/StatusChangeControl.md",
@@ -106971,6 +107074,7 @@
         "modules/tone.md",
         "modules/types_task.md",
         "modules/useAgentRowFacts.md",
+        "modules/useTaskDeliveryFacts.md",
         "modules/useTaskRowEdits.md"
       ],
       "role": "semantic",
@@ -107637,6 +107741,18 @@
       "role": "semantic",
       "source_path": "frontend/src/types/iteration.ts",
       "title": "UndispatchableReason"
+    },
+    {
+      "canonical_path": "entities/UnevidencedRow.md",
+      "id": "UnevidencedRow",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/UnevidencedRow",
+      "outgoing_internal_links": [
+        "modules/useTaskDeliveryFacts.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/useTaskDeliveryFacts.ts",
+      "title": "UnevidencedRow"
     },
     {
       "canonical_path": "entities/UnknownRecord.md",
@@ -110918,9 +111034,12 @@
         "entities/AgentDispatchState.md",
         "modules/agentDispatch.md",
         "modules/agentDispatch.test.md",
+        "modules/deliveryState.md",
+        "modules/deliveryState.test.md",
         "modules/TaskAssigneeDisplay.md",
         "modules/TaskRow.md",
         "modules/taskRowParts.md",
+        "modules/taskState.md",
         "modules/types_task.md",
         "modules/useAgentRowFacts.md"
       ],
@@ -111220,6 +111339,8 @@
         "entities/WaitingStep.md",
         "modules/agentTeamSetup_waitingWork.md",
         "modules/connectAgent.md",
+        "modules/deliveryState.md",
+        "modules/deliveryState.test.md",
         "modules/taskState.md",
         "modules/types_agent.md",
         "modules/types_task.md",
@@ -111783,18 +111904,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/assigneeDisplay.test",
       "outgoing_internal_links": [
-        "modules/assigneeDisplay.test.md",
-        "modules/GanttChart.md",
-        "modules/KanbanCard.md",
-        "modules/PipelineView.md",
-        "modules/renderWithProviders.md",
-        "modules/TaskReadView.md",
-        "modules/TaskRow.md",
-        "modules/types_agent.md",
-        "modules/types_gantt.md",
-        "modules/types_task.md",
-        "modules/useAgentRowFacts.md",
-        "modules/usePipelineBoard.md"
+        "modules/assigneeDisplay.test.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/assigneeDisplay.test.tsx",
@@ -112772,6 +112882,28 @@
       "role": "semantic",
       "source_path": "backend/app/ci_scope.py",
       "title": "ci_scope Module"
+    },
+    {
+      "canonical_path": "modules/claimExpiry.test.md",
+      "id": "claimExpiry.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/claimExpiry.test",
+      "outgoing_internal_links": [
+        "modules/claimExpiry.test.md",
+        "modules/GanttChart.md",
+        "modules/KanbanBoard.md",
+        "modules/PipelineView.md",
+        "modules/ProjectTaskTree.md",
+        "modules/renderWithProviders.md",
+        "modules/TaskList.md",
+        "modules/TaskReadView.md",
+        "modules/types_gantt.md",
+        "modules/types_task.md",
+        "modules/usePipelineBoard.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/claimExpiry.test.tsx",
+      "title": "claimExpiry.test Module"
     },
     {
       "canonical_path": "modules/claimTime.md",
@@ -113792,6 +113924,18 @@
       "title": "DeliveryAnalytics.test Module"
     },
     {
+      "canonical_path": "modules/deliveryCases.test.md",
+      "id": "deliveryCases.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/deliveryCases.test",
+      "outgoing_internal_links": [
+        "modules/deliveryCases.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/deliveryCases.test.tsx",
+      "title": "deliveryCases.test Module"
+    },
+    {
       "canonical_path": "modules/DeliveryDependencies.md",
       "id": "DeliveryDependencies",
       "kind": "modules",
@@ -113823,6 +113967,33 @@
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/DeliveryDependencies.test.tsx",
       "title": "DeliveryDependencies.test Module"
+    },
+    {
+      "canonical_path": "modules/deliveryEvidence.md",
+      "id": "deliveryEvidence",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/deliveryEvidence",
+      "outgoing_internal_links": [
+        "entities/ReviewState.md",
+        "modules/deliveryEvidence.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/test/fixtures/deliveryEvidence.ts",
+      "title": "deliveryEvidence Module"
+    },
+    {
+      "canonical_path": "modules/deliveryLabels.test.md",
+      "id": "deliveryLabels.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/deliveryLabels.test",
+      "outgoing_internal_links": [
+        "entities/deliveryLabels.test_Label.md",
+        "entities/Step.md",
+        "modules/deliveryLabels.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/deliveryLabels.test.tsx",
+      "title": "deliveryLabels.test Module"
     },
     {
       "canonical_path": "modules/deliveryMetrics.md",
@@ -113857,6 +114028,60 @@
       "role": "semantic",
       "source_path": "frontend/src/services/deliveryMetricsService.ts",
       "title": "deliveryMetricsService Module"
+    },
+    {
+      "canonical_path": "modules/deliveryReads.test.md",
+      "id": "deliveryReads.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/deliveryReads.test",
+      "outgoing_internal_links": [
+        "modules/deliveryEvidence.md",
+        "modules/deliveryReads.test.md",
+        "modules/GanttChart.md",
+        "modules/PipelineView.md",
+        "modules/renderWithProviders.md",
+        "modules/taskDetail.md",
+        "modules/TaskReadView.md",
+        "modules/TaskReviewer.md",
+        "modules/types_gantt.md",
+        "modules/types_task.md",
+        "modules/usePipelineBoard.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/deliveryReads.test.tsx",
+      "title": "deliveryReads.test Module"
+    },
+    {
+      "canonical_path": "modules/deliveryState.md",
+      "id": "deliveryState",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/deliveryState",
+      "outgoing_internal_links": [
+        "entities/DeliveryFacts.md",
+        "entities/DeliveryState.md",
+        "modules/deliveryState.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/features/deliveryState.ts",
+      "title": "deliveryState Module"
+    },
+    {
+      "canonical_path": "modules/deliveryState.test.md",
+      "id": "deliveryState.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/deliveryState.test",
+      "outgoing_internal_links": [
+        "modules/agentDispatch.md",
+        "modules/agentTeamSetup_waitingWork.md",
+        "modules/deliveryEvidence.md",
+        "modules/deliveryState.md",
+        "modules/deliveryState.test.md",
+        "modules/taskStateChip.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/features/deliveryState.test.ts",
+      "title": "deliveryState.test Module"
     },
     {
       "canonical_path": "modules/demo_mode.md",
@@ -114863,6 +115088,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/GanttChart.test",
       "outgoing_internal_links": [
+        "modules/deliveryEvidence.md",
         "modules/formatDate.md",
         "modules/GanttChart.md",
         "modules/GanttChart.test.md",
@@ -116548,6 +116774,7 @@
       "mcp_uri": "llm-wiki://modules/KanbanColumn.test",
       "outgoing_internal_links": [
         "modules/claimTime.md",
+        "modules/deliveryEvidence.md",
         "modules/i18n.md",
         "modules/identityFixtures.md",
         "modules/KanbanCard.md",
@@ -118501,6 +118728,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/MyWorkPage.test",
       "outgoing_internal_links": [
+        "modules/deliveryEvidence.md",
         "modules/i18n.md",
         "modules/identityContext.md",
         "modules/identityFixtures.md",
@@ -120643,6 +120871,7 @@
       "mcp_uri": "llm-wiki://modules/ProjectDetailPage.test",
       "outgoing_internal_links": [
         "modules/Button.md",
+        "modules/deliveryEvidence.md",
         "modules/identityFixtures.md",
         "modules/ProjectDetailPage.md",
         "modules/ProjectDetailPage.test.md",
@@ -120986,6 +121215,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/ProjectTaskTree.test",
       "outgoing_internal_links": [
+        "modules/deliveryEvidence.md",
         "modules/ProjectTasksTab.md",
         "modules/ProjectTaskTree.md",
         "modules/ProjectTaskTree.test.md",
@@ -126904,6 +127134,7 @@
       "outgoing_internal_links": [
         "entities/TaskAgentReadinessBadgeProps.md",
         "modules/Button.md",
+        "modules/deliveryState.md",
         "modules/i18n.md",
         "modules/TaskAgentReadinessBadge.md",
         "modules/TaskAgentReadinessBadge.test.md",
@@ -126973,7 +127204,8 @@
         "modules/TeamRecordLink.md",
         "modules/types_gantt.md",
         "modules/types_task.md",
-        "modules/useTaskAssigneeDisplay.md"
+        "modules/useTaskAssigneeDisplay.md",
+        "modules/useTaskDeliveryFacts.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/TaskAssigneeDisplay.tsx",
@@ -127135,6 +127367,9 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/taskDetail",
       "outgoing_internal_links": [
+        "modules/deliveryCases.test.md",
+        "modules/deliveryLabels.test.md",
+        "modules/deliveryReads.test.md",
         "modules/MyWorkPage.test.md",
         "modules/ProjectTaskTree.test.md",
         "modules/taskDetail.md",
@@ -127268,6 +127503,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/TaskEditorDrawer.flow.test",
       "outgoing_internal_links": [
+        "modules/deliveryEvidence.md",
         "modules/renderWithProviders.md",
         "modules/taskEditorContract.md",
         "modules/TaskEditorDrawer.flow.test.md",
@@ -127473,10 +127709,12 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/TaskForm.test",
       "outgoing_internal_links": [
+        "modules/deliveryEvidence.md",
         "modules/renderWithProviders.md",
         "modules/taskEditorContract.md",
         "modules/TaskForm.md",
         "modules/TaskForm.test.md",
+        "modules/types_task.md",
         "modules/types_template.md"
       ],
       "role": "semantic",
@@ -127505,6 +127743,9 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/TaskHeldAcceptance",
       "outgoing_internal_links": [
+        "modules/deliveryCases.test.md",
+        "modules/deliveryLabels.test.md",
+        "modules/deliveryState.md",
         "modules/TaskHeldAcceptance.md",
         "modules/TaskWorkPanel.md",
         "modules/types_task.md"
@@ -127540,6 +127781,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/TaskList.test",
       "outgoing_internal_links": [
+        "modules/deliveryEvidence.md",
         "modules/i18n.md",
         "modules/identityFixtures.md",
         "modules/renderWithProviders.md",
@@ -127919,6 +128161,9 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/TaskReviewer",
       "outgoing_internal_links": [
+        "modules/deliveryCases.test.md",
+        "modules/deliveryLabels.test.md",
+        "modules/deliveryReads.test.md",
         "modules/QueryState.md",
         "modules/TaskReviewer.md",
         "modules/TaskWorkPanel.md",
@@ -128048,7 +128293,9 @@
         "modules/agentDispatch.md",
         "modules/DefinitionReasonsChip.md",
         "modules/DefinitionReasonsChip.test.md",
+        "modules/deliveryState.md",
         "modules/KanbanCard.md",
+        "modules/TaskReadView.md",
         "modules/TaskRow.md",
         "modules/taskRowParts.md",
         "modules/taskStateChip.md",
@@ -128170,6 +128417,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/TasksPage.board.test",
       "outgoing_internal_links": [
+        "modules/deliveryEvidence.md",
         "modules/renderWithProviders.md",
         "modules/TasksPage.board.test.md",
         "modules/TasksPage.md",
@@ -128512,6 +128760,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/TaskWorkPanel.test",
       "outgoing_internal_links": [
+        "modules/deliveryEvidence.md",
         "modules/i18n.md",
         "modules/identityFixtures.md",
         "modules/renderWithProviders.md",
@@ -135286,17 +135535,7 @@
       "outgoing_internal_links": [
         "entities/AgentRowFacts.md",
         "entities/DisplayedTask.md",
-        "modules/agentDispatch.md",
-        "modules/assigneeDisplay.test.md",
-        "modules/MyWorkPage.md",
-        "modules/ProjectTaskTree.md",
-        "modules/TaskList.md",
-        "modules/TaskList.test.md",
-        "modules/TaskRow.md",
-        "modules/taskService.md",
-        "modules/types_task.md",
-        "modules/useAgentRowFacts.md",
-        "modules/useTaskAssigneeDisplay.md"
+        "modules/useAgentRowFacts.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/useAgentRowFacts.ts",
@@ -135848,6 +136087,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/useTaskAssigneeDisplay",
       "outgoing_internal_links": [
+        "modules/deliveryState.md",
         "modules/TaskAssigneeDisplay.md",
         "modules/TaskReadView.md",
         "modules/taskService.md",
@@ -135856,11 +136096,32 @@
         "modules/types_task.md",
         "modules/useAgentRowFacts.md",
         "modules/useTaskAssigneeDisplay.md",
+        "modules/useTaskDeliveryFacts.md",
         "modules/useTaskRowEdits.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/useTaskAssigneeDisplay.ts",
       "title": "useTaskAssigneeDisplay Module"
+    },
+    {
+      "canonical_path": "modules/useTaskDeliveryFacts.md",
+      "id": "useTaskDeliveryFacts",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/useTaskDeliveryFacts",
+      "outgoing_internal_links": [
+        "entities/ListedDelivery.md",
+        "entities/UnevidencedRow.md",
+        "modules/GanttChart.md",
+        "modules/PipelineView.md",
+        "modules/TaskAssigneeDisplay.md",
+        "modules/taskService.md",
+        "modules/types_task.md",
+        "modules/useTaskAssigneeDisplay.md",
+        "modules/useTaskDeliveryFacts.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/useTaskDeliveryFacts.ts",
+      "title": "useTaskDeliveryFacts Module"
     },
     {
       "canonical_path": "modules/useTaskReviewer.md",
@@ -135872,6 +136133,7 @@
         "modules/taskService.md",
         "modules/TaskWorkPanel.md",
         "modules/types_task.md",
+        "modules/useAgentRowFacts.md",
         "modules/useTaskReviewer.md"
       ],
       "role": "semantic",
@@ -162171,6 +162433,7 @@
         "modules/Checkbox.md",
         "modules/ci_runtime.md",
         "modules/ci_scope.md",
+        "modules/claimExpiry.test.md",
         "modules/claimTime.md",
         "modules/classify_change_scope.md",
         "modules/cli_closeout.md",
@@ -162234,10 +162497,16 @@
         "modules/delivery_observation.md",
         "modules/DeliveryAnalytics.md",
         "modules/DeliveryAnalytics.test.md",
+        "modules/deliveryCases.test.md",
         "modules/DeliveryDependencies.md",
         "modules/DeliveryDependencies.test.md",
+        "modules/deliveryEvidence.md",
+        "modules/deliveryLabels.test.md",
         "modules/deliveryMetrics.md",
         "modules/deliveryMetricsService.md",
+        "modules/deliveryReads.test.md",
+        "modules/deliveryState.md",
+        "modules/deliveryState.test.md",
         "modules/demo_mode.md",
         "modules/demo_workspace.md",
         "modules/dependency_order.md",
@@ -163545,6 +163814,7 @@
         "modules/useSingleKeyShortcutPreference.test.md",
         "modules/useStaffingRoster.md",
         "modules/useTaskAssigneeDisplay.md",
+        "modules/useTaskDeliveryFacts.md",
         "modules/useTaskReviewer.md",
         "modules/useTaskRowEdits.md",
         "modules/useTaskSelection.md",
@@ -163852,6 +164122,7 @@
         "modules/Checkbox.md",
         "modules/ci_runtime.md",
         "modules/ci_scope.md",
+        "modules/claimExpiry.test.md",
         "modules/claimTime.md",
         "modules/classify_change_scope.md",
         "modules/cli_closeout.md",
@@ -163915,10 +164186,16 @@
         "modules/delivery_observation.md",
         "modules/DeliveryAnalytics.md",
         "modules/DeliveryAnalytics.test.md",
+        "modules/deliveryCases.test.md",
         "modules/DeliveryDependencies.md",
         "modules/DeliveryDependencies.test.md",
+        "modules/deliveryEvidence.md",
+        "modules/deliveryLabels.test.md",
         "modules/deliveryMetrics.md",
         "modules/deliveryMetricsService.md",
+        "modules/deliveryReads.test.md",
+        "modules/deliveryState.md",
+        "modules/deliveryState.test.md",
         "modules/demo_mode.md",
         "modules/demo_workspace.md",
         "modules/dependency_order.md",
@@ -165226,6 +165503,7 @@
         "modules/useSingleKeyShortcutPreference.test.md",
         "modules/useStaffingRoster.md",
         "modules/useTaskAssigneeDisplay.md",
+        "modules/useTaskDeliveryFacts.md",
         "modules/useTaskReviewer.md",
         "modules/useTaskRowEdits.md",
         "modules/useTaskSelection.md",
@@ -165276,5 +165554,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:2bba30a7e23a6705ebc58193c5fe8baabf19518b2798638704a3a5b965bcf216"
+  "source_hash": "sha256:055b94281e96340462b2ae58c0cb37dee5d6c4b1a342bdb996c9fc70f4e00324"
 }

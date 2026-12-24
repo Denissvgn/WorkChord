@@ -26,7 +26,7 @@ _Auto-generated from `frontend/src/components/tasks/WaitingWorkNotice.test.tsx`.
 | Signal | Values |
 |--------|--------|
 | Constants | `api`, `EXPECTED` |
-| Module calls | `api = hoisted`, `mock`, `beforeEach`, `describe`, `describe` |
+| Module calls | `api = hoisted`, `mock`, `beforeEach`, `describe`, `describe`, `describe` |
 
 ## Local dependency map
 

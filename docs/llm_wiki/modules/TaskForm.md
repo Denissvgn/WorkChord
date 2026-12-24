@@ -17,6 +17,7 @@ An unresolved write freezes its submitted draft and every write target. Its pers
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../components/common/Select` | `Select` | — | compiler-dependent |
+| `../../features/deliveryState` | `deliveryStateOf`, `DELIVERY_STATE_LABEL_KEY` | — | compiler-dependent |
 | `../../features/identity/identityContext` | `useIdentity` | — | compiler-dependent |
 | `../../features/mutationFeedback` | `MutationFeedbackMeta` | Declaration | erased |
 | `../../features/mutationFeedback` | `feedbackMessage` | — | compiler-dependent |
@@ -98,7 +99,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (7) |
-| Outbound | `frontend` (47) |
+| Outbound | `frontend` (48) |
 
 ### External packages
 
@@ -106,14 +107,14 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 54 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 55 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TaskFormProps](../entities/TaskFormProps.md) | Interface | 68 | — | — |
-| [TaskFormFocusField](../entities/TaskFormFocusField.md) | Type alias | 89 | `'labels' \| 'brief' \| 'effort'` | — |
+| [TaskFormProps](../entities/TaskFormProps.md) | Interface | 69 | — | — |
+| [TaskFormFocusField](../entities/TaskFormFocusField.md) | Type alias | 90 | `'labels' \| 'brief' \| 'effort'` | — |
 
 ## Functions
 

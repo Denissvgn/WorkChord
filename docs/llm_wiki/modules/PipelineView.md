@@ -25,6 +25,7 @@ When the selected stage contains a visible held rework task, the stage explains 
 | `../ui/tone` | `priorityChipClassName` | — | compiler-dependent |
 | `./TaskAssigneeDisplay` | `TaskAssigneeDisplay` | — | compiler-dependent |
 | `./usePipelineBoard` | `usePipelineBoard` | Declaration | erased |
+| `./useTaskDeliveryFacts` | `useListedDelivery` | — | compiler-dependent |
 | `clsx` | `clsx` | — | compiler-dependent |
 | `lucide-react` | `Calendar`, `Folder` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
@@ -58,8 +59,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (2) |
-| Outbound | `frontend` (13) |
+| Inbound | `frontend` (5) |
+| Outbound | `frontend` (14) |
 
 ### External packages
 
@@ -67,7 +68,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

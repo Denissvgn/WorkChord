@@ -37,9 +37,9 @@ flowchart LR
     n7["frontend/src/components/tasks/TaskRow.tsx"]
     n8["isDone (frontend/src/components/tasks/taskStateChip.ts)"]
     n9["frontend/src/components/tasks/useAgentRowFacts.ts"]
-    n10["frontend/src/components/tasks/useTaskRowEdits.ts"]
-    n11["isTaskStatus (frontend/src/components/ui/tone.ts)"]
-    n12["frontend/src/features/agentDispatch.ts"]
+    n10["frontend/src/components/tasks/useTaskDeliveryFacts.ts"]
+    n11["frontend/src/components/tasks/useTaskRowEdits.ts"]
+    n12["isTaskStatus (frontend/src/components/ui/tone.ts)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -62,9 +62,9 @@ flowchart LR
     click n7 "../modules/TaskRow.md"
     click n8 "../modules/taskStateChip.md"
     click n9 "../modules/useAgentRowFacts.md"
-    click n10 "../modules/useTaskRowEdits.md"
-    click n11 "../modules/tone.md"
-    click n12 "../modules/agentDispatch.md"
+    click n10 "../modules/useTaskDeliveryFacts.md"
+    click n11 "../modules/useTaskRowEdits.md"
+    click n12 "../modules/tone.md"
 ```
 
 ### Summary
@@ -86,8 +86,8 @@ flowchart LR
 | `TaskRow` | import | [TaskRow](../modules/TaskRow.md) | — |
 | `isDone` | type_reference | [taskStateChip](../modules/taskStateChip.md) | — |
 | `useAgentRowFacts` | import | [useAgentRowFacts](../modules/useAgentRowFacts.md) | — |
+| `useTaskDeliveryFacts` | import | [useTaskDeliveryFacts](../modules/useTaskDeliveryFacts.md) | — |
 | `useTaskRowEdits` | import | [useTaskRowEdits](../modules/useTaskRowEdits.md) | — |
 | `isTaskStatus` | type_reference | [tone](../modules/tone.md) | — |
-| `agentDispatch` | import | [agentDispatch](../modules/agentDispatch.md) | — |
 
-> References: showing 12 of 20 logical references; 8 omitted by the 12-row generated summary limit.
+> References: showing 12 of 22 logical references; 10 omitted by the 12-row generated summary limit.

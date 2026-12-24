@@ -32,6 +32,7 @@ The work queues distinguish active, queued, blocked and awaiting-review tasks. I
 | `../components/tasks/useTaskRowEdits` | `useTaskRowEdits` | — | compiler-dependent |
 | `../components/tasks/useTaskSelection` | `useTaskSelection` | — | compiler-dependent |
 | `../components/ui` | `PageLayout`, `PageHeader`, `PageToolbar`, `ViewSwitch` | — | compiler-dependent |
+| `../features/deliveryState` | `deliveryStateOf` | — | compiler-dependent |
 | `../features/firstRun/NextStepEmptyState` | `NextStepEmptyState` | — | compiler-dependent |
 | `../features/identity/LocalProfilePicker` | `LocalProfilePicker` | — | compiler-dependent |
 | `../features/identity/identityContext` | `useIdentity` | — | compiler-dependent |
@@ -77,7 +78,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (29) |
+| Outbound | `frontend` (30) |
 
 ### External packages
 
@@ -85,11 +86,11 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 31 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 32 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [WorkPage](../entities/WorkPage.md) | Interface | 39 | — | — |
-| [Queue](../entities/Queue.md) | Type alias | 38 | `typeof QUEUES[number]` | — |
+| [WorkPage](../entities/WorkPage.md) | Interface | 40 | — | — |
+| [Queue](../entities/Queue.md) | Type alias | 39 | `typeof QUEUES[number]` | — |

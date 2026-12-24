@@ -1,6 +1,6 @@
 # FlattenedTask
 
-**Location:** `frontend/src/components/gantt/GanttChart.tsx:74`
+**Location:** `frontend/src/components/gantt/GanttChart.tsx:76`
 **Kind:** Interface
 **Bases:** `GanttTask`
 **Module:** [GanttChart](../modules/GanttChart.md)

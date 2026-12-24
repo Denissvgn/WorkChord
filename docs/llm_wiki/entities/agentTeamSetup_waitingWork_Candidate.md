@@ -1,6 +1,6 @@
 # Candidate
 
-**Location:** `frontend/src/features/agentTeamSetup/waitingWork.ts:86`
+**Location:** `frontend/src/features/agentTeamSetup/waitingWork.ts:95`
 **Kind:** Interface
 **Bases:** —
 **Module:** [agentTeamSetup_waitingWork](../modules/agentTeamSetup_waitingWork.md)

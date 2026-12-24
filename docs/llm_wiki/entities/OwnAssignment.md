@@ -1,6 +1,6 @@
 # OwnAssignment
 
-**Location:** `frontend/src/features/agentTeamSetup/waitingWork.ts:26`
+**Location:** `frontend/src/features/agentTeamSetup/waitingWork.ts:27`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [agentTeamSetup_waitingWork](../modules/agentTeamSetup_waitingWork.md)

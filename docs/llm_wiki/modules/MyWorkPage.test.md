@@ -14,6 +14,7 @@ _Auto-generated from `frontend/src/pages/MyWorkPage.test.tsx`._
 | `../components/tasks/taskEditorContract` | `buildTaskEditorDefaults` | — | compiler-dependent |
 | `../features/identity/identityContext` | `IdentityContext` | — | compiler-dependent |
 | `../i18n/i18n` | `i18n`, `ensureLanguageResources` | — | compiler-dependent |
+| `../test/fixtures/deliveryEvidence` | `deliveryEvidence` | — | compiler-dependent |
 | `../test/fixtures/taskDetail` | `taskDetailResponse` | — | compiler-dependent |
 | `../test/identityFixtures` | `confirmedLocalIdentity`, `memberIdentity` | — | compiler-dependent |
 | `../test/pageChrome` | `expectPageChrome` | — | compiler-dependent |
@@ -44,13 +45,14 @@ flowchart LR
     n3["frontend/src/i18n/i18n.ts"]
     n4["frontend/src/pages/MyWorkPage.test.tsx"]
     n5["frontend/src/pages/MyWorkPage.tsx"]
-    n6["frontend/src/test/fixtures/taskDetail.ts"]
-    n7["frontend/src/test/identityFixtures.ts"]
-    n8["frontend/src/test/pageChrome.ts"]
-    n9["frontend/src/test/renderWithProviders.tsx"]
-    n10["frontend/src/types/task.ts"]
+    n6["frontend/src/test/fixtures/deliveryEvidence.ts"]
+    n7["frontend/src/test/fixtures/taskDetail.ts"]
+    n8["frontend/src/test/identityFixtures.ts"]
+    n9["frontend/src/test/pageChrome.ts"]
+    n10["frontend/src/test/renderWithProviders.tsx"]
+    n11["frontend/src/types/task.ts"]
     n0 --> n1
-    n1 --> n10
+    n1 --> n11
     n4 --> n0
     n4 --> n1
     n4 --> n2
@@ -61,22 +63,25 @@ flowchart LR
     n4 --> n8
     n4 --> n9
     n4 --> n10
+    n4 --> n11
     n5 --> n2
-    n5 --> n10
-    n6 --> n10
-    n9 --> n2
-    n9 --> n3
+    n5 --> n11
+    n6 --> n11
+    n7 --> n11
+    n10 --> n2
+    n10 --> n3
     click n0 "../modules/taskDraftStorage.md"
     click n1 "../modules/taskEditorContract.md"
     click n2 "../modules/identityContext.md"
     click n3 "../modules/i18n.md"
     click n4 "../modules/MyWorkPage.test.md"
     click n5 "../modules/MyWorkPage.md"
-    click n6 "../modules/taskDetail.md"
-    click n7 "../modules/identityFixtures.md"
-    click n8 "../modules/pageChrome.md"
-    click n9 "../modules/renderWithProviders.md"
-    click n10 "../modules/types_task.md"
+    click n6 "../modules/deliveryEvidence.md"
+    click n7 "../modules/taskDetail.md"
+    click n8 "../modules/identityFixtures.md"
+    click n9 "../modules/pageChrome.md"
+    click n10 "../modules/renderWithProviders.md"
+    click n11 "../modules/types_task.md"
 ```
 
 ### Internal neighbors
@@ -88,6 +93,7 @@ flowchart LR
 | Outbound | [identityContext](../modules/identityContext.md) |
 | Outbound | [i18n](../modules/i18n.md) |
 | Outbound | [MyWorkPage](../modules/MyWorkPage.md) |
+| Outbound | [deliveryEvidence](../modules/deliveryEvidence.md) |
 | Outbound | [taskDetail](../modules/taskDetail.md) |
 | Outbound | [identityFixtures](../modules/identityFixtures.md) |
 | Outbound | [pageChrome](../modules/pageChrome.md) |
