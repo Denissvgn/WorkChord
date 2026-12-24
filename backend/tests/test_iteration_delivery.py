@@ -417,6 +417,7 @@ def test_task_state_decides_before_a_leftover_journal(fleet, journal, run_status
     before = (host.deliveries / "task-1.json").read_bytes()
     fleet.run_state(run_status)
     fleet.task_state(status, displayed=displayed, accepted=accepted)
+    fleet.world.server.tasks[1]["external_links"][0]["metadata_json"]["merged"] = accepted
     fleet.authority.assignments += newer
     code, result = host.run()
     entry, = result["deliveries"]
@@ -535,6 +536,18 @@ def test_task_reopened_after_its_acceptance_is_no_longer_reported_as_accepted(fl
         assert "Task 1 was reopened after its acceptance" in release["blocker"]
     assert fleet.target.effects() == effects and fleet.world.server.puts == puts
     assert (host.deliveries / "task-1.json").read_bytes() == before
+
+
+@pytest.mark.parametrize("stage,run_status", [(iteration_publish.PENDING, None), ("submitting", "succeeded")])
+def test_task_reopened_before_its_acceptance_was_recorded_is_not_requeued(fleet, stage, run_status):
+    host = fleet.first
+    host.task_journal(stage=stage)
+    fleet.run_state(run_status)
+    fleet.task_state("active")
+    code, result = host.run()
+    entry, = result["deliveries"]
+    assert code == 2 and (entry["stage"], entry["next_action"], entry["next_owner"]["role"]) == ("reopened", "reconcile", "pm"), entry
+    assert "already merged" in entry["blocker"]
 
 
 @pytest.mark.parametrize("deployed", [False, True])
