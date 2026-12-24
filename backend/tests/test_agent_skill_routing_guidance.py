@@ -775,6 +775,51 @@ def test_repeated_rejection_guidance_matches_the_server_limit() -> None:
     assert "rejected_candidates" in AgentReworkHandoff.model_fields and "`rejected_candidates`" in recovery
 
 
+def _failed_check_guidance() -> tuple[str, dict[str, list[str]]]:
+    """The PM's failed-check section as one line, and its class table by class name."""
+    recovery = _read("agent-skills/workchord-pm/references/verification-rework-and-recovery.md")
+    section = recovery.split("### Classify a failed check before a rerun")[1].split("### Check the base before you merge")[0]
+    rows = {name: cells.split(" | ") for name, cells in re.findall(r"^\| \*\*(.+?)\*\* \| (.+) \|$", section, re.MULTILINE)}
+    return " ".join(section.split()), rows
+
+
+@pytest.mark.contract
+def test_failed_check_guidance_says_when_a_rerun_helps_and_keeps_the_first_failure() -> None:
+    section, rows = _failed_check_guidance()
+    assert set(rows) == {"Setup or infrastructure", "Exhausted time", "Suspected flaky", "Defect", "Unclassified"}
+    rerun = {name: cells[1] for name, cells in rows.items()}
+    assert rerun["Setup or infrastructure"].startswith("Useful when the cause is outside the change")
+    assert rerun["Exhausted time"].startswith("Useful only when work moved on until the limit")
+    assert "possible hang: investigate it as a defect" in rerun["Exhausted time"]
+    assert rerun["Defect"].startswith("Not before an investigation.")
+    assert "fails only in a certain order is reproducible" in rerun["Defect"]
+    assert rerun["Unclassified"].startswith("Not as if it were flaky.")
+    assert "A later green run does not erase it. Before any rerun" in section
+    assert "A canceled or superseded run is neither a pass nor a failure" in section
+
+
+@pytest.mark.contract
+def test_failed_check_guidance_tracks_flaky_failures_and_names_the_required_checks() -> None:
+    from app.services.github_status_service import GitHubStatusService
+
+    section, rows = _failed_check_guidance()
+    assert rows["Suspected flaky"][1] == "Once, after the record and a Triage item"
+    assert "the URL of the failed run, the head, the first error and the reproduction" in section
+    assert "At the second occurrence, stop rerunning" in section and "tell the project owner" in section
+    recovery = _normalized("agent-skills/workchord-pm/references/verification-rework-and-recovery.md")
+    assert "Required checks: <each name>, success, for <head>" in recovery
+    reviewer = _normalized("agent-skills/workchord-reviewer/references/review-packet-and-verdict.md")
+    assert "Name in your verdict each required check that succeeded for that head, with its run link" in reviewer
+
+    def state(conclusion: str) -> str:
+        runs = {"check_runs": [{"status": "completed", "conclusion": conclusion}]}
+        return GitHubStatusService.checks_from_runs(runs)["checks_state"]
+
+    # What the guidance says about the one state WorkChord keeps.
+    assert {state("cancelled"), state("timed_out")} == {"failure"} and state("skipped") == "success"
+    assert "`failure` also covers a canceled or timed-out check, `success` also covers a skipped one" in section
+
+
 @pytest.mark.contract
 @pytest.mark.asyncio
 async def test_close_out_and_refusal_guidance_matches_the_server() -> None:
