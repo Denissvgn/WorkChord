@@ -147,14 +147,14 @@ workspace. For shared deployments, use the
 
 ### Install the wiki tool
 
-The wiki in `docs/llm_wiki/` is maintained with llm-wiki 6.4.0. Install
+The wiki in `docs/llm_wiki/` is maintained with llm-wiki 6.5.0. Install
 `agent-wiki-cli` and its `llm-wiki-engine` dependency at that version.
 Use that version for every command that writes the wiki. An older writer
 rewrites records it does not understand, and a newer reader then refuses the
 wiki and asks for a complete recovery.
 
 ```bash
-.venv/bin/pip install "agent-wiki-cli==6.4.0" "llm-wiki-engine==6.4.0"
+.venv/bin/pip install "agent-wiki-cli==6.5.0" "llm-wiki-engine==6.5.0"
 .venv/bin/llm-wiki --version
 ```
 
