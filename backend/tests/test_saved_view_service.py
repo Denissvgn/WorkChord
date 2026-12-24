@@ -1,15 +1,34 @@
 """Saved-view task filter normalization and matching behavior."""
 
+from datetime import UTC, datetime
 from math import nan
 from types import SimpleNamespace
 from typing import Any, cast
 
+import httpx
 import pytest
-from sqlalchemy.ext.asyncio import AsyncSession
+import sqlalchemy as sa
+from alembic import command
+from fastapi import Request
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.pool import NullPool
 
+from app import database, mcp_agent_tools
+from app.commands import command_transaction
+from app.database import get_db, request_command_mode
+from app.main import app
+from app.models.identity import Principal
+from app.models.saved_view import SavedView
 from app.models.user_session import UserSession
 from app.schemas.saved_view import SavedViewCreateRequest, SavedViewType
-from app.services.saved_view_service import SavedViewService
+from app.services.saved_view_service import DEFAULT_SAVED_VIEW_DEFINITIONS, SavedViewService
+from app.services.upgrade_service import (
+    alembic_config,
+    head_revision,
+    run_alembic_upgrade,
+    run_database_repairs,
+)
+from tests.support.both_databases import both_databases, both_databases_session_factory  # noqa: F401
 
 
 def service_without_database() -> SavedViewService:
@@ -243,3 +262,204 @@ def test_task_planning_issue_filter_preserves_matching_child_context() -> None:
     assert is_valid is True
     assert service._task_matches_filters(parent, filters, {}) is False
     assert service._task_filter_includes_row(parent, filters, {}) is True
+
+
+# What a new workspace and an upgraded one both say about each built-in view.
+BUILT_IN_DESCRIPTIONS = {
+    "triage_needs_triage": "New requests that need review.",
+    "tasks_unassigned": "Tasks without an assignee.",
+    "tasks_blocked": "Tasks with a reported blocker.",
+    "tasks_overdue": "Tasks forecast to finish after the iteration ends.",
+    "tasks_high_priority": "Priority 1 tasks.",
+    "tasks_ready_for_agent": "Tasks that satisfy explicit agent-readiness criteria.",
+    "tasks_active_this_iteration": "Active tasks in the selected iteration.",
+    "tasks_verification_required": "Resolved tasks waiting for an independent reviewer.",
+    "tasks_executing": "Active work that someone is carrying out now.",
+    "triage_agent_discovery": "Out-of-scope work that agents reported, for the PM to review.",
+    "projects_at_risk": "Projects with at-risk health.",
+}
+# What releases up to 1.14.2 stored for the views whose wording has changed since.
+RELEASED_DESCRIPTIONS = {
+    "triage_needs_triage": "New intake items that need review.",
+    "tasks_unassigned": "Tasks without an assigned owner.",
+    "tasks_overdue": "Work forecast beyond its iteration boundary; this retains the legacy view predicate.",
+    "tasks_verification_required": "Resolved tasks waiting for independent verification.",
+    "tasks_executing": "Active work requiring execution supervision.",
+    "triage_agent_discovery": "Out-of-scope work reported by execution agents for PM review.",
+}
+SEEDED_AT = datetime(2026, 1, 1, tzinfo=UTC)
+
+
+async def stored_views(db: AsyncSession) -> dict[str, dict[str, Any]]:
+    """Every stored column of every view, keyed by seed key, or by name for a person's own view."""
+    rows = (await db.execute(sa.select(SavedView.__table__))).mappings()
+    return {row["seed_key"] or row["name"]: dict(row) for row in rows}
+
+
+async def change_view(db: AsyncSession, seed_key: str, **values: Any) -> None:
+    await db.execute(
+        sa.update(SavedView).where(SavedView.seed_key == seed_key)
+        .values(**{"updated_at": SEEDED_AT, **values})
+    )
+
+
+async def seed_released_workspace(db: AsyncSession) -> None:
+    """Built-in views as a released version left them: today's rows with the earlier descriptions."""
+    await SavedViewService(db).seed_default_views()
+    for seed_key in BUILT_IN_DESCRIPTIONS:
+        values = {"created_at": SEEDED_AT}
+        if seed_key in RELEASED_DESCRIPTIONS:
+            values["description"] = RELEASED_DESCRIPTIONS[seed_key]
+        await change_view(db, seed_key, **values)
+    await db.commit()
+
+
+async def wording_on_rest_and_mcp(factory, monkeypatch: pytest.MonkeyPatch) -> list[dict[str, tuple[str, str]]]:
+    async def isolated_db(request: Request):
+        async with factory() as db:
+            async with command_transaction(db, mode=await request_command_mode(request)):
+                yield db
+
+    monkeypatch.setitem(app.dependency_overrides, get_db, isolated_db)
+    rest: list[dict[str, Any]] = []
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        for view_type in SavedViewType:
+            response = await client.get("/api/saved-views", params={"view_type": view_type.value})
+            assert response.status_code == 200, response.text
+            rest.extend(response.json())
+    async with factory() as db:
+        mcp = await mcp_agent_tools.list_saved_views(db)
+    return [{view["seed_key"]: (view["name"], view["description"]) for view in views} for views in (rest, mcp)]
+
+
+@both_databases
+async def test_new_and_upgraded_workspaces_word_built_in_views_alike_on_rest_and_mcp(
+    db_session_factory, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    expected = {
+        definition["seed_key"]: (definition["name"], BUILT_IN_DESCRIPTIONS[definition["seed_key"]])
+        for definition in DEFAULT_SAVED_VIEW_DEFINITIONS
+    }
+    assert set(expected) == set(BUILT_IN_DESCRIPTIONS)
+
+    async with db_session_factory() as db:
+        assert len(await SavedViewService(db).seed_default_views()) == len(expected)
+        await db.commit()
+    assert await wording_on_rest_and_mcp(db_session_factory, monkeypatch) == [expected, expected]
+
+    async with db_session_factory() as db:
+        for seed_key, description in RELEASED_DESCRIPTIONS.items():
+            await change_view(db, seed_key, description=description)
+        await db.commit()
+    released = await wording_on_rest_and_mcp(db_session_factory, monkeypatch)
+    assert released[0]["triage_needs_triage"][1] == "New intake items that need review."
+
+    async with db_session_factory() as db:
+        upgraded = await SavedViewService(db).seed_default_views()
+        assert {view.seed_key for view in upgraded} == set(RELEASED_DESCRIPTIONS)
+    assert await wording_on_rest_and_mcp(db_session_factory, monkeypatch) == [expected, expected]
+
+
+@both_databases
+async def test_repair_changes_only_descriptions_that_still_hold_a_released_default(db_session: AsyncSession) -> None:
+    await seed_released_workspace(db_session)
+    owner = Principal(kind="human", display_name="Owner")
+    visitor = UserSession(public_id="ownview", ip_address="127.0.0.1", user_agent="pytest")
+    db_session.add_all([owner, visitor])
+    await db_session.flush()
+
+    # Renamed, refiltered and owned rows that still carry the released description.
+    await change_view(db_session, "triage_needs_triage", name="Sort these", owner_principal_id=owner.id,
+                      filters_json={"statuses": ["new", "snoozed"]})
+    await change_view(db_session, "tasks_overdue", sort_json={"sortKey": "title"}, columns_json={"order": ["title"]})
+    # Edited descriptions: one character short, one character more, removed, rewritten, and another view's default.
+    await change_view(db_session, "tasks_unassigned", description="Tasks without an assigned owner")
+    await change_view(db_session, "tasks_executing", description="Active work requiring execution supervision. ")
+    await change_view(db_session, "tasks_verification_required", description=None)
+    await change_view(db_session, "projects_at_risk", description="Ours to watch.", filters_json={"health": "off_track"})
+    await change_view(db_session, "tasks_high_priority", description="New intake items that need review.")
+    await db_session.execute(sa.delete(SavedView).where(SavedView.seed_key == "triage_agent_discovery"))
+    await db_session.commit()
+    service = SavedViewService(db_session)
+    await service.create_for_session(SavedViewCreateRequest(
+        name="My intake", description="New intake items that need review.", view_type=SavedViewType.TRIAGE), visitor.id)
+    before = await stored_views(db_session)
+
+    touched = await service.seed_default_views()
+
+    after = await stored_views(db_session)
+    upgraded = {"triage_needs_triage", "tasks_overdue"}
+    assert {view.seed_key for view in touched} == upgraded | {"triage_agent_discovery"}
+    assert after.pop("triage_agent_discovery")["description"] == BUILT_IN_DESCRIPTIONS["triage_agent_discovery"]
+    assert set(after) == set(before)
+    for key, row in after.items():
+        if key in upgraded:
+            assert row["description"] == BUILT_IN_DESCRIPTIONS[key]
+            assert row["updated_at"] > before[key]["updated_at"]
+            assert {**row, "description": None, "updated_at": None} == {**before[key], "description": None, "updated_at": None}
+        else:
+            assert row == before[key], key
+
+    repeated = await stored_views(db_session)
+    assert await service.seed_default_views() == []
+    assert await stored_views(db_session) == repeated
+
+
+@pytest.mark.parametrize("revision", ["20261212_0070", "20261215_0071"])
+@pytest.mark.parametrize("dialect", [
+    pytest.param("sqlite", marks=pytest.mark.sqlite),
+    pytest.param("postgresql", marks=[pytest.mark.postgresql, pytest.mark.allow_network]),
+])
+def test_upgrade_command_rewords_released_views_and_a_downgrade_leaves_them(
+    dialect: str, revision: str, request: pytest.FixtureRequest, tmp_path, configure_database,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    if dialect == "postgresql":
+        url = request.getfixturevalue("postgres_database").url
+        configure_database(url)
+        sync_url, async_url = url, url
+    else:
+        path = tmp_path / "workchord_test_saved_view_wording.db"
+        configure_database(f"sqlite+aiosqlite:///{path}")
+        sync_url, async_url = f"sqlite:///{path}", f"sqlite+aiosqlite:///{path}"
+    repairs = create_async_engine(async_url, poolclass=NullPool)
+    monkeypatch.setattr(database, "async_session_maker", async_sessionmaker(repairs, expire_on_commit=False))
+    engine = sa.create_engine(sync_url, poolclass=NullPool)
+
+    def upgrade() -> None:
+        run_alembic_upgrade(backup=False, run_repairs=False, external_backup_reference="disposable")
+        run_database_repairs()
+
+    def descriptions() -> dict[str, str]:
+        with engine.connect() as db:
+            return dict(db.execute(sa.select(SavedView.seed_key, SavedView.description)).all())
+
+    try:
+        with engine.connect() as db:
+            command.upgrade(alembic_config(connection=db), revision)
+            service = SavedViewService(cast(AsyncSession, None))
+            for definition in DEFAULT_SAVED_VIEW_DEFINITIONS:
+                row = service._normalized_system_definition(definition)
+                key = row["seed_key"]
+                row["description"] = RELEASED_DESCRIPTIONS.get(key, BUILT_IN_DESCRIPTIONS[key])
+                if key == "tasks_unassigned":
+                    row["description"] = "Nobody has taken these."
+                db.execute(SavedView.__table__.insert().values(**row))
+            db.commit()
+        expected = {**BUILT_IN_DESCRIPTIONS, "tasks_unassigned": "Nobody has taken these."}
+
+        upgrade()
+        assert descriptions() == expected
+        with engine.connect() as db:
+            upgraded = db.execute(sa.select(SavedView.__table__).order_by(SavedView.id)).all()
+            assert db.scalar(sa.text("SELECT version_num FROM alembic_version")) == head_revision()
+
+        with engine.connect() as db:
+            command.downgrade(alembic_config(connection=db), "20261212_0070")
+            db.commit()
+        assert descriptions() == expected
+        upgrade()
+        with engine.connect() as db:
+            assert db.execute(sa.select(SavedView.__table__).order_by(SavedView.id)).all() == upgraded
+    finally:
+        engine.dispose()

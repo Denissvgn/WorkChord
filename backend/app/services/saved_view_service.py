@@ -76,14 +76,14 @@ DEFAULT_SAVED_VIEW_DEFINITIONS: list[dict[str, Any]] = [
     {
         "seed_key": "triage_needs_triage",
         "name": "Needs triage",
-        "description": "New intake items that need review.",
+        "description": "New requests that need review.",
         "view_type": SavedViewType.TRIAGE.value,
         "filters_json": {"statuses": ["new"]},
     },
     {
         "seed_key": "tasks_unassigned",
         "name": "Unassigned",
-        "description": "Tasks without an assigned owner.",
+        "description": "Tasks without an assignee.",
         "view_type": SavedViewType.TASKS.value,
         "filters_json": {"assigneeId": -1},
         "sort_json": {"sortKey": "priority"},
@@ -99,7 +99,7 @@ DEFAULT_SAVED_VIEW_DEFINITIONS: list[dict[str, Any]] = [
     {
         "seed_key": "tasks_overdue",
         "name": "Iteration overflow",
-        "description": "Work forecast beyond its iteration boundary; this retains the legacy view predicate.",
+        "description": "Tasks forecast to finish after the iteration ends.",
         "view_type": SavedViewType.TASKS.value,
         "filters_json": {"isIterationOverflow": True},
         "sort_json": {"sortKey": "priority"},
@@ -131,7 +131,7 @@ DEFAULT_SAVED_VIEW_DEFINITIONS: list[dict[str, Any]] = [
     {
         "seed_key": "tasks_verification_required",
         "name": "Verification required",
-        "description": "Resolved tasks waiting for independent verification.",
+        "description": "Resolved tasks waiting for an independent reviewer.",
         "view_type": SavedViewType.TASKS.value,
         "filters_json": {"status": "resolved"},
         "sort_json": {"sortKey": "priority"},
@@ -139,7 +139,7 @@ DEFAULT_SAVED_VIEW_DEFINITIONS: list[dict[str, Any]] = [
     {
         "seed_key": "tasks_executing",
         "name": "Executing",
-        "description": "Active work requiring execution supervision.",
+        "description": "Active work that someone is carrying out now.",
         "view_type": SavedViewType.TASKS.value,
         "filters_json": {"status": "active"},
         "sort_json": {"sortKey": "priority"},
@@ -147,7 +147,7 @@ DEFAULT_SAVED_VIEW_DEFINITIONS: list[dict[str, Any]] = [
     {
         "seed_key": "triage_agent_discovery",
         "name": "Agent discoveries",
-        "description": "Out-of-scope work reported by execution agents for PM review.",
+        "description": "Out-of-scope work that agents reported, for the PM to review.",
         "view_type": SavedViewType.TRIAGE.value,
         "filters_json": {"active": True, "source": "agent-discovery"},
     },
@@ -172,6 +172,18 @@ DASHBOARD_CARD_SEED_ORDER = [
 ]
 DASHBOARD_CARD_SEED_INDEX = {
     seed_key: index for index, seed_key in enumerate(DASHBOARD_CARD_SEED_ORDER)
+}
+
+# Descriptions that a release seeded and has since replaced. The repair rewrites a built-in view's
+# description only while it is exactly one of these; any other stored text was chosen by someone.
+# When a default description changes again, add the replaced text here.
+RETIRED_SEED_DESCRIPTIONS: dict[str, tuple[str, ...]] = {
+    "triage_needs_triage": ("New intake items that need review.",),
+    "tasks_unassigned": ("Tasks without an assigned owner.",),
+    "tasks_overdue": ("Work forecast beyond its iteration boundary; this retains the legacy view predicate.",),
+    "tasks_verification_required": ("Resolved tasks waiting for independent verification.",),
+    "tasks_executing": ("Active work requiring execution supervision.",),
+    "triage_agent_discovery": ("Out-of-scope work reported by execution agents for PM review.",),
 }
 
 
@@ -490,7 +502,10 @@ class SavedViewService:
         }
 
     async def seed_default_views(self) -> list[SavedView]:
-        """Insert or refresh built-in system saved views."""
+        """Insert missing built-in views and upgrade descriptions that still hold a retired default.
+
+        Nothing else on an existing view is rewritten, so running this again changes nothing.
+        """
         result = await self.db.execute(
             select(SavedView).where(SavedView.seed_key.is_not(None))
         )
@@ -507,17 +522,11 @@ class SavedViewService:
             if view is None:
                 view = SavedView(**row_data)
                 self.db.add(view)
-                views_by_seed[row_data["seed_key"]] = view
-                touched.append(view)
+            elif view.description in RETIRED_SEED_DESCRIPTIONS.get(row_data["seed_key"], ()):
+                view.description = row_data["description"]
+            else:
                 continue
-
-            changed = False
-            for field, value in row_data.items():
-                if getattr(view, field) != value:
-                    setattr(view, field, value)
-                    changed = True
-            if changed:
-                touched.append(view)
+            touched.append(view)
 
         if not touched:
             return []

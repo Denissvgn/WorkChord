@@ -75,3 +75,21 @@ non-empty PostgreSQL upgrade also requires
 `--external-backup-reference <operator-reference>`; `--skip-backup` only skips
 the automatic SQLite file backup and cannot bypass the PostgreSQL backup/PITR
 gate.
+
+### Built-in saved views
+
+The repair step adds any missing built-in saved view. On an existing one it
+changes only the description, and only while that is still exactly the text an
+earlier release supplied. Names, filters, sorting, ownership and any other
+description stay as stored.
+
+The description changes are committed together and need no schema migration. If
+an upgrade stops before the repair step finishes, run
+`python -m app.cli.upgrade --repairs-only` again as the `repair` role; it is
+safe to repeat.
+
+A schema downgrade does not change saved views. The repair step of WorkChord
+1.14.2 and earlier, however, rewrites every field of the built-in views with
+that release's defaults. Before you go back to such a release, copy anything
+that was changed in a built-in view directly in the database, and reapply it
+after that release's repair step.
