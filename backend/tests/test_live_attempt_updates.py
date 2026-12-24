@@ -175,7 +175,7 @@ class Attempt:
 
 @asynccontextmanager
 async def started(db, factory, task_factory, team_member_factory, monkeypatch, transport="rest", *, rework=True,
-                  linked=None, brief=None, recorded=None):
+                  linked=None, brief=None, recorded=None, state="open"):
     monkeypatch.setenv("WORKCHORD_AUTH_MODE", "managed")
     monkeypatch.setenv("MODEL_AWARE_ROUTING_MODE", "shadow")
     get_settings.cache_clear()
@@ -186,7 +186,8 @@ async def started(db, factory, task_factory, team_member_factory, monkeypatch, t
             await attempt.link(linked)
         if recorded:
             # Known before the attempt begins, and not updated during it.
-            await attempt.deliver(attempt.pull(recorded, number=linked))
+            values = UPDATED_STATES[state]
+            await attempt.deliver(attempt.pull(recorded, number=linked, **values), "closed" if values else "synchronize")
         if brief:
             async with attempt.server() as session:
                 task = await TaskService(session).get_by_id(attempt.task_id)
@@ -720,6 +721,17 @@ async def test_a_head_of_another_linked_pull_request_is_refused(attempt):
         await work.submit(NEW, key="named-40", pr_url=OTHER_PULL, error="submission_head_stale")
         await work.submit(OTHER, key="named-39", error="submission_head_stale")
         await work.submit(OTHER, key="unnamed", pr_url=None, error="submission_head_stale")
+
+
+@databases
+@transports
+@pytest.mark.parametrize("state", [MERGED, CLOSED])
+async def test_a_finished_pull_request_that_was_not_updated_still_needs_its_head(attempt, transport, state):
+    async with attempt(transport, linked=40, recorded=OTHER, state=state) as work:
+        await work.update(NEW)
+        await work.submit(OLD, key="old", pr_url=OTHER_PULL, error="submission_head_stale")
+        await work.submit(NEW, key="other-head", pr_url=OTHER_PULL, error="submission_head_stale")
+        assert (await work.submit(OTHER, pr_url=OTHER_PULL))["task"]["status"] == "resolved"
 
 
 @databases
