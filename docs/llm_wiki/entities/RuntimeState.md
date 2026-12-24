@@ -1,6 +1,6 @@
 # RuntimeState
 
-**Location:** `frontend/src/features/agentTeamSetup/waitingWork.ts:17`
+**Location:** `frontend/src/features/agentTeamSetup/waitingWork.ts:18`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [agentTeamSetup_waitingWork](../modules/agentTeamSetup_waitingWork.md)

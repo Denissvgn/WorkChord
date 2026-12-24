@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/components/tasks/useSavedViewManager.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../i18n/i18n` | `i18n` | — | compiler-dependent |
+| `../../i18n/seedDisplay` | `savedViewDisplay` | — | compiler-dependent |
 | `../../services/savedViewService` | `savedViewService` | — | compiler-dependent |
 | `../../services/sessionService` | `sessionService` | — | compiler-dependent |
 | `../../types/savedView` | `SavedView`, `SavedViewScope` | Declaration | erased |
@@ -57,7 +58,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (14) |
+| Outbound | `frontend` (15) |
 
 ### External packages
 
@@ -65,16 +66,16 @@ flowchart LR
 |---|---:|---:|
 | typescript | 2 | 0 |
 
-> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [SavedViewManagerOptions](../entities/SavedViewManagerOptions.md) | Interface | 24 | — | — |
-| [EditableScope](../entities/EditableScope.md) | Type alias | 21 | `Exclude<SavedViewScope, 'system'>` | — |
-| [FormMode](../entities/FormMode.md) | Type alias | 22 | `'create' \| 'duplicate'` | — |
-| [SavedViewManager](../entities/SavedViewManager.md) | Type alias | 333 | `ReturnType<typeof useSavedViewManager>` | — |
+| [SavedViewManagerOptions](../entities/SavedViewManagerOptions.md) | Interface | 25 | — | — |
+| [EditableScope](../entities/EditableScope.md) | Type alias | 22 | `Exclude<SavedViewScope, 'system'>` | — |
+| [FormMode](../entities/FormMode.md) | Type alias | 23 | `'create' \| 'duplicate'` | — |
+| [SavedViewManager](../entities/SavedViewManager.md) | Type alias | 334 | `ReturnType<typeof useSavedViewManager>` | — |
 
 ## Functions
 

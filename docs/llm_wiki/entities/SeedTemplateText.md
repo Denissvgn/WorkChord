@@ -1,6 +1,6 @@
 # SeedTemplateText
 
-**Location:** `frontend/src/i18n/seedDisplay.test.ts:21`
+**Location:** `frontend/src/i18n/seedDisplay.test.ts:23`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [seedDisplay.test](../modules/seedDisplay.test.md)

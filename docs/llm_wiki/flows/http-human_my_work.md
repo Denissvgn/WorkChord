@@ -2,11 +2,12 @@
 
 **Entry point:** `human_my_work` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 51 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_readiness](../modules/agent_readiness.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 54 more
 
 **Complete modules touched:**
 
 - [accepted_prerequisites](../modules/accepted_prerequisites.md)
+- [agent_readiness](../modules/agent_readiness.md)
 - [agent_routing_policy](../modules/agent_routing_policy.md)
 - [agent_routing_rollout](../modules/agent_routing_rollout.md)
 - [agent_service](../modules/agent_service.md)
@@ -26,6 +27,7 @@
 - [github_reconciliation_service](../modules/github_reconciliation_service.md)
 - [identity_service](../modules/identity_service.md)
 - [language_service](../modules/language_service.md)
+- [live_attempt](../modules/live_attempt.md)
 - [manual_provenance_service](../modules/manual_provenance_service.md)
 - [model_identity](../modules/model_identity.md)
 - [models_delivery_dependency](../modules/models_delivery_dependency.md)
@@ -38,6 +40,7 @@
 - [retained_planning_output](../modules/retained_planning_output.md)
 - [review_provenance](../modules/review_provenance.md)
 - [routers_task_domain](../modules/routers_task_domain.md)
+- [schemas_task](../modules/schemas_task.md)
 - [schemas_task_domain](../modules/schemas_task_domain.md)
 - [services_operating_teams](../modules/services_operating_teams.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
@@ -92,11 +95,11 @@ sequenceDiagram
     participant p21 as TaskDomainService._hold_for_merge_availability
     participant p22 as postponement_actions
     participant p23 as AgentWorkService._start_blockers
-    participant p24 as provenance_blockers
-    participant p25 as recorder_blockers
-    participant p26 as next_step_for
-    participant p27 as resolve_runtime_ui_language
-    participant p28 as TaskBriefService.held_acceptance_approver
+    participant p24 as only_observed_updates
+    participant p25 as provenance_blockers
+    participant p26 as recorder_blockers
+    participant p27 as next_step_for
+    participant p28 as resolve_runtime_ui_language
     participant p29 as HTTPException
     participant p30 as self.db.info.get (backend/app/services/task…TaskDetailService.my_work)
     p0->>p1: TaskDetailService.my_work
@@ -122,18 +125,18 @@ sequenceDiagram
     p8->>p21: TaskDomainService._hold_for_merge_availability
     p8->>p22: postponement_actions
     p8->>p23: AgentWorkService._start_blockers
-    p8->>p24: provenance_blockers
-    p8->>p25: recorder_blockers
-    p8->>p26: next_step_for
-    p16->>p27: resolve_runtime_ui_language
-    p20->>p28: TaskBriefService.held_acceptance_approver
+    p8->>p24: only_observed_updates
+    p8->>p25: provenance_blockers
+    p8->>p26: recorder_blockers
+    p8->>p27: next_step_for
+    p16->>p28: resolve_runtime_ui_language
     p0-->>p29: HTTPException(422, detail=[...])
     p1-->>p30: self.db.info.get (backend/app/services/task…TaskDetailService.my_work)('authority')
 ```
 
-> Call sequence diagram shows 30 of 1382 interactions; 1352 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1498 interactions; 1468 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 285 (284 omitted); unresolved 1 of 695 (694 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 322 (321 omitted); unresolved 1 of 744 (743 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -147,7 +150,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_detail_service.py:TaskDetailService.references` | 13 | - | unresolved | 7 |
 | `backend/app/services/task_detail_service.py:TaskDetailService.references` | 13 | - | external | 2 |
 | `backend/app/services/task_display_state.py:displayed_state_expression` | 18 | - | external | 1 |
-> Omission summary shows 8 of 349 groups; 341 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 381 groups; 373 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -160,9 +163,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 403; effect analysis evaluated: 333, partial: 12, unavailable: 58. Counts include steps omitted from the displayed trace.
+Source steps: 433; effect analysis evaluated: 356, partial: 12, unavailable: 65. Counts include steps omitted from the displayed trace.
 
-Collector observations for 345 source steps with known totals: observed: 2012, emitted: 1914, omitted: 98. Unavailable totals are excluded.
+Collector observations for 368 source steps with known totals: observed: 2136, emitted: 2037, omitted: 99. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

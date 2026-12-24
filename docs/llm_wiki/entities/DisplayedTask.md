@@ -1,13 +1,15 @@
 # DisplayedTask
 
-**Location:** `frontend/src/components/tasks/useAgentRowFacts.ts:13`
+**Location:** `frontend/src/components/tasks/useAgentRowFacts.ts:18`
 **Kind:** Interface
 **Bases:** —
 **Module:** [useAgentRowFacts](../modules/useAgentRowFacts.md)
 
 ## Description
 
-A row the page shows: only its id and status decide whether a Reviewer is read for it.
+A row the page shows. A Reviewer is read for a submitted one only when its own read says nothing
+about the review. `evidenceOnly` rules that read out: the row's evidence alone may name a reviewer,
+because it comes from a list that is read once for all rows, or is not there to be believed.
 
 ## Attributes
 
@@ -15,6 +17,8 @@ A row the page shows: only its id and status decide whether a Reviewer is read f
 |------|------|----------|---------|-------------|
 | `id` | `number` | Yes | — | — |
 | `status` | `TaskStatus` | Yes | — | — |
+| `delivery_evidence` | `TaskDeliveryEvidence \| null` | No | — | — |
+| `evidenceOnly` | `boolean` | No | — | — |
 
 ## Methods
 
@@ -36,7 +40,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [useAgentRowFacts](../modules/useAgentRowFacts.md) | 0 | `id`, `status` |
+| [useAgentRowFacts](../modules/useAgentRowFacts.md) | 0 | `delivery_evidence`, `evidenceOnly`, `id`, `status` |
 
 ### References
 

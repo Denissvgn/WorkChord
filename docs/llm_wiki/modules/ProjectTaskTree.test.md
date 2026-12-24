@@ -10,6 +10,7 @@ _Auto-generated from `frontend/src/components/projects/ProjectTaskTree.test.tsx`
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../test/fixtures/deliveryEvidence` | `deliveryEvidence` | — | compiler-dependent |
 | `../../test/fixtures/taskDetail` | `taskDetailResponse` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../../types/task` | `Task` | Declaration | erased |
@@ -35,24 +36,28 @@ flowchart LR
     n0["frontend/src/components/projects/ProjectTasksTab.tsx"]
     n1["frontend/src/components/projects/ProjectTaskTree.test.tsx"]
     n2["frontend/src/components/projects/ProjectTaskTree.tsx"]
-    n3["frontend/src/test/fixtures/taskDetail.ts"]
-    n4["frontend/src/test/renderWithProviders.tsx"]
-    n5["frontend/src/types/task.ts"]
+    n3["frontend/src/test/fixtures/deliveryEvidence.ts"]
+    n4["frontend/src/test/fixtures/taskDetail.ts"]
+    n5["frontend/src/test/renderWithProviders.tsx"]
+    n6["frontend/src/types/task.ts"]
     n0 --> n2
-    n0 --> n5
+    n0 --> n6
     n1 --> n0
     n1 --> n2
     n1 --> n3
     n1 --> n4
     n1 --> n5
-    n2 --> n5
-    n3 --> n5
+    n1 --> n6
+    n2 --> n6
+    n3 --> n6
+    n4 --> n6
     click n0 "../modules/ProjectTasksTab.md"
     click n1 "../modules/ProjectTaskTree.test.md"
     click n2 "../modules/ProjectTaskTree.md"
-    click n3 "../modules/taskDetail.md"
-    click n4 "../modules/renderWithProviders.md"
-    click n5 "../modules/types_task.md"
+    click n3 "../modules/deliveryEvidence.md"
+    click n4 "../modules/taskDetail.md"
+    click n5 "../modules/renderWithProviders.md"
+    click n6 "../modules/types_task.md"
 ```
 
 ### Internal neighbors
@@ -61,6 +66,7 @@ flowchart LR
 |---|---|
 | Outbound | [ProjectTasksTab](../modules/ProjectTasksTab.md) |
 | Outbound | [ProjectTaskTree](../modules/ProjectTaskTree.md) |
+| Outbound | [deliveryEvidence](../modules/deliveryEvidence.md) |
 | Outbound | [taskDetail](../modules/taskDetail.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 | Outbound | [types_task](../modules/types_task.md) |

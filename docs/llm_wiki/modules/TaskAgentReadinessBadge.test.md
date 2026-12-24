@@ -22,7 +22,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskAgentReadinessBadge.test
 | Signal | Values |
 |--------|--------|
 | Constants | `readiness` |
-| Module calls | `describe` |
+| Module calls | `describe`, `describe` |
 
 ## Local dependency map
 

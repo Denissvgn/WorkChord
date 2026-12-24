@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskList.test.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../i18n/i18n` | `changeAppLanguage` | — | compiler-dependent |
+| `../../test/fixtures/deliveryEvidence` | `deliveryEvidence` | — | compiler-dependent |
 | `../../test/fixtures/taskDetail` | `taskDetailResponse` | — | compiler-dependent |
 | `../../test/identityFixtures` | `memberIdentity` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `createTestQueryClient`, `renderWithProviders` | — | compiler-dependent |
@@ -41,12 +42,13 @@ flowchart LR
     n2["frontend/src/components/tasks/TaskList.tsx"]
     n3["frontend/src/components/tasks/useAgentRowFacts.ts"]
     n4["frontend/src/i18n/i18n.ts"]
-    n5["frontend/src/test/fixtures/taskDetail.ts"]
-    n6["frontend/src/test/identityFixtures.ts"]
-    n7["frontend/src/test/renderWithProviders.tsx"]
-    n8["frontend/src/types/task.ts"]
-    n9["frontend/src/utils/taskFilterDefaults.ts"]
-    n0 --> n9
+    n5["frontend/src/test/fixtures/deliveryEvidence.ts"]
+    n6["frontend/src/test/fixtures/taskDetail.ts"]
+    n7["frontend/src/test/identityFixtures.ts"]
+    n8["frontend/src/test/renderWithProviders.tsx"]
+    n9["frontend/src/types/task.ts"]
+    n10["frontend/src/utils/taskFilterDefaults.ts"]
+    n0 --> n10
     n1 --> n0
     n1 --> n2
     n1 --> n3
@@ -56,23 +58,26 @@ flowchart LR
     n1 --> n7
     n1 --> n8
     n1 --> n9
+    n1 --> n10
     n2 --> n0
     n2 --> n3
-    n2 --> n8
-    n3 --> n8
-    n5 --> n8
-    n7 --> n4
-    n9 --> n0
+    n2 --> n9
+    n3 --> n9
+    n5 --> n9
+    n6 --> n9
+    n8 --> n4
+    n10 --> n0
     click n0 "../modules/TaskFiltersBar.md"
     click n1 "../modules/TaskList.test.md"
     click n2 "../modules/TaskList.md"
     click n3 "../modules/useAgentRowFacts.md"
     click n4 "../modules/i18n.md"
-    click n5 "../modules/taskDetail.md"
-    click n6 "../modules/identityFixtures.md"
-    click n7 "../modules/renderWithProviders.md"
-    click n8 "../modules/types_task.md"
-    click n9 "../modules/taskFilterDefaults.md"
+    click n5 "../modules/deliveryEvidence.md"
+    click n6 "../modules/taskDetail.md"
+    click n7 "../modules/identityFixtures.md"
+    click n8 "../modules/renderWithProviders.md"
+    click n9 "../modules/types_task.md"
+    click n10 "../modules/taskFilterDefaults.md"
 ```
 
 ### Internal neighbors
@@ -83,6 +88,7 @@ flowchart LR
 | Outbound | [TaskList](../modules/TaskList.md) |
 | Outbound | [useAgentRowFacts](../modules/useAgentRowFacts.md) |
 | Outbound | [i18n](../modules/i18n.md) |
+| Outbound | [deliveryEvidence](../modules/deliveryEvidence.md) |
 | Outbound | [taskDetail](../modules/taskDetail.md) |
 | Outbound | [identityFixtures](../modules/identityFixtures.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |

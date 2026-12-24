@@ -1,6 +1,6 @@
 # AggregateVersionConflict
 
-**Location:** `backend/app/commands.py:46`
+**Location:** `backend/app/commands.py:48`
 **Kind:** Class
 **Bases:** `RuntimeError`
 **Module:** [commands](../modules/commands.md)

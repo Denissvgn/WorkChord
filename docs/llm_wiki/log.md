@@ -6947,3 +6947,51 @@ Members, the member drawer and Connect read one shared connection state from `co
 - Pages deprecated: 0
 - Semantic fields preserved: 2
 - Moved entities: none
+
+## 2026-12-24
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.5.0`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:b98a7877bdfdde8e0ecb754f66ea2a5ac5f0f6aa0696eb801b9c95e6f316956a`
+- Pages created: 5
+- Pages updated: 313
+- Pages metadata-only: 2
+- Pages skipped (unchanged): 5148
+- Pages deprecated: 0
+- Semantic fields preserved: 7
+- Moved entities: none
+
+## 2026-12-24
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.5.0`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:54b47e6bf9f855918356afba54233619a323cc97601447139a7a1c13220dfce3`
+- Pages created: 15
+- Pages updated: 92
+- Pages metadata-only: 1
+- Pages skipped (unchanged): 5375
+- Pages deprecated: 0
+- Semantic fields preserved: 5
+- Moved entities: none
+
+## 2026-12-24
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.5.0`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:34597001b7772fe828a9de0cde560572cfbc3ff453aa0971616a4b099e8fb007`
+- Pages created: 0
+- Pages updated: 23
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 5460
+- Pages deprecated: 0
+- Semantic fields preserved: 0
+- Moved entities: none

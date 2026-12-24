@@ -30,6 +30,7 @@ _Auto-generated from `CommandState` in `backend/app/commands.py`._
 | `owner_acceptance_tasks` | `set[int]` | `field(default_factory=set)` | — |
 | `evidence_returns` | `set[tuple[int, int]]` | `field(default_factory=set)` | — |
 | `postponement_transitions` | `set[int]` | `field(default_factory=set)` | — |
+| `context_changes` | `set[int]` | `field(default_factory=set)` | — |
 | `reopened_tasks` | `dict[int, str]` | `field(default_factory=dict)` | — |
 | `reopen_rollups` | `set[tuple[int \| None, int, str, str]]` | `field(default_factory=set)` | — |
 | `routing_checks` | `dict[int, Any]` | `field(default_factory=dict)` | — |
@@ -58,7 +59,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [commands](../modules/commands.md) | 0 | `backlog_projects`, `dispatch_queue_revisions`, `evidence_returns`, `failed`, `iterations`, `missing_revision_observations`, `mode`, `owner_acceptance_overrides`, `owner_acceptance_tasks`, `planning_revision`, `postponement_transitions`, `reopen_rollups` |
+| [commands](../modules/commands.md) | 0 | `backlog_projects`, `context_changes`, `dispatch_queue_revisions`, `evidence_returns`, `failed`, `iterations`, `missing_revision_observations`, `mode`, `owner_acceptance_overrides`, `owner_acceptance_tasks`, `planning_revision`, `postponement_transitions` |
 
 ### References
 

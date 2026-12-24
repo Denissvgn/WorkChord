@@ -10,6 +10,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskHeldAcceptance.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../features/deliveryState` | `deliveryStateOf`, `reviewUnknown` | — | compiler-dependent |
 | `../../types/task` | `Task` | Declaration | erased |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 
@@ -26,22 +27,38 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/tasks/TaskHeldAcceptance.tsx"]
-    n1["frontend/src/components/tasks/TaskWorkPanel.tsx"]
-    n2["frontend/src/types/task.ts"]
+    n0["frontend/src/components/tasks/deliveryCases.test.tsx"]
+    n1["frontend/src/components/tasks/deliveryLabels.test.tsx"]
+    n2["frontend/src/components/tasks/TaskHeldAcceptance.tsx"]
+    n3["frontend/src/components/tasks/TaskWorkPanel.tsx"]
+    n4["frontend/src/features/deliveryState.ts"]
+    n5["frontend/src/types/task.ts"]
     n0 --> n2
-    n1 --> n0
+    n0 --> n4
+    n0 --> n5
     n1 --> n2
-    click n0 "../modules/TaskHeldAcceptance.md"
-    click n1 "../modules/TaskWorkPanel.md"
-    click n2 "../modules/types_task.md"
+    n1 --> n5
+    n2 --> n4
+    n2 --> n5
+    n3 --> n2
+    n3 --> n5
+    n4 --> n5
+    click n0 "../modules/deliveryCases.test.md"
+    click n1 "../modules/deliveryLabels.test.md"
+    click n2 "../modules/TaskHeldAcceptance.md"
+    click n3 "../modules/TaskWorkPanel.md"
+    click n4 "../modules/deliveryState.md"
+    click n5 "../modules/types_task.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [deliveryCases.test](../modules/deliveryCases.test.md) |
+| Inbound | [deliveryLabels.test](../modules/deliveryLabels.test.md) |
 | Inbound | [TaskWorkPanel](../modules/TaskWorkPanel.md) |
+| Outbound | [deliveryState](../modules/deliveryState.md) |
 | Outbound | [types_task](../modules/types_task.md) |
 
 ### External packages

@@ -122,4 +122,4 @@ flowchart LR
 | `AgentRoutingService._completed_prior_lineage` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 | `AgentRoutingService._preview_context` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 
-> References: showing 12 of 188 logical references; 176 omitted by the 12-row generated summary limit.
+> References: showing 12 of 189 logical references; 177 omitted by the 12-row generated summary limit.

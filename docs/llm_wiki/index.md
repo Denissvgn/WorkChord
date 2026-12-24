@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2598 | [Open section](#entities) |
-| Modules | 1668 | [Open section](#modules) |
+| Entities | 2608 | [Open section](#entities) |
+| Modules | 1678 | [Open section](#modules) |
 | Workflows | 422 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 803 | [Open section](#entry-point-flows) |
@@ -433,6 +433,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ConstraintsSchema](entities/ConstraintsSchema.md)
 - [ContactReads](entities/ContactReads.md)
 - [Context](entities/Context.md)
+- [ContextChange](entities/ContextChange.md)
 - [ContextInput](entities/ContextInput.md)
 - [ContextTier](entities/ContextTier.md)
 - [ContractBundleError](entities/ContractBundleError.md)
@@ -498,6 +499,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DeliveryDependencyService](entities/DeliveryDependencyService.md)
 - [DeliveryDeployment](entities/DeliveryDeployment.md)
 - [DeliveryEvidence](entities/DeliveryEvidence.md)
+- [DeliveryFacts](entities/DeliveryFacts.md)
 - [DeliveryFields](entities/DeliveryFields.md)
 - [DeliveryMerge](entities/DeliveryMerge.md)
 - [DeliveryMergePending](entities/DeliveryMergePending.md)
@@ -511,6 +513,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DeliveryReview](entities/DeliveryReview.md)
 - [DeliveryRisk](entities/DeliveryRisk.md)
 - [DeliveryScenario](entities/DeliveryScenario.md)
+- [DeliveryState](entities/DeliveryState.md)
 - [DeliverySubmission](entities/DeliverySubmission.md)
 - [DemoSink](entities/DemoSink.md)
 - [DemoWorkspaceRefusal](entities/DemoWorkspaceRefusal.md)
@@ -792,6 +795,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [LegacySnapshotImportRequest](entities/LegacySnapshotImportRequest.md)
 - [LinkProfileError](entities/LinkProfileError.md)
 - [LinkStoppedError](entities/LinkStoppedError.md)
+- [LinkedPull](entities/LinkedPull.md)
+- [ListedDelivery](entities/ListedDelivery.md)
 - [LiveOwnership](entities/LiveOwnership.md)
 - [LiveStatus](entities/LiveStatus.md)
 - [LoadedRelease](entities/LoadedRelease.md)
@@ -1225,6 +1230,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ReviewHistory](entities/ReviewHistory.md)
 - [ReviewMode](entities/ReviewMode.md)
 - [ReviewRefused](entities/ReviewRefused.md)
+- [ReviewState](entities/ReviewState.md)
 - [ReviewTestEvidence](entities/ReviewTestEvidence.md)
 - [ReviewerFeasibilityPanel_Props](entities/ReviewerFeasibilityPanel_Props.md)
 - [RevocationObservation](entities/RevocationObservation.md)
@@ -1448,6 +1454,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [StatusRulesContract](entities/StatusRulesContract.md)
 - [StatusSegment](entities/StatusSegment.md)
 - [StatusTone](entities/StatusTone.md)
+- [Step](entities/Step.md)
 - [StepUpKind](entities/StepUpKind.md)
 - [StepUpRequest](entities/StepUpRequest.md)
 - [Stop](entities/Stop.md)
@@ -1745,6 +1752,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [URLPolicyError](entities/URLPolicyError.md)
 - [UTCDateTime](entities/UTCDateTime.md)
 - [UndispatchableReason](entities/UndispatchableReason.md)
+- [UnevidencedRow](entities/UnevidencedRow.md)
 - [UnknownRecord](entities/UnknownRecord.md)
 - [UnknownRoutingKeyError](entities/UnknownRoutingKeyError.md)
 - [UnsafeDatabaseTarget](entities/UnsafeDatabaseTarget.md)
@@ -1880,6 +1888,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [agent_team_setup_AgentTeamStartingPoints](entities/agent_team_setup_AgentTeamStartingPoints.md)
 - [agent_team_setup_AgentTeamWaitingRemovalPreview](entities/agent_team_setup_AgentTeamWaitingRemovalPreview.md)
 - [android_qualification_NoRedirect](entities/android_qualification_NoRedirect.md)
+- [deliveryLabels.test_Label](entities/deliveryLabels.test_Label.md)
 - [deliveryMetrics_DeliveryQueueItem](entities/deliveryMetrics_DeliveryQueueItem.md)
 - [deliveryMetrics_DurationSamples](entities/deliveryMetrics_DurationSamples.md)
 - [delivery_metrics_DeliveryQueueItem](entities/delivery_metrics_DeliveryQueueItem.md)
@@ -2308,6 +2317,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [test_iteration_release_Provider](entities/test_iteration_release_Provider.md)
 - [test_iteration_release_Server](entities/test_iteration_release_Server.md)
 - [test_iteration_release_World](entities/test_iteration_release_World.md)
+- [test_live_attempt_updates_Attempt](entities/test_live_attempt_updates_Attempt.md)
 - [test_llm_service_FakeProvider](entities/test_llm_service_FakeProvider.md)
 - [test_team_revision_headers_World](entities/test_team_revision_headers_World.md)
 - [test_team_revision_headers_Write](entities/test_team_revision_headers_Write.md)
@@ -3280,6 +3290,7 @@ Retained history; these declarations are absent from the selected source invento
 - [check_postgresql_documentation](modules/check_postgresql_documentation.md) - Fail closed when the PostgreSQL pre-cutover documentation drifts.
 - [ci_runtime](modules/ci_runtime.md) - Bounded native commands with streamed logs and atomic progress receipts.
 - [ci_scope](modules/ci_scope.md) - Documentation scope shared by the CI job and the installed publisher.
+- [claimExpiry.test](modules/claimExpiry.test.md) - `frontend/src/components/tasks/claimExpiry.test.tsx`
 - [claimTime](modules/claimTime.md) - /** * "18:42 GMT+3" for a claim that ends today, a short date and time otherwise: the reader's * local time, with its zone named so it reads unambiguously next to UTC times elsewhere. */
 - [classify_change_scope](modules/classify_change_scope.md) - Decide whether a CI run covers documentation-only changes.
 - [cli_closeout](modules/cli_closeout.md) - Command-line interface for PostgreSQL release publication and closeout.
@@ -3313,8 +3324,14 @@ Retained history; these declarations are absent from the selected source invento
 - [database_shards](modules/database_shards.md) - Partition a fully collected, marker-selected database lane by whole file.
 - [dateLocale](modules/dateLocale.md) - `frontend/src/i18n/dateLocale.ts`
 - [delivery](modules/delivery.md) - Deterministic shared delivery graph for database and HTTP scenarios.
+- [deliveryCases.test](modules/deliveryCases.test.md) - `frontend/src/components/tasks/deliveryCases.test.tsx`
+- [deliveryEvidence](modules/deliveryEvidence.md) - `frontend/src/test/fixtures/deliveryEvidence.ts`
+- [deliveryLabels.test](modules/deliveryLabels.test.md) - `frontend/src/components/tasks/deliveryLabels.test.tsx`
 - [deliveryMetrics](modules/deliveryMetrics.md) - `frontend/src/types/deliveryMetrics.ts`
 - [deliveryMetricsService](modules/deliveryMetricsService.md) - `frontend/src/services/deliveryMetricsService.ts`
+- [deliveryReads.test](modules/deliveryReads.test.md) - `frontend/src/components/tasks/deliveryReads.test.tsx`
+- [deliveryState](modules/deliveryState.md) - `frontend/src/features/deliveryState.ts`
+- [deliveryState.test](modules/deliveryState.test.md) - `frontend/src/features/deliveryState.test.ts`
 - [delivery_dependencies](modules/delivery_dependencies.md) - Versioned delivery prerequisite commands.
 - [delivery_dependency_service](modules/delivery_dependency_service.md) - Authorized delivery readiness, global cycles and downstream evidence invalidation.
 - [delivery_merge_gate](modules/delivery_merge_gate.md) - Hold work whose delivery is a GitHub pull request in Implemented until that merge is verified.
@@ -3440,6 +3457,7 @@ Retained history; these declarations are absent from the selected source invento
 - [legacy_iteration](modules/legacy_iteration.md) - Insert iterations using the schema shared by the historical revisions.
 - [lintRules.test](modules/lintRules.test.md) - `frontend/src/test/lintRules.test.ts`
 - [literals.ru](modules/literals.ru.md) - /** Russian copy for shared literal strings; its own chunk keeps the main Russian catalog under the route budget. */
+- [live_attempt](modules/live_attempt.md) - Keep a begun attempt valid across recorded updates of its linked pull requests.
 - [llm_service](modules/llm_service.md) - LLM service for task formalization and schedule explanation.
 - [load_common](modules/load_common.md) - Shared, fail-closed contracts for the WorkChord load and qualification tools.
 - [loader](modules/loader.md) - Installed-resource loader for the PostgreSQL machine contract bundle.
@@ -3992,6 +4010,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_iteration_watch](modules/test_iteration_watch.md) - Compact WorkChord reads and blocking waits through scripted server, provider and host state.
 - [test_lan_gateway_configuration](modules/test_lan_gateway_configuration.md) - Contracts for the optional private-network HTTPS gateway.
 - [test_lane_report](modules/test_lane_report.md) - The lane report warns early and never needs a complete test report.
+- [test_live_attempt_updates](modules/test_live_attempt_updates.md) - A begun attempt stays valid across recorded updates of its linked pull request, and across nothing else.
 - [test_llm_service](modules/test_llm_service.md) - AI provider calls against a fake OpenAI-compatible provider: request bodies, retry and failure logs.
 - [test_load_seed_postgresql](modules/test_load_seed_postgresql.md) - Real-PostgreSQL small seed and resumability qualification.
 - [test_load_tooling](modules/test_load_tooling.md) - Unit contracts for deterministic, sealed, fail-closed load tooling.
@@ -4261,6 +4280,7 @@ Retained history; these declarations are absent from the selected source invento
 - [useSingleKeyShortcutPreference.test](modules/useSingleKeyShortcutPreference.test.md) - `frontend/src/hooks/useSingleKeyShortcutPreference.test.tsx`
 - [useStaffingRoster](modules/useStaffingRoster.md) - `frontend/src/components/capacity/useStaffingRoster.ts`
 - [useTaskAssigneeDisplay](modules/useTaskAssigneeDisplay.md) - `frontend/src/components/tasks/useTaskAssigneeDisplay.ts`
+- [useTaskDeliveryFacts](modules/useTaskDeliveryFacts.md) - `frontend/src/components/tasks/useTaskDeliveryFacts.ts`
 - [useTaskReviewer](modules/useTaskReviewer.md) - `frontend/src/components/tasks/useTaskReviewer.ts`
 - [useTaskRowEdits](modules/useTaskRowEdits.md) - `frontend/src/components/tasks/useTaskRowEdits.ts`
 - [useTaskSelection](modules/useTaskSelection.md) - `frontend/src/components/tasks/useTaskSelection.ts`

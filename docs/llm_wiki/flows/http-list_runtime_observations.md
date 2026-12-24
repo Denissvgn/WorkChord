@@ -182,9 +182,9 @@ flowchart LR
 | _reads_work_as_person | bool | 579 | `bool(authority.projects)` |
 | list_runtime_observations | refuse_person_without_role | 2434 | `refuse_person_without_role(authority, 'Reading runtime observations needs a project role or a workspace role.', variant='ask_for_project_or_workspace_role')` |
 | refuse_person_without_role | next_step_for | 504 | `next_step_for(WORKSPACE_ROLE_REQUIRED, variant=variant)` |
-| next_step_for | _fill | 492 | `_fill(VARIANTS[...], task_id)` |
-| _fill | deepcopy | 478 | `deepcopy(step)` |
-| _fill | value.replace | 480 | `value.replace('{task_id}', str(...))` |
+| next_step_for | _fill | 499 | `_fill(VARIANTS[...], task_id)` |
+| _fill | deepcopy | 485 | `deepcopy(step)` |
+| _fill | value.replace | 487 | `value.replace('{task_id}', str(...))` |
 
 ### Boundary effects
 
@@ -197,8 +197,8 @@ flowchart LR
 | unresolved_call | `_refuse_agents` | `service_db.info.get` | 2380 |
 | external_call | `_refuse_agents` | `HTTPException` | 2382 |
 | unresolved_call | `list_runtime_observations` | `db.info.get` | 2432 |
-| external_call | `_fill` | `deepcopy` | 478 |
-| unresolved_call | `_fill` | `value.replace` | 480 |
+| external_call | `_fill` | `deepcopy` | 485 |
+| unresolved_call | `_fill` | `value.replace` | 487 |
 | step_limit | `list_runtime_observations` | `first 12 steps` | 0 |
 
 ## Behavior

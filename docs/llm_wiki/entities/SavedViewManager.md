@@ -1,6 +1,6 @@
 # SavedViewManager
 
-**Location:** `frontend/src/components/tasks/useSavedViewManager.tsx:333`
+**Location:** `frontend/src/components/tasks/useSavedViewManager.tsx:334`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [useSavedViewManager](../modules/useSavedViewManager.md)

@@ -45,7 +45,7 @@ Commit and uncommit commands retain original source and selected-target aggregat
 | `./TaskSupersedeForm` | `TaskSupersedeForm` | — | compiler-dependent |
 | `./closedAcceptance` | `isClosedAccepted` | — | compiler-dependent |
 | `./useDraftDismissal` | `useActiveMount` | — | compiler-dependent |
-| `./useTaskReviewer` | `useTaskReviewer` | — | compiler-dependent |
+| `./useTaskReviewer` | `reviewerOf`, `useTaskReviewer` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQuery` | — | compiler-dependent |
 | `react` | `useEffect`, `useId`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |

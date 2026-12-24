@@ -1,6 +1,6 @@
 # SavedViewManagerOptions
 
-**Location:** `frontend/src/components/tasks/useSavedViewManager.tsx:24`
+**Location:** `frontend/src/components/tasks/useSavedViewManager.tsx:25`
 **Kind:** Interface
 **Bases:** —
 **Module:** [useSavedViewManager](../modules/useSavedViewManager.md)

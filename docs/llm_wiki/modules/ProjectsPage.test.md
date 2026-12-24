@@ -11,7 +11,7 @@ _Auto-generated from `frontend/src/pages/ProjectsPage.test.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../components/feedback/ToastProvider` | `ToastProvider` | — | compiler-dependent |
-| `../i18n/i18n` | `i18n` | — | compiler-dependent |
+| `../i18n/i18n` | `i18n`, `changeAppLanguage` | — | compiler-dependent |
 | `../navigation/LegacyRedirect` | `LegacyRedirect` | — | compiler-dependent |
 | `../test/identityFixtures` | `memberIdentity` | — | compiler-dependent |
 | `../test/pageChrome` | `expectPageChrome` | — | compiler-dependent |

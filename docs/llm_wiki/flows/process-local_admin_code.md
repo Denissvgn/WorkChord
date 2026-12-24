@@ -2,7 +2,7 @@
 
 **Entry point:** `main` (`process`)
 **Source:** [local_admin_code](../modules/local_admin_code.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [admin_elevation](../modules/admin_elevation.md), [app_authority](../modules/app_authority.md), [app_database](../modules/app_database.md), and 13 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [admin_elevation](../modules/admin_elevation.md), [app_authority](../modules/app_authority.md), [app_database](../modules/app_database.md), and 14 more
 
 **Complete modules touched:**
 
@@ -20,6 +20,7 @@
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [not_found](../modules/not_found.md)
 - [task_brief_service](../modules/task_brief_service.md)
+- [task_context_revision_service](../modules/task_context_revision_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [task_service](../modules/task_service.md)
 - [time](../modules/time.md)
@@ -51,17 +52,17 @@ sequenceDiagram
     participant p15 as DeliveryDependencyService.validate_cycles
     participant p16 as DiscussionService.recipient_authorized
     participant p17 as TaskService.reserve_task_version
-    participant p18 as clear_execution_evidence
-    participant p19 as close_database
-    participant p20 as Settings
-    participant p21 as current_command
-    participant p22 as CommandState
-    participant p23 as internal_authority
-    participant p24 as LocalAdminCode
-    participant p25 as DeliveryDependencyService
-    participant p26 as code_digest
-    participant p27 as DiscussionService
-    participant p28 as utc_now
+    participant p18 as record_shared_prerequisite_change
+    participant p19 as clear_execution_evidence
+    participant p20 as close_database
+    participant p21 as Settings
+    participant p22 as current_command
+    participant p23 as CommandState
+    participant p24 as internal_authority
+    participant p25 as LocalAdminCode
+    participant p26 as DeliveryDependencyService
+    participant p27 as code_digest
+    participant p28 as DiscussionService
     participant p29 as asyncio.run
     participant p30 as build_parser().parse_args
     p0->>p1: _run
@@ -81,22 +82,22 @@ sequenceDiagram
     p9->>p15: DeliveryDependencyService.validate_cycles
     p12->>p16: DiscussionService.recipient_authorized
     p9->>p17: TaskService.reserve_task_version
-    p9->>p18: clear_execution_evidence
-    p1->>p19: close_database
-    p3->>p20: Settings
-    p5->>p21: current_command
-    p5->>p22: CommandState
-    p6->>p23: internal_authority
-    p6->>p24: LocalAdminCode
-    p5->>p25: DeliveryDependencyService
-    p6->>p26: code_digest
-    p5->>p27: DiscussionService
-    p5->>p28: utc_now
+    p9->>p18: record_shared_prerequisite_change
+    p9->>p19: clear_execution_evidence
+    p1->>p20: close_database
+    p3->>p21: Settings
+    p5->>p22: current_command
+    p5->>p23: CommandState
+    p6->>p24: internal_authority
+    p6->>p25: LocalAdminCode
+    p5->>p26: DeliveryDependencyService
+    p6->>p27: code_digest
+    p5->>p28: DiscussionService
     p0-->>p29: asyncio.run(_run(...))
     p0-->>p30: build_parser().parse_args(argv)
 ```
 
-> Call sequence diagram shows 30 of 242 interactions; 212 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 245 interactions; 215 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
 > Captured boundary calls: external 1 of 54 (53 omitted); unresolved 1 of 128 (127 omitted). These counts cover the captured static trace.
 
@@ -112,7 +113,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/commands.py:command_transaction` | 13 | - | external | 4 |
 | `backend/app/commands.py:command_transaction` | 13 | - | unresolved | 17 |
 | `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 23 | [backend/app/services/task_reactivation_service.py](../modules/task_reactivation_service.md) | internal | 1 |
-> Omission summary shows 8 of 57 groups; 49 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 60 groups; 52 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -125,9 +126,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 61; effect analysis evaluated: 48, partial: 0, unavailable: 13. Counts include steps omitted from the displayed trace.
+Source steps: 64; effect analysis evaluated: 51, partial: 0, unavailable: 13. Counts include steps omitted from the displayed trace.
 
-Collector observations for 48 source steps with known totals: observed: 206, emitted: 206, omitted: 0. Unavailable totals are excluded.
+Collector observations for 51 source steps with known totals: observed: 218, emitted: 218, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.

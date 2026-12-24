@@ -11,11 +11,12 @@ _Auto-generated from `frontend/src/i18n/seedDisplay.test.ts`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../types/label` | `LabelGroupBrief` | Declaration | erased |
+| `../types/savedView` | `SavedView` | Declaration | erased |
 | `../types/template` | `WorkTemplate` | Declaration | erased |
 | `./i18n` | `changeAppLanguage` | — | compiler-dependent |
 | `./resources.en` | `englishResources` | — | compiler-dependent |
 | `./resources.ru` | `russianResources` | — | compiler-dependent |
-| `./seedDisplay` | `githubRuleBaselines`, `labelBaselines`, `labelDisplay`, `labelGroupBaselines`, `labelGroupDisplay`, `savedViewBaselines`, `templateBaselines`, `templateDisplay` | — | compiler-dependent |
+| `./seedDisplay` | `githubRuleBaselines`, `labelBaselines`, `labelDisplay`, `labelGroupBaselines`, `labelGroupDisplay`, `retiredSavedViewDescriptions`, `savedViewBaselines`, `savedViewDisplay`, `templateBaselines`, `templateDisplay` | — | compiler-dependent |
 | `node:fs` | `readFileSync` | — | compiler-dependent |
 | `node:path` | `resolve` | — | compiler-dependent |
 | `vitest` | `afterEach`, `describe`, `expect`, `it` | — | compiler-dependent |
@@ -25,7 +26,7 @@ _Auto-generated from `frontend/src/i18n/seedDisplay.test.ts`._
 | Signal | Values |
 |--------|--------|
 | Constants | `LATIN_WORD_ALLOW_LIST`, `english`, `russian` |
-| Module calls | `LATIN_WORD_ALLOW_LIST = Set`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe` |
+| Module calls | `LATIN_WORD_ALLOW_LIST = Set`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe` |
 
 ## Local dependency map
 
@@ -40,7 +41,8 @@ flowchart LR
     n3["frontend/src/i18n/seedDisplay.test.ts"]
     n4["frontend/src/i18n/seedDisplay.ts"]
     n5["frontend/src/types/label.ts"]
-    n6["frontend/src/types/template.ts"]
+    n6["frontend/src/types/savedView.ts"]
+    n7["frontend/src/types/template.ts"]
     n0 --> n1
     n3 --> n0
     n3 --> n1
@@ -48,16 +50,19 @@ flowchart LR
     n3 --> n4
     n3 --> n5
     n3 --> n6
+    n3 --> n7
     n4 --> n0
     n4 --> n5
     n4 --> n6
+    n4 --> n7
     click n0 "../modules/i18n.md"
     click n1 "../modules/resources.en.md"
     click n2 "../modules/resources.ru.md"
     click n3 "../modules/seedDisplay.test.md"
     click n4 "../modules/seedDisplay.md"
     click n5 "../modules/types_label.md"
-    click n6 "../modules/types_template.md"
+    click n6 "../modules/savedView.md"
+    click n7 "../modules/types_template.md"
 ```
 
 ### Internal neighbors
@@ -69,6 +74,7 @@ flowchart LR
 | Outbound | [resources.ru](../modules/resources.ru.md) |
 | Outbound | [seedDisplay](../modules/seedDisplay.md) |
 | Outbound | [types_label](../modules/types_label.md) |
+| Outbound | [savedView](../modules/savedView.md) |
 | Outbound | [types_template](../modules/types_template.md) |
 
 ### External packages
@@ -81,4 +87,4 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [SeedTemplateText](../entities/SeedTemplateText.md) | Type alias | 21 | `Pick<WorkTemplate, 'name' \| 'description' \| 'default_title' \| 'default_description' \| 'default_checklist'>` | — |
+| [SeedTemplateText](../entities/SeedTemplateText.md) | Type alias | 23 | `Pick<WorkTemplate, 'name' \| 'description' \| 'default_title' \| 'default_description' \| 'default_checklist'>` | — |

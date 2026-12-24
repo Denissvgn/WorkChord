@@ -1,6 +1,6 @@
 # WaitingSources
 
-**Location:** `frontend/src/features/agentTeamSetup/waitingWork.ts:78`
+**Location:** `frontend/src/features/agentTeamSetup/waitingWork.ts:87`
 **Kind:** Interface
 **Bases:** —
 **Module:** [agentTeamSetup_waitingWork](../modules/agentTeamSetup_waitingWork.md)

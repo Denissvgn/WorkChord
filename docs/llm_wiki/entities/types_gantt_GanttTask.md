@@ -70,10 +70,10 @@ flowchart LR
     n7["frontend/src/components/gantt/TaskEditDrawer.tsx"]
     n8["frontend/src/components/planning/PlanScheduleSection.tsx"]
     n9["frontend/src/components/tasks/assigneeDisplay.test.tsx"]
-    n10["TaskAssigneeDisplay (frontend/src/components/tasks/TaskAssigneeDisplay.tsx)"]
-    n11["useTaskAssigneeDisplay (frontend/src/components/tasks/useTaskAssigneeDisplay.ts)"]
-    n12["scheduleLeaves (frontend/src/features/planningMasters/scheduleEvidence.ts)"]
-    n13["frontend/src/features/planningMasters/usePlanningReadiness.test.tsx"]
+    n10["frontend/src/components/tasks/claimExpiry.test.tsx"]
+    n11["frontend/src/components/tasks/deliveryCases.test.tsx"]
+    n12["frontend/src/components/tasks/deliveryLabels.test.tsx"]
+    n13["frontend/src/components/tasks/deliveryReads.test.tsx"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -97,10 +97,10 @@ flowchart LR
     click n7 "../modules/TaskEditDrawer.md"
     click n8 "../modules/PlanScheduleSection.md"
     click n9 "../modules/assigneeDisplay.test.md"
-    click n10 "../modules/TaskAssigneeDisplay.md"
-    click n11 "../modules/useTaskAssigneeDisplay.md"
-    click n12 "../modules/scheduleEvidence.md"
-    click n13 "../modules/usePlanningReadiness.test.md"
+    click n10 "../modules/claimExpiry.test.md"
+    click n11 "../modules/deliveryCases.test.md"
+    click n12 "../modules/deliveryLabels.test.md"
+    click n13 "../modules/deliveryReads.test.md"
 ```
 
 ### Summary
@@ -127,9 +127,9 @@ flowchart LR
 | `TaskEditDrawer` | import | [TaskEditDrawer](../modules/TaskEditDrawer.md) | — |
 | `PlanScheduleSection` | import | [PlanScheduleSection](../modules/PlanScheduleSection.md) | — |
 | `assigneeDisplay.test` | import | [assigneeDisplay.test](../modules/assigneeDisplay.test.md) | — |
-| `TaskAssigneeDisplay` | type_reference | [TaskAssigneeDisplay](../modules/TaskAssigneeDisplay.md) | — |
-| `useTaskAssigneeDisplay` | type_reference | [useTaskAssigneeDisplay](../modules/useTaskAssigneeDisplay.md) | — |
-| `scheduleLeaves` | type_reference | [scheduleEvidence](../modules/scheduleEvidence.md) | — |
-| `usePlanningReadiness.test` | import | [usePlanningReadiness.test](../modules/usePlanningReadiness.test.md) | — |
+| `claimExpiry.test` | import | [claimExpiry.test](../modules/claimExpiry.test.md) | — |
+| `deliveryCases.test` | import | [deliveryCases.test](../modules/deliveryCases.test.md) | — |
+| `deliveryLabels.test` | import | [deliveryLabels.test](../modules/deliveryLabels.test.md) | — |
+| `deliveryReads.test` | import | [deliveryReads.test](../modules/deliveryReads.test.md) | — |
 
-> References: showing 12 of 16 logical references; 4 omitted by the 12-row generated summary limit.
+> References: showing 12 of 20 logical references; 8 omitted by the 12-row generated summary limit.

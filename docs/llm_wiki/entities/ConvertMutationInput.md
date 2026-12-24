@@ -1,6 +1,6 @@
 # ConvertMutationInput
 
-**Location:** `frontend/src/pages/TriagePage.tsx:53`
+**Location:** `frontend/src/pages/TriagePage.tsx:54`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TriagePage](../modules/TriagePage.md)

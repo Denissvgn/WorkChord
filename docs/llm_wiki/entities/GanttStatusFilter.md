@@ -1,6 +1,6 @@
 # GanttStatusFilter
 
-**Location:** `frontend/src/components/gantt/GanttChart.tsx:80`
+**Location:** `frontend/src/components/gantt/GanttChart.tsx:82`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [GanttChart](../modules/GanttChart.md)

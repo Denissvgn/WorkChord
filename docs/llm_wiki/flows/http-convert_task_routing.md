@@ -2,7 +2,7 @@
 
 **Entry point:** `convert_task_routing` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 20 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 22 more
 
 **Complete modules touched:**
 
@@ -13,6 +13,7 @@
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
 - [discussion_service](../modules/discussion_service.md)
 - [identity_service](../modules/identity_service.md)
+- [models_agent](../modules/models_agent.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [models_task_brief](../modules/models_task_brief.md)
 - [mutation_versions](../modules/mutation_versions.md)
@@ -23,6 +24,7 @@
 - [services_operating_teams](../modules/services_operating_teams.md)
 - [snapshot_service](../modules/snapshot_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
+- [task_context_revision_service](../modules/task_context_revision_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [task_replacement_service](../modules/task_replacement_service.md)
 - [task_routing](../modules/task_routing.md)
@@ -101,9 +103,9 @@ sequenceDiagram
     p1-->>p30: self.tasks.get_by_id (backend/app/services/task…ervice.routing_conversion)(task_id)
 ```
 
-> Call sequence diagram shows 30 of 813 interactions; 783 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 819 interactions; 789 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 163 (162 omitted); unresolved 1 of 467 (466 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 164 (163 omitted); unresolved 1 of 468 (467 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -117,7 +119,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_routing_service.py:convert_text_routing` | 20 | - | unresolved | 10 |
 | `backend/app/services/task_routing_service.py:convert_text_routing` | 20 | [backend/app/services/task_routing_service.py](../modules/task_routing_service.md) | internal | 2 |
 | `backend/app/services/task_routing_service.py:catalog_entries` | 25 | - | external | 3 |
-> Omission summary shows 8 of 167 groups; 159 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 173 groups; 165 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -130,9 +132,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 184; effect analysis evaluated: 135, partial: 6, unavailable: 43. Counts include steps omitted from the displayed trace.
+Source steps: 188; effect analysis evaluated: 138, partial: 6, unavailable: 44. Counts include steps omitted from the displayed trace.
 
-Collector observations for 141 source steps with known totals: observed: 772, emitted: 759, omitted: 13. Unavailable totals are excluded.
+Collector observations for 144 source steps with known totals: observed: 784, emitted: 771, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

@@ -1,7 +1,7 @@
 # AgentWorkService__replay_live_fence_receipt
 
 **Entry point:** `agent_work_service.AgentWorkService._replay_live_fence_receipt`
-**Modules involved:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [execution_planning_window](../modules/execution_planning_window.md), [time](../modules/time.md)
+**Modules involved:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [execution_planning_window](../modules/execution_planning_window.md), [live_attempt](../modules/live_attempt.md), [time](../modules/time.md)
 
 > Replay a fence receipt only while its original authority is still exact.
 
@@ -12,17 +12,19 @@
 2. `time.as_utc`
 3. `agent_service.AgentConflictError`
 4. `execution_planning_window.assignment_matches`
-5. `time.as_utc`
+5. `live_attempt.only_observed_updates`
 6. `time.as_utc`
-7. `time.utc_now`
-8. `agent_service.AgentConflictError`
-9. `execution_planning_window.require_window_authority`
+7. `time.as_utc`
+8. `time.utc_now`
+9. `agent_service.AgentConflictError`
+10. `live_attempt.live_task_versions`
 
 ## Touches
 
 - [agent_service](../modules/agent_service.md)
 - [agent_work_service](../modules/agent_work_service.md)
 - [execution_planning_window](../modules/execution_planning_window.md)
+- [live_attempt](../modules/live_attempt.md)
 - [time](../modules/time.md)
 
 ## Behavior

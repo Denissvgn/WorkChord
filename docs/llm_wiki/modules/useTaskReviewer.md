@@ -11,14 +11,15 @@ _Auto-generated from `frontend/src/components/tasks/useTaskReviewer.ts`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../services/taskService` | `taskService` | — | compiler-dependent |
-| `../../types/task` | `Task` | Declaration | erased |
+| `../../types/task` | `Task`, `TaskDetail` | Declaration | erased |
+| `./useAgentRowFacts` | `evidenceReviewer` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
-| Exports | `useTaskReviewer` |
+| Exports | `reviewerOf`, `useTaskReviewer` |
 
 ## Local dependency map
 
@@ -29,23 +30,28 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 flowchart LR
     n0["frontend/src/components/tasks/TaskReviewer.tsx"]
     n1["frontend/src/components/tasks/TaskWorkPanel.tsx"]
-    n2["frontend/src/components/tasks/useTaskReviewer.ts"]
-    n3["frontend/src/services/taskService.ts"]
-    n4["frontend/src/types/task.ts"]
-    n0 --> n2
-    n0 --> n4
+    n2["frontend/src/components/tasks/useAgentRowFacts.ts"]
+    n3["frontend/src/components/tasks/useTaskReviewer.ts"]
+    n4["frontend/src/services/taskService.ts"]
+    n5["frontend/src/types/task.ts"]
+    n0 --> n3
+    n0 --> n5
     n1 --> n0
-    n1 --> n2
     n1 --> n3
     n1 --> n4
-    n2 --> n3
+    n1 --> n5
     n2 --> n4
+    n2 --> n5
+    n3 --> n2
     n3 --> n4
+    n3 --> n5
+    n4 --> n5
     click n0 "../modules/TaskReviewer.md"
     click n1 "../modules/TaskWorkPanel.md"
-    click n2 "../modules/useTaskReviewer.md"
-    click n3 "../modules/taskService.md"
-    click n4 "../modules/types_task.md"
+    click n2 "../modules/useAgentRowFacts.md"
+    click n3 "../modules/useTaskReviewer.md"
+    click n4 "../modules/taskService.md"
+    click n5 "../modules/types_task.md"
 ```
 
 ### Internal neighbors
@@ -54,6 +60,7 @@ flowchart LR
 |---|---|
 | Inbound | [TaskReviewer](../modules/TaskReviewer.md) |
 | Inbound | [TaskWorkPanel](../modules/TaskWorkPanel.md) |
+| Outbound | [useAgentRowFacts](../modules/useAgentRowFacts.md) |
 | Outbound | [taskService](../modules/taskService.md) |
 | Outbound | [types_task](../modules/types_task.md) |
 
@@ -67,4 +74,5 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `useTaskReviewer` | `(task: Task)` | — | The reviewer detail of a submitted task; shared by every part of the page that names who decides acceptance. |
+| `useTaskReviewer` | `(task: Task)` | — | The reviewer detail of a submitted task; shared by every part of the page that names who decides |
+| `reviewerOf` | `(task: Task, detail: TaskDetail \| undefined)` | — | Who reviews, from the task's own read while its evidence can say, so the panel does not set an |

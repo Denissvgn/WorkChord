@@ -79,7 +79,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (3) |
+| Inbound | `frontend` (5) |
 | Outbound | `frontend` (31) |
 
 ### External packages
@@ -88,7 +88,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 7 | 0 |
 
-> All 34 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 36 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

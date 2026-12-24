@@ -2,7 +2,7 @@
 
 **Entry point:** `import_iteration` (`http`)
 **Source:** [export](../modules/export.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [allocation_removal](../modules/allocation_removal.md), [app_authority](../modules/app_authority.md), and 35 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [allocation_removal](../modules/allocation_removal.md), [app_authority](../modules/app_authority.md), and 36 more
 
 **Complete modules touched:**
 
@@ -39,6 +39,7 @@
 - [snapshot_service](../modules/snapshot_service.md)
 - [sql_semantics](../modules/sql_semantics.md)
 - [task_brief_service](../modules/task_brief_service.md)
+- [task_context_revision_service](../modules/task_context_revision_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [task_service](../modules/task_service.md)
 - [team_member](../modules/team_member.md)
@@ -115,7 +116,7 @@ sequenceDiagram
     p3-->>p30: file.read(...)
 ```
 
-> Call sequence diagram shows 30 of 957 interactions; 927 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 958 interactions; 928 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
 > Captured boundary calls: external 1 of 294 (293 omitted); unresolved 1 of 447 (446 omitted). These counts cover the captured static trace.
 
@@ -131,7 +132,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/routers/export.py:_validate_import_data` | 23 | - | external | 15 |
 | `backend/app/routers/export.py:_validate_import_data` | 23 | [backend/app/routers/export.py](../modules/export.md) | internal | 1 |
 | `backend/app/routers/export.py:_validate_import_task_tree` | 27 | - | unresolved | 4 |
-> Omission summary shows 8 of 206 groups; 198 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 207 groups; 199 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -144,9 +145,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 217; effect analysis evaluated: 156, partial: 8, unavailable: 53. Counts include steps omitted from the displayed trace.
+Source steps: 218; effect analysis evaluated: 157, partial: 8, unavailable: 53. Counts include steps omitted from the displayed trace.
 
-Collector observations for 164 source steps with known totals: observed: 848, emitted: 815, omitted: 33. Unavailable totals are excluded.
+Collector observations for 165 source steps with known totals: observed: 851, emitted: 818, omitted: 33. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

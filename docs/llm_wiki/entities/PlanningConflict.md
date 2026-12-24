@@ -1,6 +1,6 @@
 # PlanningConflict
 
-**Location:** `backend/app/commands.py:62`
+**Location:** `backend/app/commands.py:64`
 **Kind:** Class
 **Bases:** `RuntimeError`
 **Module:** [commands](../modules/commands.md)

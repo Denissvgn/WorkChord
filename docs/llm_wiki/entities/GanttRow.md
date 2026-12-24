@@ -1,6 +1,6 @@
 # GanttRow
 
-**Location:** `frontend/src/components/gantt/GanttChart.tsx:81`
+**Location:** `frontend/src/components/gantt/GanttChart.tsx:83`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [GanttChart](../modules/GanttChart.md)

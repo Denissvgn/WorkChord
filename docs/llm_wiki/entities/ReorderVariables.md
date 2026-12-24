@@ -1,6 +1,6 @@
 # ReorderVariables
 
-**Location:** `frontend/src/components/tasks/TaskList.tsx:78`
+**Location:** `frontend/src/components/tasks/TaskList.tsx:79`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [TaskList](../modules/TaskList.md)

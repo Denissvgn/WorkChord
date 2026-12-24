@@ -20,8 +20,8 @@ _Auto-generated from `frontend/src/i18n/seedDisplay.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `githubRuleBaselines`, `githubRuleDisplay`, `labelBaselines`, `labelDisplay`, `labelGroupBaselines`, `labelGroupDisplay`, `savedViewBaselines`, `savedViewDisplay`, `templateBaselines`, `templateDisplay` |
-| Constants | `templateBaselines`, `labelGroupBaselines`, `labelBaselines`, `savedViewBaselines`, `githubRuleBaselines`, `labelGroupSeedKeyByKey` |
+| Exports | `githubRuleBaselines`, `githubRuleDisplay`, `labelBaselines`, `labelDisplay`, `labelGroupBaselines`, `labelGroupDisplay`, `retiredSavedViewDescriptions`, `savedViewBaselines`, `savedViewDisplay`, `templateBaselines`, `templateDisplay` |
+| Constants | `templateBaselines`, `labelGroupBaselines`, `labelBaselines`, `savedViewBaselines`, `retiredSavedViewDescriptions`, `githubRuleBaselines`, `labelGroupSeedKeyByKey` |
 
 ## Local dependency map
 
@@ -43,10 +43,10 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (12) |
+| Inbound | `frontend` (15) |
 | Outbound | `frontend` (5) |
 
-> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

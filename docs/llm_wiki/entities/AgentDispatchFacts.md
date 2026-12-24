@@ -1,6 +1,6 @@
 # AgentDispatchFacts
 
-**Location:** `frontend/src/features/agentDispatch.ts:9`
+**Location:** `frontend/src/features/agentDispatch.ts:13`
 **Kind:** Interface
 **Bases:** —
 **Module:** [agentDispatch](../modules/agentDispatch.md)
@@ -18,6 +18,8 @@ _Auto-generated from `AgentDispatchFacts` in `frontend/src/features/agentDispatc
 | `estimateState` | `NonNullable<Task['retained_work']>['estimate_state']` | No | — | — |
 | `liveAssignment` | `boolean \| null` | No | — | — |
 | `runBegun` | `boolean` | Yes | — | — |
+| `claimExpired` | `boolean` | No | — | — |
+| `delivery` | `DeliveryState \| null` | No | — | — |
 | `agentConnected` | `boolean` | No | — | — |
 
 ## Methods
@@ -43,7 +45,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agentDispatch](../modules/agentDispatch.md) | 0 | `agentConnected`, `estimateState`, `liveAssignment`, `retained`, `runBegun`, `status` |
+| [agentDispatch](../modules/agentDispatch.md) | 0 | `agentConnected`, `claimExpired`, `delivery`, `estimateState`, `liveAssignment`, `retained`, `runBegun`, `status` |
 
 ### References
 

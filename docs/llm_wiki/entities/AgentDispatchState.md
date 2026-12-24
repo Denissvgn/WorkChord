@@ -1,13 +1,14 @@
 # AgentDispatchState
 
-**Location:** `frontend/src/features/agentDispatch.ts:7`
+**Location:** `frontend/src/features/agentDispatch.ts:10`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [agentDispatch](../modules/agentDispatch.md)
 **Target:**
 
 ```typescript
-'noAgentConnected' | 'notSentYet' | 'queued' | 'working' | 'waitingForReview' | 'retained' | 'estimateCurrent' | 'estimateStale' | 'estimateMissing' | 'unknown'
+'noAgentConnected' | 'notSentYet' | 'queued' | 'working' | 'claimExpired' | 'submitted' | 'waitingForReview'
+    | 'inReview' | 'acceptedAwaitingMerge' | 'retained' | 'estimateCurrent' | 'estimateStale' | 'estimateMissing' | 'unknown'
 ```
 
 ## Description

@@ -2,7 +2,7 @@
 
 **Entry point:** `convert_triage_item_to_backlog` (`http`)
 **Source:** [routers_triage](../modules/routers_triage.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 15 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 17 more
 
 **Complete modules touched:**
 
@@ -13,6 +13,7 @@
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
 - [discussion_service](../modules/discussion_service.md)
 - [identity_service](../modules/identity_service.md)
+- [models_agent](../modules/models_agent.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [mutation_versions](../modules/mutation_versions.md)
 - [not_found](../modules/not_found.md)
@@ -21,6 +22,7 @@
 - [schemas_triage](../modules/schemas_triage.md)
 - [source_link_policy](../modules/source_link_policy.md)
 - [task_brief_service](../modules/task_brief_service.md)
+- [task_context_revision_service](../modules/task_context_revision_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [task_service](../modules/task_service.md)
 - [time](../modules/time.md)
@@ -50,18 +52,18 @@ sequenceDiagram
     participant p14 as normalize_stored_display_url
     participant p15 as DiscussionService.recipient_authorized
     participant p16 as TaskService.reserve_task_version
-    participant p17 as clear_execution_evidence
-    participant p18 as DeliveryDependencyService.graph
-    participant p19 as normalize_external_http_url
-    participant p20 as lock_iterations
-    participant p21 as IdentityService.context
-    participant p22 as ReactivationService._evaluate_isolated
-    participant p23 as ReactivationService._due
-    participant p24 as lock_planning
-    participant p25 as ReactivationService._save_state
-    participant p26 as ReactivationService._evaluate
-    participant p27 as ReactivationService._restore_state
-    participant p28 as require_mutation_revision
+    participant p17 as record_shared_prerequisite_change
+    participant p18 as clear_execution_evidence
+    participant p19 as DeliveryDependencyService.graph
+    participant p20 as normalize_external_http_url
+    participant p21 as lock_iterations
+    participant p22 as _add_context_change
+    participant p23 as IdentityService.context
+    participant p24 as ReactivationService._evaluate_isolated
+    participant p25 as ReactivationService._due
+    participant p26 as lock_planning
+    participant p27 as ReactivationService._save_state
+    participant p28 as ReactivationService._evaluate
     participant p29 as HTTPException (backend/app/routers/triag…rt_triage_item_to_backlog)
     participant p30 as service.convert_to_task
     p0->>p1: command_transaction
@@ -80,25 +82,25 @@ sequenceDiagram
     p5->>p14: normalize_stored_display_url
     p9->>p15: DiscussionService.recipient_authorized
     p7->>p16: TaskService.reserve_task_version
-    p7->>p17: clear_execution_evidence
-    p13->>p18: DeliveryDependencyService.graph
-    p14->>p19: normalize_external_http_url
-    p16->>p20: lock_iterations
-    p15->>p21: IdentityService.context
-    p10->>p22: ReactivationService._evaluate_isolated
-    p22->>p23: ReactivationService._due
-    p22->>p24: lock_planning
-    p22->>p25: ReactivationService._save_state
-    p22->>p26: ReactivationService._evaluate
-    p22->>p27: ReactivationService._restore_state
-    p20->>p28: require_mutation_revision
+    p7->>p17: record_shared_prerequisite_change
+    p7->>p18: clear_execution_evidence
+    p13->>p19: DeliveryDependencyService.graph
+    p14->>p20: normalize_external_http_url
+    p16->>p21: lock_iterations
+    p17->>p22: _add_context_change
+    p15->>p23: IdentityService.context
+    p10->>p24: ReactivationService._evaluate_isolated
+    p24->>p25: ReactivationService._due
+    p24->>p26: lock_planning
+    p24->>p27: ReactivationService._save_state
+    p24->>p28: ReactivationService._evaluate
     p0-->>p29: HTTPException (backend/app/routers/triag…rt_triage_item_to_backlog)(409, detail=str(...))
     p0-->>p30: service.convert_to_task(triage_item_id, data)
 ```
 
-> Call sequence diagram shows 30 of 441 interactions; 411 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 447 interactions; 417 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 104 (103 omitted); unresolved 1 of 217 (216 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 105 (104 omitted); unresolved 1 of 218 (217 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -112,7 +114,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 12 | [backend/app/services/task_reactivation_service.py](../modules/task_reactivation_service.md) | internal | 1 |
 | `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 12 | - | external | 3 |
 | `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 12 | - | unresolved | 3 |
-> Omission summary shows 8 of 113 groups; 105 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 119 groups; 111 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -125,9 +127,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 121; effect analysis evaluated: 83, partial: 0, unavailable: 38. Counts include steps omitted from the displayed trace.
+Source steps: 125; effect analysis evaluated: 86, partial: 0, unavailable: 39. Counts include steps omitted from the displayed trace.
 
-Collector observations for 83 source steps with known totals: observed: 336, emitted: 336, omitted: 0. Unavailable totals are excluded.
+Collector observations for 86 source steps with known totals: observed: 348, emitted: 348, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -226,27 +228,27 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | convert_triage_item_to_backlog | command_transaction | 409 | `command_transaction(service.db)` |
-| command_transaction | current_command | 118 | `current_command(db)` |
-| current_command | getattr (backend/app/commands.py:current_command) | 104 | `getattr(db, 'info', None)` |
-| current_command | isinstance (backend/app/commands.py:current_command) | 105 | `isinstance(info, dict)` |
-| current_command | info.get | 105 | `info.get('command')` |
-| command_transaction | RuntimeError (backend/app/commands.py:command_transaction) | 121 | `RuntimeError('A preview must own its rollback boundary')` |
-| command_transaction | CommandState | 128 | `CommandState(mode=mode)` |
-| command_transaction | RuntimeError (backend/app/commands.py:command_transaction) | 133 | `RuntimeError('A failed nested command cannot commit')` |
-| command_transaction | db.flush | 134 | `db.flush(data not statically known)` |
-| command_transaction | db.info.get (backend/app/commands.py:command_transaction) | 135 | `db.info.get('reactivation_checks')` |
-| command_transaction | process_reactivation_checks | 138 | `process_reactivation_checks(db)` |
+| command_transaction | current_command | 120 | `current_command(db)` |
+| current_command | getattr (backend/app/commands.py:current_command) | 106 | `getattr(db, 'info', None)` |
+| current_command | isinstance (backend/app/commands.py:current_command) | 107 | `isinstance(info, dict)` |
+| current_command | info.get | 107 | `info.get('command')` |
+| command_transaction | RuntimeError (backend/app/commands.py:command_transaction) | 123 | `RuntimeError('A preview must own its rollback boundary')` |
+| command_transaction | CommandState | 130 | `CommandState(mode=mode)` |
+| command_transaction | RuntimeError (backend/app/commands.py:command_transaction) | 135 | `RuntimeError('A failed nested command cannot commit')` |
+| command_transaction | db.flush | 136 | `db.flush(data not statically known)` |
+| command_transaction | db.info.get (backend/app/commands.py:command_transaction) | 137 | `db.info.get('reactivation_checks')` |
+| command_transaction | process_reactivation_checks | 140 | `process_reactivation_checks(db)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.info.pop` | `command_transaction` | 146 |
-| mutation | `db.info.pop` | `command_transaction` | 165 |
-| mutation | `db.info.pop` | `command_transaction` | 166 |
+| mutation | `db.info.pop` | `command_transaction` | 148 |
 | mutation | `db.info.pop` | `command_transaction` | 167 |
 | mutation | `db.info.pop` | `command_transaction` | 168 |
+| mutation | `db.info.pop` | `command_transaction` | 169 |
 | mutation | `db.info.pop` | `command_transaction` | 170 |
+| mutation | `db.info.pop` | `command_transaction` | 172 |
 | mutation | `db.info.pop` | `process_reactivation_checks` | 64 |
 | mutation | `db.info.pop` | `process_reactivation_checks` | 68 |
 
@@ -254,13 +256,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `current_command` | `getattr` | 104 |
-| external_call | `current_command` | `isinstance` | 105 |
-| unresolved_call | `current_command` | `info.get` | 105 |
-| external_call | `command_transaction` | `RuntimeError` | 121 |
-| external_call | `command_transaction` | `RuntimeError` | 133 |
-| unresolved_call | `command_transaction` | `db.flush` | 134 |
-| unresolved_call | `command_transaction` | `db.info.get` | 135 |
+| external_call | `current_command` | `getattr` | 106 |
+| external_call | `current_command` | `isinstance` | 107 |
+| unresolved_call | `current_command` | `info.get` | 107 |
+| external_call | `command_transaction` | `RuntimeError` | 123 |
+| external_call | `command_transaction` | `RuntimeError` | 135 |
+| unresolved_call | `command_transaction` | `db.flush` | 136 |
+| unresolved_call | `command_transaction` | `db.info.get` | 137 |
 | step_limit | `convert_triage_item_to_backlog` | `first 12 steps` | 0 |
 | truncated_flow | `convert_triage_item_to_backlog` | `depth limit` | 0 |
 

@@ -1,6 +1,6 @@
 # TaskStateChip
 
-**Location:** `frontend/src/components/tasks/taskStateChip.ts:6`
+**Location:** `frontend/src/components/tasks/taskStateChip.ts:8`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [taskStateChip](../modules/taskStateChip.md)
@@ -11,15 +11,14 @@
     | { kind: 'needsDefinition'; taskId: number; reasons: DefinitionReason[] }
     | { kind: 'waits'; count: number }
     | { kind: 'ready' }
-    | { kind: 'inReview' }
-    | { kind: 'acceptedAwaitingMerge' }
+    | { kind: DeliveryState }
     | { kind: 'prerequisiteAcceptanceChanged'; count: number }
 ```
 
 ## Description
 
 The one state a row names, chosen by priority: Blocked, Prerequisite acceptance changed, Needs definition, Waits for n,
-Ready to start, then In review or Accepted, awaiting merge.
+Ready to start, then where the work stands (see `DeliveryState`). Closed work names only its acceptance.
 
 ## Attributes
 

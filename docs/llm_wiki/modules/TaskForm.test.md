@@ -10,7 +10,9 @@ _Auto-generated from `frontend/src/components/tasks/TaskForm.test.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../test/fixtures/deliveryEvidence` | `deliveryEvidence` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
+| `../../types/task` | `Task` | Declaration | erased |
 | `../../types/template` | `WorkTemplate` | Declaration | erased |
 | `./TaskForm` | `TaskForm` | — | compiler-dependent |
 | `./taskEditorContract` | `emptyTaskBrief` | — | compiler-dependent |
@@ -22,7 +24,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskForm.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `api` |
-| Module calls | `api = hoisted`, `mock`, `describe`, `describe` |
+| Module calls | `api = hoisted`, `mock`, `describe`, `describe`, `describe` |
 
 ## Local dependency map
 
@@ -34,19 +36,28 @@ flowchart LR
     n0["frontend/src/components/tasks/taskEditorContract.ts"]
     n1["frontend/src/components/tasks/TaskForm.test.tsx"]
     n2["frontend/src/components/tasks/TaskForm.tsx"]
-    n3["frontend/src/test/renderWithProviders.tsx"]
-    n4["frontend/src/types/template.ts"]
+    n3["frontend/src/test/fixtures/deliveryEvidence.ts"]
+    n4["frontend/src/test/renderWithProviders.tsx"]
+    n5["frontend/src/types/task.ts"]
+    n6["frontend/src/types/template.ts"]
+    n0 --> n5
     n1 --> n0
     n1 --> n2
     n1 --> n3
     n1 --> n4
+    n1 --> n5
+    n1 --> n6
     n2 --> n0
-    n2 --> n4
+    n2 --> n5
+    n2 --> n6
+    n3 --> n5
     click n0 "../modules/taskEditorContract.md"
     click n1 "../modules/TaskForm.test.md"
     click n2 "../modules/TaskForm.md"
-    click n3 "../modules/renderWithProviders.md"
-    click n4 "../modules/types_template.md"
+    click n3 "../modules/deliveryEvidence.md"
+    click n4 "../modules/renderWithProviders.md"
+    click n5 "../modules/types_task.md"
+    click n6 "../modules/types_template.md"
 ```
 
 ### Internal neighbors
@@ -55,7 +66,9 @@ flowchart LR
 |---|---|
 | Outbound | [taskEditorContract](../modules/taskEditorContract.md) |
 | Outbound | [TaskForm](../modules/TaskForm.md) |
+| Outbound | [deliveryEvidence](../modules/deliveryEvidence.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
+| Outbound | [types_task](../modules/types_task.md) |
 | Outbound | [types_template](../modules/types_template.md) |
 
 ### External packages

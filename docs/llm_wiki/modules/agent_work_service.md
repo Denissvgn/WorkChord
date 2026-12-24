@@ -67,6 +67,7 @@ Work discovery, fencing and recovery read the same live assignment and run state
 | `app.services.execution_planning_window` | `LIVE_ASSIGNMENT_STATES`, `LIVE_RUN_STATE`, `assignment_matches`, `current_window`, `require_window_authority`, `task_context`, `window_authority_matches` |
 | `app.services.external_link_service` | `ExternalLinkService` |
 | `app.services.identity_service` | `IdentityService` |
+| `app.services.live_attempt` | `live_attempt_matches`, `live_task_versions`, `only_observed_updates`, `require_observed_head` |
 | `app.services.maintenance_window_service` | `require_start_admission` |
 | `app.services.model_identity` | `matches_runtime_model` |
 | `app.services.operating_teams` | `resolve_project_team` |
@@ -121,7 +122,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (52) |
-| Outbound | `backend` (59) |
+| Outbound | `backend` (60) |
 
 ### External packages
 
@@ -129,14 +130,14 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 107 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 108 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AgentHeldWorkConflict](../entities/AgentHeldWorkConflict.md) | 188 | `PlanningConflict` | A typed refusal that names the work an actor or task still holds. |
-| [AgentWorkService](../entities/AgentWorkService.md) | 248 | — | Coordinate PM dispatch and low-freedom worker lifecycle commands. |
+| [AgentHeldWorkConflict](../entities/AgentHeldWorkConflict.md) | 189 | `PlanningConflict` | A typed refusal that names the work an actor or task still holds. |
+| [AgentWorkService](../entities/AgentWorkService.md) | 249 | — | Coordinate PM dispatch and low-freedom worker lifecycle commands. |
 
 ## Functions
 

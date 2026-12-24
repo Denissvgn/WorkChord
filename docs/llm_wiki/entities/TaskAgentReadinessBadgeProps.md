@@ -1,6 +1,6 @@
 # TaskAgentReadinessBadgeProps
 
-**Location:** `frontend/src/components/tasks/TaskAgentReadinessBadge.tsx:12`
+**Location:** `frontend/src/components/tasks/TaskAgentReadinessBadge.tsx:14`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TaskAgentReadinessBadge](../modules/TaskAgentReadinessBadge.md)
@@ -15,6 +15,7 @@ _Auto-generated from `TaskAgentReadinessBadgeProps` in `frontend/src/components/
 |------|------|----------|---------|-------------|
 | `readiness` | `TaskAgentReadiness` | Yes | — | — |
 | `mode` | `'compact' \| 'panel'` | No | — | — |
+| `delivery` | `DeliveryState \| null` | No | — | — |
 
 ## Methods
 
@@ -36,7 +37,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [TaskAgentReadinessBadge](../modules/TaskAgentReadinessBadge.md) | 0 | `mode`, `readiness` |
+| [TaskAgentReadinessBadge](../modules/TaskAgentReadinessBadge.md) | 0 | `delivery`, `mode`, `readiness` |
 
 ### References
 

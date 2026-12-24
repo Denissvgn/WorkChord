@@ -1,6 +1,6 @@
 # RoleWait
 
-**Location:** `frontend/src/features/agentTeamSetup/waitingWork.ts:99`
+**Location:** `frontend/src/features/agentTeamSetup/waitingWork.ts:108`
 **Kind:** Interface
 **Bases:** —
 **Module:** [agentTeamSetup_waitingWork](../modules/agentTeamSetup_waitingWork.md)

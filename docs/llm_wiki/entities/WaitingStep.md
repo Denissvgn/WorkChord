@@ -1,6 +1,6 @@
 # WaitingStep
 
-**Location:** `frontend/src/features/agentTeamSetup/waitingWork.ts:11`
+**Location:** `frontend/src/features/agentTeamSetup/waitingWork.ts:12`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [agentTeamSetup_waitingWork](../modules/agentTeamSetup_waitingWork.md)

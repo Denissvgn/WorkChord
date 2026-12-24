@@ -1,6 +1,6 @@
 # SortKey
 
-**Location:** `frontend/src/pages/ProjectsPage.tsx:112`
+**Location:** `frontend/src/pages/ProjectsPage.tsx:113`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [ProjectsPage](../modules/ProjectsPage.md)
