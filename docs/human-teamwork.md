@@ -118,6 +118,19 @@ backlog work. Its queues are **Doing**, **Up next**, **Blocked**, and
 **In review** (work you submitted that waits for a reviewer). **To review** lists
 accessible work that another person can review. Open a task to see its currently allowed actions and any blockers.
 
+A task's label says where its work stands:
+
+- **Saved pending delivery**: work was saved and nobody holds the task now.
+- **Working**: an agent holds the task and is working on it.
+- **Implemented**: the work is finished and not yet accepted, with no current review to name.
+- **Awaiting review**: the work was submitted and no review is assigned.
+- **In review**: a reviewer is assigned to the submitted work.
+- **Accepted, awaiting merge**: the work passed review and waits for its pull request to merge.
+- **Accepted**: the task is closed with a recorded acceptance.
+
+A blocker or an unmet prerequisite is shown in place of these labels on an open task.
+An approval note on its own is not a review assignment and does not change the label.
+
 ## Capture and assign tasks
 
 1. On **Tasks**, choose a project and **Backlog** in the scope bar, then select

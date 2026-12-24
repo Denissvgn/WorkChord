@@ -27,7 +27,7 @@ export const planRussian = {
         createCoveringCalendar: 'Создать календарь в разделе «Настройки → Рабочий календарь».',
         selectCoveringCalendar: 'Выберите календарь на {{year}} год при редактировании итерации.',
         closeIteration: 'Закрыть итерацию',
-        awaitingReview: 'на проверке',
+        awaitingReview: 'ждут проверки',
         closureBlocked: 'Для закрытия итерации завершите или отмените оставшиеся задачи ({{states}}).',
         closedReleasedHours: 'Итерация закрыта {{date}}. С этой даты освобождено часов: {{hours}}.',
         closedUnknownHours: 'Итерация закрыта {{date}}. С этой даты ресурсы освобождены. Количество часов неизвестно из-за неполного календаря.',

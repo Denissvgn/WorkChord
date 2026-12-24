@@ -3,6 +3,7 @@ import { Bot, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AGENT_DISPATCH_LABEL_KEY } from '../../features/agentDispatch';
 import type { AgentDispatchState } from '../../features/agentDispatch';
+import { DELIVERY_STATE_LABEL_KEY } from '../../features/deliveryState';
 import { DefinitionReasonsChip } from './DefinitionReasonsChip';
 import type { TaskStateChip } from './taskStateChip';
 
@@ -13,8 +14,13 @@ const chipClassName: Record<TaskStateChip['kind'], string> = {
     needsDefinition: 'bg-feedback-warning-muted text-feedback-warning-foreground',
     waits: 'bg-surface-subtle text-content-secondary',
     ready: 'bg-action-muted text-action',
-    inReview: 'bg-surface-subtle text-content-secondary',
+    savedPendingDelivery: 'bg-surface-subtle text-content-secondary',
+    working: 'bg-action-muted text-action',
+    implemented: 'bg-surface-subtle text-content-secondary',
+    awaitingReview: 'bg-surface-subtle text-content-secondary',
+    inReview: 'bg-action-muted text-action',
     acceptedAwaitingMerge: 'bg-feedback-success-muted text-feedback-success-foreground',
+    accepted: 'bg-feedback-success-muted text-feedback-success-foreground',
     prerequisiteAcceptanceChanged: 'bg-feedback-warning-muted text-feedback-warning-foreground',
 };
 
@@ -22,8 +28,7 @@ const chipLabelKey = {
     blocked: 'taskList.blocked',
     needsDefinition: 'taskList.needsDefinition',
     ready: 'taskList.readyToStart',
-    inReview: 'taskList.inReview',
-    acceptedAwaitingMerge: 'taskList.acceptedAwaitingMerge',
+    ...DELIVERY_STATE_LABEL_KEY,
 } as const;
 
 /** The one state chip of a task; `className` adds visibility rules such as hiding it on narrow rows. */

@@ -29,6 +29,7 @@ import { projectService } from '../../services/projectService';
 import { iterationService } from '../../services/iterationService';
 import { TaskDependencySelector } from './TaskDependencySelector';
 import { TaskAgentReadinessBadge } from './TaskAgentReadinessBadge';
+import { deliveryStateOf, DELIVERY_STATE_LABEL_KEY } from '../../features/deliveryState';
 import { StatusChangeControl } from './StatusChangeControl';
 import { TaskBriefEditor } from './TaskBriefEditor';
 import { TaskWorkPanel } from './TaskWorkPanel';
@@ -1166,7 +1167,7 @@ export const TaskForm = ({
 
             {/* Agent readiness badge (only for existing tasks) */}
             {currentTask && mode === 'direct' && (
-                currentTask.tags.includes('agent') && !currentTask.agent_readiness.blocker_codes?.includes('execution_context_required') && <TaskAgentReadinessBadge readiness={currentTask.agent_readiness} mode="panel" />
+                currentTask.tags.includes('agent') && !currentTask.agent_readiness.blocker_codes?.includes('execution_context_required') && <TaskAgentReadinessBadge readiness={currentTask.agent_readiness} mode="panel" delivery={deliveryStateOf(currentTask)} />
             )}
 
             <fieldset disabled={workDirty || discussionDirty || timeDirty || isSubmitting || Boolean(pendingWrite)} className="m-0 min-w-0 space-y-6 border-0 p-0">
@@ -1259,7 +1260,7 @@ export const TaskForm = ({
             {/* === STATUS & TIMELINE (only for existing tasks) === */}
             {currentTask && <div className="flex flex-wrap gap-2 text-sm" role="status">
                 {currentTask.is_accepted ? <span className="text-feedback-success">{t('workStatus.accepted')}</span>
-                    : currentTask.status === 'resolved' ? <span className="text-content-secondary">{t('workStatus.awaitingAcceptance')}</span>
+                    : currentTask.status === 'resolved' ? deliveryStateOf(currentTask) && <span className="text-content-secondary">{t(DELIVERY_STATE_LABEL_KEY[deliveryStateOf(currentTask)!])}</span>
                     : currentTask.acceptance_unknown ? <span className="text-content-secondary">{t('workStatus.acceptanceUnknown')}</span> : null}
                 {currentTask.is_overdue && <span className="text-feedback-danger">{t('workStatus.overdueDelivery')}</span>}
                 {currentTask.is_iteration_overflow && <span className="text-feedback-warning-foreground">{t('workStatus.iterationOverflow')}</span>}

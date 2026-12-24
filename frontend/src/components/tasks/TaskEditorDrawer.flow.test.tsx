@@ -170,7 +170,7 @@ describe('task drawer work summary', () => {
         const view = within(drawer());
         await user.click(await view.findByRole('button', { name: 'Work & review · 1 of 2 criteria' }));
 
-        expect(view.getByText('Accepted, awaiting merge')).toBeVisible();
+        expect(view.getByText('Accepted, awaiting merge', { selector: 'p' })).toBeVisible();
         const progress = within(view.getByRole('group', { name: 'Criterion progress' }));
         expect(progress.getByRole('combobox', { name: criterion.text })).toHaveDisplayValue('Implemented');
         expect(progress.getByRole('combobox', { name: additionalCriterion.text })).toHaveDisplayValue('Pending');

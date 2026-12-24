@@ -1,4 +1,5 @@
 import { ButtonLink } from '../common/ButtonLink';
+import { useSupersededAcceptances } from '../tasks/useTaskDeliveryFacts';
 import { TaskAssigneeDisplay } from '../tasks/TaskAssigneeDisplay';
 import { Select } from '../../components/common/Select';
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- The native scroll region is focusable for keyboard scrolling and supports optional pointer panning. */
@@ -565,11 +566,13 @@ export const GanttChart = ({
         return toneSolidClassName[STATUS_TONE[task.status]];
     };
 
+    const superseded = useSupersededAcceptances(tasks, iterationId);
+    const awaitsMerge = (task: GanttTask) => Boolean(task.accepted_awaiting_merge) && !superseded.has(task.id);
     const changedPrerequisites = (task: GanttTask) => task.prerequisite_acceptance_flags ?? [];
     const taskTimingFlags = (task: GanttTask) => [
         task.is_overdue ? t('gantt.flagOverdue') : null,
         task.is_delayed ? t('gantt.flagLateStart') : null,
-        task.accepted_awaiting_merge ? t('gantt.flagAcceptedAwaitingMerge') : null,
+        awaitsMerge(task) ? t('gantt.flagAcceptedAwaitingMerge') : null,
         changedPrerequisites(task).length > 0 ? t('gantt.flagPrerequisiteAcceptanceChanged', {
             tasks: changedPrerequisites(task).map(flag => `#${flag.task_id} ${flag.title}`).join(', '),
         }) : null,
@@ -1297,7 +1300,7 @@ export const GanttChart = ({
                                         >
                                             {t('surfaces.ganttChart.priority', { priority: task.priority })}
                                         </span>
-                                        {task.accepted_awaiting_merge && (
+                                        {awaitsMerge(task) && (
                                             <span data-gantt-accepted-awaiting-merge={task.id}
                                                 className="shrink-0 truncate rounded bg-feedback-success-muted px-1 text-feedback-success-foreground">
                                                 {t('taskList.acceptedAwaitingMerge')}

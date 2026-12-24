@@ -14,16 +14,16 @@ describe('TaskRow', () => {
         const row = screen.getByRole('button', { name: 'Task 1' }).closest<HTMLElement>('[data-task-row]')!;
         const picker = screen.getByRole('combobox', { name: 'Assignee: Task 1' });
         const line = row.querySelector<HTMLElement>('[data-agent-dispatch]')!;
-        expect(line).toHaveTextContent('Agent status: Waiting for review');
+        expect(line).toHaveTextContent('Agent status: Awaiting review');
         // The cell stacks two lines: the name line with the picker, then the status line under it.
         const cell = row.querySelector<HTMLElement>('[data-assignee-cell]')!;
         expect(cell).toHaveClass('flex-col');
         expect(Array.from(cell.children)).toEqual([picker.parentElement, line]);
         // Full text stays in the tooltips; the visible text truncates.
         expect(line).toHaveClass('truncate');
-        expect(line).toHaveAttribute('title', 'Waiting for review');
+        expect(line).toHaveAttribute('title', 'Awaiting review');
         expect(picker).toHaveAttribute('title', 'Build agent');
-        expect(row.textContent!.indexOf('Waiting for review')).toBeLessThan(row.textContent!.indexOf('Reviewer: Review bot'));
+        expect(row.textContent!.indexOf('Awaiting review')).toBeLessThan(row.textContent!.indexOf('Reviewer: Review bot'));
         // The status adds nothing to reach by keyboard.
         expect(row.querySelectorAll('button, select, input')).toHaveLength(2);
     });

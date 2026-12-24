@@ -41,7 +41,7 @@ describe('TaskAgentReadinessBadge', () => {
 
     it.each([
         ['active', 'In progress'],
-        ['in_review', 'In review'],
+        ['in_review', 'Implemented'],
         ['waiting_on_merge', 'Waiting on merge'],
         ['done', 'Done'],
         ['canceled', 'Canceled'],
@@ -63,9 +63,26 @@ describe('TaskAgentReadinessBadge', () => {
 
         expect(screen.queryByRole('button', { name: 'Not agent-ready' })).not.toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: label }));
-        expect(screen.getByText(`Stage reason for ${stage}.`)).toBeVisible();
+        // The server's sentence for submitted work claims a review that only an assignment proves.
+        if (stage === 'in_review') expect(screen.queryByText(`Stage reason for ${stage}.`)).not.toBeInTheDocument();
+        else expect(screen.getByText(`Stage reason for ${stage}.`)).toBeVisible();
         expect(screen.queryByText('Blockers')).not.toBeInTheDocument();
         expect(screen.queryByText('Planned and available')).not.toBeInTheDocument();
+    });
+
+    it.each([
+        ['in_review', 'awaitingReview', 'Awaiting review'],
+        ['in_review', 'inReview', 'In review'],
+        ['waiting_on_merge', 'acceptedAwaitingMerge', 'Accepted, awaiting merge'],
+        ['active', 'savedPendingDelivery', 'Saved pending delivery'],
+        ['done', 'accepted', 'Accepted'],
+    ] as const)('names a %s stage by the delivery state %s', (stage, delivery, label) => {
+        render(
+            <MemoryRouter>
+                <TaskAgentReadinessBadge delivery={delivery} readiness={{ ...readiness, stage, blockers: [] }} />
+            </MemoryRouter>,
+        );
+        expect(screen.getByRole('button', { name: label })).toBeInTheDocument();
     });
 
     it('keeps the verdict chip for planned work', () => {

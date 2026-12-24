@@ -30,6 +30,7 @@ import { TaskSelectionBar } from './TaskSelectionBar';
 import { TaskRow } from './TaskRow';
 import { useTaskSelection } from './useTaskSelection';
 import { taskStateChip } from './taskStateChip';
+import { deliveryStateOf } from '../../features/deliveryState';
 import { getEffectiveEffort } from './taskRowValues';
 import type { TaskRowAssigneeOption } from './TaskRow';
 import { useAssigneeOptions, useTaskRowEdits } from './useTaskRowEdits';
@@ -834,7 +835,7 @@ const TaskItemContent = ({ task, level, ctx, dragHandleProps, dragging = false }
                                 : t('taskList.claimedBy', { name: task.claimed_by.display_name })}
                         </span>
                     )}
-                    <TaskAgentReadinessBadge readiness={task.agent_readiness} />
+                    <TaskAgentReadinessBadge readiness={task.agent_readiness} delivery={deliveryStateOf(task)} />
                     {task.dependencies.length > 0 && (
                         <span>
                             {t('taskList.dependsOn')}: {getDependencyNames(task.dependencies, ctx.taskMap).join(', ')}

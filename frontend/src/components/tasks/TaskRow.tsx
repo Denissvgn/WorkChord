@@ -219,7 +219,8 @@ export const TaskRow = ({
                 </span>
             )}
 
-            {chip && <TaskStateChipBadge chip={chip} className="hidden sm:inline" />}
+            {/* Narrow rows leave the room to the title; the state stays readable to assistive technology. */}
+            {chip && <TaskStateChipBadge chip={chip} className={chip.kind === 'needsDefinition' ? 'hidden sm:inline' : 'max-sm:sr-only sm:inline'} />}
 
             {assignee !== undefined && (
                 // Two tight lines, 16 px and 14 px, so the row stays 44 px: the name, then the agent status under it.

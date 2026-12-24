@@ -13,9 +13,11 @@ export const TaskReviewer = ({ task }: { task: Task }) => {
         return <QueryErrorState error={detail.error} fallback={t('domain.reviewerLoadFailed')} onRetry={() => void detail.refetch()} />;
     }
     if (detail.isLoading) return <p role="status" className="text-sm text-content-secondary">{t('common.loading')}</p>;
+    // An assignment that no longer covers the task names nobody: the review has to be assigned again.
+    const stale = detail.data?.task.delivery_evidence?.review.state === 'stale';
     const name = detail.data?.reviewer_name;
     return <p className="text-sm text-content-secondary">
         <span className="font-medium text-content-primary">{t('domain.reviewer')}:</span>{' '}
-        {name ?? t('domain.reviewerAnyone')}
+        {stale ? t('taskList.reviewAssignmentStale') : name ?? t('domain.reviewerAnyone')}
     </p>;
 };

@@ -10,6 +10,7 @@ import { useLocation } from 'react-router-dom';
 import { expectPageChrome } from '../test/pageChrome';
 import { confirmedLocalIdentity, memberIdentity } from '../test/identityFixtures';
 import { taskDetailResponse } from '../test/fixtures/taskDetail';
+import { deliveryEvidence } from '../test/fixtures/deliveryEvidence';
 import i18n, { ensureLanguageResources } from '../i18n/i18n';
 
 const api = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn(), post: vi.fn() }));
@@ -223,7 +224,7 @@ describe('My Work rows', () => {
             fullTask(2, 1, { agent_readiness: notReady }),
             fullTask(3, 1, { dependencies: [9], agent_readiness: { ...notReady, definition_ready: true } }),
             fullTask(4, 1, { agent_readiness: { ...notReady, definition_ready: true, start_ready: true } }),
-            fullTask(5, 1, { status: 'resolved' }),
+            fullTask(5, 1, { status: 'resolved', delivery_evidence: deliveryEvidence('assigned') }),
         ];
         arrange([...tasks, prerequisite], { shown: tasks });
         renderWithProviders(<MyWorkPage />, { initialEntries: ['/my-work'] });
@@ -256,7 +257,7 @@ describe('My Work rows', () => {
         expect(lineOf('Task 2')).toBe('Agent status: Queued');
         expect(lineOf('Task 3')).toBe('Agent status: Working');
         await waitFor(() => expect(rowOf('Task 4')).toHaveTextContent('Reviewer: Review bot'));
-        expect(lineOf('Task 4')).toBe('Agent status: Waiting for review');
+        expect(lineOf('Task 4')).toBe('Agent status: Implemented');
         // A person has no status line; a submitted task with no reviewer agent can be reviewed by anyone.
         expect(lineOf('Task 5')).toBeUndefined();
         expect(rowOf('Task 7')).toHaveTextContent('Reviewer: anyone');
@@ -307,6 +308,32 @@ describe('My Work rows', () => {
         expect(rowOf('Task 4')).toHaveTextContent('Reviewer: anyone');
         expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
         expect(api.get.mock.calls.filter(([path]) => /^\/tasks\/\d+\/detail$/.test(path))).toEqual([]);
+    });
+
+    it('names where submitted work stands from the current task, and Implemented where only the reference is current', async () => {
+        const submitted = (id: number, state: 'assigned' | 'unassigned' | 'stale') =>
+            fullTask(id, 1, { status: 'resolved', delivery_evidence: deliveryEvidence(state) });
+        const tasks = [submitted(1, 'assigned'), submitted(2, 'unassigned'), submitted(3, 'stale'), submitted(5, 'assigned')];
+        const references = [
+            ...[1, 2, 3].map(id => ({ ...reference(id, 1, 'resolved'), reviewer_name: id === 2 ? null : 'Morgan' })),
+            // Backlog work has no iteration list to join, and task 5 changed after the list was read.
+            { ...reference(4, 1, 'resolved'), iteration_id: null, reviewer_name: null },
+            { ...reference(5, 1, 'resolved'), version: 2, reviewer_name: null },
+        ];
+        arrange(tasks, { more: path => path === '/tasks/my-work'
+            ? { data: { state: 'ready', has_more: false, next_after_id: null, queues: { active: references, queued: [], blocked: [], awaiting_review: [] } } } : undefined });
+        renderWithProviders(<MyWorkPage />, { initialEntries: ['/my-work'] });
+        await screen.findByRole('button', { name: '#1 · Task 1' });
+        const chipText = (title: string) => rowOf(title).querySelector('span.rounded-full')?.textContent;
+        await waitFor(() => expect(chipText('Task 1')).toBe('In review'));
+        expect(chipText('Task 2')).toBe('Awaiting review');
+        expect(chipText('Task 3')).toBe('Awaiting review');
+        expect(chipText('Task 4')).toBe('Implemented');
+        expect(chipText('Task 5')).toBe('Implemented');
+        expect(rowOf('Task 1')).toHaveTextContent('Reviewer: Morgan');
+        // The reference still names the agent of the stale assignment; the row does not.
+        expect(rowOf('Task 3')).not.toHaveTextContent('Morgan');
+        expect(api.get.mock.calls.filter(([path]) => /^\/tasks\/[1-3]\/detail$/.test(path))).toEqual([]);
     });
 
     it('reads the Reviewer of each task in the review queue from the task detail read', async () => {

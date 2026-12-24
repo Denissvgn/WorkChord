@@ -1,3 +1,4 @@
+import { deliveryEvidence } from '../../../test/fixtures/deliveryEvidence';
 import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -88,7 +89,7 @@ describe('Board card', () => {
 describe('Board card acceptance awaiting merge', () => {
     const readiness = { is_ready: false, definition_ready: true, start_ready: false, blocker_codes: [], blockers: [], warnings: [], criteria: [] };
     const accepted = task(11, { status: 'resolved', accepted_awaiting_merge: true, agent_readiness: readiness } as Partial<Task>);
-    const reviewed = task(12, { status: 'resolved', agent_readiness: readiness } as Partial<Task>);
+    const reviewed = task(12, { status: 'resolved', agent_readiness: readiness, delivery_evidence: deliveryEvidence('assigned') } as Partial<Task>);
     const flagged = task(13, { status: 'active', dependencies: [11], agent_readiness: readiness, prerequisite_acceptance_flags: [
         { task_id: 11, title: 'Task 11', reason: 'acceptance_superseded', approval_id: 3, current_approval_id: 4 }] } as Partial<Task>);
     const context = { taskMap: new Map([[11, accepted], [12, reviewed], [13, flagged]]) };

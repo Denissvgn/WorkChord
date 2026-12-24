@@ -1,3 +1,4 @@
+import { deliveryEvidence } from '../test/fixtures/deliveryEvidence';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import { useLocation } from 'react-router-dom';
@@ -137,7 +138,7 @@ describe('Tasks board under the shared toolbar', () => {
     ] as const)('shows the same title, state chip, assignee, effort and reviewer on card and row for task %i', async (id, expected) => {
         taskServiceMock.getByIteration.mockResolvedValue([
             task(4, 'Draft onboarding guide', { assignee: ana, effort_days: 0.625 }),
-            task(5, 'Review pricing copy', { assignee: ana, status: 'resolved', effort_days: 1 }),
+            task(5, 'Review pricing copy', { assignee: ana, status: 'resolved', effort_days: 1, delivery_evidence: deliveryEvidence('assigned', { review: { reviewer_name: 'Morgan' } }) }),
         ]);
         taskServiceMock.getDetail.mockResolvedValue({ reviewer_name: 'Morgan' });
 

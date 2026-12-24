@@ -1,6 +1,7 @@
 import type { AgentActorRosterItem, AgentAssignmentReadItem, AgentTeamMemberStatus, AgentTeamRole, AgentTeamStatus } from '../../types/agent';
 import type { Task } from '../../types/task';
 import { isEndedState, stateOf } from '../../utils/taskState';
+import { deliveryStateOf } from '../deliveryState';
 import { memberConnection, runtimeOfReference, type AgentRuntime, type MemberConnectionState } from './connectAgent';
 
 /**
@@ -53,7 +54,8 @@ export const liveAssignment = (rows: AgentAssignmentReadItem[], purpose: 'execut
 export const mayWaitForAgent = (task: Task, agentAssignee: boolean) => {
     const state = stateOf(task);
     if (task.status === 'closed' || isEndedState(state) || state === 'postponed' || task.is_composite
-        || task.accepted_awaiting_merge || task.blocked_reason || task.effective_is_deferred) return false;
+        || deliveryStateOf(task) === 'acceptedAwaitingMerge'
+        || task.blocked_reason || task.effective_is_deferred) return false;
     if (task.status === 'resolved') return agentAssignee || Boolean(task.brief?.routing?.reviewer?.profile_id);
     return !task.claimed_by && !task.retained_work && (agentAssignee || Boolean(task.agent_working));
 };
@@ -66,7 +68,12 @@ export const waitingStep = (
     now: number = Date.now(),
 ): WaitingStep | null => {
     if (!mayWaitForAgent(task, agentAssignee)) return null;
-    if (task.status === 'resolved') return verification ? 'review' : 'reviewRouting';
+    if (task.status === 'resolved') {
+        // A stale assignment is still listed, but nobody can give a verdict that counts on it.
+        const review = task.delivery_evidence?.review;
+        const stale = review?.state === 'stale' && review.assignment_id === verification?.id;
+        return verification && !stale ? 'review' : 'reviewRouting';
+    }
     // Work queued for a later date waits for the date, not for a runtime.
     if (execution?.not_before && Date.parse(execution.not_before) > now) return null;
     if (execution) return 'execution';
