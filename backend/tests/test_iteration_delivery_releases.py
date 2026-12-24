@@ -1,0 +1,668 @@
+"""Exercise which accepted work counts as deployed, over several releases, tasks and passes of one host."""
+
+import fcntl
+import json
+import subprocess
+
+import httpx
+import pytest
+
+from app.cli import iteration_release
+from app.cli.iteration_ci import Hold, load_json
+from tests.test_iteration_delivery import DONE, fleet
+from tests.test_iteration_release import closed_task, commit, git
+from tests.test_iteration_release_target import Killed, now
+
+__all__ = ["fleet"]
+
+ALL_HOOKS = ["maintenance", "deploy", "acceptance"]
+
+
+def step(row):
+    return row.get("next_action"), (row.get("next_owner") or {}).get("role")
+
+
+def releases(result):
+    return {row["release_id"]: row for row in result["releases"]}
+
+
+def deliveries(result):
+    return {row["journal"].removesuffix(".json"): row for row in result["deliveries"]}
+
+
+def ship(fleet, host=None):
+    host = host or fleet.first
+    code, result = host.run(*fleet.authorize_deployment(host))
+    assert code == 0 and deliveries(result)["task-1"]["stage"] == "deployed", result
+    return result
+
+
+def count_reads(fleet, part):
+    """Count the server reads of one kind from now on."""
+    real, seen = fleet.authority.handler, []
+
+    def handler(request):
+        if part in request.url.path:
+            seen.append((request.method, request.url.path))
+        return real(request)
+
+    fleet.monkeypatch.setattr(fleet.authority, "handler", handler)
+    return seen
+
+
+def refuse(fleet, part, *, after=0):
+    """Let the server fail every read of one path, after the first ones answered."""
+    real, seen = fleet.authority.handler, []
+
+    def handler(request):
+        if request.url.path.endswith(part):
+            seen.append(request)
+            if len(seen) > after:
+                return httpx.Response(503, json={})
+        return real(request)
+
+    fleet.monkeypatch.setattr(fleet.authority, "handler", handler)
+
+
+def journal_of_another_attempt(fleet, host, merge):
+    link = fleet.world.server.tasks[1]["external_links"][-1]
+    host.task_journal(name="task-1-again", assignment_id=DONE["id"], run_id=52, actor_id=DONE["actor_id"],
+                      head=link["metadata_json"]["head_sha"], pr={"url": link["url"], "number": 8})
+    path = host.deliveries / "task-1-again.json"
+    record = load_json(path)
+    for operation in record["supervisor"]["operations"].values():
+        operation["receipt"]["merge_head"] = merge
+    path.write_text(json.dumps(record))
+
+
+# -- a new merge after a completed release -------------------------------------------------------
+
+
+@pytest.mark.parametrize("journaled", [False, True])
+def test_work_accepted_after_the_ship_stays_outstanding(fleet, journaled):
+    host = fleet.first
+    ship(fleet)
+    merge = fleet.accept_another_attempt()
+    if journaled:
+        journal_of_another_attempt(fleet, host, merge)
+    for _ in range(2):
+        code, result = host.run()
+        rows = deliveries(result)
+        assert code == 2 and result["action"] == "waiting" and len(rows) == 1 + journaled
+        for row in rows.values():
+            assert step(row) == ("deliver_release", "coordinator") and row["stage"] != "deployed"
+            assert merge in row["blocker"] and "1.2.0" in row["blocker"]
+        assert step(releases(result)[10])[0] is None
+    assert fleet.target.effects() == ALL_HOOKS and len(fleet.world.server.puts) == 1
+
+
+def test_next_release_delivers_the_reworked_task_only_once_it_is_deployed(fleet):
+    host = fleet.first
+    ship(fleet)
+    merge = fleet.accept_another_attempt()
+    journal_of_another_attempt(fleet, host, merge)
+    fleet.another_release([1])
+    decision = host.start(11, merge)
+    code, result = host.run()
+    assert code == 2 and {step(row) for row in result["deliveries"]} == {("deliver_release", "coordinator")}
+    assert all("1.3.0" in row["blocker"] for row in result["deliveries"])
+    assert step(releases(result)[11]) == ("authorize_deployment", "release approver")
+    code, result = host.run(*decision)
+    assert code == 0 and fleet.target.state()["commit"] == merge, result
+    assert {name: row["stage"] for name, row in deliveries(result).items()} == {"task-1": "superseded", "task-1-again": "deployed"}
+    assert host.run()[0] == 0
+
+
+# -- several tasks -------------------------------------------------------------------------------
+
+
+def two_tasks(fleet, host):
+    decision = fleet.authorize_deployment(host)
+    host.task_journal(2, assignment_id=42, run_id=52)
+    return decision
+
+
+def test_all_tasks_of_one_release_are_deployed_and_a_repeat_writes_nothing(fleet):
+    host = fleet.first
+    code, result = host.run(*two_tasks(fleet, host))
+    assert code == 0 and {row["stage"] for row in result["deliveries"]} == {"deployed"} and len(result["deliveries"]) == 2
+    server, provider = fleet.world.server, fleet.world.provider
+    before = len(server.puts), len(server.deployment_posts), dict(provider.created), host.journal.read_bytes()
+    fleet.authority.writes.clear()
+    reads, identity = count_reads(fleet, "/releases/"), count_reads(fleet, "/auth/me")
+    code, again = host.run()
+    assert code == 0 and again["deliveries"] == result["deliveries"]
+    assert (len(server.puts), len(server.deployment_posts), dict(provider.created), host.journal.read_bytes()) == before
+    assert [path for _, path in fleet.authority.writes] == [f"/agent/me/pm-harnesses/{'1' * 32}/activate"]
+    assert fleet.target.effects() == ALL_HOOKS and reads == []
+    # Only the check of the prerequisites reads the operator's identity.
+    assert len(identity) == 1
+
+
+def test_reopened_task_holds_its_release_and_its_siblings_stay_outstanding(fleet):
+    host = fleet.first
+    decision = two_tasks(fleet, host)
+    fleet.task_state("active")
+    code, result = host.run(*decision)
+    rows = deliveries(result)
+    assert code == 2 and step(releases(result)[10]) == ("reconcile", "pm") and fleet.target.effects() == []
+    assert step(rows["task-1"]) == ("reconcile", "pm") and step(rows["task-2"]) == ("deliver_release", "coordinator")
+    # The same work is accepted again without a new attempt, so the release commit still holds all of it.
+    fleet.task_state("closed", accepted=True)
+    fleet.world.server.tasks[1]["accepted_at"] = now()
+    code, result = host.run()
+    assert code == 0 and {row["stage"] for row in result["deliveries"]} == {"deployed"}, result
+    fleet.task_state("active")
+    code, result = host.run()
+    rows = deliveries(result)
+    assert code == 2 and rows["task-2"]["stage"] == "deployed" and rows["task-2"]["next_action"] is None
+    assert step(rows["task-1"]) == ("reconcile", "pm") and step(releases(result)[10])[0] is None
+
+
+def test_second_pull_request_merged_after_the_cut_stops_the_release(fleet):
+    host = fleet.first
+    decision = fleet.authorize_deployment(host)
+    accepted_at = fleet.world.server.tasks[1]["accepted_at"]
+    merge = fleet.accept_another_attempt()
+    # Only the link is new: the task was never reopened.
+    fleet.authority.assignments.remove(DONE)
+    fleet.world.server.tasks[1]["accepted_at"] = accepted_at
+    code, result = host.run(*decision)
+    release = releases(result)[10]
+    assert code == 2 and merge in release["blocker"] and "accepted again" not in release["blocker"]
+    assert step(deliveries(result)["task-1"]) == ("deliver_release", "coordinator") and fleet.target.effects() == []
+
+
+# -- what counts as delivered --------------------------------------------------------------------
+
+
+def unlink(fleet):
+    fleet.world.server.tasks[1]["external_links"] = []
+
+
+def foreign_pull_request(fleet):
+    link = closed_task(77, "d" * 40, "e" * 40, "elsewhere")["external_links"][0]
+    link["metadata_json"]["repo_full_name"] = "acme/other"
+    fleet.world.server.tasks[1]["external_links"].append({**link, "url": "https://github.com/acme/other/pull/77"})
+
+
+@pytest.mark.parametrize("change", [
+    lambda f: f.world.server.releases[10].update(task_ids=[2, 3]),
+    lambda f: f.world.server.releases[10].update(version="1.2.1"),
+    lambda f: f.world.server.releases[10].update(status="canceled"),
+    lambda f: f.world.server.releases[10].update(status="building"),
+    lambda f: f.world.server.releases[10].update(shipped_at="2026-12-01T00:00:00Z"),
+    lambda f: f.world.server.releases.pop(10),
+    lambda f: refuse(f, "/releases/10"),
+    lambda f: f.world.server.tasks[1]["external_links"][0]["metadata_json"].update(status_refresh_error="GitHub is unavailable"),
+    foreign_pull_request,
+    unlink,
+], ids=["task-list", "version", "canceled", "building", "shipped-at", "missing", "outage", "refresh-error",
+        "foreign-pull-request", "links-removed"])
+def test_completed_release_is_history(fleet, change):
+    host = fleet.first
+    ship(fleet)
+    change(fleet)
+    status = dict(fleet.world.server.releases.get(10, {}))
+    for _ in range(2):
+        code, result = host.run()
+        assert code == 0 and deliveries(result)["task-1"]["stage"] == "deployed", result
+        named = "https://github.com/acme/other/pull/77" in json.dumps(deliveries(result))
+        assert named is (change is foreign_pull_request)
+    assert len(fleet.world.server.puts) == 1 and fleet.target.effects() == ALL_HOOKS
+    assert fleet.world.server.releases.get(10, {}) == status
+
+
+def test_changed_plan_of_a_completed_release_is_refused(fleet):
+    host = fleet.first
+    ship(fleet)
+    fleet.plan.write_text(json.dumps({**load_json(fleet.plan), "tag": "1.2.0-final"}))
+    code, result = host.run("--plan", fleet.plan)
+    release = releases(result)[10]
+    assert code == 2 and "different plan" in release["blocker"] and step(release) == ("reconcile", "coordinator")
+    assert deliveries(result)["task-1"]["stage"] == "deployed"
+
+
+def test_task_that_no_plan_lists_stays_outstanding_until_one_does(fleet):
+    host = fleet.first
+    # The task is merged before the cut, so the release commit holds its work, but the plan does not name it.
+    merge = fleet.another_task(4)
+    decision = fleet.authorize_deployment_at(host, merge)
+    host.task_journal(4, assignment_id=44, run_id=54)
+    code, result = host.run(*decision)
+    rows = deliveries(result)
+    assert code == 2 and rows["task-1"]["stage"] == "deployed" and fleet.target.state()["commit"] == merge
+    assert step(rows["task-4"]) == ("deliver_release", "coordinator")
+    assert "no release plan" in rows["task-4"]["blocker"].lower() and "lists" in rows["task-4"]["blocker"]
+    # The next release only has to name it. Its merge is already deployed.
+    fleet.another_release([5], closeout=[4])
+    fleet.another_task(5)
+    code, result = host.run("--plan", fleet.plans[11])
+    assert deliveries(result)["task-4"]["stage"] == "deployed" and step(releases(result)[11])[0] == "authorize_cut"
+
+
+def test_task_without_a_known_merge_is_never_deployed(fleet):
+    host = fleet.first
+    decision = fleet.authorize_deployment(host)
+    # Listed for closeout only, accepted without a pull request, and the journal's own attempt was given up.
+    fleet.world.server.tasks[3].update(status="closed", displayed_state="closed", is_accepted=True, accepted_at="2026-12-01T10:00:00Z")
+    fleet.world.heads[3], fleet.world.merges[3] = "3" * 40, "4" * 40
+    host.task_journal(3, stage="pushing", assignment_id=43, run_id=53)
+    fleet.run_state("abandoned")
+    fleet.authority.runs[53] = {**fleet.authority.runs[51], "id": 53, "assignment_id": 43, "task_id": 3}
+    code, result = host.run(*decision)
+    row = deliveries(result)["task-3"]
+    assert code == 2 and step(row) == ("deliver_release", "coordinator") and "no merged pull request" in row["blocker"].lower()
+    assert deliveries(result)["task-1"]["stage"] == "deployed"
+
+
+def test_acceptance_after_the_ship_waits_for_a_later_release_that_lists_the_task(fleet):
+    host = fleet.first
+    ship(fleet)
+    # Reworked through a commit link only: WorkChord records no new merge.
+    fleet.world.server.tasks[1]["accepted_at"] = now()
+    other = fleet.another_task(4)
+    fleet.another_release([4])
+    code, result = host.run(*host.start(11, other))
+    row = deliveries(result)["task-1"]
+    # A later release holds the merge too, but only one that lists the task settles a new acceptance.
+    assert code == 2 and fleet.target.state()["commit"] == other and step(releases(result)[11])[0] is None
+    assert step(row) == ("deliver_release", "coordinator") and "accepted again" in row["blocker"]
+    merge = fleet.another_task(5)
+    fleet.another_release([5, 1], release=12, version="1.4.0")
+    code, result = host.run(*host.start(12, merge))
+    assert code == 0 and deliveries(result)["task-1"]["stage"] == "deployed", result
+
+
+@pytest.mark.parametrize("state", ["canceled", "superseded"])
+def test_task_canceled_after_its_deployment_needs_no_delivery(fleet, state):
+    host = fleet.first
+    ship(fleet)
+    fleet.task_state("active", displayed=state)
+    code, result = host.run()
+    assert code == 0 and deliveries(result)["task-1"]["stage"] == "withdrawn", result
+
+
+def test_unproven_merge_is_not_reported_as_deployed_while_the_provider_is_down(fleet):
+    host = fleet.first
+    ship(fleet)
+    accepted_at = fleet.world.server.tasks[1]["accepted_at"]
+    merge = fleet.accept_another_attempt()
+    fleet.world.server.tasks[1]["accepted_at"] = accepted_at
+    for error in (Hold("gh api failed"), subprocess.TimeoutExpired("gh", 60)):
+        def unavailable(*args, error=error):
+            raise error
+        fleet.monkeypatch.setattr(fleet.world.provider, "target_contains", unavailable)
+        code, result = host.run()
+        row = deliveries(result)["task-1"]
+        assert code == 2 and step(row) == ("deliver_release", "coordinator") and merge in row["blocker"]
+
+
+# -- cleanup after the ship ----------------------------------------------------------------------
+
+
+def with_cleanup(fleet, host):
+    """Task 1 owns a local branch in this host's checkout, still at its merged head."""
+    git(host.checkout, "branch", "task-a", fleet.world.heads[1])
+    plan = load_json(fleet.plan)
+    plan["tasks"][0]["resources"] = [{"kind": "local_branch", "name": "task-a"}]
+    fleet.plan.write_text(json.dumps({**plan, "cleanup": {}}))
+    code, result = host.run(*fleet.authorize_deployment(host))
+    assert step(releases(result)[10]) == ("authorize_cleanup", "release approver")
+    return code, result
+
+
+def branches(host):
+    return git(host.checkout, "branch", "--format=%(refname:short)").split()
+
+
+def test_pending_cleanup_does_not_make_a_deployed_task_outstanding(fleet):
+    host = fleet.first
+    code, result = with_cleanup(fleet, host)
+    assert code == 2 and deliveries(result)["task-1"]["stage"] == "deployed" and deliveries(result)["task-1"]["next_action"] is None
+    fleet.world.server.releases[10]["status"] = "canceled"
+    fleet.task_state("active")
+    code, result = host.run(*host.decision("cleanup"))
+    # The branch may carry the new work, so it stays until the task is accepted again.
+    assert code == 2 and "left active resources in place" in releases(result)[10]["blocker"] and "task-a" in branches(host)
+    fleet.accept_another_attempt()
+    code, result = host.run()
+    assert step(releases(result)[10])[0] is None and "task-a" not in branches(host), result
+    assert code == 2 and step(deliveries(result)["task-1"]) == ("deliver_release", "coordinator")
+
+
+def test_cleanup_after_rework_leaves_a_moved_branch(fleet):
+    host = fleet.first
+    with_cleanup(fleet, host)
+    git(host.checkout, "update-ref", "refs/heads/task-a", fleet.world.merges[2])
+    fleet.accept_another_attempt()
+    code, result = host.run(*host.decision("cleanup"))
+    assert step(releases(result)[10])[0] is None and "task-a" in branches(host), result
+
+
+def test_replaced_coordinator_removes_nothing(fleet):
+    host = fleet.first
+    with_cleanup(fleet, host)
+    real = iteration_release._inventory
+
+    def replaced(*args):
+        fleet.authority.generation, fleet.authority.active = 9, "2" * 32
+        return real(*args)
+
+    fleet.monkeypatch.setattr(iteration_release, "_inventory", replaced)
+    code, result = host.run(*host.decision("cleanup"))
+    assert code == 2 and "Another coordinator replaced this one" in releases(result)[10]["blocker"] and "task-a" in branches(host)
+
+
+# -- the present owner ---------------------------------------------------------------------------
+
+
+def of_another_pm(fleet, host):
+    journal = load_json(host.journal)
+    journal["owner"]["actor_id"] = 99
+    host.journal.write_text(json.dumps(journal))
+
+
+def changed_plan(fleet, host):
+    fleet.plan.write_text(json.dumps({**load_json(fleet.plan), "tag": "1.2.0-final"}))
+
+
+def provider_timeout(name):
+    def change(fleet, host):
+        def unavailable(*args):
+            raise subprocess.TimeoutExpired("gh", 60)
+        fleet.monkeypatch.setattr(fleet.world.provider, name, unavailable)
+    return change
+
+
+@pytest.mark.parametrize("change,authorized,expected,text", [
+    (lambda f, h: refuse(f, "/auth/me", after=1), False, ("reconcile_and_resume", "coordinator"), "HTTP 503"),
+    (lambda f, h: refuse(f, "/releases/10"), False, ("reconcile_and_resume", "coordinator"), "HTTP 503"),
+    (of_another_pm, False, ("reconcile", "operator"), "PM actor 99"),
+    (changed_plan, False, ("reconcile", "coordinator"), "different plan"),
+    (provider_timeout("current_base"), True, ("reconcile_and_resume", "coordinator"), "Read unavailable"),
+])
+def test_hold_names_the_owner_of_its_present_cause(fleet, change, authorized, expected, text):
+    host = fleet.first
+    decision = fleet.authorize_deployment(host)
+    assert load_json(host.journal)["next"]["action"] == "authorize_deployment"
+    change(fleet, host)
+    code, result = host.run(*(("--plan", fleet.plan) if change is changed_plan else decision if authorized else ()))
+    release = releases(result)[10]
+    assert code == 2 and step(release) == expected and text in release["blocker"], release
+    following = load_json(host.journal)["next"]
+    if change not in (of_another_pm, changed_plan):
+        assert (following["action"], following["owner"]) == expected
+
+
+@pytest.mark.parametrize("name,stage", [("current_base", "cut"), ("commit_checks", "cut"), ("tag", "tag"),
+                                        ("current_base", "tag"), ("target_contains", "tag")])
+def test_provider_timeout_at_an_earlier_stage_names_the_coordinator(fleet, name, stage):
+    host = fleet.first
+    host.task_journal()
+    host.run("--plan", fleet.plan, *(host.decision("cut") if stage == "tag" else ()))
+    provider_timeout(name)(fleet, host)
+    code, result = host.run(*host.decision(stage, **({"commit": fleet.world.merges[2]} if stage == "tag" else {})))
+    release = releases(result)[10]
+    assert code == 2 and step(release) == ("reconcile_and_resume", "coordinator") and "Read unavailable" in release["blocker"]
+
+
+def test_decision_that_does_not_fit_names_the_release_approver(fleet):
+    host = fleet.first
+    commit = fleet.world.merges[2]
+    decision = fleet.authorize_deployment(host)
+    for change in ({"plan_sha256": "0" * 64}, {"commit": "1" * 40}, {"attempt": 2}):
+        path = host.home / "unfit.json"
+        path.write_text(json.dumps({**load_json(decision[1]), **change}))
+        code, result = host.run("--decision", path)
+        assert code == 2 and step(releases(result)[10]) == ("authorize_deployment", "release approver"), (change, result)
+        assert fleet.target.effects() == []
+    code, result = host.run(*decision)
+    assert code == 0 and fleet.target.state()["commit"] == commit
+
+
+@pytest.mark.parametrize("cause", ["failed", "unproven"])
+def test_attempt_that_needs_another_decision_names_the_release_approver(fleet, cause):
+    host = fleet.first
+    decision = fleet.authorize_deployment(host)
+    if cause == "failed":
+        fleet.target.fault(maintenance="corrupt")
+        code, result = host.run(*decision)
+    else:
+        interrupt(fleet, host, "maintenance", decision, before=True)
+        fleet.target.set(idle=False)
+        code, result = host.run()
+    for _ in range(2):
+        release = releases(result)[10]
+        assert code == 2 and step(release) == ("authorize_deployment", "release approver") and "attempt 2" in release["blocker"]
+        code, result = host.run()
+
+
+# -- reopened, canceled and shipped by somebody else ---------------------------------------------
+
+
+def interrupt(fleet, host, name, decision, *, before=False):
+    real = subprocess.run
+
+    def dies(argv, **kwargs):
+        if argv[-1] != name:
+            return real(argv, **kwargs)
+        if not before:
+            real(argv, **kwargs)
+        raise Killed
+
+    with fleet.monkeypatch.context() as patch:
+        patch.setattr(iteration_release.subprocess, "run", dies)
+        with pytest.raises(Killed):
+            host.run(*decision)
+
+
+@pytest.mark.parametrize("decided", [False, True])
+@pytest.mark.parametrize("change,owner", [
+    (lambda f: f.task_state("active"), "pm"),
+    (lambda f: f.task_state("active", displayed="canceled"), "pm"),
+    (lambda f: f.task_state("closed", displayed="superseded", accepted=True), "pm"),
+    (lambda f: f.world.server.releases[10].update(status="canceled"), "pm"),
+    (lambda f: f.world.server.tasks[2].update(displayed_state="canceled"), "pm"),
+    # Task 2 has no record of an acceptance on this host, so it is unfinished work, not reopened work.
+    (lambda f: f.world.server.tasks[2].update(status="active", displayed_state="active", is_accepted=False), "coordinator"),
+], ids=["reopened", "canceled", "replaced", "release-canceled", "other-task-canceled", "never-accepted"])
+def test_withdrawn_work_before_the_cut_goes_to_the_pm(fleet, change, owner, decided):
+    host = fleet.first
+    host.task_journal()
+    change(fleet)
+    code, result = host.run("--plan", fleet.plan, *(host.decision("cut") if decided else ()))
+    release = releases(result)[10]
+    expected = ("reconcile", "pm") if owner == "pm" else ("reconcile_and_resume", "coordinator") if decided else (
+        "authorize_cut", "release approver")
+    assert code == 2 and step(release) == expected and "cut" not in load_json(host.journal)["stages"], release
+    assert "reopened" not in release["blocker"] or owner == "pm"
+
+
+def test_acceptance_recorded_by_an_earlier_cut_makes_an_open_task_reopened(fleet):
+    host = fleet.first
+    ship(fleet)
+    fleet.world.server.tasks[2].update(status="active", displayed_state="active", is_accepted=False)
+    fleet.another_release([2])
+    code, result = host.run("--plan", fleet.plans[11])
+    assert step(releases(result)[11]) == ("reconcile", "pm") and "Task 2 was reopened" in releases(result)[11]["blocker"]
+
+
+def test_shipped_status_that_a_person_took_back_is_not_overwritten(fleet):
+    host = fleet.first
+    fleet.plan.write_text(json.dumps({**load_json(fleet.plan), "ship_at": "tag"}))
+    decision = fleet.authorize_deployment(host)
+    server = fleet.world.server
+    assert server.releases[10]["status"] == "shipped" and len(server.puts) == 1
+    server.releases[10]["status"] = "building"
+    for _ in range(2):
+        code, result = host.run(*decision)
+        release = releases(result)[10]
+        assert code == 2 and step(release) == ("reconcile", "pm") and "building" in release["blocker"]
+        assert server.releases[10]["status"] == "building" and len(server.puts) == 1 and fleet.target.effects() == []
+    server.releases[10]["status"] = "shipped"
+    code, result = host.run()
+    assert code == 0 and len(server.puts) == 1 and fleet.target.effects() == ALL_HOOKS
+
+
+def test_release_shipped_by_the_github_webhook_holds_until_the_pm_reopens_it(fleet):
+    host = fleet.first
+    decision = fleet.authorize_deployment(host)
+    server = fleet.world.server
+    # What WorkChord stores when GitHub announces the published release.
+    server.releases[10].update(status="shipped", shipped_at="2026-12-01T16:30:00Z")
+    for _ in range(2):
+        code, result = host.run(*decision)
+        release = releases(result)[10]
+        assert code == 2 and step(release) == ("reconcile", "pm") and "webhook" in release["blocker"], release
+        assert release["shipped"] is None and step(deliveries(result)["task-1"]) == ("deliver_release", "coordinator")
+        assert fleet.target.effects() == [] and server.puts == []
+    # The way out: the PM sets the release back to building.
+    server.releases[10]["status"] = "building"
+    code, result = host.run()
+    assert code == 0 and fleet.target.effects() == ALL_HOOKS and len(server.puts) == 1
+    assert server.releases[10]["shipped_at"] != "2026-12-01T16:30:00Z"
+    assert host.run()[0] == 0 and fleet.target.effects() == ALL_HOOKS and len(server.puts) == 1
+
+
+# -- several releases ----------------------------------------------------------------------------
+
+
+def newer_release_deployed(fleet, host):
+    merge = fleet.another_task(4)
+    fleet.another_release([4])
+    host.run(*host.start(11, merge))
+    assert fleet.target.state()["commit"] == merge
+    return merge
+
+
+def test_older_release_never_replaces_a_newer_build(fleet):
+    host = fleet.first
+    decision = fleet.authorize_deployment(host)
+    merge = newer_release_deployed(fleet, host)
+    effects = fleet.target.effects()
+    for _ in range(2):
+        code, result = host.run(*decision)
+        release = releases(result)[10]
+        assert code == 2 and step(release) == ("reconcile", "release approver"), release
+        assert "newer" in release["blocker"] and "withdraw" in release["blocker"].lower()
+        # The newer release holds the merge, and the older plan lists the task.
+        assert deliveries(result)["task-1"]["stage"] == "deployed"
+        assert fleet.target.state()["commit"] == merge and fleet.target.effects() == effects
+    withdraw(host, 10)
+    code, result = host.run()
+    row = deliveries(result)["task-1"]
+    assert code == 2 and "no release plan" in row["blocker"].lower()
+
+
+def test_target_commit_that_github_does_not_know_is_uncertain(fleet):
+    host = fleet.first
+    decision = fleet.authorize_deployment(host)
+    fleet.target.set(commit="c" * 40, version="0.0.1")
+    code, result = host.run(*decision)
+    release = releases(result)[10]
+    assert code == 2 and "uncertain" in release["blocker"] and "c" * 40 in release["blocker"] and fleet.target.effects() == []
+
+
+def test_hook_of_one_release_blocks_every_release_for_the_same_target(fleet):
+    host = fleet.first
+    decision = fleet.authorize_deployment(host)
+    interrupt(fleet, host, "maintenance", decision, before=True)
+    merge = fleet.another_task(4)
+    fleet.another_release([4])
+    lock, = host.deliveries.glob("*.hooks.lock")
+    with lock.open("ab") as orphan:
+        fcntl.flock(orphan, fcntl.LOCK_EX)
+        code, result = host.run(*host.start(11, merge))
+        assert all("still running on this host" in row["blocker"] for row in result["releases"]), result
+        assert code == 2 and fleet.target.effects() == [] and fleet.target.state()["idle"] is True
+
+
+# -- the documented ways out ---------------------------------------------------------------------
+
+
+def withdraw(host, release):
+    """Move the release journal, and its evidence directory when a hook has run, out of the deliveries directory."""
+    kept = host.home / f"withdrawn-{release}"
+    kept.mkdir()
+    for name in (f"release-{release}.json", f"release-{release}.json.evidence"):
+        if (host.deliveries / name).exists():
+            (host.deliveries / name).rename(kept / name)
+    return kept
+
+
+def test_release_is_cut_again_after_a_hook_has_run(fleet):
+    host = fleet.first
+    decision = fleet.authorize_deployment(host)
+    interrupt(fleet, host, "maintenance", decision)
+    merge = fleet.accept_another_attempt()
+    code, result = host.run()
+    assert code == 2 and "cut the release again" in releases(result)[10]["blocker"]
+    kept = withdraw(host, 10)
+    # The old tag exists, so the release gets a new version.
+    fleet.world.server.releases[10]["version"] = "1.2.1"
+    fleet.plan.write_text(json.dumps({**load_json(fleet.plan), "version": "1.2.1", "tag": "1.2.1"}))
+    host.run("--plan", fleet.plan, *host.decision("cut"), *host.decision("tag", commit=merge))
+    code, result = host.run(*host.decision("deployment", commit=merge, attempt=1))
+    assert code == 0 and fleet.target.state()["commit"] == merge, result
+    assert fleet.target.effects() == ["maintenance", *ALL_HOOKS]
+    assert (kept / "release-10.json.evidence" / "deployment-1-maintenance.json").exists()
+
+
+def test_canceled_release_is_withdrawn_and_the_next_one_delivers_its_task(fleet):
+    host = fleet.first
+    interrupt(fleet, host, "maintenance", fleet.authorize_deployment(host))
+    fleet.world.server.releases[10]["status"] = "canceled"
+    code, result = host.run()
+    assert code == 2 and step(releases(result)[10]) == ("reconcile", "pm")
+    withdraw(host, 10)
+    merge = fleet.another_task(4)
+    fleet.another_release([1, 4])
+    code, result = host.run(*host.start(11, merge))
+    assert code == 0 and list(releases(result)) == [11] and deliveries(result)["task-1"]["stage"] == "deployed", result
+
+
+def test_second_release_with_the_same_commit_goes_on_after_a_new_commit(fleet):
+    host = fleet.first
+    ship(fleet)
+    fleet.another_release([2])
+    decision = host.start(11, fleet.world.merges[2])
+    code, result = host.run(*decision)
+    assert code == 2 and "already runs the release commit" in releases(result)[11]["blocker"]
+    withdraw(host, 11)
+    head = commit(fleet.world.repo, "notes.md")
+    git(fleet.world.repo, "push", "-q", "origin", "main")
+    fleet.world.provider.checks[head] = fleet.world.provider.checks[fleet.world.merges[2]]
+    fleet.world.server.releases[11]["version"] = "1.3.1"
+    fleet.plans[11].write_text(json.dumps({**load_json(fleet.plans[11]), "version": "1.3.1", "tag": "1.3.1"}))
+    code, result = host.run(*host.start(11, head))
+    assert code == 0 and fleet.target.state()["commit"] == head, result
+
+
+def test_two_journals_of_one_release_are_not_guessed_between(fleet):
+    host = fleet.first
+    fleet.authorize_deployment(host)
+    (host.deliveries / "old-release.json").write_bytes(host.journal.read_bytes())
+    fleet.authority.writes.clear()
+    code, result = host.run()
+    blocked = [row for row in result["checks"] if row["status"] == "blocked"]
+    assert code == 2 and "release-10.json" in json.dumps(blocked) and "old-release.json" in json.dumps(blocked)
+    assert fleet.authority.writes == []
+
+
+def test_long_deployment_reports_the_task_as_it_is_afterwards(fleet):
+    host = fleet.first
+    decision = two_tasks(fleet, host)
+    server = fleet.world.server
+    real = server.handler
+
+    def handler(request):
+        response = real(request)
+        if request.method == "PUT":
+            server.tasks[2].update(status="active", displayed_state="active", is_accepted=False)
+        return response
+
+    fleet.monkeypatch.setattr(server, "handler", handler)
+    code, result = host.run(*decision)
+    rows = deliveries(result)
+    assert code == 2 and rows["task-1"]["stage"] == "deployed" and step(rows["task-2"]) == ("reconcile", "pm"), result

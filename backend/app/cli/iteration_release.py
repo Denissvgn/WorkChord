@@ -61,22 +61,46 @@ JOURNAL_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*\.json")
 PROTECTED_TEXT = re.compile(rb"(?:wcpm-[a-z]\.|pmag_|gh[pousr]_|github_pat_)[A-Za-z0-9_-]+"
                             rb"|(?<=\"claim_id\": \")[^\"]+|(?<=\"claim_id\":\")[^\"]+")
 REDACTED = b"[redacted]"
+# What an unanswered read of a provider, a server or the host raises.
+UNREAD = (OSError, subprocess.SubprocessError, httpx.HTTPError)
+
+
+class Stop(Hold):
+    """A hold that names who acts next; any other hold is the coordinator's to reconcile."""
+
+    def __init__(self, message: str, owner: str, action: str = "reconcile"):
+        super().__init__(message)
+        self.owner, self.action = owner, action
 
 
 class StaleOwner(Hold):
     """A newer coordinator owns this work; this process must not write anything."""
 
 
-class TaskReopened(Hold):
-    """A task of this release lost its acceptance after the cut; the PM acts before the release continues."""
+class ForeignOwner(Stop, StaleOwner):
+    """Another PM's coordinator owns this journal."""
 
 
-class AwaitingDecision(Hold):
+class TaskReopened(Stop):
+    """A task of this release lost its acceptance; the PM acts before the release continues."""
+
+    def __init__(self, message: str):
+        super().__init__(message, "pm")
+
+
+class DecisionNeeded(Stop):
+    """Only a decision of the release approver lets this stage continue."""
+
+    def __init__(self, stage: str, message: str):
+        super().__init__(message, "release approver", f"authorize_{stage}")
+        self.stage = stage
+
+
+class AwaitingDecision(DecisionNeeded):
     """The runner reached a stage that no recorded decision authorizes."""
 
     def __init__(self, stage: str):
-        super().__init__(f"Stopped before {stage}: record an authorized {stage} decision to continue")
-        self.stage = stage
+        super().__init__(stage, f"Stopped before {stage}: record an authorized {stage} decision to continue")
 
 
 def _now() -> str:
@@ -125,11 +149,14 @@ class ReleaseWorkChord:
     def _send(self, method, path, **kwargs):
         try:
             response = self.client.request(method, path, **kwargs)
-        except httpx.TransportError as exc:
+        except httpx.HTTPError as exc:
             raise Hold(f"WorkChord {method} {path} did not complete; resume to reconcile") from exc
         if not response.is_success:
             raise Hold(f"WorkChord {method} {path} refused with HTTP {response.status_code}; reconcile and resume")
-        return response.json()
+        try:
+            return response.json()
+        except ValueError as exc:
+            raise Hold(f"WorkChord {method} {path} answered without JSON; check the address and any proxy, then resume") from exc
 
     def post(self, path: str, payload: dict, reason: str):
         return self._send("POST", path, json=payload, headers={"X-Command-Reason": encode_command_reason(reason)})
@@ -429,11 +456,13 @@ def _record_decision(journal: dict, packet: dict) -> None:
             or packet.get("release_id") != plan["release_id"] or packet.get("plan_sha256") != journal["plan_sha256"]
             or not isinstance(packet.get("decided_by"), str) or not packet["decided_by"].strip()
             or not isinstance(packet.get("reason"), str) or not packet["reason"].strip()):
-        raise Hold("A decision must authorize one configured stage of this exact release plan, with its approver and reason")
+        due = next((name for name in _stages(plan) if name not in journal["stages"]), "deployment")
+        raise DecisionNeeded(stage if stage in _stages(plan) else due, "A decision must authorize one configured stage of "
+                             "this exact release plan, with its approver and reason")
     if (stage in COMMIT_STAGES or stage == "docs") != ("commit" in packet) or ("commit" in packet and not _sha(packet["commit"])):
-        raise Hold("Docs, tag, provider release and deployment decisions name the exact full commit; others name none")
+        raise DecisionNeeded(stage, "Docs, tag, provider release and deployment decisions name the exact full commit; others name none")
     if (stage == "deployment") != ("attempt" in packet) or ("attempt" in packet and (type(packet["attempt"]) is not int or packet["attempt"] < 1)):
-        raise Hold("A deployment decision names its attempt number, starting at 1")
+        raise DecisionNeeded(stage, "A deployment decision names its attempt number, starting at 1")
     sha = digest(packet)
     if any(row["sha256"] == sha for row in journal["decisions"]):
         return
@@ -452,10 +481,16 @@ def _release_commit(journal: dict) -> str:
     return stages["docs"]["receipt"]["commit"] if "docs" in stages else stages["cut"]["receipt"]["target_head"]
 
 
+def completed(journal: dict) -> bool:
+    """Whether this release was deployed and shipped. It is history then: only its cleanup can still be due."""
+    return bool(journal["stages"].get("deployment", {}).get("state") == "complete"
+                and (journal["operations"].get("ship") or {}).get("receipt"))
+
+
 def _commit_decision(journal: dict, decision: dict, commit: str) -> None:
     if decision["packet"]["commit"] != commit:
-        raise Hold(f"The recorded {decision['stage']} decision names {decision['packet']['commit']}, "
-                   f"not the release commit {commit}; record a decision for the release commit")
+        raise DecisionNeeded(decision["stage"], f"The recorded {decision['stage']} decision names {decision['packet']['commit']}, "
+                             f"not the release commit {commit}; record a decision for the release commit")
 
 
 # -- context ---------------------------------------------------------------------------
@@ -499,7 +534,7 @@ def check_owner(journal: dict, host: Host | None) -> None:
     if host is None:
         raise Hold("A supervised delivery owns this journal; continue it with deliver")
     if owner["actor_id"] != host.actor_id:
-        raise StaleOwner(f"This journal belongs to PM actor {owner['actor_id']}; have the operator reconcile it")
+        raise ForeignOwner(f"This journal belongs to PM actor {owner['actor_id']}; have the operator reconcile it", "operator")
     if owner["generation"] > host.generation:
         raise StaleOwner(f"Coordinator generation {owner['generation']} continued this journal; "
                          f"generation {host.generation} is stale")
@@ -543,6 +578,7 @@ class Context:
         return operation
 
     def dispatch(self, operation: dict, action):
+        _confirm_release(self)
         _confirm_tasks(self)
         self.confirm_owner()
         attempt = {"number": len(operation["attempts"]) + 1, "outcome": "in_flight", "started_at": _now()}
@@ -550,7 +586,7 @@ class Context:
         self.save()
         try:
             result = action()
-        except (Hold, OSError, subprocess.SubprocessError, httpx.HTTPError) as exc:
+        except (Hold, *UNREAD) as exc:
             attempt.update(outcome="unconfirmed", finished_at=_now(), error=type(exc).__name__)
             self.save()
             raise Hold("The provider command did not confirm; resume to read back its effect") from exc
@@ -605,6 +641,26 @@ def _release(ctx: Context) -> dict:
     return release
 
 
+def _confirm_release(ctx: Context) -> None:
+    """Hold a supervised release that somebody canceled, shipped or reopened outside this delivery."""
+    if ctx.host is not None:
+        _check_status(ctx, _release(ctx)["status"])
+
+
+def _check_status(ctx: Context, status: str) -> None:
+    shipped = (ctx.journal["operations"].get("ship") or {}).get("receipt")
+    if status in ({"shipped"} if shipped else OPEN_RELEASE_STATES):
+        return
+    if shipped and status in OPEN_RELEASE_STATES:
+        raise Stop(f"This delivery already shipped the WorkChord release, and it was set back to {status} since. It is not "
+                   "shipped again. The PM must mark it as shipped again or withdraw the release", "pm")
+    if status == "shipped":
+        raise Stop("WorkChord release was shipped by another operation, not by this delivery. A GitHub webhook does this when "
+                   "the GitHub release is published. The PM must set the release back to building, so that the "
+                   "outstanding steps can run", "pm")
+    raise Stop(f"WorkChord release is {status}; nothing more is done for it. The PM must reopen or withdraw it", "pm")
+
+
 def _merged_pulls(plan: dict, task: dict) -> list[dict]:
     pulls = []
     for link in task.get("external_links", []):
@@ -635,18 +691,26 @@ def _task_journal_merge(plan: dict, entry: dict, pulls: list[dict], directory: P
     return {"journal_sha256": digest(record), "merge_head": receipt["merge_head"], "branch": record["branch"]}
 
 
-def _task_readback(ctx: Context, entry: dict) -> dict:
+def _task(ctx: Context, entry: dict) -> tuple[dict, bool]:
+    """Read a task and whether it is accepted; withdrawn work stops the release for the PM."""
     task_id = entry["task_id"]
     task = ctx.workchord.get(f"tasks/{task_id}")
     if task["id"] != task_id or task["project_id"] != ctx.plan["project_id"]:
         raise Hold(f"Task {task_id} identity differs from the release plan")
-    accepted = task["status"] == "closed" and task.get("is_accepted") is True and task.get("accepted_at")
-    if "cut" in ctx.journal["stages"] and (not accepted or task.get("displayed_state") in WITHDRAWN):
-        raise TaskReopened(f"Task {task_id} was reopened after its acceptance; it is now "
-                           f"{task.get('displayed_state') or task['status']} and not accepted. The PM must reconcile it "
-                           f"before release {ctx.plan['version']} continues")
-    if task.get("displayed_state") in WITHDRAWN:
-        raise Hold(f"Required task {task_id} is {task['displayed_state']}; revise the release plan")
+    accepted = task["status"] == "closed" and task.get("is_accepted") is True and bool(task.get("accepted_at"))
+    state = task.get("displayed_state") or task["status"]
+    if (not accepted or state in WITHDRAWN) and (
+            "cut" in ctx.journal["stages"] or ctx.host and _accepted_before(ctx.path.parent, task_id)):
+        raise TaskReopened(f"Task {task_id} was reopened after its acceptance; it is now {state} and not accepted. The PM must "
+                           f"reconcile it before release {ctx.plan['version']} continues")
+    if state in WITHDRAWN:
+        raise TaskReopened(f"Required task {task_id} is {state}; the PM must reconcile it or revise the release plan")
+    return task, accepted
+
+
+def _task_readback(ctx: Context, entry: dict) -> dict:
+    task_id = entry["task_id"]
+    task, accepted = _task(ctx, entry)
     if not accepted:
         raise Hold(f"Required task {task_id} is not accepted and closed")
     pulls = _merged_pulls(ctx.plan, task)
@@ -661,12 +725,45 @@ def _task_readback(ctx: Context, entry: dict) -> dict:
     return readback
 
 
+def recorded(directory: Path) -> list[dict]:
+    """Every readable delivery and release journal of this host."""
+    journals = []
+    for path in sorted(directory.glob("*.json")):
+        try:
+            journals.append(load_json(path))
+        except Hold:
+            continue
+    return journals
+
+
+def _accepted_before(directory: Path, task_id: int) -> bool:
+    """Whether a journal on this host recorded an acceptance of the task, in its delivery or at an earlier cut."""
+    for journal in recorded(directory):
+        try:
+            if "supervisor" in journal:
+                found = journal["task_id"] == task_id and journal["supervisor"]["operations"].get("acceptance", {}).get("receipt")
+            else:
+                found = "cut" in journal["stages"] and any(
+                    task["task_id"] == task_id for task in journal["stages"]["cut"]["receipt"]["tasks"])
+        except (KeyError, TypeError, AttributeError):
+            # Another file, or a damaged journal that the pass names on its own.
+            continue
+        if found:
+            return True
+    return False
+
+
 def _confirm_tasks(ctx: Context) -> None:
     """Confirm that every task is still accepted, with the work that the release commit contains.
 
     The acceptance was read at the cut. A task reopened since then stops a supervised release before its next effect.
+    Before the cut, only withdrawn work stops it here; the cut itself reads everything else.
     """
-    if ctx.host is None or "cut" not in ctx.journal["stages"]:
+    if ctx.host is None:
+        return
+    if "cut" not in ctx.journal["stages"]:
+        for entry in ctx.plan["tasks"]:
+            _task(ctx, entry)
         return
     commit = _release_commit(ctx.journal)
     cut = {pull["merge_commit"] for task in ctx.journal["stages"]["cut"]["receipt"]["tasks"] for pull in task["pulls"]}
@@ -674,8 +771,8 @@ def _confirm_tasks(ctx: Context) -> None:
         for pull in _task_readback(ctx, entry)["pulls"]:
             if pull["merge_commit"] not in cut and not ctx.provider.target_contains(
                     ctx.plan["repository"], pull["merge_commit"], commit):
-                raise Hold(f"Task {entry['task_id']} was accepted again with merge {pull['merge_commit']}, which the release "
-                           f"commit {commit} does not contain; cut the release again with a new release journal")
+                raise Hold(f"Task {entry['task_id']} has the merge {pull['merge_commit']}, which the release commit {commit} "
+                           "does not contain; cut the release again with a new release journal")
 
 
 def _final_ci(ctx: Context, commit: str) -> dict:
@@ -694,7 +791,7 @@ def _cut(ctx: Context, decision: dict) -> dict:
     plan, provider = ctx.plan, ctx.provider
     release = _release(ctx)
     if release["status"] not in OPEN_RELEASE_STATES:
-        raise Hold(f"WorkChord release is {release['status']}; only a planned or building release can be cut")
+        raise Stop(f"WorkChord release is {release['status']}; only a planned or building release can be cut", "pm")
     tasks = [_task_readback(ctx, entry) for entry in plan["tasks"]]
     head = provider.current_base(plan["repository"], plan["target"])
     if not _sha(head):
@@ -824,17 +921,25 @@ def _maintenance_window(ctx: Context) -> dict | None:
     return {"id": window_id, "state": window["state"], "started_at": window.get("started_at"), "observed_at": _now()}
 
 
+def _accepted_attempt(ctx: Context) -> dict | None:
+    """A supervised deployment that was accepted, while its record in WorkChord is still outstanding."""
+    return next((row for name, row in ctx.journal["operations"].items()
+                 if ctx.host and name.startswith("deployment-") and row["receipt"]), None)
+
+
 def _deployment(ctx: Context, decision: dict) -> dict:
     plan = ctx.plan
     commit = _release_commit(ctx.journal)
+    if accepted := _accepted_attempt(ctx):
+        return _accepted_deployment(ctx, accepted, accepted["intent"]["attempt"], commit)
     _commit_decision(ctx.journal, decision, commit)
     attempt = decision["packet"]["attempt"]
     operations = ctx.journal["operations"]
     earlier = [int(name.rsplit("-", 1)[1]) for name in operations if name.startswith("deployment-")]
     if any(number > attempt for number in earlier):
-        raise Hold("A later deployment attempt is already recorded; record a decision for a new attempt")
+        raise DecisionNeeded("deployment", "A later deployment attempt is already recorded; record a decision for a new attempt")
     if attempt not in earlier and attempt != max(earlier, default=0) + 1:
-        raise Hold(f"Record a deployment decision for attempt {max(earlier, default=0) + 1}")
+        raise DecisionNeeded("deployment", f"Record a deployment decision for attempt {max(earlier, default=0) + 1}")
     operation = ctx.operation(f"deployment-{attempt}", {"commit": commit, "attempt": attempt,
                                                          "decision_sha256": decision["sha256"]})
     if portable(plan):
@@ -845,8 +950,8 @@ def _deployment(ctx: Context, decision: dict) -> dict:
             state["outcome"] = "interrupted"
         if state["outcome"] != "succeeded":
             ctx.save()
-            raise Hold(f"Deployment attempt {attempt} {state['outcome']} at the {name} hook; "
-                       f"record a deployment decision for attempt {attempt + 1} to retry")
+            raise DecisionNeeded("deployment", f"Deployment attempt {attempt} {state['outcome']} at the {name} hook; "
+                                 f"record a deployment decision for attempt {attempt + 1} to retry")
     if "maintenance_window" not in operation:
         operation["maintenance_window"] = _maintenance_window(ctx)
         ctx.save()
@@ -899,8 +1004,8 @@ def _run_hook(ctx: Context, operation: dict, attempt: int, name: str, commit: st
             _scrub(ctx, evidence)
     ctx.save()
     if state["outcome"] != "succeeded":
-        raise Hold(f"Deployment attempt {attempt} failed at the {name} hook; the release is not shipped. "
-                   f"Record a deployment decision for attempt {attempt + 1} to retry")
+        raise DecisionNeeded("deployment", f"Deployment attempt {attempt} failed at the {name} hook; the release is not shipped. "
+                             f"Record a deployment decision for attempt {attempt + 1} to retry")
 
 
 def _accepted_deployment(ctx: Context, operation: dict, attempt: int, commit: str) -> dict:
@@ -949,10 +1054,28 @@ def _scrub(ctx: Context, path: Path) -> bool:
         data = path.read_bytes()
         clean = _redact(ctx, data)
         if clean != data:
-            path.write_bytes(clean)
+            # The hook may have left the file read-only, so replace it instead of writing into it.
+            copy = path.with_name(path.name + ".clean")
+            copy.unlink(missing_ok=True)
+            copy.touch(0o600)
+            copy.write_bytes(clean)
+            copy.chmod(path.stat().st_mode & 0o777)
+            copy.replace(path)
     except FileNotFoundError:
         return False
+    except OSError as exc:
+        raise Stop(f"The hook output {path.name} cannot be checked for credentials; restore access to it", "operator") from exc
     return clean != data
+
+
+def _clean_files(ctx: Context) -> None:
+    """Clean what a hook wrote while its coordinator died; the caller holds the lock that shows no hook still runs."""
+    # Accepted evidence was cleaned before its digest was recorded.
+    accepted = {state.get("evidence") for name, row in ctx.journal["operations"].items() if name.startswith("deployment-")
+                for state in row.get("hooks", {}).values()}
+    for path in (*ctx.evidence_dir.glob("*.log"), *ctx.evidence_dir.glob("*.json")):
+        if path.name not in accepted:
+            _scrub(ctx, path)
 
 
 def _hook_evidence(ctx: Context, operation: dict, name: str, path: Path, commit: str) -> dict:
@@ -1037,19 +1160,26 @@ def _runs(read: dict, state: dict) -> bool:
     return all(read[key] == state[key] for key in ("commit", "version", "deployment_id"))
 
 
+class HookRunning(Hold):
+    """A deployment hook for the same target has not ended on this host."""
+
+
 @contextmanager
 def _hook_lock(ctx: Context):
-    """Held by this process and every hook it starts, so a hook that outlives its runner stays visible."""
+    """Held by this process and every hook it starts, so a hook that outlives its runner stays visible.
+
+    All releases of one project share the lock of the target environment they deploy to.
+    """
     import fcntl
 
-    ctx.evidence_dir.mkdir(parents=True, exist_ok=True)
-    descriptor = os.open(ctx.evidence_dir / "hooks.lock", os.O_RDWR | os.O_CREAT, 0o600)
+    name = f"{ctx.plan['project_id']}-{ctx.plan['deployment']['environment']}.hooks.lock"
+    descriptor = os.open(ctx.path.with_name(name), os.O_RDWR | os.O_CREAT, 0o600)
     try:
         try:
             fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
-            raise Hold("A deployment hook of an earlier run is still running on this host; "
-                       "let it finish and resume") from exc
+            raise HookRunning("A deployment hook of an earlier run is still running on this host; "
+                              "let it finish and resume") from exc
         yield descriptor
     finally:
         os.close(descriptor)
@@ -1064,13 +1194,27 @@ def _first_read(ctx: Context, operation: dict, commit: str, read: dict) -> None:
         raise Hold("The target already runs this deployment but this journal does not record it; "
                    "continue with the newest copy of the journal")
     if read["commit"] == commit and own is None:
-        raise Hold("The target already runs the release commit from a deployment this journal does not know; "
-                   "have the operator reconcile the target")
+        raise Hold(f"The target already runs the release commit {commit} from a deployment this journal does not know. Follow "
+                   "the runbook for a second release with the same commit, or have the operator reconcile the target")
+    if read["commit"] is not None and own is None:
+        _refuse_older(ctx, commit, read["commit"])
     if not read["idle"]:
         raise Hold("The deployment target is not idle; resume when its running work has ended")
     operation["before"] = {key: read[key] for key in ("commit", "version", "deployment_id")}
     # After a failed attempt the build to go back to is the one from before that attempt, with its backup.
     operation["rollback"] = own["rollback"] if own else dict(operation["before"])
+
+
+def _refuse_older(ctx: Context, commit: str, running: str) -> None:
+    """Hold when the target's build already contains this release; deploying it would go back."""
+    try:
+        newer = ctx.provider.target_contains(ctx.plan["repository"], commit, running)
+    except (Hold, *UNREAD) as exc:
+        raise Hold(f"GitHub cannot compare the commit {running} that the target runs with the release commit {commit}, so the "
+                   "state of the target is uncertain. Nothing is deployed") from exc
+    if newer:
+        raise Stop(f"The target runs the newer commit {running}, which contains the release commit {commit}. This older release "
+                   "is not deployed over it. Withdraw the release as the runbook describes", "release approver")
 
 
 def _reconcile_hook(ctx: Context, operation: dict, attempt: int, name: str, commit: str, read: dict) -> bool:
@@ -1098,9 +1242,9 @@ def _reconcile_hook(ctx: Context, operation: dict, attempt: int, name: str, comm
     unchanged = name == "acceptance" or _runs(read, operation["before"])
     if (not unchanged or not read["idle"] or operation.get("interrupted_hooks")
             or state["installation_id"] != ctx.host.installation_id):
-        raise Hold(f"Deployment attempt {attempt} was interrupted at the {name} hook and the target does not confirm its "
-                   f"effect. Check that the hook has ended on the host that started it, then record a deployment decision "
-                   f"for attempt {attempt + 1}")
+        raise DecisionNeeded("deployment", f"Deployment attempt {attempt} was interrupted at the {name} hook and the target does "
+                             "not confirm its effect. Check that the hook has ended on the host that started it, then record a "
+                             f"deployment decision for attempt {attempt + 1}")
     return True
 
 
@@ -1116,52 +1260,47 @@ def _verified_deployment(ctx: Context, operation: dict, attempt: int, commit: st
     hooks = operation.setdefault("hooks", {})
     for name, state in hooks.items():
         if state["outcome"] == "failed":
-            raise Hold(f"Deployment attempt {attempt} failed at the {name} hook; "
-                       f"record a deployment decision for attempt {attempt + 1} to retry")
+            raise DecisionNeeded("deployment", f"Deployment attempt {attempt} failed at the {name} hook; "
+                                 f"record a deployment decision for attempt {attempt + 1} to retry")
     deployed = {"commit": commit, "version": plan["version"], "deployment_id": operation["deployment_id"]}
     with _hook_lock(ctx) as lock:
-        # A coordinator that died during a hook could not clean what the hook had printed.
-        for log in ctx.evidence_dir.glob("*.log"):
-            _scrub(ctx, log)
-        if "receipt" not in operation or operation["receipt"] is None:
-            shipped = {"shipped"} if plan["ship_at"] != "deployment" else set()
-            if _release(ctx)["status"] not in OPEN_RELEASE_STATES | shipped:
-                raise Hold("The WorkChord release is no longer open; nothing is deployed for it")
-            if not ctx.provider.target_contains(plan["repository"], commit,
-                                                ctx.provider.current_base(plan["repository"], plan["target"])):
-                raise Hold("The release commit is no longer on the release target")
-            # Check every configured build before the first hook has an effect.
-            commands = {name: ctx.host.command(name, plan["deployment"]["hooks"][name]) for name in HOOKS}
-            read = _read_target(ctx, operation, commit, "resume" if hooks else "before")
-            if not hooks:
-                # A pass that held before the first hook proves nothing about the target now.
-                _first_read(ctx, operation, commit, read)
-                ctx.save()
-            for name in HOOKS:
-                state, ran = hooks.get(name), False
-                if state is None or (state["outcome"] != "succeeded"
-                                     and _reconcile_hook(ctx, operation, attempt, name, commit, read)):
-                    _confirm_tasks(ctx)
-                    if name != "acceptance":
-                        # The window covers every hook that changes the target, on every pass. Acceptance only
-                        # inspects what was deployed inside it, so a window that ended cannot strand that build.
-                        operation["maintenance_window"] = _maintenance_window(ctx)
-                    _run_hook(ctx, operation, attempt, name, commit, commands[name], retry=state is not None, lock=lock)
-                    ran = True
-                if ran:
-                    read = _read_target(ctx, operation, commit, f"after {name}")
-                if name == "maintenance":
-                    # Until the deploy hook starts, the target must hold still behind a verified backup.
-                    operation["backup"] = hooks[name]["backup"]
-                    operation["rollback"].setdefault("backup", operation["backup"])
-                    if _backup(read.get("backup"), operation["deployment_id"]) != operation["backup"]:
-                        raise Hold("The target holds a different backup than the maintenance hook made")
-                    if "deploy" not in hooks and not (read["idle"] and _runs(read, operation["before"])):
-                        raise Hold("The target changed or is not idle after the backup; nothing is deployed")
-                elif not _runs(read, deployed) and (name == "deploy" or ran):
-                    raise Hold("The target does not run the released build; it needs an operator before anything else runs")
-            if not (_runs(read, deployed) and read["healthy"] and read["idle"]):
-                raise Hold("The target is not healthy on the released build after acceptance; it needs an operator")
+        _clean_files(ctx)
+        if not ctx.provider.target_contains(plan["repository"], commit,
+                                            ctx.provider.current_base(plan["repository"], plan["target"])):
+            raise Hold("The release commit is no longer on the release target")
+        # Check every configured build before the first hook has an effect.
+        commands = {name: ctx.host.command(name, plan["deployment"]["hooks"][name]) for name in HOOKS}
+        read = _read_target(ctx, operation, commit, "resume" if hooks else "before")
+        if not hooks:
+            # A pass that held before the first hook proves nothing about the target now.
+            _first_read(ctx, operation, commit, read)
+            ctx.save()
+        for name in HOOKS:
+            state, ran = hooks.get(name), False
+            if state is None or (state["outcome"] != "succeeded"
+                                 and _reconcile_hook(ctx, operation, attempt, name, commit, read)):
+                _confirm_release(ctx)
+                _confirm_tasks(ctx)
+                if name != "acceptance":
+                    # The window covers every hook that changes the target, on every pass. Acceptance only
+                    # inspects what was deployed inside it, so a window that ended cannot strand that build.
+                    operation["maintenance_window"] = _maintenance_window(ctx)
+                _run_hook(ctx, operation, attempt, name, commit, commands[name], retry=state is not None, lock=lock)
+                ran = True
+            if ran:
+                read = _read_target(ctx, operation, commit, f"after {name}")
+            if name == "maintenance":
+                # Until the deploy hook starts, the target must hold still behind a verified backup.
+                operation["backup"] = hooks[name]["backup"]
+                operation["rollback"].setdefault("backup", operation["backup"])
+                if _backup(read.get("backup"), operation["deployment_id"]) != operation["backup"]:
+                    raise Hold("The target holds a different backup than the maintenance hook made")
+                if "deploy" not in hooks and not (read["idle"] and _runs(read, operation["before"])):
+                    raise Hold("The target changed or is not idle after the backup; nothing is deployed")
+            elif not _runs(read, deployed) and (name == "deploy" or ran):
+                raise Hold("The target does not run the released build; it needs an operator before anything else runs")
+        if not (_runs(read, deployed) and read["healthy"] and read["idle"]):
+            raise Hold("The target is not healthy on the released build after acceptance; it needs an operator")
         return _accepted_deployment(ctx, operation, attempt, commit)
 
 
@@ -1211,25 +1350,33 @@ def _ship(ctx: Context) -> dict:
     operation = ctx.operation("ship", {"release_id": plan["release_id"], "shipped_at": shipped_at,
                                        "boundary": plan["ship_at"]})
     release = _release(ctx)
-    if release["status"] == "shipped":
-        if _time(release.get("shipped_at")) != _time(shipped_at):
-            raise Hold("WorkChord release was shipped by another operation; reconcile it by hand")
-    elif release["status"] not in OPEN_RELEASE_STATES:
-        raise Hold(f"WorkChord release is {release['status']}; it cannot be marked shipped")
-    else:
-        payload = {"status": "shipped", "shipped_at": shipped_at}
-        if plan.get("deployment", {}).get("environment") and plan["ship_at"] == "deployment":
-            payload["environment"] = plan["deployment"]["environment"]
-        ctx.dispatch(operation, lambda: ctx.workchord.put(
-            f"releases/{plan['release_id']}", payload, f"Release {plan['version']} accepted at its {plan['ship_at']} boundary"))
-        release = _release(ctx)
-        if release["status"] != "shipped" or _time(release.get("shipped_at")) != _time(shipped_at):
-            raise Hold("WorkChord readback does not confirm the shipped release")
-    if operation["receipt"] is None:
-        operation["receipt"] = {"observed_at": _now(), "status": "shipped", "shipped_at": release["shipped_at"],
-                                "boundary": plan["ship_at"]}
+    if operation["receipt"] is not None:
+        _check_status(ctx, release["status"])
+        return operation["receipt"]
+    ours = _time(release.get("shipped_at")) == _time(shipped_at)
+    if ours and (release["status"] == "shipped" or operation["attempts"]):
+        # Shipped at exactly this time by an attempt whose reply was lost, even if a person changed the status since.
+        operation["receipt"] = _shipped(plan, release)
         ctx.save()
+        if not completed(journal):
+            _check_status(ctx, release["status"])
+        return operation["receipt"]
+    _check_status(ctx, release["status"])
+    payload = {"status": "shipped", "shipped_at": shipped_at}
+    if plan.get("deployment", {}).get("environment") and plan["ship_at"] == "deployment":
+        payload["environment"] = plan["deployment"]["environment"]
+    ctx.dispatch(operation, lambda: ctx.workchord.put(
+        f"releases/{plan['release_id']}", payload, f"Release {plan['version']} accepted at its {plan['ship_at']} boundary"))
+    release = _release(ctx)
+    if release["status"] != "shipped" or _time(release.get("shipped_at")) != _time(shipped_at):
+        raise Hold("WorkChord readback does not confirm the shipped release")
+    operation["receipt"] = _shipped(plan, release)
+    ctx.save()
     return operation["receipt"]
+
+
+def _shipped(plan: dict, release: dict) -> dict:
+    return {"observed_at": _now(), "status": "shipped", "shipped_at": release["shipped_at"], "boundary": plan["ship_at"]}
 
 
 def _inventory(ctx: Context, resources: list[dict]) -> list[dict]:
@@ -1255,7 +1402,7 @@ def _key(resource: dict) -> dict:
 
 def _cleanup_one(ctx: Context, resource: dict, task: dict) -> str:
     git, root = ctx.git, ctx.cleanup_root.resolve()
-    if task["status"] != "closed" or task.get("displayed_state") in WITHDRAWN:
+    if task["status"] != "closed" or task.get("is_accepted") is not True or task.get("displayed_state") in WITHDRAWN:
         return "skipped_active"
     worktrees = git.worktrees()
     if resource["kind"] == "worktree":
@@ -1305,13 +1452,13 @@ def _cleanup(ctx: Context, decision: dict) -> dict:
     order = {kind: index for index, kind in enumerate(RESOURCE_KINDS)}
     resources = sorted(resources, key=lambda item: order[item["kind"]])
     before = _inventory(ctx, resources)
-    tasks = {task_id: ctx.workchord.get(f"tasks/{task_id}") for task_id in {item["task_id"] for item in resources}}
     run = {"started_at": _now(), "decision_sha256": decision["sha256"], "before": before, "results": []}
     ctx.journal.setdefault("cleanup_runs", []).append(run)
     ctx.save()
     for resource in resources:
+        task = ctx.workchord.get(f"tasks/{resource['task_id']}")
         ctx.confirm_owner()
-        result = _cleanup_one(ctx, resource, tasks[resource["task_id"]])
+        result = _cleanup_one(ctx, resource, task)
         run["results"].append({**_key(resource), "result": result})
         ctx.save()
     run.update(after=_inventory(ctx, resources), finished_at=_now())
@@ -1410,47 +1557,81 @@ def release(args, *, workchord=None, provider=None, git=None) -> int:
     return 0
 
 
-def continue_release(ctx: Context, decisions: list[Path] | None = None) -> None:
+def continue_release(ctx: Context, decisions: list[Path] | None = None, plan: dict | None = None) -> None:
     """Record new decisions, then run every stage they authorize; the caller holds the journal's lock."""
-    journal = ctx.journal
-    if ctx.workchord.origin != ctx.plan["instance"]:
-        raise Hold("Configured WorkChord endpoint differs from the release plan instance")
-    for path in decisions or []:
-        _record_decision(journal, load_json(path))
-    if ctx.host is not None:
-        check_owner(journal, ctx.host)
-        journal["owner"] = ctx.host.identity
-    ctx.save()
-    journal["server"] = _capabilities(ctx)
+    journal, host = ctx.journal, ctx.host
+    if host is not None:
+        check_owner(journal, host)
+    with _next_step(ctx):
+        if host is not None and ctx.evidence_dir.is_dir() and not completed(journal):
+            try:
+                with _hook_lock(ctx):
+                    _clean_files(ctx)
+            except HookRunning:
+                pass
+        if ctx.workchord.origin != ctx.plan["instance"]:
+            raise Hold("Configured WorkChord endpoint differs from the release plan instance")
+        if plan is not None and digest(plan) != journal["plan_sha256"]:
+            raise Stop("This release already has a journal for a different plan", "coordinator")
+        for path in decisions or []:
+            _record_decision(journal, load_json(path))
+        if host is not None and completed(journal) and all(stage in journal["stages"] for stage in _stages(ctx.plan)):
+            # A completed release is history: nothing is read or written for it any more.
+            if journal["next"] is not None:
+                journal["next"] = None
+                ctx.save()
+            return
+        if host is not None:
+            journal["owner"] = host.identity
+        ctx.save()
+        if host is None or not completed(journal):
+            journal["server"] = _capabilities(ctx)
     _advance(ctx)
+
+
+@contextmanager
+def _next_step(ctx: Context):
+    """Record who acts next for the cause that stopped this pass, never for one that stopped an earlier pass."""
+    journal = ctx.journal
+    try:
+        yield
+    except StaleOwner:
+        raise
+    except (Hold, *UNREAD, KeyError, TypeError, ValueError, AttributeError) as exc:
+        stage = next((name for name in _stages(ctx.plan) if name not in journal["stages"]), ctx.plan["ship_at"])
+        journal["next"] = {**next_step(exc), "stage": stage}
+        ctx.save()
+        raise
+
+
+def next_step(exc: BaseException) -> dict:
+    """Who acts next after a hold or an unanswered read, and what stopped the release."""
+    if not isinstance(exc, (Hold, *UNREAD)):
+        return {"owner": "operator", "action": "reconcile", "blocker": f"An answer has an unexpected form ({type(exc).__name__})"}
+    return {"owner": getattr(exc, "owner", "coordinator"), "action": getattr(exc, "action", "reconcile_and_resume"),
+            "blocker": str(exc) if isinstance(exc, Hold) else "Read unavailable; retry the pass"}
 
 
 def _advance(ctx: Context) -> None:
     journal, plan = ctx.journal, ctx.plan
-    for stage in _stages(plan):
-        state = journal["stages"].get(stage)
-        try:
-            if state is None:
-                _confirm_tasks(ctx)
-                decision = _decision(journal, stage)
+    with _next_step(ctx):
+        for stage in _stages(plan):
+            if stage not in journal["stages"]:
+                accepted = _accepted_attempt(ctx) if stage == "deployment" else None
+                # What happened is still recorded, and what was delivered is still cleaned up, whatever changed since.
+                if not (accepted or completed(journal)):
+                    _confirm_release(ctx)
+                    _confirm_tasks(ctx)
+                decision = _decision(journal, stage) if accepted is None else next(
+                    row for row in journal["decisions"] if row["sha256"] == accepted["intent"]["decision_sha256"])
                 if decision is None:
                     raise AwaitingDecision(stage)
                 receipt = HANDLERS[stage](ctx, decision)
                 journal["stages"][stage] = {"state": "complete", "completed_at": _now(),
                                             "decision_sha256": decision["sha256"], "receipt": receipt}
                 ctx.save()
-            if stage == plan["ship_at"]:
+            if stage == plan["ship_at"] and not completed(journal):
                 _ship(ctx)
-        except AwaitingDecision as exc:
-            journal["next"] = {"owner": "release approver", "action": f"authorize_{stage}", "stage": stage,
-                               "blocker": str(exc)}
-            ctx.save()
-            raise
-        except Hold as exc:
-            owner, action = ("pm", "reconcile") if isinstance(exc, TaskReopened) else ("coordinator", "reconcile_and_resume")
-            journal["next"] = {"owner": owner, "action": action, "stage": stage, "blocker": str(exc)}
-            ctx.save()
-            raise
     journal["next"] = None
     ctx.save()
 

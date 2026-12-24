@@ -1232,6 +1232,79 @@ async def test_coordinator_pass_recovers_a_lost_merge_and_then_the_acceptance(de
     assert await coordinate() == accepted
 
 
+def coordinator_pass(f, monkeypatch, provider, confirm_merge=pytest.fail):
+    """The coordinator's step for this delivery, in its own process and with its own credential."""
+    from app.cli import iteration_supervisor
+
+    def advance():
+        return iteration_supervisor.coordinate_delivery(
+            f.journal, f.journal.parent, provider=provider, claim=lambda record: None, confirm_merge=confirm_merge,
+            coordinator=iteration_publish.CoordinatorReadbackClient("http://test/api", f.coordinator_key))
+
+    async def run():
+        with monkeypatch.context() as patch:
+            patch.setenv("WORKCHORD_ADMIN_API_KEY", f.coordinator_key)
+            get_settings.cache_clear()
+            try:
+                return await asyncio.to_thread(advance)
+            finally:
+                get_settings.cache_clear()
+    return run
+
+
+async def test_held_approval_is_read_after_the_pull_request_was_merged_by_hand(delivery, monkeypatch):
+    f = delivery
+    f.server_approval = True
+    supervised(f, merge_head=None)
+    pull = {**json.loads(f.journal.read_text())["pr"], "state": "OPEN", "isDraft": False}
+    provider = SimpleNamespace(
+        pull_request_for_merge=lambda repository, number: dict(pull),
+        merge_parents=lambda repository, commit: [json.loads(f.journal.read_text())["base_head"], HEAD],
+        current_base=lambda repository, base: MERGE, target_contains=lambda repository, commit, target: True)
+    step = coordinator_pass(f, monkeypatch, provider)
+    # The reviewer approved before the merge, and no coordinator was running.
+    assert await f.run(assess=True) == 2 and f.record()["server_approval"]["state"] == "pending"
+    held = await step()
+    assert (held["next_action"], held["next_owner"]["role"]) == ("authorize_merge", "coordinator"), held
+    await f.merge()
+    pull.update(state="MERGED", mergeCommit={"oid": MERGE}, mergedAt="2026-01-20T10:10:00Z")
+    merged = await step()
+    assert (merged["stage"], merged["next_action"], merged["next_owner"]["role"]) == ("merged", "review", "reviewer")
+    # The reviewer closes from the held approval; its verdict is posted once.
+    assert await f.run() == 2 and await f.status() == 0 and len(f.posts) == 1 and len(f.close_posts) == 1
+    accepted = await step()
+    assert (accepted["stage"], accepted["next_action"]) == ("accepted", "deliver_release")
+
+
+async def test_replaced_coordinator_does_not_merge(delivery, tmp_path, monkeypatch):
+    f = delivery
+    supervised(f, merge_head=None)
+    assert await f.run(assess=True, require_guard=True) == 2
+    record, merges = json.loads(f.journal.read_text()), []
+    pull = {**record["pr"], "state": "OPEN", "isDraft": False}
+    provider = SimpleNamespace(
+        pull_request_for_merge=lambda repository, number: dict(pull),
+        merge_exact=lambda *args: (merges.append(args), pull.update(
+            state="MERGED", mergeCommit={"oid": MERGE}, mergedAt="2026-01-20T10:10:00Z")),
+        required_checks_passed=lambda *args: True, merge_parents=lambda repository, commit: [record["base_head"], HEAD],
+        current_base=lambda repository, base: MERGE if merges else record["base_head"],
+        target_contains=lambda repository, commit, target: True)
+    supplied = {key: record[key] for key in ("instance", "project_id", "iteration_id", "task_id", "assignment_id", "run_id",
+                                             "repository", "base", "base_head", "head")}
+    version = record["submission_readback"]["task"]["version"]
+    record["supervisor"]["merge_authorization"] = {**supplied, "pr_number": 7, "task_version": version,
+                                                   "action": "github.pull_request.merge", "independent_review_sha256": "0" * 64}
+    f.journal.write_text(json.dumps(record))
+
+    def replaced():
+        raise iteration_publish.Hold("Another coordinator replaced this one")
+
+    held = await coordinator_pass(f, monkeypatch, provider, confirm_merge=replaced)()
+    assert "replaced this one" in held["blocker"] and merges == [], held
+    done = await coordinator_pass(f, monkeypatch, provider, confirm_merge=lambda: None)()
+    assert len(merges) == 1 and done["stage"] == "merged", done
+
+
 async def test_acceptance_of_another_merge_is_refused(delivery, capsys):
     f = delivery
     supervised(f, merge_head="e" * 40)

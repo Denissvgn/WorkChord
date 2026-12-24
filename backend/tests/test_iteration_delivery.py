@@ -16,7 +16,7 @@ from app.cli.iteration_ci import Hold, load_json
 from app.cli.iteration_delivery import deliver
 from tests.test_iteration_release import ADMIN, REPO, closed_task, digest, git
 from tests.test_iteration_release import deliver as merge_branch
-from tests.test_iteration_release_target import SECRET, Killed, Target, install_hook
+from tests.test_iteration_release_target import SECRET, Killed, Target, install_hook, now
 
 
 INSTALLATIONS = {"1" * 32: "wcpm-i." + "a" * 64, "2" * 32: "wcpm-i." + "b" * 64}
@@ -130,13 +130,22 @@ release-hook = "{hook}"
         assert "wcpm-" not in out and ADMIN not in out and SECRET not in out
         return code, json.loads(out)
 
-    def decision(self, stage, **extra):
-        plan_sha256 = load_json(self.journal)["plan_sha256"] if self.journal.exists() else digest(
-            iteration_release.validate_plan(load_json(self.fleet.plan)))
-        path = self.home / f"{stage}-{extra.get('attempt', 0)}.json"
-        path.write_text(json.dumps({"authorized": True, "stage": stage, "release_id": 10, "plan_sha256": plan_sha256,
+    def decision(self, stage, release=10, **extra):
+        journal = self.deliveries / f"release-{release}.json"
+        plan_sha256 = load_json(journal)["plan_sha256"] if journal.exists() else digest(
+            iteration_release.validate_plan(load_json(self.fleet.plan if release == 10 else self.fleet.plans[release])))
+        path = self.home / f"{release}-{stage}-{extra.get('attempt', 0)}.json"
+        path.write_text(json.dumps({"authorized": True, "stage": stage, "release_id": release, "plan_sha256": plan_sha256,
                                     "decided_by": "release owner", "reason": f"Approve {stage}", **extra}))
         return "--decision", path
+
+    def start(self, release, commit):
+        """Cut and tag another release; its deployment then needs only the returned decision."""
+        code, result = self.run("--plan", self.fleet.plans[release], *self.decision("cut", release),
+                                *self.decision("tag", release, commit=commit))
+        row, = (row for row in result["releases"] if row["release_id"] == release)
+        assert code == 2 and row["next_action"] == "authorize_deployment", row
+        return self.decision("deployment", release, commit=commit, attempt=1)
 
     def task_journal(self, task_id=1, stage="accepted", name=None, **changes):
         """The delivery journal the supervisor leaves behind for one task."""
@@ -175,7 +184,7 @@ class Fleet:
             real = getattr(httpx, name)
             monkeypatch.setattr(httpx, name, lambda real=real, **kwargs: real(**{
                 **kwargs, "transport": httpx.MockTransport(self.authority.handler)}))
-        self.plan = root / "plan.json"
+        self.plan, self.plans = root / "plan.json", {}
         self.world.provider.tags.clear()
         self.plan.write_text(json.dumps({**self.target.plan, "instance": "http://127.0.0.1:9"}))
         self.first, self.second = Machine(self, "host-a", "1" * 32), Machine(self, "host-b", "2" * 32)
@@ -195,13 +204,32 @@ class Fleet:
         self.world.provider.checks[merge] = self.world.provider.checks[self.world.merges[2]]
         link, = closed_task(8, head, merge, "task-a-again")["external_links"]
         self.world.server.tasks[1]["external_links"].append(link)
-        self.world.server.tasks[1]["accepted_at"] = "2026-12-05T10:00:00Z"
+        self.world.server.tasks[1]["accepted_at"] = now()
         self.task_state("closed", accepted=True)
         return merge
 
+    def another_task(self, task_id):
+        """One more task that is merged into the release target and accepted."""
+        head, merge = merge_branch(self.world.repo, f"task-{task_id}")
+        self.world.heads[task_id], self.world.merges[task_id] = head, merge
+        self.world.provider.checks[merge] = self.world.provider.checks[self.world.merges[2]]
+        self.world.server.tasks[task_id] = {**closed_task(task_id, head, merge, f"task-{task_id}"), "accepted_at": now()}
+        return merge
+
+    def another_release(self, tasks, release=11, version="1.3.0", closeout=()):
+        self.world.server.releases[release] = {
+            "id": release, "project_id": 9, "status": "building", "version": version, "shipped_at": None, "environment": None,
+            "task_ids": [*tasks, *closeout]}
+        self.plans[release] = self.root / f"plan-{release}.json"
+        self.plans[release].write_text(json.dumps({
+            **load_json(self.plan), "release_id": release, "version": version, "tag": version, "closeout_tasks": list(closeout),
+            "tasks": [{"task_id": task_id} for task_id in tasks]}))
+
     def authorize_deployment(self, machine):
+        return self.authorize_deployment_at(machine, self.world.merges[2])
+
+    def authorize_deployment_at(self, machine, commit):
         machine.task_journal()
-        commit = self.world.merges[2]
         code, result = machine.run("--plan", self.plan, *machine.decision("cut"), *machine.decision("tag", commit=commit))
         assert code == 2 and result["releases"][0]["next_action"] == "authorize_deployment", result
         return machine.decision("deployment", commit=commit, attempt=1)
@@ -233,9 +261,25 @@ def test_clean_checkout_delivers_an_accepted_task_and_finds_it_again_after_resta
             assert not any(value.encode() in data for value in (*INSTALLATIONS.values(), ADMIN, SECRET, str(host.home)))
 
 
+def answer(fleet, part, response):
+    """Answer one path with something else; no response stands for a server that cannot be reached."""
+    real = fleet.authority.handler
+
+    def handler(request):
+        if not request.url.path.endswith(part):
+            return real(request)
+        if response is None:
+            raise httpx.ConnectError("connection refused")
+        return response
+
+    fleet.monkeypatch.setattr(fleet.authority, "handler", handler)
+
+
 @pytest.mark.parametrize("remove,check", [
     (lambda f, h: h.instance.unlink(), "profiles"),
+    (lambda f, h: setattr(h, "instance", h.instance.rename(h.checkout / "instance.toml")), "profile location"),
     (lambda f, h: f.monkeypatch.delenv("OPERATOR_KEY"), "credential: operator reader"),
+    (lambda f, h: h.instance.write_text(h.instance.read_text().replace("PM_INSTALLATION", "UNSET_PM")), "credential: PM installation"),
     (lambda f, h: f.monkeypatch.delenv("TARGET_PASSWORD"), "release plan: hook environment"),
     (lambda f, h: (h.home / "etc" / "hooks" / "release-hook").unlink(), "release plan: deploy hook"),
     (lambda f, h: (h.home / "etc" / "hooks" / "release-hook").write_text("#!/bin/sh\n"), "release plan: deploy hook"),
@@ -247,6 +291,12 @@ def test_clean_checkout_delivers_an_accepted_task_and_finds_it_again_after_resta
     (lambda f, h: setattr(f.authority, "contract", "workchord-agent/v2"), "WorkChord contract"),
     (lambda f, h: f.monkeypatch.setenv("OPERATOR_KEY", "revoked-operator-key"), "operator reader"),
     (lambda f, h: setattr(f.authority, "generation", 4), "writer"),
+    (lambda f, h: answer(f, "", None), "WorkChord contract"),
+    (lambda f, h: answer(f, "/agent/capabilities", httpx.Response(200, text="<html>Sign in</html>")), "WorkChord contract"),
+    (lambda f, h: answer(f, "/iterations/9", httpx.Response(200, json=[])), "WorkChord contract"),
+    (lambda f, h: answer(f, "/auth/me", None), "operator reader"),
+    (lambda f, h: answer(f, "/auth/me", httpx.Response(200, text="<html>Sign in</html>")), "operator reader"),
+    (lambda f, h: answer(f, "/auth/me", httpx.Response(200, json=[])), "operator reader"),
     (lambda f, h: h.host.write_text(h.host.read_text().replace(str(h.state), str(h.checkout / "state"))), "state root"),
     (lambda f, h: h.instance.write_text(h.instance.read_text() + f'note = "{INSTALLATIONS["1" * 32]}"\n'), "profile secrets"),
     (lambda f, h: f.plan.write_text("{}"), "release plan"),
@@ -262,6 +312,15 @@ def test_missing_prerequisite_stops_before_any_write(fleet, remove, check):
     assert check in {row["check"] for row in blocked} and all(row["owner"] and row["reason"] for row in blocked)
     assert fleet.authority.writes == [] and fleet.target.effects() == []
     assert {path.name for path in host.state.rglob("*")} <= {"deliveries", "task-1.json"}
+
+
+def test_unexpected_answer_to_the_activation_is_a_named_hold(fleet):
+    host = fleet.first
+    host.task_journal()
+    answer(fleet, "/activate", httpx.Response(200, json={}))
+    code, result = host.run()
+    assert code == 2 and (result["action"], result["reason"], result["owner"]) == ("hold", "check_writer_receipt", "operator")
+    assert "generation" in result["corrective_action"]
 
 
 def test_check_reports_readiness_without_a_write(fleet):
@@ -381,6 +440,34 @@ def test_unfinished_worker_step_is_routed_by_its_runtime_adapter(fleet, configur
     assert {path for _, path in fleet.authority.writes} == {f"/agent/me/pm-harnesses/{'1' * 32}/activate"}
 
 
+@pytest.mark.parametrize("adapter", ["import sys; sys.exit(3)", "print('not json')", "print('[]')", "print('null')",
+                                     "import time; time.sleep(60)", None])
+def test_adapter_that_fails_leaves_the_claim_and_asks_for_a_new_attempt(fleet, adapter):
+    host = fleet.first
+    if adapter is None:
+        # Installed when the profile was checked, but it cannot be started.
+        script = fleet.root / "adapter"
+        script.write_text("#!/nonexistent/interpreter\n")
+        script.chmod(0o755)
+        argv = [str(script)]
+    else:
+        argv = [sys.executable, "-c", adapter]
+    host.write_profiles(runtimes=f'[runtime.desk]\nresume = "session"\nargv = {json.dumps(argv)}\n')
+    host.task_journal(stage="pushing")
+    before = (host.deliveries / "task-1.json").read_bytes()
+    fleet.run_state("running", session="live-session")
+    fleet.task_state("active")
+    real = subprocess.run
+    fleet.monkeypatch.setattr(iteration_delivery.subprocess, "run", lambda argv, **kwargs: real(
+        argv, **{**kwargs, "timeout": 2 if kwargs.get("input") else kwargs.get("timeout")}))
+    code, result = host.run()
+    entry, = result["deliveries"]
+    assert code == 2 and (entry["next_action"], entry["next_owner"]["role"]) == ("requeue_for_new_attempt", "pm"), entry
+    assert "While the claim is live, the same worker can still resume" in entry["blocker"]
+    assert (host.deliveries / "task-1.json").read_bytes() == before
+    assert {path for _, path in fleet.authority.writes} == {f"/agent/me/pm-harnesses/{'1' * 32}/activate"}
+
+
 REWORK = {"id": 44, "actor_id": 18, "state": "queued"}
 DONE = {"id": 44, "actor_id": 18, "state": "fulfilled"}
 
@@ -476,7 +563,7 @@ def test_each_journal_kind_gets_its_own_provider_adapter(fleet):
     real = iteration_delivery.coordinate_delivery
     fleet.monkeypatch.setattr(iteration_delivery, "coordinate_delivery", lambda *args, provider, **kwargs: (
         used.append(provider), real(*args, provider=provider, **kwargs))[1])
-    fleet.monkeypatch.setattr(iteration_release, "continue_release", lambda ctx, decisions: (used.append(ctx.provider), ctx.save()))
+    fleet.monkeypatch.setattr(iteration_release, "continue_release", lambda ctx, *args: (used.append(ctx.provider), ctx.save()))
     fleet.monkeypatch.setenv("PM_INSTALLATION", INSTALLATIONS[host.installation])
     deliver(host.args("--plan", fleet.plan))
     assert [type(provider) for provider in used] == [iteration_publish.GitHubCli, iteration_release.ReleaseGitHub]
@@ -487,6 +574,14 @@ def test_journal_of_another_project_and_unreadable_journal_are_named(fleet):
     host.task_journal(project_id=8)
     code, result = host.run()
     assert code == 2 and "belongs to another project" in result["deliveries"][0]["blocker"]
+    # Another PM's journal is the operator's to reconcile, and it does not hide the others.
+    host.task_journal()
+    host.task_journal(2, assignment_id=42, run_id=52, owner={"actor_id": 99, "installation_id": "9" * 32, "generation": 1})
+    code, result = host.run()
+    rows = {row["journal"]: row for row in result["deliveries"]}
+    assert code == 2 and rows["task-1.json"]["next_action"] == "deliver_release"
+    assert (rows["task-2.json"]["next_action"], rows["task-2.json"]["next_owner"]["role"]) == ("reconcile", "operator")
+    assert "PM actor 99" in rows["task-2.json"]["blocker"]
     (host.deliveries / "task-2.json").write_text("{")
     code, result = host.run()
     assert code == 2 and result["reason"] == "missing_prerequisites"
@@ -526,6 +621,10 @@ def test_task_reopened_after_its_acceptance_is_no_longer_reported_as_accepted(fl
     fleet.authority.assignments += newer
     code, result = host.run(*(() if deployed else decision))
     entry, = result["deliveries"]
+    if deployed and task[1] == "canceled":
+        # What was deployed stays deployed, and canceled work needs no delivery.
+        assert code == 0 and (entry["stage"], entry["next_action"]) == ("withdrawn", None)
+        return
     assert code == 2 and (entry["stage"], entry["next_action"], entry["next_owner"]["role"]) == (stage, action, owner), entry
     assert "acceptance" not in entry
     if action == "reconcile":

@@ -183,7 +183,13 @@ class Setup:
                 record = load_json(path)
                 if record.get("kind") == "release-closeout":
                     releases.validate_plan(record["plan"])
+                    release_id = record["plan"]["release_id"]
+                    twin = next((other for other, known in self.release_journals.items()
+                                 if known["plan"]["release_id"] == release_id), None)
                     self.release_journals[path] = record
+                    if twin is not None:
+                        self.check(f"journal: {path.name}", OPERATOR, False, f"{twin.name} is also a journal of release "
+                                   f"{release_id}; move the one that no longer counts out of the deliveries directory")
                     # A finished deployment no longer needs its hooks on this host.
                     if record["stages"].get("deployment", {}).get("state") != "complete":
                         plans.append((path.name, record["plan"]))
@@ -268,7 +274,7 @@ async def _check_server(setup):
             enrolled = any(row["id"] == scope.installation and row["current"] for row in status["installations"])
             free = args.handover or not status["active_installation_id"]
             project, generation = iteration["project_id"], status["generation"]
-        except (Pause, KeyError, TypeError) as exc:
+        except (Pause, *SHAPE_ERRORS) as exc:
             known = isinstance(exc, Pause)
             setup.check("WorkChord contract", exc.owner if known else OPERATOR, False,
                         known and exc.corrective_action or
@@ -441,11 +447,17 @@ def _delivery(setup, path, host, clients):
             entry.update(journal_action=view["next_action"])
             entry.update(_worker_route(setup, record, run))
     except (Hold, *READBACK_ERRORS) as exc:
-        entry.update(next_owner={"role": "coordinator", "actor_id": None}, next_action="reconcile",
-                     blocker=str(exc) if isinstance(exc, Hold) else "Read unavailable; retry the pass")
+        entry.update(_held(setup, exc), next_action="reconcile")
     except SHAPE_ERRORS as exc:
         entry.update(_unexpected(path, exc))
     return entry
+
+
+def _held(setup, exc):
+    """The owner and action for what stopped this step now, whatever an earlier pass recorded."""
+    step = releases.next_step(exc)
+    return {"next_owner": {"role": step["owner"], "actor_id": setup.scope.pm if step["owner"] == "pm" else None},
+            "next_action": step["action"], "blocker": step["blocker"]}
 
 
 def _unexpected(path, exc):
@@ -457,26 +469,158 @@ def _unexpected(path, exc):
 def _release(setup, path, plan, decisions, host, clients):
     _, provider, _, workchord = clients
     with publication._journal_lock(path):
-        journal = load_json(path) if path.exists() else None
-        if journal is None:
-            journal = releases.new_journal(plan)
-        elif plan is not None and releases.digest(plan) != journal["plan_sha256"]:
-            raise Hold("This release already has a journal for a different plan")
+        journal = load_json(path) if path.exists() else releases.new_journal(plan)
         releases.interrupted(journal)
         entry = {"journal": path.name, "release_id": journal["plan"]["release_id"]}
         try:
+            if (journal["plan"]["project_id"], journal["plan"]["repository"]) != (setup.scope.project, setup.repository):
+                raise Hold("This journal belongs to another project or repository")
             releases.continue_release(releases.Context(
-                path, journal, workchord, provider, releases.LocalGit(setup.root), host), decisions)
+                path, journal, workchord, provider, releases.LocalGit(setup.root), host), decisions, plan)
         except (Hold, *READBACK_ERRORS) as exc:
-            blocker = str(exc) if isinstance(exc, Hold) else "Read unavailable; retry the pass"
-            following = journal.get("next") or {}
-            role = following.get("owner", "coordinator")
-            entry.update(next_owner={"role": role, "actor_id": setup.scope.pm if role == "pm" else None},
-                         next_action=following.get("action", "reconcile"), blocker=blocker)
+            entry.update(_held(setup, exc))
         except SHAPE_ERRORS as exc:
             entry.update(_unexpected(path, exc))
         view = releases.status_view(journal)
         return {**entry, **{key: view[key] for key in ("version", "release_commit", "stages", "shipped", "deployment")}}
+
+
+class History:
+    """What the journals of this host prove about deployed work; derived on every pass and never stored."""
+
+    def __init__(self, setup, provider):
+        self.setup, self.provider, self.plans, self.merges = setup, provider, [], {}
+        for journal in releases.recorded(setup.directory):
+            try:
+                if "supervisor" in journal:
+                    self._task_journal(journal)
+                elif journal.get("kind") == "release-closeout":
+                    self._release_journal(journal)
+            except SHAPE_ERRORS:
+                # The pass names a damaged journal on its own. It proves nothing.
+                continue
+
+    def _task_journal(self, journal):
+        receipt = journal["supervisor"]["operations"].get("merge", {}).get("receipt")
+        if receipt and (journal["project_id"], journal["repository"]) == (self.setup.scope.project, self.setup.repository):
+            self._merge(journal["task_id"], journal["base"], journal["pr"]["url"], receipt["merge_head"])
+
+    def _release_journal(self, journal):
+        plan = journal["plan"]
+        if (plan["project_id"], plan["repository"]) != (self.setup.scope.project, self.setup.repository):
+            return
+        done = releases.completed(journal)
+        release = {"version": plan["version"], "target": plan["target"], "done": done, "merges": set(), "tasks": {
+            *(entry["task_id"] for entry in plan["tasks"]), *plan.get("closeout_tasks", [])}}
+        for task in journal["stages"]["cut"]["receipt"]["tasks"] if "cut" in journal["stages"] else ():
+            for pull in task["pulls"]:
+                release["merges"].add(pull["merge_commit"])
+                self._merge(task["task_id"], plan["target"], pull["url"], pull["merge_commit"])
+        if done:
+            release.update(commit=releases._release_commit(journal),
+                           shipped_at=releases._time(journal["operations"]["ship"]["receipt"]["shipped_at"]))
+        self.plans.append(release)
+
+    def _merge(self, task_id, target, url, commit):
+        self.merges.setdefault(task_id, {})[url, commit] = target
+
+    def _accepted_merges(self, task, targets):
+        """The merges into a release target that WorkChord links or a journal recorded, and the pull requests left out."""
+        merges = {commit: url for (url, commit), target in self.merges.get(task["id"], {}).items()
+                  if not targets or target in targets}
+        known, unnamed, others = set(merges.values()), [], []
+        for link in task.get("external_links", []):
+            facts = link.get("metadata_json") or {}
+            if (link.get("provider") != "github" or facts.get("github_type") != "pull_request"
+                    or facts.get("merged") is not True):
+                continue
+            if (str(facts.get("repo_full_name", "")).casefold() != self.setup.repository.casefold()
+                    or targets and facts.get("base_ref") not in targets):
+                others.append(link["url"])
+            elif releases._sha(facts.get("merge_commit_sha")):
+                merges[facts["merge_commit_sha"]] = link["url"]
+            elif link["url"] not in known:
+                unnamed.append(link["url"])
+        return merges, unnamed, others
+
+    def _holds(self, release, commit):
+        # The cut already proved that the release commit contains these.
+        return commit in release["merges"] or self.provider.target_contains(self.setup.repository, commit, release["commit"])
+
+    def settle(self, task, *, accepted=True):
+        """Why this accepted task is not deployed yet, or None when it is; and its pull requests that do not count."""
+        listing = [release for release in self.plans if task["id"] in release["tasks"]]
+        merges, unnamed, others = self._accepted_merges(task, {release["target"] for release in listing})
+        reasons = []
+        if not merges and not unnamed:
+            reasons.append("No merged pull request into the release target is known for this task, so nothing proves its deployment")
+        reasons += [f"WorkChord names no merge commit for {url}" for url in unnamed]
+        if not listing:
+            reasons.append("No release plan on this host lists this task. Add it to the plan of a release that delivers it")
+        if reasons:
+            return ". ".join(reasons), others
+        candidates = [release for release in self.plans if release["done"]]
+        waiting = ", ".join(sorted(release["version"] for release in listing if not release["done"]))
+        waiting = f"Release {waiting} lists the task and is not finished" if waiting else (
+            "Deliver it with a later release that lists the task")
+        if accepted:
+            accepted_at = releases._time(task["accepted_at"])
+            earlier = [release for release in candidates if release["shipped_at"] < accepted_at]
+            again = [release for release in earlier if release in listing]
+            candidates = [release for release in candidates if release["shipped_at"] >= accepted_at
+                          and (release in listing or not again)]
+            if again and not candidates:
+                versions = ", ".join(release["version"] for release in again)
+                missing = [commit for commit in merges if not any(commit in release["merges"] for release in again)]
+                with_merge = f" with merge {', '.join(sorted(missing))}" if missing else ""
+                return f"The task was accepted again{with_merge} after release {versions} was shipped. {waiting}", others
+        if not candidates:
+            return f"Accepted; no finished release holds it yet. {waiting}", others
+        lacking, unread = set(), False
+        for release in sorted(candidates, key=lambda row: row["shipped_at"], reverse=True):
+            try:
+                absent = [commit for commit in merges if not self._holds(release, commit)]
+            except (Hold, *READBACK_ERRORS):
+                unread, absent = True, list(merges)
+            if not absent:
+                return None, others
+            lacking.update(absent)
+        found = "GitHub could not confirm that a finished release holds" if unread else "No finished release holds"
+        return f"{found} merge {', '.join(sorted(lacking))}. {waiting}", others
+
+
+def _settle(setup, entry, history, workchord):
+    """Show an accepted task as deployed only while the journals and the task itself, read again now, prove it."""
+    withdrawn = entry.get("stage") == "reopened"
+    if not (withdrawn or entry.get("acceptance") and entry["next_action"] in {"deliver_release", "confirm_submit"}):
+        return
+    try:
+        task = workchord.get(f"tasks/{entry['task_id']}")
+        state = task.get("displayed_state") or task["status"]
+        accepted = state == "closed" and task.get("is_accepted") is True
+        if withdrawn:
+            # A task that was canceled after its deployment leaves nothing to deliver.
+            if state in releases.WITHDRAWN and history.settle(task, accepted=False)[0] is None:
+                entry.update(stage="withdrawn", next_owner=None, next_action=None, blocker=None)
+            return
+        if not accepted:
+            entry.update(stage="reopened", next_owner={"role": "pm", "actor_id": setup.scope.pm}, next_action="reconcile",
+                         blocker=f"The task was reopened during this pass; it is now {state}. The PM must reconcile it")
+            return
+        reason, others = history.settle(task)
+    except (Hold, *READBACK_ERRORS) as exc:
+        entry.update(_held(setup, exc), next_action="reconcile")
+        return
+    except SHAPE_ERRORS as exc:
+        entry.update(_unexpected(setup.directory / entry["journal"], exc))
+        return
+    if others:
+        entry["pull_requests_not_counted"] = others
+    if reason is None:
+        entry.update(stage="deployed" if entry["stage"] == "accepted" else entry["stage"], next_owner=None,
+                     next_action=None, blocker=None)
+    elif entry["next_action"] == "deliver_release":
+        entry["blocker"] = reason
 
 
 def _pass(setup, host, clients):
@@ -489,17 +633,14 @@ def _pass(setup, host, clients):
         plan = setup.plan if setup.plan is not None and setup.plan["release_id"] == release_id else None
         try:
             results.append(_release(setup, path, plan, setup.decisions.get(release_id), host, clients))
-        except Hold as exc:
-            results.append({"journal": path.name, "release_id": release_id, "blocker": str(exc), "next_action": "reconcile",
-                            "next_owner": {"role": "coordinator", "actor_id": None}})
+        except (Hold, *READBACK_ERRORS) as exc:
+            results.append({"journal": path.name, "release_id": release_id, **_held(setup, exc)})
         except SHAPE_ERRORS as exc:
             results.append({"journal": path.name, "release_id": release_id, **_unexpected(path, exc)})
-    done = {entry["task_id"] for result in results if "next_action" not in result
-            for entry in load_json(setup.directory / result["journal"])["plan"]["tasks"]}
+    _, provider, _, workchord = clients
+    history = History(setup, provider)
     for entry in deliveries:
-        if entry.get("acceptance") and entry["task_id"] in done and entry["next_action"] in {"deliver_release", "confirm_submit"}:
-            entry.update(stage="deployed" if entry["stage"] == "accepted" else entry["stage"], next_owner=None,
-                         next_action=None, blocker=None)
+        _settle(setup, entry, history, workchord)
     return deliveries, results
 
 
@@ -530,6 +671,11 @@ def deliver(args, *, provider=None):
     except Pause as exc:
         _emit(setup, {"action": "hold", "reason": str(exc), "owner": exc.owner, "corrective_action": exc.corrective_action})
         return 2
+    except SHAPE_ERRORS as exc:
+        _emit(setup, {"action": "hold", "reason": "check_writer_receipt", "owner": OPERATOR, "corrective_action":
+                      f"WorkChord's answer to the writer activation has an unexpected form ({type(exc).__name__}). Read the "
+                      "current generation before another pass"})
+        return 2
     host = setup.release_host(writer.generation, _confirmation(setup, writer))
     setup.directory.mkdir(parents=True, exist_ok=True)
     with ExitStack() as resources:
@@ -551,7 +697,7 @@ def _check_operator(setup):
     client = releases.ReleaseWorkChord(setup.origin, setup.secret("operator reader"))
     try:
         me = client.get("auth/me")
-        ok = bool(me.get("principal")) and me.get("workspace_role") == "operator"
+        ok = isinstance(me, dict) and bool(me.get("principal")) and me.get("workspace_role") == "operator"
     except Hold:
         ok = False
     finally:

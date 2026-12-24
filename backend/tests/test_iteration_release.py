@@ -100,6 +100,10 @@ class Provider:
         return git(self.bare, "rev-parse", f"refs/heads/{base}")
 
     def target_contains(self, repository, revision, target):
+        for name in (revision, target):
+            # GitHub refuses to compare a commit it does not have.
+            if subprocess.run(["git", "cat-file", "-e", f"{name}^{{commit}}"], cwd=self.bare, capture_output=True).returncode:
+                raise Hold("gh api failed; check host access and reconcile the journal before retrying")
         return subprocess.run(["git", "merge-base", "--is-ancestor", revision, target], cwd=self.bare).returncode == 0
 
     def commit_checks(self, repository, commit):
@@ -125,6 +129,9 @@ class Provider:
         self.created["release"] += 1
         self.releases[tag] = {"id": 5, "url": f"https://github.com/{REPO}/releases/tag/{tag}", "tag": tag, "name": name,
                               "draft": False, "prerelease": False, "body_sha256": notes_sha256(notes)}
+        if "release" in self.lose_response:
+            self.lose_response.discard("release")
+            raise Hold("response lost")
 
     def changed_files(self, repository, base, head):
         return set(git(self.bare, "diff", "--name-only", f"{base}...{head}").splitlines())
