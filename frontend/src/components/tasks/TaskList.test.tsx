@@ -1,3 +1,4 @@
+import { deliveryEvidence } from '../../test/fixtures/deliveryEvidence';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { defaultFilters } from '../../utils/taskFilterDefaults';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
@@ -531,7 +532,7 @@ describe('TaskList rows', () => {
         const lineOf = (title: string) => rowOf(title).querySelector('[data-agent-dispatch]')?.textContent;
         await waitFor(() => expect(lineOf('Task 1')).toBe('Agent status: Queued'));
         expect(lineOf('Task 2')).toBe('Agent status: Working');
-        expect(lineOf('Task 3')).toBe('Agent status: Waiting for review');
+        expect(lineOf('Task 3')).toBe('Agent status: Implemented');
         expect(lineOf('Task 4')).toBeUndefined();
         expect(lineOf('Task 5')).toBe('Agent status: Retained work awaiting delivery');
         expect(lineOf('Task 6')).toBe('Agent status: Saved · estimate current');
@@ -571,7 +572,7 @@ describe('TaskList rows', () => {
             { ...task(2), agent_readiness: { ...task(2).agent_readiness, definition_ready: false, start_ready: false } },
             { ...waiting, agent_readiness: { ...waiting.agent_readiness, definition_ready: true, start_ready: false } },
             { ...task(4), agent_readiness: { ...task(4).agent_readiness, definition_ready: true, start_ready: true } },
-            { ...task(5), status: 'resolved' },
+            { ...task(5), status: 'resolved', delivery_evidence: deliveryEvidence('assigned') },
         ]);
         renderWithProviders(<TaskList iterationId={1} sortKey="priority" groupByStatus={false} />);
         await screen.findByRole('button', { name: 'Task 1' });

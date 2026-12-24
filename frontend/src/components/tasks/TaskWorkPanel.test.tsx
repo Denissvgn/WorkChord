@@ -1,3 +1,4 @@
+import { deliveryEvidence } from '../../test/fixtures/deliveryEvidence';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import { renderWithProviders } from '../../test/renderWithProviders';
@@ -298,7 +299,8 @@ describe('review by a person', () => {
         const receipt = { id: 9, task_id: 42, approver_kind: 'operator' as const, override_reason: 'Holding for the release merge',
             state: 'pending' as const, stale_reasons: [], close_ready: false, reviewed_task_version: 3, brief_revision: 1,
             artifact_revision: 0, pr_url: 'https://github.com/example/project/pull/39', hold_reason: 'open', created_at: '2026-12-08T10:00:00Z' };
-        const { unmount } = renderPanel2({ ...resolved, accepted_awaiting_merge: true, merge_approval: receipt });
+        const { unmount } = renderPanel2({ ...resolved, accepted_awaiting_merge: true, merge_approval: receipt,
+            delivery_evidence: deliveryEvidence('approved') });
         expect(screen.getByText(i18n.t('domain.heldAcceptance'))).toBeInTheDocument();
         expect(screen.getByText(i18n.t('domain.heldBy_operator', { reason: 'Holding for the release merge' }))).toBeInTheDocument();
         expect(screen.getByText(i18n.t('domain.heldClosesOnMerge', { pr: 'https://github.com/example/project/pull/39' }))).toBeInTheDocument();
@@ -328,6 +330,26 @@ describe('review by a person', () => {
         const [note, ...others] = screen.getAllByTestId('refusal-next-step');
         expect(others).toEqual([]);
         expect(note).toHaveTextContent(i18n.t('domain.nextStepKinds.resubmit_identified_delivery'));
+    });
+
+    it.each(['agent', 'person'] as const)('shows no accepted heading and one resubmit step for a delivery with no commit that a %s approved', async approver_kind => {
+        await ensureLanguageResources('en');
+        await i18n.changeLanguage('en');
+        const step = { kind: 'resubmit_identified_delivery', authority: 'any_signed_in_member', message: 'Server sentence.',
+            commands: { mcp: 'agent_submit_my_work' }, ui_action: null };
+        service.actions.mockResolvedValue({ actions: [{ action: 'review', allowed: true, blockers: [] },
+            { action: 'accept_review', allowed: false, blockers: [{ code: 'delivery_unidentified', message: 'No commit.', next_step: step }] }] });
+        const pull_request = 'https://github.com/example/project/pull/39';
+        // The agent's assignment is still open, so the server still calls the review assigned.
+        renderPanel2({ ...resolved,
+            delivery_evidence: deliveryEvidence(approver_kind === 'agent' ? 'assigned' : 'unassigned', { submission: { actor_id: 1, run_id: 41, pull_request } }),
+            merge_approval: { id: 9, task_id: 42, approver_kind, state: 'stale', stale_reasons: ['delivery_unidentified'], next_step: step,
+                close_ready: false, reviewed_task_version: 3, brief_revision: 1, artifact_revision: 0, commit_sha: null,
+                pr_url: pull_request, hold_reason: 'open', created_at: '2026-12-08T10:00:00Z' } as never });
+        expect(screen.getByText(i18n.t('domain.heldUnidentified'))).toBeInTheDocument();
+        expect(screen.queryByText(i18n.t('domain.heldAcceptance'))).not.toBeInTheDocument();
+        expect(screen.queryByText(i18n.t('taskList.acceptedAwaitingMerge'))).not.toBeInTheDocument();
+        await waitFor(() => expect(screen.getAllByTestId('refusal-next-step')).toHaveLength(1));
     });
 
     it('names the reviewer and the rework owner', async () => {
@@ -389,6 +411,14 @@ describe('acceptance requirements and who decides', () => {
         service.getDetail.mockResolvedValue({ task: task, reviewer_name: null });
         panel({ ...task, status: 'resolved', assignee: { id: 1, name: 'Sam Ortiz' } } as Task);
         expect(await screen.findByText(/Anyone, including the assignee, can accept\./)).toBeInTheDocument();
+        expect(screen.queryByText(/A separate reviewer decides acceptance/)).not.toBeInTheDocument();
+    });
+
+    it('words the note from the task read when it says the assignment was canceled', async () => {
+        service.getDetail.mockResolvedValue({ task: task, reviewer_name: 'Priya Nair' });
+        panel({ ...task, status: 'resolved', assignee: { id: 1, name: 'Sam Ortiz' }, delivery_evidence: deliveryEvidence('unassigned') } as Task);
+        expect(await screen.findByText(/Anyone, including the assignee, can accept\./)).toBeInTheDocument();
+        await waitFor(() => expect(service.getDetail).toHaveBeenCalled());
         expect(screen.queryByText(/A separate reviewer decides acceptance/)).not.toBeInTheDocument();
     });
 

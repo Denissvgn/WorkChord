@@ -118,7 +118,7 @@ export const KanbanCard = ({ task, onOpen, context }: KanbanCardProps) => {
                         aria-label={t('workStatus.openTask', { title: task.title })}
                         onClick={event => onOpen?.(task, event.currentTarget)} variant="plain">{task.title}</Button>
                 </h4>
-                {chip && <TaskStateChipBadge chip={chip} className="mb-3" />}
+                {chip && <TaskStateChipBadge chip={chip} className="mb-3" wraps />}
 
                 {/* Footer: the capacity assignee with its dispatch line and reviewer, and the effort */}
                 <div className="flex items-start justify-between gap-2 text-xs text-content-secondary">

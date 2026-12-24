@@ -5,6 +5,8 @@ import { useLocation } from 'react-router-dom';
 import { AlertTriangle, Bot, CheckCircle2, XCircle } from 'lucide-react';
 import clsx from 'clsx';
 import type { TaskAgentReadiness } from '../../types/task';
+import { DELIVERY_STATE_LABEL_KEY } from '../../features/deliveryState';
+import type { DeliveryState } from '../../features/deliveryState';
 
 import { Button } from '../../components/common/Button';
 const t = i18n.t.bind(i18n);
@@ -12,9 +14,11 @@ const t = i18n.t.bind(i18n);
 interface TaskAgentReadinessBadgeProps {
     readiness: TaskAgentReadiness;
     mode?: 'compact' | 'panel';
+    /** Where the task's work stands, from `deliveryStateOf`; a stage past planning is named by it. */
+    delivery?: DeliveryState | null;
 }
 
-export const TaskAgentReadinessBadge = ({ readiness, mode = 'compact' }: TaskAgentReadinessBadgeProps) => {
+export const TaskAgentReadinessBadge = ({ readiness, mode = 'compact', delivery }: TaskAgentReadinessBadgeProps) => {
     const [isOpen, setIsOpen] = useState(false);
     const triggerRef = useRef<HTMLButtonElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
@@ -92,7 +96,7 @@ export const TaskAgentReadinessBadge = ({ readiness, mode = 'compact' }: TaskAge
         : 'border-feedback-warning-border bg-feedback-warning-muted text-feedback-warning-foreground hover:bg-feedback-warning-muted-hover';
     const Icon = stage ? Bot : readiness.is_ready ? CheckCircle2 : AlertTriangle;
     const label = stage
-        ? t(`surfaces.taskReadiness.stage.${stage}`)
+        ? delivery ? t(DELIVERY_STATE_LABEL_KEY[delivery]) : t(`surfaces.taskReadiness.stage.${stage}`)
         : t(readiness.is_ready ? 'surfaces.taskReadiness.ready' : 'surfaces.taskReadiness.notReady');
 
     const details = (
@@ -100,7 +104,8 @@ export const TaskAgentReadinessBadge = ({ readiness, mode = 'compact' }: TaskAge
             <p className="text-left text-content-secondary">
                 {t('surfaces.taskReadiness.explanation')}
             </p>
-            {stage && readiness.stage_reason && (
+            {/* The server words the wait for a merge from its held flag, which can outlive the pass. */}
+            {stage && stage !== 'in_review' && (stage !== 'waiting_on_merge' || delivery === undefined || delivery === 'acceptedAwaitingMerge') && readiness.stage_reason && (
                 <p className="text-left text-content-primary">{readiness.stage_reason}</p>
             )}
             {readiness.blockers.length > 0 && (

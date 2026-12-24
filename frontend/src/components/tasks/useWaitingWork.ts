@@ -48,6 +48,7 @@ export const useWaitingWork = (task: Task, assignee: { agent: boolean; profileId
         queryKey: ['agent-assignments', 'person', task.id],
         queryFn: ({ signal }) => agentService.listTaskAssignmentsAsPerson(task.id, signal),
         enabled: relevant,
+        refetchOnMount: 'always',
         retry: protectedQueryRetry,
     });
     const teams = useDirectoryTeams(readContact, !readOnly, READ_AGAIN_MS);
@@ -78,7 +79,9 @@ export const useWaitingWork = (task: Task, assignee: { agent: boolean; profileId
     const reviewerHasAgent = rosterRows?.some(actor => actor.role === 'verifier' && actor.profile_id === reviewerProfileId);
     // A session refused the assignments, such as an agent's read-only one, still gets the contact it may read.
     const withoutAssignments = relevant && mayReadContact && assignments.isError && refusedRead(assignments.error);
-    let step = assignments.isSuccess ? waitingStep(task, assignee.agent, execution, verification) : null;
+    // An assignment changes without a new task version, so a read kept from an earlier view may name
+    // a reviewer the task no longer has. Only a read made for this view names a wait.
+    let step = assignments.isSuccess && assignments.isFetchedAfterMount ? waitingStep(task, assignee.agent, execution, verification) : null;
     if (withoutAssignments) step = task.status === 'resolved' ? 'reviewUnread' : 'unread';
     const toReviewer = step === 'reviewRouting' || step === 'reviewUnread';
     // A planned reviewer with no agent may be a person, whom no runtime holds up.

@@ -34,7 +34,7 @@ import { TaskApprovalsPanel } from './TaskApprovalsPanel';
 import { TaskSupersedeForm } from './TaskSupersedeForm';
 import { useProjectManageAccess } from '../../features/identity/useProjectEditAccess';
 import { stateOf } from '../../utils/taskState';
-import { useTaskReviewer } from './useTaskReviewer';
+import { reviewerOf, useTaskReviewer } from './useTaskReviewer';
 import type { MutationFeedbackMeta } from '../../features/mutationFeedback';
 
 import { useIdentity } from '../../features/identity/identityContext';
@@ -157,9 +157,9 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
     });
     const reviewCriteria = task.brief?.acceptance_criteria ?? [];
     const reviewer = useTaskReviewer(task);
-    const reviewerName = reviewer.data?.reviewer_name;
-    // Who decides acceptance is only known once the work is submitted and the reviewer is loaded.
-    const acceptanceNote = task.status !== 'resolved' || !reviewer.data ? null
+    const { name: reviewerName, known: reviewerKnown } = reviewerOf(task, reviewer.data);
+    // Who decides acceptance is only known once the work is submitted and the reviewer is known.
+    const acceptanceNote = task.status !== 'resolved' || !(reviewer.data || reviewerKnown) ? null
         : reviewerName && reviewerName !== task.assignee?.name ? t('domain.acceptSeparateReviewer') : t('domain.acceptAnyone');
     const submitBlocked = task.status === 'active' && reviewCriteria.length === 0;
     const [reviewResults, setReviewResults] = useState<Record<string, { result: '' | 'pass' | 'fail'; note: string }>>({});

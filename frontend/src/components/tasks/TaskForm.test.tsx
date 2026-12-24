@@ -4,6 +4,8 @@ import { renderWithProviders } from '../../test/renderWithProviders';
 import { TaskForm } from './TaskForm';
 import { emptyTaskBrief } from './taskEditorContract';
 import type { WorkTemplate } from '../../types/template';
+import type { Task } from '../../types/task';
+import { deliveryEvidence } from '../../test/fixtures/deliveryEvidence';
 
 const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 vi.mock('../../services/api', () => ({ default: api }));
@@ -230,5 +232,20 @@ describe('the create form', () => {
         }
         expect(screen.getByText('Waits for')).toBeInTheDocument();
         expect(screen.getByText('Labels')).toBeInTheDocument();
+    });
+});
+
+describe('the readiness badge of the edit form', () => {
+    it('repeats no acceptance for work whose pass no longer counts', async () => {
+        api.get.mockReset();
+        api.get.mockImplementation(async () => ({ data: [] }));
+        const current = { id: 42, title: 'Held work', version: 3, status: 'resolved', iteration_id: null, project_id: 1, parent_id: null, priority: 3,
+            effort_days: 2, effort_hours: 16, tags: ['agent'], dependencies: [], children: [], external_links: [], brief: null, is_composite: false,
+            accepted_awaiting_merge: true, delivery_evidence: deliveryEvidence('unassigned'),
+            agent_readiness: { stage: 'waiting_on_merge', stage_reason: 'Work is accepted and waits only for its delivery merge.', is_ready: false, blockers: [], warnings: [], criteria: [] },
+        } as unknown as Task;
+        renderWithProviders(<TaskForm iterationId={null} initialData={current} onSuccess={vi.fn()} onCancel={vi.fn()} />);
+        expect((await screen.findAllByText('Awaiting review')).length).toBeGreaterThan(0);
+        expect(screen.queryByText(/Work is accepted/)).not.toBeInTheDocument();
     });
 });
