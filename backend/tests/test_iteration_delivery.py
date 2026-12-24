@@ -384,6 +384,7 @@ DONE = {"id": 44, "actor_id": 18, "state": "fulfilled"}
     # Implemented, and waiting for its review or merge.
     ("pushing", "abandoned", ("resolved", None, False), [DONE], "review", "reviewer", "superseded"),
     ("submitted", None, ("resolved", None, False), [DONE], "review", "reviewer", "superseded"),
+    ("submitting", "succeeded", ("resolved", None, False), [{**REWORK, "state": "cancelled"}], "confirm_submit", "worker", "submitting"),
     # Returned for rework.
     ("pushing", "abandoned", ("active", None, False), [REWORK], "continue_newer_attempt", "worker", "superseded"),
     ("submitting", "succeeded", ("active", None, False), [REWORK], "continue_newer_attempt", "worker", "superseded"),
