@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2591,
+      "entities": 2598,
       "flows": 803,
       "guides": 0,
       "index": 1,
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1666,
+      "modules": 1668,
       "workflows": 422
     },
     "dependency_architecture": 2,
-    "total": 5501
+    "total": 5510
   },
   "dependency_pages": {
     "count": 2,
@@ -659,13 +659,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 583,
+              "line": 621,
               "step": "add_vacation",
               "target": "service.add_vacation"
             },
             {
               "kind": "external_call",
-              "line": 585,
+              "line": 623,
               "step": "add_vacation",
               "target": "HTTPException"
             }
@@ -1376,7 +1376,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 469,
+              "line": 494,
               "step": "apply_capacity_adjustment",
               "target": "CapacityAdjustmentService(db).apply"
             }
@@ -1412,7 +1412,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 489,
+              "line": 520,
               "step": "apply_capacity_transfer",
               "target": "CapacityTransferService(db).apply"
             }
@@ -2809,13 +2809,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 230,
+              "line": 240,
               "step": "bind_team_member_profile_seed_key",
               "target": "service.bind_profile_seed_key"
             },
             {
               "kind": "external_call",
-              "line": 232,
+              "line": 242,
               "step": "bind_team_member_profile_seed_key",
               "target": "HTTPException"
             }
@@ -3430,19 +3430,19 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 57,
+              "line": 60,
               "step": "change_team",
               "target": "OperatingTeamService(db).save"
             },
             {
               "kind": "external_call",
-              "line": 59,
+              "line": 62,
               "step": "change_team",
               "target": "HTTPException"
             },
             {
               "kind": "external_call",
-              "line": 61,
+              "line": 64,
               "step": "change_team",
               "target": "HTTPException"
             }
@@ -8154,13 +8154,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 49,
+              "line": 52,
               "step": "create_team",
               "target": "OperatingTeamService(db).save"
             },
             {
               "kind": "external_call",
-              "line": 51,
+              "line": 54,
               "step": "create_team",
               "target": "HTTPException"
             }
@@ -8286,19 +8286,19 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 367,
+              "line": 384,
               "step": "create_team_member",
               "target": "service.create"
             },
             {
               "kind": "external_call",
-              "line": 369,
+              "line": 386,
               "step": "create_team_member",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 373,
+              "line": 390,
               "step": "create_team_member",
               "target": "service.get_by_id"
             }
@@ -8333,7 +8333,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 189,
+              "line": 196,
               "step": "create_team_member_profile",
               "target": "service.create_profile"
             }
@@ -8368,13 +8368,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 307,
+              "line": 321,
               "step": "create_team_member_profile_skill",
               "target": "service.add_profile_skill"
             },
             {
               "kind": "external_call",
-              "line": 309,
+              "line": 323,
               "step": "create_team_member_profile_skill",
               "target": "HTTPException"
             }
@@ -10122,13 +10122,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 421,
+              "line": 444,
               "step": "delete_team_member",
               "target": "service.delete"
             },
             {
               "kind": "external_call",
-              "line": 423,
+              "line": 446,
               "step": "delete_team_member",
               "target": "HTTPException"
             }
@@ -10164,13 +10164,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 287,
+              "line": 300,
               "step": "delete_team_member_profile",
               "target": "service.delete_profile"
             },
             {
               "kind": "external_call",
-              "line": 289,
+              "line": 302,
               "step": "delete_team_member_profile",
               "target": "HTTPException"
             }
@@ -10206,13 +10206,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 346,
+              "line": 362,
               "step": "delete_team_member_profile_skill",
               "target": "service.delete_profile_skill"
             },
             {
               "kind": "external_call",
-              "line": 348,
+              "line": 364,
               "step": "delete_team_member_profile_skill",
               "target": "HTTPException"
             }
@@ -10248,13 +10248,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 598,
+              "line": 639,
               "step": "delete_vacation",
               "target": "service.delete_vacation"
             },
             {
               "kind": "external_call",
-              "line": 600,
+              "line": 641,
               "step": "delete_vacation",
               "target": "HTTPException"
             }
@@ -14899,13 +14899,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 530,
+              "line": 567,
               "step": "get_member_capacity",
               "target": "service.calculate_capacity"
             },
             {
               "kind": "external_call",
-              "line": 532,
+              "line": 569,
               "step": "get_member_capacity",
               "target": "HTTPException"
             }
@@ -14940,13 +14940,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 545,
+              "line": 582,
               "step": "get_member_workload",
               "target": "service.get_workload"
             },
             {
               "kind": "external_call",
-              "line": 547,
+              "line": 584,
               "step": "get_member_workload",
               "target": "HTTPException"
             }
@@ -17791,19 +17791,19 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 382,
+              "line": 399,
               "step": "get_team_member",
               "target": "service.get_by_id"
             },
             {
               "kind": "external_call",
-              "line": 384,
+              "line": 401,
               "step": "get_team_member",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 388,
+              "line": 405,
               "step": "get_team_member",
               "target": "service.attach_active_adjustments"
             }
@@ -17838,13 +17838,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 198,
+              "line": 205,
               "step": "get_team_member_profile",
               "target": "service.get_profile"
             },
             {
               "kind": "external_call",
-              "line": 200,
+              "line": 207,
               "step": "get_team_member_profile",
               "target": "HTTPException"
             }
@@ -17879,13 +17879,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 49,
+              "line": 53,
               "step": "get_team_members",
               "target": "service.get_by_iteration"
             },
             {
               "kind": "unresolved_call",
-              "line": 50,
+              "line": 54,
               "step": "get_team_members",
               "target": "service.attach_active_adjustments"
             }
@@ -18208,7 +18208,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 160,
+              "line": 167,
               "step": "get_unique_employees",
               "target": "service.get_all_unique_members"
             }
@@ -18243,13 +18243,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 563,
+              "line": 600,
               "step": "get_vacations",
               "target": "service.get_by_id"
             },
             {
               "kind": "external_call",
-              "line": 565,
+              "line": 602,
               "step": "get_vacations",
               "target": "HTTPException"
             }
@@ -19176,7 +19176,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 644,
+              "line": 687,
               "step": "import_team_members",
               "step_index": 1,
               "target": "full_members.append"
@@ -19185,19 +19185,19 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 638,
+              "line": 681,
               "step": "import_team_members",
               "target": "service.import_members"
             },
             {
               "kind": "unresolved_call",
-              "line": 643,
+              "line": 686,
               "step": "import_team_members",
               "target": "service.get_by_id"
             },
             {
               "kind": "external_call",
-              "line": 651,
+              "line": 694,
               "step": "import_team_members",
               "target": "HTTPException"
             }
@@ -19233,13 +19233,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 618,
+              "line": 660,
               "step": "import_team_vacations",
               "target": "service.import_vacations"
             },
             {
               "kind": "external_call",
-              "line": 620,
+              "line": 662,
               "step": "import_team_vacations",
               "target": "HTTPException"
             }
@@ -23244,7 +23244,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 168,
+              "line": 175,
               "step": "list_team_member_options",
               "target": "service.list_member_options"
             }
@@ -23279,7 +23279,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 176,
+              "line": 183,
               "step": "list_team_member_profiles",
               "target": "service.list_profiles"
             }
@@ -23782,19 +23782,19 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 39,
+              "line": 42,
               "step": "map_existing",
               "target": "TeamTransition(db).map_existing"
             },
             {
               "kind": "external_call",
-              "line": 41,
+              "line": 44,
               "step": "map_existing",
               "target": "HTTPException"
             },
             {
               "kind": "external_call",
-              "line": 43,
+              "line": 46,
               "step": "map_existing",
               "target": "HTTPException"
             }
@@ -24473,7 +24473,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 270,
+              "line": 280,
               "step": "merge_team_member_profile",
               "target": "ProfileMergeService(db).merge"
             },
@@ -24485,7 +24485,7 @@
             },
             {
               "kind": "external_call",
-              "line": 274,
+              "line": 284,
               "step": "merge_team_member_profile",
               "target": "HTTPException"
             },
@@ -26122,7 +26122,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 455,
+              "line": 479,
               "step": "preview_capacity_adjustment",
               "target": "CapacityAdjustmentService(db).preview"
             }
@@ -26158,7 +26158,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 479,
+              "line": 507,
               "step": "preview_capacity_transfer",
               "target": "CapacityTransferService(db).preview"
             }
@@ -26194,7 +26194,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 510,
+              "line": 544,
               "step": "preview_capacity_transfer_withdrawal",
               "target": "CapacityTransferService(db).preview_withdrawal"
             }
@@ -38540,7 +38540,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 400,
+              "line": 420,
               "step": "update_team_member",
               "step_index": 1,
               "target": "service.update"
@@ -38549,13 +38549,13 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 402,
+              "line": 422,
               "step": "update_team_member",
               "target": "HTTPException"
             },
             {
               "kind": "external_call",
-              "line": 407,
+              "line": 427,
               "step": "update_team_member",
               "target": "HTTPException"
             }
@@ -38590,13 +38590,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 214,
+              "line": 224,
               "step": "update_team_member_profile",
               "target": "service.update_profile"
             },
             {
               "kind": "external_call",
-              "line": 216,
+              "line": 226,
               "step": "update_team_member_profile",
               "target": "HTTPException"
             }
@@ -38631,13 +38631,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 327,
+              "line": 342,
               "step": "update_team_member_profile_skill",
               "target": "service.update_profile_skill"
             },
             {
               "kind": "external_call",
-              "line": 329,
+              "line": 344,
               "step": "update_team_member_profile_skill",
               "target": "HTTPException"
             }
@@ -39156,7 +39156,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 521,
+              "line": 558,
               "step": "withdraw_capacity_transfer",
               "target": "CapacityTransferService(db).withdraw"
             }
@@ -62089,7 +62089,7 @@
             {
               "confidence": "unknown",
               "kind": "filesystem_read",
-              "line": 172,
+              "line": 181,
               "step": "main",
               "step_index": 1,
               "target": "output.read_text"
@@ -62097,7 +62097,7 @@
             {
               "confidence": "unknown",
               "kind": "filesystem_write",
-              "line": 177,
+              "line": 186,
               "step": "main",
               "step_index": 1,
               "target": "output.write_text"
@@ -62106,49 +62106,49 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 164,
+              "line": 173,
               "step": "main",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "unresolved_call",
-              "line": 165,
+              "line": 174,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "external_call",
-              "line": 165,
+              "line": 174,
               "step": "main",
               "target": "sorted"
             },
             {
               "kind": "unresolved_call",
-              "line": 166,
+              "line": 175,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 167,
+              "line": 176,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 168,
+              "line": 177,
               "step": "main",
               "target": "parser.parse_args"
             },
             {
               "kind": "external_call",
-              "line": 160,
+              "line": 169,
               "step": "serialized_contract",
               "target": "json.dumps"
             },
             {
               "kind": "unresolved_call",
-              "line": 123,
+              "line": 132,
               "step": "build_contract",
               "target": "app.openapi"
             },
@@ -67638,6 +67638,7 @@
         "entities/ConstraintsSchema.md",
         "entities/ContactReads.md",
         "entities/Context.md",
+        "entities/ContextInput.md",
         "entities/ContextTier.md",
         "entities/ContractBundleError.md",
         "entities/ContractCall.md",
@@ -68466,6 +68467,7 @@
         "entities/ReactivationRequirementResponse.md",
         "entities/ReactivationService.md",
         "entities/Readiness.md",
+        "entities/ReadMethod.md",
         "entities/ReadOnlyState.md",
         "entities/ReadPause.md",
         "entities/ReadThrottle.md",
@@ -68521,6 +68523,7 @@
         "entities/ReplicaMembershipObservation.md",
         "entities/Repository.md",
         "entities/RepositoryCase.md",
+        "entities/Request.md",
         "entities/requestSource_RequestSource.md",
         "entities/requestSource_RequestSourceCreate.md",
         "entities/requestSource_RequestSourceLink.md",
@@ -69325,6 +69328,7 @@
         "entities/TeamRecordLinkProps.md",
         "entities/teamService.contract.test_Case.md",
         "entities/teamService.contract.test_Method.md",
+        "entities/teamService.contract.test_Write.md",
         "entities/TeamService.md",
         "entities/teamService_AgentDeletionPreview.md",
         "entities/teamService_BindingCleanupPreview.md",
@@ -69343,7 +69347,10 @@
         "entities/test_iteration_publish_FakeProvider.md",
         "entities/test_iteration_release_Provider.md",
         "entities/test_iteration_release_Server.md",
+        "entities/test_iteration_release_World.md",
         "entities/test_llm_service_FakeProvider.md",
+        "entities/test_team_revision_headers_World.md",
+        "entities/test_team_revision_headers_Write.md",
         "entities/TestExecution.md",
         "entities/TestSelection.md",
         "entities/Text.md",
@@ -69761,8 +69768,8 @@
         "entities/WorkspacePrincipal.md",
         "entities/WorkspaceRole.md",
         "entities/WorkTemplateResponse.md",
-        "entities/World.md",
         "entities/WormObjectStore.md",
+        "entities/WriteMethod.md",
         "entities/WritePause.md",
         "entities/Writer.md",
         "entities/YearRules.md",
@@ -71405,6 +71412,7 @@
         "modules/reviewer_feasibility.md",
         "modules/reviewer_preflight.md",
         "modules/ReviewerFeasibilityPanel.md",
+        "modules/revision_headers.md",
         "modules/RoadmapView.md",
         "modules/RoadmapView.test.md",
         "modules/role_lifecycle_example.md",
@@ -72089,6 +72097,7 @@
         "modules/test_team_member_agent_connected.md",
         "modules/test_team_pm_dispatch.md",
         "modules/test_team_pm_recovery.md",
+        "modules/test_team_revision_headers.md",
         "modules/test_team_topology_read.md",
         "modules/test_terminal_task_states.md",
         "modules/test_time_entries.md",
@@ -79129,6 +79138,18 @@
       "role": "semantic",
       "source_path": "backend/app/cli/iteration_release.py",
       "title": "Context"
+    },
+    {
+      "canonical_path": "entities/ContextInput.md",
+      "id": "ContextInput",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ContextInput",
+      "outgoing_internal_links": [
+        "modules/teamService.contract.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/services/teamService.contract.test.ts",
+      "title": "ContextInput"
     },
     {
       "canonical_path": "entities/ContextTier.md",
@@ -90399,6 +90420,18 @@
       "title": "Readiness"
     },
     {
+      "canonical_path": "entities/ReadMethod.md",
+      "id": "ReadMethod",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ReadMethod",
+      "outgoing_internal_links": [
+        "modules/teamService.contract.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/services/teamService.contract.test.ts",
+      "title": "ReadMethod"
+    },
+    {
       "canonical_path": "entities/ReadOnlyState.md",
       "id": "ReadOnlyState",
       "kind": "entities",
@@ -91109,6 +91142,18 @@
       "role": "semantic",
       "source_path": "scripts/ci/tests/test_select_backend_tests.py",
       "title": "RepositoryCase"
+    },
+    {
+      "canonical_path": "entities/Request.md",
+      "id": "Request",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Request",
+      "outgoing_internal_links": [
+        "modules/test_team_revision_headers.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_team_revision_headers.py",
+      "title": "Request"
     },
     {
       "canonical_path": "entities/requestSource_RequestSource.md",
@@ -102404,6 +102449,18 @@
       "title": "Method"
     },
     {
+      "canonical_path": "entities/teamService.contract.test_Write.md",
+      "id": "teamService.contract.test_Write",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/teamService.contract.test_Write",
+      "outgoing_internal_links": [
+        "modules/teamService.contract.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/services/teamService.contract.test.ts",
+      "title": "Write"
+    },
+    {
       "canonical_path": "entities/TeamService.md",
       "id": "TeamService",
       "kind": "entities",
@@ -102635,6 +102692,18 @@
       "title": "Server"
     },
     {
+      "canonical_path": "entities/test_iteration_release_World.md",
+      "id": "test_iteration_release_World",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/test_iteration_release_World",
+      "outgoing_internal_links": [
+        "modules/test_iteration_release.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_release.py",
+      "title": "World"
+    },
+    {
       "canonical_path": "entities/test_llm_service_FakeProvider.md",
       "id": "test_llm_service_FakeProvider",
       "kind": "entities",
@@ -102645,6 +102714,30 @@
       "role": "semantic",
       "source_path": "backend/tests/test_llm_service.py",
       "title": "FakeProvider"
+    },
+    {
+      "canonical_path": "entities/test_team_revision_headers_World.md",
+      "id": "test_team_revision_headers_World",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/test_team_revision_headers_World",
+      "outgoing_internal_links": [
+        "modules/test_team_revision_headers.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_team_revision_headers.py",
+      "title": "World"
+    },
+    {
+      "canonical_path": "entities/test_team_revision_headers_Write.md",
+      "id": "test_team_revision_headers_Write",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/test_team_revision_headers_Write",
+      "outgoing_internal_links": [
+        "modules/test_team_revision_headers.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_team_revision_headers.py",
+      "title": "Write"
     },
     {
       "canonical_path": "entities/TestExecution.md",
@@ -108528,18 +108621,6 @@
       "title": "WorkTemplateResponse"
     },
     {
-      "canonical_path": "entities/World.md",
-      "id": "World",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/World",
-      "outgoing_internal_links": [
-        "modules/test_iteration_release.md"
-      ],
-      "role": "semantic",
-      "source_path": "backend/tests/test_iteration_release.py",
-      "title": "World"
-    },
-    {
       "canonical_path": "entities/WormObjectStore.md",
       "id": "WormObjectStore",
       "kind": "entities",
@@ -108551,6 +108632,18 @@
       "role": "semantic",
       "source_path": "backend/app/autonomy/evidence.py",
       "title": "WormObjectStore"
+    },
+    {
+      "canonical_path": "entities/WriteMethod.md",
+      "id": "WriteMethod",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/WriteMethod",
+      "outgoing_internal_links": [
+        "modules/teamService.contract.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/services/teamService.contract.test.ts",
+      "title": "WriteMethod"
     },
     {
       "canonical_path": "entities/WritePause.md",
@@ -121764,6 +121857,20 @@
       "title": "ReviewerFeasibilityPanel Module"
     },
     {
+      "canonical_path": "modules/revision_headers.md",
+      "id": "revision_headers",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/revision_headers",
+      "outgoing_internal_links": [
+        "modules/revision_headers.md",
+        "modules/routers_operating_teams.md",
+        "modules/routers_team.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/routers/revision_headers.py",
+      "title": "revision_headers Module"
+    },
+    {
       "canonical_path": "modules/RoadmapView.md",
       "id": "RoadmapView",
       "kind": "modules",
@@ -122094,6 +122201,7 @@
         "entities/Session.md",
         "modules/app_database.md",
         "modules/not_found.md",
+        "modules/revision_headers.md",
         "modules/routers_operating_teams.md",
         "modules/routers_team.md",
         "modules/schemas_operating_teams.md",
@@ -128539,9 +128647,13 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/teamService.contract.test",
       "outgoing_internal_links": [
+        "entities/ContextInput.md",
         "entities/ProfileMethod.md",
+        "entities/ReadMethod.md",
         "entities/teamService.contract.test_Case.md",
         "entities/teamService.contract.test_Method.md",
+        "entities/teamService.contract.test_Write.md",
+        "entities/WriteMethod.md",
         "modules/apiContract.md",
         "modules/PersonCapacity.md",
         "modules/renderWithProviders.md",
@@ -130521,7 +130633,7 @@
         "entities/FileGit.md",
         "entities/test_iteration_release_Provider.md",
         "entities/test_iteration_release_Server.md",
-        "entities/World.md",
+        "entities/test_iteration_release_World.md",
         "modules/iteration_ci.md",
         "modules/iteration_publish.md",
         "modules/iteration_release.md",
@@ -133167,6 +133279,32 @@
       "role": "semantic",
       "source_path": "backend/tests/test_team_pm_recovery.py",
       "title": "test_team_pm_recovery Module"
+    },
+    {
+      "canonical_path": "modules/test_team_revision_headers.md",
+      "id": "test_team_revision_headers",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_team_revision_headers",
+      "outgoing_internal_links": [
+        "entities/Request.md",
+        "entities/test_team_revision_headers_World.md",
+        "entities/test_team_revision_headers_Write.md",
+        "modules/app_main.md",
+        "modules/config.md",
+        "modules/models_agent.md",
+        "modules/models_calendar.md",
+        "modules/models_iteration.md",
+        "modules/models_project.md",
+        "modules/models_task.md",
+        "modules/team_member.md",
+        "modules/test_delivery_scenarios.md",
+        "modules/test_managed_authority.md",
+        "modules/test_team_revision_headers.md",
+        "modules/time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_team_revision_headers.py",
+      "title": "test_team_revision_headers Module"
     },
     {
       "canonical_path": "modules/test_team_topology_read.md",
@@ -162063,6 +162201,7 @@
         "modules/reviewer_feasibility.md",
         "modules/reviewer_preflight.md",
         "modules/ReviewerFeasibilityPanel.md",
+        "modules/revision_headers.md",
         "modules/RoadmapView.md",
         "modules/RoadmapView.test.md",
         "modules/role_lifecycle_example.md",
@@ -162747,6 +162886,7 @@
         "modules/test_team_member_agent_connected.md",
         "modules/test_team_pm_dispatch.md",
         "modules/test_team_pm_recovery.md",
+        "modules/test_team_revision_headers.md",
         "modules/test_team_topology_read.md",
         "modules/test_terminal_task_states.md",
         "modules/test_time_entries.md",
@@ -163740,6 +163880,7 @@
         "modules/reviewer_feasibility.md",
         "modules/reviewer_preflight.md",
         "modules/ReviewerFeasibilityPanel.md",
+        "modules/revision_headers.md",
         "modules/RoadmapView.md",
         "modules/RoadmapView.test.md",
         "modules/role_lifecycle_example.md",
@@ -164424,6 +164565,7 @@
         "modules/test_team_member_agent_connected.md",
         "modules/test_team_pm_dispatch.md",
         "modules/test_team_pm_recovery.md",
+        "modules/test_team_revision_headers.md",
         "modules/test_team_topology_read.md",
         "modules/test_terminal_task_states.md",
         "modules/test_time_entries.md",
@@ -164594,5 +164736,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:0fc3337e63cf0af30b721091b073a92d7a6c5ca155156648d556c0428a5d9b04"
+  "source_hash": "sha256:acc690da2f7fd0b4b65a5311a234ad89c59f5b93c792738b4c77b12fb34bc1d3"
 }

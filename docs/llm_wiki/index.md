@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2591 | [Open section](#entities) |
-| Modules | 1666 | [Open section](#modules) |
+| Entities | 2598 | [Open section](#entities) |
+| Modules | 1668 | [Open section](#modules) |
 | Workflows | 422 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 803 | [Open section](#entry-point-flows) |
@@ -433,6 +433,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ConstraintsSchema](entities/ConstraintsSchema.md)
 - [ContactReads](entities/ContactReads.md)
 - [Context](entities/Context.md)
+- [ContextInput](entities/ContextInput.md)
 - [ContextTier](entities/ContextTier.md)
 - [ContractBundleError](entities/ContractBundleError.md)
 - [ContractCall](entities/ContractCall.md)
@@ -1138,6 +1139,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ReactivationRequirementKind](entities/ReactivationRequirementKind.md)
 - [ReactivationRequirementResponse](entities/ReactivationRequirementResponse.md)
 - [ReactivationService](entities/ReactivationService.md)
+- [ReadMethod](entities/ReadMethod.md)
 - [ReadOnlyState](entities/ReadOnlyState.md)
 - [ReadPause](entities/ReadPause.md)
 - [ReadThrottle](entities/ReadThrottle.md)
@@ -1193,6 +1195,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ReplicaMembershipObservation](entities/ReplicaMembershipObservation.md)
 - [Repository](entities/Repository.md)
 - [RepositoryCase](entities/RepositoryCase.md)
+- [Request](entities/Request.md)
 - [RequestSourceConflictError](entities/RequestSourceConflictError.md)
 - [RequestSourceLinkCreateRequest](entities/RequestSourceLinkCreateRequest.md)
 - [RequestSourceLinkResponse](entities/RequestSourceLinkResponse.md)
@@ -1828,8 +1831,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [WorkspaceMetadata](entities/WorkspaceMetadata.md)
 - [WorkspacePrincipal](entities/WorkspacePrincipal.md)
 - [WorkspaceRole](entities/WorkspaceRole.md)
-- [World](entities/World.md)
 - [WormObjectStore](entities/WormObjectStore.md)
+- [WriteMethod](entities/WriteMethod.md)
 - [WritePause](entities/WritePause.md)
 - [Writer](entities/Writer.md)
 - [YearRules](entities/YearRules.md)
@@ -2289,6 +2292,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [task_status_log_TaskStatusLog](entities/task_status_log_TaskStatusLog.md)
 - [teamService.contract.test_Case](entities/teamService.contract.test_Case.md)
 - [teamService.contract.test_Method](entities/teamService.contract.test_Method.md)
+- [teamService.contract.test_Write](entities/teamService.contract.test_Write.md)
 - [teamService_AgentDeletionPreview](entities/teamService_AgentDeletionPreview.md)
 - [teamService_BindingCleanupPreview](entities/teamService_BindingCleanupPreview.md)
 - [teamService_ModelCleanupPreview](entities/teamService_ModelCleanupPreview.md)
@@ -2303,7 +2307,10 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [test_iteration_publish_FakeProvider](entities/test_iteration_publish_FakeProvider.md)
 - [test_iteration_release_Provider](entities/test_iteration_release_Provider.md)
 - [test_iteration_release_Server](entities/test_iteration_release_Server.md)
+- [test_iteration_release_World](entities/test_iteration_release_World.md)
 - [test_llm_service_FakeProvider](entities/test_llm_service_FakeProvider.md)
+- [test_team_revision_headers_World](entities/test_team_revision_headers_World.md)
+- [test_team_revision_headers_Write](entities/test_team_revision_headers_Write.md)
 - [timeEntryService_TimeEntry](entities/timeEntryService_TimeEntry.md)
 - [timeEntryService_TimeValues](entities/timeEntryService_TimeValues.md)
 - [time_entries_DB](entities/time_entries_DB.md)
@@ -3612,6 +3619,7 @@ Retained history; these declarations are absent from the selected source invento
 - [review_workload](modules/review_workload.md) - Project live assignments into actionable work without changing closure ownership.
 - [reviewer_feasibility](modules/reviewer_feasibility.md) - One PM-scoped reviewer check before any work is issued.
 - [reviewer_preflight](modules/reviewer_preflight.md) - Compare two PM-only reads of one proposed handoff. No dispatch or approval tokens.
+- [revision_headers](modules/revision_headers.md) - Publish the X-Expected-Revisions header on the operations that read it.
 - [roleAssignmentModes](modules/roleAssignmentModes.md) - `frontend/src/components/team/roleAssignmentModes.ts`
 - [role_lifecycle_example](modules/role_lifecycle_example.md) - Show which runner lifecycle operations a role may use on one WorkChord server.
 - [routeModules](modules/routeModules.md) - `frontend/src/navigation/routeModules.ts`
@@ -4157,6 +4165,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_team_member_agent_connected](modules/test_team_member_agent_connected.md) - Team-member responses say whether an agent is connected, to every reader, without naming it.
 - [test_team_pm_dispatch](modules/test_team_pm_dispatch.md) - Authenticated PM queue commands across the REST and MCP transports.
 - [test_team_pm_recovery](modules/test_team_pm_recovery.md) - Authenticated recovery and claim-fenced blocker reporting.
+- [test_team_revision_headers](modules/test_team_revision_headers.md) - Team writes publish the revision header they read, and behave as published.
 - [test_team_topology_read](modules/test_team_topology_read.md) - The team topology read names members, model bindings and runtime references, never credentials.
 - [test_terminal_task_states](modules/test_terminal_task_states.md) - Canceled and superseded work is shown and counted as terminal, never under the status it kept.
 - [test_time_entries](modules/test_time_entries.md) - Private explicit minutes, retained corrections and independent recovery behavior.

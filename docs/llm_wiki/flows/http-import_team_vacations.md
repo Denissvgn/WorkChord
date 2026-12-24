@@ -62,9 +62,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| import_team_vacations | service.import_vacations | 618 | `service.import_vacations(iteration_id, data.csv_text)` |
-| import_team_vacations | HTTPException | 620 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
-| import_team_vacations | str | 622 | `str(e)` |
+| import_team_vacations | service.import_vacations | 660 | `service.import_vacations(iteration_id, data.csv_text)` |
+| import_team_vacations | HTTPException | 662 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
+| import_team_vacations | str | 664 | `str(e)` |
 
 ### Boundary effects
 
@@ -74,8 +74,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `import_team_vacations` | `service.import_vacations` | 618 |
-| external_call | `import_team_vacations` | `HTTPException` | 620 |
+| unresolved_call | `import_team_vacations` | `service.import_vacations` | 660 |
+| external_call | `import_team_vacations` | `HTTPException` | 662 |
 
 ## Behavior
 

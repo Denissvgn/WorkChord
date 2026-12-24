@@ -101,27 +101,27 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| import_team_members | service.import_members | 638 | `service.import_members(iteration_id, data.text, profile_ids=data.profile_ids, agent_ids=data.agent_ids, expected_revisions=...)` |
-| import_team_members | service.get_by_id | 643 | `service.get_by_id(member.id)` |
-| import_team_members | full_members.append | 644 | `full_members.append(full_member)` |
-| import_team_members | TeamImportResponse | 646 | `TeamImportResponse(imported_count=len(...), members=full_members)` |
-| import_team_members | len | 647 | `len(full_members)` |
-| import_team_members | HTTPException | 651 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
-| import_team_members | str | 653 | `str(e)` |
+| import_team_members | service.import_members | 681 | `service.import_members(iteration_id, data.text, profile_ids=data.profile_ids, agent_ids=data.agent_ids, expected_revisions=...)` |
+| import_team_members | service.get_by_id | 686 | `service.get_by_id(member.id)` |
+| import_team_members | full_members.append | 687 | `full_members.append(full_member)` |
+| import_team_members | TeamImportResponse | 689 | `TeamImportResponse(imported_count=len(...), members=full_members)` |
+| import_team_members | len | 690 | `len(full_members)` |
+| import_team_members | HTTPException | 694 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
+| import_team_members | str | 696 | `str(e)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `full_members.append` | `import_team_members` | 644 |
+| mutation | `full_members.append` | `import_team_members` | 687 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `import_team_members` | `service.import_members` | 638 |
-| unresolved_call | `import_team_members` | `service.get_by_id` | 643 |
-| external_call | `import_team_members` | `HTTPException` | 651 |
+| unresolved_call | `import_team_members` | `service.import_members` | 681 |
+| unresolved_call | `import_team_members` | `service.get_by_id` | 686 |
+| external_call | `import_team_members` | `HTTPException` | 694 |
 
 ## Behavior
 

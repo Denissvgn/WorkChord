@@ -58,8 +58,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| apply_capacity_transfer | CapacityTransferService(…).apply | 489 | `CapacityTransferService(db).apply(data)` |
-| apply_capacity_transfer | CapacityTransferService | 489 | `CapacityTransferService(db)` |
+| apply_capacity_transfer | CapacityTransferService(…).apply | 520 | `CapacityTransferService(db).apply(data)` |
+| apply_capacity_transfer | CapacityTransferService | 520 | `CapacityTransferService(db)` |
 
 ### Boundary effects
 
@@ -69,7 +69,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `apply_capacity_transfer` | `CapacityTransferService(db).apply` | 489 |
+| unresolved_call | `apply_capacity_transfer` | `CapacityTransferService(db).apply` | 520 |
 
 ## Behavior
 

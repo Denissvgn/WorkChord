@@ -75,7 +75,7 @@ flowchart LR
 | [Server](../entities/test_iteration_release_Server.md) | 34 | — | WorkChord's operator reads and release update, with request validation. |
 | [Provider](../entities/test_iteration_release_Provider.md) | 89 | — | The provider's view of the bare remote; tags, releases and checks are recorded in memory. |
 | [FileGit](../entities/FileGit.md) | 133 | `LocalGit` | The coordinator's Git with a local bare remote standing in for GitHub. |
-| [World](../entities/World.md) | 174 | — | — |
+| [World](../entities/test_iteration_release_World.md) | 174 | — | — |
 
 ## Functions
 

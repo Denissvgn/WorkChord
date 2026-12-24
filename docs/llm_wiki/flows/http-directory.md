@@ -194,7 +194,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| directory | actor_directory | 22 | `actor_directory(db, offset=offset, limit=limit, q=q, team_id=team_id)` |
+| directory | actor_directory | 23 | `actor_directory(db, offset=offset, limit=limit, q=q, team_id=team_id)` |
 | actor_directory | ValueError | 142 | `ValueError('Choose a nonnegative offset and a limit from 1 to 100.')` |
 | actor_directory | _visibility | 143 | `_visibility(db)` |
 | _visibility | db.info.get (backend/app/services/operating_teams.py:_visibility) | 66 | `db.info.get('authority')` |

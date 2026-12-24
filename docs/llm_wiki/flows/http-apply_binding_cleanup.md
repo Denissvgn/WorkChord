@@ -195,7 +195,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| apply_binding_cleanup | binding_cleanup | 152 | `binding_cleanup(db, confirmation)` |
+| apply_binding_cleanup | binding_cleanup | 159 | `binding_cleanup(db, confirmation)` |
 | binding_cleanup | select(…).join(…).join(…).where(…).order_by(…).limit | 19 | `select(AgentModelBinding, AgentActor.name, AgentModelCatalogEntry.archived_at).join(AgentActor, AgentActor.id == AgentModelBinding.actor_id).join(AgentModelCatalogEntry, AgentModelCatalogEntry.id == AgentModelBinding.model_catalog_id).where(AgentActor.enabled.is_(False), AgentActor.lifecycle_state == 'disabled', AgentModelBinding.archived_at.is_(None)).order_by(AgentModelBinding.actor_id, AgentModelBinding.id).limit(...)` |
 | binding_cleanup | select(…).join(…).join(…).where(…).order_by | 19 | `select(AgentModelBinding, AgentActor.name, AgentModelCatalogEntry.archived_at).join(AgentActor, AgentActor.id == AgentModelBinding.actor_id).join(AgentModelCatalogEntry, AgentModelCatalogEntry.id == AgentModelBinding.model_catalog_id).where(AgentActor.enabled.is_(False), AgentActor.lifecycle_state == 'disabled', AgentModelBinding.archived_at.is_(None)).order_by(AgentModelBinding.actor_id, AgentModelBinding.id)` |
 | binding_cleanup | select(…).join(…).join(…).where | 19 | `select(AgentModelBinding, AgentActor.name, AgentModelCatalogEntry.archived_at).join(AgentActor, AgentActor.id == AgentModelBinding.actor_id).join(AgentModelCatalogEntry, AgentModelCatalogEntry.id == AgentModelBinding.model_catalog_id).where(AgentActor.enabled.is_(...), ..., AgentModelBinding.archived_at.is_(...))` |

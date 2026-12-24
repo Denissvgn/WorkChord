@@ -195,7 +195,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| teams | list_teams | 27 | `list_teams(db)` |
+| teams | list_teams | 28 | `list_teams(db)` |
 | list_teams | _visibility | 175 | `_visibility(db)` |
 | _visibility | db.info.get (backend/app/services/operating_teams.py:_visibility) | 66 | `db.info.get('authority')` |
 | _visibility | authority.scopes.intersection | 69 | `authority.scopes.intersection({...})` |
