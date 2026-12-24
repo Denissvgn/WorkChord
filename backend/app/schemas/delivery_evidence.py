@@ -47,7 +47,7 @@ class DeliveryChecks(BaseModel):
 
     state: Literal["unknown", "none", "pending", "success", "failure"] = "unknown"
     total: Optional[int] = _detail()
-    observed_at: Optional[datetime] = _detail("When a refresh read these checks.")
+    observed_at: Optional[datetime] = _detail("When the refresh that stored these checks read them.")
 
 
 class DeliveryMerge(BaseModel):
@@ -58,7 +58,8 @@ class DeliveryMerge(BaseModel):
             "project's target branch. merged: verified on the intended target."))
     target_branch: Optional[str] = _detail("The observed base branch of the pull request.")
     head_sha: Optional[str] = _detail("The observed head of the pull request.")
-    merge_commit_sha: Optional[str] = _detail()
+    merge_commit_sha: Optional[str] = _detail(
+        "The merge GitHub reported for the head in head_sha; with head_changed it does not deliver the submitted commit.")
     merged_at: Optional[datetime] = _detail()
     observed_at: Optional[datetime] = _detail(
         "When GitHub last reported on the pull request; an unmerged state may have changed since.")

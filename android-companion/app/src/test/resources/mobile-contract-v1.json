@@ -1609,7 +1609,7 @@
                   "type": "null"
                 }
               ],
-              "description": "When a refresh read these checks.",
+              "description": "When the refresh that stored these checks read them.",
               "title": "Observed At"
             },
             "state": {
@@ -1801,6 +1801,7 @@
                   "type": "null"
                 }
               ],
+              "description": "The merge GitHub reported for the head in head_sha; with head_changed it does not deliver the submitted commit.",
               "title": "Merge Commit Sha"
             },
             "merged_at": {

@@ -177,32 +177,39 @@ def _review(task, assignment, approval, actors) -> DeliveryReview:
         reviewer_name=(actor.display_name or actor.name) if actor else None)
 
 
-async def _observed_links(db, task_ids) -> tuple[set[tuple[int, int]], set[tuple[int, int]]]:
-    """(task, link) pairs that GitHub itself reported on: by refresh or webhook, and by refresh.
+async def _observed_links(db, links: dict[int, list[ExternalLink]]) -> dict[tuple[int, int], Optional[dict]]:
+    """The (task, link) pairs that store what GitHub reported, each with its latest applied refresh.
 
-    Link metadata alone can be written when a link is created, so it proves nothing
-    until a refresh or webhook recorded its observation on the task. Only a refresh
-    reads check runs, so only it vouches for them.
+    Link metadata can be written when a link is created, so it proves nothing until an
+    event says that a refresh or webhook stored an observation on that link. A read
+    that failed, was older than the stored observation or met a changed link stored
+    nothing, and an event that does not say what it applied proves nothing either.
+    Only a refresh reads check runs, so webhooks alone leave the value ``None``.
     """
-    rows = (await db.execute(select(TaskEvent.task_id, TaskEvent.payload).where(
-        TaskEvent.task_id.in_(task_ids), TaskEvent.event_type == "task_context_changed",
-        TaskEvent.actor_type == "system", TaskEvent.payload.contains('"github_')))).all()
-    observed, refreshed = set(), set()
-    for task_id, payload in rows:
+    created = {(task_id, link.id): as_utc(link.created_at) for task_id, rows in links.items() for link in rows}
+    rows = (await db.execute(select(TaskEvent.task_id, TaskEvent.created_at, TaskEvent.payload).where(
+        TaskEvent.task_id.in_(list(links)), TaskEvent.event_type == "task_context_changed",
+        TaskEvent.actor_type == "system", TaskEvent.payload.contains('"applied"')
+    ).order_by(TaskEvent.id))).all()
+    observed: dict[tuple[int, int], Optional[dict]] = {}
+    for task_id, recorded_at, payload in rows:
         try:
             event = json.loads(payload)
         except (TypeError, ValueError):
             continue
-        details = event.get("details") or {}
         action = event.get("action")
-        if action not in {_REFRESH, _WEBHOOK} or details.get("outcome") == "provider_error":
+        if action not in {_REFRESH, _WEBHOOK}:
             continue
-        pairs = {(task_id, link_id) for link_id in (
-            details.get("external_link_ids") or [details.get("external_link_id")])}
-        observed |= pairs
-        if action == _REFRESH:
-            refreshed |= pairs
-    return observed, refreshed
+        for entry in (event.get("details") or {}).get("applied") or []:
+            pair = (task_id, entry.get("external_link_id"))
+            # A new link can take a deleted link's ID, but none of the events recorded before it existed.
+            if pair not in created or as_utc(recorded_at) < created[pair]:
+                continue
+            if action == _REFRESH:
+                observed[pair] = entry
+            else:
+                observed.setdefault(pair, None)
+    return observed
 
 
 async def _pull_facts(db, tasks, submissions):
@@ -216,7 +223,7 @@ async def _pull_facts(db, tasks, submissions):
             ExternalLink.provider == "github", ExternalLink.url.is_not(None)).order_by(ExternalLink.id))).all():
         if pull_request_key(link.url) is not None:
             links.setdefault(link.entity_id, []).append(link)
-    observed, refreshed = await _observed_links(db, list(links)) if links else (set(), set())
+    observed = await _observed_links(db, links) if links else {}
     branches = await target_branches_by_project(db, {task.project_id for task in tasks if task.id in pulls})
     merges, checks = {}, {}
     for task in tasks:
@@ -231,17 +238,18 @@ async def _pull_facts(db, tasks, submissions):
         metadata = [current_link_observation(link)[1] for link in rows]
         confirmed = all((task.id, link.id) in observed for link in rows) and not any(
             item.get("status_refresh_error") for item in metadata)
-        heads = {item.get("head_sha") for item in metadata}
+        # Metadata no observation has confirmed can hold any JSON value, so it is not collected.
+        heads = {item.get("head_sha") for item in metadata} if confirmed else set()
         head = heads.pop() if len(heads) == 1 else None
         merges[task.id] = _merge(task.id, key, sha, task_links, rows, branches.get(task.project_id, set()),
                                  head=head, confirmed=confirmed)
-        results = {(item.get("checks_state"), item.get("checks_total")) for item in metadata
-                   if item.get("checks_sha") == sha and not item.get("checks_error")}
-        if (confirmed and head == sha and len(results) == 1 and all(item.get("checks_sha") == sha for item in metadata)
-                and all((task.id, link.id) in refreshed for link in rows)):
-            state, total = results.pop()
+        # Stored checks count when the latest applied refresh of each link read them for the submitted commit.
+        reads = [observed.get((task.id, link.id)) or {} for link in rows]
+        if confirmed and head == sha and all(item.get("checks_sha") == sha for item in (*metadata, *reads)):
+            results = {(item.get("checks_state"), item.get("checks_total")) for item in metadata}
+            state, total = results.pop() if len(results) == 1 else (None, None)
             if state in {"none", "pending", "success", "failure"}:
-                read_at = [parse_github_time(item.get("status_refreshed_at")) for item in metadata]
+                read_at = [parse_github_time(read.get("read_at")) for read in reads]
                 checks[task.id] = DeliveryChecks(state=state, total=total,
                                                  observed_at=min(filter(None, read_at), default=None))
     return merges, checks
@@ -255,11 +263,10 @@ def _merge(task_id, key, sha, task_links, rows, targets, *, head, confirmed) -> 
         proof = rows[0].github_merge_observation
         base, merged_head = proof["base_ref"], metadata.get("head_sha")
         state = "merged" if hold is None else "wrong_target"
-        if merged_head != sha:
-            return DeliveryMerge(state="head_changed", target_branch=base, head_sha=merged_head)
-        return DeliveryMerge(state=state, target_branch=base, head_sha=merged_head,
+        delivered = merged_head == sha
+        return DeliveryMerge(state=state if delivered else "head_changed", target_branch=base, head_sha=merged_head,
                              merge_commit_sha=proof["merge_commit_sha"],
-                             merged_at=parse_github_time(metadata.get("merged_at")),
+                             merged_at=parse_github_time(metadata.get("merged_at")) if delivered else None,
                              observed_at=parse_github_time(metadata.get("observed_at")))
     states = {pull_state(current_link_observation(link)[0]) for link in rows}
     if not confirmed or head is None or hold["reason"] not in {"open", "draft", "closed_unmerged"} or len(states) != 1:

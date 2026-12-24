@@ -18,15 +18,18 @@ from app.models.task import Task
 from app.models.task_brief import TaskProgressRecord
 from app.services.agent_service import hash_api_key
 from app.services.delivery_evidence import annotate, delivery_evidence
+from app.schemas.external_link import ExternalLinkUpdate
 from app.services.external_link_service import ExternalLinkService
+from app.services.github_reconciliation_service import GitHubReconciliationService
 from app.services.github_status_service import GitHubStatusService
 from app.services.task_service import TaskService
+from app.utils.github_links import pull_request_key
 from app.utils.time import utc_now
 from tests.test_delivery_merge_gate import agent_api
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
 from tests.test_github_reconciliation import (  # noqa: F401
-    MERGE, PR_URL, REPO, SHA_A, SHA_B, FakeGitHub, _deliver_webhook, _delivery, _delivery_payload, _merge_rule,
-    _project, github,
+    MERGE, PR_URL, REPO, SHA_A, SHA_B, FakeGitHub, _deliver_webhook, _delivery, _delivery_payload, _events,
+    _merge_rule, _project, github,
 )
 from tests.test_managed_authority import client as session_client, managed_store  # noqa: F401
 from tests.test_observer_sessions import pair_managed
@@ -326,7 +329,9 @@ async def test_the_merge_state_is_bound_to_the_submitted_commit_and_the_target(
     await observe_by_webhook(db_session, "observed", payload)
     found = await evidence_of(db_session, task)
     assert (found.merge.state, found.next_owner) == (merge, owner)
-    assert (found.merge.merge_commit_sha is not None) == (merge in {"merged", "wrong_target"})
+    # What GitHub reported about a merge stays, also when the merged head is not the submitted commit.
+    assert (found.merge.merge_commit_sha is not None) == payload["merged"]
+    assert found.merge.observed_at is not None
     assert (found.checks.state, found.deployment.state, found.review.state) == ("unknown", "unknown", "unassigned")
 
 
@@ -373,6 +378,188 @@ async def test_link_metadata_github_never_reported_proves_nothing(db_session, ta
     assert (found.merge.state, found.checks.state) == ("open", "unknown")
     await refresh(db_session, link.id)
     assert (await evidence_of(db_session, task)).checks.state == "success"
+
+
+CLAIMED = {"checks_state": "success", "checks_total": 15, "checks_sha": SHA_A}
+
+
+def typed(task_id, number=39, *, status="open", **metadata):
+    """A link as its creator can write it: state, head and checks that GitHub never reported."""
+    return ExternalLink(entity_type="task", entity_id=task_id, provider="github", url=f"{REPO}/pull/{number}",
+                        status=status, metadata_json={"head_sha": SHA_A, "base_ref": "main", "observed_at": NOW,
+                                                      "observation_source": "refresh", **metadata})
+
+
+async def claimed_delivery(db, task_factory, actor_factory, github, *, others=(40,), status="open", **metadata):
+    """Submitted work whose link for the submitted pull request 39 carries typed claims."""
+    project = await _project(db)
+    task, own = await _delivery(db, task_factory, actor_factory, project, number=41)  # submits pull request 39
+    task.status = "resolved"
+    claimed = typed(task.id, status=status, **{**CLAIMED, **metadata})
+    links = [claimed, *(typed(task.id, number, head_sha=SHA_B) for number in others)]
+    db.add_all(links)
+    await db.commit()
+    github.pulls = {number: FakeGitHub.payload(SHA_B, "2026-07-01T10:00:00Z", number=number)
+                    for number in (41, *others)}
+    return task, claimed
+
+
+async def catch_up(db, task):
+    await db.refresh(task)
+    await GitHubReconciliationService(db).catch_up(task.id)
+    await db.commit()
+
+
+@pytest.mark.parametrize("answer", ["failed", "stale"])
+async def test_a_link_that_a_catch_up_did_not_apply_vouches_for_nothing(
+    db_session, task_factory, actor_factory, github, answer,
+):
+    claims = {"github_updated_at": "2099-01-01T00:00:00Z"} if answer == "stale" else {}
+    task, _ = await claimed_delivery(db_session, task_factory, actor_factory, github, status="draft", **claims)
+    if answer == "failed":
+        github.failing = {39}
+    await catch_up(db_session, task)  # The other links were read and applied.
+    found = await evidence_of(db_session, task)
+    assert (found.checks.state, found.checks.total, found.checks.observed_at) == ("unknown", None, None)
+    assert (found.merge.state, found.merge.head_sha, found.next_owner) == ("unknown", None, "pm")
+
+    # A webhook reports the pull request again, and clears the failed read, but reads no checks.
+    await observe_by_webhook(db_session, "again", pull(SHA_A, updated="2099-01-02T00:00:00Z"))
+    found = await evidence_of(db_session, task)
+    assert (found.merge.state, found.merge.head_sha) == ("open", SHA_A)
+    assert (found.checks.state, found.checks.total, found.checks.observed_at) == ("unknown", None, None)
+    if answer == "failed":  # GitHub was never asked for the check runs of the claimed commit.
+        assert not any(path.endswith(f"/{SHA_A}/check-runs") for path in github.requests)
+
+
+@pytest.mark.parametrize("answer", ["failed", "stale", "no-check-runs"])
+async def test_one_refresh_that_read_no_checks_leaves_typed_checks_unknown(
+    db_session, task_factory, actor_factory, github, answer,
+):
+    claims = {"github_updated_at": "2099-01-01T00:00:00Z"} if answer == "stale" else {}
+    task, link = await claimed_delivery(db_session, task_factory, actor_factory, github, others=(), **claims)
+    link_id = link.id
+    github.failing = {39} if answer == "failed" else set()
+    github.failing_checks = answer == "no-check-runs"
+    await refresh(db_session, link_id)
+    assert (await evidence_of(db_session, task)).checks.state == "unknown"
+    await observe_by_webhook(db_session, "again", pull(SHA_A, updated="2099-01-02T00:00:00Z"))
+    found = await evidence_of(db_session, task)
+    assert (found.merge.state, found.checks.state, found.checks.total) == ("open", "unknown", None)
+
+
+async def test_checks_are_dated_by_the_read_that_stored_them(
+    db_session, task_factory, actor_factory, github, monkeypatch,
+):
+    _, task, link = await submitted(db_session, task_factory, actor_factory)
+    link_id, clock = link.id, []
+    monkeypatch.setattr(GitHubStatusService, "_now_iso", lambda self: clock[-1])
+
+    async def read_on(day, **answer):
+        clock.append(f"2026-07-0{day}T10:00:00Z")
+        github.failing = answer.get("failing", set())
+        github.failing_checks = answer.get("failing_checks", False)
+        github.pull = answer.get("payload", pull(SHA_A))
+        await refresh(db_session, link_id)
+
+    async def shows():
+        found = await evidence_of(db_session, task)
+        return found.checks.state, found.checks.observed_at and found.checks.observed_at.day
+
+    await read_on(1)
+    assert await shows() == ("success", 1)
+    await read_on(2, failing={39})
+    assert await shows() == ("unknown", None)
+    await observe_by_webhook(db_session, "same-head", pull(SHA_A))
+    assert await shows() == ("success", 1)  # Not the day GitHub failed.
+    await read_on(3, payload=pull(SHA_A, updated="2026-07-01T09:00:00Z"))  # Older than what is stored.
+    assert await shows() == ("success", 1)
+    await read_on(4)
+    assert await shows() == ("success", 4)
+    await read_on(5, failing_checks=True)
+    assert await shows() == ("unknown", None)
+    await observe_by_webhook(db_session, "after-unread-checks", pull(SHA_A))
+    assert await shows() == ("unknown", None)
+    await read_on(6)
+    assert await shows() == ("success", 6)
+
+
+async def test_a_refresh_records_only_the_links_it_applied(db_session, task_factory, actor_factory, github):
+    task, claimed = await claimed_delivery(db_session, task_factory, actor_factory, github, others=(40, 42, 43))
+    ids = {pull_request_key(link.url).rsplit("#", 1)[1]: link.id
+           for link in await db_session.scalars(select(ExternalLink).where(ExternalLink.entity_id == task.id))}
+    github.failing = {40}
+    github.pulls[42] = FakeGitHub.payload(SHA_B, "2026-07-01T10:00:00Z", number=42)
+    stale = await db_session.get(ExternalLink, ids["42"])
+    stale.metadata_json = {**stale.metadata_json, "github_updated_at": "2099-01-01T00:00:00Z"}
+    await db_session.commit()
+    task_id = task.id
+    service = await GitHubStatusService.from_runtime(db_session)
+    fetched = [await service.fetch_pull_request(ids[number]) for number in ("39", "40", "42", "43")]
+    # Link 43 names another pull request by the time its answer is recorded.
+    await ExternalLinkService(db_session).update(ids["43"], ExternalLinkUpdate(url=f"{REPO}/pull/44"))
+    await service.record_fetched_pull_requests(task_id, fetched)
+    events = await _events(db_session, task_id, "task_context_changed")
+    details = json.loads(events[-1].payload)["details"]
+    assert details["external_link_ids"] == [ids["39"], ids["40"], ids["42"]]
+    assert [(entry["external_link_id"], entry["checks_sha"]) for entry in details["applied"]] == [(ids["39"], SHA_A)]
+    await db_session.refresh(task)
+    assert (await evidence_of(db_session, task)).checks.state == "success"
+
+
+@pytest.mark.parametrize("recorded", [
+    ("github_status_refresh", {"external_link_ids": "all", "outcome": "refreshed"}),
+    ("github_status_refresh", {"external_link_id": "own", "outcome": "refreshed"}),
+    ("github_webhook_update", {"external_link_id": "own", "delivery_id": "old", "webhook_action": "opened"}),
+], ids=["catch-up", "refresh", "webhook"])
+async def test_an_event_that_does_not_say_what_it_applied_proves_nothing(
+    db_session, task_factory, actor_factory, github, recorded,
+):
+    """Events recorded by an earlier release list links without saying which answers were stored."""
+    action, details = recorded
+    task, claimed = await claimed_delivery(db_session, task_factory, actor_factory, github, others=())
+    claimed_id = claimed.id
+    values = {"all": [claimed_id], "own": claimed_id}
+    details = {key: values.get(value, value) if isinstance(value, str) else value for key, value in details.items()}
+    db_session.add(TaskEvent(task_id=task.id, actor_type="system", event_type="task_context_changed",
+                             payload=json.dumps({"context_kind": "external_link", "action": action,
+                                                 "details": details, "version": task.version})))
+    await db_session.commit()
+    found = await evidence_of(db_session, task)
+    assert (found.merge.state, found.merge.head_sha, found.checks.state) == ("unknown", None, "unknown")
+
+    await refresh(db_session, claimed_id)
+    found = await evidence_of(db_session, task)
+    assert (found.merge.state, found.checks.state, found.checks.total) == ("open", "success", 1)
+
+
+async def test_typed_values_of_any_shape_read_as_unknown(db_session, task_factory, actor_factory, github):
+    task, claimed = await claimed_delivery(db_session, task_factory, actor_factory, github, others=(),
+                                           head_sha={"claimed": 1}, base_ref=7, checks_total="many",
+                                           checks_state=["success"])
+    found = await evidence_of(db_session, task)
+    assert (found.merge.state, found.checks.state) == ("unknown", "unknown")
+    # A webhook replaces the pull request facts; the typed check values remain and still prove nothing.
+    await observe_by_webhook(db_session, "opened", pull(SHA_A))
+    found = await evidence_of(db_session, task)
+    assert (found.merge.state, found.checks.state) == ("open", "unknown")
+
+
+async def test_a_new_link_that_takes_a_deleted_links_id_inherits_no_proof(
+    db_session, task_factory, actor_factory, github,
+):
+    _, task, link = await submitted(db_session, task_factory, actor_factory)
+    task_id, link_id = task.id, link.id
+    await refresh(db_session, link_id)
+    assert (await evidence_of(db_session, task)).checks.state == "success"
+    await ExternalLinkService(db_session).delete_link(link_id)
+    claimed = typed(task_id, **CLAIMED)
+    db_session.add(claimed)
+    await db_session.commit()
+    assert claimed.id == link_id  # SQLite gives the highest deleted id to the next row.
+    found = await evidence_of(db_session, task)
+    assert (found.merge.state, found.merge.head_sha, found.checks.state, found.checks.total) == (
+        "unknown", None, "unknown", None)
 
 
 async def test_a_deployment_counts_only_for_the_delivered_commit_in_the_release_environment(
