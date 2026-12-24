@@ -1,6 +1,6 @@
 # SavedViewService
 
-**Location:** `backend/app/services/saved_view_service.py:178`
+**Location:** `backend/app/services/saved_view_service.py:190`
 **Kind:** Class
 **Bases:** —
 **Module:** [saved_view_service](../modules/saved_view_service.md)
@@ -38,7 +38,7 @@ Service for saved view CRUD and compatibility-safe read models.
 | `_response_for_view` | `(view: SavedView) -> SavedViewResponse` | — | — |
 | `get_by_id` | *(async)* `(view_id: int) -> Optional[SavedView]` | — | Get a saved view by ID. |
 | `_normalized_system_definition` | `(definition: dict[str, Any]) -> dict[str, Any]` | — | Build a validated saved view row from a built-in definition. |
-| `seed_default_views` | *(async)* `() -> list[SavedView]` | — | Insert or refresh built-in system saved views. |
+| `seed_default_views` | *(async)* `() -> list[SavedView]` | — | Insert missing built-in views and upgrade descriptions that still hold a retired default. |
 | `_target_path_for_view` | `(view: SavedViewResponse) -> str` | — | Return the frontend route that opens a saved view. |
 | `_active_label_group_slugs` | *(async)* `() -> dict[str, set[str]]` | — | Map active label group keys to their active label slugs. |
 | `_task_child_filters_for_assignee` | `(filters: dict[str, Any]) -> dict[str, Any]` | — | — |
@@ -131,4 +131,4 @@ flowchart LR
 | `update_saved_view` | type_reference | [saved_views](../modules/saved_views.md) | — |
 | `run_post_migration_repairs` | call | [upgrade_service](../modules/upgrade_service.md) | 1 |
 
-> References: showing 12 of 19 logical references; 7 omitted by the 12-row generated summary limit.
+> References: showing 12 of 23 logical references; 11 omitted by the 12-row generated summary limit.

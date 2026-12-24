@@ -1888,6 +1888,7 @@ TypeScript binding imports are possible startup constraints: their emission depe
 | [test_review_provenance_transports](modules/test_review_provenance_transports.md) | `databases = pytest.mark.parametrize` |
 | [test_reviewer_feasibility](modules/test_reviewer_feasibility.md) | `pytestmark = pytest.mark.usefixtures` |
 | [test_runner_lifecycle](modules/test_runner_lifecycle.md) | `example = _load_example`, `SUPPORTED = list`, `OLDER = sorted` |
+| [test_saved_view_service](modules/test_saved_view_service.md) | `SEEDED_AT = datetime` |
 | [test_schedule_follows_actual_dates](modules/test_schedule_follows_actual_dates.md) | `TODAY = date`, `NOW = datetime.fromisoformat` |
 | [test_subscription_sources](modules/test_subscription_sources.md) | `NOW = datetime` |
 | [test_supplier_capacity](modules/test_supplier_capacity.md) | `H = timedelta`, `MIGRATION = importlib.import_module` |

@@ -61350,7 +61350,7 @@
             "backend/app/models/github.py",
             "backend/app/services/system_settings_service.py"
           ],
-          "step_count": 1447,
+          "step_count": 1444,
           "truncated": true
         }
       },
@@ -62539,7 +62539,7 @@
             "backend/app/database_migration/transfer.py",
             "backend/app/utils/time.py"
           ],
-          "step_count": 1724,
+          "step_count": 1721,
           "truncated": true
         }
       },
@@ -65665,7 +65665,7 @@
             "backend/app/utils/url_policy.py",
             "backend/app/database_migration/project_identity.py"
           ],
-          "step_count": 593,
+          "step_count": 590,
           "truncated": true
         }
       },
@@ -66678,7 +66678,7 @@
             "backend/app/utils/url_policy.py",
             "backend/app/database_migration/project_identity.py"
           ],
-          "step_count": 496,
+          "step_count": 493,
           "truncated": true
         }
       },
@@ -111757,7 +111757,8 @@
         "modules/test_agent_team_setup.md",
         "modules/test_catalog_read_scope.md",
         "modules/test_model_cards.md",
-        "modules/test_model_command_audit.md"
+        "modules/test_model_command_audit.md",
+        "modules/test_saved_view_service.md"
       ],
       "role": "semantic",
       "source_path": "backend/tests/support/both_databases.py",
@@ -117820,6 +117821,7 @@
         "modules/saved_view_service.md",
         "modules/test_identity_lifecycle.md",
         "modules/test_managed_authority.md",
+        "modules/test_saved_view_service.md",
         "modules/test_schema_behavior.md",
         "modules/time.md",
         "modules/user_session.md"
@@ -132347,9 +132349,17 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/test_saved_view_service",
       "outgoing_internal_links": [
+        "modules/app_database.md",
+        "modules/app_main.md",
+        "modules/both_databases.md",
+        "modules/commands.md",
+        "modules/mcp_agent_tools.md",
+        "modules/models_identity.md",
+        "modules/models_saved_view.md",
         "modules/saved_view_service.md",
         "modules/schemas_saved_view.md",
         "modules/test_saved_view_service.md",
+        "modules/upgrade_service.md",
         "modules/user_session.md"
       ],
       "role": "semantic",
@@ -164584,5 +164594,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:ea0e349946a4589966a54bbfea513e02f8d19da3284b9d860ced3c4155b4a28d"
+  "source_hash": "sha256:0fc3337e63cf0af30b721091b073a92d7a6c5ca155156648d556c0428a5d9b04"
 }

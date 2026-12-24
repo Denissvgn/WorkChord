@@ -118,9 +118,9 @@ sequenceDiagram
     p0-->>p30: url.get_backend_name (scripts/ci/serve_disposable_api.py:main)
 ```
 
-> Call sequence diagram shows 30 of 592 interactions; 562 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 589 interactions; 559 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 170 (169 omitted); unresolved 1 of 219 (218 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 168 (167 omitted); unresolved 1 of 218 (217 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 

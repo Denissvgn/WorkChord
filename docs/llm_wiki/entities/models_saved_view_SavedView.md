@@ -108,4 +108,4 @@ flowchart LR
 | `SavedViewService.create` | call | [saved_view_service](../modules/saved_view_service.md) | 1 |
 | `SavedViewService.create` | type_reference | [saved_view_service](../modules/saved_view_service.md) | — |
 
-> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.
+> References: showing 12 of 29 logical references; 17 omitted by the 12-row generated summary limit.

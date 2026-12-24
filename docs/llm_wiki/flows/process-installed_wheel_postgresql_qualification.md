@@ -137,9 +137,9 @@ sequenceDiagram
     p0-->>p30: _parser().parse_args
 ```
 
-> Call sequence diagram shows 30 of 1723 interactions; 1693 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1720 interactions; 1690 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 536 (535 omitted); unresolved 1 of 678 (677 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 534 (533 omitted); unresolved 1 of 677 (676 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 

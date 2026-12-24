@@ -48,18 +48,21 @@ flowchart LR
     n3["backend/tests/test_catalog_read_scope.py"]
     n4["backend/tests/test_model_cards.py"]
     n5["backend/tests/test_model_command_audit.py"]
+    n6["backend/tests/test_saved_view_service.py"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
     n4 --> n0
     n5 --> n0
     n5 --> n4
+    n6 --> n0
     click n0 "../modules/both_databases.md"
     click n1 "../modules/test_agent_model_catalog_api.md"
     click n2 "../modules/test_agent_team_setup.md"
     click n3 "../modules/test_catalog_read_scope.md"
     click n4 "../modules/test_model_cards.md"
     click n5 "../modules/test_model_command_audit.md"
+    click n6 "../modules/test_saved_view_service.md"
 ```
 
 ### Internal neighbors
@@ -71,6 +74,7 @@ flowchart LR
 | Inbound | [test_catalog_read_scope](../modules/test_catalog_read_scope.md) |
 | Inbound | [test_model_cards](../modules/test_model_cards.md) |
 | Inbound | [test_model_command_audit](../modules/test_model_command_audit.md) |
+| Inbound | [test_saved_view_service](../modules/test_saved_view_service.md) |
 
 ### External packages
 

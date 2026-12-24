@@ -34,6 +34,7 @@ flowchart LR
     n7["backend/tests/database/test_schema_behavior.py"]
     n8["backend/tests/test_identity_lifecycle.py"]
     n9["backend/tests/test_managed_authority.py"]
+    n10["backend/tests/test_saved_view_service.py"]
     n1 --> n2
     n1 --> n3
     n2 --> n0
@@ -58,6 +59,10 @@ flowchart LR
     n9 --> n3
     n9 --> n4
     n9 --> n6
+    n10 --> n0
+    n10 --> n2
+    n10 --> n3
+    n10 --> n5
     click n0 "../modules/app_database.md"
     click n1 "../modules/models___init__.md"
     click n2 "../modules/models_saved_view.md"
@@ -68,6 +73,7 @@ flowchart LR
     click n7 "../modules/test_schema_behavior.md"
     click n8 "../modules/test_identity_lifecycle.md"
     click n9 "../modules/test_managed_authority.md"
+    click n10 "../modules/test_saved_view_service.md"
 ```
 
 ### Internal neighbors
@@ -81,6 +87,7 @@ flowchart LR
 | Inbound | [test_schema_behavior](../modules/test_schema_behavior.md) |
 | Inbound | [test_identity_lifecycle](../modules/test_identity_lifecycle.md) |
 | Inbound | [test_managed_authority](../modules/test_managed_authority.md) |
+| Inbound | [test_saved_view_service](../modules/test_saved_view_service.md) |
 | Outbound | [app_database](../modules/app_database.md) |
 | Outbound | [user_session](../modules/user_session.md) |
 | Outbound | [time](../modules/time.md) |
