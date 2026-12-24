@@ -346,7 +346,7 @@ def test_missing_prerequisite_stops_before_any_write(fleet, remove, check):
 @pytest.mark.parametrize("profile,key,owner", [("instance", "authorized_stages", "instance profile owner"),
                                                 ("instance", "requested_stages", "instance profile owner"),
                                                 ("host", "authorized_stages", "host owner")])
-@pytest.mark.parametrize("value", ['["plan", "merge"]', '"deploy"', "[]"])
+@pytest.mark.parametrize("value", ['["plan", "merge"]', '"deploy"', "[]", '["deploy", 5]'])
 def test_deploy_stage_that_one_profile_leaves_out_names_who_can_add_it(fleet, profile, key, owner, value):
     host = fleet.first
     host.task_journal()
@@ -402,7 +402,10 @@ def unavailable(*args, **kwargs):
     (profile("instance", 'operator_secret_ref = "operator"', 'operator_secret_ref = "other"'), "credential: operator reader", "operator"),
     (lambda f, h: h.instance.write_text(h.instance.read_text().replace("runner_version", "other_version")), "runner", "host owner"),
     (lambda f, h: f.monkeypatch.setattr(iteration_delivery, "package_version", missing_package), "runner", "host owner"),
+    (lambda f, h: (f.monkeypatch.setenv("not a name", "wcpm-i." + "c" * 64), profile("instance", '"PM_INSTALLATION"', '"not a name"')(f, h)),
+     "credential: PM installation", "operator"),
     (profile("host", "state_root", "other_root"), "state root", "host owner"),
+    (lambda f, h: profile("host", f'"{h.state}"', '""')(f, h), "state root", "host owner"),
     (lambda f, h: profile("host", f'"{h.state}"', "5")(f, h), "state root", "host owner"),
     (lambda f, h: profile("host", str(h.state), str(h.home))(f, h), "state root", "host owner"),
     (lambda f, h: (h.home.joinpath("locked").mkdir(mode=0o500), profile("host", str(h.state), str(h.home / "locked" / "state"))(f, h)),
@@ -465,6 +468,27 @@ def test_decision_that_names_no_release_of_this_host_is_a_named_prerequisite(fle
     assert code == 2 and blocked == ("decision: decision.json", "release approver") and fleet.authority.writes == []
 
 
+@pytest.mark.parametrize("version", [1, 3, None])
+def test_delivery_journal_of_another_format_is_named_and_not_read(fleet, version):
+    host = fleet.first
+    host.task_journal(**({"schema_version": version} if version else {}))
+    if version is None:
+        path = host.deliveries / "task-1.json"
+        path.write_text(json.dumps({key: value for key, value in load_json(path).items() if key != "schema_version"}))
+    code, result = host.run()
+    blocked, = ((row["check"], row["owner"]) for row in result["checks"] if row["status"] == "blocked")
+    assert code == 2 and blocked == ("journal: task-1.json", "operator") and fleet.authority.writes == []
+
+
+def test_step_of_a_submitted_delivery_is_not_replaced_by_the_route_of_a_worker(fleet):
+    host = fleet.first
+    host.task_journal()
+    step = {"stage": "merged", "next_owner": {"role": "pm", "actor_id": 15}, "next_action": "recover_fence", "blocker": "why"}
+    fleet.monkeypatch.setattr(iteration_delivery, "coordinate_delivery", lambda *args, **kwargs: step)
+    entry, = host.run()[1]["deliveries"]
+    assert (entry["next_action"], entry["blocker"]) == ("recover_fence", "why") and "runtime" not in entry
+
+
 def test_other_files_of_the_deliveries_directory_are_not_taken_for_journals(fleet):
     host = fleet.first
     host.task_journal()
@@ -500,6 +524,25 @@ def test_command_line_runs_the_pass(fleet):
         "deliver", "--instance-profile", str(host.instance), "--host-profile", str(host.host), "--repository-root", str(host.checkout),
         "--expected-generation", "0", "--check"]) == 0
     assert json.loads(fleet.capsys.readouterr().out)["action"] == "ready"
+
+
+@pytest.mark.parametrize("part,response,owner,reason", [
+    ("/iterations/9", httpx.Response(404, json={}), "pm", "reconcile_server_state"),
+    ("/iterations/9", httpx.Response(200, text="<html>"), "runtime", "check_server_data"),
+    ("/iterations/9", httpx.Response(200, json=[]), "operator", "unknown shape"),
+    ("/agent/capabilities", {"scopes": ["planning:read"], "actor": {"id": 15, "role": "pm", "enabled": True, "scopes": ["planning:read"]}},
+     "operator", "Have the operator restore")])
+def test_contract_that_cannot_be_confirmed_names_who_can_correct_it(fleet, part, response, owner, reason):
+    host = fleet.first
+    host.task_journal()
+    if isinstance(response, dict):
+        fleet.monkeypatch.setenv("PM_INSTALLATION", INSTALLATIONS["1" * 32])
+        response = httpx.Response(200, json={"api_contract": "workchord-agent/v1", "access_notice": None,
+                                             "features": ["actor-task-assignments"], **response})
+    answer(fleet, part, response)
+    code, result = host.run()
+    blocked, = (row for row in result["checks"] if row["check"] == "WorkChord contract")
+    assert code == 2 and blocked["owner"] == owner and reason in blocked["reason"], blocked
 
 
 def test_missing_prerequisites_of_the_host_are_named_together_before_the_server_is_asked(fleet):
@@ -986,12 +1029,16 @@ def test_accepted_task_that_was_canceled_before_its_deployment_goes_to_the_pm(fl
     assert code == 2 and (entry["stage"], entry["next_action"], entry["next_owner"]["role"]) == ("reopened", "reconcile", "pm"), entry
 
 
+@pytest.mark.parametrize("bare", [False, True])
 @pytest.mark.parametrize("stage,run_status", [(iteration_publish.PENDING, None), ("submitting", "succeeded")])
-def test_task_reopened_before_its_acceptance_was_recorded_is_not_requeued(fleet, stage, run_status):
+def test_task_reopened_before_its_acceptance_was_recorded_is_not_requeued(fleet, stage, run_status, bare):
     host = fleet.first
     host.task_journal(stage=stage)
     fleet.run_state(run_status)
     fleet.task_state("active")
+    if bare:
+        # Another server version may say less about the link.
+        fleet.world.server.tasks[1]["external_links"] = [{"url": f"https://github.com/{REPO}/pull/1", "metadata_json": {"merged": True}}]
     code, result = host.run()
     entry, = result["deliveries"]
     assert code == 2 and (entry["stage"], entry["next_action"], entry["next_owner"]["role"]) == ("reopened", "reconcile", "pm"), entry

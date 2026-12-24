@@ -726,7 +726,9 @@ def test_target_refuses_the_fence_of_another_pm_actor(target):
 def test_release_shipped_at_its_tag_still_deploys(tmp_path, monkeypatch):
     target = Target(tmp_path, monkeypatch, ship_at="tag")
     assert target.world.server.releases[10]["status"] == "shipped"
+    receipt = load_json(target.journal)["operations"]["ship"]["receipt"]
     target.run()
+    assert load_json(target.journal)["operations"]["ship"]["receipt"] == receipt
     assert target.effects() == ["maintenance", "deploy", "acceptance"] and len(target.world.server.deployments) == 1
 
 
@@ -917,6 +919,52 @@ def test_result_of_a_hook_is_saved_before_the_target_is_read_again(target):
     assert target.effects() == ["maintenance", "deploy", "acceptance"] and "interrupted_hooks" not in target.operation()
 
 
+def dies(*args, **kwargs):
+    raise Killed
+
+
+def killed_in(target, name):
+    """End the coordinator at the start of one of its steps, and return what its journal holds then."""
+    with target.monkeypatch.context() as patch:
+        patch.setattr(iteration_release, name, dies)
+        with pytest.raises(Killed):
+            target.run()
+    return load_json(target.journal)["operations"]
+
+
+def test_journal_holds_each_reading_and_decision_before_the_next_step(tmp_path, monkeypatch):
+    target = Target(tmp_path, monkeypatch)
+    # The reading of the target, then the build it ran before.
+    assert len(killed_in(target, "_first_read")["deployment-1"]["target_reads"]) == 1
+    assert killed_in(target, "_run_hook")["deployment-1"]["before"]["commit"] == target.old
+    # An interrupted hook that is repeated, and one that is adopted.
+    target.kill("maintenance", before=True)
+    assert killed_in(target, "_run_hook")["deployment-1"]["hooks"]["maintenance"]["outcome"] == "interrupted"
+    target.kill("maintenance")
+    assert killed_in(target, "_run_hook")["deployment-1"]["hooks"]["maintenance"]["outcome"] == "succeeded"
+    target.run()
+    assert target.world.server.releases[10]["status"] == "shipped"
+
+
+def test_ship_found_at_the_server_is_recorded_before_anything_else(tmp_path, monkeypatch):
+    target = Target(tmp_path, monkeypatch, ship_at="tag")
+    journal = load_json(target.journal)
+    journal["operations"]["ship"]["receipt"] = None
+    target.save(journal)
+    assert killed_in(target, "_check_status")["ship"]["receipt"]
+
+
+def test_reopened_task_is_recognised_by_the_cut_of_its_own_journal(target):
+    # This journal has a name that the other journals of the host are not found by.
+    other = target.journal.parent.parent / "other"
+    other.mkdir()
+    shutil.copy(target.journal.parent / "task-1.json", other)
+    journal = shutil.copy(target.journal, other / "release.state")
+    target.world.server.tasks[2].update(status="active", displayed_state="active", is_accepted=False)
+    with pytest.raises(TaskReopened, match="Task 2 was reopened"):
+        target.run(journal=Path(journal))
+
+
 def test_hook_that_cannot_be_started_fails_the_attempt(target):
     real = subprocess.run
 
@@ -1004,7 +1052,9 @@ def test_release_that_a_newer_copy_shipped_at_the_same_time_is_recognised(target
     ship["attempts"] = []
     target.save(journal)
     target.run()
-    assert server.puts == [] and load_json(target.journal)["operations"]["ship"]["receipt"]
+    # Without an attempt of its own, only the shipped status proves that the release was shipped.
+    assert len(server.puts) == (0 if status == "shipped" else 1) and server.releases[10]["status"] == "shipped"
+    assert load_json(target.journal)["operations"]["ship"]["receipt"]
 
 
 def before(target, stage):
@@ -1067,7 +1117,7 @@ def test_release_canceled_during_a_hook_stops_the_next_one(target, name, effects
 def test_canceled_or_replaced_task_stops_the_next_effect(target, change):
     target.world.server.tasks[2].update(change)
     for _ in range(2):
-        holds_for(target, "pm", "reconcile", f"task 2 is {change['displayed_state']}")
+        holds_for(target, "pm", "reconcile", f"Task 2 was reopened after its acceptance; it is now {change['displayed_state']}")
     assert target.effects() == []
 
 

@@ -568,6 +568,15 @@ def test_argv_hook_that_fails_keeps_its_evidence_as_it_was_written(world):
     assert "ghp_" in evidence.read_text()
 
 
+def test_argv_release_checks_the_operator_credential_also_when_it_is_finished(world):
+    commit = simple(world)
+    assert world.run(world.decision("deployment", commit=commit, attempt=1)) == 0
+    real = world.client.get
+    world.client.get = lambda path, params=None: {"principal": None} if path == "auth/me" else real(path, params)
+    with pytest.raises(Hold, match="operator credential"):
+        world.run()
+
+
 def test_argv_lost_record_and_another_decision_start_another_attempt(world):
     world.server.features = ["release-deployments-v1"]
     commit = simple(world)
@@ -723,6 +732,14 @@ def test_cleanup_removes_only_recorded_owned_and_merged_resources_on_replay(worl
     assert {row["result"] for row in world.state()["cleanup_runs"][1]["results"]
             if row["kind"] == "remote_branch" and row["name"] in {"task-a", "task-b", "task-d"}} == {"absent"}
 
+    # This command reads each task once, however many resources it has.
+    reads, real = [], world.client.get
+    world.client.get = lambda path, params=None: (reads.append(path), real(path, params))[1]
+    with pytest.raises(Hold, match="active resources"):
+        world.run(git_adapter=adapter)
+    assert sorted(path for path in reads if path.startswith("tasks/")) == ["tasks/1", "tasks/2", "tasks/4", "tasks/5"]
+    world.client.get = real
+
     # A reopened task makes its resources active again.
     (trees / "b" / "scratch.txt").unlink()
     world.server.tasks[2]["status"] = "active"
@@ -741,7 +758,7 @@ def test_cleanup_removes_only_recorded_owned_and_merged_resources_on_replay(worl
     assert f"worktree {(trees / 'other').resolve()}" in final["worktrees"]
     assert world.state()["stages"]["cleanup"]["state"] == "complete"
     world.run(git_adapter=adapter)
-    assert inventory(world, trees) == final and len(world.state()["cleanup_runs"]) == 4
+    assert inventory(world, trees) == final and len(world.state()["cleanup_runs"]) == 5
 
 
 def test_cli_entry_point_reports_boundary_and_status(world, monkeypatch, capsys):

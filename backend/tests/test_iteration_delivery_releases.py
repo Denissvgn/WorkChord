@@ -8,7 +8,7 @@ import subprocess
 import httpx
 import pytest
 
-from app.cli import iteration_release
+from app.cli import iteration_publish, iteration_release
 from app.cli.iteration_ci import Hold, load_json
 from tests.test_iteration_delivery import DONE, fleet
 from tests.test_iteration_release import closed_task, commit, git
@@ -418,11 +418,11 @@ def test_unproven_merge_is_not_reported_as_deployed_while_the_provider_is_down(f
 # -- cleanup after the ship ----------------------------------------------------------------------
 
 
-def with_cleanup(fleet, host):
+def with_cleanup(fleet, host, *more):
     """Task 1 owns a local branch in this host's checkout, still at its merged head."""
     git(host.checkout, "branch", "task-a", fleet.world.heads[1])
     plan = load_json(fleet.plan)
-    plan["tasks"][0]["resources"] = [{"kind": "local_branch", "name": "task-a"}]
+    plan["tasks"][0]["resources"] = [{"kind": "local_branch", "name": name} for name in ("task-a", *more)]
     fleet.plan.write_text(json.dumps({**plan, "cleanup": {}}))
     code, result = host.run(*fleet.authorize_deployment(host))
     assert step(releases(result)[10]) == ("authorize_cleanup", "release approver")
@@ -1012,6 +1012,98 @@ def test_release_whose_hook_needed_a_correction_is_withdrawn_and_cut_again(fleet
     code, result = host.run(*host.decision("deployment", commit=commit, attempt=1))
     assert code == 0 and fleet.target.state()["version"] == "1.2.1" and server.releases[10]["status"] == "shipped", result
     assert deliveries(result)["task-1"]["stage"] == "deployed" and len(server.puts) == (2 if ship_at == "tag" else 1)
+
+
+def test_copy_of_a_release_journal_of_another_kind_proves_nothing(fleet):
+    host = fleet.first
+    ship(fleet)
+    journal = load_json(host.journal)
+    host.journal.rename(host.home / "kept.json")
+    (host.deliveries / "copy.json").write_text(json.dumps({**journal, "kind": "release-archive"}))
+    code, result = host.run()
+    assert code == 2 and result["releases"] == [] and "No release plan" in deliveries(result)["task-1"]["blocker"]
+
+
+def test_file_that_is_damaged_during_the_pass_does_not_end_it(fleet):
+    host = fleet.first
+    decision = fleet.authorize_deployment(host)
+    real = subprocess.run
+
+    def run(argv, **kwargs):
+        if argv[-1] == "acceptance":
+            (host.deliveries / "late.json").write_text("{")
+        return real(argv, **kwargs)
+
+    with fleet.monkeypatch.context() as patch:
+        patch.setattr(iteration_release.subprocess, "run", run)
+        code, result = host.run(*decision)
+    assert code == 0 and deliveries(result)["task-1"]["stage"] == "deployed"
+    code, result = host.run()
+    assert {row["check"] for row in result["checks"] if row["status"] == "blocked"} == {"journal: late.json"}
+
+
+def test_host_error_at_a_release_journal_is_a_hold_of_that_release(fleet):
+    host = fleet.first
+    fleet.authorize_deployment(host)
+    real = iteration_publish._journal_lock
+
+    def lock(path):
+        if path.name == "release-10.json":
+            raise OSError("no space")
+        return real(path)
+
+    fleet.monkeypatch.setattr(iteration_publish, "_journal_lock", lock)
+    code, result = host.run()
+    assert code == 2 and step(releases(result)[10]) == ("reconcile_and_resume", "coordinator")
+    assert "Read unavailable" in releases(result)[10]["blocker"] and "task-1" in deliveries(result)
+
+
+def test_host_error_while_a_deployed_task_is_read_again_is_a_hold_of_that_task(fleet):
+    host = fleet.first
+    ship(fleet)
+    real, reads = iteration_release.ReleaseWorkChord.get, []
+
+    def get(client, path, params=None):
+        if path == "tasks/1":
+            reads.append(path)
+            if len(reads) > 1:
+                raise OSError("too many open files")
+        return real(client, path, params)
+
+    fleet.monkeypatch.setattr(iteration_release.ReleaseWorkChord, "get", get)
+    code, result = host.run()
+    assert code == 2 and step(deliveries(result)["task-1"]) == ("reconcile", "coordinator"), result
+
+
+def test_recorded_decision_survives_a_coordinator_that_dies_before_its_first_read(fleet):
+    host = fleet.first
+    decision = fleet.authorize_deployment(host)
+
+    def dies(ctx):
+        raise Killed
+
+    with fleet.monkeypatch.context() as patch:
+        patch.setattr(iteration_release, "_capabilities", dies)
+        with pytest.raises(Killed):
+            host.run(*decision)
+    code, result = host.run()
+    assert code == 0 and fleet.target.effects() == ALL_HOOKS, result
+
+
+def test_task_reopened_during_the_cleanup_keeps_its_remaining_resources(fleet):
+    host = fleet.first
+    git(host.checkout, "branch", "task-a-copy", fleet.world.heads[1])
+    with_cleanup(fleet, host, "task-a-copy")
+    real = iteration_release.LocalGit.delete_branch
+
+    def delete(git_adapter, name, expected):
+        real(git_adapter, name, expected)
+        fleet.task_state("active")
+
+    fleet.monkeypatch.setattr(iteration_release.LocalGit, "delete_branch", delete)
+    code, result = host.run(*host.decision("cleanup"))
+    assert code == 2 and "left active resources in place: local_branch task-a-copy" in releases(result)[10]["blocker"], result
+    assert "task-a-copy" in branches(host) and "task-a" not in branches(host)
 
 
 def test_two_journals_of_one_release_are_not_guessed_between(fleet):

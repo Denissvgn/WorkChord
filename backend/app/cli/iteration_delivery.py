@@ -127,7 +127,8 @@ class Setup:
         for purpose, name in (("PM installation", coordinator.get("secret_ref")),
                               ("operator reader", delivery.get("operator_secret_ref"))):
             variable = references.get(name) if isinstance(name, str) else None
-            self.environment[purpose] = variable if isinstance(variable, str) else ""
+            known = isinstance(variable, str) and releases.ENVIRONMENT_NAME.fullmatch(variable) is not None
+            self.environment[purpose] = variable if known else ""
             self.check(f"credential: {purpose}", OPERATOR, self.secret(purpose),
                        f"name the {purpose} secret_ref and set its environment variable")
         wanted, installed = delivery.get("runner_version"), runner_version()
@@ -137,7 +138,7 @@ class Setup:
 
     def _read_host(self, base):
         root = self.host.get("state_root")
-        root = _path(root, self.root) if isinstance(root, str) else self.root
+        root = _path(root, self.root) if isinstance(root, str) and root else self.root
         outside = not (root.is_relative_to(self.root) or self.root.is_relative_to(root))
         existing = next(path for path in (root, *root.parents) if path.exists())
         if self.check("state root", HOST_OWNER, outside and os.access(existing, os.W_OK | os.X_OK),
@@ -162,7 +163,7 @@ class Setup:
         """Who has to add a stage that a profile leaves out; None when every list of both profiles names it."""
         for owner, profile, key in ((PROFILE_OWNER, self.instance, "authorized_stages"),
                                     (PROFILE_OWNER, self.instance, "requested_stages"), (HOST_OWNER, self.host, "authorized_stages")):
-            if stage not in (profile.get(key) if isinstance(profile.get(key), list) else ()):
+            if not releases._strings(profile.get(key)) or stage not in profile[key]:
                 return owner
         return None
 
@@ -208,6 +209,8 @@ class Setup:
                     if record["stages"].get("deployment", {}).get("state") != "complete":
                         plans.append((path.name, record["plan"], OPERATOR))
                 elif "supervisor" in record:
+                    if record["schema_version"] != 2:
+                        raise ValueError
                     self.journals.append(path)
             except (Hold, *SHAPE_ERRORS):
                 self.check(f"journal: {path.name}", OPERATOR, False,
@@ -282,8 +285,10 @@ async def _check_server(setup):
             free = args.handover or not status["active_installation_id"]
             project, generation = iteration["project_id"], status["generation"]
         except (Pause, *SHAPE_ERRORS) as exc:
-            setup.check("WorkChord contract", OPERATOR, False,
-                        f"the live contract cannot be confirmed ({type(exc).__name__}: {exc})")
+            known = isinstance(exc, Pause)
+            setup.check("WorkChord contract", exc.owner if known else OPERATOR, False,
+                        known and exc.corrective_action or
+                        f"the live contract cannot be confirmed ({exc if known else 'unknown shape'})")
             return
         setup.check("WorkChord contract", OPERATOR, True, "", f"server {capabilities.get('server_version')}")
         setup.check("iteration", "pm", project == scope.project, "the iteration belongs to another project")
@@ -371,7 +376,7 @@ def _task_route(setup, record, run, coordinator, workchord):
         return route("worker", "continue_newer_attempt", f"Assignment {newer['id']} carries this task now",
                      stage="superseded", actor=newer["actor_id"])
     # The acceptance may have passed while no coordinator ran, but the merge it needed is on record.
-    merged = [link["url"] for link, _ in releases.merged_links(task)]
+    merged = [link["url"] for link in task.get("external_links", []) if (link.get("metadata_json") or {}).get("merged") is True]
     if submitted and record.get("pr") and record["pr"]["url"] in merged:
         return route("pm", "reconcile", f"The task is {state}, but this attempt's pull request is already merged. The PM must "
                      "reconcile it", stage="reopened", actor=setup.scope.pm)
@@ -445,8 +450,7 @@ def _delivery(setup, path, host, clients):
         entry.update({key: view[key] for key in ("stage", "next_owner", "next_action", "blocker")})
         if view["stage"] == "accepted":
             entry["acceptance"] = view["operations"]["acceptance"]["verified"]
-        if view["next_owner"]["role"] in {"worker", "pm"}:
-            # Only an unfinished publication is left to its worker or the PM, and its run was read above.
+        if view["next_owner"]["role"] in {"worker", "pm"} and run is not None:
             entry.update(journal_action=view["next_action"])
             entry.update(_worker_route(setup, record, run))
     except (Hold, *READBACK_ERRORS) as exc:
@@ -499,7 +503,7 @@ class History:
                     continue
                 if "supervisor" in journal:
                     self._task_journal(journal)
-                else:
+                elif journal.get("kind") == "release-closeout":
                     self._release_journal(journal)
             except SHAPE_ERRORS:
                 # A delivery that is not merged, or a damaged journal that the pass names on its own. It proves nothing.
@@ -603,7 +607,7 @@ def _settle(setup, entry, history, workchord):
                          blocker=f"The task was reopened during this pass; it is now {state}. The PM must reconcile it")
             return
         reason, others = history.settle(task)
-    except Hold as exc:
+    except (Hold, *READBACK_ERRORS) as exc:
         entry.update(_held(setup, exc), next_action="reconcile")
         return
     except SHAPE_ERRORS as exc:
@@ -627,7 +631,7 @@ def _pass(setup, host, clients):
         plan = setup.plan if setup.plan is not None and setup.plan["release_id"] == release_id else None
         try:
             results.append(_release(setup, path, plan, setup.decisions.get(release_id), host, clients))
-        except Hold as exc:
+        except (Hold, *READBACK_ERRORS) as exc:
             results.append({"journal": path.name, "release_id": release_id, **_held(setup, exc)})
         except SHAPE_ERRORS as exc:
             results.append({"journal": path.name, "release_id": release_id, **_unexpected(path, exc)})

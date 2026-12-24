@@ -1143,6 +1143,7 @@ def coordinate_delivery(path, root, *, provider, coordinator, claim, confirm_mer
         except (Hold, *READBACK_ERRORS) as exc:
             step = _remember_hold(journal, exc, root)
             return {**_status(journal), "next_owner": step.owner, "next_action": step.action, "blocker": step.blocker}
+        journal.save()
         return _status(journal)
 
 

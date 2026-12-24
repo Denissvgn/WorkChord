@@ -707,7 +707,8 @@ def _task(ctx: Context, entry: dict) -> tuple[dict, bool]:
         raise Hold(f"Task {task_id} identity differs from the release plan")
     accepted = task["status"] == "closed" and task.get("is_accepted") is True and bool(task.get("accepted_at"))
     state = task.get("displayed_state") or task["status"]
-    if not accepted and ctx.host and _accepted_before(ctx, task_id):
+    if (not accepted or state in WITHDRAWN) and (
+            "cut" in ctx.journal["stages"] or ctx.host and _accepted_before(ctx, task_id)):
         raise TaskReopened(f"Task {task_id} was reopened after its acceptance; it is now {state} and not accepted. The PM must "
                            f"reconcile it before release {ctx.plan['version']} continues")
     if state in WITHDRAWN:
@@ -733,8 +734,14 @@ def _task_readback(ctx: Context, entry: dict) -> dict:
 
 
 def recorded(directory: Path) -> list[dict]:
-    """What the deliveries directory of this host holds: delivery and release journals, and files beside them."""
-    return [load_json(path) for path in sorted(directory.glob("*.json"))]
+    """Every readable delivery and release journal of this host, and the files beside them."""
+    journals = []
+    for path in sorted(directory.glob("*.json")):
+        try:
+            journals.append(load_json(path))
+        except Hold:
+            continue
+    return journals
 
 
 def scope(journal: dict) -> tuple:
@@ -1157,6 +1164,7 @@ def _read_target(ctx: Context, operation: dict, commit: str, step: str) -> dict:
         read["backup"] = {key: value["backup"].get(key) for key in ("reference", "sha256", "verified", "deployment_id")}
     read = json.loads(_redact(ctx, json.dumps(read).encode()))
     operation.setdefault("target_reads", []).append(read)
+    ctx.save()
     if fence and int(fence[1]) == ctx.host.actor_id and int(fence[2]) > ctx.host.generation:
         raise StaleOwner(f"The target already serves coordinator generation {fence[2]}; "
                          f"generation {ctx.host.generation} is stale")
@@ -1229,18 +1237,20 @@ def _reconcile_hook(ctx: Context, operation: dict, attempt: int, name: str, comm
     state["outcome"] = "interrupted"
     evidence, proven = ctx.evidence_dir / state["evidence_name"], {}
     try:
-        if name == "maintenance":
-            proven = {"backup": _backup(read.get("backup"), deployment_id)}
+        if name == "maintenance" and (read.get("backup") or {}).get("deployment_id") == deployment_id:
+            proven = {"backup": _backup(read["backup"], deployment_id)}
+        elif name == "deploy" and _runs(read, {"commit": commit, "version": ctx.plan["version"], "deployment_id": deployment_id}):
+            proven = {"deployment_id": deployment_id}
         elif name == "acceptance":
             proven = _hook_evidence(ctx, operation, name, evidence, commit)
-        elif _runs(read, {"commit": commit, "version": ctx.plan["version"], "deployment_id": deployment_id}):
-            proven = {"deployment_id": deployment_id}
     except Hold:
         pass
     if proven:
         state.update(proven, outcome="succeeded", confirmed_by="signed evidence" if name == "acceptance" else "target readback",
                      finished_at=_now())
+        ctx.save()
         return False
+    ctx.save()
     unchanged = name == "acceptance" or _runs(read, operation["before"])
     if (not unchanged or not read["idle"] or operation.get("interrupted_hooks")
             or state["installation_id"] != ctx.host.installation_id):
@@ -1266,6 +1276,7 @@ def _verified_deployment(ctx: Context, operation: dict, attempt: int, commit: st
                                  f"record a deployment decision for attempt {attempt + 1} to retry")
     deployed = {"commit": commit, "version": plan["version"], "deployment_id": operation["deployment_id"]}
     with _hook_lock(ctx) as lock:
+        _clean_files(ctx)
         if not ctx.provider.target_contains(plan["repository"], commit,
                                             ctx.provider.current_base(plan["repository"], plan["target"])):
             raise Hold("The release commit is no longer on the release target")
@@ -1275,6 +1286,7 @@ def _verified_deployment(ctx: Context, operation: dict, attempt: int, commit: st
         if not hooks:
             # A pass that held before the first hook proves nothing about the target now.
             _first_read(ctx, operation, commit, read)
+            ctx.save()
         for name in HOOKS:
             state = hooks.get(name)
             if state is None or (state["outcome"] != "succeeded"
@@ -1350,9 +1362,10 @@ def _ship(ctx: Context) -> dict:
     release = _release(ctx)
     ours = _time(release.get("shipped_at")) == _time(shipped_at)
     if ctx.host is not None:
-        if ours:
-            # Only this delivery ships at exactly this time: the reply may be lost, and a person may have changed the status since.
+        if operation["receipt"] is None and ours and (release["status"] == "shipped" or operation["attempts"]):
+            # Shipped at exactly this time by an attempt whose reply was lost, even if a person changed the status since.
             operation["receipt"] = _shipped(plan, release)
+            ctx.save()
         if not completed(journal):
             _check_status(ctx, release["status"])
         if operation["receipt"] is not None:
@@ -1460,8 +1473,10 @@ def _cleanup(ctx: Context, decision: dict) -> dict:
     ctx.journal.setdefault("cleanup_runs", []).append(run)
     ctx.save()
     for resource in resources:
+        # A supervised host reads the task again right before each removal.
+        task = ctx.workchord.get(f"tasks/{resource['task_id']}") if ctx.host else tasks[resource["task_id"]]
         ctx.confirm_owner()
-        result = _cleanup_one(ctx, resource, tasks[resource["task_id"]])
+        result = _cleanup_one(ctx, resource, task)
         run["results"].append({**_key(resource), "result": result})
         ctx.save()
     run.update(after=_inventory(ctx, resources), finished_at=_now())
@@ -1577,13 +1592,14 @@ def continue_release(ctx: Context, decisions: list[Path] | None = None, plan: di
             raise Stop("This release already has a journal for a different plan", "coordinator")
         for path in decisions or []:
             _record_decision(journal, load_json(path))
-        if completed(journal) and all(stage in journal["stages"] for stage in _stages(ctx.plan)):
+        if host is not None and completed(journal) and all(stage in journal["stages"] for stage in _stages(ctx.plan)):
             # A completed release is history: WorkChord is not asked about it any more.
             journal["next"] = None
             ctx.save()
             return
         if host is not None:
             journal["owner"] = host.identity
+        ctx.save()
         journal["server"] = _capabilities(ctx)
     _advance(ctx)
 

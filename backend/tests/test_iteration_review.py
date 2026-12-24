@@ -1356,6 +1356,17 @@ async def test_merge_that_changed_at_the_provider_before_the_acceptance_is_recon
     assert held["next_action"] == "reconcile" and "differs from the journaled receipt" in held["blocker"], held
 
 
+async def test_state_that_a_step_changed_is_saved_when_the_pass_ends(delivery, monkeypatch):
+    from app.cli import iteration_supervisor
+
+    f = delivery
+    supervised(f, merge_head=None)
+    monkeypatch.setattr(iteration_supervisor, "_merge", lambda provider, journal, *args, **kwargs: journal.state.update(blocked="changed"))
+    monkeypatch.setattr(iteration_publish, "_coordinator_readback", lambda *args, **kwargs: 0)
+    await coordinator_pass(f, monkeypatch, None)()
+    assert json.loads(f.journal.read_text())["supervisor"]["blocked"] == "changed"
+
+
 async def test_pass_reads_a_submission_that_no_coordinator_confirmed_yet(delivery, monkeypatch):
     f = delivery
     supervised(f, merge_head=None)
