@@ -12,13 +12,13 @@ from fastapi import Depends, Header
 REVISION_HEADER = "X-Expected-Revisions"
 
 _FORMAT = (
-    'A JSON object from iteration ID to the revision you observed, for example {"4": 2, "9": 1}, '
-    "with at most 500 entries in at most 16384 characters; any other value is refused with "
-    "422 invalid_revision_context."
+    'A JSON object from iteration ID to the revision you observed, for example {"4": 2, "9": 1}. '
+    "At most 500 entries and 16384 characters are accepted. "
+    "A JSON value that is not such an object is refused with 422 invalid_revision_context."
 )
 _EXACT_SCOPE = (
-    "Name exactly the iterations the change affects (else 409 planning_scope_changed) at their "
-    "current revisions (else 409 iteration_version_conflict). An empty object counts as a context."
+    "The context must name exactly the iterations the change affects (else 409 planning_scope_changed) "
+    "at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context."
 )
 _REQUIRED_WHEN_STRICT = "a server that requires observed revisions refuses the write with 422 mutation_revision_required."
 _BODY_AND_HEADER = (
@@ -55,20 +55,24 @@ PREVIEW_CONTEXT = _declare(
     f"{_EXACT_SCOPE} {_BODY_AND_HEADER}"
 )
 MERGE_CROSS_CHECK = _declare(
-    "Optional cross-check. The body field expected_revisions must repeat the preview's map and may be "
-    "left out only when that map is empty; this header does not replace it. An iteration named by both "
-    "needs the same revision (else 409 conflicting_revision_context)."
+    "Optional cross-check. The body field expected_revisions carries the context: the iterations of the "
+    "preview's map at their current revisions. It may be left out only when that map is empty, and this "
+    "header does not replace it. An iteration named by both needs the same revision (else 409 "
+    "conflicting_revision_context)."
 )
 TRANSITION_CONTEXT = _declare(
-    "The observed planning context of the iterations the mapping changes; this operation reads it from "
-    "this header only. A mapped project compares it with all of that project's iterations, which it must "
-    "name exactly (else 409 planning_scope_changed). Mapped capacity rows compare the revisions of their "
-    "own iterations. A wrong revision is refused with 409 iteration_version_conflict. Mapping an "
-    "initiative does not use it. Without it, a server that requires observed revisions refuses an apply "
-    "that maps a project with 422 mutation_revision_required."
+    "The observed planning context for the projects and allocations entries; this operation reads it "
+    "from this header only. An entry of projects that sets a team compares it with all of that project's "
+    "iterations, which it must name exactly (else 409 planning_scope_changed). An entry of allocations "
+    "that links a capacity row compares the revision the header names for that row's iteration. A wrong "
+    "revision of a compared iteration is refused with 409 iteration_version_conflict. The initiatives "
+    "entries do not use it, even where a project inherits its team from one. A dry run compares a header "
+    "the same way. Without it, a server that requires observed revisions refuses an apply whose projects "
+    "entries set a team with 422 mutation_revision_required."
 )
 CLEANUP_CONTEXT = _declare(
     "Leave it out: the body field revision is the observed state of this cleanup. A header that is sent "
-    "is still compared with each removed profile: another set of iterations is refused with 409 "
-    "planning_scope_changed and another revision with 409 conflicting_revision_context."
+    "is an extra check and does not replace that field. It need not be complete: an empty object is "
+    "accepted. When the cleanup removes profiles, a wrong revision, or an iteration that one of them has "
+    "no row in, is refused with 409."
 )
