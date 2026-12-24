@@ -51,6 +51,12 @@ def load_json(path: Path) -> dict:
     return value
 
 
+def without_directories(text: str) -> str:
+    """Name a file without the directory of this host, for a journal that another host may continue."""
+    # WorkChord's own routes are no paths of the host.
+    return re.sub(r"(?<![\w:/.-])/(?!agent/)(?:[^\s/'\"]+/)+", "", text)
+
+
 def _git_bytes(root: Path, *args: str) -> bytes:
     return subprocess.run(["git", *args], cwd=root, check=True, capture_output=True, timeout=15).stdout
 

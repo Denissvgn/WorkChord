@@ -164,15 +164,74 @@ class Target:
         self.world.server.windows[2]["state"] = state
 
 
+def host_paths(root):
+    """The journals of supervised deliveries below a directory that name a path of this host."""
+    found = []
+    for path in root.rglob("*.json"):
+        try:
+            journal = load_json(path)
+            supervised = "supervisor" in journal or iteration_release.portable(journal["plan"])
+        except (Hold, KeyError, TypeError, AttributeError):
+            continue
+        if supervised and str(root) in path.read_text():
+            found.append(path.name)
+    return found
+
+
 @pytest.fixture
 def target(tmp_path, monkeypatch):
-    return Target(tmp_path, monkeypatch)
+    yield Target(tmp_path, monkeypatch)
+    assert host_paths(tmp_path) == []
+
+
+def test_every_effect_of_a_release_is_preceded_by_its_own_check_of_the_writer(tmp_path, monkeypatch):
+    """Replace the coordinator at each of its checks in turn: nothing happens after the check that fails."""
+    monkeypatch.setattr(Target, "run", lambda target, host=None, run=Target.run: run(target, host or replace(
+        target.host, confirm=getattr(target, "confirm", lambda: None))))
+
+    def effects(target):
+        provider, server = target.world.provider, target.world.server
+        return dict(provider.created), target.effects(), len(server.deployment_posts), len(server.puts)
+
+    checks, seen = 1, []
+    while True:
+        root = tmp_path / str(checks)
+        root.mkdir()
+        target = Target(root, monkeypatch, publish=True)
+        before(target, "tag")
+        target.world.provider.created.clear()
+        calls = []
+
+        def confirm():
+            calls.append(effects(target))
+            if len(calls) == checks:
+                raise StaleOwner("writer_changed")
+
+        target.confirm = confirm
+        try:
+            target.run()
+        except StaleOwner:
+            assert effects(target) == calls[-1]
+            seen.append(calls[-1])
+            checks += 1
+            continue
+        break
+    # Two provider objects, three hooks, the deployment record and the ship: one check right before each.
+    done = effects(target)
+    assert len(seen) == 7 and seen == calls and done == ({"tag": 1, "release": 1}, ["maintenance", "deploy", "acceptance"], 1, 1)
+    totals = [sum(created.values()) + len(hooks) + posts + puts for created, hooks, posts, puts in seen]
+    assert totals == list(range(7))
 
 
 def test_verified_deployment_keeps_backup_rollback_acceptance_and_readback(target):
     target.run()
     assert target.effects() == ["maintenance", "deploy", "acceptance"]
     receipt = load_json(target.journal)["stages"]["deployment"]["receipt"]
+    # A reading before the backup and after every hook, and logs that only this account can read.
+    assert [row["step"] for row in target.operation()["target_reads"]] == [
+        "before", "after maintenance", "after deploy", "after acceptance"]
+    logs = list((target.journal.parent / "release.json.evidence").glob("*.log"))
+    assert len(logs) == 3 and all(log.stat().st_mode & 0o777 == 0o600 for log in logs)
     assert receipt["rollback"] == {"commit": target.old, "version": "1.1.0", "deployment_id": None, "backup": receipt["backup"]}
     assert receipt["backup"]["verified"] is True and receipt["target"]["healthy"] is True
     assert receipt["target"]["commit"] == target.commit and receipt["target"]["deployment_id"] == receipt["deployment_id"]
@@ -252,6 +311,21 @@ def test_hook_that_outlived_its_runner_blocks_a_restart(target):
     assert target.effects() == ["maintenance", "deploy", "acceptance"]
 
 
+def test_work_that_a_timed_out_hook_left_behind_holds_every_later_hook(target):
+    journal = load_json(target.journal)
+    journal["plan"]["deployment"]["hooks"]["maintenance"]["timeout_seconds"] = 2
+    target.save(journal)
+    target.fault(maintenance="child")
+    with pytest.raises(Hold, match="attempt 1 failed at the maintenance hook"):
+        target.run()
+    target.fault()
+    target.decide("deployment", commit=target.commit, attempt=2)
+    # The runner ended the hook, not its child, and the child still holds the lock.
+    with pytest.raises(Hold, match="still running on this host"):
+        target.run()
+    assert target.effects() == []
+
+
 def test_hooks_inherit_the_lock_that_shows_they_still_run(target):
     real, inherited = subprocess.run, []
 
@@ -300,7 +374,13 @@ def test_first_deployment_needs_an_explicitly_empty_target(target):
     ({"deploy": "unhealthy"}, ["maintenance", "deploy", "acceptance"], "failed at the acceptance hook"),
     ({"deploy": "unhealthy", "acceptance": "optimistic"}, ["maintenance", "deploy", "acceptance"], "not healthy"),
     ({"acceptance": "wrong-key"}, ["maintenance", "deploy", "acceptance"], "failed at the acceptance hook"),
+    ({"acceptance": "unsigned"}, ["maintenance", "deploy", "acceptance"], "failed at the acceptance hook"),
+    ({"acceptance": "declined"}, ["maintenance", "deploy", "acceptance"], "failed at the acceptance hook"),
     ({"acceptance": "leak-evidence"}, ["maintenance", "deploy", "acceptance"], "failed at the acceptance hook"),
+    ({"maintenance": "other-deployment"}, ["maintenance"], "failed at the maintenance hook"),
+    ({"deploy": "other-deployment"}, ["maintenance", "deploy"], "failed at the deploy hook"),
+    # The signature is valid; the evidence belongs to another deployment.
+    ({"acceptance": "other-deployment"}, ["maintenance", "deploy", "acceptance"], "failed at the acceptance hook"),
 ])
 def test_failed_check_stops_delivery(target, faults, effects, message):
     if "exit" in faults.values():
@@ -314,6 +394,73 @@ def test_failed_check_stops_delivery(target, faults, effects, message):
     assert target.effects() == effects
     assert target.world.server.releases[10]["status"] == "building" and not target.world.server.deployments
     assert SECRET not in "".join(path.read_text() for path in (target.journal.parent / "release.json.evidence").iterdir())
+
+
+@pytest.mark.parametrize("fault", ["no-evidence", "not-json", "list", "unreadable", "directory"])
+@pytest.mark.parametrize("name", ["maintenance", "deploy", "acceptance"])
+def test_unusable_evidence_fails_the_attempt_without_naming_a_host_path(target, name, fault):
+    target.fault(**{name: fault})
+    with pytest.raises(Hold, match=f"attempt 1 failed at the {name} hook"):
+        target.run()
+    state = target.operation()["hooks"][name]
+    assert state["outcome"] == "failed" and state["reason"], state
+    evidence = target.journal.parent / "release.json.evidence" / state["evidence_name"]
+    if fault == "unreadable":
+        evidence.chmod(0o600)
+    assert str(evidence.parent) not in target.journal.read_text() and "/" not in state["reason"]
+    assert target.effects()[-1] == name and not target.world.server.deployments and target.world.server.puts == []
+
+
+@pytest.mark.parametrize("change", ["sha256", "reference", "deployment_id", "missing"])
+def test_backup_that_differs_at_readback_stops_the_deploy(target, change):
+    real = subprocess.run
+
+    def swapped(argv, **kwargs):
+        result = real(argv, **kwargs)
+        if argv[-1] == "maintenance":
+            other = {"sha256": "0" * 64, "reference": "backup:another", "deployment_id": "0" * 64}
+            target.set(backup=None if change == "missing" else {**target.state()["backup"], change: other[change]})
+        return result
+
+    with target.monkeypatch.context() as patch:
+        patch.setattr(iteration_release.subprocess, "run", swapped)
+        with pytest.raises(Hold, match="different backup" if change in {"sha256", "reference"} else "No verified backup"):
+            target.run()
+    assert target.effects() == ["maintenance"]
+
+
+def test_coordinator_replaced_before_the_deployment_record_writes_nothing_more(target):
+    server = target.world.server
+
+    def confirm():
+        if target.effects() == ["maintenance", "deploy", "acceptance"]:
+            raise StaleOwner("writer_changed")
+
+    with pytest.raises(StaleOwner, match="writer_changed"):
+        target.run(replace(target.host, confirm=confirm))
+    assert server.deployment_posts == [] and server.puts == []
+
+
+@pytest.mark.parametrize("kind", ["elsewhere", "other-branch", "unread", "no-commit", "no-head"])
+@pytest.mark.parametrize("stage", ["tag", "provider_release", "deployment"])
+def test_merged_pull_request_that_was_not_observed_on_the_target_holds_for_the_pm(tmp_path, monkeypatch, stage, kind):
+    target = Target(tmp_path, monkeypatch, publish=True)
+    before(target, stage)
+    provider, link = target.world.provider, target.world.server.tasks[1]["external_links"][0]
+    created, url = dict(provider.created), "https://github.com/acme/other/pull/77"
+    facts = {"elsewhere": {"repo_full_name": "acme/other"}, "other-branch": {"base_ref": "maintenance"},
+             "unread": {"status_refresh_error": "GitHub returned 503"}, "no-commit": {"merge_commit_sha": None},
+             "no-head": {"head_sha": None}}[kind]
+    links = target.world.server.tasks[1]["external_links"]
+    links.append({**link, "url": url, "metadata_json": {**link["metadata_json"], **facts}})
+    way_out = "record the task's acceptance again" if kind in {"elsewhere", "other-branch"} else "Refresh this link"
+    for _ in range(2):
+        holds_for(target, "pm", "reconcile", f"Task 1 has a merged pull request.*{url}.*{way_out}")
+    assert provider.created == created and target.effects() == [] and target.world.server.puts == []
+    # The way out: the link is gone, or its next read succeeds.
+    links.pop()
+    target.run()
+    assert target.effects() == ["maintenance", "deploy", "acceptance"] and len(target.world.server.puts) == 1
 
 
 def test_busy_target_foreign_build_and_unknown_copy_stop_before_the_backup(target):

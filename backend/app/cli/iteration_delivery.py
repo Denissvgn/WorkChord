@@ -34,6 +34,9 @@ from app.cli.iteration_supervisor import READBACK_ERRORS, acceptance_receipt, co
 FINISHED_RUNS = {"succeeded", "completed"}
 OPERATOR, HOST_OWNER, PROFILE_OWNER = "operator", "host owner", "instance profile owner"
 RESUME_MODES = {"session", "queue"}
+FOREIGN_JOURNAL = ("This journal belongs to another project, repository or WorkChord instance and counts for nothing here. "
+                   "Move it out of the deliveries directory")
+ARGV_PLAN = "deliver needs a plan whose deployment names its target, maintenance, deploy and acceptance hooks by reference."
 # What a damaged journal or an unexpected answer raises. One such delivery must not hide the others.
 SHAPE_ERRORS = (KeyError, TypeError, ValueError, AttributeError)
 
@@ -139,11 +142,8 @@ class Setup:
         if self.check("state root", HOST_OWNER, outside and os.access(existing, os.W_OK | os.X_OK),
                       "set state_root to a writable directory outside the checkout"):
             self.directory = root / "deliveries"
-        stages = [profile.get(key) for profile, key in ((self.instance, "authorized_stages"), (self.instance, "requested_stages"),
-                                                        (self.host, "authorized_stages"))]
-        self.stages = set.intersection(*(set(value) if isinstance(value, list) and all(isinstance(item, str) for item in value)
-                                         else set() for value in stages))
-        self.check("stage: deploy", PROFILE_OWNER, "deploy" in self.stages,
+        owner = self.stage_owner("deploy")
+        self.check("stage: deploy", owner or PROFILE_OWNER, owner is None,
                    "authorize and request the deploy stage in the instance profile and authorize it in the host profile")
         delivery = self._table(self.host, "delivery")
         self.remote = delivery.get("remote", "origin")
@@ -156,6 +156,19 @@ class Setup:
                   and (runtime.get("resume", "queue") == "queue" or releases._strings(argv) and shutil.which(argv[0])))
             self.check(f"runtime: {name}", HOST_OWNER, ok,
                        'set resume to "queue", or to "session" with the argv of an installed adapter')
+
+    def stage_owner(self, stage):
+        """Who has to add a stage that a profile leaves out; None when every list of both profiles names it."""
+        for owner, profile, key in ((PROFILE_OWNER, self.instance, "authorized_stages"),
+                                    (PROFILE_OWNER, self.instance, "requested_stages"), (HOST_OWNER, self.host, "authorized_stages")):
+            if stage not in (profile.get(key) if isinstance(profile.get(key), list) else ()):
+                return owner
+        return None
+
+    def owns(self, journal):
+        """Whether a delivery or release journal belongs to this instance, project and repository."""
+        return releases.scope(journal) == (_service_origin(self.origin) and publication._endpoint(self.origin),
+                                           self.scope.project, self.repository)
 
     def _read_checkout(self):
         for tool in ("git", "gh"):
@@ -182,10 +195,13 @@ class Setup:
             try:
                 record = load_json(path)
                 if record.get("kind") == "release-closeout":
-                    releases.validate_plan(record["plan"])
+                    if not releases.portable(releases.validate_plan(record["plan"])):
+                        self.check(f"journal: {path.name}", OPERATOR, False, f"{ARGV_PLAN} Move this file out of the deliveries "
+                                   "directory and continue it with `workchord-iteration release`")
+                        continue
                     release_id = record["plan"]["release_id"]
-                    twin = next((other for other, known in self.release_journals.items()
-                                 if known["plan"]["release_id"] == release_id), None)
+                    twin = next((other for other, known in self.release_journals.items() if self.owns(record)
+                                 and self.owns(known) and known["plan"]["release_id"] == release_id), None)
                     self.release_journals[path] = record
                     if twin is not None:
                         self.check(f"journal: {path.name}", OPERATOR, False, f"{twin.name} is also a journal of release "
@@ -208,7 +224,7 @@ class Setup:
                            str(exc) if isinstance(exc, Hold) else "supply a readable release plan")
         for name, plan in plans:
             self._read_plan(name, plan)
-        known = {record["plan"]["release_id"] for record in self.release_journals.values()} | (
+        known = {record["plan"]["release_id"] for record in self.release_journals.values() if self.owns(record)} | (
             {self.plan["release_id"]} if self.plan else set())
         self.decisions: dict[int, list[Path]] = {}
         for path in self.args.decision or []:
@@ -222,12 +238,9 @@ class Setup:
 
     def _read_plan(self, name, plan):
         if not self.check(f"{name}: portable", "release approver", releases.portable(plan),
-                          "deliver needs a plan whose deployment names its target, maintenance, deploy and acceptance "
-                          "hooks by reference"):
+                          f"{ARGV_PLAN} Name them by reference, or use the plan with `workchord-iteration release`"):
             return
-        self.check(f"{name}: scope", "release approver", plan["project_id"] == self.scope.project
-                   and plan["repository"] == self.repository and _service_origin(self.origin)
-                   and plan["instance"] == publication._endpoint(self.origin),
+        self.check(f"{name}: scope", "release approver", self.owns({"plan": plan}),
                    "the plan names another project, repository or WorkChord instance than the profile")
         for entry in plan["tasks"]:
             if "journal" in entry:
@@ -240,7 +253,7 @@ class Setup:
                 host.command(hook, spec)
                 reason = None
             except Hold as exc:
-                reason = str(exc)
+                reason = f"{exc}. Restore the approved file, or withdraw the release and cut it again with a new plan"
             self.check(f"{name}: {hook} hook", HOST_OWNER, reason is None, reason)
         names = deployment.get("pass_environment", [])
         private = sorted(set(names) & set(self.environment.values()))
@@ -420,15 +433,14 @@ def _delivery(setup, path, host, clients):
     entry = {"journal": path.name}
 
     def claim(record):
-        if (record["project_id"] != setup.scope.project or record["repository"] != setup.repository
-                or record["instance"] != publication._endpoint(setup.origin)):
-            raise Hold("This journal belongs to another project, repository or WorkChord instance")
+        if not setup.owns(record):
+            raise releases.Stop(FOREIGN_JOURNAL, OPERATOR)
         releases.check_owner(record, host)
         record["owner"] = host.identity
 
     def confirm_merge():
-        if "merge" not in setup.stages:
-            raise Hold("The merge stage is not authorized in the instance and host profiles")
+        if owner := setup.stage_owner("merge"):
+            raise releases.Stop("The merge stage is not authorized in the instance and host profiles", owner, "authorize_merge")
         host.confirm()
 
     try:
@@ -473,8 +485,8 @@ def _release(setup, path, plan, decisions, host, clients):
         releases.interrupted(journal)
         entry = {"journal": path.name, "release_id": journal["plan"]["release_id"]}
         try:
-            if (journal["plan"]["project_id"], journal["plan"]["repository"]) != (setup.scope.project, setup.repository):
-                raise Hold("This journal belongs to another project or repository")
+            if not setup.owns(journal):
+                raise releases.Stop(FOREIGN_JOURNAL, OPERATOR)
             releases.continue_release(releases.Context(
                 path, journal, workchord, provider, releases.LocalGit(setup.root), host), decisions, plan)
         except (Hold, *READBACK_ERRORS) as exc:
@@ -492,9 +504,11 @@ class History:
         self.setup, self.provider, self.plans, self.merges = setup, provider, [], {}
         for journal in releases.recorded(setup.directory):
             try:
+                if not setup.owns(journal):
+                    continue
                 if "supervisor" in journal:
                     self._task_journal(journal)
-                elif journal.get("kind") == "release-closeout":
+                else:
                     self._release_journal(journal)
             except SHAPE_ERRORS:
                 # The pass names a damaged journal on its own. It proves nothing.
@@ -502,13 +516,11 @@ class History:
 
     def _task_journal(self, journal):
         receipt = journal["supervisor"]["operations"].get("merge", {}).get("receipt")
-        if receipt and (journal["project_id"], journal["repository"]) == (self.setup.scope.project, self.setup.repository):
+        if receipt:
             self._merge(journal["task_id"], journal["base"], journal["pr"]["url"], receipt["merge_head"])
 
     def _release_journal(self, journal):
         plan = journal["plan"]
-        if (plan["project_id"], plan["repository"]) != (self.setup.scope.project, self.setup.repository):
-            return
         done = releases.completed(journal)
         release = {"version": plan["version"], "target": plan["target"], "done": done, "merges": set(), "tasks": {
             *(entry["task_id"] for entry in plan["tasks"]), *plan.get("closeout_tasks", [])}}
@@ -626,11 +638,15 @@ def _settle(setup, entry, history, workchord):
 def _pass(setup, host, clients):
     deliveries = [_delivery(setup, path, host, clients) for path in setup.journals]
     results = []
-    known = {journal["plan"]["release_id"]: path for path, journal in setup.release_journals.items()}
+    known = {path: journal["plan"]["release_id"] for path, journal in setup.release_journals.items()}
+    plans = {}
     if setup.plan is not None:
-        known.setdefault(setup.plan["release_id"], setup.directory / f"release-{setup.plan['release_id']}.json")
-    for release_id, path in sorted(known.items()):
-        plan = setup.plan if setup.plan is not None and setup.plan["release_id"] == release_id else None
+        path = next((path for path, journal in setup.release_journals.items() if setup.owns(journal)
+                     and journal["plan"]["release_id"] == setup.plan["release_id"]),
+                    setup.directory / f"release-{setup.plan['release_id']}.json")
+        known[path], plans[path] = setup.plan["release_id"], setup.plan
+    for path, release_id in sorted(known.items(), key=lambda row: (row[1], row[0])):
+        plan = plans.get(path)
         try:
             results.append(_release(setup, path, plan, setup.decisions.get(release_id), host, clients))
         except (Hold, *READBACK_ERRORS) as exc:

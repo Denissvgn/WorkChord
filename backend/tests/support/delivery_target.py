@@ -39,6 +39,12 @@ def main(kind):
         return 1
     if fault == "hang":
         time.sleep(60)
+    if fault == "child":
+        # The hook times out, and the work it started goes on with the files it inherited.
+        import subprocess
+
+        subprocess.Popen([sys.executable, "-c", "import time; time.sleep(8)"], close_fds=False)
+        time.sleep(60)
     state, evidence = read(root), Path(env["WORKCHORD_RELEASE_EVIDENCE"])
     if kind == "target":
         if fault == "garbage":
@@ -75,15 +81,26 @@ def main(kind):
         if fault == "other-build":
             state["commit"] = "9" * 40
     else:
-        result.update(accepted=True, healthy=state["healthy"] or fault == "optimistic")
+        result.update(accepted=fault != "declined", healthy=state["healthy"] or fault == "optimistic")
     if fault == "leak":
         print("using", env["TARGET_PASSWORD"], "pmag_" + "x" * 43)
     if fault == "leak-evidence":
         result["note"] = env["TARGET_PASSWORD"]
-    evidence.write_text(json.dumps(result))
+    if fault == "other-deployment":
+        result["deployment_id"] = "0" * 64
+    if fault == "no-evidence":
+        return write(root, state) or 0
+    if fault == "directory":
+        evidence.mkdir()
+        return write(root, state) or 0
+    evidence.write_text({"not-json": "not json", "list": "[]"}.get(fault) or json.dumps(result))
     if kind == "acceptance":
+        if fault == "unsigned":
+            return write(root, state) or 0
         key = Ed25519PrivateKey.from_private_bytes(bytes([8 if fault == "wrong-key" else 7]) * 32)
         evidence.with_name(evidence.name + ".sig").write_bytes(base64.b64encode(key.sign(evidence.read_bytes())))
+    if fault == "unreadable":
+        evidence.chmod(0)
     write(root, state)
     return 0
 

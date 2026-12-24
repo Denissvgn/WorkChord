@@ -16,7 +16,7 @@ from app.cli.iteration_ci import Hold, load_json
 from app.cli.iteration_delivery import deliver
 from tests.test_iteration_release import ADMIN, REPO, closed_task, digest, git
 from tests.test_iteration_release import deliver as merge_branch
-from tests.test_iteration_release_target import SECRET, Killed, Target, install_hook, now
+from tests.test_iteration_release_target import SECRET, Killed, Target, host_paths, install_hook, now
 
 
 INSTALLATIONS = {"1" * 32: "wcpm-i." + "a" * 64, "2" * 32: "wcpm-i." + "b" * 64}
@@ -128,7 +128,15 @@ release-hook = "{hook}"
         code = deliver(self.args(*extra, generation=generation), provider=self.fleet.world.provider)
         out = self.fleet.capsys.readouterr().out
         assert "wcpm-" not in out and ADMIN not in out and SECRET not in out
-        return code, json.loads(out)
+        result = json.loads(out)
+        rows = [*result.get("deliveries", []), *result.get("releases", [])]
+        # Whoever acts next is named with the action, and only then the pass is not complete.
+        for row in rows:
+            assert bool(row.get("next_action")) is bool((row.get("next_owner") or {}).get("role")), row
+        assert code == (2 if result["action"] in {"hold", "waiting"} else 0)
+        assert "deliveries" not in result or (code == 2) is any(row.get("next_action") for row in rows)
+        assert all(row["owner"] and row["reason"] for row in result.get("checks", []) if row["status"] == "blocked")
+        return code, result
 
     def decision(self, stage, release=10, **extra):
         journal = self.deliveries / f"release-{release}.json"
@@ -188,6 +196,13 @@ class Fleet:
         self.world.provider.tags.clear()
         self.plan.write_text(json.dumps({**self.target.plan, "instance": "http://127.0.0.1:9"}))
         self.first, self.second = Machine(self, "host-a", "1" * 32), Machine(self, "host-b", "2" * 32)
+        self.programs, start = set(), subprocess.Popen.__init__
+
+        def started(process, argv, *args, **kwargs):
+            self.programs.add(Path(argv[0]).name)
+            return start(process, argv, *args, **kwargs)
+
+        monkeypatch.setattr(subprocess.Popen, "__init__", started)
 
     def run_state(self, status, *, session="gone-session"):
         self.authority.runs[51] = {
@@ -237,7 +252,13 @@ class Fleet:
 
 @pytest.fixture
 def fleet(tmp_path, monkeypatch, capsys):
-    return Fleet(tmp_path, monkeypatch, capsys)
+    fleet = Fleet(tmp_path, monkeypatch, capsys)
+    yield fleet
+    assert host_paths(tmp_path) == []
+    # A pass runs Git, gh, the configured hooks and a runtime's session program, and no agent.
+    assert fleet.programs <= {"git", "gh", "release-hook", "adapter", Path(sys.executable).name}, fleet.programs
+    for path in tmp_path.rglob("deliveries/*.json"):
+        assert not any(secret in path.read_text() for secret in (ADMIN, SECRET, "wcpm-")), path
 
 
 def test_clean_checkout_delivers_an_accepted_task_and_finds_it_again_after_restart(fleet):
@@ -314,6 +335,21 @@ def test_missing_prerequisite_stops_before_any_write(fleet, remove, check):
     assert {path.name for path in host.state.rglob("*")} <= {"deliveries", "task-1.json"}
 
 
+@pytest.mark.parametrize("profile,key,owner", [("instance", "authorized_stages", "instance profile owner"),
+                                                ("instance", "requested_stages", "instance profile owner"),
+                                                ("host", "authorized_stages", "host owner")])
+@pytest.mark.parametrize("value", ['["plan", "merge"]', '"deploy"', "[]"])
+def test_deploy_stage_that_one_profile_leaves_out_names_who_can_add_it(fleet, profile, key, owner, value):
+    host = fleet.first
+    host.task_journal()
+    path = getattr(host, profile)
+    path.write_text(path.read_text().replace(f'{key} = ["plan", "merge", "deploy"]', f"{key} = {value}"))
+    code, result = host.run("--plan", fleet.plan)
+    blocked, = (row for row in result["checks"] if row["status"] == "blocked")
+    assert code == 2 and (blocked["check"], blocked["owner"]) == ("stage: deploy", owner)
+    assert fleet.authority.writes == [] and not host.journal.exists()
+
+
 def test_unexpected_answer_to_the_activation_is_a_named_hold(fleet):
     host = fleet.first
     host.task_journal()
@@ -321,6 +357,44 @@ def test_unexpected_answer_to_the_activation_is_a_named_hold(fleet):
     code, result = host.run()
     assert code == 2 and (result["action"], result["reason"], result["owner"]) == ("hold", "check_writer_receipt", "operator")
     assert "generation" in result["corrective_action"]
+
+
+def test_missing_prerequisites_of_the_host_are_named_together_before_the_server_is_asked(fleet):
+    host = fleet.first
+    host.task_journal()
+    fleet.monkeypatch.delenv("OPERATOR_KEY")
+    host.write_profiles(runner="0.0.1", stages='["plan", "merge"]')
+    asked = []
+    real = fleet.authority.handler
+    fleet.monkeypatch.setattr(fleet.authority, "handler", lambda request: (asked.append(request), real(request))[1])
+    code, result = host.run()
+    assert {row["check"] for row in result["checks"] if row["status"] == "blocked"} == {
+        "credential: operator reader", "runner", "stage: deploy"} and asked == []
+
+
+def test_active_writer_is_replaced_only_with_an_explicit_handover(fleet):
+    host = fleet.first
+    host.task_journal()
+    code, result = host.run()
+    assert result["generation"] == 1 and fleet.authority.writes == [("POST", f"/agent/me/pm-harnesses/{'1' * 32}/activate")]
+    fleet.authority.writes.clear()
+    args = host.args()
+    args.handover = False
+    fleet.capsys.readouterr()
+    assert deliver(args, provider=fleet.world.provider) == 2
+    blocked, = (row for row in json.loads(fleet.capsys.readouterr().out)["checks"] if row["status"] == "blocked")
+    assert (blocked["check"], blocked["owner"]) == ("writer", "operator") and "check_existing_writer" in blocked["reason"]
+    assert fleet.authority.writes == [] and host.run()[1]["generation"] == 2
+
+
+def test_journal_that_another_process_holds_is_left_alone(fleet):
+    host = fleet.first
+    decision = fleet.authorize_deployment(host)
+    before = {name: (host.deliveries / name).read_bytes() for name in ("task-1.json", "release-10.json")}
+    with iteration_publish._journal_lock(host.deliveries / "task-1.json"), iteration_publish._journal_lock(host.journal):
+        code, result = host.run(*decision)
+    assert code == 2 and all("busy" in row["blocker"] for row in (*result["deliveries"], *result["releases"])), result
+    assert {name: (host.deliveries / name).read_bytes() for name in before} == before and fleet.target.effects() == []
 
 
 def test_check_reports_readiness_without_a_write(fleet):
@@ -515,6 +589,21 @@ def test_task_state_decides_before_a_leftover_journal(fleet, journal, run_status
     assert (host.deliveries / "task-1.json").read_bytes() == before
 
 
+def test_implemented_or_accepted_work_is_never_sent_to_a_new_attempt(fleet):
+    host = fleet.first
+    for accepted in (False, True):
+        fleet.task_state("closed" if accepted else "resolved", accepted=accepted)
+        for stage in ("prepared", "pushing", "creating_pr", "pr_confirmed", "submitting"):
+            for run_status in ("running", "abandoned", "failed", "stale", "succeeded", "completed"):
+                for newer in ([], [DONE], [REWORK], [{**REWORK, "state": "cancelled"}]):
+                    host.task_journal(stage=stage)
+                    fleet.run_state(run_status)
+                    fleet.authority.assignments = [{"id": 41, "actor_id": 16, "state": "accepted"}, *newer]
+                    entry, = host.run()[1]["deliveries"]
+                    assert entry["next_action"] in {"deliver_release", "review", "confirm_submit"}, (
+                        accepted, stage, run_status, newer, entry)
+
+
 def test_leftover_journals_of_a_deployed_task_do_not_keep_the_delivery_open(fleet):
     host = fleet.first
     host.task_journal(stage="pushing", name="abandoned", assignment_id=40, run_id=50)
@@ -571,9 +660,14 @@ def test_each_journal_kind_gets_its_own_provider_adapter(fleet):
 
 def test_journal_of_another_project_and_unreadable_journal_are_named(fleet):
     host = fleet.first
-    host.task_journal(project_id=8)
-    code, result = host.run()
-    assert code == 2 and "belongs to another project" in result["deliveries"][0]["blocker"]
+    for foreign in ({"project_id": 8}, {"repository": "acme/other"}, {"instance": "https://other.example.test/api"}):
+        host.task_journal(**foreign)
+        before = (host.deliveries / "task-1.json").read_bytes()
+        code, result = host.run()
+        row, = result["deliveries"]
+        assert code == 2 and "belongs to another project, repository or WorkChord instance" in row["blocker"]
+        assert (row["next_action"], row["next_owner"]["role"]) == ("reconcile", "operator")
+        assert (host.deliveries / "task-1.json").read_bytes() == before
     # Another PM's journal is the operator's to reconcile, and it does not hide the others.
     host.task_journal()
     host.task_journal(2, assignment_id=42, run_id=52, owner={"actor_id": 99, "installation_id": "9" * 32, "generation": 1})

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from contextlib import ExitStack
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 import json
 import os
@@ -16,7 +16,7 @@ from time import monotonic as _monotonic
 import httpx
 
 from app.cli import iteration_publish as publication
-from app.cli.iteration_ci import Hold, digest, load_json, verify_qualification
+from app.cli.iteration_ci import Hold, digest, load_json, verify_qualification, without_directories
 
 
 FULFILLMENT_OBSERVED = "fulfillment_observed_pending_submit_confirmation"
@@ -112,7 +112,7 @@ def _hold_step(record, exc):
     if isinstance(exc, READBACK_ERRORS):
         blocker = str(exc) if isinstance(exc, publication.WorkChordReadUnavailable) else "Read unavailable; retry reconciliation"
         return _retry_read_step(record, blocker)
-    return NextStep(_owner("coordinator"), "reconcile", str(exc))
+    return NextStep(_owner(getattr(exc, "owner", "coordinator")), getattr(exc, "action", "reconcile"), str(exc))
 
 
 @dataclass(frozen=True)
@@ -1054,6 +1054,7 @@ def _advance_worker(journal, provider, root, workchord, resources, packet=None):
 def _remember_hold(journal, exc, root):
     state = journal.state
     step = _hold_step(journal.record, exc)
+    step = replace(step, blocker=step.blocker and without_directories(step.blocker))
     state.pop("recheck", None)
     state.pop("dispatch_blocker", None)
     state.pop("publication_blocker", None)

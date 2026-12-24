@@ -1,6 +1,7 @@
 """Exercise which accepted work counts as deployed, over several releases, tasks and passes of one host."""
 
 import fcntl
+import hashlib
 import json
 import subprocess
 
@@ -11,7 +12,7 @@ from app.cli import iteration_release
 from app.cli.iteration_ci import Hold, load_json
 from tests.test_iteration_delivery import DONE, fleet
 from tests.test_iteration_release import closed_task, commit, git
-from tests.test_iteration_release_target import Killed, now
+from tests.test_iteration_release_target import SECRET, Killed, now
 
 __all__ = ["fleet"]
 
@@ -532,6 +533,23 @@ def test_withdrawn_work_before_the_cut_goes_to_the_pm(fleet, change, owner, deci
     assert "reopened" not in release["blocker"] or owner == "pm"
 
 
+@pytest.mark.parametrize("facts", [{"repo_full_name": "acme/other"}, {"base_ref": "maintenance"},
+                                   {"status_refresh_error": "GitHub returned 503"}])
+def test_pull_request_that_was_not_observed_on_the_target_holds_the_cut_for_the_pm(fleet, facts):
+    host = fleet.first
+    links, url = fleet.world.server.tasks[1]["external_links"], "https://github.com/acme/other/pull/77"
+    links.append({**links[0], "url": url, "metadata_json": {**links[0]["metadata_json"], **facts}})
+    host.task_journal()
+    created = dict(fleet.world.provider.created)
+    code, result = host.run("--plan", fleet.plan, *host.decision("cut"))
+    release = releases(result)[10]
+    assert code == 2 and step(release) == ("reconcile", "pm") and url in release["blocker"], release
+    assert "cut" not in load_json(host.journal)["stages"] and fleet.world.provider.created == created
+    links.pop()
+    code, result = host.run()
+    assert step(releases(result)[10]) == ("authorize_tag", "release approver")
+
+
 def test_acceptance_recorded_by_an_earlier_cut_makes_an_open_task_reopened(fleet):
     host = fleet.first
     ship(fleet)
@@ -707,15 +725,125 @@ def test_second_release_with_the_same_commit_goes_on_after_a_new_commit(fleet):
     assert code == 0 and fleet.target.state()["commit"] == head, result
 
 
-def test_finished_release_of_another_project_is_named_and_proves_nothing(fleet):
+FOREIGN = [{"instance": "https://other.example.test/api"}, {"project_id": 8}, {"repository": "acme/other"}]
+
+
+@pytest.mark.parametrize("foreign", FOREIGN, ids=lambda value: next(iter(value)))
+def test_finished_release_of_another_scope_is_named_and_proves_nothing(fleet, foreign):
     host = fleet.first
     ship(fleet)
     journal = load_json(host.journal)
-    journal["plan"]["project_id"] = 8
+    journal["plan"].update(foreign)
     host.journal.write_text(json.dumps(journal))
+    stored = host.journal.read_bytes()
     code, result = host.run()
-    assert code == 2 and "another project" in releases(result)[10]["blocker"]
-    assert step(deliveries(result)["task-1"]) == ("deliver_release", "coordinator")
+    release = releases(result)[10]
+    assert code == 2 and "belongs to another project, repository or WorkChord instance" in release["blocker"]
+    assert (release["journal"], step(release)) == ("release-10.json", ("reconcile", "operator"))
+    assert step(deliveries(result)["task-1"]) == ("deliver_release", "coordinator") and host.journal.read_bytes() == stored
+    # This instance has a release with the same id. The foreign journal neither hides nor replaces it.
+    host.journal.rename(host.deliveries / "elsewhere.json")
+    fleet.world.server.releases[10].update(status="building", shipped_at=None)
+    code, result = host.run("--plan", fleet.plan)
+    rows = {row["journal"]: row for row in result["releases"]}
+    assert step(rows["release-10.json"]) == ("authorize_cut", "release approver")
+    assert step(rows["elsewhere.json"]) == ("reconcile", "operator")
+    code, result = host.run()
+    assert len(result["releases"]) == 2 and (host.deliveries / "elsewhere.json").read_bytes() == stored
+
+
+@pytest.mark.parametrize("foreign", FOREIGN, ids=lambda value: next(iter(value)))
+def test_delivery_journal_of_another_scope_counts_for_nothing(fleet, foreign):
+    host = fleet.first
+    host.task_journal(2, name="elsewhere", **foreign)
+    record = load_json(host.deliveries / "elsewhere.json")
+    record["supervisor"]["operations"]["merge"]["receipt"]["merge_head"] = "e" * 40
+    (host.deliveries / "elsewhere.json").write_text(json.dumps(record))
+    # Task 2 was never accepted here, so the foreign acceptance does not make it reopened work.
+    fleet.world.server.tasks[2].update(status="active", displayed_state="active", is_accepted=False)
+    host.task_journal()
+    code, result = host.run("--plan", fleet.plan, *host.decision("cut"))
+    assert step(releases(result)[10]) == ("reconcile_and_resume", "coordinator") and "reopened" not in releases(result)[10]["blocker"]
+    fleet.world.server.tasks[2].update(status="closed", displayed_state="closed", is_accepted=True)
+    host.task_journal(2)
+    host.run(*host.decision("tag", commit=fleet.world.merges[2]))
+    code, result = host.run(*host.decision("deployment", commit=fleet.world.merges[2], attempt=1))
+    rows = deliveries(result)
+    # Its merge does not keep the delivered task outstanding.
+    assert code == 2 and {rows["task-1"]["stage"], rows["task-2"]["stage"]} == {"deployed"}, result
+    assert step(rows["elsewhere"]) == ("reconcile", "operator") and "belongs to another" in rows["elsewhere"]["blocker"]
+
+
+def correct_hook(host):
+    """Change the approved hook file, as a correction of the hook itself does."""
+    path = host.home / "etc" / "hooks" / "release-hook"
+    approved = path.read_text()
+    path.write_text(approved + "# corrected\n")
+    return path, approved
+
+
+@pytest.mark.parametrize("change", ["corrected", "gone", "variable"])
+def test_unfinished_release_whose_hooks_are_not_ready_stops_the_whole_pass(fleet, change):
+    host = fleet.first
+    fleet.target.fault(maintenance="leak")
+    decision = fleet.authorize_deployment(host)
+    interrupt(fleet, host, "maintenance", decision)
+    host.task_journal(2, name="unrelated")
+    path, approved = correct_hook(host)
+    if change == "gone":
+        path.unlink()
+    elif change == "variable":
+        path.write_text(approved)
+        fleet.monkeypatch.delenv("TARGET_PASSWORD")
+    files = {name: name.read_bytes() for name in host.deliveries.rglob("*") if name.is_file()}
+    fleet.authority.writes.clear()
+    for extra in ((), ("--check",)):
+        code, result = host.run(*extra)
+        blocked = [row for row in result["checks"] if row["status"] == "blocked"]
+        # Unrelated deliveries wait as well, and the output of the interrupted hook is not cleaned.
+        assert code == 2 and result["reason"] == "missing_prerequisites" and "deliveries" not in result
+        assert blocked and all(row["check"].startswith("release-10.json: ") and row["owner"] == "host owner" for row in blocked)
+        assert change == "variable" or all("withdraw the release" in row["reason"] for row in blocked)
+        assert {name: name.read_bytes() for name in files} == files and fleet.authority.writes == []
+    # The first way out: what the plan approved is there again.
+    path.write_text(approved)
+    path.chmod(0o755)
+    fleet.monkeypatch.setenv("TARGET_PASSWORD", SECRET)
+    code, result = host.run()
+    assert code == 0 and fleet.target.effects() == ALL_HOOKS, result
+
+
+@pytest.mark.parametrize("ship_at", ["deployment", "tag"])
+@pytest.mark.parametrize("failed", ["maintenance", "acceptance"])
+def test_release_whose_hook_needed_a_correction_is_withdrawn_and_cut_again(fleet, ship_at, failed):
+    host, server = fleet.first, fleet.world.server
+    fleet.plan.write_text(json.dumps({**load_json(fleet.plan), "ship_at": ship_at}))
+    fleet.target.fault(**{failed: "exit"})
+    code, result = host.run(*fleet.authorize_deployment(host))
+    assert step(releases(result)[10]) == ("authorize_deployment", "release approver")
+    assert server.releases[10]["status"] == ("shipped" if ship_at == "tag" else "building")
+    path, _ = correct_hook(host)
+    fleet.target.fault()
+    # A decision for the next attempt does not help: the plan approves the old file.
+    commit = fleet.world.merges[2]
+    code, result = host.run(*host.decision("deployment", commit=commit, attempt=2))
+    assert result["reason"] == "missing_prerequisites"
+    # The second way out, without another pass: withdraw, open the release again and cut it with a new plan.
+    withdraw(host, 10)
+    server.releases[10].update(status="building", version="1.2.1")
+    if failed == "acceptance":
+        # The target already runs this commit, so the new release needs a new one.
+        commit = fleet.another_task(4)
+        server.releases[10]["task_ids"] = [1, 2, 3, 4]
+    plan = load_json(fleet.plan)
+    plan.update(version="1.2.1", tag="1.2.1", tasks=[*plan["tasks"], *([{"task_id": 4}] if failed == "acceptance" else [])])
+    for hook in plan["deployment"]["hooks"].values():
+        hook["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    fleet.plan.write_text(json.dumps(plan))
+    host.run("--plan", fleet.plan, *host.decision("cut"), *host.decision("tag", commit=commit))
+    code, result = host.run(*host.decision("deployment", commit=commit, attempt=1))
+    assert code == 0 and fleet.target.state()["version"] == "1.2.1" and server.releases[10]["status"] == "shipped", result
+    assert deliveries(result)["task-1"]["stage"] == "deployed" and len(server.puts) == (2 if ship_at == "tag" else 1)
 
 
 def test_two_journals_of_one_release_are_not_guessed_between(fleet):

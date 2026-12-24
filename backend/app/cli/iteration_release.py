@@ -28,7 +28,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 import httpx
 
 from app.cli import iteration_publish
-from app.cli.iteration_ci import Hold, digest, load_json
+from app.cli.iteration_ci import Hold, digest, load_json, without_directories
 from app.cli.iteration_publish import _check_remote, _endpoint, _journal_lock, _write_atomic
 from app.schemas.release import RECOVERY_POINT_REFERENCE_PATTERN, RECOVERY_POINT_SECRET_MARKERS
 from app.utils.command_reason import encode_command_reason
@@ -667,10 +667,14 @@ def _merged_pulls(plan: dict, task: dict) -> list[dict]:
         facts = link.get("metadata_json") or {}
         if link.get("provider") != "github" or facts.get("github_type") != "pull_request" or facts.get("merged") is not True:
             continue
-        if (str(facts.get("repo_full_name", "")).casefold() != plan["repository"].casefold()
-                or facts.get("base_ref") != plan["target"] or facts.get("status_refresh_error")
+        elsewhere = (str(facts.get("repo_full_name", "")).casefold() != plan["repository"].casefold()
+                     or facts.get("base_ref") != plan["target"])
+        if (elsewhere or facts.get("status_refresh_error")
                 or not _sha(facts.get("merge_commit_sha")) or not _sha(facts.get("head_sha"))):
-            raise Hold(f"Task {task['id']} has a merged pull request WorkChord did not observe on the release target")
+            way_out = ("Remove this link from the task and record the task's acceptance again" if elsewhere else
+                       "Refresh this link in WorkChord")
+            raise Stop(f"Task {task['id']} has a merged pull request WorkChord did not observe on the release target: "
+                       f"{link['url']}. {way_out}", "pm")
         pulls.append({"url": link["url"], "head": facts["head_sha"], "branch": facts.get("head_ref"),
                       "merge_commit": facts["merge_commit_sha"], "merged_at": facts.get("merged_at"),
                       "observation_source": facts.get("observation_source")})
@@ -700,7 +704,7 @@ def _task(ctx: Context, entry: dict) -> tuple[dict, bool]:
     accepted = task["status"] == "closed" and task.get("is_accepted") is True and bool(task.get("accepted_at"))
     state = task.get("displayed_state") or task["status"]
     if (not accepted or state in WITHDRAWN) and (
-            "cut" in ctx.journal["stages"] or ctx.host and _accepted_before(ctx.path.parent, task_id)):
+            "cut" in ctx.journal["stages"] or ctx.host and _accepted_before(ctx, task_id)):
         raise TaskReopened(f"Task {task_id} was reopened after its acceptance; it is now {state} and not accepted. The PM must "
                            f"reconcile it before release {ctx.plan['version']} continues")
     if state in WITHDRAWN:
@@ -736,10 +740,18 @@ def recorded(directory: Path) -> list[dict]:
     return journals
 
 
-def _accepted_before(directory: Path, task_id: int) -> bool:
+def scope(journal: dict) -> tuple:
+    """The WorkChord instance, project and repository that a delivery or release journal belongs to."""
+    names = journal if "supervisor" in journal else journal["plan"]
+    return names["instance"], names["project_id"], names["repository"]
+
+
+def _accepted_before(ctx: Context, task_id: int) -> bool:
     """Whether a journal on this host recorded an acceptance of the task, in its delivery or at an earlier cut."""
-    for journal in recorded(directory):
+    for journal in recorded(ctx.path.parent):
         try:
+            if scope(journal) != scope(ctx.journal):
+                continue
             if "supervisor" in journal:
                 found = journal["task_id"] == task_id and journal["supervisor"]["operations"].get("acceptance", {}).get("receipt")
             else:
@@ -997,7 +1009,7 @@ def _run_hook(ctx: Context, operation: dict, attempt: int, name: str, commit: st
         try:
             state.update(_hook_evidence(ctx, operation, name, evidence, commit), outcome="succeeded")
         except Hold as exc:
-            state.update(outcome="failed", reason=str(exc))
+            state.update(outcome="failed", reason=without_directories(str(exc)) if ctx.host else str(exc))
     else:
         state["outcome"] = "failed"
         if ctx.host:
@@ -1350,28 +1362,33 @@ def _ship(ctx: Context) -> dict:
     operation = ctx.operation("ship", {"release_id": plan["release_id"], "shipped_at": shipped_at,
                                        "boundary": plan["ship_at"]})
     release = _release(ctx)
-    if operation["receipt"] is not None:
-        _check_status(ctx, release["status"])
-        return operation["receipt"]
     ours = _time(release.get("shipped_at")) == _time(shipped_at)
-    if ours and (release["status"] == "shipped" or operation["attempts"]):
-        # Shipped at exactly this time by an attempt whose reply was lost, even if a person changed the status since.
-        operation["receipt"] = _shipped(plan, release)
-        ctx.save()
+    if ctx.host is not None:
+        if operation["receipt"] is None and ours and (release["status"] == "shipped" or operation["attempts"]):
+            # Shipped at exactly this time by an attempt whose reply was lost, even if a person changed the status since.
+            operation["receipt"] = _shipped(plan, release)
+            ctx.save()
         if not completed(journal):
             _check_status(ctx, release["status"])
-        return operation["receipt"]
-    _check_status(ctx, release["status"])
-    payload = {"status": "shipped", "shipped_at": shipped_at}
-    if plan.get("deployment", {}).get("environment") and plan["ship_at"] == "deployment":
-        payload["environment"] = plan["deployment"]["environment"]
-    ctx.dispatch(operation, lambda: ctx.workchord.put(
-        f"releases/{plan['release_id']}", payload, f"Release {plan['version']} accepted at its {plan['ship_at']} boundary"))
-    release = _release(ctx)
-    if release["status"] != "shipped" or _time(release.get("shipped_at")) != _time(shipped_at):
-        raise Hold("WorkChord readback does not confirm the shipped release")
-    operation["receipt"] = _shipped(plan, release)
-    ctx.save()
+        if operation["receipt"] is not None:
+            return operation["receipt"]
+    elif release["status"] == "shipped":
+        if not ours:
+            raise Hold("WorkChord release was shipped by another operation; reconcile it by hand")
+    elif release["status"] not in OPEN_RELEASE_STATES:
+        raise Hold(f"WorkChord release is {release['status']}; it cannot be marked shipped")
+    if release["status"] != "shipped":
+        payload = {"status": "shipped", "shipped_at": shipped_at}
+        if plan.get("deployment", {}).get("environment") and plan["ship_at"] == "deployment":
+            payload["environment"] = plan["deployment"]["environment"]
+        ctx.dispatch(operation, lambda: ctx.workchord.put(
+            f"releases/{plan['release_id']}", payload, f"Release {plan['version']} accepted at its {plan['ship_at']} boundary"))
+        release = _release(ctx)
+        if release["status"] != "shipped" or _time(release.get("shipped_at")) != _time(shipped_at):
+            raise Hold("WorkChord readback does not confirm the shipped release")
+    if operation["receipt"] is None:
+        operation["receipt"] = _shipped(plan, release)
+        ctx.save()
     return operation["receipt"]
 
 
@@ -1402,7 +1419,8 @@ def _key(resource: dict) -> dict:
 
 def _cleanup_one(ctx: Context, resource: dict, task: dict) -> str:
     git, root = ctx.git, ctx.cleanup_root.resolve()
-    if task["status"] != "closed" or task.get("is_accepted") is not True or task.get("displayed_state") in WITHDRAWN:
+    if (task["status"] != "closed" or ctx.host and task.get("is_accepted") is not True
+            or task.get("displayed_state") in WITHDRAWN):
         return "skipped_active"
     worktrees = git.worktrees()
     if resource["kind"] == "worktree":
@@ -1452,13 +1470,13 @@ def _cleanup(ctx: Context, decision: dict) -> dict:
     order = {kind: index for index, kind in enumerate(RESOURCE_KINDS)}
     resources = sorted(resources, key=lambda item: order[item["kind"]])
     before = _inventory(ctx, resources)
+    tasks = {task_id: ctx.workchord.get(f"tasks/{task_id}") for task_id in {item["task_id"] for item in resources}}
     run = {"started_at": _now(), "decision_sha256": decision["sha256"], "before": before, "results": []}
     ctx.journal.setdefault("cleanup_runs", []).append(run)
     ctx.save()
     for resource in resources:
-        task = ctx.workchord.get(f"tasks/{resource['task_id']}")
         ctx.confirm_owner()
-        result = _cleanup_one(ctx, resource, task)
+        result = _cleanup_one(ctx, resource, tasks[resource["task_id"]])
         run["results"].append({**_key(resource), "result": result})
         ctx.save()
     run.update(after=_inventory(ctx, resources), finished_at=_now())
@@ -1600,6 +1618,8 @@ def _next_step(ctx: Context):
     except (Hold, *UNREAD, KeyError, TypeError, ValueError, AttributeError) as exc:
         stage = next((name for name in _stages(ctx.plan) if name not in journal["stages"]), ctx.plan["ship_at"])
         journal["next"] = {**next_step(exc), "stage": stage}
+        if ctx.host is not None:
+            journal["next"]["blocker"] = without_directories(journal["next"]["blocker"])
         ctx.save()
         raise
 
