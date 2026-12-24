@@ -413,6 +413,14 @@ describe('acceptance requirements and who decides', () => {
         expect(screen.queryByText(/A separate reviewer decides acceptance/)).not.toBeInTheDocument();
     });
 
+    it('words the note from the task read when it says the assignment was canceled', async () => {
+        service.getDetail.mockResolvedValue({ task: task, reviewer_name: 'Priya Nair' });
+        panel({ ...task, status: 'resolved', assignee: { id: 1, name: 'Sam Ortiz' }, delivery_evidence: deliveryEvidence('unassigned') } as Task);
+        expect(await screen.findByText(/Anyone, including the assignee, can accept\./)).toBeInTheDocument();
+        await waitFor(() => expect(service.getDetail).toHaveBeenCalled());
+        expect(screen.queryByText(/A separate reviewer decides acceptance/)).not.toBeInTheDocument();
+    });
+
     it('says a separate reviewer decides only when the reviewer differs from the assignee', async () => {
         service.getDetail.mockResolvedValue({ task: task, reviewer_name: 'Priya Nair' });
         panel({ ...task, status: 'resolved', assignee: { id: 1, name: 'Sam Ortiz' } } as Task);

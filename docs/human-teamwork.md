@@ -122,7 +122,8 @@ A task's label says where its work stands:
 
 - **Saved pending delivery**: work was saved and nobody holds the task now.
 - **Working**: an agent holds the task and is working on it.
-- **Implemented**: the work is finished and not yet accepted, with no current review to name.
+- **Implemented**: the work is finished and not yet accepted, with no current review to name. A pull request
+  submitted without its full commit reads this way until it is submitted again.
 - **Awaiting review**: the work was submitted and no review is assigned.
 - **In review**: a reviewer is assigned to the submitted work.
 - **Accepted, awaiting merge**: the work passed review and waits for its pull request to merge.

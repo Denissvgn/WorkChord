@@ -336,6 +336,23 @@ describe('My Work rows', () => {
         expect(api.get.mock.calls.filter(([path]) => /^\/tasks\/[1-3]\/detail$/.test(path))).toEqual([]);
     });
 
+    it.each(['slow', 'failed'] as const)('names no review or claim from a list kept from an earlier page while the new read is %s', async outcome => {
+        const kept = [
+            fullTask(1, 1, { status: 'resolved', delivery_evidence: deliveryEvidence('assigned') }),
+            fullTask(2, 1, { status: 'active', claimed_by: { id: 4, name: 'runtime', display_name: 'Runtime connection' } }),
+        ];
+        const client = createTestQueryClient();
+        client.setQueryData(['tasks', 1], kept, { updatedAt: Date.now() - 1_000 });
+        arrange(kept, { more: path => path === '/iterations/1/tasks'
+            ? outcome === 'slow' ? new Promise(() => undefined) : Promise.reject(new Error('Read failed')) : undefined });
+        renderWithProviders(<MyWorkPage />, { queryClient: client, initialEntries: ['/my-work'] });
+        await screen.findByRole('button', { name: '#1 · Task 1' });
+        await waitFor(() => expect(client.getQueryState(['tasks', 1])?.fetchStatus).toBe(outcome === 'slow' ? 'fetching' : 'idle'));
+        const chipText = (title: string) => rowOf(title).querySelector('span.rounded-full')?.textContent;
+        await waitFor(() => expect(chipText('Task 1')).toBe('Implemented'));
+        expect(chipText('Task 2')).toBeUndefined();
+    });
+
     it('reads the Reviewer of each task in the review queue from the task detail read', async () => {
         const tasks = [fullTask(4, 1, { status: 'resolved' }), fullTask(5, 1, { status: 'resolved' })];
         arrange(tasks, { more: path => {

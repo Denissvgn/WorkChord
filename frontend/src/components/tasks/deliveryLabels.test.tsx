@@ -134,13 +134,15 @@ beforeEach(() => {
 afterEach(async () => { await act(async () => { await changeAppLanguage('en'); }); });
 
 describe('delivery labels across list, board, detail, project tree and Gantt', () => {
-    it.each(['en', 'ru'] as const)('follows one task through every transition in %s', async language => {
+    // A claim, an assignment or a verdict changes these facts without a new task version, so the second
+    // run keeps one version throughout.
+    it.each([['en', 1], ['ru', 1], ['en', 0]] as const)('follows one task through every transition in %s, version step %d', async (language, step_) => {
         await changeAppLanguage(language);
         const labels = LABELS[language];
         const queryClient = createTestQueryClient();
         let version = base.version;
         const set = (step: Step) => {
-            const task = { ...base, ...step.task, version: ++version } as Task;
+            const task = { ...base, ...step.task, version: version += step_ } as Task;
             tasksApi.getByIteration.mockResolvedValue([task]);
             tasksApi.getById.mockResolvedValue(task);
         };

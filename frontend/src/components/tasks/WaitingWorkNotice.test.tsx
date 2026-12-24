@@ -445,3 +445,35 @@ describe('access to runtime contact', () => {
         expect(document.body.textContent).not.toMatch(/waitingWork\.|agentTeamSetup\./);
     });
 });
+
+describe('an assignment read kept from an earlier view', () => {
+    const submitted = agentTask({ status: 'resolved' });
+    const keeping = () => {
+        const client = createTestQueryClient();
+        client.setQueryData(['agent-assignments', 'person', submitted.id], [assignment('verification')], { updatedAt: Date.now() - 1_000 });
+        return client;
+    };
+    const assigned = () => screen.queryByText(/^Assigned to /);
+
+    it('names no wait until the new read, then follows it', async () => {
+        let answer!: (value: unknown) => void;
+        api.get.mockImplementation((url: string) => url === '/agent/assignments' ? new Promise(resolve => { answer = resolve; }) : respond(url));
+        renderWithProviders(notice(submitted), { queryClient: keeping(), identity: confirmedLocalIdentity() });
+        await waitFor(() => expect(reads('/agent/assignments')).toBe(1));
+        expect(screen.queryByRole('heading', { name: 'Why this is waiting' })).not.toBeInTheDocument();
+        expect(assigned()).not.toBeInTheDocument();
+        answer({ data: [] });
+        expect(await heading()).toBeInTheDocument();
+        expect(assigned()).not.toBeInTheDocument();
+    });
+
+    it('names no wait after the new read fails', async () => {
+        // A failure that is not retried and refuses nothing.
+        server.failing['/agent/assignments'] = 503;
+        const client = keeping();
+        renderWithProviders(notice(submitted), { queryClient: client, identity: confirmedLocalIdentity() });
+        await waitFor(() => expect(client.getQueryState(['agent-assignments', 'person', submitted.id])?.status).toBe('error'));
+        expect(screen.queryByRole('heading', { name: 'Why this is waiting' })).not.toBeInTheDocument();
+        expect(assigned()).not.toBeInTheDocument();
+    });
+});

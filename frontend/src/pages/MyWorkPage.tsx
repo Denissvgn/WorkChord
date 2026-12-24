@@ -125,14 +125,19 @@ const MyWorkPage = () => {
         ? new Map(items.filter(item => item.status === 'resolved').map(item => [item.id, item.reviewer_name ?? null] as const))
         : undefined, [workQueue, items]);
     // A reference carries no review evidence. The full task does, while it is no older than the reference.
+    // A claim and a review change without a new version, so of a list not read for this page, or whose
+    // last read failed, the facts that name a delivery state are left out.
     const current = useCallback((item: TaskReference) => {
         const full = rowData.tasksById.get(item.id);
-        return full && full.version >= item.version ? full : undefined;
-    }, [rowData.tasksById]);
+        if (!full || full.version < item.version) return undefined;
+        return item.iteration_id !== null && rowData.currentIterations.has(item.iteration_id) ? full
+            : { ...full, delivery_evidence: undefined, accepted_awaiting_merge: false, claimed_by: null, retained_work: null };
+    }, [rowData.tasksById, rowData.currentIterations]);
     const displayedItems = useMemo(() => items.map(item => ({
         id: item.id, status: item.status, delivery_evidence: current(item)?.delivery_evidence,
-        evidencePending: item.iteration_id !== null && rowData.pendingIterations.has(item.iteration_id),
-    })), [items, current, rowData.pendingIterations]);
+        // A reviewer the reference already names stays while the list is read.
+        evidencePending: !knownReviewers?.has(item.id) && item.iteration_id !== null && rowData.pendingIterations.has(item.iteration_id),
+    })), [items, current, rowData.pendingIterations, knownReviewers]);
     const agentFacts = useAgentRowFacts(displayedItems, knownReviewers);
     const leaves = useMemo(() => items.flatMap(item => {
         const full = rowData.tasksById.get(item.id);

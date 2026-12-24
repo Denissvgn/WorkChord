@@ -22,7 +22,6 @@ import type { MutationFeedbackMeta } from '../../features/mutationFeedback';
 import { formatDate, formatDateTime } from '../../utils/formatDate';
 import { pillToneClassName, STATE_TONE } from '../ui/tone';
 import { isEndedState, stateOf } from '../../utils/taskState';
-import { deliveryStateOf } from '../../features/deliveryState';
 import { TaskStateChipBadge } from './taskRowParts';
 import { emptyTaskBrief } from './taskEditorContract';
 import { TaskBriefEditor } from './TaskBriefEditor';
@@ -189,8 +188,8 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
     const criteria = task.brief?.acceptance_criteria ?? [];
     const doneCount = criteria.filter(criterion => progressFor(criterion.id)?.state === 'completed').length;
     const closedAccepted = isClosedAccepted(task);
-    // The same state the row and the card name, from this panel's own read of the task.
-    const delivery = deliveryStateOf(task);
+    // The same state the row and the card name, from the same read as the status line beside it.
+    const { delivery } = assigneeDisplay;
     // A connected agent that has not been sent the task gets it through dispatch, not a manual start,
     // in the header and in Work & review alike. The link opens the pipeline's dispatch panel; in the
     // pipeline that panel is already above.
