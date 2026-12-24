@@ -2,6 +2,7 @@
 
 import importlib.util
 import os
+import shutil
 import socket
 from pathlib import Path
 
@@ -519,6 +520,8 @@ def fake_demo_launch(monkeypatch, tmp_path, demo_http_servers):
     module = start_command_module()
     monkeypatch.setattr(module, "reexec_in_backend_environment", lambda _: None)
     monkeypatch.setattr(module.signal, "signal", lambda *args: None)
+    timers = []
+    monkeypatch.setattr(module.signal, "setitimer", lambda which, *values: timers.append(values))
     monkeypatch.setattr(module, "ROOT", tmp_path)
     (tmp_path / "frontend" / "node_modules").mkdir(parents=True)
     data_dir = tmp_path / "demo"
@@ -590,7 +593,7 @@ def fake_demo_launch(monkeypatch, tmp_path, demo_http_servers):
     return SimpleNamespace(
         module=module, configure=configure, ports=ports, listeners=listeners, children=children,
         seed_commands=seed_commands, issue_code=issue_code, fake_code=fake_code, headers=headers,
-        close_server=close_server, data_dir=data_dir, unrelated=unrelated,
+        close_server=close_server, data_dir=data_dir, unrelated=unrelated, timers=timers,
     )
 
 
@@ -686,6 +689,7 @@ def test_required_ports_are_reserved_during_seeding(fake_demo_launch, capsys, ba
 
     def monitor(children, stop):
         assert all(listener.fileno() == -1 for listener in demo.listeners.values())
+        assert demo.timers[-1] == (0,)  # the announcement left no timer running
         return 0
 
     demo.seed_commands.side_effect = seed
@@ -797,43 +801,40 @@ def process_is_alive(pid: int) -> bool:
     return True
 
 
-@pytest.mark.allow_network
-@pytest.mark.skipif(os.name != "posix", reason="The demo launcher passes listener descriptors on POSIX")
-@pytest.mark.parametrize("retain", [False, True])
-@pytest.mark.parametrize("blocked_stage", ["seed", "issuer"])
-def test_sigterm_cancels_startup_and_reaps_its_children(tmp_path, demo_http_servers, retain, blocked_stage):
-    import signal
-    import subprocess
-    import sys
-    import time
-    from contextlib import ExitStack
+# The real launcher over an inert tree: setup does nothing, and disposable services serve the inherited sockets.
+FAKE_LAUNCHER = (
+    "import sys\n"
+    "from pathlib import Path\n"
+    "sys.path.insert(0, sys.argv.pop(1))\n"
+    "import start_demo_workspace as demo\n"
+    "demo.ROOT = Path(sys.argv.pop(1))\n"
+    "demo.BACKEND = demo.ROOT / 'backend'\n"
+    "demo.reexec_in_backend_environment = lambda _: None\n"
+    "real_popen = demo.subprocess.Popen\n"
+    "def popen(command, **kwargs):\n"
+    "    if 'pass_fds' not in kwargs:\n"
+    "        return real_popen(command, **kwargs)\n"
+    "    launch_id = command[5] if command[0] == 'node' else command[4]\n"
+    "    fd, = kwargs['pass_fds']\n"
+    "    child = real_popen([sys.executable, str(demo.ROOT / 'fake_service.py'), str(fd), launch_id], **kwargs)\n"
+    "    run_dir = Path(kwargs['env']['AGENT_TEAM_CREDENTIAL_SINK_DIR']).parent / 'run'\n"
+    "    (run_dir / f'service-{child.pid}').touch()\n"
+    "    return child\n"
+    "demo.subprocess.Popen = popen\n"
+)
 
-    (tmp_path / "frontend" / "node_modules").mkdir(parents=True)
-    (tmp_path / "scripts").mkdir()
-    (tmp_path / "scripts" / "build_agent_skills.py").touch()
-    cli = tmp_path / "backend" / "app" / "cli"
+
+def write_fake_demo_tree(root: Path) -> Path:
+    """Write the inert tree the fake launcher runs over, and return its command line CLI directory."""
+    (root / "frontend" / "node_modules").mkdir(parents=True)
+    (root / "scripts").mkdir()
+    (root / "scripts" / "build_agent_skills.py").touch()
+    cli = root / "backend" / "app" / "cli"
     cli.mkdir(parents=True)
     (cli.parent / "__init__.py").touch()
     (cli / "upgrade.py").touch()
-    seed = cli / "demo_workspace.py"
-    seed.touch()
-    blocked_child = seed if blocked_stage == "seed" else cli / "local_admin_code.py"
-    # Fill both pipes before signaling that the issuer has blocked.
-    issuer_output = (
-        "print('issuer stdout marker' * 32768, flush=True)\n"
-        "print('issuer stderr marker' * 32768, file=sys.stderr, flush=True)\n"
-        if blocked_stage == "issuer" else ""
-    )
-    blocked_child.write_text(
-        "import os, signal, sys\n"
-        "from pathlib import Path\n"
-        "signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
-        f"{issuer_output}"
-        "Path(f'blocked-{os.getpid()}').touch()\n"
-        "while True:\n"
-        "    signal.pause()\n",
-    )
-    (tmp_path / "fake_service.py").write_text(
+    (cli / "demo_workspace.py").touch()
+    (root / "fake_service.py").write_text(
         "import socket, sys\n"
         "from http.server import BaseHTTPRequestHandler, HTTPServer\n"
         "class Handler(BaseHTTPRequestHandler):\n"
@@ -851,6 +852,38 @@ def test_sigterm_cancels_startup_and_reaps_its_children(tmp_path, demo_http_serv
         "    server.server_activate()\n"
         "    server.serve_forever()\n",
     )
+    return cli
+
+
+@pytest.mark.allow_network
+@pytest.mark.skipif(os.name != "posix", reason="The demo launcher passes listener descriptors on POSIX")
+@pytest.mark.parametrize("retain", [False, True])
+@pytest.mark.parametrize("blocked_stage", ["seed", "issuer"])
+def test_sigterm_cancels_startup_and_reaps_its_children(tmp_path, demo_http_servers, retain, blocked_stage):
+    import signal
+    import subprocess
+    import sys
+    import time
+    from contextlib import ExitStack
+
+    cli = write_fake_demo_tree(tmp_path)
+    seed = cli / "demo_workspace.py"
+    blocked_child = seed if blocked_stage == "seed" else cli / "local_admin_code.py"
+    # Fill both pipes before signaling that the issuer has blocked.
+    issuer_output = (
+        "print('issuer stdout marker' * 32768, flush=True)\n"
+        "print('issuer stderr marker' * 32768, file=sys.stderr, flush=True)\n"
+        if blocked_stage == "issuer" else ""
+    )
+    blocked_child.write_text(
+        "import os, signal, sys\n"
+        "from pathlib import Path\n"
+        "signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+        f"{issuer_output}"
+        "Path(f'blocked-{os.getpid()}').touch()\n"
+        "while True:\n"
+        "    signal.pause()\n",
+    )
     module = start_command_module()
     other_launch = "other-demo"
     other_server = demo_http_servers(lambda: {module.LAUNCH_HEADER: other_launch})
@@ -866,30 +899,9 @@ def test_sigterm_cancels_startup_and_reaps_its_children(tmp_path, demo_http_serv
     if retain:
         args.extend(["--data-dir", str(data_parent / "retained")])
 
-    # Use the real launcher with inert setup and disposable services on the inherited sockets.
-    launcher = (
-        "import sys\n"
-        "from pathlib import Path\n"
-        "sys.path.insert(0, sys.argv.pop(1))\n"
-        "import start_demo_workspace as demo\n"
-        "demo.ROOT = Path(sys.argv.pop(1))\n"
-        "demo.BACKEND = demo.ROOT / 'backend'\n"
-        "demo.reexec_in_backend_environment = lambda _: None\n"
-        "real_popen = demo.subprocess.Popen\n"
-        "def popen(command, **kwargs):\n"
-        "    if 'pass_fds' not in kwargs:\n"
-        "        return real_popen(command, **kwargs)\n"
-        "    launch_id = command[5] if command[0] == 'node' else command[4]\n"
-        "    fd, = kwargs['pass_fds']\n"
-        "    child = real_popen([sys.executable, str(demo.ROOT / 'fake_service.py'), str(fd), launch_id], **kwargs)\n"
-        "    run_dir = Path(kwargs['env']['AGENT_TEAM_CREDENTIAL_SINK_DIR']).parent / 'run'\n"
-        "    (run_dir / f'service-{child.pid}').touch()\n"
-        "    return child\n"
-        "demo.subprocess.Popen = popen\n"
-        "raise SystemExit(demo.main())\n"
-    )
     with subprocess.Popen(
-        [sys.executable, "-c", launcher, str(ROOT / "scripts" / "demo"), str(tmp_path), *args],
+        [sys.executable, "-c", FAKE_LAUNCHER + "raise SystemExit(demo.main())\n",
+         str(ROOT / "scripts" / "demo"), str(tmp_path), *args],
         env={"TMPDIR": str(data_parent)}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         text=True, start_new_session=True,
     ) as process:
@@ -929,10 +941,276 @@ def test_sigterm_cancels_startup_and_reaps_its_children(tmp_path, demo_http_serv
             raise
 
 
+def marked_writes(stream: str, before_first_write: str = "") -> str:
+    """Launcher code that leaves a file named ``writing`` when the launcher first writes to a standard stream."""
+    descriptor = {"stdout": 1, "stderr": 2}[stream]
+    return (
+        "import io, os, signal\n"
+        "class Marked(io.FileIO):\n"
+        "    def write(self, data):\n"
+        "        if not (demo.ROOT / 'writing').exists():\n"
+        f"            {before_first_write or 'pass'}\n"
+        "            (demo.ROOT / 'writing').touch()\n"
+        "        return super().write(data)\n"
+        f"sys.{stream} = io.TextIOWrapper(io.BufferedWriter(Marked({descriptor}, 'w', closefd=False)),\n"
+        f"                              line_buffering={stream == 'stderr'})\n"
+    )
+
+
+# A second thread takes the stop signals while the main thread blocks them, so the blocked write is not interrupted:
+# this is what a signal that lands just before the write does.
+SIGNALS_TAKEN_ELSEWHERE = (
+    "import signal, threading\n"
+    "def take_signals():\n"
+    "    signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGALRM})\n"
+    "    threading.Event().wait()\n"
+    "threading.Thread(target=take_signals, daemon=True).start()\n"
+)
+
+
+def full_pipe() -> tuple[int, int, bytes]:
+    """A pipe that takes nothing more until it is read: both ends and the bytes that fill it, whatever its size."""
+    read_end, write_end = os.pipe()
+    os.set_blocking(write_end, False)
+    filled = 0
+    for size in (4096, 1):
+        while True:
+            try:
+                filled += os.write(write_end, b"x" * size)
+            except BlockingIOError:
+                break
+    os.set_blocking(write_end, True)
+    return read_end, write_end, b"x" * filled
+
+
+def read_to_end(descriptor: int) -> bytes:
+    received = bytearray()
+    while chunk := os.read(descriptor, 65536):
+        received += chunk
+    return bytes(received)
+
+
+def wait_for(condition, process, what: str, seconds: float = 30) -> None:
+    import time
+
+    deadline = time.monotonic() + seconds
+    while True:
+        exited = process.poll() is not None  # read first: it may do the awaited thing and then exit
+        if condition():
+            return
+        assert not exited, f"the launcher exited before {what}"
+        assert time.monotonic() < deadline, f"timed out before {what}"
+        time.sleep(0.02)
+
+
+@pytest.fixture
+def inert_demo(tmp_path):
+    """Start the real launcher over an inert tree with chosen output descriptors and a dummy code.
+
+    A watchdog, and the teardown, kill the process group of each launcher started here and nothing else.
+    """
+    import signal
+    import subprocess
+    import sys
+    import threading
+    from contextlib import ExitStack
+    from types import SimpleNamespace
+
+    if os.name != "posix":
+        pytest.skip("The demo launcher passes listener descriptors on POSIX")
+
+    def kill_group(process) -> None:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass  # nothing is left in the group
+
+    cli = write_fake_demo_tree(tmp_path)
+    (cli / "local_admin_code.py").write_text(
+        "import sys\n"
+        "print('SENTINEL')\n"
+        "print('Valid once until 2026-01-01T00:00:00+00:00 (dummy)', file=sys.stderr)\n",
+    )
+    data_parent = tmp_path / "data"
+    data_parent.mkdir()
+    backend_port, frontend_port = free_port(), free_port()
+    while frontend_port == backend_port:
+        frontend_port = free_port()
+    ports = {"backend": backend_port, "frontend": frontend_port}
+
+    with ExitStack() as cleanup:
+        def start(extra: str, *, stdout, stderr, retain: bool = False):
+            arguments = ["--backend-port", str(backend_port), "--frontend-port", str(frontend_port)]
+            if retain:
+                arguments.extend(["--data-dir", str(data_parent / "retained")])
+            process = subprocess.Popen(
+                [sys.executable, "-c", FAKE_LAUNCHER + extra + "raise SystemExit(demo.main())\n",
+                 str(ROOT / "scripts" / "demo"), str(tmp_path), *arguments],
+                env={"TMPDIR": str(data_parent)}, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
+                start_new_session=True,
+            )
+            cleanup.callback(process.wait, timeout=10)
+            cleanup.callback(kill_group, process)
+            watchdog = threading.Timer(60, kill_group, [process])
+            watchdog.daemon = True
+            watchdog.start()
+            cleanup.callback(watchdog.cancel)
+            return process
+
+        def service_pids() -> list[int]:
+            return [int(path.name.removeprefix("service-")) for path in data_parent.glob("*/run/service-*")]
+
+        def pipe():
+            read_end, write_end, filler = full_pipe()
+            cleanup.callback(os.close, read_end)
+            return read_end, write_end, filler
+
+        def assert_released(pids: list[int], *, retain: bool) -> None:
+            assert not any(process_is_alive(pid) for pid in pids)
+            assert [path.name for path in data_parent.iterdir()] == (["retained"] if retain else [])
+            with ExitStack() as reservations:
+                start_command_module().reserve_ports(ports, reservations)
+
+        yield SimpleNamespace(
+            start=start, pipe=pipe, service_pids=service_pids, assert_released=assert_released,
+            writing=(tmp_path / "writing").exists, root=tmp_path,
+        )
+
+
+@pytest.mark.allow_network
+@pytest.mark.parametrize(("stderr_shares_the_pipe", "retain", "delivery"), [
+    (False, False, "once"),
+    (True, False, "once"),
+    (False, True, "once"),
+    (False, False, "repeated"),
+    (False, False, "without-interrupting-the-write"),
+])
+def test_a_stop_ends_the_demo_while_nothing_reads_its_output(inert_demo, stderr_shares_the_pipe, retain, delivery):
+    import signal
+    import subprocess
+    import time
+
+    extra = marked_writes("stdout")
+    if delivery == "without-interrupting-the-write":
+        block = "signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGTERM})"
+        extra = SIGNALS_TAKEN_ELSEWHERE + marked_writes("stdout", block)
+    if delivery == "repeated":
+        # The services ignore the request to end, so cleanup is still running when the second signal arrives.
+        service = inert_demo.root / "fake_service.py"
+        service.write_text("import signal\nsignal.signal(signal.SIGTERM, signal.SIG_IGN)\n" + service.read_text())
+    read_end, write_end, filler = inert_demo.pipe()
+    process = inert_demo.start(
+        extra, stdout=write_end, stderr=write_end if stderr_shares_the_pipe else subprocess.DEVNULL, retain=retain,
+    )
+    os.close(write_end)
+    wait_for(inert_demo.writing, process, "it wrote the announcement")
+    time.sleep(0.5)
+    assert process.poll() is None
+    pids = inert_demo.service_pids()
+    assert len(pids) == 2 and all(process_is_alive(pid) for pid in pids)
+
+    process.send_signal(signal.SIGTERM)
+    if delivery == "repeated":
+        time.sleep(0.5)
+        assert process.poll() is None
+        process.send_signal(signal.SIGINT)
+    assert process.wait(timeout=10) == 0  # the documented bound, with the reader still not reading
+
+    # Before reading: a child left alive would hold the pipe until the watchdog ended it, and then look released.
+    inert_demo.assert_released(pids, retain=retain)
+    assert read_to_end(read_end) == filler  # no address, code or message was written
+
+
+@pytest.mark.allow_network
+@pytest.mark.parametrize("reader", ["late", "gone", "stops-as-the-write-starts"])
+def test_the_announcement_still_reaches_a_reader_that_is_there_and_wanted(inert_demo, reader):
+    import signal
+    import subprocess
+    import time
+
+    stopping = reader == "stops-as-the-write-starts"
+    extra = marked_writes("stdout", "signal.raise_signal(signal.SIGTERM)" if stopping else "")
+    if stopping:
+        # A later error message must still be seen: this stream takes data, so the stop leaves it alone.
+        extra += "import atexit, os\natexit.register(os.write, 2, b'errors stay visible')\n"
+    read_end, write_end, filler = inert_demo.pipe()
+    if stopping:
+        assert os.read(read_end, len(filler)) == filler  # the reader keeps up: nothing blocks
+        filler = b""
+    errors = inert_demo.root / "errors.log"
+    with errors.open("wb") as log:
+        process = inert_demo.start(extra, stdout=write_end, stderr=log)
+    os.close(write_end)
+    wait_for(inert_demo.writing, process, "it wrote the announcement")
+
+    if reader == "stops-as-the-write-starts":
+        assert process.wait(timeout=10) == 0
+        inert_demo.assert_released(inert_demo.service_pids(), retain=False)
+        assert read_to_end(read_end) == b""
+        assert errors.read_bytes() == b"errors stay visible"
+        return
+    time.sleep(0.5)  # longer than the interval at which the blocked write is interrupted
+    assert process.poll() is None
+    pids = inert_demo.service_pids()
+    if reader == "gone":
+        replacement = os.open(os.devnull, os.O_RDONLY)
+        os.dup2(replacement, read_end)  # close the pipe's reader; the fixture still owns the descriptor
+        os.close(replacement)
+        assert process.wait(timeout=10) != 0
+        inert_demo.assert_released(pids, retain=False)
+        assert b"BrokenPipeError" in errors.read_bytes()
+        assert b"SENTINEL" not in errors.read_bytes()
+    else:
+        received = b""
+        while b"Press Ctrl-C to stop and remove the demo data.\n" not in received:
+            chunk = os.read(read_end, 65536)
+            assert chunk, "the launcher ended before the announcement was complete"
+            received += chunk
+        announcement = received.removeprefix(filler).decode()
+        for line in ("WorkChord demo workspace: http://", "Data directory: ", "Local admin code: SENTINEL",
+                     "Demo admin key for scripts", "Press Ctrl-C"):
+            assert announcement.count(line) == 1
+        assert process.poll() is None
+        process.send_signal(signal.SIGTERM)
+        assert process.wait(timeout=10) == 0
+        inert_demo.assert_released(pids, retain=False)
+        assert read_to_end(read_end) == b""
+
+
+@pytest.mark.allow_network
+@pytest.mark.parametrize("failure", ["a-service-died", "no-code-was-issued"])
+def test_a_stop_ends_the_demo_while_nothing_reads_its_errors(inert_demo, failure):
+    import signal
+
+    if failure == "no-code-was-issued":
+        (inert_demo.root / "backend" / "app" / "cli" / "local_admin_code.py").write_text("raise SystemExit(3)\n")
+    read_end, write_end, filler = inert_demo.pipe()
+    output = inert_demo.root / "output.log"
+    with output.open("wb") as log:
+        process = inert_demo.start(marked_writes("stderr"), stdout=log, stderr=write_end)
+    os.close(write_end)
+    pids = []
+    if failure == "a-service-died":
+        wait_for(lambda: b"Press Ctrl-C" in output.read_bytes(), process, "the demo was ready")
+        pids = inert_demo.service_pids()
+        os.kill(pids[0], signal.SIGKILL)
+    wait_for(inert_demo.writing, process, "it wrote the error")
+    assert process.poll() is None
+
+    process.send_signal(signal.SIGTERM)
+    assert process.wait(timeout=10) == 1  # the failure happened first, so the status still reports it
+
+    if failure == "a-service-died":  # the data of a demo that stopped on its own is kept
+        data_directory, = (inert_demo.root / "data").iterdir()
+        assert (data_directory / "run").is_dir()
+        shutil.rmtree(data_directory)
+    inert_demo.assert_released(pids, retain=False)
+    assert read_to_end(read_end) == filler
+
+
 @pytest.fixture
 def running_demo(tmp_path):
     """The start command running for real without the frontend, with the ids of what it started."""
-    import shutil
     import signal
     import subprocess
     import sys
