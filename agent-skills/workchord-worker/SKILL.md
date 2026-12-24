@@ -132,6 +132,11 @@ verification, dependencies, authority, or assignment identity is missing or
 contradictory. Never repair PM-owned scope, priority, dates, dependencies,
 assignee, milestone, agent assignment, queue rank, or reviewer yourself.
 
+A task that was rejected twice or more needs an acceptance matrix that the PM and
+the reviewer signed for the current brief. Without it, or when it does not match,
+do not begin, and tell the PM, as in
+[Check the handoff](references/task-context-and-scope.md#check-the-handoff).
+
 A task that reaches you should be fully planned: its assignee is the capacity
 row of your own profile, its dates are calculated, and its assignment names a
 reviewer other than you. When one of these is missing, the work decision still

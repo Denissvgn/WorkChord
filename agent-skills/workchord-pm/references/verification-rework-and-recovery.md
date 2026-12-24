@@ -16,6 +16,8 @@ Use this reference to route resolved work to an independent reviewer, follow its
 - [Merge pull requests that share regenerated files](#merge-pull-requests-that-share-regenerated-files)
 - [Deliver several tasks as one batch](#deliver-several-tasks-as-one-batch)
 - [Return work for rework](#return-work-for-rework)
+- [Decide before another round](#decide-before-another-round)
+- [Acceptance matrix](#acceptance-matrix)
 - [Reconcile the pull request and replace unattributable work](#reconcile-the-pull-request-and-replace-unattributable-work)
 - [Supersede work another task already delivered](#supersede-work-another-task-already-delivered)
 - [Record who executed work delivered outside recorded runs](#record-who-executed-work-delivered-outside-recorded-runs)
@@ -197,7 +199,8 @@ recovery. Access denial, missing credentials, unavailable dependencies,
 rate-limited or down external services, scheduling conflicts, and invalid task
 scope are non-model blockers: correct or escalate their actual cause without
 buying a higher model tier. Never downgrade an independent/specialist review
-requirement during rework.
+requirement during rework. After repeated rejections, another model is one of the
+choices in [Decide before another round](#decide-before-another-round).
 
 ## Read the Verdict
 
@@ -920,11 +923,9 @@ needed; the reviewer returns the task:
    the assignment in the same way.
 4. The worker submits the new head, and the reviewer gives a new verdict on it.
 
-WorkChord counts every Request changes as a rejected candidate, also this one;
-`return_for_evidence` records no verdict. At the task's
-`escalate_after_failed_runs` limit the rework from the reviewer's verdict is held
-for you with `rework_retry_budget_exhausted`, so bring the branch up to date
-before the submission when you can.
+This Request changes counts like any other rejection, and the second one makes a
+decision due, as in [Decide before another round](#decide-before-another-round). So
+bring the branch up to date before the submission when you can.
 
 #### Record the decision
 
@@ -1193,8 +1194,9 @@ defines the terms.
    shape, each member has its own worker. Mixed first choices need neither a
    common model nor a separate batch.
 3. **Decide a change of model openly.** Accept an observed reason, such as a
-   quota hold, an unavailable runtime, a missing tool, or failed runs that
-   reached `escalate_after_failed_runs`. Keeping one working context is not a
+   quota hold, an unavailable runtime, a missing tool, or a decision for another
+   model after repeated rejections, as in [Decide before another
+   round](#decide-before-another-round). Keeping one working context is not a
    reason by itself. Decide before the attempt starts, and get the owner's
    approval where the owner or the project fixed the model, actor or reviewer.
    Record the planned choice, the new choice, the reason and who decided.
@@ -1354,7 +1356,8 @@ In assigned-work v1:
 2. That transaction transitions `resolved -> active`, fulfills the
    verification assignment, and reports the rework decision. A queued assignment
    has `queue_class=rework`. For a held `rework_handoff`, follow the reason codes
-   and next action in the receipt.
+   and next action in the receipt. From the second rejection on, first [decide
+   before another round](#decide-before-another-round).
 3. Check the returned actor, queue rank, and rejection evidence. To change the
    owner or rank, or to add a not-before condition the verdict schema does not
    carry, update the queued rework assignment with its current queue revision
@@ -1380,6 +1383,304 @@ In supervised v0:
 5. Track the manual rework owner because the current global ready list contains only planned tasks.
 
 Never leave rejected active work without an explicit next owner. Never reset it to `planned` merely to make it appear in the ready list.
+
+### Decide before another round
+
+After the second formal rejection of a task, and after every further one, make and
+record one decision before the next round starts. Sending the same work back
+unchanged is not a decision that you can make.
+
+**What counts.** Count what WorkChord counts: every recorded Request changes on this
+task, from an agent or a person, over its whole life. A Request changes that only
+returned the task for a new head or a changed brief counts too. An advisory, a
+failed or interrupted run, `return_for_evidence` and a verdict that was only
+reported to you do not count. A held receipt shows the count as
+`rejected_candidates`. Otherwise count the entries with the verdict `reject` in
+`GET /api/tasks/{task_id}/reviews`.
+
+**What WorkChord does.** The limit is `escalate_after_failed_runs` in
+`brief.routing`, 2 when nothing else is set. Despite its name, it is compared with
+the rejections and not with runs.
+
+| Situation | What WorkChord does | What you do |
+| --- | --- | --- |
+| A reviewer agent's rejection reaches the limit | Makes the task Active, queues no rework, and returns `rework_handoff` as `held` with `rework_retry_budget_exhausted`. `agent_list_recovery_tasks` lists the task. Every later rejection is held too | Decide, then dispatch yourself |
+| The limit is higher than 2, and the second rejection arrives | Queues the rework for the same worker, who can begin at once | Cancel the queued assignment, then decide. When the worker has begun, ask it to stop and end the run itself. Keep the limit at 2 to avoid this |
+| The limit is 1 | Holds the first rejection already | Settle the hold. The decision below is due from the second rejection |
+| A person requests changes | Makes the task Active and queues nothing, whatever the count | Count, decide, then dispatch |
+
+Raising the limit, or replacing the task to start a new count, is not a decision.
+When the last rejection only returned the task for a change that the owner had
+decided, that answer is the decision: record it as the question to the owner, with
+its answer.
+
+**Choose one.** Read all rejections of the task together first, not only the last.
+
+| What they show | Decision | How |
+| --- | --- | --- |
+| Findings keep coming from work that the brief did not ask for | **Smaller scope** | Move the work beyond the acceptance criteria to Triage, name it in the brief's `exclusions`, and have it taken out of the candidate. The criteria stay as they are |
+| The same reasoning, context or tool gap returns, or this worker does not get further | **Another model or worker** | Another model only on the evidence that [Handle model evidence and escalation](#handle-model-evidence-and-escalation) asks for: take the next entry of `escalation` in `brief.routing`, or follow `after_last_rung` when none is left. Change it as in step 3 of [Route models across a batch](#route-models-across-a-batch), and check the reviewer against every contributor again |
+| A criterion is unclear, contradictory or cannot be met, the cost is no longer what the owner expects, or you want to go on with the same scope and worker | **A question to the owner** | Ask one question with the options and what each costs. Dispatch nothing until the answer is there |
+
+Never weaken an acceptance criterion without the owner's decision. Dropping one of
+its clauses, moving one to another task, accepting less evidence than its
+verification asks for, or leaving a part out of the matrix weakens it. Moving work
+to Triage that no criterion asks for does not.
+
+**Record it.** Put this into the `reason` of the assignment for the next round, where
+the worker reads it, and into the decisions of a project update. For a question to
+the owner there is no assignment yet, so the project update carries it. Record the
+answer as in [Record an owner's
+approval](intake-planning-and-task-briefs.md#record-an-owners-approval), after the
+change of the brief that it causes. In a coordinator run without assignments, use the
+run journal and the worker's handoff instead of the `reason`.
+
+```text
+Decision after rejection <count>: <smaller scope, another model or worker, or question to the owner>
+Rejections: <date, criterion (or none) and cause of each>
+Reason: <why this one>
+Changed: <brief revision, worker, model>; to Triage: <IDs, or none>
+Criteria: unchanged, or <what changed, by which decision of the owner>
+Question: <only for the owner: the question, the options and their costs, and later the answer>
+Matrix: version <n> for brief revision <n>, signed by <reviewer> and <PM>, full text in <place>; or not agreed yet
+Next: <who does what>
+```
+
+**Then hand it over.**
+
+1. Change the brief first when the decision needs it.
+2. Agree on the matrix for the current brief, as in [Acceptance
+   matrix](#acceptance-matrix). Start from the version that the reviewer proposed
+   with its verdict. Send it the current brief with your changes, because it cannot
+   read the task now.
+3. [Check the handoff](#check-the-handoff).
+4. Create the assignment with `purpose` `execution` and `queue_class` `rework`. Under
+   enforced model-aware routing, use a fresh preview as described above.
+5. Name the matrix version again in the `reason` of the next review assignment.
+
+Example: a task with the four criteria of the [worked
+example](#worked-example-four-criteria-two-findings) was rejected twice.
+
+| What the two rejections show | Recorded decision |
+| --- | --- |
+| Both came from a sorting option that no criterion asks for | `Decision after rejection 2: smaller scope. Rejections: day 2, no criterion, wrong order; day 4, no criterion, order lost on a failed read. Reason: both came from the sorting option, which no criterion asks for. Changed: brief revision 4, sorting excluded; to Triage: item 12. Criteria: unchanged. Matrix: version 3 for brief revision 4, signed by R and P. Next: worker W removes the option` |
+| The worker twice fixed one case and broke the other, although both were in its context | `Decision after rejection 2: another model or worker. Rejections: day 2, K3, member missing; day 4, K3, contact invented. Reason: the two cases were never reasoned about together; no access or dependency problem. Changed: worker V on the next model of the ladder; to Triage: none. Criteria: unchanged. Matrix: version 2 for brief revision 3, signed by R and P. Next: worker V` |
+| The reviewer and the worker read "last verified contact" differently, and the brief allows both | `Decision after rejection 2: question to the owner. Rejections: day 2 and day 4, K3, how old a contact may be. Reason: K3 allows both readings. Changed: nothing yet; to Triage: none. Criteria: unchanged until the answer. Question: does a contact older than a day still count? Yes keeps the current code; no needs an age check. Matrix: version 1 proposed by R, not signed by P. Next: the owner answers, then P` |
+
+## Acceptance Matrix
+
+<!-- BEGIN SHARED: ACCEPTANCE-MATRIX -->
+<!-- The PM, worker and reviewer packages carry this section with the same bytes. Change all three copies together. -->
+
+An acceptance matrix is a finite list of cases that the PM, the worker and the
+reviewer use as one definition of done. It is required before a task that was
+formally rejected twice goes back to a worker, and useful earlier. A formal
+rejection is a recorded Request changes. The matrix explains the criteria and
+replaces none of them: when a row and a criterion disagree, the criterion counts
+and the matrix gets a new version.
+
+### Write the matrix
+
+```json
+{"version": 1, "task": "<task ID>", "brief_revision": 3,
+ "scope": "<what this round covers, and what it leaves out>",
+ "contract": "<the interface or runtime contract that expected results rely on, with its version>",
+ "rows": [
+  {"id": "1a", "criterion": "<criterion ID>", "revision": 1, "kind": "positive",
+   "input": "<a supported state or input, and how it arises>", "expected": "<the result, and who acts next>",
+   "failure": "<what a wrong result looks like>", "evidence": "<the check that shows the result>"}
+ ],
+ "sign_off": {
+  "reviewer": {"actor": "<name>", "version": 1, "brief_revision": 3, "date": "<date>"},
+  "pm": {"actor": "<name>", "version": 1, "brief_revision": 3, "date": "<date>"}}}
+```
+
+- **Cover every criterion.** Each current criterion, at its current revision, has
+  at least one `positive` row, a supported input that must work, and one
+  `negative` row, an input or a state that must be refused or must not count as
+  done. Every clause of a criterion needs a row.
+- **Take the expected result from the criterion** or from the contract it relies
+  on, never from what the candidate happens to do.
+- **Use supported inputs only,** and say how each one arises. An input is supported
+  when the brief, the contract or a real run shows that it can occur. That includes a
+  real failure, such as a service that stops. An input that nobody can show to be
+  supported is a disputed assumption, as in [Classify each
+  finding](#classify-each-finding).
+- **Never change a signed version.** A changed row or a new brief revision makes
+  the next version, and both sign that one. The reviewer can propose a version, and
+  the PM settles its rows. A version is in force only when both signed it.
+
+### Sign it twice
+
+| Who signs | What the signature says | Where it is recorded |
+| --- | --- | --- |
+| Reviewer | The rows cover every criterion, and I test against them. It is not a verdict and promises none | In the `evidence` of a Request changes that proposes this version, as `acceptance_matrix_proposal`. For a version agreed later, in the reviewer's answer to the PM: the PM copies it word for word into the `reason` of the rework assignment, and the reviewer repeats it in the evidence of its next verdict. A person who reviews can use a task comment instead |
+| PM | The rows fit the current brief, and no criterion is weakened | In the `reason` of the rework assignment, written before the assignment is created. For a version agreed after the submission, in the `reason` of the review assignment |
+
+- The two are different actors, and neither signs for the other. Agreeing on the
+  cases is not doing the work, so the reviewer stays independent.
+- A reviewer agent without a live review assignment can neither read nor write the
+  task. The PM sends it the matrix and the current brief.
+- The `reason` holds up to 8,000 characters, and the whole `evidence` of a verdict up
+  to 32,768 bytes. Name in the `reason` the version, the brief revision and the place
+  of the full matrix: the verdict that proposed exactly this version, the `reason`
+  itself, or a versioned document that all three can open.
+- In a coordinator run whose worker and reviewer hold no agent keys, the coordinator
+  keeps the matrix and both signatures in the run journal and gives both roles the
+  same text.
+
+### Check the handoff
+
+WorkChord stores this text and checks none of it. The PM checks before it
+dispatches, the worker before it begins, and the reviewer before it reviews. One
+mismatch stops the handoff: do not dispatch, begin or judge the work, and tell the PM
+which row of this table fits.
+
+| Mismatch | Who must act |
+| --- | --- |
+| A current criterion, one of its clauses, or its positive or negative row is missing | The PM writes the next version, then both sign |
+| An open contract failure has no row | The PM writes the next version with a row for it, then both sign |
+| The reviewer's signature is missing or names another version or brief revision | The reviewer, when the PM asks it |
+| The PM's signature is missing or names another version or brief revision | The PM |
+| One actor signed for both | The PM gets the signature of the reviewer itself |
+| The task's brief revision is newer than the matrix | The PM writes the next version for the current brief, then both sign. When the work is already submitted, the PM first has the task sent back, as for every changed decision |
+| The rows differ from the rows that were signed under the same version | The PM settles the rows as the next version, then both sign |
+
+### Classify each finding
+
+These classes sort findings about the result. Missing evidence, a wrong delivery
+trace and work outside the scope stay grounds for Request changes of their own.
+
+| Class | It fits when | What follows |
+| --- | --- | --- |
+| **Contract failure** | You reproduced it with a supported input, and a criterion, or the contract it relies on, states another result | It blocks |
+| **Disputed assumption** | The criterion and the contract do not state the result, two sources disagree, or nobody can show that the input is supported | It neither passes nor blocks yet. The PM decides. When nothing else stands against a pass, the reviewer holds the verdict until then. Next to a contract failure, the reviewer requests changes at once, and the PM decides before the next round |
+| **Optional hardening** | The criteria are met without it | It goes to Triage and never blocks |
+
+- **Cite the contract and the provenance.** Name the criterion and the words of the
+  contract that apply, or say that the contract is silent. Name how the input arose:
+  a real run, a supported response, or a state made by hand.
+- **Return all contract failures together,** each with its criterion, input,
+  reproduction, expected and observed result. List disputed assumptions and
+  optional hardening apart from them.
+- **The matrix limits the agreed cases, not what the reviewer may find.** A new
+  contract failure blocks although no row covers it, when it names its criterion
+  and a reproduction. For a regression that no criterion names, cite the revision
+  at which the behavior still worked and the criterion whose change broke it. Every
+  such failure gets a row in the next version.
+- **The PM decides a disputed assumption** in one of three ways, and tells the
+  reviewer the answer and its reason. A criterion or the contract does state the
+  result, and the input is supported: it is a contract failure, with a row. The input
+  is not supported, or no criterion asks for the result: it is optional hardening. The
+  answer would change a criterion: the owner decides. The reviewer cites the answer in
+  its verdict.
+- **The PM cannot turn a contract failure into something optional.** When the PM
+  disagrees and the reviewer still holds that a criterion's own words are not met, the
+  reviewer records its verdict, and the owner decides before the next round. Only the
+  owner can drop or weaken a criterion or one of its clauses.
+
+### Bind each result to its candidate
+
+A result counts only for the head, the matrix version and the brief revision that
+it names, unless the rules for later commits let an earlier check stand. Then name
+that check, its head and the reason. The worker's submission, an advisory and the formal verdict use the same
+rows and the same form, next to the criterion results and checks they already carry:
+
+```json
+{"acceptance_matrix": {"version": 2, "brief_revision": 3, "head": "<full SHA, or the version of the deliverable>",
+  "rows": [{"id": "1a", "result": "pass", "check": "<id of the check>"}],
+  "earlier_findings": [{"finding": "<name>", "state": "fixed, open, or in Triage", "shown_by": "<check, or Triage ID>"}]}}
+```
+
+A row's `result` is `pass`, `fail` or `not_checked`.
+
+An **advisory** is a review that the PM asks for before the submission, for example
+before CI runs. It is a report to the PM. WorkChord does not record or count it,
+and it never permits acceptance. The formal verdict is always given separately, by
+the assigned reviewer, for the submitted candidate:
+
+| Since the advisory or the last review | The formal reviewer |
+| --- | --- |
+| Head, matrix version and brief revision are the same | Gives its own verdict. It can refer to checks that it ran itself at this head. Results of anyone else are claims to check, and everything the advisory could not show, such as the CI run, still has to be shown |
+| The head changed | Compares the two heads by the rules for later commits, also after an advisory, and checks at the new head every row that the change can affect |
+| The matrix version changed | Checks the handoff, then every new or changed row |
+| The brief revision changed | Stops and tells the PM: the handoff is stale |
+
+Keep every earlier finding in the list until it is shown to be fixed or is in
+Triage. A finding that is no longer mentioned is not fixed. One that was fixed at an
+earlier head is checked again when a later change can affect it.
+
+### Know when it is done
+
+The work is done for the matrix when, for one head, every row of the signed version
+passes in the reviewer's own check (made at that head, or standing by the rules for
+later commits), every criterion is met, and no contract failure and no disputed
+assumption is open. No further round follows for optional
+hardening. Every other condition of a pass still applies.
+
+### Worked example: four criteria, two findings
+
+A command reports whether each member of a team can take work. Its criteria:
+
+- **K1:** the report lists every configured member once and tells unconfigured from
+  disconnected.
+- **K2:** work starts only when the team data agrees.
+- **K3:** the report keeps the last verified contact of each member and shows
+  readiness with its reason.
+- **K4:** a repeated run changes nothing.
+
+The reviewer proposed version 1 with the second Request changes, and the PM
+corrected row 3b. Both signed version 2:
+
+```json
+{"version": 2, "task": "T", "brief_revision": 3,
+ "scope": "The report and the start check. Sorting and layout are left out.",
+ "contract": "Team status interface, version 1",
+ "rows": [
+  {"id": "1a", "criterion": "K1", "revision": 1, "kind": "positive",
+   "input": "One connected member and one that was never set up", "expected": "Two lines: connected, and not configured",
+   "failure": "The second line says disconnected", "evidence": "Run on a seeded team"},
+  {"id": "1b", "criterion": "K1", "revision": 1, "kind": "negative",
+   "input": "A configured member whose runtime stopped", "expected": "Not reported as unconfigured",
+   "failure": "The operator is told to set the member up again", "evidence": "Stop the runtime, run again"},
+  {"id": "2a", "criterion": "K2", "revision": 1, "kind": "positive",
+   "input": "All reads name the same identity", "expected": "The start is allowed",
+   "failure": "A refusal without a conflict", "evidence": "Start on a seeded team"},
+  {"id": "2b", "criterion": "K2", "revision": 1, "kind": "negative",
+   "input": "Two reads name different identities for one member", "expected": "The start is refused and names the conflict",
+   "failure": "The first identity gets the work", "evidence": "Start with two registered identities"},
+  {"id": "3a", "criterion": "K3", "revision": 1, "kind": "positive",
+   "input": "A member verified earlier, and the current read fails", "expected": "Still listed, with the last contact and the failed read",
+   "failure": "The member is missing", "evidence": "Verify, make the read fail, run again"},
+  {"id": "3b", "criterion": "K3", "revision": 1, "kind": "negative",
+   "input": "A member never verified, and the current read fails", "expected": "Not shown as ready, and no contact given",
+   "failure": "A contact that nobody verified", "evidence": "Make the first read fail"},
+  {"id": "4a", "criterion": "K4", "revision": 1, "kind": "positive",
+   "input": "Two runs on an unchanged team", "expected": "The same report, and no record changed",
+   "failure": "A second record", "evidence": "Compare the records before and after"},
+  {"id": "4b", "criterion": "K4", "revision": 1, "kind": "negative",
+   "input": "A second run while a start is in progress", "expected": "No second start",
+   "failure": "Two starts for one task", "evidence": "Two runs at the same time"}
+ ],
+ "sign_off": {
+  "reviewer": {"actor": "R", "version": 2, "brief_revision": 3, "date": "day 5"},
+  "pm": {"actor": "P", "version": 2, "brief_revision": 3, "date": "day 5"}}}
+```
+
+| Finding | Contract and provenance | Class and next step |
+| --- | --- | --- |
+| A member verified earlier disappears when a read fails | K3 says "keeps the last verified contact", row 3a. A real read failed. Expected: still listed, with the failed read. Observed: no line | Contract failure. It blocks |
+| A record that says ready and also carries an old blocker is shown as ready | K3 does not say which one counts, and the interface does not say whether both can occur. The record was written by hand, and no real response had both | Disputed assumption. The PM asks who owns the interface. "Never both": no row, and a guard against it goes to Triage. "Both can occur": the PM settles the expected result from K3, or asks the owner, and a negative row enters version 3 |
+
+What later changes do to version 2:
+
+| What happens | Result |
+| --- | --- |
+| The advisory passed all rows at head `a1`, and `a1` is submitted | The reviewer gives its own verdict for `a1`, with the CI run. The advisory accepts nothing |
+| The submitted head is `a2` | The rows that the change can affect are checked at `a2`. The first finding stays listed until 3a passes there |
+| At `a2` a renamed member is listed twice, and no row covers it | A new contract failure of K1 ("once") with its reproduction. It blocks, and row 1c enters version 3 |
+| The owner adds a clause to K3, so the brief has revision 4 | The handoff is stale. The worker does not begin. The PM writes version 3 for revision 4, and both sign |
+<!-- END SHARED: ACCEPTANCE-MATRIX -->
 
 ## Reconcile the Pull Request and Replace Unattributable Work
 

@@ -202,6 +202,10 @@ in the receipt before reporting the verdict to the PM.
   [Challenge the evidence](references/review-packet-and-verdict.md#challenge-the-evidence).
   When a finding recurs, group the reachable cases under the shared rule in
   [Request Changes](references/review-packet-and-verdict.md#request-changes).
+  From the second Request changes of a task on, also propose an [acceptance
+  matrix](references/review-packet-and-verdict.md#acceptance-matrix): a finite list
+  of cases that you and the PM sign before the next round. It limits the agreed
+  cases, not what you may find, and an advisory on it is never a verdict.
 - Send rework to the worker the PM named, or else to the worker whose submission
   you reviewed. Stop and ask the PM when that worker is unknown or disabled.
   Rework stays on the task's assignee; moving it to another capacity row is the

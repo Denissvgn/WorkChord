@@ -292,6 +292,11 @@ and claim fences in their protected transport fields.
 
 When a repeated finding comes back as a set of cases, fix the shared rule
 and return the outcome and evidence for each affected case in one submission.
+When the task has an [acceptance
+matrix](task-context-and-scope.md#acceptance-matrix), run every row at the final
+head and return a result for each, also for the rows you did not touch, as in [Bind
+each result to its
+candidate](task-context-and-scope.md#bind-each-result-to-its-candidate).
 
 Accept only a response that consistently finishes the run, changes
 `active -> resolved`, fulfills the assignment, and releases the claim. Leave

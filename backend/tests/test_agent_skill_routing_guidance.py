@@ -694,7 +694,13 @@ def test_role_guidance_states_the_session_and_recovery_limits_the_server_enforce
 
 
 # Keys the guidance asks an agent to send or read that no server module spells out.
-UNSPELLED_GUIDANCE_TOKENS = {"failing_assertion", "negative_controls", "plan_gaps", "scheduled_start_future"}
+UNSPELLED_GUIDANCE_TOKENS = {
+    "acceptance_matrix_proposal",
+    "failing_assertion",
+    "negative_controls",
+    "plan_gaps",
+    "scheduled_start_future",
+}
 
 
 @pytest.mark.contract
@@ -710,6 +716,63 @@ def test_role_guidance_refusal_codes_and_fields_exist_in_the_server() -> None:
             if token not in source and token not in UNSPELLED_GUIDANCE_TOKENS:
                 unknown.setdefault(token, []).append(guide.relative_to(SKILLS_ROOT).as_posix())
     assert not unknown, unknown
+
+
+ACCEPTANCE_MATRIX_COPIES = (
+    "workchord-pm/references/verification-rework-and-recovery.md",
+    "workchord-reviewer/references/review-packet-and-verdict.md",
+    "workchord-worker/references/task-context-and-scope.md",
+)
+
+
+def _acceptance_matrix(relative: str) -> str:
+    text = (SKILLS_ROOT / relative).read_text(encoding="utf-8")
+    begin, end = "<!-- BEGIN SHARED: ACCEPTANCE-MATRIX -->", "<!-- END SHARED: ACCEPTANCE-MATRIX -->"
+    assert text.count(begin) == text.count(end) == 1, relative
+    return text[text.index(begin) : text.index(end)]
+
+
+@pytest.mark.contract
+def test_every_role_carries_the_same_acceptance_matrix() -> None:
+    """A package cannot link to another role's files, so the three copies must never differ."""
+    copies = {relative: _acceptance_matrix(relative) for relative in ACCEPTANCE_MATRIX_COPIES}
+    assert len(set(copies.values())) == 1, "Change the acceptance matrix section in all three role packages together"
+    # The section stands alone in each package: it links only to its own headings.
+    section = next(iter(copies.values()))
+    headings = {line[4:].lower().replace(" ", "-") for line in section.splitlines() if line.startswith("### ")}
+    links = set(re.findall(r"\]\(([^)]+)\)", section))
+    assert links and links <= {f"#{heading}" for heading in headings}
+
+
+@pytest.mark.contract
+def test_the_acceptance_matrix_example_would_pass_its_own_handoff_check() -> None:
+    section = _acceptance_matrix(ACCEPTANCE_MATRIX_COPIES[0])
+    template, result, example = (json.loads(block) for block in re.findall(r"```json\n(.*?)```", section, re.DOTALL))
+    assert set(template) == set(example) and set(result) == {"acceptance_matrix"}
+    assert {key for row in example["rows"] for key in row} == set(template["rows"][0])
+    kinds: dict[str, set[str]] = {}
+    for row in example["rows"]:
+        assert all(row.values()), row
+        kinds.setdefault(row["criterion"], set()).add(row["kind"])
+    assert set(kinds) == set(re.findall(r"\*\*(K\d):\*\*", section)) == {"K1", "K2", "K3", "K4"}
+    assert all(found == {"positive", "negative"} for found in kinds.values())
+    assert len({row["id"] for row in example["rows"]}) == len(example["rows"])
+    signatures = example["sign_off"]
+    assert set(signatures) == {"reviewer", "pm"} and signatures["reviewer"]["actor"] != signatures["pm"]["actor"]
+    for signature in signatures.values():
+        assert (signature["version"], signature["brief_revision"]) == (example["version"], example["brief_revision"])
+
+
+@pytest.mark.contract
+def test_repeated_rejection_guidance_matches_the_server_limit() -> None:
+    from app.schemas.agent import MAX_AGENT_JSON_BYTES, MAX_AGENT_TEXT_LENGTH, AgentReworkHandoff
+    from app.schemas.task_routing import DEFAULT_FAILED_RUN_LIMIT
+
+    recovery = _normalized("agent-skills/workchord-pm/references/verification-rework-and-recovery.md")
+    assert f"`brief.routing`, {DEFAULT_FAILED_RUN_LIMIT} when nothing else is set" in recovery
+    assert f"The `reason` holds up to {MAX_AGENT_TEXT_LENGTH:,} characters" in recovery
+    assert f"the whole `evidence` of a verdict up to {MAX_AGENT_JSON_BYTES:,} bytes" in recovery
+    assert "rejected_candidates" in AgentReworkHandoff.model_fields and "`rejected_candidates`" in recovery
 
 
 @pytest.mark.contract
