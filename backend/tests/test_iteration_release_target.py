@@ -1227,6 +1227,22 @@ def test_next_pass_cleans_an_interrupted_hook_before_any_hold(target, fault, mod
     assert not mode or path.stat().st_mode & 0o777 == mode
 
 
+def test_output_of_a_hook_that_ends_during_the_pass_is_cleaned_before_the_next_hook(target):
+    target.fault(maintenance="leak")
+    target.kill("maintenance")
+    real, calls = iteration_release._hook_lock, []
+
+    def lock(ctx):
+        calls.append(ctx)
+        if len(calls) == 1:
+            raise iteration_release.HookRunning("still running")
+        return real(ctx)
+
+    target.monkeypatch.setattr(iteration_release, "_hook_lock", lock)
+    target.resume()
+    assert len(calls) == 2 and leaked(target) == [] and target.effects() == ["maintenance", "deploy", "acceptance"]
+
+
 def test_replaced_coordinator_does_not_touch_the_output_of_a_hook(target):
     target.fault(maintenance="leak")
     target.kill("maintenance")
