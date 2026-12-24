@@ -135,7 +135,7 @@ release-hook = "{hook}"
             assert bool(row.get("next_action")) is bool((row.get("next_owner") or {}).get("role")), row
         assert code == (2 if result["action"] in {"hold", "waiting"} else 0)
         assert "deliveries" not in result or (code == 2) is any(row.get("next_action") for row in rows)
-        assert all(row["owner"] and row["reason"] for row in result.get("checks", []) if row["status"] == "blocked")
+        assert all(row["owner"] and row["reason"] for row in result.get("checks", []))
         return code, result
 
     def decision(self, stage, release=10, **extra):
@@ -350,6 +350,109 @@ def test_deploy_stage_that_one_profile_leaves_out_names_who_can_add_it(fleet, pr
     assert fleet.authority.writes == [] and not host.journal.exists()
 
 
+def profile(name, old, new):
+    """Change one line of a profile."""
+    def change(fleet, host):
+        path = getattr(host, name)
+        text = path.read_text()
+        assert text.count(old) == 1, text
+        path.write_text(text.replace(old, new))
+    return change
+
+
+def without(tool):
+    def change(fleet, host):
+        real = shutil.which
+        fleet.monkeypatch.setattr(iteration_delivery.shutil, "which", lambda name, *args: None if name == tool else real(name, *args))
+    return change
+
+
+def missing_package(name):
+    raise iteration_delivery.PackageNotFoundError(name)
+
+
+def not_started(*args, **kwargs):
+    raise PermissionError("program")
+
+
+def unavailable(*args, **kwargs):
+    raise subprocess.TimeoutExpired("program", 1)
+
+
+@pytest.mark.parametrize("change,check,owner", [
+    (profile("instance", '"http://127.0.0.1:9"', '"http://work.example.org"'), "instance", "instance profile owner"),
+    (profile("instance", '"http://127.0.0.1:9"', "5"), "instance", "instance profile owner"),
+    (profile("instance", "project_id = 9", 'project_id = "9"'), "delivery scope", "instance profile owner"),
+    (profile("instance", "project_id = 9\n", ""), "delivery scope", "instance profile owner"),
+    (profile("instance", "actor_id = 15", "actor_id = 0"), "delivery scope", "instance profile owner"),
+    (profile("instance", f'repository = "{REPO}"', "repository = 5"), "repository", "instance profile owner"),
+    (profile("instance", f'repository = "{REPO}"', 'repository = "acme"'), "repository", "instance profile owner"),
+    (profile("instance", 'secret_ref = "pm"', "secret_ref = 5"), "credential: PM installation", "operator"),
+    (profile("instance", 'pm = "PM_INSTALLATION"', "pm = 5"), "credential: PM installation", "operator"),
+    (profile("instance", 'pm = "PM_INSTALLATION"', 'pm = "not a name"'), "credential: PM installation", "operator"),
+    (profile("instance", 'operator_secret_ref = "operator"', 'operator_secret_ref = "other"'), "credential: operator reader", "operator"),
+    (lambda f, h: h.instance.write_text(h.instance.read_text().replace("runner_version", "other_version")), "runner", "host owner"),
+    (lambda f, h: f.monkeypatch.setattr(iteration_delivery, "package_version", missing_package), "runner", "host owner"),
+    (profile("host", "state_root", "other_root"), "state root", "host owner"),
+    (lambda f, h: profile("host", f'"{h.state}"', "5")(f, h), "state root", "host owner"),
+    (lambda f, h: profile("host", str(h.state), str(h.home))(f, h), "state root", "host owner"),
+    (lambda f, h: (h.home.joinpath("locked").mkdir(mode=0o500), profile("host", str(h.state), str(h.home / "locked" / "state"))(f, h)),
+     "state root", "host owner"),
+    (profile("host", "[delivery.hooks]", "[delivery]\nremote = 5\n[delivery.hooks]"), "checkout", "host owner"),
+    (profile("host", "[delivery.hooks]", '[delivery]\nremote = "other"\n[delivery.hooks]'), "checkout", "host owner"),
+    (profile("host", '"hooks/release-hook"', "5"), "release plan: deploy hook", "host owner"),
+    (lambda f, h: h.write_profiles(runtimes="[runtime]\ndesk = 5\n"), "runtime: desk", "host owner"),
+    (lambda f, h: h.write_profiles(runtimes='[runtime.desk]\nresume = "always"\n'), "runtime: desk", "host owner"),
+    (lambda f, h: h.write_profiles(runtimes='[runtime.desk]\nresume = "session"\n'), "runtime: desk", "host owner"),
+    (lambda f, h: h.write_profiles(runtimes='[runtime.desk]\nresume = "session"\nargv = ["not-installed"]\n'), "runtime: desk", "host owner"),
+    (without("git"), "tool: git", "host owner"), (without("gh"), "tool: gh", "host owner"),
+    (lambda f, h: f.monkeypatch.setattr(iteration_delivery.publication, "_check_remote", unavailable), "checkout", "host owner"),
+    (lambda f, h: f.monkeypatch.setattr(iteration_delivery.subprocess, "run", unavailable), "GitHub access", "host owner"),
+    (lambda f, h: (h.instance.write_text(h.instance.read_text().replace("runner_version", "other_version")),
+                   f.monkeypatch.setattr(iteration_delivery, "package_version", missing_package)), "runner", "host owner"),
+    (lambda f, h: f.monkeypatch.setattr(iteration_delivery.subprocess, "run", not_started), "GitHub access", "host owner"),
+    (lambda f, h: h.checkout.rename(h.home / "moved"), "checkout", "host owner"),
+    (profile("instance", 'pm = "PM_INSTALLATION"', 'pm = "PM_INSTALLATION", unused = 5'), None, None),
+])
+def test_profile_that_cannot_be_used_is_a_named_prerequisite(fleet, change, check, owner):
+    host = fleet.first
+    host.task_journal()
+    change(fleet, host)
+    code, result = host.run("--plan", fleet.plan, "--check")
+    blocked = {row["check"]: row["owner"] for row in result["checks"] if row["status"] == "blocked"}
+    assert (blocked == {} and code == 0) if check is None else (code == 2 and blocked.get(check) == owner), blocked
+    assert fleet.authority.writes == []
+
+
+@pytest.mark.parametrize("text", [None, "{", "[]", "{}", '{"release_id": [10]}', '{"release_id": 11}'])
+def test_decision_that_names_no_release_of_this_host_is_a_named_prerequisite(fleet, text):
+    host, path = fleet.first, fleet.root / "decision.json"
+    host.task_journal()
+    if text is not None:
+        path.write_text(text)
+    code, result = host.run("--plan", fleet.plan, "--decision", path)
+    blocked, = ((row["check"], row["owner"]) for row in result["checks"] if row["status"] == "blocked")
+    assert code == 2 and blocked == ("decision: decision.json", "release approver") and fleet.authority.writes == []
+
+
+def test_other_files_of_the_deliveries_directory_are_not_taken_for_journals(fleet):
+    host = fleet.first
+    host.task_journal()
+    (host.deliveries / "review.json").write_text(json.dumps({"schema_version": 2, "candidate": {}, "observations": []}))
+    (host.deliveries / "notes.txt").write_text("{")
+    code, result = host.run()
+    assert code == 2 and [row["journal"] for row in result["deliveries"]] == ["task-1.json"] and result["releases"] == []
+
+
+def test_short_value_of_a_secret_reference_does_not_garble_the_output(fleet):
+    host = fleet.first
+    host.task_journal()
+    host.instance.write_text(host.instance.read_text().replace("secret_refs = { ", 'secret_refs = { short = "SHORT", '))
+    fleet.monkeypatch.setenv("SHORT", "waiting")
+    code, result = host.run()
+    assert code == 2 and result["action"] == "waiting"
+
+
 def test_unexpected_answer_to_the_activation_is_a_named_hold(fleet):
     host = fleet.first
     host.task_journal()
@@ -446,7 +549,7 @@ def test_replaced_coordinator_stops_at_the_next_side_effect(fleet):
     with fleet.monkeypatch.context() as patch:
         patch.setattr(iteration_release.subprocess, "run", replaced_during_backup)
         code, result = first.run(*decision)
-    assert code == 2 and "Another coordinator replaced this one (writer_changed)" in result["releases"][0]["blocker"]
+    assert code == 2 and "no longer the confirmed writer (writer_changed)" in result["releases"][0]["blocker"]
     assert fleet.target.effects() == ["maintenance"] and fleet.world.server.puts == []
 
 
@@ -636,12 +739,13 @@ def test_damaged_journal_is_named_and_does_not_hide_the_others(fleet):
     assert {row["check"] for row in result["checks"] if row["status"] == "blocked"} == {"journal: release-10.json"}
 
 
-def test_run_of_another_actor_cannot_be_adopted(fleet):
+@pytest.mark.parametrize("other", [{"actor_id": 17}, {"assignment_id": 42}, {"task_id": 2}])
+def test_run_of_another_actor_cannot_be_adopted(fleet, other):
     host = fleet.first
     host.write_profiles(runtimes=runtimes(fleet, "session"))
     host.task_journal(stage="pushing")
-    fleet.authority.runs[51] = {"id": 51, "task_id": 1, "actor_id": 17, "assignment_id": 41, "status": "running", "model": "m",
-                                "tool_name": "desk", "harness_sessions": [{"kind": "desk", "session_id": "live-session"}]}
+    fleet.run_state("running", session="live-session")
+    fleet.authority.runs[51].update(other)
     code, result = host.run()
     assert code == 2 and "cannot be adopted" in result["deliveries"][0]["blocker"]
 

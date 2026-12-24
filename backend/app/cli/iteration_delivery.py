@@ -32,7 +32,7 @@ from app.cli.iteration_supervisor import READBACK_ERRORS, acceptance_receipt, co
 
 
 FINISHED_RUNS = {"succeeded", "completed"}
-OPERATOR, HOST_OWNER, PROFILE_OWNER = "operator", "host owner", "instance profile owner"
+OPERATOR, HOST_OWNER, PROFILE_OWNER, APPROVER = "operator", "host owner", "instance profile owner", "release approver"
 RESUME_MODES = {"session", "queue"}
 FOREIGN_JOURNAL = ("This journal belongs to another project, repository or WorkChord instance and counts for nothing here. "
                    "Move it out of the deliveries directory")
@@ -68,6 +68,10 @@ class Setup:
         self.environment: dict[str, str] = {}
         self.journals: list[Path] = []
         self.release_journals: dict[Path, dict] = {}
+        # The releases of this instance, project and repository, each with its journal.
+        self.releases: dict[int, Path] = {}
+        self.decisions: dict[int, list[Path]] = {}
+        self.instance, self.host, self.plan = {}, {}, None
         self.hooks: dict[str, Path] = {}
         self.scope = self.repository = self.directory = self.remote = None
 
@@ -79,7 +83,7 @@ class Setup:
         return os.environ.get(self.environment.get(name, ""), "")
 
     def secrets(self):
-        names = self._table(self.instance, "secret_refs").values() if getattr(self, "instance", None) else ()
+        names = self._table(self.instance, "secret_refs").values()
         values = (os.environ.get(name, "") for name in names if isinstance(name, str))
         # A shorter value is no credential, and removing it would garble the output.
         return tuple(value for value in values if len(value) >= 8)
@@ -127,18 +131,17 @@ class Setup:
             if known:
                 self.environment[purpose] = variable
             self.check(f"credential: {purpose}", OPERATOR, known and os.environ.get(variable),
-                       f"name the {purpose} secret_ref and set {variable if known else 'its environment variable'}")
+                       f"name the {purpose} secret_ref and set its environment variable")
         wanted, installed = delivery.get("runner_version"), runner_version()
         self.check("runner", HOST_OWNER, wanted and wanted == installed,
-                   f"delivery.runner_version is {wanted or 'missing'} but this host runs {installed or 'an unknown version'}",
+                   f"delivery.runner_version is {wanted}, but the installed version is {installed}",
                    f"version {installed}")
 
     def _read_host(self, base):
-        root = _path(self.host.get("state_root"), self.root)
-        outside = root is not None and not (root.is_relative_to(self.root) or self.root.is_relative_to(root))
-        existing = root
-        while existing is not None and not existing.exists():
-            existing = existing.parent
+        root = self.host.get("state_root")
+        root = _path(root, self.root) if isinstance(root, str) else self.root
+        outside = not (root.is_relative_to(self.root) or self.root.is_relative_to(root))
+        existing = next(path for path in (root, *root.parents) if path.exists())
         if self.check("state root", HOST_OWNER, outside and os.access(existing, os.W_OK | os.X_OK),
                       "set state_root to a writable directory outside the checkout"):
             self.directory = root / "deliveries"
@@ -173,25 +176,23 @@ class Setup:
     def _read_checkout(self):
         for tool in ("git", "gh"):
             self.check(f"tool: {tool}", HOST_OWNER, shutil.which(tool), f"install {tool} on the runner's PATH")
-        if shutil.which("gh"):
-            try:
-                signed_in = subprocess.run(["gh", "auth", "status", "--hostname", "github.com"], capture_output=True,
-                                           stdin=subprocess.DEVNULL, timeout=30).returncode == 0
-            except (OSError, subprocess.SubprocessError):
-                signed_in = False
-            self.check("GitHub access", HOST_OWNER, signed_in, "sign gh in to github.com for this host")
-        if self.repository and shutil.which("git"):
-            try:
-                publication._check_remote(self.root, self.remote, self.repository)
-                ok = True
-            except (Hold, OSError, TypeError, subprocess.SubprocessError):
-                ok = False
-            self.check("checkout", HOST_OWNER, ok,
-                       f"run from a checkout whose {self.remote} remote is https://github.com/{self.repository}")
+        try:
+            signed_in = subprocess.run(["gh", "auth", "status", "--hostname", "github.com"], capture_output=True,
+                                       stdin=subprocess.DEVNULL, timeout=30).returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            signed_in = False
+        self.check("GitHub access", HOST_OWNER, signed_in, "sign gh in to github.com for this host")
+        try:
+            publication._check_remote(self.root, self.remote, self.repository)
+            ok = True
+        except (Hold, OSError, TypeError, subprocess.SubprocessError):
+            ok = False
+        self.check("checkout", HOST_OWNER, ok,
+                   f"run from a checkout whose {self.remote} remote is https://github.com/{self.repository}")
 
     def _read_journals(self):
         plans = []
-        for path in sorted(self.directory.glob("*.json")) if self.directory.is_dir() else []:
+        for path in sorted(self.directory.glob("*.json")):
             try:
                 record = load_json(path)
                 if record.get("kind") == "release-closeout":
@@ -199,47 +200,42 @@ class Setup:
                         self.check(f"journal: {path.name}", OPERATOR, False, f"{ARGV_PLAN} Move this file out of the deliveries "
                                    "directory and continue it with `workchord-iteration release`")
                         continue
-                    release_id = record["plan"]["release_id"]
-                    twin = next((other for other, known in self.release_journals.items() if self.owns(record)
-                                 and self.owns(known) and known["plan"]["release_id"] == release_id), None)
                     self.release_journals[path] = record
-                    if twin is not None:
+                    release_id = record["plan"]["release_id"]
+                    twin = self.releases.setdefault(release_id, path) if self.owns(record) else path
+                    if twin != path:
                         self.check(f"journal: {path.name}", OPERATOR, False, f"{twin.name} is also a journal of release "
                                    f"{release_id}; move the one that no longer counts out of the deliveries directory")
                     # A finished deployment no longer needs its hooks on this host.
                     if record["stages"].get("deployment", {}).get("state") != "complete":
                         plans.append((path.name, record["plan"], OPERATOR))
-                elif record.get("schema_version") == 2 and "supervisor" in record:
+                elif "supervisor" in record:
                     self.journals.append(path)
-            except (Hold, OSError, *SHAPE_ERRORS):
+            except (Hold, *SHAPE_ERRORS):
                 self.check(f"journal: {path.name}", OPERATOR, False,
                            "restore this unreadable journal; nothing is inferred from it")
-        self.plan = None
         if self.args.plan is not None:
             try:
-                self.plan = releases.validate_plan(load_json(self.args.plan))
-                plans.append(("release plan", self.plan, "release approver"))
-            except (Hold, OSError, ValueError) as exc:
-                self.check("release plan", "release approver", False,
-                           str(exc) if isinstance(exc, Hold) else "supply a readable release plan")
+                plan = releases.validate_plan(load_json(self.args.plan))
+                if self.check("release plan: portable", APPROVER, releases.portable(plan),
+                              f"{ARGV_PLAN} Name them by reference, or use the plan with `workchord-iteration release`"):
+                    self.plan = plan
+                    self.releases.setdefault(plan["release_id"], self.directory / f"release-{plan['release_id']}.json")
+                    plans.append(("release plan", plan, APPROVER))
+            except Hold as exc:
+                self.check("release plan", APPROVER, False, str(exc))
         for name, plan, owner in plans:
             self._read_plan(name, plan, owner)
-        known = {record["plan"]["release_id"] for record in self.release_journals.values() if self.owns(record)} | (
-            {self.plan["release_id"]} if self.plan else set())
-        self.decisions: dict[int, list[Path]] = {}
         for path in self.args.decision or []:
             try:
-                release_id = load_json(path)["release_id"]
-            except (OSError, ValueError, KeyError, TypeError):
+                release_id = load_json(path).get("release_id")
+            except Hold:
                 release_id = None
-            if self.check(f"decision: {path.name}", "release approver", release_id in known,
+            if self.check(f"decision: {path.name}", APPROVER, type(release_id) is int and release_id in self.releases,
                           "supply a readable decision for a release this host has a plan or journal for"):
                 self.decisions.setdefault(release_id, []).append(path)
 
     def _read_plan(self, name, plan, owner):
-        if not self.check(f"{name}: portable", owner, releases.portable(plan),
-                          f"{ARGV_PLAN} Name them by reference, or use the plan with `workchord-iteration release`"):
-            return
         self.check(f"{name}: scope", owner, self.owns({"plan": plan}), FOREIGN_JOURNAL if owner == OPERATOR else
                    "the plan names another project, repository or WorkChord instance than the profile")
         for entry in plan["tasks"]:
@@ -317,9 +313,7 @@ def _confirmation(setup, writer):
         try:
             asyncio.run(check())
         except Pause as exc:
-            message = ("Another coordinator replaced this one" if str(exc) == "writer_changed" else
-                       "The writer session is unconfirmed")
-            raise releases.StaleOwner(f"{message} ({exc}); nothing more is written") from None
+            raise releases.StaleOwner(f"This coordinator is no longer the confirmed writer ({exc}); nothing more is written") from None
     return confirm
 
 
@@ -639,14 +633,9 @@ def _pass(setup, host, clients):
     deliveries = [_delivery(setup, path, host, clients) for path in setup.journals]
     results = []
     known = {path: journal["plan"]["release_id"] for path, journal in setup.release_journals.items()}
-    plans = {}
-    if setup.plan is not None:
-        path = next((path for path, journal in setup.release_journals.items() if setup.owns(journal)
-                     and journal["plan"]["release_id"] == setup.plan["release_id"]),
-                    setup.directory / f"release-{setup.plan['release_id']}.json")
-        known[path], plans[path] = setup.plan["release_id"], setup.plan
+    known.update({path: release_id for release_id, path in setup.releases.items()})
     for path, release_id in sorted(known.items(), key=lambda row: (row[1], row[0])):
-        plan = plans.get(path)
+        plan = setup.plan if setup.plan is not None and setup.plan["release_id"] == release_id else None
         try:
             results.append(_release(setup, path, plan, setup.decisions.get(release_id), host, clients))
         except (Hold, *READBACK_ERRORS) as exc:

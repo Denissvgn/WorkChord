@@ -406,7 +406,7 @@ def test_replaced_coordinator_removes_nothing(fleet):
 
     fleet.monkeypatch.setattr(iteration_release, "_inventory", replaced)
     code, result = host.run(*host.decision("cleanup"))
-    assert code == 2 and "Another coordinator replaced this one" in releases(result)[10]["blocker"] and "task-a" in branches(host)
+    assert code == 2 and "no longer the confirmed writer" in releases(result)[10]["blocker"] and "task-a" in branches(host)
 
 
 # -- the present owner ---------------------------------------------------------------------------
