@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import shlex
 import signal
 import subprocess
 import sys
@@ -280,7 +281,8 @@ def test_image_reuse_binds_inspected_id_and_actual_run_arguments(tmp_path):
     # A local command adapter exercises the Docker argv contract without a daemon.
     # Each image ID addresses different bytes which the subprocess actually reads.
     docker = tmp_path / "docker-fixture"
-    docker.write_text(f"#!{sys.executable}\n" + '''
+    adapter = tmp_path / "docker-fixture.py"
+    adapter.write_text('''
 import hashlib
 import json
 from pathlib import Path
@@ -307,7 +309,14 @@ elif args[:2] == ["rm", "-f"] and (root / "cleanup-fault").exists():
 elif args[:2] != ["rm", "-f"]:
     sys.exit(3)
 ''')
+    # An interpreter line cannot carry a path with a space, and systems limit its length.
+    docker.write_text(f'#!/bin/sh\nexec {shlex.quote(sys.executable)} {shlex.quote(str(adapter))} "$@"\n')
     docker.chmod(0o700)
+    # The launcher must hand every argument on exactly as received.
+    awkward = ["two words", "a 'single' and \"double\" quote", "semi;colon $argument", "back\\slash *", ""]
+    assert subprocess.run([str(docker), *awkward], timeout=30).returncode == 3
+    assert json.loads((tmp_path / "docker-calls").read_text()) == awkward
+    (tmp_path / "docker-calls").unlink()
 
     def image(contents):
         sha = hashlib.sha256(contents.encode()).hexdigest()
