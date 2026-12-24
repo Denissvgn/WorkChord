@@ -116,6 +116,7 @@ const STEPS: Step[] = [
     { name: 'a current pass', task: { status: 'resolved', accepted_awaiting_merge: true, delivery_evidence: deliveryEvidence('approved') }, chip: 'awaitingMerge', held: true },
     { name: 'a superseded head', task: { status: 'resolved', accepted_awaiting_merge: true, delivery_evidence: deliveryEvidence('approved', { merge: headChanged }) }, chip: 'implemented' },
     { name: 'the pass canceled with its assignment', task: { status: 'resolved', accepted_awaiting_merge: true, delivery_evidence: deliveryEvidence('unassigned') }, chip: 'awaiting' },
+    { name: 'a stale review of a held task with no submitted run', task: { status: 'resolved', accepted_awaiting_merge: true, delivery_evidence: deliveryEvidence('stale', { submission: null }) }, chip: 'implemented' },
     { name: 'verified closure', task: { status: 'closed', delivery_evidence: deliveryEvidence('accepted') }, chip: 'accepted', line: null },
     { name: 'a cancellation', task: { status: 'resolved', canceled_at: '2026-11-20T10:00:00Z', displayed_state: 'canceled' }, chip: null, line: null },
 ];

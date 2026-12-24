@@ -48,13 +48,11 @@ export const deliveryStateOf = (task: DeliveryFacts, now: number = Date.now()): 
         if (evidence?.merge.state === 'head_changed') return 'implemented';
         const review = evidence?.review.state;
         if (review === 'approved') return 'acceptedAwaitingMerge';
-        if (evidence?.submission) {
-            if (review === 'assigned') return 'inReview';
-            // No assignment, or one that no longer covers the task, so a pass it gave counts for nothing
-            // either: the review evidence outranks the row's own held flag.
-            if (review === 'unassigned' || review === 'stale') return 'awaitingReview';
-        }
-        return task.accepted_awaiting_merge ? 'acceptedAwaitingMerge' : 'implemented';
+        // The row's own held flag stands only where the review evidence says nothing. An assigned,
+        // missing or stale review means no pass counts, whether or not a run submitted the work.
+        if (!review || review === 'unknown') return task.accepted_awaiting_merge ? 'acceptedAwaitingMerge' : 'implemented';
+        if (!evidence?.submission) return 'implemented';
+        return review === 'assigned' ? 'inReview' : 'awaitingReview';
     }
     if (task.status !== 'active') return null;
     if (hasLiveClaim(task, now)) return 'working';
