@@ -3,6 +3,7 @@
 from argparse import Namespace
 from hashlib import sha256
 import json
+from pathlib import Path
 import sys
 
 import httpx
@@ -19,11 +20,14 @@ __all__ = ["fleet"]
 class ArgvRelease:
     """A release that `workchord-iteration release` runs, with its journal in the directory of a supervised host."""
 
-    def __init__(self, fleet, *, environment="shared", cleanup=False):
+    def __init__(self, fleet, *, environment="shared", cleanup=False, relative=False):
         self.fleet, self.host, self.world = fleet, fleet.first, fleet.world
         self.host.task_journal()
         self.host.task_journal(2)
         self.journal, self.runs = self.host.journal, fleet.root / "argv-hooks.log"
+        if relative:
+            fleet.monkeypatch.chdir(self.host.home)
+            self.journal = self.journal.relative_to(self.host.home)
         plan = load_json(fleet.plan)
         plan["tasks"] = [{"task_id": 1, "journal": str(self.host.deliveries / "task-1.json")}, {"task_id": 2}]
         plan["deployment"] = {"hooks": {name: self.hook(name) for name in ("deploy", "acceptance")},
@@ -96,12 +100,13 @@ class ArgvRelease:
         return {name: (state["evidence"], state["evidence_sha256"]) for name, state in hooks.items()}
 
 
+@pytest.mark.parametrize("relative", [False, True])
 @pytest.mark.parametrize("state,environment,cleanup", [
     ("planned", "shared", False), ("tagged", "shared", False), ("tagged", None, False), ("deployed", "shared", False),
     ("recorded", "shared", False), ("recorded", None, False), ("shipped", "shared", True), ("finished", "shared", False),
     ("finished", None, False)])
-def test_argv_release_is_refused_untouched_and_finished_by_its_own_command(fleet, state, environment, cleanup):
-    argv = ArgvRelease(fleet, environment=environment, cleanup=cleanup)
+def test_argv_release_is_refused_untouched_and_finished_by_its_own_command(fleet, state, environment, cleanup, relative):
+    argv = ArgvRelease(fleet, environment=environment, cleanup=cleanup, relative=relative)
     host, server = argv.host, argv.world.server
     argv.advance(state)
     before = argv.everything()
@@ -115,9 +120,8 @@ def test_argv_release_is_refused_untouched_and_finished_by_its_own_command(fleet
         assert "`workchord-iteration release`" in blocked["reason"]
         assert argv.everything() == before and fleet.authority.writes == []
     # The operator moves the journal alone; its evidence directory stays where the journal says it is.
-    kept = host.home / "argv"
-    kept.mkdir()
-    argv.journal = argv.journal.rename(kept / argv.journal.name)
+    (host.home / "argv").mkdir()
+    argv.journal = argv.journal.rename((Path() if relative else host.home) / "argv" / argv.journal.name)
     evidence = argv.evidence() if state in {"deployed", "recorded", "shipped", "finished"} else {}
     if state == "planned":
         for stage, extra in (("cut", {}), ("tag", {"commit": argv.world.merges[2]})):

@@ -472,6 +472,7 @@ def test_failed_deployment_is_not_shipped_and_retries_only_after_a_new_decision(
     # Recovery alone does not redeploy: the failed attempt needs a new decision.
     with pytest.raises(Hold, match="attempt 2"):
         world.run()
+    assert (world.state()["next"]["owner"], world.state()["next"]["action"]) == ("release approver", "authorize_deployment")
     with pytest.raises(Hold, match="Record a deployment decision for attempt 2"):
         world.run(world.decision("deployment", commit=docs, attempt=3))
     world.run(world.decision("deployment", commit=docs, attempt=2))
@@ -481,6 +482,22 @@ def test_failed_deployment_is_not_shipped_and_retries_only_after_a_new_decision(
     assert journal["stages"]["deployment"]["receipt"]["maintenance_window"]["state"] == "in_progress"
     assert world.server.releases[10]["status"] == "shipped" and len(world.server.puts) == 1
     assert (world.root / "hook-runs.log").read_text().split() == ["deploy", "acceptance"]
+
+
+@pytest.mark.parametrize("status", ["canceled", "building"])
+def test_finished_release_is_not_read_or_shipped_again(world, status):
+    plan = world.plan(protected_docs=None, provider_release=None)
+    body = {key: value for key, value in json.loads(plan.read_text()).items() if value is not None}
+    plan.write_text(json.dumps(body))
+    commit = world.merges[2]
+    for arguments in ({"plan": plan}, {"decision": ("cut", {})}, {"decision": ("tag", {"commit": commit})}):
+        with pytest.raises(AwaitingDecision):
+            world.run(*([world.decision(arguments["decision"][0], **arguments["decision"][1])] if "decision" in arguments else []),
+                      plan=arguments.get("plan"))
+    assert world.run(world.decision("deployment", commit=commit, attempt=1)) == 0
+    world.server.releases[10]["status"] = status
+    assert world.run() == 0 and len(world.server.puts) == 1 and world.server.releases[10]["status"] == status
+    assert world.state()["next"] is None
 
 
 def test_failed_acceptance_leaves_the_release_unshipped(world):

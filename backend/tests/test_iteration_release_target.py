@@ -311,15 +311,21 @@ def test_hook_that_outlived_its_runner_blocks_a_restart(target):
     assert target.effects() == ["maintenance", "deploy", "acceptance"]
 
 
-def test_work_that_a_timed_out_hook_left_behind_holds_every_later_hook(target):
+@pytest.mark.parametrize("fault", ["child", "detached"])
+def test_work_that_a_timed_out_hook_left_behind_holds_every_later_hook(target, fault):
     journal = load_json(target.journal)
     journal["plan"]["deployment"]["hooks"]["maintenance"]["timeout_seconds"] = 2
     target.save(journal)
-    target.fault(maintenance="child")
+    target.fault(maintenance=fault)
     with pytest.raises(Hold, match="attempt 1 failed at the maintenance hook"):
         target.run()
     target.fault()
     target.decide("deployment", commit=target.commit, attempt=2)
+    if fault == "detached":
+        # A child without the hook's files is not seen: the target itself has to report such work.
+        target.run()
+        assert target.effects() == ["maintenance", "deploy", "acceptance"]
+        return
     # The runner ended the hook, not its child, and the child still holds the lock.
     with pytest.raises(Hold, match="still running on this host"):
         target.run()
@@ -341,8 +347,11 @@ def test_hooks_inherit_the_lock_that_shows_they_still_run(target):
     assert inherited == [lock.stat().st_ino] * 3
 
 
-@pytest.mark.parametrize("fault", ["exit", "garbage", "omits"])
+@pytest.mark.parametrize("fault", ["exit", "garbage", "omits", "hang"])
 def test_unreadable_target_is_uncertain_not_empty(target, fault):
+    journal = load_json(target.journal)
+    journal["plan"]["deployment"]["hooks"]["target"]["timeout_seconds"] = 3
+    target.save(journal)
     target.fault(target=fault)
     with pytest.raises(Hold, match="state is uncertain"):
         target.run()
@@ -691,19 +700,24 @@ def test_task_reopened_after_the_deployment_was_accepted_stops_the_ship(target):
     assert target.world.server.releases[10]["status"] == "shipped" and len(target.effects()) == 3
 
 
-def test_lost_record_of_an_accepted_deployment_is_written_although_the_task_was_reopened(target):
+@pytest.mark.parametrize("change", ["reopened", "canceled"])
+def test_lost_record_of_an_accepted_deployment_is_written_whatever_changed_since(target, change):
     server = target.world.server
     server.fail_deployment_posts = 1
     with pytest.raises(Hold, match="HTTP 503"):
         target.run()
-    target.reopen()
+    if change == "reopened":
+        target.reopen()
+    else:
+        server.releases[10]["status"] = "canceled"
     target.fault(target="garbage")
     # The record states what happened, whatever the target answers now. The release still waits for the PM.
     for _ in range(2):
-        target.holds_for_the_pm()
+        holds_for(target, "pm", "reconcile", "was reopened after its acceptance" if change == "reopened" else "is canceled")
     assert len(server.deployments) == 1 and server.puts == [] and len(target.effects()) == 3
     assert load_json(target.journal)["stages"]["deployment"]["receipt"]["workchord_record"]["recorded"] is True
     target.accept_again()
+    server.releases[10]["status"] = "building"
     target.run()
     assert server.releases[10]["status"] == "shipped" and len(server.deployments) == 1 and len(target.effects()) == 3
 

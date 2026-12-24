@@ -209,8 +209,9 @@ def pull_request_of_another_branch(fleet):
     foreign_pull_request,
     pull_request_of_another_branch,
     unlink,
+    lambda f: f.target.fault(target="garbage"),
 ], ids=["task-list", "version", "canceled", "building", "shipped-at", "missing", "outage", "refresh-error",
-        "no-merge-commit", "no-comparison", "foreign-pull-request", "other-branch", "links-removed"])
+        "no-merge-commit", "no-comparison", "foreign-pull-request", "other-branch", "links-removed", "unreadable-target"])
 def test_completed_release_is_history(fleet, change):
     host = fleet.first
     ship(fleet)
@@ -628,6 +629,27 @@ def test_older_release_never_replaces_a_newer_build(fleet):
     assert code == 2 and "no release plan" in row["blocker"].lower()
 
 
+@pytest.mark.parametrize("ended", ["failed", "maintenance", "deploy"])
+def test_older_release_that_had_already_started_never_replaces_a_newer_build(fleet, ended):
+    host, commit = fleet.first, fleet.world.merges[2]
+    decision = fleet.authorize_deployment(host)
+    if ended == "failed":
+        fleet.target.fault(maintenance="exit")
+        host.run(*decision)
+        fleet.target.fault()
+    else:
+        interrupt(fleet, host, ended, decision, before=True)
+    # Another coordinator brings a newer build to the target meanwhile.
+    merge = fleet.another_task(4)
+    fleet.target.set(commit=merge, version="1.3.0", deployment_id="d" * 64)
+    effects = fleet.target.effects()
+    for extra in ((), host.decision("deployment", commit=commit, attempt=2), ()):
+        code, result = host.run(*extra)
+        assert code == 2 and step(releases(result)[10])[1] == "release approver", result
+        assert fleet.target.state()["commit"] == merge and fleet.target.effects() == effects
+    assert "newer" in releases(result)[10]["blocker"]
+
+
 def test_target_commit_that_github_does_not_know_is_uncertain(fleet):
     host = fleet.first
     decision = fleet.authorize_deployment(host)
@@ -741,6 +763,13 @@ def test_finished_release_of_another_scope_is_named_and_proves_nothing(fleet, fo
     assert code == 2 and "belongs to another project, repository or WorkChord instance" in release["blocker"]
     assert (release["journal"], step(release)) == ("release-10.json", ("reconcile", "operator"))
     assert step(deliveries(result)["task-1"]) == ("deliver_release", "coordinator") and host.journal.read_bytes() == stored
+    # Not deployed yet, it is a missing prerequisite of the whole pass.
+    host.journal.write_text(json.dumps({**journal, "stages": {}}))
+    code, result = host.run()
+    blocked, = (row for row in result["checks"] if row["status"] == "blocked")
+    assert (code, blocked["check"], blocked["owner"]) == (2, "release-10.json: scope", "operator")
+    assert "Move it out of the deliveries directory" in blocked["reason"]
+    host.journal.write_bytes(stored)
     # This instance has a release with the same id. The foreign journal neither hides nor replaces it.
     host.journal.rename(host.deliveries / "elsewhere.json")
     fleet.world.server.releases[10].update(status="building", shipped_at=None)

@@ -208,7 +208,7 @@ class Setup:
                                    f"{release_id}; move the one that no longer counts out of the deliveries directory")
                     # A finished deployment no longer needs its hooks on this host.
                     if record["stages"].get("deployment", {}).get("state") != "complete":
-                        plans.append((path.name, record["plan"]))
+                        plans.append((path.name, record["plan"], OPERATOR))
                 elif record.get("schema_version") == 2 and "supervisor" in record:
                     self.journals.append(path)
             except (Hold, OSError, *SHAPE_ERRORS):
@@ -218,12 +218,12 @@ class Setup:
         if self.args.plan is not None:
             try:
                 self.plan = releases.validate_plan(load_json(self.args.plan))
-                plans.append(("release plan", self.plan))
+                plans.append(("release plan", self.plan, "release approver"))
             except (Hold, OSError, ValueError) as exc:
                 self.check("release plan", "release approver", False,
                            str(exc) if isinstance(exc, Hold) else "supply a readable release plan")
-        for name, plan in plans:
-            self._read_plan(name, plan)
+        for name, plan, owner in plans:
+            self._read_plan(name, plan, owner)
         known = {record["plan"]["release_id"] for record in self.release_journals.values() if self.owns(record)} | (
             {self.plan["release_id"]} if self.plan else set())
         self.decisions: dict[int, list[Path]] = {}
@@ -236,11 +236,11 @@ class Setup:
                           "supply a readable decision for a release this host has a plan or journal for"):
                 self.decisions.setdefault(release_id, []).append(path)
 
-    def _read_plan(self, name, plan):
-        if not self.check(f"{name}: portable", "release approver", releases.portable(plan),
+    def _read_plan(self, name, plan, owner):
+        if not self.check(f"{name}: portable", owner, releases.portable(plan),
                           f"{ARGV_PLAN} Name them by reference, or use the plan with `workchord-iteration release`"):
             return
-        self.check(f"{name}: scope", "release approver", self.owns({"plan": plan}),
+        self.check(f"{name}: scope", owner, self.owns({"plan": plan}), FOREIGN_JOURNAL if owner == OPERATOR else
                    "the plan names another project, repository or WorkChord instance than the profile")
         for entry in plan["tasks"]:
             if "journal" in entry:

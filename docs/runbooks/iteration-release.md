@@ -2,7 +2,7 @@
 
 `workchord-iteration release` takes a WorkChord release from its accepted tasks to a shipped release. Each stage runs only after a recorded decision authorizes it. The runner stops at the first stage without one and continues from there when the next decision is recorded. Every task must already be merged and accepted, as described in [Reviewing and accepting a delivered pull request](iteration-review.md).
 
-To resume deliveries on another host, or to check the backup, the deployed build and its acceptance against the target itself, use [`workchord-iteration deliver`](iteration-deliver.md). It runs the same stages and decisions.
+To resume deliveries on another host, or to check the backup, the deployed build and its acceptance against the target itself, use [`workchord-iteration deliver`](iteration-deliver.md). It runs the same stages and decisions, and refuses plans with `argv` hooks.
 
 Run the command in the coordinator's process with `WORKCHORD_BASE_URL`, `WORKCHORD_ADMIN_API_KEY` and an authenticated `gh`. Keep the release journal, plan and decisions in a coordinator-owned directory outside any checkout.
 
@@ -80,6 +80,8 @@ workchord-iteration release-status --journal "$journal"
 ```
 
 The command exits with status 2 when it stops at an unauthorized stage or holds, and prints the next owner and action. `release-status` reads the journal without network access. A decision for a completed stage is refused.
+
+The journal records the next owner and action for the cause of the latest stop. After a failed deployment attempt, that is the release approver. Once a release is deployed and shipped, the command no longer reads the WorkChord release, so a later change of its status neither holds it nor ships it again. Only its cleanup can still run.
 
 ## Holds and recovery
 

@@ -39,11 +39,11 @@ def main(kind):
         return 1
     if fault == "hang":
         time.sleep(60)
-    if fault == "child":
+    if fault in {"child", "detached"}:
         # The hook times out, and the work it started goes on with the files it inherited.
         import subprocess
 
-        subprocess.Popen([sys.executable, "-c", "import time; time.sleep(8)"], close_fds=False)
+        subprocess.Popen([sys.executable, "-c", "import time; time.sleep(8)"], close_fds=fault == "detached")
         time.sleep(60)
     state, evidence = read(root), Path(env["WORKCHORD_RELEASE_EVIDENCE"])
     if kind == "target":
