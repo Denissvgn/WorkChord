@@ -18,6 +18,7 @@ from app.maintenance import (
 )
 from app.observability import collect_metrics, readiness_snapshot
 from app.query_limits import CollectionLimitExceededError
+from app.schemas.agent_team_setup import validation_error_item
 from app.commands import AggregateVersionConflict, HierarchyScopeError, PlanningConflict
 from app.authority import AuthorityError
 from app.admin_read import AdminReadRedactionMiddleware
@@ -128,27 +129,9 @@ async def redact_request_validation_input(
     request: Request, exc: RequestValidationError
 ) -> JSONResponse:
     """Return useful validation locations without echoing credentials or fences."""
-    errors = []
-    for error in exc.errors():
-        item = {
-            "type": error.get("type", "value_error"),
-            "loc": list(error.get("loc", ())),
-            "msg": error.get("msg", "Request validation failed"),
-        }
-        # A rule that carries a stable code (the team manifest rules) names it beside the English message.
-        cause = (error.get("ctx") or {}).get("error")
-        code = getattr(cause, "code", None)
-        if isinstance(code, str):
-            item["code"] = code
-            item["params"] = {
-                key: value
-                for key, value in (getattr(cause, "params", None) or {}).items()
-                if isinstance(value, (str, int, float, bool))
-            }
-        errors.append(item)
     return JSONResponse(
         status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-        content={"detail": errors},
+        content={"detail": [validation_error_item(error) for error in exc.errors()]},
     )
 
 

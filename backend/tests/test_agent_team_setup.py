@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -9,6 +10,7 @@ from typing import Any
 
 import httpx
 import pytest
+import pytest_asyncio
 from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -41,6 +43,7 @@ from app.schemas.agent_team_setup import (
     AgentTeamReconciliationClass,
     AgentTeamRename,
     AgentTeamRuntimeAcknowledgement,
+    ManifestRuleError,
     parse_agent_team_master,
     reconcile_agent_team_master,
 )
@@ -916,6 +919,12 @@ async def test_mcp_registers_secret_free_setup_status_read_only() -> None:
     assert "agent_get_team_setup_status" in tools
     assert "agent_apply_team_setup" not in tools
     assert "agent_validate_team_setup" not in tools
+    # MCP has no tool that takes a manifest or another setup request, so the request rules are REST only.
+    team_tools = {name: tool for name, tool in tools.items() if "team_setup" in name or "team_topology" in name}
+    assert set(team_tools) == {
+        "agent_get_team_setup_status", "agent_get_team_topology", "system_get_admin_team_setup_status",
+    }
+    assert all(tool.annotations.readOnlyHint for tool in team_tools.values())
 
 
 @pytest.mark.asyncio
@@ -2543,3 +2552,518 @@ async def test_connect_existing_directory_identity_and_never_provision_from_a_ro
         assert not sink.keys
     plan = await service.plan(admin, AgentTeamPlanRequest(manifest=master, expected_topology_revision=2))
     assert all(action.operation != "create_member" for action in plan.actions)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Every rule a team setup request can break answers with a code or a schema type a client can read without English.
+
+SETUP_ADMIN_KEY = "isolated-request-rules-key"
+SETUP_HEADERS = {
+    "Idempotency-Key": "request-rules", "X-Agent-Rationale": "Check one request rule", "X-Correlation-ID": "request-rules",
+}
+SECRET_SHAPED = "bearer abcdefghijklmnop"
+
+
+@pytest_asyncio.fixture
+async def setup_api(db_session: AsyncSession, monkeypatch) -> AsyncIterator[tuple[httpx.AsyncClient, Any, Any]]:
+    """The team setup API on one database, called with the admin key, with a credential sink that only records."""
+
+    from app.services.identity_service import initialize_control_plane
+    await initialize_control_plane(db_session)
+    await _catalog_for(db_session, AgentTeamMaster.model_validate(example_payload()))
+    sink = CapturingCredentialSink()
+    service = AgentTeamSetupService(db_session, credential_sink=sink)
+
+    async def request_db():
+        async with command_transaction(db_session):
+            yield db_session
+
+    monkeypatch.setitem(main_app.dependency_overrides, get_db, request_db)
+    monkeypatch.setitem(main_app.dependency_overrides, get_agent_team_setup_service, lambda: service)
+    monkeypatch.setattr(get_settings(), "workchord_admin_api_key", SETUP_ADMIN_KEY)
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=main_app), base_url="https://test",
+        headers={"X-Admin-API-Key": SETUP_ADMIN_KEY},
+    ) as client:
+        yield client, service, sink
+
+
+def _request_headers(path: str) -> dict[str, str]:
+    """The command headers, and for the onboarding acknowledgement no admin key, which it refuses."""
+
+    return {"X-Admin-API-Key": ""} if path == "onboarding/acknowledge" else SETUP_HEADERS
+
+
+def _apply_body(manifest: dict[str, Any], **changes: Any) -> dict[str, Any]:
+    return {
+        "manifest": manifest, "expected_topology_revision": 0, "plan_digest": "0" * 64,
+        "approved_action_ids": ["create-worker"], **changes,
+    }
+
+
+def _another(member: dict[str, Any], key: str) -> dict[str, Any]:
+    """A copy of a member that shares no unique value with it."""
+
+    return {
+        **deepcopy(member), "actor_key": key, "actor_name": key, "runtime_ref": f"runtime://{key}",
+        "credential_ref": f"agent-team-secure-sink/{key}",
+    }
+
+
+def _bindings(*keys: str, **changes: Any) -> dict[str, Any]:
+    return {"model_binding_keys": list(keys), "default_model_binding_key": keys[0], **changes}
+
+
+def _tags(*tags: str, key: str = "implementation-default") -> dict[str, Any]:
+    return {"declared_tool_tags": {key: list(tags)}}
+
+
+def _package(member_field: str, value: str) -> dict[str, Any]:
+    package = dict(example_payload()["workers"][0]["skill_package"])
+    return {"skill_package": {**package, member_field: value}}
+
+
+# (code, parameters, change to the worker member). A connection sends the same member alone.
+MEMBER_RULES: list[tuple[str, dict[str, Any], dict[str, Any]]] = [
+    ("entries_not_unique", {"field": "assignment_modes"}, {"assignment_modes": ["execution", "execution"]}),
+    ("entries_not_unique", {"field": "model_binding_keys"}, {"model_binding_keys": ["a", "a"]}),
+    ("reference_not_bounded", {"field": "runtime_ref"}, {"runtime_ref": "\u00e9" * 600}),
+    ("reference_not_parseable", {"field": "runtime_ref"}, {"runtime_ref": "runtime://[worker"}),
+    ("reference_not_parseable", {"field": "credential_ref"}, {"credential_ref": "sink://[worker"}),
+    ("reference_has_user_information", {"field": "runtime_ref"}, {"runtime_ref": "https://user:word@host/runtime"}),
+    ("reference_has_secret_query", {"field": "credential_ref"}, {"credential_ref": "sink/worker?token=1"}),
+    ("secret_value_forbidden", {"path": "runtime_ref"}, {"runtime_ref": SECRET_SHAPED}),
+    ("secret_value_forbidden", {"path": "display_name"}, {"display_name": SECRET_SHAPED}),
+    ("secret_field_forbidden", {"path": "declared_tool_tags.token"}, _bindings("token", **_tags("a", key="token"))),
+    ("secret_field_forbidden", {"path": "declared_tool_tags.private_key_pem"},
+     _bindings("private_key_pem", **_tags("a", key="private_key_pem"))),
+    ("manifest_value_too_long", {"path": "skill_package.version", "maximum": 1_048_576},
+     _package("version", "1" * 1_048_577 + ".0.0")),
+    ("binding_keys_too_long", {}, {"model_binding_keys": ["a" * 121]}),
+    ("binding_keys_unstable", {}, {"model_binding_keys": ["not stable"]}),
+    ("binding_keys_unstable", {}, {"model_binding_keys": [""]}),
+    ("binding_keys_unstable", {}, {"model_binding_keys": ["  "]}),
+    ("tool_tag_keys_unstable", {}, _tags("a", key="Not Stable")),
+    ("tool_tags_too_many", {}, _tags(*[f"tag-{index}" for index in range(33)])),
+    ("tool_tags_not_unique", {}, _tags("a", "a")),
+    ("tool_tags_unstable", {}, _tags("not stable")),
+    ("default_binding_undeclared", {}, {"default_model_binding_key": "undeclared"}),
+    ("tool_tags_binding_undeclared", {}, _tags("a", key="undeclared")),
+    ("role_rule_violated", {"rule": "assignment_mode", "role": "worker"}, {"assignment_modes": ["design_handoff"]}),
+    ("role_rule_violated", {"rule": "scope_preset", "role": "worker"}, {"scope_preset": "pm-v1"}),
+    ("role_rule_violated", {"rule": "skill_package", "role": "worker"}, _package("name", "workchord-pm")),
+]
+
+
+def _controller_as_worker(manifest: dict[str, Any]) -> None:
+    manifest["controller"] = _another(manifest["workers"][0], "second-worker")
+
+
+def _additional_pm_on_v1(manifest: dict[str, Any]) -> None:
+    manifest["additional_pms"] = [_another(manifest["controller"], "second-pm")]
+
+
+def _additional_pm_is_a_worker(manifest: dict[str, Any]) -> None:
+    manifest["schema_version"] = "agent-team-master-v2"
+    manifest["additional_pms"] = [_another(manifest["workers"][0], "second-worker")]
+
+
+def _many_workers(manifest: dict[str, Any], count: int, **changes: Any) -> None:
+    manifest["workers"] = [
+        {**_another(manifest["workers"][0], f"worker-{index}"), **changes} for index in range(count)
+    ]
+
+
+def _too_many_items(manifest: dict[str, Any]) -> None:
+    keys = [f"binding-{index}" for index in range(16)]
+    tags = {key: [f"tag-{index}" for index in range(32)] for key in keys}
+    _many_workers(manifest, 45, **_bindings(*keys, declared_tool_tags=tags))
+
+
+# (code, parameters, change to the whole manifest)
+MANIFEST_RULES: list[tuple[str, dict[str, Any], Any]] = [
+    ("controller_not_pm", {}, _controller_as_worker),
+    ("additional_pms_require_v2", {}, _additional_pm_on_v1),
+    ("additional_pms_wrong_role", {}, _additional_pm_is_a_worker),
+    ("workers_wrong_role", {}, lambda m: m["workers"].append(_another(m["verifiers"][0], "second-verifier"))),
+    ("verifiers_wrong_role", {}, lambda m: m["verifiers"].append(_another(m["workers"][0], "second-worker"))),
+    ("too_many_members", {"maximum": 128}, lambda m: _many_workers(m, 127)),
+    ("team_values_not_unique", {"field": "credential_ref"},
+     lambda m: m["workers"][0].update(credential_ref=m["controller"]["credential_ref"])),
+    ("workers_below_minimum", {}, lambda m: m["readiness_policy"].update(minimum_execution_workers=2)),
+    ("manifest_too_large", {"maximum": 65_536}, lambda m: _many_workers(m, 100, display_name="W" * 250)),
+    ("manifest_too_many_items", {"maximum": 20_000}, _too_many_items),
+    ("server_feature_invalid", {}, lambda m: m["required_server_features"].append("not a feature")),
+    ("entries_not_unique", {"field": "required_server_features"},
+     lambda m: m["required_server_features"].append(m["required_server_features"][0])),
+    ("server_url_not_absolute", {}, lambda m: m.update(server_url="ftp://server")),
+    ("reference_not_parseable", {"field": "server_url"}, lambda m: m.update(server_url="http://[server")),
+    ("reference_not_bounded", {"field": "credential_sink_ref"}, lambda m: m.update(credential_sink_ref="\u00e9" * 600)),
+]
+
+
+def _the_one_coded_item(response: httpx.Response, status_code: int = 422) -> dict[str, Any]:
+    assert response.status_code == status_code, response.text[:2000]
+    detail = response.json()["detail"]
+    items = detail if status_code == 422 else detail["errors"]
+    assert len(items) == 1, items
+    assert "input" not in items[0]
+    return items[0]
+
+
+async def _manifest_refusals(client: httpx.AsyncClient, manifest: dict[str, Any]) -> list[dict[str, Any]]:
+    """The item validate, plan and apply give for one manifest, which must be the same one."""
+
+    requests = {
+        "validate": ({"manifest": manifest}, None),
+        "plan": ({"manifest": manifest, "expected_topology_revision": 0}, None),
+        "apply": (_apply_body(manifest), SETUP_HEADERS),
+    }
+    return [
+        _the_one_coded_item(await client.post(f"/api/agent/team-setup/{path}", json=body, headers=headers))
+        for path, (body, headers) in requests.items()
+    ]
+
+
+@pytest.mark.parametrize(("code", "params", "change"), MEMBER_RULES)
+async def test_a_member_rule_has_one_code_on_validate_plan_apply_and_connect(setup_api, code, params, change) -> None:
+    client, _service, _sink = setup_api
+    manifest = example_payload()
+    manifest["workers"][0].update(deepcopy(change))
+
+    validated, planned, applied = await _manifest_refusals(client, manifest)
+
+    assert validated == planned == applied
+    assert (validated["code"], validated["params"]) == (code, params), validated
+    assert validated["loc"][:4] == ["body", "manifest", "workers", 0]
+    connection = {"topology_key": "a-team", "expected_topology_revision": 1, "member": manifest["workers"][0]}
+    confirmed = {**connection, "plan_digest": "0" * 64, "confirmed_action_id": "create-worker"}
+    for path, body, headers in (("plan", connection, None), ("apply", confirmed, SETUP_HEADERS)):
+        item = _the_one_coded_item(
+            await client.post(f"/api/agent/team-setup/connection/{path}", json=body, headers=headers))
+        assert item == {**validated, "loc": ["body", "member", *validated["loc"][4:]]}
+
+
+@pytest.mark.parametrize(("code", "params", "change"), MANIFEST_RULES)
+async def test_a_manifest_rule_has_one_code_on_validate_plan_and_apply(setup_api, code, params, change) -> None:
+    client, _service, _sink = setup_api
+    manifest = example_payload()
+    change(manifest)
+
+    validated, planned, applied = await _manifest_refusals(client, manifest)
+
+    assert validated == planned == applied
+    assert (validated["code"], validated["params"]) == (code, params), validated
+    assert validated["loc"][:2] == ["body", "manifest"]
+
+
+def _connection(change: dict[str, Any]) -> dict[str, Any]:
+    return {"topology_key": "a-team", "expected_topology_revision": 0,
+            "member": example_payload()["controller"], **change}
+
+
+_ACK = {
+    "topology_key": "a-team", "topology_revision": 1, "actor_key": "worker", "role": "worker",
+    "skill_package": example_payload()["workers"][0]["skill_package"], "profile_revision": "one",
+    "model_binding_revisions": {"implementation-default": 1}, "server_features": ["actor-roster-v1"],
+    "supported_assignment_modes": ["execution"],
+}
+_RENAME = "teams/a-team/name"
+_ACTIONS = {"approved_action_ids": ["create-worker"]}
+# (code, parameters, method, path, body) for the rules of a request beside its manifest. A connection is sent to
+# both connection endpoints.
+REQUEST_RULES: list[tuple[str, dict[str, Any], str, str, dict[str, Any]]] = [
+    ("confirmed_actions_not_approved", {"count": 1}, "POST", "apply",
+     _apply_body(example_payload(), **_ACTIONS, confirmed_action_ids=["create-worker", "create-other"])),
+    ("entries_not_unique", {"field": "approved_action_ids"}, "POST", "apply",
+     _apply_body(example_payload(), approved_action_ids=["create-worker", "create-worker"])),
+    ("entries_not_unique", {"field": "confirmed_action_ids"}, "POST", "apply",
+     _apply_body(example_payload(), confirmed_action_ids=["create-worker", "create-worker"])),
+    ("additional_pms_wrong_role", {}, "POST", "connection",
+     _connection({"additional_pm": True, "member": example_payload()["workers"][0]})),
+    ("team_name_only_at_creation", {}, "POST", "connection",
+     _connection({"expected_topology_revision": 1, "team_display_name": "Delivery"})),
+    ("team_name_invalid", {"maximum": 255}, "POST", "connection", _connection({"team_display_name": " "})),
+    ("team_name_invalid", {"maximum": 255}, "PUT", _RENAME, {"display_name": "one\ntwo", "expected_name_revision": 1}),
+    ("team_name_invalid", {"maximum": 255}, "PUT", _RENAME, {"display_name": "n" * 256, "expected_name_revision": 1}),
+    ("binding_revisions_not_positive", {"field": "model_binding_revisions", "minimum": 1}, "POST",
+     "onboarding/acknowledge", {**_ACK, "model_binding_revisions": {"implementation-default": 0}}),
+    ("entries_not_unique", {"field": "server_features"}, "POST", "onboarding/acknowledge",
+     {**_ACK, "server_features": ["actor-roster-v1", "actor-roster-v1"]}),
+    ("entries_not_unique", {"field": "supported_assignment_modes"}, "POST", "onboarding/acknowledge",
+     {**_ACK, "supported_assignment_modes": ["execution", "execution"]}),
+]
+
+
+@pytest.mark.parametrize(("code", "params", "method", "path", "body"), REQUEST_RULES)
+async def test_a_request_rule_has_its_own_code(setup_api, code, params, method, path, body) -> None:
+    client, _service, _sink = setup_api
+    requests = [(path, body, _request_headers(path))]
+    if path == "connection":
+        confirmed = {**body, "plan_digest": "0" * 64, "confirmed_action_id": "create-worker"}
+        requests = [("connection/plan", body, None), ("connection/apply", confirmed, SETUP_HEADERS)]
+
+    for request_path, request_body, headers in requests:
+        item = _the_one_coded_item(await client.request(
+            method, f"/api/agent/team-setup/{request_path}", json=request_body, headers=headers))
+        assert (item["code"], item["params"]) == (code, params), item
+
+
+# Rules of the request outside the two tables, each with its own test below.
+_OTHER_RULE_CODES = {"agent_team_topology_identity_mismatch", "command_metadata_unsafe", "plan_too_large"}
+
+
+def test_every_listed_rule_code_has_an_invalid_request() -> None:
+    listed: set[str] = set()
+    for name in ("agent-team-schema-error-codes.json", "agent-team-request-error-codes.json"):
+        listed |= set(json.loads((REPOSITORY_ROOT / "config" / name).read_text(encoding="utf-8"))["codes"])
+
+    assert {rule[0] for rule in (*MEMBER_RULES, *MANIFEST_RULES, *REQUEST_RULES)} | _OTHER_RULE_CODES == listed
+
+
+def _command_requests(manifest: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    """Each team setup write that takes the command headers."""
+
+    connection = _connection({"plan_digest": "0" * 64, "confirmed_action_id": "create-primary-pm"})
+    change = {"previous_instance_id": "one", "acknowledged_instance_id": "two"}
+    return [
+        ("apply", _apply_body(manifest)),
+        ("connection/apply", connection),
+        ("members/worker/runtime-identity/acknowledge-change", change),
+    ]
+
+
+@pytest.mark.parametrize(("header", "field"), [
+    ("Idempotency-Key", "idempotency_key"), ("X-Agent-Rationale", "rationale"), ("X-Correlation-ID", "correlation_id"),
+])
+async def test_a_refused_command_header_is_named_by_header_and_rule(setup_api, header, field) -> None:
+    client, _service, _sink = setup_api
+    maximum = 2000 if header == "X-Agent-Rationale" else 255
+
+    for path, body in _command_requests(example_payload()):
+        url = f"/api/agent/team-setup/{path}"
+        for value, kind, code in (
+            ("tab\tinside", "value_error", "command_metadata_unsafe"),
+            ("", "string_too_short", None),
+            ("x" * (maximum + 1), "string_too_long", None),
+        ):
+            response = await client.post(url, json=body, headers={**SETUP_HEADERS, header: value})
+            item = _the_one_coded_item(response, 400)
+            assert (item["type"], item["loc"], item.get("code")) == (kind, ["header", header], code), item
+            assert item.get("params") == ({"field": field} if code else None)
+            # The envelope every client read before stays.
+            detail = response.json()["detail"]
+            assert detail["code"] == "agent_validation_error"
+            assert detail["message"].startswith("1 validation error for AgentPlanningCommandContext\n" + field)
+        missing = await client.post(url, json=body, headers={k: v for k, v in SETUP_HEADERS.items() if k != header})
+        item = _the_one_coded_item(missing)
+        assert (item["type"], item["loc"]) == ("missing", ["header", header])
+
+
+_PLAN = {"manifest": example_payload(), "expected_topology_revision": 0}
+# Generic rules of the schema library: the type and the field name the rule, so they carry no code.
+GENERIC_RULES: list[tuple[str, str, dict[str, Any], str, list[Any]]] = [
+    ("POST", "plan", {**_PLAN, "expected_topology_revision": -1}, "greater_than_equal",
+     ["body", "expected_topology_revision"]),
+    ("POST", "plan", {**_PLAN, "expected_topology_revision": "many"}, "int_parsing",
+     ["body", "expected_topology_revision"]),
+    ("POST", "plan", {"manifest": example_payload()}, "missing", ["body", "expected_topology_revision"]),
+    ("POST", "plan", {**_PLAN, "unknown_field": 1}, "extra_forbidden", ["body", "unknown_field"]),
+    ("POST", "plan", {**_PLAN, "expected_topology_key": "Not Stable"}, "string_pattern_mismatch",
+     ["body", "expected_topology_key"]),
+    ("POST", "plan", {**_PLAN, "manifest": "text"}, "model_attributes_type", ["body", "manifest"]),
+    ("POST", "plan", {**_PLAN, "manifest": {**example_payload(), "schema_version": "v9"}}, "literal_error",
+     ["body", "manifest", "schema_version"]),
+    ("POST", "apply", _apply_body(example_payload(), approved_action_ids=[]), "too_short",
+     ["body", "approved_action_ids"]),
+    ("POST", "apply", _apply_body(example_payload(), plan_digest="short"), "string_pattern_mismatch",
+     ["body", "plan_digest"]),
+    ("POST", "connection/plan", _connection({"existing_actor_id": 0}), "greater_than", ["body", "existing_actor_id"]),
+    ("PUT", _RENAME, {"display_name": "Delivery", "expected_name_revision": 0}, "greater_than_equal",
+     ["body", "expected_name_revision"]),
+    ("POST", "onboarding/acknowledge", {**_ACK, "topology_revision": 0}, "greater_than_equal",
+     ["body", "topology_revision"]),
+    ("POST", "onboarding/acknowledge", {**_ACK, "model_binding_revisions": {"implementation-default": "one"}},
+     "int_parsing", ["body", "model_binding_revisions", "implementation-default"]),
+    ("POST", "teams/a-team/removal", {"revision": "short"}, "string_pattern_mismatch", ["body", "revision"]),
+]
+
+
+@pytest.mark.parametrize(("method", "path", "body", "kind", "location"), GENERIC_RULES)
+async def test_a_generic_rule_is_read_from_its_type_and_field(setup_api, method, path, body, kind, location) -> None:
+    client, _service, _sink = setup_api
+
+    response = await client.request(method, f"/api/agent/team-setup/{path}", json=body, headers=_request_headers(path))
+
+    item = _the_one_coded_item(response)
+    assert (item["type"], item["loc"]) == (kind, location), item
+    assert "code" not in item
+
+
+async def test_starting_points_refuses_a_topology_key_by_type_and_field(setup_api) -> None:
+    client, _service, _sink = setup_api
+
+    refused = await client.get("/api/agent/team-setup/starting-points", params={"topology_key": "Not Stable"})
+
+    item = _the_one_coded_item(refused)
+    assert (item["type"], item["loc"]) == ("string_pattern_mismatch", ["query", "topology_key"])
+    for path in ("status", "report", "topology"):
+        unknown = await client.get(f"/api/agent/team-setup/{path}", params={"topology_key": "no-such-team"})
+        assert unknown.status_code == 200, unknown.text
+        assert unknown.json()["topology_state"] == "absent"
+
+
+def test_a_snapshot_of_another_topology_is_the_identity_mismatch_rule() -> None:
+    manifest = AgentTeamMaster.model_validate(example_payload())
+
+    with pytest.raises(ManifestRuleError) as refusal:
+        reconcile_agent_team_master(manifest, AgentTeamCurrentSnapshot(topology_key="another-team", revision=0))
+
+    assert refusal.value.code == "agent_team_topology_identity_mismatch"
+    assert str(refusal.value) == "Current snapshot belongs to another topology"
+
+
+async def test_a_plan_for_another_topology_answers_the_identity_mismatch_code(setup_api) -> None:
+    client, _service, _sink = setup_api
+
+    refused = await client.post("/api/agent/team-setup/plan", json={**_PLAN, "expected_topology_key": "another-team"})
+
+    assert refused.status_code == 409, refused.text
+    assert refused.json()["detail"]["code"] == "agent_team_topology_identity_mismatch"
+
+
+@both_databases
+async def test_a_plan_over_the_size_limit_has_a_code_on_plan_and_apply(setup_api) -> None:
+    client, _service, _sink = setup_api
+    manifest = example_payload()
+    _many_workers(manifest, 90, display_name="W")
+    plan = await client.post("/api/agent/team-setup/plan",
+                             json={"manifest": manifest, "expected_topology_revision": 0})
+    assert plan.status_code == 200, plan.text
+    applied = await client.post("/api/agent/team-setup/apply", headers=SETUP_HEADERS, json=_apply_body(
+        manifest, plan_digest=plan.json()["plan_digest"],
+        approved_action_ids=[action["action_id"] for action in plan.json()["actions"]]))
+    assert applied.status_code == 200 and applied.json()["status"] == "completed", applied.text[:2000]
+    for member in manifest["workers"]:
+        member["display_name"] = "R" * 100
+
+    # The plan of an update holds each member twice, so a manifest within its own limit can exceed the plan's.
+    requests = (
+        ("plan", {"manifest": manifest, "expected_topology_revision": 1}, None),
+        ("apply", _apply_body(manifest, expected_topology_revision=1),
+         {**SETUP_HEADERS, "Idempotency-Key": "too-large"}),
+    )
+    for path, body, headers in requests:
+        item = _the_one_coded_item(
+            await client.post(f"/api/agent/team-setup/{path}", json=body, headers=headers), 400)
+        assert (item["code"], item["params"]) == ("plan_too_large", {"maximum": 131_072}), item
+
+
+@both_databases
+@pytest.mark.parametrize(("shared", "params"), [
+    ("runtime_ref", {"field": "runtime_ref"}), ("actor_name", {"field": "actor_name"}),
+])
+async def test_a_refused_connection_names_the_manifest_rule_it_breaks(setup_api, shared, params) -> None:
+    client, _service, _sink = setup_api
+    manifest = example_payload()
+    plan = (await client.post("/api/agent/team-setup/plan",
+                              json={"manifest": manifest, "expected_topology_revision": 0})).json()
+    applied = await client.post("/api/agent/team-setup/apply", headers=SETUP_HEADERS, json=_apply_body(
+        manifest, plan_digest=plan["plan_digest"],
+        approved_action_ids=[action["action_id"] for action in plan["actions"]]))
+    assert applied.status_code == 200, applied.text
+    member = _another(manifest["workers"][0], "added-worker")
+    member[shared] = manifest["controller"][shared]
+    connection = {"topology_key": manifest["topology_key"], "expected_topology_revision": 1, "member": member}
+    confirmed = {**connection, "plan_digest": "0" * 64, "confirmed_action_id": "create-added-worker"}
+
+    for path, body, headers in (
+        ("plan", connection, None),
+        ("apply", confirmed, {**SETUP_HEADERS, "Idempotency-Key": "connect-conflict"}),
+    ):
+        refused = await client.post(f"/api/agent/team-setup/connection/{path}", json=body, headers=headers)
+        assert refused.status_code == 409, refused.text
+        detail = refused.json()["detail"]
+        assert detail["code"] == "agent_team_connect_manifest_conflict"
+        assert detail["message"] == "The proposed member cannot be added to this topology"
+        item, = detail["errors"]
+        assert (item["code"], item["params"], item["loc"]) == ("team_values_not_unique", params, ["manifest"]), item
+
+
+# Two runtimes this product names elsewhere and one it has never heard of. The setup rules read what a runtime
+# declares, never its name.
+_RUNTIMES = {"controller": "codex", "workers": "zeta-9000", "verifiers": "claude-code"}
+
+
+def _mixed_runtime_manifest() -> dict[str, Any]:
+    manifest = example_payload()
+    manifest["controller"]["runtime_ref"] = f"runtime://{_RUNTIMES['controller']}/primary-pm"
+    manifest["workers"][0]["runtime_ref"] = f"runtime://{_RUNTIMES['workers']}/worker"
+    manifest["verifiers"][0]["runtime_ref"] = f"runtime://{_RUNTIMES['verifiers']}/independent-verifier"
+    return manifest
+
+
+@pytest.mark.parametrize("runtime", sorted(_RUNTIMES.values()))
+async def test_a_missing_member_capability_is_refused_the_same_way_for_every_runtime(setup_api, runtime) -> None:
+    client, _service, _sink = setup_api
+    manifest = _mixed_runtime_manifest()
+    manifest["workers"][0].update(runtime_ref=f"runtime://{runtime}/worker", assignment_modes=["design_handoff"])
+
+    validated, planned, applied = await _manifest_refusals(client, manifest)
+
+    assert validated == planned == applied
+    assert (validated["code"], validated["params"]) == (
+        "role_rule_violated", {"rule": "assignment_mode", "role": "worker"})
+
+
+async def test_a_mixed_runtime_manifest_is_valid_and_names_a_feature_the_server_lacks(setup_api) -> None:
+    client, _service, _sink = setup_api
+    manifest = _mixed_runtime_manifest()
+
+    valid = await client.post("/api/agent/team-setup/validate", json={"manifest": manifest})
+    assert valid.status_code == 200 and valid.json()["valid"] is True, valid.text
+    plan = await client.post("/api/agent/team-setup/plan",
+                             json={"manifest": manifest, "expected_topology_revision": 0})
+    assert plan.status_code == 200 and plan.json()["blocker_codes"] == [], plan.text
+
+    manifest["required_server_features"].append("zeta-feature-v9")
+    refused = await client.post("/api/agent/team-setup/validate", json={"manifest": manifest})
+    assert refused.json()["blocker_codes"] == ["required_server_feature_missing"], refused.text
+
+
+@both_databases
+async def test_a_runtime_without_a_capability_is_told_what_is_missing(setup_api) -> None:
+    client, service, sink = setup_api
+    manifest = _mixed_runtime_manifest()
+    plan = (await client.post("/api/agent/team-setup/plan",
+                              json={"manifest": manifest, "expected_topology_revision": 0})).json()
+    applied = await client.post("/api/agent/team-setup/apply", headers=SETUP_HEADERS, json=_apply_body(
+        manifest, plan_digest=plan["plan_digest"],
+        approved_action_ids=[action["action_id"] for action in plan["actions"]]))
+    assert applied.status_code == 200, applied.text
+    status = await service.status(operator(), topology_key=manifest["topology_key"])
+    handoffs = {member.actor_key: member.handoff for member in status.members}
+
+    for member in (manifest["controller"], manifest["workers"][0], manifest["verifiers"][0]):
+        handoff = handoffs[member["actor_key"]].model_dump(mode="json")
+        acknowledgement = {
+            key: handoff[key] for key in (
+                "topology_key", "topology_revision", "actor_key", "role", "skill_package", "profile_revision",
+                "model_binding_revisions", "supported_assignment_modes", "runtime_instance_id",
+            )
+        }
+        features = [*handoff["required_server_features"], "runtime-instance-identity-v1"]
+        for change, code, missing in (
+            ({"server_features": [item for item in features if item != "review-provenance-v1"]},
+             "agent_team_ack_feature_mismatch", {"missing_server_features": ["review-provenance-v1"]}),
+            ({"server_features": features, "supported_assignment_modes": ["design_handoff"]},
+             "agent_team_ack_assignment_mode_mismatch", {"missing_assignment_modes": member["assignment_modes"]}),
+        ):
+            refused = await client.post(
+                "/api/agent/team-setup/onboarding/acknowledge", json={**acknowledgement, **change},
+                headers={"X-Admin-API-Key": "", "X-Agent-API-Key": sink.keys[member["actor_key"]]},
+            )
+            assert refused.status_code == 409, refused.text
+            detail = refused.json()["detail"]
+            assert detail["code"] == code
+            assert {key: detail[key] for key in missing} == missing

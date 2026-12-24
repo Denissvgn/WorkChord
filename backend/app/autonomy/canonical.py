@@ -100,7 +100,16 @@ _SECRET_VALUE_PATTERNS = (
 )
 
 
-class SecretMaterialError(ValueError):
+class ContractRuleError(ValueError):
+    """A contract broke a size or secrecy rule; ``rule`` and ``details`` name it without the message."""
+
+    def __init__(self, message: str, *, rule: str, **details: Any) -> None:
+        super().__init__(message)
+        self.rule = rule
+        self.details = details
+
+
+class SecretMaterialError(ContractRuleError):
     """Raised when a portable/evidence contract contains credential material."""
 
 
@@ -113,9 +122,17 @@ def ensure_secret_free(value: Any) -> None:
         nonlocal item_count
         item_count += 1
         if item_count > MAX_CONTRACT_ITEMS:
-            raise ValueError(f"Contract exceeds {MAX_CONTRACT_ITEMS} nested items")
+            raise ContractRuleError(
+                f"Contract exceeds {MAX_CONTRACT_ITEMS} nested items",
+                rule="nested_items",
+                maximum=MAX_CONTRACT_ITEMS,
+            )
         if depth > MAX_CONTRACT_DEPTH:
-            raise ValueError(f"Contract exceeds nesting depth {MAX_CONTRACT_DEPTH}")
+            raise ContractRuleError(
+                f"Contract exceeds nesting depth {MAX_CONTRACT_DEPTH}",
+                rule="nesting_depth",
+                maximum=MAX_CONTRACT_DEPTH,
+            )
         if isinstance(item, BaseModel):
             visit(item.model_dump(mode="json"), path=path, depth=depth + 1)
             return
@@ -125,7 +142,9 @@ def ensure_secret_free(value: Any) -> None:
                 child_path = f"{path}.{key}" if path else key
                 if key in _SECRET_FIELD_NAMES:
                     raise SecretMaterialError(
-                        f"Secret-bearing field is forbidden at {child_path}"
+                        f"Secret-bearing field is forbidden at {child_path}",
+                        rule="secret_field",
+                        path=child_path,
                     )
                 visit(nested, path=child_path, depth=depth + 1)
             return
@@ -136,14 +155,25 @@ def ensure_secret_free(value: Any) -> None:
                 visit(nested, path=f"{path}[{index}]", depth=depth + 1)
             return
         if isinstance(item, float) and not math.isfinite(item):
-            raise ValueError(f"Non-finite number is forbidden at {path or '$'}")
+            raise ContractRuleError(
+                f"Non-finite number is forbidden at {path or '$'}",
+                rule="non_finite",
+                path=path or "$",
+            )
         if isinstance(item, str):
             if len(item.encode("utf-8")) > MAX_STRING_BYTES:
-                raise ValueError(f"String exceeds {MAX_STRING_BYTES} bytes at {path}")
+                raise ContractRuleError(
+                    f"String exceeds {MAX_STRING_BYTES} bytes at {path}",
+                    rule="string_bytes",
+                    path=path,
+                    maximum=MAX_STRING_BYTES,
+                )
             for pattern in _SECRET_VALUE_PATTERNS:
                 if pattern.search(item):
                     raise SecretMaterialError(
-                        f"Credential-shaped value is forbidden at {path or '$'}"
+                        f"Credential-shaped value is forbidden at {path or '$'}",
+                        rule="secret_value",
+                        path=path or "$",
                     )
 
     visit(value, path="", depth=0)

@@ -3,7 +3,9 @@
 from datetime import date
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator
+
+from app.schemas.agent_team_setup import ManifestRuleError
 
 
 class AgentPlanningCommandContext(BaseModel):
@@ -17,13 +19,15 @@ class AgentPlanningCommandContext(BaseModel):
 
     @field_validator("idempotency_key", "rationale", "correlation_id")
     @classmethod
-    def validate_log_safe_text(cls, value: str) -> str:
+    def validate_log_safe_text(cls, value: str, info: ValidationInfo) -> str:
         """Reject outer whitespace and control characters in audit metadata."""
         if value != value.strip() or any(
             ord(character) < 32 or ord(character) == 127 for character in value
         ):
-            raise ValueError(
-                "Command metadata must not contain control characters or outer whitespace"
+            raise ManifestRuleError(
+                "command_metadata_unsafe",
+                "Command metadata must not contain control characters or outer whitespace",
+                field=info.field_name,
             )
         return value
 

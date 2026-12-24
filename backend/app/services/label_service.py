@@ -20,7 +20,6 @@ from app.services.language_service import (
     entity_not_found_message,
     resolve_runtime_ui_language,
 )
-from app.services.agent_routing_policy import CAPABILITY_LABEL_SKILL_KEYS
 from app.sql_semantics import portable_contains
 
 
@@ -100,12 +99,14 @@ DEFAULT_LABEL_GROUP_DEFINITIONS: list[dict[str, Any]] = [
     },
 ]
 
+# Written out, one plain string per line, so that a client's display test can read the texts from this source and
+# compare its translations with them, as it does for the other seeded texts. Each names the skills of
+# CAPABILITY_LABEL_SKILL_KEYS; backend/tests/test_agent_routing_contract.py keeps the two equal.
 CAPABILITY_LABEL_DESCRIPTIONS = {
-    slug: (
-        "Readiness category only; exact routing requires one or more explicit "
-        f"profile skills: {', '.join(sorted(skill_keys))}."
-    )
-    for slug, skill_keys in CAPABILITY_LABEL_SKILL_KEYS.items()
+    "cap:code": "Readiness category only; exact routing requires one or more explicit profile skills: backend-go, backend-python, backend-rust, frontend-react, mcp-agent-api.",
+    "cap:docs": "Readiness category only; exact routing requires one or more explicit profile skills: documentation, status-reporting.",
+    "cap:research": "Readiness category only; exact routing requires one or more explicit profile skills: agent-discovery-triage, planning-intake.",
+    "cap:test": "Readiness category only; exact routing requires one or more explicit profile skills: data-integrity-review, quality-verification, security-review.",
 }
 
 
