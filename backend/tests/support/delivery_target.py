@@ -1,0 +1,88 @@
+"""A disposable deployment target and its four hooks, driven through one state file.
+
+Run as a hook: ``delivery_target.py <target|maintenance|deploy|acceptance>`` with
+TARGET_STATE naming the directory that stands for the target.
+"""
+
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+import time
+
+
+def read(root):
+    return json.loads((root / "state.json").read_text())
+
+
+def write(root, state):
+    path = root / "state.json.new"
+    path.write_text(json.dumps(state))
+    path.replace(root / "state.json")
+
+
+def fence_number(value):
+    return int((value or "0:0").split(":")[1])
+
+
+def main(kind):
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    env, root = os.environ, Path(os.environ["TARGET_STATE"])
+    faults = json.loads((root / "faults.json").read_text()) if (root / "faults.json").exists() else {}
+    fault = faults.get(kind)
+    if fault == "exit":
+        return 1
+    if fault == "hang":
+        time.sleep(60)
+    state, evidence = read(root), Path(env["WORKCHORD_RELEASE_EVIDENCE"])
+    if kind == "target":
+        if fault == "garbage":
+            evidence.write_text("not json")
+        elif fault == "omits":
+            evidence.write_text(json.dumps({"idle": True, "healthy": True}))
+        else:
+            evidence.write_text(json.dumps(state))
+        return 0
+    with (root / "effects.log").open("a") as log:
+        log.write(f"{kind}\n")
+    if fence_number(env["WORKCHORD_RELEASE_FENCE"]) < fence_number(state["fence"]):
+        return 3
+    state["fence"] = env["WORKCHORD_RELEASE_FENCE"]
+    result = {"commit": env["WORKCHORD_RELEASE_COMMIT"], "version": env["WORKCHORD_RELEASE_VERSION"],
+              "deployment_id": env["WORKCHORD_RELEASE_DEPLOYMENT_ID"]}
+    if kind == "maintenance":
+        copy = root / f"backup-{result['deployment_id'][:12]}.json"
+        copy.write_text(json.dumps({key: state[key] for key in ("commit", "version")}))
+        expected = hashlib.sha256(copy.read_bytes()).hexdigest()
+        if fault == "corrupt":
+            copy.write_text("damaged")
+        state["backup"] = {"reference": f"backup:{copy.stem}", "sha256": expected, "deployment_id": result["deployment_id"],
+                           "verified": hashlib.sha256(copy.read_bytes()).hexdigest() == expected}
+        result["backup"] = state["backup"]
+        if fault == "busy":
+            state["idle"] = False
+    elif kind == "deploy":
+        if env["WORKCHORD_RELEASE_PREVIOUS_COMMIT"] != (state["commit"] or ""):
+            return 4
+        state.update(result, healthy=fault != "unhealthy")
+        if fault == "other-build":
+            state["commit"] = "9" * 40
+    else:
+        result.update(accepted=True, healthy=state["healthy"] or fault == "optimistic")
+    if fault == "leak":
+        print("using", env["TARGET_PASSWORD"], "pmag_" + "x" * 43)
+    if fault == "leak-evidence":
+        result["note"] = env["TARGET_PASSWORD"]
+    evidence.write_text(json.dumps(result))
+    if kind == "acceptance":
+        key = Ed25519PrivateKey.from_private_bytes(bytes([8 if fault == "wrong-key" else 7]) * 32)
+        evidence.with_name(evidence.name + ".sig").write_bytes(base64.b64encode(key.sign(evidence.read_bytes())))
+    write(root, state)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1]))

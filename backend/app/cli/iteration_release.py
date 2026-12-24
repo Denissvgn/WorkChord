@@ -9,6 +9,10 @@ a resumed command reconciles instead of repeating it.
 from __future__ import annotations
 
 import base64
+import binascii
+from collections.abc import Callable
+from contextlib import contextmanager
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -16,13 +20,17 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 from urllib.parse import quote
 
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 import httpx
 
 from app.cli import iteration_publish
 from app.cli.iteration_ci import Hold, digest, load_json
 from app.cli.iteration_publish import _check_remote, _endpoint, _journal_lock, _write_atomic
+from app.schemas.release import RECOVERY_POINT_REFERENCE_PATTERN, RECOVERY_POINT_SECRET_MARKERS
 from app.utils.command_reason import encode_command_reason
 
 
@@ -31,6 +39,8 @@ STAGES = ("cut", "docs", "tag", "provider_release", "deployment", "cleanup")
 COMMIT_STAGES = {"tag", "provider_release", "deployment"}
 SHIP_BOUNDARIES = ("tag", "provider_release", "deployment")
 HOOKS = ("maintenance", "deploy", "acceptance")
+# A verified deployment also names a read-only hook that reports what the target runs.
+TARGET = "target"
 RESOURCE_KINDS = ("worktree", "local_branch", "remote_branch")
 OPEN_RELEASE_STATES = {"planned", "building"}
 WITHDRAWN = {"canceled", "superseded"}
@@ -44,6 +54,17 @@ ENVIRONMENT_NAME = re.compile(r"[A-Z_][A-Z0-9_]{0,127}")
 RELEASE_DEPLOYMENTS_FEATURE = "release-deployments-v1"
 DEPLOYMENT_ENVIRONMENT = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
 REMOTE_NAME = re.compile(r"[a-zA-Z0-9_][\w.-]*")
+SHA256 = re.compile("[0-9a-f]{64}")
+HOOK_NAME = re.compile(r"[a-z0-9][a-z0-9_.-]{0,63}")
+JOURNAL_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*\.json")
+# Credentials that WorkChord and GitHub issue, and the claim token of a worker's fence.
+PROTECTED_TEXT = re.compile(rb"(?:wcpm-[a-z]\.|pmag_|gh[pousr]_|github_pat_)[A-Za-z0-9_-]+"
+                            rb"|(?<=\"claim_id\": \")[^\"]+|(?<=\"claim_id\":\")[^\"]+")
+REDACTED = b"[redacted]"
+
+
+class StaleOwner(Hold):
+    """A newer coordinator owns this work; this process must not write anything."""
 
 
 class AwaitingDecision(Hold):
@@ -279,6 +300,37 @@ def _hook_valid(hook) -> bool:
             and type(hook.get("timeout_seconds", 1)) is int and 1 <= hook.get("timeout_seconds", 1) <= 86400)
 
 
+def _reference_valid(hook) -> bool:
+    """A hook named by its host-configured name and the digest of its approved file."""
+    return (isinstance(hook, dict) and set(hook) <= {"ref", "sha256", "args", "timeout_seconds"}
+            and isinstance(hook.get("ref"), str) and HOOK_NAME.fullmatch(hook["ref"]) is not None
+            and isinstance(hook.get("sha256"), str) and SHA256.fullmatch(hook["sha256"]) is not None
+            and isinstance(hook.get("args", []), list) and all(isinstance(item, str) for item in hook.get("args", []))
+            and type(hook.get("timeout_seconds", 1)) is int and 1 <= hook.get("timeout_seconds", 1) <= 86400)
+
+
+def _hooks_valid(deployment: dict) -> bool:
+    hooks = deployment["hooks"]
+    if not any(isinstance(hook, dict) and "ref" in hook for hook in hooks.values()):
+        return (set(hooks) <= set(HOOKS) and {"deploy", "acceptance"} <= set(hooks) and "acceptance_key" not in deployment
+                and all(_hook_valid(hook) for hook in hooks.values()))
+    return (set(hooks) == {*HOOKS, TARGET} and all(_reference_valid(hook) for hook in hooks.values())
+            and deployment.get("environment") and len(base64.b64decode(deployment["acceptance_key"], validate=True)) == 32)
+
+
+def portable(plan: dict) -> bool:
+    """Whether the plan names its hooks by reference and so holds no path of one host.
+
+    Its deployment is verified: the target reports what it runs before and
+    after every hook, so a restart can tell a lost reply from a missing effect.
+    """
+    return TARGET in (plan.get("deployment") or {}).get("hooks", {})
+
+
+def _journal_reference(value: str) -> bool:
+    return Path(value).is_absolute() or JOURNAL_NAME.fullmatch(value) is not None
+
+
 def validate_plan(plan: dict) -> dict:
     """Return the normalized plan, or hold on anything the runner cannot act on exactly."""
     try:
@@ -304,7 +356,7 @@ def validate_plan(plan: dict) -> dict:
         resources = []
         for entry in plan["tasks"]:
             if not set(entry) <= {"task_id", "journal", "resources"} or (
-                    "journal" in entry and not Path(entry["journal"]).is_absolute()):
+                    "journal" in entry and not _journal_reference(entry["journal"])):
                 raise ValueError
             for resource in entry.get("resources", []):
                 kind = resource["kind"]
@@ -324,29 +376,32 @@ def validate_plan(plan: dict) -> dict:
             raise ValueError
         deployment = plan.get("deployment")
         if deployment is not None:
-            hooks = deployment["hooks"]
             passthrough = deployment.get("pass_environment", [])
-            if (not set(deployment) <= {"environment", "maintenance_window_id", "hooks", "pass_environment"}
+            if (not set(deployment) <= {"environment", "maintenance_window_id", "hooks", "pass_environment",
+                                        "acceptance_key"}
                     or ("environment" in deployment
                         and DEPLOYMENT_ENVIRONMENT.fullmatch(str(deployment["environment"])) is None)
                     or not isinstance(passthrough, list)
                     or any(not isinstance(name, str) or ENVIRONMENT_NAME.fullmatch(name) is None
                            or name in PRIVATE_ENVIRONMENT for name in passthrough)
                     or type(deployment.get("maintenance_window_id", 1)) is not int
-                    or not set(hooks) <= set(HOOKS) or not {"deploy", "acceptance"} <= set(hooks)
-                    or not all(_hook_valid(hook) for hook in hooks.values())):
+                    or not _hooks_valid(deployment)):
                 raise ValueError
         cleanup = plan.get("cleanup")
         if resources and (not isinstance(cleanup, dict)
                           or set(cleanup) - {"repository_root", "remote", "allow_ignored_files"}
                           or type(cleanup.get("allow_ignored_files", False)) is not bool
-                          or not Path(cleanup.get("repository_root", "")).is_absolute()
+                          or not (portable(plan) or Path(cleanup.get("repository_root", "")).is_absolute())
                           or (any(item["kind"] == "remote_branch" for item in resources)
                               and (not isinstance(cleanup.get("remote"), str)
                                    or REMOTE_NAME.fullmatch(cleanup["remote"]) is None))):
             raise ValueError
         if not resources and cleanup is not None:
             raise ValueError
+        if portable(plan) and (any(Path(entry["journal"]).is_absolute() for entry in plan["tasks"] if "journal" in entry)
+                               or any(item["kind"] == "worktree" for item in resources)
+                               or "repository_root" in (cleanup or {})):
+            raise Hold("A plan with hook references is portable: name journals by file name and leave host paths out")
     except (KeyError, TypeError, ValueError, AttributeError) as exc:
         raise Hold("Release plan is incomplete or names an unsupported stage, hook or resource") from exc
     stages = _stages(plan)
@@ -402,14 +457,73 @@ def _commit_decision(journal: dict, decision: dict, commit: str) -> None:
 # -- context ---------------------------------------------------------------------------
 
 
+@dataclass(frozen=True)
+class Host:
+    """What the coordinator's host adds to a portable plan: its ownership, hook files and credentials."""
+
+    actor_id: int
+    installation_id: str
+    generation: int
+    confirm: Callable[[], None] = field(repr=False)
+    hooks: dict[str, Path] = field(default_factory=dict)
+    secrets: tuple[str, ...] = field(default=(), repr=False)
+    repository_root: Path | None = None
+
+    @property
+    def identity(self) -> dict:
+        return {"actor_id": self.actor_id, "installation_id": self.installation_id, "generation": self.generation}
+
+    @property
+    def fence(self) -> str:
+        return f"{self.actor_id}:{self.generation}"
+
+    def command(self, name: str, spec: dict) -> list[str]:
+        """The approved hook file on this host; another file, even with the same name, is refused."""
+        path = self.hooks.get(spec["ref"])
+        if path is None or not os.access(path, os.X_OK):
+            raise Hold(f"This host configures no executable for the {name} hook ({spec['ref']})")
+        if _file_sha256(path) != spec["sha256"]:
+            raise Hold(f"The {name} hook on this host differs from the build the release plan approves")
+        return [str(path), *spec.get("args", [])]
+
+
+def check_owner(journal: dict, host: Host | None) -> None:
+    """Refuse a journal that a newer coordinator, or a coordinator of another PM, already continued."""
+    owner = journal.get("owner")
+    if owner is None:
+        return
+    if host is None:
+        raise Hold("A supervised delivery owns this journal; continue it with deliver")
+    if owner["actor_id"] != host.actor_id:
+        raise StaleOwner(f"This journal belongs to PM actor {owner['actor_id']}; have the operator reconcile it")
+    if owner["generation"] > host.generation:
+        raise StaleOwner(f"Coordinator generation {owner['generation']} continued this journal; "
+                         f"generation {host.generation} is stale")
+
+
 class Context:
-    def __init__(self, path: Path, journal: dict, workchord, provider, git):
+    def __init__(self, path: Path, journal: dict, workchord, provider, git, host: Host | None = None):
         self.path, self.journal = path, journal
         self.plan = journal["plan"]
-        self.workchord, self.provider, self.git = workchord, provider, git
+        self.workchord, self.provider, self.git, self.host = workchord, provider, git, host
 
     def save(self):
+        if self.host is not None and self.path.exists():
+            check_owner(load_json(self.path), self.host)
         _write_atomic(self.path, self.journal)
+
+    def confirm_owner(self):
+        """Read the writer from WorkChord right before an effect; a replaced coordinator stops here."""
+        if self.host is not None:
+            self.host.confirm()
+
+    @property
+    def cleanup_root(self) -> Path:
+        return Path((self.plan.get("cleanup") or {}).get("repository_root") or self.host.repository_root)
+
+    def secrets(self) -> list[bytes]:
+        values = [os.environ.get(name, "") for name in PRIVATE_ENVIRONMENT - {"WORKCHORD_BASE_URL"}]
+        return [value.encode() for value in (*values, *(self.host.secrets if self.host else ())) if len(value) >= 8]
 
     @property
     def evidence_dir(self) -> Path:
@@ -423,6 +537,7 @@ class Context:
         return operation
 
     def dispatch(self, operation: dict, action):
+        self.confirm_owner()
         attempt = {"number": len(operation["attempts"]) + 1, "outcome": "in_flight", "started_at": _now()}
         operation["attempts"].append(attempt)
         self.save()
@@ -499,8 +614,9 @@ def _merged_pulls(plan: dict, task: dict) -> list[dict]:
     return pulls
 
 
-def _task_journal_merge(plan: dict, entry: dict, pulls: list[dict]) -> dict:
-    record = load_json(Path(entry["journal"]))
+def _task_journal_merge(plan: dict, entry: dict, pulls: list[dict], directory: Path) -> dict:
+    # A portable plan names the task journal beside the release journal.
+    record = load_json(directory / entry["journal"])
     receipt = (record.get("supervisor") or {}).get("operations", {}).get("merge", {}).get("receipt")
     if (record.get("schema_version") != 2 or record.get("task_id") != entry["task_id"]
             or record.get("repository") != plan["repository"] or record.get("base") != plan["target"]
@@ -527,7 +643,7 @@ def _task_readback(ctx: Context, entry: dict) -> dict:
     readback = {"task_id": task_id, "version": task["version"], "accepted_at": task["accepted_at"], "pulls": pulls}
     branches = {row["branch"] for row in pulls if row["branch"]}
     if entry.get("journal"):
-        readback["journal"] = _task_journal_merge(ctx.plan, entry, pulls)
+        readback["journal"] = _task_journal_merge(ctx.plan, entry, pulls, ctx.path.parent)
         branches.add(readback["journal"]["branch"])
     readback["branches"] = sorted(branches)
     return readback
@@ -692,6 +808,8 @@ def _deployment(ctx: Context, decision: dict) -> dict:
         raise Hold(f"Record a deployment decision for attempt {max(earlier, default=0) + 1}")
     operation = ctx.operation(f"deployment-{attempt}", {"commit": commit, "attempt": attempt,
                                                          "decision_sha256": decision["sha256"]})
+    if portable(plan):
+        return _verified_deployment(ctx, operation, attempt, commit)
     hooks = operation.setdefault("hooks", {})
     for name, state in hooks.items():
         if state["outcome"] in {"in_flight", "interrupted"}:
@@ -705,39 +823,62 @@ def _deployment(ctx: Context, decision: dict) -> dict:
         ctx.save()
     configured = plan["deployment"]["hooks"]
     for name in (hook for hook in HOOKS if hook in configured):
-        if name in hooks:
-            continue
-        spec = configured[name]
-        ctx.evidence_dir.mkdir(parents=True, exist_ok=True)
-        evidence = ctx.evidence_dir / f"deployment-{attempt}-{name}.json"
-        log = ctx.evidence_dir / f"deployment-{attempt}-{name}.log"
-        if evidence.exists() or log.exists():
-            raise Hold(f"Evidence for deployment attempt {attempt} already exists; reconcile it by hand")
-        state = hooks[name] = {"outcome": "in_flight", "started_at": _now(), "log": str(log)}
-        ctx.save()
+        if name not in hooks:
+            _run_hook(ctx, operation, attempt, name, commit, configured[name]["argv"])
+    return _accepted_deployment(ctx, operation, attempt, commit)
+
+
+def _run_hook(ctx: Context, operation: dict, attempt: int, name: str, commit: str, argv: list[str], *,
+              retry: bool = False, lock: int | None = None) -> None:
+    """Run one deployment hook once, with its intent saved before it starts."""
+    spec, hooks = ctx.plan["deployment"]["hooks"][name], operation["hooks"]
+    ctx.evidence_dir.mkdir(parents=True, exist_ok=True)
+    stem = f"deployment-{attempt}-{name}{'-retry' if retry else ''}"
+    evidence, log = (ctx.evidence_dir / f"{stem}.{suffix}" for suffix in ("json", "log"))
+    if evidence.exists() or log.exists():
+        raise Hold(f"Evidence for deployment attempt {attempt} already exists; reconcile it by hand")
+    ctx.confirm_owner()
+    # A journal another host may continue names its evidence without this host's directory.
+    state = {"outcome": "in_flight", "started_at": _now(), "log": log.name if ctx.host else str(log)}
+    env = _hook_environment(ctx, commit, evidence)
+    if ctx.host:
+        state.update(installation_id=ctx.host.installation_id, generation=ctx.host.generation, evidence_name=evidence.name)
+        env.update(_target_environment(ctx, operation))
+    if retry:
+        operation.setdefault("interrupted_hooks", []).append({"hook": name, **hooks[name]})
+    hooks[name] = state
+    ctx.save()
+    try:
+        with os.fdopen(os.open(log, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as stream:
+            result = subprocess.run(argv, cwd=spec.get("cwd"), env=env,
+                                    stdin=subprocess.DEVNULL, stdout=stream, stderr=subprocess.STDOUT,
+                                    timeout=spec.get("timeout_seconds", 3600), pass_fds=() if lock is None else (lock,))
+        state.update(exit_code=result.returncode)
+    except (OSError, subprocess.SubprocessError) as exc:
+        state.update(error=type(exc).__name__)
+    state["finished_at"] = _now()
+    if ctx.host:
+        _scrub(ctx, log)
+    if state.get("exit_code") == 0:
         try:
-            with os.fdopen(os.open(log, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as stream:
-                result = subprocess.run(spec["argv"], cwd=spec.get("cwd"), env=_hook_environment(ctx, commit, evidence),
-                                        stdin=subprocess.DEVNULL, stdout=stream, stderr=subprocess.STDOUT,
-                                        timeout=spec.get("timeout_seconds", 3600))
-            state.update(exit_code=result.returncode)
-        except (OSError, subprocess.SubprocessError) as exc:
-            state.update(error=type(exc).__name__)
-        state["finished_at"] = _now()
-        if state.get("exit_code") == 0:
-            try:
-                state.update(_evidence(name, evidence, commit, plan["version"]), outcome="succeeded")
-            except Hold as exc:
-                state.update(outcome="failed", reason=str(exc))
-        else:
-            state["outcome"] = "failed"
-        ctx.save()
-        if state["outcome"] != "succeeded":
-            raise Hold(f"Deployment attempt {attempt} failed at the {name} hook; the release is not shipped. "
-                       f"Record a deployment decision for attempt {attempt + 1} to retry")
+            state.update(_hook_evidence(ctx, operation, name, evidence, commit), outcome="succeeded")
+        except Hold as exc:
+            state.update(outcome="failed", reason=str(exc))
+    else:
+        state["outcome"] = "failed"
+        if ctx.host:
+            _scrub(ctx, evidence)
+    ctx.save()
+    if state["outcome"] != "succeeded":
+        raise Hold(f"Deployment attempt {attempt} failed at the {name} hook; the release is not shipped. "
+                   f"Record a deployment decision for attempt {attempt + 1} to retry")
+
+
+def _accepted_deployment(ctx: Context, operation: dict, attempt: int, commit: str) -> dict:
+    plan, hooks = ctx.plan, operation["hooks"]
     for name, state in hooks.items():
         # Evidence recorded earlier must still be the bytes the hook wrote.
-        if state.get("evidence") and _file_sha256(Path(state["evidence"])) != state["evidence_sha256"]:
+        if state.get("evidence") and _file_sha256(ctx.evidence_dir / state["evidence"]) != state["evidence_sha256"]:
             raise Hold(f"The recorded {name} evidence changed since the hook wrote it; reconcile it by hand")
     operation["receipt"] = {"attempt": attempt, "commit": commit, "accepted_at": hooks["acceptance"]["finished_at"],
                             "deployed_at": hooks["deploy"]["finished_at"],
@@ -745,9 +886,247 @@ def _deployment(ctx: Context, decision: dict) -> dict:
                             "maintenance_window": operation["maintenance_window"],
                             "hooks": {name: {key: hooks[name].get(key) for key in ("evidence", "evidence_sha256", "exit_code")}
                                       for name in hooks}}
+    if portable(plan):
+        operation["receipt"].update(deployment_id=operation["deployment_id"], backup=operation["backup"],
+                                    rollback=operation["rollback"], target=operation["target_reads"][-1])
     ctx.save()
+    ctx.confirm_owner()
     operation["receipt"]["workchord_record"] = _record_deployment(ctx, operation["receipt"])
     return operation["receipt"]
+
+
+# -- verified deployment ------------------------------------------------------------------
+
+
+def _target_environment(ctx: Context, operation: dict) -> dict:
+    """What lets a target refuse a replaced coordinator or a change it did not expect."""
+    before = operation.get("before") or {}
+    return {"WORKCHORD_RELEASE_DEPLOYMENT_ID": operation["deployment_id"], "WORKCHORD_RELEASE_FENCE": ctx.host.fence,
+            "WORKCHORD_RELEASE_PREVIOUS_COMMIT": before.get("commit") or ""}
+
+
+def _redact(ctx: Context, data: bytes) -> bytes:
+    data = PROTECTED_TEXT.sub(REDACTED, data)
+    for secret in ctx.secrets():
+        data = data.replace(secret, REDACTED)
+    return data
+
+
+def _scrub(ctx: Context, path: Path) -> bool:
+    """Remove credentials and claim tokens from a hook's output; report whether there were any."""
+    try:
+        data = path.read_bytes()
+        clean = _redact(ctx, data)
+        if clean != data:
+            path.write_bytes(clean)
+    except FileNotFoundError:
+        return False
+    return clean != data
+
+
+def _hook_evidence(ctx: Context, operation: dict, name: str, path: Path, commit: str) -> dict:
+    if ctx.host and _scrub(ctx, path):
+        raise Hold(f"The {name} evidence carried a credential, which was removed; fix the hook")
+    receipt = _evidence(name, path, commit, ctx.plan["version"])
+    if not ctx.host:
+        return receipt
+    if not receipt:
+        raise Hold(f"The {name} hook wrote no evidence")
+    receipt["evidence"] = path.name
+    value = load_json(path)
+    if value.get("deployment_id") != operation["deployment_id"]:
+        raise Hold(f"The {name} evidence belongs to a different deployment")
+    if name == "maintenance":
+        receipt["backup"] = _backup(value.get("backup"), operation["deployment_id"])
+    if name == "acceptance":
+        if value.get("healthy") is not True:
+            raise Hold("The acceptance evidence does not report a healthy target")
+        key = base64.b64decode(ctx.plan["deployment"]["acceptance_key"])
+        try:
+            signature = base64.b64decode(path.with_name(path.name + ".sig").read_bytes().strip(), validate=True)
+            Ed25519PublicKey.from_public_bytes(key).verify(signature, path.read_bytes())
+        except (OSError, binascii.Error, ValueError, InvalidSignature) as exc:
+            raise Hold("The acceptance evidence is not signed with the key the release plan names") from exc
+        receipt.update(signature_verified=True, acceptance_key_sha256=hashlib.sha256(key).hexdigest())
+    return receipt
+
+
+def _backup(value, deployment_id: str) -> dict:
+    """A backup counts only when it was read back whole and belongs to this deployment."""
+    if (not isinstance(value, dict) or value.get("verified") is not True or value.get("deployment_id") != deployment_id
+            or not isinstance(value.get("sha256"), str) or SHA256.fullmatch(value["sha256"]) is None
+            or not isinstance(value.get("reference"), str)
+            or re.fullmatch(RECOVERY_POINT_REFERENCE_PATTERN, value["reference"]) is None
+            or any(marker in value["reference"].lower() for marker in RECOVERY_POINT_SECRET_MARKERS)):
+        raise Hold("No verified backup of this deployment is confirmed")
+    return {key: value[key] for key in ("reference", "sha256", "verified", "deployment_id")}
+
+
+def _read_target(ctx: Context, operation: dict, commit: str, step: str) -> dict:
+    """Ask the target what it runs. An unreadable target is uncertain, never empty."""
+    spec = ctx.plan["deployment"]["hooks"][TARGET]
+    argv = ctx.host.command(TARGET, spec)
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "target.json"
+        try:
+            result = subprocess.run(argv, env={**_hook_environment(ctx, commit, path), **_target_environment(ctx, operation)},
+                                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                    timeout=spec.get("timeout_seconds", 120))
+            value = json.loads(path.read_bytes()) if result.returncode == 0 else None
+        except (OSError, subprocess.SubprocessError, ValueError):
+            value = None
+    try:
+        fence = value["fence"] and re.fullmatch(r"([1-9][0-9]*):([1-9][0-9]*)", value["fence"])
+        # Nothing deployed must be stated by an explicit null, never by a missing field.
+        version = value["version"]
+        named = _sha(value["commit"]) and isinstance(version, str) and version
+        if (not (named or value["commit"] is None and version is None)
+                or type(value["idle"]) is not bool or type(value["healthy"]) is not bool
+                or (value["fence"] is not None and not fence)
+                or (value["deployment_id"] is not None and SHA256.fullmatch(value["deployment_id"]) is None)
+                or not (value["backup"] is None or isinstance(value["backup"], dict))):
+            raise ValueError
+    except (KeyError, TypeError, ValueError) as exc:
+        raise Hold(f"The deployment target could not be read ({step}), so its state is uncertain. Restore the target "
+                   "readback before anything else runs") from exc
+    read = {"step": step, "observed_at": _now(), **{key: value[key] for key in (
+        "commit", "version", "idle", "healthy", "fence", "deployment_id")}}
+    if value["backup"] is not None:
+        read["backup"] = {key: value["backup"].get(key) for key in ("reference", "sha256", "verified", "deployment_id")}
+    read = json.loads(_redact(ctx, json.dumps(read).encode()))
+    operation.setdefault("target_reads", []).append(read)
+    ctx.save()
+    if fence and int(fence[1]) == ctx.host.actor_id and int(fence[2]) > ctx.host.generation:
+        raise StaleOwner(f"The target already serves coordinator generation {fence[2]}; "
+                         f"generation {ctx.host.generation} is stale")
+    return read
+
+
+def _runs(read: dict, state: dict) -> bool:
+    return all(read[key] == state[key] for key in ("commit", "version", "deployment_id"))
+
+
+@contextmanager
+def _hook_lock(ctx: Context):
+    """Held by this process and every hook it starts, so a hook that outlives its runner stays visible."""
+    import fcntl
+
+    ctx.evidence_dir.mkdir(parents=True, exist_ok=True)
+    descriptor = os.open(ctx.evidence_dir / "hooks.lock", os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise Hold("A deployment hook of an earlier run is still running on this host; "
+                       "let it finish and resume") from exc
+        yield descriptor
+    finally:
+        os.close(descriptor)
+
+
+def _first_read(ctx: Context, operation: dict, commit: str, read: dict) -> None:
+    """Record what the target ran before this attempt, which is also what a rollback restores."""
+    earlier = {row["deployment_id"]: row for name, row in ctx.journal["operations"].items()
+               if name.startswith("deployment-") and row is not operation and "deployment_id" in row}
+    own = earlier.get(read["deployment_id"])
+    if read["deployment_id"] == operation["deployment_id"]:
+        raise Hold("The target already runs this deployment but this journal does not record it; "
+                   "continue with the newest copy of the journal")
+    if read["commit"] == commit and own is None:
+        raise Hold("The target already runs the release commit from a deployment this journal does not know; "
+                   "have the operator reconcile the target")
+    if not read["idle"]:
+        raise Hold("The deployment target is not idle; resume when its running work has ended")
+    operation["before"] = {key: read[key] for key in ("commit", "version", "deployment_id")}
+    # After a failed attempt the build to go back to is the one from before that attempt, with its backup.
+    operation["rollback"] = own["rollback"] if own else dict(operation["before"])
+
+
+def _reconcile_hook(ctx: Context, operation: dict, attempt: int, name: str, commit: str, read: dict) -> bool:
+    """Adopt an interrupted hook whose effect the target proves; True means it may run once more."""
+    state, deployment_id = operation["hooks"][name], operation["deployment_id"]
+    state["outcome"] = "interrupted"
+    _scrub(ctx, ctx.evidence_dir / state["log"])
+    evidence = ctx.evidence_dir / state["evidence_name"]
+    _scrub(ctx, evidence)
+    proven = {}
+    if name == "maintenance" and (read.get("backup") or {}).get("deployment_id") == deployment_id:
+        proven = {"backup": _backup(read["backup"], deployment_id)}
+    elif name == "deploy" and _runs(read, {"commit": commit, "version": ctx.plan["version"], "deployment_id": deployment_id}):
+        proven = {"deployment_id": deployment_id}
+    elif name == "acceptance":
+        try:
+            proven = _hook_evidence(ctx, operation, name, evidence, commit)
+        except Hold:
+            pass
+    if proven:
+        state.update(proven, outcome="succeeded", confirmed_by="signed evidence" if name == "acceptance" else "target readback",
+                     finished_at=_now())
+        ctx.save()
+        return False
+    ctx.save()
+    unchanged = name == "acceptance" or _runs(read, operation["before"])
+    if (not unchanged or not read["idle"] or operation.get("interrupted_hooks")
+            or state["installation_id"] != ctx.host.installation_id):
+        raise Hold(f"Deployment attempt {attempt} was interrupted at the {name} hook and the target does not confirm its "
+                   f"effect. Check that the hook has ended on the host that started it, then record a deployment decision "
+                   f"for attempt {attempt + 1}")
+    return True
+
+
+def _verified_deployment(ctx: Context, operation: dict, attempt: int, commit: str) -> dict:
+    """Deploy with a target readback before and after every hook.
+
+    A restart asks the target, not the journal alone, whether an interrupted
+    hook took effect. It runs a hook a second time only on the host that
+    started it, after that hook has ended, and while the target is unchanged.
+    """
+    plan = ctx.plan
+    operation.setdefault("deployment_id", digest({"plan": ctx.journal["plan_sha256"], **operation["intent"]}))
+    hooks = operation.setdefault("hooks", {})
+    for name, state in hooks.items():
+        if state["outcome"] == "failed":
+            raise Hold(f"Deployment attempt {attempt} failed at the {name} hook; "
+                       f"record a deployment decision for attempt {attempt + 1} to retry")
+    deployed = {"commit": commit, "version": plan["version"], "deployment_id": operation["deployment_id"]}
+    with _hook_lock(ctx) as lock:
+        if "receipt" not in operation or operation["receipt"] is None:
+            shipped = {"shipped"} if plan["ship_at"] != "deployment" else set()
+            if _release(ctx)["status"] not in OPEN_RELEASE_STATES | shipped:
+                raise Hold("The WorkChord release is no longer open; nothing is deployed for it")
+            for entry in plan["tasks"]:
+                _task_readback(ctx, entry)
+            if not ctx.provider.target_contains(plan["repository"], commit,
+                                                ctx.provider.current_base(plan["repository"], plan["target"])):
+                raise Hold("The release commit is no longer on the release target")
+            # Check every configured build before the first hook has an effect.
+            commands = {name: ctx.host.command(name, plan["deployment"]["hooks"][name]) for name in HOOKS}
+            read = _read_target(ctx, operation, commit, "before" if "before" not in operation else "resume")
+            if "before" not in operation:
+                _first_read(ctx, operation, commit, read)
+                operation["maintenance_window"] = _maintenance_window(ctx)
+                ctx.save()
+            for name in HOOKS:
+                state, ran = hooks.get(name), False
+                if state is None or (state["outcome"] != "succeeded"
+                                     and _reconcile_hook(ctx, operation, attempt, name, commit, read)):
+                    _run_hook(ctx, operation, attempt, name, commit, commands[name], retry=state is not None, lock=lock)
+                    ran = True
+                if ran:
+                    read = _read_target(ctx, operation, commit, f"after {name}")
+                if name == "maintenance":
+                    # Until the deploy hook starts, the target must hold still behind a verified backup.
+                    operation["backup"] = hooks[name]["backup"]
+                    operation["rollback"].setdefault("backup", operation["backup"])
+                    if _backup(read.get("backup"), operation["deployment_id"]) != operation["backup"]:
+                        raise Hold("The target holds a different backup than the maintenance hook made")
+                    if "deploy" not in hooks and not (read["idle"] and _runs(read, operation["before"])):
+                        raise Hold("The target changed or is not idle after the backup; nothing is deployed")
+                elif not _runs(read, deployed) and (name == "deploy" or ran):
+                    raise Hold("The target does not run the released build; it needs an operator before anything else runs")
+            if not (_runs(read, deployed) and read["healthy"] and read["idle"]):
+                raise Hold("The target is not healthy on the released build after acceptance; it needs an operator")
+        return _accepted_deployment(ctx, operation, attempt, commit)
 
 
 def _file_sha256(path: Path) -> str | None:
@@ -774,12 +1153,14 @@ def _record_deployment(ctx: Context, receipt: dict) -> dict:
     payload = {"environment": environment, "source_revision": receipt["commit"],
                "deployed_at": deployed_at.isoformat(), "acceptance_decision": "accepted",
                "receipt_digest": receipt["hooks"]["acceptance"]["evidence_sha256"]}
+    if receipt.get("backup"):
+        payload["recovery_point_reference"] = receipt["rollback"]["backup"]["reference"]
     path = f"projects/{plan['project_id']}/releases/{plan['release_id']}/deployments"
     # The server keys a deployment by environment, revision and time, so a replay returns the same event.
     row = ctx.workchord.post(path, payload, f"Release {plan['version']} accepted in {environment}")
     if (row.get("release_id") != plan["release_id"] or row.get("project_id") != plan["project_id"]
             or any(row.get(key) != payload[key] for key in ("environment", "source_revision", "acceptance_decision",
-                                                             "receipt_digest"))
+                                                             "receipt_digest", "recovery_point_reference") if key in payload)
             or _time(row.get("deployed_at")) != deployed_at):
         raise Hold("WorkChord recorded a different deployment than the accepted one")
     return {"recorded": True, "id": row["id"], "deployment_key": row.get("deployment_key"), "payload": payload}
@@ -837,7 +1218,7 @@ def _key(resource: dict) -> dict:
 
 
 def _cleanup_one(ctx: Context, resource: dict, task: dict) -> str:
-    git, root = ctx.git, Path(ctx.plan["cleanup"]["repository_root"]).resolve()
+    git, root = ctx.git, ctx.cleanup_root.resolve()
     if task["status"] != "closed" or task.get("displayed_state") in WITHDRAWN:
         return "skipped_active"
     worktrees = git.worktrees()
@@ -893,6 +1274,7 @@ def _cleanup(ctx: Context, decision: dict) -> dict:
     ctx.journal.setdefault("cleanup_runs", []).append(run)
     ctx.save()
     for resource in resources:
+        ctx.confirm_owner()
         result = _cleanup_one(ctx, resource, tasks[resource["task_id"]])
         run["results"].append({**_key(resource), "result": result})
         ctx.save()
