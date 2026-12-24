@@ -206,11 +206,12 @@ changed. This applies to first attempts and rework, over REST and MCP:
   is needed. The receipt returns the new version, which you use next. My Work
   also shows the current version and stays at `resume`.
 - After a renewal, use the version from the new receipt. An earlier one is refused.
-- Submit the current head commit of the pull request. If an update was recorded
-  since you began, a submission with another commit, or without exactly one
-  commit, is refused with HTTP 409 `submission_head_stale`. The refusal lists
-  each pull request with its `recorded_head_sha`. If you pushed after that
-  update, have the pull request refreshed from GitHub, then submit again.
+- Submit the current head commit of the pull request as `commit_url`. If an
+  update was recorded since you began, a submission with another commit, or
+  without a clear head commit, is refused with HTTP 409 `submission_head_stale`.
+  The refusal lists each pull request with its `recorded_head_sha`. If you pushed
+  after that update and no webhook records the push, ask the PM to run the task's
+  GitHub catch-up (`agent_run_github_catch_up`), then submit again.
 - Any other change still stops the attempt: a changed brief, title or priority,
   a link that was created, edited or deleted, a refresh that could not read the
   pull request, or a version without a recorded cause. A planning-only edit
