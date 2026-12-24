@@ -656,8 +656,8 @@ def _check_status(ctx: Context, status: str) -> None:
                    "shipped again. The PM must mark it as shipped again or withdraw the release", "pm")
     if status == "shipped":
         raise Stop("WorkChord release was shipped by another operation, not by this delivery. A GitHub webhook does this when "
-                   "the GitHub release is published. The PM must set the release back to building, so that the "
-                   "outstanding steps can run", "pm")
+                   "the GitHub release is published. Unless another host finished this delivery, the PM must set the "
+                   "release back to building, so that the outstanding steps can run", "pm")
     raise Stop(f"WorkChord release is {status}; nothing more is done for it. The PM must reopen or withdraw it", "pm")
 
 

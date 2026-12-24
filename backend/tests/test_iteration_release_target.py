@@ -633,6 +633,21 @@ def test_canceled_or_replaced_task_stops_the_next_effect(target, change):
     assert target.effects() == []
 
 
+@pytest.mark.parametrize("stage", ["tag", "provider_release"])
+def test_replaced_coordinator_writes_nothing_at_the_provider(tmp_path, monkeypatch, stage):
+    target = Target(tmp_path, monkeypatch, publish=True)
+    before(target, stage)
+    provider = target.world.provider
+    created = dict(provider.created)
+
+    def replaced():
+        raise Hold("writer_changed")
+
+    with pytest.raises(Hold, match="writer_changed"):
+        target.run(replace(target.host, confirm=replaced))
+    assert provider.created == created and target.effects() == []
+
+
 def test_webhook_that_ships_at_the_provider_release_holds_for_the_pm(tmp_path, monkeypatch):
     real, worlds = Provider.create_release, []
 
