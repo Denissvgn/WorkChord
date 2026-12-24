@@ -141,7 +141,9 @@ The coordinator may bring you back:
 - **CI failed.** Read the failing jobs' logs, find which member's area fails,
   make the smallest fix on the batch branch, rerun the focused tests, and push.
   When a member is broken beyond a small fix, name the member to drop instead of
-  rewriting it.
+  rewriting it. When the log shows no fault in the work, such as a failed setup,
+  push nothing: give the coordinator the run link, the failed stage and the
+  first error. It decides on a rerun.
 - **The base moved or conflicts.** Merge the base into the batch branch with
   the same rules, reset any generated directories to the base after the merge,
   verify again with the full tests, and push. Report the base commit you merged,

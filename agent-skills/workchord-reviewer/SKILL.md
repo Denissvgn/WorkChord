@@ -221,7 +221,8 @@ in the receipt before reporting the verdict to the PM.
 ## Check Interfaces, Admin Screens And Usage
 
 - Run the frontend suite with the project's documented test command and rerun
-  a failing file alone before you report a failure.
+  a failing file alone before you report a failure. Report both runs; a pass
+  alone does not clear the first failure.
 - Check an admin-only screen in a disposable seeded workspace when the project
   provides one, or through a read-only agent admin session, as in
   [Check Interface Changes](references/review-packet-and-verdict.md#check-interface-changes).

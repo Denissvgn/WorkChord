@@ -745,6 +745,92 @@ head and starts the gate again.
 - Report a merge that happened before the run existed as a gap, and do not
   describe it as green.
 
+### Classify a failed check before a rerun
+
+Read the log before anyone reruns anything. The class follows from the stage that
+failed, its exit result and what the log says, not from the name of the check: a
+check that is named after tests can fail while it installs packages.
+
+**Record the failure first.** A later green run does not erase it. Before any
+rerun, put this record where others can open it, in a comment on the pull request
+when there is one:
+
+```text
+Failed check: <check>, <URL of this attempt>, for <head>
+Stage and result: <stage>; <exit code, or the result word as the host or runner wrote it>
+First error: <the first error line, without secrets>
+Class: <class>; owner: <who>; next action: <what>
+Rerun: none, or <what was rerun>, <why>, <URL>, <outcome>
+```
+
+**Then classify.**
+
+| Class | It fits when | Rerun | Owner |
+| --- | --- | --- | --- |
+| **Setup or infrastructure** | The failed stage only prepares or hosts the check: fetching, installing, starting a service, a lost machine, a full disk, a refused or rate-limited call | Useful when the cause is outside the change and has passed or was removed. A cause that returns each time, or that the change made, needs a fix first | You, or whoever operates the CI environment; the worker when the change made the cause |
+| **Exhausted time** | A time limit ended the stage, and no error came before it | Useful only when work moved on until the limit and nothing in the change explains the extra time. No progress in one step or test is a possible hang: investigate it as a defect. A higher limit is a change that needs review | You; the worker for a hang or a slower change |
+| **Suspected flaky** | The check ran, and evidence shows that the same head can give both results: both are on record, or the log shows a dependence on time, chance, concurrency or an outside service that the test does not control. That the failure looks unrelated to the change is not evidence | Once, after the record and a Triage item | You |
+| **Defect** | The check ran and found something wrong, such as a failed assertion or a compile, type or lint error. A failed assertion stays here until an investigation shows the evidence of the row above | Not before an investigation. A test that fails only in a certain order is reproducible, so it is a defect of the test or of the code, even when it passes alone | The worker |
+| **Unclassified** | No other row fits, or you cannot tell: the log is missing or cut off, or you do not know the output or the result word | Not as if it were flaky. First get the missing evidence, such as the full log, or what the word means from whoever operates the runner. When only a new run can give it, rerun once and record that purpose | You, with the next action named |
+
+A canceled or superseded run is neither a pass nor a failure and gets no class.
+Find out what stopped it. After a newer head, gate that head. A time limit, which
+some hosts report as canceled, is exhausted time. Otherwise start the run again
+and record why.
+
+**Rerun selectively.** Rerun only the failed jobs, for the same head; when the
+host cannot do that, rerun the whole run and say so. Add the outcome to the
+record. When the same failure returns, stop: do not rerun it again before you have
+classified it anew. A rerun never replaces a [base refresh](#check-the-base-before-you-merge).
+
+**Track and escalate.** For a suspected flaky or unclassified failure, file a
+[Triage item](#triage-discoveries) with the check or test, the URL of the failed
+run, the head, the first error and the reproduction: what was tried and what
+happened, or who tries next. Keep it when the rerun is green. A second occurrence
+is the same test or step failing with the same first error again: on the rerun, on
+a later head, on the base or on another pull request, however long after. An
+earlier failure that a rerun turned green is the first occurrence, even when
+nobody filed it, so search Triage and the earlier attempts of the runs. At the
+second occurrence, stop rerunning, add both run URLs to the item, tell the project
+owner and plan the investigation or the fix as work. A worker or reviewer who
+meets the failure reports it to you.
+
+**The gate stays.** A green rerun shows that this head can pass, not that the
+first failure was harmless. Merge only when every check that the code host or the
+project requires has succeeded for the exact head in a completed run; the [base
+check](#check-the-base-before-you-merge) says what never counts. Only a reviewed
+change may skip, quarantine or remove a check, and only the owner stops requiring
+one.
+
+**WorkChord does not classify.** The `checks` of the [reconciliation
+view](#read-the-github-reconciliation) hold one state for the observed head:
+`failure` also covers a canceled or timed-out check, `success` also covers a
+skipped one, and no check name, log, run link or earlier attempt is kept. For an
+open pull request with a `failure`, its `next_action` can send the worker to fix
+the checks, whatever happened. Read the run on the code host and classify it
+yourself.
+
+#### Worked example: one head, two log forms
+
+The checks of head `h1` run on two runners. One writes lines of text, the other
+writes records. The PM records each failure before the next action.
+
+| What the log shows | Class | Next action and owner |
+| --- | --- | --- |
+| `could not resolve host` while packages install, exit code 1, no test ran. The other form: `{"stage":"prepare","result":"error","detail":"connection reset"}` | Setup or infrastructure | PM: rerun that job when the service answers |
+| `export-total: expected 3, got 2`, exit code 1. The other form: `{"stage":"test","result":"failed","case":"export-total","expected":3,"actual":2}` | Defect | Worker: investigate; no rerun |
+| `report-list: expected 0 rows, got 1`. It passes alone and fails each time it runs after `report-create` | Defect that the order reproduces | Worker: fix the test or the code that leaves the row |
+| Tests still finish one by one when `time limit exceeded` ends the job | Exhausted time | PM: compare with the usual duration and the change, then rerun if the change does not explain it |
+| `{"stage":"test","result":"timeout"}`, with no output since `sync-retry` started, far beyond its usual duration | Defect: a possible hang | Worker: investigate |
+| `{"result":"E7"}` and no log | Unclassified | PM: ask the operator of the runner what `E7` means and for the log |
+| `upload-retry: connection closed`, and the test does not wait until its server listens | Suspected flaky | PM: record, file Triage, rerun once |
+
+`upload-retry` passes on the rerun, and every required check is green for `h1`, so
+this failure no longer holds the merge. Its record and Triage item stay. Nine days
+later it fails the same way on another pull request. That is the second
+occurrence: the PM does not rerun it, tells the owner with both run URLs and plans
+the fix.
+
 ### Check the base before you merge
 
 A green run covers only the code it tested. The base can move after it, and two
@@ -817,6 +903,8 @@ Base checked: <base head>; the head contains <merge base>
 Reviewed: <base>..<head> for each task, by <reviewer>
 Combined head: <head>, confirmed by <reviewer>
 CI: <run URL>, completed, success, for <head>
+Required checks: <each name>, success, for <head>
+Failed attempts: none, or <links to their records>
 Overlap: none, or <what overlapped>, refreshed in <merge commit>
 After the merge: <base commit>, <run URL>, <result>
 ```

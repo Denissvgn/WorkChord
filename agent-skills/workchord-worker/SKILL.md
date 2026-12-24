@@ -255,7 +255,8 @@ Follow
 ## Check Interface Changes And Admin Screens
 
 Run the frontend suite with the project's documented test command and rerun a
-failing file alone before you report a failure. Check an admin-only screen in a
+failing file alone before you report a failure. Report both runs; a pass alone
+does not clear the first failure. Check an admin-only screen in a
 disposable seeded workspace when the project provides one, or through a
 read-only agent admin session, never with a real server's admin key. Never request, receive, or send the admin key;
 read admin facts only with your own key and the `admin:read` scope, through the

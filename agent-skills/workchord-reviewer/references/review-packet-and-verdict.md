@@ -296,7 +296,10 @@ commit you reviewed. A pull request that shows no failing checks is not green,
 because the run can start minutes after the push: report a pending or missing
 run as pending and hold the verdict until it has completed, and never describe
 it as passing. A canceled or superseded run, a run that skipped a required
-check, and a success for an earlier head are not a pass. Every review thread
+check, and a success for an earlier head are not a pass. Name in your verdict
+each required check that succeeded for that head, with its run link. Report a
+failed one to the PM with the run link, the failed stage and the first error,
+also when a later run is green: the PM decides on a rerun. Every review thread
 needs a fix or a reasoned reply and must be resolved; a thread that is still
 open is a Request changes finding that names the thread. When the pull request
 is stacked on another, check that its description says what it is stacked on, and
@@ -574,13 +577,14 @@ When a criterion stays unproven, decide by who has to act:
 
 - **Hold the verdict** when the result can arrive without a new submission: an
   awaited CI run for this head that is missing, pending or has to run again
-  because it was canceled or skipped a required check, a commit or a result that
-  someone still has to share, or the PM's decision on a refresh of the branch or on
-  a [disputed assumption](#classify-each-finding).
+  because it was canceled or skipped a required check, a failed run that the PM
+  has not classified yet or that failed for a reason outside the work, a commit
+  or a result that someone still has to share, or the PM's decision on a refresh
+  of the branch or on a [disputed assumption](#classify-each-finding).
   Tell the PM what you wait for and from whom.
 - **Request changes** when the worker has to run a missing check, correct the
-  evidence or change the work, when the awaited run failed, when a result cannot
-  be shared, or when the PM decided that the task has to be submitted again, as in
+  evidence or change the work, when the awaited run failed because of the work,
+  when a result cannot be shared, or when the PM decided that the task has to be submitted again, as in
   [Recheck after your verdict](#recheck-after-your-verdict). Name that as the
   minimum change.
 
@@ -627,8 +631,8 @@ not apply, with its reason, under `not_applicable`.
 ## Check Interface Changes
 
 - Run the frontend suite with the project's documented test command. Rerun a
-  failing file alone before you treat it as a failure, and name both runs in
-  your evidence.
+  failing file alone before you decide what failed, and name both runs in your
+  evidence. A pass alone does not clear the first failure.
 - To check an admin-only screen, use a disposable seeded workspace when the
   project provides one (for the WorkChord repository see `AGENTS.md`) and open
   its admin screens there. In the WorkChord demo workspace the browser turns
