@@ -16,6 +16,7 @@ Drive committed repository hooks through the installed CLI and local Git provide
 | `os` | `os` |
 | `pathlib` | `Path` |
 | `pytest` | `pytest` |
+| `shlex` | `shlex` |
 | `signal` | `signal` |
 | `subprocess` | `subprocess` |
 | `sys` | `sys` |
@@ -36,7 +37,7 @@ Drive committed repository hooks through the installed CLI and local Git provide
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [Fixture](../entities/Fixture.md) | 78 | — | — |
+| [Fixture](../entities/Fixture.md) | 79 | — | — |
 
 ## Functions
 

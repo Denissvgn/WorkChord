@@ -11,9 +11,12 @@ Isolation cannot adopt operator paths, names, architectures or unrelated resourc
 | Source | Symbols |
 |--------|---------|
 | `json` | `json` |
+| `pathlib` | `Path` |
 | `pytest` | `pytest` |
+| `re` | `re` |
 | `scripts.server` | `isolated_rehearsal` |
 | `subprocess` | `subprocess` |
+| `tempfile` | `tempfile` |
 
 ## Local dependency map
 
@@ -30,6 +33,9 @@ Isolation cannot adopt operator paths, names, architectures or unrelated resourc
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `test_prepare_refuses_existing_and_operator_paths` | `(tmp_path, monkeypatch)` | — | — |
-| `test_platform_and_fixed_external_names_fail_before_launch` | `(tmp_path, monkeypatch)` | — | — |
+| `owned_root` | `()` | `@pytest.fixture` | — |
+| `refusal` | `(message)` | — | — |
+| `test_prepare_refuses_existing_and_operator_paths` | `(owned_root, monkeypatch)` | — | — |
+| `test_a_path_with_a_space_is_refused_before_anything_is_created_or_started` | `(owned_root, monkeypatch)` | — | — |
+| `test_platform_and_fixed_external_names_fail_before_launch` | `(owned_root, monkeypatch)` | — | — |
 | `test_cleanup_removes_only_matching_identities_and_keeps_failure_evidence` | `(tmp_path, monkeypatch)` | — | — |
