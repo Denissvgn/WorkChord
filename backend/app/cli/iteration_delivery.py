@@ -1,0 +1,485 @@
+"""Resume deliveries from publication to a verified deployment, on whichever host is configured.
+
+One pass finds every delivery and release journal of the project under the
+host's state root, takes the coordinator steps that recorded decisions already
+authorize, and names who owns each remaining step. It adds no authority and no
+second deployment path: the supervisor and the release runner do the work.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from contextlib import ExitStack
+from dataclasses import replace
+from importlib.metadata import PackageNotFoundError, version as package_version
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+
+import httpx
+
+from app.cli import iteration_publish as publication
+from app.cli import iteration_release as releases
+from app.cli.iteration_ci import Hold, load_json
+from app.cli.iteration_coordinator import (
+    Connection, Pause, Scope, _read_pm_capabilities, _validate_pm_capabilities, activate, utcnow,
+)
+from app.cli.iteration_profiles import ProfileError, _check, _path, _service_origin, load_profiles
+from app.cli.iteration_supervisor import READBACK_ERRORS, coordinate_delivery
+
+
+OPERATOR, HOST_OWNER, PROFILE_OWNER = "operator", "host owner", "instance profile owner"
+RESUME_MODES = {"session", "queue"}
+
+
+class Blocked(Hold):
+    """A prerequisite is missing; the checks name each one and who can supply it."""
+
+    def __init__(self, checks):
+        super().__init__("Delivery prerequisites are missing")
+        self.checks = checks
+
+
+def runner_version() -> str | None:
+    try:
+        return package_version("workchord-backend")
+    except PackageNotFoundError:
+        return None
+
+
+# -- configuration ---------------------------------------------------------------------------
+
+
+class Setup:
+    """One host's view of the delivery, read from operator-owned profiles and the environment."""
+
+    def __init__(self, args):
+        self.args, self.checks = args, []
+        self.root = args.repository_root.resolve()
+        self.environment: dict[str, str] = {}
+        self.journals: list[Path] = []
+        self.release_journals: dict[Path, dict] = {}
+        self.hooks: dict[str, Path] = {}
+        self.scope = self.repository = self.directory = self.remote = None
+
+    def check(self, name, owner, ok, missing, ready="ready"):
+        _check(name, owner, bool(ok), ready if ok else missing, self.checks)
+        return bool(ok)
+
+    def secret(self, name):
+        return os.environ.get(self.environment.get(name, ""), "")
+
+    def secrets(self):
+        return tuple(value for value in (os.environ.get(name, "") for name in self.environment.values()) if value)
+
+    def read(self):
+        """Check everything this host can know without the network, and report all of it at once."""
+        paths = (self.args.instance_profile.resolve(), self.args.host_profile.resolve())
+        self.check("profile location", HOST_OWNER, not any(path.is_relative_to(self.root) for path in paths),
+                   "keep the instance and host profiles outside the checkout")
+        try:
+            profiles = load_profiles(self.root, *paths)
+        except ProfileError:
+            self.check("profiles", HOST_OWNER, False, "supply a readable instance profile and host profile")
+            return
+        self.instance, self.host = profiles["instance"], profiles["host"]
+        text = b"".join(path.read_bytes() for path in paths)
+        self.check("profile secrets", PROFILE_OWNER, not releases.PROTECTED_TEXT.search(text),
+                   "remove the credential from the profile and name its environment variable in secret_refs")
+        self._read_instance()
+        self._read_host(paths[1].parent)
+        self._read_checkout()
+        if self.directory is not None and self.scope is not None:
+            self._read_journals()
+
+    def _read_instance(self):
+        dispatch, coordinator, delivery = (self._table(self.instance, name) for name in ("dispatch", "coordinator", "delivery"))
+        self.origin = self.instance.get("base_url")
+        self.check("instance", PROFILE_OWNER, _service_origin(self.origin), "set base_url to the HTTPS or loopback origin")
+        try:
+            self.scope = Scope(dispatch["project_id"], dispatch["iteration_id"], coordinator["actor_id"],
+                               coordinator["installation_id"])
+        except (KeyError, TypeError, Pause):
+            pass
+        self.check("delivery scope", PROFILE_OWNER, self.scope,
+                   "set dispatch.project_id, dispatch.iteration_id, coordinator.actor_id and coordinator.installation_id")
+        repository = dispatch.get("repository")
+        if isinstance(repository, str) and re.fullmatch(r"[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+", repository):
+            self.repository = repository
+        self.check("repository", PROFILE_OWNER, self.repository, "set dispatch.repository to the authorized owner/name")
+        references = self._table(self.instance, "secret_refs")
+        for purpose, name in (("PM installation", coordinator.get("secret_ref")),
+                              ("operator reader", delivery.get("operator_secret_ref"))):
+            variable = references.get(name) if isinstance(name, str) else None
+            known = isinstance(variable, str) and releases.ENVIRONMENT_NAME.fullmatch(variable) is not None
+            if known:
+                self.environment[purpose] = variable
+            self.check(f"credential: {purpose}", OPERATOR, known and os.environ.get(variable),
+                       f"name the {purpose} secret_ref and set {variable if known else 'its environment variable'}")
+        wanted, installed = delivery.get("runner_version"), runner_version()
+        self.check("runner", HOST_OWNER, wanted and wanted == installed,
+                   f"delivery.runner_version is {wanted or 'missing'} but this host runs {installed or 'an unknown version'}",
+                   f"version {installed}")
+
+    def _read_host(self, base):
+        root = _path(self.host.get("state_root"), self.root)
+        outside = root is not None and not (root.is_relative_to(self.root) or self.root.is_relative_to(root))
+        existing = root
+        while existing is not None and not existing.exists():
+            existing = existing.parent
+        if self.check("state root", HOST_OWNER, outside and os.access(existing, os.W_OK | os.X_OK),
+                      "set state_root to a writable directory outside the checkout"):
+            self.directory = root / "deliveries"
+        stages = [profile.get(key) for profile, key in ((self.instance, "authorized_stages"), (self.instance, "requested_stages"),
+                                                        (self.host, "authorized_stages"))]
+        self.stages = set.intersection(*(set(value) if isinstance(value, list) and all(isinstance(item, str) for item in value)
+                                         else set() for value in stages))
+        self.check("stage: deploy", PROFILE_OWNER, "deploy" in self.stages,
+                   "authorize and request the deploy stage in the instance profile and authorize it in the host profile")
+        delivery = self._table(self.host, "delivery")
+        self.remote = delivery.get("remote", "origin")
+        self.hooks = {name: _path(value, base) for name, value in self._table(delivery, "hooks").items()
+                      if isinstance(value, str)}
+        self.runtimes = self._table(self.host, "runtime")
+        for name, runtime in self.runtimes.items():
+            argv = runtime.get("argv") if isinstance(runtime, dict) else None
+            ok = (isinstance(runtime, dict) and runtime.get("resume", "queue") in RESUME_MODES
+                  and (runtime.get("resume", "queue") == "queue" or releases._strings(argv) and shutil.which(argv[0])))
+            self.check(f"runtime: {name}", HOST_OWNER, ok,
+                       'set resume to "queue", or to "session" with the argv of an installed adapter')
+
+    def _read_checkout(self):
+        for tool in ("git", "gh"):
+            self.check(f"tool: {tool}", HOST_OWNER, shutil.which(tool), f"install {tool} on the runner's PATH")
+        if shutil.which("gh"):
+            try:
+                signed_in = subprocess.run(["gh", "auth", "status", "--hostname", "github.com"], capture_output=True,
+                                           stdin=subprocess.DEVNULL, timeout=30).returncode == 0
+            except (OSError, subprocess.SubprocessError):
+                signed_in = False
+            self.check("GitHub access", HOST_OWNER, signed_in, "sign gh in to github.com for this host")
+        if self.repository and shutil.which("git"):
+            try:
+                publication._check_remote(self.root, self.remote, self.repository)
+                ok = True
+            except (Hold, OSError, TypeError, subprocess.SubprocessError):
+                ok = False
+            self.check("checkout", HOST_OWNER, ok,
+                       f"run from a checkout whose {self.remote} remote is https://github.com/{self.repository}")
+
+    def _read_journals(self):
+        plans = []
+        for path in sorted(self.directory.glob("*.json")) if self.directory.is_dir() else []:
+            try:
+                record = load_json(path)
+                if record.get("kind") == "release-closeout":
+                    self.release_journals[path] = record
+                    # A finished deployment no longer needs its hooks on this host.
+                    if record["stages"].get("deployment", {}).get("state") != "complete":
+                        plans.append((path.name, record["plan"]))
+                elif record.get("schema_version") == 2 and "supervisor" in record:
+                    self.journals.append(path)
+            except (Hold, OSError, ValueError, KeyError, AttributeError):
+                self.check(f"journal: {path.name}", OPERATOR, False,
+                           "restore this unreadable journal; nothing is inferred from it")
+        self.plan = None
+        if self.args.plan is not None:
+            try:
+                self.plan = releases.validate_plan(load_json(self.args.plan))
+                plans.append(("release plan", self.plan))
+            except (Hold, OSError, ValueError) as exc:
+                self.check("release plan", "release approver", False,
+                           str(exc) if isinstance(exc, Hold) else "supply a readable release plan")
+        for name, plan in plans:
+            self._read_plan(name, plan)
+        known = {record["plan"]["release_id"] for record in self.release_journals.values()} | (
+            {self.plan["release_id"]} if self.plan else set())
+        self.decisions: dict[int, list[Path]] = {}
+        for path in self.args.decision or []:
+            try:
+                release_id = load_json(path)["release_id"]
+            except (OSError, ValueError, KeyError, TypeError):
+                release_id = None
+            if self.check(f"decision: {path.name}", "release approver", release_id in known,
+                          "supply a readable decision for a release this host has a plan or journal for"):
+                self.decisions.setdefault(release_id, []).append(path)
+
+    def _read_plan(self, name, plan):
+        if not self.check(f"{name}: portable", "release approver", releases.portable(plan),
+                          "deliver needs a plan whose deployment names its target, maintenance, deploy and acceptance "
+                          "hooks by reference"):
+            return
+        self.check(f"{name}: scope", "release approver", plan["project_id"] == self.scope.project
+                   and plan["repository"] == self.repository and _service_origin(self.origin)
+                   and plan["instance"] == publication._endpoint(self.origin),
+                   "the plan names another project, repository or WorkChord instance than the profile")
+        deployment = plan["deployment"]
+        host = self.release_host(0, lambda: None)
+        for hook, spec in deployment["hooks"].items():
+            try:
+                host.command(hook, spec)
+                reason = None
+            except Hold as exc:
+                reason = str(exc)
+            self.check(f"{name}: {hook} hook", HOST_OWNER, reason is None, reason)
+        names = deployment.get("pass_environment", [])
+        private = sorted(set(names) & set(self.environment.values()))
+        self.check(f"{name}: hook environment", HOST_OWNER, not private and all(os.environ.get(key) for key in names),
+                   "WorkChord credentials cannot be passed to a hook" if private else
+                   f"set {', '.join(key for key in names if not os.environ.get(key))}")
+
+    @staticmethod
+    def _table(value, key):
+        table = value.get(key)
+        return table if isinstance(table, dict) else {}
+
+    def release_host(self, generation, confirm):
+        return releases.Host(actor_id=self.scope.pm, installation_id=self.scope.installation, generation=generation,
+                             confirm=confirm, hooks=self.hooks, secrets=self.secrets(), repository_root=self.root)
+
+
+# -- WorkChord session --------------------------------------------------------------------------
+
+
+async def _check_server(setup):
+    """Read the live contract, both identities and the current writer without changing anything."""
+    args, scope = setup.args, setup.scope
+    async with httpx.AsyncClient(base_url=setup.origin, trust_env=False, timeout=20) as client:
+        installation = Connection(client, setup.secret("PM installation"))
+        try:
+            capabilities = await _read_pm_capabilities(installation)
+            _validate_pm_capabilities(capabilities, scope.pm)
+            iteration = await installation.call(f"/iterations/{scope.iteration}")
+            status = await installation.call("/agent/me/pm-harnesses")
+            enrolled = any(row["id"] == scope.installation and row["current"] for row in status["installations"])
+            free = args.handover or not status["active_installation_id"]
+            project, generation = iteration["project_id"], status["generation"]
+        except (Pause, KeyError, TypeError) as exc:
+            known = isinstance(exc, Pause)
+            setup.check("WorkChord contract", exc.owner if known else OPERATOR, False,
+                        known and exc.corrective_action or
+                        f"the live contract cannot be confirmed ({exc if known else 'unknown shape'})")
+            return
+        setup.check("WorkChord contract", OPERATOR, True, "", f"server {capabilities.get('server_version')}")
+        setup.check("iteration", "pm", project == scope.project, "the iteration belongs to another project")
+        setup.check("PM installation", OPERATOR, enrolled, "enroll this PM installation")
+        setup.check("writer", OPERATOR, generation == args.expected_generation and free,
+                    f"check_existing_writer: the current generation is {generation}; confirm that no other "
+                    "coordinator is working, then pass that generation with --handover")
+
+
+async def _activate(setup):
+    async with httpx.AsyncClient(base_url=setup.origin, trust_env=False, timeout=20) as client:
+        return await activate(setup.scope, Connection(client, setup.secret("PM installation")),
+                              setup.args.expected_generation, handover=setup.args.handover, require_open=False)
+
+
+def _confirmation(setup, writer):
+    """Read from WorkChord that this process is still the PM's only writer."""
+    async def check():
+        async with httpx.AsyncClient(base_url=setup.origin, trust_env=False, timeout=20) as client:
+            await replace(writer, session=Connection(client, writer.session.credential)).check(utcnow)
+
+    def confirm():
+        try:
+            asyncio.run(check())
+        except Pause as exc:
+            message = ("Another coordinator replaced this one" if str(exc) == "writer_changed" else
+                       "The writer session is unconfirmed")
+            raise releases.StaleOwner(f"{message} ({exc}); nothing more is written") from None
+    return confirm
+
+
+# -- one pass -------------------------------------------------------------------------------------
+
+
+def _worker_route(setup, record, workchord):
+    """Say how the worker's unfinished step can continue without the session that started it.
+
+    The runtime's own adapter decides whether its session can continue. The
+    original claim stays with its actor: nothing here can hand it to another.
+    """
+    run = workchord.get(f"agent/runs/{record['run_id']}")
+    if any(run.get(key) != record[key] for key in ("task_id", "actor_id", "assignment_id")):
+        raise Hold("WorkChord's run belongs to another actor or assignment; the claim cannot be adopted")
+    sessions = run.get("harness_sessions") or []
+    kind = sessions[-1]["kind"] if sessions else run.get("tool_name")
+    route = {"runtime": {"kind": kind, "model": run.get("model")}}
+    requeue = {"next_owner": {"role": "pm", "actor_id": setup.scope.pm}, "next_action": "requeue_for_new_attempt"}
+    if run["status"] in {"succeeded", "completed"}:
+        # Its reply was lost, not its work: a new attempt here would implement the task twice.
+        return {**route, "next_owner": {"role": "worker", "actor_id": record["actor_id"]}, "next_action": "confirm_submit",
+                "blocker": "WorkChord already holds this run's submission; the same worker resumes the journal to confirm it"}
+    if run["status"] != "running":
+        return {**route, **requeue, "blocker": f"The original run is {run['status']}; the PM must authorize a new attempt"}
+    adapter = setup.runtimes.get(kind)
+    if adapter is None:
+        return {**route, "next_owner": {"role": "operator", "actor_id": None}, "next_action": "hold",
+                "blocker": f"This host has no adapter for the {kind or 'undeclared'} runtime; configure one, or have the PM "
+                           "requeue the task for a new attempt"}
+    if adapter.get("resume", "queue") == "session" and sessions:
+        query = json.dumps({"kind": kind, "session_id": sessions[-1]["session_id"], "model": run.get("model")})
+        private = releases.PRIVATE_ENVIRONMENT | set(setup.environment.values())
+        try:
+            result = subprocess.run(adapter["argv"], input=query, capture_output=True, text=True, timeout=60,
+                                    env={key: value for key, value in os.environ.items() if key not in private})
+            resumable = result.returncode == 0 and json.loads(result.stdout).get("resumable") is True
+        except (OSError, subprocess.SubprocessError, ValueError, AttributeError):
+            resumable = False
+        if resumable:
+            return {**route, "next_owner": {"role": "worker", "actor_id": record["actor_id"]}, "next_action": "resume_session",
+                    "blocker": None}
+    return {**route, **requeue, "blocker": f"The {kind} runtime cannot continue the original session; the PM must authorize a "
+                                          "new attempt. While the claim is live, the same worker can still resume the journal"}
+
+
+def _delivery(setup, path, host, clients):
+    provider, coordinator, workchord = clients
+    entry = {"journal": path.name}
+
+    def claim(record):
+        if (record["project_id"] != setup.scope.project or record["repository"] != setup.repository
+                or record["instance"] != publication._endpoint(setup.origin)):
+            raise Hold("This journal belongs to another project, repository or WorkChord instance")
+        releases.check_owner(record, host)
+        record["owner"] = host.identity
+
+    def confirm_merge():
+        if "merge" not in setup.stages:
+            raise Hold("The merge stage is not authorized in the instance and host profiles")
+        host.confirm()
+
+    try:
+        record = load_json(path)
+        claim(dict(record))
+        view = coordinate_delivery(path, setup.root, provider=provider, coordinator=coordinator, claim=claim,
+                                   confirm_merge=confirm_merge)
+        entry.update({key: view[key] for key in (
+            "task_id", "revision", "base_revision", "stage", "next_owner", "next_action", "blocker")})
+        if view["stage"] == "accepted":
+            entry["acceptance"] = view["operations"]["acceptance"]["verified"]
+        if view["next_owner"]["role"] in {"worker", "pm"} and record["stage"] not in publication.SUBMITTED:
+            entry.update(journal_action=view["next_action"])
+            entry.update(_worker_route(setup, record, workchord))
+    except (Hold, *READBACK_ERRORS) as exc:
+        entry.update(next_owner={"role": "coordinator", "actor_id": None}, next_action="reconcile",
+                     blocker=str(exc) if isinstance(exc, Hold) else "Read unavailable; retry the pass")
+    return entry
+
+
+def _release(setup, path, plan, decisions, host, clients):
+    provider, _, workchord = clients
+    with publication._journal_lock(path):
+        journal = load_json(path) if path.exists() else None
+        if journal is None:
+            journal = releases.new_journal(plan)
+        elif plan is not None and releases.digest(plan) != journal["plan_sha256"]:
+            raise Hold("This release already has a journal for a different plan")
+        releases.interrupted(journal)
+        entry = {"journal": path.name, "release_id": journal["plan"]["release_id"]}
+        try:
+            releases.continue_release(releases.Context(
+                path, journal, workchord, provider, releases.LocalGit(setup.root), host), decisions)
+        except (Hold, *READBACK_ERRORS) as exc:
+            blocker = str(exc) if isinstance(exc, Hold) else "Read unavailable; retry the pass"
+            following = journal.get("next") or {}
+            entry.update(next_owner={"role": following.get("owner", "coordinator"), "actor_id": None},
+                         next_action=following.get("action", "reconcile"), blocker=blocker)
+        view = releases.status_view(journal)
+        return {**entry, **{key: view[key] for key in ("version", "release_commit", "stages", "shipped", "deployment")}}
+
+
+def _pass(setup, host, clients):
+    deliveries = [_delivery(setup, path, host, clients) for path in setup.journals]
+    results = []
+    known = {journal["plan"]["release_id"]: path for path, journal in setup.release_journals.items()}
+    if setup.plan is not None:
+        known.setdefault(setup.plan["release_id"], setup.directory / f"release-{setup.plan['release_id']}.json")
+    for release_id, path in sorted(known.items()):
+        plan = setup.plan if setup.plan is not None and setup.plan["release_id"] == release_id else None
+        try:
+            results.append(_release(setup, path, plan, setup.decisions.get(release_id), host, clients))
+        except Hold as exc:
+            results.append({"journal": path.name, "release_id": release_id, "blocker": str(exc), "next_action": "reconcile",
+                            "next_owner": {"role": "coordinator", "actor_id": None}})
+    done = {entry["task_id"] for result in results if "next_action" not in result
+            for entry in load_json(setup.directory / result["journal"])["plan"]["tasks"]}
+    for entry in deliveries:
+        if entry.get("stage") == "accepted" and entry["task_id"] in done and entry["next_action"] == "deliver_release":
+            entry.update(stage="deployed", next_owner=None, next_action=None, blocker=None)
+    return deliveries, results
+
+
+def _emit(setup, result):
+    text = json.dumps(result, sort_keys=True)
+    for secret in setup.secrets():
+        text = text.replace(secret, releases.REDACTED.decode())
+    print(text, flush=True)
+
+
+def deliver(args, *, provider=None):
+    setup = Setup(args)
+    setup.read()
+    try:
+        if all(row["status"] == "ready" for row in setup.checks):
+            asyncio.run(_check_server(setup))
+            _check_operator(setup)
+        if any(row["status"] != "ready" for row in setup.checks):
+            raise Blocked(setup.checks)
+        if args.check:
+            _emit(setup, {"action": "ready", "checks": setup.checks})
+            return 0
+        # Everything above only read. Taking the writer session is the first write.
+        writer = asyncio.run(_activate(setup))
+    except Blocked as exc:
+        _emit(setup, {"action": "hold", "reason": "missing_prerequisites", "checks": exc.checks})
+        return 2
+    except Pause as exc:
+        _emit(setup, {"action": "hold", "reason": str(exc), "owner": exc.owner, "corrective_action": exc.corrective_action})
+        return 2
+    host = setup.release_host(writer.generation, _confirmation(setup, writer))
+    setup.directory.mkdir(parents=True, exist_ok=True)
+    with ExitStack() as resources:
+        workchord = releases.ReleaseWorkChord(setup.origin, setup.secret("operator reader"))
+        resources.callback(workchord.close)
+        coordinator = publication.CoordinatorReadbackClient(setup.origin, setup.secret("operator reader"))
+        resources.callback(coordinator.client.close)
+        clients = (provider or releases.ReleaseGitHub(), coordinator, workchord)
+        deliveries, results = _pass(setup, host, clients)
+    waiting = any(entry.get("next_action") for entry in (*deliveries, *results))
+    _emit(setup, {"action": "waiting" if waiting else "complete", "deliveries": deliveries, "releases": results,
+                  "project": setup.scope.project, "iteration": setup.scope.iteration, "pm": setup.scope.pm,
+                  "host": setup.scope.installation, "generation": writer.generation, "at": utcnow().isoformat()})
+    return 2 if waiting else 0
+
+
+def _check_operator(setup):
+    client = releases.ReleaseWorkChord(setup.origin, setup.secret("operator reader"))
+    try:
+        me = client.get("auth/me")
+        ok = bool(me.get("principal")) and me.get("workspace_role") == "operator"
+    except Hold:
+        ok = False
+    finally:
+        client.close()
+    setup.check("operator reader", OPERATOR, ok, "supply a WorkChord operator credential for the reads and the release record")
+
+
+def add_arguments(commands):
+    parser = commands.add_parser(
+        "deliver", help="Resume every recorded delivery through its verified deployment",
+        description="Run on a supervised host with profiles outside the checkout. One pass reconciles WorkChord, Git and "
+                    "the deployment target, then takes only the steps that recorded decisions already authorize.",
+        epilog="Exit 2 means a prerequisite is missing or someone else owns the next step; the JSON output names both. "
+               "Use --check to test the prerequisites without any write.")
+    parser.add_argument("--instance-profile", type=Path, required=True)
+    parser.add_argument("--host-profile", type=Path, required=True)
+    parser.add_argument("--repository-root", type=Path, default=Path.cwd())
+    parser.add_argument("--expected-generation", type=int, required=True, help="PM writer generation observed before this pass")
+    parser.add_argument("--handover", action="store_true", help="Explicitly replace the current writer")
+    parser.add_argument("--plan", type=Path, help="Portable release plan that starts a release journal")
+    parser.add_argument("--decision", type=Path, action="append", help="Recorded stage decision (repeatable)")
+    parser.add_argument("--check", action="store_true", help="Report the prerequisites and stop before any write")

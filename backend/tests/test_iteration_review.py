@@ -1192,6 +1192,46 @@ async def test_lost_merge_and_acceptance_are_both_recovered_after_the_task_close
     assert json.loads(capsys.readouterr().out)["next_action"] == "confirm_merge"
 
 
+async def test_coordinator_pass_recovers_a_lost_merge_and_then_the_acceptance(delivery, monkeypatch):
+    from app.cli import iteration_supervisor
+
+    f = delivery
+    supervised(f, merge_head=None)
+    record = json.loads(f.journal.read_text())
+    # The authorized merge was issued and its reply lost with the process.
+    record["supervisor"]["operations"]["merge"] = {
+        "intent": {"pr_number": 7, "head": HEAD, "base_head": record["base_head"]}, "key": "merge", "receipt": None,
+        "attempts": [{"number": 1, "outcome": "in_flight", "started_at": "2026-01-20T10:09:00+00:00"}]}
+    f.journal.write_text(json.dumps(record))
+    provider = SimpleNamespace(
+        pull_request_for_merge=lambda repository, number: {**record["pr"], "state": "MERGED", "isDraft": False,
+                                                           "mergeCommit": {"oid": MERGE}, "mergedAt": "2026-01-20T10:10:00Z"},
+        merge_parents=lambda repository, commit: [record["base_head"], HEAD],
+        current_base=lambda repository, base: MERGE, target_contains=lambda repository, commit, target: True)
+
+    async def coordinate():
+        def advance():
+            return iteration_supervisor.coordinate_delivery(
+                f.journal, f.journal.parent, provider=provider, claim=lambda record: None, confirm_merge=pytest.fail,
+                coordinator=iteration_publish.CoordinatorReadbackClient("http://test/api", f.coordinator_key))
+        with monkeypatch.context() as patch:
+            patch.setenv("WORKCHORD_ADMIN_API_KEY", f.coordinator_key)
+            get_settings.cache_clear()
+            try:
+                return await asyncio.to_thread(advance)
+            finally:
+                get_settings.cache_clear()
+
+    assert await f.run(assess=True) == 2
+    await f.merge()
+    waiting = await coordinate()
+    assert (waiting["stage"], waiting["next_action"], waiting["next_owner"]["role"]) == ("merged", "review", "reviewer")
+    assert await f.run() == 2 and await f.renew() == 0 and await f.run() == 2 and await f.status() == 0
+    accepted = await coordinate()
+    assert (accepted["stage"], accepted["next_action"]) == ("accepted", "deliver_release")
+    assert await coordinate() == accepted
+
+
 async def test_acceptance_of_another_merge_is_refused(delivery, capsys):
     f = delivery
     supervised(f, merge_head="e" * 40)

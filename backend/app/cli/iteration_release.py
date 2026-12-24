@@ -1305,9 +1305,15 @@ def status_view(journal: dict) -> dict:
     commit = (done["docs"]["receipt"]["commit"] if "docs" in done else
               None if "docs" in _stages(plan) or "cut" not in done else done["cut"]["receipt"]["target_head"])
     deployment = (done.get("deployment") or {}).get("receipt") or {}
+    attempts = [row for name, row in journal["operations"].items() if name.startswith("deployment-")]
+    attempt = max(attempts, key=lambda row: row["intent"]["attempt"], default=None)
     return {"release_id": plan["release_id"], "version": plan["version"], "ship_at": plan["ship_at"],
             "release_commit": commit, "shipped": shipped, "stages": stages, "next": journal.get("next"),
-            "deployment_record": deployment.get("workchord_record")}
+            "deployment_record": deployment.get("workchord_record"),
+            "deployment": attempt and {
+                "attempt": attempt["intent"]["attempt"],
+                "hooks": {name: row["outcome"] for name, row in attempt.get("hooks", {}).items()},
+                "rollback": attempt.get("rollback"), "target": (attempt.get("target_reads") or [None])[-1]}}
 
 
 def _open(args) -> dict:
@@ -1317,14 +1323,21 @@ def _open(args) -> dict:
             raise Hold("Unsupported release journal")
         if args.plan is not None and digest(validate_plan(load_json(args.plan))) != journal["plan_sha256"]:
             raise Hold("This journal belongs to a different release plan")
-        for operation in journal["operations"].values():
-            for attempt in operation["attempts"]:
-                if attempt["outcome"] == "in_flight":
-                    attempt.update(outcome="interrupted", finished_at=_now())
+        interrupted(journal)
         return journal
     if args.plan is None:
         raise Hold("Supply --plan to start a release journal")
-    plan = validate_plan(load_json(args.plan))
+    return new_journal(validate_plan(load_json(args.plan)))
+
+
+def interrupted(journal: dict) -> None:
+    for operation in journal["operations"].values():
+        for attempt in operation["attempts"]:
+            if attempt["outcome"] == "in_flight":
+                attempt.update(outcome="interrupted", finished_at=_now())
+
+
+def new_journal(plan: dict) -> dict:
     return {"schema_version": 1, "kind": "release-closeout", "plan": plan, "plan_sha256": digest(plan),
             "created_at": _now(), "decisions": [], "stages": {}, "operations": {}, "next": None, "server": None}
 
@@ -1343,23 +1356,37 @@ def release(args, *, workchord=None, provider=None, git=None) -> int:
     with _journal_lock(args.journal):
         journal = _open(args)
         plan = journal["plan"]
+        check_owner(journal, None)
+        if portable(plan):
+            raise Hold("This plan names its hooks by reference; run it with deliver on a configured host")
         closers: list = []
         try:
             if workchord is None:
                 workchord, provider, git = _clients(plan, closers)
-            if workchord.origin != plan["instance"]:
-                raise Hold("Configured WorkChord endpoint differs from the release plan instance")
-            ctx = Context(args.journal, journal, workchord, provider, git)
-            for path in args.decision or []:
-                _record_decision(journal, load_json(path))
-            ctx.save()
-            journal["server"] = _capabilities(ctx)
-            _advance(ctx)
+            continue_release(Context(args.journal, journal, workchord, provider, git), args.decision)
+        except AwaitingDecision:
+            print(json.dumps(status_view(journal), indent=2, sort_keys=True))
+            raise
         finally:
             for close in closers:
                 close()
     print(json.dumps(status_view(journal), indent=2, sort_keys=True))
     return 0
+
+
+def continue_release(ctx: Context, decisions: list[Path] | None = None) -> None:
+    """Record new decisions, then run every stage they authorize; the caller holds the journal's lock."""
+    journal = ctx.journal
+    if ctx.workchord.origin != ctx.plan["instance"]:
+        raise Hold("Configured WorkChord endpoint differs from the release plan instance")
+    for path in decisions or []:
+        _record_decision(journal, load_json(path))
+    if ctx.host is not None:
+        check_owner(journal, ctx.host)
+        journal["owner"] = ctx.host.identity
+    ctx.save()
+    journal["server"] = _capabilities(ctx)
+    _advance(ctx)
 
 
 def _advance(ctx: Context) -> None:
@@ -1381,7 +1408,6 @@ def _advance(ctx: Context) -> None:
             journal["next"] = {"owner": "release approver", "action": f"authorize_{stage}", "stage": stage,
                                "blocker": str(exc)}
             ctx.save()
-            print(json.dumps(status_view(journal), indent=2, sort_keys=True))
             raise
         except Hold as exc:
             journal["next"] = {"owner": "coordinator", "action": "reconcile_and_resume", "stage": stage,

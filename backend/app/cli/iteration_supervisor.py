@@ -1074,7 +1074,7 @@ def _remember_hold(journal, exc, root):
     return step
 
 
-def execute(args, *, provider=None, workchord=None, coordinator=None, confirm_owner=None):
+def execute(args, *, provider=None, workchord=None, coordinator=None):
     root = args.repository_root.resolve()
     if args.command == "run" and args.journal.resolve().is_relative_to(root):
         raise Hold("Keep the operation journal outside the candidate checkout")
@@ -1094,7 +1094,7 @@ def execute(args, *, provider=None, workchord=None, coordinator=None, confirm_ow
                 raise Intervention("Coordinator must reconcile rework or changed canonical evidence", "released")
             if record["stage"] == publication.VERIFIED:
                 _merge(provider, journal, coordinator, resources, authorization=args.merge_authorization,
-                       authorize=args.authorize_merge, confirm_owner=confirm_owner)
+                       authorize=args.authorize_merge)
             elif record["stage"] != publication.PENDING:
                 if args.merge_authorization or args.authorize_merge:
                     raise Hold("Merge authorization requires verified canonical submission readback")
@@ -1115,6 +1115,33 @@ def execute(args, *, provider=None, workchord=None, coordinator=None, confirm_ow
             raise Hold(SUBMIT_CONFIRMATION)
         print(json.dumps(_status(journal)))
         return 0
+
+
+def coordinate_delivery(path, root, *, provider, coordinator, claim, confirm_merge):
+    """Take the coordinator's recorded step of one delivery and return its status.
+
+    A worker's step is only reported: the coordinator holds no worker
+    credential and cannot publish, submit or implement in the worker's place.
+    """
+    with publication._journal_lock(path), ExitStack() as resources:
+        journal = Journal(path, load_json(path))
+        record, state = journal.record, journal.state
+        if record["stage"] not in publication.SUBMITTED:
+            return _status(journal)
+        claim(record)
+        journal.interrupted()
+        try:
+            if record["stage"] != publication.VERIFIED:
+                publication._coordinator_readback(path, coordinator, resources, record=record)
+            if not (acceptance_receipt(state) and state["operations"].get("merge", {}).get("receipt")):
+                _merge(provider, journal, coordinator, resources, confirm_owner=confirm_merge)
+            if not acceptance_receipt(state) and state["operations"].get("merge", {}).get("receipt"):
+                publication._coordinator_readback(path, coordinator, resources, record=record)
+        except (Hold, *READBACK_ERRORS) as exc:
+            step = _remember_hold(journal, exc, root)
+            return {**_status(journal), "next_owner": step.owner, "next_action": step.action, "blocker": step.blocker}
+        journal.save()
+        return _status(journal)
 
 
 def _attachment_step(journal, root=None):

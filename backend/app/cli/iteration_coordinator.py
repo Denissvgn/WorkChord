@@ -624,15 +624,18 @@ def _validate_pm_capabilities(caps, pm_id, *, evidence=None):
     return actor
 
 
-async def activate(scope, installation, expected, *, handover=False):
-    """Consume only an explicitly observed generation. Never chase a competing writer."""
+async def activate(scope, installation, expected, *, handover=False, require_open=True):
+    """Consume only an explicitly observed generation. Never chase a competing writer.
+
+    Dispatch needs an open iteration. A deployment can still be due after its iteration closed.
+    """
     require(type(expected) is int and expected >= 0 and installation.credential.startswith(INSTALLATION_PREFIX),
             "check_installation", "operator")
     caps = await _read_pm_capabilities(installation)
     _validate_pm_capabilities(caps, scope.pm)
     iteration = await installation.call(f"/iterations/{scope.iteration}")
     require(iteration["project_id"] == scope.project and iteration["id"] == scope.iteration
-            and not iteration["closed_on"], "check_iteration")
+            and not (require_open and iteration["closed_on"]), "check_iteration")
     status = await installation.call("/agent/me/pm-harnesses")
     require(status["generation"] == expected and (handover or not status["active_installation_id"]),
             "check_existing_writer", "operator")
