@@ -461,6 +461,12 @@ def _coordinator_readback(journal, client, resources, *, record=None, read_only=
         _observe_task_version(record, record["task_id"], previous.get("version"))
     _observe_task_version(record, task.get("id"), task.get("version"))
     try:
+        if supervisor is not None and task.get("status") == "closed":
+            from app.cli.iteration_supervisor import record_acceptance
+            record_acceptance(record, _accepted_observation(record, task))
+            if not read_only:
+                _write_atomic(journal, record)
+            return 0
         events = _coordinator_revision_events(record, task, lambda: client.timeline(record["task_id"]))
         if events and client.task(record["task_id"])["version"] != task["version"]:
             raise Hold("Task advanced during coordinator timeline readback; retry readback")
@@ -598,7 +604,22 @@ def _provider_revision_events(record, task, timeline):
     return events
 
 
-def _matches_submitted_evidence(record, task):
+def _accepted_observation(record, task):
+    """Confirm that the closed task is the reviewer's acceptance of this exact merged candidate."""
+    if (not _matches_submitted_evidence(record, task, status="closed") or task.get("is_accepted") is not True
+            or not task.get("accepted_at")):
+        raise Hold("The closed task is not an acceptance of the submitted candidate")
+    facts = [row.get("metadata_json") or {} for row in task["external_links"] if row["url"] == record["pr"]["url"]]
+    if (len(facts) != 1 or facts[0].get("merged") is not True or facts[0].get("head_sha") != record["head"]
+            or facts[0].get("base_ref") != record["base"]
+            or (facts[0].get("repo_full_name") or "").casefold() != record["repository"].casefold()
+            or not re.fullmatch("[0-9a-f]{40}", facts[0].get("merge_commit_sha") or "")):
+        raise Hold("The accepted task does not record this candidate's merge")
+    return {"task_version": task["version"], "accepted_at": task["accepted_at"], "head": record["head"],
+            "merge_head": facts[0]["merge_commit_sha"], **{key: task[key] for key in ("brief_revision", "artifact_revision")}}
+
+
+def _matches_submitted_evidence(record, task, *, status="resolved"):
     """Compare a canonical task observation with this journal's submission."""
     if not record.get("submission_readback"):
         return False
@@ -616,7 +637,7 @@ def _matches_submitted_evidence(record, task):
     version = task.get("version")
     return (
         all(task.get(key) == submitted_task.get(key) == value for key, value in identities.items())
-        and task.get("status") == "resolved" and task.get("displayed_state") in (None, "resolved")
+        and task.get("status") == status and task.get("displayed_state") in (None, status)
         and task.get("claimed_by") is None and task.get("claim_expires_at") is None
         and all(task.get(key) == submitted_task.get(key) for key in (
             "title", "description", "owner_profile_id", "parent_id", "milestone_id", "dependencies"))

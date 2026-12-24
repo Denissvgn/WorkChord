@@ -1,5 +1,6 @@
 """Exercise reviewer reconciliation through the CLI and a disposable WorkChord app."""
 
+from argparse import Namespace
 import asyncio
 from datetime import timedelta
 from functools import partial
@@ -1002,7 +1003,7 @@ async def test_resumed_merge_checks_the_reviewer_again_after_waiting_for_hosted_
         await resume(authorization=authorization, authorize=True)
     saved = json.loads(f.journal.read_text())["supervisor"]
     assert saved["merge_authorization"]["reviewer_id"] == f.packet["reviewer_id"]
-    assert saved["merge_review_journal"] == str(f.path.resolve())
+    assert saved["merge_review_journal"] == f.path.name
     # While the reviewer still holds the verification, a plain resume waits on the checks alone.
     with pytest.raises(iteration_publish.Hold, match="Required hosted checks"):
         await resume()
@@ -1121,3 +1122,80 @@ async def test_merge_guard_requires_workchord_record_of_the_server_approval(deli
     forged_path.write_text(json.dumps(missing))
     with pytest.raises(iteration_publish.Hold, match="does not confirm the journal's non-closing approval"):
         await _guard(f, monkeypatch, {"review_journal": str(forged_path)}, submission, tmp_path / "authorization.json")
+
+
+def supervised(f, *, merge_head=MERGE):
+    """Give the fixture's publication journal the supervisor state a delivered candidate has."""
+    record = json.loads(f.journal.read_text())
+    operations = {} if merge_head is None else {"merge": {
+        "intent": {"pr_number": 7, "head": HEAD, "base_head": record["base_head"]}, "key": "merge", "attempts": [],
+        "receipt": {"operation": "merge", "key": "merge", "observed_at": "2026-01-20T10:10:00+00:00", "pr_number": 7,
+                    "head": HEAD, "merge_head": merge_head, "target_head": merge_head}}}
+    record["supervisor"] = {
+        "schema_version": 1, "operations": operations, "last_receipt": None, "blocked": None, "required_ci_checks": ["Backend"],
+        "publication_authorized": True, "lease_seconds": 3600, "next_owner": {"role": "reviewer", "actor_id": None},
+        "fence": {"generation": 1, "task_version": 1, "state": "released", "expires_at": None}}
+    f.journal.write_text(json.dumps(record))
+
+
+async def accept(f):
+    """Assess, merge and accept the submitted candidate, which closes its task."""
+    assert await f.run(assess=True) == 2
+    await f.merge()
+    assert await f.run() == 2 and await f.renew() == 0
+    assert await f.run() == 2 and await f.status() == 0
+    assert f.record()["outcome"] == "accepted"
+
+
+async def test_accepted_delivery_stays_discoverable_for_its_deployment(delivery, capsys):
+    from app.cli import iteration_supervisor
+
+    f = delivery
+    supervised(f)
+    await accept(f)
+    assert await f.readback() == 0
+    record = json.loads(f.journal.read_text())
+    receipt = record["supervisor"]["operations"]["acceptance"]["receipt"]
+    assert receipt["merge_head"] == MERGE and receipt["head"] == HEAD and receipt["accepted_at"]
+    capsys.readouterr()
+    status = Namespace(journal=f.journal, live=False)
+    assert iteration_supervisor.status(status) == 0
+    shown = json.loads(capsys.readouterr().out)
+    assert (shown["stage"], shown["next_action"], shown["next_owner"]["role"]) == ("accepted", "deliver_release", "coordinator")
+    provider = SimpleNamespace(
+        pull_request_for_merge=lambda repository, number: {**record["pr"], "state": "MERGED", "isDraft": False,
+                                                           "mergeCommit": {"oid": MERGE}, "mergedAt": "2026-01-20T10:10:00Z"},
+        merge_parents=lambda repository, commit: [record["base_head"], HEAD],
+        current_base=lambda repository, base: MERGE, target_contains=lambda repository, commit, target: True)
+    # A resumed supervisor only reads: no worker client exists to publish or submit with.
+    resume = Namespace(command="resume", journal=f.journal, repository_root=f.journal.parent / "checkout", submission=None,
+                       merge_authorization=None, authorize_merge=False, authorize_publication=True)
+    before = (await f.api.get(f"/api/tasks/{f.task['id']}", headers=f.pm)).json()["version"]
+    assert iteration_supervisor.execute(resume, provider=provider) == 0
+    assert json.loads(capsys.readouterr().out)["next_action"] == "deliver_release"
+    assert (await f.api.get(f"/api/tasks/{f.task['id']}", headers=f.pm)).json()["version"] == before
+
+
+async def test_lost_merge_and_acceptance_are_both_recovered_after_the_task_closed(delivery, capsys):
+    from app.cli import iteration_supervisor
+
+    f = delivery
+    supervised(f, merge_head=None)
+    await accept(f)
+    # An earlier readback of the closed task had left the journal stale.
+    record = json.loads(f.journal.read_text())
+    record["stage"] = iteration_publish.STALE
+    f.journal.write_text(json.dumps(record))
+    assert await f.readback() == 0
+    capsys.readouterr()
+    assert iteration_supervisor.status(Namespace(journal=f.journal, live=False)) == 0
+    assert json.loads(capsys.readouterr().out)["next_action"] == "confirm_merge"
+
+
+async def test_acceptance_of_another_merge_is_refused(delivery, capsys):
+    f = delivery
+    supervised(f, merge_head="e" * 40)
+    await accept(f)
+    assert await f.readback() == 2
+    assert "accepted merge differs" in capsys.readouterr().err
+    assert "acceptance" not in json.loads(f.journal.read_text())["supervisor"]["operations"]

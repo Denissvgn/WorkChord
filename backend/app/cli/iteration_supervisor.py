@@ -174,7 +174,7 @@ class Journal:
         if self.state["last_receipt"] is None and submit.get("observation"):
             # The journal sorts operation names on disk. For equal
             # timestamps, prefer the furthest confirmed publication step.
-            order = {"renew": 0, "push": 1, "create_pr": 2, "merge": 3}
+            order = {"renew": 0, "push": 1, "create_pr": 2, "merge": 3, "acceptance": 4}
             previous = (item["receipt"] for item in self.state["operations"].values() if item["receipt"])
             self.state["last_receipt"] = max(previous, default=None, key=lambda item: (
                 _date(item["observed_at"]), order.get(item["operation"], -1), item.get("task_version", 0),
@@ -731,10 +731,32 @@ def _check_pr(provider, record):
     _validate_publication_pr(pr, record)
 
 
-def _merge(provider, journal, coordinator, resources, *, authorization=None, authorize=False):
+def acceptance_receipt(state):
+    return (state["operations"].get("acceptance") or {}).get("receipt")
+
+
+def record_acceptance(record, observation):
+    """Keep the delivery discoverable after its task closed: a coordinator still has to release and deploy it."""
+    journal = Journal(Path(), record, read_only=True)
+    merge = journal.state["operations"].get("merge", {}).get("receipt")
+    if merge and merge["merge_head"] != observation["merge_head"]:
+        raise Hold("The accepted merge differs from the journaled merge")
+    operation = journal.operation("acceptance", {"task_id": record["task_id"], "head": record["head"]})
+    journal.receipt("acceptance", operation, observation)
+    record["stage"] = publication.VERIFIED
+    journal.state.update(next_owner=_owner("coordinator"), blocked=None)
+    journal.state.pop("recheck", None)
+
+
+def _merge(provider, journal, coordinator, resources, *, authorization=None, authorize=False, confirm_owner=None):
     record, state = journal.record, journal.state
     repository, head, base = (record[key] for key in ("repository", "head", "base"))
     number = record["pr"]["number"]
+    if acceptance_receipt(state):
+        if authorization or authorize:
+            raise Hold("The candidate is already merged and accepted; no merge authorization applies")
+        _record_merge(provider, journal, provider.pull_request_for_merge(repository, number))
+        return
     canonical = publication._verified_observation(record)
     approval = state.get("merge_authorization")
     if bool(authorization) != authorize:
@@ -757,7 +779,10 @@ def _merge(provider, journal, coordinator, resources, *, authorization=None, aut
         # Keep where the reviewer journal lives, so a later resume can check the review again.
         state.pop("merge_review_journal", None)
         if "reviewer_id" in approval:
-            state["merge_review_journal"] = str(_review_journal_path(supplied, authorization).resolve())
+            review = _review_journal_path(supplied, authorization).resolve()
+            # Beside the operation journal the name is enough, so both can move to another host.
+            beside = review.parent == journal.path.resolve().parent
+            state["merge_review_journal"] = review.name if beside else str(review)
         journal.save()
 
     pr = provider.pull_request_for_merge(repository, number)
@@ -786,7 +811,7 @@ def _merge(provider, journal, coordinator, resources, *, authorization=None, aut
     publication._coordinator_readback(journal.path, coordinator, resources, record=record, read_only=journal.read_only)
     if not authorization:
         _revalidate_review(record, state, approval,
-                           lambda: publication.coordinator_client(record, coordinator, resources))
+                           lambda: publication.coordinator_client(record, coordinator, resources), journal.path.parent)
     if provider.current_base(repository, base) != record["base_head"] or pr.get("isDraft") is not False:
         raise Hold("Merge requires the authorized base and a pull request ready for review")
     if not provider.required_checks_passed(repository, number, state["required_ci_checks"]):
@@ -795,6 +820,8 @@ def _merge(provider, journal, coordinator, resources, *, authorization=None, aut
     publication._validate_provider_candidate(current_pr, record, mode="ready")
     if current_pr["number"] != number or current_pr["url"] != pr["url"]:
         raise Hold("Provider PR identity changed before the merge")
+    if confirm_owner is not None:
+        confirm_owner()
     journal.dispatch("merge", operation, lambda _: merge_exact(repository, number, head, base, record["base_head"]))
     _record_merge(provider, journal, provider.pull_request_for_merge(repository, number))
 
@@ -829,7 +856,7 @@ def _journal_review(record, path, coordinator):
     return {"independent_review_sha256": review["assessment_sha256"], "reviewer_id": review["reviewer_id"]}
 
 
-def _revalidate_review(record, state, approval, coordinator):
+def _revalidate_review(record, state, approval, coordinator, directory):
     """Hold a resumed merge whose reviewer journal no longer stands.
 
     The authorization was checked when it was supplied. A merge that waited
@@ -841,7 +868,7 @@ def _revalidate_review(record, state, approval, coordinator):
     path = state.get("merge_review_journal")
     if not path:
         raise Hold("Supply the merge authorization again; its reviewer journal must be checked before this merge")
-    if _journal_review(record, Path(path), coordinator) != {
+    if _journal_review(record, directory / path, coordinator) != {
             key: approval[key] for key in ("independent_review_sha256", "reviewer_id")}:
         raise Hold("Reviewer journal differs from the independent review bound to the merge authorization")
 
@@ -866,8 +893,13 @@ def _record_merge(provider, journal, pr):
         raise Hold("Provider merge commit differs from the journaled receipt")
     if journal.read_only and operation["receipt"] is None:
         raise SupervisorNextAction("confirm_merge", "Coordinator can resume to record the verified provider merge")
-    state.update(next_owner=_owner("reviewer"), blocked=None)
-    state["next_owner"]["profile_id"] = state.get("reviewer_profile_id")
+    if accepted := acceptance_receipt(state):
+        if accepted["merge_head"] != merge_head:
+            raise Hold("The accepted merge differs from the provider's merge")
+        state.update(next_owner=_owner("coordinator"), blocked=None)
+    else:
+        state.update(next_owner=_owner("reviewer"), blocked=None)
+        state["next_owner"]["profile_id"] = state.get("reviewer_profile_id")
     state.pop("recheck", None)
     state.pop("dispatch_blocker", None)
     journal.receipt("merge", operation, {"pr_number": number, "head": record["head"],
@@ -1036,13 +1068,13 @@ def _remember_hold(journal, exc, root):
     elif step.owner["role"] == "coordinator" and not isinstance(exc, PublicationAuthorizationRequired):
         state["recheck"] = {"action": step.action, "blocker": step.blocker}
         if isinstance(exc, CheckoutAttachmentFailed):
-            state["recheck"]["checkout"] = str(root)
+            state["recheck"]["checkout"] = digest(str(root))
     state.update(next_owner=step.owner, blocked=step.blocker)
     journal.save()
     return step
 
 
-def execute(args, *, provider=None, workchord=None, coordinator=None):
+def execute(args, *, provider=None, workchord=None, coordinator=None, confirm_owner=None):
     root = args.repository_root.resolve()
     if args.command == "run" and args.journal.resolve().is_relative_to(root):
         raise Hold("Keep the operation journal outside the candidate checkout")
@@ -1062,7 +1094,7 @@ def execute(args, *, provider=None, workchord=None, coordinator=None):
                 raise Intervention("Coordinator must reconcile rework or changed canonical evidence", "released")
             if record["stage"] == publication.VERIFIED:
                 _merge(provider, journal, coordinator, resources, authorization=args.merge_authorization,
-                       authorize=args.authorize_merge)
+                       authorize=args.authorize_merge, confirm_owner=confirm_owner)
             elif record["stage"] != publication.PENDING:
                 if args.merge_authorization or args.authorize_merge:
                     raise Hold("Merge authorization requires verified canonical submission readback")
@@ -1087,7 +1119,9 @@ def execute(args, *, provider=None, workchord=None, coordinator=None):
 
 def _attachment_step(journal, root=None):
     recheck = journal.state.get("recheck") or {}
-    previous = recheck if "checkout" in recheck and (root is None or recheck["checkout"] == str(root)) else {}
+    # Earlier journals name the checkout itself.
+    known = root is None or recheck.get("checkout") in {str(root), digest(str(root))}
+    previous = recheck if "checkout" in recheck and known else {}
     failure = (f"Last attachment attempt failed: {previous['blocker']}" if previous else
                "Coordinator must resolve the checkout attachment failure")
     return NextStep(
@@ -1223,6 +1257,10 @@ def _offline_step(journal):
         recheck = state.get("recheck") or {}
         if recheck.get("action") == "retry_readback":
             return _recorded_step(journal)
+        if acceptance_receipt(state):
+            if merge.get("receipt"):
+                return NextStep(coordinator, "deliver_release", "Accepted; its release and deployment are not finished")
+            return NextStep(coordinator, "confirm_merge", "Accepted; record the verified provider merge")
         if merge.get("receipt"):
             if state["next_owner"]["role"] == "reviewer":
                 return NextStep(state["next_owner"], "review")
@@ -1298,7 +1336,7 @@ def _live_step(journal, provider, root, resources):
     try:
         if stage == publication.VERIFIED:
             _merge(provider, probe, None, resources)
-            step = NextStep(probe.state["next_owner"], "review")
+            step = _offline_step(probe) if acceptance_receipt(probe.state) else NextStep(probe.state["next_owner"], "review")
         elif stage in publication.SUBMITTED:
             step = _offline_step(probe)
         else:
@@ -1329,7 +1367,9 @@ def _status(journal, *, live=None):
     atomic = record.get("submission_readback") or {}
     if stage == publication.VERIFIED:
         merge = state["operations"].get("merge", {})
-        if merge.get("receipt"):
+        if acceptance_receipt(state):
+            stage = "accepted"
+        elif merge.get("receipt"):
             stage = "merged"
         elif merge.get("attempts"):
             stage = "merging"
