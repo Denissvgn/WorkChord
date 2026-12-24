@@ -3,7 +3,7 @@ import { act, screen, waitFor } from '@testing-library/react';
 import { createTestQueryClient, renderWithProviders } from '../../test/renderWithProviders';
 import { deliveryEvidence } from '../../test/fixtures/deliveryEvidence';
 import { taskDetailResponse } from '../../test/fixtures/taskDetail';
-import type { usePipelineBoard } from '../../hooks/usePipelineBoard';
+import type { usePipelineBoard } from './usePipelineBoard';
 import type { Task, TaskDeliveryEvidence } from '../../types/task';
 import type { GanttTask } from '../../types/gantt';
 import { TaskReadView } from './TaskReadView';
