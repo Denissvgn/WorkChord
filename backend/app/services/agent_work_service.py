@@ -34,6 +34,7 @@ from app.services.execution_planning_window import (
     LIVE_ASSIGNMENT_STATES, LIVE_RUN_STATE, assignment_matches, current_window, require_window_authority,
     task_context, window_authority_matches,
 )
+from app.services.live_attempt import live_attempt_matches, live_task_versions, only_observed_updates, require_observed_head
 from app.models.iteration import Iteration
 from app.models.project import Project, ProjectUpdateEntry
 from app.models.team_member import TeamMember, TeamMemberProfile
@@ -3234,13 +3235,9 @@ class AgentWorkService:
             or run.actor_id != actor.id
         ):
             raise AgentConflictError("Work is not active and renewable")
-        if not assignment_matches(task, assignment):
-            raise AgentConflictError(
-                "Assignment scope changed during execution; recovery and redispatch are required"
-            )
-        await require_window_authority(self.db, task, assignment)
+        versions = await live_task_versions(self.db, task, assignment)
         self._validate_fence(task, actor, data.claim_id, data.claim_generation)
-        if task.version != data.expected_task_version:
+        if data.expected_task_version not in versions:
             raise TaskVersionConflictError(
                 data.expected_task_version,
                 self.task_service._metadata_from_task(task),
@@ -3392,19 +3389,18 @@ class AgentWorkService:
             or run.claim_generation != data.claim_generation
         ):
             raise AgentConflictError("Work is not active")
-        if not assignment_matches(task, assignment):
-            raise AgentConflictError(
-                "Assignment scope changed during execution; recovery and redispatch are required"
-            )
-        await require_window_authority(self.db, task, assignment)
+        versions = await live_task_versions(self.db, task, assignment)
         self._validate_fence(task, actor, data.claim_id, data.claim_generation)
-        if task.version != data.expected_task_version:
+        if data.expected_task_version not in versions:
             raise TaskVersionConflictError(
                 data.expected_task_version,
                 self.task_service._metadata_from_task(task),
             )
         if success:
             self._require_current_execution_policy(task)
+            await require_observed_head(self.db, task, assignment, data)
+        # Recorded criterion progress reserves this command's version before the status changes.
+        received_version = task.version
         initial = run.execution_provenance or {}
         strict = (initial.get("different_publisher_required")
                   or await different_publisher_required(self.db, task.project_id))
@@ -3444,7 +3440,7 @@ class AgentWorkService:
                 reason="Agent submitted evidence for verification",
                 actor_type="agent",
                 actor_id=actor.id,
-                expected_version=data.expected_task_version,
+                expected_version=received_version,
                 commit=False,
             )
             if task is None:
@@ -4379,7 +4375,7 @@ class AgentWorkService:
                     run.claim_generation != task.claim_generation for run in running
                 ):
                     codes.append("run_claim_generation_mismatch")
-                if any([not await window_authority_matches(self.db, task, assignment) for assignment in accepted]):
+                if any([not await live_attempt_matches(self.db, task, assignment) for assignment in accepted]):
                     codes.append("assignment_task_version_stale")
                 if (
                     not execution_assignments
@@ -4528,7 +4524,7 @@ class AgentWorkService:
             and running_runs[0].assignment_id == accepted_assignments[0].id
             and running_runs[0].task_id == accepted_assignments[0].task_id == task.id
             and running_runs[0].claim_generation == task.claim_generation
-            and await window_authority_matches(self.db, task, accepted_assignments[0], lock=lock)
+            and await live_attempt_matches(self.db, task, accepted_assignments[0], lock=lock)
         )
         return bool(healthy) and not self._interrupted(running_runs)
 
@@ -5597,13 +5593,9 @@ class AgentWorkService:
             or run.status != LIVE_RUN_STATE
         ):
             raise AgentConflictError("Discovery requires the assignment's running run")
-        if not assignment_matches(task, assignment):
-            raise AgentConflictError(
-                "Assignment scope changed during execution; recovery and redispatch are required"
-            )
-        await require_window_authority(self.db, task, assignment)
+        versions = await live_task_versions(self.db, task, assignment)
         self._validate_fence(task, actor, data.claim_id, data.claim_generation)
-        if task.version != data.expected_task_version:
+        if data.expected_task_version not in versions:
             raise TaskVersionConflictError(
                 data.expected_task_version,
                 self.task_service._metadata_from_task(task),
@@ -5712,7 +5704,7 @@ class AgentWorkService:
         blockers: list[str] = []
         if effective_work_flags(task)["effective_is_deferred"]:
             blockers.append("task_deferred")
-        if not await window_authority_matches(self.db, task, assignment):
+        if not await live_attempt_matches(self.db, task, assignment):
             blockers.append("assignment_task_version_stale")
         return blockers
 
@@ -6001,7 +5993,7 @@ class AgentWorkService:
             if task is None:
                 codes.append(f"assignment_{assignment.id}_task_missing")
                 continue
-            if not await window_authority_matches(self.db, task, assignment):
+            if not await live_attempt_matches(self.db, task, assignment):
                 codes.append(f"assignment_{assignment.id}_task_version_stale")
             live_claim = (
                 task.claimed_by == actor.id
@@ -6146,7 +6138,8 @@ class AgentWorkService:
             and assignment.task_id == task.id
             and assignment.state == assignment_data.get("state") == "accepted"
             and assignment.task_version == assignment_task_version
-            and (task.version == task_version or assignment_task_version == task_version and assignment_matches(task, assignment))
+            and (task.version == task_version or assignment_task_version == task_version
+                 and (assignment_matches(task, assignment) or await only_observed_updates(self.db, task, assignment)))
             and task.claimed_by == actor.id
             and current_claim is not None
             and task.claim_generation == claim_generation
@@ -6194,7 +6187,7 @@ class AgentWorkService:
             raise AgentConflictError(
                 "Idempotent live-work receipt is no longer authoritative; refetch work state"
             )
-        await require_window_authority(self.db, task, assignment)
+        await live_task_versions(self.db, task, assignment)
         self._require_current_execution_policy(task)
         replay = dict(snapshot)
         replay["claim_id"] = current_claim

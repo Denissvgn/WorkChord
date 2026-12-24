@@ -34,6 +34,8 @@ class CommandState:
     evidence_returns: set[tuple[int, int]] = field(default_factory=set)
     # Tasks whose status this command moves into or out of postponed under manage authority.
     postponement_transitions: set[int] = field(default_factory=set)
+    # Tasks whose version this command reserved to record a context change on their timeline.
+    context_changes: set[int] = field(default_factory=set)
     # Previous statuses of leaves this command reopens after the reopen action's manage check.
     reopened_tasks: dict[int, str] = field(default_factory=dict)
     # One-use grants for the exact ancestor transitions caused by reopening a leaf.

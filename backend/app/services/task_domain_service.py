@@ -318,6 +318,7 @@ class TaskDomainService:
         actions.extend(postponement_actions(task, authority))
         if authority is not None and authority.kind == "agent":
             from app.services.agent_work_service import AgentWorkService
+            from app.services.live_attempt import only_observed_updates
             from app.utils.time import as_utc
             full_task = await self.tasks.get_by_id(task_id)
             assignment = next((item for item in assignments if item.actor_id == authority.actor_id and item.purpose == "execution"), None)
@@ -326,7 +327,7 @@ class TaskDomainService:
                 start_codes.append("permission_denied")
             if task.canceled_at or task.blocked_reason:
                 start_codes.append("task_unavailable")
-            live = assignment is not None and assignment.state == "accepted" and assignment.task_version == task.version and task.status == "active" and task.claimed_by == authority.actor_id and task.claim_expires_at is not None and as_utc(task.claim_expires_at) > as_utc(utc_now()) and any(run.actor_id == authority.actor_id and run.assignment_id == assignment.id and run.claim_generation == task.claim_generation for run in runs)
+            live = assignment is not None and assignment.state == "accepted" and (assignment.task_version == task.version or await only_observed_updates(self.db, full_task, assignment)) and task.status == "active" and task.claimed_by == authority.actor_id and task.claim_expires_at is not None and as_utc(task.claim_expires_at) > as_utc(utc_now()) and any(run.actor_id == authority.actor_id and run.assignment_id == assignment.id and run.claim_generation == task.claim_generation for run in runs)
             review_assignment = next((item for item in assignments if item.actor_id == authority.actor_id and item.purpose == "verification" and item.task_version == task.version), None)
             review_codes = [] if review_assignment is not None else ["exact_verification_assignment_required"]
             if not review_codes:

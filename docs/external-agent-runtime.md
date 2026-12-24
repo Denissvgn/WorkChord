@@ -192,6 +192,57 @@ current criterion. A successful execution resolves implementation work;
 acceptance requires an eligible independent verifier or accountable human
 reviewer with the current task, brief and artifact revisions.
 
+### Pull request updates during an attempt
+
+When WorkChord records an update of a linked pull request, from a GitHub webhook
+or a refresh, the task gets a new version. A begun attempt stays valid if every
+version since the worker's last begin or renew receipt is such an update, the
+pull request was already linked in that receipt, and nothing else about the task
+changed. This applies to first attempts and rework, over REST and MCP:
+
+- Send the task version from your last begin or renew receipt as
+  `expected_task_version`, as before. Renew, submit, fail, cancel and discovery
+  reports accept it, and also accept each version recorded since. No extra read
+  is needed. The receipt returns the new version, which you use next. My Work
+  also shows the current version and stays at `resume`.
+- After a renewal, use the version from the new receipt. An earlier one is refused.
+- If an update was recorded since you began, the submission must deliver the
+  current head. Name the pull request in `pr_url` and its head as `commit_url`.
+  `commit_urls` may list your other commits. The server then decides:
+
+  | `pr_url` names | Accepted commit |
+  | --- | --- |
+  | A linked pull request, open, merged or closed | Only its recorded head |
+  | A pull request that is not linked | One full commit, but only when every updated linked pull request is merged or closed. The review checks the commit. |
+  | No pull request | Only the recorded head of an updated linked pull request |
+
+  Without `pr_url`, a single pull request in `artifact_links` counts as the named
+  one. Any other linked and open pull request in `artifact_links` must have the
+  same recorded head. A submission without a full commit, or with several and no
+  `commit_url`, is refused.
+- A refusal is HTTP 409 `submission_head_stale`. It lists the linked pull requests
+  with their `recorded_head_sha`, and the next step. If that head is missing or
+  older than your last push, the pull request has to be read from GitHub first.
+  With a GitHub webhook this happens by itself. Without one, the PM or a person
+  with edit rights runs the task's GitHub catch-up (`agent_run_github_catch_up`);
+  a worker cannot start it. Then submit again in the same attempt. No requeue is
+  needed.
+- The server compares with the head it has recorded. It cannot see a push that
+  nobody has recorded yet, so always submit your last push. Without an update
+  since you began, the submission is not compared with a recorded head at all.
+  The review compares the submitted commit again.
+- Any other change still stops the attempt: a changed brief, title or priority,
+  a link that was created, edited or deleted, or a version without a recorded
+  cause. So does a refresh in which any pull request could not be read, even if
+  it read the others. A read that is only older than the stored state changes
+  nothing. A planning-only edit combined with a pull request update also stops
+  the attempt. Ask the PM to recover it.
+- One attempt can hold up to 500 updates between two receipts. Renewing starts a
+  new count.
+
+A queued assignment and a review have no such allowance. If an update is recorded
+before you begin, the PM must requeue the assignment.
+
 For a rejection, retain artifacts and the recorded criterion failures. The PM
 makes the fresh rework/routing decision. In supervised routing, provisional
 lineage remains blocked until an explicit supervised exact reassignment.
@@ -282,6 +333,8 @@ Preserve the logical request and idempotency key after an ambiguous response.
 Replay only identical supported content, then read current work and context.
 Stop on expired/lost fences, stale versions or unauthorized scope; never
 blindly resubmit against a newer version or select another task to recover.
+Recorded [pull request updates](#pull-request-updates-during-an-attempt) do not
+make a begun attempt stale.
 Typed fail/cancel and PM recovery retain historical attempts and require
 current ownership/revision inputs. A provider outage or missing credential is
 an external blocker, not evidence that a higher model tier is needed.
