@@ -33,7 +33,7 @@ The demo workspace: a seed with every admin state, and a published credential th
 | `app.services.operating_teams` | `initialize_team_policy` |
 | `app.utils.time` | `utc_now` |
 | `app.utils.url_policy` | `normalize_provider_api_url` |
-| `contextlib` | `ExitStack`, `ExitStack` |
+| `contextlib` | `ExitStack`, `ExitStack`, `ExitStack` |
 | `datetime` | `datetime`, `timezone`, `timedelta`, `datetime`, `timezone` |
 | `errno` | `errno`, `errno` |
 | `fastapi` | `Depends`, `FastAPI`, `Request` |
@@ -47,16 +47,16 @@ The demo workspace: a seed with every admin state, and a published credential th
 | `pytest_asyncio` | `pytest_asyncio` |
 | `shlex` | `shlex` |
 | `shutil` | `shutil` |
-| `signal` | `signal`, `signal`, `signal`, `signal` |
+| `signal` | `signal`, `signal`, `signal`, `signal`, `signal`, `signal`, `signal`, `signal` |
 | `socket` | `socket` |
 | `sqlalchemy` | `func`, `select` |
 | `sqlalchemy.ext.asyncio` | `async_sessionmaker`, `create_async_engine` |
 | `stat` | `stat`, `stat` |
-| `subprocess` | `subprocess`, `subprocess`, `subprocess`, `subprocess`, `subprocess` |
-| `sys` | `sys`, `sys`, `sys` |
-| `threading` | `Thread`, `threading` |
-| `time` | `time`, `time`, `time` |
-| `types` | `SimpleNamespace` |
+| `subprocess` | `subprocess`, `subprocess`, `subprocess`, `subprocess`, `subprocess`, `subprocess`, `subprocess`, `subprocess` |
+| `sys` | `sys`, `sys`, `sys`, `sys` |
+| `threading` | `Thread`, `threading`, `threading` |
+| `time` | `time`, `time`, `time`, `time`, `time`, `time` |
+| `types` | `SimpleNamespace`, `SimpleNamespace` |
 | `unittest.mock` | `Mock`, `Mock` |
 | `urllib.parse` | `urlparse` |
 
@@ -123,7 +123,16 @@ flowchart LR
 | `test_a_live_backend_that_releases_its_listener_cannot_be_replaced` | `(fake_demo_launch, capsys, monkeypatch, backend_only, after_code)` | `@pytest.mark.allow_network`, `@pytest.mark.parametrize('backend_only', [False, True])`, `@pytest.mark.parametrize('after_code', [False, True])` | — |
 | `test_a_failed_announcement_flush_cleans_the_demo` | `(fake_demo_launch, monkeypatch, retain, failed_flush)` | `@pytest.mark.allow_network`, `@pytest.mark.parametrize('retain', [False, True])`, `@pytest.mark.parametrize('failed_flush', [1, 5])` | — |
 | `process_is_alive` | `(pid: int) -> bool` | — | — |
+| `write_fake_demo_tree` | `(root: Path) -> Path` | — | Write the inert tree the fake launcher runs over, and return its command line CLI directory. |
 | `test_sigterm_cancels_startup_and_reaps_its_children` | `(tmp_path, demo_http_servers, retain, blocked_stage)` | `@pytest.mark.allow_network`, `@pytest.mark.skipif(os.name != 'posix', reason='The demo launcher passes listener descriptors on POSIX')`, `@pytest.mark.parametrize('retain', [False, True])`, `@pytest.mark.parametrize('blocked_stage', ['seed', 'issuer'])` | — |
+| `marked_writes` | `(stream: str, before_first_write: str = '') -> str` | — | Launcher code that leaves a file named ``writing`` when the launcher first writes to a standard stream. |
+| `full_pipe` | `() -> tuple[int, int, bytes]` | — | A pipe that takes nothing more until it is read: both ends and the bytes that fill it, whatever its size. |
+| `read_to_end` | `(descriptor: int) -> bytes` | — | — |
+| `wait_for` | `(condition, process, what: str, seconds: float = 30) -> None` | — | — |
+| `inert_demo` | `(tmp_path)` | `@pytest.fixture` | Start the real launcher over an inert tree with chosen output descriptors and a dummy code. |
+| `test_a_stop_ends_the_demo_while_nothing_reads_its_output` | `(inert_demo, stderr_shares_the_pipe, retain, delivery)` | `@pytest.mark.allow_network`, `@pytest.mark.parametrize(('stderr_shares_the_pipe', 'retain', 'delivery'), [(False, False, 'once'), (True, False, 'once'), (False, True, 'once'), (False, False, 'repeated'), (False, False, 'without-interrupting-the-write')])` | — |
+| `test_the_announcement_still_reaches_a_reader_that_is_there_and_wanted` | `(inert_demo, reader)` | `@pytest.mark.allow_network`, `@pytest.mark.parametrize('reader', ['late', 'gone', 'stops-as-the-write-starts'])` | — |
+| `test_a_stop_ends_the_demo_while_nothing_reads_its_errors` | `(inert_demo, failure)` | `@pytest.mark.allow_network`, `@pytest.mark.parametrize('failure', ['a-service-died', 'no-code-was-issued'])` | — |
 | `running_demo` | `(tmp_path)` | `@pytest.fixture` | The start command running for real without the frontend, with the ids of what it started. |
 | `wait_until_gone` | `(pids: list[int], seconds: float = 15) -> None` | — | — |
 | `test_the_running_demo_has_an_empty_owner_only_credential_folder` | `(running_demo)` | — | — |

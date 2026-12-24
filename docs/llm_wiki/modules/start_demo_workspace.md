@@ -18,7 +18,8 @@ one. It also creates a mode-0700 ``credentials`` folder in the data directory an
 there; the seed itself stores no credential. It never reads ``backend/.env`` values for the database or the admin key:
 every setting that decides what the server is, is set here. Press Ctrl-C to stop
 both and remove the data. A failed start removes temporary data. If a running
-demo stops on its own, the data is kept and its path is printed.
+demo stops on its own, the data is kept and its path is printed. A stop does not
+wait for a reader of the output, and nothing more is written after it.
 
 ## Imports
 
@@ -34,6 +35,7 @@ demo stops on its own, the data is kept and its path is printed.
 | `os` | `os` |
 | `pathlib` | `Path` |
 | `re` | `re` |
+| `select` | `select` |
 | `shlex` | `shlex` |
 | `shutil` | `shutil` |
 | `signal` | `signal` |
@@ -74,7 +76,7 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [StopRequest](../entities/StopRequest.md) | 222 | — | Defer signals during resource bookkeeping and interrupt blocking startup waits. |
+| [StopRequest](../entities/StopRequest.md) | 226 | — | Defer signals during resource bookkeeping and interrupt blocking startup waits. |
 
 ## Functions
 
@@ -93,6 +95,8 @@ flowchart LR
 | `run_directory` | `(data_dir: Path) -> Path` | — | Where backend processes run: settings read ``.env`` from the working directory, and this one has none. |
 | `reserve_ports` | `(ports: dict[str, int], reservations: ExitStack) -> dict[str, socket.socket]` | — | Hold both loopback families and give the children the IPv4 sockets to listen on. |
 | `serve_backend` | `(fd: int, launch_id: str) -> None` | — | Run Uvicorn on the socket reserved by the launcher. |
+| `discard_output` | `(descriptor: int) -> None` | — | Point a standard descriptor at the null device. |
+| `release_output_after_stop` | `() -> None` | — | Print nothing more after a stop, and do not let output that nobody reads hold it up. |
 | `stop_children` | `(children: list[subprocess.Popen]) -> None` | — | Ask every child to stop, then kill and reap any that outlast the shared grace period. |
 | `run_startup_command` | `(command: list[str], environment: dict, cwd: Path, stop: StopRequest, *, capture_output: bool = False) -> subprocess.CompletedProcess` | — | Wait for a startup child, draining both output streams when requested. |
 | `run_setup` | `(command: list[str], environment: dict, cwd: Path, stop: StopRequest) -> None` | — | — |

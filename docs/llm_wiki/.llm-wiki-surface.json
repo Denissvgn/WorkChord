@@ -66382,67 +66382,67 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 357,
+              "line": 383,
               "step": "main",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "external_call",
-              "line": 357,
+              "line": 383,
               "step": "main",
               "target": "__doc__.splitlines"
             },
             {
               "kind": "unresolved_call",
-              "line": 358,
+              "line": 384,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 385,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 386,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 361,
+              "line": 387,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 362,
+              "line": 388,
               "step": "main",
               "target": "parser.parse_args"
             },
             {
               "kind": "unresolved_call",
-              "line": 368,
+              "line": 394,
               "step": "main",
               "target": "parser.error"
             },
             {
               "kind": "unresolved_call",
-              "line": 369,
+              "line": 395,
               "step": "main",
               "target": "ports.items"
             },
             {
               "kind": "unresolved_call",
-              "line": 371,
+              "line": 397,
               "step": "main",
               "target": "parser.error"
             },
             {
               "kind": "unresolved_call",
-              "line": 373,
+              "line": 399,
               "step": "main",
               "target": "parser.error"
             },
@@ -66462,7 +66462,7 @@
           "modules_touched": [
             "scripts/demo/start_demo_workspace.py"
           ],
-          "step_count": 184,
+          "step_count": 187,
           "truncated": false
         }
       },
@@ -165647,5 +165647,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:415c5b23d9e3552f8da8ed145f82ef00a143adc874712d43f7cdead8a4fd6b05"
+  "source_hash": "sha256:058be50425c0e747d44015737ec5ea75a242d42c7bd7f911cd163bcf41b66bd8"
 }
