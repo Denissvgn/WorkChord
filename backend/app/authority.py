@@ -1,8 +1,8 @@
 """Principal-bound authorization shared by transport adapters and ORM commands."""
 
 from collections.abc import Callable
-from contextlib import contextmanager
-from dataclasses import dataclass, field
+from contextlib import asynccontextmanager, contextmanager
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
@@ -175,6 +175,28 @@ def internal_authority(db):
         yield
     finally:
         db.info["authority_internal"] = previous
+
+
+@asynccontextmanager
+async def attributed_command(db, *, reason, correlation_id):
+    """Give one command's audit rows its own reason and correlation id, one for each object it writes.
+
+    Writes that are already pending are flushed first, so they keep their earlier
+    attribution. The command flushes its own writes before this context ends.
+    """
+    await db.flush()
+    authority = db.info.get("authority")
+    if authority is None:
+        yield
+        return
+    # An earlier command of the same transaction may have written these objects already.
+    audited = db.info.pop("authority_audited", {})
+    db.info["authority"] = replace(authority, reason=reason[:2000], correlation_id=correlation_id[:128])
+    try:
+        yield
+    finally:
+        db.info["authority"] = authority
+        db.info["authority_audited"] = audited
 
 
 # The scope of a catalog author: it writes the model cards and their links.

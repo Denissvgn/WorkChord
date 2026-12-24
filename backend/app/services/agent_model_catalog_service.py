@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from app.commands import commit_or_flush
-
 import hashlib
 import json
 import secrets
@@ -16,6 +14,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.authority import attributed_command
+from app.commands import command_transaction
 from app.models.agent import (
     AgentActor,
     AgentIdempotencyRecord,
@@ -229,64 +229,71 @@ class AgentModelCatalogService:
                 request_payload=request_payload,
             )
 
-        replay = await replay_receipt()
-        if replay is not None:
-            return replay
+        async with command_transaction(self.db):
+            replay = await replay_receipt()
+            if replay is not None:
+                return replay
 
-        try:
-            mutation = await mutate()
-            receipt = AgentModelMutationReceipt(
-                operation=operation,
-                actor_id=None if operator else actor_id,
-                target_type=mutation.target_type,
-                target_id=mutation.target_id,
-                idempotency_key=idempotency_key,
-                rationale=command.rationale,
-                correlation_id=command.correlation_id,
-                authoritative_revision=mutation.authoritative_revision,
-                invalidated_assignment_ids=list(
-                    mutation.invalidated_assignment_ids
-                ),
-                audit_event_ids=list(mutation.audit_event_ids),
-                result=mutation.result,
-            )
-            if not operator:
-                self.db.add(
-                    AgentIdempotencyRecord(
-                        actor_id=actor_id,
+            try:
+                async with attributed_command(
+                    self.db, reason=command.rationale, correlation_id=command.correlation_id,
+                ):
+                    mutation = await mutate()
+                    receipt = AgentModelMutationReceipt(
                         operation=operation,
-                        target_type=target_type,
-                        target_id=idempotency_target_id,
+                        actor_id=None if operator else actor_id,
+                        target_type=mutation.target_type,
+                        target_id=mutation.target_id,
                         idempotency_key=idempotency_key,
-                        request_hash=self._request_hash(request_payload),
-                        response_payload=json.dumps(
-                            {"response": receipt.model_dump(mode="json")},
-                            sort_keys=True,
+                        rationale=command.rationale,
+                        correlation_id=command.correlation_id,
+                        authoritative_revision=mutation.authoritative_revision,
+                        invalidated_assignment_ids=list(
+                            mutation.invalidated_assignment_ids
                         ),
+                        audit_event_ids=list(mutation.audit_event_ids),
+                        result=mutation.result,
                     )
-                )
-            await commit_or_flush(self.db)
-            return receipt
-        except IntegrityError as exc:
-            await self.db.rollback()
-            replay = await replay_receipt()
-            if replay is not None:
-                return replay
-            if integrity_conflict is not None:
-                raise integrity_conflict() from exc
-            raise AgentModelConflictError(
-                "agent_model_uniqueness_conflict",
-                "Model catalog or binding conflicts with current authoritative state",
-            ) from exc
-        except AgentModelConflictError:
-            await self.db.rollback()
-            replay = await replay_receipt()
-            if replay is not None:
-                return replay
-            raise
-        except Exception:
-            await self.db.rollback()
-            raise
+                    if not operator:
+                        self.db.add(
+                            AgentIdempotencyRecord(
+                                actor_id=actor_id,
+                                operation=operation,
+                                target_type=target_type,
+                                target_id=idempotency_target_id,
+                                idempotency_key=idempotency_key,
+                                request_hash=self._request_hash(request_payload),
+                                response_payload=json.dumps(
+                                    {"response": receipt.model_dump(mode="json")},
+                                    sort_keys=True,
+                                ),
+                            )
+                        )
+                    await self.db.flush()
+                return receipt
+            # A concurrent command with the same key may have won: its receipt then
+            # answers this one. The recovery stays inside the command boundary, so a
+            # replayed answer does not mark an outer command as failed.
+            except IntegrityError as exc:
+                await self.db.rollback()
+                replay = await replay_receipt()
+                if replay is not None:
+                    return replay
+                if integrity_conflict is not None:
+                    raise integrity_conflict() from exc
+                raise AgentModelConflictError(
+                    "agent_model_uniqueness_conflict",
+                    "Model catalog or binding conflicts with current authoritative state",
+                ) from exc
+            except AgentModelConflictError:
+                await self.db.rollback()
+                replay = await replay_receipt()
+                if replay is not None:
+                    return replay
+                raise
+            except Exception:
+                await self.db.rollback()
+                raise
 
     async def _catalog_entry(
         self,
