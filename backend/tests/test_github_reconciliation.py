@@ -51,6 +51,8 @@ class FakeGitHub:
         self.pulls = {}
         # Pull request numbers GitHub answers with a server error.
         self.failing = set()
+        # Whether reading the check runs of a commit answers a server error.
+        self.failing_checks = False
 
     @staticmethod
     def payload(head, updated, *, number=39, state="open", merged_at=None, draft=False):
@@ -65,6 +67,8 @@ class FakeGitHub:
         def respond(request):
             self.requests.append(request.url.path)
             if request.url.path.endswith("/check-runs"):
+                if self.failing_checks:
+                    return httpx.Response(500, json={})
                 return httpx.Response(200, json={"total_count": len(self.runs), "check_runs": self.runs})
             number = request.url.path.rsplit("/", 1)[-1]
             if number.isdigit() and int(number) in self.failing:

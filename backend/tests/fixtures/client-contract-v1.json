@@ -1595,6 +1595,270 @@
         "title": "CurrentTaskReviewResponse",
         "type": "object"
       },
+      "DeliveryChecks": {
+        "description": "Check runs GitHub reported for exactly the submitted commit.",
+        "properties": {
+          "observed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the refresh that stored these checks read them.",
+            "title": "Observed At"
+          },
+          "state": {
+            "default": "unknown",
+            "enum": [
+              "unknown",
+              "none",
+              "pending",
+              "success",
+              "failure"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          }
+        },
+        "title": "DeliveryChecks",
+        "type": "object"
+      },
+      "DeliveryDeployment": {
+        "description": "The newest recorded deployment of exactly this delivery, from a release that holds the task.",
+        "properties": {
+          "acceptance_decision": {
+            "anyOf": [
+              {
+                "enum": [
+                  "accepted",
+                  "blocked",
+                  "not_run"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acceptance Decision"
+          },
+          "deployed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deployed At"
+          },
+          "environment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Environment"
+          },
+          "release_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Id"
+          },
+          "source_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Revision"
+          },
+          "state": {
+            "default": "unknown",
+            "enum": [
+              "unknown",
+              "deployed"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "title": "DeliveryDeployment",
+        "type": "object"
+      },
+      "DeliveryEvidence": {
+        "properties": {
+          "artifact_revision": {
+            "description": "The task evidence revision these facts describe.",
+            "title": "Artifact Revision",
+            "type": "integer"
+          },
+          "checks": {
+            "$ref": "#/components/schemas/DeliveryChecks"
+          },
+          "deployment": {
+            "$ref": "#/components/schemas/DeliveryDeployment"
+          },
+          "last_activity_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The newest recorded time among the submission, review assignment, approval, merge, deployment and acceptance shown here.",
+            "title": "Last Activity At"
+          },
+          "merge": {
+            "$ref": "#/components/schemas/DeliveryMerge"
+          },
+          "next_owner": {
+            "enum": [
+              "worker",
+              "pm",
+              "reviewer",
+              "none"
+            ],
+            "title": "Next Owner",
+            "type": "string"
+          },
+          "review": {
+            "$ref": "#/components/schemas/DeliveryReview"
+          },
+          "submission": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeliverySubmission"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when no submitted run delivers the current evidence, such as work a person resolved."
+          }
+        },
+        "required": [
+          "artifact_revision",
+          "review",
+          "next_owner"
+        ],
+        "title": "DeliveryEvidence",
+        "type": "object"
+      },
+      "DeliveryMerge": {
+        "properties": {
+          "head_sha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The observed head of the pull request.",
+            "title": "Head Sha"
+          },
+          "merge_commit_sha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The merge GitHub reported for the head in head_sha; with head_changed it does not deliver the submitted commit.",
+            "title": "Merge Commit Sha"
+          },
+          "merged_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Merged At"
+          },
+          "observed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When GitHub last reported on the pull request; an unmerged state may have changed since.",
+            "title": "Observed At"
+          },
+          "state": {
+            "default": "unknown",
+            "description": "What GitHub showed for the submitted pull request and commit. head_changed: the pull request now has another head, so nothing is known about the submitted commit's merge. wrong_target: merged outside the project's target branch. merged: verified on the intended target.",
+            "enum": [
+              "unknown",
+              "draft",
+              "open",
+              "closed_unmerged",
+              "head_changed",
+              "wrong_target",
+              "merged"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "target_branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The observed base branch of the pull request.",
+            "title": "Target Branch"
+          }
+        },
+        "title": "DeliveryMerge",
+        "type": "object"
+      },
       "DeliveryMetricsResponse": {
         "properties": {
           "acceptance_events": {
@@ -1740,6 +2004,160 @@
           "age_seconds"
         ],
         "title": "DeliveryQueueItem",
+        "type": "object"
+      },
+      "DeliveryReview": {
+        "properties": {
+          "actor_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The verifier actor of the assignment or approval.",
+            "title": "Actor Id"
+          },
+          "approval_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Id"
+          },
+          "approver_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "agent",
+                  "person",
+                  "operator"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approver Kind"
+          },
+          "assignment_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignment Id"
+          },
+          "reviewer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The verifier agent's name; absent for a person's approval.",
+            "title": "Reviewer Name"
+          },
+          "state": {
+            "description": "unassigned: submitted work with no live verification assignment (a person may still review it). assigned: a live assignment covers the task as it is now. stale: the live assignment no longer covers the task, or its actor may not verify; the review must be assigned again before a verdict counts. approved: a current approval waits for the delivery merge. accepted: closed with recorded acceptance. unknown: closed without recorded acceptance.",
+            "enum": [
+              "unassigned",
+              "assigned",
+              "stale",
+              "approved",
+              "accepted",
+              "unknown"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "title": "DeliveryReview",
+        "type": "object"
+      },
+      "DeliverySubmission": {
+        "description": "The submitted run that delivers the task's current evidence.",
+        "properties": {
+          "actor_id": {
+            "description": "The agent actor that submitted the run.",
+            "title": "Actor Id",
+            "type": "integer"
+          },
+          "assignment_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The execution assignment of the run.",
+            "title": "Assignment Id"
+          },
+          "commit_sha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The submitted commit, when the run names one.",
+            "title": "Commit Sha"
+          },
+          "pull_request": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The submitted pull request URL, if any.",
+            "title": "Pull Request"
+          },
+          "run_id": {
+            "description": "The submitted attempt.",
+            "title": "Run Id",
+            "type": "integer"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the run ended.",
+            "title": "Submitted At"
+          }
+        },
+        "required": [
+          "actor_id",
+          "run_id"
+        ],
+        "title": "DeliverySubmission",
         "type": "object"
       },
       "DurationSamples": {
@@ -9350,6 +9768,17 @@
                 "type": "null"
               }
             ]
+          },
+          "delivery_evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeliveryEvidence"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Verified review, check, merge and deployment facts of Implemented or closed leaf work. Filled on task lists, task reads and the task detail; absent for other work and where it is not read."
           },
           "delivery_holds": {
             "description": "Delivery prerequisites not yet satisfied, each with reason, hold case and next owner. Filled on the agent pipeline and task context.",

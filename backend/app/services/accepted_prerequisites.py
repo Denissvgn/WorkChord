@@ -48,12 +48,13 @@ def start_eligible(approval: Optional[TaskMergeApproval]) -> bool:
     return eligible(approval)
 
 
-async def _current(db, task: Task, approval: Optional[TaskMergeApproval]) -> Optional[TaskMergeApproval]:
+async def _current(db, task: Task, approval: Optional[TaskMergeApproval], *,
+                   submission=None) -> Optional[TaskMergeApproval]:
     from app.services.merge_approval_service import stale_reasons
     if (approval is None or approval.state != "pending" or task.is_summary or task.canceled_at is not None
             or task.status != "resolved"):
         return None
-    return None if await stale_reasons(db, task, approval) else approval
+    return None if await stale_reasons(db, task, approval, submission=submission) else approval
 
 
 async def awaiting_merge_approval(db, task: Task, *, for_start: bool = False) -> Optional[TaskMergeApproval]:
@@ -74,9 +75,12 @@ async def awaiting_merge_approvals(db, tasks: Iterable[Task], *, for_start: bool
     candidates = {task.id: task for task in tasks
                   if not task.is_summary and task.canceled_at is None and task.status == "resolved"}
     latest = await _latest_approvals(db, candidates)
+    from app.services.delivery_merge_gate import current_submissions
+    submissions = await current_submissions(db, latest) if latest else {}
     result = {}
     for task_id, approval in latest.items():
-        current = await _current(db, candidates[task_id], approval)
+        current = await _current(db, candidates[task_id], approval,
+                                 submission=submissions.get(task_id, (None, None)))
         if current is not None and (not for_start or start_eligible(current)):
             result[task_id] = current
     return result
@@ -243,8 +247,8 @@ async def _refuse_open_prerequisites(db, task_id: int, authority) -> None:
     raise PrerequisitesNotClosed(task_id, visible, len(rows) - len(visible))
 
 
-async def annotate(db, responses: Iterable[Any]) -> None:
-    """Fill the accepted-awaiting-merge state and prerequisite flags on response trees (tasks or Gantt rows)."""
+def response_tree(responses: Iterable[Any]) -> list[Any]:
+    """Every response of the given trees, once."""
     nodes, seen, pending = [], set(), list(responses)
     while pending:
         node = pending.pop()
@@ -253,6 +257,12 @@ async def annotate(db, responses: Iterable[Any]) -> None:
         seen.add(id(node))
         nodes.append(node)
         pending.extend(getattr(node, "children", None) or [])
+    return nodes
+
+
+async def annotate(db, responses: Iterable[Any]) -> None:
+    """Fill the accepted-awaiting-merge state and prerequisite flags on response trees (tasks or Gantt rows)."""
+    nodes = response_tree(responses)
     candidates = {node.id for node in nodes if node.status in {"active", "resolved"}}
     if not candidates:
         return
@@ -303,11 +313,13 @@ async def annotate_result(db, result):
     _collect(result, nodes)
     if nodes:
         await annotate(db, nodes)
+        from app.services import delivery_evidence
+        await delivery_evidence.annotate(db, [node for node in response_tree(nodes) if isinstance(node, TaskResponse)])
     return result
 
 
 def with_acceptance_state(endpoint):
-    """Route decorator: fill accepted_awaiting_merge and prerequisite_acceptance_flags on its task rows.
+    """Route decorator: fill accepted_awaiting_merge, acceptance flags and delivery_evidence on its task rows.
 
     The database session of the route (a session parameter, or a service's ``db``) is used
     while it is still open, before the response is serialized.

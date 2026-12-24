@@ -495,12 +495,19 @@ class GitHubStatusService:
                     raise ExternalLinkValidationError("GitHub pull request link changed during refresh")
                 locked.append((link, item))
 
-            observations = [(link, item.payload) for link, item in locked if item.error is None
-                            and not self.is_stale_observation(current_link_observation(link)[1], item.payload)]
+            applied = [(link, item) for link, item in locked if item.error is None
+                       and not self.is_stale_observation(current_link_observation(link)[1], item.payload)]
+            observations = [(link, item.payload) for link, item in applied]
             if task_id is not None and (observations or any(item.error is not None for _, item in locked)):
                 details = ({"external_link_ids": [link.id for link, _ in locked]} if batch
                            else {"external_link_id": locked[0][0].id})
                 details["outcome"] = "refreshed" if observations else "provider_error"
+                # The listed IDs include failed and stale reads. Only these links store what this read answered,
+                # and only a link with a commit here had its check runs read.
+                details["applied"] = [{
+                    "external_link_id": link.id, "read_at": item.refreshed_at,
+                    "checks_sha": None if item.checks.get("checks_error") else item.checks.get("checks_sha"),
+                } for link, item in applied]
                 await reserve_task_context_revision(
                     self.db, task_id, context_kind="external_link", action="github_status_refresh", details=details,
                     preserve_acceptance=(lambda task: observations_keep_acceptance(self.db, task, observations))

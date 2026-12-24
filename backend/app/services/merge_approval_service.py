@@ -42,8 +42,11 @@ from app.utils.time import utc_now
 logger = logging.getLogger(__name__)
 
 
-async def stale_reasons(db, task, approval: TaskMergeApproval) -> list[str]:
-    """Why this approval can no longer close the task; empty while it still describes the current work."""
+async def stale_reasons(db, task, approval: TaskMergeApproval, *, submission=None) -> list[str]:
+    """Why this approval can no longer close the task; empty while it still describes the current work.
+
+    ``submission`` is the task's ``current_submission`` when a list read already holds it.
+    """
     if approval.state != "pending":
         return []
     reasons = []
@@ -53,7 +56,7 @@ async def stale_reasons(db, task, approval: TaskMergeApproval) -> list[str]:
         reasons.append("evidence_changed")
     elif task_context(task) != approval.task_context_digest:
         reasons.append("task_context_changed")
-    submitted_key, submitted_sha = await current_submission(db, task.id)
+    submitted_key, submitted_sha = submission if submission is not None else await current_submission(db, task.id)
     # The approval covers exactly the submitted pull request and commit; any other submission is new work.
     if (submitted_key, submitted_sha) != (pull_request_key(approval.pr_url), approval.commit_sha):
         reasons.append("submission_changed")

@@ -234,6 +234,8 @@ class GitHubWebhookService:
                 "external_link_id": link.id,
                 "delivery_id": delivery_id,
                 "webhook_action": action,
+                # The delivery is stored on this link. It reads no check runs.
+                "applied": [{"external_link_id": link.id}],
             },
             preserve_acceptance=lambda task: observations_keep_acceptance(self.db, task, [(link, payload)]),
         )
