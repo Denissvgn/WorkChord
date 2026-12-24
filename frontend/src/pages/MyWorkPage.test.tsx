@@ -379,6 +379,15 @@ describe('My Work rows', () => {
         }
     });
 
+    it.each([['a person or operator', undefined], ['an agent with a live assignment', 71]] as const)(
+        'names a pass by %s for work that no run submitted', async (_who, assignment_id) => {
+            const evidence = deliveryEvidence('approved', { submission: null, review: { assignment_id } });
+            arrange([fullTask(1, 1, { status: 'resolved', delivery_evidence: evidence })]);
+            renderWithProviders(<MyWorkPage />, { initialEntries: ['/my-work'] });
+            await screen.findByRole('button', { name: '#1 · Task 1' });
+            await waitFor(() => expect(chipText('Task 1')).toBe('Accepted, awaiting merge'));
+        });
+
     it.each([['a lapse', 'unassigned', 'Awaiting review'], ['a current pass', 'approved', 'Accepted, awaiting merge']] as const)(
         'keeps %s while the next refresh of the list is slow', async (_name, state, label) => {
             const rows = [fullTask(1, 1, { status: 'resolved', delivery_evidence: deliveryEvidence(state) })];

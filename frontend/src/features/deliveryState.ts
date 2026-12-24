@@ -56,9 +56,12 @@ export const deliveryStateOf = (task: DeliveryFacts, now: number = Date.now()): 
         if (evidence?.merge.state === 'head_changed') return 'implemented';
         // Only review evidence proves a pass or a review, never the held flag of a row: the server
         // keeps that flag after a review is canceled or goes stale.
-        if (reviewUnknown(task) || !evidence?.submission) return 'implemented';
-        if (evidence.review.state === 'approved') return 'acceptedAwaitingMerge';
-        return evidence.review.state === 'assigned' ? 'inReview' : 'awaitingReview';
+        const review = evidence?.review.state;
+        if (reviewUnknown(task)) return 'implemented';
+        // The server records a pass only against the current delivery, which may be one no run submitted.
+        if (review === 'approved') return 'acceptedAwaitingMerge';
+        if (!evidence?.submission) return 'implemented';
+        return review === 'assigned' ? 'inReview' : 'awaitingReview';
     }
     if (task.status !== 'active') return null;
     if (hasLiveClaim(task, now)) return 'working';

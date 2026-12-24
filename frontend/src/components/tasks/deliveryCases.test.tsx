@@ -159,6 +159,17 @@ describe('an active row that has no claim facts of its own', () => {
         });
     });
 
+    it.each(['Gantt', 'pipeline'] as const)('drops what it read on the %s when a later refresh fails', async surface => {
+        tasksApi.getById.mockResolvedValue(working());
+        const client = createTestQueryClient();
+        const [view, route] = views[surface]();
+        renderWithProviders(view, { ...route, queryClient: client });
+        await waitFor(() => expect(lines()).toEqual(['Working']));
+        tasksApi.getById.mockImplementation(failed);
+        await act(async () => { await client.refetchQueries({ queryKey: ['tasks', 'assignee-detail', 101] }); });
+        await waitFor(() => expect(lines()).toEqual(['Agent status unknown']));
+    });
+
     it('names a retained commit on a pipeline card from a current read', async () => {
         const saved = task({ status: 'active', retained_work: retained });
         tasksApi.getById.mockResolvedValue(saved);
@@ -178,22 +189,30 @@ describe('a submitted pipeline card', () => {
     });
 });
 
-describe('a pass recorded without a verification assignment', () => {
-    const personPass = () => deliveryEvidence('approved', { review: { assignment_id: undefined, actor_id: undefined, reviewer_name: undefined } });
-    const current = () => held(personPass());
+describe('a pass recorded for work that no run submitted', () => {
+    // A person's or an operator's pass has no verification assignment. An agent's pass counts through
+    // its live one. The server reports no submitted run for either.
+    const personPass = () => deliveryEvidence('approved', { submission: null, review: { assignment_id: undefined, actor_id: undefined, reviewer_name: undefined, approver_kind: 'person' } });
+    const agentPass = () => deliveryEvidence('approved', { submission: null, review: { assignment_id: 71, actor_id: 8, reviewer_name: 'Morgan', approver_kind: 'agent' } });
 
-    it.each(['list', 'board', 'project tree', 'panel', 'Gantt', 'pipeline'] as const)('reads as accepted, awaiting merge on the %s', async surface => {
-        tasksApi.getByIteration.mockResolvedValue([current()]);
-        const view = { list: () => list(), board: () => <KanbanBoard iterationId={2} />, 'project tree': () => tree([current()]),
-            panel: () => panel(current()), Gantt: () => gantt([current()]), pipeline: () => pipeline([current()]) }[surface];
-        renderWithProviders(view(), surface === 'pipeline' ? PIPELINE_ROUTE : {});
-        await waitFor(() => expect(lines()).toEqual(['Accepted, awaiting merge']));
-        if (surface === 'Gantt') expect(marked()).toEqual([101]);
-        else if (surface !== 'pipeline') expect(chips()).toEqual(['Accepted, awaiting merge']);
+    describe.each([['a person or operator', personPass], ['an agent with a live assignment', agentPass]] as const)('by %s', (_who, evidence) => {
+        const current = () => held(evidence());
+
+        it.each(['list', 'board', 'project tree', 'panel', 'Gantt', 'pipeline'] as const)('reads as accepted, awaiting merge on the %s', async surface => {
+            tasksApi.getByIteration.mockResolvedValue([current()]);
+            const view = { list: () => list(), board: () => <KanbanBoard iterationId={2} />, 'project tree': () => tree([current()]),
+                panel: () => panel(current()), Gantt: () => gantt([current()]), pipeline: () => pipeline([current()]) }[surface];
+            renderWithProviders(view(), surface === 'pipeline' ? PIPELINE_ROUTE : {});
+            await waitFor(() => expect(lines()).toEqual(['Accepted, awaiting merge']));
+            if (surface === 'Gantt') {
+                expect(marked()).toEqual([101]);
+                expect(namedPassed()).toHaveLength(1);
+            } else if (surface !== 'pipeline') expect(chips()).toEqual(['Accepted, awaiting merge']);
+        });
     });
 
     it.each(['person', 'operator', 'agent'] as const)('names a %s as the one who accepted in the held block', approver => {
-        renderWithProviders(<TaskHeldAcceptance task={held(personPass(), { merge_approval: { id: 8, task_id: 101, approver_kind: approver, state: 'pending', stale_reasons: [] } as never })} />);
+        renderWithProviders(<TaskHeldAcceptance task={held(approver === 'agent' ? agentPass() : personPass(), { merge_approval: { id: 8, task_id: 101, approver_kind: approver, state: 'pending', stale_reasons: [] } as never })} />);
         expect(screen.getByRole('status')).toHaveTextContent('Accepted, awaiting merge');
         expect(screen.getByRole('status')).toHaveTextContent(i18n.t(`domain.heldBy_${approver}`, { reason: '' }));
     });
