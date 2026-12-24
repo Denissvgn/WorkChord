@@ -847,3 +847,25 @@ async def test_undated_benchmarks_price_ends_and_domain_titles_save_and_read_bac
     finally:
         main_app.dependency_overrides.pop(get_db, None)
         await client.aclose()
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_importing_an_unchanged_card_writes_nothing_to_it(db_session: AsyncSession) -> None:
+    await _setup(db_session)
+    client = await _client(main_app, db_session)
+
+    async def stored() -> list[tuple[Any, ...]]:
+        return [tuple(row) for row in await db_session.execute(select(ModelCard.__table__))]
+
+    try:
+        assert (await _create(client, _card(), "create-large")).status_code == 201
+        before = await stored()
+        repeated = await client.post(
+            f"{CARDS}/import", headers=_headers(ADMIN_KEY, "import-same"), json={"cards": [_card()]}
+        )
+        assert repeated.json()["unchanged"] == ["example-large"]
+        assert await stored() == before
+    finally:
+        main_app.dependency_overrides.pop(get_db, None)
+        await client.aclose()

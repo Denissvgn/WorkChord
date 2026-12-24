@@ -179,10 +179,11 @@ class ModelCardService:
         if for_update:
             if self.db.get_bind().dialect.name == "sqlite":
                 # SQLite has no row locks; a no-op write makes a concurrent writer wait.
+                # The timestamp is named so that taking the lock does not move it.
                 await self.db.execute(
                     update(ModelCard)
                     .where(ModelCard.key == name)
-                    .values(id=ModelCard.id)
+                    .values(id=ModelCard.id, updated_at=ModelCard.updated_at)
                     .execution_options(synchronize_session=False)
                 )
             else:
