@@ -3399,6 +3399,8 @@ class AgentWorkService:
         if success:
             self._require_current_execution_policy(task)
             await require_observed_head(self.db, task, assignment, data)
+        # Recorded criterion progress reserves this command's version before the status changes.
+        received_version = task.version
         initial = run.execution_provenance or {}
         strict = (initial.get("different_publisher_required")
                   or await different_publisher_required(self.db, task.project_id))
@@ -3438,7 +3440,7 @@ class AgentWorkService:
                 reason="Agent submitted evidence for verification",
                 actor_type="agent",
                 actor_id=actor.id,
-                expected_version=task.version,
+                expected_version=received_version,
                 commit=False,
             )
             if task is None:

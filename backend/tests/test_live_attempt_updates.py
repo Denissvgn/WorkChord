@@ -153,7 +153,7 @@ class Attempt:
 
 @asynccontextmanager
 async def started(db, factory, task_factory, team_member_factory, monkeypatch, transport="rest", *, rework=True,
-                  linked=None):
+                  linked=None, brief=None):
     monkeypatch.setenv("WORKCHORD_AUTH_MODE", "managed")
     monkeypatch.setenv("MODEL_AWARE_ROUTING_MODE", "shadow")
     get_settings.cache_clear()
@@ -162,7 +162,11 @@ async def started(db, factory, task_factory, team_member_factory, monkeypatch, t
         attempt = Attempt(scope, call, factory)
         if linked:
             await attempt.link(linked)
-            await db.refresh(scope.task)
+        if brief:
+            async with attempt.server() as session:
+                task = await TaskService(session).get_by_id(attempt.task_id)
+                await TaskBriefService(session).apply_brief(task, brief, enforce=False)
+        await db.refresh(scope.task)
         _, attempt.receipt = await dispatch_and_begin(call, scope)
         if rework:
             await attempt.reject()
@@ -614,6 +618,22 @@ async def test_the_first_attempt_follows_the_same_rule(attempt, linked):
         work.receipt = await work.renew()
         await work.update(NEW, "edited")
         assert (await work.submit(NEW))["task"]["status"] == "resolved"
+
+
+@databases
+@transports
+async def test_criterion_progress_is_submitted_after_an_update(attempt, transport):
+    brief = TaskBrief(goal="Write notes", scope="Notes", verification="Read them",
+                      acceptance_criteria=[BriefCriterion(id="notes", text="The notes exist")])
+    async with attempt(transport, rework=False, linked=39, brief=brief) as work:
+        await work.update(NEW)
+        done = await work.submit(NEW, criterion_progress=[{
+            "criterion_id": "notes", "criterion_revision": work.receipt["task"]["brief"]["acceptance_criteria"][0]["revision"],
+            "state": "completed", "evidence": "Read them"}])
+        assert done["task"]["status"] == "resolved"
+        assert done["task"]["progress"]["criteria"][0]["state"] == "completed"
+        # One command, one version: progress, status and links share it.
+        assert done["task"]["version"] == work.receipt["task"]["version"] + 2
 
 
 @databases
