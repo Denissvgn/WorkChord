@@ -270,6 +270,20 @@ To apply exactly what was reviewed, the operator sends the same file to the same
 
 A malformed digest is refused with HTTP 422 and `import_review_digest_invalid`. After a refusal, run the dry run again and review the new changes. A write without `review_digest` behaves as before. The write keeps its operator authority; the dry run grants no new way to write.
 
+## Review and delivery evidence
+
+Task lists, `GET /api/tasks/{task_id}` and the task detail return `delivery_evidence` for Implemented and closed leaf tasks. It is absent for other tasks, for canceled work, for agent credentials without task read access and in the responses of most commands: absent means not read here, never that nothing happened. The read uses what WorkChord already stored and calls no provider.
+
+Each part states only its own fact, and `unknown` means WorkChord has no verified result:
+
+- `submission` is the newest submitted run that still delivers the task's evidence: its agent actor, assignment, run, commit and pull request. It is `null` for work a person resolved, for work returned to Active since, and once a later evidence revision did not come from that run.
+- `review.state` is `unassigned`, `assigned`, `stale`, `approved`, `accepted` or `unknown`. Only a live verification assignment or a current approval counts; canceled or fulfilled assignments, the owner's advisory approvals and task events do not. `stale` means the assignment no longer covers the task or its actor may not verify, so review must be assigned again. `approved` is a current approval waiting for the delivery merge. `accepted` needs recorded acceptance; a closed task without it is `unknown`.
+- `checks.state` is GitHub's check result for exactly the submitted commit, read by a refresh. Checks can pass or fail while review is still open.
+- `merge.state` is `draft`, `open`, `closed_unmerged`, `head_changed`, `wrong_target`, `merged` or `unknown`. `merged` means the submitted pull request merged the submitted commit into the project's target branch, or into any branch when no merge rule names one.
+- `deployment` is `deployed` only when a release that holds the task recorded a deployment of the submitted or verified merge commit, in the release's environment when it names one. Read `acceptance_decision` for the result; `blocked` changes nothing about the task's closure.
+
+A passed review says nothing about the merge, and a merge nothing about a deployment. Facts a link's creator typed into its metadata count only after a GitHub refresh or webhook reported on that link. `next_owner` is `worker`, `pm`, `reviewer` or `none`, and `last_activity_at` is the newest recorded time among the facts shown.
+
 ## External links
 
 `POST /api/tasks/{task_id}/external-links` attaches a link to a task with a provider: `github`, `gitlab`, `figma`, `sentry`, `custom` or `agdash`. Display links must be absolute http(s) URLs without credentials, and private or loopback hosts are refused. The one exception is an `agdash` link, which names an agent session observed on one computer: it may point at a loopback host (`localhost`, `127.0.0.1` or `[::1]`), because the server never fetches display links, and it opens only on the computer that observed the session. Private network addresses stay refused for it too. Repeating an `agdash` link with the same `external_key` on the same task returns the existing link instead of adding another. An update that changes the provider or URL is checked against the resulting pair. Creating a link needs edit access to the task.

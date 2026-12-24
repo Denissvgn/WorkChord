@@ -106,6 +106,50 @@ export interface TaskMergeHold {
     external_key?: string | null;
 }
 
+/** Verified review and delivery facts of submitted work; each state stands alone and `unknown` is not a result. */
+export interface TaskDeliveryEvidence {
+    artifact_revision: number;
+    /** The submitted run behind the current evidence; null for work a person resolved. */
+    submission?: {
+        actor_id: number;
+        assignment_id?: number | null;
+        run_id: number;
+        commit_sha?: string | null;
+        pull_request?: string | null;
+        submitted_at?: string | null;
+    } | null;
+    review: {
+        /** stale: review must be assigned again. approved: an approval waits for the delivery merge. */
+        state: 'unassigned' | 'assigned' | 'stale' | 'approved' | 'accepted' | 'unknown';
+        assignment_id?: number | null;
+        actor_id?: number | null;
+        reviewer_name?: string | null;
+        approval_id?: number | null;
+        approver_kind?: 'agent' | 'person' | 'operator' | null;
+    };
+    checks: {
+        state: 'unknown' | 'none' | 'pending' | 'success' | 'failure';
+        total?: number | null;
+    };
+    merge: {
+        state: 'unknown' | 'draft' | 'open' | 'closed_unmerged' | 'head_changed' | 'wrong_target' | 'merged';
+        target_branch?: string | null;
+        head_sha?: string | null;
+        merge_commit_sha?: string | null;
+        merged_at?: string | null;
+    };
+    deployment: {
+        state: 'unknown' | 'deployed';
+        acceptance_decision?: 'accepted' | 'blocked' | 'not_run' | null;
+        environment?: string | null;
+        source_revision?: string | null;
+        release_id?: number | null;
+        deployed_at?: string | null;
+    };
+    next_owner: 'worker' | 'pm' | 'reviewer' | 'none';
+    last_activity_at?: string | null;
+}
+
 /** An independent approval of the exact submitted delivery that waits for its merge: accepted, awaiting merge. */
 export interface TaskMergeApprovalReceipt {
     id: number;
@@ -210,6 +254,8 @@ export interface Task {
     merge_hold?: TaskMergeHold | null;
     /** Implemented work with a current independent approval that waits only for its delivery merge. */
     accepted_awaiting_merge?: boolean;
+    /** Review, check, merge and deployment facts of Implemented or closed work, on task reads and lists. */
+    delivery_evidence?: TaskDeliveryEvidence | null;
     /** The approval waiting for the delivery merge: on an accepting review held for it, and on the task detail. */
     merge_approval?: TaskMergeApprovalReceipt | null;
     /** Prerequisites this open work started on as accepted, awaiting merge, whose acceptance later changed. */

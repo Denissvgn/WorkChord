@@ -9,6 +9,7 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field, PrivateAttr, field_validator, model_validator
 
+from app.schemas.delivery_evidence import DeliveryEvidence
 from app.schemas.external_link import ExternalLinkResponse
 from app.schemas.merge_approval import AgentMergeApprovalReceipt
 from app.schemas.team import AssigneeRecommendationResponse
@@ -336,6 +337,9 @@ class TaskResponse(TaskMetricSignals):
         "depends on it may start when an assigned agent verifier gave the approval; on a person's or operator's "
         "approval it starts once the merge is verified. None of it can be accepted until this task closes. Filled "
         "on iteration task lists, task reads and the Gantt."))
+    delivery_evidence: Optional[DeliveryEvidence] = Field(default=None, exclude_if=lambda value: value is None,
+        description=("Verified review, check, merge and deployment facts of Implemented or closed leaf work. Filled on "
+                     "task lists, task reads and the task detail; absent for other work and where it is not read."))
     prerequisite_acceptance_flags: list[PrerequisiteAcceptanceFlag] = Field(default_factory=list, description=(
         "Prerequisites this open work started on while they were accepted, awaiting merge, whose acceptance was "
         "later withdrawn or superseded. The work is not changed; review whether it still builds on the right base."))

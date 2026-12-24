@@ -247,8 +247,8 @@ async def _refuse_open_prerequisites(db, task_id: int, authority) -> None:
     raise PrerequisitesNotClosed(task_id, visible, len(rows) - len(visible))
 
 
-async def annotate(db, responses: Iterable[Any]) -> None:
-    """Fill the accepted-awaiting-merge state and prerequisite flags on response trees (tasks or Gantt rows)."""
+def response_tree(responses: Iterable[Any]) -> list[Any]:
+    """Every response of the given trees, once."""
     nodes, seen, pending = [], set(), list(responses)
     while pending:
         node = pending.pop()
@@ -257,6 +257,12 @@ async def annotate(db, responses: Iterable[Any]) -> None:
         seen.add(id(node))
         nodes.append(node)
         pending.extend(getattr(node, "children", None) or [])
+    return nodes
+
+
+async def annotate(db, responses: Iterable[Any]) -> None:
+    """Fill the accepted-awaiting-merge state and prerequisite flags on response trees (tasks or Gantt rows)."""
+    nodes = response_tree(responses)
     candidates = {node.id for node in nodes if node.status in {"active", "resolved"}}
     if not candidates:
         return
@@ -307,11 +313,13 @@ async def annotate_result(db, result):
     _collect(result, nodes)
     if nodes:
         await annotate(db, nodes)
+        from app.services import delivery_evidence
+        await delivery_evidence.annotate(db, [node for node in response_tree(nodes) if isinstance(node, TaskResponse)])
     return result
 
 
 def with_acceptance_state(endpoint):
-    """Route decorator: fill accepted_awaiting_merge and prerequisite_acceptance_flags on its task rows.
+    """Route decorator: fill accepted_awaiting_merge, acceptance flags and delivery_evidence on its task rows.
 
     The database session of the route (a session parameter, or a service's ``db``) is used
     while it is still open, before the response is serialized.
