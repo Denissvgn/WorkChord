@@ -14,10 +14,11 @@ Focused contract tests for model-aware routing vocabulary and compatibility.
 | `app.models.agent` | `AgentActor`, `TaskRoutingAssessment` |
 | `app.schemas.agent` | `MAX_AGENT_JSON_BYTES`, `AgentTaskAssignmentCreate` |
 | `app.schemas.agent_routing` | `MAX_ROUTING_JSON_BYTES`, `MAX_ROUTING_TAGS`, `AgentModelBindingCreate`, `AgentModelCatalogCreate`, `TaskRoutingAssessmentCreate`, `TaskRoutingAssessmentResponse` |
+| `app.services` | `label_service` |
 | `app.services.agent_profile_catalog_service` | `AgentProfileCatalogService`, `CAPABILITY_SKILLS` |
 | `app.services.agent_routing_policy` | `ASSESSMENT_REASON_CODES`, `CAPABILITY_LABEL_SKILL_KEYS`, `COST_TIER_ORDER`, `LATENCY_TIER_ORDER`, `MAX_ROUTING_PACKET_BYTES`, `MAX_ROUTING_SNAPSHOT_BYTES`, `AssessmentReasonCode`, `AssignmentIntent`, `ContextTier`, `CostTier`, `DifficultyAxis`, `DifficultyBand`, `LatencyTier`, `ROLE_PROFILE_ASSIGNMENT_MODES`, `ROUTING_POLICY_VERSION`, `ROUTING_SKILL_KEYS`, `ReasoningTier`, `ReviewMode`, `RoutingBlockerCode`, `RoutingProfileEvidence`, `assignment_intent`, `canonical_routing_json_bytes`, `context_tier_meets`, `derive_difficulty_band`, `evaluate_actor_authorization`, `evaluate_assignment_compatibility`, `minimum_review_mode`, `routing_skills_for_capability_labels`, `validate_routing_packet_size` |
 | `app.services.agent_work_service` | `AgentWorkService` |
-| `app.services.label_service` | `CAPABILITY_LABEL_DESCRIPTIONS` |
+| `app.services.label_service` | `CAPABILITY_LABEL_DESCRIPTIONS`, `DEFAULT_LABEL_GROUP_DEFINITIONS` |
 | `collections` | `UserDict` |
 | `copy` | `deepcopy` |
 | `datetime` | `UTC`, `datetime` |
@@ -25,6 +26,7 @@ Focused contract tests for model-aware routing vocabulary and compatibility.
 | `pathlib` | `Path` |
 | `pydantic` | `ValidationError` |
 | `pytest` | `pytest` |
+| `re` | `re` |
 | `types` | `MappingProxyType` |
 
 ## Local dependency map
@@ -47,7 +49,6 @@ flowchart LR
     n5 --> n0
     n5 --> n1
     n5 --> n4
-    n6 --> n4
     n7 --> n0
     n7 --> n1
     n7 --> n2
@@ -114,6 +115,7 @@ flowchart LR
 | `test_routing_snapshot_rejects_non_json_native_evidence` | `(snapshot: dict[object, object]) -> None` | `@pytest.mark.contract`, `@pytest.mark.parametrize('snapshot', ({'nested': {'unstable'}}, {'nested': object()}, {'nested': (1, 2)}, {'nested': {1: 'integer-key'}}, {'nested': float('nan')}))` | — |
 | `test_at_limit_routing_snapshot_uses_the_validated_persistence_encoding` | `() -> None` | `@pytest.mark.contract` | — |
 | `test_capability_labels_only_expose_explicit_skill_choices` | `() -> None` | `@pytest.mark.contract` | — |
+| `test_capability_descriptions_are_plain_texts_a_display_test_can_enumerate` | `() -> None` | `@pytest.mark.contract` | A client's display test reads the table from the source, so each text is one literal on one line. |
 | `test_assignment_intent_table_is_closed` | `(purpose: str, queue_class: str, intent: str) -> None` | `@pytest.mark.contract`, `@pytest.mark.parametrize(('purpose', 'queue_class', 'intent'), [('execution', 'normal', 'execution'), ('execution', 'rework', 'rework'), ('execution', 'recovery', 'recovery'), ('verification', 'normal', 'verification')])` | — |
 | `test_verification_rejects_execution_only_queue_classes` | `(queue_class: str) -> None` | `@pytest.mark.contract`, `@pytest.mark.parametrize('queue_class', ['rework', 'recovery'])` | — |
 | `test_actor_authorization_decision_table` | `(intent: str, enabled: bool, role: str, scopes: set[str], expected: tuple[str, ...]) -> None` | `@pytest.mark.contract`, `@pytest.mark.parametrize(('intent', 'enabled', 'role', 'scopes', 'expected'), [('execution', True, 'worker', {'work:execute'}, ()), ('rework', True, 'worker', {'work:execute'}, ()), ('recovery', True, 'worker', {'admin'}, ()), ('verification', True, 'verifier', {'verification:write'}, ()), ('execution', True, 'pm', {'work:execute'}, ('actor_role_incompatible',)), ('rework', True, 'pm', {'work:execute'}, ('actor_role_incompatible',)), ('recovery', True, 'pm', {'admin'}, ('actor_role_incompatible',)), ('recovery', True, 'pm', {'recovery:write'}, ('actor_role_incompatible', 'actor_scope_missing')), ('verification', True, 'pm', {'verification:write'}, ()), ('execution', False, 'worker', {'work:execute'}, ('actor_disabled',)), ('execution', True, 'verifier', {'work:execute'}, ('actor_role_incompatible',)), ('verification', True, 'verifier', {'tasks:read'}, ('actor_scope_missing',))])` | — |

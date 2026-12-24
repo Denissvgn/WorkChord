@@ -55,7 +55,9 @@ flowchart LR
     n1 --> n0
     n2 --> n0
     n2 --> n1
+    n2 --> n5
     n3 --> n1
+    n4 --> n5
     n6 --> n0
     n6 --> n3
     n6 --> n4

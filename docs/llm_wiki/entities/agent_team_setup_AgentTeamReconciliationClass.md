@@ -1,6 +1,6 @@
 # AgentTeamReconciliationClass
 
-**Location:** `backend/app/schemas/agent_team_setup.py:143`
+**Location:** `backend/app/schemas/agent_team_setup.py:189`
 **Kind:** Enum
 **Bases:** `StrEnum`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)

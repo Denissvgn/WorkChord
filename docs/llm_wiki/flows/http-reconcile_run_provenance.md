@@ -2,7 +2,7 @@
 
 **Entry point:** `reconcile_run_provenance` (`http`)
 **Source:** [agent_catalog](../modules/agent_catalog.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_catalog](../modules/agent_catalog.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), and 25 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_catalog](../modules/agent_catalog.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), and 24 more
 
 **Complete modules touched:**
 
@@ -13,7 +13,6 @@
 - [agent_team_setup](../modules/agent_team_setup.md)
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
 - [app_authority](../modules/app_authority.md)
-- [autonomy_canonical](../modules/autonomy_canonical.md)
 - [commands](../modules/commands.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
 - [discussion_service](../modules/discussion_service.md)
@@ -136,7 +135,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 116; effect analysis evaluated: 92, partial: 3, unavailable: 21. Counts include steps omitted from the displayed trace.
 
-Collector observations for 95 source steps with known totals: observed: 503, emitted: 493, omitted: 10. Unavailable totals are excluded.
+Collector observations for 95 source steps with known totals: observed: 504, emitted: 494, omitted: 10. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

@@ -2,7 +2,7 @@
 
 **Entry point:** `task_model_options` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [agent_dispatchability](../modules/agent_dispatchability.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_service](../modules/agent_routing_service.md), and 36 more
+**Modules touched:** [agent_dispatchability](../modules/agent_dispatchability.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_service](../modules/agent_routing_service.md), and 35 more
 
 **Complete modules touched:**
 
@@ -13,7 +13,6 @@
 - [agent_team_setup](../modules/agent_team_setup.md)
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
 - [app_authority](../modules/app_authority.md)
-- [autonomy_canonical](../modules/autonomy_canonical.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [delivery_merge_gate](../modules/delivery_merge_gate.md)
@@ -147,7 +146,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 296; effect analysis evaluated: 228, partial: 11, unavailable: 57. Counts include steps omitted from the displayed trace.
 
-Collector observations for 239 source steps with known totals: observed: 1290, emitted: 1238, omitted: 52. Unavailable totals are excluded.
+Collector observations for 239 source steps with known totals: observed: 1291, emitted: 1239, omitted: 52. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

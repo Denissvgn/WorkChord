@@ -1,6 +1,6 @@
 # AgentScheduleResult
 
-**Location:** `backend/app/schemas/agent_planning.py:80`
+**Location:** `backend/app/schemas/agent_planning.py:84`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent_planning](../modules/schemas_agent_planning.md)

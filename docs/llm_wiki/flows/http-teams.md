@@ -201,11 +201,11 @@ flowchart LR
 | _visibility | authority.scopes.intersection | 69 | `authority.scopes.intersection({...})` |
 | _visibility | frozenset (backend/app/services/operating_teams.py:_visibility) | 70 | `frozenset(data not statically known)` |
 | _visibility | AgentTeamSetupService.membership_boundary | 72 | `AgentTeamSetupService(db).membership_boundary(authority.actor_id)` |
-| AgentTeamSetupService.membership_boundary | self.db.execute (backend/app/services/agen…rvice.membership_boundary) | 6239 | `self.db.execute(...)` |
-| AgentTeamSetupService.membership_boundary | select(…).join(…).where | 6240 | `select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, AgentTeamTopologyMember.topology_id == AgentTeamTopology.id).where(..., ...)` |
-| AgentTeamSetupService.membership_boundary | select(…).join | 6240 | `select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, ...)` |
-| AgentTeamSetupService.membership_boundary | select (backend/app/services/agen…rvice.membership_boundary) | 6240 | `select(AgentTeamTopology.topology_key)` |
-| AgentTeamSetupService.membership_boundary | result.scalar_one_or_none (backend/app/services/agen…rvice.membership_boundary) | 6251 | `result.scalar_one_or_none(data not statically known)` |
+| AgentTeamSetupService.membership_boundary | self.db.execute (backend/app/services/agen…rvice.membership_boundary) | 6245 | `self.db.execute(...)` |
+| AgentTeamSetupService.membership_boundary | select(…).join(…).where | 6246 | `select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, AgentTeamTopologyMember.topology_id == AgentTeamTopology.id).where(..., ...)` |
+| AgentTeamSetupService.membership_boundary | select(…).join | 6246 | `select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, ...)` |
+| AgentTeamSetupService.membership_boundary | select (backend/app/services/agen…rvice.membership_boundary) | 6246 | `select(AgentTeamTopology.topology_key)` |
+| AgentTeamSetupService.membership_boundary | result.scalar_one_or_none (backend/app/services/agen…rvice.membership_boundary) | 6257 | `result.scalar_one_or_none(data not statically known)` |
 
 ### Boundary effects
 
@@ -218,11 +218,11 @@ flowchart LR
 | unresolved_call | `_visibility` | `db.info.get` | 66 |
 | unresolved_call | `_visibility` | `authority.scopes.intersection` | 69 |
 | external_call | `_visibility` | `frozenset` | 70 |
-| unresolved_call | `AgentTeamSetupService.membership_boundary` | `self.db.execute` | 6239 |
-| unresolved_call | `AgentTeamSetupService.membership_boundary` | `select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, AgentTeamTopologyMember.topology_id == AgentTeamTopology.id).where` | 6240 |
-| unresolved_call | `AgentTeamSetupService.membership_boundary` | `select(AgentTeamTopology.topology_key).join` | 6240 |
-| external_call | `AgentTeamSetupService.membership_boundary` | `select` | 6240 |
-| unresolved_call | `AgentTeamSetupService.membership_boundary` | `result.scalar_one_or_none` | 6251 |
+| unresolved_call | `AgentTeamSetupService.membership_boundary` | `self.db.execute` | 6245 |
+| unresolved_call | `AgentTeamSetupService.membership_boundary` | `select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, AgentTeamTopologyMember.topology_id == AgentTeamTopology.id).where` | 6246 |
+| unresolved_call | `AgentTeamSetupService.membership_boundary` | `select(AgentTeamTopology.topology_key).join` | 6246 |
+| external_call | `AgentTeamSetupService.membership_boundary` | `select` | 6246 |
+| unresolved_call | `AgentTeamSetupService.membership_boundary` | `result.scalar_one_or_none` | 6257 |
 | step_limit | `teams` | `first 12 steps` | 0 |
 | truncated_flow | `teams` | `depth limit` | 0 |
 

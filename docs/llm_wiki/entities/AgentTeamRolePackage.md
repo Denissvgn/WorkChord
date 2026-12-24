@@ -1,6 +1,6 @@
 # AgentTeamRolePackage
 
-**Location:** `backend/app/schemas/agent_team_setup.py:923`
+**Location:** `backend/app/schemas/agent_team_setup.py:983`
 **Kind:** Pydantic model
 **Bases:** `AgentTeamSkillPackage`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)

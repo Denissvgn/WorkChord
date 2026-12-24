@@ -181,7 +181,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| revoke_actor_pm_harness | PMHarnessService.revoke | 340 | `PMHarnessService(db).revoke(actor_id, installation_id)` |
+| revoke_actor_pm_harness | PMHarnessService.revoke | 343 | `PMHarnessService(db).revoke(actor_id, installation_id)` |
 | PMHarnessService.revoke | PMHarnessService._member | 299 | `self._member(actor_id, locked=True, require_runtime=False)` |
 | PMHarnessService._member | lock_pm_team | 131 | `lock_pm_team(self.db, actor_id=actor_id)` |
 | lock_pm_team | select(…).where(…).scalar_subquery | 57 | `select(AgentTeamTopologyMember.topology_id).where(AgentTeamTopologyMember.actor_id == actor_id).scalar_subquery(data not statically known)` |

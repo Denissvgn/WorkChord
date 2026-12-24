@@ -6,7 +6,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2612 | [Open section](#entities) |
+| Entities | 2613 | [Open section](#entities) |
 | Modules | 1678 | [Open section](#modules) |
 | Workflows | 422 | [Open section](#workflows) |
 | Guides | 0 | No pages |
@@ -440,6 +440,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ContractCall](entities/ContractCall.md)
 - [ContractMachineMember](entities/ContractMachineMember.md)
 - [ContractName](entities/ContractName.md)
+- [ContractRuleError](entities/ContractRuleError.md)
 - [ContractSourceInput](entities/ContractSourceInput.md)
 - [ContractTrace](entities/ContractTrace.md)
 - [ControlledFileReader](entities/ControlledFileReader.md)

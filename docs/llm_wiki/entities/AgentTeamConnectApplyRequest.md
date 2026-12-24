@@ -1,6 +1,6 @@
 # AgentTeamConnectApplyRequest
 
-**Location:** `backend/app/schemas/agent_team_setup.py:995`
+**Location:** `backend/app/schemas/agent_team_setup.py:1055`
 **Kind:** Pydantic model
 **Bases:** `AgentTeamConnectPlanRequest`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)

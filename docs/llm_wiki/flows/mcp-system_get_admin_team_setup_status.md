@@ -2,7 +2,7 @@
 
 **Entry point:** `system_get_admin_team_setup_status` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [admin_read](../modules/admin_read.md), [agent_service](../modules/agent_service.md), [agent_team_setup](../modules/agent_team_setup.md), and 31 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [admin_read](../modules/admin_read.md), [agent_service](../modules/agent_service.md), [agent_team_setup](../modules/agent_team_setup.md), and 30 more
 
 **Complete modules touched:**
 
@@ -13,7 +13,6 @@
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
 - [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [autonomy_canonical](../modules/autonomy_canonical.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
@@ -143,7 +142,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 220; effect analysis evaluated: 162, partial: 4, unavailable: 54. Counts include steps omitted from the displayed trace.
 
-Collector observations for 166 source steps with known totals: observed: 756, emitted: 723, omitted: 33. Unavailable totals are excluded.
+Collector observations for 166 source steps with known totals: observed: 757, emitted: 724, omitted: 33. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

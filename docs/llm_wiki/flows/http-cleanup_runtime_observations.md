@@ -181,7 +181,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| cleanup_runtime_observations | RuntimeObservationService.cleanup | 2450 | `RuntimeObservationService(db).cleanup(limit=limit)` |
+| cleanup_runtime_observations | RuntimeObservationService.cleanup | 2483 | `RuntimeObservationService(db).cleanup(limit=limit)` |
 | RuntimeObservationService.cleanup | require_operator | 115 | `require_operator(self.db)` |
 | require_operator | require_workspace_admin_authority | 165 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
 | require_workspace_admin_authority | is_workspace_admin | 125 | `is_workspace_admin(authority, write=write)` |

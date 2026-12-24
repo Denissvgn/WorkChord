@@ -41,6 +41,7 @@ flowchart LR
     n6["backend/tests/test_network_access.py"]
     n1 --> n0
     n1 --> n2
+    n1 --> n3
     n2 --> n0
     n2 --> n4
     n2 --> n5

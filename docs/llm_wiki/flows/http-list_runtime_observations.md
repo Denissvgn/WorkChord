@@ -174,14 +174,14 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_runtime_observations | _refuse_agents | 2431 | `_refuse_agents(db, agent_api_key)` |
-| _refuse_agents | service_db.info.get | 2380 | `service_db.info.get('authority')` |
-| _refuse_agents | HTTPException (backend/app/routers/agent.py:_refuse_agents) | 2382 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Runtime observations are advisory and are not available to agents.')` |
-| list_runtime_observations | db.info.get | 2432 | `db.info.get('authority')` |
-| list_runtime_observations | _reads_work_as_person | 2433 | `_reads_work_as_person(authority)` |
-| _reads_work_as_person | bool | 579 | `bool(authority.projects)` |
-| list_runtime_observations | refuse_person_without_role | 2434 | `refuse_person_without_role(authority, 'Reading runtime observations needs a project role or a workspace role.', variant='ask_for_project_or_workspace_role')` |
-| refuse_person_without_role | next_step_for | 504 | `next_step_for(WORKSPACE_ROLE_REQUIRED, variant=variant)` |
+| list_runtime_observations | _refuse_agents | 2464 | `_refuse_agents(db, agent_api_key)` |
+| _refuse_agents | service_db.info.get | 2413 | `service_db.info.get('authority')` |
+| _refuse_agents | HTTPException (backend/app/routers/agent.py:_refuse_agents) | 2415 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Runtime observations are advisory and are not available to agents.')` |
+| list_runtime_observations | db.info.get | 2465 | `db.info.get('authority')` |
+| list_runtime_observations | _reads_work_as_person | 2466 | `_reads_work_as_person(authority)` |
+| _reads_work_as_person | bool | 582 | `bool(authority.projects)` |
+| list_runtime_observations | refuse_person_without_role | 2467 | `refuse_person_without_role(authority, 'Reading runtime observations needs a project role or a workspace role.', variant='ask_for_project_or_workspace_role')` |
+| refuse_person_without_role | next_step_for | 507 | `next_step_for(WORKSPACE_ROLE_REQUIRED, variant=variant)` |
 | next_step_for | _fill | 499 | `_fill(VARIANTS[...], task_id)` |
 | _fill | deepcopy | 485 | `deepcopy(step)` |
 | _fill | value.replace | 487 | `value.replace('{task_id}', str(...))` |
@@ -194,9 +194,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `_refuse_agents` | `service_db.info.get` | 2380 |
-| external_call | `_refuse_agents` | `HTTPException` | 2382 |
-| unresolved_call | `list_runtime_observations` | `db.info.get` | 2432 |
+| unresolved_call | `_refuse_agents` | `service_db.info.get` | 2413 |
+| external_call | `_refuse_agents` | `HTTPException` | 2415 |
+| unresolved_call | `list_runtime_observations` | `db.info.get` | 2465 |
 | external_call | `_fill` | `deepcopy` | 485 |
 | unresolved_call | `_fill` | `value.replace` | 487 |
 | step_limit | `list_runtime_observations` | `first 12 steps` | 0 |

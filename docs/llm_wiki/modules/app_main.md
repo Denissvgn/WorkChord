@@ -27,6 +27,7 @@ _Auto-generated from `backend/app/main.py`._
 | `app.query_limits` | `CollectionLimitExceededError` |
 | `app.routers` | `identity`, `task_domain`, `capacity`, `delivery_dependencies`, `discussion`, `time_entries`, `agent`, `agent_catalog`, `agent_connect`, `agent_planning`, `agent_skill_bundles`, `calendars`, `iterations`, `team`, `tasks`, `projects`, `gantt`, `github`, `intake`, `llm`, `export`, `snapshots`, `plan_shares`, `session`, `scheduling_rules`, `email_settings`, `triage`, `templates`, `labels`, `saved_views`, `request_sources`, `outbound_webhooks`, `system_settings`, `maintenance_windows`, `supplier_accounts` |
 | `app.runtime_telemetry` | `metrics` |
+| `app.schemas.agent_team_setup` | `validation_error_item` |
 | `app.services.accepted_prerequisites` | `PrerequisitesNotClosed` |
 | `app.services.planning_input_context` | `PlanningInputUnavailable` |
 | `app.services.session_service` | `untrusted_proxy_warnings` |
@@ -61,7 +62,7 @@ flowchart LR
 |---|---|
 | Inbound | `backend` (123) |
 | Inbound | `scripts` (4) |
-| Outbound | `backend` (54) |
+| Outbound | `backend` (55) |
 
 ### External packages
 
@@ -69,7 +70,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 181 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 182 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

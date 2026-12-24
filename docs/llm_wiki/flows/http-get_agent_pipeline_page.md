@@ -232,7 +232,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_agent_pipeline_page | PipelineReadService.page | 2303 | `PipelineReadService(service.db, service.task_service).page(query)` |
+| get_agent_pipeline_page | PipelineReadService.page | 2336 | `PipelineReadService(service.db, service.task_service).page(query)` |
 | PipelineReadService.page | sha256(…).hexdigest | 97 | `sha256(query.model_dump_json(exclude={'stage', 'limit', 'cursor'}).encode()).hexdigest(data not statically known)` |
 | PipelineReadService.page | sha256 | 97 | `sha256(...)` |
 | PipelineReadService.page | query.model_dump_json(…).encode | 97 | `query.model_dump_json(exclude={'stage', 'limit', 'cursor'}).encode(data not statically known)` |

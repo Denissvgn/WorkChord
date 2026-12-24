@@ -185,7 +185,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_execution_usage | ExecutionUsageService.latest | 2361 | `ExecutionUsageService(db).latest(actor, run_id)` |
+| get_execution_usage | ExecutionUsageService.latest | 2394 | `ExecutionUsageService(db).latest(actor, run_id)` |
 | ExecutionUsageService.latest | ExecutionUsageService._run | 97 | `self._run(actor, run_id)` |
 | ExecutionUsageService._run | any | 66 | `any(...)` |
 | ExecutionUsageService._run | actor_has_scope | 66 | `actor_has_scope(actor, scope)` |

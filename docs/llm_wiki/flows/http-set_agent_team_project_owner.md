@@ -196,7 +196,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| set_agent_team_project_owner | PMOwnershipService.update | 402 | `PMOwnershipService(db).update(topology_key, project_id, data, require_manager=..., authority=operator)` |
+| set_agent_team_project_owner | PMOwnershipService.update | 405 | `PMOwnershipService(db).update(topology_key, project_id, data, require_manager=..., authority=operator)` |
 | PMOwnershipService.update | lock_pm_team | 169 | `lock_pm_team(self.db, topology_key=topology_key, exclusive=True)` |
 | lock_pm_team | select(…).where(…).scalar_subquery | 57 | `select(AgentTeamTopologyMember.topology_id).where(AgentTeamTopologyMember.actor_id == actor_id).scalar_subquery(data not statically known)` |
 | lock_pm_team | select(…).where (backend/app/services/pm_o…p_service.py:lock_pm_team) | 57 | `select(AgentTeamTopologyMember.topology_id).where(...)` |
