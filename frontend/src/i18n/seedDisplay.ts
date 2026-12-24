@@ -135,16 +135,16 @@ export const labelBaselines: Record<string, string> = {
 };
 
 export const savedViewBaselines: Record<string, { name: string; description: string }> = {
-    triage_needs_triage: { name: 'Needs triage', description: 'New intake items that need review.' },
-    tasks_unassigned: { name: 'Unassigned', description: 'Tasks without an assigned owner.' },
+    triage_needs_triage: { name: 'Needs triage', description: 'New requests that need review.' },
+    tasks_unassigned: { name: 'Unassigned', description: 'Tasks without an assignee.' },
     tasks_blocked: { name: 'Blocked', description: 'Tasks with a reported blocker.' },
-    tasks_overdue: { name: 'Iteration overflow', description: 'Work forecast beyond its iteration boundary; this retains the legacy view predicate.' },
+    tasks_overdue: { name: 'Iteration overflow', description: 'Tasks forecast to finish after the iteration ends.' },
     tasks_high_priority: { name: 'High priority', description: 'Priority 1 tasks.' },
     tasks_ready_for_agent: { name: 'Ready for agent', description: 'Tasks that satisfy explicit agent-readiness criteria.' },
     tasks_active_this_iteration: { name: 'Active this iteration', description: 'Active tasks in the selected iteration.' },
-    tasks_verification_required: { name: 'Verification required', description: 'Resolved tasks waiting for independent verification.' },
-    tasks_executing: { name: 'Executing', description: 'Active work requiring execution supervision.' },
-    triage_agent_discovery: { name: 'Agent discoveries', description: 'Out-of-scope work reported by execution agents for PM review.' },
+    tasks_verification_required: { name: 'Verification required', description: 'Resolved tasks waiting for an independent reviewer.' },
+    tasks_executing: { name: 'Executing', description: 'Active work that someone is carrying out now.' },
+    triage_agent_discovery: { name: 'Agent discoveries', description: 'Out-of-scope work that agents reported, for the PM to review.' },
     projects_at_risk: { name: 'At risk projects', description: 'Projects with at-risk health.' },
 };
 
