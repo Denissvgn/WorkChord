@@ -139,7 +139,7 @@ def test_declared_inputs_name_where_the_context_goes(key):
                            "mutation_revision_required"),
         "header": ("from this header only", "mutation_revision_required"),
         "preview": ("never requires a context",),
-        "merge": ("is required", "does not replace it"),
+        "merge": ("must repeat the preview's map", "does not replace it"),
         "transition": ("from this header only", "mutation_revision_required"),
         "cleanup": ("Leave it out", "body field revision"),
     }[context]
@@ -383,7 +383,9 @@ async def test_malformed_and_stale_headers_change_nothing(world, key):
     request = await build(world, key)
     context = OPERATIONS[key].context
     observed = await world.revisions(request.scope)
-    for malformed in ("", "not json", "[]", '{"x": 1}', '{"1": 0}', '{"1": "1"}', '{"1": true}'):
+    too_many = json.dumps({str(iteration): 1 for iteration in range(1, 502)})
+    too_long = '{"1":' + " " * 16_384 + "1}"
+    for malformed in ("", "not json", "[]", '{"x": 1}', '{"1": 0}', '{"1": "1"}', '{"1": true}', too_many, too_long):
         refused(await world.call(request, header=malformed), 422, "invalid_revision_context")
 
     await world.peer_change(request.scope)
@@ -467,6 +469,18 @@ async def test_mapping_an_initiative_does_not_use_the_header(world, monkeypatch)
                       {**mapping, "dry_run": False, "expected_digest": digest}, ())
     async with strict_versions(monkeypatch):
         await ok(await world.call(request, header={str(world.iterations[0]): 999}))
+
+
+async def test_a_merge_that_changes_no_iteration_needs_no_context(world, monkeypatch):
+    # Neither profile has a capacity row, so the preview's map is empty.
+    survivor, source = [(await ok(await world.client.post(
+        "/api/team-member-profiles", json={"display_name": display})))["id"] for display in ("Ana", "Ana B")]
+    base = f"/api/team-member-profiles/{survivor}"
+    preview = await ok(await world.client.get(f"{base}/merge-preview", params={"source_profile_id": source}))
+    assert preview["expected_revisions"] == {}
+    async with strict_versions(monkeypatch):
+        await ok(await world.client.post(f"{base}/merge", json={
+            "source_profile_id": source, "preview_digest": preview["preview_digest"], "reason": "Same person"}))
 
 
 @pytest.mark.parametrize("key", WITH_BODY_CONTEXT, ids=name)

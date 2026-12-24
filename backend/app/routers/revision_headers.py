@@ -55,9 +55,9 @@ PREVIEW_CONTEXT = _declare(
     f"{_EXACT_SCOPE} {_BODY_AND_HEADER}"
 )
 MERGE_CROSS_CHECK = _declare(
-    "Optional cross-check. The body field expected_revisions is required and must repeat the preview's "
-    "map; this header does not replace it. An iteration named by both needs the same revision (else "
-    "409 conflicting_revision_context)."
+    "Optional cross-check. The body field expected_revisions must repeat the preview's map and may be "
+    "left out only when that map is empty; this header does not replace it. An iteration named by both "
+    "needs the same revision (else 409 conflicting_revision_context)."
 )
 TRANSITION_CONTEXT = _declare(
     "The observed planning context of the iterations the mapping changes; this operation reads it from "

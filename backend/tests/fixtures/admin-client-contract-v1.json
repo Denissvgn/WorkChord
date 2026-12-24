@@ -23207,7 +23207,7 @@
             }
           },
           {
-            "description": "Optional cross-check. The body field expected_revisions is required and must repeat the preview's map; this header does not replace it. An iteration named by both needs the same revision (else 409 conflicting_revision_context). A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+            "description": "Optional cross-check. The body field expected_revisions must repeat the preview's map and may be left out only when that map is empty; this header does not replace it. An iteration named by both needs the same revision (else 409 conflicting_revision_context). A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
             "in": "header",
             "name": "X-Expected-Revisions",
             "required": false,
@@ -23220,7 +23220,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Optional cross-check. The body field expected_revisions is required and must repeat the preview's map; this header does not replace it. An iteration named by both needs the same revision (else 409 conflicting_revision_context). A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+              "description": "Optional cross-check. The body field expected_revisions must repeat the preview's map and may be left out only when that map is empty; this header does not replace it. An iteration named by both needs the same revision (else 409 conflicting_revision_context). A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
               "title": "X-Expected-Revisions"
             }
           }
