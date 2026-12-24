@@ -74,7 +74,9 @@ class Setup:
 
     def secrets(self):
         names = self._table(self.instance, "secret_refs").values() if getattr(self, "instance", None) else ()
-        return tuple(value for value in (os.environ.get(name, "") for name in names if isinstance(name, str)) if value)
+        values = (os.environ.get(name, "") for name in names if isinstance(name, str))
+        # A shorter value is no credential, and removing it would garble the output.
+        return tuple(value for value in values if len(value) >= 8)
 
     def read(self):
         """Check everything this host can know without the network, and report all of it at once."""
