@@ -773,10 +773,11 @@ def _with(fake):
 
 
 @databases
+@transports
 @pytest.mark.parametrize("reverse", [False, True], ids=["first_read_first", "last_read_first"])
 @pytest.mark.parametrize("failing", [39, 40])
-async def test_one_failed_read_in_a_refresh_stops_the_attempt(attempt, failing, reverse):
-    async with attempt(linked=40) as work:
+async def test_one_failed_read_in_a_refresh_stops_the_attempt(attempt, transport, failing, reverse):
+    async with attempt(transport, linked=40) as work:
         fake = FakeGitHub()
         fake.pulls = {39: work.pull(NEW), 40: work.pull(OTHER, number=40)}
         fake.pulls[failing] = {**fake.pulls[failing], "base": {"ref": "main", "repo": {"full_name": "example/renamed"}}}
@@ -787,9 +788,10 @@ async def test_one_failed_read_in_a_refresh_stops_the_attempt(attempt, failing, 
 
 
 @databases
+@transports
 @pytest.mark.parametrize("result", ["stale", "unrecorded", "failed_too"])
-async def test_a_stale_read_in_a_refresh_changes_nothing(attempt, result):
-    async with attempt(linked=40, recorded=OTHER) as work:
+async def test_a_stale_read_in_a_refresh_changes_nothing(attempt, transport, result):
+    async with attempt(transport, linked=40, recorded=OTHER) as work:
         old = {**work.pull(OLD, number=40), "updated_at": "2026-06-01T10:00:00Z"}
         fake = FakeGitHub()
         fake.pulls = {39: work.pull(NEW), 40: old}
