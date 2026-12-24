@@ -93,6 +93,15 @@ ADMIN_PATHS = (
     "/api/team-member-profiles/{profile_id}/skills", "/api/team-member-profiles/{profile_id}/skills/{skill_id}",
     "/api/team-member-profiles/{profile_id}/availability", "/api/team-member-profiles/{profile_id}/absences",
     "/api/team-member-profiles/{profile_id}/absences/{absence_id}", "/api/team-member-profiles/{profile_id}/capacity",
+    # Capacity rows of an iteration: the row, its absences, dated adjustments, transfers and imports.
+    "/api/iterations/{iteration_id}/team", "/api/iterations/{iteration_id}/team/import",
+    "/api/iterations/{iteration_id}/team/vacations/import", "/api/team-members/{member_id}",
+    "/api/team-members/{member_id}/vacations", "/api/vacations/{vacation_id}",
+    "/api/team-members/{member_id}/capacity-adjustments",
+    "/api/team-members/{member_id}/capacity-adjustments/preview",
+    "/api/team-capacity-transfers", "/api/team-capacity-transfers/preview",
+    "/api/team-capacity-transfers/{group_token}/withdraw",
+    "/api/team-capacity-transfers/{group_token}/withdraw/preview",
 )
 FIXTURES = Path(__file__).resolve().parents[1] / "backend/tests/fixtures"
 DEFAULT_OUTPUT = FIXTURES / "client-contract-v1.json"

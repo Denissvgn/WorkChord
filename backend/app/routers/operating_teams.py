@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
+from app.routers.revision_headers import TRANSITION_CONTEXT
 from app.schemas.operating_teams import (
     ActorDirectory, OperatingTeamChange, OperatingTeamCreate, OperatingTeamResponse, TeamTransitionReport,
     TeamMapping, TeamMappingResult,
@@ -32,7 +33,9 @@ async def coverage(db: Session):
     return await transition_report(db)
 
 
-@router.post("/operating-teams/transition", response_model=TeamMappingResult)
+@router.post(
+    "/operating-teams/transition", response_model=TeamMappingResult, dependencies=[TRANSITION_CONTEXT]
+)
 async def map_existing(db: Session, data: TeamMapping):
     from app.services.team_transition import TeamTransition
     try:

@@ -23,6 +23,10 @@ from app.schemas.team import (
 from app.schemas.team import AgentDeletionPreview, BindingCleanupPreview, ModelCleanupPreview, TeamCleanupConfirmation, TeamCleanupPreview
 from app.schemas.common import MessageResponse
 from app.http_authority import require_workspace_admin
+from app.routers.revision_headers import (
+    CLEANUP_CONTEXT, HEADER_CONTEXT, HEADER_OR_BODY_CONTEXT,
+    MERGE_CROSS_CHECK, PREVIEW_CONTEXT,
+)
 from app.services.profile_merge_service import ProfileMergeService
 from app.services.team_service import TeamService
 
@@ -72,7 +76,10 @@ async def preview_team_cleanup(
     return preview
 
 
-@router.post("/team-directory/cleanup", response_model=TeamCleanupPreview)
+@router.post(
+    "/team-directory/cleanup", response_model=TeamCleanupPreview,
+    dependencies=[CLEANUP_CONTEXT],
+)
 async def clean_team_directory(
     confirmation: TeamCleanupConfirmation,
     operator: Annotated[object, Depends(cleanup_operator)],
@@ -204,7 +211,10 @@ async def get_team_member_profile(
     return profile
 
 
-@router.put("/team-member-profiles/{profile_id}", response_model=TeamMemberProfileResponse)
+@router.put(
+    "/team-member-profiles/{profile_id}", response_model=TeamMemberProfileResponse,
+    dependencies=[HEADER_OR_BODY_CONTEXT],
+)
 async def update_team_member_profile(
     profile_id: int,
     data: TeamMemberProfileUpdate,
@@ -258,7 +268,7 @@ async def preview_team_member_profile_merge(
 @router.post(
     "/team-member-profiles/{profile_id}/merge",
     response_model=TeamMemberProfileMergeResult,
-    dependencies=[Depends(require_workspace_admin)],
+    dependencies=[Depends(require_workspace_admin), MERGE_CROSS_CHECK],
 )
 async def merge_team_member_profile(
     profile_id: int,
@@ -278,7 +288,10 @@ async def merge_team_member_profile(
         preview=result["preview"])
 
 
-@router.delete("/team-member-profiles/{profile_id}", response_model=MessageResponse)
+@router.delete(
+    "/team-member-profiles/{profile_id}", response_model=MessageResponse,
+    dependencies=[HEADER_CONTEXT],
+)
 async def delete_team_member_profile(
     profile_id: int,
     service: Annotated[TeamService, Depends(get_team_service)],
@@ -297,6 +310,7 @@ async def delete_team_member_profile(
     "/team-member-profiles/{profile_id}/skills",
     response_model=TeamMemberProfileSkillResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[HEADER_OR_BODY_CONTEXT],
 )
 async def create_team_member_profile_skill(
     profile_id: int,
@@ -316,6 +330,7 @@ async def create_team_member_profile_skill(
 @router.put(
     "/team-member-profiles/{profile_id}/skills/{skill_id}",
     response_model=TeamMemberProfileSkillResponse,
+    dependencies=[HEADER_OR_BODY_CONTEXT],
 )
 async def update_team_member_profile_skill(
     profile_id: int,
@@ -336,6 +351,7 @@ async def update_team_member_profile_skill(
 @router.delete(
     "/team-member-profiles/{profile_id}/skills/{skill_id}",
     response_model=MessageResponse,
+    dependencies=[HEADER_CONTEXT],
 )
 async def delete_team_member_profile_skill(
     profile_id: int,
@@ -355,7 +371,8 @@ async def delete_team_member_profile_skill(
 @router.post(
     "/iterations/{iteration_id}/team",
     response_model=TeamMemberResponse,
-    status_code=status.HTTP_201_CREATED
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[HEADER_OR_BODY_CONTEXT],
 )
 async def create_team_member(
     iteration_id: int,
@@ -389,7 +406,10 @@ async def get_team_member(
     return member
 
 
-@router.put("/team-members/{member_id}", response_model=TeamMemberResponse)
+@router.put(
+    "/team-members/{member_id}", response_model=TeamMemberResponse,
+    dependencies=[HEADER_OR_BODY_CONTEXT],
+)
 async def update_team_member(
     member_id: int,
     data: TeamMemberUpdate,
@@ -411,7 +431,10 @@ async def update_team_member(
     return member
 
 
-@router.delete("/team-members/{member_id}", response_model=MessageResponse)
+@router.delete(
+    "/team-members/{member_id}", response_model=MessageResponse,
+    dependencies=[HEADER_CONTEXT],
+)
 async def delete_team_member(
     member_id: int,
     service: Annotated[TeamService, Depends(get_team_service)],
@@ -444,6 +467,7 @@ async def list_capacity_adjustments(
 @router.post(
     "/team-members/{member_id}/capacity-adjustments/preview",
     response_model=CapacityAdjustmentResult,
+    dependencies=[PREVIEW_CONTEXT],
 )
 async def preview_capacity_adjustment(
     member_id: int,
@@ -458,6 +482,7 @@ async def preview_capacity_adjustment(
 @router.post(
     "/team-members/{member_id}/capacity-adjustments",
     response_model=CapacityAdjustmentResult,
+    dependencies=[HEADER_OR_BODY_CONTEXT],
 )
 async def apply_capacity_adjustment(
     member_id: int,
@@ -469,7 +494,10 @@ async def apply_capacity_adjustment(
     return await CapacityAdjustmentService(db).apply(member_id, data)
 
 
-@router.post("/team-capacity-transfers/preview", response_model=CapacityTransferResult)
+@router.post(
+    "/team-capacity-transfers/preview", response_model=CapacityTransferResult,
+    dependencies=[PREVIEW_CONTEXT],
+)
 async def preview_capacity_transfer(
     data: CapacityTransferCommand,
     db: Annotated[AsyncSession, Depends(get_db, scope="function")],
@@ -479,7 +507,10 @@ async def preview_capacity_transfer(
     return await CapacityTransferService(db).preview(data)
 
 
-@router.post("/team-capacity-transfers", response_model=CapacityTransferResult)
+@router.post(
+    "/team-capacity-transfers", response_model=CapacityTransferResult,
+    dependencies=[HEADER_OR_BODY_CONTEXT],
+)
 async def apply_capacity_transfer(
     data: CapacityTransferCommand,
     db: Annotated[AsyncSession, Depends(get_db, scope="function")],
@@ -499,7 +530,10 @@ async def get_capacity_transfer(
     return await CapacityTransferService(db).get(group_token)
 
 
-@router.post("/team-capacity-transfers/{group_token}/withdraw/preview", response_model=CapacityTransferResult)
+@router.post(
+    "/team-capacity-transfers/{group_token}/withdraw/preview", response_model=CapacityTransferResult,
+    dependencies=[PREVIEW_CONTEXT],
+)
 async def preview_capacity_transfer_withdrawal(
     group_token: Annotated[str, Path(max_length=36)],
     data: CapacityTransferWithdrawal,
@@ -510,7 +544,10 @@ async def preview_capacity_transfer_withdrawal(
     return await CapacityTransferService(db).preview_withdrawal(group_token, data)
 
 
-@router.post("/team-capacity-transfers/{group_token}/withdraw", response_model=CapacityTransferResult)
+@router.post(
+    "/team-capacity-transfers/{group_token}/withdraw", response_model=CapacityTransferResult,
+    dependencies=[HEADER_OR_BODY_CONTEXT],
+)
 async def withdraw_capacity_transfer(
     group_token: Annotated[str, Path(max_length=36)],
     data: CapacityTransferWithdrawal,
@@ -572,7 +609,8 @@ async def get_vacations(
 @router.post(
     "/team-members/{member_id}/vacations",
     response_model=VacationResponse,
-    status_code=status.HTTP_201_CREATED
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[HEADER_OR_BODY_CONTEXT],
 )
 async def add_vacation(
     member_id: int,
@@ -589,7 +627,10 @@ async def add_vacation(
     return vacation
 
 
-@router.delete("/vacations/{vacation_id}", response_model=MessageResponse)
+@router.delete(
+    "/vacations/{vacation_id}", response_model=MessageResponse,
+    dependencies=[HEADER_CONTEXT],
+)
 async def delete_vacation(
     vacation_id: int,
     service: Annotated[TeamService, Depends(get_team_service)]
@@ -607,6 +648,7 @@ async def delete_vacation(
 @router.post(
     "/iterations/{iteration_id}/team/vacations/import",
     response_model=VacationImportResponse,
+    dependencies=[HEADER_CONTEXT],
 )
 async def import_team_vacations(
     iteration_id: int,
@@ -626,7 +668,8 @@ async def import_team_vacations(
 @router.post(
     "/iterations/{iteration_id}/team/import",
     response_model=TeamImportResponse,
-    status_code=status.HTTP_201_CREATED
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[HEADER_OR_BODY_CONTEXT],
 )
 async def import_team_members(
     iteration_id: int,
