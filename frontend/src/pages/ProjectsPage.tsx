@@ -68,6 +68,7 @@ import {
 import { NextStepEmptyState } from '../features/firstRun/NextStepEmptyState';
 import { projectService } from '../services/projectService';
 import { savedViewService } from '../services/savedViewService';
+import { savedViewDisplay } from '../i18n/seedDisplay';
 import { getApiErrorMessage } from '../utils/apiError';
 import { formatPortfolioOwnerLabel } from '../utils/teamMemberLabels';
 import { formatDate } from '../utils/formatDate';
@@ -603,7 +604,7 @@ const ProjectsPage = () => {
                 )}
                 {activeSavedView && (
                     <span className="projects-saved-view">
-                        {t('surfaces.projectsPage.savedView')}: {activeSavedView.name}
+                        {t('surfaces.projectsPage.savedView')}: {savedViewDisplay(activeSavedView).name}
                     </span>
                 )}
             </div>

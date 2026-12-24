@@ -3,11 +3,13 @@ import { resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { changeAppLanguage } from './i18n';
 import {
-    githubRuleBaselines, labelBaselines, labelDisplay, labelGroupBaselines, labelGroupDisplay, savedViewBaselines, templateBaselines, templateDisplay,
+    githubRuleBaselines, labelBaselines, labelDisplay, labelGroupBaselines, labelGroupDisplay, retiredSavedViewDescriptions, savedViewBaselines,
+    savedViewDisplay, templateBaselines, templateDisplay,
 } from './seedDisplay';
 import { englishResources } from './resources.en';
 import { russianResources } from './resources.ru';
 import type { LabelGroupBrief } from '../types/label';
+import type { SavedView } from '../types/savedView';
 import type { WorkTemplate } from '../types/template';
 
 // Latin words that may stay in Russian seed text: API, PR and GitHub are product terms.
@@ -215,15 +217,36 @@ const backendLabelSeeds = () => {
     return { groups, labels };
 };
 
+const savedViewServiceSource = () => readFileSync(resolve(process.cwd(), '../backend/app/services/saved_view_service.py'), 'utf8');
+
+// A field is read only when its value is one plain string on its own line. Anything else gives no text, so the
+// comparison fails instead of passing on part of a value.
 const backendSavedViewSeeds = () => {
-    const table = backendTable(
-        readFileSync(resolve(process.cwd(), '../backend/app/services/saved_view_service.py'), 'utf8'),
-        'DEFAULT_SAVED_VIEW_DEFINITIONS', 'DASHBOARD_CARD_SEED_ORDER');
+    const table = backendTable(savedViewServiceSource(), 'DEFAULT_SAVED_VIEW_DEFINITIONS', 'DASHBOARD_CARD_SEED_ORDER');
     const views: Record<string, { name: string; description: string }> = {};
     for (const chunk of table.split('"seed_key": "').slice(1)) {
-        views[chunk.match(/^([^"]+)"/)?.[1] ?? ''] = { name: quoted(chunk, 'name'), description: quoted(chunk, 'description') };
+        const line = (field: string) => chunk.match(new RegExp(`\n\\s*"${field}": "([^"\\\\]*)",\n`))?.[1] ?? '';
+        views[chunk.match(/^([^"]+)"/)?.[1] ?? ''] = { name: line('name'), description: line('description') };
     }
+    // A definition written as a dict literal has one view type, so one this reader does not recognise fails the count.
+    // Entries built with dict(...) or unpacked from another list are not seen.
+    expect(Object.keys(views)).toHaveLength([...table.matchAll(/["']view_type["']:/g)].length);
     return views;
+};
+
+// The whole table must consist of `"key": ("text", ...),` entries; anything left over fails the test.
+const backendRetiredSavedViewDescriptions = () => {
+    const table = backendTable(savedViewServiceSource(), 'RETIRED_SEED_DESCRIPTIONS: dict', '\n}\n');
+    const retired: Record<string, string[]> = {};
+    const unread = table.slice(table.indexOf('{') + 1)
+        .replace(/^\s*#.*$/gm, '')
+        .replace(/"([a-z0-9_-]+)":\s*\(\s*((?:"[^"\\]*"\s*,\s*)+(?:"[^"\\]*"\s*)?)\),/g, (_entry, key: string, texts: string) => {
+            expect(retired[key], `${key} is listed twice`).toBeUndefined();
+            retired[key] = [...texts.matchAll(/"([^"]*)"/g)].map(match => match[1]);
+            return '';
+        });
+    expect(unread.trim()).toBe('');
+    return retired;
 };
 
 const backendGithubRuleSeeds = () => {
@@ -286,6 +309,11 @@ describe('seeded saved view text', () => {
         expect(savedViewBaselines).toEqual(backendSavedViewSeeds());
     });
 
+    it('keeps each retired description equal to the backend list', () => {
+        expect(Object.keys(backendRetiredSavedViewDescriptions()).length).toBeGreaterThan(0);
+        expect(retiredSavedViewDescriptions).toEqual(backendRetiredSavedViewDescriptions());
+    });
+
     // The baseline decides whether a stored value is translated, so it must equal the seed; the English display text
     // may use the product vocabulary instead of the seed wording, but every seeded view needs it.
     it('has English display text with a name and a description for every seeded view', () => {
@@ -301,6 +329,46 @@ describe('seeded saved view text', () => {
             const entry = (russian.savedViews as Record<string, { name?: string; description?: string } | undefined>)[key];
             expect(entry?.name, key).toBeTruthy();
             expect(entry?.description, key).toBeTruthy();
+        }
+    });
+});
+
+describe('seeded saved view display', () => {
+    afterEach(async () => {
+        await changeAppLanguage('en');
+    });
+
+    type Texts = Record<string, { name: string; description: string }>;
+    const view = (seed_key: string | null, name: string, description: string | null) => ({ seed_key, name, description }) as SavedView;
+
+    it.each([['en', english], ['ru', russian]] as const)('shows current and retired defaults in product terms in %s', async (language, bundle) => {
+        await changeAppLanguage(language);
+        const seeds = backendSavedViewSeeds();
+        const translated = bundle.savedViews as Texts;
+
+        for (const [key, seed] of Object.entries(seeds)) {
+            for (const description of [seed.description, ...(backendRetiredSavedViewDescriptions()[key] ?? [])]) {
+                expect(savedViewDisplay(view(key, seed.name, description)), `${key}: ${description}`)
+                    .toEqual({ name: translated[key].name, description: translated[key].description });
+            }
+        }
+    });
+
+    it.each(['en', 'ru'] as const)('keeps every other description as stored in %s', async language => {
+        await changeAppLanguage(language);
+        const retired = backendRetiredSavedViewDescriptions();
+
+        for (const [key, texts] of Object.entries(retired)) {
+            const other = Object.entries(retired).find(([candidate]) => candidate !== key)![1][0];
+            for (const text of texts) {
+                for (const description of [`${text} `, text.slice(0, -1), text.toLowerCase(), 'Ours to watch.', other, '', null]) {
+                    expect(savedViewDisplay(view(key, 'Our view', description)), `${key}: ${description}`)
+                        .toEqual({ name: 'Our view', description });
+                }
+                for (const seedKey of [null, 'not_a_seed']) {
+                    expect(savedViewDisplay(view(seedKey, 'Our view', text))).toEqual({ name: 'Our view', description: text });
+                }
+            }
         }
     });
 });

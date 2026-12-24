@@ -6,7 +6,7 @@ import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-libra
 import { useLocation } from 'react-router-dom';
 import { renderWithProviders } from '../test/renderWithProviders';
 import { expectPageChrome } from '../test/pageChrome';
-import { changeAppLanguage } from '../i18n/i18n';
+import i18n, { changeAppLanguage } from '../i18n/i18n';
 import type { LabelGroup } from '../types/label';
 import type { SavedView } from '../types/savedView';
 import type { Task } from '../types/task';
@@ -16,7 +16,7 @@ import { memberIdentity } from '../test/identityFixtures';
 const workScopeMock = vi.hoisted(() => ({ iteration: 1 as number | 'backlog', setIteration: vi.fn() }));
 const iterationServiceMock = vi.hoisted(() => ({ getAll: vi.fn(), getById: vi.fn() }));
 const taskServiceMock = vi.hoisted(() => ({ getByIteration: vi.fn(), getById: vi.fn() }));
-const savedViewServiceMock = vi.hoisted(() => ({ getAll: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() }));
+const savedViewServiceMock = vi.hoisted(() => ({ getAll: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn(), duplicate: vi.fn() }));
 const labelServiceMock = vi.hoisted(() => ({
     getGroups: vi.fn<(params?: { include_inactive?: boolean }) => Promise<LabelGroup[]>>().mockResolvedValue([]),
 }));
@@ -718,6 +718,39 @@ describe('Tasks header and toolbar', () => {
         expect(screen.getByTestId('location-search')).toHaveTextContent('?assignee=7&status=planned&view=12');
         await waitFor(() => expect(taskTitles()).toEqual(['Ship release build']));
     });
+
+    const OLD_OVERFLOW = 'Work forecast beyond its iteration boundary; this retains the legacy view predicate.';
+    const NEW_OVERFLOW = 'Tasks forecast to finish after the iteration ends.';
+    const RUSSIAN_OVERFLOW = 'Прогноз завершения после окончания итерации.';
+    it.each([
+        { record: 'an untouched earlier', seed: 'tasks_overdue', name: 'Iteration overflow', stored: OLD_OVERFLOW,
+            en: ['Iteration overflow', NEW_OVERFLOW], ru: ['Выход за итерацию', RUSSIAN_OVERFLOW] },
+        { record: 'an upgraded', seed: 'tasks_overdue', name: 'Iteration overflow', stored: NEW_OVERFLOW,
+            en: ['Iteration overflow', NEW_OVERFLOW], ru: ['Выход за итерацию', RUSSIAN_OVERFLOW] },
+        { record: 'a renamed and edited', seed: 'tasks_overdue', name: 'Slipping', stored: `${OLD_OVERFLOW} Ask Ana.`,
+            en: ['Slipping', `${OLD_OVERFLOW} Ask Ana.`], ru: ['Slipping', `${OLD_OVERFLOW} Ask Ana.`] },
+        { record: 'a renamed, otherwise untouched', seed: 'tasks_overdue', name: 'Slipping', stored: OLD_OVERFLOW,
+            en: ['Slipping', NEW_OVERFLOW], ru: ['Slipping', RUSSIAN_OVERFLOW] },
+        { record: "a person's own", seed: null, name: 'Iteration overflow', stored: OLD_OVERFLOW,
+            en: ['Iteration overflow', OLD_OVERFLOW], ru: ['Iteration overflow', OLD_OVERFLOW] },
+    ].flatMap(record => (['en', 'ru'] as const).map(language => ({ ...record, language, shown: record[language] }))))(
+        'names $record view and offers its description to a copy in $language', async ({ seed, name, stored, language, shown: [title, description] }) => {
+            await changeAppLanguage(language);
+            const view: SavedView = { ...anaPlannedView, seed_key: seed, name, description: stored, scope: seed ? 'system' : 'personal' };
+            savedViewServiceMock.getAll.mockResolvedValue([view]);
+            savedViewServiceMock.duplicate.mockReset().mockResolvedValue({ ...view, id: 14, seed_key: null, scope: 'personal' });
+            const { user } = renderWithProviders(<TasksPage />, { initialEntries: ['/tasks?assignee=7&status=planned&view=12'] });
+
+            await user.click(await screen.findByRole('button', { name: title }));
+            const menu = screen.getByRole('menu', { name: i18n.t('surfaces.savedViews.savedViews') });
+            expect(within(menu).getByRole('menuitemradio', { name: new RegExp(`^${title}`) })).toHaveAttribute('aria-checked', 'true');
+            await user.click(within(menu).getByRole('menuitem', { name: i18n.t('surfaces.savedViews.duplicate') }));
+
+            const dialog = screen.getByRole('dialog');
+            expect(within(dialog).getByRole('textbox', { name: i18n.t('surfaces.savedViews.description') })).toHaveValue(description);
+            await user.click(within(dialog).getByRole('button', { name: i18n.t('surfaces.savedViews.duplicate') }));
+            await waitFor(() => expect(savedViewServiceMock.duplicate).toHaveBeenCalledWith(12, expect.objectContaining({ description })));
+        });
 
     it('saves Milestone and Needs attention with changes to a view', async () => {
         const updated = { ...anaPlannedView, filters_json: { assigneeId: 7, status: 'active', milestoneId: 5, needsAttention: true } };

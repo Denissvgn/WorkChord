@@ -148,6 +148,18 @@ export const savedViewBaselines: Record<string, { name: string; description: str
     projects_at_risk: { name: 'At risk projects', description: 'Projects with at-risk health.' },
 };
 
+// Descriptions that a tagged release seeded and a later one replaced. A server that has not run its repair step, or
+// that is older than this client, still sends them. Keep equal to RETIRED_SEED_DESCRIPTIONS in the backend saved view
+// service (seedDisplay.test.ts checks this against the backend source).
+export const retiredSavedViewDescriptions: Record<string, string[]> = {
+    triage_needs_triage: ['New intake items that need review.'],
+    tasks_unassigned: ['Tasks without an assigned owner.'],
+    tasks_overdue: ['Work forecast beyond its iteration boundary; this retains the legacy view predicate.'],
+    tasks_verification_required: ['Resolved tasks waiting for independent verification.'],
+    tasks_executing: ['Active work requiring execution supervision.'],
+    triage_agent_discovery: ['Out-of-scope work reported by execution agents for PM review.'],
+};
+
 export const githubRuleBaselines = [
     {
         seedKey: 'pr_opened_starts_work',
@@ -222,9 +234,13 @@ export const templateDisplay = (template: WorkTemplate) => {
 
 export const savedViewDisplay = (view: SavedView | SavedViewDashboardCard) => {
     const baseline = view.seed_key ? savedViewBaselines[view.seed_key] : undefined;
+    // An untouched earlier default reads as the current one. Only that view's own earlier texts count.
+    const isRetired = Boolean(view.seed_key && view.description
+        && retiredSavedViewDescriptions[view.seed_key]?.includes(view.description));
+    const description = isRetired ? baseline?.description : view.description;
     return {
         name: localizeIfBaseline(view.name, baseline?.name, `savedViews.${view.seed_key}.name`) ?? view.name,
-        description: localizeIfBaseline(view.description, baseline?.description, `savedViews.${view.seed_key}.description`) ?? view.description,
+        description: localizeIfBaseline(description, baseline?.description, `savedViews.${view.seed_key}.description`) ?? description,
     };
 };
 

@@ -1,4 +1,5 @@
 import { savedViewFilters, savedViewModified } from '../../utils/savedViewState';
+import { savedViewDisplay } from '../../i18n/seedDisplay';
 import i18n from '../../i18n/i18n';
 import { useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -134,7 +135,7 @@ export const useSavedViewManager = ({
         if (!selectedView) return;
         setFormMode('duplicate');
         setFormName(`Copy of ${selectedView.name}`.slice(0, 255));
-        setFormDescription(selectedView.description ?? '');
+        setFormDescription(savedViewDisplay(selectedView).description ?? '');
         setFormScope('personal');
         setFormError(null);
     };
