@@ -169,7 +169,7 @@ type ReadMethod =
 type WriteMethod = Exclude<keyof typeof teamService, ReadMethod | 'bindProfileKey'>;
 
 const digest = 'a'.repeat(64);
-const member = { name: 'Ana', position: 'Developer', availability_percent: 80 };
+const member = { name: 'Ana', position: 'Developer', availability_percent: 80, professionalism_coefficient: 1, operational_utilization: 20 };
 
 /** Every write the service sends, with where it puts the observed planning revisions. */
 const writes: Record<WriteMethod, Write> = {
