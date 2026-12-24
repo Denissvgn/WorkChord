@@ -2,6 +2,7 @@
 
 from argparse import Namespace
 import asyncio
+from contextlib import ExitStack
 from datetime import timedelta
 from functools import partial
 import hmac
@@ -1312,6 +1313,68 @@ async def authorized_merge(f, **authorization):
     return provider
 
 
+async def test_interrupted_merge_is_read_back_and_kept_as_interrupted(delivery, monkeypatch):
+    f = delivery
+    provider = await authorized_merge(f)
+    real = provider.merge_exact
+
+    class Killed(BaseException):
+        """The coordinator process ends after the merge and before its result is saved."""
+
+    def dies(*args):
+        real(*args)
+        raise Killed
+
+    provider.merge_exact = dies
+    with pytest.raises(Killed):
+        await coordinator_pass(f, monkeypatch, provider, lambda: None)()
+    provider.merge_exact = pytest.fail
+    done = await coordinator_pass(f, monkeypatch, provider)()
+    merge = json.loads(f.journal.read_text())["supervisor"]["operations"]["merge"]
+    assert done["stage"] == "merged" and [row["outcome"] for row in merge["attempts"]] == ["interrupted"], merge
+
+
+async def test_pass_reads_a_submission_that_no_coordinator_confirmed_yet(delivery, monkeypatch):
+    f = delivery
+    supervised(f, merge_head=None)
+    record = json.loads(f.journal.read_text())
+    f.journal.write_text(json.dumps({**record, "stage": iteration_publish.PENDING}))
+    pull = {**record["pr"], "state": "OPEN", "isDraft": False}
+    provider = SimpleNamespace(pull_request_for_merge=lambda repository, number: dict(pull))
+    held = await coordinator_pass(f, monkeypatch, provider)()
+    stored = json.loads(f.journal.read_text())
+    assert (held["next_action"], held["next_owner"]["role"]) == ("authorize_merge", "coordinator"), held
+    # The journal now also names the coordinator that continued it.
+    assert stored["stage"] == iteration_publish.VERIFIED and stored["owner"] == {
+        "actor_id": 15, "installation_id": "1" * 32, "generation": 1}
+
+
+async def test_accepted_candidate_takes_no_merge_authorization_and_only_its_own_merge(delivery, monkeypatch):
+    from app.cli import iteration_supervisor
+
+    f = delivery
+    supervised(f, merge_head=None)
+    await accept(f)
+    assert await f.readback() == 0
+    record = json.loads(f.journal.read_text())
+    path = f.journal.parent / "authorization.json"
+    path.write_text("{}")
+    for authorization, authorize in ((path, True), (path, False), (None, True)):
+        with pytest.raises(iteration_publish.Hold, match="already merged and accepted"):
+            iteration_supervisor._merge(None, iteration_supervisor.Journal(f.journal, json.loads(json.dumps(record))), None, None,
+                                        authorization=authorization, authorize=authorize)
+    merged = {**record["pr"], "state": "MERGED", "isDraft": False, "mergeCommit": {"oid": "e" * 40}, "mergedAt": "2026-01-20T10:10:00Z"}
+    provider = SimpleNamespace(
+        pull_request_for_merge=lambda repository, number: dict(merged), merge_parents=lambda repository, commit: [record["base_head"], HEAD],
+        current_base=lambda repository, base: MERGE, target_contains=lambda repository, commit, target: True)
+    held = await coordinator_pass(f, monkeypatch, provider)()
+    assert held["next_action"] == "reconcile" and "differs from the provider's merge" in held["blocker"], held
+    merged["mergeCommit"] = {"oid": MERGE}
+    done = await coordinator_pass(f, monkeypatch, provider)()
+    assert (done["stage"], done["next_action"]) == ("accepted", "deliver_release")
+    assert json.loads(f.journal.read_text())["supervisor"]["next_owner"]["role"] == "coordinator"
+
+
 async def test_replaced_coordinator_does_not_merge(delivery, monkeypatch):
     f = delivery
     provider = await authorized_merge(f)
@@ -1470,8 +1533,9 @@ async def test_acceptance_counts_only_for_the_submitted_candidate_and_its_merge(
         changed = {**own, "metadata_json": {**own["metadata_json"], **facts}}
         with pytest.raises(iteration_publish.Hold):
             iteration_publish._accepted_observation(record, {**task, "external_links": [*rest, changed]})
-    with pytest.raises(iteration_publish.Hold):
-        iteration_publish._accepted_observation(record, {**task, "external_links": [*links, own]})
+    for changed in ([*links, own], [*rest, {**own, "metadata_json": None}], rest):
+        with pytest.raises(iteration_publish.Hold):
+            iteration_publish._accepted_observation(record, {**task, "external_links": changed})
     # A merge that the journal recorded has to be the accepted one, and recording twice changes nothing.
     observation = iteration_publish._accepted_observation(record, task)
     with pytest.raises(iteration_publish.Hold, match="accepted merge differs"):
@@ -1480,6 +1544,27 @@ async def test_acceptance_counts_only_for_the_submitted_candidate_and_its_merge(
     stored = json.dumps(record, sort_keys=True)
     iteration_supervisor.record_acceptance(record, observation)
     assert json.dumps(record, sort_keys=True) == stored
+
+
+async def test_acceptance_is_recorded_only_in_a_supervised_journal_that_may_be_written(delivery, monkeypatch):
+    f = delivery
+    await accept(f)
+    assert await f.readback() == 2 and json.loads(f.journal.read_text())["stage"] == iteration_publish.STALE
+    supervised(f)
+    before = f.journal.read_bytes()
+
+    def only_read():
+        with ExitStack() as resources:
+            client = iteration_publish.CoordinatorReadbackClient("http://test/api", f.coordinator_key)
+            return iteration_publish._coordinator_readback(f.journal, client, resources, read_only=True)
+
+    with monkeypatch.context() as patch:
+        patch.setenv("WORKCHORD_ADMIN_API_KEY", f.coordinator_key)
+        get_settings.cache_clear()
+        assert await asyncio.to_thread(only_read) == 0
+    get_settings.cache_clear()
+    assert f.journal.read_bytes() == before
+    assert await f.readback() == 0 and "acceptance" in json.loads(f.journal.read_text())["supervisor"]["operations"]
 
 
 async def test_acceptance_of_another_merge_is_refused(delivery, capsys):

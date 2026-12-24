@@ -387,7 +387,7 @@ def _worker_route(setup, record, run):
     The runtime's own adapter decides whether its session can continue. The
     original claim stays with its actor: nothing here can hand it to another.
     """
-    sessions = run.get("harness_sessions") or []
+    sessions = run.get("harness_sessions")
     kind = sessions[-1]["kind"] if sessions else run.get("tool_name")
     route = {"runtime": {"kind": kind, "model": run.get("model")}}
     requeue = {"next_owner": {"role": "pm", "actor_id": setup.scope.pm}, "next_action": "requeue_for_new_attempt"}
@@ -445,7 +445,8 @@ def _delivery(setup, path, host, clients):
         entry.update({key: view[key] for key in ("stage", "next_owner", "next_action", "blocker")})
         if view["stage"] == "accepted":
             entry["acceptance"] = view["operations"]["acceptance"]["verified"]
-        if view["next_owner"]["role"] in {"worker", "pm"} and run is not None:
+        if view["next_owner"]["role"] in {"worker", "pm"}:
+            # Only an unfinished publication is left to its worker or the PM, and its run was read above.
             entry.update(journal_action=view["next_action"])
             entry.update(_worker_route(setup, record, run))
     except (Hold, *READBACK_ERRORS) as exc:
@@ -602,7 +603,7 @@ def _settle(setup, entry, history, workchord):
                          blocker=f"The task was reopened during this pass; it is now {state}. The PM must reconcile it")
             return
         reason, others = history.settle(task)
-    except (Hold, *READBACK_ERRORS) as exc:
+    except Hold as exc:
         entry.update(_held(setup, exc), next_action="reconcile")
         return
     except SHAPE_ERRORS as exc:

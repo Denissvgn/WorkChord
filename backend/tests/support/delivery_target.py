@@ -57,7 +57,7 @@ def main(kind):
             evidence.write_text(json.dumps({key: value for key, value in state.items() if key != "version"}))
         else:
             evidence.write_text(json.dumps(state))
-        return 0
+        return 6 if fault == "late-exit" else 0
     with (root / "effects.log").open("a") as log:
         log.write(f"{kind}\n")
     if fence_refused(env["WORKCHORD_RELEASE_FENCE"], state["fence"]):
@@ -110,7 +110,11 @@ def main(kind):
         evidence.chmod(0)
     if fault == "leak-and-exit":
         return 5
+    if fault == "no-effect":
+        return 0
     write(root, state)
+    if fault == "late-exit":
+        return 6
     return 0
 
 

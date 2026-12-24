@@ -342,7 +342,7 @@ def _reference_valid(hook) -> bool:
 
 def _hooks_valid(deployment: dict) -> bool:
     hooks = deployment["hooks"]
-    if not any(isinstance(hook, dict) and "ref" in hook for hook in hooks.values()):
+    if not any("ref" in hook for hook in hooks.values()):
         return (set(hooks) <= set(HOOKS) and {"deploy", "acceptance"} <= set(hooks) and "acceptance_key" not in deployment
                 and all(_hook_valid(hook) for hook in hooks.values()))
     return (set(hooks) == {*HOOKS, TARGET} and all(_reference_valid(hook) for hook in hooks.values())
@@ -564,7 +564,7 @@ class Context:
         passed = [name for name in self.plan.get("deployment", {}).get("pass_environment", [])
                   if any(marker in name.lower().replace("_", "-") for marker in (*RECOVERY_POINT_SECRET_MARKERS, "key"))]
         values = [os.environ.get(name, "") for name in (*(PRIVATE_ENVIRONMENT - {"WORKCHORD_BASE_URL"}), *passed)]
-        return [value.encode() for value in (*values, *(self.host.secrets if self.host else ())) if len(value) >= 8]
+        return [value.encode() for value in (*values, *self.host.secrets) if len(value) >= 8]
 
     @property
     def evidence_dir(self) -> Path:
@@ -707,8 +707,7 @@ def _task(ctx: Context, entry: dict) -> tuple[dict, bool]:
         raise Hold(f"Task {task_id} identity differs from the release plan")
     accepted = task["status"] == "closed" and task.get("is_accepted") is True and bool(task.get("accepted_at"))
     state = task.get("displayed_state") or task["status"]
-    if (not accepted or state in WITHDRAWN) and (
-            "cut" in ctx.journal["stages"] or ctx.host and _accepted_before(ctx, task_id)):
+    if (not accepted or state in WITHDRAWN) and ctx.host and _accepted_before(ctx, task_id):
         raise TaskReopened(f"Task {task_id} was reopened after its acceptance; it is now {state} and not accepted. The PM must "
                            f"reconcile it before release {ctx.plan['version']} continues")
     if state in WITHDRAWN:
@@ -745,7 +744,7 @@ def scope(journal: dict) -> tuple:
 
 
 def _accepted_before(ctx: Context, task_id: int) -> bool:
-    """Whether a journal on this host recorded an acceptance of the task, in its delivery or at an earlier cut."""
+    """Whether a journal on this host recorded an acceptance of the task, in its delivery or at a cut."""
     for journal in recorded(ctx.path.parent):
         try:
             if scope(journal) != scope(ctx.journal):
@@ -1006,7 +1005,7 @@ def _run_hook(ctx: Context, operation: dict, attempt: int, name: str, commit: st
         try:
             state.update(_hook_evidence(ctx, operation, name, evidence, commit), outcome="succeeded")
         except Hold as exc:
-            state.update(outcome="failed", reason=without_directories(str(exc)) if ctx.host else str(exc))
+            state.update(outcome="failed", reason=without_directories(str(exc)))
     else:
         state["outcome"] = "failed"
         if ctx.host:
@@ -1092,8 +1091,6 @@ def _hook_evidence(ctx: Context, operation: dict, name: str, path: Path, commit:
     receipt = _evidence(name, path, commit, ctx.plan["version"])
     if not ctx.host:
         return receipt
-    if not receipt:
-        raise Hold(f"The {name} hook wrote no evidence")
     receipt["evidence"] = path.name
     value = load_json(path)
     if value.get("deployment_id") != operation["deployment_id"]:
@@ -1269,7 +1266,6 @@ def _verified_deployment(ctx: Context, operation: dict, attempt: int, commit: st
                                  f"record a deployment decision for attempt {attempt + 1} to retry")
     deployed = {"commit": commit, "version": plan["version"], "deployment_id": operation["deployment_id"]}
     with _hook_lock(ctx) as lock:
-        _clean_files(ctx)
         if not ctx.provider.target_contains(plan["repository"], commit,
                                             ctx.provider.current_base(plan["repository"], plan["target"])):
             raise Hold("The release commit is no longer on the release target")
@@ -1354,8 +1350,8 @@ def _ship(ctx: Context) -> dict:
     release = _release(ctx)
     ours = _time(release.get("shipped_at")) == _time(shipped_at)
     if ctx.host is not None:
-        if operation["receipt"] is None and ours and (release["status"] == "shipped" or operation["attempts"]):
-            # Shipped at exactly this time by an attempt whose reply was lost, even if a person changed the status since.
+        if ours:
+            # Only this delivery ships at exactly this time: the reply may be lost, and a person may have changed the status since.
             operation["receipt"] = _shipped(plan, release)
         if not completed(journal):
             _check_status(ctx, release["status"])
@@ -1567,10 +1563,9 @@ def release(args, *, workchord=None, provider=None, git=None) -> int:
 def continue_release(ctx: Context, decisions: list[Path] | None = None, plan: dict | None = None) -> None:
     """Record new decisions, then run every stage they authorize; the caller holds the journal's lock."""
     journal, host = ctx.journal, ctx.host
-    if host is not None:
-        check_owner(journal, host)
+    check_owner(journal, host)
     with _next_step(ctx):
-        if host is not None and ctx.evidence_dir.is_dir():
+        if host is not None:
             try:
                 with _hook_lock(ctx):
                     _clean_files(ctx)
@@ -1584,13 +1579,11 @@ def continue_release(ctx: Context, decisions: list[Path] | None = None, plan: di
             _record_decision(journal, load_json(path))
         if completed(journal) and all(stage in journal["stages"] for stage in _stages(ctx.plan)):
             # A completed release is history: WorkChord is not asked about it any more.
-            if journal["next"] is not None:
-                journal["next"] = None
-                ctx.save()
+            journal["next"] = None
+            ctx.save()
             return
         if host is not None:
             journal["owner"] = host.identity
-        ctx.save()
         journal["server"] = _capabilities(ctx)
     _advance(ctx)
 

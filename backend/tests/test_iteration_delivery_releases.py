@@ -94,6 +94,7 @@ def test_work_accepted_after_the_ship_stays_outstanding(fleet, journaled):
             assert step(row) == ("deliver_release", "coordinator") and row["stage"] != "deployed"
             assert merge in row["blocker"] and "accepted again" in row["blocker"] and "after release 1.2.0" in row["blocker"]
             assert "Deliver it with a later release that lists the task" in row["blocker"]
+            assert fleet.world.merges[1] not in row["blocker"]
         assert step(releases(result)[10])[0] is None
     assert fleet.target.effects() == ALL_HOOKS and len(fleet.world.server.puts) == 1
 
@@ -254,6 +255,7 @@ def test_completed_release_is_history(fleet, change):
         assert code == 0 and deliveries(result)["task-1"]["stage"] == "deployed", result
         named = "https://github.com/acme/other/pull/77" in json.dumps(deliveries(result))
         assert named is (change in {foreign_pull_request, pull_request_of_another_branch})
+        assert named is ("pull_requests_not_counted" in deliveries(result)["task-1"])
     assert len(fleet.world.server.puts) == 1 and fleet.target.effects() == ALL_HOOKS
     assert fleet.world.server.releases.get(10, {}) == status
 
@@ -323,17 +325,33 @@ def test_acceptance_after_the_ship_waits_for_a_later_release_that_lists_the_task
     row = deliveries(result)["task-1"]
     # A later release holds the merge too, but only one that lists the task settles a new acceptance.
     assert code == 2 and fleet.target.state()["commit"] == other and step(releases(result)[11])[0] is None
-    assert step(row) == ("deliver_release", "coordinator") and "accepted again" in row["blocker"]
+    assert step(row) == ("deliver_release", "coordinator") and "accepted again after" in row["blocker"]
     merge = fleet.another_task(5)
     fleet.another_release([5, 1], release=12, version="1.4.0")
     code, result = host.run(*host.start(12, merge))
     assert code == 0 and deliveries(result)["task-1"]["stage"] == "deployed", result
 
 
+def test_release_that_shipped_before_the_first_acceptance_does_not_matter(fleet):
+    host = fleet.first
+    ship(fleet)
+    # Task 4 was accepted after that release, which never listed it. The next one holds its merge without listing it.
+    fleet.another_task(4)
+    host.task_journal(4, assignment_id=44, run_id=54)
+    merge = fleet.another_task(5)
+    fleet.another_release([5])
+    fleet.another_release([4], release=12, version="1.4.0")
+    host.run(*host.start(11, merge))
+    code, result = host.run("--plan", fleet.plans[12])
+    assert deliveries(result)["task-4"]["stage"] == "deployed" and step(releases(result)[12])[0] == "authorize_cut", result
+
+
 @pytest.mark.parametrize("state", ["canceled", "superseded"])
 def test_task_canceled_after_its_deployment_needs_no_delivery(fleet, state):
     host = fleet.first
     ship(fleet)
+    if state == "superseded":
+        fleet.world.server.tasks[1]["accepted_at"] = None
     fleet.task_state("active", displayed=state)
     code, result = host.run()
     assert code == 0 and deliveries(result)["task-1"]["stage"] == "withdrawn", result
@@ -348,6 +366,7 @@ def test_one_finished_release_has_to_hold_every_merge(fleet):
     code, result = host.run()
     row = deliveries(result)["task-1"]
     assert code == 2 and step(row) == ("deliver_release", "coordinator") and merge in row["blocker"]
+    assert "No finished release holds" in row["blocker"]
     # A plan lists the task and its acceptance is not newer, so any later release with all of its work settles it.
     other = fleet.another_task(4)
     fleet.another_release([4])
@@ -393,6 +412,7 @@ def test_unproven_merge_is_not_reported_as_deployed_while_the_provider_is_down(f
         code, result = host.run()
         row = deliveries(result)["task-1"]
         assert code == 2 and step(row) == ("deliver_release", "coordinator") and merge in row["blocker"]
+        assert "GitHub could not confirm" in row["blocker"]
 
 
 # -- cleanup after the ship ----------------------------------------------------------------------
@@ -413,13 +433,15 @@ def branches(host):
     return git(host.checkout, "branch", "--format=%(refname:short)").split()
 
 
-@pytest.mark.parametrize("state", ["active", "closed"])
+@pytest.mark.parametrize("state", ["active", "closed", "canceled"])
 def test_pending_cleanup_does_not_make_a_deployed_task_outstanding(fleet, state):
     host = fleet.first
     code, result = with_cleanup(fleet, host)
     assert code == 2 and deliveries(result)["task-1"]["stage"] == "deployed" and deliveries(result)["task-1"]["next_action"] is None
     fleet.world.server.releases[10]["status"] = "canceled"
-    fleet.world.server.tasks[1].update(status=state, displayed_state=state, is_accepted=False, accepted_at=None)
+    # A canceled task can still carry its acceptance.
+    fleet.world.server.tasks[1].update(status="closed" if state == "canceled" else state, displayed_state=state,
+                                       is_accepted=state == "canceled")
     code, result = host.run(*host.decision("cleanup"))
     # The branch may carry the new work, so it stays until the task is accepted again.
     assert code == 2 and "left active resources in place" in releases(result)[10]["blocker"] and "task-a" in branches(host)
@@ -503,6 +525,7 @@ def test_provider_timeout_at_an_earlier_stage_names_the_coordinator(fleet, name,
     code, result = host.run(*host.decision(stage, **({"commit": fleet.world.merges[2]} if stage == "tag" else {})))
     release = releases(result)[10]
     assert code == 2 and step(release) == ("reconcile_and_resume", "coordinator") and "Read unavailable" in release["blocker"]
+    assert "Read unavailable" in load_json(host.journal)["next"]["blocker"]
 
 
 def test_decision_that_does_not_fit_names_the_release_approver(fleet):
@@ -555,6 +578,18 @@ def interrupt(fleet, host, name, decision, *, before=False):
             host.run(*decision)
 
 
+@pytest.mark.parametrize("packet,action", [
+    ({"stage": "unknown"}, "authorize_tag"), ({"plan_sha256": "0" * 64}, "authorize_deployment"), ({"decided_by": " "}, "authorize_deployment")])
+def test_decision_that_does_not_belong_to_the_plan_names_the_stage_to_authorize(fleet, packet, action):
+    host = fleet.first
+    host.task_journal()
+    host.run("--plan", fleet.plan, *host.decision("cut"))
+    _, path = host.decision("deployment", commit=fleet.world.merges[2], attempt=1)
+    path.write_text(json.dumps({**load_json(path), **packet}))
+    code, result = host.run("--decision", path)
+    assert code == 2 and step(releases(result)[10]) == (action, "release approver"), result
+
+
 @pytest.mark.parametrize("decided", [False, True])
 @pytest.mark.parametrize("change,owner", [
     (lambda f: f.task_state("active"), "pm"),
@@ -564,7 +599,9 @@ def interrupt(fleet, host, name, decision, *, before=False):
     (lambda f: f.world.server.tasks[2].update(displayed_state="canceled"), "pm"),
     # Task 2 has no record of an acceptance on this host, so it is unfinished work, not reopened work.
     (lambda f: f.world.server.tasks[2].update(status="active", displayed_state="active", is_accepted=False), "coordinator"),
-], ids=["reopened", "canceled", "replaced", "release-canceled", "other-task-canceled", "never-accepted"])
+    (lambda f: f.world.server.tasks[2].update(status="resolved", displayed_state="resolved"), "coordinator"),
+    (lambda f: f.world.server.tasks[2].update(accepted_at=None), "coordinator"),
+], ids=["reopened", "canceled", "replaced", "release-canceled", "other-task-canceled", "never-accepted", "not-closed", "no-time"])
 def test_withdrawn_work_before_the_cut_goes_to_the_pm(fleet, change, owner, decided):
     host = fleet.first
     host.task_journal()
@@ -624,6 +661,12 @@ def test_acceptance_recorded_by_an_earlier_cut_makes_an_open_task_reopened(fleet
     fleet.another_release([2])
     code, result = host.run("--plan", fleet.plans[11])
     assert step(releases(result)[11]) == ("reconcile", "pm") and "Task 2 was reopened" in releases(result)[11]["blocker"]
+    # That cut says nothing about a task it did not list.
+    fleet.another_task(4)
+    fleet.world.server.tasks[4].update(status="active", displayed_state="active", is_accepted=False)
+    fleet.another_release([4], release=12, version="1.4.0")
+    code, result = host.run("--plan", fleet.plans[12], *host.decision("cut", 12))
+    assert step(releases(result)[12]) == ("reconcile_and_resume", "coordinator")
 
 
 def test_shipped_status_that_a_person_took_back_is_not_overwritten(fleet):
@@ -671,6 +714,9 @@ def test_release_shipped_by_the_github_webhook_holds_until_the_pm_reopens_it(fle
 def newer_release_deployed(fleet, host):
     merge = fleet.another_task(4)
     fleet.another_release([4])
+    # The plan of one release does not touch another one.
+    code, result = host.run("--plan", fleet.plans[11])
+    assert "different plan" not in json.dumps(result) and step(releases(result)[10]) == ("authorize_deployment", "release approver")
     host.run(*host.start(11, merge))
     assert fleet.target.state()["commit"] == merge
     return merge
@@ -685,7 +731,7 @@ def test_older_release_never_replaces_a_newer_build(fleet):
         code, result = host.run(*decision)
         release = releases(result)[10]
         assert code == 2 and step(release) == ("reconcile", "release approver"), release
-        assert "newer" in release["blocker"] and "withdraw" in release["blocker"].lower()
+        assert "newer" in release["blocker"] and "withdraw" in release["blocker"].lower() and release["version"] == "1.2.0"
         # The newer release holds the merge, and the older plan lists the task.
         assert deliveries(result)["task-1"]["stage"] == "deployed"
         assert fleet.target.state()["commit"] == merge and fleet.target.effects() == effects
@@ -1021,7 +1067,8 @@ def test_release_answer_of_another_shape_goes_to_the_operator(fleet):
                               if request.url.path.endswith("/releases/10") else real(request))
     code, result = host.run(*decision)
     assert code == 2 and step(releases(result)[10]) == ("reconcile", "operator") and fleet.target.effects() == []
-    assert load_json(host.journal)["next"]["owner"] == "operator"
+    # What is known of the release is shown beside the hold.
+    assert load_json(host.journal)["next"]["owner"] == "operator" and releases(result)[10]["version"] == "1.2.0"
 
 
 def test_damaged_part_of_a_release_journal_is_named(fleet):
@@ -1035,8 +1082,8 @@ def test_damaged_part_of_a_release_journal_is_named(fleet):
     assert code == 2 and step(releases(result)[10]) == ("reconcile", "operator") and "unexpected form" in releases(result)[10]["blocker"]
 
 
-@pytest.mark.parametrize("status", ["active", "closed"])
-def test_long_deployment_reports_the_task_as_it_is_afterwards(fleet, status):
+@pytest.mark.parametrize("status,displayed,accepted", [("active", "active", False), ("closed", "closed", False), ("closed", "canceled", True)])
+def test_long_deployment_reports_the_task_as_it_is_afterwards(fleet, status, displayed, accepted):
     host = fleet.first
     decision = two_tasks(fleet, host)
     server = fleet.world.server
@@ -1045,7 +1092,7 @@ def test_long_deployment_reports_the_task_as_it_is_afterwards(fleet, status):
     def handler(request):
         response = real(request)
         if request.method == "PUT":
-            server.tasks[2].update(status=status, displayed_state=status, is_accepted=False)
+            server.tasks[2].update(status=status, displayed_state=displayed, is_accepted=accepted)
         return response
 
     fleet.monkeypatch.setattr(server, "handler", handler)

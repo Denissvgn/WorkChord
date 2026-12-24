@@ -269,6 +269,18 @@ def test_restart_repeats_a_hook_once_when_the_target_shows_no_effect(target, nam
 
 
 @pytest.mark.parametrize("name", ["maintenance", "deploy"])
+def test_evidence_alone_does_not_prove_the_effect_of_an_interrupted_hook(target, name):
+    target.fault(**{name: "no-effect"})
+    target.kill(name)
+    target.fault()
+    done = target.effects()
+    target.run()
+    assert target.effects() == [*done, *("maintenance", "deploy", "acceptance")[len(done) - 1:]]
+    assert target.operation()["target_reads"][-1]["step"] == "after acceptance"
+    assert "resume" in [row["step"] for row in target.operation()["target_reads"]]
+
+
+@pytest.mark.parametrize("name", ["maintenance", "deploy"])
 def test_second_interruption_needs_a_new_decision(target, name):
     target.kill(name, before=True)
     target.kill(name, before=True)
@@ -347,7 +359,7 @@ def test_hooks_inherit_the_lock_that_shows_they_still_run(target):
     assert inherited == [lock.stat().st_ino] * 3
 
 
-@pytest.mark.parametrize("fault", ["exit", "garbage", "omits", "silent", "hang"])
+@pytest.mark.parametrize("fault", ["exit", "late-exit", "garbage", "omits", "silent", "hang"])
 def test_unreadable_target_is_uncertain_not_empty(target, fault):
     journal = load_json(target.journal)
     journal["plan"]["deployment"]["hooks"]["target"]["timeout_seconds"] = 3
@@ -395,6 +407,14 @@ def test_plan_does_not_mix_the_two_kinds_of_hooks(target):
         validate_plan({**target.plan, "tasks": [{"task_id": 1}], "deployment": {**deployment, "hooks": argv}})
     with pytest.raises(Hold, match="incomplete"):
         validate_plan({**target.plan, "tasks": [{"task_id": 1}], "deployment": {**plain, "hooks": {**argv, "target": argv["deploy"]}}})
+    for broken in ({**argv, "deploy": {"argv": []}}, {**argv, "deploy": 5}, {**argv, "deploy": "ref"}, {"deploy": argv["deploy"]}):
+        with pytest.raises(Hold, match="incomplete"):
+            validate_plan({**target.plan, "tasks": [{"task_id": 1}], "deployment": {**plain, "hooks": broken}})
+    for change in ({"unknown": 1}, {"environment": "not a name"}, {"acceptance_key": "****"}):
+        with pytest.raises(Hold, match="incomplete"):
+            validate_plan({**target.plan, "deployment": {**deployment, **change}})
+    with pytest.raises(Hold, match="incomplete"):
+        validate_plan({**target.plan, "tasks": [{"task_id": 1, "unknown": 1}]})
     # A task journal named without a directory needs a host that knows the directory.
     with pytest.raises(Hold, match="incomplete"):
         validate_plan({**target.plan, "deployment": {**plain, "hooks": argv}})
@@ -432,6 +452,11 @@ def test_first_deployment_needs_an_explicitly_empty_target(target):
     ({"acceptance": "leak-and-exit"}, ["maintenance", "deploy", "acceptance"], "failed at the acceptance hook"),
     ({"acceptance": "declined"}, ["maintenance", "deploy", "acceptance"], "failed at the acceptance hook"),
     ({"acceptance": "leak-evidence"}, ["maintenance", "deploy", "acceptance"], "failed at the acceptance hook"),
+    ({"maintenance": "leak-evidence"}, ["maintenance"], "failed at the maintenance hook"),
+    ({"deploy": "leak-evidence"}, ["maintenance", "deploy"], "failed at the deploy hook"),
+    ({"maintenance": "late-exit"}, ["maintenance"], "failed at the maintenance hook"),
+    ({"deploy": "late-exit"}, ["maintenance", "deploy"], "failed at the deploy hook"),
+    ({"acceptance": "late-exit"}, ["maintenance", "deploy", "acceptance"], "failed at the acceptance hook"),
     ({"maintenance": "other-deployment"}, ["maintenance"], "failed at the maintenance hook"),
     ({"deploy": "other-deployment"}, ["maintenance", "deploy"], "failed at the deploy hook"),
     # The signature is valid; the evidence belongs to another deployment.
@@ -494,6 +519,8 @@ def test_coordinator_replaced_before_the_deployment_record_writes_nothing_more(t
     with pytest.raises(StaleOwner, match="writer_changed"):
         target.run(replace(target.host, confirm=confirm))
     assert server.deployment_posts == [] and server.puts == []
+    # A replaced coordinator names no next step either.
+    assert "writer_changed" not in target.journal.read_text()
 
 
 @pytest.mark.parametrize("kind", ["elsewhere", "other-branch", "unread", "no-commit", "no-head"])
@@ -850,6 +877,16 @@ def test_hook_that_cannot_be_started_fails_the_attempt(target):
     assert target.operation()["hooks"]["maintenance"]["error"] == "PermissionError"
 
 
+def test_merge_that_the_release_commit_holds_needs_no_new_cut(tmp_path, monkeypatch):
+    target = Target(tmp_path, monkeypatch, publish=True)
+    links = target.world.server.tasks[1]["external_links"]
+    # The protected docs were merged after the cut, with a pull request that is linked to the task.
+    links.append({**links[0], "url": "https://github.com/acme/demo/pull/9",
+                  "metadata_json": {**links[0]["metadata_json"], "merge_commit_sha": target.commit}})
+    target.run()
+    assert target.effects() == ["maintenance", "deploy", "acceptance"]
+
+
 def test_merges_that_the_cut_compared_are_not_compared_again(target):
     compared, real = [], target.world.provider.target_contains
     target.monkeypatch.setattr(target.world.provider, "target_contains",
@@ -874,7 +911,29 @@ def test_deployment_record_that_differs_from_the_accepted_one_holds_the_ship(tar
     assert target.world.server.puts == []
 
 
-def test_release_that_a_newer_copy_shipped_at_the_same_time_is_recognised(target):
+@pytest.mark.parametrize("error", [subprocess.TimeoutExpired("gh", 60), OSError("gh"), httpx.ReadTimeout("no answer")])
+def test_provider_write_without_an_answer_is_read_back_and_not_repeated(tmp_path, monkeypatch, error):
+    target = Target(tmp_path, monkeypatch)
+    before(target, "tag")
+    provider = target.world.provider
+    provider.created.clear()
+    real = provider.create_tag
+
+    def unanswered(*args):
+        real(*args)
+        raise error
+
+    with monkeypatch.context() as patch:
+        patch.setattr(provider, "create_tag", unanswered)
+        with pytest.raises(Hold, match="did not confirm"):
+            target.run()
+    assert load_json(target.journal)["operations"]["tag"]["attempts"][0]["outcome"] == "unconfirmed"
+    target.run()
+    assert provider.created["tag"] == 1 and len(target.effects()) == 3
+
+
+@pytest.mark.parametrize("status", ["shipped", "building"])
+def test_release_that_a_newer_copy_shipped_at_the_same_time_is_recognised(target, status):
     server = target.world.server
 
     def refused(*args):
@@ -886,7 +945,7 @@ def test_release_that_a_newer_copy_shipped_at_the_same_time_is_recognised(target
             target.run()
     journal = load_json(target.journal)
     ship = journal["operations"]["ship"]
-    server.releases[10].update(status="shipped", shipped_at=ship["intent"]["shipped_at"])
+    server.releases[10].update(status=status, shipped_at=ship["intent"]["shipped_at"])
     # This copy of the journal was made before the first attempt.
     ship["attempts"] = []
     target.save(journal)
@@ -919,6 +978,7 @@ def test_canceled_release_stops_each_stage_before_its_effect(tmp_path, monkeypat
     target.world.server.releases[10]["status"] = "canceled"
     for _ in range(2):
         holds_for(target, "pm", "reconcile", "is canceled")
+    assert load_json(target.journal)["next"]["stage"] == stage
     assert dict(target.world.provider.created) == created and target.effects() == [] and target.world.server.puts == []
 
 
@@ -1061,6 +1121,16 @@ def test_next_pass_cleans_an_interrupted_hook_before_any_hold(target, fault, mod
         target.resume()
     assert leaked(target) == [] and "[redacted]" in path.read_text()
     assert not mode or path.stat().st_mode & 0o777 == mode
+
+
+def test_replaced_coordinator_does_not_touch_the_output_of_a_hook(target):
+    target.fault(maintenance="leak")
+    target.kill("maintenance")
+    target.save({**load_json(target.journal), "owner": target.on("2" * 32, 2).identity})
+    stored = target.journal.read_bytes()
+    with pytest.raises(StaleOwner):
+        target.resume()
+    assert leaked(target) == ["deployment-1-maintenance.log"] and target.journal.read_bytes() == stored
 
 
 def test_acceptance_that_carried_a_credential_is_repeated_not_adopted(target):

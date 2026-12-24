@@ -484,9 +484,11 @@ def test_failed_deployment_is_not_shipped_and_retries_only_after_a_new_decision(
     assert (world.root / "hook-runs.log").read_text().split() == ["deploy", "acceptance"]
 
 
-def simple(world):
+def simple(world, deploy=None):
     """Cut and tag a release without docs and a provider release."""
     plan = json.loads(world.plan().read_text())
+    if deploy:
+        plan["deployment"]["hooks"]["deploy"]["argv"][2] = deploy
     del plan["protected_docs"], plan["provider_release"]
     path = world.root / "coordinator" / "plan.json"
     path.write_text(json.dumps(plan))
@@ -537,6 +539,23 @@ def test_argv_reopened_task_before_the_cut_is_unfinished_work(world):
     path.write_text(json.dumps(record))
     with pytest.raises(Hold, match="Required task 1 is not accepted and closed"):
         world.run(world.decision("cut"))
+
+
+def test_argv_release_does_not_read_its_journal_back_while_it_runs(world):
+    plan = json.loads(world.plan().read_text())
+    script = plan["deployment"]["hooks"]["deploy"]["argv"][2]
+    commit = simple(world, deploy=script + f"open({str(world.journal)!r}, 'w').close()\n")
+    assert world.run(world.decision("deployment", commit=commit, attempt=1)) == 0
+
+
+def test_argv_release_names_an_unreadable_task_journal_with_its_path(world):
+    with pytest.raises(AwaitingDecision):
+        world.run(plan=world.plan())
+    path = world.root / "coordinator" / "task-1.json"
+    path.write_text("{")
+    with pytest.raises(Hold):
+        world.run(world.decision("cut"))
+    assert str(path) in world.state()["next"]["blocker"]
 
 
 def test_argv_lost_record_and_another_decision_start_another_attempt(world):
@@ -700,7 +719,8 @@ def test_cleanup_removes_only_recorded_owned_and_merged_resources_on_replay(worl
     with pytest.raises(Hold, match="active resources"):
         world.run(git_adapter=adapter)
     assert inventory(world, trees) == first
-    world.server.tasks[2]["status"] = "closed"
+    # This command goes by the status alone.
+    world.server.tasks[2].update(status="closed", is_accepted=False)
     world.run(git_adapter=adapter)
     final = inventory(world, trees)
     assert set(first["local"]) - set(final["local"]) == {f"refs/heads/task-b {world.heads[2]}"}
@@ -718,7 +738,8 @@ def test_cli_entry_point_reports_boundary_and_status(world, monkeypatch, capsys)
     monkeypatch.setattr(iteration_release, "_clients", lambda plan, closers: (world.client, world.provider, None))
     plan = world.plan()
     assert iteration_publish.main(["release", "--journal", str(world.journal), "--plan", str(plan)]) == 2
-    assert "HOLD: Stopped before cut" in capsys.readouterr().err
+    shown = capsys.readouterr()
+    assert "HOLD: Stopped before cut" in shown.err and json.loads(shown.out)["next"]["action"] == "authorize_cut"
     cut = world.decision("cut")
     assert iteration_publish.main(["release", "--journal", str(world.journal), "--decision", str(cut)]) == 2
     capsys.readouterr()

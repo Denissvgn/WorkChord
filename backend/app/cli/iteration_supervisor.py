@@ -1057,7 +1057,7 @@ def _advance_worker(journal, provider, root, workchord, resources, packet=None):
 def _remember_hold(journal, exc, root):
     state = journal.state
     step = _hold_step(journal.record, exc)
-    step = replace(step, blocker=step.blocker and without_directories(step.blocker))
+    step = replace(step, blocker=without_directories(step.blocker))
     state.pop("recheck", None)
     state.pop("dispatch_blocker", None)
     state.pop("publication_blocker", None)

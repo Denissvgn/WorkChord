@@ -209,7 +209,7 @@ class Fleet:
     def run_state(self, status, *, session="gone-session"):
         self.authority.runs[51] = {
             "id": 51, "task_id": 1, "actor_id": 16, "assignment_id": 41, "status": status, "model": "m",
-            "tool_name": "desk", "harness_sessions": [{"kind": "desk", "session_id": session}]}
+            "tool_name": "a-tool", "harness_sessions": [{"kind": "desk", "session_id": session}]}
 
     def task_state(self, status, *, displayed=None, accepted=False):
         self.world.server.tasks[1].update(status=status, displayed_state=displayed or status, is_accepted=accepted)
@@ -413,6 +413,8 @@ def unavailable(*args, **kwargs):
     (lambda f, h: h.write_profiles(runtimes='[runtime.desk]\nresume = "always"\n'), "runtime: desk", "host owner"),
     (lambda f, h: h.write_profiles(runtimes='[runtime.desk]\nresume = "session"\n'), "runtime: desk", "host owner"),
     (lambda f, h: h.write_profiles(runtimes='[runtime.desk]\nresume = "session"\nargv = ["not-installed"]\n'), "runtime: desk", "host owner"),
+    (lambda f, h: h.write_profiles(runtimes='[runtime.desk]\nresume = "always"\nargv = ["git"]\n'), "runtime: desk", "host owner"),
+    (lambda f, h: h.write_profiles(runtimes='[runtime.desk]\nresume = "queue"\n'), None, None),
     (without("git"), "tool: git", "host owner"), (without("gh"), "tool: gh", "host owner"),
     (lambda f, h: f.monkeypatch.setattr(iteration_delivery.subprocess, "run", unavailable), "GitHub access", "host owner"),
     (lambda f, h: (h.instance.write_text(h.instance.read_text().replace("runner_version", "other_version")),
@@ -436,7 +438,7 @@ def test_profile_that_cannot_be_used_is_a_named_prerequisite(fleet, change, chec
     ({"repository": "acme/other"}, "release plan: scope", "the plan names another project"),
     ({"instance": "https://other.example.test"}, "release plan: scope", "the plan names another project"),
     ({"pass_environment": ["OPERATOR_KEY"]}, "release plan: hook environment", "WorkChord credentials cannot be passed"),
-    ({"pass_environment": ["NOT_SET_HERE"]}, "release plan: hook environment", "set NOT_SET_HERE")])
+    ({"pass_environment": ["TARGET_STATE", "NOT_SET_HERE"]}, "release plan: hook environment", "set NOT_SET_HERE")])
 def test_plan_that_does_not_fit_this_host_is_a_named_prerequisite(fleet, change, check, reason):
     host, plan = fleet.first, load_json(fleet.plan)
     host.task_journal()
@@ -487,6 +489,16 @@ def test_unexpected_answer_to_the_activation_is_a_named_hold(fleet):
     code, result = host.run()
     assert code == 2 and (result["action"], result["reason"], result["owner"]) == ("hold", "check_writer_receipt", "operator")
     assert "generation" in result["corrective_action"]
+
+
+def test_command_line_runs_the_pass(fleet):
+    host = fleet.first
+    fleet.monkeypatch.setenv("PM_INSTALLATION", INSTALLATIONS["1" * 32])
+    fleet.capsys.readouterr()
+    assert iteration_publish.main([
+        "deliver", "--instance-profile", str(host.instance), "--host-profile", str(host.host), "--repository-root", str(host.checkout),
+        "--expected-generation", "0", "--check"]) == 0
+    assert json.loads(fleet.capsys.readouterr().out)["action"] == "ready"
 
 
 def test_missing_prerequisites_of_the_host_are_named_together_before_the_server_is_asked(fleet):
@@ -642,9 +654,9 @@ def test_two_coordinators_race_and_one_owns_the_deployment(fleet):
     assert len(fleet.world.server.deployments) == 1 and len(fleet.world.server.puts) == 1
 
 
-ADAPTER = """import json, sys
+ADAPTER = """import json, os, sys
 query = json.load(sys.stdin)
-print(json.dumps({"resumable": query["session_id"] == "live-session"}))
+print(json.dumps({"resumable": query["session_id"] == "live-session" and not {"OPERATOR_KEY", "PM_INSTALLATION"} & set(os.environ)}))
 """
 
 
@@ -703,7 +715,7 @@ def test_run_without_a_recorded_session_is_requeued(fleet):
                                                           "metadata_json": None})
     for status in ("running", "succeeded"):
         fleet.run_state(status)
-        fleet.authority.runs[51]["harness_sessions"] = None
+        fleet.authority.runs[51].update(harness_sessions=None, tool_name="desk")
         code, result = host.run()
         entry, = result["deliveries"]
         assert (entry["next_action"], entry["next_owner"]["role"]) == ("requeue_for_new_attempt", "pm"), entry
@@ -809,6 +821,8 @@ def test_leftover_journals_of_a_deployed_task_do_not_keep_the_delivery_open(flee
     fleet.authority.runs[50] = {**fleet.authority.runs[51], "id": 50, "assignment_id": 40, "status": "abandoned"}
     code, result = host.run()
     assert code == 2 and "requeue_for_new_attempt" not in json.dumps(result)
+    unconfirmed, = (row for row in result["deliveries"] if row["journal"] == "unconfirmed.json")
+    assert "resumes the journal to confirm it" in unconfirmed["blocker"]
     code, result = host.run(*fleet.authorize_deployment(host))
     assert code == 0 and result["action"] == "complete", result
     assert {row["journal"]: row["stage"] for row in result["deliveries"]} == {
@@ -831,6 +845,10 @@ def test_damaged_journal_is_named_and_does_not_hide_the_others(fleet):
     code, result = host.run()
     assert code == 2 and result["reason"] == "missing_prerequisites"
     assert {row["check"] for row in result["checks"] if row["status"] == "blocked"} == {"journal: release-10.json"}
+    host.journal.write_text(json.dumps({"kind": "release-closeout"}))
+    code, result = host.run()
+    assert {(row["check"], row["owner"]) for row in result["checks"] if row["status"] == "blocked"} == {
+        ("journal: release-10.json", "operator")}
 
 
 @pytest.mark.parametrize("other", [{"actor_id": 17}, {"assignment_id": 42}, {"task_id": 2}])
@@ -934,6 +952,16 @@ def test_task_reopened_after_its_acceptance_is_no_longer_reported_as_accepted(fl
         assert "Task 1 was reopened after its acceptance" in release["blocker"]
     assert fleet.target.effects() == effects and fleet.world.server.puts == puts
     assert (host.deliveries / "task-1.json").read_bytes() == before
+
+
+def test_accepted_task_that_was_canceled_before_its_deployment_goes_to_the_pm(fleet):
+    host = fleet.first
+    host.task_journal()
+    # The server still knows the acceptance of the canceled task.
+    fleet.task_state("closed", displayed="canceled", accepted=True)
+    code, result = host.run()
+    entry, = result["deliveries"]
+    assert code == 2 and (entry["stage"], entry["next_action"], entry["next_owner"]["role"]) == ("reopened", "reconcile", "pm"), entry
 
 
 @pytest.mark.parametrize("stage,run_status", [(iteration_publish.PENDING, None), ("submitting", "succeeded")])

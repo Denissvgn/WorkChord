@@ -135,6 +135,8 @@ def test_argv_release_is_refused_untouched_and_finished_by_its_own_command(fleet
         # Its command records what the hook wrote, as it was written.
         assert sha256(open(path, "rb").read()).hexdigest() == digest and b"ghp_" in open(path, "rb").read()
     assert not evidence or argv.evidence() == evidence
+    hooks = load_json(argv.journal)["operations"]["deployment-1"]["hooks"]
+    assert all(Path(hook["log"]).is_file() for hook in hooks.values())
     assert argv.runs.read_text().split() == ["deploy", "acceptance"]
     assert len(server.puts) == 1 and server.releases[10]["status"] == "shipped" and "owner" not in load_json(argv.journal)
     assert ("task-a" in git(host.checkout, "branch", "--format=%(refname:short)")) is False
