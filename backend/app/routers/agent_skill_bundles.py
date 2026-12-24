@@ -6,6 +6,7 @@ from typing import Annotated, Callable, Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.authority import refuse_person_without_agent_key
 from app.config import get_settings
 from app.database import get_db
 from app.schemas.agent_skill_bundle import (
@@ -40,6 +41,9 @@ async def require_agent_skill_bundle_access(
         return
     api_key = request.headers.get("X-Agent-API-Key")
     authorization = request.headers.get("Authorization")
+    if api_key is None:
+        # Before the bearer fallback: an observer's session token is not an agent key.
+        refuse_person_without_agent_key(db.info.get("authority"))
     if api_key is None and authorization:
         scheme, separator, token = authorization.partition(" ")
         if separator and scheme.lower() == "bearer" and token:

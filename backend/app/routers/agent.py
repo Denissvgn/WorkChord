@@ -16,7 +16,7 @@ from app.models.agent import AgentActor
 from app.models.team_member import TeamMemberProfile
 from app.project_access import project_access_notice, with_access_notice
 from app.admin_read import ADMIN_READ_SCOPE, ADMIN_READ_SERVICE_SCOPES
-from app.authority import AGENT_TASK_WRITE_SCOPES, AuthorityError
+from app.authority import AGENT_TASK_WRITE_SCOPES, AuthorityError, refuse_person_without_agent_key
 from app.http_authority import is_workspace_admin, require_workspace_admin_authority
 from app.refusal_next_steps import next_step_for
 from app.security import ADMIN_API_KEY_HEADER, admin_api_key_is_valid
@@ -234,6 +234,7 @@ async def get_agent_actor(
     """Authenticate an agent API key."""
     api_key = api_key or service.db.info.get("agent_request_key")
     if not api_key:
+        refuse_person_without_agent_key(service.db.info.get("authority"))
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Missing X-Agent-API-Key header",
@@ -588,8 +589,12 @@ async def require_pipeline_read_access(
     Its task records are scoped to what the reader can see; run traces stay behind
     the admin or agent key.
     """
-    if _reads_work_as_person(service.db.info.get("authority")):
+    authority = service.db.info.get("authority")
+    if _reads_work_as_person(authority):
         return
+    if not agent_api_key:
+        refuse_person_without_role(authority, "Reading the agent pipeline needs a project role or a workspace role.",
+                                   variant="ask_for_project_or_workspace_role")
     await require_agent_read_access(service, agent_api_key, admin_api_key)
 
 
@@ -1269,6 +1274,7 @@ async def get_reviewer_feasibility(
     # The request key was authenticated without touching presence. Do not refresh it for this read.
     authority = service.db.info.get("authority")
     if not authority or authority.kind != "agent" or not service.db.info.get("agent_request_key"):
+        refuse_person_without_agent_key(authority)
         raise HTTPException(status_code=401, detail="A PM agent credential is required")
     actor = await service.db.get(AgentActor, authority.actor_id)
     try:
@@ -2326,6 +2332,8 @@ async def list_agent_runs(
     else:
         authority = service.db.info.get("authority")
         if not (_reads_work_as_person(authority) or authority is not None and authority.operator):
+            refuse_person_without_role(authority, "Reading agent runs needs a project role or a workspace role.",
+                                       variant="ask_for_project_or_workspace_role")
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Sign in to read runs.")
     return await AgentRunReadService(service.db).list(
         task_id=task_id, harness_kind=harness_kind, harness_session_id=harness_session_id,
@@ -2423,6 +2431,8 @@ async def list_runtime_observations(
     _refuse_agents(db, agent_api_key)
     authority = db.info.get("authority")
     if not (_reads_work_as_person(authority) or authority is not None and authority.operator):
+        refuse_person_without_role(authority, "Reading runtime observations needs a project role or a workspace role.",
+                                   variant="ask_for_project_or_workspace_role")
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Sign in to read observations.")
     return await RuntimeObservationService(db).list(task_id=task_id, run_id=run_id, harness_kind=harness_kind,
                                                     harness_session_id=harness_session_id, limit=limit)

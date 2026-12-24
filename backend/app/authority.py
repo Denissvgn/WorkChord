@@ -36,6 +36,19 @@ class AuthorityError(RuntimeError):
         return with_next_step({"code": self.code, "message": str(self), **self.extra})
 
 
+def refuse_person_without_agent_key(authority) -> None:
+    """Refuse a signed-in person, or a paired observer, on a route only an agent key opens.
+
+    Their session is valid, so the answer is 403, not 401: a 401 tells the browser the session
+    ended. No role opens such a route to them, so the refusal names no next step. Anyone else
+    returns and keeps the caller's 401, including a trusted-local request without a session
+    credential: there the missing agent key is the missing credential.
+    """
+    if authority is None or not (authority.kind == "human" or authority.kind == "local" and authority.read_only):
+        return
+    raise AuthorityError("agent_key_required", "This request needs an agent key; signing in does not provide one.")
+
+
 @dataclass(frozen=True)
 class Authority:
     principal_id: int | None
