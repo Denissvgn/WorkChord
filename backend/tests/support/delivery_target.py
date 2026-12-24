@@ -23,8 +23,10 @@ def write(root, state):
     path.replace(root / "state.json")
 
 
-def fence_number(value):
-    return int((value or "0:0").split(":")[1])
+def fence_refused(offered, stored):
+    """Generations of two PM actors have no order, so another actor's fence is refused like an older one."""
+    actor, generation = offered.split(":")
+    return stored is not None and (stored.split(":")[0] != actor or int(stored.split(":")[1]) > int(generation))
 
 
 def main(kind):
@@ -50,7 +52,7 @@ def main(kind):
         return 0
     with (root / "effects.log").open("a") as log:
         log.write(f"{kind}\n")
-    if fence_number(env["WORKCHORD_RELEASE_FENCE"]) < fence_number(state["fence"]):
+    if fence_refused(env["WORKCHORD_RELEASE_FENCE"], state["fence"]):
         return 3
     state["fence"] = env["WORKCHORD_RELEASE_FENCE"]
     result = {"commit": env["WORKCHORD_RELEASE_COMMIT"], "version": env["WORKCHORD_RELEASE_VERSION"],

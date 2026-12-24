@@ -423,6 +423,26 @@ def test_deployment_authorized_release_ships_only_after_acceptance(world):
     assert (world.root / "hook-runs.log").read_text().split() == ["deploy", "acceptance"]
 
 
+def test_relative_journal_path_deploys_once_and_resumes_after_a_failed_record(world, monkeypatch):
+    monkeypatch.chdir(world.root)
+    world.journal = Path("coordinator") / "release.json"
+    world.server.features = ["release-deployments-v1"]
+    world.server.fail_deployment_posts = 1
+    with pytest.raises(AwaitingDecision):
+        world.run(plan=world.plan())
+    with pytest.raises(AwaitingDecision):
+        world.run(world.decision("cut"))
+    docs = world.land_docs()
+    with pytest.raises(Hold, match="refused with HTTP 503"):
+        world.run(*[world.decision(stage, commit=docs) for stage in ("docs", "tag", "provider_release")],
+                  world.decision("deployment", commit=docs, attempt=1))
+    hooks = world.state()["operations"]["deployment-1"]["hooks"]
+    assert hooks["deploy"]["evidence"] == "coordinator/release.json.evidence/deployment-1-deploy.json"
+    world.run()
+    assert world.server.releases[10]["status"] == "shipped"
+    assert (world.root / "hook-runs.log").read_text().split() == ["deploy", "acceptance"]
+
+
 def test_failed_deployment_is_not_shipped_and_retries_only_after_a_new_decision(world):
     flag = world.root / "deploy-fails"
     flag.write_text("")
@@ -497,6 +517,7 @@ def test_plan_validation_rejects_unsupported_shapes(world):
                     "cleanup": {"repository_root": "/srv/repo", "remote": "origin"}},
                    {"tasks": [{"task_id": 1, "resources": [{"kind": "worktree", "path": "relative"}]}],
                     "cleanup": {"repository_root": "/srv/repo"}},
+                   {"tasks": [{"task_id": 1, "journal": "task-1.json"}]},
                    {"closeout_tasks": [1]}):
         with pytest.raises(Hold):
             iteration_release.validate_plan({**base, **change})

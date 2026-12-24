@@ -327,8 +327,8 @@ def portable(plan: dict) -> bool:
     return TARGET in (plan.get("deployment") or {}).get("hooks", {})
 
 
-def _journal_reference(value: str) -> bool:
-    return Path(value).is_absolute() or JOURNAL_NAME.fullmatch(value) is not None
+def _journal_reference(plan: dict, value: str) -> bool:
+    return Path(value).is_absolute() or portable(plan) and JOURNAL_NAME.fullmatch(value) is not None
 
 
 def validate_plan(plan: dict) -> dict:
@@ -356,7 +356,7 @@ def validate_plan(plan: dict) -> dict:
         resources = []
         for entry in plan["tasks"]:
             if not set(entry) <= {"task_id", "journal", "resources"} or (
-                    "journal" in entry and not _journal_reference(entry["journal"])):
+                    "journal" in entry and not _journal_reference(plan, entry["journal"])):
                 raise ValueError
             for resource in entry.get("resources", []):
                 kind = resource["kind"]
@@ -880,12 +880,14 @@ def _accepted_deployment(ctx: Context, operation: dict, attempt: int, commit: st
     plan, hooks = ctx.plan, operation["hooks"]
     for name, state in hooks.items():
         # Evidence recorded earlier must still be the bytes the hook wrote.
-        if state.get("evidence") and _file_sha256(ctx.evidence_dir / state["evidence"]) != state["evidence_sha256"]:
+        # A host's journal names the file; any other journal holds the path as it was given.
+        path = state.get("evidence") and (ctx.evidence_dir if ctx.host else Path()) / state["evidence"]
+        if path and _file_sha256(path) != state["evidence_sha256"]:
             raise Hold(f"The recorded {name} evidence changed since the hook wrote it; reconcile it by hand")
     operation["receipt"] = {"attempt": attempt, "commit": commit, "accepted_at": hooks["acceptance"]["finished_at"],
                             "deployed_at": hooks["deploy"]["finished_at"],
                             "environment": plan["deployment"].get("environment"),
-                            "maintenance_window": operation["maintenance_window"],
+                            "maintenance_window": operation.get("maintenance_window"),
                             "hooks": {name: {key: hooks[name].get(key) for key in ("evidence", "evidence_sha256", "exit_code")}
                                       for name in hooks}}
     if portable(plan):
@@ -1105,15 +1107,19 @@ def _verified_deployment(ctx: Context, operation: dict, attempt: int, commit: st
                 raise Hold("The release commit is no longer on the release target")
             # Check every configured build before the first hook has an effect.
             commands = {name: ctx.host.command(name, plan["deployment"]["hooks"][name]) for name in HOOKS}
-            read = _read_target(ctx, operation, commit, "before" if "before" not in operation else "resume")
-            if "before" not in operation:
+            read = _read_target(ctx, operation, commit, "resume" if hooks else "before")
+            if not hooks:
+                # A pass that held before the first hook proves nothing about the target now.
                 _first_read(ctx, operation, commit, read)
-                operation["maintenance_window"] = _maintenance_window(ctx)
                 ctx.save()
             for name in HOOKS:
                 state, ran = hooks.get(name), False
                 if state is None or (state["outcome"] != "succeeded"
                                      and _reconcile_hook(ctx, operation, attempt, name, commit, read)):
+                    if name != "acceptance":
+                        # The window covers every hook that changes the target, on every pass. Acceptance only
+                        # inspects what was deployed inside it, so a window that ended cannot strand that build.
+                        operation["maintenance_window"] = _maintenance_window(ctx)
                     _run_hook(ctx, operation, attempt, name, commit, commands[name], retry=state is not None, lock=lock)
                     ran = True
                 if ran:

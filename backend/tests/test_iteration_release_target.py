@@ -41,7 +41,7 @@ def install_hook(directory: Path) -> Path:
 class Target:
     """A release cut and authorized for deployment, one host, and the target it deploys to."""
 
-    def __init__(self, root: Path, monkeypatch, *, ship_at="deployment"):
+    def __init__(self, root: Path, monkeypatch, *, ship_at="deployment", window=None):
         self.world, self.root, self.monkeypatch = World(root), root / "target", monkeypatch
         self.root.mkdir()
         self.set(commit=OLD, version="1.1.0", idle=True, healthy=True, fence=None, deployment_id=None, backup=None)
@@ -60,6 +60,9 @@ class Target:
         for name in ("protected_docs", "provider_release"):
             del self.plan[name]
         self.plan["ship_at"] = ship_at
+        if window:
+            self.plan["deployment"]["maintenance_window_id"] = 2
+            self.world.server.windows[2] = {"id": 2, "state": window, "release_label": "1.2.0"}
         self.host = self.on("1" * 32, 1)
         plan = validate_plan(self.plan)
         self.save({"schema_version": 1, "kind": "release-closeout", "plan": plan, "plan_sha256": digest(plan),
@@ -123,6 +126,10 @@ class Target:
             with pytest.raises(Killed):
                 self.run()
         assert self.operation()["hooks"][name]["outcome"] == "in_flight"
+
+
+    def window(self, state):
+        self.world.server.windows[2]["state"] = state
 
 
 @pytest.fixture
@@ -380,6 +387,55 @@ def test_withdrawn_acceptance_or_closed_release_stops_the_deployment(target):
     with pytest.raises(Hold, match="no longer open"):
         target.run()
     assert target.effects() == []
+
+
+def test_every_pass_waits_for_the_maintenance_window(tmp_path, monkeypatch):
+    target = Target(tmp_path, monkeypatch, window="announced")
+    for _ in range(3):
+        with pytest.raises(Hold, match="maintenance window"):
+            target.run()
+    assert target.effects() == []
+    # The target moved on while the delivery waited: the new state is what counts, not the first one read.
+    target.set(commit="c" * 40, version="1.1.1", idle=False)
+    target.window("in_progress")
+    with pytest.raises(Hold, match="not idle"):
+        target.run()
+    assert target.effects() == []
+    target.set(idle=True)
+    target.run()
+    operation = target.operation()
+    assert target.effects() == ["maintenance", "deploy", "acceptance"]
+    assert operation["rollback"]["commit"] == "c" * 40
+    assert operation["receipt"]["maintenance_window"]["state"] == "in_progress"
+
+
+@pytest.mark.parametrize("name,before,effects", [
+    ("maintenance", True, []), ("maintenance", False, ["maintenance"]), ("deploy", True, ["maintenance"])])
+def test_window_that_ended_stops_the_next_change_and_the_repeat(tmp_path, monkeypatch, name, before, effects):
+    target = Target(tmp_path, monkeypatch, window="in_progress")
+    target.kill(name, before=before)
+    target.window("completed")
+    for _ in range(2):
+        with pytest.raises(Hold, match="maintenance window"):
+            target.run()
+    assert target.effects() == effects and target.state()["commit"] == OLD
+
+
+@pytest.mark.parametrize("name,before", [("deploy", False), ("acceptance", True)])
+def test_window_that_ended_after_the_deploy_does_not_strand_the_build(tmp_path, monkeypatch, name, before):
+    target = Target(tmp_path, monkeypatch, window="in_progress")
+    target.kill(name, before=before)
+    target.window("completed")
+    target.run()
+    assert target.effects() == ["maintenance", "deploy", "acceptance"]
+    assert target.operation()["receipt"]["maintenance_window"]["state"] == "in_progress"
+
+
+def test_target_refuses_the_fence_of_another_pm_actor(target):
+    target.set(fence="99:1")
+    with pytest.raises(Hold, match="failed at the maintenance hook"):
+        target.run()
+    assert target.state()["backup"] is None and target.state()["commit"] == OLD
 
 
 def test_release_shipped_at_its_tag_still_deploys(tmp_path, monkeypatch):
