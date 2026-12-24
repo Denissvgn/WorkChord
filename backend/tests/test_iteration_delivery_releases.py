@@ -186,6 +186,12 @@ def foreign_pull_request(fleet):
     fleet.world.server.tasks[1]["external_links"].append({**link, "url": "https://github.com/acme/other/pull/77"})
 
 
+def pull_request_of_another_branch(fleet):
+    link = closed_task(77, "d" * 40, "e" * 40, "backport")["external_links"][0]
+    link["metadata_json"]["base_ref"] = "maintenance"
+    fleet.world.server.tasks[1]["external_links"].append({**link, "url": "https://github.com/acme/other/pull/77"})
+
+
 @pytest.mark.parametrize("change", [
     lambda f: f.world.server.releases[10].update(task_ids=[2, 3]),
     lambda f: f.world.server.releases[10].update(version="1.2.1"),
@@ -195,10 +201,15 @@ def foreign_pull_request(fleet):
     lambda f: f.world.server.releases.pop(10),
     lambda f: refuse(f, "/releases/10"),
     lambda f: f.world.server.tasks[1]["external_links"][0]["metadata_json"].update(status_refresh_error="GitHub is unavailable"),
+    # The release journal still knows the commit of this pull request.
+    lambda f: f.world.server.tasks[1]["external_links"][0]["metadata_json"].update(merge_commit_sha=None),
+    # The cut already compared this merge with the release commit.
+    lambda f: setattr(f.world.provider, "target_contains", lambda *args: pytest.fail("compared again")),
     foreign_pull_request,
+    pull_request_of_another_branch,
     unlink,
 ], ids=["task-list", "version", "canceled", "building", "shipped-at", "missing", "outage", "refresh-error",
-        "foreign-pull-request", "links-removed"])
+        "no-merge-commit", "no-comparison", "foreign-pull-request", "other-branch", "links-removed"])
 def test_completed_release_is_history(fleet, change):
     host = fleet.first
     ship(fleet)
@@ -208,7 +219,7 @@ def test_completed_release_is_history(fleet, change):
         code, result = host.run()
         assert code == 0 and deliveries(result)["task-1"]["stage"] == "deployed", result
         named = "https://github.com/acme/other/pull/77" in json.dumps(deliveries(result))
-        assert named is (change is foreign_pull_request)
+        assert named is (change in {foreign_pull_request, pull_request_of_another_branch})
     assert len(fleet.world.server.puts) == 1 and fleet.target.effects() == ALL_HOOKS
     assert fleet.world.server.releases.get(10, {}) == status
 
@@ -283,6 +294,47 @@ def test_task_canceled_after_its_deployment_needs_no_delivery(fleet, state):
     assert code == 0 and deliveries(result)["task-1"]["stage"] == "withdrawn", result
 
 
+def test_one_finished_release_has_to_hold_every_merge(fleet):
+    host = fleet.first
+    ship(fleet)
+    accepted_at = fleet.world.server.tasks[1]["accepted_at"]
+    merge = fleet.accept_another_attempt()
+    fleet.world.server.tasks[1]["accepted_at"] = accepted_at
+    code, result = host.run()
+    row = deliveries(result)["task-1"]
+    assert code == 2 and step(row) == ("deliver_release", "coordinator") and merge in row["blocker"]
+    # A plan lists the task and its acceptance is not newer, so any later release with all of its work settles it.
+    other = fleet.another_task(4)
+    fleet.another_release([4])
+    code, result = host.run(*host.start(11, other))
+    assert code == 0 and deliveries(result)["task-1"]["stage"] == "superseded", result
+
+
+def test_merge_that_only_a_journal_records_still_counts(fleet):
+    host = fleet.first
+    ship(fleet)
+    accepted_at = fleet.world.server.tasks[1]["accepted_at"]
+    merge = fleet.accept_another_attempt()
+    journal_of_another_attempt(fleet, host, merge)
+    fleet.world.server.tasks[1].update(accepted_at=accepted_at, external_links=[])
+    code, result = host.run()
+    assert code == 2 and {step(row) for row in result["deliveries"]} == {("deliver_release", "coordinator")}
+    assert all(merge in row["blocker"] for row in result["deliveries"])
+
+
+def test_merged_pull_request_without_a_known_commit_keeps_the_task_outstanding(fleet):
+    host = fleet.first
+    ship(fleet)
+    accepted_at = fleet.world.server.tasks[1]["accepted_at"]
+    fleet.accept_another_attempt()
+    task = fleet.world.server.tasks[1]
+    task["accepted_at"] = accepted_at
+    task["external_links"][-1]["metadata_json"]["merge_commit_sha"] = None
+    code, result = host.run()
+    row = deliveries(result)["task-1"]
+    assert code == 2 and step(row) == ("deliver_release", "coordinator") and task["external_links"][-1]["url"] in row["blocker"]
+
+
 def test_unproven_merge_is_not_reported_as_deployed_while_the_provider_is_down(fleet):
     host = fleet.first
     ship(fleet)
@@ -316,12 +368,13 @@ def branches(host):
     return git(host.checkout, "branch", "--format=%(refname:short)").split()
 
 
-def test_pending_cleanup_does_not_make_a_deployed_task_outstanding(fleet):
+@pytest.mark.parametrize("state", ["active", "closed"])
+def test_pending_cleanup_does_not_make_a_deployed_task_outstanding(fleet, state):
     host = fleet.first
     code, result = with_cleanup(fleet, host)
     assert code == 2 and deliveries(result)["task-1"]["stage"] == "deployed" and deliveries(result)["task-1"]["next_action"] is None
     fleet.world.server.releases[10]["status"] = "canceled"
-    fleet.task_state("active")
+    fleet.world.server.tasks[1].update(status=state, displayed_state=state, is_accepted=False, accepted_at=None)
     code, result = host.run(*host.decision("cleanup"))
     # The branch may carry the new work, so it stays until the task is accepted again.
     assert code == 2 and "left active resources in place" in releases(result)[10]["blocker"] and "task-a" in branches(host)
@@ -500,9 +553,11 @@ def test_shipped_status_that_a_person_took_back_is_not_overwritten(fleet):
         release = releases(result)[10]
         assert code == 2 and step(release) == ("reconcile", "pm") and "building" in release["blocker"]
         assert server.releases[10]["status"] == "building" and len(server.puts) == 1 and fleet.target.effects() == []
-    server.releases[10]["status"] = "shipped"
+    # The PM ships it again, at another time. That time stays.
+    server.releases[10].update(status="shipped", shipped_at="2026-12-01T16:30:00Z")
     code, result = host.run()
     assert code == 0 and len(server.puts) == 1 and fleet.target.effects() == ALL_HOOKS
+    assert server.releases[10]["shipped_at"] == "2026-12-01T16:30:00Z"
 
 
 def test_release_shipped_by_the_github_webhook_holds_until_the_pm_reopens_it(fleet):
@@ -562,6 +617,19 @@ def test_target_commit_that_github_does_not_know_is_uncertain(fleet):
     code, result = host.run(*decision)
     release = releases(result)[10]
     assert code == 2 and "uncertain" in release["blocker"] and "c" * 40 in release["blocker"] and fleet.target.effects() == []
+
+
+def test_target_on_another_line_of_development_is_replaced(fleet):
+    host, repo = fleet.first, fleet.world.repo
+    decision = fleet.authorize_deployment(host)
+    git(repo, "checkout", "-q", "-b", "hotfix", fleet.target.old)
+    hotfix = commit(repo, "hotfix.txt")
+    git(repo, "push", "-q", "origin", "hotfix")
+    git(repo, "checkout", "-q", "main")
+    fleet.target.set(commit=hotfix, version="1.1.1")
+    code, result = host.run(*decision)
+    assert code == 0 and fleet.target.effects() == ALL_HOOKS, result
+    assert releases(result)[10]["deployment"]["rollback"]["commit"] == hotfix
 
 
 def test_hook_of_one_release_blocks_every_release_for_the_same_target(fleet):
@@ -637,6 +705,17 @@ def test_second_release_with_the_same_commit_goes_on_after_a_new_commit(fleet):
     fleet.plans[11].write_text(json.dumps({**load_json(fleet.plans[11]), "version": "1.3.1", "tag": "1.3.1"}))
     code, result = host.run(*host.start(11, head))
     assert code == 0 and fleet.target.state()["commit"] == head, result
+
+
+def test_finished_release_of_another_project_is_named_and_proves_nothing(fleet):
+    host = fleet.first
+    ship(fleet)
+    journal = load_json(host.journal)
+    journal["plan"]["project_id"] = 8
+    host.journal.write_text(json.dumps(journal))
+    code, result = host.run()
+    assert code == 2 and "another project" in releases(result)[10]["blocker"]
+    assert step(deliveries(result)["task-1"]) == ("deliver_release", "coordinator")
 
 
 def test_two_journals_of_one_release_are_not_guessed_between(fleet):

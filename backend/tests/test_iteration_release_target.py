@@ -550,7 +550,8 @@ def test_lost_record_of_an_accepted_deployment_is_written_although_the_task_was_
     with pytest.raises(Hold, match="HTTP 503"):
         target.run()
     target.reopen()
-    # The record states what happened. The release still waits for the PM.
+    target.fault(target="garbage")
+    # The record states what happened, whatever the target answers now. The release still waits for the PM.
     for _ in range(2):
         target.holds_for_the_pm()
     assert len(server.deployments) == 1 and server.puts == [] and len(target.effects()) == 3
@@ -800,8 +801,26 @@ def test_output_of_a_running_hook_is_left_alone(target):
         with pytest.raises(Hold, match="still running on this host"):
             target.resume()
         assert leaked(target) == ["deployment-1-maintenance.log"]
+        # A running hook does not hide who has to act.
+        target.reopen()
+        with pytest.raises(Hold, match="reopened after its acceptance"):
+            target.resume()
+        assert leaked(target) == ["deployment-1-maintenance.log"]
+        target.accept_again()
     target.resume()
     assert leaked(target) == []
+
+
+def test_accepted_evidence_keeps_the_bytes_its_digest_names(target):
+    target.kill("deploy")
+    state = target.operation()["hooks"]["maintenance"]
+    evidence = target.journal.parent / "release.json.evidence" / state["evidence"]
+    accepted = evidence.read_bytes()
+    # This host now also knows a credential whose value happens to appear in that file, and nowhere else.
+    value = accepted.decode()[accepted.index(b"1.2.0"):accepted.index(b'"backup"') + 8]
+    target.host = replace(target.host, secrets=(value,))
+    target.resume()
+    assert evidence.read_bytes() == accepted and target.effects() == ["maintenance", "deploy", "acceptance"]
 
 
 def test_failed_task_read_stops_the_release(target):
