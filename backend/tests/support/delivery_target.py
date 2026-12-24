@@ -47,6 +47,8 @@ def main(kind):
         time.sleep(60)
     state, evidence = read(root), Path(env["WORKCHORD_RELEASE_EVIDENCE"])
     if kind == "target":
+        if fault == "silent":
+            return 0
         if fault == "garbage":
             evidence.write_text("not json")
         elif fault == "omits":
@@ -86,7 +88,7 @@ def main(kind):
         print("using", env["TARGET_PASSWORD"], "pmag_" + "x" * 43)
     if fault == "leak-path":
         print("using", env["TARGET_STATE"])
-    if fault == "leak-evidence":
+    if fault in {"leak-evidence", "leak-and-exit"}:
         result["note"] = env["TARGET_PASSWORD"]
     if fault == "other-deployment":
         result["deployment_id"] = "0" * 64
@@ -99,10 +101,15 @@ def main(kind):
     if kind == "acceptance":
         if fault == "unsigned":
             return write(root, state) or 0
+        if fault == "damaged-signature":
+            evidence.with_name(evidence.name + ".sig").write_text("not base64!")
+            return write(root, state) or 0
         key = Ed25519PrivateKey.from_private_bytes(bytes([8 if fault == "wrong-key" else 7]) * 32)
         evidence.with_name(evidence.name + ".sig").write_bytes(base64.b64encode(key.sign(evidence.read_bytes())))
     if fault == "unreadable":
         evidence.chmod(0)
+    if fault == "leak-and-exit":
+        return 5
     write(root, state)
     return 0
 

@@ -37,8 +37,8 @@ RESUME_MODES = {"session", "queue"}
 FOREIGN_JOURNAL = ("This journal belongs to another project, repository or WorkChord instance and counts for nothing here. "
                    "Move it out of the deliveries directory")
 ARGV_PLAN = "deliver needs a plan whose deployment names its target, maintenance, deploy and acceptance hooks by reference."
-# What a damaged journal or an unexpected answer raises. One such delivery must not hide the others.
-SHAPE_ERRORS = (KeyError, TypeError, ValueError, AttributeError)
+# One damaged delivery or unexpected answer must not hide the others.
+SHAPE_ERRORS = releases.UNEXPECTED
 
 
 class Blocked(Hold):
@@ -127,10 +127,8 @@ class Setup:
         for purpose, name in (("PM installation", coordinator.get("secret_ref")),
                               ("operator reader", delivery.get("operator_secret_ref"))):
             variable = references.get(name) if isinstance(name, str) else None
-            known = isinstance(variable, str) and releases.ENVIRONMENT_NAME.fullmatch(variable) is not None
-            if known:
-                self.environment[purpose] = variable
-            self.check(f"credential: {purpose}", OPERATOR, known and os.environ.get(variable),
+            self.environment[purpose] = variable if isinstance(variable, str) else ""
+            self.check(f"credential: {purpose}", OPERATOR, self.secret(purpose),
                        f"name the {purpose} secret_ref and set its environment variable")
         wanted, installed = delivery.get("runner_version"), runner_version()
         self.check("runner", HOST_OWNER, wanted and wanted == installed,
@@ -185,7 +183,7 @@ class Setup:
         try:
             publication._check_remote(self.root, self.remote, self.repository)
             ok = True
-        except (Hold, OSError, TypeError, subprocess.SubprocessError):
+        except (Hold, TypeError):
             ok = False
         self.check("checkout", HOST_OWNER, ok,
                    f"run from a checkout whose {self.remote} remote is https://github.com/{self.repository}")
@@ -284,10 +282,8 @@ async def _check_server(setup):
             free = args.handover or not status["active_installation_id"]
             project, generation = iteration["project_id"], status["generation"]
         except (Pause, *SHAPE_ERRORS) as exc:
-            known = isinstance(exc, Pause)
-            setup.check("WorkChord contract", exc.owner if known else OPERATOR, False,
-                        known and exc.corrective_action or
-                        f"the live contract cannot be confirmed ({exc if known else 'unknown shape'})")
+            setup.check("WorkChord contract", OPERATOR, False,
+                        f"the live contract cannot be confirmed ({type(exc).__name__}: {exc})")
             return
         setup.check("WorkChord contract", OPERATOR, True, "", f"server {capabilities.get('server_version')}")
         setup.check("iteration", "pm", project == scope.project, "the iteration belongs to another project")
@@ -375,7 +371,7 @@ def _task_route(setup, record, run, coordinator, workchord):
         return route("worker", "continue_newer_attempt", f"Assignment {newer['id']} carries this task now",
                      stage="superseded", actor=newer["actor_id"])
     # The acceptance may have passed while no coordinator ran, but the merge it needed is on record.
-    merged = [link["url"] for link in task.get("external_links", []) if (link.get("metadata_json") or {}).get("merged") is True]
+    merged = [link["url"] for link, _ in releases.merged_links(task)]
     if submitted and record.get("pr") and record["pr"]["url"] in merged:
         return route("pm", "reconcile", f"The task is {state}, but this attempt's pull request is already merged. The PM must "
                      "reconcile it", stage="reopened", actor=setup.scope.pm)
@@ -404,7 +400,7 @@ def _worker_route(setup, record, run):
     adapter = setup.runtimes.get(kind)
     if adapter is None:
         return {**route, "next_owner": {"role": "operator", "actor_id": None}, "next_action": "hold",
-                "blocker": f"This host has no adapter for the {kind or 'undeclared'} runtime; configure one, or have the PM "
+                "blocker": f"This host has no adapter for the runtime {kind}; configure one, or have the PM "
                            "requeue the task for a new attempt"}
     if adapter.get("resume", "queue") == "session" and sessions:
         query = json.dumps({"kind": kind, "session_id": sessions[-1]["session_id"], "model": run.get("model")})
@@ -505,13 +501,12 @@ class History:
                 else:
                     self._release_journal(journal)
             except SHAPE_ERRORS:
-                # The pass names a damaged journal on its own. It proves nothing.
+                # A delivery that is not merged, or a damaged journal that the pass names on its own. It proves nothing.
                 continue
 
     def _task_journal(self, journal):
-        receipt = journal["supervisor"]["operations"].get("merge", {}).get("receipt")
-        if receipt:
-            self._merge(journal["task_id"], journal["base"], journal["pr"]["url"], receipt["merge_head"])
+        merge = journal["supervisor"]["operations"]["merge"]["receipt"]["merge_head"]
+        self._merge(journal["task_id"], journal["base"], journal["pr"]["url"], merge)
 
     def _release_journal(self, journal):
         plan = journal["plan"]
@@ -532,16 +527,11 @@ class History:
 
     def _accepted_merges(self, task, targets):
         """The merges into a release target that WorkChord links or a journal recorded, and the pull requests left out."""
-        merges = {commit: url for (url, commit), target in self.merges.get(task["id"], {}).items()
-                  if not targets or target in targets}
+        merges = {commit: url for (url, commit), target in self.merges.get(task["id"], {}).items() if target in targets}
         known, unnamed, others = set(merges.values()), [], []
-        for link in task.get("external_links", []):
-            facts = link.get("metadata_json") or {}
-            if (link.get("provider") != "github" or facts.get("github_type") != "pull_request"
-                    or facts.get("merged") is not True):
-                continue
+        for link, facts in releases.merged_links(task):
             if (str(facts.get("repo_full_name", "")).casefold() != self.setup.repository.casefold()
-                    or targets and facts.get("base_ref") not in targets):
+                    or facts.get("base_ref") not in targets):
                 others.append(link["url"])
             elif releases._sha(facts.get("merge_commit_sha")):
                 merges[facts["merge_commit_sha"]] = link["url"]
@@ -556,15 +546,13 @@ class History:
     def settle(self, task, *, accepted=True):
         """Why this accepted task is not deployed yet, or None when it is; and its pull requests that do not count."""
         listing = [release for release in self.plans if task["id"] in release["tasks"]]
-        merges, unnamed, others = self._accepted_merges(task, {release["target"] for release in listing})
-        reasons = []
-        if not merges and not unnamed:
-            reasons.append("No merged pull request into the release target is known for this task, so nothing proves its deployment")
-        reasons += [f"WorkChord names no merge commit for {url}" for url in unnamed]
         if not listing:
-            reasons.append("No release plan on this host lists this task. Add it to the plan of a release that delivers it")
-        if reasons:
-            return ". ".join(reasons), others
+            return "No release plan on this host lists this task. Add it to the plan of a release that delivers it", []
+        merges, unnamed, others = self._accepted_merges(task, {release["target"] for release in listing})
+        if unnamed:
+            return f"WorkChord names no merge commit for {', '.join(unnamed)}", others
+        if not merges:
+            return "No merged pull request into the release target is known for this task, so nothing proves its deployment", others
         candidates = [release for release in self.plans if release["done"]]
         waiting = ", ".join(sorted(release["version"] for release in listing if not release["done"]))
         waiting = f"Release {waiting} lists the task and is not finished" if waiting else (
@@ -597,14 +585,14 @@ class History:
 
 def _settle(setup, entry, history, workchord):
     """Show an accepted task as deployed only while the journals and the task itself, read again now, prove it."""
-    withdrawn = entry.get("stage") == "reopened"
-    if not (withdrawn or entry.get("acceptance") and entry["next_action"] in {"deliver_release", "confirm_submit"}):
+    reopened = entry.get("stage") == "reopened"
+    if not (reopened or entry.get("acceptance") and entry["next_action"] in {"deliver_release", "confirm_submit"}):
         return
     try:
         task = workchord.get(f"tasks/{entry['task_id']}")
         state = task.get("displayed_state") or task["status"]
         accepted = state == "closed" and task.get("is_accepted") is True
-        if withdrawn:
+        if reopened:
             # A task that was canceled after its deployment leaves nothing to deliver.
             if state in releases.WITHDRAWN and history.settle(task, accepted=False)[0] is None:
                 entry.update(stage="withdrawn", next_owner=None, next_action=None, blocker=None)
@@ -638,7 +626,7 @@ def _pass(setup, host, clients):
         plan = setup.plan if setup.plan is not None and setup.plan["release_id"] == release_id else None
         try:
             results.append(_release(setup, path, plan, setup.decisions.get(release_id), host, clients))
-        except (Hold, *READBACK_ERRORS) as exc:
+        except Hold as exc:
             results.append({"journal": path.name, "release_id": release_id, **_held(setup, exc)})
         except SHAPE_ERRORS as exc:
             results.append({"journal": path.name, "release_id": release_id, **_unexpected(path, exc)})

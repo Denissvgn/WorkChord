@@ -484,6 +484,71 @@ def test_failed_deployment_is_not_shipped_and_retries_only_after_a_new_decision(
     assert (world.root / "hook-runs.log").read_text().split() == ["deploy", "acceptance"]
 
 
+def simple(world):
+    """Cut and tag a release without docs and a provider release."""
+    plan = json.loads(world.plan().read_text())
+    del plan["protected_docs"], plan["provider_release"]
+    path = world.root / "coordinator" / "plan.json"
+    path.write_text(json.dumps(plan))
+    for arguments in ((), (world.decision, "cut"), (world.decision, "tag")):
+        with pytest.raises(AwaitingDecision):
+            world.run(*([arguments[0](arguments[1], **({"commit": world.merges[2]} if arguments[1] == "tag" else {}))] if arguments else []),
+                      plan=None if arguments else path)
+    return world.merges[2]
+
+
+def test_argv_release_reads_its_tasks_and_release_only_at_the_cut_and_the_ship(world):
+    commit = simple(world)
+    world.server.tasks[1].update(status="active", displayed_state="active", is_accepted=False)
+    world.server.releases[10]["status"] = "canceled"
+    with pytest.raises(Hold, match="is canceled; it cannot be marked shipped"):
+        world.run(world.decision("deployment", commit=commit, attempt=1))
+    assert (world.root / "hook-runs.log").read_text().split() == ["deploy", "acceptance"]
+    world.server.releases[10].update(status="shipped", shipped_at="2026-12-01T16:30:00Z")
+    with pytest.raises(Hold, match="shipped by another operation; reconcile it by hand"):
+        world.run()
+    world.server.releases[10]["status"] = "building"
+    assert world.run() == 0 and len(world.server.puts) == 1
+
+
+def test_argv_release_shipped_at_its_tag_is_shipped_again_after_a_change(world):
+    plan = json.loads(world.plan(ship_at="tag").read_text())
+    del plan["protected_docs"], plan["provider_release"]
+    path = world.root / "coordinator" / "plan.json"
+    path.write_text(json.dumps(plan))
+    for arguments in ((), ("cut", {}), ("tag", {"commit": world.merges[2]}), None):
+        with pytest.raises(AwaitingDecision):
+            world.run(*([world.decision(arguments[0], **arguments[1])] if arguments else []), plan=path if arguments == () else None)
+    world.server.releases[10]["status"] = "building"
+    with pytest.raises(AwaitingDecision):
+        world.run()
+    assert len(world.server.puts) == 2 and world.server.releases[10]["status"] == "shipped"
+
+
+def test_argv_reopened_task_before_the_cut_is_unfinished_work(world):
+    """Only a supervised host looks for an earlier acceptance in the journals beside the release."""
+    world.server.tasks[1].update(status="active", displayed_state="active", is_accepted=False)
+    path = world.root / "coordinator" / "task-1.json"
+    with pytest.raises(AwaitingDecision):
+        world.run(plan=world.plan())
+    record = json.loads(path.read_text())
+    record.update(instance="http://wc.test/api", project_id=9)
+    record["supervisor"]["operations"]["acceptance"] = {"receipt": {"operation": "acceptance"}}
+    path.write_text(json.dumps(record))
+    with pytest.raises(Hold, match="Required task 1 is not accepted and closed"):
+        world.run(world.decision("cut"))
+
+
+def test_argv_lost_record_and_another_decision_start_another_attempt(world):
+    world.server.features = ["release-deployments-v1"]
+    commit = simple(world)
+    world.server.fail_deployment_posts = 1
+    with pytest.raises(Hold):
+        world.run(world.decision("deployment", commit=commit, attempt=1))
+    assert world.run(world.decision("deployment", commit=commit, attempt=2)) == 0
+    assert (world.root / "hook-runs.log").read_text().split() == ["deploy", "acceptance"] * 2
+
+
 @pytest.mark.parametrize("status", ["canceled", "building"])
 def test_finished_release_is_not_read_or_shipped_again(world, status):
     plan = world.plan(protected_docs=None, provider_release=None)

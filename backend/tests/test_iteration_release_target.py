@@ -347,7 +347,7 @@ def test_hooks_inherit_the_lock_that_shows_they_still_run(target):
     assert inherited == [lock.stat().st_ino] * 3
 
 
-@pytest.mark.parametrize("fault", ["exit", "garbage", "omits", "hang"])
+@pytest.mark.parametrize("fault", ["exit", "garbage", "omits", "silent", "hang"])
 def test_unreadable_target_is_uncertain_not_empty(target, fault):
     journal = load_json(target.journal)
     journal["plan"]["deployment"]["hooks"]["target"]["timeout_seconds"] = 3
@@ -362,6 +362,50 @@ def test_unreadable_target_is_uncertain_not_empty(target, fault):
     with pytest.raises(Hold, match="state is uncertain"):
         target.run()
     assert target.effects() == ["maintenance", "deploy"]
+
+
+@pytest.mark.parametrize("answer", [
+    {"commit": "main"}, {"commit": 5}, {"version": ""}, {"version": 12}, {"commit": None}, {"version": None}, {"idle": "yes"},
+    {"idle": None}, {"healthy": 1}, {"fence": "15"}, {"fence": "0:1"}, {"fence": 15}, {"deployment_id": "abc"}, {"deployment_id": 5},
+    {"backup": "backup:one"}])
+def test_target_answer_with_one_unusable_field_is_uncertain(target, answer):
+    target.set(**answer)
+    with pytest.raises(Hold, match="state is uncertain"):
+        target.run()
+    assert target.effects() == [] and "target_reads" not in target.operation()
+
+
+@pytest.mark.parametrize("change", [
+    {"extra": 1}, {"ref": None}, {"ref": "Not A Name"}, {"ref": 5}, {"sha256": None}, {"sha256": "abc"}, {"sha256": 5}, {"args": "target"},
+    {"args": [5]}, {"timeout_seconds": 0}, {"timeout_seconds": "60"}, {"timeout_seconds": 1.5}, {"timeout_seconds": 86401}, {"argv": ["/bin/true"]}, 5])
+def test_plan_with_an_unusable_hook_reference_is_refused(target, change):
+    validate_plan(target.plan)
+    deployment = target.plan["deployment"]
+    for name in deployment["hooks"]:
+        hook = change if change == 5 else {**deployment["hooks"][name], **change}
+        with pytest.raises(Hold, match="incomplete"):
+            validate_plan({**target.plan, "deployment": {**deployment, "hooks": {**deployment["hooks"], name: hook}}})
+
+
+def test_plan_does_not_mix_the_two_kinds_of_hooks(target):
+    deployment = target.plan["deployment"]
+    argv = {name: {"argv": ["/bin/true"]} for name in ("deploy", "acceptance")}
+    plain = {key: value for key, value in deployment.items() if key != "acceptance_key"}
+    with pytest.raises(Hold, match="incomplete"):
+        validate_plan({**target.plan, "tasks": [{"task_id": 1}], "deployment": {**deployment, "hooks": argv}})
+    with pytest.raises(Hold, match="incomplete"):
+        validate_plan({**target.plan, "tasks": [{"task_id": 1}], "deployment": {**plain, "hooks": {**argv, "target": argv["deploy"]}}})
+    # A task journal named without a directory needs a host that knows the directory.
+    with pytest.raises(Hold, match="incomplete"):
+        validate_plan({**target.plan, "deployment": {**plain, "hooks": argv}})
+    validate_plan({**target.plan, "tasks": [{"task_id": 1, "journal": "/state/task-1.json"}], "deployment": {**plain, "hooks": argv}})
+    for journal in ("../task-1.json", "task-1.txt", "a/task-1.json"):
+        with pytest.raises(Hold, match="incomplete"):
+            validate_plan({**target.plan, "tasks": [{"task_id": 1, "journal": journal}]})
+    resources = [{"task_id": 1, "resources": [{"kind": "local_branch", "name": "task-a"}]}]
+    validate_plan({**target.plan, "tasks": resources, "cleanup": {}})
+    with pytest.raises(Hold, match="portable"):
+        validate_plan({**target.plan, "tasks": resources, "cleanup": {"repository_root": "/work/repo"}})
 
 
 def test_first_deployment_needs_an_explicitly_empty_target(target):
@@ -384,6 +428,8 @@ def test_first_deployment_needs_an_explicitly_empty_target(target):
     ({"deploy": "unhealthy", "acceptance": "optimistic"}, ["maintenance", "deploy", "acceptance"], "not healthy"),
     ({"acceptance": "wrong-key"}, ["maintenance", "deploy", "acceptance"], "failed at the acceptance hook"),
     ({"acceptance": "unsigned"}, ["maintenance", "deploy", "acceptance"], "failed at the acceptance hook"),
+    ({"acceptance": "damaged-signature"}, ["maintenance", "deploy", "acceptance"], "failed at the acceptance hook"),
+    ({"acceptance": "leak-and-exit"}, ["maintenance", "deploy", "acceptance"], "failed at the acceptance hook"),
     ({"acceptance": "declined"}, ["maintenance", "deploy", "acceptance"], "failed at the acceptance hook"),
     ({"acceptance": "leak-evidence"}, ["maintenance", "deploy", "acceptance"], "failed at the acceptance hook"),
     ({"maintenance": "other-deployment"}, ["maintenance"], "failed at the maintenance hook"),
@@ -623,7 +669,7 @@ def test_window_that_ended_after_the_deploy_does_not_strand_the_build(tmp_path, 
 
 
 def test_target_refuses_the_fence_of_another_pm_actor(target):
-    target.set(fence="99:1")
+    target.set(fence="99:9")
     with pytest.raises(Hold, match="failed at the maintenance hook"):
         target.run()
     assert target.state()["backup"] is None and target.state()["commit"] == target.old
@@ -730,6 +776,122 @@ def test_accepted_deployment_is_finished_before_another_attempt(target):
     target.run()
     assert target.effects() == ["maintenance", "deploy", "acceptance"]
     assert target.world.server.releases[10]["status"] == "shipped"
+    journal = load_json(target.journal)
+    first = next(row for row in journal["decisions"] if row["stage"] == "deployment")
+    assert journal["stages"]["deployment"]["decision_sha256"] == first["sha256"]
+
+
+@pytest.mark.parametrize("suffix", ["json", "log"])
+def test_existing_evidence_of_an_attempt_is_never_overwritten(target, suffix):
+    directory = target.journal.parent / "release.json.evidence"
+    directory.mkdir()
+    (directory / f"deployment-1-maintenance.{suffix}").write_text("{}")
+    with pytest.raises(Hold, match="already exists"):
+        target.run()
+    assert target.effects() == [] and (directory / f"deployment-1-maintenance.{suffix}").read_text() == "{}"
+
+
+def test_release_commit_that_left_the_target_branch_is_not_deployed(target):
+    target.monkeypatch.setattr(target.world.provider, "current_base", lambda *args: target.old)
+    with pytest.raises(Hold, match="no longer on the release target"):
+        target.run()
+    assert target.effects() == []
+
+
+@pytest.mark.parametrize("name,text", [("maintenance", "changed or is not idle after the backup"), ("deploy", "does not run the released build"),
+                                       ("acceptance", "does not run the released build")])
+def test_build_that_another_party_changes_during_the_deployment_stops_it(target, name, text):
+    real = subprocess.run
+
+    def changed(argv, **kwargs):
+        result = real(argv, **kwargs)
+        if argv[-1] == name:
+            target.set(version="9.9.9")
+        return result
+
+    with target.monkeypatch.context() as patch:
+        patch.setattr(iteration_release.subprocess, "run", changed)
+        with pytest.raises(Hold, match=text):
+            target.run()
+    effects = target.effects()
+    with pytest.raises(Hold, match=text):
+        target.run()
+    assert target.effects() == effects == ["maintenance", "deploy", "acceptance"][:["maintenance", "deploy", "acceptance"].index(name) + 1]
+    assert target.world.server.puts == [] and target.world.server.deployment_posts == []
+
+
+@pytest.mark.parametrize("state", [{"idle": False}, {"healthy": False}])
+def test_target_that_is_not_ready_after_the_acceptance_is_not_shipped(target, state):
+    real = subprocess.run
+
+    def changed(argv, **kwargs):
+        result = real(argv, **kwargs)
+        if argv[-1] == "acceptance":
+            target.set(**state)
+        return result
+
+    target.monkeypatch.setattr(iteration_release.subprocess, "run", changed)
+    with pytest.raises(Hold, match="not healthy on the released build"):
+        target.run()
+    assert target.world.server.puts == [] and target.world.server.deployment_posts == []
+
+
+def test_hook_that_cannot_be_started_fails_the_attempt(target):
+    real = subprocess.run
+
+    def refused(argv, **kwargs):
+        if argv[-1] == "maintenance":
+            raise PermissionError(argv[0])
+        return real(argv, **kwargs)
+
+    target.monkeypatch.setattr(iteration_release.subprocess, "run", refused)
+    with pytest.raises(Hold, match="attempt 1 failed at the maintenance hook"):
+        target.run()
+    assert target.operation()["hooks"]["maintenance"]["error"] == "PermissionError"
+
+
+def test_merges_that_the_cut_compared_are_not_compared_again(target):
+    compared, real = [], target.world.provider.target_contains
+    target.monkeypatch.setattr(target.world.provider, "target_contains",
+                               lambda repository, commit, other: (compared.append(commit), real(repository, commit, other))[1])
+    target.run()
+    assert target.world.merges[1] not in compared
+
+
+@pytest.mark.parametrize("field,value", [("release_id", 11), ("project_id", 8), ("environment", "other"), ("source_revision", "9" * 40),
+                                         ("acceptance_decision", "rejected"), ("receipt_digest", "9" * 64),
+                                         ("recovery_point_reference", "backup:other"), ("deployed_at", "2020-01-01T00:00:00Z")])
+def test_deployment_record_that_differs_from_the_accepted_one_holds_the_ship(target, field, value):
+    real = target.world.server.record_deployment
+
+    def altered(*args):
+        response = real(*args)
+        return httpx.Response(response.status_code, json={**response.json(), field: value})
+
+    target.monkeypatch.setattr(target.world.server, "record_deployment", altered)
+    with pytest.raises(Hold, match="recorded a different deployment"):
+        target.run()
+    assert target.world.server.puts == []
+
+
+def test_release_that_a_newer_copy_shipped_at_the_same_time_is_recognised(target):
+    server = target.world.server
+
+    def refused(*args):
+        raise Hold("WorkChord refused with HTTP 503")
+
+    with target.monkeypatch.context() as patch:
+        patch.setattr(target.world.client, "put", refused)
+        with pytest.raises(Hold):
+            target.run()
+    journal = load_json(target.journal)
+    ship = journal["operations"]["ship"]
+    server.releases[10].update(status="shipped", shipped_at=ship["intent"]["shipped_at"])
+    # This copy of the journal was made before the first attempt.
+    ship["attempts"] = []
+    target.save(journal)
+    target.run()
+    assert server.puts == [] and load_json(target.journal)["operations"]["ship"]["receipt"]
 
 
 def before(target, stage):
@@ -984,6 +1146,15 @@ def test_accepted_evidence_keeps_the_bytes_its_digest_names(target):
     assert evidence.read_bytes() == accepted and target.effects() == ["maintenance", "deploy", "acceptance"]
 
 
+def test_ordinary_values_stay_in_the_output(target):
+    # TARGET_STATE is passed, but its name marks no secret, and a very short value would garble the text.
+    target.monkeypatch.setenv("TARGET_PASSWORD", "using")
+    target.fault(maintenance="leak-path")
+    target.run()
+    log = target.journal.parent / "release.json.evidence" / "deployment-1-maintenance.log"
+    assert log.read_text() == f"using {target.root}\n"
+
+
 def test_credential_that_only_the_profile_names_is_removed_from_the_output(target):
     log = target.journal.parent / "release.json.evidence" / "deployment-1-maintenance.log"
     value = str(target.root)
@@ -994,13 +1165,15 @@ def test_credential_that_only_the_profile_names_is_removed_from_the_output(targe
 
 
 @pytest.mark.parametrize("change", [
-    {"verified": False}, {"verified": "true"}, {"deployment_id": "0" * 64}, {"sha256": None}, {"sha256": "abc"}, {"reference": None},
+    {"verified": False}, {"verified": "true"}, "sha256", "reference", "verified", {"deployment_id": "0" * 64}, {"sha256": None}, {"sha256": "abc"}, {"reference": None},
     {"reference": "not a reference"}, {"reference": "backup:password-1"}, None])
 def test_backup_evidence_counts_only_when_every_field_is_right(change):
     backup = {"reference": "backup:one", "sha256": "a" * 64, "verified": True, "deployment_id": "b" * 64}
     assert iteration_release._backup({**backup, "note": "x"}, "b" * 64) == backup
     with pytest.raises(Hold, match="No verified backup"):
-        iteration_release._backup(change and {**backup, **change}, "b" * 64)
+        # A name stands for a field that is missing.
+        iteration_release._backup({key: value for key, value in backup.items() if key != change} if isinstance(change, str)
+                                  else change and {**backup, **change}, "b" * 64)
 
 
 def test_failed_task_read_stops_the_release(target):

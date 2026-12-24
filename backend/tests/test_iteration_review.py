@@ -1446,6 +1446,42 @@ async def test_shipped_release_can_be_opened_again_on_the_server_for_another_cut
     assert changed.json()["version"] == "1.2.1" and changed.json()["shipped_at"].startswith("2026-01-21")
 
 
+async def test_acceptance_counts_only_for_the_submitted_candidate_and_its_merge(delivery, monkeypatch):
+    """Change one fact of the accepted task at a time; each of them alone keeps the acceptance out of the journal."""
+    from app.cli import iteration_supervisor
+
+    f = delivery
+    supervised(f)
+    await accept(f)
+    monkeypatch.setenv("WORKCHORD_ADMIN_API_KEY", f.coordinator_key)
+    get_settings.cache_clear()
+    record = json.loads(f.journal.read_text())
+    task = (await f.api.get(f"/api/tasks/{f.task['id']}", headers={"X-Admin-API-Key": f.coordinator_key})).json()
+    assert iteration_publish._accepted_observation(record, task)["merge_head"] == MERGE
+    for change in ({"is_accepted": False}, {"accepted_at": None}, {"status": "resolved"}, {"displayed_state": "canceled"},
+                   {"title": "Another result"}, {"artifact_revision": 99}):
+        with pytest.raises(iteration_publish.Hold, match="not an acceptance of the submitted candidate"):
+            iteration_publish._accepted_observation(record, {**task, **change})
+    links = task["external_links"]
+    own, = (link for link in links if link["url"] == PR)
+    rest = [link for link in links if link["url"] != PR]
+    for facts in ({"merged": False}, {"head_sha": "9" * 40}, {"base_ref": "other"}, {"repo_full_name": "acme/other"},
+                  {"repo_full_name": None}, {"merge_commit_sha": None}, {"merge_commit_sha": "main"}):
+        changed = {**own, "metadata_json": {**own["metadata_json"], **facts}}
+        with pytest.raises(iteration_publish.Hold):
+            iteration_publish._accepted_observation(record, {**task, "external_links": [*rest, changed]})
+    with pytest.raises(iteration_publish.Hold):
+        iteration_publish._accepted_observation(record, {**task, "external_links": [*links, own]})
+    # A merge that the journal recorded has to be the accepted one, and recording twice changes nothing.
+    observation = iteration_publish._accepted_observation(record, task)
+    with pytest.raises(iteration_publish.Hold, match="accepted merge differs"):
+        iteration_supervisor.record_acceptance(json.loads(f.journal.read_text()), {**observation, "merge_head": "e" * 40})
+    iteration_supervisor.record_acceptance(record, observation)
+    stored = json.dumps(record, sort_keys=True)
+    iteration_supervisor.record_acceptance(record, observation)
+    assert json.dumps(record, sort_keys=True) == stored
+
+
 async def test_acceptance_of_another_merge_is_refused(delivery, capsys):
     f = delivery
     supervised(f, merge_head="e" * 40)

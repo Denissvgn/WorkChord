@@ -132,7 +132,8 @@ def test_argv_release_is_refused_untouched_and_finished_by_its_own_command(fleet
     else:
         assert argv.release(*([argv.decide("cleanup")] if cleanup else [])) == 0
     for path, digest in argv.evidence().values():
-        assert sha256(open(path, "rb").read()).hexdigest() == digest
+        # Its command records what the hook wrote, as it was written.
+        assert sha256(open(path, "rb").read()).hexdigest() == digest and b"ghp_" in open(path, "rb").read()
     assert not evidence or argv.evidence() == evidence
     assert argv.runs.read_text().split() == ["deploy", "acceptance"]
     assert len(server.puts) == 1 and server.releases[10]["status"] == "shipped" and "owner" not in load_json(argv.journal)
