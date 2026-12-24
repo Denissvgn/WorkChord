@@ -1035,7 +1035,7 @@ def test_release_canceled_during_a_hook_stops_the_next_one(target, name, effects
 def test_canceled_or_replaced_task_stops_the_next_effect(target, change):
     target.world.server.tasks[2].update(change)
     for _ in range(2):
-        holds_for(target, "pm", "reconcile", f"Task 2 .*{change['displayed_state']}")
+        holds_for(target, "pm", "reconcile", f"task 2 is {change['displayed_state']}")
     assert target.effects() == []
 
 
@@ -1270,6 +1270,12 @@ def test_backup_evidence_counts_only_when_every_field_is_right(change):
         # A name stands for a field that is missing.
         iteration_release._backup({key: value for key, value in backup.items() if key != change} if isinstance(change, str)
                                   else change and {**backup, **change}, "b" * 64)
+
+
+def test_unreadable_task_journal_is_named_without_its_directory(target):
+    (target.journal.parent / "task-1.json").write_text("{")
+    holds_for(target, "coordinator", "reconcile_and_resume", "Cannot read JSON input /.*/task-1.json")
+    assert load_json(target.journal)["next"]["blocker"] == "Cannot read JSON input task-1.json"
 
 
 def test_task_without_a_displayed_state_is_named_by_its_status(target):

@@ -442,7 +442,10 @@ def test_pending_cleanup_does_not_make_a_deployed_task_outstanding(fleet, state)
     # A canceled task can still carry its acceptance.
     fleet.world.server.tasks[1].update(status="closed" if state == "canceled" else state, displayed_state=state,
                                        is_accepted=state == "canceled")
+    reads = count_reads(fleet, "/releases/")
     code, result = host.run(*host.decision("cleanup"))
+    # The release itself is history already.
+    assert reads == []
     # The branch may carry the new work, so it stays until the task is accepted again.
     assert code == 2 and "left active resources in place" in releases(result)[10]["blocker"] and "task-a" in branches(host)
     fleet.accept_another_attempt()

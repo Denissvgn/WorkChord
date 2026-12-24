@@ -707,7 +707,7 @@ def _task(ctx: Context, entry: dict) -> tuple[dict, bool]:
         raise Hold(f"Task {task_id} identity differs from the release plan")
     accepted = task["status"] == "closed" and task.get("is_accepted") is True and bool(task.get("accepted_at"))
     state = task.get("displayed_state") or task["status"]
-    if (not accepted or state in WITHDRAWN) and ctx.host and _accepted_before(ctx, task_id):
+    if not accepted and ctx.host and _accepted_before(ctx, task_id):
         raise TaskReopened(f"Task {task_id} was reopened after its acceptance; it is now {state} and not accepted. The PM must "
                            f"reconcile it before release {ctx.plan['version']} continues")
     if state in WITHDRAWN:

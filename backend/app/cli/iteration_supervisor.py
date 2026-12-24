@@ -1143,7 +1143,6 @@ def coordinate_delivery(path, root, *, provider, coordinator, claim, confirm_mer
         except (Hold, *READBACK_ERRORS) as exc:
             step = _remember_hold(journal, exc, root)
             return {**_status(journal), "next_owner": step.owner, "next_action": step.action, "blocker": step.blocker}
-        journal.save()
         return _status(journal)
 
 
@@ -1366,8 +1365,7 @@ def _live_step(journal, provider, root, resources):
     try:
         if stage == publication.VERIFIED:
             _merge(provider, probe, None, resources)
-            step = _offline_step(probe) if acceptance_receipt(probe.state) else NextStep(probe.state["next_owner"], "review")
-        elif stage in publication.SUBMITTED:
+        if stage in publication.SUBMITTED:
             step = _offline_step(probe)
         else:
             _advance_worker(probe, provider, root, None, resources)

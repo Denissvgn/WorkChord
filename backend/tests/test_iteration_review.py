@@ -1360,6 +1360,7 @@ async def test_pass_reads_a_submission_that_no_coordinator_confirmed_yet(deliver
     f = delivery
     supervised(f, merge_head=None)
     record = json.loads(f.journal.read_text())
+    del record["coordinator_readback"]
     f.journal.write_text(json.dumps({**record, "stage": iteration_publish.PENDING}))
     pull = {**record["pr"], "state": "OPEN", "isDraft": False}
     provider = SimpleNamespace(pull_request_for_merge=lambda repository, number: dict(pull))
