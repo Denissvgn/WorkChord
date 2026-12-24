@@ -19,7 +19,7 @@ from __future__ import annotations
 import json
 from typing import Any, Optional
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.commands import PlanningConflict
 from app.models.agent import AgentRun
@@ -71,15 +71,26 @@ def _sha(url: Optional[str]) -> Optional[str]:
 
 async def project_target_branches(db, project_id: Optional[int]) -> set[str]:
     """The target branches named by the project's enabled merge rules; empty when none is named."""
-    if project_id is None:
-        return set()
-    rows = await db.scalars(select(GitHubStatusAutomationRule.target_branch).where(
-        GitHubStatusAutomationRule.project_id == project_id,
+    return (await target_branches_by_project(db, {project_id})).get(project_id, set())
+
+
+async def target_branches_by_project(db, project_ids) -> dict[int, set[str]]:
+    """``project_target_branches`` of several projects in one query; a project naming none is absent."""
+    ids = [project_id for project_id in project_ids if project_id is not None]
+    if not ids:
+        return {}
+    query = select(GitHubStatusAutomationRule.project_id, GitHubStatusAutomationRule.target_branch)
+    rows = await db.execute(query.where(
+        GitHubStatusAutomationRule.project_id.in_(ids),
         GitHubStatusAutomationRule.enabled.is_(True),
         GitHubStatusAutomationRule.github_event_type == "github_pr_merged",
         GitHubStatusAutomationRule.target_branch.is_not(None),
     ))
-    return {branch for branch in rows if branch}
+    branches: dict[int, set[str]] = {}
+    for project_id, branch in rows:
+        if branch:
+            branches.setdefault(project_id, set()).add(branch)
+    return branches
 
 
 async def current_submission(db, task_id: int) -> tuple[Optional[str], Optional[str]]:
@@ -90,9 +101,28 @@ async def current_submission(db, task_id: int) -> tuple[Optional[str], Optional[
     """
     run = await db.scalar(select(AgentRun).where(AgentRun.task_id == task_id, AgentRun.status == "succeeded")
                           .order_by(AgentRun.id.desc()).limit(1))
+    return submission_identity(run)
+
+
+async def current_submissions(db, task_ids) -> dict[int, tuple[Optional[str], Optional[str]]]:
+    """``current_submission`` of several tasks in one query; a task without a submitted run is absent."""
+    newest = (select(func.max(AgentRun.id)).where(AgentRun.task_id.in_(list(task_ids)), AgentRun.status == "succeeded")
+              .group_by(AgentRun.task_id))
+    runs = (await db.scalars(select(AgentRun).where(AgentRun.id.in_(newest)))).all()
+    return {run.task_id: submission_identity(run) for run in runs}
+
+
+def submission_identity(run: Optional[AgentRun]) -> tuple[Optional[str], Optional[str]]:
+    """The pull request key and commit a submitted run delivers; (None, None) when it names no pull request."""
     key = pull_request_key(run.pr_url) if run is not None and run.pr_url else None
     if key is None:
         return None, None
+    sha = submitted_commit(run)
+    return key, sha
+
+
+def submitted_commit(run: AgentRun) -> Optional[str]:
+    """The commit a submitted run names, or None when it names none unambiguously."""
     sha = _sha(run.commit_url)
     if sha is None:
         # A submission may name its commit only among its artifacts; one commit is unambiguous.
@@ -102,7 +132,7 @@ async def current_submission(db, task_id: int) -> tuple[Optional[str], Optional[
             artifacts = []
         commits = {commit for url in artifacts if isinstance(url, str) and (commit := _sha(url))}
         sha = commits.pop() if len(commits) == 1 else None
-    return key, sha
+    return sha
 
 
 def _hold(task_id, reason, key, url=None, *, message_key=None, **facts):
@@ -120,8 +150,7 @@ def _hold(task_id, reason, key, url=None, *, message_key=None, **facts):
 
 async def merge_hold(db, task) -> Optional[dict[str, Any]]:
     """The reason this task cannot be accepted yet, or None when its delivery merge is verified or not required."""
-    from app.services.external_link_service import current_link_observation
-    from app.services.github_reconciliation_service import GitHubReconciliationService, pull_state
+    from app.services.github_reconciliation_service import GitHubReconciliationService
 
     key, sha = await current_submission(db, task.id)
     if key is None:
@@ -129,10 +158,18 @@ async def merge_hold(db, task) -> Optional[dict[str, Any]]:
     links = await GitHubReconciliationService(db)._pull_links(task.id, limit=MAX_BOUNDED_LIST_ITEMS + 1)
     if len(links) > MAX_BOUNDED_LIST_ITEMS:
         return _hold(task.id, "too_many_links", key)
+    return evaluate_delivery(task.id, key, sha, links, await project_target_branches(db, task.project_id))
+
+
+def evaluate_delivery(task_id: int, key: str, sha: Optional[str], links, targets: set[str]) -> Optional[dict[str, Any]]:
+    """The hold of one submitted pull request against the task's pull request links, without reading anything."""
+    from app.services.external_link_service import current_link_observation
+    from app.services.github_reconciliation_service import pull_state
+
     rows = [link for link in links if pull_request_key(link.url) == key]
-    facts = {"submitted_sha": sha, "target_branches": await project_target_branches(db, task.project_id)}
+    facts = {"submitted_sha": sha, "target_branches": targets}
     if not rows:
-        return _hold(task.id, "not_linked", key, **facts)
+        return _hold(task_id, "not_linked", key, **facts)
     url = rows[0].url
     observed = [(link, *current_link_observation(link)) for link in rows]
     states = {pull_state(status) for _, status, _ in observed}
@@ -146,17 +183,17 @@ async def merge_hold(db, task) -> Optional[dict[str, Any]]:
     observed_state = sorted(states)[0] if len(states) == 1 else "mixed"
     if not proofs or len(set(proofs)) != 1 or len(proofs) != len(rows):
         reason = next((state for state in ("closed_unmerged", "draft", "open") if state in states), "unconfirmed")
-        return _hold(task.id, reason, key, url, observed_state=observed_state, **facts)
+        return _hold(task_id, reason, key, url, observed_state=observed_state, **facts)
     base_ref, merge_sha, head = proofs[0]
     facts.update(observed_base_ref=base_ref, merge_commit_sha=merge_sha, observed_head_sha=head)
     if sha is None:
         # Without the submitted commit no merged head can be confirmed as the delivery.
-        return _hold(task.id, "unconfirmed", key, url, message_key="commit_unknown", observed_state=observed_state,
+        return _hold(task_id, "unconfirmed", key, url, message_key="commit_unknown", observed_state=observed_state,
                      **facts)
     if facts["target_branches"] and base_ref not in facts["target_branches"]:
-        return _hold(task.id, "wrong_target", key, url, **facts)
+        return _hold(task_id, "wrong_target", key, url, **facts)
     if head != sha:
-        return _hold(task.id, "stale_head", key, url, **facts)
+        return _hold(task_id, "stale_head", key, url, **facts)
     return None
 
 

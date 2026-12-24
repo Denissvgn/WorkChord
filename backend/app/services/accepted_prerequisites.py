@@ -48,12 +48,13 @@ def start_eligible(approval: Optional[TaskMergeApproval]) -> bool:
     return eligible(approval)
 
 
-async def _current(db, task: Task, approval: Optional[TaskMergeApproval]) -> Optional[TaskMergeApproval]:
+async def _current(db, task: Task, approval: Optional[TaskMergeApproval], *,
+                   submission=None) -> Optional[TaskMergeApproval]:
     from app.services.merge_approval_service import stale_reasons
     if (approval is None or approval.state != "pending" or task.is_summary or task.canceled_at is not None
             or task.status != "resolved"):
         return None
-    return None if await stale_reasons(db, task, approval) else approval
+    return None if await stale_reasons(db, task, approval, submission=submission) else approval
 
 
 async def awaiting_merge_approval(db, task: Task, *, for_start: bool = False) -> Optional[TaskMergeApproval]:
@@ -74,9 +75,12 @@ async def awaiting_merge_approvals(db, tasks: Iterable[Task], *, for_start: bool
     candidates = {task.id: task for task in tasks
                   if not task.is_summary and task.canceled_at is None and task.status == "resolved"}
     latest = await _latest_approvals(db, candidates)
+    from app.services.delivery_merge_gate import current_submissions
+    submissions = await current_submissions(db, latest) if latest else {}
     result = {}
     for task_id, approval in latest.items():
-        current = await _current(db, candidates[task_id], approval)
+        current = await _current(db, candidates[task_id], approval,
+                                 submission=submissions.get(task_id, (None, None)))
         if current is not None and (not for_start or start_eligible(current)):
             result[task_id] = current
     return result
