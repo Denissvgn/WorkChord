@@ -158,3 +158,57 @@ describe('the contract check on profile calls', () => {
         ]);
     });
 });
+
+type ContextInput = 'header' | 'body' | 'none';
+type Write = { context: ContextInput; send: () => Promise<unknown> };
+type ReadMethod =
+    | 'getAll' | 'getByIteration' | 'getUniqueEmployees' | 'getProfiles' | 'getProfile' | 'getProfileMergePreview'
+    | 'getProfileCapacity' | 'getWorkload' | 'getCapacity' | 'previewAgentDeletion' | 'previewBindingCleanup'
+    | 'previewModelCleanup' | 'previewCleanup';
+// The seed key route is not part of the admin contract.
+type WriteMethod = Exclude<keyof typeof teamService, ReadMethod | 'bindProfileKey'>;
+
+const digest = 'a'.repeat(64);
+const member = { name: 'Ana', position: 'Developer', availability_percent: 80 };
+
+/** Every write the service sends, with where it puts the observed planning revisions. */
+const writes: Record<WriteMethod, Write> = {
+    create: { context: 'header', send: () => teamService.create(4, member, revisions) },
+    update: { context: 'header', send: () => teamService.update(12, { availability_percent: 50 }, revisions) },
+    delete: { context: 'header', send: () => teamService.delete(12, revisions) },
+    addVacation: { context: 'header', send: () => teamService.addVacation(12, { start_date: '2027-01-04', end_date: '2027-01-08' }, revisions) },
+    deleteVacation: { context: 'header', send: () => teamService.deleteVacation(7, revisions) },
+    importVacationsCsv: { context: 'header', send: () => teamService.importVacationsCsv(4, 'member_id,start_date,end_date', revisions) },
+    importFromText: { context: 'body', send: () => teamService.importFromText(4, '-- "Ana" Developer 100 1.0 20', revisions, [3], [null]) },
+    createProfile: { context: 'none', send: () => teamService.createProfile({ display_name: 'Ana', automation_enabled: false, profile_kind: 'human', assignment_modes: [] }) },
+    updateProfile: { context: 'header', send: () => teamService.updateProfile(4, { headline: 'Builder' }, revisions) },
+    deleteProfile: { context: 'header', send: () => teamService.deleteProfile(4, revisions) },
+    mergeProfile: { context: 'body', send: () => teamService.mergeProfile(4, preview, 'Same person') },
+    createProfileSkill: { context: 'header', send: () => teamService.createProfileSkill(4, skill, revisions) },
+    updateProfileSkill: { context: 'header', send: () => teamService.updateProfileSkill(4, 12, { level: 5 }, revisions) },
+    deleteProfileSkill: { context: 'header', send: () => teamService.deleteProfileSkill(4, 12, revisions) },
+    archiveAgent: { context: 'none', send: () => teamService.archiveAgent(3, digest) },
+    deleteAgent: { context: 'none', send: () => teamService.deleteAgent(3, digest) },
+    cleanBindings: { context: 'none', send: () => teamService.cleanBindings(digest) },
+    cleanModels: { context: 'none', send: () => teamService.cleanModels(digest) },
+    cleanDirectory: { context: 'none', send: () => teamService.cleanDirectory(digest) },
+};
+
+describe('team writes put the observed revisions where the admin contract takes them', () => {
+    it.each(Object.entries(writes))('%s', async (_name, { context, send }) => {
+        await send();
+        const call = sentCall();
+        expectContractCall(contract, call);
+        const header = (call.headers as Record<string, string> | undefined)?.['X-Expected-Revisions'];
+        const body = (call.data as { expected_revisions?: unknown } | undefined)?.expected_revisions;
+        expect({ header: header !== undefined, body: body !== undefined })
+            .toEqual({ header: context === 'header', body: context === 'body' });
+        if (header !== undefined) {
+            expect(JSON.parse(header)).toEqual(revisions);
+            const path = new RegExp(`^/api${call.url.replace(/\/\d+(?=\/|$)/g, '/\\{[a-z_]+\\}')}$`);
+            const declared = Object.entries(contract.paths).find(([template]) => path.test(template))?.[1][call.method]?.parameters;
+            expect(declared?.filter((parameter) => parameter.in === 'header').map((parameter) => parameter.name))
+                .toContain('X-Expected-Revisions');
+        }
+    });
+});

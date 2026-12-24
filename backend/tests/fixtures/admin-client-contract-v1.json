@@ -5265,6 +5265,716 @@
         "title": "CalendarSelection",
         "type": "object"
       },
+      "CapacityAdjustmentCommand": {
+        "description": "Record and withdraw dated adjustments on one capacity row in one command.",
+        "properties": {
+          "adjustments": {
+            "items": {
+              "$ref": "#/components/schemas/CapacityAdjustmentItem"
+            },
+            "maxItems": 50,
+            "title": "Adjustments",
+            "type": "array"
+          },
+          "expected_revisions": {
+            "additionalProperties": {
+              "exclusiveMinimum": 0.0,
+              "type": "integer"
+            },
+            "maxProperties": 500,
+            "title": "Expected Revisions",
+            "type": "object"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "withdraw_adjustment_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 50,
+            "title": "Withdraw Adjustment Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "CapacityAdjustmentCommand",
+        "type": "object"
+      },
+      "CapacityAdjustmentItem": {
+        "description": "One dated replacement of a capacity row's availability percentage.",
+        "properties": {
+          "availability_percent": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Availability Percent",
+            "type": "number"
+          },
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start_date",
+          "end_date",
+          "availability_percent"
+        ],
+        "title": "CapacityAdjustmentItem",
+        "type": "object"
+      },
+      "CapacityAdjustmentResponse": {
+        "description": "A recorded or withdrawn dated adjustment, with who recorded it.",
+        "properties": {
+          "active": {
+            "default": true,
+            "title": "Active",
+            "type": "boolean"
+          },
+          "availability_percent": {
+            "title": "Availability Percent",
+            "type": "number"
+          },
+          "base_availability_percent": {
+            "title": "Base Availability Percent",
+            "type": "number"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "created_by_principal_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Principal Id"
+          },
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "group_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Token"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "team_member_id": {
+            "title": "Team Member Id",
+            "type": "integer"
+          },
+          "withdrawal_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawal Reason"
+          },
+          "withdrawn_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawn At"
+          },
+          "withdrawn_by_principal_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawn By Principal Id"
+          },
+          "withdrawn_group_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawn Group Token"
+          }
+        },
+        "required": [
+          "team_member_id",
+          "start_date",
+          "end_date",
+          "availability_percent",
+          "base_availability_percent",
+          "reason"
+        ],
+        "title": "CapacityAdjustmentResponse",
+        "type": "object"
+      },
+      "CapacityAdjustmentResult": {
+        "description": "Effective capacity for the changed dates and the adjustments the command records.",
+        "properties": {
+          "active_adjustments": {
+            "items": {
+              "$ref": "#/components/schemas/CapacityAdjustmentResponse"
+            },
+            "title": "Active Adjustments",
+            "type": "array"
+          },
+          "applied": {
+            "title": "Applied",
+            "type": "boolean"
+          },
+          "created": {
+            "items": {
+              "$ref": "#/components/schemas/CapacityAdjustmentResponse"
+            },
+            "title": "Created",
+            "type": "array"
+          },
+          "effective_capacity": {
+            "items": {
+              "$ref": "#/components/schemas/EffectiveCapacityDay"
+            },
+            "title": "Effective Capacity",
+            "type": "array"
+          },
+          "formula": {
+            "default": "row hours = person calendar hours after absence × the row's percentage on that date; allocated = the sum of row hours over every row of the same person",
+            "title": "Formula",
+            "type": "string"
+          },
+          "group_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Token"
+          },
+          "iteration_id": {
+            "title": "Iteration Id",
+            "type": "integer"
+          },
+          "member_id": {
+            "title": "Member Id",
+            "type": "integer"
+          },
+          "observed_revisions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Observed Revisions",
+            "type": "object"
+          },
+          "planning_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planning Revision"
+          },
+          "profile_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Id"
+          },
+          "reduced_dates": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "title": "Reduced Dates",
+            "type": "array"
+          },
+          "resulting_revisions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Resulting Revisions",
+            "type": "object"
+          },
+          "withdrawn": {
+            "items": {
+              "$ref": "#/components/schemas/CapacityAdjustmentResponse"
+            },
+            "title": "Withdrawn",
+            "type": "array"
+          }
+        },
+        "required": [
+          "applied",
+          "member_id",
+          "iteration_id",
+          "created",
+          "withdrawn",
+          "active_adjustments",
+          "reduced_dates",
+          "effective_capacity",
+          "observed_revisions"
+        ],
+        "title": "CapacityAdjustmentResult",
+        "type": "object"
+      },
+      "CapacityTransferCommand": {
+        "description": "Lend availability from one or more rows to a row of the same person for a bounded date range.\n\nEach source row counts its own percentage minus ``transferred_percent`` on each\ndate from ``start_date`` through ``end_date``; the target row counts its own\npercentage plus the sum of the lent percentages. Every other date keeps each\nrow's own percentage, so the shares return after ``end_date`` on their own.",
+        "properties": {
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "expected_revisions": {
+            "additionalProperties": {
+              "exclusiveMinimum": 0.0,
+              "type": "integer"
+            },
+            "maxProperties": 500,
+            "title": "Expected Revisions",
+            "type": "object"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/CapacityTransferSource"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "target_member_id": {
+            "minimum": 1.0,
+            "title": "Target Member Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "target_member_id",
+          "sources",
+          "start_date",
+          "end_date",
+          "reason"
+        ],
+        "title": "CapacityTransferCommand",
+        "type": "object"
+      },
+      "CapacityTransferDay": {
+        "description": "One date of one row of a transfer, before and after the command.",
+        "properties": {
+          "availability_percent_after": {
+            "title": "Availability Percent After",
+            "type": "number"
+          },
+          "availability_percent_before": {
+            "title": "Availability Percent Before",
+            "type": "number"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "row_hours_after": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Hours After"
+          },
+          "row_hours_before": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Hours Before"
+          }
+        },
+        "required": [
+          "date",
+          "availability_percent_before",
+          "availability_percent_after"
+        ],
+        "title": "CapacityTransferDay",
+        "type": "object"
+      },
+      "CapacityTransferResult": {
+        "description": "Effective capacity of every row of a transfer, and the adjustments the command records or withdraws.",
+        "properties": {
+          "action": {
+            "enum": [
+              "transfer",
+              "withdrawal"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "applied": {
+            "title": "Applied",
+            "type": "boolean"
+          },
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "formula": {
+            "default": "source percentage = its own percentage - the lent percentage; target percentage = its own percentage + the sum of lent percentages, on each date of the transfer only; row hours = person calendar hours after absence × the row's percentage on that date",
+            "title": "Formula",
+            "type": "string"
+          },
+          "group_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Token"
+          },
+          "observed_revisions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Observed Revisions",
+            "type": "object"
+          },
+          "person_capacity": {
+            "items": {
+              "$ref": "#/components/schemas/PersonCapacityDay"
+            },
+            "title": "Person Capacity",
+            "type": "array"
+          },
+          "planning_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planning Revision"
+          },
+          "profile_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Id"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "restored_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restored From"
+          },
+          "resulting_revisions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Resulting Revisions",
+            "type": "object"
+          },
+          "returns_on": {
+            "format": "date",
+            "title": "Returns On",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/CapacityTransferSide"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/CapacityTransferSide"
+          },
+          "withdrawal_group_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawal Group Token"
+          }
+        },
+        "required": [
+          "applied",
+          "action",
+          "start_date",
+          "end_date",
+          "returns_on",
+          "reason",
+          "target",
+          "sources",
+          "observed_revisions"
+        ],
+        "title": "CapacityTransferResult",
+        "type": "object"
+      },
+      "CapacityTransferSide": {
+        "description": "One row of a transfer: the target that receives or a source that lends.",
+        "properties": {
+          "adjustment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CapacityAdjustmentResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "availability_percent": {
+            "title": "Availability Percent",
+            "type": "number"
+          },
+          "base_availability_percent": {
+            "title": "Base Availability Percent",
+            "type": "number"
+          },
+          "effective_capacity": {
+            "items": {
+              "$ref": "#/components/schemas/CapacityTransferDay"
+            },
+            "title": "Effective Capacity",
+            "type": "array"
+          },
+          "iteration_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iteration Id"
+          },
+          "member_id": {
+            "title": "Member Id",
+            "type": "integer"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "retained": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CapacityAdjustmentResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role": {
+            "enum": [
+              "target",
+              "source"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "transferred_percent": {
+            "title": "Transferred Percent",
+            "type": "number"
+          }
+        },
+        "required": [
+          "role",
+          "member_id",
+          "base_availability_percent",
+          "transferred_percent",
+          "availability_percent"
+        ],
+        "title": "CapacityTransferSide",
+        "type": "object"
+      },
+      "CapacityTransferSource": {
+        "description": "A capacity row that lends part of its availability percentage.",
+        "properties": {
+          "member_id": {
+            "minimum": 1.0,
+            "title": "Member Id",
+            "type": "integer"
+          },
+          "transferred_percent": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100.0,
+            "title": "Transferred Percent",
+            "type": "number"
+          }
+        },
+        "required": [
+          "member_id",
+          "transferred_percent"
+        ],
+        "title": "CapacityTransferSource",
+        "type": "object"
+      },
+      "CapacityTransferWithdrawal": {
+        "description": "Return the lent capacity of every row of one transfer together.",
+        "properties": {
+          "expected_revisions": {
+            "additionalProperties": {
+              "exclusiveMinimum": 0.0,
+              "type": "integer"
+            },
+            "maxProperties": 500,
+            "title": "Expected Revisions",
+            "type": "object"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "CapacityTransferWithdrawal",
+        "type": "object"
+      },
       "ContextTier": {
         "description": "Closed context-capacity tiers ordered by increasing capacity.",
         "enum": [
@@ -5772,6 +6482,108 @@
           "reason"
         ],
         "title": "DirectoryActor",
+        "type": "object"
+      },
+      "EffectiveCapacityDay": {
+        "description": "One date of this row and of every row sharing its person, before and after the change.",
+        "properties": {
+          "allocated_hours_after": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allocated Hours After"
+          },
+          "allocated_hours_before": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allocated Hours Before"
+          },
+          "availability_percent_after": {
+            "title": "Availability Percent After",
+            "type": "number"
+          },
+          "availability_percent_before": {
+            "title": "Availability Percent Before",
+            "type": "number"
+          },
+          "available_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available Hours"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "overallocated_hours_after": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overallocated Hours After"
+          },
+          "overallocated_hours_before": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overallocated Hours Before"
+          },
+          "row_hours_after": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Hours After"
+          },
+          "row_hours_before": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Hours Before"
+          }
+        },
+        "required": [
+          "date",
+          "availability_percent_before",
+          "availability_percent_after"
+        ],
+        "title": "EffectiveCapacityDay",
         "type": "object"
       },
       "ExternalLinkResponse": {
@@ -8406,6 +9218,76 @@
           "expected_topology_revision"
         ],
         "title": "PMProjectOwnerUpdate",
+        "type": "object"
+      },
+      "PersonCapacityDay": {
+        "description": "The person's totals over every row of the same profile on one date.",
+        "properties": {
+          "allocated_hours_after": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allocated Hours After"
+          },
+          "allocated_hours_before": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allocated Hours Before"
+          },
+          "available_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available Hours"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "overallocated_hours_after": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overallocated Hours After"
+          },
+          "overallocated_hours_before": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overallocated Hours Before"
+          }
+        },
+        "required": [
+          "date"
+        ],
+        "title": "PersonCapacityDay",
         "type": "object"
       },
       "PrerequisiteAcceptanceFlag": {
@@ -14056,6 +14938,88 @@
         "title": "TeamCleanupPreview",
         "type": "object"
       },
+      "TeamImportRequest": {
+        "description": "Request for importing team members from text.",
+        "properties": {
+          "agent_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Ids"
+          },
+          "expected_revisions": {
+            "additionalProperties": {
+              "exclusiveMinimum": 0.0,
+              "type": "integer"
+            },
+            "maxProperties": 500,
+            "title": "Expected Revisions",
+            "type": "object"
+          },
+          "profile_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Ids"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "TeamImportRequest",
+        "type": "object"
+      },
+      "TeamImportResponse": {
+        "description": "Response for team import.",
+        "properties": {
+          "imported_count": {
+            "title": "Imported Count",
+            "type": "integer"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/TeamMemberResponse"
+            },
+            "title": "Members",
+            "type": "array"
+          }
+        },
+        "required": [
+          "imported_count",
+          "members"
+        ],
+        "title": "TeamImportResponse",
+        "type": "object"
+      },
       "TeamMapping": {
         "additionalProperties": false,
         "description": "Only fill missing references. No actor, grant, account or credential payloads.",
@@ -14135,6 +15099,263 @@
           "remaining"
         ],
         "title": "TeamMappingResult",
+        "type": "object"
+      },
+      "TeamMemberCreate": {
+        "description": "Schema for creating a team member.",
+        "properties": {
+          "agent_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Id"
+          },
+          "availability_percent": {
+            "default": 100.0,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Availability Percent",
+            "type": "number"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "expected_revisions": {
+            "additionalProperties": {
+              "exclusiveMinimum": 0.0,
+              "type": "integer"
+            },
+            "maxProperties": 500,
+            "title": "Expected Revisions",
+            "type": "object"
+          },
+          "name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "operational_utilization": {
+            "default": 20.0,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Operational Utilization",
+            "type": "number"
+          },
+          "position": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Position",
+            "type": "string"
+          },
+          "professionalism_coefficient": {
+            "default": 1.0,
+            "maximum": 5.0,
+            "minimum": 0.5,
+            "title": "Professionalism Coefficient",
+            "type": "number"
+          },
+          "profile_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Id"
+          }
+        },
+        "required": [
+          "name",
+          "position"
+        ],
+        "title": "TeamMemberCreate",
+        "type": "object"
+      },
+      "TeamMemberDetailResponse": {
+        "description": "A capacity row with its active dated adjustments.",
+        "properties": {
+          "active_adjustments": {
+            "description": "Dated adjustments not withdrawn, in date order. Each replaces availability_percent on its dates; a date without one keeps the row's own percentage.",
+            "items": {
+              "$ref": "#/components/schemas/CapacityAdjustmentResponse"
+            },
+            "title": "Active Adjustments",
+            "type": "array"
+          },
+          "availability_percent": {
+            "title": "Availability Percent",
+            "type": "number"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "iteration_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iteration Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "operational_utilization": {
+            "title": "Operational Utilization",
+            "type": "number"
+          },
+          "position": {
+            "title": "Position",
+            "type": "string"
+          },
+          "professionalism_coefficient": {
+            "title": "Professionalism Coefficient",
+            "type": "number"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TeamMemberProfileCompact"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "profile_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Id"
+          },
+          "vacations": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/VacationResponse"
+            },
+            "title": "Vacations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "position",
+          "availability_percent",
+          "professionalism_coefficient",
+          "operational_utilization"
+        ],
+        "title": "TeamMemberDetailResponse",
+        "type": "object"
+      },
+      "TeamMemberProfileCompact": {
+        "description": "Compact profile data embedded in team-member responses.\n\nA reader who may read the team row but not the profile itself gets the id, display name,\nkind, automation flag, assignment modes and agent_connected; email, headline and skills\nare then null or empty.",
+        "properties": {
+          "agent_connected": {
+            "default": false,
+            "description": "True when an enabled agent is bound to this profile. Read-only; names no agent.",
+            "title": "Agent Connected",
+            "type": "boolean"
+          },
+          "assignment_modes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assignment Modes",
+            "type": "array"
+          },
+          "automation_enabled": {
+            "title": "Automation Enabled",
+            "type": "boolean"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "headline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headline"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "profile_kind": {
+            "default": "human",
+            "title": "Profile Kind",
+            "type": "string"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/TeamMemberProfileSkillResponse"
+            },
+            "title": "Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "display_name",
+          "automation_enabled"
+        ],
+        "title": "TeamMemberProfileCompact",
         "type": "object"
       },
       "TeamMemberProfileCreate": {
@@ -15216,6 +16437,212 @@
         "title": "TeamMemberProfileUpdate",
         "type": "object"
       },
+      "TeamMemberResponse": {
+        "description": "Schema for team member response.",
+        "properties": {
+          "availability_percent": {
+            "title": "Availability Percent",
+            "type": "number"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "iteration_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iteration Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "operational_utilization": {
+            "title": "Operational Utilization",
+            "type": "number"
+          },
+          "position": {
+            "title": "Position",
+            "type": "string"
+          },
+          "professionalism_coefficient": {
+            "title": "Professionalism Coefficient",
+            "type": "number"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TeamMemberProfileCompact"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "profile_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Id"
+          },
+          "vacations": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/VacationResponse"
+            },
+            "title": "Vacations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "position",
+          "availability_percent",
+          "professionalism_coefficient",
+          "operational_utilization"
+        ],
+        "title": "TeamMemberResponse",
+        "type": "object"
+      },
+      "TeamMemberUpdate": {
+        "description": "Schema for updating a team member.",
+        "properties": {
+          "agent_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Id"
+          },
+          "availability_percent": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability Percent"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "expected_revisions": {
+            "additionalProperties": {
+              "exclusiveMinimum": 0.0,
+              "type": "integer"
+            },
+            "maxProperties": 500,
+            "title": "Expected Revisions",
+            "type": "object"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "operational_utilization": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operational Utilization"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "professionalism_coefficient": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 0.5,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Professionalism Coefficient"
+          },
+          "profile_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Id"
+          }
+        },
+        "title": "TeamMemberUpdate",
+        "type": "object"
+      },
       "TeamReviewRecord": {
         "description": "Display context for one entry in an operator's transition report.",
         "properties": {
@@ -15378,6 +16805,134 @@
           "truncated"
         ],
         "title": "TeamTransitionReport",
+        "type": "object"
+      },
+      "VacationCreate": {
+        "description": "Schema for creating a vacation.",
+        "properties": {
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "expected_revisions": {
+            "additionalProperties": {
+              "exclusiveMinimum": 0.0,
+              "type": "integer"
+            },
+            "maxProperties": 500,
+            "title": "Expected Revisions",
+            "type": "object"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start_date",
+          "end_date"
+        ],
+        "title": "VacationCreate",
+        "type": "object"
+      },
+      "VacationImportError": {
+        "description": "One vacation import row that could not be applied.",
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "row",
+          "message"
+        ],
+        "title": "VacationImportError",
+        "type": "object"
+      },
+      "VacationImportRequest": {
+        "description": "CSV text for bulk importing team vacations.",
+        "properties": {
+          "csv_text": {
+            "minLength": 1,
+            "title": "Csv Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "csv_text"
+        ],
+        "title": "VacationImportRequest",
+        "type": "object"
+      },
+      "VacationImportResponse": {
+        "description": "Summary of bulk vacation import results.",
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/VacationImportError"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "imported_count": {
+            "title": "Imported Count",
+            "type": "integer"
+          },
+          "skipped_count": {
+            "title": "Skipped Count",
+            "type": "integer"
+          },
+          "vacations": {
+            "items": {
+              "$ref": "#/components/schemas/VacationResponse"
+            },
+            "title": "Vacations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "imported_count",
+          "skipped_count"
+        ],
+        "title": "VacationImportResponse",
+        "type": "object"
+      },
+      "VacationResponse": {
+        "description": "Schema for vacation response.",
+        "properties": {
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "team_member_id": {
+            "title": "Team Member Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "team_member_id",
+          "start_date",
+          "end_date"
+        ],
+        "title": "VacationResponse",
         "type": "object"
       },
       "ValidationError": {
@@ -18683,6 +20238,264 @@
         ]
       }
     },
+    "/api/iterations/{iteration_id}/team": {
+      "get": {
+        "description": "Get all team members for an iteration, each with its active dated adjustments.",
+        "operationId": "get_team_members_api_iterations__iteration_id__team_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "iteration_id",
+            "required": true,
+            "schema": {
+              "title": "Iteration Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TeamMemberDetailResponse"
+                  },
+                  "title": "Response Get Team Members Api Iterations  Iteration Id  Team Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Team Members",
+        "tags": [
+          "Team"
+        ]
+      },
+      "post": {
+        "description": "Add a team member to an iteration.",
+        "operationId": "create_team_member_api_iterations__iteration_id__team_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "iteration_id",
+            "required": true,
+            "schema": {
+              "title": "Iteration Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The observed planning context. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. With neither, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+            "in": "header",
+            "name": "X-Expected-Revisions",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The observed planning context. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. With neither, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+              "title": "X-Expected-Revisions"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamMemberCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamMemberResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Team Member",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
+    "/api/iterations/{iteration_id}/team/import": {
+      "post": {
+        "description": "Import team members from text format.",
+        "operationId": "import_team_members_api_iterations__iteration_id__team_import_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "iteration_id",
+            "required": true,
+            "schema": {
+              "title": "Iteration Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The observed planning context. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. With neither, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+            "in": "header",
+            "name": "X-Expected-Revisions",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The observed planning context. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. With neither, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+              "title": "X-Expected-Revisions"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamImportResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Team Members",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
+    "/api/iterations/{iteration_id}/team/vacations/import": {
+      "post": {
+        "description": "Import vacation periods for iteration team members from CSV text.",
+        "operationId": "import_team_vacations_api_iterations__iteration_id__team_vacations_import_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "iteration_id",
+            "required": true,
+            "schema": {
+              "title": "Iteration Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The observed planning context; this operation reads it from this header only. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. Without it, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+            "in": "header",
+            "name": "X-Expected-Revisions",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The observed planning context; this operation reads it from this header only. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. Without it, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+              "title": "X-Expected-Revisions"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VacationImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VacationImportResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Team Vacations",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
     "/api/operating-teams": {
       "get": {
         "operationId": "teams_api_operating_teams_get",
@@ -18769,6 +20582,26 @@
       },
       "post": {
         "operationId": "map_existing_api_operating_teams_transition_post",
+        "parameters": [
+          {
+            "description": "The observed planning context of the iterations the mapping changes; this operation reads it from this header only. A mapped project compares it with all of that project's iterations, which it must name exactly (else 409 planning_scope_changed). Mapped capacity rows compare the revisions of their own iterations. A wrong revision is refused with 409 iteration_version_conflict. Mapping an initiative does not use it. Without it, a server that requires observed revisions refuses an apply that maps a project with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+            "in": "header",
+            "name": "X-Expected-Revisions",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The observed planning context of the iterations the mapping changes; this operation reads it from this header only. A mapped project compares it with all of that project's iterations, which it must name exactly (else 409 planning_scope_changed). Mapped capacity rows compare the revisions of their own iterations. A wrong revision is refused with 409 iteration_version_conflict. Mapping an initiative does not use it. Without it, a server that requires observed revisions refuses an apply that maps a project with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+              "title": "X-Expected-Revisions"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -20253,6 +22086,274 @@
         ]
       }
     },
+    "/api/team-capacity-transfers": {
+      "post": {
+        "description": "Lend capacity between rows of one person until a return date. Send the preview's complete X-Expected-Revisions.",
+        "operationId": "apply_capacity_transfer_api_team_capacity_transfers_post",
+        "parameters": [
+          {
+            "description": "The observed planning context. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. With neither, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+            "in": "header",
+            "name": "X-Expected-Revisions",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The observed planning context. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. With neither, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+              "title": "X-Expected-Revisions"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapacityTransferCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapacityTransferResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Apply Capacity Transfer",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
+    "/api/team-capacity-transfers/preview": {
+      "post": {
+        "description": "Show every row's effective capacity with a temporary transfer without changing anything.",
+        "operationId": "preview_capacity_transfer_api_team_capacity_transfers_preview_post",
+        "parameters": [
+          {
+            "description": "Optional: a preview changes nothing and never requires a context. One that is sent is checked. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+            "in": "header",
+            "name": "X-Expected-Revisions",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional: a preview changes nothing and never requires a context. One that is sent is checked. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+              "title": "X-Expected-Revisions"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapacityTransferCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapacityTransferResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Capacity Transfer",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
+    "/api/team-capacity-transfers/{group_token}/withdraw": {
+      "post": {
+        "description": "Return the lent capacity of every row of a transfer together; elapsed dates keep it.",
+        "operationId": "withdraw_capacity_transfer_api_team_capacity_transfers__group_token__withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group_token",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "title": "Group Token",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The observed planning context. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. With neither, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+            "in": "header",
+            "name": "X-Expected-Revisions",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The observed planning context. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. With neither, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+              "title": "X-Expected-Revisions"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapacityTransferWithdrawal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapacityTransferResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Withdraw Capacity Transfer",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
+    "/api/team-capacity-transfers/{group_token}/withdraw/preview": {
+      "post": {
+        "description": "Show the capacity every row of a transfer gets back without changing anything.",
+        "operationId": "preview_capacity_transfer_withdrawal_api_team_capacity_transfers__group_token__withdraw_preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group_token",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "title": "Group Token",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional: a preview changes nothing and never requires a context. One that is sent is checked. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+            "in": "header",
+            "name": "X-Expected-Revisions",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional: a preview changes nothing and never requires a context. One that is sent is checked. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+              "title": "X-Expected-Revisions"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapacityTransferWithdrawal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapacityTransferResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Capacity Transfer Withdrawal",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
     "/api/team-directory/agents/{actor_id}/archive": {
       "post": {
         "operationId": "archive_disabled_agent_api_team_directory_agents__actor_id__archive_post",
@@ -20479,6 +22580,26 @@
       },
       "post": {
         "operationId": "clean_team_directory_api_team_directory_cleanup_post",
+        "parameters": [
+          {
+            "description": "Leave it out: the body field revision is the observed state of this cleanup. A header that is sent is still compared with each removed profile: another set of iterations is refused with 409 planning_scope_changed and another revision with 409 conflicting_revision_context. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+            "in": "header",
+            "name": "X-Expected-Revisions",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Leave it out: the body field revision is the observed state of this cleanup. A header that is sent is still compared with each removed profile: another set of iterations is refused with 409 planning_scope_changed and another revision with 409 conflicting_revision_context. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+              "title": "X-Expected-Revisions"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -20656,6 +22777,24 @@
               "title": "Profile Id",
               "type": "integer"
             }
+          },
+          {
+            "description": "The observed planning context; this operation reads it from this header only. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. Without it, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+            "in": "header",
+            "name": "X-Expected-Revisions",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The observed planning context; this operation reads it from this header only. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. Without it, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+              "title": "X-Expected-Revisions"
+            }
           }
         ],
         "responses": {
@@ -20737,6 +22876,24 @@
             "schema": {
               "title": "Profile Id",
               "type": "integer"
+            }
+          },
+          {
+            "description": "The observed planning context. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. With neither, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+            "in": "header",
+            "name": "X-Expected-Revisions",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The observed planning context. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. With neither, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+              "title": "X-Expected-Revisions"
             }
           }
         ],
@@ -21048,6 +23205,24 @@
               "title": "Profile Id",
               "type": "integer"
             }
+          },
+          {
+            "description": "Optional cross-check. The body field expected_revisions is required and must repeat the preview's map; this header does not replace it. An iteration named by both needs the same revision (else 409 conflicting_revision_context). A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+            "in": "header",
+            "name": "X-Expected-Revisions",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional cross-check. The body field expected_revisions is required and must repeat the preview's map; this header does not replace it. An iteration named by both needs the same revision (else 409 conflicting_revision_context). A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+              "title": "X-Expected-Revisions"
+            }
           }
         ],
         "requestBody": {
@@ -21154,6 +23329,24 @@
               "title": "Profile Id",
               "type": "integer"
             }
+          },
+          {
+            "description": "The observed planning context. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. With neither, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+            "in": "header",
+            "name": "X-Expected-Revisions",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The observed planning context. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. With neither, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+              "title": "X-Expected-Revisions"
+            }
           }
         ],
         "requestBody": {
@@ -21216,6 +23409,24 @@
               "title": "Skill Id",
               "type": "integer"
             }
+          },
+          {
+            "description": "The observed planning context; this operation reads it from this header only. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. Without it, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+            "in": "header",
+            "name": "X-Expected-Revisions",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The observed planning context; this operation reads it from this header only. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. Without it, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+              "title": "X-Expected-Revisions"
+            }
           }
         ],
         "responses": {
@@ -21266,6 +23477,24 @@
               "title": "Skill Id",
               "type": "integer"
             }
+          },
+          {
+            "description": "The observed planning context. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. With neither, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+            "in": "header",
+            "name": "X-Expected-Revisions",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The observed planning context. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. With neither, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+              "title": "X-Expected-Revisions"
+            }
           }
         ],
         "requestBody": {
@@ -21301,6 +23530,561 @@
           }
         },
         "summary": "Update Team Member Profile Skill",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
+    "/api/team-members/{member_id}": {
+      "delete": {
+        "description": "Delete a team member. Set unused_only to refuse removal of a referenced allocation.",
+        "operationId": "delete_team_member_api_team_members__member_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unused_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Unused Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "The observed planning context; this operation reads it from this header only. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. Without it, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+            "in": "header",
+            "name": "X-Expected-Revisions",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The observed planning context; this operation reads it from this header only. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. Without it, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+              "title": "X-Expected-Revisions"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Team Member",
+        "tags": [
+          "Team"
+        ]
+      },
+      "get": {
+        "description": "Get team member by ID, with its active dated adjustments.",
+        "operationId": "get_team_member_api_team_members__member_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamMemberDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Team Member",
+        "tags": [
+          "Team"
+        ]
+      },
+      "put": {
+        "description": "Update a team member.",
+        "operationId": "update_team_member_api_team_members__member_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The observed planning context. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. With neither, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+            "in": "header",
+            "name": "X-Expected-Revisions",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The observed planning context. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. With neither, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+              "title": "X-Expected-Revisions"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamMemberUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamMemberResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Team Member",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
+    "/api/team-members/{member_id}/capacity-adjustments": {
+      "get": {
+        "description": "List a capacity row's dated adjustments; include withdrawn ones to read their history.",
+        "operationId": "list_capacity_adjustments_api_team_members__member_id__capacity_adjustments_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_withdrawn",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Withdrawn",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CapacityAdjustmentResponse"
+                  },
+                  "title": "Response List Capacity Adjustments Api Team Members  Member Id  Capacity Adjustments Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Capacity Adjustments",
+        "tags": [
+          "Team"
+        ]
+      },
+      "post": {
+        "description": "Record or withdraw dated adjustments. Send the member context's complete X-Expected-Revisions.",
+        "operationId": "apply_capacity_adjustment_api_team_members__member_id__capacity_adjustments_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The observed planning context. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. With neither, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+            "in": "header",
+            "name": "X-Expected-Revisions",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The observed planning context. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. With neither, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+              "title": "X-Expected-Revisions"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapacityAdjustmentCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapacityAdjustmentResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Apply Capacity Adjustment",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
+    "/api/team-members/{member_id}/capacity-adjustments/preview": {
+      "post": {
+        "description": "Show effective capacity on the changed dates without changing anything.",
+        "operationId": "preview_capacity_adjustment_api_team_members__member_id__capacity_adjustments_preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Optional: a preview changes nothing and never requires a context. One that is sent is checked. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+            "in": "header",
+            "name": "X-Expected-Revisions",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional: a preview changes nothing and never requires a context. One that is sent is checked. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+              "title": "X-Expected-Revisions"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapacityAdjustmentCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapacityAdjustmentResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Capacity Adjustment",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
+    "/api/team-members/{member_id}/vacations": {
+      "get": {
+        "description": "Get vacations for a team member.",
+        "operationId": "get_vacations_api_team_members__member_id__vacations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VacationResponse"
+                  },
+                  "title": "Response Get Vacations Api Team Members  Member Id  Vacations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Vacations",
+        "tags": [
+          "Team"
+        ]
+      },
+      "post": {
+        "description": "Add vacation for a team member.",
+        "operationId": "add_vacation_api_team_members__member_id__vacations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The observed planning context. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. With neither, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+            "in": "header",
+            "name": "X-Expected-Revisions",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The observed planning context. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. The body field expected_revisions carries the same context. When both are sent, an iteration named by both needs the same revision (else 409 conflicting_revision_context) and the two together form the context. With neither, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+              "title": "X-Expected-Revisions"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VacationCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VacationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Vacation",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
+    "/api/vacations/{vacation_id}": {
+      "delete": {
+        "description": "Delete a vacation.",
+        "operationId": "delete_vacation_api_vacations__vacation_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vacation_id",
+            "required": true,
+            "schema": {
+              "title": "Vacation Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The observed planning context; this operation reads it from this header only. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. Without it, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+            "in": "header",
+            "name": "X-Expected-Revisions",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The observed planning context; this operation reads it from this header only. Name exactly the iterations the change affects (else 409 planning_scope_changed) at their current revisions (else 409 iteration_version_conflict). An empty object counts as a context. Without it, a server that requires observed revisions refuses the write with 422 mutation_revision_required. A JSON object from iteration ID to the revision you observed, for example {\"4\": 2, \"9\": 1}, with at most 500 entries in at most 16384 characters; any other value is refused with 422 invalid_revision_context.",
+              "title": "X-Expected-Revisions"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Vacation",
         "tags": [
           "Team"
         ]
