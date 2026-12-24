@@ -73,9 +73,9 @@ sequenceDiagram
     p0-->>p27: parser.parse_args
 ```
 
-> Call sequence diagram shows 30 of 183 interactions; 153 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 186 interactions; 156 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 2 of 76 (74 omitted); unresolved 5 of 72 (67 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 2 of 79 (77 omitted); unresolved 5 of 72 (67 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -102,7 +102,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 36; effect analysis evaluated: 35, partial: 1, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 36 source steps with known totals: observed: 192, emitted: 183, omitted: 9. Unavailable totals are excluded.
+Collector observations for 36 source steps with known totals: observed: 196, emitted: 183, omitted: 13. Unavailable totals are excluded.
 
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
 
@@ -170,17 +170,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | argparse.ArgumentParser | 357 | `argparse.ArgumentParser(description=...)` |
-| main | __doc__.splitlines | 357 | `__doc__.splitlines(data not statically known)` |
-| main | parser.add_argument | 358 | `parser.add_argument('--backend-port', type=int, default=8001)` |
-| main | parser.add_argument | 359 | `parser.add_argument('--frontend-port', type=int, default=5173)` |
-| main | parser.add_argument | 360 | `parser.add_argument('--no-frontend', action='store_true', help='Run only the backend.')` |
-| main | parser.add_argument | 361 | `parser.add_argument('--data-dir', type=Path, help='Use this new, empty directory and keep it; default is a temporary one removed on exit.')` |
-| main | parser.parse_args | 362 | `parser.parse_args(data not statically known)` |
-| main | parser.error | 368 | `parser.error('--backend-port and --frontend-port must be different')` |
-| main | ports.items (scripts/demo/start_demo_workspace.py:main) | 369 | `ports.items(data not statically known)` |
-| main | parser.error | 371 | `parser.error(...)` |
-| main | parser.error | 373 | `parser.error('The demo launcher requires POSIX socket inheritance.')` |
+| main | argparse.ArgumentParser | 383 | `argparse.ArgumentParser(description=...)` |
+| main | __doc__.splitlines | 383 | `__doc__.splitlines(data not statically known)` |
+| main | parser.add_argument | 384 | `parser.add_argument('--backend-port', type=int, default=8001)` |
+| main | parser.add_argument | 385 | `parser.add_argument('--frontend-port', type=int, default=5173)` |
+| main | parser.add_argument | 386 | `parser.add_argument('--no-frontend', action='store_true', help='Run only the backend.')` |
+| main | parser.add_argument | 387 | `parser.add_argument('--data-dir', type=Path, help='Use this new, empty directory and keep it; default is a temporary one removed on exit.')` |
+| main | parser.parse_args | 388 | `parser.parse_args(data not statically known)` |
+| main | parser.error | 394 | `parser.error('--backend-port and --frontend-port must be different')` |
+| main | ports.items (scripts/demo/start_demo_workspace.py:main) | 395 | `ports.items(data not statically known)` |
+| main | parser.error | 397 | `parser.error(...)` |
+| main | parser.error | 399 | `parser.error('The demo launcher requires POSIX socket inheritance.')` |
 
 ### Boundary effects
 
@@ -190,17 +190,17 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `main` | `argparse.ArgumentParser` | 357 |
-| external_call | `main` | `__doc__.splitlines` | 357 |
-| unresolved_call | `main` | `parser.add_argument` | 358 |
-| unresolved_call | `main` | `parser.add_argument` | 359 |
-| unresolved_call | `main` | `parser.add_argument` | 360 |
-| unresolved_call | `main` | `parser.add_argument` | 361 |
-| unresolved_call | `main` | `parser.parse_args` | 362 |
-| unresolved_call | `main` | `parser.error` | 368 |
-| unresolved_call | `main` | `ports.items` | 369 |
-| unresolved_call | `main` | `parser.error` | 371 |
-| unresolved_call | `main` | `parser.error` | 373 |
+| external_call | `main` | `argparse.ArgumentParser` | 383 |
+| external_call | `main` | `__doc__.splitlines` | 383 |
+| unresolved_call | `main` | `parser.add_argument` | 384 |
+| unresolved_call | `main` | `parser.add_argument` | 385 |
+| unresolved_call | `main` | `parser.add_argument` | 386 |
+| unresolved_call | `main` | `parser.add_argument` | 387 |
+| unresolved_call | `main` | `parser.parse_args` | 388 |
+| unresolved_call | `main` | `parser.error` | 394 |
+| unresolved_call | `main` | `ports.items` | 395 |
+| unresolved_call | `main` | `parser.error` | 397 |
+| unresolved_call | `main` | `parser.error` | 399 |
 | step_limit | `main` | `first 12 steps` | 0 |
 
 ## Behavior
