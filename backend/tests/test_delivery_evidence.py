@@ -195,6 +195,7 @@ async def test_the_evidence_follows_review_checks_merge_and_deployment(delivery_
             await TaskService(db).change_status(task_id, "resolved", expected_version=current.version)
         found = await read()
         assert found["submission"] is None
+        # The rework queued for the worker is not a review.
         assert (found["review"]["state"], found["merge"]["state"]) == ("unassigned", "unknown")
         async with factory() as db:
             current = await db.get(Task, task_id)
@@ -405,6 +406,23 @@ async def test_a_deployment_counts_only_for_the_delivered_commit_in_the_release_
     await observe_by_webhook(db_session, "merged", pull(SHA_A, merged=True))
     found = await evidence_of(db_session, task)
     assert (found.deployment.source_revision, found.deployment.acceptance_decision) == (MERGE, "accepted")
+
+
+async def test_one_tasks_deployed_commit_does_not_deploy_another(db_session, task_factory, actor_factory):
+    project, task, _ = await submitted(db_session, task_factory, actor_factory)
+    second, _ = await _delivery(db_session, task_factory, actor_factory, project, submitted=SHA_B, number=40,
+                                pr_url=f"{REPO}/pull/40")
+    second.status = "resolved"
+    await db_session.refresh(task)
+    release = Release(name="Delivery release", project_id=project.id, tasks=[task, second])
+    db_session.add(release)
+    await db_session.flush()
+    db_session.add(deployment(release, SHA_B))
+    await db_session.commit()
+    for row in (task, second):
+        await db_session.refresh(row)
+    found = await delivery_evidence(db_session, [task, second])
+    assert (found[task.id].deployment.state, found[second.id].deployment.state) == ("unknown", "deployed")
 
 
 async def test_closed_work_without_recorded_acceptance_stays_unknown(db_session, task_factory, actor_factory):
