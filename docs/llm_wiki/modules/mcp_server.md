@@ -87,7 +87,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (48) |
+| Inbound | `backend` (49) |
 | Outbound | `backend` (34) |
 
 ### External packages
@@ -96,7 +96,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 82 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 83 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -105,8 +105,8 @@ flowchart LR
 | [MCPAuthError](../entities/MCPAuthError.md) | Class | 60 | `PermissionError` | Raised when MCP agent authentication fails. |
 | [MCPHostValidationMiddleware](../entities/MCPHostValidationMiddleware.md) | Class | 83 | — | Reject untrusted MCP Host/Origin values before database authentication. |
 | [MCPAgentKeyMiddleware](../entities/MCPAgentKeyMiddleware.md) | Class | 118 | — | Extract and validate MCP HTTP agent credentials before protocol handling. |
-| [MCPExactPathAlias](../entities/MCPExactPathAlias.md) | Class | 166 | — | Route exact MCP mount path requests into the Streamable HTTP root app. |
-| [ScopeRequirement](../entities/ScopeRequirement.md) | Type alias | 248 | `Optional[str \| tuple[str, ...]]` | — |
+| [MCPExactPathAlias](../entities/MCPExactPathAlias.md) | Class | 167 | — | Route exact MCP mount path requests into the Streamable HTTP root app. |
+| [ScopeRequirement](../entities/ScopeRequirement.md) | Type alias | 249 | `Optional[str \| tuple[str, ...]]` | — |
 
 ## Functions
 
@@ -123,13 +123,13 @@ flowchart LR
 | `_authenticate_agent_key` | *(async)* `(db: Any, api_key: str) -> AgentActor` | — | Authenticate a real agent actor and reject bootstrap execution. |
 | `_skill_bundle_scope_requirement` | `() -> ScopeRequirement` | — | Match MCP skill delivery to the configured REST public/private mode. |
 | `_require_scope_requirement` | `(actor: AgentActor, required: ScopeRequirement) -> None` | — | Require one scope or any scope from an explicit alternative set. |
-| `_agent_context` | *(async)* `(required_scope: ScopeRequirement = None, *, preview = False) -> AsyncIterator[tuple[Any, AgentActor]]` | `@asynccontextmanager` | Open an authenticated MCP agent DB context. |
+| `_agent_context` | *(async)* `(required_scope: ScopeRequirement = None, *, preview = False, observe = True) -> AsyncIterator[tuple[Any, AgentActor]]` | `@asynccontextmanager` | Open an authenticated MCP agent DB context. |
 | `_reads_as_missing` | `(exc: Exception) -> bool` | — | — |
 | `_validation_error_entry` | `(error: Mapping[str, Any]) -> dict[str, Any]` | — | One refused field: the type, location and reason text REST gives, and nothing else. |
 | `_structured_tool_error` | `(exc: Exception, *, access_notice: dict[str, Any] \| None = None) -> str` | — | Return stable, machine-readable conflict and validation errors. |
 | `_admin_read_context` | *(async)* `(*routes: str) -> AsyncIterator[tuple[Any, AgentActor]]` | `@asynccontextmanager` | Open the context of an admin:read read: the agent's own key, read-only, audited per route. |
 | `_admin_read_call` | *(async)* `(routes: tuple[str, ...], func: Callable[[Any, AgentActor], Any]) -> Any` | — | Run an admin:read tool with the same error mapping as every service-backed tool. |
-| `_tool_call` | *(async)* `(required_scope: ScopeRequirement, func: Callable[[Any, AgentActor], Any], *, preview = False) -> Any` | — | Run a service-backed MCP tool and return MCP-safe errors. |
+| `_tool_call` | *(async)* `(required_scope: ScopeRequirement, func: Callable[[Any, AgentActor], Any], *, preview = False, observe = True) -> Any` | — | Run a service-backed MCP tool and return MCP-safe errors. |
 | `_json_resource` | *(async)* `(required_scope: ScopeRequirement, func: Callable[[Any, AgentActor], Any]) -> str` | — | Return a JSON resource payload through the authenticated MCP context. |
 | `_skill_bundle_prompt` | *(async)* `(value: str) -> str` | — | Authenticate and authorize one role prompt under bundle delivery policy. |
 | `create_mcp_server` | `() -> FastMCP` | — | Create the WorkChord FastMCP server. |

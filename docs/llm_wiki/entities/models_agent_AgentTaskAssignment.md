@@ -1,6 +1,6 @@
 # AgentTaskAssignment
 
-**Location:** `backend/app/models/agent.py:974`
+**Location:** `backend/app/models/agent.py:975`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)
@@ -61,9 +61,9 @@ flowchart LR
     n8["AgentModelCatalogService._invalidation_events (backend/app/services/agent_model_catalog_service.py)"]
     n9["AgentModelCatalogService._live_assignments (backend/app/services/agent_model_catalog_service.py)"]
     n10["AgentModelCatalogService._require_reconciliation (backend/app/services/agent_model_catalog_service.py)"]
-    n11["AgentRoutingService._completed_prior_lineage (backend/app/services/agent_routing_service.py)"]
-    n12["AgentRoutingService._preview_context (backend/app/services/agent_routing_service.py)"]
-    n13["AgentRoutingService._routing_input_evidence (backend/app/services/agent_routing_service.py)"]
+    n11["assignment_binding_stale_reasons (backend/app/services/agent_model_catalog_service.py)"]
+    n12["AgentRoutingService._completed_prior_lineage (backend/app/services/agent_routing_service.py)"]
+    n13["AgentRoutingService._preview_context (backend/app/services/agent_routing_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -88,7 +88,7 @@ flowchart LR
     click n8 "../modules/agent_model_catalog_service.md"
     click n9 "../modules/agent_model_catalog_service.md"
     click n10 "../modules/agent_model_catalog_service.md"
-    click n11 "../modules/agent_routing_service.md"
+    click n11 "../modules/agent_model_catalog_service.md"
     click n12 "../modules/agent_routing_service.md"
     click n13 "../modules/agent_routing_service.md"
 ```
@@ -118,8 +118,8 @@ flowchart LR
 | `AgentModelCatalogService._invalidation_events` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService._live_assignments` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService._require_reconciliation` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
+| `assignment_binding_stale_reasons` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentRoutingService._completed_prior_lineage` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 | `AgentRoutingService._preview_context` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
-| `AgentRoutingService._routing_input_evidence` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 
-> References: showing 12 of 171 logical references; 159 omitted by the 12-row generated summary limit.
+> References: showing 12 of 184 logical references; 172 omitted by the 12-row generated summary limit.

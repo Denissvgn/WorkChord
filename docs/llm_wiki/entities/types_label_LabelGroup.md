@@ -39,10 +39,11 @@ flowchart LR
     n2["frontend/src/components/settings/TemplateLabelSettings.tsx"]
     n3["frontend/src/pages/SettingsPage.labels.test.tsx"]
     n4["frontend/src/pages/SettingsPage.readOnlyPanels.test.tsx"]
-    n5["frontend/src/services/labelService.ts"]
-    n6["filterTaskWithChildren (frontend/src/utils/taskFilters.ts)"]
-    n7["taskMatchesFilters (frontend/src/utils/taskFilters.ts)"]
-    n8["selectVisibleWork (frontend/src/utils/visibleWork.ts)"]
+    n5["frontend/src/pages/TasksPage.toolbar.test.tsx"]
+    n6["frontend/src/services/labelService.ts"]
+    n7["filterTaskWithChildren (frontend/src/utils/taskFilters.ts)"]
+    n8["taskMatchesFilters (frontend/src/utils/taskFilters.ts)"]
+    n9["selectVisibleWork (frontend/src/utils/visibleWork.ts)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -51,15 +52,17 @@ flowchart LR
     n6 --> n0
     n7 --> n0
     n8 --> n0
+    n9 --> n0
     click n0 "../modules/types_label.md"
     click n1 "../modules/TemplateLabelSettings.test.md"
     click n2 "../modules/TemplateLabelSettings.md"
     click n3 "../modules/SettingsPage.labels.test.md"
     click n4 "../modules/SettingsPage.readOnlyPanels.test.md"
-    click n5 "../modules/labelService.md"
-    click n6 "../modules/taskFilters.md"
+    click n5 "../modules/TasksPage.toolbar.test.md"
+    click n6 "../modules/labelService.md"
     click n7 "../modules/taskFilters.md"
-    click n8 "../modules/visibleWork.md"
+    click n8 "../modules/taskFilters.md"
+    click n9 "../modules/visibleWork.md"
 ```
 
 ### Summary
@@ -76,6 +79,7 @@ flowchart LR
 | `TemplateLabelSettings` | import | [TemplateLabelSettings](../modules/TemplateLabelSettings.md) | — |
 | `SettingsPage.labels.test` | import | [SettingsPage.labels.test](../modules/SettingsPage.labels.test.md) | — |
 | `SettingsPage.readOnlyPanels.test` | import | [SettingsPage.readOnlyPanels.test](../modules/SettingsPage.readOnlyPanels.test.md) | — |
+| `TasksPage.toolbar.test` | import | [TasksPage.toolbar.test](../modules/TasksPage.toolbar.test.md) | — |
 | `labelService` | import | [labelService](../modules/labelService.md) | — |
 | `filterTaskWithChildren` | type_reference | [taskFilters](../modules/taskFilters.md) | — |
 | `taskMatchesFilters` | type_reference | [taskFilters](../modules/taskFilters.md) | — |

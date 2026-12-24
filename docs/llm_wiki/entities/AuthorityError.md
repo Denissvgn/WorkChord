@@ -93,7 +93,7 @@ flowchart LR
 | `command_transaction` | call | [commands](../modules/commands.md) | 1 |
 | `lock_iterations` | call | [commands](../modules/commands.md) | 1 |
 | `_agent_admin_session_context` | call | [http_authority](../modules/http_authority.md) | 1 |
-| `enforce_http_authority` | call | [http_authority](../modules/http_authority.md) | 12 |
+| `enforce_http_authority` | call | [http_authority](../modules/http_authority.md) | 13 |
 | `refuse_agent_session_writes` | call | [http_authority](../modules/http_authority.md) | 1 |
 
-> References: showing 12 of 178 logical references; 166 omitted by the 12-row generated summary limit.
+> References: showing 12 of 181 logical references; 169 omitted by the 12-row generated summary limit.

@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_capabilities_resource` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_contract](../modules/agent_contract.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 27 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_contract](../modules/agent_contract.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 28 more
 
 **Complete modules touched:**
 
@@ -29,6 +29,7 @@
 - [pm_harness_service](../modules/pm_harness_service.md)
 - [pm_ownership_service](../modules/pm_ownership_service.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
+- [review_workload](../modules/review_workload.md)
 - [schemas_agent](../modules/schemas_agent.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
@@ -53,10 +54,10 @@ sequenceDiagram
     participant p6 as domain_capabilities
     participant p7 as get_agent_skill_catalog
     participant p8 as enforce_mcp_access
-    participant p9 as AgentTeamSetupService.readiness_gate
-    participant p10 as _agent_context
-    participant p11 as _agent_skill_bundle_service
-    participant p12 as db_project_access_notice
+    participant p9 as _agent_context
+    participant p10 as _agent_skill_bundle_service
+    participant p11 as db_project_access_notice
+    participant p12 as AgentTeamSetupService.readiness_gate
     participant p13 as _structured_tool_error
     participant p14 as get_settings
     participant p15 as project_access_notice
@@ -83,23 +84,23 @@ sequenceDiagram
     p2->>p6: domain_capabilities
     p2->>p7: get_agent_skill_catalog
     p3->>p8: enforce_mcp_access
-    p5->>p9: AgentTeamSetupService.readiness_gate
-    p3->>p10: _agent_context
-    p7->>p11: _agent_skill_bundle_service
-    p3->>p12: db_project_access_notice
+    p3->>p9: _agent_context
+    p7->>p10: _agent_skill_bundle_service
+    p3->>p11: db_project_access_notice
+    p5->>p12: AgentTeamSetupService.readiness_gate
     p3->>p13: _structured_tool_error
     p8->>p14: get_settings
-    p12->>p15: project_access_notice
-    p9->>p16: AgentTeamSetupService.membership_boundary
-    p9->>p17: AgentTeamSetupService._whole_team_readiness
-    p10->>p18: command_transaction
-    p10->>p19: _authenticate_agent_key
-    p10->>p20: _require_scope_requirement
-    p10->>p21: IdentityService.actor_context
-    p10->>p22: begin_pm_command
-    p9->>p23: AgentTeamSetupService._project_allows
-    p9->>p24: AgentRoutingTopologyReadiness.unavailable
-    p10->>p25: observe_pm_harness
+    p11->>p15: project_access_notice
+    p12->>p16: AgentTeamSetupService.membership_boundary
+    p12->>p17: AgentTeamSetupService._whole_team_readiness
+    p9->>p18: command_transaction
+    p9->>p19: _authenticate_agent_key
+    p9->>p20: _require_scope_requirement
+    p9->>p21: IdentityService.actor_context
+    p9->>p22: begin_pm_command
+    p12->>p23: AgentTeamSetupService._project_allows
+    p12->>p24: AgentRoutingTopologyReadiness.unavailable
+    p9->>p25: observe_pm_harness
     p15->>p26: with_next_step
     p17->>p27: AgentRoutingTopologyReadiness.ready
     p20->>p28: require_scope
@@ -107,9 +108,9 @@ sequenceDiagram
     p2-->>p30: (…).status
 ```
 
-> Call sequence diagram shows 30 of 605 interactions; 575 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 607 interactions; 577 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 166 (165 omitted); unresolved 1 of 236 (235 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 166 (165 omitted); unresolved 1 of 233 (232 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -123,7 +124,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 21 | - | unresolved | 1 |
-> Omission summary shows 8 of 162 groups; 154 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 167 groups; 159 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -136,9 +137,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 204; effect analysis evaluated: 138, partial: 3, unavailable: 63. Counts include steps omitted from the displayed trace.
+Source steps: 209; effect analysis evaluated: 157, partial: 3, unavailable: 49. Counts include steps omitted from the displayed trace.
 
-Collector observations for 141 source steps with known totals: observed: 635, emitted: 602, omitted: 33. Unavailable totals are excluded.
+Collector observations for 160 source steps with known totals: observed: 725, emitted: 692, omitted: 33. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -148,7 +149,7 @@ Collector observations for 141 source steps with known totals: observed: 635, em
 |---|---|---|---|---:|---:|---:|
 | `agent_capabilities_resource` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `_json_resource` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `_tool_call` | `available` | `partial` | `available` | `21` | `12` | `9` |
+| `_tool_call` | `available` | `partial` | `available` | `22` | `13` | `9` |
 | `enforce_mcp_access` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
@@ -199,7 +200,7 @@ flowchart LR
 |---|---|---|---|---|
 | `agent_capabilities_resource` | - | - | - | `...` |
 | `_json_resource` | `required_scope: ScopeRequirement`, `func: Callable[[Any, AgentActor], Any]` | - | - | `json.dumps(...)` |
-| `_tool_call` | `required_scope: ScopeRequirement`, `func: Callable[[Any, AgentActor], Any]`, `preview` | `ToolError`, `MissingMutationRevision`, `AggregateVersionConflict`, `HierarchyScopeError`, `PlanningConflict`, `AuthorityError`, `MCPAuthError`, `MaintenanceModeError` | - | `...` |
+| `_tool_call` | `required_scope: ScopeRequirement`, `func: Callable[[Any, AgentActor], Any]`, `preview`, `observe` | `ToolError`, `MissingMutationRevision`, `AggregateVersionConflict`, `HierarchyScopeError`, `PlanningConflict`, `AuthorityError`, `MCPAuthError`, `MaintenanceModeError` | - | `...` |
 | `enforce_mcp_access` | `required_scope: Any` | - | - | `none` |
 | `get_settings` | - | - | - | `Settings(...)` |
 | `Settings` | - | - | - | - |
@@ -214,9 +215,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_capabilities_resource | _json_resource | 3228 | `_json_resource(None, ...)` |
-| _json_resource | _tool_call | 485 | `_tool_call(required_scope, func)` |
-| _tool_call | enforce_mcp_access | 452 | `enforce_mcp_access(required_scope)` |
+| agent_capabilities_resource | _json_resource | 3277 | `_json_resource(None, ...)` |
+| _json_resource | _tool_call | 487 | `_tool_call(required_scope, func)` |
+| _tool_call | enforce_mcp_access | 454 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

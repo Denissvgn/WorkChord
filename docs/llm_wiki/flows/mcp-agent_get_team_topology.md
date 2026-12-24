@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_get_team_topology` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [agent_team_setup](../modules/agent_team_setup.md), and 26 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [agent_team_setup](../modules/agent_team_setup.md), and 32 more
 
 **Complete modules touched:**
 
@@ -17,16 +17,22 @@
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
+- [delivery_merge_gate](../modules/delivery_merge_gate.md)
 - [discussion_service](../modules/discussion_service.md)
+- [external_link_service](../modules/external_link_service.md)
+- [github_links](../modules/github_links.md)
+- [github_reconciliation_service](../modules/github_reconciliation_service.md)
 - [identity_service](../modules/identity_service.md)
 - [mcp_agent_tools](../modules/mcp_agent_tools.md)
 - [mcp_server](../modules/mcp_server.md)
+- [merge_approval_service](../modules/merge_approval_service.md)
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [not_found](../modules/not_found.md)
 - [pm_harness_service](../modules/pm_harness_service.md)
 - [pm_ownership_service](../modules/pm_ownership_service.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
+- [review_workload](../modules/review_workload.md)
 - [schemas_network_access](../modules/schemas_network_access.md)
 - [schemas_pm](../modules/schemas_pm.md)
 - [services_network_access](../modules/services_network_access.md)
@@ -68,10 +74,10 @@ sequenceDiagram
     participant p22 as AgentService.authenticate
     participant p23 as require_quota_report_scope
     participant p24 as lock_pm_team
-    participant p25 as require_identity_writes
+    participant p25 as workload_counts
     participant p26 as process_reactivation_checks
-    participant p27 as DeliveryDependencyService.reconcile
-    participant p28 as check_pending_prerequisites
+    participant p27 as require_identity_writes
+    participant p28 as DeliveryDependencyService.reconcile
     participant p29 as ToolError
     participant p30 as topology.model_dump
     p0->>p1: _tool_call
@@ -98,17 +104,17 @@ sequenceDiagram
     p12->>p22: AgentService.authenticate
     p13->>p23: require_quota_report_scope
     p15->>p24: lock_pm_team
-    p14->>p25: require_identity_writes
+    p16->>p25: workload_counts
     p11->>p26: process_reactivation_checks
-    p11->>p27: DeliveryDependencyService.reconcile
-    p11->>p28: check_pending_prerequisites
+    p14->>p27: require_identity_writes
+    p11->>p28: DeliveryDependencyService.reconcile
     p1-->>p29: ToolError(_structured_tool_error(...))
     p2-->>p30: topology.model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 773 interactions; 743 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 805 interactions; 775 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 205 (204 omitted); unresolved 1 of 331 (330 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 211 (210 omitted); unresolved 1 of 340 (339 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -122,7 +128,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 226 groups; 218 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 240 groups; 232 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -135,9 +141,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 238; effect analysis evaluated: 164, partial: 3, unavailable: 71. Counts include steps omitted from the displayed trace.
+Source steps: 255; effect analysis evaluated: 191, partial: 4, unavailable: 60. Counts include steps omitted from the displayed trace.
 
-Collector observations for 167 source steps with known totals: observed: 743, emitted: 710, omitted: 33. Unavailable totals are excluded.
+Collector observations for 195 source steps with known totals: observed: 883, emitted: 842, omitted: 41. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -146,7 +152,7 @@ Collector observations for 167 source steps with known totals: observed: 743, em
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `agent_get_team_topology` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
-| `_tool_call` | `available` | `partial` | `available` | `21` | `12` | `9` |
+| `_tool_call` | `available` | `partial` | `available` | `22` | `13` | `9` |
 | `enforce_mcp_access` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
@@ -196,7 +202,7 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `agent_get_team_topology` | - | - | - | `...` |
-| `_tool_call` | `required_scope: ScopeRequirement`, `func: Callable[[Any, AgentActor], Any]`, `preview` | `ToolError`, `MissingMutationRevision`, `AggregateVersionConflict`, `HierarchyScopeError`, `PlanningConflict`, `AuthorityError`, `MCPAuthError`, `MaintenanceModeError` | - | `...` |
+| `_tool_call` | `required_scope: ScopeRequirement`, `func: Callable[[Any, AgentActor], Any]`, `preview`, `observe` | `ToolError`, `MissingMutationRevision`, `AggregateVersionConflict`, `HierarchyScopeError`, `PlanningConflict`, `AuthorityError`, `MCPAuthError`, `MaintenanceModeError` | - | `...` |
 | `enforce_mcp_access` | `required_scope: Any` | - | - | `none` |
 | `get_settings` | - | - | - | `Settings(...)` |
 | `Settings` | - | - | - | - |
@@ -212,8 +218,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_get_team_topology | _tool_call | 525 | `_tool_call((...), ...)` |
-| _tool_call | enforce_mcp_access | 452 | `enforce_mcp_access(required_scope)` |
+| agent_get_team_topology | _tool_call | 527 | `_tool_call((...), ...)` |
+| _tool_call | enforce_mcp_access | 454 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

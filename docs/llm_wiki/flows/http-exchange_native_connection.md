@@ -78,9 +78,9 @@ sequenceDiagram
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 9; effect analysis evaluated: 7, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
+Source steps: 9; effect analysis evaluated: 8, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
 
-Collector observations for 7 source steps with known totals: observed: 32, emitted: 32, omitted: 0. Unavailable totals are excluded.
+Collector observations for 8 source steps with known totals: observed: 34, emitted: 34, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -89,7 +89,7 @@ Collector observations for 7 source steps with known totals: observed: 32, emitt
 |---|---|---|---|---:|---:|---:|
 | `exchange_native_connection` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `NativeSessionService(…).exchange` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `NativeSessionService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `NativeSessionService` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `get_client_ip` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `ip_network` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
@@ -139,7 +139,7 @@ flowchart LR
 |---|---|---|---|---|
 | `exchange_native_connection` | `data: NativeConnectionExchange`, `request: Request`, `response: Response`, `db: Database` | - | `response.headers[...]` | `...` |
 | `NativeSessionService(…).exchange` | - | - | - | - |
-| `NativeSessionService` | - | - | - | - |
+| `NativeSessionService` | `db` | - | `self.db` | - |
 | `get_client_ip` | `request: Request` | - | - | `direct_ip`, `...`, `nearest`, `str(...)`, `nearest` |
 | `ip_network` | - | - | - | - |
 | `get_settings` | - | - | - | `Settings(...)` |

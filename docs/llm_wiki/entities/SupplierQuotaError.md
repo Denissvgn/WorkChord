@@ -93,4 +93,4 @@ flowchart LR
 | `quota_report_scope_refusal` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
 | `SupplierQuotaService._apply_measured_window` | call | [supplier_quota_service](../modules/supplier_quota_service.md) | 1 |
 
-> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.
+> References: showing 12 of 29 logical references; 17 omitted by the 12-row generated summary limit.

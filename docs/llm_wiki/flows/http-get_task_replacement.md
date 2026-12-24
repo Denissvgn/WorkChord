@@ -117,9 +117,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 40; effect analysis evaluated: 32, partial: 2, unavailable: 6. Counts include steps omitted from the displayed trace.
+Source steps: 40; effect analysis evaluated: 33, partial: 2, unavailable: 5. Counts include steps omitted from the displayed trace.
 
-Collector observations for 34 source steps with known totals: observed: 158, emitted: 148, omitted: 10. Unavailable totals are excluded.
+Collector observations for 35 source steps with known totals: observed: 157, emitted: 147, omitted: 10. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -196,13 +196,13 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | get_task_replacement (backend/app/routers/agent_planning.py) | get_task_replacement (backend/app/mcp_agent_tools.py) | 434 | `mcp_agent_tools.get_task_replacement(db, actor, task_id)` |
-| get_task_replacement (backend/app/mcp_agent_tools.py) | require_scope | 1283 | `require_scope(actor, 'planning:read')` |
+| get_task_replacement (backend/app/mcp_agent_tools.py) | require_scope | 1285 | `require_scope(actor, 'planning:read')` |
 | require_scope | actor_has_scope | 215 | `actor_has_scope(actor, scope)` |
 | actor_has_scope | actor_scopes | 154 | `actor_scopes(actor)` |
 | actor_scopes | json.loads | 146 | `json.loads(actor.scopes)` |
 | actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 149 | `isinstance(scopes, list)` |
 | require_scope | AgentPermissionError | 216 | `AgentPermissionError(...)` |
-| get_task_replacement (backend/app/mcp_agent_tools.py) | TaskReplacementService.get | 1284 | `TaskReplacementService(db).get(task_id)` |
+| get_task_replacement (backend/app/mcp_agent_tools.py) | TaskReplacementService.get | 1286 | `TaskReplacementService(db).get(task_id)` |
 | TaskReplacementService.get | self.db.scalar (backend/app/services/task…askReplacementService.get) | 240 | `self.db.scalar(...)` |
 | TaskReplacementService.get | select(…).where (backend/app/services/task…askReplacementService.get) | 240 | `select(Task).where(...)` |
 | TaskReplacementService.get | select (backend/app/services/task…askReplacementService.get) | 240 | `select(Task)` |

@@ -15,8 +15,7 @@ estimate (the model's weight × the task's remaining effort, at most 8 hours,
 else the account's ``default_run_percent``) on every window that applies
 to its model from its start until a measurement taken after it ends replaces
 the estimate. The run is linked to the measurements before and after it, and a
-run measured in isolation writes one weight sample: the weekly percent it used
-per hour. A run with no measurement within 30 minutes of its end is flagged
+run with independently reviewed activity can inform the rate. A run with no measurement within 30 minutes of its end is flagged
 ``unmeasured`` and keeps its estimate until the next measurement.
 
 API accounts are billed by cost. A run carries its expected charge (the
@@ -37,14 +36,16 @@ under the account lock and inside the caller's transaction.
 |--------|---------|
 | `__future__` | `annotations` |
 | `app.authority` | `AuthorityError`, `internal_authority` |
-| `app.models.agent` | `AgentActor`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun` |
+| `app.commands` | `atomic_command` |
+| `app.models.agent` | `AgentActor`, `AgentHarnessSession`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun` |
 | `app.models.model_card` | `ModelCard`, `ModelCardCatalogLink` |
 | `app.models.supplier_quota` | `SupplierAccount`, `SupplierQuotaLedgerEntry`, `SupplierQuotaWindow`, `SupplierQuotaWindowState`, `SupplierRunCharge`, `SupplierWeightSample` |
+| `app.schemas.supplier_quota` | `SupplierRunAttribution` |
 | `app.services.execution_usage_service` | `run_identity`, `estimate_cost`, `run_identity`, `run_identity` |
 | `app.services.quota_coverage` | `require_coverage` |
 | `app.services.supplier_capacity_service` | `SupplierCapacityService`, `SupplierCapacityService`, `SupplierCapacityService` |
 | `app.services.supplier_limit_service` | `SupplierLimitService`, `SupplierLimitService` |
-| `app.services.supplier_quota_service` | `API_WINDOW`, `FULL`, `PERCENT`, `SUBSCRIPTION_WINDOW`, `ZERO`, `SupplierQuotaService`, `_amount`, `_json`, `lock_supplier_account` |
+| `app.services.supplier_quota_service` | `API_WINDOW`, `FULL`, `PERCENT`, `SUBSCRIPTION_WINDOW`, `ZERO`, `SupplierQuotaError`, `SupplierQuotaService`, `_amount`, `_json`, `lock_supplier_account`, `require_admin` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `dataclasses` | `dataclass`, `field` |
 | `datetime` | `date`, `datetime`, `timedelta` |
@@ -72,7 +73,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (9) |
-| Outbound | `backend` (10) |
+| Outbound | `backend` (12) |
 
 ### External packages
 
@@ -80,14 +81,14 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [Conversion](../entities/Conversion.md) | 79 | — | — |
-| [SupplierRunService](../entities/SupplierRunService.md) | 164 | — | — |
+| [Conversion](../entities/Conversion.md) | 82 | — | — |
+| [SupplierRunService](../entities/SupplierRunService.md) | 167 | — | — |
 
 ## Functions
 

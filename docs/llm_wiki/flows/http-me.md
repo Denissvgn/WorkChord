@@ -64,7 +64,7 @@ sequenceDiagram
     participant p25 as next_step_for
     participant p26 as authenticate_pm_harness
     participant p27 as _printable
-    participant p28 as require_identity_writes
+    participant p28 as admin_key_use_due
     participant p29 as bool
     participant p30 as db.get (backend/app/routers/identity.py:me)
     p0->>p1: resolve_http_identity
@@ -94,14 +94,14 @@ sequenceDiagram
     p10->>p25: next_step_for
     p14->>p26: authenticate_pm_harness
     p23->>p27: _printable
-    p15->>p28: require_identity_writes
+    p17->>p28: admin_key_use_due
     p0-->>p29: bool(...)
     p0-->>p30: db.get (backend/app/routers/identity.py:me)(UserSession, authority.session_id)
 ```
 
-> Call sequence diagram shows 30 of 324 interactions; 294 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 328 interactions; 298 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 56 (55 omitted); unresolved 1 of 121 (120 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 58 (57 omitted); unresolved 1 of 121 (120 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -115,7 +115,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/pm_harness_service.py:is_pm_harness_credential` | 11 | - | unresolved | 1 |
 | `backend/app/http_authority.py:resolve_http_identity` | 2 | [backend/app/security.py](../modules/security.md) | internal | 2 |
 | `backend/app/security.py:same_secret` | 13 | - | external | 1 |
-> Omission summary shows 8 of 121 groups; 113 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 122 groups; 114 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -128,9 +128,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 148; effect analysis evaluated: 94, partial: 2, unavailable: 52. Counts include steps omitted from the displayed trace.
+Source steps: 150; effect analysis evaluated: 98, partial: 2, unavailable: 50. Counts include steps omitted from the displayed trace.
 
-Collector observations for 96 source steps with known totals: observed: 385, emitted: 380, omitted: 5. Unavailable totals are excluded.
+Collector observations for 100 source steps with known totals: observed: 398, emitted: 393, omitted: 5. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -139,10 +139,10 @@ Collector observations for 96 source steps with known totals: observed: 385, emi
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `me` | `available` | `partial` | `available` | `23` | `19` | `4` |
-| `resolve_http_identity` | `available` | `partial` | `available` | `19` | `18` | `1` |
+| `resolve_http_identity` | `available` | `partial` | `available` | `20` | `19` | `1` |
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `IdentityService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `IdentityService` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `request.headers.get (backend/app/http_authority.py:resolve_http_identity)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `request.headers.get (backend/app/http_authority.py:resolve_http_identity)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `request.headers.get (backend/app/http_authority.py:resolve_http_identity)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -214,10 +214,10 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `me` | `request: Request`, `response: Response`, `db: Database` | `AuthorityError`, `SERVER_FEATURES`, `UserSession`, `Principal`, `UserSession`, `NO_PROJECT_MEMBERSHIP` | `response.headers[...]`, `result[...]`, `result[...]`, `result[...]`, `result[...]`, `result[...]`, `result[...]`, `result[...]` | `result` |
-| `resolve_http_identity` | `request`, `db` | `WorkspaceAuthorityState`, `Principal`, `WorkspaceAuthorityState`, `Principal`, `Principal`, `MalformedCommandReason` | `db.info[...]` | `authority` |
+| `resolve_http_identity` | `request`, `db`, `observe` | `WorkspaceAuthorityState`, `Principal`, `WorkspaceAuthorityState`, `Principal`, `Principal`, `MalformedCommandReason` | `db.info[...]` | `authority` |
 | `get_settings` | - | - | - | `Settings(...)` |
 | `Settings` | - | - | - | - |
-| `IdentityService` | - | - | - | - |
+| `IdentityService` | `db` | - | `self.db` | - |
 | `request.headers.get (backend/app/http_authority.py:resolve_http_identity)` | - | - | - | - |
 | `request.headers.get (backend/app/http_authority.py:resolve_http_identity)` | - | - | - | - |
 | `request.headers.get (backend/app/http_authority.py:resolve_http_identity)` | - | - | - | - |

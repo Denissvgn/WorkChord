@@ -57,14 +57,14 @@ Validate and reproducibly package WorkChord role skills.
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [SkillPackError](../entities/SkillPackError.md) | 1110 | `ValueError` | Raised when skill source, catalog, or archive validation fails. |
+| [SkillPackError](../entities/SkillPackError.md) | 1142 | `ValueError` | Raised when skill source, catalog, or archive validation fails. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `_contract_parameters` | `(required: Iterable[str] = (), optional: Iterable[str] = ()) -> list[dict[str, Any]]` | — | Build an ordered, JSON-compatible operation-parameter declaration. |
-| `_assigned_work_operation` | `(operation_id: str, audience: str, method: str, path: str, tool: str, summary: str, *, body_model: str \| None = None, body_required: Iterable[str] = (), body_optional: Iterable[str] = (), path_required: Iterable[str] = (), query_optional: Iterable[str] = (), header_required: Iterable[str] = (), header_optional: Iterable[str] = (), tool_required: Iterable[str] = (), tool_optional: Iterable[str] = (), required_feature: str \| None = None, feature_source: str \| None = None) -> dict[str, Any]` | — | Build one canonical REST/Pydantic/MCP operation declaration. |
+| `_assigned_work_operation` | `(operation_id: str, audience: str, method: str, path: str, tool: str, summary: str, *, body_model: str \| None = None, body_required: Iterable[str] = (), body_optional: Iterable[str] = (), path_required: Iterable[str] = (), query_required: Iterable[str] = (), query_optional: Iterable[str] = (), header_required: Iterable[str] = (), header_optional: Iterable[str] = (), tool_required: Iterable[str] = (), tool_optional: Iterable[str] = (), required_feature: str \| None = None, feature_source: str \| None = None) -> dict[str, Any]` | — | Build one canonical REST/Pydantic/MCP operation declaration. |
 | `_sha256` | `(data: bytes) -> str` | — | — |
 | `_canonical_json` | `(value: Any) -> bytes` | — | — |
 | `_validate_relative_path` | `(path: str, *, context: str) -> PurePosixPath` | — | — |
@@ -113,6 +113,7 @@ Validate and reproducibly package WorkChord role skills.
 | `_load_release_baseline` | `(skills_dir: Path) -> dict[str, Any] \| None` | — | Load and strictly validate the append-only published-version baseline. |
 | `_validate_release_baseline` | `(skills_dir: Path, catalog: dict[str, Any], *, require_current: bool, drift: list[str] \| None = None) -> None` | — | Prevent published role/version bytes from being changed in place. |
 | `branch_requires_strict_validation` | `(branch: str \| None) -> bool` | — | Main and release branches always validate against the frozen baseline. |
+| `_retain_frozen_text_metadata` | `(expected: dict[str, Any], catalog: dict[str, Any], changed_files: dict[str, dict[str, dict[str, Any]]]) -> None` | — | Use frozen byte metadata for comparison wherever a text edit affects it. |
 | `validate_catalog` | `(skills_dir: Path, *, require_frozen: bool = True, drift: list[str] \| None = None) -> dict[str, Any]` | — | Validate catalog fields, file coverage, digests, and generated archive metadata. |
 | `freeze_release` | `(skills_dir: Path) -> Path` | — | Append each current role/version identity to the immutable baseline. |
 | `_expected_archive_members` | `(catalog: dict[str, Any], folder_name: str) -> dict[str, dict[str, Any]]` | — | — |

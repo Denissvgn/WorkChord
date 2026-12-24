@@ -51,8 +51,8 @@ sequenceDiagram
     participant p13 as AgentService.authenticate
     participant p14 as require_quota_report_scope
     participant p15 as lock_pm_team
-    participant p16 as require_identity_writes
-    participant p17 as process_reactivation_checks
+    participant p16 as process_reactivation_checks
+    participant p17 as require_identity_writes
     participant p18 as DeliveryDependencyService.reconcile
     participant p19 as check_pending_prerequisites
     participant p20 as DiscussionService.enqueue
@@ -82,8 +82,8 @@ sequenceDiagram
     p5->>p13: AgentService.authenticate
     p6->>p14: require_quota_report_scope
     p8->>p15: lock_pm_team
-    p7->>p16: require_identity_writes
-    p4->>p17: process_reactivation_checks
+    p4->>p16: process_reactivation_checks
+    p7->>p17: require_identity_writes
     p4->>p18: DeliveryDependencyService.reconcile
     p4->>p19: check_pending_prerequisites
     p4->>p20: DiscussionService.enqueue
@@ -92,16 +92,16 @@ sequenceDiagram
     p11->>p23: actor_has_scope
     p13->>p24: authenticate_pm_harness
     p14->>p25: quota_report_scope_refusal
-    p17->>p26: ReactivationService.evaluate_waiting
+    p16->>p26: ReactivationService.evaluate_waiting
     p19->>p27: _refuse_open_prerequisites
     p21->>p28: PMHarnessService._writer_conflict
     p6-->>p29: isinstance (backend/app/mcp_server.py…require_scope_requirement)(required, str)
     p30-->>p31: _http_agent_key.get
 ```
 
-> Call sequence diagram shows 30 of 400 interactions; 370 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 404 interactions; 374 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 75 (74 omitted); unresolved 1 of 187 (186 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 77 (76 omitted); unresolved 1 of 187 (186 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -115,7 +115,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/commands.py:current_command` | 12 | - | external | 2 |
 | `backend/app/commands.py:current_command` | 12 | - | unresolved | 1 |
 | `backend/app/commands.py:command_transaction` | 11 | - | external | 4 |
-> Omission summary shows 8 of 135 groups; 127 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 136 groups; 128 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -128,9 +128,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 139; effect analysis evaluated: 97, partial: 0, unavailable: 42. Counts include steps omitted from the displayed trace.
+Source steps: 141; effect analysis evaluated: 107, partial: 0, unavailable: 34. Counts include steps omitted from the displayed trace.
 
-Collector observations for 97 source steps with known totals: observed: 379, emitted: 379, omitted: 0. Unavailable totals are excluded.
+Collector observations for 107 source steps with known totals: observed: 410, emitted: 410, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -139,7 +139,7 @@ Collector observations for 97 source steps with known totals: observed: 379, emi
 |---|---|---|---|---:|---:|---:|
 | `workchord_worker_role` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `_skill_bundle_prompt` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
-| `_agent_context` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
+| `_agent_context` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 | `_current_agent_key` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
 | `_http_agent_key.get` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `os.getenv` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -213,7 +213,7 @@ flowchart LR
 |---|---|---|---|---|
 | `workchord_worker_role` | - | - | - | `...` |
 | `_skill_bundle_prompt` | `value: str` | - | - | `value` |
-| `_agent_context` | `required_scope: ScopeRequirement`, `preview` | `MCP_AGENT_API_KEY_ENV` | `db.info[...]` | - |
+| `_agent_context` | `required_scope: ScopeRequirement`, `preview`, `observe` | `MCP_AGENT_API_KEY_ENV` | `db.info[...]` | - |
 | `_current_agent_key` | - | `MCP_AGENT_API_KEY_ENV`, `_stdio_file_agent_key` | - | `...` |
 | `_http_agent_key.get` | - | - | - | - |
 | `os.getenv` | - | - | - | - |
@@ -228,36 +228,36 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| workchord_worker_role | _skill_bundle_prompt | 3395 | `_skill_bundle_prompt('Read workchord://agent/capabilities, resolve its recommended worker skill version, then read workchord://skill-bundles/workchord-worker/{version}/SKILL.md. Follow that skill, call workchord://agent/me/work, and execute only the exact server-selected assignment.')` |
-| _skill_bundle_prompt | _agent_context | 491 | `_agent_context(_skill_bundle_scope_requirement(...))` |
-| _agent_context | _current_agent_key | 317 | `_current_agent_key(data not statically known)` |
-| _current_agent_key | _http_agent_key.get | 215 | `_http_agent_key.get(data not statically known)` |
-| _current_agent_key | os.getenv | 215 | `os.getenv(MCP_AGENT_API_KEY_ENV)` |
-| _agent_context | MCPAuthError | 319 | `MCPAuthError(...)` |
-| _agent_context | _open_db_session | 320 | `_open_db_session(data not statically known)` |
-| _open_db_session | _session_factory | 196 | `_session_factory(data not statically known)` |
-| _open_db_session | hasattr (backend/app/mcp_server.py:_open_db_session) | 197 | `hasattr(session_context, '__aenter__')` |
-| _agent_context | command_transaction | 321 | `command_transaction(db, mode=...)` |
-| command_transaction | current_command | 117 | `current_command(db)` |
+| workchord_worker_role | _skill_bundle_prompt | 3444 | `_skill_bundle_prompt('Read workchord://agent/capabilities, resolve its recommended worker skill version, then read workchord://skill-bundles/workchord-worker/{version}/SKILL.md. Follow that skill, call workchord://agent/me/work, and execute only the exact server-selected assignment.')` |
+| _skill_bundle_prompt | _agent_context | 493 | `_agent_context(_skill_bundle_scope_requirement(...))` |
+| _agent_context | _current_agent_key | 318 | `_current_agent_key(data not statically known)` |
+| _current_agent_key | _http_agent_key.get | 216 | `_http_agent_key.get(data not statically known)` |
+| _current_agent_key | os.getenv | 216 | `os.getenv(MCP_AGENT_API_KEY_ENV)` |
+| _agent_context | MCPAuthError | 320 | `MCPAuthError(...)` |
+| _agent_context | _open_db_session | 321 | `_open_db_session(data not statically known)` |
+| _open_db_session | _session_factory | 197 | `_session_factory(data not statically known)` |
+| _open_db_session | hasattr (backend/app/mcp_server.py:_open_db_session) | 198 | `hasattr(session_context, '__aenter__')` |
+| _agent_context | command_transaction | 322 | `command_transaction(db, mode=...)` |
+| command_transaction | current_command | 118 | `current_command(db)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| environment_read | `os.getenv` | `_current_agent_key` | 215 |
-| mutation | `db.info.pop` | `command_transaction` | 145 |
-| mutation | `db.info.pop` | `command_transaction` | 164 |
+| environment_read | `os.getenv` | `_current_agent_key` | 216 |
+| mutation | `db.info.pop` | `command_transaction` | 146 |
 | mutation | `db.info.pop` | `command_transaction` | 165 |
 | mutation | `db.info.pop` | `command_transaction` | 166 |
 | mutation | `db.info.pop` | `command_transaction` | 167 |
-| mutation | `db.info.pop` | `command_transaction` | 169 |
+| mutation | `db.info.pop` | `command_transaction` | 168 |
+| mutation | `db.info.pop` | `command_transaction` | 170 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `_open_db_session` | `_session_factory` | 196 |
-| external_call | `_open_db_session` | `hasattr` | 197 |
+| unresolved_call | `_open_db_session` | `_session_factory` | 197 |
+| external_call | `_open_db_session` | `hasattr` | 198 |
 | step_limit | `workchord_worker_role` | `first 12 steps` | 0 |
 | truncated_flow | `workchord_worker_role` | `depth limit` | 0 |
 

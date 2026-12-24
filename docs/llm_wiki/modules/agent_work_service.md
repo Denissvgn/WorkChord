@@ -32,7 +32,7 @@ Work discovery, fencing and recovery read the same live assignment and run state
 |--------|---------|
 | `__future__` | `annotations` |
 | `app.admin_read` | `record_admin_read_grant` |
-| `app.authority` | `internal_authority`, `internal_authority`, `internal_authority`, `internal_authority` |
+| `app.authority` | `internal_authority`, `internal_authority`, `internal_authority`, `require_project`, `internal_authority` |
 | `app.commands` | `PlanningConflict`, `atomic_command`, `commit_or_flush`, `current_command` |
 | `app.config` | `get_settings` |
 | `app.models.agent` | `AgentActor`, `AgentHarnessSession`, `AgentIdempotencyRecord`, `AgentModelBinding`, `AgentRun`, `AgentTaskAssignment`, `TaskEvent` |
@@ -47,14 +47,14 @@ Work discovery, fencing and recovery read the same live assignment and run state
 | `app.models.triage` | `TriageItem` |
 | `app.project_access` | `actor_project_access` |
 | `app.query_limits` | `CollectionLimitExceededError`, `MAX_BOUNDED_LIST_ITEMS`, `MAX_ITERATION_TREE_TASKS` |
-| `app.schemas.agent` | `declared_harness`, `AgentMergeApprovalReceipt`, `AgentMergeClose`, `AgentMergeCloseResponse`, `AgentActorResponse`, `AgentActorRosterProfile`, `AgentActorUpdate`, `AgentActorRosterProfileSkill`, `AgentDiscoveryTriageCreate`, `AgentDiscoveryTriageResponse`, `AgentProjectUpdateCreate`, `AgentProjectUpdateResponse`, `AgentActorRosterItem`, `AgentActorWarning`, `AgentCollectionPageMetadata`, `AgentDependencyContext`, `AgentPaginationMetadata`, `AgentRecoveryListResponse`, `AgentReviewVerdict`, `AgentReviewVerdictResponse`, `AgentReworkHandoff`, `AgentReviewQueueResponse`, `AgentRecoveryItem`, `AgentActorDrain`, `AgentActorDrainResponse`, `AgentRecoveryRelease`, `AgentRecoveryReleaseResponse`, `AgentRecoveryRequeue`, `AgentRecoveryRequeueResponse`, `AgentReviewHarnessSessionResponse`, `AgentAssignmentActorSummary`, `AgentHarnessSession`, `MAX_ASSIGNMENT_HARNESS_SESSIONS`, `AgentAssignmentModelSummary`, `AgentAssignmentReadItem`, `AgentRunResponse`, `AgentTaskAssignmentCreate`, `AgentTaskAssignmentResponse`, `AgentTaskAssignmentUpdate`, `AgentTaskContextResponse`, `AgentWorkBegin`, `AgentWorkBeginResponse`, `AgentWorkDecisionResponse`, `AgentWorkItem`, `AgentWorkPaginationMetadata`, `AgentWorkRenew`, `AgentWorkSubmit`, `AgentWorkTerminal`, `AgentWorkTerminalResponse`, `ModelAwareAgentTaskAssignmentCreate`, `ModelAwareAgentTaskAssignmentUpdate`, `ModelAwareAgentWorkBegin` |
+| `app.schemas.agent` | `declared_harness`, `AgentMergeApprovalReceipt`, `AgentMergeClose`, `AgentMergeCloseResponse`, `AgentActorResponse`, `AgentActorRosterProfile`, `AgentActorUpdate`, `AgentActorRosterProfileSkill`, `AgentDiscoveryTriageCreate`, `AgentDiscoveryTriageResponse`, `AgentProjectUpdateCreate`, `AgentProjectUpdateResponse`, `AgentActorRosterItem`, `AgentActorWarning`, `AgentCollectionPageMetadata`, `AgentDependencyContext`, `AgentPaginationMetadata`, `AgentRecoveryListResponse`, `AgentReviewVerdict`, `AgentReviewVerdictResponse`, `AgentReworkHandoff`, `AgentReviewQueueResponse`, `AgentRecoveryItem`, `AgentActorDrain`, `AgentActorDrainResponse`, `AgentRetainedEstimate`, `AgentRetainedEstimateReceipt`, `AgentRecoveryRelease`, `AgentRecoveryReleaseResponse`, `AgentRecoveryRequeue`, `AgentRecoveryRequeueResponse`, `AgentReviewHarnessSessionResponse`, `AgentAssignmentActorSummary`, `AgentHarnessSession`, `MAX_ASSIGNMENT_HARNESS_SESSIONS`, `AgentAssignmentModelSummary`, `AgentAssignmentReadItem`, `AgentRunResponse`, `AgentTaskAssignmentCreate`, `AgentTaskAssignmentResponse`, `AgentTaskAssignmentUpdate`, `AgentTaskContextResponse`, `AgentWorkBegin`, `AgentWorkBeginResponse`, `AgentWorkDecisionResponse`, `AgentWorkItem`, `AgentWorkPaginationMetadata`, `AgentWorkRenew`, `AgentWorkSubmit`, `AgentWorkTerminal`, `AgentWorkTerminalResponse`, `ModelAwareAgentTaskAssignmentCreate`, `ModelAwareAgentTaskAssignmentUpdate`, `ModelAwareAgentWorkBegin` |
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext` |
 | `app.schemas.project` | `ProjectUpdateEntryCreate` |
 | `app.schemas.task_brief` | `ProgressWrite` |
 | `app.schemas.task_routing` | `DEFAULT_FAILED_RUN_LIMIT` |
 | `app.schemas.triage` | `TriageItemCreate` |
-| `app.services` | `merge_approval_service`, `merge_approval_service`, `merge_approval_service` |
-| `app.services.agent_model_catalog_service` | `AgentModelCatalogService` |
+| `app.services` | `retained_work`, `merge_approval_service`, `merge_approval_service`, `merge_approval_service` |
+| `app.services.agent_model_catalog_service` | `AgentModelCatalogService`, `assignment_binding_stale_reasons` |
 | `app.services.agent_routing_observability` | `RoutingOperationalEvent`, `opaque_value_digest`, `record_routing_operational_event` |
 | `app.services.agent_routing_policy` | `MODEL_FAILURE_CATEGORIES`, `ROUTING_DECISION_AUTHORITY`, `ROUTING_DECISION_LINEAGE_FIELDS`, `ROUTING_LINEAGE_AUTHORITY`, `ROUTING_POLICY_VERSION`, `canonical_routing_json_bytes`, `evaluate_actor_authorization`, `normalize_model_failure_category`, `validate_routing_packet_size` |
 | `app.services.agent_routing_rollout` | `AgentRoutingRolloutError`, `AgentRoutingRolloutMode`, `AgentRoutingRolloutService`, `AgentRoutingTopologyReadinessStatus` |
@@ -76,6 +76,7 @@ Work discovery, fencing and recovery read the same live assignment and run state
 | `app.services.retained_planning_output` | `REQUIRED`, `REQUIRED`, `recovery_attestation_hint`, `REQUIRED`, `recovery_attestation_hint` |
 | `app.services.review_evidence` | `check_supervised_selection`, `check_supervised_selection` |
 | `app.services.review_provenance` | `ReworkReadCache`, `actor_provenance`, `different_publisher_required`, `require_independent_profile`, `require_verifiable_candidate`, `rework_binding_identity`, `select_reviewer`, `supervised_rework_evidence`, `record_terminal_observation`, `record_terminal_observation`, `compatibility_submission_candidate`, `latest_submitted_run`, `observe_review_candidate`, `require_recorded_candidate_head`, `verify_verdict`, `worker_submission_receipt`, `actor_provenance`, `latest_submitted_run`, `different_publisher_required`, `mark_server_interruption`, `record_server_end_profile` |
+| `app.services.review_workload` | `workload_counts`, `closure_assignments` |
 | `app.services.scheduler_service` | `SchedulerService` |
 | `app.services.supplier_limit_service` | `SupplierLimitService`, `SupplierLimitService`, `SupplierLimitService`, `SupplierLimitService`, `SupplierLimitService`, `SupplierLimitService` |
 | `app.services.supplier_run_service` | `SupplierRunService` |
@@ -98,6 +99,7 @@ Work discovery, fencing and recovery read the same live assignment and run state
 | `sqlalchemy` | `and_`, `func`, `or_`, `select`, `text` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
 | `sqlalchemy.orm` | `selectinload` |
+| `sqlalchemy.orm.attributes` | `set_committed_value` |
 | `typing` | `TYPE_CHECKING`, `Any`, `Callable`, `Iterable`, `Optional` |
 
 ## Local dependency map
@@ -118,8 +120,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (48) |
-| Outbound | `backend` (57) |
+| Inbound | `backend` (52) |
+| Outbound | `backend` (59) |
 
 ### External packages
 
@@ -127,14 +129,14 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 101 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 107 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AgentHeldWorkConflict](../entities/AgentHeldWorkConflict.md) | 192 | `PlanningConflict` | A typed refusal that names the work an actor or task still holds. |
-| [AgentWorkService](../entities/AgentWorkService.md) | 252 | — | Coordinate PM dispatch and low-freedom worker lifecycle commands. |
+| [AgentHeldWorkConflict](../entities/AgentHeldWorkConflict.md) | 188 | `PlanningConflict` | A typed refusal that names the work an actor or task still holds. |
+| [AgentWorkService](../entities/AgentWorkService.md) | 248 | — | Coordinate PM dispatch and low-freedom worker lifecycle commands. |
 
 ## Functions
 

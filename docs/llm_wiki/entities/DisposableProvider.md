@@ -1,6 +1,6 @@
 # DisposableProvider
 
-**Location:** `backend/tests/test_iteration_supervisor.py:26`
+**Location:** `backend/tests/test_iteration_supervisor.py:27`
 **Kind:** Class
 **Bases:** `FakeProvider`
 **Module:** [test_iteration_supervisor](../modules/test_iteration_supervisor.md)

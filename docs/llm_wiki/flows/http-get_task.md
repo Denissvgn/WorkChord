@@ -2,7 +2,7 @@
 
 **Entry point:** `get_task` (`http`)
 **Source:** [tasks](../modules/tasks.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 16 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 15 more
 
 **Complete modules touched:**
 
@@ -17,7 +17,6 @@
 - [manual_provenance_service](../modules/manual_provenance_service.md)
 - [merge_approval_service](../modules/merge_approval_service.md)
 - [not_found](../modules/not_found.md)
-- [query_limits](../modules/query_limits.md)
 - [review_provenance](../modules/review_provenance.md)
 - [schemas_operating_teams](../modules/schemas_operating_teams.md)
 - [services_operating_teams](../modules/services_operating_teams.md)
@@ -44,25 +43,25 @@ sequenceDiagram
     participant p7 as stored_routing_invalid_check
     participant p8 as awaiting_merge_approvals
     participant p9 as acceptance_flags
-    participant p10 as _current
+    participant p10 as current_submissions
     participant p11 as project_policy
-    participant p12 as start_eligible (backend/app/services/accepted_prerequisites.py)
-    participant p13 as resolve_project_team
-    participant p14 as project_actors
-    participant p15 as assignee_models
-    participant p16 as _contributor_publishers
-    participant p17 as _issues
-    participant p18 as suggest_routing
-    participant p19 as different_publisher_required
-    participant p20 as stale_reasons
-    participant p21 as _rung_from
-    participant p22 as review_history
-    participant p23 as teams_required
-    participant p24 as _roster
-    participant p25 as _attempt_history
-    participant p26 as carried_contributors
-    participant p27 as task_context
-    participant p28 as current_submission
+    participant p12 as _current
+    participant p13 as start_eligible (backend/app/services/accepted_prerequisites.py)
+    participant p14 as resolve_project_team
+    participant p15 as project_actors
+    participant p16 as assignee_models
+    participant p17 as _contributor_publishers
+    participant p18 as _issues
+    participant p19 as suggest_routing
+    participant p20 as different_publisher_required
+    participant p21 as stale_reasons
+    participant p22 as _rung_from
+    participant p23 as review_history
+    participant p24 as teams_required
+    participant p25 as _roster
+    participant p26 as submission_identity
+    participant p27 as _attempt_history
+    participant p28 as pull_request_key
     participant p29 as HTTPException
     participant p30 as service.get_by_id
     p0->>p1: routing_check_on_read
@@ -74,32 +73,32 @@ sequenceDiagram
     p1->>p7: stored_routing_invalid_check
     p2->>p8: awaiting_merge_approvals
     p2->>p9: acceptance_flags
-    p8->>p10: _current
+    p8->>p10: current_submissions
     p6->>p11: project_policy
-    p8->>p12: start_eligible (backend/app/services/accepted_prerequisites.py)
-    p6->>p13: resolve_project_team
-    p6->>p14: project_actors
-    p6->>p15: assignee_models
-    p6->>p16: _contributor_publishers
-    p6->>p17: _issues
-    p6->>p18: suggest_routing
-    p11->>p19: different_publisher_required
-    p10->>p20: stale_reasons
-    p18->>p21: _rung_from
-    p16->>p22: review_history
-    p13->>p23: teams_required
-    p13->>p24: _roster
-    p22->>p25: _attempt_history
-    p22->>p26: carried_contributors
-    p20->>p27: task_context
-    p20->>p28: current_submission
+    p8->>p12: _current
+    p8->>p13: start_eligible (backend/app/services/accepted_prerequisites.py)
+    p6->>p14: resolve_project_team
+    p6->>p15: project_actors
+    p6->>p16: assignee_models
+    p6->>p17: _contributor_publishers
+    p6->>p18: _issues
+    p6->>p19: suggest_routing
+    p11->>p20: different_publisher_required
+    p12->>p21: stale_reasons
+    p19->>p22: _rung_from
+    p17->>p23: review_history
+    p14->>p24: teams_required
+    p14->>p25: _roster
+    p10->>p26: submission_identity
+    p23->>p27: _attempt_history
+    p26->>p28: pull_request_key
     p0-->>p29: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
     p0-->>p30: service.get_by_id(task_id)
 ```
 
-> Call sequence diagram shows 30 of 408 interactions; 378 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 421 interactions; 391 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 89 (88 omitted); unresolved 1 of 215 (214 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 92 (91 omitted); unresolved 1 of 219 (218 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -113,7 +112,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/config.py:get_settings` | 19 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/services/task_routing_service.py:check_routing` | 22 | [backend/app/schemas/task_routing.py](../modules/task_routing.md) | internal | 5 |
 | `backend/app/services/task_routing_service.py:check_routing` | 22 | - | external | 5 |
-> Omission summary shows 8 of 92 groups; 84 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 104 groups; 96 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -126,9 +125,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 105; effect analysis evaluated: 75, partial: 4, unavailable: 26. Counts include steps omitted from the displayed trace.
+Source steps: 111; effect analysis evaluated: 83, partial: 4, unavailable: 24. Counts include steps omitted from the displayed trace.
 
-Collector observations for 79 source steps with known totals: observed: 448, emitted: 439, omitted: 9. Unavailable totals are excluded.
+Collector observations for 87 source steps with known totals: observed: 481, emitted: 472, omitted: 9. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -139,7 +138,7 @@ Collector observations for 79 source steps with known totals: observed: 448, emi
 | `get_task` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `service.get_by_id` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `IterationService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `IterationService` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `IterationService.get_by_id` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `self.db.execute` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select(…).options(…).where(…).execution_options` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -186,7 +185,7 @@ flowchart LR
 | `get_task` | `task_id: int`, `service: Annotated[TaskService, Depends(get_task_service)]`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]` | `status` | `response.routing_check` | `response` |
 | `service.get_by_id` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
-| `IterationService` | - | - | - | - |
+| `IterationService` | `db: AsyncSession` | - | `self.db` | - |
 | `IterationService.get_by_id` | `iteration_id: int`, `refresh: bool` | - | - | `result.scalar_one_or_none(...)` |
 | `self.db.execute` | - | - | - | - |
 | `select(…).options(…).where(…).execution_options` | - | - | - | - |

@@ -136,9 +136,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 173; effect analysis evaluated: 125, partial: 5, unavailable: 43. Counts include steps omitted from the displayed trace.
+Source steps: 173; effect analysis evaluated: 132, partial: 5, unavailable: 36. Counts include steps omitted from the displayed trace.
 
-Collector observations for 130 source steps with known totals: observed: 678, emitted: 655, omitted: 23. Unavailable totals are excluded.
+Collector observations for 137 source steps with known totals: observed: 700, emitted: 677, omitted: 23. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -214,7 +214,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| attest_my_retained_output | attest_retained_output | 1563 | `attest_retained_output(service.db, actor, run_id, data, idempotency_key=idempotency_key)` |
+| attest_my_retained_output | attest_retained_output | 1589 | `attest_retained_output(service.db, actor, run_id, data, idempotency_key=idempotency_key)` |
 | attest_retained_output | require_scope | 295 | `require_scope(actor, 'work:execute')` |
 | require_scope | actor_has_scope | 215 | `actor_has_scope(actor, scope)` |
 | actor_has_scope | actor_scopes | 154 | `actor_scopes(actor)` |

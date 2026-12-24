@@ -21,7 +21,7 @@ OIDC authorization-code sign-in verifies PKCE, browser-bound state, nonce, RS256
 |--------|-----------|------------|-------------|
 | `__init__` | `(db)` | — | — |
 | `context` | *(async)* `(principal: Principal, *, actor = None, session = None, source = 'rest')` | — | — |
-| `actor_context` | *(async)* `(actor, *, source = 'rest')` | — | — |
+| `actor_context` | *(async)* `(actor, *, source = 'rest', provision = True)` | — | — |
 | `begin_login` | *(async)* `(return_path = '/', *, elevate_session_id = None)` | `@atomic_command` | Start sign-in, or, with a session, a fresh re-authentication that elevates it. |
 | `finish_login` | *(async)* `(code, state, browser, *, ip_address, user_agent, session_token = None)` | `@atomic_command` | Complete sign-in and issue a session; or complete an elevation and return no session. |
 | `_consume_attempt` | *(async)* `(attempt, browser)` | — | — |
@@ -101,4 +101,4 @@ flowchart LR
 | `native_token` | call | [routers_identity](../modules/routers_identity.md) | 1 |
 | `transfer_guest` | call | [routers_identity](../modules/routers_identity.md) | 1 |
 
-> References: showing 12 of 54 logical references; 42 omitted by the 12-row generated summary limit.
+> References: showing 12 of 59 logical references; 47 omitted by the 12-row generated summary limit.

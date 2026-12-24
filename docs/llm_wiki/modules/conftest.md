@@ -23,14 +23,17 @@ Shared isolated SQLite and PostgreSQL lifecycle fixtures.
 | `app.services.agent_skill_bundle_service` | `AgentSkillBundleService` |
 | `collections.abc` | `AsyncIterator`, `Awaitable`, `Callable`, `Iterator` |
 | `datetime` | `date` |
+| `gc` | `gc` |
 | `itertools` | `count` |
 | `json` | `json` |
 | `os` | `os` |
 | `pathlib` | `Path` |
 | `pytest` | `pytest` |
 | `pytest_asyncio` | `pytest_asyncio` |
+| `shutil` | `shutil` |
 | `socket` | `socket` |
 | `sqlalchemy` | `create_engine`, `event` |
+| `sqlalchemy.engine` | `make_url` |
 | `sqlalchemy.ext.asyncio` | `AsyncEngine`, `AsyncSession`, `async_sessionmaker`, `create_async_engine` |
 | `sqlalchemy.pool` | `NullPool` |
 | `subprocess` | `subprocess` |
@@ -141,7 +144,8 @@ flowchart LR
 | `failure_injector` | `() -> FailureInjector` | `@pytest.fixture` | — |
 | `configure_database` | `(monkeypatch: pytest.MonkeyPatch)` | `@pytest.fixture` | Point shared database helpers at one test target and clear caches. |
 | `sqlite_database_url` | `(tmp_path: Path) -> str` | `@pytest.fixture` | — |
-| `sqlite_engine` | *(async)* `(sqlite_database_url: str) -> AsyncIterator[AsyncEngine]` | `@pytest_asyncio.fixture` | — |
+| `sqlite_schema_template` | `(tmp_path_factory: pytest.TempPathFactory) -> Path` | `@pytest.fixture(scope='session')` | One SQLite file per test process that holds the mapped schema, copied by each test. |
+| `sqlite_engine` | *(async)* `(sqlite_database_url: str, sqlite_schema_template: Path) -> AsyncIterator[AsyncEngine]` | `@pytest_asyncio.fixture` | — |
 | `db_session_factory` | *(async)* `(sqlite_engine: AsyncEngine) -> AsyncIterator[async_sessionmaker[AsyncSession]]` | `@pytest_asyncio.fixture` | Yield a factory so concurrency tests can open independent transactions. |
 | `db_session` | *(async)* `(db_session_factory: async_sessionmaker[AsyncSession]) -> AsyncIterator[AsyncSession]` | `@pytest_asyncio.fixture` | — |
 | `profile_factory` | *(async)* `(db_session: AsyncSession) -> AsyncIterator[Callable[..., Awaitable[TeamMemberProfile]]]` | `@pytest_asyncio.fixture` | Persist deterministic reusable routing profiles. |

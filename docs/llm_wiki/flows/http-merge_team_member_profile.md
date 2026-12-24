@@ -70,9 +70,9 @@ sequenceDiagram
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 8; effect analysis evaluated: 5, partial: 0, unavailable: 3. Counts include steps omitted from the displayed trace.
+Source steps: 8; effect analysis evaluated: 7, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
 
-Collector observations for 5 source steps with known totals: observed: 15, emitted: 15, omitted: 0. Unavailable totals are excluded.
+Collector observations for 7 source steps with known totals: observed: 19, emitted: 19, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -81,7 +81,7 @@ Collector observations for 5 source steps with known totals: observed: 15, emitt
 |---|---|---|---|---:|---:|---:|
 | `merge_team_member_profile` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 | `ProfileMergeService(…).merge` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `ProfileMergeService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `ProfileMergeService` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `is_plain_lookup_error` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `isinstance` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `isinstance` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -130,7 +130,7 @@ flowchart LR
 |---|---|---|---|---|
 | `merge_team_member_profile` | `profile_id: int`, `data: TeamMemberProfileMerge`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]` | `status` | - | `TeamMemberProfileMergeResult(...)` |
 | `ProfileMergeService(…).merge` | - | - | - | - |
-| `ProfileMergeService` | - | - | - | - |
+| `ProfileMergeService` | `db` | - | `self.db` | - |
 | `is_plain_lookup_error` | `exc: BaseException` | `NotFoundError` | - | `...` |
 | `isinstance` | - | - | - | - |
 | `isinstance` | - | - | - | - |

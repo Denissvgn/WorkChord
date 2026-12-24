@@ -239,13 +239,13 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | argparse.ArgumentParser | 3493 | `argparse.ArgumentParser(description='Run WorkChord MCP server')` |
-| main | parser.add_argument | 3494 | `parser.add_argument('--transport', choices=[...], default='stdio', help='MCP transport to run')` |
-| main | parser.parse_args | 3500 | `parser.parse_args(argv)` |
-| main | _load_stdio_agent_key | 3504 | `_load_stdio_agent_key(data not statically known)` |
-| _load_stdio_agent_key | os.getenv | 225 | `os.getenv(MCP_AGENT_API_KEY_ENV)` |
-| _load_stdio_agent_key | os.getenv | 227 | `os.getenv(MCP_AGENT_API_KEY_FILE_ENV)` |
-| _load_stdio_agent_key | read_agent_key_file | 230 | `read_agent_key_file(key_file)` |
+| main | argparse.ArgumentParser | 3542 | `argparse.ArgumentParser(description='Run WorkChord MCP server')` |
+| main | parser.add_argument | 3543 | `parser.add_argument('--transport', choices=[...], default='stdio', help='MCP transport to run')` |
+| main | parser.parse_args | 3549 | `parser.parse_args(argv)` |
+| main | _load_stdio_agent_key | 3553 | `_load_stdio_agent_key(data not statically known)` |
+| _load_stdio_agent_key | os.getenv | 226 | `os.getenv(MCP_AGENT_API_KEY_ENV)` |
+| _load_stdio_agent_key | os.getenv | 228 | `os.getenv(MCP_AGENT_API_KEY_FILE_ENV)` |
+| _load_stdio_agent_key | read_agent_key_file | 231 | `read_agent_key_file(key_file)` |
 | read_agent_key_file | Path(…).expanduser | 28 | `Path(path).expanduser(data not statically known)` |
 | read_agent_key_file | Path | 28 | `Path(path)` |
 | read_agent_key_file | location.stat | 30 | `location.stat(data not statically known)` |
@@ -255,19 +255,19 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| output | `print` | `main` | 3506 |
-| output | `print` | `main` | 3509 |
-| environment_read | `os.getenv` | `_load_stdio_agent_key` | 225 |
-| environment_read | `os.getenv` | `_load_stdio_agent_key` | 227 |
+| output | `print` | `main` | 3555 |
+| output | `print` | `main` | 3558 |
+| environment_read | `os.getenv` | `_load_stdio_agent_key` | 226 |
+| environment_read | `os.getenv` | `_load_stdio_agent_key` | 228 |
 | filesystem_read | `location.read_text` | `read_agent_key_file` | 43 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `main` | `argparse.ArgumentParser` | 3493 |
-| unresolved_call | `main` | `parser.add_argument` | 3494 |
-| unresolved_call | `main` | `parser.parse_args` | 3500 |
+| external_call | `main` | `argparse.ArgumentParser` | 3542 |
+| unresolved_call | `main` | `parser.add_argument` | 3543 |
+| unresolved_call | `main` | `parser.parse_args` | 3549 |
 | unresolved_call | `read_agent_key_file` | `Path(path).expanduser` | 28 |
 | unresolved_call | `read_agent_key_file` | `location.stat` | 30 |
 | step_limit | `main` | `first 12 steps` | 0 |

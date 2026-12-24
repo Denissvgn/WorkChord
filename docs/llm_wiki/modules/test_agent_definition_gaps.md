@@ -35,6 +35,8 @@ flowchart LR
     n6["backend/app/services/iteration_service.py"]
     n7["backend/tests/test_agent_definition_gaps.py"]
     n8["backend/tests/test_profile_capacity.py"]
+    n9["backend/tests/test_quota_planning.py"]
+    n10["backend/tests/test_retained_estimate_revalidation.py"]
     n0 --> n1
     n0 --> n6
     n1 --> n2
@@ -61,6 +63,17 @@ flowchart LR
     n7 --> n8
     n8 --> n2
     n8 --> n3
+    n9 --> n1
+    n9 --> n2
+    n9 --> n3
+    n9 --> n6
+    n9 --> n7
+    n10 --> n1
+    n10 --> n2
+    n10 --> n3
+    n10 --> n6
+    n10 --> n7
+    n10 --> n9
     click n0 "../modules/mcp_agent_tools.md"
     click n1 "../modules/models_agent.md"
     click n2 "../modules/models_task.md"
@@ -70,12 +83,16 @@ flowchart LR
     click n6 "../modules/iteration_service.md"
     click n7 "../modules/test_agent_definition_gaps.md"
     click n8 "../modules/test_profile_capacity.md"
+    click n9 "../modules/test_quota_planning.md"
+    click n10 "../modules/test_retained_estimate_revalidation.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [test_quota_planning](../modules/test_quota_planning.md) |
+| Inbound | [test_retained_estimate_revalidation](../modules/test_retained_estimate_revalidation.md) |
 | Outbound | [mcp_agent_tools](../modules/mcp_agent_tools.md) |
 | Outbound | [models_agent](../modules/models_agent.md) |
 | Outbound | [models_task](../modules/models_task.md) |

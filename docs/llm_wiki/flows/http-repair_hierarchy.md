@@ -110,9 +110,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 20; effect analysis evaluated: 14, partial: 1, unavailable: 5. Counts include steps omitted from the displayed trace.
+Source steps: 20; effect analysis evaluated: 15, partial: 1, unavailable: 4. Counts include steps omitted from the displayed trace.
 
-Collector observations for 15 source steps with known totals: observed: 88, emitted: 86, omitted: 2. Unavailable totals are excluded.
+Collector observations for 16 source steps with known totals: observed: 90, emitted: 88, omitted: 2. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -121,7 +121,7 @@ Collector observations for 15 source steps with known totals: observed: 88, emit
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `repair_hierarchy` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
-| `HierarchyRepairService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `HierarchyRepairService` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `HierarchyRepairService.audit` | `available` | `evaluated` | `available` | `13` | `13` | `0` |
 | `require_operator` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `require_workspace_admin_authority` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
@@ -192,7 +192,7 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `repair_hierarchy` | `iteration_id: int`, `data: HierarchyRepairRequest`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]`, `_operator: Annotated[object, Depends(require_workspace_admin)]` | - | - | `...`, `...` |
-| `HierarchyRepairService` | - | - | - | - |
+| `HierarchyRepairService` | `db` | - | `self.db` | - |
 | `HierarchyRepairService.audit` | `iteration_id`, `after_id`, `limit` | `self.db`, `self.db` | `proposed[...]`, `proposed[...]` | `{...}` |
 | `require_operator` | `db` | - | - | `require_workspace_admin_authority(...)` |
 | `require_workspace_admin_authority` | `authority`, `write` | - | - | `authority` |

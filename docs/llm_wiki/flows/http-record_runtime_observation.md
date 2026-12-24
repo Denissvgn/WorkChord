@@ -108,9 +108,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 23; effect analysis evaluated: 12, partial: 0, unavailable: 11. Counts include steps omitted from the displayed trace.
+Source steps: 23; effect analysis evaluated: 13, partial: 0, unavailable: 10. Counts include steps omitted from the displayed trace.
 
-Collector observations for 12 source steps with known totals: observed: 56, emitted: 56, omitted: 0. Unavailable totals are excluded.
+Collector observations for 13 source steps with known totals: observed: 58, emitted: 58, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -189,10 +189,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| record_runtime_observation | _refuse_agents | 2347 | `_refuse_agents(db, agent_api_key)` |
-| _refuse_agents | service_db.info.get | 2318 | `service_db.info.get('authority')` |
-| _refuse_agents | HTTPException | 2320 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Runtime observations are advisory and are not available to agents.')` |
-| record_runtime_observation | RuntimeObservationService.record | 2348 | `RuntimeObservationService(db).record(data)` |
+| record_runtime_observation | _refuse_agents | 2401 | `_refuse_agents(db, agent_api_key)` |
+| _refuse_agents | service_db.info.get | 2372 | `service_db.info.get('authority')` |
+| _refuse_agents | HTTPException | 2374 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Runtime observations are advisory and are not available to agents.')` |
+| record_runtime_observation | RuntimeObservationService.record | 2402 | `RuntimeObservationService(db).record(data)` |
 | RuntimeObservationService.record | RuntimeObservationService._writer | 66 | `self._writer(data not statically known)` |
 | RuntimeObservationService._writer | self.db.info.get | 31 | `self.db.info.get('authority')` |
 | RuntimeObservationService._writer | AuthorityError | 33 | `AuthorityError('observer_required', 'Only a paired observer or an operator records runtime observations.')` |
@@ -211,8 +211,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `_refuse_agents` | `service_db.info.get` | 2318 |
-| external_call | `_refuse_agents` | `HTTPException` | 2320 |
+| unresolved_call | `_refuse_agents` | `service_db.info.get` | 2372 |
+| external_call | `_refuse_agents` | `HTTPException` | 2374 |
 | unresolved_call | `RuntimeObservationService._writer` | `self.db.info.get` | 31 |
 | unresolved_call | `internal_authority` | `db.info.get` | 172 |
 | unresolved_call | `RuntimeObservationService._references` | `self.db.get` | 40 |

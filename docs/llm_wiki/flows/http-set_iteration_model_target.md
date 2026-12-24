@@ -40,26 +40,11 @@ sequenceDiagram
 
 ### Analysis coverage
 
-**Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
+**Effect analysis evaluated.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 4; effect analysis evaluated: 3, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
+Source steps: 4; effect analysis evaluated: 4, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 3 source steps with known totals: observed: 11, emitted: 11, omitted: 0. Unavailable totals are excluded.
-
-- Callable record unavailable for one or more source steps; those steps have no represented callable body.
-- Effect collector totals unavailable; observed counts cover captured records only.
-
-| Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
-|---|---|---|---|---:|---:|---:|
-| `set_iteration_model_target` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
-| `IterationModelTargetService(…).set` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `IterationModelTargetService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `is_plain_lookup_error` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `isinstance` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `isinstance` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `_target_not_found` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+Collector observations for 4 source steps with known totals: observed: 13, emitted: 13, omitted: 0. Unavailable totals are excluded.
 
 ```mermaid
 flowchart LR
@@ -92,7 +77,7 @@ flowchart LR
 |---|---|---|---|---|
 | `set_iteration_model_target` | `iteration_id: int`, `catalog_key: str`, `data: IterationModelTargetUpdate`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]` | - | - | `...` |
 | `IterationModelTargetService(…).set` | - | - | - | - |
-| `IterationModelTargetService` | - | - | - | - |
+| `IterationModelTargetService` | `db` | - | `self.db` | - |
 | `is_plain_lookup_error` | `exc: BaseException` | `NotFoundError` | - | `...` |
 | `isinstance` | - | - | - | - |
 | `isinstance` | - | - | - | - |
@@ -104,14 +89,14 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| set_iteration_model_target | IterationModelTargetService(…).set | 289 | `IterationModelTargetService(db).set(iteration_id, catalog_key, data)` |
-| set_iteration_model_target | IterationModelTargetService | 289 | `IterationModelTargetService(db)` |
-| set_iteration_model_target | is_plain_lookup_error | 291 | `is_plain_lookup_error(exc)` |
+| set_iteration_model_target | IterationModelTargetService(…).set | 301 | `IterationModelTargetService(db).set(iteration_id, catalog_key, data)` |
+| set_iteration_model_target | IterationModelTargetService | 301 | `IterationModelTargetService(db)` |
+| set_iteration_model_target | is_plain_lookup_error | 303 | `is_plain_lookup_error(exc)` |
 | is_plain_lookup_error | isinstance | 22 | `isinstance(exc, LookupError)` |
 | is_plain_lookup_error | isinstance | 22 | `isinstance(exc, NotFoundError)` |
-| set_iteration_model_target | _target_not_found | 293 | `_target_not_found(exc)` |
-| _target_not_found | HTTPException | 252 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
-| _target_not_found | str | 253 | `str(exc)` |
+| set_iteration_model_target | _target_not_found | 305 | `_target_not_found(exc)` |
+| _target_not_found | HTTPException | 264 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
+| _target_not_found | str | 265 | `str(exc)` |
 
 ### Boundary effects
 
@@ -122,7 +107,7 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | external_call | `is_plain_lookup_error` | `isinstance` | 22 |
-| external_call | `_target_not_found` | `HTTPException` | 252 |
+| external_call | `_target_not_found` | `HTTPException` | 264 |
 
 ## Behavior
 

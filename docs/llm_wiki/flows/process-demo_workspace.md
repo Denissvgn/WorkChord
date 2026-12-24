@@ -2,7 +2,7 @@
 
 **Entry point:** `main` (`process`)
 **Source:** [demo_workspace](../modules/demo_workspace.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_profile_catalog_service](../modules/agent_profile_catalog_service.md), [agent_service](../modules/agent_service.md), and 43 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_profile_catalog_service](../modules/agent_profile_catalog_service.md), [agent_service](../modules/agent_service.md), and 44 more
 
 **Complete modules touched:**
 
@@ -42,6 +42,7 @@
 - [pm_harness_service](../modules/pm_harness_service.md)
 - [quota_coverage](../modules/quota_coverage.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
+- [review_workload](../modules/review_workload.md)
 - [schemas_agent](../modules/schemas_agent.md)
 - [schemas_agent_planning](../modules/schemas_agent_planning.md)
 - [schemas_supplier_quota](../modules/schemas_supplier_quota.md)
@@ -157,9 +158,9 @@ sequenceDiagram
     p1-->>p30: parser.add_argument('command', choices=[...])
 ```
 
-> Call sequence diagram shows 30 of 1264 interactions; 1234 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1245 interactions; 1215 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 288 (287 omitted); unresolved 1 of 562 (561 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 282 (281 omitted); unresolved 1 of 548 (547 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -173,7 +174,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/demo_mode.py:has_demo_marker` | 16 | - | unresolved | 2 |
 | `backend/app/demo_mode.py:has_demo_marker` | 16 | - | external | 1 |
 | `backend/app/cli/demo_workspace.py:database_state` | 15 | - | unresolved | 5 |
-> Omission summary shows 8 of 244 groups; 236 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 245 groups; 237 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -186,9 +187,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 415; effect analysis evaluated: 246, partial: 17, unavailable: 152. Counts include steps omitted from the displayed trace.
+Source steps: 416; effect analysis evaluated: 259, partial: 17, unavailable: 140. Counts include steps omitted from the displayed trace.
 
-Collector observations for 263 source steps with known totals: observed: 1622, emitted: 1470, omitted: 152. Unavailable totals are excluded.
+Collector observations for 276 source steps with known totals: observed: 1652, emitted: 1500, omitted: 152. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

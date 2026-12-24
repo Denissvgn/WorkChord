@@ -1,6 +1,6 @@
 # TaskStatusLog
 
-**Location:** `frontend/src/types/task.ts:445`
+**Location:** `frontend/src/types/task.ts:506`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

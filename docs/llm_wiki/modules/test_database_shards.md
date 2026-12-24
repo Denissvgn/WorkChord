@@ -11,15 +11,17 @@ Exercise the database partition with pytest's real collector and marker selectio
 | Source | Symbols |
 |--------|---------|
 | `collections` | `Counter` |
+| `database_shards` | `database_shards` |
 | `hashlib` | `hashlib` |
 | `json` | `json` |
 | `pathlib` | `Path` |
+| `pytest` | `pytest` |
 | `shutil` | `shutil` |
 | `subprocess` | `subprocess` |
 | `sys` | `sys` |
 | `tempfile` | `tempfile` |
 | `unittest` | `unittest` |
-| `xdist` | `xdist` |
+| `xdist` | `xdist`, `xdist` |
 | `xml.etree` | `ElementTree` |
 
 ## Local dependency map
@@ -31,7 +33,7 @@ Exercise the database partition with pytest's real collector and marker selectio
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| python | 1 | 1 |
+| python | 3 | 3 |
 
 ## Classes
 

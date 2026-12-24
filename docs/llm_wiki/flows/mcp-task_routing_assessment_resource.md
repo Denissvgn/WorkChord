@@ -62,11 +62,11 @@ sequenceDiagram
     participant p21 as AgentService.authenticate
     participant p22 as require_quota_report_scope
     participant p23 as lock_pm_team
-    participant p24 as require_identity_writes
-    participant p25 as process_reactivation_checks
-    participant p26 as IdentityService.context
-    participant p27 as DeliveryDependencyService.reconcile
-    participant p28 as check_pending_prerequisites
+    participant p24 as process_reactivation_checks
+    participant p25 as require_identity_writes
+    participant p26 as DeliveryDependencyService.reconcile
+    participant p27 as check_pending_prerequisites
+    participant p28 as IdentityService.context
     participant p29 as int (backend/app/mcp_server.py…uting_assessment_resource)
     participant p30 as state.model_dump
     p0->>p1: _json_resource
@@ -92,18 +92,18 @@ sequenceDiagram
     p13->>p21: AgentService.authenticate
     p14->>p22: require_quota_report_scope
     p16->>p23: lock_pm_team
-    p15->>p24: require_identity_writes
-    p12->>p25: process_reactivation_checks
-    p15->>p26: IdentityService.context
-    p12->>p27: DeliveryDependencyService.reconcile
-    p12->>p28: check_pending_prerequisites
+    p12->>p24: process_reactivation_checks
+    p15->>p25: require_identity_writes
+    p12->>p26: DeliveryDependencyService.reconcile
+    p12->>p27: check_pending_prerequisites
+    p15->>p28: IdentityService.context
     p0-->>p29: int (backend/app/mcp_server.py…uting_assessment_resource)(task_id)
     p2-->>p30: state.model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 383 interactions; 353 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 387 interactions; 357 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 101 (100 omitted); unresolved 1 of 154 (153 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 103 (102 omitted); unresolved 1 of 154 (153 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -117,7 +117,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 21 | - | unresolved | 1 |
-> Omission summary shows 8 of 120 groups; 112 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 121 groups; 113 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -130,9 +130,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 129; effect analysis evaluated: 90, partial: 2, unavailable: 37. Counts include steps omitted from the displayed trace.
+Source steps: 131; effect analysis evaluated: 100, partial: 2, unavailable: 29. Counts include steps omitted from the displayed trace.
 
-Collector observations for 92 source steps with known totals: observed: 399, emitted: 381, omitted: 18. Unavailable totals are excluded.
+Collector observations for 102 source steps with known totals: observed: 434, emitted: 416, omitted: 18. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -142,7 +142,7 @@ Collector observations for 92 source steps with known totals: observed: 399, emi
 |---|---|---|---|---:|---:|---:|
 | `task_routing_assessment_resource` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `_json_resource` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `_tool_call` | `available` | `partial` | `available` | `21` | `12` | `9` |
+| `_tool_call` | `available` | `partial` | `available` | `22` | `13` | `9` |
 | `enforce_mcp_access` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
@@ -193,7 +193,7 @@ flowchart LR
 |---|---|---|---|---|
 | `task_routing_assessment_resource` | `task_id: str` | `ROUTING_READ_SCOPE_REQUIREMENT` | - | `...` |
 | `_json_resource` | `required_scope: ScopeRequirement`, `func: Callable[[Any, AgentActor], Any]` | - | - | `json.dumps(...)` |
-| `_tool_call` | `required_scope: ScopeRequirement`, `func: Callable[[Any, AgentActor], Any]`, `preview` | `ToolError`, `MissingMutationRevision`, `AggregateVersionConflict`, `HierarchyScopeError`, `PlanningConflict`, `AuthorityError`, `MCPAuthError`, `MaintenanceModeError` | - | `...` |
+| `_tool_call` | `required_scope: ScopeRequirement`, `func: Callable[[Any, AgentActor], Any]`, `preview`, `observe` | `ToolError`, `MissingMutationRevision`, `AggregateVersionConflict`, `HierarchyScopeError`, `PlanningConflict`, `AuthorityError`, `MCPAuthError`, `MaintenanceModeError` | - | `...` |
 | `enforce_mcp_access` | `required_scope: Any` | - | - | `none` |
 | `get_settings` | - | - | - | `Settings(...)` |
 | `Settings` | - | - | - | - |
@@ -208,9 +208,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_routing_assessment_resource | _json_resource | 3255 | `_json_resource(ROUTING_READ_SCOPE_REQUIREMENT, ...)` |
-| _json_resource | _tool_call | 485 | `_tool_call(required_scope, func)` |
-| _tool_call | enforce_mcp_access | 452 | `enforce_mcp_access(required_scope)` |
+| task_routing_assessment_resource | _json_resource | 3304 | `_json_resource(ROUTING_READ_SCOPE_REQUIREMENT, ...)` |
+| _json_resource | _tool_call | 487 | `_tool_call(required_scope, func)` |
+| _tool_call | enforce_mcp_access | 454 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

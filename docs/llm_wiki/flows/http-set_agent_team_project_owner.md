@@ -43,12 +43,12 @@ sequenceDiagram
     participant p15 as is_plain_lookup_error
     participant p16 as CommandAudit
     participant p17 as PMProjectOwnerRead
-    participant p18 as Principal
-    participant p19 as current_command
-    participant p20 as MaintenanceModeError
-    participant p21 as Authority
-    participant p22 as PlanningConflict
-    participant p23 as Settings
+    participant p18 as Authority
+    participant p19 as Principal
+    participant p20 as current_command
+    participant p21 as Settings
+    participant p22 as MaintenanceModeError
+    participant p23 as PlanningConflict
     participant p24 as isinstance (backend/app/routers/agent.py:_handle_agent_error)
     participant p25 as exc.detail
     participant p26 as getattr (backend/app/routers/agent.py:_handle_agent_error)
@@ -71,12 +71,12 @@ sequenceDiagram
     p2->>p15: is_plain_lookup_error
     p1->>p16: CommandAudit
     p1->>p17: PMProjectOwnerRead
-    p6->>p18: Principal
-    p7->>p19: current_command
-    p8->>p20: MaintenanceModeError
-    p9->>p21: Authority
-    p7->>p22: PlanningConflict
-    p4->>p23: Settings
+    p6->>p18: Authority
+    p6->>p19: Principal
+    p7->>p20: current_command
+    p4->>p21: Settings
+    p8->>p22: MaintenanceModeError
+    p7->>p23: PlanningConflict
     p2-->>p24: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentPermissionError)
     p2-->>p25: exc.detail
     p2-->>p24: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupPermissionError)
@@ -86,9 +86,9 @@ sequenceDiagram
     p2-->>p28: str(exc)
 ```
 
-> Call sequence diagram shows 30 of 118 interactions; 88 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 122 interactions; 92 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 5 of 42 (37 omitted); unresolved 2 of 41 (39 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 5 of 44 (39 omitted); unresolved 2 of 41 (39 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -102,7 +102,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/commands.py:lock_planning` | 8 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/authority.py:internal_authority` | 14 | - | unresolved | 1 |
 | `backend/app/commands.py:lock_planning` | 8 | - | unresolved | 8 |
-> Omission summary shows 8 of 23 groups; 15 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 25 groups; 17 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -113,9 +113,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 36; effect analysis evaluated: 16, partial: 2, unavailable: 18. Counts include steps omitted from the displayed trace.
+Source steps: 38; effect analysis evaluated: 19, partial: 2, unavailable: 17. Counts include steps omitted from the displayed trace.
 
-Collector observations for 18 source steps with known totals: observed: 89, emitted: 81, omitted: 8. Unavailable totals are excluded.
+Collector observations for 21 source steps with known totals: observed: 96, emitted: 88, omitted: 8. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -196,17 +196,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| set_agent_team_project_owner | PMOwnershipService.update | 397 | `PMOwnershipService(db).update(topology_key, project_id, data, require_manager=..., authority=operator)` |
+| set_agent_team_project_owner | PMOwnershipService.update | 401 | `PMOwnershipService(db).update(topology_key, project_id, data, require_manager=..., authority=operator)` |
 | PMOwnershipService.update | lock_pm_team | 169 | `lock_pm_team(self.db, topology_key=topology_key, exclusive=True)` |
 | lock_pm_team | select(…).where(…).scalar_subquery | 57 | `select(AgentTeamTopologyMember.topology_id).where(AgentTeamTopologyMember.actor_id == actor_id).scalar_subquery(data not statically known)` |
 | lock_pm_team | select(…).where (backend/app/services/pm_o…p_service.py:lock_pm_team) | 57 | `select(AgentTeamTopologyMember.topology_id).where(...)` |
 | lock_pm_team | select (backend/app/services/pm_o…p_service.py:lock_pm_team) | 57 | `select(AgentTeamTopologyMember.topology_id)` |
 | lock_pm_team | db.get_bind | 59 | `db.get_bind(data not statically known)` |
 | lock_pm_team | lock_planning | 63 | `lock_planning(db, observe_only=True)` |
-| lock_planning | current_command | 79 | `current_command(db)` |
-| current_command | getattr (backend/app/commands.py:current_command) | 103 | `getattr(db, 'info', None)` |
-| current_command | isinstance (backend/app/commands.py:current_command) | 104 | `isinstance(info, dict)` |
-| current_command | info.get | 104 | `info.get('command')` |
+| lock_planning | current_command | 80 | `current_command(db)` |
+| current_command | getattr (backend/app/commands.py:current_command) | 104 | `getattr(db, 'info', None)` |
+| current_command | isinstance (backend/app/commands.py:current_command) | 105 | `isinstance(info, dict)` |
+| current_command | info.get | 105 | `info.get('command')` |
 
 ### Boundary effects
 
@@ -223,9 +223,9 @@ flowchart LR
 | unresolved_call | `lock_pm_team` | `select(AgentTeamTopologyMember.topology_id).where` | 57 |
 | external_call | `lock_pm_team` | `select` | 57 |
 | unresolved_call | `lock_pm_team` | `db.get_bind` | 59 |
-| external_call | `current_command` | `getattr` | 103 |
-| external_call | `current_command` | `isinstance` | 104 |
-| unresolved_call | `current_command` | `info.get` | 104 |
+| external_call | `current_command` | `getattr` | 104 |
+| external_call | `current_command` | `isinstance` | 105 |
+| unresolved_call | `current_command` | `info.get` | 105 |
 | step_limit | `set_agent_team_project_owner` | `first 12 steps` | 0 |
 
 ## Behavior

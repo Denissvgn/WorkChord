@@ -1,6 +1,6 @@
 # PMHarnessAttach
 
-**Location:** `frontend/src/types/agent.ts:1246`
+**Location:** `frontend/src/types/agent.ts:1284`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

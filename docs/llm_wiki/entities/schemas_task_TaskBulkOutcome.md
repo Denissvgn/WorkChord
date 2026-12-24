@@ -1,6 +1,6 @@
 # TaskBulkOutcome
 
-**Location:** `backend/app/schemas/task.py:367`
+**Location:** `backend/app/schemas/task.py:393`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [schemas_task](../modules/schemas_task.md)

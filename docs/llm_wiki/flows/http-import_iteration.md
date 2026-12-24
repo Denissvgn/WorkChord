@@ -144,9 +144,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 217; effect analysis evaluated: 143, partial: 8, unavailable: 66. Counts include steps omitted from the displayed trace.
+Source steps: 217; effect analysis evaluated: 156, partial: 8, unavailable: 53. Counts include steps omitted from the displayed trace.
 
-Collector observations for 151 source steps with known totals: observed: 804, emitted: 771, omitted: 33. Unavailable totals are excluded.
+Collector observations for 164 source steps with known totals: observed: 848, emitted: 815, omitted: 33. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -165,7 +165,7 @@ Collector observations for 151 source steps with known totals: observed: 804, em
 | `str (backend/app/routers/export.py:_read_json_upload)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `isinstance (backend/app/routers/export.py:_read_json_upload)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException (backend/app/routers/export.py:_read_json_upload)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `IterationService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `IterationService` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 
 ```mermaid
 flowchart LR
@@ -212,7 +212,7 @@ flowchart LR
 | `str (backend/app/routers/export.py:_read_json_upload)` | - | - | - | - |
 | `isinstance (backend/app/routers/export.py:_read_json_upload)` | - | - | - | - |
 | `HTTPException (backend/app/routers/export.py:_read_json_upload)` | - | - | - | - |
-| `IterationService` | - | - | - | - |
+| `IterationService` | `db: AsyncSession` | - | `self.db` | - |
 
 ### Call data
 

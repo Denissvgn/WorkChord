@@ -1,6 +1,6 @@
 # AgentRun
 
-**Location:** `backend/app/models/agent.py:1211`
+**Location:** `backend/app/models/agent.py:1212`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)
@@ -129,4 +129,4 @@ flowchart LR
 | `AgentService._run_payload` | type_reference | [agent_service](../modules/agent_service.md) | — |
 | `AgentService._validate_run_fence` | type_reference | [agent_service](../modules/agent_service.md) | — |
 
-> References: showing 12 of 144 logical references; 132 omitted by the 12-row generated summary limit.
+> References: showing 12 of 156 logical references; 144 omitted by the 12-row generated summary limit.

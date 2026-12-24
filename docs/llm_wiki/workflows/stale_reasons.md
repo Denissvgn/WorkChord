@@ -5,6 +5,8 @@
 
 > Why this approval can no longer close the task; empty while it still describes the current work.
 
+``submission`` is the task's ``current_submission`` when a list read already holds it.
+
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->

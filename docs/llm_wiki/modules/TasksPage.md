@@ -66,9 +66,9 @@ The layout parameter selects the list, board or agent pipeline. The iteration se
 | `../utils/taskFilterDefaults` | `defaultFilters` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `clsx` | `clsx` | — | compiler-dependent |
-| `lucide-react` | `AlertTriangle`, `Bot`, `FileText`, `LayoutGrid`, `List`, `Maximize2`, `Minimize2`, `Plus`, `Search`, `Upload`, `Waypoints`, `X` | — | compiler-dependent |
+| `lucide-react` | `AlertTriangle`, `Bot`, `FileText`, `ListFilter`, `LayoutGrid`, `List`, `Maximize2`, `Minimize2`, `Plus`, `Search`, `Upload`, `Waypoints`, `X` | — | compiler-dependent |
 | `react` | `ReactNode` | Declaration | erased |
-| `react` | `useCallback`, `useEffect`, `useMemo`, `useRef`, `useState` | — | compiler-dependent |
+| `react` | `useCallback`, `useEffect`, `useId`, `useLayoutEffect`, `useMemo`, `useRef`, `useState`, `useSyncExternalStore` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 | `react-router-dom` | `useLocation`, `useSearchParams` | — | compiler-dependent |
 
@@ -77,7 +77,7 @@ The layout parameter selects the list, board or agent pipeline. The iteration se
 | Signal | Values |
 |--------|--------|
 | Exports | `default` |
-| Constants | `VIEW_PARAM`, `SEARCH_PARAM` |
+| Constants | `VIEW_PARAM`, `SEARCH_PARAM`, `PHONE_QUERY` |
 
 ## Local dependency map
 
@@ -114,4 +114,5 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ViewMode](../entities/ViewMode.md) | Type alias | 101 | `'list' \| 'board' \| 'pipeline'` | — |
+| [ViewMode](../entities/ViewMode.md) | Type alias | 102 | `'list' \| 'board' \| 'pipeline'` | — |
+| [MobilePanel](../entities/MobilePanel.md) | Type alias | 103 | `'search' \| 'filters'` | — |

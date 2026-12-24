@@ -1,6 +1,6 @@
 # AgentRoutingCandidate
 
-**Location:** `frontend/src/types/agent.ts:630`
+**Location:** `frontend/src/types/agent.ts:661`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)
@@ -67,14 +67,17 @@ flowchart LR
     n0["AgentRoutingCandidate (frontend/src/types/agent.ts)"]
     n1["frontend/src/components/agent/RoutingCandidateComparison.tsx"]
     n2["frontend/src/components/agent/TaskRoutingPanel.tsx"]
-    n3["frontend/src/test/fixtures/modelAwareRouting.ts"]
+    n3["frontend/src/components/agent/useReviewerFeasibility.ts"]
+    n4["frontend/src/test/fixtures/modelAwareRouting.ts"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
+    n4 --> n0
     click n0 "../modules/types_agent.md"
     click n1 "../modules/RoutingCandidateComparison.md"
     click n2 "../modules/TaskRoutingPanel.md"
-    click n3 "../modules/modelAwareRouting.md"
+    click n3 "../modules/useReviewerFeasibility.md"
+    click n4 "../modules/modelAwareRouting.md"
 ```
 
 ### Summary
@@ -89,4 +92,5 @@ flowchart LR
 |---|---|---|---:|
 | `RoutingCandidateComparison` | import | [RoutingCandidateComparison](../modules/RoutingCandidateComparison.md) | — |
 | `TaskRoutingPanel` | import | [TaskRoutingPanel](../modules/TaskRoutingPanel.md) | — |
+| `useReviewerFeasibility` | import | [useReviewerFeasibility](../modules/useReviewerFeasibility.md) | — |
 | `modelAwareRouting` | import | [modelAwareRouting](../modules/modelAwareRouting.md) | — |

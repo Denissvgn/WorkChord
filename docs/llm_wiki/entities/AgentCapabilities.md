@@ -38,18 +38,21 @@ _Auto-generated from `AgentCapabilities` in `frontend/src/types/agent.ts`._
 flowchart LR
     n0["AgentCapabilities (frontend/src/types/agent.ts)"]
     n1["frontend/src/components/agent/TaskRoutingPanel.test.tsx"]
-    n2["frontend/src/components/settings/AgentAccessPanel.test.tsx"]
-    n3["frontend/src/components/team/AgentModelAdministration.test.tsx"]
-    n4["frontend/src/services/agentService.ts"]
+    n2["frontend/src/components/agent/useReviewerFeasibility.ts"]
+    n3["frontend/src/components/settings/AgentAccessPanel.test.tsx"]
+    n4["frontend/src/components/team/AgentModelAdministration.test.tsx"]
+    n5["frontend/src/services/agentService.ts"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
     n4 --> n0
+    n5 --> n0
     click n0 "../modules/types_agent.md"
     click n1 "../modules/TaskRoutingPanel.test.md"
-    click n2 "../modules/AgentAccessPanel.test.md"
-    click n3 "../modules/AgentModelAdministration.test.md"
-    click n4 "../modules/agentService.md"
+    click n2 "../modules/useReviewerFeasibility.md"
+    click n3 "../modules/AgentAccessPanel.test.md"
+    click n4 "../modules/AgentModelAdministration.test.md"
+    click n5 "../modules/agentService.md"
 ```
 
 ### Summary
@@ -63,6 +66,7 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `TaskRoutingPanel.test` | import | [TaskRoutingPanel.test](../modules/TaskRoutingPanel.test.md) | — |
+| `useReviewerFeasibility` | import | [useReviewerFeasibility](../modules/useReviewerFeasibility.md) | — |
 | `AgentAccessPanel.test` | import | [AgentAccessPanel.test](../modules/AgentAccessPanel.test.md) | — |
 | `AgentModelAdministration.test` | import | [AgentModelAdministration.test](../modules/AgentModelAdministration.test.md) | — |
 | `agentService` | import | [agentService](../modules/agentService.md) | — |

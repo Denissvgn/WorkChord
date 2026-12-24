@@ -27,79 +27,79 @@ sequenceDiagram
     participant p3 as IterationService.get_by_id
     participant p4 as awaiting_merge_approvals
     participant p5 as acceptance_flags
-    participant p6 as _current
-    participant p7 as start_eligible (backend/app/services/accepted_prerequisites.py)
-    participant p8 as stale_reasons
-    participant p9 as task_context
-    participant p10 as current_submission
-    participant p11 as _latest_start_records
-    participant p12 as _latest_approvals
-    participant p13 as start_eligible (backend/app/services/merge_approval_service.py)
-    participant p14 as pull_request_key
-    participant p15 as digest
-    participant p16 as _sha
-    participant p17 as HTTPException
-    participant p18 as service.create_subtask
-    participant p19 as str
-    participant p20 as service.task_to_response
-    participant p21 as self.db.execute
-    participant p22 as set (backend/app/services/acce…prerequisites.py:annotate)
-    participant p23 as select(…).options(…).where(…).execution_options
-    participant p24 as list
-    participant p25 as select(…).options(…).where
-    participant p26 as pending.pop
-    participant p27 as select(…).options
-    participant p28 as id
-    participant p29 as select (backend/app/services/iter…terationService.get_by_id)
+    participant p6 as current_submissions
+    participant p7 as _current
+    participant p8 as start_eligible (backend/app/services/accepted_prerequisites.py)
+    participant p9 as stale_reasons
+    participant p10 as submission_identity
+    participant p11 as pull_request_key
+    participant p12 as submitted_commit
+    participant p13 as task_context
+    participant p14 as current_submission
+    participant p15 as response_tree
+    participant p16 as _latest_start_records
+    participant p17 as _latest_approvals
+    participant p18 as start_eligible (backend/app/services/merge_approval_service.py)
+    participant p19 as _sha
+    participant p20 as digest
+    participant p21 as parse_github_url
+    participant p22 as HTTPException
+    participant p23 as service.create_subtask
+    participant p24 as str
+    participant p25 as service.task_to_response
+    participant p26 as self.db.execute
+    participant p27 as select(…).options(…).where(…).execution_options
+    participant p28 as (…).all (backend/app/services/acce…prerequisites.py:annotate)
+    participant p29 as select(…).options(…).where
     p0->>p1: annotate
     p0->>p2: IterationService
     p0->>p3: IterationService.get_by_id
     p1->>p4: awaiting_merge_approvals
     p1->>p5: acceptance_flags
-    p4->>p6: _current
-    p4->>p7: start_eligible (backend/app/services/accepted_prerequisites.py)
-    p6->>p8: stale_reasons
-    p8->>p9: task_context
-    p8->>p10: current_submission
-    p1->>p11: _latest_start_records
-    p4->>p12: _latest_approvals
-    p7->>p13: start_eligible (backend/app/services/merge_approval_service.py)
-    p8->>p14: pull_request_key
-    p9->>p15: digest
-    p10->>p16: _sha
-    p0-->>p17: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))
-    p0-->>p18: service.create_subtask(task_id, data)
-    p0-->>p19: str(e)
-    p0-->>p17: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
-    p0-->>p20: service.task_to_response(task, ...)
-    p3-->>p21: self.db.execute(...)
-    p1-->>p22: set (backend/app/services/acce…prerequisites.py:annotate)
-    p3-->>p23: select(…).options(…).where(…).execution_options(populate_existing=refresh)
-    p1-->>p24: list(responses)
-    p3-->>p25: select(…).options(…).where(...)
-    p1-->>p26: pending.pop
-    p3-->>p27: select(…).options(selectinload(...), selectinload(...))
-    p1-->>p28: id(node)
-    p3-->>p29: select (backend/app/services/iter…terationService.get_by_id)(Iteration)
+    p4->>p6: current_submissions
+    p4->>p7: _current
+    p4->>p8: start_eligible (backend/app/services/accepted_prerequisites.py)
+    p7->>p9: stale_reasons
+    p6->>p10: submission_identity
+    p10->>p11: pull_request_key
+    p10->>p12: submitted_commit
+    p9->>p13: task_context
+    p9->>p14: current_submission
+    p1->>p15: response_tree
+    p1->>p16: _latest_start_records
+    p4->>p17: _latest_approvals
+    p8->>p18: start_eligible (backend/app/services/merge_approval_service.py)
+    p12->>p19: _sha
+    p13->>p20: digest
+    p11->>p21: parse_github_url
+    p0-->>p22: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))
+    p0-->>p23: service.create_subtask(task_id, data)
+    p0-->>p24: str(e)
+    p0-->>p22: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
+    p0-->>p25: service.task_to_response(task, ...)
+    p3-->>p26: self.db.execute(...)
+    p3-->>p27: select(…).options(…).where(…).execution_options(populate_existing=refresh)
+    p1-->>p28: (…).all (backend/app/services/acce…prerequisites.py:annotate)
+    p3-->>p29: select(…).options(…).where(...)
 ```
 
-> Call sequence diagram shows 30 of 111 interactions; 81 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 131 interactions; 101 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 7 of 31 (24 omitted); unresolved 7 of 60 (53 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 3 of 36 (33 omitted); unresolved 6 of 69 (63 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/services/iteration_service.py:IterationService.get_by_id` | 7 | - | external | 2 |
-| `backend/app/services/iteration_service.py:IterationService.get_by_id` | 7 | - | unresolved | 1 |
-| `backend/app/services/accepted_prerequisites.py:annotate` | 17 | - | unresolved | 13 |
-| `backend/app/services/accepted_prerequisites.py:annotate` | 17 | - | external | 6 |
-| `backend/app/services/accepted_prerequisites.py:_latest_start_records` | 32 | - | unresolved | 7 |
-| `backend/app/services/accepted_prerequisites.py:_latest_start_records` | 32 | - | external | 4 |
-| `backend/app/services/accepted_prerequisites.py:_latest_approvals` | 51 | - | external | 5 |
-| `backend/app/services/accepted_prerequisites.py:_latest_approvals` | 51 | - | unresolved | 7 |
-> Omission summary shows 8 of 18 groups; 10 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/services/iteration_service.py:IterationService.get_by_id` | 7 | - | unresolved | 2 |
+| `backend/app/services/iteration_service.py:IterationService.get_by_id` | 7 | - | external | 3 |
+| `backend/app/services/accepted_prerequisites.py:response_tree` | 18 | - | external | 5 |
+| `backend/app/services/accepted_prerequisites.py:response_tree` | 18 | - | unresolved | 4 |
+| `backend/app/services/accepted_prerequisites.py:annotate` | 17 | - | unresolved | 9 |
+| `backend/app/services/accepted_prerequisites.py:annotate` | 17 | - | external | 4 |
+| `backend/app/services/accepted_prerequisites.py:_latest_start_records` | 33 | - | unresolved | 7 |
+| `backend/app/services/accepted_prerequisites.py:_latest_start_records` | 33 | - | external | 4 |
+> Omission summary shows 8 of 27 groups; 19 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -110,29 +110,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 ### Analysis coverage
 
-**Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
+**Effect analysis evaluated.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 21; effect analysis evaluated: 20, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
+Source steps: 27; effect analysis evaluated: 27, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 20 source steps with known totals: observed: 92, emitted: 92, omitted: 0. Unavailable totals are excluded.
-
-- Callable record unavailable for one or more source steps; those steps have no represented callable body.
-- Effect collector totals unavailable; observed counts cover captured records only.
-
-| Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
-|---|---|---|---|---:|---:|---:|
-| `create_subtask` | `available` | `evaluated` | `available` | `7` | `7` | `0` |
-| `service.create_subtask` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `IterationService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `IterationService.get_by_id` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `self.db.execute` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `select(…).options(…).where(…).execution_options` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `select(…).options(…).where` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `select(…).options` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `select (backend/app/services/iter…terationService.get_by_id)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+Collector observations for 27 source steps with known totals: observed: 119, emitted: 119, omitted: 0. Unavailable totals are excluded.
 
 ```mermaid
 flowchart LR
@@ -173,7 +155,7 @@ flowchart LR
 | `HTTPException` | - | - | - | - |
 | `str` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
-| `IterationService` | - | - | - | - |
+| `IterationService` | `db: AsyncSession` | - | `self.db` | - |
 | `IterationService.get_by_id` | `iteration_id: int`, `refresh: bool` | - | - | `result.scalar_one_or_none(...)` |
 | `self.db.execute` | - | - | - | - |
 | `select(…).options(…).where(…).execution_options` | - | - | - | - |

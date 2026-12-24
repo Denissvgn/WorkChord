@@ -2,7 +2,7 @@
 
 **Entry point:** `preview_team_cleanup` (`http`)
 **Source:** [routers_team](../modules/routers_team.md)
-**Modules touched:** [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing](../modules/agent_routing.md), [agent_service](../modules/agent_service.md), and 17 more
+**Modules touched:** [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing](../modules/agent_routing.md), [agent_service](../modules/agent_service.md), and 18 more
 
 **Complete modules touched:**
 
@@ -18,6 +18,7 @@
 - [pm_harness_service](../modules/pm_harness_service.md)
 - [pm_ownership_service](../modules/pm_ownership_service.md)
 - [query_limits](../modules/query_limits.md)
+- [review_workload](../modules/review_workload.md)
 - [routers_team](../modules/routers_team.md)
 - [schemas_agent](../modules/schemas_agent.md)
 - [schemas_pm](../modules/schemas_pm.md)
@@ -49,20 +50,20 @@ sequenceDiagram
     participant p12 as project_ownership
     participant p13 as AgentTeamSetupService._status_for_topology
     participant p14 as _iso_or_none
-    participant p15 as _member_contract_outdated
-    participant p16 as AgentTeamSetupService._handoff
-    participant p17 as preset_scopes_missing
-    participant p18 as unconfirmed_privileged_scopes
-    participant p19 as stored_privileged_confirmations
-    participant p20 as AgentTeamSetupService._runtime_identity_status
-    participant p21 as PMHarnessService.status_for_member
-    participant p22 as _canonical_json
-    participant p23 as TeamService
-    participant p24 as AgentWorkService
-    participant p25 as TeamCleanupPreview
-    participant p26 as TeamService._profile_options
-    participant p27 as CollectionLimitExceededError
-    participant p28 as AgentTeamSetupService
+    participant p15 as workload_counts
+    participant p16 as _member_contract_outdated
+    participant p17 as AgentTeamSetupService._handoff
+    participant p18 as preset_scopes_missing
+    participant p19 as unconfirmed_privileged_scopes
+    participant p20 as stored_privileged_confirmations
+    participant p21 as AgentTeamSetupService._runtime_identity_status
+    participant p22 as PMHarnessService.status_for_member
+    participant p23 as _canonical_json
+    participant p24 as TeamService
+    participant p25 as AgentWorkService
+    participant p26 as TeamCleanupPreview
+    participant p27 as TeamService._profile_options
+    participant p28 as CollectionLimitExceededError
     participant p29 as select (backend/app/services/team…p.py:observe_team_cleanup)
     participant p30 as db.execute (backend/app/services/team…p.py:observe_team_cleanup)
     p0->>p1: observe_team_cleanup
@@ -79,27 +80,27 @@ sequenceDiagram
     p5->>p12: project_ownership
     p5->>p13: AgentTeamSetupService._status_for_topology
     p5->>p14: _iso_or_none
-    p13->>p15: _member_contract_outdated
-    p13->>p16: AgentTeamSetupService._handoff
-    p13->>p17: preset_scopes_missing
-    p13->>p18: unconfirmed_privileged_scopes
-    p13->>p19: stored_privileged_confirmations
-    p13->>p20: AgentTeamSetupService._runtime_identity_status
-    p13->>p21: PMHarnessService.status_for_member
-    p13->>p22: _canonical_json
-    p1->>p23: TeamService
-    p1->>p24: AgentWorkService
-    p1->>p25: TeamCleanupPreview
-    p2->>p26: TeamService._profile_options
-    p2->>p27: CollectionLimitExceededError
-    p3->>p28: AgentTeamSetupService
+    p13->>p15: workload_counts
+    p13->>p16: _member_contract_outdated
+    p13->>p17: AgentTeamSetupService._handoff
+    p13->>p18: preset_scopes_missing
+    p13->>p19: unconfirmed_privileged_scopes
+    p13->>p20: stored_privileged_confirmations
+    p13->>p21: AgentTeamSetupService._runtime_identity_status
+    p13->>p22: PMHarnessService.status_for_member
+    p13->>p23: _canonical_json
+    p1->>p24: TeamService
+    p1->>p25: AgentWorkService
+    p1->>p26: TeamCleanupPreview
+    p2->>p27: TeamService._profile_options
+    p2->>p28: CollectionLimitExceededError
     p1-->>p29: select (backend/app/services/team…p.py:observe_team_cleanup)(TeamMember.profile_id, Iteration.id, Iteration.revision)
     p1-->>p30: db.execute (backend/app/services/team…p.py:observe_team_cleanup)(...)
 ```
 
-> Call sequence diagram shows 30 of 385 interactions; 355 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 384 interactions; 354 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 119 (118 omitted); unresolved 1 of 171 (170 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 118 (117 omitted); unresolved 1 of 168 (167 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -113,7 +114,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/agent_service.py:actor_has_scope` | 29 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 1 |
 | `backend/app/services/agent_service.py:actor_scopes` | 30 | - | external | 2 |
 | `backend/app/services/agent_work_service.py:AgentWorkService._require_any_scope` | 27 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 1 |
-> Omission summary shows 8 of 77 groups; 69 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 82 groups; 74 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -126,9 +127,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 96; effect analysis evaluated: 59, partial: 2, unavailable: 35. Counts include steps omitted from the displayed trace.
+Source steps: 99; effect analysis evaluated: 67, partial: 2, unavailable: 30. Counts include steps omitted from the displayed trace.
 
-Collector observations for 61 source steps with known totals: observed: 276, emitted: 257, omitted: 19. Unavailable totals are excluded.
+Collector observations for 69 source steps with known totals: observed: 315, emitted: 295, omitted: 20. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

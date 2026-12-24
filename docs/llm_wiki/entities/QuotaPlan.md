@@ -15,6 +15,7 @@ The quota view of one iteration: which rows plan by quota, per-model utilization
 
 | Name | Type | Default | Description |
 |------|------|---------|-------------|
+| `review_weights` | `dict[tuple[int, int], Decimal]` | `field(default_factory=dict, repr=False)` | — |
 | `bases` | `dict[int, QuotaBasis]` | `field(default_factory=dict)` | — |
 | `member_ids` | `set[int]` | `field(default_factory=set)` | — |
 | `utilization` | `list[dict[str, Any]]` | `field(default_factory=list)` | — |
@@ -45,7 +46,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [quota_planning](../modules/quota_planning.md) | 1 | `bases`, `issues`, `member_ids`, `utilization` |
+| [quota_planning](../modules/quota_planning.md) | 1 | `bases`, `issues`, `member_ids`, `review_weights`, `utilization` |
 
 ### References
 

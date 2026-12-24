@@ -22,6 +22,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskFiltersBar.tsx`._
 | `../ui` | `FilterBar` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
 | `react` | `useMemo` | — | compiler-dependent |
+| `react-dom` | `createPortal` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 
 ## Module Signals
@@ -58,7 +59,7 @@ flowchart LR
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| typescript | 3 | 0 |
+| typescript | 4 | 0 |
 
 > All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
@@ -66,11 +67,11 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TaskFilters](../entities/TaskFilters.md) | Interface | 14 | — | — |
-| [TaskFiltersBarProps](../entities/TaskFiltersBarProps.md) | Interface | 35 | — | — |
+| [TaskFilters](../entities/TaskFilters.md) | Interface | 15 | — | — |
+| [TaskFiltersBarProps](../entities/TaskFiltersBarProps.md) | Interface | 36 | — | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `TaskFiltersBar` | `({ iterationId, filters, onFiltersChange, agentFilter, hideProject, onClear }: TaskFiltersBarProps)` | — | The task filters in the shared FilterBar: five quick filters in the row, every other condition under |
+| `TaskFiltersBar` | `({ iterationId, filters, onFiltersChange, optionFeedbackHost, agentFilter, hideProject, showAll, onClear }: TaskFiltersBarProps)` | — | The task filters in the shared FilterBar: five quick filters in the row, every other condition under |

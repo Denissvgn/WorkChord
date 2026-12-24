@@ -28,7 +28,7 @@ Human ownership queues apply complete inherited deferral policy to every bounded
 | `app.query_limits` | `MAX_ITERATION_TREE_TASKS` |
 | `app.schemas.task` | `TaskAgentReadiness` |
 | `app.schemas.task_detail` | `TaskDetailResponse`, `TaskReference`, `TaskReferencePage` |
-| `app.services` | `merge_approval_service` |
+| `app.services` | `merge_approval_service`, `delivery_evidence` |
 | `app.services.accepted_prerequisites` | `awaiting_merge_approval` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
 | `app.services.delivery_merge_gate` | `merge_hold` |
@@ -65,7 +65,7 @@ flowchart LR
 |---|---|
 | Inbound | `backend` (7) |
 | Inbound | `scripts` (1) |
-| Outbound | `backend` (23) |
+| Outbound | `backend` (24) |
 
 ### External packages
 
@@ -73,7 +73,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 31 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 32 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

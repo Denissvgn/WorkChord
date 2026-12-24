@@ -112,9 +112,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 52; effect analysis evaluated: 31, partial: 1, unavailable: 20. Counts include steps omitted from the displayed trace.
+Source steps: 52; effect analysis evaluated: 33, partial: 1, unavailable: 18. Counts include steps omitted from the displayed trace.
 
-Collector observations for 32 source steps with known totals: observed: 164, emitted: 138, omitted: 26. Unavailable totals are excluded.
+Collector observations for 34 source steps with known totals: observed: 170, emitted: 144, omitted: 26. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -123,7 +123,7 @@ Collector observations for 32 source steps with known totals: observed: 164, emi
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `bulk_update_tasks` | `available` | `evaluated` | `available` | `7` | `7` | `0` |
-| `IterationService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `IterationService` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `IterationService.get_by_id` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `self.db.execute (backend/app/services/iter…terationService.get_by_id)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select(…).options(…).where(…).execution_options` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -170,7 +170,7 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `bulk_update_tasks` | `iteration_id: int`, `data: TasksImportRequest`, `service: Annotated[TaskService, Depends(get_task_service)]`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]` | `status`, `status` | - | `TasksImportResponse(...)` |
-| `IterationService` | - | - | - | - |
+| `IterationService` | `db: AsyncSession` | - | `self.db` | - |
 | `IterationService.get_by_id` | `iteration_id: int`, `refresh: bool` | - | - | `result.scalar_one_or_none(...)` |
 | `self.db.execute (backend/app/services/iter…terationService.get_by_id)` | - | - | - | - |
 | `select(…).options(…).where(…).execution_options` | - | - | - | - |

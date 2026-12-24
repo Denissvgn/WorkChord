@@ -109,9 +109,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 43; effect analysis evaluated: 23, partial: 0, unavailable: 20. Counts include steps omitted from the displayed trace.
+Source steps: 43; effect analysis evaluated: 25, partial: 0, unavailable: 18. Counts include steps omitted from the displayed trace.
 
-Collector observations for 23 source steps with known totals: observed: 89, emitted: 89, omitted: 0. Unavailable totals are excluded.
+Collector observations for 25 source steps with known totals: observed: 95, emitted: 95, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -120,7 +120,7 @@ Collector observations for 23 source steps with known totals: observed: 89, emit
 |---|---|---|---|---:|---:|---:|
 | `replace_project_github_repositories` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `ProjectGitHubRepositoryService(…).replace_for_project` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `ProjectGitHubRepositoryService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `ProjectGitHubRepositoryService` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `resolve_runtime_ui_language` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
@@ -170,7 +170,7 @@ flowchart LR
 |---|---|---|---|---|
 | `replace_project_github_repositories` | `project_id: int`, `data: ProjectGitHubRepositoriesUpdate`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]` | `ReleaseRefusal`, `status` | - | `repositories` |
 | `ProjectGitHubRepositoryService(…).replace_for_project` | - | - | - | - |
-| `ProjectGitHubRepositoryService` | - | - | - | - |
+| `ProjectGitHubRepositoryService` | `db: AsyncSession` | - | `self.db` | - |
 | `HTTPException` | - | - | - | - |
 | `exc.detail` | - | - | - | - |
 | `resolve_runtime_ui_language` | `db: Any`, `default: LanguageCode \| None` | - | - | `normalize_language(...)`, `normalize_language(...)`, `fallback` |

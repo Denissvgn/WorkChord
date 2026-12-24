@@ -114,9 +114,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 38; effect analysis evaluated: 24, partial: 4, unavailable: 10. Counts include steps omitted from the displayed trace.
+Source steps: 38; effect analysis evaluated: 26, partial: 4, unavailable: 8. Counts include steps omitted from the displayed trace.
 
-Collector observations for 28 source steps with known totals: observed: 175, emitted: 164, omitted: 11. Unavailable totals are excluded.
+Collector observations for 30 source steps with known totals: observed: 183, emitted: 172, omitted: 11. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -201,9 +201,9 @@ flowchart LR
 | actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 149 | `isinstance(scopes, list)` |
 | require_scope | AgentPermissionError | 216 | `AgentPermissionError(...)` |
 | update_planning_triage_item | update_triage_item | 794 | `mcp_agent_tools.update_triage_item(db, actor, triage_item_id, data.model_dump(...), idempotency_key=command.idempotency_key, rationale=command.rationale, correlation_id=command.correlation_id)` |
-| update_triage_item | _mutate_triage_item | 3119 | `_mutate_triage_item(db, actor, triage_item_id, operation='triage.update', idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id, data=TriageItemUpdate(...), service_method='update')` |
-| _mutate_triage_item | _triage_command_context | 435 | `_triage_command_context(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
-| _triage_command_context | validate_idempotency_key | 239 | `validate_idempotency_key(idempotency_key, required=True)` |
+| update_triage_item | _mutate_triage_item | 3150 | `_mutate_triage_item(db, actor, triage_item_id, operation='triage.update', idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id, data=TriageItemUpdate(...), service_method='update')` |
+| _mutate_triage_item | _triage_command_context | 437 | `_triage_command_context(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
+| _triage_command_context | validate_idempotency_key | 241 | `validate_idempotency_key(idempotency_key, required=True)` |
 | validate_idempotency_key | ValueError (backend/app/services/agen…:validate_idempotency_key) | 225 | `ValueError('Idempotency-Key is required')` |
 
 ### Boundary effects

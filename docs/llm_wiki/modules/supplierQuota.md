@@ -38,10 +38,10 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (15) |
+| Inbound | `frontend` (16) |
 | Outbound | `frontend` (1) |
 
-> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -59,10 +59,10 @@ flowchart LR
 | [SupplierLedgerEntry](../entities/SupplierLedgerEntry.md) | Interface | 124 | — | — |
 | [SupplierLedgerPage](../entities/supplierQuota_SupplierLedgerPage.md) | Interface | 138 | — | — |
 | [SupplierCapacityWeight](../entities/supplierQuota_SupplierCapacityWeight.md) | Interface | 145 | — | — |
-| [SupplierCapacity](../entities/supplierQuota_SupplierCapacity.md) | Interface | 155 | — | — |
-| [SupplierCapacityRead](../entities/supplierQuota_SupplierCapacityRead.md) | Interface | 170 | — | — |
-| [AgentQuotaSource](../entities/supplierQuota_AgentQuotaSource.md) | Interface | 178 | — | — |
-| [AgentQuotaCoverage](../entities/supplierQuota_AgentQuotaCoverage.md) | Interface | 183 | `AgentQuotaSource` | — |
+| [SupplierCapacity](../entities/supplierQuota_SupplierCapacity.md) | Interface | 162 | — | — |
+| [SupplierCapacityRead](../entities/supplierQuota_SupplierCapacityRead.md) | Interface | 177 | — | — |
+| [AgentQuotaSource](../entities/supplierQuota_AgentQuotaSource.md) | Interface | 185 | — | — |
+| [AgentQuotaCoverage](../entities/supplierQuota_AgentQuotaCoverage.md) | Interface | 190 | `AgentQuotaSource` | — |
 | [SupplierAccountKind](../entities/SupplierAccountKind.md) | Type alias | 3 | `'subscription' \| 'api'` | — |
 | [SupplierWindowSource](../entities/SupplierWindowSource.md) | Type alias | 4 | `'measured' \| 'person' \| 'estimated' \| 'window_reset'` | — |
-| [AgentQuotaMode](../entities/AgentQuotaMode.md) | Type alias | 176 | `SupplierAccountKind \| 'free_local'` | — |
+| [AgentQuotaMode](../entities/AgentQuotaMode.md) | Type alias | 183 | `SupplierAccountKind \| 'free_local'` | — |

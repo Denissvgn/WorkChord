@@ -84,7 +84,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 1; effect analysis evaluated: 1, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 1 source steps with known totals: observed: 10, emitted: 10, omitted: 0. Unavailable totals are excluded.
+Collector observations for 1 source steps with known totals: observed: 11, emitted: 11, omitted: 0. Unavailable totals are excluded.
 
 ```mermaid
 flowchart LR
@@ -134,7 +134,7 @@ flowchart LR
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `main` | - | `Path`, `Path` | - | `0`, `0`, `0` |
+| `main` | - | `Path`, `Path`, `DISPOSABLE_SETTINGS` | - | `0`, `0`, `0` |
 | `argparse.ArgumentParser` | - | - | - | - |
 | `parser.add_argument` | - | - | - | - |
 | `parser.add_argument` | - | - | - | - |
@@ -151,43 +151,43 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | argparse.ArgumentParser | 17 | `argparse.ArgumentParser(description=__doc__)` |
-| main | parser.add_argument | 18 | `parser.add_argument('action', choices=[...])` |
-| main | parser.add_argument | 19 | `parser.add_argument('--data-dir', type=Path, required=True)` |
-| main | parser.add_argument | 20 | `parser.add_argument('--bin-dir', type=Path, required=True)` |
-| main | parser.add_argument | 21 | `parser.add_argument('--port', type=int, default=55432)` |
-| main | parser.parse_args | 22 | `parser.parse_args(data not statically known)` |
-| main | args.data_dir.resolve | 23 | `args.data_dir.resolve(data not statically known)` |
-| main | args.bin_dir.resolve | 24 | `args.bin_dir.resolve(data not statically known)` |
-| main | parser.error | 26 | `parser.error('Use an unprivileged local port')` |
-| main | (…).is_file | 28 | `(data / MARKER).is_file(data not statically known)` |
-| main | data.exists | 29 | `data.exists(data not statically known)` |
+| main | argparse.ArgumentParser | 19 | `argparse.ArgumentParser(description=__doc__)` |
+| main | parser.add_argument | 20 | `parser.add_argument('action', choices=[...])` |
+| main | parser.add_argument | 21 | `parser.add_argument('--data-dir', type=Path, required=True)` |
+| main | parser.add_argument | 22 | `parser.add_argument('--bin-dir', type=Path, required=True)` |
+| main | parser.add_argument | 23 | `parser.add_argument('--port', type=int, default=55432)` |
+| main | parser.parse_args | 24 | `parser.parse_args(data not statically known)` |
+| main | args.data_dir.resolve | 25 | `args.data_dir.resolve(data not statically known)` |
+| main | args.bin_dir.resolve | 26 | `args.bin_dir.resolve(data not statically known)` |
+| main | parser.error | 28 | `parser.error('Use an unprivileged local port')` |
+| main | (…).is_file | 30 | `(data / MARKER).is_file(data not statically known)` |
+| main | data.exists | 31 | `data.exists(data not statically known)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| process | `subprocess.run` | `main` | 33 |
-| process | `subprocess.check_output` | `main` | 37 |
-| environment_read | `os.environ.get` | `main` | 40 |
-| process | `subprocess.run` | `main` | 47 |
-| process | `subprocess.run` | `main` | 51 |
+| process | `subprocess.run` | `main` | 35 |
+| process | `subprocess.check_output` | `main` | 39 |
+| environment_read | `os.environ.get` | `main` | 42 |
+| process | `subprocess.run` | `main` | 49 |
+| process | `subprocess.run` | `main` | 53 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `main` | `argparse.ArgumentParser` | 17 |
-| unresolved_call | `main` | `parser.add_argument` | 18 |
-| unresolved_call | `main` | `parser.add_argument` | 19 |
+| external_call | `main` | `argparse.ArgumentParser` | 19 |
 | unresolved_call | `main` | `parser.add_argument` | 20 |
 | unresolved_call | `main` | `parser.add_argument` | 21 |
-| unresolved_call | `main` | `parser.parse_args` | 22 |
-| unresolved_call | `main` | `args.data_dir.resolve` | 23 |
-| unresolved_call | `main` | `args.bin_dir.resolve` | 24 |
-| unresolved_call | `main` | `parser.error` | 26 |
-| unresolved_call | `main` | `(data / MARKER).is_file` | 28 |
-| unresolved_call | `main` | `data.exists` | 29 |
+| unresolved_call | `main` | `parser.add_argument` | 22 |
+| unresolved_call | `main` | `parser.add_argument` | 23 |
+| unresolved_call | `main` | `parser.parse_args` | 24 |
+| unresolved_call | `main` | `args.data_dir.resolve` | 25 |
+| unresolved_call | `main` | `args.bin_dir.resolve` | 26 |
+| unresolved_call | `main` | `parser.error` | 28 |
+| unresolved_call | `main` | `(data / MARKER).is_file` | 30 |
+| unresolved_call | `main` | `data.exists` | 31 |
 | step_limit | `main` | `first 12 steps` | 0 |
 
 ## Behavior

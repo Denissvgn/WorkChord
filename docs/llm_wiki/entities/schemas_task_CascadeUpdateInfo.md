@@ -1,6 +1,6 @@
 # CascadeUpdateInfo
 
-**Location:** `backend/app/schemas/task.py:498`
+**Location:** `backend/app/schemas/task.py:524`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task](../modules/schemas_task.md)

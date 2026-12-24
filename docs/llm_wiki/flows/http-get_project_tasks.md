@@ -93,9 +93,9 @@ sequenceDiagram
     p0-->>p30: service.get_tasks(project_id, status_filter)
 ```
 
-> Call sequence diagram shows 30 of 235 interactions; 205 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 236 interactions; 206 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 66 (65 omitted); unresolved 1 of 83 (82 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 66 (65 omitted); unresolved 1 of 84 (83 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -122,9 +122,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 87; effect analysis evaluated: 57, partial: 0, unavailable: 30. Counts include steps omitted from the displayed trace.
+Source steps: 87; effect analysis evaluated: 60, partial: 0, unavailable: 27. Counts include steps omitted from the displayed trace.
 
-Collector observations for 57 source steps with known totals: observed: 301, emitted: 301, omitted: 0. Unavailable totals are excluded.
+Collector observations for 60 source steps with known totals: observed: 312, emitted: 312, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.

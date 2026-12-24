@@ -41,6 +41,7 @@ anything.
 | `app.services.delivery_merge_gate` | `current_submission`, `merge_hold` |
 | `app.services.execution_planning_window` | `task_context` |
 | `app.services.identity_service` | `acting_principal_id`, `acting_principal_id`, `acting_principal_id`, `IdentityService` |
+| `app.services.review_provenance` | `digest` |
 | `app.services.task_brief_service` | `TaskBriefService` |
 | `app.services.task_service` | `TaskService`, `TaskService` |
 | `app.utils.github_links` | `parse_github_url`, `pull_request_key` |
@@ -69,8 +70,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (8) |
-| Outbound | `backend` (15) |
+| Inbound | `backend` (11) |
+| Outbound | `backend` (16) |
 
 ### External packages
 
@@ -78,25 +79,27 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [_CloseRefused](../entities/CloseRefused.md) | 250 | `Exception` | — |
+| [_CloseRefused](../entities/CloseRefused.md) | 268 | `Exception` | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `stale_reasons` | *(async)* `(db, task, approval: TaskMergeApproval) -> list[str]` | — | Why this approval can no longer close the task; empty while it still describes the current work. |
+| `stale_reasons` | *(async)* `(db, task, approval: TaskMergeApproval, *, submission = None) -> list[str]` | — | Why this approval can no longer close the task; empty while it still describes the current work. |
 | `receipt` | *(async)* `(db, task, approval: TaskMergeApproval) -> AgentMergeApprovalReceipt` | — | — |
 | `latest_for_assignment` | *(async)* `(db, assignment_id: int, actor_id: int) -> Optional[TaskMergeApproval]` | — | — |
 | `latest_for_task` | *(async)* `(db, task_id: int) -> Optional[TaskMergeApproval]` | — | — |
 | `record_approval` | *(async)* `(db, *, task, assignment, actor, data, candidate, submitted_run, hold) -> TaskMergeApproval` | — | Keep a verified pass of the exact candidate without closing the task. |
 | `start_eligible` | `(approval: Optional[TaskMergeApproval]) -> bool` | — | Whether work that depends on the approved task may start before its merge: only on an agent verifier's. |
 | `record_held_acceptance` | *(async)* `(db, *, task, data, hold, approver_kind: str, override_reason: Optional[str]) -> tuple[TaskMergeApproval, bool]` | — | Keep a person's or operator's accept of the exact submitted delivery without closing the task. |
+| `approval_assignment_identity` | `(assignment) -> dict[str, Any]` | — | The assignment facts that identify the authorization at verdict time. |
+| `approval_authorization_digest` | `(approval, assignment) -> str` | — | — |
 | `approval_event` | `(approval: TaskMergeApproval, hold: dict[str, Any], *, task_version: int, rationale: str) -> dict[str, Any]` | — | — |
 | `require_redeemable` | `(approval: Optional[TaskMergeApproval], reasons: list[str]) -> TaskMergeApproval` | — | — |
 | `mark_closed_by_review` | *(async)* `(db, task) -> Optional[TaskMergeApproval]` | — | After an accepting review closed the task, mark that reviewer's pending held acceptance as redeemed. |

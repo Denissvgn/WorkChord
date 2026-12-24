@@ -1,6 +1,6 @@
 # TaskMergeRequest
 
-**Location:** `frontend/src/types/task.ts:376`
+**Location:** `frontend/src/types/task.ts:437`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

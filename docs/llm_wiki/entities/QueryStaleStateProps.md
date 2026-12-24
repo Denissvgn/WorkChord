@@ -1,6 +1,6 @@
 # QueryStaleStateProps
 
-**Location:** `frontend/src/components/feedback/QueryState.tsx:32`
+**Location:** `frontend/src/components/feedback/QueryState.tsx:33`
 **Kind:** Interface
 **Bases:** `SharedStateProps`
 **Module:** [QueryState](../modules/QueryState.md)

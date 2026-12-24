@@ -1,6 +1,6 @@
 # PMProjectOwner
 
-**Location:** `frontend/src/types/agent.ts:1284`
+**Location:** `frontend/src/types/agent.ts:1322`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

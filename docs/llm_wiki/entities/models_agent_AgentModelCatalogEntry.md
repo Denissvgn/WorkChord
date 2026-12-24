@@ -1,6 +1,6 @@
 # AgentModelCatalogEntry
 
-**Location:** `backend/app/models/agent.py:182`
+**Location:** `backend/app/models/agent.py:183`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)
@@ -115,4 +115,4 @@ flowchart LR
 | `execution_planning_window` | import | [execution_planning_window](../modules/execution_planning_window.md) | — |
 | `manual_provenance_service` | import | [manual_provenance_service](../modules/manual_provenance_service.md) | — |
 
-> References: showing 12 of 107 logical references; 95 omitted by the 12-row generated summary limit.
+> References: showing 12 of 109 logical references; 97 omitted by the 12-row generated summary limit.

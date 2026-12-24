@@ -18,7 +18,7 @@ _Auto-generated from `frontend/src/types/iteration.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `AgentDefinitionBlocker`, `Iteration`, `IterationClosure`, `IterationCreate`, `IterationPlanningReadinessSummary`, `IterationProject`, `IterationSeriesCreate`, `IterationSeriesResponse`, `IterationSeriesStop`, `IterationSummary`, `IterationUpdate`, `PlanCheckpoint`, `ReleasedHoursRow`, `UndispatchableAgentRow`, `UndispatchableReason` |
+| Exports | `AgentDefinitionBlocker`, `Iteration`, `IterationClosure`, `IterationCreate`, `IterationPlanningReadinessSummary`, `IterationProject`, `IterationSeriesCreate`, `IterationSeriesResponse`, `IterationSeriesStop`, `IterationSummary`, `IterationUpdate`, `PlanCheckpoint`, `QuotaReview`, `ReleasedHoursRow`, `UndispatchableAgentRow`, `UndispatchableReason` |
 
 ## Local dependency map
 
@@ -40,10 +40,10 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (55) |
+| Inbound | `frontend` (56) |
 | Outbound | `frontend` (3) |
 
-> All 58 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 59 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -59,8 +59,9 @@ flowchart LR
 | [AgentDefinitionBlocker](../entities/types_iteration_AgentDefinitionBlocker.md) | Interface | 91 | — | — |
 | [IterationClosure](../entities/types_iteration_IterationClosure.md) | Interface | 97 | — | — |
 | [ReleasedHoursRow](../entities/types_iteration_ReleasedHoursRow.md) | Interface | 107 | — | — |
-| [IterationPlanningReadinessSummary](../entities/types_iteration_IterationPlanningReadinessSummary.md) | Interface | 114 | — | — |
-| [UndispatchableAgentRow](../entities/types_iteration_UndispatchableAgentRow.md) | Interface | 163 | — | — |
-| [PlanCheckpoint](../entities/types_iteration_PlanCheckpoint.md) | Interface | 173 | — | — |
+| [QuotaReview](../entities/types_iteration_QuotaReview.md) | Interface | 114 | — | — |
+| [IterationPlanningReadinessSummary](../entities/types_iteration_IterationPlanningReadinessSummary.md) | Interface | 123 | — | — |
+| [UndispatchableAgentRow](../entities/types_iteration_UndispatchableAgentRow.md) | Interface | 173 | — | — |
+| [PlanCheckpoint](../entities/types_iteration_PlanCheckpoint.md) | Interface | 183 | — | — |
 | [IterationSeriesStop](../entities/types_iteration_IterationSeriesStop.md) | Type alias | 48 | <pre><code>&#124; &#123; mode&#58; &#39;count&#39;&#59; count&#58; number &#125;&#10;    &#124; &#123; mode&#58; &#39;until&#95;date&#39;&#59; until&#95;date&#58; string &#125;</code></pre> | — |
-| [UndispatchableReason](../entities/UndispatchableReason.md) | Type alias | 159 | <pre><code>&#124; &#39;no&#95;agent&#39; &#124; &#39;agent&#95;disabled&#39; &#124; &#39;agent&#95;not&#95;active&#39; &#124; &#39;agent&#95;not&#95;authorized&#39;&#10;    &#124; &#39;agent&#95;team&#95;disabled&#39; &#124; &#39;agent&#95;outside&#95;team&#39; &#124; &#39;no&#95;model&#95;binding&#39;</code></pre> | — |
+| [UndispatchableReason](../entities/UndispatchableReason.md) | Type alias | 169 | <pre><code>&#124; &#39;no&#95;agent&#39; &#124; &#39;agent&#95;disabled&#39; &#124; &#39;agent&#95;not&#95;active&#39; &#124; &#39;agent&#95;not&#95;authorized&#39;&#10;    &#124; &#39;agent&#95;team&#95;disabled&#39; &#124; &#39;agent&#95;outside&#95;team&#39; &#124; &#39;no&#95;model&#95;binding&#39;</code></pre> | — |

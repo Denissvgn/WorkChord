@@ -1,6 +1,6 @@
 # CapacityCopyBlocked
 
-**Location:** `frontend/src/components/capacity/CapacitySection.tsx:31`
+**Location:** `frontend/src/components/capacity/CapacitySection.tsx:34`
 **Kind:** Class
 **Bases:** `Error`
 **Module:** [CapacitySection](../modules/CapacitySection.md)

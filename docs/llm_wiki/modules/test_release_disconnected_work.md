@@ -17,23 +17,37 @@ draining need only that the owner belongs to the caller's team.
 | `app.config` | `get_settings` |
 | `app.main` | `app` |
 | `app.models.agent` | `AgentActor`, `AgentRun`, `AgentTaskAssignment`, `AgentTeamTopologyMember`, `TaskEvent` |
-| `app.models.iteration` | `Iteration`, `Iteration` |
+| `app.models.identity` | `ProjectMembership` |
+| `app.models.iteration` | `Iteration`, `Iteration`, `Iteration` |
+| `app.models.project` | `Project` |
 | `app.models.task` | `Task` |
 | `app.schemas.agent_team_setup` | `AgentTeamMaster`, `AgentTeamMaster` |
+| `app.services` | `work_metrics` |
 | `app.services.agent_service` | `hash_api_key` |
 | `app.services.agent_team_setup_service` | `AgentTeamSetupConflictError`, `AgentTeamSetupService` |
 | `app.services.agent_work_service` | `AgentWorkService` |
-| `app.services.identity_service` | `initialize_control_plane` |
+| `app.services.github_status_service` | `GitHubStatusService` |
+| `app.services.identity_service` | `initialize_control_plane`, `IdentityService` |
+| `app.services.quota_planning` | `QuotaPlanner`, `QuotaPlanner` |
+| `app.services.retained_work` | `planning_hours`, `recovery_hours` |
+| `app.services.review_provenance` | `compatibility_submission_candidate`, `worker_submission_receipt` |
+| `app.services.supplier_capacity_service` | `SupplierCapacityService` |
+| `app.services.task_service` | `TaskService` |
 | `app.utils.time` | `utc_now` |
 | `asyncio` | `asyncio` |
 | `datetime` | `timedelta` |
+| `decimal` | `Decimal` |
 | `httpx` | `httpx` |
 | `json` | `json` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select` |
+| `tests.support.merge` | `record_verified_merge` |
 | `tests.test_agent_team_setup_qualification` | `provision_ready_topology`, `routing_base`, `apply_manifest`, `apply_manifest`, `apply_manifest` |
+| `tests.test_reviewer_feasibility` | `formal_preview`, `review_before_recovery` |
 | `tests.test_team_pm_dispatch` | `db_session_factory` |
 | `tests.test_team_pm_recovery` | `DATABASES`, `recovery_api` |
+| `types` | `SimpleNamespace` |
+| `unittest.mock` | `AsyncMock` |
 
 ## Local dependency map
 
@@ -52,7 +66,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (15) |
+| Outbound | `backend` (26) |
 
 ### External packages
 
@@ -60,7 +74,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 26 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -85,3 +99,4 @@ flowchart LR
 | `test_assignee_change_refuses_a_queued_assignment_of_another_profile` | *(async)* `(db_session, db_session_factory, team_member_factory, task_factory, monkeypatch)` | `@DATABASES` | — |
 | `test_bulk_assignee_preview_refuses_a_queued_assignment_of_another_profile_as_the_apply_does` | *(async)* `(db_session, db_session_factory, team_member_factory, task_factory, monkeypatch)` | `@DATABASES` | — |
 | `test_drain_refuses_live_verification_as_release_does` | *(async)* `(db_session, db_session_factory, team_member_factory, task_factory, monkeypatch, transport)` | `@pytest.mark.parametrize('transport', ['rest', 'mcp'])`, `@DATABASES` | — |
+| `test_retained_checkpoint_stops_work_before_lease_expiry` | *(async)* `(db_session, db_session_factory, team_member_factory, task_factory, monkeypatch, transport, managed)` | `@pytest.mark.parametrize('transport', ['rest', 'mcp'])`, `@DATABASES`, `@pytest.mark.parametrize('managed', [False, True])` | — |

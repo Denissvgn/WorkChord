@@ -50,16 +50,16 @@ flowchart LR
     n1["Base (backend/app/database.py)"]
     n2["backend/app/models/__init__.py"]
     n3["backend/app/models/project.py"]
-    n4["backend/app/services/external_link_service.py"]
-    n5["ReleaseDeploymentService._existing (backend/app/services/release_deployment_service.py)"]
-    n6["ReleaseDeploymentService._release (backend/app/services/release_deployment_service.py)"]
-    n7["ReleaseDeploymentService._replay (backend/app/services/release_deployment_service.py)"]
-    n8["ReleaseDeploymentService._same_deployment (backend/app/services/release_deployment_service.py)"]
-    n9["ReleaseDeploymentService.list_for_release (backend/app/services/release_deployment_service.py)"]
-    n10["ReleaseDeploymentService.record (backend/app/services/release_deployment_service.py)"]
-    n11["ReleaseService._assess_move (backend/app/services/release_service.py)"]
-    n12["ReleaseService._emit_release_shipped_events (backend/app/services/release_service.py)"]
-    n13["ReleaseService._emit_update_events (backend/app/services/release_service.py)"]
+    n4["backend/app/services/delivery_evidence.py"]
+    n5["backend/app/services/external_link_service.py"]
+    n6["ReleaseDeploymentService._existing (backend/app/services/release_deployment_service.py)"]
+    n7["ReleaseDeploymentService._release (backend/app/services/release_deployment_service.py)"]
+    n8["ReleaseDeploymentService._replay (backend/app/services/release_deployment_service.py)"]
+    n9["ReleaseDeploymentService._same_deployment (backend/app/services/release_deployment_service.py)"]
+    n10["ReleaseDeploymentService.list_for_release (backend/app/services/release_deployment_service.py)"]
+    n11["ReleaseDeploymentService.record (backend/app/services/release_deployment_service.py)"]
+    n12["ReleaseService._assess_move (backend/app/services/release_service.py)"]
+    n13["ReleaseService._emit_release_shipped_events (backend/app/services/release_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -77,14 +77,14 @@ flowchart LR
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
     click n3 "../modules/models_project.md"
-    click n4 "../modules/external_link_service.md"
-    click n5 "../modules/release_deployment_service.md"
+    click n4 "../modules/services_delivery_evidence.md"
+    click n5 "../modules/external_link_service.md"
     click n6 "../modules/release_deployment_service.md"
     click n7 "../modules/release_deployment_service.md"
     click n8 "../modules/release_deployment_service.md"
     click n9 "../modules/release_deployment_service.md"
     click n10 "../modules/release_deployment_service.md"
-    click n11 "../modules/release_service.md"
+    click n11 "../modules/release_deployment_service.md"
     click n12 "../modules/release_service.md"
     click n13 "../modules/release_service.md"
 ```
@@ -107,6 +107,7 @@ flowchart LR
 |---|---|---|---:|
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `project` | import | [models_project](../modules/models_project.md) | — |
+| `delivery_evidence` | import | [services_delivery_evidence](../modules/services_delivery_evidence.md) | — |
 | `external_link_service` | import | [external_link_service](../modules/external_link_service.md) | — |
 | `ReleaseDeploymentService._existing` | type_reference | [release_deployment_service](../modules/release_deployment_service.md) | — |
 | `ReleaseDeploymentService._release` | type_reference | [release_deployment_service](../modules/release_deployment_service.md) | — |
@@ -116,6 +117,5 @@ flowchart LR
 | `ReleaseDeploymentService.record` | type_reference | [release_deployment_service](../modules/release_deployment_service.md) | — |
 | `ReleaseService._assess_move` | type_reference | [release_service](../modules/release_service.md) | — |
 | `ReleaseService._emit_release_shipped_events` | type_reference | [release_service](../modules/release_service.md) | — |
-| `ReleaseService._emit_update_events` | type_reference | [release_service](../modules/release_service.md) | — |
 
-> References: showing 12 of 51 logical references; 39 omitted by the 12-row generated summary limit.
+> References: showing 12 of 56 logical references; 44 omitted by the 12-row generated summary limit.

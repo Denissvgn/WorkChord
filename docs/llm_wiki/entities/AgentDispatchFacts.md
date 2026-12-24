@@ -14,6 +14,8 @@ _Auto-generated from `AgentDispatchFacts` in `frontend/src/features/agentDispatc
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
 | `status` | `TaskStatus` | Yes | — | — |
+| `retained` | `boolean` | No | — | — |
+| `estimateState` | `NonNullable<Task['retained_work']>['estimate_state']` | No | — | — |
 | `liveAssignment` | `boolean \| null` | No | — | — |
 | `runBegun` | `boolean` | Yes | — | — |
 | `agentConnected` | `boolean` | No | — | — |
@@ -41,7 +43,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agentDispatch](../modules/agentDispatch.md) | 0 | `agentConnected`, `liveAssignment`, `runBegun`, `status` |
+| [agentDispatch](../modules/agentDispatch.md) | 0 | `agentConnected`, `estimateState`, `liveAssignment`, `retained`, `runBegun`, `status` |
 
 ### References
 

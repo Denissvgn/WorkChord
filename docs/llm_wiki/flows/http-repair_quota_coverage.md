@@ -41,27 +41,11 @@ sequenceDiagram
 
 ### Analysis coverage
 
-**Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
+**Effect analysis evaluated.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 3; effect analysis evaluated: 2, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
+Source steps: 3; effect analysis evaluated: 3, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 2 source steps with known totals: observed: 7, emitted: 7, omitted: 0. Unavailable totals are excluded.
-
-- Callable record unavailable for one or more source steps; those steps have no represented callable body.
-- Effect collector totals unavailable; observed counts cover captured records only.
-
-| Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
-|---|---|---|---|---:|---:|---:|
-| `repair_quota_coverage` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
-| `QuotaCoverageService(…).repair` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `QuotaCoverageService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `_refuse` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `isinstance` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `isinstance` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+Collector observations for 3 source steps with known totals: observed: 9, emitted: 9, omitted: 0. Unavailable totals are excluded.
 
 ```mermaid
 flowchart LR
@@ -95,7 +79,7 @@ flowchart LR
 |---|---|---|---|---|
 | `repair_quota_coverage` | `actor_id: int`, `data: AgentQuotaRepair`, `db: Database` | - | - | `...` |
 | `QuotaCoverageService(…).repair` | - | - | - | - |
-| `QuotaCoverageService` | - | - | - | - |
+| `QuotaCoverageService` | `db` | - | `self.db` | - |
 | `_refuse` | `exc: Exception` | `SupplierQuotaError`, `status` | - | - |
 | `isinstance` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
@@ -108,15 +92,15 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| repair_quota_coverage | QuotaCoverageService(…).repair | 138 | `QuotaCoverageService(db).repair(actor_id, data)` |
-| repair_quota_coverage | QuotaCoverageService | 138 | `QuotaCoverageService(db)` |
-| repair_quota_coverage | _refuse | 140 | `_refuse(exc)` |
-| _refuse | isinstance | 51 | `isinstance(exc, SupplierQuotaError)` |
-| _refuse | HTTPException | 52 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
-| _refuse | exc.detail | 52 | `exc.detail(data not statically known)` |
-| _refuse | isinstance | 53 | `isinstance(exc, LookupError)` |
-| _refuse | HTTPException | 54 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
-| _refuse | str | 55 | `str(exc)` |
+| repair_quota_coverage | QuotaCoverageService(…).repair | 140 | `QuotaCoverageService(db).repair(actor_id, data)` |
+| repair_quota_coverage | QuotaCoverageService | 140 | `QuotaCoverageService(db)` |
+| repair_quota_coverage | _refuse | 142 | `_refuse(exc)` |
+| _refuse | isinstance | 53 | `isinstance(exc, SupplierQuotaError)` |
+| _refuse | HTTPException | 54 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
+| _refuse | exc.detail | 54 | `exc.detail(data not statically known)` |
+| _refuse | isinstance | 55 | `isinstance(exc, LookupError)` |
+| _refuse | HTTPException | 56 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
+| _refuse | str | 57 | `str(exc)` |
 
 ### Boundary effects
 
@@ -126,12 +110,12 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `repair_quota_coverage` | `QuotaCoverageService(db).repair` | 138 |
-| external_call | `_refuse` | `isinstance` | 51 |
-| external_call | `_refuse` | `HTTPException` | 52 |
-| unresolved_call | `_refuse` | `exc.detail` | 52 |
+| unresolved_call | `repair_quota_coverage` | `QuotaCoverageService(db).repair` | 140 |
 | external_call | `_refuse` | `isinstance` | 53 |
 | external_call | `_refuse` | `HTTPException` | 54 |
+| unresolved_call | `_refuse` | `exc.detail` | 54 |
+| external_call | `_refuse` | `isinstance` | 55 |
+| external_call | `_refuse` | `HTTPException` | 56 |
 
 ## Behavior
 

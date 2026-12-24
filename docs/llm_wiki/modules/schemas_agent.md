@@ -51,7 +51,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (59) |
+| Inbound | `backend` (62) |
 | Outbound | `backend` (13) |
 
 ### External packages
@@ -60,7 +60,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 72 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 75 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -89,7 +89,7 @@ flowchart LR
 | [TaskTimelinePageItem](../entities/TaskTimelinePageItem.md) | Pydantic model | 568 | `TaskTimelineItem` | — |
 | [TaskTimelinePage](../entities/TaskTimelinePage.md) | Pydantic model | 572 | `BaseModel` | — |
 | [AgentReworkHandoff](../entities/AgentReworkHandoff.md) | Pydantic model | 581 | `BaseModel` | Current disposition of work returned by a verifier. |
-| [AgentPipelineRecoveryTask](../entities/AgentPipelineRecoveryTask.md) | Pydantic model | 594 | `TaskResponse` | Recovery stage task with the outstanding rework hold, when present. |
+| [AgentPipelineRecoveryTask](../entities/AgentPipelineRecoveryTask.md) | Class | 594 | `TaskResponse` | Recovery stage task with the outstanding rework hold, when present. |
 | [AgentPipelineResponse](../entities/AgentPipelineResponse.md) | Pydantic model | 600 | `BaseModel` | Agent supervision pipeline; every open, non-deferred task appears in exactly one stage. |
 | [AgentPipelineStage](../entities/AgentPipelineStage.md) | Type alias | 618 | `Literal['needs_definition', 'ready_to_assign', 'assigned_waiting', 'start_ready', 'executing', 'active_outside_run', 'verification_required', 'recovery_required']` | — |
 | [AgentPipelinePageQuery](../entities/AgentPipelinePageQuery.md) | Pydantic model | 624 | `BaseModel` | Column, scope and filters for a bounded Pipeline read. |
@@ -141,14 +141,16 @@ flowchart LR
 | [AgentRecoveryListResponse](../entities/AgentRecoveryListResponse.md) | Pydantic model | 1481 | `BaseModel` | Paginated PM recovery projection. |
 | [AgentRetainedOutputAttestation](../entities/AgentRetainedOutputAttestation.md) | Pydantic model | 1488 | `BaseModel` | A fresh statement from the original worker after a genuine expiry and PM recovery. |
 | [AgentRecoveryRequeueResponse](../entities/AgentRecoveryRequeueResponse.md) | Pydantic model | 1509 | `BaseModel` | Authoritative result of stale-work reconciliation and requeue. |
-| [AgentRecoveryRelease](../entities/AgentRecoveryRelease.md) | Pydantic model | 1518 | `BaseModel` | PM command to end stale execution ownership without giving the work to anyone. |
-| [AgentRecoveryReleaseResponse](../entities/AgentRecoveryReleaseResponse.md) | Pydantic model | 1529 | `BaseModel` | Authoritative result of a release: the task stays active and unowned. |
-| [AgentActorDrain](../entities/AgentActorDrain.md) | Pydantic model | 1539 | `BaseModel` | PM command to take every queued assignment and stale run away from one actor. |
-| [AgentActorDrainResponse](../entities/AgentActorDrainResponse.md) | Pydantic model | 1547 | `BaseModel` | Every ownership a drain ended, by kind. |
-| [AgentProjectUpdateCreate](../entities/AgentProjectUpdateCreate.md) | Pydantic model | 1558 | `BaseModel` | Agent-authored append-only project status report. |
-| [AgentProjectUpdateResponse](../entities/AgentProjectUpdateResponse.md) | Pydantic model | 1582 | `ProjectUpdateEntryResponse` | Agent project-update response with attribution and evidence. |
-| [AgentDiscoveryTriageCreate](../entities/AgentDiscoveryTriageCreate.md) | Pydantic model | 1586 | `BaseModel` | Claim-bound report of work discovered outside the assigned scope. |
-| [AgentDiscoveryTriageResponse](../entities/AgentDiscoveryTriageResponse.md) | Pydantic model | 1611 | `TriageItemResponse` | Created discovery Triage item with source linkage metadata. |
+| [AgentRetainedEstimate](../entities/AgentRetainedEstimate.md) | Pydantic model | 1518 | `BaseModel` | Reviewed effort through delivery, separate from the original estimate. |
+| [AgentRetainedEstimateReceipt](../entities/AgentRetainedEstimateReceipt.md) | Pydantic model | 1535 | `AgentRetainedEstimate` | — |
+| [AgentRecoveryRelease](../entities/AgentRecoveryRelease.md) | Pydantic model | 1541 | `BaseModel` | PM command to end stale execution ownership without giving the work to anyone. |
+| [AgentRecoveryReleaseResponse](../entities/AgentRecoveryReleaseResponse.md) | Pydantic model | 1552 | `BaseModel` | Authoritative result of a release: the task stays active and unowned. |
+| [AgentActorDrain](../entities/AgentActorDrain.md) | Pydantic model | 1562 | `BaseModel` | PM command to take every queued assignment and stale run away from one actor. |
+| [AgentActorDrainResponse](../entities/AgentActorDrainResponse.md) | Pydantic model | 1570 | `BaseModel` | Every ownership a drain ended, by kind. |
+| [AgentProjectUpdateCreate](../entities/AgentProjectUpdateCreate.md) | Pydantic model | 1581 | `BaseModel` | Agent-authored append-only project status report. |
+| [AgentProjectUpdateResponse](../entities/AgentProjectUpdateResponse.md) | Class | 1605 | `ProjectUpdateEntryResponse` | Agent project-update response with attribution and evidence. |
+| [AgentDiscoveryTriageCreate](../entities/AgentDiscoveryTriageCreate.md) | Pydantic model | 1609 | `BaseModel` | Claim-bound report of work discovered outside the assigned scope. |
+| [AgentDiscoveryTriageResponse](../entities/AgentDiscoveryTriageResponse.md) | Class | 1634 | `TriageItemResponse` | Created discovery Triage item with source linkage metadata. |
 
 ## Functions
 

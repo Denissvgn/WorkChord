@@ -16,7 +16,8 @@ Alembic environment configuration.
 | `app.database` | `Base` |
 | `app.database_config` | `alembic_safe_url`, `parse_database_configuration` |
 | `app.database_migration.project_identity` | `inspect_project_identity` |
-| `logging.config` | `fileConfig` |
+| `contextlib` | `contextmanager` |
+| `logging` | `logging` |
 | `sqlalchemy` | `engine_from_config`, `pool` |
 
 ## Local dependency map
@@ -69,3 +70,4 @@ flowchart LR
 | `migrate_connection` | `(connection)` | — | Own SQLite's transactional rebuild without cascading dependent references. |
 | `run_migrations_offline` | `() -> None` | — | Run migrations in offline mode. |
 | `run_migrations_online` | `() -> None` | — | Run migrations in online mode. |
+| `migration_console` | `()` | `@contextmanager` | Provide console progress when the migration logger has no handler. |

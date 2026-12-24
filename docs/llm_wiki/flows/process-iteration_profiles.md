@@ -4,7 +4,7 @@
 **Source:** [iteration_profiles](../modules/iteration_profiles.md)
 **Modules touched:** [iteration_ci_jobs](../modules/iteration_ci_jobs.md), [iteration_hooks](../modules/iteration_hooks.md), [iteration_profiles](../modules/iteration_profiles.md)
 
-**Related modules:** [iteration_hooks](../modules/iteration_hooks.md)
+**Related modules:** [iteration_hooks](../modules/iteration_hooks.md), [iteration_throttle](../modules/iteration_throttle.md)
 
 ## Call sequence
 
@@ -187,40 +187,40 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | build_parser().parse_args | 606 | `build_parser().parse_args(argv)` |
-| main | build_parser | 606 | `build_parser(data not statically known)` |
-| build_parser | argparse.ArgumentParser | 589 | `argparse.ArgumentParser(description=__doc__)` |
-| build_parser | parser.add_subparsers | 590 | `parser.add_subparsers(dest='command', required=True)` |
-| build_parser | commands.add_parser | 591 | `commands.add_parser('doctor', help='inspect repository, live WorkChord and host profiles')` |
-| build_parser | add_doctor_arguments | 592 | `add_doctor_arguments(check)` |
-| add_doctor_arguments | parser.add_argument | 598 | `parser.add_argument('--repository', type=Path, default=Path.cwd(...))` |
-| add_doctor_arguments | Path.cwd | 598 | `Path.cwd(data not statically known)` |
-| add_doctor_arguments | parser.add_argument | 599 | `parser.add_argument('--instance-profile', type=Path)` |
-| add_doctor_arguments | parser.add_argument | 600 | `parser.add_argument('--host-profile', type=Path)` |
-| add_doctor_arguments | parser.add_argument | 601 | `parser.add_argument('--probe-models', action='store_true', help='invoke configured role-bound harness probes')` |
+| main | build_parser().parse_args | 610 | `build_parser().parse_args(argv)` |
+| main | build_parser | 610 | `build_parser(data not statically known)` |
+| build_parser | argparse.ArgumentParser | 593 | `argparse.ArgumentParser(description=__doc__)` |
+| build_parser | parser.add_subparsers | 594 | `parser.add_subparsers(dest='command', required=True)` |
+| build_parser | commands.add_parser | 595 | `commands.add_parser('doctor', help='inspect repository, live WorkChord and host profiles')` |
+| build_parser | add_doctor_arguments | 596 | `add_doctor_arguments(check)` |
+| add_doctor_arguments | parser.add_argument | 602 | `parser.add_argument('--repository', type=Path, default=Path.cwd(...))` |
+| add_doctor_arguments | Path.cwd | 602 | `Path.cwd(data not statically known)` |
+| add_doctor_arguments | parser.add_argument | 603 | `parser.add_argument('--instance-profile', type=Path)` |
+| add_doctor_arguments | parser.add_argument | 604 | `parser.add_argument('--host-profile', type=Path)` |
+| add_doctor_arguments | parser.add_argument | 605 | `parser.add_argument('--probe-models', action='store_true', help='invoke configured role-bound harness probes')` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| output | `print` | `main` | 611 |
-| output | `print` | `main` | 614 |
-| output | `print` | `main` | 616 |
+| output | `print` | `main` | 615 |
 | output | `print` | `main` | 618 |
+| output | `print` | `main` | 620 |
+| output | `print` | `main` | 622 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `main` | `build_parser().parse_args` | 606 |
-| external_call | `build_parser` | `argparse.ArgumentParser` | 589 |
-| unresolved_call | `build_parser` | `parser.add_subparsers` | 590 |
-| unresolved_call | `build_parser` | `commands.add_parser` | 591 |
-| unresolved_call | `add_doctor_arguments` | `parser.add_argument` | 598 |
-| external_call | `add_doctor_arguments` | `Path.cwd` | 598 |
-| unresolved_call | `add_doctor_arguments` | `parser.add_argument` | 599 |
-| unresolved_call | `add_doctor_arguments` | `parser.add_argument` | 600 |
-| unresolved_call | `add_doctor_arguments` | `parser.add_argument` | 601 |
+| unresolved_call | `main` | `build_parser().parse_args` | 610 |
+| external_call | `build_parser` | `argparse.ArgumentParser` | 593 |
+| unresolved_call | `build_parser` | `parser.add_subparsers` | 594 |
+| unresolved_call | `build_parser` | `commands.add_parser` | 595 |
+| unresolved_call | `add_doctor_arguments` | `parser.add_argument` | 602 |
+| external_call | `add_doctor_arguments` | `Path.cwd` | 602 |
+| unresolved_call | `add_doctor_arguments` | `parser.add_argument` | 603 |
+| unresolved_call | `add_doctor_arguments` | `parser.add_argument` | 604 |
+| unresolved_call | `add_doctor_arguments` | `parser.add_argument` | 605 |
 | step_limit | `main` | `first 12 steps` | 0 |
 
 ## Behavior

@@ -20,6 +20,7 @@ An optional strict planning browser fixture uses a distinct synthetic workspace 
 | `ci_runtime` | `RunReceipt`, `junit_counts`, `positive_seconds`, `stop_process_group` |
 | `hashlib` | `hashlib` |
 | `json` | `json` |
+| `lane_report` | `report` |
 | `os` | `os` |
 | `pathlib` | `Path` |
 | `shutil` | `shutil` |
@@ -39,7 +40,7 @@ An optional strict planning browser fixture uses a distinct synthetic workspace 
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| python | 1 | 1 |
+| python | 2 | 2 |
 
 ## Functions
 

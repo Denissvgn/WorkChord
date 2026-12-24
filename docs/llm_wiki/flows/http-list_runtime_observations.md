@@ -66,29 +66,11 @@ sequenceDiagram
 
 ### Analysis coverage
 
-**Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
+**Effect analysis evaluated.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 5; effect analysis evaluated: 4, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
+Source steps: 5; effect analysis evaluated: 5, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 4 source steps with known totals: observed: 25, emitted: 25, omitted: 0. Unavailable totals are excluded.
-
-- Callable record unavailable for one or more source steps; those steps have no represented callable body.
-- Effect collector totals unavailable; observed counts cover captured records only.
-
-| Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
-|---|---|---|---|---:|---:|---:|
-| `list_runtime_observations` | `available` | `evaluated` | `available` | `9` | `9` | `0` |
-| `_refuse_agents` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `service_db.info.get` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `HTTPException (backend/app/routers/agent.py:_refuse_agents)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `db.info.get` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `_reads_work_as_person` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
-| `bool` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `HTTPException (backend/app/routers/agent…:list_runtime_observations)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `RuntimeObservationService.list` | `available` | `evaluated` | `available` | `11` | `11` | `0` |
-| `select` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `query.where` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `query.where` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+Collector observations for 5 source steps with known totals: observed: 27, emitted: 27, omitted: 0. Unavailable totals are excluded.
 
 ```mermaid
 flowchart LR
@@ -142,14 +124,14 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_runtime_observations | _refuse_agents | 2369 | `_refuse_agents(db, agent_api_key)` |
-| _refuse_agents | service_db.info.get | 2318 | `service_db.info.get('authority')` |
-| _refuse_agents | HTTPException (backend/app/routers/agent.py:_refuse_agents) | 2320 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Runtime observations are advisory and are not available to agents.')` |
-| list_runtime_observations | db.info.get | 2370 | `db.info.get('authority')` |
-| list_runtime_observations | _reads_work_as_person | 2371 | `_reads_work_as_person(authority)` |
-| _reads_work_as_person | bool | 574 | `bool(authority.projects)` |
-| list_runtime_observations | HTTPException (backend/app/routers/agent…:list_runtime_observations) | 2372 | `HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Sign in to read observations.')` |
-| list_runtime_observations | RuntimeObservationService.list | 2373 | `RuntimeObservationService(db).list(task_id=task_id, run_id=run_id, harness_kind=harness_kind, harness_session_id=harness_session_id, limit=limit)` |
+| list_runtime_observations | _refuse_agents | 2423 | `_refuse_agents(db, agent_api_key)` |
+| _refuse_agents | service_db.info.get | 2372 | `service_db.info.get('authority')` |
+| _refuse_agents | HTTPException (backend/app/routers/agent.py:_refuse_agents) | 2374 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Runtime observations are advisory and are not available to agents.')` |
+| list_runtime_observations | db.info.get | 2424 | `db.info.get('authority')` |
+| list_runtime_observations | _reads_work_as_person | 2425 | `_reads_work_as_person(authority)` |
+| _reads_work_as_person | bool | 578 | `bool(authority.projects)` |
+| list_runtime_observations | HTTPException (backend/app/routers/agent…:list_runtime_observations) | 2426 | `HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Sign in to read observations.')` |
+| list_runtime_observations | RuntimeObservationService.list | 2427 | `RuntimeObservationService(db).list(task_id=task_id, run_id=run_id, harness_kind=harness_kind, harness_session_id=harness_session_id, limit=limit)` |
 | RuntimeObservationService.list | select | 100 | `select(AgentRuntimeObservation)` |
 | RuntimeObservationService.list | query.where | 102 | `query.where(...)` |
 | RuntimeObservationService.list | query.where | 104 | `query.where(...)` |
@@ -162,10 +144,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `_refuse_agents` | `service_db.info.get` | 2318 |
-| external_call | `_refuse_agents` | `HTTPException` | 2320 |
-| unresolved_call | `list_runtime_observations` | `db.info.get` | 2370 |
-| external_call | `list_runtime_observations` | `HTTPException` | 2372 |
+| unresolved_call | `_refuse_agents` | `service_db.info.get` | 2372 |
+| external_call | `_refuse_agents` | `HTTPException` | 2374 |
+| unresolved_call | `list_runtime_observations` | `db.info.get` | 2424 |
+| external_call | `list_runtime_observations` | `HTTPException` | 2426 |
 | external_call | `RuntimeObservationService.list` | `select` | 100 |
 | unresolved_call | `RuntimeObservationService.list` | `query.where` | 102 |
 | unresolved_call | `RuntimeObservationService.list` | `query.where` | 104 |

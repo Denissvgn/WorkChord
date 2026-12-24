@@ -108,9 +108,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 26; effect analysis evaluated: 16, partial: 1, unavailable: 9. Counts include steps omitted from the displayed trace.
+Source steps: 26; effect analysis evaluated: 17, partial: 1, unavailable: 8. Counts include steps omitted from the displayed trace.
 
-Collector observations for 17 source steps with known totals: observed: 70, emitted: 63, omitted: 7. Unavailable totals are excluded.
+Collector observations for 18 source steps with known totals: observed: 72, emitted: 65, omitted: 7. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -185,7 +185,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_execution_usage | ExecutionUsageService.latest | 2299 | `ExecutionUsageService(db).latest(actor, run_id)` |
+| get_execution_usage | ExecutionUsageService.latest | 2353 | `ExecutionUsageService(db).latest(actor, run_id)` |
 | ExecutionUsageService.latest | ExecutionUsageService._run | 97 | `self._run(actor, run_id)` |
 | ExecutionUsageService._run | any | 66 | `any(...)` |
 | ExecutionUsageService._run | actor_has_scope | 66 | `actor_has_scope(actor, scope)` |

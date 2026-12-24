@@ -146,17 +146,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| preview_agent_team_removal | service.preview_removal | 982 | `service.preview_removal(topology_key)` |
-| preview_agent_team_removal | HTTPException (backend/app/routers/agent…preview_agent_team_removal) | 984 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(...))` |
-| preview_agent_team_removal | str (backend/app/routers/agent…preview_agent_team_removal) | 984 | `str(exc)` |
-| preview_agent_team_removal | _handle_agent_error | 986 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 640 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 642 | `isinstance(exc, AgentTeamSetupPermissionError)` |
-| _handle_agent_error | exc.detail | 644 | `exc.detail(data not statically known)` |
-| _handle_agent_error | getattr | 646 | `getattr(exc, 'code', 'agent_permission_denied')` |
-| _handle_agent_error | str (backend/app/routers/agent.py:_handle_agent_error) | 646 | `str(exc)` |
-| _handle_agent_error | str (backend/app/routers/agent.py:_handle_agent_error) | 648 | `str(exc)` |
-| _handle_agent_error | HTTPException (backend/app/routers/agent.py:_handle_agent_error) | 649 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| preview_agent_team_removal | service.preview_removal | 986 | `service.preview_removal(topology_key)` |
+| preview_agent_team_removal | HTTPException (backend/app/routers/agent…preview_agent_team_removal) | 988 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(...))` |
+| preview_agent_team_removal | str (backend/app/routers/agent…preview_agent_team_removal) | 988 | `str(exc)` |
+| preview_agent_team_removal | _handle_agent_error | 990 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 644 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 646 | `isinstance(exc, AgentTeamSetupPermissionError)` |
+| _handle_agent_error | exc.detail | 648 | `exc.detail(data not statically known)` |
+| _handle_agent_error | getattr | 650 | `getattr(exc, 'code', 'agent_permission_denied')` |
+| _handle_agent_error | str (backend/app/routers/agent.py:_handle_agent_error) | 650 | `str(exc)` |
+| _handle_agent_error | str (backend/app/routers/agent.py:_handle_agent_error) | 652 | `str(exc)` |
+| _handle_agent_error | HTTPException (backend/app/routers/agent.py:_handle_agent_error) | 653 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
 
 ### Boundary effects
 
@@ -166,13 +166,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `preview_agent_team_removal` | `service.preview_removal` | 982 |
-| external_call | `preview_agent_team_removal` | `HTTPException` | 984 |
-| external_call | `_handle_agent_error` | `isinstance` | 640 |
-| external_call | `_handle_agent_error` | `isinstance` | 642 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 644 |
-| external_call | `_handle_agent_error` | `getattr` | 646 |
-| external_call | `_handle_agent_error` | `HTTPException` | 649 |
+| unresolved_call | `preview_agent_team_removal` | `service.preview_removal` | 986 |
+| external_call | `preview_agent_team_removal` | `HTTPException` | 988 |
+| external_call | `_handle_agent_error` | `isinstance` | 644 |
+| external_call | `_handle_agent_error` | `isinstance` | 646 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 648 |
+| external_call | `_handle_agent_error` | `getattr` | 650 |
+| external_call | `_handle_agent_error` | `HTTPException` | 653 |
 | step_limit | `preview_agent_team_removal` | `first 12 steps` | 0 |
 
 ## Behavior

@@ -33,7 +33,7 @@ whose delivery needs no pull request is unaffected.
 | `app.services.github_reconciliation_service` | `_sha`, `GitHubReconciliationService`, `pull_state` |
 | `app.utils.github_links` | `pull_request_key` |
 | `json` | `json` |
-| `sqlalchemy` | `select` |
+| `sqlalchemy` | `func`, `select` |
 | `typing` | `Any`, `Optional` |
 
 ## Local dependency map
@@ -54,7 +54,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (12) |
+| Inbound | `backend` (15) |
 | Outbound | `backend` (8) |
 
 ### External packages
@@ -63,7 +63,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -77,7 +77,12 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `_sha` | `(url: Optional[str]) -> Optional[str]` | — | — |
 | `project_target_branches` | *(async)* `(db, project_id: Optional[int]) -> set[str]` | — | The target branches named by the project's enabled merge rules; empty when none is named. |
+| `target_branches_by_project` | *(async)* `(db, project_ids) -> dict[int, set[str]]` | — | ``project_target_branches`` of several projects in one query; a project naming none is absent. |
 | `current_submission` | *(async)* `(db, task_id: int) -> tuple[Optional[str], Optional[str]]` | — | The pull request key and commit of the task's newest submitted run. |
+| `current_submissions` | *(async)* `(db, task_ids) -> dict[int, tuple[Optional[str], Optional[str]]]` | — | ``current_submission`` of several tasks in one query; a task without a submitted run is absent. |
+| `submission_identity` | `(run: Optional[AgentRun]) -> tuple[Optional[str], Optional[str]]` | — | The pull request key and commit a submitted run delivers; (None, None) when it names no pull request. |
+| `submitted_commit` | `(run: AgentRun) -> Optional[str]` | — | The commit a submitted run names, or None when it names none unambiguously. |
 | `_hold` | `(task_id, reason, key, url = None, *, message_key = None, **facts)` | — | — |
 | `merge_hold` | *(async)* `(db, task) -> Optional[dict[str, Any]]` | — | The reason this task cannot be accepted yet, or None when its delivery merge is verified or not required. |
+| `evaluate_delivery` | `(task_id: int, key: str, sha: Optional[str], links, targets: set[str]) -> Optional[dict[str, Any]]` | — | The hold of one submitted pull request against the task's pull request links, without reading anything. |
 | `require_merged_delivery` | *(async)* `(db, task) -> None` | — | Refuse acceptance while the task's delivery pull request is not verified as merged. |

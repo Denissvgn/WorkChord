@@ -110,9 +110,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 21; effect analysis evaluated: 12, partial: 0, unavailable: 9. Counts include steps omitted from the displayed trace.
+Source steps: 21; effect analysis evaluated: 13, partial: 0, unavailable: 8. Counts include steps omitted from the displayed trace.
 
-Collector observations for 12 source steps with known totals: observed: 49, emitted: 49, omitted: 0. Unavailable totals are excluded.
+Collector observations for 13 source steps with known totals: observed: 55, emitted: 55, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -130,7 +130,7 @@ Collector observations for 12 source steps with known totals: observed: 49, emit
 | `authority.allows_project_role` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `authority.pm_ownership.require` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `SchedulerService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `SchedulerService` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 
 ```mermaid
 flowchart LR
@@ -181,7 +181,7 @@ flowchart LR
 | `authority.allows_project_role` | - | - | - | - |
 | `AuthorityError` | - | - | - | - |
 | `authority.pm_ownership.require` | - | - | - | - |
-| `SchedulerService` | - | - | - | - |
+| `SchedulerService` | `db: AsyncSession` | - | `self.db`, `self.calendar_service`, `self.task_service`, `self.team_service`, `self.rules_service` | - |
 
 ### Call data
 

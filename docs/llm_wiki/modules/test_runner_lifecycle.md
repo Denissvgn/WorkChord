@@ -110,3 +110,4 @@ flowchart LR
 | `test_reference_reply_fields_match_the_schemas` | `() -> None` | — | — |
 | `test_unreadable_server_features_are_reported_as_skipped` | `() -> None` | — | — |
 | `test_contract_rejects_bad_advertisements_and_methods` | `(tmp_path: Path) -> None` | — | — |
+| `test_estimate_needs_both_write_scopes` | `(missing)` | `@pytest.mark.parametrize('missing', ['planning:write', 'recovery:write'])` | — |

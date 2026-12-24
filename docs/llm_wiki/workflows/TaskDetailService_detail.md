@@ -1,7 +1,7 @@
 # TaskDetailService_detail
 
 **Entry point:** `task_detail_service.TaskDetailService.detail`
-**Modules involved:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [delivery_merge_gate](../modules/delivery_merge_gate.md), [merge_approval_service](../modules/merge_approval_service.md), [schemas_task](../modules/schemas_task.md), [task_approval_service](../modules/task_approval_service.md), [task_detail](../modules/task_detail.md), [task_detail_service](../modules/task_detail_service.md), [task_postponement_service](../modules/task_postponement_service.md), [task_routing_service](../modules/task_routing_service.md), [task_service](../modules/task_service.md)
+**Modules involved:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [delivery_merge_gate](../modules/delivery_merge_gate.md), [merge_approval_service](../modules/merge_approval_service.md), [schemas_task](../modules/schemas_task.md), [services_delivery_evidence](../modules/services_delivery_evidence.md), [task_approval_service](../modules/task_approval_service.md), [task_detail](../modules/task_detail.md), [task_detail_service](../modules/task_detail_service.md), [task_postponement_service](../modules/task_postponement_service.md), [task_routing_service](../modules/task_routing_service.md), [task_service](../modules/task_service.md)
 
 ## Sequence
 
@@ -17,12 +17,13 @@
 9. `merge_approval_service.latest_for_task`
 10. `merge_approval_service.receipt`
 11. `accepted_prerequisites.awaiting_merge_approval`
-12. `commands.PlanningConflict`
-13. `task_postponement_service.open_postponement`
-14. `task_postponement_service.postponement_record`
-15. `task_approval_service.TaskApprovalService.read`
-16. `task_approval_service.TaskApprovalService`
-17. `task_detail.TaskDetailResponse`
+12. `services_delivery_evidence.annotate`
+13. `commands.PlanningConflict`
+14. `task_postponement_service.open_postponement`
+15. `task_postponement_service.postponement_record`
+16. `task_approval_service.TaskApprovalService.read`
+17. `task_approval_service.TaskApprovalService`
+18. `task_detail.TaskDetailResponse`
 
 ## Touches
 
@@ -32,6 +33,7 @@
 - [delivery_merge_gate](../modules/delivery_merge_gate.md)
 - [merge_approval_service](../modules/merge_approval_service.md)
 - [schemas_task](../modules/schemas_task.md)
+- [services_delivery_evidence](../modules/services_delivery_evidence.md)
 - [task_approval_service](../modules/task_approval_service.md)
 - [task_detail](../modules/task_detail.md)
 - [task_detail_service](../modules/task_detail_service.md)

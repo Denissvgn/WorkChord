@@ -41,7 +41,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (59) |
+| Inbound | `frontend` (62) |
 | Outbound | `frontend` (1) |
 
 ### External packages
@@ -50,14 +50,14 @@ flowchart LR
 |---|---:|---:|
 | typescript | 1 | 0 |
 
-> All 60 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 63 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
 | [IdentityBannerState](../entities/IdentityBannerState.md) | Type alias | 5 | <pre><code>&#123;&#10;    expired&#58; boolean&#59;&#10;    error&#58; string &#124; null&#59;&#10;    membershipMissing&#58; boolean&#59;&#10;    signInHref&#58; string&#59;&#10;&#125;</code></pre> | What the identity banners show: the session ended, a sign-out failed, or a sign-in without any access. |
-| [IdentityContextValue](../entities/IdentityContextValue.md) | Type alias | 12 | <pre><code>&#123;&#10;    identity&#58; WorkspaceIdentity &#124; undefined&#59;&#10;    refresh&#58; &#40;&#41; &#61;&#62; void&#59;&#10;    signOut&#58; &#40;&#41; &#61;&#62; Promise&#60;void&#62;&#59;&#10;    banners&#63;&#58; IdentityBannerState&#59;&#10;    &#47;&#42;&#42; A page layout that shows the banners itself claims them&#59; the provider then stops showing its own copy&#46; &#42;&#47;&#10;    claimBanners&#63;&#58; &#40;&#41; &#61;&#62; &#40;&#41; &#61;&#62; void&#59;&#10;&#125;</code></pre> | — |
+| [IdentityContextValue](../entities/IdentityContextValue.md) | Type alias | 12 | <pre><code>&#123;&#10;    identity&#58; WorkspaceIdentity &#124; undefined&#59;&#10;    refresh&#58; &#40;&#41; &#61;&#62; void&#59;&#10;    signOut&#58; &#40;&#41; &#61;&#62; Promise&#60;void&#62;&#59;&#10;    banners&#63;&#58; IdentityBannerState&#59;&#10;    &#47;&#42;&#42; Records the first&#45;visit decision across workspace cache rebuilds and returns true only the first time&#46; &#42;&#47;&#10;    tryDecideFirstRunLanding&#63;&#58; &#40;&#41; &#61;&#62; boolean&#59;&#10;    &#47;&#42;&#42; A page layout that shows the banners itself claims them&#59; the provider then stops showing its own copy&#46; &#42;&#47;&#10;    claimBanners&#63;&#58; &#40;&#41; &#61;&#62; &#40;&#41; &#61;&#62; void&#59;&#10;&#125;</code></pre> | — |
 
 ## Functions
 

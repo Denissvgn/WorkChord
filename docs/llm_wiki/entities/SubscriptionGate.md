@@ -1,0 +1,82 @@
+# SubscriptionGate
+
+**Location:** `backend/app/cli/iteration_limits.py:163`
+**Kind:** Class
+**Bases:** —
+**Module:** [iteration_limits](../modules/iteration_limits.md)
+
+**Decorators:** `@dataclass`
+
+## Description
+
+Callbacks use the authenticated actor. Keep one protected journal per actor and account.
+
+## Attributes
+
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `actor` | `int` | *required* | — |
+| `account` | `int` | *required* | — |
+| `state` | `Path` | *required* | — |
+| `capacity` | `Callable[[], dict]` | *required* | — |
+| `resolve` | `Callable[[], dict]` | *required* | — |
+| `measure` | `Callable[[dict], dict]` | *required* | — |
+| `read` | `Callable[[], dict]` | `read_codex` | — |
+| `clock` | `Callable[[], datetime]` | `now_utc` | — |
+| `ledger` | `Callable[[], list[dict]] \| None` | `None` | — |
+| `harness` | `str` | `'codex'` | — |
+| `readings` | `Path \| None` | `None` | — |
+| `instance` | `str` | `''` | — |
+
+## Methods
+
+| Method | Signature | Decorators | Description |
+|--------|-----------|------------|-------------|
+| `check` | `(*, report: bool, boundary: bool = False, buckets: dict[str, str] \| None = None) -> dict` | — | A changed input invalidates prior decisions even after successful reconciliation. |
+| `_check` | `(report, boundary, buckets)` | — | — |
+| `_confirmed` | `(entry, observed, window)` | — | — |
+| `_send` | `(payload)` | — | — |
+
+## Relationships
+
+<!-- Auto-generated relationship summary. Do not edit by hand. -->
+```mermaid
+flowchart LR
+    n0["SubscriptionGate (backend/app/cli/iteration_limits.py)"]
+    n1["quota_check (backend/app/cli/iteration_limits.py)"]
+    n2["RunCheckpoint.resume (backend/app/cli/iteration_limits.py)"]
+    n3["RunCheckpoint.save (backend/app/cli/iteration_limits.py)"]
+    n4["Server.gate (backend/tests/test_iteration_limits.py)"]
+    n5["test_capture_and_reconcile_via_the_same_gate (backend/tests/test_subscription_sources.py)"]
+    n6["test_unidentified_and_missing_readers_cannot_fall_back_to_codex (backend/tests/test_subscription_sources.py)"]
+    n1 --> n0
+    n2 --> n0
+    n3 --> n0
+    n4 --> n0
+    n5 --> n0
+    n6 --> n0
+    click n0 "../modules/iteration_limits.md"
+    click n1 "../modules/iteration_limits.md"
+    click n2 "../modules/iteration_limits.md"
+    click n3 "../modules/iteration_limits.md"
+    click n4 "../modules/test_iteration_limits.md"
+    click n5 "../modules/test_subscription_sources.md"
+    click n6 "../modules/test_subscription_sources.md"
+```
+
+### Summary
+
+| Module | Methods | Attributes |
+|---|---:|---|
+| [iteration_limits](../modules/iteration_limits.md) | 4 | `account`, `actor`, `capacity`, `clock`, `harness`, `instance`, `ledger`, `measure`, `read`, `readings`, `resolve`, `state` |
+
+### References
+
+| Reference | Kind | Source | Call sites |
+|---|---|---|---:|
+| `quota_check` | call | [iteration_limits](../modules/iteration_limits.md) | 1 |
+| `RunCheckpoint.resume` | type_reference | [iteration_limits](../modules/iteration_limits.md) | — |
+| `RunCheckpoint.save` | type_reference | [iteration_limits](../modules/iteration_limits.md) | — |
+| `Server.gate` | call | [test_iteration_limits](../modules/test_iteration_limits.md) | 1 |
+| `test_capture_and_reconcile_via_the_same_gate` | call | [test_subscription_sources](../modules/test_subscription_sources.md) | 1 |
+| `test_unidentified_and_missing_readers_cannot_fall_back_to_codex` | call | [test_subscription_sources](../modules/test_subscription_sources.md) | 1 |

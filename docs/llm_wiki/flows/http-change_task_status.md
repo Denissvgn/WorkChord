@@ -106,9 +106,9 @@ sequenceDiagram
     p0-->>p30: service.get_by_id(task_id)
 ```
 
-> Call sequence diagram shows 30 of 360 interactions; 330 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 370 interactions; 340 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 85 (84 omitted); unresolved 1 of 152 (151 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 86 (85 omitted); unresolved 1 of 153 (152 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -122,7 +122,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_brief_service.py:TaskBriefService.review_or_hold` | 9 | - | unresolved | 5 |
 | `backend/app/services/task_brief_service.py:TaskBriefService.review_or_hold` | 9 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/services/task_brief_service.py:TaskBriefService.review_or_hold` | 9 | - | external | 1 |
-> Omission summary shows 8 of 105 groups; 97 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 107 groups; 99 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -135,9 +135,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 124; effect analysis evaluated: 93, partial: 1, unavailable: 30. Counts include steps omitted from the displayed trace.
+Source steps: 132; effect analysis evaluated: 101, partial: 1, unavailable: 30. Counts include steps omitted from the displayed trace.
 
-Collector observations for 94 source steps with known totals: observed: 508, emitted: 482, omitted: 26. Unavailable totals are excluded.
+Collector observations for 102 source steps with known totals: observed: 522, emitted: 496, omitted: 26. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -148,7 +148,7 @@ Collector observations for 94 source steps with known totals: observed: 508, emi
 | `change_task_status` | `available` | `evaluated` | `available` | `10` | `10` | `0` |
 | `any` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `_close_as_review` | `available` | `evaluated` | `available` | `8` | `8` | `0` |
-| `(…).strip` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `(…).strip (backend/app/routers/tasks.py:_close_as_review)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `getattr (backend/app/routers/tasks.py:_close_as_review)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `', '.join (backend/app/routers/tasks.py:_close_as_review)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException (backend/app/routers/tasks.py:_close_as_review)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -163,7 +163,7 @@ flowchart LR
     s1["1. change_task_status"]
     s2["2. any"]
     s3["3. _close_as_review"]
-    s4["4. (…).strip"]
+    s4["4. (…).strip (backend/app/routers/tasks.py:_close_as_review)"]
     s5["5. getattr (backend/app/routers/tasks.py:_close_as_review)"]
     s6["6. ', '.join (backend/app/routers/tasks.py:_close_as_review)"]
     s7["7. HTTPException (backend/app/routers/tasks.py:_close_as_review)"]
@@ -174,7 +174,7 @@ flowchart LR
     s12["12. self.tasks.get_by_id"]
     s1 -. "any(...)" .-> s2
     s1 -->|"_close_as_review(task_id, data, db)"| s3
-    s3 -. "(…).strip(data not statically known)" .-> s4
+    s3 -. "(…).strip (backend/app/routers/tasks.py:_close_as_review)(data not statically known)" .-> s4
     s3 -. "getattr (backend/app/routers/tasks.py:_close_as_review)(data.status, 'value', data.status)" .-> s5
     s3 -. "', '.join (backend/app/routers/tasks.py:_close_as_review)(missing)" .-> s6
     s3 -. "HTTPException (backend/app/routers/tasks.py:_close_as_review)(status_code=422, detail=[...])" .-> s7
@@ -197,7 +197,7 @@ flowchart LR
 | `change_task_status` | `task_id: int`, `data: TaskStatusChange`, `service: Annotated[TaskService, Depends(get_task_service)]`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]` | `TaskVersionConflictError`, `status`, `status`, `status` | - | `TaskStatusChangeResponse(...)`, `TaskStatusChangeResponse(...)` |
 | `any` | - | - | - | - |
 | `_close_as_review` | `task_id: int`, `data: TaskStatusChange`, `db: AsyncSession` | `TaskVersionConflictError`, `PrerequisitesNotClosed`, `status`, `status`, `status` | - | - |
-| `(…).strip` | - | - | - | - |
+| `(…).strip (backend/app/routers/tasks.py:_close_as_review)` | - | - | - | - |
 | `getattr (backend/app/routers/tasks.py:_close_as_review)` | - | - | - | - |
 | `', '.join (backend/app/routers/tasks.py:_close_as_review)` | - | - | - | - |
 | `HTTPException (backend/app/routers/tasks.py:_close_as_review)` | - | - | - | - |
@@ -213,7 +213,7 @@ flowchart LR
 |---|---|---:|---|
 | change_task_status | any | 977 | `any(...)` |
 | change_task_status | _close_as_review | 978 | `_close_as_review(task_id, data, db)` |
-| _close_as_review | (…).strip | 933 | `(value or '').strip(data not statically known)` |
+| _close_as_review | (…).strip (backend/app/routers/tasks.py:_close_as_review) | 933 | `(value or '').strip(data not statically known)` |
 | _close_as_review | getattr (backend/app/routers/tasks.py:_close_as_review) | 934 | `getattr(data.status, 'value', data.status)` |
 | _close_as_review | ', '.join (backend/app/routers/tasks.py:_close_as_review) | 937 | `', '.join(missing)` |
 | _close_as_review | HTTPException (backend/app/routers/tasks.py:_close_as_review) | 938 | `HTTPException(status_code=422, detail=[...])` |

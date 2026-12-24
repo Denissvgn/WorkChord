@@ -7,7 +7,7 @@
 **Target:**
 
 ```typescript
-'noAgentConnected' | 'notSentYet' | 'queued' | 'working' | 'waitingForReview' | 'unknown'
+'noAgentConnected' | 'notSentYet' | 'queued' | 'working' | 'waitingForReview' | 'retained' | 'estimateCurrent' | 'estimateStale' | 'estimateMissing' | 'unknown'
 ```
 
 ## Description

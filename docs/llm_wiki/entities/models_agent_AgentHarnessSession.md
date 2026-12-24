@@ -1,6 +1,6 @@
 # AgentHarnessSession
 
-**Location:** `backend/app/models/agent.py:1081`
+**Location:** `backend/app/models/agent.py:1082`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)
@@ -49,9 +49,11 @@ flowchart LR
     n3["backend/app/services/agent_run_read_service.py"]
     n4["AgentService.declare_run_harness_session (backend/app/services/agent_service.py)"]
     n5["AgentWorkService.declare_review_harness_session (backend/app/services/agent_work_service.py)"]
-    n6["backend/tests/migrations/test_run_harness_session_migration.py"]
-    n7["backend/tests/test_review_harness_sessions.py"]
-    n8["backend/tests/test_run_harness_sessions.py"]
+    n6["backend/app/services/supplier_run_service.py"]
+    n7["backend/tests/migrations/test_run_harness_session_migration.py"]
+    n8["backend/tests/test_review_harness_sessions.py"]
+    n9["backend/tests/test_run_harness_sessions.py"]
+    n10["test_a_review_session_without_a_run_conflicts_with_an_isolated_claim (backend/tests/test_supplier_run_charges.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -60,15 +62,19 @@ flowchart LR
     n6 --> n0
     n7 --> n0
     n8 --> n0
+    n9 --> n0
+    n10 --> n0
     click n0 "../modules/models_agent.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
     click n3 "../modules/agent_run_read_service.md"
     click n4 "../modules/agent_service.md"
     click n5 "../modules/agent_work_service.md"
-    click n6 "../modules/test_run_harness_session_migration.md"
-    click n7 "../modules/test_review_harness_sessions.md"
-    click n8 "../modules/test_run_harness_sessions.md"
+    click n6 "../modules/supplier_run_service.md"
+    click n7 "../modules/test_run_harness_session_migration.md"
+    click n8 "../modules/test_review_harness_sessions.md"
+    click n9 "../modules/test_run_harness_sessions.md"
+    click n10 "../modules/test_supplier_run_charges.md"
 ```
 
 ### Summary
@@ -91,6 +97,8 @@ flowchart LR
 | `agent_run_read_service` | import | [agent_run_read_service](../modules/agent_run_read_service.md) | — |
 | `AgentService.declare_run_harness_session` | call | [agent_service](../modules/agent_service.md) | 1 |
 | `AgentWorkService.declare_review_harness_session` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
+| `supplier_run_service` | import | [supplier_run_service](../modules/supplier_run_service.md) | — |
 | `test_run_harness_session_migration` | import | [test_run_harness_session_migration](../modules/test_run_harness_session_migration.md) | — |
 | `test_review_harness_sessions` | import | [test_review_harness_sessions](../modules/test_review_harness_sessions.md) | — |
 | `test_run_harness_sessions` | import | [test_run_harness_sessions](../modules/test_run_harness_sessions.md) | — |
+| `test_a_review_session_without_a_run_conflicts_with_an_isolated_claim` | call | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) | 1 |

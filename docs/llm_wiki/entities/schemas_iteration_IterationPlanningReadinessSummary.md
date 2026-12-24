@@ -1,6 +1,6 @@
 # IterationPlanningReadinessSummary
 
-**Location:** `backend/app/schemas/iteration.py:225`
+**Location:** `backend/app/schemas/iteration.py:243`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)
@@ -41,6 +41,7 @@ Compact planning inputs used by persistent navigation.
 | `checkpoints` | `list[PlanCheckpoint]` | `checkpoints` | No | No | factory: `list` | — | — | — |
 | `checkpoints_done` | `int` | `checkpoints_done` | No | No | `0` | — | — | — |
 | `checkpoints_total` | `int` | `checkpoints_total` | No | No | `6` | — | — | — |
+| `quota_review` | `QuotaReview \| None` | `quota_review` | No | Yes | `None` | — | — | — |
 
 ## Methods
 

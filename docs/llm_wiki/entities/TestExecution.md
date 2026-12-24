@@ -1,0 +1,47 @@
+# TestExecution
+
+**Location:** `scripts/ci/tests/test_run_backend_checks.py:109`
+**Kind:** Class
+**Bases:** `unittest.TestCase`
+**Module:** [test_run_backend_checks](../modules/test_run_backend_checks.md)
+
+## Description
+
+_Auto-generated from `TestExecution` in `scripts/ci/tests/test_run_backend_checks.py`._
+
+## Attributes
+
+*No annotated attributes found.*
+
+## Methods
+
+| Method | Signature | Decorators | Description |
+|--------|-----------|------------|-------------|
+| `test_setup_lets_uv_select_backend_python_and_explains_failure` | `()` | — | — |
+| `test_pytest_forwards_argument_boundaries_and_no_tests_status` | `()` | — | — |
+| `test_pytest_terminal_counts_include_pass_and_teardown_error` | `()` | `@unittest.skipUnless(importlib.util.find_spec('pytest'), 'pytest is required in the backend environment')` | — |
+| `test_disabled_pytest_terminal_never_returns_success_without_counts` | `()` | `@unittest.skipUnless(importlib.util.find_spec('pytest'), 'pytest is required in the backend environment')` | — |
+| `test_empty_helper_discovery_fails` | `()` | — | — |
+
+## Relationships
+
+<!-- Auto-generated relationship summary. Do not edit by hand. -->
+```mermaid
+flowchart LR
+    n0["TestExecution (scripts/ci/tests/test_run_backend_checks.py)"]
+    n1["unittest.TestCase"]
+    n0 --> n1
+    click n0 "../modules/test_run_backend_checks.md"
+```
+
+### Summary
+
+| Module | Methods | Attributes |
+|---|---:|---|
+| [test_run_backend_checks](../modules/test_run_backend_checks.md) | 5 | — |
+
+### Structure
+
+| Kind | Entity | Module |
+|---|---|---|
+| Base | `unittest.TestCase` | — |

@@ -105,4 +105,4 @@ flowchart LR
 | `test_named_teams_keep_their_handoffs_and_remove_only_the_reviewed_waiting_member` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `test_starting_points_offer_a_neutral_catalog_filled_template` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 
-> References: showing 12 of 30 logical references; 18 omitted by the 12-row generated summary limit.
+> References: showing 12 of 31 logical references; 19 omitted by the 12-row generated summary limit.

@@ -41,13 +41,13 @@ flowchart LR
     n3["backend/app/models/__init__.py"]
     n4["backend/app/models/release.py"]
     n5["backend/app/models/task.py"]
-    n6["backend/app/services/execution_planning_window.py"]
-    n7["current_link_observation (backend/app/services/external_link_service.py)"]
-    n8["ExternalLinkService._apply_pull_binding_edit (backend/app/services/external_link_service.py)"]
-    n9["ExternalLinkService._emit_github_created (backend/app/services/external_link_service.py)"]
-    n10["ExternalLinkService.create (backend/app/services/external_link_service.py)"]
-    n11["ExternalLinkService.create_release_github_link (backend/app/services/external_link_service.py)"]
-    n12["ExternalLinkService.create_task_github_link (backend/app/services/external_link_service.py)"]
+    n6["_observed_links (backend/app/services/delivery_evidence.py)"]
+    n7["backend/app/services/execution_planning_window.py"]
+    n8["current_link_observation (backend/app/services/external_link_service.py)"]
+    n9["ExternalLinkService._apply_pull_binding_edit (backend/app/services/external_link_service.py)"]
+    n10["ExternalLinkService._emit_github_created (backend/app/services/external_link_service.py)"]
+    n11["ExternalLinkService.create (backend/app/services/external_link_service.py)"]
+    n12["ExternalLinkService.create_release_github_link (backend/app/services/external_link_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -66,8 +66,8 @@ flowchart LR
     click n3 "../modules/models___init__.md"
     click n4 "../modules/models_release.md"
     click n5 "../modules/models_task.md"
-    click n6 "../modules/execution_planning_window.md"
-    click n7 "../modules/external_link_service.md"
+    click n6 "../modules/services_delivery_evidence.md"
+    click n7 "../modules/execution_planning_window.md"
     click n8 "../modules/external_link_service.md"
     click n9 "../modules/external_link_service.md"
     click n10 "../modules/external_link_service.md"
@@ -95,6 +95,7 @@ flowchart LR
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `release` | import | [models_release](../modules/models_release.md) | — |
 | `task` | import | [models_task](../modules/models_task.md) | — |
+| `_observed_links` | type_reference | [services_delivery_evidence](../modules/services_delivery_evidence.md) | — |
 | `execution_planning_window` | import | [execution_planning_window](../modules/execution_planning_window.md) | — |
 | `current_link_observation` | type_reference | [external_link_service](../modules/external_link_service.md) | — |
 | `ExternalLinkService._apply_pull_binding_edit` | type_reference | [external_link_service](../modules/external_link_service.md) | — |
@@ -102,6 +103,5 @@ flowchart LR
 | `ExternalLinkService.create` | call | [external_link_service](../modules/external_link_service.md) | 1 |
 | `ExternalLinkService.create` | type_reference | [external_link_service](../modules/external_link_service.md) | — |
 | `ExternalLinkService.create_release_github_link` | type_reference | [external_link_service](../modules/external_link_service.md) | — |
-| `ExternalLinkService.create_task_github_link` | type_reference | [external_link_service](../modules/external_link_service.md) | — |
 
-> References: showing 12 of 57 logical references; 45 omitted by the 12-row generated summary limit.
+> References: showing 12 of 61 logical references; 49 omitted by the 12-row generated summary limit.

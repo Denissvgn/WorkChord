@@ -70,9 +70,9 @@ sequenceDiagram
     p2-->>p26: capabilities.get('features')
 ```
 
-> Call sequence diagram shows 30 of 57 interactions; 27 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 59 interactions; 29 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 11 of 22 (11 omitted); unresolved 15 of 30 (15 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 11 of 23 (12 omitted); unresolved 15 of 31 (16 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -81,8 +81,8 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `examples/integrations/role-lifecycle/role_lifecycle_example.py:_get` | 14 | - | external | 3 |
 | `examples/integrations/role-lifecycle/role_lifecycle_example.py:_get` | 14 | - | unresolved | 1 |
 | `examples/integrations/role-lifecycle/role_lifecycle_example.py:read_advertisements` | 12 | [examples/integrations/role-lifecycle/role_lifecycle_example.py](../modules/role_lifecycle_example.md) | internal | 1 |
-| `examples/integrations/role-lifecycle/role_lifecycle_example.py:plan` | 26 | - | external | 8 |
-| `examples/integrations/role-lifecycle/role_lifecycle_example.py:plan` | 26 | - | unresolved | 14 |
+| `examples/integrations/role-lifecycle/role_lifecycle_example.py:plan` | 26 | - | external | 9 |
+| `examples/integrations/role-lifecycle/role_lifecycle_example.py:plan` | 26 | - | unresolved | 15 |
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -157,39 +157,39 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | argparse.ArgumentParser | 120 | `argparse.ArgumentParser(description=...)` |
-| main | __doc__.split | 120 | `__doc__.split('\n\n')` |
-| main | parser.add_argument | 121 | `parser.add_argument('--role', choices=ROLES, required=True)` |
-| main | parser.add_mutually_exclusive_group | 122 | `parser.add_mutually_exclusive_group(required=True)` |
-| main | source.add_argument | 123 | `source.add_argument('--base-url', help='WorkChord origin; the role key comes from AGENT_API_KEY')` |
-| main | source.add_argument | 124 | `source.add_argument('--capabilities', type=Path, help='Saved GET /api/agent/capabilities response')` |
-| main | parser.add_argument | 125 | `parser.add_argument('--server-features', type=Path, help='Saved GET /api/auth/me response (with --capabilities)')` |
-| main | parser.parse_args | 126 | `parser.parse_args(argv)` |
-| main | os.environ.get | 128 | `os.environ.get('AGENT_API_KEY')` |
-| main | parser.error | 130 | `parser.error("set AGENT_API_KEY to the role's own agent key")` |
-| main | read_advertisements | 131 | `read_advertisements(args.base_url, key)` |
+| main | argparse.ArgumentParser | 121 | `argparse.ArgumentParser(description=...)` |
+| main | __doc__.split | 121 | `__doc__.split('\n\n')` |
+| main | parser.add_argument | 122 | `parser.add_argument('--role', choices=ROLES, required=True)` |
+| main | parser.add_mutually_exclusive_group | 123 | `parser.add_mutually_exclusive_group(required=True)` |
+| main | source.add_argument | 124 | `source.add_argument('--base-url', help='WorkChord origin; the role key comes from AGENT_API_KEY')` |
+| main | source.add_argument | 125 | `source.add_argument('--capabilities', type=Path, help='Saved GET /api/agent/capabilities response')` |
+| main | parser.add_argument | 126 | `parser.add_argument('--server-features', type=Path, help='Saved GET /api/auth/me response (with --capabilities)')` |
+| main | parser.parse_args | 127 | `parser.parse_args(argv)` |
+| main | os.environ.get | 129 | `os.environ.get('AGENT_API_KEY')` |
+| main | parser.error | 131 | `parser.error("set AGENT_API_KEY to the role's own agent key")` |
+| main | read_advertisements | 132 | `read_advertisements(args.base_url, key)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| environment_read | `os.environ.get` | `main` | 128 |
-| filesystem_read | `args.capabilities.read_text` | `main` | 133 |
-| output | `print` | `main` | 140 |
+| environment_read | `os.environ.get` | `main` | 129 |
+| filesystem_read | `args.capabilities.read_text` | `main` | 134 |
+| output | `print` | `main` | 141 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `main` | `argparse.ArgumentParser` | 120 |
-| external_call | `main` | `__doc__.split` | 120 |
-| unresolved_call | `main` | `parser.add_argument` | 121 |
-| unresolved_call | `main` | `parser.add_mutually_exclusive_group` | 122 |
-| unresolved_call | `main` | `source.add_argument` | 123 |
+| external_call | `main` | `argparse.ArgumentParser` | 121 |
+| external_call | `main` | `__doc__.split` | 121 |
+| unresolved_call | `main` | `parser.add_argument` | 122 |
+| unresolved_call | `main` | `parser.add_mutually_exclusive_group` | 123 |
 | unresolved_call | `main` | `source.add_argument` | 124 |
-| unresolved_call | `main` | `parser.add_argument` | 125 |
-| unresolved_call | `main` | `parser.parse_args` | 126 |
-| unresolved_call | `main` | `parser.error` | 130 |
+| unresolved_call | `main` | `source.add_argument` | 125 |
+| unresolved_call | `main` | `parser.add_argument` | 126 |
+| unresolved_call | `main` | `parser.parse_args` | 127 |
+| unresolved_call | `main` | `parser.error` | 131 |
 | step_limit | `main` | `first 12 steps` | 0 |
 
 ## Behavior

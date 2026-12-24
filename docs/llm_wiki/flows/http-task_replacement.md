@@ -48,10 +48,10 @@ sequenceDiagram
     participant p22 as attributed
     participant p23 as current_acceptance
     participant p24 as CollectionLimitExceededError
-    participant p25 as _independent_verdict
-    participant p26 as _carried_bound_row
-    participant p27 as _accepted_episode
-    participant p28 as _run_history
+    participant p25 as _bounded_attempts
+    participant p26 as _independent_verdict
+    participant p27 as _run_history
+    participant p28 as _recorded_contributions
     participant p29 as HTTPException
     participant p30 as self.db.scalar (backend/app/services/task…askReplacementService.get)
     p0->>p1: TaskReplacementService.get
@@ -78,17 +78,17 @@ sequenceDiagram
     p11->>p22: attributed
     p15->>p23: current_acceptance
     p14->>p24: CollectionLimitExceededError
-    p18->>p25: _independent_verdict
-    p17->>p26: _carried_bound_row
-    p18->>p27: _accepted_episode
-    p16->>p28: _run_history
+    p16->>p25: _bounded_attempts
+    p18->>p26: _independent_verdict
+    p16->>p27: _run_history
+    p16->>p28: _recorded_contributions
     p2-->>p29: HTTPException(409, detail=exc.detail(...))
     p1-->>p30: self.db.scalar (backend/app/services/task…askReplacementService.get)(...)
 ```
 
-> Call sequence diagram shows 30 of 151 interactions; 121 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 144 interactions; 114 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 43 (42 omitted); unresolved 1 of 56 (55 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 41 (40 omitted); unresolved 1 of 51 (50 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -115,9 +115,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 53; effect analysis evaluated: 42, partial: 4, unavailable: 7. Counts include steps omitted from the displayed trace.
+Source steps: 53; effect analysis evaluated: 44, partial: 4, unavailable: 5. Counts include steps omitted from the displayed trace.
 
-Collector observations for 46 source steps with known totals: observed: 265, emitted: 256, omitted: 9. Unavailable totals are excluded.
+Collector observations for 48 source steps with known totals: observed: 273, emitted: 264, omitted: 9. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

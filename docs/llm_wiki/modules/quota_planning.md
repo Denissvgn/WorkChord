@@ -58,7 +58,7 @@ instance that contains its 12:00 UTC.
 | `app.commands` | `PlanningConflict`, `atomic_command`, `lock_iterations` |
 | `app.models.agent` | `AgentActor`, `AgentModelBinding`, `AgentModelCatalogEntry` |
 | `app.models.iteration` | `Iteration` |
-| `app.models.supplier_quota` | `IterationModelTarget`, `SupplierAccount`, `SupplierCostAllocation`, `SupplierModelSetting`, `SupplierQuotaWindow` |
+| `app.models.supplier_quota` | `IterationModelTarget`, `SupplierAccount`, `SupplierCostAllocation`, `SupplierQuotaWindow` |
 | `app.models.task` | `Task` |
 | `app.models.team_member` | `TeamMember`, `TeamMemberProfile` |
 | `app.services.agent_dispatchability` | `ANY_TEAM`, `profile_dispatchability`, `profile_dispatchability`, `requesting_dispatch_team` |
@@ -69,7 +69,8 @@ instance that contains its 12:00 UTC.
 | `app.services.language_service` | `QUOTA_PERCENT_BASE_WEEKLY_WINDOW`, `resolve_runtime_ui_language`, `supplier_quota_issue_params`, `supplier_quota_issue_text` |
 | `app.services.operating_teams` | `resolve_project_team` |
 | `app.services.quota_coverage` | `coverage_by_actor` |
-| `app.services.supplier_capacity_service` | `SupplierCapacityService`, `_applies`, `_applies`, `_applies` |
+| `app.services.retained_work` | `planning_hours` |
+| `app.services.supplier_capacity_service` | `planning_weights`, `SupplierCapacityService`, `_applies`, `_applies`, `_applies` |
 | `app.services.supplier_quota_service` | `API_WINDOW`, `FULL`, `PERCENT`, `WEEK`, `ZERO`, `_amount`, `month_bounds`, `read_access` |
 | `app.services.team_service` | `TeamService` |
 | `app.services.work_metrics` | `included_work_ids`, `working_today` |
@@ -80,6 +81,7 @@ instance that contains its 12:00 UTC.
 | `decimal` | `Decimal` |
 | `sqlalchemy` | `select` |
 | `sqlalchemy.orm` | `selectinload` |
+| `types` | `SimpleNamespace` |
 | `typing` | `Any`, `Iterable`, `Optional` |
 
 ## Local dependency map
@@ -100,8 +102,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (6) |
-| Outbound | `backend` (20) |
+| Inbound | `backend` (7) |
+| Outbound | `backend` (21) |
 
 ### External packages
 
@@ -109,7 +111,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 26 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -117,10 +119,10 @@ flowchart LR
 |-------|------|-------|-------------|
 | [QuotaBasis](../entities/QuotaBasis.md) | 125 | — | The account and model of an exact actor, or an unambiguous default. |
 | [QuotaPlan](../entities/QuotaPlan.md) | 139 | — | The quota view of one iteration: which rows plan by quota, per-model utilization and the issues. |
-| [_Instance](../entities/Instance.md) | 205 | — | — |
-| [_Window](../entities/Window.md) | 213 | — | — |
-| [QuotaPlanner](../entities/QuotaPlanner.md) | 220 | — | — |
-| [IterationModelTargetService](../entities/IterationModelTargetService.md) | 717 | — | Read and set an iteration's target per supplier model (its share of the account's projected quota). |
+| [_Instance](../entities/Instance.md) | 206 | — | — |
+| [_Window](../entities/Window.md) | 214 | — | — |
+| [QuotaPlanner](../entities/QuotaPlanner.md) | 221 | — | — |
+| [IterationModelTargetService](../entities/IterationModelTargetService.md) | 733 | — | Read and set an iteration's target per supplier model (its share of the account's projected quota). |
 
 ## Functions
 

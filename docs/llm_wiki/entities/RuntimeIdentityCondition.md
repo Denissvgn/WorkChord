@@ -1,6 +1,6 @@
 # RuntimeIdentityCondition
 
-**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:100`
+**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:102`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [connectAgent](../modules/connectAgent.md)

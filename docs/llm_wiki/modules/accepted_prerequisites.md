@@ -36,6 +36,8 @@ prerequisite is *accepted, awaiting merge*:
 | `app.refusal_next_steps` | `next_step_for` |
 | `app.schemas.gantt` | `GanttTask` |
 | `app.schemas.task` | `TaskResponse`, `TaskResponse` |
+| `app.services` | `delivery_evidence` |
+| `app.services.delivery_merge_gate` | `current_submissions` |
 | `app.services.merge_approval_service` | `start_eligible`, `stale_reasons` |
 | `functools` | `functools` |
 | `json` | `json` |
@@ -62,8 +64,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (15) |
-| Outbound | `backend` (10) |
+| Inbound | `backend` (16) |
+| Outbound | `backend` (12) |
 
 ### External packages
 
@@ -71,13 +73,13 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [PrerequisitesNotClosed](../entities/PrerequisitesNotClosed.md) | 183 | `ValueError` | Accepting work refused while prerequisites it links to are still open. |
+| [PrerequisitesNotClosed](../entities/PrerequisitesNotClosed.md) | 187 | `ValueError` | Accepting work refused while prerequisites it links to are still open. |
 
 ## Functions
 
@@ -85,7 +87,7 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `_latest_approvals` | *(async)* `(db, task_ids: Iterable[int]) -> dict[int, TaskMergeApproval]` | — | — |
 | `start_eligible` | `(approval: Optional[TaskMergeApproval]) -> bool` | — | — |
-| `_current` | *(async)* `(db, task: Task, approval: Optional[TaskMergeApproval]) -> Optional[TaskMergeApproval]` | — | — |
+| `_current` | *(async)* `(db, task: Task, approval: Optional[TaskMergeApproval], *, submission = None) -> Optional[TaskMergeApproval]` | — | — |
 | `awaiting_merge_approval` | *(async)* `(db, task: Task, *, for_start: bool = False) -> Optional[TaskMergeApproval]` | — | The pending approval that keeps this task accepted, awaiting merge; None otherwise. |
 | `awaiting_merge_approvals` | *(async)* `(db, tasks: Iterable[Task], *, for_start: bool = False) -> dict[int, TaskMergeApproval]` | — | The current awaiting-merge approval of each given task that has one (``for_start``: as above). |
 | `start_prerequisites` | *(async)* `(db, task: Task) -> list[Task]` | — | The open task prerequisites a start of this task relies on: its links and delivery task prerequisites. |
@@ -96,7 +98,8 @@ flowchart LR
 | `require_closed_prerequisites` | *(async)* `(db, task: Task, *, defer: bool = False) -> None` | — | Refuse accepting a task while a prerequisite it links to is still open. |
 | `check_pending_prerequisites` | *(async)* `(db) -> None` | — | Run the closed-prerequisite checks a command deferred, against its final state. |
 | `_refuse_open_prerequisites` | *(async)* `(db, task_id: int, authority) -> None` | — | — |
+| `response_tree` | `(responses: Iterable[Any]) -> list[Any]` | — | Every response of the given trees, once. |
 | `annotate` | *(async)* `(db, responses: Iterable[Any]) -> None` | — | Fill the accepted-awaiting-merge state and prerequisite flags on response trees (tasks or Gantt rows). |
 | `_collect` | `(value, nodes, depth = 0)` | — | — |
 | `annotate_result` | *(async)* `(db, result)` | — | Annotate every task row a route returns; a returned task model becomes its response first. |
-| `with_acceptance_state` | `(endpoint)` | — | Route decorator: fill accepted_awaiting_merge and prerequisite_acceptance_flags on its task rows. |
+| `with_acceptance_state` | `(endpoint)` | — | Route decorator: fill accepted_awaiting_merge, acceptance flags and delivery_evidence on its task rows. |

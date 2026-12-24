@@ -104,9 +104,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 23; effect analysis evaluated: 15, partial: 1, unavailable: 7. Counts include steps omitted from the displayed trace.
+Source steps: 23; effect analysis evaluated: 16, partial: 1, unavailable: 6. Counts include steps omitted from the displayed trace.
 
-Collector observations for 16 source steps with known totals: observed: 79, emitted: 72, omitted: 7. Unavailable totals are excluded.
+Collector observations for 17 source steps with known totals: observed: 83, emitted: 76, omitted: 7. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -181,7 +181,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| revoke_actor_pm_harness | PMHarnessService.revoke | 335 | `PMHarnessService(db).revoke(actor_id, installation_id)` |
+| revoke_actor_pm_harness | PMHarnessService.revoke | 339 | `PMHarnessService(db).revoke(actor_id, installation_id)` |
 | PMHarnessService.revoke | PMHarnessService._member | 299 | `self._member(actor_id, locked=True, require_runtime=False)` |
 | PMHarnessService._member | lock_pm_team | 131 | `lock_pm_team(self.db, actor_id=actor_id)` |
 | lock_pm_team | select(…).where(…).scalar_subquery | 57 | `select(AgentTeamTopologyMember.topology_id).where(AgentTeamTopologyMember.actor_id == actor_id).scalar_subquery(data not statically known)` |
@@ -189,9 +189,9 @@ flowchart LR
 | lock_pm_team | select (backend/app/services/pm_o…ip_service.py:lock_pm_team) | 57 | `select(AgentTeamTopologyMember.topology_id)` |
 | lock_pm_team | db.get_bind | 59 | `db.get_bind(data not statically known)` |
 | lock_pm_team | lock_planning | 63 | `lock_planning(db, observe_only=True)` |
-| lock_planning | current_command | 79 | `current_command(db)` |
-| current_command | getattr (backend/app/commands.py:current_command) | 103 | `getattr(db, 'info', None)` |
-| current_command | isinstance (backend/app/commands.py:current_command) | 104 | `isinstance(info, dict)` |
+| lock_planning | current_command | 80 | `current_command(db)` |
+| current_command | getattr (backend/app/commands.py:current_command) | 104 | `getattr(db, 'info', None)` |
+| current_command | isinstance (backend/app/commands.py:current_command) | 105 | `isinstance(info, dict)` |
 
 ### Boundary effects
 
@@ -205,8 +205,8 @@ flowchart LR
 | unresolved_call | `lock_pm_team` | `select(AgentTeamTopologyMember.topology_id).where` | 57 |
 | external_call | `lock_pm_team` | `select` | 57 |
 | unresolved_call | `lock_pm_team` | `db.get_bind` | 59 |
-| external_call | `current_command` | `getattr` | 103 |
-| external_call | `current_command` | `isinstance` | 104 |
+| external_call | `current_command` | `getattr` | 104 |
+| external_call | `current_command` | `isinstance` | 105 |
 | step_limit | `revoke_actor_pm_harness` | `first 12 steps` | 0 |
 
 ## Behavior

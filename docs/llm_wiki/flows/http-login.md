@@ -75,9 +75,9 @@ sequenceDiagram
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 10; effect analysis evaluated: 8, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
+Source steps: 10; effect analysis evaluated: 9, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
 
-Collector observations for 8 source steps with known totals: observed: 23, emitted: 23, omitted: 0. Unavailable totals are excluded.
+Collector observations for 9 source steps with known totals: observed: 25, emitted: 25, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -86,7 +86,7 @@ Collector observations for 8 source steps with known totals: observed: 23, emitt
 |---|---|---|---|---:|---:|---:|
 | `login` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
 | `IdentityService(…).begin_login` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `IdentityService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `IdentityService` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `RedirectResponse` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `_cookie_options` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
@@ -137,7 +137,7 @@ flowchart LR
 |---|---|---|---|---|
 | `login` | `request: Request`, `db: Database`, `return_to: str` | - | - | `response` |
 | `IdentityService(…).begin_login` | - | - | - | - |
-| `IdentityService` | - | - | - | - |
+| `IdentityService` | `db` | - | `self.db` | - |
 | `RedirectResponse` | - | - | - | - |
 | `_cookie_options` | - | - | - | `{...}` |
 | `get_settings` | - | - | - | `Settings(...)` |

@@ -67,7 +67,7 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `recovery_api` | *(async)* `(transport, factory, monkeypatch)` | `@asynccontextmanager` | — |
 | `routing_mode` | `(monkeypatch, mode)` | — | — |
-| `test_controller_recovers_once_and_worker_begins` | *(async)* `(db_session, db_session_factory, team_member_factory, task_factory, transport, auth_mode, mode, monkeypatch)` | `@pytest.mark.usefixtures('deployed_agent_skill_release')`, `@pytest.mark.parametrize('mode', ['off', 'shadow'])`, `@pytest.mark.parametrize('transport', ['rest', 'mcp'])`, `@pytest.mark.parametrize('auth_mode', ['trusted_local', 'managed'])`, `@DATABASES` | — |
+| `test_controller_recovers_once_and_worker_begins` | *(async)* `(db_session, db_session_factory, team_member_factory, task_factory, transport, auth_mode, mode, monkeypatch)` | `@pytest.mark.usefixtures('deployed_agent_skill_release')`, `@pytest.mark.parametrize('mode', ['off', 'shadow'])`, `@pytest.mark.parametrize('transport', ['rest', 'mcp'])`, `@pytest.mark.parametrize('auth_mode', ['trusted_local', 'managed', 'project_only'])`, `@DATABASES` | — |
 | `test_recovery_retains_ownership_outside_the_controller_team` | *(async)* `(db_session, db_session_factory, team_member_factory, task_factory, actor_factory, monkeypatch, foreign_owner)` | `@pytest.mark.sqlite`, `@pytest.mark.usefixtures('deployed_agent_skill_release')`, `@pytest.mark.parametrize('foreign_owner', ['assignment', 'run', 'claim'])` | — |
 | `recovery_events` | *(async)* `(factory)` | — | — |
 | `refused_requeue` | *(async)* `(factory, monkeypatch, task_id, key, payload, receipt)` | — | — |

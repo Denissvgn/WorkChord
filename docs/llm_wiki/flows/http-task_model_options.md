@@ -2,7 +2,7 @@
 
 **Entry point:** `task_model_options` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [agent_dispatchability](../modules/agent_dispatchability.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_service](../modules/agent_routing_service.md), and 30 more
+**Modules touched:** [agent_dispatchability](../modules/agent_dispatchability.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_service](../modules/agent_routing_service.md), and 36 more
 
 **Complete modules touched:**
 
@@ -16,13 +16,18 @@
 - [autonomy_canonical](../modules/autonomy_canonical.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
+- [delivery_merge_gate](../modules/delivery_merge_gate.md)
+- [external_link_service](../modules/external_link_service.md)
+- [github_links](../modules/github_links.md)
+- [github_reconciliation_service](../modules/github_reconciliation_service.md)
 - [manual_provenance_service](../modules/manual_provenance_service.md)
+- [merge_approval_service](../modules/merge_approval_service.md)
 - [not_found](../modules/not_found.md)
 - [pm_harness_service](../modules/pm_harness_service.md)
 - [pm_ownership_service](../modules/pm_ownership_service.md)
-- [query_limits](../modules/query_limits.md)
 - [quota_coverage](../modules/quota_coverage.md)
 - [review_provenance](../modules/review_provenance.md)
+- [review_workload](../modules/review_workload.md)
 - [routers_task_domain](../modules/routers_task_domain.md)
 - [schemas_network_access](../modules/schemas_network_access.md)
 - [schemas_operating_teams](../modules/schemas_operating_teams.md)
@@ -31,6 +36,7 @@
 - [services_network_access](../modules/services_network_access.md)
 - [services_operating_teams](../modules/services_operating_teams.md)
 - [services_task_model_choice](../modules/services_task_model_choice.md)
+- [subscription_learning](../modules/subscription_learning.md)
 - [supplier_capacity_service](../modules/supplier_capacity_service.md)
 - [supplier_limit_service](../modules/supplier_limit_service.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
@@ -110,9 +116,9 @@ sequenceDiagram
     p2-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 1081 interactions; 1051 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1155 interactions; 1125 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 264 (263 omitted); unresolved 1 of 548 (547 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 282 (281 omitted); unresolved 1 of 578 (577 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -126,7 +132,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_model_choice.py:TaskModelChoiceService.options` | 16 | - | external | 12 |
 | `backend/app/authority.py:require_project` | 22 | - | unresolved | 3 |
 | `backend/app/config.py:get_settings` | 24 | [backend/app/config.py](../modules/config.md) | internal | 1 |
-> Omission summary shows 8 of 240 groups; 232 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 260 groups; 252 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -139,9 +145,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 270; effect analysis evaluated: 200, partial: 9, unavailable: 61. Counts include steps omitted from the displayed trace.
+Source steps: 296; effect analysis evaluated: 228, partial: 11, unavailable: 57. Counts include steps omitted from the displayed trace.
 
-Collector observations for 209 source steps with known totals: observed: 1110, emitted: 1067, omitted: 43. Unavailable totals are excluded.
+Collector observations for 239 source steps with known totals: observed: 1288, emitted: 1236, omitted: 52. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

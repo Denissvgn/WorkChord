@@ -118,9 +118,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 59; effect analysis evaluated: 42, partial: 1, unavailable: 16. Counts include steps omitted from the displayed trace.
+Source steps: 59; effect analysis evaluated: 43, partial: 1, unavailable: 15. Counts include steps omitted from the displayed trace.
 
-Collector observations for 43 source steps with known totals: observed: 184, emitted: 177, omitted: 7. Unavailable totals are excluded.
+Collector observations for 44 source steps with known totals: observed: 188, emitted: 181, omitted: 7. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -200,7 +200,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| activate_my_pm_harness | PMHarnessService.activate | 374 | `PMHarnessService(db).activate(actor.id, installation_id, data)` |
+| activate_my_pm_harness | PMHarnessService.activate | 378 | `PMHarnessService(db).activate(actor.id, installation_id, data)` |
 | PMHarnessService.activate | self.db.info.get (backend/app/services/pm_h…PMHarnessService.activate) | 260 | `self.db.info.get('pm_harness_credential')` |
 | PMHarnessService.activate | AuthorityError | 262 | `AuthorityError('pm_harness_installation_required', "Use this installation's credential to take control.")` |
 | PMHarnessService.activate | PMHarnessService._member | 263 | `self._member(actor_id, locked=True)` |
@@ -210,7 +210,7 @@ flowchart LR
 | lock_pm_team | select (backend/app/services/pm_o…p_service.py:lock_pm_team) | 57 | `select(AgentTeamTopologyMember.topology_id)` |
 | lock_pm_team | db.get_bind | 59 | `db.get_bind(data not statically known)` |
 | lock_pm_team | lock_planning | 63 | `lock_planning(db, observe_only=True)` |
-| lock_planning | current_command | 79 | `current_command(db)` |
+| lock_planning | current_command | 80 | `current_command(db)` |
 
 ### Boundary effects
 

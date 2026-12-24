@@ -13,7 +13,7 @@ Supplier accounts: agent quota measurements, admin commands and reads for operat
 | `app.database` | `get_db` |
 | `app.models.agent` | `AgentActor` |
 | `app.routers.agent` | `get_agent_actor`, `require_agent_scopes` |
-| `app.schemas.supplier_quota` | `AgentQuotaCoverage`, `AgentQuotaRepair`, `SupplierAccountCreate`, `SupplierAccountMerge`, `SupplierAccountResponse`, `SupplierAccountUpdate`, `SupplierCapacity`, `SupplierCapacityRead`, `SupplierActorLink`, `SupplierAllocationSet`, `SupplierCorrectionCreate`, `SupplierCostLimits`, `SupplierLedgerPage`, `SupplierMeasurementResponse`, `SupplierModelSettingUpdate`, `SupplierObservationCreate`, `SupplierQuotaMeasurement`, `SupplierResolution`, `SupplierRunPage`, `SupplierWindowUpdate` |
+| `app.schemas.supplier_quota` | `AgentQuotaCoverage`, `AgentQuotaRepair`, `SupplierAccountCreate`, `SupplierAccountMerge`, `SupplierAccountResponse`, `SupplierAccountUpdate`, `SupplierCapacity`, `SupplierCapacityRead`, `SupplierActorLink`, `SupplierAllocationSet`, `SupplierCorrectionCreate`, `SupplierCostLimits`, `SupplierLedgerPage`, `SupplierMeasurementResponse`, `SupplierModelSettingUpdate`, `SupplierObservationCreate`, `SupplierQuotaMeasurement`, `SupplierResolution`, `SupplierRunAttribution`, `SupplierRunPage`, `SupplierTrainingReceipt`, `SupplierWindowUpdate` |
 | `app.services.quota_coverage` | `QuotaCoverageService` |
 | `app.services.supplier_capacity_service` | `SupplierCapacityService` |
 | `app.services.supplier_limit_service` | `SupplierLimitService` |
@@ -70,6 +70,7 @@ flowchart LR
     n9 --> n8
     n9 --> n10
     n10 --> n2
+    n10 --> n5
     n10 --> n6
     n10 --> n7
     n10 --> n8
@@ -112,7 +113,7 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Database](../entities/supplier_accounts_Database.md) | Type alias | 47 | `Annotated[AsyncSession, Depends(get_db, scope='function')]` | — |
+| [Database](../entities/supplier_accounts_Database.md) | Type alias | 49 | `Annotated[AsyncSession, Depends(get_db, scope='function')]` | — |
 
 ## Functions
 
@@ -141,5 +142,6 @@ flowchart LR
 | `merge_supplier_accounts` | *(async)* `(account_id: int, data: SupplierAccountMerge, db: Database)` | `@router.post('/supplier-accounts/{account_id}/merge', response_model=SupplierAccountResponse, dependencies=[Admin])` | Move every agent of the source account to this account and disable the source. |
 | `list_supplier_ledger` | *(async)* `(account_id: int, request: Request, db: Database, before_id: Optional[int] = Query(default=None, gt=0), limit: int = Query(default=50, ge=1, le=200))` | `@router.get('/supplier-accounts/{account_id}/ledger', response_model=SupplierLedgerPage)` | Ledger entries, newest first; PM agents see entries without the principal. |
 | `list_supplier_runs` | *(async)* `(account_id: int, request: Request, db: Database, before_id: Optional[int] = Query(default=None, gt=0), limit: int = Query(default=50, ge=1, le=200), flag: Optional[Literal['none', 'unmeasured', 'unreported', 'partial', 'unconvertible']] = Query(default=None))` | `@router.get('/supplier-accounts/{account_id}/runs', response_model=SupplierRunPage)` | What each run charged, newest first: estimate, measurements around it, booked total, basis and flag. |
+| `record_supplier_run_attribution` | *(async)* `(account_id: int, run_id: int, data: SupplierRunAttribution, db: Database)` | `@router.put('/supplier-accounts/{account_id}/runs/{run_id}/attribution', response_model=SupplierTrainingReceipt, dependencies=[Admin])` | Attach a trusted supervisor's session totals to a settled subscription run, once. |
 | `set_supplier_model` | *(async)* `(account_id: int, catalog_key: str, data: SupplierModelSettingUpdate, db: Database)` | `@router.put('/supplier-accounts/{account_id}/models/{catalog_key}', response_model=SupplierCapacity, dependencies=[Admin])` | Set or clear a model's person weight (units per planned hour) and target utilization on an account. |
 | `read_supplier_capacity` | *(async)* `(request: Request, db: Database, account_id: Optional[int] = Query(default=None, gt=0), catalog_key: Optional[str] = Query(default=None, min_length=1, max_length=120), actor_id: Optional[int] = Query(default=None, gt=0))` | `@router.get('/supplier-capacity', response_model=SupplierCapacityRead)` | What each model, and each agent bound to it, can still take, with every input of the calculation. |

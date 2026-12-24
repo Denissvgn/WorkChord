@@ -9,11 +9,13 @@
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `review_provenance.latest_submitted_run`
-2. `merge_approval_service.record_approval`
-3. `merge_approval_service.approval_event`
-4. `schemas_agent.AgentReviewVerdictResponse`
-5. `merge_approval_service.receipt`
-6. `commands.commit_or_flush`
+2. `merge_approval_service.latest_for_task`
+3. `merge_approval_service.record_approval`
+4. `merge_approval_service.approval_event`
+5. `merge_approval_service.approval_authorization_digest`
+6. `schemas_agent.AgentReviewVerdictResponse`
+7. `merge_approval_service.receipt`
+8. `commands.commit_or_flush`
 
 ## Touches
 

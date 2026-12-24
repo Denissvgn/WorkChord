@@ -39,7 +39,7 @@ An evidence-backed verdict rechecks the packet against the current submission an
 | `app.services.pm_ownership_service` | `assignment_pm_at_issue` |
 | `app.services.retained_planning_output` | `retained_attestations` |
 | `app.services.review_evidence` | `resolve` |
-| `app.services.task_replacement_service` | `attributed`, `replacing`, `carried_contributors`, `attributed` |
+| `app.services.task_replacement_service` | `attributed`, `replacing`, `carried_contributors`, `carried_contributors`, `attributed` |
 | `app.utils.github_links` | `GitHubLinkError`, `parse_github_url`, `pull_request_key` |
 | `app.utils.time` | `as_utc` |
 | `app.utils.url_policy` | `normalize_stored_display_url` |
@@ -72,7 +72,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (24) |
+| Inbound | `backend` (28) |
 | Outbound | `backend` (26) |
 
 ### External packages
@@ -81,7 +81,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 44 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 48 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -125,14 +125,16 @@ flowchart LR
 | `_recorded_contributions` | *(async)* `(db, task)` | — | Contributors from every manual provenance record, and the record that supplies the candidate. |
 | `_add_recorded` | `(history, rows, human)` | — | — |
 | `review_history` | *(async)* `(db, task, assignments, *, strict, include_carried = True)` | — | A failed or recovered run can have produced retained work. Include every actual attempt. |
+| `_bounded_attempts` | *(async)* `(db, task, assignments)` | — | — |
 | `_attempt_history` | *(async)* `(db, task, assignments, *, strict)` | — | Run history plus every manual provenance record; a current record supplies the candidate without runs. |
-| `_run_history` | *(async)* `(db, task, assignments, executions, runs, *, strict)` | — | — |
+| `prospective_review_history` | *(async)* `(db, task, assignments)` | — | Known authors of retained and reworked output before a submission exists. |
+| `_run_history` | *(async)* `(db, task, assignments, executions, runs, *, strict, contributors_only = False)` | — | — |
 | `latest_submitted_run` | *(async)* `(db, task, *, through = None)` | — | — |
 | `require_recorded_candidate_head` | *(async)* `(db, task, candidate)` | — | Compare the immutable submission to all observations of its PR under the task lock. |
 | `worker_submission_receipt` | *(async)* `(db, task, run)` | — | Read the immutable work.submit receipt for the current evidence revision. |
 | `compatibility_submission_candidate` | *(async)* `(db, task, receipt, submission)` | — | Bind a compatibility verdict to submission bytes without reading mutable task links. |
 | `_submission_candidate` | *(async)* `(db, task, submitted_run, source, *, receipt_only = False)` | — | Use identical repository and revision checks for authenticated worker or human artifact records. |
-| `select_reviewer` | *(async)* `(db, task, assignments, reviewer, *, binding_id = None, reviewer_profile_id = None, review_evidence_id = None)` | — | — |
+| `select_reviewer` | *(async)* `(db, task, assignments, reviewer, *, binding_id = None, reviewer_profile_id = None, review_evidence_id = None, lock_reviewer = True)` | — | — |
 | `_publisher_step` | `(code, receipt, history)` | — | The next step for a missing publisher: the verifier's own, a hold an owner cannot lift, or an owner decision. |
 | `require_verifiable_candidate` | `(task, selection)` | — | Refuse a new verification assignment that is already known never to be able to pass. |
 | `observe_review_candidate` | *(async)* `(db, assignment_id, actor_id)` | — | Resolve remote PR evidence before taking the task, actor and assignment locks. |

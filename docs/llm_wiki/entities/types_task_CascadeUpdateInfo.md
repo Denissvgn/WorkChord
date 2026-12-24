@@ -1,6 +1,6 @@
 # CascadeUpdateInfo
 
-**Location:** `frontend/src/types/task.ts:430`
+**Location:** `frontend/src/types/task.ts:491`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

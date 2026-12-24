@@ -1,6 +1,6 @@
 # AgentRoutingPreviewCreate
 
-**Location:** `frontend/src/types/agent.ts:623`
+**Location:** `frontend/src/types/agent.ts:652`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)
@@ -13,6 +13,8 @@ _Auto-generated from `AgentRoutingPreviewCreate` in `frontend/src/types/agent.ts
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
+| `focus_actor_id` | `number` | No | — | — |
+| `focus_model_binding_id` | `number` | No | — | — |
 | `purpose` | `AgentAssignmentPurpose` | Yes | — | — |
 | `assessment_id` | `number` | Yes | — | — |
 | `expected_task_version` | `number` | Yes | — | — |
@@ -38,7 +40,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_agent](../modules/types_agent.md) | 0 | `assessment_id`, `expected_task_version`, `purpose`, `reviewer_profile_id` |
+| [types_agent](../modules/types_agent.md) | 0 | `assessment_id`, `expected_task_version`, `focus_actor_id`, `focus_model_binding_id`, `purpose`, `reviewer_profile_id` |
 
 ### References
 

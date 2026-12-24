@@ -22,7 +22,7 @@ _Auto-generated from `BrokenLinks` in `scripts/ci/tests/test_check_markdown_link
 | `_write` | `(relative: str, text: str) -> str` | — | — |
 | `test_existing_relative_and_external_links_pass` | `()` | — | — |
 | `test_missing_target_is_reported` | `()` | — | — |
-| `test_wiki_pages_deleted_files_and_non_markdown_are_skipped` | `()` | — | — |
+| `test_explicit_absolute_path_works_outside_git` | `()` | — | — |
 
 ## Relationships
 

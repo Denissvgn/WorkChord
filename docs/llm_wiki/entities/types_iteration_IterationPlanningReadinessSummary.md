@@ -1,6 +1,6 @@
 # IterationPlanningReadinessSummary
 
-**Location:** `frontend/src/types/iteration.ts:114`
+**Location:** `frontend/src/types/iteration.ts:123`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_iteration](../modules/types_iteration.md)
@@ -13,6 +13,7 @@ _Auto-generated from `IterationPlanningReadinessSummary` in `frontend/src/types/
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
+| `quota_review` | `QuotaReview \| null` | No | — | — |
 | `closure` | `IterationClosure` | No | — | — |
 | `iteration_id` | `number` | Yes | — | — |
 | `calendar_name` | `string \| null` | No | — | — |

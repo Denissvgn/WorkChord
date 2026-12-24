@@ -29,20 +29,11 @@ sequenceDiagram
 
 ### Analysis coverage
 
-**Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
+**Effect analysis evaluated.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 2; effect analysis evaluated: 1, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
+Source steps: 2; effect analysis evaluated: 2, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 1 source steps with known totals: observed: 6, emitted: 6, omitted: 0. Unavailable totals are excluded.
-
-- Callable record unavailable for one or more source steps; those steps have no represented callable body.
-- Effect collector totals unavailable; observed counts cover captured records only.
-
-| Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
-|---|---|---|---|---:|---:|---:|
-| `approve_native_connection` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
-| `NativeSessionService(…).approve` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `NativeSessionService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+Collector observations for 2 source steps with known totals: observed: 8, emitted: 8, omitted: 0. Unavailable totals are excluded.
 
 ```mermaid
 flowchart LR
@@ -61,7 +52,7 @@ flowchart LR
 |---|---|---|---|---|
 | `approve_native_connection` | `request_id: str`, `data: NativeConnectionApproval`, `response: Response`, `db: Database` | - | `response.headers[...]` | `...` |
 | `NativeSessionService(…).approve` | - | - | - | - |
-| `NativeSessionService` | - | - | - | - |
+| `NativeSessionService` | `db` | - | `self.db` | - |
 
 ### Call data
 

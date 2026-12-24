@@ -23,7 +23,7 @@ A plan request may carry `expected_topology_key`, the key of the team the caller
 | `__future__` | `annotations` |
 | `app.admin_read` | `record_admin_read_grant` |
 | `app.agent_contract` | `AGENT_CONTRACT_FEATURES`, `AGENT_TEAM_MASTER_FEATURE`, `AGENT_TEAM_MULTI_PM_FEATURE`, `MODEL_AWARE_ROUTING_FEATURE`, `RUNTIME_INSTANCE_IDENTITY_FEATURE` |
-| `app.authority` | `internal_authority`, `internal_authority`, `internal_authority` |
+| `app.authority` | `internal_authority`, `internal_authority`, `internal_authority`, `internal_authority` |
 | `app.commands` | `atomic_command`, `command_transaction`, `commit_or_flush`, `current_command`, `lock_planning` |
 | `app.config` | `get_settings` |
 | `app.models.agent` | `AgentActor`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun`, `AgentTeamActionReceipt`, `AgentTeamApplyRun`, `AgentTeamManagedObject`, `AgentTeamTopology`, `AgentTeamTopologyMember`, `AgentTaskAssignment`, `TaskEvent`, `new_runtime_instance_id` |
@@ -47,6 +47,7 @@ A plan request may carry `expected_topology_key`, the key of the team the caller
 | `app.services.pm_harness_service` | `PMHarnessService` |
 | `app.services.pm_ownership_service` | `PMOwnership`, `PMOwnershipService`, `project_ownership` |
 | `app.services.quota_coverage` | `resolve_coverage`, `require_coverage`, `require_coverage`, `require_coverage` |
+| `app.services.review_workload` | `workload_counts` |
 | `app.utils.not_found` | `NotFoundError` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `dataclasses` | `dataclass` |
@@ -79,8 +80,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (34) |
-| Outbound | `backend` (28) |
+| Inbound | `backend` (37) |
+| Outbound | `backend` (29) |
 
 ### External packages
 
@@ -88,7 +89,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 59 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 63 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

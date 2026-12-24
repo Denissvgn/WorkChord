@@ -10,7 +10,7 @@ _Auto-generated from `frontend/src/components/projects/ProjectIterationsTab.tsx`
 
 | Signal | Values |
 |--------|--------|
-| Exports | `ProjectIterationsSection`, `ProjectIterationsTab` |
+| Exports | `ProjectIterationsTab` |
 
 ## Local dependency map
 

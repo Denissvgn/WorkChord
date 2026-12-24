@@ -41,13 +41,13 @@ flowchart LR
     n4["backend/app/models/__init__.py"]
     n5["backend/app/models/task_acceptance.py"]
     n6["backend/app/routers/task_domain.py"]
-    n7["backend/app/services/github_reconciliation_service.py"]
-    n8["backend/app/services/review_provenance.py"]
-    n9["TaskBriefService.write_progress (backend/app/services/task_brief_service.py)"]
-    n10["backend/app/services/task_recovery_service.py"]
-    n11["test_historical_progress_attribution_uses_the_matching_audit_event (backend/tests/test_acceptance_attribution.py)"]
-    n12["backend/tests/test_criterion_evidence_contract.py"]
-    n13["test_assigned_review_checks_secondary_merge_against_its_submission (backend/tests/test_delivery_merge_prerequisites.py)"]
+    n7["backend/app/services/delivery_evidence.py"]
+    n8["backend/app/services/github_reconciliation_service.py"]
+    n9["backend/app/services/review_provenance.py"]
+    n10["TaskBriefService.write_progress (backend/app/services/task_brief_service.py)"]
+    n11["backend/app/services/task_recovery_service.py"]
+    n12["test_historical_progress_attribution_uses_the_matching_audit_event (backend/tests/test_acceptance_attribution.py)"]
+    n13["backend/tests/test_criterion_evidence_contract.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -68,13 +68,13 @@ flowchart LR
     click n4 "../modules/models___init__.md"
     click n5 "../modules/task_acceptance.md"
     click n6 "../modules/routers_task_domain.md"
-    click n7 "../modules/github_reconciliation_service.md"
-    click n8 "../modules/review_provenance.md"
-    click n9 "../modules/task_brief_service.md"
-    click n10 "../modules/task_recovery_service.md"
-    click n11 "../modules/test_acceptance_attribution.md"
-    click n12 "../modules/test_criterion_evidence_contract.md"
-    click n13 "../modules/test_delivery_merge_prerequisites.md"
+    click n7 "../modules/services_delivery_evidence.md"
+    click n8 "../modules/github_reconciliation_service.md"
+    click n9 "../modules/review_provenance.md"
+    click n10 "../modules/task_brief_service.md"
+    click n11 "../modules/task_recovery_service.md"
+    click n12 "../modules/test_acceptance_attribution.md"
+    click n13 "../modules/test_criterion_evidence_contract.md"
 ```
 
 ### Summary
@@ -98,12 +98,12 @@ flowchart LR
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `task_acceptance` | import | [task_acceptance](../modules/task_acceptance.md) | — |
 | `task_domain` | import | [routers_task_domain](../modules/routers_task_domain.md) | — |
+| `delivery_evidence` | import | [services_delivery_evidence](../modules/services_delivery_evidence.md) | — |
 | `github_reconciliation_service` | import | [github_reconciliation_service](../modules/github_reconciliation_service.md) | — |
 | `review_provenance` | import | [review_provenance](../modules/review_provenance.md) | — |
 | `TaskBriefService.write_progress` | call | [task_brief_service](../modules/task_brief_service.md) | 1 |
 | `task_recovery_service` | import | [task_recovery_service](../modules/task_recovery_service.md) | — |
 | `test_historical_progress_attribution_uses_the_matching_audit_event` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 1 |
 | `test_criterion_evidence_contract` | import | [test_criterion_evidence_contract](../modules/test_criterion_evidence_contract.md) | — |
-| `test_assigned_review_checks_secondary_merge_against_its_submission` | call | [test_delivery_merge_prerequisites](../modules/test_delivery_merge_prerequisites.md) | 1 |
 
-> References: showing 12 of 18 logical references; 6 omitted by the 12-row generated summary limit.
+> References: showing 12 of 20 logical references; 8 omitted by the 12-row generated summary limit.

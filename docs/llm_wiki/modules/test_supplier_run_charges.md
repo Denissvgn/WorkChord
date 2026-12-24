@@ -13,15 +13,16 @@ Each agent run changes its supplier account's quota once: estimates, measurement
 | `alembic` | `command` |
 | `app.commands` | `command_transaction` |
 | `app.main` | `app` |
-| `app.models.agent` | `AgentActor`, `AgentRun` |
+| `app.models.agent` | `AgentActor`, `AgentRun`, `AgentHarnessSession`, `AgentTaskAssignment` |
 | `app.models.model_card` | `ModelCard`, `ModelCardCatalogLink` |
-| `app.models.supplier_quota` | `SupplierQuotaLedgerEntry`, `SupplierQuotaWindowState`, `SupplierRunCharge`, `SupplierWeightSample` |
+| `app.models.supplier_quota` | `SupplierQuotaLedgerEntry`, `SupplierQuotaWindowState`, `SupplierRunCharge`, `SupplierWeightSample`, `SupplierModelSetting` |
 | `app.schemas.agent` | `AgentRunCreate` |
 | `app.schemas.execution_usage` | `ExecutionUsageWrite`, `UsagePricingBasis` |
-| `app.schemas.supplier_quota` | `SupplierAccountCreate`, `SupplierActorLink`, `SupplierAllocationSet`, `SupplierObservationCreate`, `SupplierQuotaMeasurement`, `SupplierCorrectionCreate` |
-| `app.services` | `agent_service`, `execution_usage_service`, `supplier_quota_service`, `supplier_run_service` |
+| `app.schemas.supplier_quota` | `SupplierAccountCreate`, `SupplierActorLink`, `SupplierAllocationSet`, `SupplierObservationCreate`, `SupplierQuotaMeasurement`, `SupplierRunAttribution`, `SupplierCorrectionCreate` |
+| `app.services` | `agent_service`, `execution_usage_service`, `supplier_capacity_service`, `supplier_limit_service`, `supplier_quota_service`, `supplier_run_service` |
 | `app.services.agent_service` | `AgentService` |
 | `app.services.execution_usage_service` | `ExecutionUsageService` |
+| `app.services.supplier_capacity_service` | `SupplierCapacityService`, `SupplierCapacityService`, `SupplierCapacityService` |
 | `app.services.supplier_limit_service` | `SupplierLimitService` |
 | `app.services.supplier_quota_service` | `SupplierQuotaService` |
 | `app.services.supplier_run_service` | `SupplierRunService`, `card_estimate`, `linked_model_card` |
@@ -35,7 +36,7 @@ Each agent run changes its supplier account's quota once: estimates, measurement
 | `pytest` | `pytest` |
 | `sqlalchemy` | `sa`, `create_engine`, `func`, `inspect`, `select` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
-| `tests.test_supplier_quota` | `PM`, `_measurement`, `_store`, `_subscription_account` |
+| `tests.test_supplier_quota` | `OPERATOR`, `PM`, `_client`, `_measurement`, `_store`, `_subscription_account`, `operator_key` |
 | `types` | `SimpleNamespace` |
 
 ## Local dependency map
@@ -57,7 +58,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (2) |
-| Outbound | `backend` (17) |
+| Outbound | `backend` (18) |
 
 ### External packages
 
@@ -65,7 +66,7 @@ flowchart LR
 |---|---:|---:|
 | python | 4 | 1 |
 
-> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -76,6 +77,9 @@ flowchart LR
 | `_start` | *(async)* `(factory, actor_id, task_id, started_at)` | — | A run as begin creates it, followed by the supplier hook begin calls. |
 | `_end` | *(async)* `(factory, run_id, ended_at, status = 'succeeded')` | — | — |
 | `_measure` | *(async)* `(factory, actor_id, used, observed)` | — | — |
+| `_matched_session` | *(async)* `(factory, run_id)` | — | Supply the identity and primary worker session normally captured by a model-bound begin. |
+| `_activity` | *(async)* `(factory, run_id, **changes)` | — | — |
+| `_attribute` | *(async)* `(factory, run_id, **changes)` | — | — |
 | `_weekly` | *(async)* `(factory, account_id)` | — | — |
 | `_entries` | *(async)* `(factory, account_id, kinds = None)` | — | — |
 | `_charge` | *(async)* `(factory, run_id)` | — | — |
@@ -83,6 +87,14 @@ flowchart LR
 | `_report_usage` | *(async)* `(factory, actor_id, run_id, report)` | — | — |
 | `_api_account` | *(async)* `(factory, actor_ids, *, charge = '10', name = 'OpenAI team', harness = None)` | — | — |
 | `_month` | *(async)* `(factory, account_id)` | — | — |
+| `_observed_attempt` | *(async)* `(factory, scenario, clock, *, status = 'succeeded', matched = True, after = 23)` | — | — |
+| `test_an_unattributable_reading_still_settles_the_account` | *(async)* `(delivery_store, clock, status, matched, evidence, reason)` | `@pytest.mark.parametrize(('status', 'matched', 'evidence', 'reason'), [('succeeded', True, {'worker_sessions': 6, 'planner_sessions': 3, 'reviewer_sessions': 4}, 'mixed_sessions'), ('succeeded', True, {'reviewer_sessions': 1}, 'mixed_sessions'), ('succeeded', True, {'other_sessions': 1}, 'mixed_sessions'), ('canceled', True, {'active_seconds': 900, 'waiting_seconds': 2700}, 'incomplete_run'), ('succeeded', False, {}, 'missing_session_coverage'), ('succeeded', True, {'coverage': 'partial'}, 'missing_session_coverage'), ('succeeded', True, {'worker_sessions': 2}, 'session_count_mismatch'), ('succeeded', True, {'observed_model': 'different'}, 'model_unverified'), ('succeeded', True, {'active_seconds': 600}, 'unaccounted_time'), ('succeeded', True, {'active_seconds': 180, 'waiting_seconds': 3420}, 'insufficient_active_time')])` | — |
+| `test_attribution_requires_admin_and_a_matching_pair_and_is_idempotent` | *(async)* `(delivery_store, clock, operator_key)` | — | — |
+| `test_a_review_session_without_a_run_conflicts_with_an_isolated_claim` | *(async)* `(delivery_store, clock)` | — | — |
+| `test_flat_display_gives_an_interval_and_no_zero_weight_sample` | *(async)* `(delivery_store, clock)` | — | — |
+| `test_whole_percentage_history_does_not_determine_a_rate_or_waive_exhaustion` | *(async)* `(delivery_store, clock)` | — | — |
+| `test_legacy_sample_and_cached_median_are_audit_only_without_a_review` | *(async)* `(delivery_store, clock)` | — | — |
+| `test_reset_between_observations_cannot_yield_a_rate` | *(async)* `(delivery_store, clock)` | — | — |
 | `test_a_subscription_run_is_estimated_then_measured_and_writes_a_weight_sample` | *(async)* `(delivery_store, clock)` | — | — |
 | `test_an_unmeasured_run_is_flagged_and_keeps_its_estimate_until_the_next_measurement` | *(async)* `(delivery_store, clock)` | — | — |
 | `test_a_measurement_during_a_run_keeps_the_run_estimated` | *(async)* `(delivery_store, clock)` | — | — |

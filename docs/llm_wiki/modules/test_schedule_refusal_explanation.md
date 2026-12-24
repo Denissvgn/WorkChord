@@ -16,7 +16,7 @@ A refused Auto-Schedule or refused start names the profile, days and iterations 
 | `app.models.task` | `Task`, `TaskStatus` |
 | `app.models.team_member` | `TeamMember` |
 | `app.services` | `task_status_service` |
-| `app.services.capacity_service` | `CapacityService`, `CapacityService` |
+| `app.services.capacity_service` | `CapacityService`, `CapacityService`, `CapacityService` |
 | `app.services.iteration_service` | `IterationService` |
 | `app.services.language_service` | `task_requires_schedule_message` |
 | `app.services.task_bulk_operation_service` | `TaskBulkOperationService` |
@@ -59,6 +59,7 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `_share_half` | *(async)* `(factory, scenario)` | — | Allocate the shared owner at 50% in both iterations, which fits their capacity. |
 | `test_schedule_refusal_lists_profile_dates_and_sharing_iterations` | *(async)* `(delivery_store)` | — | — |
+| `test_schedule_refuses_an_unrecognized_capacity_issue_even_with_a_rebaseline_reason` | *(async)* `(delivery_store, monkeypatch)` | — | — |
 | `test_missing_dates_refusal_names_the_blocker_instead_of_auto_schedule` | *(async)* `(delivery_store)` | — | — |
 | `test_missing_dates_refusal_still_recommends_auto_schedule_when_it_can_run` | *(async)* `(delivery_store)` | — | — |
 | `test_bulk_status_change_uses_the_same_blocker_aware_refusal` | *(async)* `(delivery_store)` | — | — |

@@ -1,6 +1,6 @@
 # TaskProject
 
-**Location:** `backend/app/schemas/task.py:168`
+**Location:** `backend/app/schemas/task.py:169`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task](../modules/schemas_task.md)

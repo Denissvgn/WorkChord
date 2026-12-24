@@ -38,19 +38,19 @@ sequenceDiagram
     participant p7 as TaskService
     participant p8 as TeamService
     participant p9 as TaskService._task_graph_query
-    participant p10 as TaskService._load_iteration_tree
-    participant p11 as TeamService._attach_assignee_profiles
-    participant p12 as working_today
-    participant p13 as state_clause
-    participant p14 as acceptance_exists
-    participant p15 as displayed_state_expression
-    participant p16 as TaskHierarchyService._load_iteration_tree
-    participant p17 as qualifying_acceptance
-    participant p18 as _independent_verdict
-    participant p19 as json_text_field
-    participant p20 as reviewer_contributed
-    participant p21 as utc_now
-    participant p22 as _scope_conditions
+    participant p10 as _scope_conditions
+    participant p11 as TaskService._load_iteration_tree
+    participant p12 as TeamService._attach_assignee_profiles
+    participant p13 as working_today
+    participant p14 as state_clause
+    participant p15 as acceptance_exists
+    participant p16 as displayed_state_expression
+    participant p17 as TaskHierarchyService._load_iteration_tree
+    participant p18 as qualifying_acceptance
+    participant p19 as _independent_verdict
+    participant p20 as json_text_field
+    participant p21 as reviewer_contributed
+    participant p22 as utc_now
     participant p23 as TeamService._member_options
     participant p24 as CollectionLimitExceededError
     participant p25 as HierarchyScopeError
@@ -68,32 +68,32 @@ sequenceDiagram
     p0->>p7: TaskService
     p0->>p8: TeamService
     p1->>p9: TaskService._task_graph_query
-    p1->>p10: TaskService._load_iteration_tree
-    p2->>p11: TeamService._attach_assignee_profiles
-    p3->>p12: working_today
-    p3->>p13: state_clause
-    p3->>p14: acceptance_exists
-    p3->>p15: displayed_state_expression
-    p10->>p16: TaskHierarchyService._load_iteration_tree
-    p14->>p17: qualifying_acceptance
-    p17->>p18: _independent_verdict
-    p18->>p19: json_text_field
-    p18->>p20: reviewer_contributed
-    p3->>p21: utc_now
-    p3->>p22: _scope_conditions
+    p3->>p10: _scope_conditions
+    p1->>p11: TaskService._load_iteration_tree
+    p2->>p12: TeamService._attach_assignee_profiles
+    p3->>p13: working_today
+    p3->>p14: state_clause
+    p3->>p15: acceptance_exists
+    p3->>p16: displayed_state_expression
+    p11->>p17: TaskHierarchyService._load_iteration_tree
+    p15->>p18: qualifying_acceptance
+    p18->>p19: _independent_verdict
+    p19->>p20: json_text_field
+    p19->>p21: reviewer_contributed
+    p3->>p22: utc_now
     p2->>p23: TeamService._member_options
     p1->>p24: CollectionLimitExceededError
     p3->>p25: HierarchyScopeError
     p9->>p26: TaskHierarchyService._task_graph_query
-    p11->>p27: internal_authority
-    p13->>p28: validate_state_filter
+    p12->>p27: internal_authority
+    p14->>p28: validate_state_filter
     p0-->>p29: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
     p0-->>p30: (…).all (backend/app/routers/export.py:export_iteration)
 ```
 
-> Call sequence diagram shows 30 of 568 interactions; 538 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 593 interactions; 563 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 203 (202 omitted); unresolved 1 of 299 (298 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 209 (208 omitted); unresolved 1 of 317 (316 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -107,7 +107,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_service.py:TaskService._task_graph_query` | 18 | [backend/app/services/task_hierarchy_service.py](../modules/task_hierarchy_service.md) | internal | 1 |
 | `backend/app/services/task_service.py:TaskService.get_by_iteration` | 14 | - | external | 2 |
 | `backend/app/services/task_hierarchy_service.py:TaskHierarchyService._load_iteration_tree` | 42 | - | unresolved | 20 |
-> Omission summary shows 8 of 66 groups; 58 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 69 groups; 61 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -118,9 +118,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 67; effect analysis evaluated: 54, partial: 1, unavailable: 12. Counts include steps omitted from the displayed trace.
+Source steps: 68; effect analysis evaluated: 60, partial: 1, unavailable: 7. Counts include steps omitted from the displayed trace.
 
-Collector observations for 55 source steps with known totals: observed: 269, emitted: 265, omitted: 4. Unavailable totals are excluded.
+Collector observations for 61 source steps with known totals: observed: 292, emitted: 288, omitted: 4. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -129,7 +129,7 @@ Collector observations for 55 source steps with known totals: observed: 269, emi
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `export_iteration` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
-| `IterationService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `IterationService` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `IterationService.get_by_id` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `self.db.execute (backend/app/services/iter…terationService.get_by_id)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select(…).options(…).where(…).execution_options` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -176,7 +176,7 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `export_iteration` | `iteration_id: int`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]` | `status`, `MAX_SYNC_EXPORT_TASKS` | - | `JSONResponse(...)` |
-| `IterationService` | - | - | - | - |
+| `IterationService` | `db: AsyncSession` | - | `self.db` | - |
 | `IterationService.get_by_id` | `iteration_id: int`, `refresh: bool` | - | - | `result.scalar_one_or_none(...)` |
 | `self.db.execute (backend/app/services/iter…terationService.get_by_id)` | - | - | - | - |
 | `select(…).options(…).where(…).execution_options` | - | - | - | - |

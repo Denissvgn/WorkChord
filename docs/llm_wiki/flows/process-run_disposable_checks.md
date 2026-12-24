@@ -30,7 +30,8 @@ sequenceDiagram
     participant p16 as run.run
     participant p17 as set(…).intersection (scripts/ci/run_disposable_checks.py:main)
     participant p18 as set (scripts/ci/run_disposable_checks.py:main)
-    participant p19 as map
+    participant p19 as min
+    participant p20 as os.cpu_count
     p0->>p1: parse_args
     p0->>p2: bind_source
     p0->>p3: validate_results
@@ -57,15 +58,15 @@ sequenceDiagram
     p0-->>p12: str(...)
     p0-->>p17: set(…).intersection (scripts/ci/run_disposable_checks.py:main)({...})
     p0-->>p18: set (scripts/ci/run_disposable_checks.py:main)(selected)
+    p0-->>p19: min(SHARD_WORKERS[...], ...)
+    p0-->>p20: os.cpu_count
+    p0-->>p12: str(workers)
     p0-->>p12: str(...)
-    p0-->>p16: run.run(scope, [...], cwd=scratch, env=env, timeout=args.timeout_seconds, check=False)
-    p0-->>p19: map(str, targets)
-    p0-->>p14: run.validators.append (scripts/ci/run_disposable_checks.py:main)(require_schema_diff)
 ```
 
-> Call sequence diagram shows 30 of 112 interactions; 82 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 117 interactions; 87 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 15 of 41 (26 omitted); unresolved 9 of 65 (56 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 17 of 45 (28 omitted); unresolved 7 of 66 (59 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -92,13 +93,13 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 7; effect analysis evaluated: 6, partial: 1, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 7 source steps with known totals: observed: 57, emitted: 42, omitted: 15. Unavailable totals are excluded.
+Collector observations for 7 source steps with known totals: observed: 59, emitted: 42, omitted: 17. Unavailable totals are excluded.
 
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
 
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
-| `main` | `available` | `partial` | `available` | `36` | `21` | `15` |
+| `main` | `available` | `partial` | `available` | `38` | `21` | `17` |
 | `parse_args` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `argparse.ArgumentParser` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `parser.add_argument` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -140,18 +141,18 @@ flowchart LR
     s1 -. "mutation run.cleanups.append" .-> b0
     b1["mutation run.validators.append"]
     s1 -. "mutation run.validators.append" .-> b1
-    b2["mutation run.validators.append"]
-    s1 -. "mutation run.validators.append" .-> b2
-    b3["filesystem_write shutil.copytree"]
-    s1 -. "filesystem_write shutil.copytree" .-> b3
-    b4["filesystem_write shutil.copyfile"]
-    s1 -. "filesystem_write shutil.copyfile" .-> b4
+    b2["mutation run.finalizers.append"]
+    s1 -. "mutation run.finalizers.append" .-> b2
+    b3["mutation run.validators.append"]
+    s1 -. "mutation run.validators.append" .-> b3
+    b4["filesystem_write shutil.copytree"]
+    s1 -. "filesystem_write shutil.copytree" .-> b4
     b5["filesystem_write shutil.copyfile"]
     s1 -. "filesystem_write shutil.copyfile" .-> b5
     b6["filesystem_write shutil.copyfile"]
     s1 -. "filesystem_write shutil.copyfile" .-> b6
-    b7["mutation app_env.update"]
-    s1 -. "mutation app_env.update" .-> b7
+    b7["filesystem_write shutil.copyfile"]
+    s1 -. "filesystem_write shutil.copyfile" .-> b7
     click s1 "../modules/run_disposable_checks.md"
     click s2 "../modules/run_disposable_checks.md"
     classDef boundary stroke:#b45309,stroke-dasharray: 4 2
@@ -186,45 +187,45 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | parse_args | 155 | `parse_args(data not statically known)` |
-| parse_args | argparse.ArgumentParser | 117 | `argparse.ArgumentParser(description=__doc__)` |
-| parse_args | parser.add_argument | 118 | `parser.add_argument('--output', type=Path)` |
-| parse_args | parser.add_mutually_exclusive_group | 119 | `parser.add_mutually_exclusive_group(data not statically known)` |
-| parse_args | mode.add_argument | 120 | `mode.add_argument('--scope', choices=[...])` |
-| parse_args | mode.add_argument | 121 | `mode.add_argument('--browser-only', action='store_true')` |
-| parse_args | mode.add_argument | 122 | `mode.add_argument('--backend-only', action='store_true')` |
-| parse_args | parser.add_argument | 123 | `parser.add_argument('--shard', choices=(...), help='Partition a full database scope')` |
-| parse_args | parser.add_argument | 124 | `parser.add_argument('--full-backend', action='store_true')` |
-| parse_args | parser.add_argument | 125 | `parser.add_argument('--managed-browser', action='store_true')` |
-| parse_args | parser.add_argument | 126 | `parser.add_argument('--planning-browser', action='store_true')` |
+| main | parse_args | 159 | `parse_args(data not statically known)` |
+| parse_args | argparse.ArgumentParser | 121 | `argparse.ArgumentParser(description=__doc__)` |
+| parse_args | parser.add_argument | 122 | `parser.add_argument('--output', type=Path)` |
+| parse_args | parser.add_mutually_exclusive_group | 123 | `parser.add_mutually_exclusive_group(data not statically known)` |
+| parse_args | mode.add_argument | 124 | `mode.add_argument('--scope', choices=[...])` |
+| parse_args | mode.add_argument | 125 | `mode.add_argument('--browser-only', action='store_true')` |
+| parse_args | mode.add_argument | 126 | `mode.add_argument('--backend-only', action='store_true')` |
+| parse_args | parser.add_argument | 127 | `parser.add_argument('--shard', choices=(...), help='Partition a full database scope')` |
+| parse_args | parser.add_argument | 128 | `parser.add_argument('--full-backend', action='store_true')` |
+| parse_args | parser.add_argument | 129 | `parser.add_argument('--managed-browser', action='store_true')` |
+| parse_args | parser.add_argument | 130 | `parser.add_argument('--planning-browser', action='store_true')` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `run.cleanups.append` | `main` | 166 |
-| mutation | `run.validators.append` | `main` | 167 |
-| mutation | `run.validators.append` | `main` | 197 |
-| filesystem_write | `shutil.copytree` | `main` | 200 |
-| filesystem_write | `shutil.copyfile` | `main` | 207 |
-| filesystem_write | `shutil.copyfile` | `main` | 223 |
-| filesystem_write | `shutil.copyfile` | `main` | 225 |
-| mutation | `app_env.update` | `main` | 231 |
+| mutation | `run.cleanups.append` | `main` | 170 |
+| mutation | `run.validators.append` | `main` | 171 |
+| mutation | `run.finalizers.append` | `main` | 194 |
+| mutation | `run.validators.append` | `main` | 206 |
+| filesystem_write | `shutil.copytree` | `main` | 209 |
+| filesystem_write | `shutil.copyfile` | `main` | 216 |
+| filesystem_write | `shutil.copyfile` | `main` | 232 |
+| filesystem_write | `shutil.copyfile` | `main` | 234 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `parse_args` | `argparse.ArgumentParser` | 117 |
-| unresolved_call | `parse_args` | `parser.add_argument` | 118 |
-| unresolved_call | `parse_args` | `parser.add_mutually_exclusive_group` | 119 |
-| unresolved_call | `parse_args` | `mode.add_argument` | 120 |
-| unresolved_call | `parse_args` | `mode.add_argument` | 121 |
-| unresolved_call | `parse_args` | `mode.add_argument` | 122 |
-| unresolved_call | `parse_args` | `parser.add_argument` | 123 |
-| unresolved_call | `parse_args` | `parser.add_argument` | 124 |
-| unresolved_call | `parse_args` | `parser.add_argument` | 125 |
-| unresolved_call | `parse_args` | `parser.add_argument` | 126 |
+| external_call | `parse_args` | `argparse.ArgumentParser` | 121 |
+| unresolved_call | `parse_args` | `parser.add_argument` | 122 |
+| unresolved_call | `parse_args` | `parser.add_mutually_exclusive_group` | 123 |
+| unresolved_call | `parse_args` | `mode.add_argument` | 124 |
+| unresolved_call | `parse_args` | `mode.add_argument` | 125 |
+| unresolved_call | `parse_args` | `mode.add_argument` | 126 |
+| unresolved_call | `parse_args` | `parser.add_argument` | 127 |
+| unresolved_call | `parse_args` | `parser.add_argument` | 128 |
+| unresolved_call | `parse_args` | `parser.add_argument` | 129 |
+| unresolved_call | `parse_args` | `parser.add_argument` | 130 |
 | step_limit | `main` | `first 12 steps` | 0 |
 
 ## Behavior

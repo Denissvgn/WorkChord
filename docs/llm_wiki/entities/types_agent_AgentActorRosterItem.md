@@ -37,16 +37,16 @@ flowchart LR
     n1["AgentActor (frontend/src/types/agent.ts)"]
     n2["frontend/src/components/agent/RoutingCandidateComparison.tsx"]
     n3["frontend/src/components/agent/TaskRoutingPanel.test.tsx"]
-    n4["frontend/src/components/tasks/TaskReassign.capability.test.tsx"]
-    n5["frontend/src/components/team/AgentModelAdministration.test.tsx"]
-    n6["frontend/src/components/team/AgentModelAdministration.tsx"]
-    n7["frontend/src/components/team/ConnectAgentSteps.test.tsx"]
-    n8["frontend/src/components/team/directoryModel.test.ts"]
-    n9["actorName (frontend/src/components/team/directoryModel.ts)"]
-    n10["agentStatus (frontend/src/components/team/directoryModel.ts)"]
-    n11["buildDirectory (frontend/src/components/team/directoryModel.ts)"]
-    n12["rosterActorLabel (frontend/src/components/team/directoryModel.ts)"]
-    n13["cardAgents (frontend/src/components/team/modelCardsModel.ts)"]
+    n4["frontend/src/components/agent/useReviewerFeasibility.ts"]
+    n5["frontend/src/components/tasks/TaskReassign.capability.test.tsx"]
+    n6["frontend/src/components/team/AgentModelAdministration.test.tsx"]
+    n7["frontend/src/components/team/AgentModelAdministration.tsx"]
+    n8["frontend/src/components/team/ConnectAgentSteps.test.tsx"]
+    n9["frontend/src/components/team/directoryModel.test.ts"]
+    n10["actorName (frontend/src/components/team/directoryModel.ts)"]
+    n11["agentStatus (frontend/src/components/team/directoryModel.ts)"]
+    n12["buildDirectory (frontend/src/components/team/directoryModel.ts)"]
+    n13["rosterActorLabel (frontend/src/components/team/directoryModel.ts)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -64,16 +64,16 @@ flowchart LR
     click n1 "../modules/types_agent.md"
     click n2 "../modules/RoutingCandidateComparison.md"
     click n3 "../modules/TaskRoutingPanel.test.md"
-    click n4 "../modules/TaskReassign.capability.test.md"
-    click n5 "../modules/AgentModelAdministration.test.md"
-    click n6 "../modules/AgentModelAdministration.md"
-    click n7 "../modules/ConnectAgentSteps.test.md"
-    click n8 "../modules/directoryModel.test.md"
-    click n9 "../modules/directoryModel.md"
+    click n4 "../modules/useReviewerFeasibility.md"
+    click n5 "../modules/TaskReassign.capability.test.md"
+    click n6 "../modules/AgentModelAdministration.test.md"
+    click n7 "../modules/AgentModelAdministration.md"
+    click n8 "../modules/ConnectAgentSteps.test.md"
+    click n9 "../modules/directoryModel.test.md"
     click n10 "../modules/directoryModel.md"
     click n11 "../modules/directoryModel.md"
     click n12 "../modules/directoryModel.md"
-    click n13 "../modules/modelCardsModel.md"
+    click n13 "../modules/directoryModel.md"
 ```
 
 ### Summary
@@ -94,6 +94,7 @@ flowchart LR
 |---|---|---|---:|
 | `RoutingCandidateComparison` | import | [RoutingCandidateComparison](../modules/RoutingCandidateComparison.md) | — |
 | `TaskRoutingPanel.test` | import | [TaskRoutingPanel.test](../modules/TaskRoutingPanel.test.md) | — |
+| `useReviewerFeasibility` | import | [useReviewerFeasibility](../modules/useReviewerFeasibility.md) | — |
 | `TaskReassign.capability.test` | import | [TaskReassign.capability.test](../modules/TaskReassign.capability.test.md) | — |
 | `AgentModelAdministration.test` | import | [AgentModelAdministration.test](../modules/AgentModelAdministration.test.md) | — |
 | `AgentModelAdministration` | import | [AgentModelAdministration](../modules/AgentModelAdministration.md) | — |
@@ -103,6 +104,5 @@ flowchart LR
 | `agentStatus` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
 | `buildDirectory` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
 | `rosterActorLabel` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
-| `cardAgents` | type_reference | [modelCardsModel](../modules/modelCardsModel.md) | — |
 
-> References: showing 12 of 19 logical references; 7 omitted by the 12-row generated summary limit.
+> References: showing 12 of 22 logical references; 10 omitted by the 12-row generated summary limit.

@@ -73,19 +73,17 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 4; effect analysis evaluated: 2, partial: 1, unavailable: 1. Counts include steps omitted from the displayed trace.
+Source steps: 4; effect analysis evaluated: 3, partial: 1, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 3 source steps with known totals: observed: 25, emitted: 18, omitted: 7. Unavailable totals are excluded.
+Collector observations for 4 source steps with known totals: observed: 27, emitted: 20, omitted: 7. Unavailable totals are excluded.
 
-- Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
-- Effect collector totals unavailable; observed counts cover captured records only.
 
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `record_execution_usage` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 | `ExecutionUsageService(…).write` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `ExecutionUsageService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `ExecutionUsageService` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `_handle_agent_error` | `available` | `partial` | `available` | `17` | `10` | `7` |
 | `isinstance (backend/app/routers/agent.py:_handle_agent_error)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `isinstance (backend/app/routers/agent.py:_handle_agent_error)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -132,7 +130,7 @@ flowchart LR
 |---|---|---|---|---|
 | `record_execution_usage` | `run_id: int`, `data: ExecutionUsageWrite`, `actor: Annotated[AgentActor, Depends(get_agent_actor)]`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]` | - | - | `...` |
 | `ExecutionUsageService(…).write` | - | - | - | - |
-| `ExecutionUsageService` | - | - | - | - |
+| `ExecutionUsageService` | `db` | - | `self.db` | - |
 | `_handle_agent_error` | `exc: Exception`, `structured: bool` | `AgentPermissionError`, `AgentTeamSetupPermissionError`, `status`, `AgentRoutingConflictError`, `status`, `AgentTeamSetupConflictError`, `status`, `TaskVersionConflictError` | - | - |
 | `isinstance (backend/app/routers/agent.py:_handle_agent_error)` | - | - | - | - |
 | `isinstance (backend/app/routers/agent.py:_handle_agent_error)` | - | - | - | - |
@@ -147,17 +145,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| record_execution_usage | ExecutionUsageService(…).write | 2312 | `ExecutionUsageService(db).write(actor, run_id, data)` |
-| record_execution_usage | ExecutionUsageService | 2312 | `ExecutionUsageService(db)` |
-| record_execution_usage | _handle_agent_error | 2314 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 640 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 642 | `isinstance(exc, AgentTeamSetupPermissionError)` |
-| _handle_agent_error | exc.detail | 644 | `exc.detail(data not statically known)` |
-| _handle_agent_error | getattr | 646 | `getattr(exc, 'code', 'agent_permission_denied')` |
-| _handle_agent_error | str | 646 | `str(exc)` |
-| _handle_agent_error | str | 648 | `str(exc)` |
-| _handle_agent_error | HTTPException | 649 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 650 | `isinstance(exc, AgentRoutingConflictError)` |
+| record_execution_usage | ExecutionUsageService(…).write | 2366 | `ExecutionUsageService(db).write(actor, run_id, data)` |
+| record_execution_usage | ExecutionUsageService | 2366 | `ExecutionUsageService(db)` |
+| record_execution_usage | _handle_agent_error | 2368 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 644 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 646 | `isinstance(exc, AgentTeamSetupPermissionError)` |
+| _handle_agent_error | exc.detail | 648 | `exc.detail(data not statically known)` |
+| _handle_agent_error | getattr | 650 | `getattr(exc, 'code', 'agent_permission_denied')` |
+| _handle_agent_error | str | 650 | `str(exc)` |
+| _handle_agent_error | str | 652 | `str(exc)` |
+| _handle_agent_error | HTTPException | 653 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 654 | `isinstance(exc, AgentRoutingConflictError)` |
 
 ### Boundary effects
 
@@ -167,13 +165,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `record_execution_usage` | `ExecutionUsageService(db).write` | 2312 |
-| external_call | `_handle_agent_error` | `isinstance` | 640 |
-| external_call | `_handle_agent_error` | `isinstance` | 642 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 644 |
-| external_call | `_handle_agent_error` | `getattr` | 646 |
-| external_call | `_handle_agent_error` | `HTTPException` | 649 |
-| external_call | `_handle_agent_error` | `isinstance` | 650 |
+| unresolved_call | `record_execution_usage` | `ExecutionUsageService(db).write` | 2366 |
+| external_call | `_handle_agent_error` | `isinstance` | 644 |
+| external_call | `_handle_agent_error` | `isinstance` | 646 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 648 |
+| external_call | `_handle_agent_error` | `getattr` | 650 |
+| external_call | `_handle_agent_error` | `HTTPException` | 653 |
+| external_call | `_handle_agent_error` | `isinstance` | 654 |
 | step_limit | `record_execution_usage` | `first 12 steps` | 0 |
 
 ## Behavior

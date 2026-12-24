@@ -15,12 +15,14 @@ Authenticated PM queue commands across the REST and MCP transports.
 | `app.commands` | `command_transaction` |
 | `app.config` | `get_settings` |
 | `app.main` | `app` |
-| `app.models.agent` | `AgentActor`, `AgentTaskAssignment`, `TaskEvent` |
+| `app.models.agent` | `AgentActor`, `AgentTaskAssignment`, `TaskEvent`, `AgentModelBinding`, `AgentTeamTopologyMember` |
 | `app.models.identity` | `ProjectMembership`, `WorkspaceMembership` |
 | `app.models.iteration` | `Iteration` |
 | `app.models.project` | `Project` |
+| `app.models.team_member` | `TeamMemberProfile`, `TeamMemberProfileSkill` |
 | `app.services.identity_service` | `IdentityService`, `initialize_control_plane` |
 | `contextlib` | `asynccontextmanager`, `nullcontext` |
+| `dataclasses` | `replace` |
 | `httpx` | `httpx` |
 | `json` | `json` |
 | `pytest` | `pytest` |
@@ -46,8 +48,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (33) |
-| Outbound | `backend` (12) |
+| Inbound | `backend` (36) |
+| Outbound | `backend` (13) |
 
 ### External packages
 
@@ -55,7 +57,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 45 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 49 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -63,5 +65,6 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `db_session_factory` | *(async)* `(request, db_session_factory)` | `@pytest.fixture` | — |
 | `assignment_api` | *(async)* `(transport, db_session_factory, monkeypatch)` | `@asynccontextmanager` | — |
-| `test_pm_dispatch_changes_only_the_selected_team_queues` | *(async)* `(db_session, db_session_factory, team_member_factory, task_factory, transport, auth_mode, monkeypatch)` | `@pytest.mark.usefixtures('deployed_agent_skill_release')`, `@pytest.mark.parametrize('transport', ['rest', 'mcp'])`, `@pytest.mark.parametrize('auth_mode', ['trusted_local', 'managed'])`, `@pytest.mark.parametrize('db_session_factory', [pytest.param('sqlite', marks=pytest.mark.sqlite), pytest.param('postgresql', marks=[pytest.mark.postgresql, pytest.mark.allow_network])], indirect=True)` | — |
+| `test_pm_dispatch_changes_only_the_selected_team_queues` | *(async)* `(db_session, db_session_factory, team_member_factory, task_factory, transport, auth_mode, monkeypatch)` | `@pytest.mark.usefixtures('deployed_agent_skill_release')`, `@pytest.mark.parametrize('transport', ['rest', 'mcp'])`, `@pytest.mark.parametrize('auth_mode', ['trusted_local', 'managed', 'project_only'])`, `@DATABASES` | — |
 | `test_dispatch_queue_permission_is_single_use_and_excludes_actor_administration` | *(async)* `(db_session, db_session_factory, actor_factory, change)` | `@pytest.mark.sqlite`, `@pytest.mark.parametrize('change', ['identity', 'scopes', 'delete', 'second_advance'])` | — |
+| `test_project_pm_reads_only_shared_team_evidence` | *(async)* `(db_session, db_session_factory, monkeypatch)` | `@DATABASES`, `@pytest.mark.usefixtures('deployed_agent_skill_release')` | — |

@@ -10,8 +10,8 @@ _Auto-generated from `frontend/src/components/feedback/WorkRefreshStatus.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
-| `../../components/common/Button` | `Button` | — | compiler-dependent |
 | `../../features/workQueryFreshness` | `WORKSPACE_QUERY_POLICIES` | — | compiler-dependent |
+| `../common/Button` | `Button` | — | compiler-dependent |
 | `@tanstack/react-query` | `Query`, `QueryClient` | Specifier | compiler-dependent |
 | `@tanstack/react-query` | `notifyManager`, `useQueryClient` | — | compiler-dependent |
 | `react` | `useCallback`, `useEffect`, `useState`, `useSyncExternalStore` | — | compiler-dependent |

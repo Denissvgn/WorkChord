@@ -1,6 +1,6 @@
 # SupplierRunService
 
-**Location:** `backend/app/services/supplier_run_service.py:164`
+**Location:** `backend/app/services/supplier_run_service.py:167`
 **Kind:** Class
 **Bases:** —
 **Module:** [supplier_run_service](../modules/supplier_run_service.md)
@@ -37,7 +37,9 @@ _Auto-generated from `SupplierRunService` in `backend/app/services/supplier_run_
 | `_book_report` | *(async)* `(account: SupplierAccount, charge: SupplierRunCharge, run: AgentRun, row, report) -> None` | — | — |
 | `after_measurement` | *(async)* `(account: SupplierAccount, actor_id: int, observed_at: datetime, entry: Optional[SupplierQuotaLedgerEntry], *, agent: bool = True) -> None` | — | Link runs to a measurement, close the estimates it replaces and re-add those still running. |
 | `_replace_estimates` | *(async)* `(account: SupplierAccount, observed_at: datetime, entry: Optional[SupplierQuotaLedgerEntry]) -> None` | — | — |
-| `_weight_sample` | *(async)* `(account: SupplierAccount, charge: SupplierRunCharge, after: SupplierQuotaLedgerEntry) -> Optional[Decimal]` | — | Write the run's weight sample (Δ weekly percent ÷ run hours) when it was measured on its own. |
+| `_measurement_exclusion` | *(async)* `(charge: SupplierRunCharge, before, after) -> str \| None` | — | A usable pair is necessary, never sufficient, for attributing account consumption. |
+| `_session_exclusion` | *(async)* `(charge, run, before, after, data: SupplierRunAttribution) -> str \| None` | — | — |
+| `record_attribution` | *(async)* `(account_id: int, run_id: int, data: SupplierRunAttribution)` | `@atomic_command` | A trusted host reports the complete interval separately from the worker's own meter report. |
 | `_sweep` | *(async)* `(account: SupplierAccount, now: datetime) -> int` | — | Flag runs that ended over 30 minutes ago without a measurement or usable report. |
 | `sweep` | *(async)* `(account_id: int) -> None` | — | — |
 | `flag_counts` | *(async)* `(account_id: int, now: datetime) -> dict[str, int]` | — | — |
@@ -50,17 +52,17 @@ _Auto-generated from `SupplierRunService` in `backend/app/services/supplier_run_
 flowchart LR
     n0["SupplierRunService (backend/app/services/supplier_run_service.py)"]
     n1["list_supplier_runs (backend/app/routers/supplier_accounts.py)"]
-    n2["AgentService.start_run (backend/app/services/agent_service.py)"]
-    n3["AgentWorkService.begin (backend/app/services/agent_work_service.py)"]
-    n4["ExecutionUsageService.write (backend/app/services/execution_usage_service.py)"]
-    n5["SupplierQuotaService.account_view (backend/app/services/supplier_quota_service.py)"]
-    n6["SupplierQuotaService.record_correction (backend/app/services/supplier_quota_service.py)"]
-    n7["SupplierQuotaService.record_measurement (backend/app/services/supplier_quota_service.py)"]
-    n8["SupplierQuotaService.record_observation (backend/app/services/supplier_quota_service.py)"]
-    n9["test_mixed_local_run_has_no_supplier_charge_after_report_or_relink (backend/tests/test_quota_coverage.py)"]
-    n10["_start (backend/tests/test_supplier_cost_limits.py)"]
-    n11["_start (backend/tests/test_supplier_run_charges.py)"]
-    n12["test_a_subscription_run_is_estimated_then_measured_and_writes_a_weight_sample (backend/tests/test_supplier_run_charges.py)"]
+    n2["record_supplier_run_attribution (backend/app/routers/supplier_accounts.py)"]
+    n3["AgentService.start_run (backend/app/services/agent_service.py)"]
+    n4["AgentWorkService.begin (backend/app/services/agent_work_service.py)"]
+    n5["ExecutionUsageService.write (backend/app/services/execution_usage_service.py)"]
+    n6["SupplierQuotaService.account_view (backend/app/services/supplier_quota_service.py)"]
+    n7["SupplierQuotaService.record_correction (backend/app/services/supplier_quota_service.py)"]
+    n8["SupplierQuotaService.record_measurement (backend/app/services/supplier_quota_service.py)"]
+    n9["SupplierQuotaService.record_observation (backend/app/services/supplier_quota_service.py)"]
+    n10["test_mixed_local_run_has_no_supplier_charge_after_report_or_relink (backend/tests/test_quota_coverage.py)"]
+    n11["_start (backend/tests/test_supplier_cost_limits.py)"]
+    n12["_attribute (backend/tests/test_supplier_run_charges.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -75,16 +77,16 @@ flowchart LR
     n12 --> n0
     click n0 "../modules/supplier_run_service.md"
     click n1 "../modules/supplier_accounts.md"
-    click n2 "../modules/agent_service.md"
-    click n3 "../modules/agent_work_service.md"
-    click n4 "../modules/execution_usage_service.md"
-    click n5 "../modules/supplier_quota_service.md"
+    click n2 "../modules/supplier_accounts.md"
+    click n3 "../modules/agent_service.md"
+    click n4 "../modules/agent_work_service.md"
+    click n5 "../modules/execution_usage_service.md"
     click n6 "../modules/supplier_quota_service.md"
     click n7 "../modules/supplier_quota_service.md"
     click n8 "../modules/supplier_quota_service.md"
-    click n9 "../modules/test_quota_coverage.md"
-    click n10 "../modules/test_supplier_cost_limits.md"
-    click n11 "../modules/test_supplier_run_charges.md"
+    click n9 "../modules/supplier_quota_service.md"
+    click n10 "../modules/test_quota_coverage.md"
+    click n11 "../modules/test_supplier_cost_limits.md"
     click n12 "../modules/test_supplier_run_charges.md"
 ```
 
@@ -92,13 +94,14 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [supplier_run_service](../modules/supplier_run_service.md) | 25 | — |
+| [supplier_run_service](../modules/supplier_run_service.md) | 27 | — |
 
 ### References
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `list_supplier_runs` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
+| `record_supplier_run_attribution` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
 | `AgentService.start_run` | call | [agent_service](../modules/agent_service.md) | 1 |
 | `AgentWorkService.begin` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 | `ExecutionUsageService.write` | call | [execution_usage_service](../modules/execution_usage_service.md) | 1 |
@@ -108,7 +111,6 @@ flowchart LR
 | `SupplierQuotaService.record_observation` | call | [supplier_quota_service](../modules/supplier_quota_service.md) | 1 |
 | `test_mixed_local_run_has_no_supplier_charge_after_report_or_relink` | call | [test_quota_coverage](../modules/test_quota_coverage.md) | 2 |
 | `_start` | call | [test_supplier_cost_limits](../modules/test_supplier_cost_limits.md) | 1 |
-| `_start` | call | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) | 1 |
-| `test_a_subscription_run_is_estimated_then_measured_and_writes_a_weight_sample` | call | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) | 1 |
+| `_attribute` | call | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) | 1 |
 
-> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.
+> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.

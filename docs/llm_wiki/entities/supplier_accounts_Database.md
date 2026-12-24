@@ -1,6 +1,6 @@
 # Database
 
-**Location:** `backend/app/routers/supplier_accounts.py:47`
+**Location:** `backend/app/routers/supplier_accounts.py:49`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [supplier_accounts](../modules/supplier_accounts.md)
@@ -86,4 +86,4 @@ flowchart LR
 | `record_supplier_correction` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
 | `record_supplier_observation` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
 
-> References: showing 12 of 21 logical references; 9 omitted by the 12-row generated summary limit.
+> References: showing 12 of 22 logical references; 10 omitted by the 12-row generated summary limit.

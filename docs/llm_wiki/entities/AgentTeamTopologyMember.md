@@ -1,6 +1,6 @@
 # AgentTeamTopologyMember
 
-**Location:** `backend/app/models/agent.py:445`
+**Location:** `backend/app/models/agent.py:446`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)
@@ -134,4 +134,4 @@ flowchart LR
 | `AgentTeamSetupService._disable_member` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._handoff` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 
-> References: showing 12 of 40 logical references; 28 omitted by the 12-row generated summary limit.
+> References: showing 12 of 41 logical references; 29 omitted by the 12-row generated summary limit.

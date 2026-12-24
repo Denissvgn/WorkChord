@@ -108,4 +108,4 @@ flowchart LR
 | `QuotaLedger` | type_reference | [QuotaLedger](../modules/QuotaLedger.md) | — |
 | `QuotaModelWeights` | type_reference | [QuotaModelWeights](../modules/QuotaModelWeights.md) | — |
 
-> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.
+> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.

@@ -33,10 +33,12 @@ flowchart LR
     n3["backend/app/models/__init__.py"]
     n4["backend/app/services/agent_work_service.py"]
     n5["OperatingTeamService.save (backend/app/services/operating_teams.py)"]
-    n6["prepare (backend/tests/test_task_model_choice.py)"]
-    n7["test_connected_pm_can_review_over_http_and_save_once_via_mcp (backend/tests/test_task_model_choice.py)"]
-    n8["test_unassigned_choice_rechecks_quota_and_preserves_a_human (backend/tests/test_task_model_choice.py)"]
-    n9["scripts/ci/serve_disposable_api.py"]
+    n6["test_routing_hold_after_withdrawing_project_team_eligibility (backend/tests/test_iteration_coordinator.py)"]
+    n7["test_bound_team_quota_revision_is_stable_and_tracks_coverage (backend/tests/test_reviewer_feasibility.py)"]
+    n8["prepare (backend/tests/test_task_model_choice.py)"]
+    n9["test_connected_pm_can_review_over_http_and_save_once_via_mcp (backend/tests/test_task_model_choice.py)"]
+    n10["test_unassigned_choice_rechecks_quota_and_preserves_a_human (backend/tests/test_task_model_choice.py)"]
+    n11["scripts/ci/serve_disposable_api.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -46,16 +48,20 @@ flowchart LR
     n7 --> n0
     n8 --> n0
     n9 --> n0
+    n10 --> n0
+    n11 --> n0
     click n0 "../modules/models_operating_teams.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/demo_workspace.md"
     click n3 "../modules/models___init__.md"
     click n4 "../modules/agent_work_service.md"
     click n5 "../modules/services_operating_teams.md"
-    click n6 "../modules/test_task_model_choice.md"
-    click n7 "../modules/test_task_model_choice.md"
+    click n6 "../modules/test_iteration_coordinator.md"
+    click n7 "../modules/test_reviewer_feasibility.md"
     click n8 "../modules/test_task_model_choice.md"
-    click n9 "../modules/serve_disposable_api.md"
+    click n9 "../modules/test_task_model_choice.md"
+    click n10 "../modules/test_task_model_choice.md"
+    click n11 "../modules/serve_disposable_api.md"
 ```
 
 ### Summary
@@ -78,6 +84,8 @@ flowchart LR
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `agent_work_service` | import | [agent_work_service](../modules/agent_work_service.md) | — |
 | `OperatingTeamService.save` | call | [services_operating_teams](../modules/services_operating_teams.md) | 1 |
+| `test_routing_hold_after_withdrawing_project_team_eligibility` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
+| `test_bound_team_quota_revision_is_stable_and_tracks_coverage` | call | [test_reviewer_feasibility](../modules/test_reviewer_feasibility.md) | 1 |
 | `prepare` | call | [test_task_model_choice](../modules/test_task_model_choice.md) | 1 |
 | `test_connected_pm_can_review_over_http_and_save_once_via_mcp` | call | [test_task_model_choice](../modules/test_task_model_choice.md) | 1 |
 | `test_unassigned_choice_rechecks_quota_and_preserves_a_human` | call | [test_task_model_choice](../modules/test_task_model_choice.md) | 1 |

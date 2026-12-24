@@ -92,9 +92,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 12; effect analysis evaluated: 10, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
+Source steps: 12; effect analysis evaluated: 11, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
 
-Collector observations for 10 source steps with known totals: observed: 36, emitted: 36, omitted: 0. Unavailable totals are excluded.
+Collector observations for 11 source steps with known totals: observed: 38, emitted: 38, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -105,7 +105,7 @@ Collector observations for 10 source steps with known totals: observed: 36, emit
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `IdentityService(…).finish_login` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `IdentityService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `IdentityService` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `request.cookies.get` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `get_client_ip` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `ip_network` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -156,7 +156,7 @@ flowchart LR
 | `get_settings` | - | - | - | `Settings(...)` |
 | `Settings` | - | - | - | - |
 | `IdentityService(…).finish_login` | - | - | - | - |
-| `IdentityService` | - | - | - | - |
+| `IdentityService` | `db` | - | `self.db` | - |
 | `request.cookies.get` | - | - | - | - |
 | `get_client_ip` | `request: Request` | - | - | `direct_ip`, `...`, `nearest`, `str(...)`, `nearest` |
 | `ip_network` | - | - | - | - |

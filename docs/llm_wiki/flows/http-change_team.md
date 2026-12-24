@@ -35,24 +35,11 @@ sequenceDiagram
 
 ### Analysis coverage
 
-**Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
+**Effect analysis evaluated.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 2; effect analysis evaluated: 1, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
+Source steps: 2; effect analysis evaluated: 2, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 1 source steps with known totals: observed: 5, emitted: 5, omitted: 0. Unavailable totals are excluded.
-
-- Callable record unavailable for one or more source steps; those steps have no represented callable body.
-- Effect collector totals unavailable; observed counts cover captured records only.
-
-| Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
-|---|---|---|---|---:|---:|---:|
-| `change_team` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
-| `OperatingTeamService(…).save` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `OperatingTeamService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+Collector observations for 2 source steps with known totals: observed: 7, emitted: 7, omitted: 0. Unavailable totals are excluded.
 
 ```mermaid
 flowchart LR
@@ -79,7 +66,7 @@ flowchart LR
 |---|---|---|---|---|
 | `change_team` | `db: Session`, `team_id: int`, `data: OperatingTeamChange` | `NotFoundError` | - | `...` |
 | `OperatingTeamService(…).save` | - | - | - | - |
-| `OperatingTeamService` | - | - | - | - |
+| `OperatingTeamService` | `db` | - | `self.db` | - |
 | `HTTPException` | - | - | - | - |
 | `str` | - | - | - | - |
 | `HTTPException` | - | - | - | - |

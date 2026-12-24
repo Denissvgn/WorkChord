@@ -43,27 +43,11 @@ sequenceDiagram
 
 ### Analysis coverage
 
-**Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
+**Effect analysis evaluated.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 6; effect analysis evaluated: 5, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
+Source steps: 6; effect analysis evaluated: 6, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 5 source steps with known totals: observed: 13, emitted: 13, omitted: 0. Unavailable totals are excluded.
-
-- Callable record unavailable for one or more source steps; those steps have no represented callable body.
-- Effect collector totals unavailable; observed counts cover captured records only.
-
-| Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
-|---|---|---|---|---:|---:|---:|
-| `get_profile_skill_catalog` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `_require_catalog_read` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
-| `any` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `actor_has_scope` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `actor_scopes` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `json.loads` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `isinstance` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `AgentProfileCatalogService.catalog` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
-| `AgentProfileCatalogService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+Collector observations for 6 source steps with known totals: observed: 15, emitted: 15, omitted: 0. Unavailable totals are excluded.
 
 ```mermaid
 flowchart LR
@@ -107,7 +91,7 @@ flowchart LR
 | `isinstance` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `AgentProfileCatalogService.catalog` | - | `CAPABILITY_SKILLS` | - | `CAPABILITY_SKILLS` |
-| `AgentProfileCatalogService` | - | - | - | - |
+| `AgentProfileCatalogService` | `db: AsyncSession` | - | `self.db` | - |
 
 ### Call data
 

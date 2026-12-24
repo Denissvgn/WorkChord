@@ -1,6 +1,6 @@
 # AgentQuotaMode
 
-**Location:** `frontend/src/types/supplierQuota.ts:176`
+**Location:** `frontend/src/types/supplierQuota.ts:183`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [supplierQuota](../modules/supplierQuota.md)

@@ -47,10 +47,10 @@ flowchart LR
     n5["_observed_at (backend/app/services/supplier_run_service.py)"]
     n6["SupplierRunService._latest_observation (backend/app/services/supplier_run_service.py)"]
     n7["SupplierRunService._replace_estimates (backend/app/services/supplier_run_service.py)"]
-    n8["SupplierRunService._weight_sample (backend/app/services/supplier_run_service.py)"]
-    n9["SupplierRunService.after_measurement (backend/app/services/supplier_run_service.py)"]
-    n10["_change (backend/tests/test_projectless_agent_writes.py)"]
-    n11["store (backend/tests/test_projectless_agent_writes.py)"]
+    n8["SupplierRunService.after_measurement (backend/app/services/supplier_run_service.py)"]
+    n9["_change (backend/tests/test_projectless_agent_writes.py)"]
+    n10["store (backend/tests/test_projectless_agent_writes.py)"]
+    n11["backend/tests/test_retained_estimate_revalidation.py"]
     n12["backend/tests/test_supplier_capacity.py"]
     n0 --> n1
     n2 --> n0
@@ -73,9 +73,9 @@ flowchart LR
     click n6 "../modules/supplier_run_service.md"
     click n7 "../modules/supplier_run_service.md"
     click n8 "../modules/supplier_run_service.md"
-    click n9 "../modules/supplier_run_service.md"
+    click n9 "../modules/test_projectless_agent_writes.md"
     click n10 "../modules/test_projectless_agent_writes.md"
-    click n11 "../modules/test_projectless_agent_writes.md"
+    click n11 "../modules/test_retained_estimate_revalidation.md"
     click n12 "../modules/test_supplier_capacity.md"
 ```
 
@@ -102,10 +102,10 @@ flowchart LR
 | `_observed_at` | type_reference | [supplier_run_service](../modules/supplier_run_service.md) | — |
 | `SupplierRunService._latest_observation` | type_reference | [supplier_run_service](../modules/supplier_run_service.md) | — |
 | `SupplierRunService._replace_estimates` | type_reference | [supplier_run_service](../modules/supplier_run_service.md) | — |
-| `SupplierRunService._weight_sample` | type_reference | [supplier_run_service](../modules/supplier_run_service.md) | — |
 | `SupplierRunService.after_measurement` | type_reference | [supplier_run_service](../modules/supplier_run_service.md) | — |
 | `_change` | call | [test_projectless_agent_writes](../modules/test_projectless_agent_writes.md) | 1 |
 | `store` | call | [test_projectless_agent_writes](../modules/test_projectless_agent_writes.md) | 1 |
+| `test_retained_estimate_revalidation` | import | [test_retained_estimate_revalidation](../modules/test_retained_estimate_revalidation.md) | — |
 | `test_supplier_capacity` | import | [test_supplier_capacity](../modules/test_supplier_capacity.md) | — |
 
 > References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.

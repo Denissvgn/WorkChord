@@ -1,6 +1,6 @@
 # TaskMergeApprovalReceipt
 
-**Location:** `frontend/src/types/task.ts:110`
+**Location:** `frontend/src/types/task.ts:158`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

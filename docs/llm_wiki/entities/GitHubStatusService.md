@@ -62,8 +62,8 @@ flowchart LR
     n7["backend/app/services/manual_provenance_service.py"]
     n8["backend/app/services/review_provenance.py"]
     n9["_catch_up (backend/tests/database/test_github_closure_concurrency.py)"]
-    n10["backend/tests/test_delivery_merge_prerequisites.py"]
-    n11["backend/tests/test_github_reconciliation.py"]
+    n10["backend/tests/test_delivery_evidence.py"]
+    n11["backend/tests/test_delivery_merge_prerequisites.py"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -85,8 +85,8 @@ flowchart LR
     click n7 "../modules/manual_provenance_service.md"
     click n8 "../modules/review_provenance.md"
     click n9 "../modules/test_github_closure_concurrency.md"
-    click n10 "../modules/test_delivery_merge_prerequisites.md"
-    click n11 "../modules/test_github_reconciliation.md"
+    click n10 "../modules/test_delivery_evidence.md"
+    click n11 "../modules/test_delivery_merge_prerequisites.md"
 ```
 
 ### Summary
@@ -109,7 +109,7 @@ flowchart LR
 | `manual_provenance_service` | import | [manual_provenance_service](../modules/manual_provenance_service.md) | — |
 | `review_provenance` | import | [review_provenance](../modules/review_provenance.md) | — |
 | `_catch_up` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 1 |
+| `test_delivery_evidence` | import | [test_delivery_evidence](../modules/test_delivery_evidence.md) | — |
 | `test_delivery_merge_prerequisites` | import | [test_delivery_merge_prerequisites](../modules/test_delivery_merge_prerequisites.md) | — |
-| `test_github_reconciliation` | import | [test_github_reconciliation](../modules/test_github_reconciliation.md) | — |
 
-> References: showing 12 of 22 logical references; 10 omitted by the 12-row generated summary limit.
+> References: showing 12 of 24 logical references; 12 omitted by the 12-row generated summary limit.

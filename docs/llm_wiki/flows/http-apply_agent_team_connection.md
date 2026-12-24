@@ -168,9 +168,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| apply_agent_team_connection | AgentPlanningCommandContext | 904 | `AgentPlanningCommandContext(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
-| apply_agent_team_connection | service.apply_connection | 909 | `service.apply_connection(actor, data, command=command, server_url=external_server_url(...))` |
-| apply_agent_team_connection | external_server_url | 909 | `external_server_url(request)` |
+| apply_agent_team_connection | AgentPlanningCommandContext | 908 | `AgentPlanningCommandContext(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
+| apply_agent_team_connection | service.apply_connection | 913 | `service.apply_connection(actor, data, command=command, server_url=external_server_url(...))` |
+| apply_agent_team_connection | external_server_url | 913 | `external_server_url(request)` |
 | external_server_url | configured_public_origin | 35 | `configured_public_origin(data not statically known)` |
 | configured_public_origin | (…).strip | 13 | `(get_settings().public_base_url or '').strip(data not statically known)` |
 | configured_public_origin | get_settings | 13 | `get_settings(data not statically known)` |
@@ -178,7 +178,7 @@ flowchart LR
 | configured_public_origin | urlsplit | 17 | `urlsplit(raw)` |
 | external_server_url | str(…).rstrip | 35 | `str(request.base_url).rstrip('/')` |
 | external_server_url | str (backend/app/utils/public_…gin.py:external_server_url) | 35 | `str(request.base_url)` |
-| apply_agent_team_connection | _handle_agent_error | 911 | `_handle_agent_error(exc, structured=True)` |
+| apply_agent_team_connection | _handle_agent_error | 915 | `_handle_agent_error(exc, structured=True)` |
 
 ### Boundary effects
 
@@ -188,7 +188,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `apply_agent_team_connection` | `service.apply_connection` | 909 |
+| unresolved_call | `apply_agent_team_connection` | `service.apply_connection` | 913 |
 | unresolved_call | `configured_public_origin` | `(get_settings().public_base_url or '').strip` | 13 |
 | external_call | `configured_public_origin` | `urlsplit` | 17 |
 | unresolved_call | `external_server_url` | `str(request.base_url).rstrip` | 35 |

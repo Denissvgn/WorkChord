@@ -112,9 +112,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 37; effect analysis evaluated: 28, partial: 0, unavailable: 9. Counts include steps omitted from the displayed trace.
+Source steps: 37; effect analysis evaluated: 29, partial: 0, unavailable: 8. Counts include steps omitted from the displayed trace.
 
-Collector observations for 28 source steps with known totals: observed: 134, emitted: 134, omitted: 0. Unavailable totals are excluded.
+Collector observations for 29 source steps with known totals: observed: 136, emitted: 136, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -123,7 +123,7 @@ Collector observations for 28 source steps with known totals: observed: 134, emi
 |---|---|---|---|---:|---:|---:|
 | `task_review_queue` | `available` | `evaluated` | `available` | `10` | `10` | `0` |
 | `db.info.get (backend/app/routers/task_…main.py:task_review_queue)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `TaskDetailService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `TaskDetailService` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `service.references().where` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `service.references` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `Task.canceled_at.is_` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -172,7 +172,7 @@ flowchart LR
 |---|---|---|---|---|
 | `task_review_queue` | `db: DB`, `limit: int`, `after_id: int`, `project_id: int \| None`, `iteration_id: int \| None`, `backlog_only: bool` | `Task`, `Task`, `Task` | - | `...` |
 | `db.info.get (backend/app/routers/task_…main.py:task_review_queue)` | - | - | - | - |
-| `TaskDetailService` | - | - | - | - |
+| `TaskDetailService` | `db` | - | `self.db` | - |
 | `service.references().where` | - | - | - | - |
 | `service.references` | - | - | - | - |
 | `Task.canceled_at.is_` | - | - | - | - |

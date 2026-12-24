@@ -72,6 +72,7 @@ flowchart LR
     n9 --> n10
     n10 --> n0
     n10 --> n1
+    n10 --> n4
     n10 --> n6
     click n0 "../modules/mcp_server.md"
     click n1 "../modules/models_identity.md"

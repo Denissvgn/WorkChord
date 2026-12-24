@@ -94,20 +94,23 @@ Stable hard blockers shared by preview and assignment enforcement.
 flowchart LR
     n0["RoutingBlockerCode (backend/app/services/agent_routing_policy.py)"]
     n1["StrEnum"]
-    n2["backend/app/schemas/agent_routing.py"]
-    n3["backend/app/services/agent_routing_service.py"]
-    n4["backend/tests/test_agent_routing_contract.py"]
-    n5["backend/tests/test_agent_routing_wave3_contract.py"]
+    n2["backend/app/cli/iteration_coordinator.py"]
+    n3["backend/app/schemas/agent_routing.py"]
+    n4["backend/app/services/agent_routing_service.py"]
+    n5["backend/tests/test_agent_routing_contract.py"]
+    n6["backend/tests/test_agent_routing_wave3_contract.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
     n5 --> n0
+    n6 --> n0
     click n0 "../modules/agent_routing_policy.md"
-    click n2 "../modules/agent_routing.md"
-    click n3 "../modules/agent_routing_service.md"
-    click n4 "../modules/test_agent_routing_contract.md"
-    click n5 "../modules/test_agent_routing_wave3_contract.md"
+    click n2 "../modules/iteration_coordinator.md"
+    click n3 "../modules/agent_routing.md"
+    click n4 "../modules/agent_routing_service.md"
+    click n5 "../modules/test_agent_routing_contract.md"
+    click n6 "../modules/test_agent_routing_wave3_contract.md"
 ```
 
 ### Summary
@@ -126,6 +129,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `iteration_coordinator` | import | [iteration_coordinator](../modules/iteration_coordinator.md) | — |
 | `agent_routing` | import | [agent_routing](../modules/agent_routing.md) | — |
 | `agent_routing_service` | import | [agent_routing_service](../modules/agent_routing_service.md) | — |
 | `test_agent_routing_contract` | import | [test_agent_routing_contract](../modules/test_agent_routing_contract.md) | — |

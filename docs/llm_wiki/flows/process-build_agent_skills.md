@@ -74,9 +74,9 @@ sequenceDiagram
     p0-->>p30: _parser().parse_args(argv)
 ```
 
-> Call sequence diagram shows 30 of 1559 interactions; 1529 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1586 interactions; 1556 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 388 (387 omitted); unresolved 1 of 545 (544 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 396 (395 omitted); unresolved 1 of 561 (560 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -90,7 +90,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `scripts/build_agent_skills.py:_replace_generated_contract_block` | 60 | [scripts/build_agent_skills.py](../modules/build_agent_skills.md) | internal | 2 |
 | `scripts/build_agent_skills.py:_generated_contract_block` | 61 | [scripts/build_agent_skills.py](../modules/build_agent_skills.md) | internal | 1 |
 | `scripts/build_agent_skills.py:_generated_block` | 62 | - | unresolved | 4 |
-> Omission summary shows 8 of 236 groups; 228 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 239 groups; 231 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -103,9 +103,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 627; effect analysis evaluated: 353, partial: 11, unavailable: 263. Counts include steps omitted from the displayed trace.
+Source steps: 630; effect analysis evaluated: 348, partial: 19, unavailable: 263. Counts include steps omitted from the displayed trace.
 
-Collector observations for 364 source steps with known totals: observed: 1757, emitted: 1713, omitted: 44. Unavailable totals are excluded.
+Collector observations for 367 source steps with known totals: observed: 1811, emitted: 1751, omitted: 60. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -201,45 +201,45 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | _parser().parse_args | 4274 | `_parser().parse_args(argv)` |
-| main | _parser | 4274 | `_parser(data not statically known)` |
-| _parser | argparse.ArgumentParser | 4174 | `argparse.ArgumentParser(description=__doc__)` |
-| _parser | parser.add_argument | 4175 | `parser.add_argument('--skills-dir', type=Path, default=DEFAULT_SKILLS_DIR, help='Canonical agent-skills directory (default: repository agent-skills)')` |
-| _parser | parser.add_subparsers | 4181 | `parser.add_subparsers(dest='command', required=True)` |
-| _parser | subparsers.add_parser | 4182 | `subparsers.add_parser('sync-generated', help='Synchronize shared contract blocks and role openai.yaml adapters')` |
-| _parser | subparsers.add_parser | 4186 | `subparsers.add_parser('adopt-runner-lifecycle', help='Link and write the shared runner lifecycle reference in every role (changes role bytes; a role version bump, catalog write and freeze must follow)')` |
-| _parser | subparsers.add_parser | 4191 | `subparsers.add_parser('contract-json', help='Print the canonical machine-readable assigned-work v1 contract')` |
-| _parser | subparsers.add_parser | 4195 | `subparsers.add_parser('generate', help='Regenerate catalog.json from role folders')` |
-| _parser | subparsers.add_parser | 4196 | `subparsers.add_parser('freeze-release', help='Append current exact role versions to the immutable release baseline')` |
-| _parser | subparsers.add_parser | 4200 | `subparsers.add_parser('validate', help='Validate role folders and catalog.json')` |
+| main | _parser().parse_args | 4361 | `_parser().parse_args(argv)` |
+| main | _parser | 4361 | `_parser(data not statically known)` |
+| _parser | argparse.ArgumentParser | 4262 | `argparse.ArgumentParser(description=__doc__)` |
+| _parser | parser.add_argument | 4263 | `parser.add_argument('--skills-dir', type=Path, default=DEFAULT_SKILLS_DIR, help='Canonical agent-skills directory (default: repository agent-skills)')` |
+| _parser | parser.add_subparsers | 4269 | `parser.add_subparsers(dest='command', required=True)` |
+| _parser | subparsers.add_parser | 4270 | `subparsers.add_parser('sync-generated', help='Synchronize shared contract blocks and role openai.yaml adapters')` |
+| _parser | subparsers.add_parser | 4274 | `subparsers.add_parser('adopt-runner-lifecycle', help='Link and write the shared runner lifecycle reference in every role (changes role bytes; a role version bump, catalog write and freeze must follow)')` |
+| _parser | subparsers.add_parser | 4279 | `subparsers.add_parser('contract-json', help='Print the canonical machine-readable assigned-work v1 contract')` |
+| _parser | subparsers.add_parser | 4283 | `subparsers.add_parser('generate', help='Regenerate catalog.json from role folders')` |
+| _parser | subparsers.add_parser | 4284 | `subparsers.add_parser('freeze-release', help='Append current exact role versions to the immutable release baseline')` |
+| _parser | subparsers.add_parser | 4288 | `subparsers.add_parser('validate', help='Validate role folders and catalog.json')` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| output | `print` | `main` | 4283 |
-| output | `print` | `main` | 4290 |
-| output | `print` | `main` | 4295 |
-| output | `print` | `main` | 4298 |
-| output | `print` | `main` | 4304 |
-| output | `print` | `main` | 4305 |
-| output | `print` | `main` | 4311 |
-| output | `print` | `main` | 4314 |
+| output | `print` | `main` | 4370 |
+| output | `print` | `main` | 4377 |
+| output | `print` | `main` | 4382 |
+| output | `print` | `main` | 4385 |
+| output | `print` | `main` | 4391 |
+| output | `print` | `main` | 4392 |
+| output | `print` | `main` | 4398 |
+| output | `print` | `main` | 4401 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `main` | `_parser().parse_args` | 4274 |
-| external_call | `_parser` | `argparse.ArgumentParser` | 4174 |
-| unresolved_call | `_parser` | `parser.add_argument` | 4175 |
-| unresolved_call | `_parser` | `parser.add_subparsers` | 4181 |
-| unresolved_call | `_parser` | `subparsers.add_parser` | 4182 |
-| unresolved_call | `_parser` | `subparsers.add_parser` | 4186 |
-| unresolved_call | `_parser` | `subparsers.add_parser` | 4191 |
-| unresolved_call | `_parser` | `subparsers.add_parser` | 4195 |
-| unresolved_call | `_parser` | `subparsers.add_parser` | 4196 |
-| unresolved_call | `_parser` | `subparsers.add_parser` | 4200 |
+| unresolved_call | `main` | `_parser().parse_args` | 4361 |
+| external_call | `_parser` | `argparse.ArgumentParser` | 4262 |
+| unresolved_call | `_parser` | `parser.add_argument` | 4263 |
+| unresolved_call | `_parser` | `parser.add_subparsers` | 4269 |
+| unresolved_call | `_parser` | `subparsers.add_parser` | 4270 |
+| unresolved_call | `_parser` | `subparsers.add_parser` | 4274 |
+| unresolved_call | `_parser` | `subparsers.add_parser` | 4279 |
+| unresolved_call | `_parser` | `subparsers.add_parser` | 4283 |
+| unresolved_call | `_parser` | `subparsers.add_parser` | 4284 |
+| unresolved_call | `_parser` | `subparsers.add_parser` | 4288 |
 | step_limit | `main` | `first 12 steps` | 0 |
 | truncated_flow | `main` | `depth limit` | 0 |
 

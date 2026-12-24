@@ -39,26 +39,11 @@ sequenceDiagram
 
 ### Analysis coverage
 
-**Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
+**Effect analysis evaluated.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 2; effect analysis evaluated: 1, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
+Source steps: 2; effect analysis evaluated: 2, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 1 source steps with known totals: observed: 8, emitted: 8, omitted: 0. Unavailable totals are excluded.
-
-- Callable record unavailable for one or more source steps; those steps have no represented callable body.
-- Effect collector totals unavailable; observed counts cover captured records only.
-
-| Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
-|---|---|---|---|---:|---:|---:|
-| `get_working_days` | `available` | `evaluated` | `available` | `8` | `8` | `0` |
-| `service.get_by_id` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `service.selected_years` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `service.calculate_working_days` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `AnnualCalendars` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+Collector observations for 2 source steps with known totals: observed: 18, emitted: 18, omitted: 0. Unavailable totals are excluded.
 
 ```mermaid
 flowchart LR
@@ -79,8 +64,15 @@ flowchart LR
     s1 -. "str(exc)" .-> s7
     s1 -. "service.calculate_working_days(AnnualCalendars(...), start_date, end_date)" .-> s8
     s1 -->|"AnnualCalendars(calendar, additional)"| s9
+    b0["mutation invalid.add"]
+    s9 -. "mutation invalid.add" .-> b0
+    b1["mutation self.by_year.pop"]
+    s9 -. "mutation self.by_year.pop" .-> b1
     click s1 "../modules/calendars.md"
     click s9 "../modules/calendar_rules.md"
+    classDef boundary stroke:#b45309,stroke-dasharray: 4 2
+    class b0 boundary
+    class b1 boundary
 ```
 
 ### Step data
@@ -95,7 +87,7 @@ flowchart LR
 | `HTTPException` | - | - | - | - |
 | `str` | - | - | - | - |
 | `service.calculate_working_days` | - | - | - | - |
-| `AnnualCalendars` | - | - | - | - |
+| `AnnualCalendars` | `primary: Calendar`, `additional` | `self.by_year` | `self.primary`, `self.by_year`, `self.by_year[...]`, `self.by_year`, `self.rules` | - |
 
 ### Call data
 
@@ -112,7 +104,10 @@ flowchart LR
 
 ### Boundary effects
 
-*No boundary-effect observations were captured in this static trace.*
+| Kind | Target | Step | Line |
+|---|---|---|---:|
+| mutation | `invalid.add` | `AnnualCalendars` | 72 |
+| mutation | `self.by_year.pop` | `AnnualCalendars` | 76 |
 
 ### Static analysis gaps
 

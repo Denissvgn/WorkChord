@@ -37,20 +37,17 @@ flowchart LR
     n0["SupplierWeightSample (backend/app/models/supplier_quota.py)"]
     n1["Base (backend/app/database.py)"]
     n2["backend/app/models/__init__.py"]
-    n3["backend/app/services/supplier_capacity_service.py"]
-    n4["SupplierRunService._weight_sample (backend/app/services/supplier_run_service.py)"]
-    n5["backend/tests/test_supplier_run_charges.py"]
+    n3["SupplierRunService.record_attribution (backend/app/services/supplier_run_service.py)"]
+    n4["test_legacy_sample_and_cached_median_are_audit_only_without_a_review (backend/tests/test_supplier_run_charges.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
-    n5 --> n0
     click n0 "../modules/models_supplier_quota.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
-    click n3 "../modules/supplier_capacity_service.md"
-    click n4 "../modules/supplier_run_service.md"
-    click n5 "../modules/test_supplier_run_charges.md"
+    click n3 "../modules/supplier_run_service.md"
+    click n4 "../modules/test_supplier_run_charges.md"
 ```
 
 ### Summary
@@ -70,6 +67,5 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
-| `supplier_capacity_service` | import | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
-| `SupplierRunService._weight_sample` | call | [supplier_run_service](../modules/supplier_run_service.md) | 1 |
-| `test_supplier_run_charges` | import | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) | — |
+| `SupplierRunService.record_attribution` | call | [supplier_run_service](../modules/supplier_run_service.md) | 1 |
+| `test_legacy_sample_and_cached_median_are_audit_only_without_a_review` | call | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) | 1 |
