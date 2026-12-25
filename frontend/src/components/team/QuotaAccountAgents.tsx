@@ -5,7 +5,6 @@ import { agentService } from '../../services/agentService';
 import { supplierQuotaService } from '../../services/supplierQuotaService';
 import type { SupplierAccount, SupplierActorSummary } from '../../types/supplierQuota';
 import { getApiErrorMessage, getApiErrorStatus } from '../../utils/apiError';
-import { formatDateTime } from '../../utils/formatDate';
 import { protectedQueryRetry } from '../../utils/protectedQueries';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
@@ -15,7 +14,7 @@ import { useToast } from '../feedback/toast';
 import { Pill } from '../ui/Pill';
 import { TeamRecordLink } from './TeamRecordLink';
 import { actorIdentityLabel } from './directoryModel';
-import { invalidateSupplierAssignments, quotaModelName, sessionLimited, supplierAccountLabel, supplierCapacityKey } from './quotaAdminModel';
+import { formatReadingTime, invalidateSupplierAssignments, quotaModelName, sessionLimited, supplierAccountLabel, supplierCapacityKey } from './quotaAdminModel';
 import { QuotaReading } from '../capacity/QuotaReading';
 
 type ActorName = Pick<SupplierActorSummary, 'id' | 'name' | 'display_name'>;
@@ -153,7 +152,7 @@ export function QuotaAccountAgents({ account, accounts, canEdit, now }: {
         placeholderData: keepPreviousData,
         enabled: account.actors.length > 0,
     });
-    // A session limit is this agent's own, so it says here what waits; the account's windows are above.
+    // What this agent is held by is said here; while nothing is, one line is enough beside the windows above.
     const reading = (actor: ActorName) => {
         const agent = capacity.data && !capacity.isPlaceholderData
             ? capacity.data.agents.find(item => item.actor_id === actor.id) : undefined;
@@ -161,8 +160,7 @@ export function QuotaAccountAgents({ account, accounts, canEdit, now }: {
         const model = agent.catalog_key ? quotaModelName({ ...agent, catalog_key: agent.catalog_key }, t) : null;
         return <div className="w-full">
             <QuotaReading observation={agent.observation} receivedAt={capacity.dataUpdatedAt}
-                subject={[actorLabel(actor), model].filter(Boolean).join(' · ')} onQuotas
-                compact={agent.observation?.state !== 'paused'} />
+                subject={[actorLabel(actor), model].filter(Boolean).join(' · ')} onQuotas brief />
         </div>;
     };
     return (
@@ -184,7 +182,7 @@ export function QuotaAccountAgents({ account, accounts, canEdit, now }: {
                                 <span className="text-content-secondary">{t(`${prefix}.source.${actor.assignment_source ?? 'unknown'}`)}</span>
                                 {!actor.enabled && <Pill tone="gray">{t('quotaAdmin.account.disabled')}</Pill>}
                                 {sessionLimited(actor.session_limited_until, now) && (
-                                    <Pill tone="yellow">{t('quotaAdmin.agents.sessionLimitedUntil', { at: formatDateTime(actor.session_limited_until, i18n.language) })}</Pill>
+                                    <Pill tone="yellow" className="whitespace-normal!">{t('quotaAdmin.agents.sessionLimitedUntil', { at: formatReadingTime(actor.session_limited_until!, i18n.language) })}</Pill>
                                 )}
                             </div>
                             {reading(actor)}

@@ -16,6 +16,7 @@ import type { TeamMember } from '../../types/team';
 import { RoutingCandidateComparison } from '../agent/RoutingCandidateComparison';
 import { QuotaAccountPanel } from '../team/QuotaAccountPanel';
 import { QuotaLedger } from '../team/QuotaLedger';
+import { formatReadingTime } from '../team/quotaAdminModel';
 import { TaskModelPicker } from '../team/TaskModelPicker';
 import { CapacityTable } from './CapacityTable';
 import { PlanQuotaWindows } from './PlanQuotaWindows';
@@ -125,7 +126,7 @@ describe('what a supplier reading says', () => {
     it.each([
         ['missing evidence is not known', null, 'Reading not known', 'Do not treat it as current.'],
         ['a reader without access', reading({ state: 'restricted', reason: null, confidence: 'none', source: null, observed_at: null,
-            age_seconds: null, expires_at: null, resets_at: null, window_key: null, revision: null }), 'Quota evidence hidden from you', 'Ask a planning reader'],
+            age_seconds: null, expires_at: null, resets_at: null, window_key: null, revision: null }), 'Quota evidence hidden from you', 'Ask someone with planning access about the quota.'],
         ['approved free local work', reading({ state: 'not_applicable', reason: 'free_local', confidence: 'none', source: null, observed_at: null,
             age_seconds: null, expires_at: null, resets_at: null, window_key: null, revision: null }), 'No supplier limit', 'Approved free local work: no subscription window.'],
     ])('shows no time for %s', (_case, observation, state, words) => {
@@ -146,7 +147,7 @@ describe('what a supplier reading says', () => {
         expect(screen.getByRole('group')).toHaveTextContent('No provider reading is needed.');
         view.unmount();
         shown({ ...booked, state: 'exhausted', reason: 'agent_cost_allocation_reached', next_action: 'review_cost_limit' });
-        expect(screen.getByRole('group')).toHaveTextContent('Dispatch of new work waits for a review of the cost limit or the agent’s share.');
+        expect(screen.getByRole('group')).toHaveTextContent('Dispatch of new work is on hold until the cost limit or the agent’s share is reviewed.');
         expect(screen.getByRole('group')).toHaveTextContent('the PM asks an admin to review');
         expect(screen.getByRole('group').querySelector('code')).toBeNull();
     });
@@ -155,7 +156,7 @@ describe('what a supplier reading says', () => {
         shown(paused());
         const block = screen.getByRole('group');
         expect(within(block).getByText(/Session limit ends/).querySelector('time')).toHaveAttribute('datetime', clock(120));
-        expect(block).toHaveTextContent('Dispatch to this agent waits until');
+        expect(block).toHaveTextContent('Dispatch to this agent is on hold until');
         expect(block).toHaveTextContent('This limit holds no other agent, and the account’s reading can still be current.');
         expect(block).toHaveTextContent('the worker waits for the limit to end');
         expect(block.querySelector('code')).toHaveTextContent('workchord-iteration quota-check --report');
@@ -167,7 +168,7 @@ describe('what a supplier reading says', () => {
         const view = shown(observation);
         expect(screen.getByRole('group')).toHaveTextContent('Not read since the reset');
         expect(screen.getByRole('group')).toHaveTextContent('Next reset, assumed');
-        expect(screen.getByRole('group')).toHaveTextContent('Dispatch of new work waits for a new reading.');
+        expect(screen.getByRole('group')).toHaveTextContent('Dispatch of new work is on hold until a new reading.');
         expect(screen.getByRole('link', { name: 'Open quotas' })).toHaveAttribute('href', '/team?tab=quotas&accountId=3');
         view.rerender(<QuotaReading observation={reading({ observed_at: clock(0), age_seconds: 0, revision: 4 })}
             receivedAt={Date.now()} subject="Builder" />);
@@ -192,7 +193,7 @@ describe('what a supplier reading says', () => {
         const block = screen.getByRole('group', { name: 'Показание квоты поставщика: Builder' });
         expect(block).toHaveTextContent('Действует лимит сессии');
         expect(block).toHaveTextContent('Сохранённое показание, 10 минут назад:');
-        expect(block).toHaveTextContent('Отправка этому агенту ждёт до');
+        expect(block).toHaveTextContent('Отправка работы этому агенту приостановлена до');
         expect(block).toHaveTextContent('Лимит сессии закончится');
     });
 
@@ -314,7 +315,7 @@ describe('the screens of a planner and a dispatcher', () => {
             { identity: memberIdentity() });
         const waiting = await group('Builder (builder) · code.suite');
         expect(waiting).toHaveTextContent('Session limit running');
-        expect(waiting).toHaveTextContent('Dispatch to this agent waits until');
+        expect(waiting).toHaveTextContent('Dispatch to this agent is on hold until');
         expect(waiting).toHaveTextContent('Ask the PM about the work.');
         expect(await group('Writer (writer) · code.suite')).toHaveTextContent('Reading current · 10 minutes ago · Window resets');
         expect(screen.queryByRole('button', { name: 'Enter an observed quota' })).toBeNull();
@@ -325,8 +326,73 @@ describe('the screens of a planner and a dispatcher', () => {
         http.get.mockImplementation(() => answer(agentCapacity(paused())));
         renderWithProviders(<><QuotaUtilizationPanel quota={[row(reading())]} issues={[]} receivedAt={Date.now()} />{agentTable([2])}</>);
         expect(await group('Team subscription · code.suite')).toHaveTextContent('Reading current');
-        expect(await group('Agent 2 · code.suite')).toHaveTextContent('Session limit running');
+        const agent = await group('Agent 2 · code.suite');
+        expect(agent).toHaveTextContent('Session limit running');
+        expect(agent).toHaveTextContent('Dispatch to this agent is on hold until');
         expect(screen.getByText(/An agent’s own session limit shows on the agent’s row below/)).toBeVisible();
+    });
+
+    const unmeasured = reading({ state: 'unavailable', reason: 'quota_not_measured', confidence: 'none', source: null,
+        observed_at: null, age_seconds: null, expires_at: null, resets_at: null, revision: null, next_action: 'report_reading' });
+    it.each([
+        ['a current reading', reading(), 'Reading current · 10 minutes ago · Window resets'],
+        ['booked cost within its limit', reading({ confidence: 'booked', source: null, observed_at: null, age_seconds: null,
+            expires_at: null, window_key: 'month' }), 'Within the cost limit · Cost total resets'],
+        ['free local work', reading({ state: 'not_applicable', reason: 'free_local', confidence: 'none', source: null, observed_at: null,
+            age_seconds: null, expires_at: null, resets_at: null }), 'No supplier limit'],
+    ])('keeps an agent row to one line for %s', async (_case, observation, line) => {
+        http.get.mockImplementation(() => answer(agentCapacity(observation)));
+        renderWithProviders(agentTable([2]), { identity: confirmedLocalIdentity() });
+        const block = await group('Agent 2 · code.suite');
+        expect(block.textContent).toContain(line);
+        expect(block.querySelector('p')).toBeNull();
+        expect(within(block).queryByRole('link')).toBeNull();
+    });
+
+    it.each([
+        ['a session limit', () => paused(), 'Dispatch to this agent is on hold until'],
+        ['a missing reading', () => unmeasured, 'No reading was ever recorded.'],
+        ['an expired reading', () => reading({ state: 'expired', reason: 'quota_reading_expired', next_action: 'report_reading' }), 'on hold until a new reading'],
+        ['no evidence at all', () => null, 'Do not treat it as current.'],
+    ])('keeps an agent row in full for %s', async (_case, observation, words) => {
+        http.get.mockImplementation(() => answer({ ...agentCapacity(reading()), supplier_quota: observation()
+            ? agentCapacity(observation()!).supplier_quota : null }));
+        renderWithProviders(agentTable([2]));
+        expect(await group('Agent 2 · code.suite')).toHaveTextContent(words);
+    });
+
+    it('turns an agent row from one line into full words when its answer runs out', async () => {
+        http.get.mockImplementation(() => answer(agentCapacity(reading())));
+        renderWithProviders(agentTable([2]));
+        const block = await group('Agent 2 · code.suite');
+        expect(block.querySelector('p')).toBeNull();
+        http.get.mockImplementation(() => new Promise<never>(() => undefined));
+        await later(61);
+        await waitFor(async () => expect(await group('Agent 2 · code.suite')).toHaveTextContent('do not treat this reading as current'));
+    });
+
+    it('says the same time on the session limit pill, the hold banner and the readings beside them', async () => {
+        const until = clock(120);
+        const held = reading({ state: 'exhausted', reason: 'supplier_quota_exhausted', expires_at: until, resets_at: until,
+            next_action: 'wait_for_reset' });
+        http.get.mockImplementation((url: string) => answer(url === '/supplier-capacity' ? { computed_at: NOW, models: [], agents: [
+            { actor_id: 12, status: 'available', account_id: 3, catalog_key: 'code.suite', observation: paused() },
+        ] } : []));
+        const base = account(100, held);
+        renderWithProviders(<QuotaAccountPanel account={{ ...base,
+            actors: [{ ...base.actors[0], session_limited_until: until }],
+            dispatch_holds: [{ id: 1, reason: 'weekly_exhausted', window_key: 'weekly', applies_to: [], used_percent: '100', resets_at: until, since: NOW }] }}
+            accounts={[]} canEdit={false} now={Date.now()} />);
+        const said = (element: HTMLElement, after: string) => element.textContent!.split(after)[1];
+        const time = formatReadingTime(until, 'en');
+        const agent = await group('Builder (builder) · code.suite');
+        expect(said(screen.getByText(/^Session limit until/), 'Session limit until ')).toBe(time);
+        expect(within(agent).getByText(/Session limit ends/).textContent).toContain(time);
+        expect(screen.getByTestId('quota-hold-banner')).toHaveTextContent(`It resets ${time}.`);
+        const window = screen.getByRole('group', { name: 'Supplier quota reading: Team subscription · weekly' });
+        expect(within(window).getByText(`Dispatch of new work is on hold until ${time}.`)).toBeVisible();
+        // The sentence holds the time, so no second line repeats it.
+        expect(within(window).queryByText(/^Work on hold until/)).toBeNull();
     });
 
     it('shows a finding with the reading behind it', () => {
@@ -336,7 +402,7 @@ describe('the screens of a planner and a dispatcher', () => {
             observation: reading({ state: 'exhausted', reason: 'supplier_quota_exhausted', expires_at: clock(90), next_action: 'wait_for_reset' }) };
         renderWithProviders(<QuotaUtilizationPanel quota={[]} issues={[issue]} receivedAt={Date.now()} />);
         expect(screen.getByRole('group', { name: 'Supplier quota reading: Team subscription · weekly' }))
-            .toHaveTextContent('Quota used up · 10 minutes ago · Held until');
+            .toHaveTextContent('Quota used up · 10 minutes ago · Work on hold until');
     });
 
     it('reads an agent row again when the plan shows another account reading, and never on a timer of its own', async () => {
@@ -417,7 +483,11 @@ describe('the screens of a planner and a dispatcher', () => {
         const { user, queryClient } = renderWithProviders(<>{agentTable([2])}<TaskModelPicker taskId={17} onSelect={vi.fn()} /></>);
         await choose(user);
         await waitFor(() => expect(readings()).toHaveLength(2));
-        expect(readings()[0]).toBe(readings()[1]);
+        // Nothing is held yet: the row says the state and reset on one line, the choice says them in full.
+        for (const text of readings()) {
+            expect(text).toContain('Reading current');
+            expect(text).toContain(`Window resets ${formatReadingTime('2026-12-28T00:00:00Z', 'en')}`);
+        }
         // A request still under way when a new reading is recorded may answer last; it is dropped.
         const answerOld: (() => void)[] = [];
         const served = http.get.getMockImplementation()!;

@@ -39,7 +39,7 @@ const AgentReading = ({ profileId, planned, name }: { profileId: number; planned
     const quota = capacity.data?.supplier_quota;
     const same = quota && quota.account_id === planned.account_id && quota.catalog_key === planned.catalog_key;
     return <QuotaReading observation={same ? quota.observation : null} receivedAt={capacity.dataUpdatedAt}
-        accountId={planned.account_id} subject={`${name} · ${quotaModelName(planned, t)}`} />;
+        accountId={planned.account_id} subject={`${name} · ${quotaModelName(planned, t)}`} brief />;
 };
 
 /** The supplier model's quota that an agent row plans by, in place of days of availability. */

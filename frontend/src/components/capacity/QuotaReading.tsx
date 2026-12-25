@@ -23,6 +23,9 @@ interface Props {
     accountId?: number | null;
     /** One line, where the screen has no room for the waiting decision. */
     compact?: boolean;
+    /** One line while nothing is held, for lists that would repeat the same words. A state that holds work, is
+     *  not known or has run out stays in full. */
+    brief?: boolean;
     /** The Quotas page needs no link to itself. */
     onQuotas?: boolean;
 }
@@ -31,7 +34,7 @@ interface Props {
  * How far the recorded supplier reading can be trusted: its state, age and confidence, the time it runs out
  * or resets, what waits for it and who acts next. It words the server's answer and changes nothing.
  */
-export const QuotaReading = ({ observation, receivedAt, subject, accountId, compact = false, onQuotas = false }: Props) => {
+export const QuotaReading = ({ observation, receivedAt, subject, accountId, compact = false, brief = false, onQuotas = false }: Props) => {
     const { t, i18n } = useTranslation();
     const scopeLink = useScopeLink();
     const { hasAdminAccess } = useAdminAccess();
@@ -60,7 +63,7 @@ export const QuotaReading = ({ observation, receivedAt, subject, accountId, comp
         : null;
     const time = (item: { label: string; at: string }) => <>{item.label} <time dateTime={item.at}>{at(item.at)}</time></>;
 
-    if (compact) {
+    if (compact || (brief && !holds)) {
         const shown = state === 'paused' || state === 'exhausted' ? end ?? reset : reset;
         // A span, because one line also goes inside a sentence of a card.
         return <span role="group" aria-label={text('about', { subject })} aria-live="off" data-quota-reading={kind}
@@ -86,6 +89,8 @@ export const QuotaReading = ({ observation, receivedAt, subject, accountId, comp
         }
         return text(`waits.${kind}`);
     })();
+    // A used-up window says its time in the sentence below, so the line above would only repeat it.
+    const timeSaidBelow = kind === 'exhausted' && until !== null && waits === text('waits.untilReset', { at: until });
     // A current reading names the way to record a newer figure; a state that holds work names its next step.
     const action = kind === 'current' ? 'current'
         : observation && !ended && observation.next_action !== 'none' ? observation.next_action : null;
@@ -99,7 +104,7 @@ export const QuotaReading = ({ observation, receivedAt, subject, accountId, comp
             {observation && observation.confidence !== 'none' && <>{' · '}{text(`confidence.${observation.confidence}`)}</>}
         </p>
         {read && <p>{text('read', { age: read.age })} <time dateTime={read.at}>{at(read.at)}</time></p>}
-        {end && <p>{time(end)}</p>}
+        {end && !timeSaidBelow && <p>{time(end)}</p>}
         {reset && <p>{time(reset)}</p>}
         <p className={clsx(holds && 'text-content-primary')}>{waits}</p>
         {next && <p>{next}</p>}

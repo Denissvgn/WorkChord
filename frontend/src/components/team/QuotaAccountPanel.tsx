@@ -10,14 +10,13 @@ import { Pill } from '../ui/Pill';
 import { useToast } from '../feedback/toast';
 import { supplierQuotaService } from '../../services/supplierQuotaService';
 import { getApiErrorMessage } from '../../utils/apiError';
-import { formatDateTime } from '../../utils/formatDate';
 import type { SupplierAccount } from '../../types/supplierQuota';
 import { QuotaAccountAgents } from './QuotaAccountAgents';
 import { QuotaCostLimits } from './QuotaCostLimits';
 import { QuotaLedger } from './QuotaLedger';
 import { QuotaModelWeights } from './QuotaModelWeights';
 import { QuotaWindowRow } from './QuotaWindowRow';
-import { parseAmount, sessionLimited } from './quotaAdminModel';
+import { formatReadingTime, parseAmount, sessionLimited } from './quotaAdminModel';
 
 type Dialog = 'rename' | 'merge' | 'observe' | null;
 
@@ -102,7 +101,7 @@ export const QuotaAccountPanel = ({
 
             {account.dispatch_holds.map(hold => (
                 <p key={hold.id} role="status" className="rounded-md border border-feedback-warning-border bg-feedback-warning-muted p-2 text-sm text-feedback-warning-foreground" data-testid="quota-hold-banner">
-                    {t('quotaAdmin.account.holdBanner', { window: hold.window_key, at: formatDateTime(hold.resets_at, i18n.language) })}
+                    {t('quotaAdmin.account.holdBanner', { window: hold.window_key, at: formatReadingTime(hold.resets_at, i18n.language) })}
                 </p>
             ))}
 

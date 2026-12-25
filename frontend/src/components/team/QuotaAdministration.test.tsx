@@ -7,7 +7,7 @@ import { changeAppLanguage } from '../../i18n/i18n';
 import type { QuotaObservation, SupplierAccount, SupplierCapacityRead } from '../../types/supplierQuota';
 import { ConnectSupplierAccount } from './ConnectSupplierAccount';
 import { QuotaAdministration } from './QuotaAdministration';
-import { checkAllocations } from './quotaAdminModel';
+import { checkAllocations, formatReadingTime } from './quotaAdminModel';
 
 const service = vi.hoisted(() => ({
     list: vi.fn(),
@@ -160,7 +160,7 @@ describe('QuotaAdministration', () => {
         renderQuotas();
         const row = within(await screen.findByTestId('quota-window-weekly'));
         expect(row.getByText('Not read since the reset')).toBeInTheDocument();
-        expect(row.getByText('Dispatch of new work waits for a new reading.')).toBeInTheDocument();
+        expect(row.getByText('Dispatch of new work is on hold until a new reading.')).toBeInTheDocument();
         expect(row.getByText(/Next reset, assumed/)).toBeInTheDocument();
         expect(row.queryByRole('progressbar')).not.toBeInTheDocument();
         expect(row.queryByText(/100%/)).not.toBeInTheDocument();
@@ -179,7 +179,7 @@ describe('QuotaAdministration', () => {
         const row = within(await screen.findByTestId('quota-window-weekly'));
         expect(row.getByText('model-x')).toBeInTheDocument();
         expect(row.getByText('Reading too old')).toBeInTheDocument();
-        expect(row.getByText('Dispatch of new work waits for a new reading.')).toBeInTheDocument();
+        expect(row.getByText('Dispatch of new work is on hold until a new reading.')).toBeInTheDocument();
         expect(row.getByText(/Window resets/).querySelector('time')).toHaveAttribute('datetime', state.resets_at);
         expect(screen.queryByTestId('quota-window-month')).not.toBeInTheDocument();
         await user.click(button);
@@ -196,7 +196,7 @@ describe('QuotaAdministration', () => {
             observation: reading({ state: 'exhausted', reason: 'quota_reserved_by_open_work', next_action: 'report_reading', window_key: 'other' }),
         }] })]);
         renderQuotas();
-        expect(await screen.findByText(/Dispatch of new work waits until/)).toBeInTheDocument();
+        expect(await screen.findByText(`Dispatch of new work is on hold until ${formatReadingTime('2026-12-10T00:00:00Z', 'en')}.`)).toBeInTheDocument();
         expect(screen.getByText(/Estimates of running work take the rest/)).toBeInTheDocument();
     });
 
@@ -236,7 +236,7 @@ describe('QuotaAdministration', () => {
         renderQuotas();
         const banner = await screen.findByTestId('quota-hold-banner');
         expect(banner).toHaveTextContent(/weekly window is used up/);
-        expect(banner).toHaveTextContent(/Dec 10, 2026/);
+        expect(banner).toHaveTextContent(formatReadingTime('2026-12-10T00:00:00Z', 'en'));
         expect(screen.getAllByText('Stale').length).toBeGreaterThan(0);
         expect(screen.getByText(/Session limit until/)).toBeInTheDocument();
     });
