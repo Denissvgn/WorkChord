@@ -174,12 +174,13 @@ same quota findings for the same plan:
 | `supplier_quota_shared_overcommit` | The work of every open iteration on the account, spread evenly over the iteration's remaining working days | Each window that the work falls in. When this iteration alone is over it, the finding is `supplier_quota_overcommitted` for the account as a whole. |
 
 A preview judges the drift on the start dates it proposes, and an apply on the
-dates it saves. Work that moves behind the reset leaves the finding, and work
-that moves forward can enter it. Work without a start date is not in the
-drift. When a run fails and keeps the saved dates, the drift is that of the
-saved dates. Reviewed remaining effort replaces the first estimate. The tasks
-are counted by start date, and `tasks_at_risk` names those that no longer fit,
-with their dates.
+dates it saves. A task counts with its whole effort in the window it starts
+in, also when it ends after the reset. Work that moves behind the reset leaves
+the finding, and work that moves forward can enter it. Work without a start
+date is not in the drift. When a run fails and keeps the saved dates, the
+drift is that of the saved dates. Reviewed remaining effort replaces the first
+estimate. The tasks are counted by start date, and `tasks_at_risk` names those
+that no longer fit, with their dates.
 
 A start date belongs to the window that contains 12:00 UTC of that day. When a
 window resets at 12:00 UTC or earlier, a task that starts on that day counts
