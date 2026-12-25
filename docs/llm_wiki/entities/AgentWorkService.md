@@ -84,8 +84,10 @@ Coordinate PM dispatch and low-freedom worker lifecycle commands.
 | `fail` | *(async)* `(actor: AgentActor, data: AgentWorkTerminal, *, idempotency_key: str) -> AgentWorkTerminalResponse` | `@atomic_command` | Atomically finish failure, release the fence, and signal recovery. |
 | `_terminal_work` | *(async)* `(actor: AgentActor, data: AgentWorkSubmit \| AgentWorkTerminal, *, idempotency_key: str, success: bool) -> AgentWorkTerminalResponse` | — | — |
 | `_reviewed_submission` | `(task, run, submission, candidate, submission_sha256)` | `@staticmethod` | — |
+| `_criterion_revisions` | `(brief)` | `@staticmethod` | — |
+| `_findings_basis` | *(async)* `(task, submitted_run, reviewed_submission)` | — | The criteria that review findings must name. |
 | `_review_findings` | `(evidence)` | `@staticmethod` | — |
-| `_validate_review_findings` | `(findings, reviewed_submission)` | `@staticmethod` | — |
+| `_validate_review_findings` | `(findings, criteria)` | `@staticmethod` | — |
 | `_rework_disposition` | `(worker_id, pm_id, mode, reasons, budget)` | `@staticmethod` | — |
 | `review` | *(async)* `(actor: AgentActor, data: AgentReviewVerdict, *, idempotency_key: str, rationale: str, correlation_id: str) -> AgentReviewVerdictResponse` | `@atomic_command` | Apply an independent verification verdict and optional rework handback. |
 | `_record_merge_approval` | *(async)* `(*, task, assignment, actor, data, candidate, submitted_run, hold, command, idempotency_key, request_payload) -> AgentReviewVerdictResponse` | — | Keep a verified pass as a non-closing approval while the delivery merge is not verified. |
@@ -190,7 +192,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_work_service](../modules/agent_work_service.md) | 123 | — |
+| [agent_work_service](../modules/agent_work_service.md) | 125 | — |
 
 ### References
 

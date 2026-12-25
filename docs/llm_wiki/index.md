@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2630 | [Open section](#entities) |
-| Modules | 1682 | [Open section](#modules) |
+| Entities | 2631 | [Open section](#entities) |
+| Modules | 1683 | [Open section](#modules) |
 | Workflows | 423 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 805 | [Open section](#entry-point-flows) |
@@ -836,6 +836,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ManualProvenanceResponse](entities/ManualProvenanceResponse.md)
 - [ManualProvenanceService](entities/ManualProvenanceService.md)
 - [ManualPublicationHandoff](entities/ManualPublicationHandoff.md)
+- [ManualReview](entities/ManualReview.md)
 - [MappedModelFactory](entities/MappedModelFactory.md)
 - [MasterProgressProps](entities/MasterProgressProps.md)
 - [MeasuredWindow](entities/MeasuredWindow.md)
@@ -4044,6 +4045,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_managed_authority](modules/test_managed_authority.md) - Real principal, transport, scoped-read and command-denial contracts.
 - [test_managed_worker_discovery](modules/test_managed_worker_discovery.md) - Managed discovery attribution, scope and transaction boundaries for assigned workers.
 - [test_manual_provenance_record](modules/test_manual_provenance_record.md) - Recorded provenance lets work resolved outside recorded runs receive an ordinary independent review.
+- [test_manual_review_findings](modules/test_manual_review_findings.md) - Manual work without an agent submission is reviewed criterion by criterion against its current brief.
 - [test_manual_review_provenance](modules/test_manual_review_provenance.md) - Authenticated human delivery still requires an assigned agent decision in a strict project.
 - [test_mcp_proxy_host_header](modules/test_mcp_proxy_host_header.md) - The stock frontend proxy must forward MCP requests with the client's Host port.
 - [test_mcp_quota_card_tools](modules/test_mcp_quota_card_tools.md) - MCP tools for supplier quota, model capacity and model cards: same content and authority as the HTTP reads.
