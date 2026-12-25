@@ -447,14 +447,17 @@ def test_absent_dates_are_walked_only_where_a_calendar_can_be_asked(starts, rang
     assert len(absent) == len(days) and absent == {date.fromordinal(day) for day in days}
 
 
-def test_a_row_with_no_calendar_year_has_no_absent_date_to_ask_about():
-    calendar = own_week("No working hours")
-    calendar.nominal_day_hours = 0
+async def test_an_absence_on_a_row_whose_calendar_gives_no_working_hours_is_read(db_session):
+    """Such a calendar covers no year, so there is no date to ask about."""
+    iteration, (member,), _ = await make_plan(db_session, 1, [0], [])
 
-    absent = SchedulerService._absence_dates(
-        [(date.min, date.max)], SimpleNamespace(start_date=date(2026, 1, 5)), AnnualCalendars(calendar))
+    async with plan_api(db_session) as api:
+        await recorded_absence(api, member, date(2026, 1, 7), LAST)
+        iteration.calendar.nominal_day_hours = 0
+        await db_session.commit()
+        chart = await saved(api, iteration.id)
 
-    assert absent == set()
+    assert by_row(chart["row_days"]) == {member.id: (1, 0, 1)}
 
 
 async def test_the_chart_walks_time_off_only_across_the_days_it_shows(db_session, monkeypatch):
