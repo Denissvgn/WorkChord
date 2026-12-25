@@ -14,6 +14,7 @@ _Auto-generated from `frontend/src/components/team/QuotaLedger.tsx`._
 | `../../types/supplierQuota` | `SupplierAccount` | Declaration | erased |
 | `../../utils/formatDate` | `formatDateTime` | — | compiler-dependent |
 | `../../utils/protectedQueries` | `protectedQueryRetry` | — | compiler-dependent |
+| `../../utils/workNumbers` | `formatDecimal` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
 | `./quotaAdminModel` | `formatQuotaAmount`, `toNumber` | — | compiler-dependent |
@@ -34,46 +35,55 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/common/Button.tsx"]
-    n1["frontend/src/components/feedback/QueryState.tsx"]
-    n2["frontend/src/components/team/QuotaAccountPanel.tsx"]
-    n3["frontend/src/components/team/quotaAdminModel.ts"]
-    n4["frontend/src/components/team/QuotaLedger.tsx"]
-    n5["frontend/src/services/supplierQuotaService.ts"]
-    n6["frontend/src/types/supplierQuota.ts"]
-    n7["frontend/src/utils/formatDate.ts"]
-    n8["frontend/src/utils/protectedQueries.ts"]
-    n1 --> n0
-    n2 --> n0
-    n2 --> n3
-    n2 --> n4
-    n2 --> n5
-    n2 --> n6
-    n2 --> n7
+    n0["frontend/src/components/capacity/QuotaReading.test.tsx"]
+    n1["frontend/src/components/common/Button.tsx"]
+    n2["frontend/src/components/feedback/QueryState.tsx"]
+    n3["frontend/src/components/team/QuotaAccountPanel.tsx"]
+    n4["frontend/src/components/team/quotaAdminModel.ts"]
+    n5["frontend/src/components/team/QuotaLedger.tsx"]
+    n6["frontend/src/services/supplierQuotaService.ts"]
+    n7["frontend/src/types/supplierQuota.ts"]
+    n8["frontend/src/utils/formatDate.ts"]
+    n9["frontend/src/utils/protectedQueries.ts"]
+    n10["frontend/src/utils/workNumbers.ts"]
+    n0 --> n3
+    n0 --> n4
+    n0 --> n5
+    n0 --> n7
+    n2 --> n1
+    n3 --> n1
+    n3 --> n4
+    n3 --> n5
     n3 --> n6
-    n4 --> n0
-    n4 --> n1
-    n4 --> n3
-    n4 --> n5
-    n4 --> n6
+    n3 --> n7
     n4 --> n7
-    n4 --> n8
+    n5 --> n1
+    n5 --> n2
+    n5 --> n4
     n5 --> n6
-    click n0 "../modules/Button.md"
-    click n1 "../modules/QueryState.md"
-    click n2 "../modules/QuotaAccountPanel.md"
-    click n3 "../modules/quotaAdminModel.md"
-    click n4 "../modules/QuotaLedger.md"
-    click n5 "../modules/supplierQuotaService.md"
-    click n6 "../modules/supplierQuota.md"
-    click n7 "../modules/formatDate.md"
-    click n8 "../modules/protectedQueries.md"
+    n5 --> n7
+    n5 --> n8
+    n5 --> n9
+    n5 --> n10
+    n6 --> n7
+    click n0 "../modules/QuotaReading.test.md"
+    click n1 "../modules/Button.md"
+    click n2 "../modules/QueryState.md"
+    click n3 "../modules/QuotaAccountPanel.md"
+    click n4 "../modules/quotaAdminModel.md"
+    click n5 "../modules/QuotaLedger.md"
+    click n6 "../modules/supplierQuotaService.md"
+    click n7 "../modules/supplierQuota.md"
+    click n8 "../modules/formatDate.md"
+    click n9 "../modules/protectedQueries.md"
+    click n10 "../modules/workNumbers.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [QuotaReading.test](../modules/QuotaReading.test.md) |
 | Inbound | [QuotaAccountPanel](../modules/QuotaAccountPanel.md) |
 | Outbound | [Button](../modules/Button.md) |
 | Outbound | [QueryState](../modules/QueryState.md) |
@@ -82,6 +92,7 @@ flowchart LR
 | Outbound | [supplierQuota](../modules/supplierQuota.md) |
 | Outbound | [formatDate](../modules/formatDate.md) |
 | Outbound | [protectedQueries](../modules/protectedQueries.md) |
+| Outbound | [workNumbers](../modules/workNumbers.md) |
 
 ### External packages
 

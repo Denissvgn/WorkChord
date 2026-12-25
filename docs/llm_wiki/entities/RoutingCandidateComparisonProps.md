@@ -1,6 +1,6 @@
 # RoutingCandidateComparisonProps
 
-**Location:** `frontend/src/components/agent/RoutingCandidateComparison.tsx:16`
+**Location:** `frontend/src/components/agent/RoutingCandidateComparison.tsx:18`
 **Kind:** Interface
 **Bases:** —
 **Module:** [RoutingCandidateComparison](../modules/RoutingCandidateComparison.md)
@@ -18,6 +18,8 @@ _Auto-generated from `RoutingCandidateComparisonProps` in `frontend/src/componen
 | `selectedCandidateKey` | `string \| null` | Yes | — | — |
 | `onSelectCandidate` | `(candidate: AgentRoutingCandidate) => void` | Yes | — | — |
 | `selectionDisabled` | `boolean` | No | — | — |
+| `bindings` | `AgentModelBinding[]` | No | — | — |
+| `bindingsReceivedAt` | `number` | No | — | — |
 
 ## Methods
 
@@ -39,7 +41,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [RoutingCandidateComparison](../modules/RoutingCandidateComparison.md) | 0 | `onSelectCandidate`, `preview`, `roster`, `selectedCandidateKey`, `selectionDisabled` |
+| [RoutingCandidateComparison](../modules/RoutingCandidateComparison.md) | 0 | `bindings`, `bindingsReceivedAt`, `onSelectCandidate`, `preview`, `roster`, `selectedCandidateKey`, `selectionDisabled` |
 
 ### References
 

@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2631,
+      "entities": 2637,
       "flows": 805,
       "guides": 0,
       "index": 1,
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1685,
+      "modules": 1689,
       "workflows": 423
     },
     "dependency_architecture": 2,
-    "total": 5563
+    "total": 5573
   },
   "dependency_pages": {
     "count": 2,
@@ -68316,6 +68316,7 @@
         "entities/FormErrors.md",
         "entities/FormMode.md",
         "entities/FormProps.md",
+        "entities/frontend_src_components_capacity_QuotaReading_Props.md",
         "entities/FrontendLabelService.md",
         "entities/FrontendOutsideReads.md",
         "entities/FrontendSavedViewService.md",
@@ -68477,6 +68478,7 @@
         "entities/LabelSelectorProps.md",
         "entities/LabelService.md",
         "entities/LaneReport.md",
+        "entities/Lang.md",
         "entities/Language.md",
         "entities/language_service_AILanguageMode.md",
         "entities/language_service_LanguageCode.md",
@@ -68855,6 +68857,7 @@
         "entities/ProfileMergeService.md",
         "entities/ProfileMethod.md",
         "entities/ProfileReadPause.md",
+        "entities/ProfileSupplierQuota.md",
         "entities/ProgramDecision.md",
         "entities/ProgressWrite.md",
         "entities/ProjectAccessNotice.md",
@@ -68934,6 +68937,7 @@
         "entities/QuotaModelIdentity.md",
         "entities/QuotaPlan.md",
         "entities/QuotaPlanner.md",
+        "entities/QuotaReading.states.test_Row.md",
         "entities/QuotaReviewDecision.md",
         "entities/QuotaReviewService.md",
         "entities/RateLimitWindow.md",
@@ -68942,6 +68946,7 @@
         "entities/ReactivationRequirementResponse.md",
         "entities/ReactivationService.md",
         "entities/Readiness.md",
+        "entities/ReadingRule.md",
         "entities/ReadMethod.md",
         "entities/ReadOnlyState.md",
         "entities/ReadPause.md",
@@ -70225,6 +70230,7 @@
         "entities/Window.md",
         "entities/WindowKey.md",
         "entities/WindowPreset.md",
+        "entities/Words.md",
         "entities/WorkChordClient.md",
         "entities/WorkChordException.md",
         "entities/WorkChordReadUnavailable.md",
@@ -71474,6 +71480,8 @@
         "modules/formatDate.md",
         "modules/formatsAndWording.test.md",
         "modules/formControlLabels.test.md",
+        "modules/frontend_src_components_capacity_QuotaReading.md",
+        "modules/frontend_src_features_quotaReading.md",
         "modules/FullscreenWorkspace.md",
         "modules/GanttBarInputs.md",
         "modules/GanttChart.md",
@@ -71876,6 +71884,8 @@
         "modules/QuotaLedger.md",
         "modules/QuotaModelWeights.md",
         "modules/quotaPlanning.md",
+        "modules/QuotaReading.states.test.md",
+        "modules/QuotaReading.test.md",
         "modules/QuotaReviewPanel.md",
         "modules/QuotaReviewPanel.test.md",
         "modules/QuotaTargetEditor.md",
@@ -82529,6 +82539,18 @@
       "title": "FormProps"
     },
     {
+      "canonical_path": "entities/frontend_src_components_capacity_QuotaReading_Props.md",
+      "id": "frontend_src_components_capacity_QuotaReading_Props",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/frontend_src_components_capacity_QuotaReading_Props",
+      "outgoing_internal_links": [
+        "modules/frontend_src_components_capacity_QuotaReading.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/capacity/QuotaReading.tsx",
+      "title": "Props"
+    },
+    {
       "canonical_path": "entities/FrontendLabelService.md",
       "id": "FrontendLabelService",
       "kind": "entities",
@@ -84619,6 +84641,18 @@
       "role": "semantic",
       "source_path": "scripts/ci/tests/test_lane_report.py",
       "title": "LaneReport"
+    },
+    {
+      "canonical_path": "entities/Lang.md",
+      "id": "Lang",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Lang",
+      "outgoing_internal_links": [
+        "modules/QuotaReading.states.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/capacity/QuotaReading.states.test.tsx",
+      "title": "Lang"
     },
     {
       "canonical_path": "entities/Language.md",
@@ -89986,6 +90020,20 @@
       "title": "_ProfileReadPause"
     },
     {
+      "canonical_path": "entities/ProfileSupplierQuota.md",
+      "id": "ProfileSupplierQuota",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ProfileSupplierQuota",
+      "outgoing_internal_links": [
+        "modules/PersonCapacity.md",
+        "modules/supplierQuota.md",
+        "modules/teamService.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/supplierQuota.ts",
+      "title": "ProfileSupplierQuota"
+    },
+    {
       "canonical_path": "entities/ProgramDecision.md",
       "id": "ProgramDecision",
       "kind": "entities",
@@ -90875,10 +90923,10 @@
         "modules/quota.md",
         "modules/QuotaCapacity.test.md",
         "modules/quotaPlanning.md",
+        "modules/QuotaReading.test.md",
         "modules/QuotaTargetEditor.md",
         "modules/QuotaUtilizationPanel.md",
-        "modules/TeamList.md",
-        "modules/types_iteration.md"
+        "modules/TeamList.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/types/quota.ts",
@@ -90893,6 +90941,7 @@
         "modules/CapacitySection.md",
         "modules/quota.md",
         "modules/QuotaCapacity.test.md",
+        "modules/QuotaReading.test.md",
         "modules/QuotaUtilizationPanel.md",
         "modules/types_iteration.md"
       ],
@@ -91045,6 +91094,18 @@
       "title": "QuotaPlanner"
     },
     {
+      "canonical_path": "entities/QuotaReading.states.test_Row.md",
+      "id": "QuotaReading.states.test_Row",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/QuotaReading.states.test_Row",
+      "outgoing_internal_links": [
+        "modules/QuotaReading.states.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/capacity/QuotaReading.states.test.tsx",
+      "title": "Row"
+    },
+    {
       "canonical_path": "entities/QuotaReviewDecision.md",
       "id": "QuotaReviewDecision",
       "kind": "entities",
@@ -91150,6 +91211,18 @@
       "role": "semantic",
       "source_path": "frontend/src/pages/PlanPage.tsx",
       "title": "Readiness"
+    },
+    {
+      "canonical_path": "entities/ReadingRule.md",
+      "id": "ReadingRule",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ReadingRule",
+      "outgoing_internal_links": [
+        "modules/frontend_src_features_quotaReading.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/features/quotaReading.ts",
+      "title": "ReadingRule"
     },
     {
       "canonical_path": "entities/ReadMethod.md",
@@ -99855,6 +99928,12 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/supplierQuota_QuotaObservation",
       "outgoing_internal_links": [
+        "modules/frontend_src_components_capacity_QuotaReading.md",
+        "modules/frontend_src_features_quotaReading.md",
+        "modules/PlanPage.test.md",
+        "modules/QuotaAdministration.test.md",
+        "modules/QuotaReading.states.test.md",
+        "modules/QuotaReading.test.md",
         "modules/supplierQuota.md"
       ],
       "role": "semantic",
@@ -99876,8 +99955,7 @@
         "modules/quotaAdminModel.md",
         "modules/QuotaCostLimits.md",
         "modules/quotaCoverageModel.md",
-        "modules/QuotaLedger.md",
-        "modules/QuotaModelWeights.md",
+        "modules/QuotaReading.test.md",
         "modules/supplierQuota.md"
       ],
       "role": "semantic",
@@ -104558,11 +104636,11 @@
         "modules/directoryModel.test.md",
         "modules/ModelBindings.md",
         "modules/modelCardsModel.md",
-        "modules/ModelCardsView.md",
         "modules/ModelCardsView.test.md",
+        "modules/QuotaReading.test.md",
+        "modules/RoutingCandidateComparison.md",
         "modules/TaskReassign.capability.test.md",
         "modules/TaskRoutingPanel.test.md",
-        "modules/TeamProfileManager.test.md",
         "modules/types_agent.md"
       ],
       "role": "semantic",
@@ -107777,12 +107855,12 @@
         "modules/PlanQuickAddCapacity.md",
         "modules/PlanQuickAddCapacity.test.md",
         "modules/QuotaCapacity.test.md",
+        "modules/QuotaReading.test.md",
         "modules/TeamForm.md",
         "modules/TeamForm.test.md",
         "modules/TeamList.md",
         "modules/TeamList.test.md",
-        "modules/types_team.md",
-        "modules/VacationManager.md"
+        "modules/types_team.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/types/team.ts",
@@ -109090,6 +109168,18 @@
       "role": "semantic",
       "source_path": "frontend/src/pages/ProjectsPage.tsx",
       "title": "WindowPreset"
+    },
+    {
+      "canonical_path": "entities/Words.md",
+      "id": "Words",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Words",
+      "outgoing_internal_links": [
+        "modules/QuotaReading.states.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/capacity/QuotaReading.states.test.tsx",
+      "title": "Words"
     },
     {
       "canonical_path": "entities/WorkChordClient.md",
@@ -112138,6 +112228,7 @@
         "modules/agentService.contract.test.md",
         "modules/apiContract.md",
         "modules/apiContract.test.md",
+        "modules/QuotaReading.test.md",
         "modules/supplierQuotaService.contract.test.md",
         "modules/teamService.contract.test.md"
       ],
@@ -115606,6 +115697,38 @@
       "title": "formControlLabels.test Module"
     },
     {
+      "canonical_path": "modules/frontend_src_components_capacity_QuotaReading.md",
+      "id": "frontend_src_components_capacity_QuotaReading",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/frontend_src_components_capacity_QuotaReading",
+      "outgoing_internal_links": [
+        "entities/frontend_src_components_capacity_QuotaReading_Props.md",
+        "modules/frontend_src_components_capacity_QuotaReading.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/capacity/QuotaReading.tsx",
+      "title": "QuotaReading Module"
+    },
+    {
+      "canonical_path": "modules/frontend_src_features_quotaReading.md",
+      "id": "frontend_src_features_quotaReading",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/frontend_src_features_quotaReading",
+      "outgoing_internal_links": [
+        "entities/ReadingRule.md",
+        "modules/AgentQuotaCoveragePanel.md",
+        "modules/frontend_src_components_capacity_QuotaReading.md",
+        "modules/frontend_src_features_quotaReading.md",
+        "modules/QuotaAccountPanel.md",
+        "modules/quotaAdminModel.md",
+        "modules/QuotaReading.test.md",
+        "modules/supplierQuota.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/features/quotaReading.ts",
+      "title": "quotaReading Module"
+    },
+    {
       "canonical_path": "modules/FullscreenWorkspace.md",
       "id": "FullscreenWorkspace",
       "kind": "modules",
@@ -118298,6 +118421,7 @@
       "mcp_uri": "llm-wiki://modules/modelAwareRouting",
       "outgoing_internal_links": [
         "modules/modelAwareRouting.md",
+        "modules/QuotaReading.test.md",
         "modules/RoutingCandidateComparison.test.md",
         "modules/TaskRoutingPanel.test.md",
         "modules/TeamPage.transport.test.md",
@@ -118362,6 +118486,7 @@
       "outgoing_internal_links": [
         "entities/CardAgent.md",
         "entities/ModelCardFilters.md",
+        "modules/CapacityTable.md",
         "modules/modelCardsModel.md",
         "modules/ModelCardsView.md",
         "modules/ModelCardsView.test.md",
@@ -120191,7 +120316,6 @@
         "modules/Pill.md",
         "modules/QuotaAccountAgents.md",
         "modules/QuotaAccountPanel.md",
-        "modules/QuotaWindowRow.md",
         "modules/tone.md"
       ],
       "role": "semantic",
@@ -120928,6 +121052,7 @@
         "modules/QueryState.md",
         "modules/QuotaAdministration.test.md",
         "modules/quotaAdminModel.md",
+        "modules/QuotaReading.test.md",
         "modules/QuotaUtilizationPanel.md",
         "modules/QuotaWindowRow.md",
         "modules/supplierQuotaService.md"
@@ -122045,18 +122170,7 @@
         "entities/SupplierQuotaIssueParams.md",
         "entities/SupplierQuotaMessageKey.md",
         "entities/SupplierQuotaPercentBase.md",
-        "modules/CapacitySection.md",
-        "modules/CapacityTable.md",
-        "modules/iterationService.md",
-        "modules/quota.md",
-        "modules/quotaAdminModel.md",
-        "modules/QuotaCapacity.test.md",
-        "modules/quotaPlanning.md",
-        "modules/QuotaTargetEditor.md",
-        "modules/QuotaUtilizationPanel.md",
-        "modules/supplierQuota.md",
-        "modules/TeamList.md",
-        "modules/types_iteration.md"
+        "modules/quota.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/types/quota.ts",
@@ -122143,6 +122257,7 @@
       "mcp_uri": "llm-wiki://modules/quotaAdmin.en",
       "outgoing_internal_links": [
         "modules/quotaAdmin.en.md",
+        "modules/QuotaReading.test.md",
         "modules/resources.en.md"
       ],
       "role": "semantic",
@@ -122156,6 +122271,7 @@
       "mcp_uri": "llm-wiki://modules/quotaAdmin.ru",
       "outgoing_internal_links": [
         "modules/quotaAdmin.ru.md",
+        "modules/QuotaReading.test.md",
         "modules/resources.ru.md"
       ],
       "role": "semantic",
@@ -122296,8 +122412,10 @@
         "modules/QuotaAccountPanel.md",
         "modules/quotaAdminModel.md",
         "modules/QuotaLedger.md",
+        "modules/QuotaReading.test.md",
         "modules/supplierQuota.md",
-        "modules/supplierQuotaService.md"
+        "modules/supplierQuotaService.md",
+        "modules/workNumbers.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/team/QuotaLedger.tsx",
@@ -122309,18 +122427,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/QuotaModelWeights",
       "outgoing_internal_links": [
-        "modules/apiError.md",
-        "modules/Button.md",
-        "modules/Input.md",
-        "modules/protectedQueries.md",
-        "modules/QueryState.md",
-        "modules/QuotaAccountPanel.md",
-        "modules/quotaAdminModel.md",
-        "modules/QuotaModelWeights.md",
-        "modules/supplierQuota.md",
-        "modules/supplierQuotaService.md",
-        "modules/TeamRecordLink.md",
-        "modules/toast.md"
+        "modules/QuotaModelWeights.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/team/QuotaModelWeights.tsx",
@@ -122345,6 +122452,39 @@
       "role": "semantic",
       "source_path": "frontend/src/components/capacity/quotaPlanning.ts",
       "title": "quotaPlanning Module"
+    },
+    {
+      "canonical_path": "modules/QuotaReading.states.test.md",
+      "id": "QuotaReading.states.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/QuotaReading.states.test",
+      "outgoing_internal_links": [
+        "entities/Lang.md",
+        "entities/QuotaReading.states.test_Row.md",
+        "entities/Words.md",
+        "modules/frontend_src_components_capacity_QuotaReading.md",
+        "modules/i18n.md",
+        "modules/identityFixtures.md",
+        "modules/quotaAdminModel.md",
+        "modules/QuotaReading.states.test.md",
+        "modules/renderWithProviders.md",
+        "modules/supplierQuota.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/capacity/QuotaReading.states.test.tsx",
+      "title": "QuotaReading.states.test Module"
+    },
+    {
+      "canonical_path": "modules/QuotaReading.test.md",
+      "id": "QuotaReading.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/QuotaReading.test",
+      "outgoing_internal_links": [
+        "modules/QuotaReading.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/capacity/QuotaReading.test.tsx",
+      "title": "QuotaReading.test Module"
     },
     {
       "canonical_path": "modules/QuotaReviewPanel.md",
@@ -122416,10 +122556,12 @@
         "modules/Button.md",
         "modules/CapacitySection.md",
         "modules/formatDate.md",
+        "modules/frontend_src_components_capacity_QuotaReading.md",
         "modules/PlanQuotaWindows.md",
         "modules/quota.md",
         "modules/quotaAdminModel.md",
         "modules/quotaPlanning.md",
+        "modules/QuotaReading.test.md",
         "modules/QuotaUtilizationPanel.md",
         "modules/useScopeLink.md",
         "modules/workNumbers.md"
@@ -122434,8 +122576,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/QuotaWindowRow",
       "outgoing_internal_links": [
-        "modules/formatDate.md",
-        "modules/Pill.md",
+        "modules/frontend_src_components_capacity_QuotaReading.md",
         "modules/PlanQuotaWindows.md",
         "modules/QuotaAccountPanel.md",
         "modules/quotaAdminModel.md",
@@ -123481,7 +123622,9 @@
       "outgoing_internal_links": [
         "entities/RoutingCandidateComparisonProps.md",
         "modules/directoryModel.md",
+        "modules/frontend_src_components_capacity_QuotaReading.md",
         "modules/modelRouting.md",
+        "modules/QuotaReading.test.md",
         "modules/RoutingCandidateComparison.md",
         "modules/RoutingCandidateComparison.test.md",
         "modules/TaskRoutingPanel.md",
@@ -127123,6 +127266,7 @@
       "mcp_uri": "llm-wiki://modules/supplierQuota",
       "outgoing_internal_links": [
         "entities/AgentQuotaMode.md",
+        "entities/ProfileSupplierQuota.md",
         "entities/SupplierAccountKind.md",
         "entities/SupplierAllocation.md",
         "entities/SupplierLedgerEntry.md",
@@ -137410,6 +137554,7 @@
       "outgoing_internal_links": [
         "modules/IdentityProvider.md",
         "modules/planningNavigationInvalidation.md",
+        "modules/QuotaReading.test.md",
         "modules/useLiveWindow.test.md",
         "modules/workQueryFreshness.md",
         "modules/workspaceQueryPolicy.md",
@@ -163345,6 +163490,8 @@
         "modules/formatDate.md",
         "modules/formatsAndWording.test.md",
         "modules/formControlLabels.test.md",
+        "modules/frontend_src_components_capacity_QuotaReading.md",
+        "modules/frontend_src_features_quotaReading.md",
         "modules/FullscreenWorkspace.md",
         "modules/GanttBarInputs.md",
         "modules/GanttChart.md",
@@ -163747,6 +163894,8 @@
         "modules/QuotaLedger.md",
         "modules/QuotaModelWeights.md",
         "modules/quotaPlanning.md",
+        "modules/QuotaReading.states.test.md",
+        "modules/QuotaReading.test.md",
         "modules/QuotaReviewPanel.md",
         "modules/QuotaReviewPanel.test.md",
         "modules/QuotaTargetEditor.md",
@@ -165041,6 +165190,8 @@
         "modules/formatDate.md",
         "modules/formatsAndWording.test.md",
         "modules/formControlLabels.test.md",
+        "modules/frontend_src_components_capacity_QuotaReading.md",
+        "modules/frontend_src_features_quotaReading.md",
         "modules/FullscreenWorkspace.md",
         "modules/GanttBarInputs.md",
         "modules/GanttChart.md",
@@ -165443,6 +165594,8 @@
         "modules/QuotaLedger.md",
         "modules/QuotaModelWeights.md",
         "modules/quotaPlanning.md",
+        "modules/QuotaReading.states.test.md",
+        "modules/QuotaReading.test.md",
         "modules/QuotaReviewPanel.md",
         "modules/QuotaReviewPanel.test.md",
         "modules/QuotaTargetEditor.md",
@@ -166345,5 +166498,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:50e009d7136bd9dae2d3e8799d35c5c01b2d4b1ca49a879f2a3e26004e8b8727"
+  "source_hash": "sha256:dd66b316308098c14bd6c2cda65d1f1dd27982c0919f61b990a0b2ab6b4e9672"
 }

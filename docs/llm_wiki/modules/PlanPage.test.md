@@ -19,6 +19,8 @@ _Auto-generated from `frontend/src/pages/PlanPage.test.tsx`._
 | `../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../types/gantt` | `GanttTask`, `SchedulePreviewResponse` | Declaration | erased |
 | `../types/iteration` | `IterationPlanningReadinessSummary`, `PlanCheckpoint` | Declaration | erased |
+| `../types/quota` | `QuotaUtilization` | Declaration | erased |
+| `../types/supplierQuota` | `QuotaObservation` | Declaration | erased |
 | `../types/task` | `Task`, `TaskBulkOperationRequest` | Declaration | erased |
 | `../types/team` | `TeamMember`, `TeamMemberCreate`, `TeamMemberProfile` | Declaration | erased |
 | `./PlanPage` | `PlanPage` | — | compiler-dependent |
@@ -32,7 +34,7 @@ _Auto-generated from `frontend/src/pages/PlanPage.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `services`, `planning`, `ITERATION`, `PLAN_ENTRY`, `FIXTURES`, `TITLES`, `IDS`, `BLOCKERS_ENTRY`, `scheduleReady` |
-| Module calls | `services = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `planning = hoisted`, `mock`, `beforeEach`, `afterEach`, `describe`, `describe`, `describe`, `scheduleReady = summary`, `describe`, `describe`, `describe` |
+| Module calls | `services = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `planning = hoisted`, `mock`, `beforeEach`, `afterEach`, `describe`, `describe`, `describe`, `describe`, `scheduleReady = summary`, `describe`, `describe`, `describe` |
 
 ## Local dependency map
 
@@ -53,7 +55,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `frontend` (12) |
+| Outbound | `frontend` (14) |
 
 ### External packages
 
@@ -61,4 +63,4 @@ flowchart LR
 |---|---:|---:|
 | typescript | 3 | 0 |
 
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

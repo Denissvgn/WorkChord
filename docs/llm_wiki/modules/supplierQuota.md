@@ -16,7 +16,7 @@ _Auto-generated from `frontend/src/types/supplierQuota.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `AgentQuotaCoverage`, `AgentQuotaMode`, `AgentQuotaSource`, `QuotaObservation`, `SupplierAccount`, `SupplierAccountCreate`, `SupplierAccountKind`, `SupplierActorSummary`, `SupplierAllocation`, `SupplierCapacity`, `SupplierCapacityRead`, `SupplierCapacityWeight`, `SupplierCostLimits`, `SupplierDispatchHold`, `SupplierLedgerEntry`, `SupplierLedgerPage`, `SupplierObservationCreate`, `SupplierWindow`, `SupplierWindowSource`, `SupplierWindowState` |
+| Exports | `AgentQuotaCoverage`, `AgentQuotaMode`, `AgentQuotaSource`, `ProfileSupplierQuota`, `QuotaObservation`, `SupplierAccount`, `SupplierAccountCreate`, `SupplierAccountKind`, `SupplierActorSummary`, `SupplierAllocation`, `SupplierCapacity`, `SupplierCapacityRead`, `SupplierCapacityWeight`, `SupplierCostLimits`, `SupplierDispatchHold`, `SupplierLedgerEntry`, `SupplierLedgerPage`, `SupplierObservationCreate`, `SupplierWindow`, `SupplierWindowSource`, `SupplierWindowState` |
 
 ## Local dependency map
 
@@ -38,10 +38,10 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (16) |
+| Inbound | `frontend` (23) |
 | Outbound | `frontend` (1) |
 
-> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -61,9 +61,10 @@ flowchart LR
 | [SupplierLedgerPage](../entities/supplierQuota_SupplierLedgerPage.md) | Interface | 155 | — | — |
 | [SupplierCapacityWeight](../entities/supplierQuota_SupplierCapacityWeight.md) | Interface | 162 | — | — |
 | [SupplierCapacity](../entities/supplierQuota_SupplierCapacity.md) | Interface | 179 | — | — |
-| [SupplierCapacityRead](../entities/supplierQuota_SupplierCapacityRead.md) | Interface | 195 | — | — |
-| [AgentQuotaSource](../entities/supplierQuota_AgentQuotaSource.md) | Interface | 203 | — | — |
-| [AgentQuotaCoverage](../entities/supplierQuota_AgentQuotaCoverage.md) | Interface | 208 | `AgentQuotaSource` | — |
+| [ProfileSupplierQuota](../entities/ProfileSupplierQuota.md) | Interface | 198 | — | The quota an agent profile plans by, as the profile capacity read states it. |
+| [SupplierCapacityRead](../entities/supplierQuota_SupplierCapacityRead.md) | Interface | 205 | — | — |
+| [AgentQuotaSource](../entities/supplierQuota_AgentQuotaSource.md) | Interface | 213 | — | — |
+| [AgentQuotaCoverage](../entities/supplierQuota_AgentQuotaCoverage.md) | Interface | 218 | `AgentQuotaSource` | — |
 | [SupplierAccountKind](../entities/SupplierAccountKind.md) | Type alias | 3 | `'subscription' \| 'api'` | — |
 | [SupplierWindowSource](../entities/SupplierWindowSource.md) | Type alias | 4 | `'measured' \| 'person' \| 'estimated' \| 'window_reset'` | — |
-| [AgentQuotaMode](../entities/AgentQuotaMode.md) | Type alias | 201 | `SupplierAccountKind \| 'free_local'` | — |
+| [AgentQuotaMode](../entities/AgentQuotaMode.md) | Type alias | 211 | `SupplierAccountKind \| 'free_local'` | — |

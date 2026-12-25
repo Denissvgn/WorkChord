@@ -13,11 +13,11 @@ _Auto-generated from `frontend/src/components/team/QuotaAdministration.test.tsx`
 | `../../i18n/i18n` | `changeAppLanguage` | — | compiler-dependent |
 | `../../test/identityFixtures` | `adminIdentity`, `confirmedLocalIdentity`, `localIdentity`, `memberIdentity` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
-| `../../types/supplierQuota` | `SupplierAccount`, `SupplierCapacityRead` | Declaration | erased |
+| `../../types/supplierQuota` | `QuotaObservation`, `SupplierAccount`, `SupplierCapacityRead` | Declaration | erased |
 | `../capacity/PlanQuotaWindows` | `PlanQuotaWindows` | — | compiler-dependent |
 | `./ConnectSupplierAccount` | `ConnectSupplierAccount` | — | compiler-dependent |
 | `./QuotaAdministration` | `QuotaAdministration` | — | compiler-dependent |
-| `./quotaAdminModel` | `checkAllocations` | — | compiler-dependent |
+| `./quotaAdminModel` | `checkAllocations`, `formatReadingTime` | — | compiler-dependent |
 | `@testing-library/react` | `act`, `screen`, `waitFor`, `within` | — | compiler-dependent |
 | `vitest` | `afterEach`, `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
 

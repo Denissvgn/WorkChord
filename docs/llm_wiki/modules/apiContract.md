@@ -29,26 +29,30 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/services/agentService.contract.test.ts"]
-    n1["frontend/src/services/supplierQuotaService.contract.test.ts"]
-    n2["frontend/src/services/teamService.contract.test.ts"]
-    n3["frontend/src/test/apiContract.test.ts"]
-    n4["frontend/src/test/apiContract.ts"]
-    n0 --> n4
-    n1 --> n4
-    n2 --> n4
-    n3 --> n4
-    click n0 "../modules/agentService.contract.test.md"
-    click n1 "../modules/supplierQuotaService.contract.test.md"
-    click n2 "../modules/teamService.contract.test.md"
-    click n3 "../modules/apiContract.test.md"
-    click n4 "../modules/apiContract.md"
+    n0["frontend/src/components/capacity/QuotaReading.test.tsx"]
+    n1["frontend/src/services/agentService.contract.test.ts"]
+    n2["frontend/src/services/supplierQuotaService.contract.test.ts"]
+    n3["frontend/src/services/teamService.contract.test.ts"]
+    n4["frontend/src/test/apiContract.test.ts"]
+    n5["frontend/src/test/apiContract.ts"]
+    n0 --> n5
+    n1 --> n5
+    n2 --> n5
+    n3 --> n5
+    n4 --> n5
+    click n0 "../modules/QuotaReading.test.md"
+    click n1 "../modules/agentService.contract.test.md"
+    click n2 "../modules/supplierQuotaService.contract.test.md"
+    click n3 "../modules/teamService.contract.test.md"
+    click n4 "../modules/apiContract.test.md"
+    click n5 "../modules/apiContract.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [QuotaReading.test](../modules/QuotaReading.test.md) |
 | Inbound | [agentService.contract.test](../modules/agentService.contract.test.md) |
 | Inbound | [supplierQuotaService.contract.test](../modules/supplierQuotaService.contract.test.md) |
 | Inbound | [teamService.contract.test](../modules/teamService.contract.test.md) |

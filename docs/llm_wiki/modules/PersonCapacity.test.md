@@ -21,7 +21,7 @@ _Auto-generated from `frontend/src/components/tasks/PersonCapacity.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `api` |
-| Module calls | `api = hoisted`, `mock`, `beforeEach`, `it`, `it`, `it`, `it`, `it`, `it`, `it`, `it.each([
+| Module calls | `api = hoisted`, `mock`, `beforeEach`, `it`, `it`, `it`, `it`, `it`, `it`, `it`, `it`, `it.each([
     ['observe', true],
     ['full', false],
 ] as const)` |

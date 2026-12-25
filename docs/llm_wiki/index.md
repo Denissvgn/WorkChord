@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2631 | [Open section](#entities) |
-| Modules | 1685 | [Open section](#modules) |
+| Entities | 2637 | [Open section](#entities) |
+| Modules | 1689 | [Open section](#modules) |
 | Workflows | 423 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 805 | [Open section](#entry-point-flows) |
@@ -792,6 +792,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [LabelSelectorProps](entities/LabelSelectorProps.md)
 - [LabelService](entities/LabelService.md)
 - [LaneReport](entities/LaneReport.md)
+- [Lang](entities/Lang.md)
 - [Language](entities/Language.md)
 - [LanguageResolution](entities/LanguageResolution.md)
 - [LatencyTier](entities/LatencyTier.md)
@@ -1072,6 +1073,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ProfileMergeService](entities/ProfileMergeService.md)
 - [ProfileMethod](entities/ProfileMethod.md)
 - [ProfileReadPause](entities/ProfileReadPause.md)
+- [ProfileSupplierQuota](entities/ProfileSupplierQuota.md)
 - [ProgramDecision](entities/ProgramDecision.md)
 - [ProgressWrite](entities/ProgressWrite.md)
 - [ProjectAccessNotice](entities/ProjectAccessNotice.md)
@@ -1148,6 +1150,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [QuotaModelIdentity](entities/QuotaModelIdentity.md)
 - [QuotaPlan](entities/QuotaPlan.md)
 - [QuotaPlanner](entities/QuotaPlanner.md)
+- [QuotaReading.states.test_Row](entities/QuotaReading.states.test_Row.md)
 - [QuotaReviewDecision](entities/QuotaReviewDecision.md)
 - [QuotaReviewService](entities/QuotaReviewService.md)
 - [RateLimitWindow](entities/RateLimitWindow.md)
@@ -1160,6 +1163,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ReadPause](entities/ReadPause.md)
 - [ReadThrottle](entities/ReadThrottle.md)
 - [Readiness](entities/Readiness.md)
+- [ReadingRule](entities/ReadingRule.md)
 - [ReadyTopology](entities/ReadyTopology.md)
 - [Reason](entities/Reason.md)
 - [ReasonCodeRule](entities/ReasonCodeRule.md)
@@ -1824,6 +1828,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [Window](entities/Window.md)
 - [WindowKey](entities/WindowKey.md)
 - [WindowPreset](entities/WindowPreset.md)
+- [Words](entities/Words.md)
 - [WorkChordClient](entities/WorkChordClient.md)
 - [WorkChordException](entities/WorkChordException.md)
 - [WorkChordReadUnavailable](entities/WorkChordReadUnavailable.md)
@@ -1919,6 +1924,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [emailSettings_TestEmailResponse](entities/emailSettings_TestEmailResponse.md)
 - [email_settings_service_EmailSettings](entities/email_settings_service_EmailSettings.md)
 - [executionUsage_ExecutionUsageSummary](entities/executionUsage_ExecutionUsageSummary.md)
+- [frontend_src_components_capacity_QuotaReading_Props](entities/frontend_src_components_capacity_QuotaReading_Props.md)
 - [helpContexts.test_Localized](entities/helpContexts.test_Localized.md)
 - [iterationImportMapping_JsonObject](entities/iterationImportMapping_JsonObject.md)
 - [iteration_coordinator_Scope](entities/iteration_coordinator_Scope.md)
@@ -3008,6 +3014,8 @@ Retained history; these declarations are absent from the selected source invento
 - [QuotaCostLimits](modules/QuotaCostLimits.md) - `frontend/src/components/team/QuotaCostLimits.tsx`
 - [QuotaLedger](modules/QuotaLedger.md) - `frontend/src/components/team/QuotaLedger.tsx`
 - [QuotaModelWeights](modules/QuotaModelWeights.md) - `frontend/src/components/team/QuotaModelWeights.tsx`
+- [QuotaReading.states.test](modules/QuotaReading.states.test.md) - `frontend/src/components/capacity/QuotaReading.states.test.tsx`
+- [QuotaReading.test](modules/QuotaReading.test.md) - `frontend/src/components/capacity/QuotaReading.test.tsx`
 - [QuotaReviewPanel](modules/QuotaReviewPanel.md) - `frontend/src/components/capacity/QuotaReviewPanel.tsx`
 - [QuotaReviewPanel.test](modules/QuotaReviewPanel.test.md) - `frontend/src/components/capacity/QuotaReviewPanel.test.tsx`
 - [QuotaTargetEditor](modules/QuotaTargetEditor.md) - `frontend/src/components/capacity/QuotaTargetEditor.tsx`
@@ -3406,6 +3414,8 @@ Retained history; these declarations are absent from the selected source invento
 - [formControlLabels.test](modules/formControlLabels.test.md) - `frontend/src/components/common/formControlLabels.test.ts`
 - [formatDate](modules/formatDate.md) - `frontend/src/utils/formatDate.ts`
 - [formatsAndWording.test](modules/formatsAndWording.test.md) - `frontend/src/i18n/formatsAndWording.test.ts`
+- [frontend_src_components_capacity_QuotaReading](modules/frontend_src_components_capacity_QuotaReading.md) - `frontend/src/components/capacity/QuotaReading.tsx`
+- [frontend_src_features_quotaReading](modules/frontend_src_features_quotaReading.md) - `frontend/src/features/quotaReading.ts`
 - [ganttChrome.test](modules/ganttChrome.test.md) - `frontend/src/test/ganttChrome.test.tsx`
 - [ganttService](modules/ganttService.md) - `frontend/src/services/ganttService.ts`
 - [ganttService.test](modules/ganttService.test.md) - `frontend/src/services/ganttService.test.ts`

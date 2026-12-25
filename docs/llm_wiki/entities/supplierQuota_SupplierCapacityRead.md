@@ -1,6 +1,6 @@
 # SupplierCapacityRead
 
-**Location:** `frontend/src/types/supplierQuota.ts:195`
+**Location:** `frontend/src/types/supplierQuota.ts:205`
 **Kind:** Interface
 **Bases:** —
 **Module:** [supplierQuota](../modules/supplierQuota.md)

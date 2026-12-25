@@ -1,6 +1,6 @@
 # TeamCleanupPreview
 
-**Location:** `frontend/src/services/teamService.ts:53`
+**Location:** `frontend/src/services/teamService.ts:54`
 **Kind:** Interface
 **Bases:** —
 **Module:** [teamService](../modules/teamService.md)

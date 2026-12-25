@@ -43,11 +43,11 @@ flowchart LR
     n5["frontend/src/components/capacity/PlanQuickAddCapacity.test.tsx"]
     n6["PlanQuickAddCapacity (frontend/src/components/capacity/PlanQuickAddCapacity.tsx)"]
     n7["frontend/src/components/capacity/QuotaCapacity.test.tsx"]
-    n8["frontend/src/components/capacity/TeamForm.test.tsx"]
-    n9["frontend/src/components/capacity/TeamForm.tsx"]
-    n10["frontend/src/components/capacity/TeamList.test.tsx"]
-    n11["frontend/src/components/capacity/TeamList.tsx"]
-    n12["frontend/src/components/capacity/VacationManager.tsx"]
+    n8["frontend/src/components/capacity/QuotaReading.test.tsx"]
+    n9["frontend/src/components/capacity/TeamForm.test.tsx"]
+    n10["frontend/src/components/capacity/TeamForm.tsx"]
+    n11["frontend/src/components/capacity/TeamList.test.tsx"]
+    n12["frontend/src/components/capacity/TeamList.tsx"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -68,11 +68,11 @@ flowchart LR
     click n5 "../modules/PlanQuickAddCapacity.test.md"
     click n6 "../modules/PlanQuickAddCapacity.md"
     click n7 "../modules/QuotaCapacity.test.md"
-    click n8 "../modules/TeamForm.test.md"
-    click n9 "../modules/TeamForm.md"
-    click n10 "../modules/TeamList.test.md"
-    click n11 "../modules/TeamList.md"
-    click n12 "../modules/VacationManager.md"
+    click n8 "../modules/QuotaReading.test.md"
+    click n9 "../modules/TeamForm.test.md"
+    click n10 "../modules/TeamForm.md"
+    click n11 "../modules/TeamList.test.md"
+    click n12 "../modules/TeamList.md"
 ```
 
 ### Summary
@@ -92,10 +92,10 @@ flowchart LR
 | `PlanQuickAddCapacity.test` | import | [PlanQuickAddCapacity.test](../modules/PlanQuickAddCapacity.test.md) | — |
 | `PlanQuickAddCapacity` | type_reference | [PlanQuickAddCapacity](../modules/PlanQuickAddCapacity.md) | — |
 | `QuotaCapacity.test` | import | [QuotaCapacity.test](../modules/QuotaCapacity.test.md) | — |
+| `QuotaReading.test` | import | [QuotaReading.test](../modules/QuotaReading.test.md) | — |
 | `TeamForm.test` | import | [TeamForm.test](../modules/TeamForm.test.md) | — |
 | `TeamForm` | import | [TeamForm](../modules/TeamForm.md) | — |
 | `TeamList.test` | import | [TeamList.test](../modules/TeamList.test.md) | — |
 | `TeamList` | import | [TeamList](../modules/TeamList.md) | — |
-| `VacationManager` | import | [VacationManager](../modules/VacationManager.md) | — |
 
-> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.
+> References: showing 12 of 29 logical references; 17 omitted by the 12-row generated summary limit.
