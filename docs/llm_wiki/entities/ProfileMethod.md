@@ -1,6 +1,6 @@
 # ProfileMethod
 
-**Location:** `frontend/src/services/teamService.contract.test.ts:34`
+**Location:** `frontend/src/services/teamService.contract.test.ts:72`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [teamService.contract.test](../modules/teamService.contract.test.md)

@@ -819,6 +819,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [iterationStore](modules/iterationStore.md) | [workScope](modules/workScope.md) |
 | [adminAccessMock](modules/adminAccessMock.md) | [useAdminAccess](modules/useAdminAccess.md) |
 | [adminSession](modules/adminSession.md) | [identityService](modules/identityService.md) |
+| [apiContract.test](modules/apiContract.test.md) | [apiContract](modules/apiContract.md) |
 | [deliveryEvidence](modules/deliveryEvidence.md) | [types_task](modules/types_task.md) |
 | [modelAwareRouting](modules/modelAwareRouting.md) | [types_agent](modules/types_agent.md) |
 | [taskDetail](modules/taskDetail.md) | [types_task](modules/types_task.md) |
@@ -909,8 +910,8 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [useReadOnly](modules/useReadOnly.md) | 59 | 2 |
 | [taskService](modules/taskService.md) | 58 | 3 |
 | [schemas_task](modules/schemas_task.md) | 56 | 9 |
+| [api](modules/api.md) | 56 | 3 |
 | [types_iteration](modules/types_iteration.md) | 56 | 3 |
-| [api](modules/api.md) | 55 | 3 |
 | [query_limits](modules/query_limits.md) | 53 | 0 |
 | [agent_work_service](modules/agent_work_service.md) | 52 | 60 |
 | [services_work_metrics](modules/services_work_metrics.md) | 51 | 10 |
@@ -1353,6 +1354,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [GanttPage](modules/GanttPage.md) | 4 | 30 |
 | [calendarService](modules/calendarService.md) | 4 | 3 |
 | [timeEntryService](modules/timeEntryService.md) | 4 | 1 |
+| [apiContract](modules/apiContract.md) | 4 | 0 |
 | [workspaceApi](modules/workspaceApi.md) | 4 | 2 |
 | [analyticsScope](modules/analyticsScope.md) | 4 | 0 |
 | [visibleWork](modules/visibleWork.md) | 4 | 4 |
@@ -1462,7 +1464,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [githubService](modules/githubService.md) | 3 | 2 |
 | [planShareService](modules/planShareService.md) | 3 | 1 |
 | [themeStore](modules/themeStore.md) | 3 | 0 |
-| [apiContract](modules/apiContract.md) | 3 | 0 |
 | [modelAwareRouting](modules/modelAwareRouting.md) | 3 | 1 |
 | [types_calendar](modules/types_calendar.md) | 3 | 0 |
 | [deliveryMetrics](modules/deliveryMetrics.md) | 3 | 0 |
@@ -2472,12 +2473,13 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [snapshotVersions.test](modules/snapshotVersions.test.md) | 0 | 2 |
 | [supplierQuotaService.contract.test](modules/supplierQuotaService.contract.test.md) | 0 | 3 |
 | [taskDependencyVersions.test](modules/taskDependencyVersions.test.md) | 0 | 2 |
-| [teamService.contract.test](modules/teamService.contract.test.md) | 0 | 5 |
+| [teamService.contract.test](modules/teamService.contract.test.md) | 0 | 6 |
 | [timeEntryService.test](modules/timeEntryService.test.md) | 0 | 1 |
 | [iterationStore.test](modules/iterationStore.test.md) | 0 | 3 |
 | [colorRoles.test](modules/colorRoles.test.md) | 0 | 1 |
 | [planning-masters.test](modules/planning-masters.test.md) | 0 | 0 |
 | [accessibilityInvariants.test](modules/accessibilityInvariants.test.md) | 0 | 8 |
+| [apiContract.test](modules/apiContract.test.md) | 0 | 1 |
 | [ganttChrome.test](modules/ganttChrome.test.md) | 0 | 6 |
 | [lintRules.test](modules/lintRules.test.md) | 0 | 0 |
 | [pageChrome.test](modules/pageChrome.test.md) | 0 | 9 |

@@ -1,6 +1,6 @@
 # ReadMethod
 
-**Location:** `frontend/src/services/teamService.contract.test.ts:164`
+**Location:** `frontend/src/services/teamService.contract.test.ts:276`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [teamService.contract.test](../modules/teamService.contract.test.md)

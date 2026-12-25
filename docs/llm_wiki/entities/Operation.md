@@ -1,6 +1,6 @@
 # Operation
 
-**Location:** `frontend/src/test/apiContract.ts:25`
+**Location:** `frontend/src/test/apiContract.ts:42`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [apiContract](../modules/apiContract.md)
