@@ -1015,7 +1015,7 @@ describe('schedule and review inside Plan', () => {
             expect(await screen.findByText('Расчёт, не сохранён · Задач: 4 · Занятых рабочих дней: неизвестно')).toBeVisible();
             expect(screen.getByText('Трудозатраты в часах и мощность взяты из сохранённых задач, а не из этого расчёта.')).toBeVisible();
             await user.click(screen.getByText('Почему дни и часы различаются'));
-            expect(screen.getByText(/дни ожидания не считаются занятыми/)).toBeVisible();
+            expect(screen.getByText(/дни ожидания; они не считаются занятыми/)).toBeVisible();
         } finally {
             await changeAppLanguage('en');
         }
