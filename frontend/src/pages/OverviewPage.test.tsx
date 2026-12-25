@@ -10,7 +10,7 @@ import { useGetStartedVisibility } from '../features/firstRun/getStartedVisibili
 import { PIPELINE_COLUMNS, type AgentPipeline, type AgentPipelinePage } from '../types/agent';
 import type { Iteration, PlanCheckpoint } from '../types/iteration';
 import type { Task, TaskReference } from '../types/task';
-import i18n from '../i18n/i18n';
+import i18n, { changeAppLanguage } from '../i18n/i18n';
 import OverviewPage from './OverviewPage';
 import TasksPage from './TasksPage';
 import { CommandMenu } from '../components/layout/CommandMenu';
@@ -387,6 +387,22 @@ describe('Overview', () => {
             expect(container.querySelectorAll('.overview-attention')).toHaveLength(1);
         } finally {
             TASKS_BY_ITERATION[12] = ALPHA_TASKS;
+        }
+    });
+
+    it.each([
+        { language: 'en', effort: '0.5d' },
+        { language: 'ru', effort: '0,5 д.' },
+    ])('writes a half day of a Work now task in $language', async ({ language, effort }) => {
+        await changeAppLanguage(language);
+        TASKS_BY_ITERATION[12] = [task(109, { effort_days: 0.5 })];
+        try {
+            renderOverview();
+            const workNow = await screen.findByRole('region', { name: i18n.t('overview.workNow') });
+            expect(await within(workNow).findByText(effort)).toBeInTheDocument();
+        } finally {
+            TASKS_BY_ITERATION[12] = ALPHA_TASKS;
+            await changeAppLanguage('en');
         }
     });
 

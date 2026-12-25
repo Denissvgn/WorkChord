@@ -6,6 +6,7 @@ import type { AgentDispatchState } from '../../features/agentDispatch';
 import { DELIVERY_STATE_LABEL_KEY } from '../../features/deliveryState';
 import { DefinitionReasonsChip } from './DefinitionReasonsChip';
 import type { TaskStateChip } from './taskStateChip';
+import { formatEffortDays } from '../../utils/workNumbers';
 
 /** The fields a task row and a board card both show, so the two views name the same things the same way. */
 
@@ -66,8 +67,9 @@ export const AgentDispatchLine = ({ dispatch, className }: { dispatch: AgentDisp
 
 /** Days of effort; `null` shows an unknown estimate as a dash that a screen reader names. */
 export const EffortValue = ({ effort, className }: { effort: number | null; className?: string }) => {
-    const { t } = useTranslation();
-    if (effort === null) {
+    const { t, i18n } = useTranslation();
+    const text = formatEffortDays(effort, i18n.language);
+    if (text === null) {
         return (
             <span className={clsx('text-xs text-content-tertiary', className)} title={t('domain.unknownEstimate')}>
                 <span aria-hidden="true">—</span>
@@ -75,5 +77,5 @@ export const EffortValue = ({ effort, className }: { effort: number | null; clas
             </span>
         );
     }
-    return <span className={clsx('text-xs tabular-nums text-content-secondary', className)}>{t('units.daysCompact', { count: effort })}</span>;
+    return <span className={clsx('whitespace-nowrap text-xs tabular-nums text-content-secondary', className)}>{text}</span>;
 };

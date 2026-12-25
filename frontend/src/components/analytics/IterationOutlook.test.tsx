@@ -25,6 +25,12 @@ describe('iteration outlook on Analytics', () => {
         expect(screen.getByRole('button', { name: '2 blocked or waiting' })).toBeInTheDocument();
     });
 
+    it('writes its sums with one decimal', () => {
+        renderWithProviders(<OnTrackSummary summary={summary({ remaining_effort_days: 12.25, team_capacity_days: 40 })} />);
+        expect(screen.getByText(/12\.3d of work left against/)).toBeInTheDocument();
+        expect(screen.queryByText(/12\.25d/)).not.toBeInTheDocument();
+    });
+
     it('says behind when the schedule ends after the iteration, and at risk when work exceeds capacity', () => {
         const { unmount } = renderWithProviders(<OnTrackSummary summary={summary({ scheduled_finish: '2026-12-02' })} />);
         expect(screen.getByText('Behind:')).toBeInTheDocument();

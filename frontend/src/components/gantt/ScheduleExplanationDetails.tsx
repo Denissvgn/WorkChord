@@ -6,6 +6,7 @@ import clsx from 'clsx';
 import { Button } from '../common/Button';
 import type { GanttTask, ScheduleDecisionExplanation } from '../../types/gantt';
 import { formatDate } from '../../utils/formatDate';
+import { formatEffortDays } from '../../utils/workNumbers';
 
 const t = i18n.t.bind(i18n);
 
@@ -24,6 +25,8 @@ const DECISION_BADGE_CLASSES: Record<string, string> = {
     reordered: 'bg-feedback-info-muted text-feedback-info-foreground ring-feedback-info-border',
     overdue: 'bg-feedback-danger-muted text-feedback-danger-foreground ring-feedback-danger-border',
 };
+
+const effortText = (days: number | null | undefined) => formatEffortDays(days, i18n.language) ?? t('domain.unknownEstimate');
 
 const getTaskStart = (task?: GanttTask) => task?.schedule_result?.scheduled_start || task?.start_date || null;
 
@@ -219,10 +222,10 @@ export const ScheduleExplanationDetails = ({
                                                         {task
                                                             ? (task.calculated_effort_days != null
                                                                 ? t('surfaces.scheduleExplanation.adjustedEffort', {
-                                                                    effort: t('units.daysCompact', { count: task.effort_days }),
-                                                                    adjusted: t('units.daysCompact', { count: task.calculated_effort_days }),
+                                                                    effort: effortText(task.effort_days),
+                                                                    adjusted: effortText(task.calculated_effort_days),
                                                                 })
-                                                                : t('units.daysCompact', { count: task.effort_days }))
+                                                                : effortText(task.effort_days))
                                                             : t('common.unknown')}
                                                     </dd>
                                                 </div>

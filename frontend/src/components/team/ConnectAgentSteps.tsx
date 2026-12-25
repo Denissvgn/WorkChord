@@ -26,6 +26,7 @@ import { SharedUnlockContext } from '../settings/sharedUnlock';
 import AgentManifestWorkflow from './AgentManifestWorkflow';
 import { AgentWaitingRemovalDialog } from './AgentWaitingRemovalDialog';
 import { ConnectionSteps } from './ConnectionSteps';
+import { ServerCodes } from './ServerCodes';
 import { ConnectSupplierAccount } from './ConnectSupplierAccount';
 import { MemberConnectionSummary } from './ConnectionState';
 import { PMProjectOwnership } from './PMProjectOwnership';
@@ -78,6 +79,8 @@ const serverReason = (error: unknown): { message: string | null; code: string | 
     return { message: text(detail?.message), code: code ? (status ? `${code} (${status})` : code) : null };
 };
 const PREREQUISITES_URL = `${SETUP_GUIDE_URL}#prerequisites`;
+/** Names this page gives its own failures, for which no server code exists to quote. */
+const PAGE_CODES: ReadonlySet<string> = new Set(['request_failed', 'team_unavailable', 'apply_incomplete', 'apply_unconfirmed']);
 /** An unconfirmed key delivery as the apply receipt reports it, in the words the member's persisted state is shown with later. */
 const DELIVERY_UNCONFIRMED: MemberConnection = { state: 'delivery_unconfirmed', action: 'advanced', resumable: false, identity: null };
 /** A plan warning about another member's unconfirmed key delivery, with or without the validation prefix. */
@@ -551,11 +554,8 @@ export const ConnectAgentSteps = ({
                 {targetMissing && <p role="alert" className="text-sm">{t('agentTeamSetup.teamManagement.missingTeam')}</p>}
                 {failed && !invalidTeam && <div role="alert" className="space-y-2 text-sm">
                     <p>{t(`${P}.loadFailed`)}</p>
-                    {loadReasons.map(reason => <p key={reason.code ?? reason.message}>
-                        {reason.message && <span>{t(`${P}.serverReason`, { reason: reason.message })}</span>}
-                        {reason.message && reason.code && ' '}
-                        {reason.code && <span>{t(`${P}.serverCode`)}: <code>{reason.code}</code></span>}
-                    </p>)}
+                    {loadReasons.map(reason => reason.message && <p key={reason.code ?? reason.message}>{t(`${P}.serverReason`, { reason: reason.message })}</p>)}
+                    <ServerCodes codes={[...new Set(loadReasons.flatMap(reason => reason.code ?? []))]} />
                     <Button variant="secondary" onClick={() => { void status.refetch(); void points.refetch(); void catalog.refetch(); }}>{t(`${P}.retryLoading`)}</Button>
                 </div>}
                 {!loading && !failed && !status.data?.can_mutate && <p role="alert" className="text-sm">{t(`${P}.cannotEdit`)}</p>}
@@ -772,7 +772,7 @@ export const ConnectAgentSteps = ({
                                             ? <p>{issue.member ? t(`${P}.issues.otherDeliveryNamed`, { name: issue.member }) : t(`${P}.issues.otherDelivery`)}</p>
                                             : <p>{t(`${P}.issues.${issue.reason}`)}</p>}
                                 {!packageIssue && issue.skillPackage && issue.member && <p>{t(`${P}.issues.memberPackage`, packageDetails)}</p>}
-                                <details><summary className="cursor-pointer">{t(`${P}.serverCode`)}</summary><code>{issue.code}</code></details>
+                                {!PAGE_CODES.has(issue.code) && <details><summary className="cursor-pointer">{t(`${P}.serverCode`)}</summary><code>{issue.code}</code></details>}
                                 {issue.reason === 'sink' && <p><a href={PREREQUISITES_URL} target="_blank" rel="noreferrer" className="underline">{t(`${P}.issues.sinkGuide`)}</a></p>}
                                 {issue.reason === 'otherDeliveryUnconfirmed' && <>
                                     <p>{issue.member ? t(`${P}.issues.recoverySteps`, { name: issue.member }) : t(`${P}.issues.recoveryStepsUnnamed`)}</p>

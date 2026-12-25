@@ -20,6 +20,7 @@ import { planShareService } from '../services/planShareService';
 import type { PlanShareTask } from '../services/planShareService';
 import { copyText } from '../utils/copyText';
 import { formatDate, formatDateTime } from '../utils/formatDate';
+import { formatEffortDays } from '../utils/workNumbers';
 
 const flattenTasks = (tasks: PlanShareTask[]): PlanShareTask[] => (
     tasks.flatMap(task => [task, ...flattenTasks(task.children ?? [])])
@@ -182,7 +183,7 @@ const PlanSharePage = () => {
                                                 {t(`statuses.${task.status}`, { defaultValue: task.status })}
                                             </td>
                                             <td className="px-4 py-3 tabular-nums text-content-secondary">
-                                                {task.effort_days === null ? t('domain.unknownEstimate') : t('units.daysCompact', { count: task.effort_days })}
+                                                {formatEffortDays(task.effort_days, i18n.language) ?? t('domain.unknownEstimate')}
                                             </td>
                                             <td className="px-4 py-3 tabular-nums text-content-secondary">
                                                 {task.start_date && task.end_date

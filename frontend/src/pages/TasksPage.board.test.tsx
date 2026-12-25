@@ -133,7 +133,7 @@ describe('Tasks board under the shared toolbar', () => {
     });
 
     it.each([
-        [4, { title: 'Draft onboarding guide', chip: 'Ready to start', effort: '0.625d', reviewer: null }],
+        [4, { title: 'Draft onboarding guide', chip: 'Ready to start', effort: '0.63d', reviewer: null }],
         [5, { title: 'Review pricing copy', chip: 'In review', effort: '1d', reviewer: 'Reviewer: Morgan' }],
     ] as const)('shows the same title, state chip, assignee, effort and reviewer on card and row for task %i', async (id, expected) => {
         taskServiceMock.getByIteration.mockResolvedValue([

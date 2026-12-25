@@ -4,6 +4,7 @@ import type { FormEvent } from 'react';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import type { Task } from '../../types/task';
 import { TaskTimelinePanel } from './TaskTimelinePanel';
+import { changeAppLanguage } from '../../i18n/i18n';
 import { memberIdentity } from '../../test/identityFixtures';
 
 const taskServiceMock = vi.hoisted(() => ({
@@ -87,6 +88,21 @@ describe('TaskTimelinePanel', () => {
         expect(await screen.findByText('Run #10 had 2 h remaining at the time of review.')).toBeInTheDocument();
         expect(screen.getByText('Planner')).toBeInTheDocument();
         expect(screen.queryByText(/opaque-value/)).not.toBeInTheDocument();
+    });
+
+    it('writes the hours of a retained estimate with a decimal comma in Russian', async () => {
+        await changeAppLanguage('ru');
+        try {
+            taskServiceMock.getTimelinePage.mockResolvedValue({
+                task_id: task.id, has_more: false, next_cursor: null,
+                items: [{ title: 'agent.retained_estimate', timestamp: '2026-11-02T13:40:00Z', actor_type: 'agent', actor_name: 'Planner',
+                    item_type: 'event', payload: { run_id: 10, remaining_hours: 1.5 } }],
+            });
+            renderWithProviders(<TaskTimelinePanel task={task} />);
+            expect(await screen.findByText('При проверке запуска №10 оставалось 1,5 ч работы.')).toBeInTheDocument();
+        } finally {
+            await changeAppLanguage('en');
+        }
     });
 
     it('hides cached private links when a later read fails', async () => {

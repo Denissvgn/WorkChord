@@ -209,6 +209,20 @@ describe('the runtime setup shown for a member', () => {
         expect(await screen.findByText(/claude --plugin-dir/)).toBeInTheDocument();
     });
 
+    it.each([
+        ['a client this page does not know', 'runtime://some-new-client/backend-worker'],
+        ['no runtime label', 'runtime://backend-worker'],
+        ['no runtime reference', ''],
+    ])('keeps the manual path and its next step for %s', (_case, runtime_ref) => {
+        renderWithProviders(
+            <ConnectionSteps manifest={manifest} member={{ ...worker, runtime_ref }} memberStatus={status(identity(), 'missing')} onCheck={() => {}} />,
+        );
+        expect(screen.getByText('Manual setup')).toBeVisible();
+        expect(screen.getByRole('list', { name: /^Startup steps for/ })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Check connection' })).toBeEnabled();
+        expect(document.body).not.toHaveTextContent('some-new-client');
+    });
+
     it('shows the manual setup label visibly for a template member with no runtime segment', () => {
         renderWithProviders(
             <ConnectionSteps manifest={manifest} member={{ ...worker, runtime_ref: 'runtime://backend-worker' }}
