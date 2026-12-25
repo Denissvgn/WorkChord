@@ -24,9 +24,11 @@ PROFILES = "Wombat's Quokka"
 HOOKS = "Lemur, (Ibis)"
 REVIEWS = "Tapir \"Numbat\""
 TEMPORARY = "Ünicorn's Gecko"
+OWN_HOME = "Axolotl's (Okapi)"
 INPUT = "JSON input"
 WORDS = ("quetzal", "ocelot", "zoë", "marmot", "narwhal", "æsir", "pangolin", "dodo", "kestrel", "lynx", "wombat", "quokka",
-         "lemur", "ibis", "tapir", "numbat", "ünicorn", "gecko", "json input/")
+         "lemur", "ibis", "tapir", "numbat", "ünicorn", "gecko", "axolotl",
+         "okapi", "json input/")
 
 
 def toml(path):
@@ -76,12 +78,13 @@ def saved_host_names(root):
 
 @pytest.fixture
 def tmp_path(tmp_path, monkeypatch):
-    root, temporary = tmp_path / ROOT, tmp_path / TEMPORARY
-    root.mkdir()
-    temporary.mkdir()
+    root, temporary, home = (tmp_path / name for name in (ROOT, TEMPORARY, OWN_HOME))
+    for directory in (root, temporary, home):
+        directory.mkdir()
     # The process helpers keep one directory for all tests. Its sockets need a short path.
     multiprocessing.util.get_temp_dir()
     monkeypatch.setenv("TMPDIR", str(temporary))
+    monkeypatch.setenv("HOME", str(home))
     monkeypatch.setattr(tempfile, "tempdir", None)
     holds, create = [], Hold.__init__
 
