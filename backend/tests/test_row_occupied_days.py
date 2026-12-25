@@ -447,6 +447,16 @@ def test_absent_dates_are_walked_only_where_a_calendar_can_be_asked(starts, rang
     assert len(absent) == len(days) and absent == {date.fromordinal(day) for day in days}
 
 
+def test_a_row_with_no_calendar_year_has_no_absent_date_to_ask_about():
+    calendar = own_week("No working hours")
+    calendar.nominal_day_hours = 0
+
+    absent = SchedulerService._absence_dates(
+        [(date.min, date.max)], SimpleNamespace(start_date=date(2026, 1, 5)), AnnualCalendars(calendar))
+
+    assert absent == set()
+
+
 async def test_the_chart_walks_time_off_only_across_the_days_it_shows(db_session, monkeypatch):
     iteration, (member,), _ = await make_plan(db_session, 1, [], [])
     walked = []
@@ -468,17 +478,20 @@ async def test_the_chart_walks_time_off_only_across_the_days_it_shows(db_session
 
 
 async def test_a_capacity_adjustment_on_the_last_dates_a_far_iteration_takes_is_read(db_session):
-    iteration, (member,), _ = await make_plan(db_session, 1, [0], [])
+    iteration, (member,), (task,) = await make_plan(db_session, 1, [0], [])
     iteration.end_date = LAST
-    db_session.add(TeamMemberCapacityAdjustment(
-        team_member_id=member.id, start_date=date(9999, 12, 1), end_date=date(9999, 12, 30),
-        availability_percent=0, base_availability_percent=100, reason="Far ahead", group_token="far"))
+    task.start_date, task.end_date = date(2026, 1, 5), date(2026, 1, 9)
+    for index, (first, last) in enumerate([(date(2026, 1, 7), date(2026, 1, 7)),
+                                           (date(9999, 12, 1), date(9999, 12, 30))]):
+        db_session.add(TeamMemberCapacityAdjustment(
+            team_member_id=member.id, start_date=first, end_date=last, availability_percent=0,
+            base_availability_percent=100, reason="Elsewhere", group_token=f"elsewhere-{index}"))
     await db_session.commit()
 
     async with plan_api(db_session) as api:
         chart = await saved(api, iteration.id)
 
-    assert by_row(chart["row_days"]) == {member.id: (1, 0, 1)}
+    assert by_row(chart["row_days"]) == {member.id: (1, 4, 0)}
 
 
 @pytest.mark.parametrize(("first", "last"), [
