@@ -94,9 +94,9 @@ sequenceDiagram
     p1-->>p30: result.update(...)
 ```
 
-> Call sequence diagram shows 30 of 486 interactions; 456 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 491 interactions; 461 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 126 (125 omitted); unresolved 1 of 273 (272 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 126 (125 omitted); unresolved 1 of 274 (273 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -110,7 +110,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/capacity_service.py:CapacityService.require_visible` | 5 | [backend/app/commands.py](../modules/commands.md) | internal | 1 |
 | `backend/app/services/capacity_service.py:CapacityService._projection` | 4 | - | unresolved | 37 |
 | `backend/app/services/capacity_service.py:CapacityService._projection` | 4 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
-> Omission summary shows 8 of 87 groups; 79 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 88 groups; 80 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -123,9 +123,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 88; effect analysis evaluated: 70, partial: 5, unavailable: 13. Counts include steps omitted from the displayed trace.
+Source steps: 92; effect analysis evaluated: 73, partial: 6, unavailable: 13. Counts include steps omitted from the displayed trace.
 
-Collector observations for 75 source steps with known totals: observed: 460, emitted: 449, omitted: 11. Unavailable totals are excluded.
+Collector observations for 79 source steps with known totals: observed: 485, emitted: 473, omitted: 12. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -218,7 +218,7 @@ flowchart LR
 | get_profile_capacity | CapacityService.projection | 60 | `CapacityService(db).projection(profile_id, start, end)` |
 | CapacityService.projection | PlanningConflict | 360 | `PlanningConflict('capacity_range_invalid', 'Choose an inclusive date range of at most 366 days.')` |
 | CapacityService.projection | CapacityService._projection | 361 | `self._projection(profile_id, start, end)` |
-| CapacityService._projection | CapacityService.require_visible | 413 | `self.require_visible(profile_id)` |
+| CapacityService._projection | CapacityService.require_visible | 415 | `self.require_visible(profile_id)` |
 | CapacityService.require_visible | self.db.info.get (backend/app/services/capa…tyService.require_visible) | 159 | `self.db.info.get('authority')` |
 | CapacityService.require_visible | self.db.scalar (backend/app/services/capa…tyService.require_visible) | 161 | `self.db.scalar(...)` |
 | CapacityService.require_visible | select(…).where(…).limit (backend/app/services/capa…ervice.require_visible, 1) | 161 | `select(TeamMember.id).where(TeamMember.profile_id == profile_id).limit(1)` |
@@ -232,10 +232,10 @@ flowchart LR
 | Kind | Target | Step | Line |
 |---|---|---|---:|
 | mutation | `result.update` | `CapacityService.projection` | 362 |
-| mutation | `missing_years.add` | `CapacityService._projection` | 465 |
-| mutation | `observed_zones.add` | `CapacityService._projection` | 468 |
-| mutation | `observed_years.add` | `CapacityService._projection` | 469 |
-| mutation | `result.append` | `CapacityService._projection` | 480 |
+| mutation | `missing_years.add` | `CapacityService._projection` | 467 |
+| mutation | `observed_zones.add` | `CapacityService._projection` | 470 |
+| mutation | `observed_years.add` | `CapacityService._projection` | 471 |
+| mutation | `result.append` | `CapacityService._projection` | 482 |
 
 ### Static analysis gaps
 

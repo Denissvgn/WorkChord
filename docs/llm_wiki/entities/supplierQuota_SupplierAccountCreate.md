@@ -1,6 +1,6 @@
 # SupplierAccountCreate
 
-**Location:** `frontend/src/types/supplierQuota.ts:106`
+**Location:** `frontend/src/types/supplierQuota.ts:123`
 **Kind:** Interface
 **Bases:** —
 **Module:** [supplierQuota](../modules/supplierQuota.md)

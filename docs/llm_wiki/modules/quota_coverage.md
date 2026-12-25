@@ -45,7 +45,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (15) |
+| Inbound | `backend` (16) |
 | Outbound | `backend` (9) |
 
 ### External packages
@@ -54,20 +54,21 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [Coverage](../entities/Coverage.md) | 24 | — | — |
-| [_Snapshot](../entities/Snapshot.md) | 33 | — | — |
-| [QuotaCoverageService](../entities/QuotaCoverageService.md) | 161 | — | — |
+| [_Snapshot](../entities/Snapshot.md) | 38 | — | — |
+| [QuotaCoverageService](../entities/QuotaCoverageService.md) | 166 | — | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
+| `runs_free_locally` | `(actor: AgentActor, entry: AgentModelCatalogEntry \| None) -> bool` | — | Whether the approved local source covers this model; a mixed agent without a bound model needs its account. |
 | `_snapshots` | *(async)* `(db, actor_id = None, *, lock = False, replacement = None, actor_ids = None, directory_only = False) -> list[_Snapshot]` | — | Take actor locks before account locks, in the same order as account moves. |
 | `coverage_by_actor` | *(async)* `(db, actor_ids)` | — | — |
 | `resolve_coverage` | *(async)* `(db, actor_id: int, binding_id: int \| None = None, *, lock = False) -> Coverage` | — | — |

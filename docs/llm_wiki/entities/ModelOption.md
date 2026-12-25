@@ -1,6 +1,6 @@
 # ModelOption
 
-**Location:** `backend/app/schemas/task_model_choice.py:20`
+**Location:** `backend/app/schemas/task_model_choice.py:22`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task_model_choice](../modules/schemas_task_model_choice.md)
@@ -25,6 +25,7 @@ _Auto-generated from `ModelOption` in `backend/app/schemas/task_model_choice.py`
 | `available_hours` | `float \| None` | `available_hours` | Yes | Yes | — | — | — | — |
 | `reason` | `str \| None` | `reason` | Yes | Yes | — | — | — | — |
 | `revision` | `str` | `revision` | Yes | No | — | — | — | — |
+| `observation` | `QuotaObservation \| None` | `observation` | No | Yes | `None` | — | — | — |
 
 ## Methods
 
@@ -48,7 +49,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_task_model_choice](../modules/schemas_task_model_choice.md) | 0 | `actor_id`, `actor_name`, `assignee_id`, `available_hours`, `binding_id`, `binding_revision`, `catalog_key`, `effort`, `model`, `quota_mode`, `reason`, `revision` |
+| [schemas_task_model_choice](../modules/schemas_task_model_choice.md) | 0 | `actor_id`, `actor_name`, `assignee_id`, `available_hours`, `binding_id`, `binding_revision`, `catalog_key`, `effort`, `model`, `observation`, `quota_mode`, `reason` |
 
 ### Structure
 

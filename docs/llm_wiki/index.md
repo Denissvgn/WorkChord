@@ -6,11 +6,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2622 | [Open section](#entities) |
-| Modules | 1679 | [Open section](#modules) |
+| Entities | 2630 | [Open section](#entities) |
+| Modules | 1682 | [Open section](#modules) |
 | Workflows | 423 | [Open section](#workflows) |
 | Guides | 0 | No pages |
-| Entry-point flows | 803 | [Open section](#entry-point-flows) |
+| Entry-point flows | 805 | [Open section](#entry-point-flows) |
 | Infrastructure | 15 | [Open section](#infrastructure) |
 | HTTP API contracts | 0 | No pages |
 | Dependency architecture | 2 | [Open section](#dependency-architecture) |
@@ -386,6 +386,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [CheckOutcome](entities/CheckOutcome.md)
 - [CheckResult](entities/CheckResult.md)
 - [CheckboxProps](entities/CheckboxProps.md)
+- [CheckedInSet](entities/CheckedInSet.md)
 - [CheckoutAttachmentFailed](entities/CheckoutAttachmentFailed.md)
 - [CircularDependencyException](entities/CircularDependencyException.md)
 - [ClassificationPanelProps](entities/ClassificationPanelProps.md)
@@ -680,6 +681,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [GlossaryTerm](entities/GlossaryTerm.md)
 - [GrantableRole](entities/GrantableRole.md)
 - [Group](entities/Group.md)
+- [Guard](entities/Guard.md)
 - [GuestTransferRequest](entities/GuestTransferRequest.md)
 - [GuideItem](entities/GuideItem.md)
 - [HandoffEvidenceReference](entities/HandoffEvidenceReference.md)
@@ -723,6 +725,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [InboxItem](entities/InboxItem.md)
 - [InboxNotification](entities/InboxNotification.md)
 - [Incident](entities/Incident.md)
+- [IncompleteSignal](entities/IncompleteSignal.md)
 - [IncrementalScheduler](entities/IncrementalScheduler.md)
 - [InitiativeFormProps](entities/InitiativeFormProps.md)
 - [InitiativeFormState](entities/InitiativeFormState.md)
@@ -856,6 +859,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [MigrationPolicy](entities/MigrationPolicy.md)
 - [MilestoneEditorState](entities/MilestoneEditorState.md)
 - [MilestoneFormState](entities/MilestoneFormState.md)
+- [MinimumCases](entities/MinimumCases.md)
 - [MissingCalendarYear](entities/MissingCalendarYear.md)
 - [MissingMutationRevision](entities/MissingMutationRevision.md)
 - [MobilePanel](entities/MobilePanel.md)
@@ -1336,6 +1340,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [SampleKind](entities/SampleKind.md)
 - [SampleManifest](entities/SampleManifest.md)
 - [SampleRecord](entities/SampleRecord.md)
+- [SampleRun](entities/SampleRun.md)
 - [SampleState](entities/SampleState.md)
 - [SampleWindowUnavailableError](entities/SampleWindowUnavailableError.md)
 - [SaveSample](entities/SaveSample.md)
@@ -1839,7 +1844,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [WorkflowGuideKey](entities/WorkflowGuideKey.md)
 - [WorkflowJob](entities/WorkflowJob.md)
 - [WorkflowProps](entities/WorkflowProps.md)
-- [WorkflowStep](entities/WorkflowStep.md)
 - [WorkingDaysRequest](entities/WorkingDaysRequest.md)
 - [WorkingZone](entities/WorkingZone.md)
 - [WorkspaceAuthorityState](entities/WorkspaceAuthorityState.md)
@@ -2171,6 +2175,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [schemas_supplier_quota_Amount](entities/schemas_supplier_quota_Amount.md)
 - [schemas_supplier_quota_IterationModelTarget](entities/schemas_supplier_quota_IterationModelTarget.md)
 - [schemas_supplier_quota_IterationModelTargetUpdate](entities/schemas_supplier_quota_IterationModelTargetUpdate.md)
+- [schemas_supplier_quota_QuotaObservation](entities/schemas_supplier_quota_QuotaObservation.md)
 - [schemas_supplier_quota_QuotaUtilization](entities/schemas_supplier_quota_QuotaUtilization.md)
 - [schemas_supplier_quota_SupplierAccountCreate](entities/schemas_supplier_quota_SupplierAccountCreate.md)
 - [schemas_supplier_quota_SupplierActorSummary](entities/schemas_supplier_quota_SupplierActorSummary.md)
@@ -2281,6 +2286,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [supplierQuotaService.contract.test_Method](entities/supplierQuotaService.contract.test_Method.md)
 - [supplierQuota_AgentQuotaCoverage](entities/supplierQuota_AgentQuotaCoverage.md)
 - [supplierQuota_AgentQuotaSource](entities/supplierQuota_AgentQuotaSource.md)
+- [supplierQuota_QuotaObservation](entities/supplierQuota_QuotaObservation.md)
 - [supplierQuota_SupplierAccount](entities/supplierQuota_SupplierAccount.md)
 - [supplierQuota_SupplierAccountCreate](entities/supplierQuota_SupplierAccountCreate.md)
 - [supplierQuota_SupplierActorSummary](entities/supplierQuota_SupplierActorSummary.md)
@@ -2323,6 +2329,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [team_member_Vacation](entities/team_member_Vacation.md)
 - [team_transition_TeamTransition](entities/team_transition_TeamTransition.md)
 - [test_agent_routing_wave6_qualification_Candidate](entities/test_agent_routing_wave6_qualification_Candidate.md)
+- [test_early_signal_WorkflowStep](entities/test_early_signal_WorkflowStep.md)
 - [test_iteration_limits_Server](entities/test_iteration_limits_Server.md)
 - [test_iteration_publish_FakeProvider](entities/test_iteration_publish_FakeProvider.md)
 - [test_iteration_release_Provider](entities/test_iteration_release_Provider.md)
@@ -2608,6 +2615,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [user_session_UserSession](entities/user_session_UserSession.md)
 - [workflowVocabulary.test_Localized](entities/workflowVocabulary.test_Localized.md)
 - [workflowVocabulary.test_Vocabulary](entities/workflowVocabulary.test_Vocabulary.md)
+- [workflowVocabulary.test_WorkflowStep](entities/workflowVocabulary.test_WorkflowStep.md)
 
 ### Retired source members
 
@@ -3684,6 +3692,7 @@ Retained history; these declarations are absent from the selected source invento
 - [run_android_checks](modules/run_android_checks.md) - Build Android with native JDK 17, the licensed SDK and the checksum-pinned Gradle wrapper.
 - [run_backend_checks](modules/run_backend_checks.md) - Run local checks against the candidate using the frozen backend environment.
 - [run_disposable_checks](modules/run_disposable_checks.md) - Run database, frontend and browser checks using isolated native processes.
+- [run_early_signal](modules/run_early_signal.md) - Run a small, fixed set of backend tests that reports shared breakage early.
 - [runtimeOfMember.test](modules/runtimeOfMember.test.md) - `frontend/src/features/agentTeamSetup/runtimeOfMember.test.ts`
 - [runtime_observation_service](modules/runtime_observation_service.md) - Record and read advisory runtime observations.
 - [runtime_peer](modules/runtime_peer.md) - Disposable protocol peer: each invocation uses a new process and connection.
@@ -3993,6 +4002,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_deployment_topology](modules/test_deployment_topology.md) - Wave 3 deployment, security, backup, and reset contracts.
 - [test_discovery_routes](modules/test_discovery_routes.md) - Both well-known discovery documents answer in managed mode with their documented access rules.
 - [test_documentation_boundary](modules/test_documentation_boundary.md) - A concise entrypoint still binds release evidence to authoritative operator policy.
+- [test_early_signal](modules/test_early_signal.md) - The early backend signal fails on a lost, skipped or failing case.
 - [test_effective_deferral](modules/test_effective_deferral.md) - Complete ancestry policy, working lifecycle parity and rejected-write atomicity.
 - [test_execution_planning_window](modules/test_execution_planning_window.md) - Date-only planning reservations retain verifiable work without weakening task writes.
 - [test_execution_reconciliation](modules/test_execution_reconciliation.md) - Operator reconciliation through authenticated REST and registered MCP commands.
@@ -4104,6 +4114,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_publish_over_existing_commitment](modules/test_publish_over_existing_commitment.md) - Publishing a schedule over saved commitments that already exceed a shared person's capacity.
 - [test_query_boundaries](modules/test_query_boundaries.md) - DBM-PERF-001 bounded graph and aggregate-summary tests.
 - [test_quota_coverage](modules/test_quota_coverage.md) - Reviewed quota coverage and source stability across activation, dispatch and settlement.
+- [test_quota_observation](modules/test_quota_observation.md) - What recorded quota evidence allows: newer readings, expiry, resets, misbound evidence, sharing and access.
 - [test_quota_planning](modules/test_quota_planning.md) - Agent rows plan by supplier quota and a target per model; people, hybrid and other rows plan by days.
 - [test_readiness_detail](modules/test_readiness_detail.md) - Managed readiness stays status-only unless the readiness-detail token matches.
 - [test_readiness_stage](modules/test_readiness_stage.md) - Readiness names the stage of work that is past planning, and keeps the start rules for planned work.
@@ -5545,6 +5556,7 @@ Retained history; these declarations are absent from the selected source invento
 - [process-run_android_checks](flows/process-run_android_checks.md) - entry: `main`
 - [process-run_backend_checks](flows/process-run_backend_checks.md) - entry: `main`
 - [process-run_disposable_checks](flows/process-run_disposable_checks.md) - entry: `main`
+- [process-run_early_signal](flows/process-run_early_signal.md) - entry: `main`
 - [process-runtime_peer](flows/process-runtime_peer.md) - entry: `__main__`
 - [process-seal](flows/process-seal.md) - entry: `main`
 - [process-seed](flows/process-seed.md) - entry: `main`
@@ -5559,6 +5571,7 @@ Retained history; these declarations are absent from the selected source invento
 - [process-test_check_markdown_links](flows/process-test_check_markdown_links.md) - entry: `__main__`
 - [process-test_ci_runtime](flows/process-test_ci_runtime.md) - entry: `__main__`
 - [process-test_classify_change_scope](flows/process-test_classify_change_scope.md) - entry: `__main__`
+- [process-test_early_signal](flows/process-test_early_signal.md) - entry: `__main__`
 - [process-test_frontend_outside_reads](flows/process-test_frontend_outside_reads.md) - entry: `__main__`
 - [process-test_lane_report](flows/process-test_lane_report.md) - entry: `__main__`
 - [process-test_native_runtimes](flows/process-test_native_runtimes.md) - entry: `__main__`

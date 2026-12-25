@@ -75,10 +75,10 @@ flowchart LR
 | `portable` | `()` | — | — |
 | `test_only_the_mapped_group_and_its_session_stop_apply` | `()` | — | — |
 | `test_bad_or_incomplete_limits_never_become_a_fresh_balance` | `(event)` | `@pytest.mark.parametrize('event', [claude(-1), claude(101), claude(None), claude('NaN'), {}, {'rate_limits': {'spend_limit': {}}}])` | — |
-| `test_capture_and_reconcile_via_the_same_gate` | `(harness, make, argv, monkeypatch, tmp_path)` | `@pytest.mark.parametrize('harness,make,argv', [('claude-code', claude, []), ('antigravity', agy, ['--window', 'a-weekly=weekly']), ('lab-runtime', portable, ['--portable'])])` | — |
+| `test_capture_and_reconcile_via_the_same_gate` | `(harness, make, argv, recorded_reset, monkeypatch, tmp_path)` | `@pytest.mark.parametrize('harness,make,argv', [('claude-code', claude, []), ('antigravity', agy, ['--window', 'a-weekly=weekly']), ('lab-runtime', portable, ['--portable'])])`, `@pytest.mark.parametrize('recorded_reset', [NOW + timedelta(days=1), WEEK])` | A new window, and lower usage in the recorded one, both wait for a second fresh event. |
 | `test_session_and_weekly_reset_are_separate_for_claude` | `()` | — | — |
 | `test_unidentified_and_missing_readers_cannot_fall_back_to_codex` | `(tmp_path)` | — | — |
-| `test_cli_uses_only_bound_workchord_routes_and_no_provider_writes` | `(monkeypatch, tmp_path)` | — | — |
+| `test_cli_uses_only_bound_workchord_routes_and_no_provider_writes` | `(monkeypatch, tmp_path, capsys)` | — | — |
 | `test_malformed_session_deadlines_hold` | `(value)` | `@pytest.mark.parametrize('value', ['', False, 0, 'no deadline'])` | — |
 | `test_non_exhausted_session_does_not_ignore_invalid_deadlines` | `(value)` | `@pytest.mark.parametrize('value', ['', False, 0, 'not-a-time'])` | — |
 | `test_native_replay_cannot_be_redated_after_the_history_rotates` | `(monkeypatch, tmp_path)` | — | — |

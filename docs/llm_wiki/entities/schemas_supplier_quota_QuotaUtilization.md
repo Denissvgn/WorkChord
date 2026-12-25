@@ -1,6 +1,6 @@
 # QuotaUtilization
 
-**Location:** `backend/app/schemas/supplier_quota.py:560`
+**Location:** `backend/app/schemas/supplier_quota.py:588`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)
@@ -48,6 +48,7 @@ API (money) accounts and the weight are null for them.
 | `unknown_effort_task_count` | `int` | `unknown_effort_task_count` | No | No | `0` | — | — | — |
 | `pace_hours` | `Decimal` | `pace_hours` | Yes | No | — | — | — | — |
 | `limited_by` | `Optional[Literal['quota', 'pace']]` | `limited_by` | No | Yes | `None` | — | — | — |
+| `observation` | `Optional[QuotaObservation]` | `observation` | No | Yes | `None` | — | — | — |
 
 ## Methods
 

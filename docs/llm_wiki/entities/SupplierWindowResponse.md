@@ -1,6 +1,6 @@
 # SupplierWindowResponse
 
-**Location:** `backend/app/schemas/supplier_quota.py:228`
+**Location:** `backend/app/schemas/supplier_quota.py:254`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)
@@ -18,6 +18,7 @@ _Auto-generated from `SupplierWindowResponse` in `backend/app/schemas/supplier_q
 | `limit` | `Optional[Decimal]` | `limit` | Yes | Yes | — | — | — | — |
 | `revision` | `int` | `revision` | Yes | No | — | — | — | — |
 | `state` | `Optional[SupplierWindowStateResponse]` | `state` | Yes | Yes | — | — | — | — |
+| `observation` | `Optional[QuotaObservation]` | `observation` | No | Yes | `None` | — | — | — |
 
 ## Methods
 
@@ -38,7 +39,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_supplier_quota](../modules/schemas_supplier_quota.md) | 0 | `applies_to`, `key`, `limit`, `revision`, `state` |
+| [schemas_supplier_quota](../modules/schemas_supplier_quota.md) | 0 | `applies_to`, `key`, `limit`, `observation`, `revision`, `state` |
 
 ### Structure
 

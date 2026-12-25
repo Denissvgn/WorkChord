@@ -15,7 +15,7 @@
 |---|---|---|---|---:|
 | `changes` | `Change scope` | `ubuntu-24.04` | — | 2 |
 | `docs` | `Documentation checks` | `ubuntu-24.04` | `changes` | 3 |
-| `packaging` | `Packaging and contracts` | `ubuntu-24.04` | `changes` | 15 |
+| `packaging` | `Packaging and contracts` | `ubuntu-24.04` | `changes` | 16 |
 | `sqlite_shards` | `Backend (sqlite, ${{ matrix.shard }})` | `ubuntu-24.04` | `changes` | 9 |
 | `postgresql_shards` | `Backend (postgresql, ${{ matrix.shard }})` | `ubuntu-24.04` | `changes` | 9 |
 | `sqlite` | `Backend (sqlite)` | `ubuntu-24.04` | `changes`, `sqlite_shards` | 1 |
@@ -51,6 +51,7 @@
 - `Upload the qualification harness contracts` - uses `actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9`
 - `Validate agent role packages` - runs `# Strict validation first on every branch; the archive build and the adapter # diff run whenever it passes. An ordinary branch whose strict validation # fails falls back to lenient validation, which accepts expected baseline # drift (a skill-text edit without a version bump) and still fails on any # other defect. Main and release branches (release/*, release-*) never fall back. strict_steps() { .venv/bin/python scripts/build_agent_skills.py build --output-dir /tmp/workchord-agent-skills rm -rf /tmp/workchord-adapters .venv/bin/python scripts/build_agent_skills.py build-adapters --output-dir /tmp/workchord-adapters diff -ru adapters /tmp/workchord-adapters } case "$BRANCH_NAME" in main\|release/*\|release-*) .venv/bin/python scripts/build_agent_skills.py validate strict_steps ;; *) if .venv/bin/python scripts/build_agent_skills.py validate; then strict_steps else echo "::warning::Strict validation failed; falling back to lenient validation for $BRANCH_NAME" .venv/bin/python scripts/build_agent_skills.py validate --skills-only --branch "$BRANCH_NAME" fi ;; esac`
 - `Validate the local Compose profile` - runs `docker compose config --quiet docker compose \ -f docker-compose.yml \ -f docker-compose.server.yml \ --profile autonomy \ config --quiet`
+- `Run the early backend signal` - runs `.venv/bin/python scripts/ci/run_early_signal.py`
 - `Stop the job-owned PostgreSQL cluster` - runs `python3 scripts/ci/postgres_runtime.py stop --bin-dir /usr/lib/postgresql/18/bin --data-dir "$RUNNER_TEMP/workchord-postgresql"`
 
 ### sqlite_shards

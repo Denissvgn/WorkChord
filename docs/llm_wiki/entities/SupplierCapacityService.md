@@ -1,6 +1,6 @@
 # SupplierCapacityService
 
-**Location:** `backend/app/services/supplier_capacity_service.py:104`
+**Location:** `backend/app/services/supplier_capacity_service.py:108`
 **Kind:** Class
 **Bases:** —
 **Module:** [supplier_capacity_service](../modules/supplier_capacity_service.md)
@@ -31,6 +31,11 @@ _Auto-generated from `SupplierCapacityService` in `backend/app/services/supplier
 | `_window_view` | `(view: Optional[dict], window: SupplierQuotaWindow) -> dict[str, Any]` | — | — |
 | `_unknown` | `(reason: str, **values: Any) -> dict[str, Any]` | `@staticmethod` | — |
 | `_compute` | `(account: Optional[SupplierAccount], entry: Optional[AgentModelCatalogEntry], *, actor: Optional[AgentActor], reason: Optional[str], now: datetime, access: str) -> dict[str, Any]` | — | One capacity from loaded rows; call ``_load`` for the account first. |
+| `_observe` | `(account, entry, *, actor, reason, now) -> dict[str, Any]` | — | Whether the recorded quota evidence of this model, and of this agent, allows a start. |
+| `_observe_allocation` | `(account: SupplierAccount, actor: AgentActor, found: dict[str, Any]) -> dict[str, Any]` | — | An API agent also needs its own share of the total, by the same rule that refuses its work. |
+| `observe_account` | `(account: SupplierAccount, catalog_key: Optional[str], now: datetime) -> dict[str, Any]` | — | The deciding observation of the windows that apply to the model; call ``_load`` for the account first. |
+| `observe_window` | `(account: SupplierAccount, window: SupplierQuotaWindow, now: datetime) -> dict[str, Any]` | — | — |
+| `_model_windows` | `(account: SupplierAccount, catalog_key: Optional[str]) -> list[SupplierQuotaWindow]` | — | A window whose catalog keys exclude the model is not an input of its capacity. |
 | `_calculate` | `(account, entry, *, actor, reason, now) -> dict[str, Any]` | — | — |
 | `_own_allocation` | `(result: dict[str, Any]) -> dict[str, Any]` | `@staticmethod` | A worker's available units and hours come from its own allocation only. |
 | `_mask` | `(result: dict[str, Any], own: bool = False) -> dict[str, Any]` | `@staticmethod` | Planning readers see hours and percentages, never money or weights. |
@@ -61,7 +66,7 @@ flowchart LR
     n9["SupplierRunService.expected_charge (backend/app/services/supplier_run_service.py)"]
     n10["SupplierRunService.record_attribution (backend/app/services/supplier_run_service.py)"]
     n11["TaskModelChoiceService.options (backend/app/services/task_model_choice.py)"]
-    n12["test_retained_checkpoint_stops_work_before_lease_expiry (backend/tests/test_release_disconnected_work.py)"]
+    n12["_agent_capacity (backend/tests/test_quota_observation.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -86,14 +91,14 @@ flowchart LR
     click n9 "../modules/supplier_run_service.md"
     click n10 "../modules/supplier_run_service.md"
     click n11 "../modules/services_task_model_choice.md"
-    click n12 "../modules/test_release_disconnected_work.md"
+    click n12 "../modules/test_quota_observation.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [supplier_capacity_service](../modules/supplier_capacity_service.md) | 26 | — |
+| [supplier_capacity_service](../modules/supplier_capacity_service.md) | 31 | — |
 
 ### References
 
@@ -110,6 +115,6 @@ flowchart LR
 | `SupplierRunService.expected_charge` | call | [supplier_run_service](../modules/supplier_run_service.md) | 1 |
 | `SupplierRunService.record_attribution` | call | [supplier_run_service](../modules/supplier_run_service.md) | 1 |
 | `TaskModelChoiceService.options` | call | [services_task_model_choice](../modules/services_task_model_choice.md) | 1 |
-| `test_retained_checkpoint_stops_work_before_lease_expiry` | call | [test_release_disconnected_work](../modules/test_release_disconnected_work.md) | 1 |
+| `_agent_capacity` | call | [test_quota_observation](../modules/test_quota_observation.md) | 1 |
 
-> References: showing 12 of 21 logical references; 9 omitted by the 12-row generated summary limit.
+> References: showing 12 of 23 logical references; 11 omitted by the 12-row generated summary limit.

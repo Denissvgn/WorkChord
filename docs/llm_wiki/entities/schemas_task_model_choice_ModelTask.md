@@ -1,6 +1,6 @@
 # ModelTask
 
-**Location:** `backend/app/schemas/task_model_choice.py:5`
+**Location:** `backend/app/schemas/task_model_choice.py:7`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task_model_choice](../modules/schemas_task_model_choice.md)

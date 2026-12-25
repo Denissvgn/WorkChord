@@ -27,20 +27,26 @@ flowchart LR
     n1["backend/app/cli/iteration_limits.py"]
     n2["backend/app/cli/iteration_throttle.py"]
     n3["backend/tests/test_iteration_limits.py"]
+    n4["backend/tests/test_quota_observation.py"]
     n1 --> n0
     n3 --> n0
     n3 --> n1
     n3 --> n2
+    n4 --> n0
+    n4 --> n1
+    n4 --> n3
     click n0 "../modules/iteration_ci.md"
     click n1 "../modules/iteration_limits.md"
     click n2 "../modules/iteration_throttle.md"
     click n3 "../modules/test_iteration_limits.md"
+    click n4 "../modules/test_quota_observation.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [test_quota_observation](../modules/test_quota_observation.md) |
 | Outbound | [iteration_ci](../modules/iteration_ci.md) |
 | Outbound | [iteration_limits](../modules/iteration_limits.md) |
 | Outbound | [iteration_throttle](../modules/iteration_throttle.md) |
@@ -65,7 +71,10 @@ flowchart LR
 | `server` | `(tmp_path)` | `@pytest.fixture` | — |
 | `test_confirmed_early_reset_preserves_open_estimate` | `(server)` | — | — |
 | `test_lazy_reset_needs_actual_report` | `(server)` | — | — |
-| `test_same_window_decrease_or_small_boundary_shift_requires_reconciliation` | `(server, days)` | `@pytest.mark.parametrize('days', [4, 4.5])` | — |
+| `test_lower_usage_in_the_same_window_needs_a_second_agreeing_reading` | `(server, days)` | `@pytest.mark.parametrize('days', [4, 4.5])` | — |
+| `test_a_check_shows_the_recorded_figures_beside_the_live_ones` | `(server, row, used, state)` | `@pytest.mark.parametrize(('row', 'used', 'state'), [({}, 34, 'synchronized'), ({}, 35, 'unsynchronized'), ({'stale': True}, 34, 'unsynchronized'), ({'observed_at': (NOW + DAY).isoformat()}, 35, 'superseded'), ({'observed_at': None, 'used': None, 'remaining': None}, 35, 'unavailable'), ({'source': 'window_reset', 'reset_pending': True, 'used': '0'}, 35, 'unavailable')])` | — |
+| `test_an_unlikely_weekly_reading_is_named_and_not_asked_for_twice` | `(server)` | — | Less use and a reset within a session's reach: the server would not count it, so nothing is sent. |
+| `test_a_server_hold_leaves_no_headroom` | `(server, observation, held)` | `@pytest.mark.parametrize('observation, held', [({'state': 'current'}, False), ({'state': 'exhausted', 'reason': 'supplier_quota_exhausted', 'expires_at': '2026-03-30T00:00:00Z'}, True)])` | — |
 | `test_changing_boundary_and_competing_observations_hold` | `(server)` | — | — |
 | `test_ambiguous_named_or_missing_buckets_fail_closed` | `()` | — | — |
 | `test_unknown_post_outcome_reuses_exact_reading` | `(server, committed)` | `@pytest.mark.parametrize('committed', [True, False])` | — |

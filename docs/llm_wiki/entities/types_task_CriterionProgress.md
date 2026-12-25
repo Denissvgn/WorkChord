@@ -1,6 +1,6 @@
 # CriterionProgress
 
-**Location:** `frontend/src/types/task.ts:703`
+**Location:** `frontend/src/types/task.ts:704`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

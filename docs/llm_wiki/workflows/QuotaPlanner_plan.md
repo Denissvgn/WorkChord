@@ -9,15 +9,16 @@
 1. `agent_dispatchability.requesting_dispatch_team`
 2. `language_service.resolve_runtime_ui_language`
 3. `supplier_quota_service.read_access`
-4. `services_work_metrics.working_today`
-5. `app_authority.internal_authority`
-6. `supplier_quota_service._amount`
+4. `supplier_quota_service.quota_observation`
+5. `services_work_metrics.working_today`
+6. `app_authority.internal_authority`
 7. `supplier_quota_service._amount`
 8. `supplier_quota_service._amount`
 9. `supplier_quota_service._amount`
 10. `supplier_quota_service._amount`
 11. `supplier_quota_service._amount`
 12. `supplier_quota_service._amount`
+13. `supplier_quota_service._amount`
 
 ## Touches
 

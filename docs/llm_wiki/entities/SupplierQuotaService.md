@@ -1,6 +1,6 @@
 # SupplierQuotaService
 
-**Location:** `backend/app/services/supplier_quota_service.py:216`
+**Location:** `backend/app/services/supplier_quota_service.py:310`
 **Kind:** Class
 **Bases:** —
 **Module:** [supplier_quota_service](../modules/supplier_quota_service.md)
@@ -41,7 +41,9 @@ _Auto-generated from `SupplierQuotaService` in `backend/app/services/supplier_qu
 | `resolve` | *(async)* `(*, actor_id: Optional[int] = None, catalog_key: Optional[str] = None) -> dict[str, Any]` | — | Which single account an actor or a catalog model draws on, or why there is none. |
 | `_unassigned_measurement_reason` | *(async)* `(actor: AgentActor, harness: Optional[str]) -> str` | — | Explain why an unassigned agent cannot update a quota window. |
 | `record_measurement` | *(async)* `(actor: AgentActor, data: SupplierQuotaMeasurement) -> dict[str, Any]` | `@atomic_command` | Record what the authenticated agent's harness shows against its saved account. |
-| `_apply_measured_window` | *(async)* `(account: SupplierAccount, measured, observed_at: datetime, actor_id: int) -> Optional[SupplierQuotaLedgerEntry]` | — | Set the window from the measurement; return its observation entry when it set the state. |
+| `_reset_assumed` | *(async)* `(state: SupplierQuotaWindowState) -> bool` | — | Whether the instance's reset only follows from a passed one: nobody measured or entered it since. |
+| `_move_reset` | *(async)* `(state: SupplierQuotaWindowState, resets_at: datetime) -> bool` | — | Set the instance's reset. One at or before its start moves the start too, up to the instance before it. |
+| `_apply_measured_window` | *(async)* `(account: SupplierAccount, measured, observed_at: datetime, actor_id: int) -> tuple[Optional[SupplierQuotaLedgerEntry], Optional[str]]` | — | Set the window from the measurement. |
 | `_check_revision` | `(account: SupplierAccount, expected: Optional[int]) -> None` | — | — |
 | `_key_free` | *(async)* `(key: str, account_id: Optional[int] = None) -> None` | — | — |
 | `create_account` | *(async)* `(data: SupplierAccountCreate) -> dict[str, Any]` | `@atomic_command` | — |
@@ -105,7 +107,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [supplier_quota_service](../modules/supplier_quota_service.md) | 38 | — |
+| [supplier_quota_service](../modules/supplier_quota_service.md) | 40 | — |
 
 ### References
 
@@ -124,4 +126,4 @@ flowchart LR
 | `record_supplier_observation` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
 | `record_supplier_quota_measurement` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
 
-> References: showing 12 of 50 logical references; 38 omitted by the 12-row generated summary limit.
+> References: showing 12 of 62 logical references; 50 omitted by the 12-row generated summary limit.

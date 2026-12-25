@@ -1,6 +1,6 @@
 # AgentTeamValidation
 
-**Location:** `frontend/src/types/agent.ts:1086`
+**Location:** `frontend/src/types/agent.ts:1087`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

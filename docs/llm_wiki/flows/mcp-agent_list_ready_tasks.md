@@ -111,7 +111,7 @@ sequenceDiagram
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 926 interactions; 896 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 927 interactions; 897 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
 > Captured boundary calls: external 1 of 217 (216 omitted); unresolved 1 of 437 (436 omitted). These counts cover the captured static trace.
 
@@ -140,9 +140,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 273; effect analysis evaluated: 222, partial: 2, unavailable: 49. Counts include steps omitted from the displayed trace.
+Source steps: 274; effect analysis evaluated: 223, partial: 2, unavailable: 49. Counts include steps omitted from the displayed trace.
 
-Collector observations for 224 source steps with known totals: observed: 1060, emitted: 1042, omitted: 18. Unavailable totals are excluded.
+Collector observations for 225 source steps with known totals: observed: 1065, emitted: 1047, omitted: 18. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

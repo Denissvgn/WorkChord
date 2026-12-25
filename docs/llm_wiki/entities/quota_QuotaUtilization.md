@@ -40,6 +40,7 @@ One supplier model's planned utilization in an iteration whose agent rows plan b
 | `unknown_effort_task_count` | `number` | Yes | — | — |
 | `pace_hours` | `QuotaDecimal` | Yes | — | — |
 | `limited_by` | `'quota' \| 'pace' \| null` | No | — | — |
+| `observation` | `import('./supplierQuota').QuotaObservation \| null` | No | — | — |
 
 ## Methods
 

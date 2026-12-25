@@ -1,6 +1,6 @@
 # TaskCommand
 
-**Location:** `frontend/src/types/task.ts:828`
+**Location:** `frontend/src/types/task.ts:829`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

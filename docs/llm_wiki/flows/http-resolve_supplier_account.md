@@ -177,15 +177,15 @@ flowchart LR
 |---|---|---:|---|
 | resolve_supplier_account | _access | 114 | `_access(request)` |
 | _access | read_access | 67 | `read_access(getattr(...))` |
-| read_access | authority.scopes.intersection | 189 | `authority.scopes.intersection({...})` |
-| read_access | AuthorityError | 192 | `AuthorityError('agent_scope_required', 'Reading supplier accounts needs planning:read or team:read.')` |
-| read_access | any | 198 | `any(...)` |
-| read_access | authority.allows | 198 | `authority.allows(project_id, 'read')` |
-| read_access | AuthorityError | 201 | `AuthorityError(data not statically known)` |
+| read_access | authority.scopes.intersection | 283 | `authority.scopes.intersection({...})` |
+| read_access | AuthorityError | 286 | `AuthorityError('agent_scope_required', 'Reading supplier accounts needs planning:read or team:read.')` |
+| read_access | any | 292 | `any(...)` |
+| read_access | authority.allows | 292 | `authority.allows(project_id, 'read')` |
+| read_access | AuthorityError | 295 | `AuthorityError(data not statically known)` |
 | _access | getattr | 67 | `getattr(request.state, 'authority', None)` |
 | resolve_supplier_account | SupplierQuotaService.resolve | 116 | `SupplierQuotaService(db).resolve(actor_id=actor_id, catalog_key=catalog_key)` |
-| SupplierQuotaService.resolve | SupplierQuotaError | 470 | `SupplierQuotaError('supplier_resolution_target', 'Name exactly one actor or catalog key.', 422)` |
-| SupplierQuotaService.resolve | internal_authority | 471 | `internal_authority(self.db)` |
+| SupplierQuotaService.resolve | SupplierQuotaError | 568 | `SupplierQuotaError('supplier_resolution_target', 'Name exactly one actor or catalog key.', 422)` |
+| SupplierQuotaService.resolve | internal_authority | 569 | `internal_authority(self.db)` |
 
 ### Boundary effects
 
@@ -195,9 +195,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `read_access` | `authority.scopes.intersection` | 189 |
-| external_call | `read_access` | `any` | 198 |
-| unresolved_call | `read_access` | `authority.allows` | 198 |
+| unresolved_call | `read_access` | `authority.scopes.intersection` | 283 |
+| external_call | `read_access` | `any` | 292 |
+| unresolved_call | `read_access` | `authority.allows` | 292 |
 | external_call | `_access` | `getattr` | 67 |
 | step_limit | `resolve_supplier_account` | `first 12 steps` | 0 |
 

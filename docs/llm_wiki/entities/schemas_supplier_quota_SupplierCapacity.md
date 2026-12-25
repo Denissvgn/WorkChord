@@ -1,6 +1,6 @@
 # SupplierCapacity
 
-**Location:** `backend/app/schemas/supplier_quota.py:519`
+**Location:** `backend/app/schemas/supplier_quota.py:546`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)
@@ -40,6 +40,7 @@ there is no account or no measured quota; a missing input never reads as zero.
 | `weight` | `Optional[SupplierCapacityWeight]` | `weight` | No | Yes | `None` | — | — | — |
 | `available_hours` | `Optional[Decimal]` | `available_hours` | No | Yes | `None` | — | — | — |
 | `target_utilization_percent` | `Optional[Decimal]` | `target_utilization_percent` | No | Yes | `None` | — | — | — |
+| `observation` | `Optional[QuotaObservation]` | `observation` | No | Yes | `None` | — | — | — |
 
 ## Methods
 

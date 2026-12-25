@@ -93,4 +93,4 @@ flowchart LR
 | `verify_qualification` | call | [iteration_ci](../modules/iteration_ci.md) | 5 |
 | `_disposable_output` | call | [iteration_ci_jobs](../modules/iteration_ci_jobs.md) | 2 |
 
-> References: showing 12 of 190 logical references; 178 omitted by the 12-row generated summary limit.
+> References: showing 12 of 192 logical references; 180 omitted by the 12-row generated summary limit.

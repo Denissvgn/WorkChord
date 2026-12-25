@@ -71,7 +71,7 @@ instance that contains its 12:00 UTC.
 | `app.services.quota_coverage` | `coverage_by_actor` |
 | `app.services.retained_work` | `planning_hours` |
 | `app.services.supplier_capacity_service` | `planning_weights`, `SupplierCapacityService`, `_applies`, `_applies`, `_applies` |
-| `app.services.supplier_quota_service` | `API_WINDOW`, `FULL`, `PERCENT`, `WEEK`, `ZERO`, `_amount`, `month_bounds`, `read_access` |
+| `app.services.supplier_quota_service` | `API_WINDOW`, `FULL`, `PERCENT`, `WEEK`, `ZERO`, `_amount`, `_json`, `month_bounds`, `quota_observation`, `read_access` |
 | `app.services.team_service` | `TeamService` |
 | `app.services.work_metrics` | `included_work_ids`, `working_today` |
 | `app.utils.time` | `as_utc`, `utc_now` |
@@ -102,7 +102,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (7) |
+| Inbound | `backend` (8) |
 | Outbound | `backend` (21) |
 
 ### External packages
@@ -111,18 +111,18 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 26 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 27 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [QuotaBasis](../entities/QuotaBasis.md) | 125 | — | The account and model of an exact actor, or an unambiguous default. |
-| [QuotaPlan](../entities/QuotaPlan.md) | 139 | — | The quota view of one iteration: which rows plan by quota, per-model utilization and the issues. |
-| [_Instance](../entities/Instance.md) | 206 | — | — |
-| [_Window](../entities/Window.md) | 214 | — | — |
-| [QuotaPlanner](../entities/QuotaPlanner.md) | 221 | — | — |
-| [IterationModelTargetService](../entities/IterationModelTargetService.md) | 733 | — | Read and set an iteration's target per supplier model (its share of the account's projected quota). |
+| [QuotaBasis](../entities/QuotaBasis.md) | 127 | — | The account and model of an exact actor, or an unambiguous default. |
+| [QuotaPlan](../entities/QuotaPlan.md) | 141 | — | The quota view of one iteration: which rows plan by quota, per-model utilization and the issues. |
+| [_Instance](../entities/Instance.md) | 208 | — | — |
+| [_Window](../entities/Window.md) | 216 | — | — |
+| [QuotaPlanner](../entities/QuotaPlanner.md) | 223 | — | — |
+| [IterationModelTargetService](../entities/IterationModelTargetService.md) | 745 | — | Read and set an iteration's target per supplier model (its share of the account's projected quota). |
 
 ## Functions
 

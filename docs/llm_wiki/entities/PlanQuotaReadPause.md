@@ -1,6 +1,6 @@
 # _PlanQuotaReadPause
 
-**Location:** `backend/app/cli/iteration_coordinator.py:441`
+**Location:** `backend/app/cli/iteration_coordinator.py:443`
 **Kind:** Class
 **Bases:** `_CapacityPause`
 **Module:** [iteration_coordinator](../modules/iteration_coordinator.md)

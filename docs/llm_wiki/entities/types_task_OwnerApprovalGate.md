@@ -1,6 +1,6 @@
 # OwnerApprovalGate
 
-**Location:** `frontend/src/types/task.ts:762`
+**Location:** `frontend/src/types/task.ts:763`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

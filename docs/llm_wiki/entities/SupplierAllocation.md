@@ -1,6 +1,6 @@
 # SupplierAllocation
 
-**Location:** `frontend/src/types/supplierQuota.ts:40`
+**Location:** `frontend/src/types/supplierQuota.ts:57`
 **Kind:** Interface
 **Bases:** —
 **Module:** [supplierQuota](../modules/supplierQuota.md)

@@ -1,6 +1,6 @@
 # TaskPostponementResponse
 
-**Location:** `frontend/src/types/task.ts:798`
+**Location:** `frontend/src/types/task.ts:799`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

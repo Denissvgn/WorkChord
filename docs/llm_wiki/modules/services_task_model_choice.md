@@ -24,7 +24,7 @@ A PM may fill an empty model choice. Dispatch remains a separate command.
 | `app.services.quota_coverage` | `coverage_by_actor`, `resolve_coverage`, `require_coverage` |
 | `app.services.supplier_capacity_service` | `SupplierCapacityService` |
 | `app.services.supplier_limit_service` | `SupplierLimitService` |
-| `app.services.supplier_quota_service` | `PERCENT` |
+| `app.services.supplier_quota_service` | `PERCENT`, `quota_observation`, `read_access` |
 | `app.services.task_routing_service` | `check_routing` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.team_eligibility` | `project_actors` |
@@ -51,7 +51,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (2) |
+| Inbound | `backend` (3) |
 | Outbound | `backend` (18) |
 
 ### External packages
@@ -60,7 +60,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

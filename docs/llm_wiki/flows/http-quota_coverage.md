@@ -201,30 +201,30 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | quota_coverage | QuotaCoverageService.report | 134 | `QuotaCoverageService(db).report(data not statically known)` |
-| QuotaCoverageService.report | self.db.info.get | 169 | `self.db.info.get('authority')` |
-| QuotaCoverageService.report | require_workspace_admin_authority | 170 | `require_workspace_admin_authority(authority, write=False)` |
+| QuotaCoverageService.report | self.db.info.get | 174 | `self.db.info.get('authority')` |
+| QuotaCoverageService.report | require_workspace_admin_authority | 175 | `require_workspace_admin_authority(authority, write=False)` |
 | require_workspace_admin_authority | is_workspace_admin | 125 | `is_workspace_admin(authority, write=write)` |
 | require_workspace_admin_authority | local_integrity_refusal | 129 | `local_integrity_refusal(authority)` |
 | local_integrity_refusal | request_integrity_refusal | 294 | `request_integrity_refusal(reason, origin, own_origin=True)` |
 | request_integrity_refusal | AuthorityError | 281 | `AuthorityError('request_integrity_required', ..., extra={...})` |
 | request_integrity_refusal | AuthorityError | 286 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
 | require_workspace_admin_authority | AuthorityError | 130 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
-| QuotaCoverageService.report | _snapshots | 171 | `_snapshots(self.db, actor_id, directory_only=True)` |
-| _snapshots | internal_authority | 82 | `internal_authority(db)` |
+| QuotaCoverageService.report | _snapshots | 176 | `_snapshots(self.db, actor_id, directory_only=True)` |
+| _snapshots | internal_authority | 87 | `internal_authority(db)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `bindings.append` | `QuotaCoverageService.report` | 191 |
-| mutation | `rows.append` | `QuotaCoverageService.report` | 194 |
-| mutation | `ids.discard` | `_snapshots` | 97 |
+| mutation | `bindings.append` | `QuotaCoverageService.report` | 196 |
+| mutation | `rows.append` | `QuotaCoverageService.report` | 199 |
+| mutation | `ids.discard` | `_snapshots` | 102 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `QuotaCoverageService.report` | `self.db.info.get` | 169 |
+| unresolved_call | `QuotaCoverageService.report` | `self.db.info.get` | 174 |
 | step_limit | `quota_coverage` | `first 12 steps` | 0 |
 
 ## Behavior

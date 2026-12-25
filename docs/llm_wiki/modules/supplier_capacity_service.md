@@ -30,10 +30,12 @@ account or measurement reads as ``unknown`` and a missing weight as
 | `app.models.supplier_quota` | `SupplierAccount`, `SupplierModelSetting`, `SupplierQuotaWindow`, `SupplierQuotaWindowState`, `SupplierRunCharge` |
 | `app.models.task` | `Task` |
 | `app.schemas.supplier_quota` | `SupplierModelSettingUpdate` |
+| `app.services` | `supplier_limit_service` |
+| `app.services.quota_coverage` | `runs_free_locally` |
 | `app.services.retained_work` | `recovery_hours` |
 | `app.services.subscription_learning` | `Estimate`, `SAMPLE_WINDOW`, `SAMPLES_REQUIRED`, `estimate`, `recent_intervals` |
-| `app.services.supplier_limit_service` | `SupplierLimitService` |
-| `app.services.supplier_quota_service` | `API_WINDOW`, `FULL`, `PERCENT`, `WORKER`, `ZERO`, `SupplierQuotaError`, `SupplierQuotaService`, `_amount`, `lock_supplier_account`, `require_admin` |
+| `app.services.supplier_limit_service` | `SupplierLimitService`, `SupplierLimitService` |
+| `app.services.supplier_quota_service` | `API_WINDOW`, `FULL`, `PERCENT`, `WORKER`, `ZERO`, `SupplierQuotaError`, `SupplierQuotaService`, `_amount`, `lock_supplier_account`, `observe_window`, `quota_observation`, `require_admin`, `worst_observation` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `datetime` | `datetime` |
 | `decimal` | `Decimal` |
@@ -58,8 +60,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (11) |
-| Outbound | `backend` (11) |
+| Inbound | `backend` (13) |
+| Outbound | `backend` (12) |
 
 ### External packages
 
@@ -67,13 +69,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [SupplierCapacityService](../entities/SupplierCapacityService.md) | 104 | — | — |
+| [SupplierCapacityService](../entities/SupplierCapacityService.md) | 108 | — | — |
 
 ## Functions
 

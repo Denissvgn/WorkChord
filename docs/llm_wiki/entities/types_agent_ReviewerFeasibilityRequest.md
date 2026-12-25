@@ -1,6 +1,6 @@
 # ReviewerFeasibilityRequest
 
-**Location:** `frontend/src/types/agent.ts:623`
+**Location:** `frontend/src/types/agent.ts:624`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

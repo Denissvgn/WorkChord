@@ -1,6 +1,6 @@
 # AgentQuotaCoverage
 
-**Location:** `frontend/src/types/supplierQuota.ts:190`
+**Location:** `frontend/src/types/supplierQuota.ts:208`
 **Kind:** Interface
 **Bases:** `AgentQuotaSource`
 **Module:** [supplierQuota](../modules/supplierQuota.md)

@@ -1,6 +1,6 @@
 # SubscriptionGate
 
-**Location:** `backend/app/cli/iteration_limits.py:163`
+**Location:** `backend/app/cli/iteration_limits.py:213`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_limits](../modules/iteration_limits.md)
@@ -27,6 +27,7 @@ Callbacks use the authenticated actor. Keep one protected journal per actor and 
 | `harness` | `str` | `'codex'` | — |
 | `readings` | `Path \| None` | `None` | — |
 | `instance` | `str` | `''` | — |
+| `comparison` | `dict \| None` | `field(default=None, init=False)` | — |
 
 ## Methods
 
@@ -36,6 +37,7 @@ Callbacks use the authenticated actor. Keep one protected journal per actor and 
 | `_check` | `(report, boundary, buckets)` | — | — |
 | `_confirmed` | `(entry, observed, window)` | — | — |
 | `_send` | `(payload)` | — | — |
+| `_not_counted` | `(reason)` | — | The server kept the reading only for the record. Nothing is pending any more: the next check reads again. |
 
 ## Relationships
 
@@ -47,28 +49,34 @@ flowchart LR
     n2["RunCheckpoint.resume (backend/app/cli/iteration_limits.py)"]
     n3["RunCheckpoint.save (backend/app/cli/iteration_limits.py)"]
     n4["Server.gate (backend/tests/test_iteration_limits.py)"]
-    n5["test_capture_and_reconcile_via_the_same_gate (backend/tests/test_subscription_sources.py)"]
-    n6["test_unidentified_and_missing_readers_cannot_fall_back_to_codex (backend/tests/test_subscription_sources.py)"]
+    n5["_gate (backend/tests/test_quota_observation.py)"]
+    n6["test_a_newer_reading_is_shown_before_and_changes_the_plan_after_it_is_recorded (backend/tests/test_quota_observation.py)"]
+    n7["test_capture_and_reconcile_via_the_same_gate (backend/tests/test_subscription_sources.py)"]
+    n8["test_unidentified_and_missing_readers_cannot_fall_back_to_codex (backend/tests/test_subscription_sources.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
     n4 --> n0
     n5 --> n0
     n6 --> n0
+    n7 --> n0
+    n8 --> n0
     click n0 "../modules/iteration_limits.md"
     click n1 "../modules/iteration_limits.md"
     click n2 "../modules/iteration_limits.md"
     click n3 "../modules/iteration_limits.md"
     click n4 "../modules/test_iteration_limits.md"
-    click n5 "../modules/test_subscription_sources.md"
-    click n6 "../modules/test_subscription_sources.md"
+    click n5 "../modules/test_quota_observation.md"
+    click n6 "../modules/test_quota_observation.md"
+    click n7 "../modules/test_subscription_sources.md"
+    click n8 "../modules/test_subscription_sources.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [iteration_limits](../modules/iteration_limits.md) | 4 | `account`, `actor`, `capacity`, `clock`, `harness`, `instance`, `ledger`, `measure`, `read`, `readings`, `resolve`, `state` |
+| [iteration_limits](../modules/iteration_limits.md) | 5 | `account`, `actor`, `capacity`, `clock`, `comparison`, `harness`, `instance`, `ledger`, `measure`, `read`, `readings`, `resolve` |
 
 ### References
 
@@ -78,5 +86,7 @@ flowchart LR
 | `RunCheckpoint.resume` | type_reference | [iteration_limits](../modules/iteration_limits.md) | — |
 | `RunCheckpoint.save` | type_reference | [iteration_limits](../modules/iteration_limits.md) | — |
 | `Server.gate` | call | [test_iteration_limits](../modules/test_iteration_limits.md) | 1 |
+| `_gate` | call | [test_quota_observation](../modules/test_quota_observation.md) | 1 |
+| `test_a_newer_reading_is_shown_before_and_changes_the_plan_after_it_is_recorded` | call | [test_quota_observation](../modules/test_quota_observation.md) | 1 |
 | `test_capture_and_reconcile_via_the_same_gate` | call | [test_subscription_sources](../modules/test_subscription_sources.md) | 1 |
 | `test_unidentified_and_missing_readers_cannot_fall_back_to_codex` | call | [test_subscription_sources](../modules/test_subscription_sources.md) | 1 |

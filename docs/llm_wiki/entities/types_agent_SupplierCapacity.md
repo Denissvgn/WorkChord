@@ -18,6 +18,7 @@ _Auto-generated from `SupplierCapacity` in `frontend/src/types/agent.ts`._
 | `binding_window` | `string \| null` | No | — | — |
 | `available_hours` | `string \| number \| null` | No | — | — |
 | `windows` | `SupplierCapacityWindow[]` | No | — | — |
+| `observation` | `import('./supplierQuota').QuotaObservation \| null` | No | — | — |
 
 ## Methods
 
@@ -39,7 +40,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_agent](../modules/types_agent.md) | 0 | `available_hours`, `binding_window`, `reason`, `status`, `windows` |
+| [types_agent](../modules/types_agent.md) | 0 | `available_hours`, `binding_window`, `observation`, `reason`, `status`, `windows` |
 
 ### References
 

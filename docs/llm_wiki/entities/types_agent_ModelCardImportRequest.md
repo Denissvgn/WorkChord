@@ -1,6 +1,6 @@
 # ModelCardImportRequest
 
-**Location:** `frontend/src/types/agent.ts:335`
+**Location:** `frontend/src/types/agent.ts:336`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

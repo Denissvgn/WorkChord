@@ -16,7 +16,7 @@ _Auto-generated from `frontend/src/types/supplierQuota.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `AgentQuotaCoverage`, `AgentQuotaMode`, `AgentQuotaSource`, `SupplierAccount`, `SupplierAccountCreate`, `SupplierAccountKind`, `SupplierActorSummary`, `SupplierAllocation`, `SupplierCapacity`, `SupplierCapacityRead`, `SupplierCapacityWeight`, `SupplierCostLimits`, `SupplierDispatchHold`, `SupplierLedgerEntry`, `SupplierLedgerPage`, `SupplierObservationCreate`, `SupplierWindow`, `SupplierWindowSource`, `SupplierWindowState` |
+| Exports | `AgentQuotaCoverage`, `AgentQuotaMode`, `AgentQuotaSource`, `QuotaObservation`, `SupplierAccount`, `SupplierAccountCreate`, `SupplierAccountKind`, `SupplierActorSummary`, `SupplierAllocation`, `SupplierCapacity`, `SupplierCapacityRead`, `SupplierCapacityWeight`, `SupplierCostLimits`, `SupplierDispatchHold`, `SupplierLedgerEntry`, `SupplierLedgerPage`, `SupplierObservationCreate`, `SupplierWindow`, `SupplierWindowSource`, `SupplierWindowState` |
 
 ## Local dependency map
 
@@ -47,22 +47,23 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [SupplierWindowState](../entities/SupplierWindowState.md) | Interface | 6 | — | — |
-| [SupplierWindow](../entities/SupplierWindow.md) | Interface | 23 | — | — |
-| [SupplierActorSummary](../entities/supplierQuota_SupplierActorSummary.md) | Interface | 31 | — | — |
-| [SupplierAllocation](../entities/SupplierAllocation.md) | Interface | 40 | — | — |
-| [SupplierCostLimits](../entities/supplierQuota_SupplierCostLimits.md) | Interface | 54 | — | — |
-| [SupplierDispatchHold](../entities/supplierQuota_SupplierDispatchHold.md) | Interface | 71 | — | — |
-| [SupplierAccount](../entities/supplierQuota_SupplierAccount.md) | Interface | 81 | — | — |
-| [SupplierAccountCreate](../entities/supplierQuota_SupplierAccountCreate.md) | Interface | 106 | — | — |
-| [SupplierObservationCreate](../entities/supplierQuota_SupplierObservationCreate.md) | Interface | 117 | — | — |
-| [SupplierLedgerEntry](../entities/SupplierLedgerEntry.md) | Interface | 124 | — | — |
-| [SupplierLedgerPage](../entities/supplierQuota_SupplierLedgerPage.md) | Interface | 138 | — | — |
-| [SupplierCapacityWeight](../entities/supplierQuota_SupplierCapacityWeight.md) | Interface | 145 | — | — |
-| [SupplierCapacity](../entities/supplierQuota_SupplierCapacity.md) | Interface | 162 | — | — |
-| [SupplierCapacityRead](../entities/supplierQuota_SupplierCapacityRead.md) | Interface | 177 | — | — |
-| [AgentQuotaSource](../entities/supplierQuota_AgentQuotaSource.md) | Interface | 185 | — | — |
-| [AgentQuotaCoverage](../entities/supplierQuota_AgentQuotaCoverage.md) | Interface | 190 | `AgentQuotaSource` | — |
+| [QuotaObservation](../entities/supplierQuota_QuotaObservation.md) | Interface | 7 | — | How far the recorded quota evidence can be trusted for a start. Only `current` and `not_applicable` allow one. |
+| [SupplierWindowState](../entities/SupplierWindowState.md) | Interface | 22 | — | — |
+| [SupplierWindow](../entities/SupplierWindow.md) | Interface | 39 | — | — |
+| [SupplierActorSummary](../entities/supplierQuota_SupplierActorSummary.md) | Interface | 48 | — | — |
+| [SupplierAllocation](../entities/SupplierAllocation.md) | Interface | 57 | — | — |
+| [SupplierCostLimits](../entities/supplierQuota_SupplierCostLimits.md) | Interface | 71 | — | — |
+| [SupplierDispatchHold](../entities/supplierQuota_SupplierDispatchHold.md) | Interface | 88 | — | — |
+| [SupplierAccount](../entities/supplierQuota_SupplierAccount.md) | Interface | 98 | — | — |
+| [SupplierAccountCreate](../entities/supplierQuota_SupplierAccountCreate.md) | Interface | 123 | — | — |
+| [SupplierObservationCreate](../entities/supplierQuota_SupplierObservationCreate.md) | Interface | 134 | — | — |
+| [SupplierLedgerEntry](../entities/SupplierLedgerEntry.md) | Interface | 141 | — | — |
+| [SupplierLedgerPage](../entities/supplierQuota_SupplierLedgerPage.md) | Interface | 155 | — | — |
+| [SupplierCapacityWeight](../entities/supplierQuota_SupplierCapacityWeight.md) | Interface | 162 | — | — |
+| [SupplierCapacity](../entities/supplierQuota_SupplierCapacity.md) | Interface | 179 | — | — |
+| [SupplierCapacityRead](../entities/supplierQuota_SupplierCapacityRead.md) | Interface | 195 | — | — |
+| [AgentQuotaSource](../entities/supplierQuota_AgentQuotaSource.md) | Interface | 203 | — | — |
+| [AgentQuotaCoverage](../entities/supplierQuota_AgentQuotaCoverage.md) | Interface | 208 | `AgentQuotaSource` | — |
 | [SupplierAccountKind](../entities/SupplierAccountKind.md) | Type alias | 3 | `'subscription' \| 'api'` | — |
 | [SupplierWindowSource](../entities/SupplierWindowSource.md) | Type alias | 4 | `'measured' \| 'person' \| 'estimated' \| 'window_reset'` | — |
-| [AgentQuotaMode](../entities/AgentQuotaMode.md) | Type alias | 183 | `SupplierAccountKind \| 'free_local'` | — |
+| [AgentQuotaMode](../entities/AgentQuotaMode.md) | Type alias | 201 | `SupplierAccountKind \| 'free_local'` | — |

@@ -1,6 +1,6 @@
 # SupplierCapacity
 
-**Location:** `frontend/src/types/supplierQuota.ts:162`
+**Location:** `frontend/src/types/supplierQuota.ts:179`
 **Kind:** Interface
 **Bases:** —
 **Module:** [supplierQuota](../modules/supplierQuota.md)
@@ -25,6 +25,7 @@ _Auto-generated from `SupplierCapacity` in `frontend/src/types/supplierQuota.ts`
 | `weight` | `SupplierCapacityWeight \| null` | No | — | — |
 | `available_hours` | `QuotaDecimal \| null` | No | — | — |
 | `target_utilization_percent` | `QuotaDecimal \| null` | No | — | — |
+| `observation` | `QuotaObservation \| null` | No | — | — |
 
 ## Methods
 
@@ -49,7 +50,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [supplierQuota](../modules/supplierQuota.md) | 0 | `account_id`, `available_hours`, `available_units`, `catalog_key`, `configured_model_alias`, `currency`, `effort`, `quota_unit`, `reason`, `status`, `target_utilization_percent`, `weight` |
+| [supplierQuota](../modules/supplierQuota.md) | 0 | `account_id`, `available_hours`, `available_units`, `catalog_key`, `configured_model_alias`, `currency`, `effort`, `observation`, `quota_unit`, `reason`, `status`, `target_utilization_percent` |
 
 ### References
 

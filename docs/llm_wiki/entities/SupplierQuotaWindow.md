@@ -35,16 +35,16 @@ flowchart LR
     n1["Base (backend/app/database.py)"]
     n2["backend/app/models/__init__.py"]
     n3["QuotaPlanner._instances (backend/app/services/quota_planning.py)"]
-    n4["_applies (backend/app/services/supplier_capacity_service.py)"]
-    n5["SupplierCapacityService._window_view (backend/app/services/supplier_capacity_service.py)"]
-    n6["backend/app/services/supplier_limit_service.py"]
-    n7["next_instance (backend/app/services/supplier_quota_service.py)"]
-    n8["SupplierQuotaService._apply_measured_window (backend/app/services/supplier_quota_service.py)"]
-    n9["SupplierQuotaService._close (backend/app/services/supplier_quota_service.py)"]
-    n10["SupplierQuotaService._entry (backend/app/services/supplier_quota_service.py)"]
-    n11["SupplierQuotaService._latest_state (backend/app/services/supplier_quota_service.py)"]
-    n12["SupplierQuotaService._new_state (backend/app/services/supplier_quota_service.py)"]
-    n13["SupplierQuotaService._state_view (backend/app/services/supplier_quota_service.py)"]
+    n4["QuotaPlanner._observed (backend/app/services/quota_planning.py)"]
+    n5["_applies (backend/app/services/supplier_capacity_service.py)"]
+    n6["SupplierCapacityService._model_windows (backend/app/services/supplier_capacity_service.py)"]
+    n7["SupplierCapacityService._window_view (backend/app/services/supplier_capacity_service.py)"]
+    n8["SupplierCapacityService.observe_window (backend/app/services/supplier_capacity_service.py)"]
+    n9["backend/app/services/supplier_limit_service.py"]
+    n10["next_instance (backend/app/services/supplier_quota_service.py)"]
+    n11["observe_window (backend/app/services/supplier_quota_service.py)"]
+    n12["SupplierQuotaService._apply_measured_window (backend/app/services/supplier_quota_service.py)"]
+    n13["SupplierQuotaService._close (backend/app/services/supplier_quota_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -62,12 +62,12 @@ flowchart LR
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
     click n3 "../modules/quota_planning.md"
-    click n4 "../modules/supplier_capacity_service.md"
+    click n4 "../modules/quota_planning.md"
     click n5 "../modules/supplier_capacity_service.md"
-    click n6 "../modules/supplier_limit_service.md"
-    click n7 "../modules/supplier_quota_service.md"
-    click n8 "../modules/supplier_quota_service.md"
-    click n9 "../modules/supplier_quota_service.md"
+    click n6 "../modules/supplier_capacity_service.md"
+    click n7 "../modules/supplier_capacity_service.md"
+    click n8 "../modules/supplier_capacity_service.md"
+    click n9 "../modules/supplier_limit_service.md"
     click n10 "../modules/supplier_quota_service.md"
     click n11 "../modules/supplier_quota_service.md"
     click n12 "../modules/supplier_quota_service.md"
@@ -92,15 +92,15 @@ flowchart LR
 |---|---|---|---:|
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `QuotaPlanner._instances` | type_reference | [quota_planning](../modules/quota_planning.md) | — |
+| `QuotaPlanner._observed` | type_reference | [quota_planning](../modules/quota_planning.md) | — |
 | `_applies` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
+| `SupplierCapacityService._model_windows` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
 | `SupplierCapacityService._window_view` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
+| `SupplierCapacityService.observe_window` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
 | `supplier_limit_service` | import | [supplier_limit_service](../modules/supplier_limit_service.md) | — |
 | `next_instance` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
+| `observe_window` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
 | `SupplierQuotaService._apply_measured_window` | call | [supplier_quota_service](../modules/supplier_quota_service.md) | 1 |
 | `SupplierQuotaService._close` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
-| `SupplierQuotaService._entry` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
-| `SupplierQuotaService._latest_state` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
-| `SupplierQuotaService._new_state` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
-| `SupplierQuotaService._state_view` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
 
-> References: showing 12 of 25 logical references; 13 omitted by the 12-row generated summary limit.
+> References: showing 12 of 33 logical references; 21 omitted by the 12-row generated summary limit.

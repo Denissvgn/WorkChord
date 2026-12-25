@@ -174,34 +174,34 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | list_supplier_ledger | SupplierQuotaService.ledger | 268 | `SupplierQuotaService(db).ledger(account_id, access=_access(...), before_id=before_id, limit=limit)` |
-| SupplierQuotaService.ledger | AuthorityError | 442 | `AuthorityError('ledger_read_not_permitted', 'The quota ledger is visible to operators and PM agents.')` |
-| SupplierQuotaService.ledger | internal_authority | 443 | `internal_authority(self.db)` |
+| SupplierQuotaService.ledger | AuthorityError | 540 | `AuthorityError('ledger_read_not_permitted', 'The quota ledger is visible to operators and PM agents.')` |
+| SupplierQuotaService.ledger | internal_authority | 541 | `internal_authority(self.db)` |
 | internal_authority | db.info.get | 185 | `db.info.get('authority_internal', False)` |
-| SupplierQuotaService.ledger | SupplierQuotaService._account | 444 | `self._account(account_id)` |
-| SupplierQuotaService._account | self.db.get | 250 | `self.db.get(SupplierAccount, account_id)` |
-| SupplierQuotaService._account | LookupError | 252 | `LookupError('Supplier account not found')` |
-| SupplierQuotaService.ledger | select(…).outerjoin(…).outerjoin(…).where | 445 | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierQuotaLedgerEntry.window_state_id).outerjoin(SupplierQuotaWindow, SupplierQuotaWindow.id == SupplierQuotaWindowState.window_id).where(...)` |
-| SupplierQuotaService.ledger | select(…).outerjoin(…).outerjoin | 445 | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierQuotaLedgerEntry.window_state_id).outerjoin(SupplierQuotaWindow, ...)` |
-| SupplierQuotaService.ledger | select(…).outerjoin | 445 | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, ...)` |
-| SupplierQuotaService.ledger | select | 445 | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key)` |
+| SupplierQuotaService.ledger | SupplierQuotaService._account | 542 | `self._account(account_id)` |
+| SupplierQuotaService._account | self.db.get | 344 | `self.db.get(SupplierAccount, account_id)` |
+| SupplierQuotaService._account | LookupError | 346 | `LookupError('Supplier account not found')` |
+| SupplierQuotaService.ledger | select(…).outerjoin(…).outerjoin(…).where | 543 | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierQuotaLedgerEntry.window_state_id).outerjoin(SupplierQuotaWindow, SupplierQuotaWindow.id == SupplierQuotaWindowState.window_id).where(...)` |
+| SupplierQuotaService.ledger | select(…).outerjoin(…).outerjoin | 543 | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierQuotaLedgerEntry.window_state_id).outerjoin(SupplierQuotaWindow, ...)` |
+| SupplierQuotaService.ledger | select(…).outerjoin | 543 | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, ...)` |
+| SupplierQuotaService.ledger | select | 543 | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `items.append` | `SupplierQuotaService.ledger` | 454 |
+| mutation | `items.append` | `SupplierQuotaService.ledger` | 552 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | unresolved_call | `internal_authority` | `db.info.get` | 185 |
-| unresolved_call | `SupplierQuotaService._account` | `self.db.get` | 250 |
-| external_call | `SupplierQuotaService._account` | `LookupError` | 252 |
-| unresolved_call | `SupplierQuotaService.ledger` | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierQuotaLedgerEntry.window_state_id).outerjoin(SupplierQuotaWindow, SupplierQuotaWindow.id == SupplierQuotaWindowState.window_id).where` | 445 |
-| unresolved_call | `SupplierQuotaService.ledger` | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierQuotaLedgerEntry.window_state_id).outerjoin` | 445 |
-| unresolved_call | `SupplierQuotaService.ledger` | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin` | 445 |
-| external_call | `SupplierQuotaService.ledger` | `select` | 445 |
+| unresolved_call | `SupplierQuotaService._account` | `self.db.get` | 344 |
+| external_call | `SupplierQuotaService._account` | `LookupError` | 346 |
+| unresolved_call | `SupplierQuotaService.ledger` | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierQuotaLedgerEntry.window_state_id).outerjoin(SupplierQuotaWindow, SupplierQuotaWindow.id == SupplierQuotaWindowState.window_id).where` | 543 |
+| unresolved_call | `SupplierQuotaService.ledger` | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierQuotaLedgerEntry.window_state_id).outerjoin` | 543 |
+| unresolved_call | `SupplierQuotaService.ledger` | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin` | 543 |
+| external_call | `SupplierQuotaService.ledger` | `select` | 543 |
 | step_limit | `list_supplier_ledger` | `first 12 steps` | 0 |
 
 ## Behavior

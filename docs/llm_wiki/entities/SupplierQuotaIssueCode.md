@@ -1,6 +1,6 @@
 # SupplierQuotaIssueCode
 
-**Location:** `frontend/src/types/quota.ts:44`
+**Location:** `frontend/src/types/quota.ts:45`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [quota](../modules/quota.md)

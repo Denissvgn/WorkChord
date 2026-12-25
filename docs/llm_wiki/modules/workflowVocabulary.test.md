@@ -58,4 +58,4 @@ flowchart LR
 | [Localized](../entities/workflowVocabulary.test_Localized.md) | Type alias | 9 | `{ en: string; ru: string }` | — |
 | [Entry](../entities/Entry.md) | Type alias | 10 | `{ id: string; name: Localized \| string; group?: Localized; description?: Localized }` | — |
 | [Vocabulary](../entities/workflowVocabulary.test_Vocabulary.md) | Type alias | 11 | `Record<'destinations' \| 'checkpoints' \| 'terms' \| 'roles' \| 'task_states' \| 'actions' \| 'queues' \| 'triage_dispositions' \| 'pipeline_stages', Entry[]>` | — |
-| [WorkflowStep](../entities/WorkflowStep.md) | Type alias | 18 | `{ id: string; name: string; name_ru?: string }` | — |
+| [WorkflowStep](../entities/workflowVocabulary.test_WorkflowStep.md) | Type alias | 18 | `{ id: string; name: string; name_ru?: string }` | — |

@@ -1,6 +1,6 @@
 # TaskApprovalRecord
 
-**Location:** `frontend/src/types/task.ts:744`
+**Location:** `frontend/src/types/task.ts:745`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

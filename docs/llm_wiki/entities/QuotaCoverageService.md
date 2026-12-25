@@ -1,6 +1,6 @@
 # QuotaCoverageService
 
-**Location:** `backend/app/services/quota_coverage.py:161`
+**Location:** `backend/app/services/quota_coverage.py:166`
 **Kind:** Class
 **Bases:** —
 **Module:** [quota_coverage](../modules/quota_coverage.md)

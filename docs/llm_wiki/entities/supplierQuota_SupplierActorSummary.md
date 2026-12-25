@@ -1,6 +1,6 @@
 # SupplierActorSummary
 
-**Location:** `frontend/src/types/supplierQuota.ts:31`
+**Location:** `frontend/src/types/supplierQuota.ts:48`
 **Kind:** Interface
 **Bases:** —
 **Module:** [supplierQuota](../modules/supplierQuota.md)

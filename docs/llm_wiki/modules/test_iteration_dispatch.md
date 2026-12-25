@@ -19,8 +19,10 @@ Dispatch reconciliation through disposable WorkChord queues, host slots and prov
 | `app.models.delivery_dependency` | `DeliveryDependency` |
 | `app.models.external_link` | `ExternalLink` |
 | `app.models.identity` | `Principal`, `WorkspaceAuthorityState` |
+| `app.models.supplier_quota` | `SupplierAccount`, `SupplierQuotaWindow`, `SupplierQuotaWindowState` |
 | `app.models.task` | `Task`, `TaskDependency` |
 | `app.models.team_member` | `TeamMember`, `TeamMemberProfile` |
+| `app.services` | `supplier_capacity_service` |
 | `app.services.agent_service` | `hash_api_key` |
 | `app.services.execution_planning_window` | `authority_stamp`, `make_window` |
 | `asyncio` | `asyncio` |
@@ -34,7 +36,7 @@ Dispatch reconciliation through disposable WorkChord queues, host slots and prov
 | `pathlib` | `Path` |
 | `pytest` | `pytest` |
 | `runpy` | `runpy` |
-| `sqlalchemy` | `select` |
+| `sqlalchemy` | `select`, `update` |
 | `subprocess` | `subprocess` |
 | `sys` | `sys` |
 | `tests.test_agent_discovery_report` | `WORKER_SCOPES`, `frozen_working_day` |
@@ -65,7 +67,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (1) |
-| Outbound | `backend` (19) |
+| Outbound | `backend` (21) |
 
 ### External packages
 
@@ -73,14 +75,14 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [DispatchFixtureProvider](../entities/DispatchFixtureProvider.md) | 48 | — | — |
-| [Host](../entities/Host.md) | 129 | — | — |
+| [DispatchFixtureProvider](../entities/DispatchFixtureProvider.md) | 50 | — | — |
+| [Host](../entities/Host.md) | 144 | — | — |
 
 ## Functions
 
@@ -96,6 +98,7 @@ flowchart LR
 | `test_cross_project_commitments_and_shared_runtime_rank` | *(async)* `(dispatch_fixture)` | — | — |
 | `test_shared_allocation_overflow_without_commitments_keeps_allocation_hold` | *(async)* `(dispatch_fixture)` | — | — |
 | `test_host_begins_reserved_stack_and_reconciles_paused_checkout` | *(async)* `(dispatch_fixture)` | — | — |
+| `test_supplier_evidence_holds_a_lane_until_it_is_refreshed` | *(async)* `(dispatch_fixture, capsys)` | — | — |
 | `test_overlapping_coordinators_share_a_host_slot` | *(async)* `(dispatch_fixture)` | — | — |
 | `test_host_slot_taken_during_provider_read` | *(async)* `(dispatch_fixture, monkeypatch)` | — | — |
 | `test_enforced_binding_consumes_the_selected_revision` | *(async)* `(dispatch_fixture, monkeypatch, capsys)` | — | — |

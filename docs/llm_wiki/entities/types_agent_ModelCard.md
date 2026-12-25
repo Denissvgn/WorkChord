@@ -1,6 +1,6 @@
 # ModelCard
 
-**Location:** `frontend/src/types/agent.ts:271`
+**Location:** `frontend/src/types/agent.ts:272`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

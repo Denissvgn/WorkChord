@@ -1,6 +1,6 @@
 # SupplierCapacityRead
 
-**Location:** `backend/app/schemas/supplier_quota.py:554`
+**Location:** `backend/app/schemas/supplier_quota.py:582`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)
@@ -30,12 +30,15 @@ flowchart LR
     n1["BaseModel"]
     n2["backend/app/mcp_agent_tools.py"]
     n3["read_supplier_capacity (backend/app/routers/supplier_accounts.py)"]
+    n4["backend/tests/test_quota_observation.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
+    n4 --> n0
     click n0 "../modules/schemas_supplier_quota.md"
     click n2 "../modules/mcp_agent_tools.md"
     click n3 "../modules/supplier_accounts.md"
+    click n4 "../modules/test_quota_observation.md"
 ```
 
 ### Summary
@@ -56,3 +59,4 @@ flowchart LR
 |---|---|---|---:|
 | `mcp_agent_tools` | import | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `read_supplier_capacity` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
+| `test_quota_observation` | import | [test_quota_observation](../modules/test_quota_observation.md) | — |

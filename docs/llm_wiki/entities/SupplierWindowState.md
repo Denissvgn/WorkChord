@@ -1,6 +1,6 @@
 # SupplierWindowState
 
-**Location:** `frontend/src/types/supplierQuota.ts:6`
+**Location:** `frontend/src/types/supplierQuota.ts:22`
 **Kind:** Interface
 **Bases:** —
 **Module:** [supplierQuota](../modules/supplierQuota.md)

@@ -10,8 +10,8 @@ _Auto-generated from `frontend/src/i18n/quotaAdmin.ru.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `quotaAdminRussian` |
-| Constants | `quotaAdminRussian` |
+| Exports | `quotaAdminRussian`, `quotaNextStepsRussian` |
+| Constants | `quotaAdminRussian`, `quotaNextStepsRussian` |
 
 ## Local dependency map
 

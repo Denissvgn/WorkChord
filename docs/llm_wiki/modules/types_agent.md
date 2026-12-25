@@ -59,86 +59,86 @@ flowchart LR
 | [AgentModelCatalogEntry](../entities/types_agent_AgentModelCatalogEntry.md) | Interface | 193 | — | — |
 | [SupplierCapacityWindow](../entities/types_agent_SupplierCapacityWindow.md) | Interface | 220 | — | — |
 | [SupplierCapacity](../entities/types_agent_SupplierCapacity.md) | Interface | 227 | — | — |
-| [ModelCardPriceCliff](../entities/ModelCardPriceCliff.md) | Interface | 235 | — | — |
-| [ModelCardPricing](../entities/ModelCardPricing.md) | Interface | 242 | — | — |
-| [ModelCardBenchmark](../entities/ModelCardBenchmark.md) | Interface | 253 | — | — |
-| [ModelCardDomainStrength](../entities/ModelCardDomainStrength.md) | Interface | 263 | — | — |
-| [ModelCard](../entities/types_agent_ModelCard.md) | Interface | 271 | — | — |
-| [ModelCardImportItem](../entities/types_agent_ModelCardImportItem.md) | Interface | 295 | — | — |
-| [ModelCardImportRequest](../entities/types_agent_ModelCardImportRequest.md) | Interface | 335 | — | — |
-| [ModelCardImportReport](../entities/types_agent_ModelCardImportReport.md) | Interface | 340 | — | — |
-| [ModelCardRetire](../entities/types_agent_ModelCardRetire.md) | Interface | 355 | — | — |
-| [AgentModelCatalogCreate](../entities/types_agent_AgentModelCatalogCreate.md) | Interface | 359 | — | — |
-| [AgentModelCatalogUpdate](../entities/types_agent_AgentModelCatalogUpdate.md) | Interface | 376 | — | — |
-| [AgentModelCatalogDisable](../entities/types_agent_AgentModelCatalogDisable.md) | Interface | 394 | — | — |
-| [AgentModelBinding](../entities/types_agent_AgentModelBinding.md) | Interface | 399 | — | — |
-| [AgentModelBindingCreate](../entities/types_agent_AgentModelBindingCreate.md) | Interface | 420 | — | — |
-| [AgentModelBindingUpdate](../entities/types_agent_AgentModelBindingUpdate.md) | Interface | 430 | — | — |
-| [AgentModelBindingDisable](../entities/types_agent_AgentModelBindingDisable.md) | Interface | 439 | — | — |
-| [AgentModelMutationReceipt](../entities/types_agent_AgentModelMutationReceipt.md) | Interface | 444 | — | — |
-| [RoutingQualificationKey](../entities/types_agent_RoutingQualificationKey.md) | Interface | 465 | — | A deployment-declared key that catalog entries and task requirements may name. |
-| [RoutingQualificationKeyRevision](../entities/types_agent_RoutingQualificationKeyRevision.md) | Interface | 477 | — | — |
-| [RoutingQualificationKeyUsage](../entities/types_agent_RoutingQualificationKeyUsage.md) | Interface | 490 | — | — |
-| [RoutingQualificationKeyDetail](../entities/types_agent_RoutingQualificationKeyDetail.md) | Interface | 499 | `RoutingQualificationKey` | — |
-| [RoutingQualificationKeyRegistry](../entities/RoutingQualificationKeyRegistry.md) | Interface | 504 | — | — |
-| [RoutingQualificationKeyDeclare](../entities/types_agent_RoutingQualificationKeyDeclare.md) | Interface | 510 | — | — |
-| [RoutingQualificationKeyRevise](../entities/types_agent_RoutingQualificationKeyRevise.md) | Interface | 516 | — | — |
-| [AgentActorWarning](../entities/types_agent_AgentActorWarning.md) | Interface | 523 | — | A condition of an actor that is kept as it is and reported, such as a link to a person's profile. |
-| [AgentActorRosterItem](../entities/types_agent_AgentActorRosterItem.md) | Interface | 528 | `AgentActor` | — |
-| [TaskDifficultyAxes](../entities/types_agent_TaskDifficultyAxes.md) | Interface | 543 | — | — |
-| [RequiredModelEnvelope](../entities/types_agent_RequiredModelEnvelope.md) | Interface | 551 | — | — |
-| [TaskRoutingAssessmentCommand](../entities/types_agent_TaskRoutingAssessmentCommand.md) | Interface | 562 | — | — |
-| [TaskRoutingAssessment](../entities/types_agent_TaskRoutingAssessment.md) | Interface | 574 | — | — |
-| [TaskRoutingAssessmentState](../entities/types_agent_TaskRoutingAssessmentState.md) | Interface | 594 | — | — |
-| [TaskRoutingAssessmentHistory](../entities/TaskRoutingAssessmentHistory.md) | Interface | 601 | — | — |
-| [TaskRoutingAssessmentMutationReceipt](../entities/types_agent_TaskRoutingAssessmentMutationReceipt.md) | Interface | 609 | — | — |
-| [ReviewerFeasibilityRequest](../entities/types_agent_ReviewerFeasibilityRequest.md) | Interface | 623 | — | — |
-| [ReviewerFeasibility](../entities/types_agent_ReviewerFeasibility.md) | Interface | 632 | — | — |
-| [AgentRoutingPreviewCreate](../entities/types_agent_AgentRoutingPreviewCreate.md) | Interface | 652 | — | — |
-| [AgentRoutingCandidate](../entities/types_agent_AgentRoutingCandidate.md) | Interface | 661 | — | — |
-| [AgentRoutingExclusion](../entities/types_agent_AgentRoutingExclusion.md) | Interface | 706 | — | — |
-| [AgentRoutingPreviewResponse](../entities/types_agent_AgentRoutingPreviewResponse.md) | Interface | 749 | — | — |
-| [ModelAwareAgentTaskAssignmentCreate](../entities/types_agent_ModelAwareAgentTaskAssignmentCreate.md) | Interface | 778 | — | — |
-| [ModelAwareAgentTaskAssignmentUpdate](../entities/types_agent_ModelAwareAgentTaskAssignmentUpdate.md) | Interface | 796 | — | — |
-| [AgentTaskAssignment](../entities/types_agent_AgentTaskAssignment.md) | Interface | 811 | — | — |
-| [AgentHarnessSession](../entities/types_agent_AgentHarnessSession.md) | Interface | 839 | — | A runtime session an actor declared for its assignment; the actor's declaration, not verified. |
-| [AgentAssignmentReadItem](../entities/types_agent_AgentAssignmentReadItem.md) | Interface | 845 | — | An assignment as a person reads it, without routing evidence or the assigner's reason. |
-| [AgentAssignmentListParams](../entities/AgentAssignmentListParams.md) | Interface | 869 | — | — |
-| [AgentModelBindingListParams](../entities/AgentModelBindingListParams.md) | Interface | 877 | — | — |
-| [AgentRunEvent](../entities/types_agent_AgentRunEvent.md) | Interface | 882 | — | — |
-| [AgentRun](../entities/types_agent_AgentRun.md) | Interface | 895 | — | — |
-| [AgentPipelineTask](../entities/AgentPipelineTask.md) | Interface | 935 | `Task` | — |
-| [AgentPipeline](../entities/AgentPipeline.md) | Interface | 948 | — | — |
-| [AgentPipelinePage](../entities/types_agent_AgentPipelinePage.md) | Interface | 966 | — | — |
-| [TaskTimelineItem](../entities/types_agent_TaskTimelineItem.md) | Interface | 974 | — | — |
-| [TaskTimelineResponse](../entities/types_agent_TaskTimelineResponse.md) | Interface | 985 | — | — |
-| [AgentTeamSkillPackage](../entities/types_agent_AgentTeamSkillPackage.md) | Interface | 1001 | — | — |
-| [AgentTeamMemberSpec](../entities/types_agent_AgentTeamMemberSpec.md) | Interface | 1007 | — | — |
-| [AgentTeamConnectRequest](../entities/AgentTeamConnectRequest.md) | Interface | 1023 | — | — |
-| [AgentTeamSetupTarget](../entities/types_agent_AgentTeamSetupTarget.md) | Interface | 1032 | — | — |
-| [AgentTeamWaitingRemovalPreview](../entities/types_agent_AgentTeamWaitingRemovalPreview.md) | Interface | 1040 | — | — |
-| [AgentTeamRemovalPreview](../entities/types_agent_AgentTeamRemovalPreview.md) | Interface | 1046 | `AgentTeamSetupTarget` | — |
-| [AgentTeamMaster](../entities/types_agent_AgentTeamMaster.md) | Interface | 1054 | — | — |
-| [AgentTeamStartingPoints](../entities/types_agent_AgentTeamStartingPoints.md) | Interface | 1071 | — | — |
-| [AgentTeamValidation](../entities/AgentTeamValidation.md) | Interface | 1086 | — | — |
-| [AgentTeamPlanAction](../entities/types_agent_AgentTeamPlanAction.md) | Interface | 1103 | — | — |
-| [AgentTeamPlan](../entities/AgentTeamPlan.md) | Interface | 1120 | — | — |
-| [AgentTeamPlanWarning](../entities/types_agent_AgentTeamPlanWarning.md) | Interface | 1133 | — | A member the plan leaves unchanged although something about it needs the operator, such as an unconfirmed key delivery. |
-| [AgentTeamActionReceipt](../entities/types_agent_AgentTeamActionReceipt.md) | Interface | 1142 | — | — |
-| [AgentTeamApplyResponse](../entities/types_agent_AgentTeamApplyResponse.md) | Interface | 1156 | — | — |
-| [NetworkAccessPlatformSteps](../entities/types_agent_NetworkAccessPlatformSteps.md) | Interface | 1171 | — | — |
-| [NetworkAccess](../entities/types_agent_NetworkAccess.md) | Interface | 1177 | — | How a remote host reaches the server, generated from its configured public origin. |
-| [AgentTeamRuntimeHandoff](../entities/types_agent_AgentTeamRuntimeHandoff.md) | Interface | 1197 | — | — |
-| [AgentTeamRuntimeIdentityStatus](../entities/types_agent_AgentTeamRuntimeIdentityStatus.md) | Interface | 1219 | — | Which runtime instance acknowledged a member's handoff; unknown for an acknowledgement made before the identity existed. |
-| [AgentTeamRuntimeIdentityChangeReceipt](../entities/types_agent_AgentTeamRuntimeIdentityChangeReceipt.md) | Interface | 1230 | — | The receipt of an operator's acknowledgement that settled a member's changed runtime identity. |
-| [AgentTeamMemberStatus](../entities/types_agent_AgentTeamMemberStatus.md) | Interface | 1241 | — | — |
-| [AgentTeamTopology](../entities/types_agent_AgentTeamTopology.md) | Interface | 1278 | — | The team as any workspace reader sees it: who fills each role and which runtime reference runs it. |
-| [PMHarnessAttach](../entities/types_agent_PMHarnessAttach.md) | Interface | 1284 | — | — |
-| [PMHarnessStatus](../entities/types_agent_PMHarnessStatus.md) | Interface | 1292 | — | — |
-| [PMHarnessHandoff](../entities/types_agent_PMHarnessHandoff.md) | Interface | 1314 | — | — |
-| [PMProjectOwner](../entities/types_agent_PMProjectOwner.md) | Interface | 1322 | — | — |
-| [AgentTeamSetupStep](../entities/types_agent_AgentTeamSetupStep.md) | Interface | 1328 | — | — |
-| [AgentTeamStatus](../entities/AgentTeamStatus.md) | Interface | 1335 | — | — |
+| [ModelCardPriceCliff](../entities/ModelCardPriceCliff.md) | Interface | 236 | — | — |
+| [ModelCardPricing](../entities/ModelCardPricing.md) | Interface | 243 | — | — |
+| [ModelCardBenchmark](../entities/ModelCardBenchmark.md) | Interface | 254 | — | — |
+| [ModelCardDomainStrength](../entities/ModelCardDomainStrength.md) | Interface | 264 | — | — |
+| [ModelCard](../entities/types_agent_ModelCard.md) | Interface | 272 | — | — |
+| [ModelCardImportItem](../entities/types_agent_ModelCardImportItem.md) | Interface | 296 | — | — |
+| [ModelCardImportRequest](../entities/types_agent_ModelCardImportRequest.md) | Interface | 336 | — | — |
+| [ModelCardImportReport](../entities/types_agent_ModelCardImportReport.md) | Interface | 341 | — | — |
+| [ModelCardRetire](../entities/types_agent_ModelCardRetire.md) | Interface | 356 | — | — |
+| [AgentModelCatalogCreate](../entities/types_agent_AgentModelCatalogCreate.md) | Interface | 360 | — | — |
+| [AgentModelCatalogUpdate](../entities/types_agent_AgentModelCatalogUpdate.md) | Interface | 377 | — | — |
+| [AgentModelCatalogDisable](../entities/types_agent_AgentModelCatalogDisable.md) | Interface | 395 | — | — |
+| [AgentModelBinding](../entities/types_agent_AgentModelBinding.md) | Interface | 400 | — | — |
+| [AgentModelBindingCreate](../entities/types_agent_AgentModelBindingCreate.md) | Interface | 421 | — | — |
+| [AgentModelBindingUpdate](../entities/types_agent_AgentModelBindingUpdate.md) | Interface | 431 | — | — |
+| [AgentModelBindingDisable](../entities/types_agent_AgentModelBindingDisable.md) | Interface | 440 | — | — |
+| [AgentModelMutationReceipt](../entities/types_agent_AgentModelMutationReceipt.md) | Interface | 445 | — | — |
+| [RoutingQualificationKey](../entities/types_agent_RoutingQualificationKey.md) | Interface | 466 | — | A deployment-declared key that catalog entries and task requirements may name. |
+| [RoutingQualificationKeyRevision](../entities/types_agent_RoutingQualificationKeyRevision.md) | Interface | 478 | — | — |
+| [RoutingQualificationKeyUsage](../entities/types_agent_RoutingQualificationKeyUsage.md) | Interface | 491 | — | — |
+| [RoutingQualificationKeyDetail](../entities/types_agent_RoutingQualificationKeyDetail.md) | Interface | 500 | `RoutingQualificationKey` | — |
+| [RoutingQualificationKeyRegistry](../entities/RoutingQualificationKeyRegistry.md) | Interface | 505 | — | — |
+| [RoutingQualificationKeyDeclare](../entities/types_agent_RoutingQualificationKeyDeclare.md) | Interface | 511 | — | — |
+| [RoutingQualificationKeyRevise](../entities/types_agent_RoutingQualificationKeyRevise.md) | Interface | 517 | — | — |
+| [AgentActorWarning](../entities/types_agent_AgentActorWarning.md) | Interface | 524 | — | A condition of an actor that is kept as it is and reported, such as a link to a person's profile. |
+| [AgentActorRosterItem](../entities/types_agent_AgentActorRosterItem.md) | Interface | 529 | `AgentActor` | — |
+| [TaskDifficultyAxes](../entities/types_agent_TaskDifficultyAxes.md) | Interface | 544 | — | — |
+| [RequiredModelEnvelope](../entities/types_agent_RequiredModelEnvelope.md) | Interface | 552 | — | — |
+| [TaskRoutingAssessmentCommand](../entities/types_agent_TaskRoutingAssessmentCommand.md) | Interface | 563 | — | — |
+| [TaskRoutingAssessment](../entities/types_agent_TaskRoutingAssessment.md) | Interface | 575 | — | — |
+| [TaskRoutingAssessmentState](../entities/types_agent_TaskRoutingAssessmentState.md) | Interface | 595 | — | — |
+| [TaskRoutingAssessmentHistory](../entities/TaskRoutingAssessmentHistory.md) | Interface | 602 | — | — |
+| [TaskRoutingAssessmentMutationReceipt](../entities/types_agent_TaskRoutingAssessmentMutationReceipt.md) | Interface | 610 | — | — |
+| [ReviewerFeasibilityRequest](../entities/types_agent_ReviewerFeasibilityRequest.md) | Interface | 624 | — | — |
+| [ReviewerFeasibility](../entities/types_agent_ReviewerFeasibility.md) | Interface | 633 | — | — |
+| [AgentRoutingPreviewCreate](../entities/types_agent_AgentRoutingPreviewCreate.md) | Interface | 653 | — | — |
+| [AgentRoutingCandidate](../entities/types_agent_AgentRoutingCandidate.md) | Interface | 662 | — | — |
+| [AgentRoutingExclusion](../entities/types_agent_AgentRoutingExclusion.md) | Interface | 707 | — | — |
+| [AgentRoutingPreviewResponse](../entities/types_agent_AgentRoutingPreviewResponse.md) | Interface | 750 | — | — |
+| [ModelAwareAgentTaskAssignmentCreate](../entities/types_agent_ModelAwareAgentTaskAssignmentCreate.md) | Interface | 779 | — | — |
+| [ModelAwareAgentTaskAssignmentUpdate](../entities/types_agent_ModelAwareAgentTaskAssignmentUpdate.md) | Interface | 797 | — | — |
+| [AgentTaskAssignment](../entities/types_agent_AgentTaskAssignment.md) | Interface | 812 | — | — |
+| [AgentHarnessSession](../entities/types_agent_AgentHarnessSession.md) | Interface | 840 | — | A runtime session an actor declared for its assignment; the actor's declaration, not verified. |
+| [AgentAssignmentReadItem](../entities/types_agent_AgentAssignmentReadItem.md) | Interface | 846 | — | An assignment as a person reads it, without routing evidence or the assigner's reason. |
+| [AgentAssignmentListParams](../entities/AgentAssignmentListParams.md) | Interface | 870 | — | — |
+| [AgentModelBindingListParams](../entities/AgentModelBindingListParams.md) | Interface | 878 | — | — |
+| [AgentRunEvent](../entities/types_agent_AgentRunEvent.md) | Interface | 883 | — | — |
+| [AgentRun](../entities/types_agent_AgentRun.md) | Interface | 896 | — | — |
+| [AgentPipelineTask](../entities/AgentPipelineTask.md) | Interface | 936 | `Task` | — |
+| [AgentPipeline](../entities/AgentPipeline.md) | Interface | 949 | — | — |
+| [AgentPipelinePage](../entities/types_agent_AgentPipelinePage.md) | Interface | 967 | — | — |
+| [TaskTimelineItem](../entities/types_agent_TaskTimelineItem.md) | Interface | 975 | — | — |
+| [TaskTimelineResponse](../entities/types_agent_TaskTimelineResponse.md) | Interface | 986 | — | — |
+| [AgentTeamSkillPackage](../entities/types_agent_AgentTeamSkillPackage.md) | Interface | 1002 | — | — |
+| [AgentTeamMemberSpec](../entities/types_agent_AgentTeamMemberSpec.md) | Interface | 1008 | — | — |
+| [AgentTeamConnectRequest](../entities/AgentTeamConnectRequest.md) | Interface | 1024 | — | — |
+| [AgentTeamSetupTarget](../entities/types_agent_AgentTeamSetupTarget.md) | Interface | 1033 | — | — |
+| [AgentTeamWaitingRemovalPreview](../entities/types_agent_AgentTeamWaitingRemovalPreview.md) | Interface | 1041 | — | — |
+| [AgentTeamRemovalPreview](../entities/types_agent_AgentTeamRemovalPreview.md) | Interface | 1047 | `AgentTeamSetupTarget` | — |
+| [AgentTeamMaster](../entities/types_agent_AgentTeamMaster.md) | Interface | 1055 | — | — |
+| [AgentTeamStartingPoints](../entities/types_agent_AgentTeamStartingPoints.md) | Interface | 1072 | — | — |
+| [AgentTeamValidation](../entities/AgentTeamValidation.md) | Interface | 1087 | — | — |
+| [AgentTeamPlanAction](../entities/types_agent_AgentTeamPlanAction.md) | Interface | 1104 | — | — |
+| [AgentTeamPlan](../entities/AgentTeamPlan.md) | Interface | 1121 | — | — |
+| [AgentTeamPlanWarning](../entities/types_agent_AgentTeamPlanWarning.md) | Interface | 1134 | — | A member the plan leaves unchanged although something about it needs the operator, such as an unconfirmed key delivery. |
+| [AgentTeamActionReceipt](../entities/types_agent_AgentTeamActionReceipt.md) | Interface | 1143 | — | — |
+| [AgentTeamApplyResponse](../entities/types_agent_AgentTeamApplyResponse.md) | Interface | 1157 | — | — |
+| [NetworkAccessPlatformSteps](../entities/types_agent_NetworkAccessPlatformSteps.md) | Interface | 1172 | — | — |
+| [NetworkAccess](../entities/types_agent_NetworkAccess.md) | Interface | 1178 | — | How a remote host reaches the server, generated from its configured public origin. |
+| [AgentTeamRuntimeHandoff](../entities/types_agent_AgentTeamRuntimeHandoff.md) | Interface | 1198 | — | — |
+| [AgentTeamRuntimeIdentityStatus](../entities/types_agent_AgentTeamRuntimeIdentityStatus.md) | Interface | 1220 | — | Which runtime instance acknowledged a member's handoff; unknown for an acknowledgement made before the identity existed. |
+| [AgentTeamRuntimeIdentityChangeReceipt](../entities/types_agent_AgentTeamRuntimeIdentityChangeReceipt.md) | Interface | 1231 | — | The receipt of an operator's acknowledgement that settled a member's changed runtime identity. |
+| [AgentTeamMemberStatus](../entities/types_agent_AgentTeamMemberStatus.md) | Interface | 1242 | — | — |
+| [AgentTeamTopology](../entities/types_agent_AgentTeamTopology.md) | Interface | 1279 | — | The team as any workspace reader sees it: who fills each role and which runtime reference runs it. |
+| [PMHarnessAttach](../entities/types_agent_PMHarnessAttach.md) | Interface | 1285 | — | — |
+| [PMHarnessStatus](../entities/types_agent_PMHarnessStatus.md) | Interface | 1293 | — | — |
+| [PMHarnessHandoff](../entities/types_agent_PMHarnessHandoff.md) | Interface | 1315 | — | — |
+| [PMProjectOwner](../entities/types_agent_PMProjectOwner.md) | Interface | 1323 | — | — |
+| [AgentTeamSetupStep](../entities/types_agent_AgentTeamSetupStep.md) | Interface | 1329 | — | — |
+| [AgentTeamStatus](../entities/AgentTeamStatus.md) | Interface | 1336 | — | — |
 | [JsonPrimitive](../entities/JsonPrimitive.md) | Type alias | 3 | `string \| number \| boolean \| null` | — |
 | [JsonValue](../entities/JsonValue.md) | Type alias | 4 | `JsonPrimitive \| JsonValue[] \| { [key: string]: JsonValue }` | — |
 | [JsonObject](../entities/types_agent_JsonObject.md) | Type alias | 5 | `{ [key: string]: JsonValue }` | — |
@@ -165,10 +165,10 @@ flowchart LR
 | [ModelAwareRoutingTopologyStatus](../entities/ModelAwareRoutingTopologyStatus.md) | Type alias | 122 | <pre><code>&#124; &#39;unavailable&#39;&#10;    &#124; &#39;not&#95;ready&#39;&#10;    &#124; &#39;ready&#39;</code></pre> | — |
 | [ModelAwareRoutingTopologySource](../entities/ModelAwareRoutingTopologySource.md) | Type alias | 127 | <pre><code>&#124; &#39;unavailable&#39;&#10;    &#124; &#39;agent&#45;team&#45;master&#45;v1&#39;</code></pre> | — |
 | [ModelCardLifecycleState](../entities/ModelCardLifecycleState.md) | Type alias | 218 | `'active' \| 'retired'` | — |
-| [ModelCardPriceInput](../entities/ModelCardPriceInput.md) | Type alias | 293 | `string \| number` | — |
-| [RoutingQualificationKeyState](../entities/RoutingQualificationKeyState.md) | Type alias | 462 | `'active' \| 'retired'` | — |
-| [AgentPipelineColumn](../entities/AgentPipelineColumn.md) | Type alias | 964 | `typeof PIPELINE_COLUMNS[number]` | — |
-| [AgentTeamRole](../entities/AgentTeamRole.md) | Type alias | 990 | `'pm' \| 'worker' \| 'verifier'` | — |
-| [AgentTeamStepState](../entities/AgentTeamStepState.md) | Type alias | 991 | `'done' \| 'warn' \| 'blocked' \| 'todo'` | — |
-| [AgentTeamLifecycle](../entities/AgentTeamLifecycle.md) | Type alias | 992 | <pre><code>&#124; &#39;desired&#39;&#10;    &#124; &#39;configured&#39;&#10;    &#124; &#39;credential&#95;delivered&#39;&#10;    &#124; &#39;onboarding&#39;&#10;    &#124; &#39;connected&#39;&#10;    &#124; &#39;runtime&#95;ready&#39;&#10;    &#124; &#39;disabled&#39;</code></pre> | — |
-| [AgentTeamReconciliationClass](../entities/types_agent_AgentTeamReconciliationClass.md) | Type alias | 1094 | <pre><code>&#124; &#39;create&#39;&#10;    &#124; &#39;safe&#95;update&#39;&#10;    &#124; &#39;no&#95;change&#39;&#10;    &#124; &#39;blocked&#95;conflict&#39;&#10;    &#124; &#39;requires&#95;replacement&#39;&#10;    &#124; &#39;propose&#95;disable&#39;&#10;    &#124; &#39;unmanaged&#39;</code></pre> | — |
+| [ModelCardPriceInput](../entities/ModelCardPriceInput.md) | Type alias | 294 | `string \| number` | — |
+| [RoutingQualificationKeyState](../entities/RoutingQualificationKeyState.md) | Type alias | 463 | `'active' \| 'retired'` | — |
+| [AgentPipelineColumn](../entities/AgentPipelineColumn.md) | Type alias | 965 | `typeof PIPELINE_COLUMNS[number]` | — |
+| [AgentTeamRole](../entities/AgentTeamRole.md) | Type alias | 991 | `'pm' \| 'worker' \| 'verifier'` | — |
+| [AgentTeamStepState](../entities/AgentTeamStepState.md) | Type alias | 992 | `'done' \| 'warn' \| 'blocked' \| 'todo'` | — |
+| [AgentTeamLifecycle](../entities/AgentTeamLifecycle.md) | Type alias | 993 | <pre><code>&#124; &#39;desired&#39;&#10;    &#124; &#39;configured&#39;&#10;    &#124; &#39;credential&#95;delivered&#39;&#10;    &#124; &#39;onboarding&#39;&#10;    &#124; &#39;connected&#39;&#10;    &#124; &#39;runtime&#95;ready&#39;&#10;    &#124; &#39;disabled&#39;</code></pre> | — |
+| [AgentTeamReconciliationClass](../entities/types_agent_AgentTeamReconciliationClass.md) | Type alias | 1095 | <pre><code>&#124; &#39;create&#39;&#10;    &#124; &#39;safe&#95;update&#39;&#10;    &#124; &#39;no&#95;change&#39;&#10;    &#124; &#39;blocked&#95;conflict&#39;&#10;    &#124; &#39;requires&#95;replacement&#39;&#10;    &#124; &#39;propose&#95;disable&#39;&#10;    &#124; &#39;unmanaged&#39;</code></pre> | — |

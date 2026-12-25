@@ -1,6 +1,6 @@
 # QuotaPlan
 
-**Location:** `backend/app/services/quota_planning.py:139`
+**Location:** `backend/app/services/quota_planning.py:141`
 **Kind:** Class
 **Bases:** —
 **Module:** [quota_planning](../modules/quota_planning.md)
