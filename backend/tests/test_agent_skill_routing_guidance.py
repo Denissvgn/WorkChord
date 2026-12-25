@@ -869,3 +869,85 @@ async def test_close_out_and_refusal_guidance_matches_the_server() -> None:
     live = set(main_app.openapi()["paths"])
     assert "/api/team-member-profiles/{profile_id}/capacity" in live
     assert "/api/iterations/{iteration_id}/tasks/batch-update" in live
+
+
+def _release_notes_guidance() -> tuple[str, str, str, str]:
+    """The close order, the PM comparison, the reviewer's section and its evidence example."""
+    recovery = _read("agent-skills/workchord-pm/references/verification-rework-and-recovery.md")
+    order = recovery.split("### Close a release")[1].split("### Compare the release notes with the merged changes")[0]
+    comparison = recovery.split("### Compare the release notes with the merged changes")[1].split("\n## ")[0]
+    reviewer = _read("agent-skills/workchord-reviewer/references/review-packet-and-verdict.md")
+    review = reviewer.split("\n## Review Release Notes")[1].split("\n## Recheck After Your Verdict")[0]
+    example = re.search(r"```json\n(.*?)```", review, re.DOTALL).group(1)
+    return " ".join(order.split()), " ".join(comparison.split()), " ".join(review.split()), example
+
+
+@pytest.mark.contract
+def test_release_note_review_catches_overstated_omitted_and_summary_only_claims() -> None:
+    _, comparison, review, _ = _release_notes_guidance()
+    assert "Only `change` supports a claim." in comparison and "`summary`, `title` or `report`" in comparison
+    assert "has to hold for everything it names" in comparison
+    assert "The author traces every change back to the notes." in comparison
+    assert "or with the reason why it has none" in comparison
+    assert "what an operator has to do, what a client or integration notices, and fixes" in comparison
+    assert "Correct or remove unsupported text; do not soften it." in comparison
+    assert "List what people notice before you read the matrix." in review
+    assert "The matrix says where the author looked. It is not evidence" in review
+    for defect in ("an overstated claim", "an omitted change", "rests only on a summary, a title or a report"):
+        assert defect in review.split("**Request changes**")[1], defect
+    assert "Unsupported text is corrected or removed" in review
+    skill = _normalized("agent-skills/workchord-reviewer/SKILL.md")
+    assert "review-packet-and-verdict.md#review-release-notes" in skill
+
+
+@pytest.mark.contract
+def test_release_note_verdict_precedes_publication_and_later_changes_reopen_it() -> None:
+    order, comparison, review, _ = _release_notes_guidance()
+    assert order.index("**Have the release notes compared.**") < order.index("**Cut from a green base.**")
+    assert "Publication waits for that pass." in order
+    assert "the tag needs the cut and the passed release notes" in order
+    assert "differs from the model of every run that wrote or changed the notes" in comparison
+    assert "Another client, session or effort setting of the same model is not another model." in comparison
+    assert "That review is the one record of the comparison." in comparison
+    assert "the SHA-256 digest of the text exactly as it will be published" in comparison
+    assert "the evidence names your digest and both commits" in comparison
+    assert "A changed text, or a later change of behavior" in comparison
+    assert "reopens the comparison for what changed" in comparison
+    assert "give its `tag` and `provider_release` decisions only after the pass" in comparison
+    assert "Your verdict covers that text and that range only." in review
+    assert "release notes that an independent reviewer on another model passed" in _normalized(
+        "agent-skills/workchord-pm/SKILL.md"
+    )
+
+
+@pytest.mark.contract
+def test_release_note_guidance_matches_the_server_and_the_release_command() -> None:
+    from app.cli import iteration_release
+    from app.schemas.agent import AgentReviewVerdict
+    from app.schemas.agent_run_read import AgentRunReadItem
+    from app.services.agent_work_service import AgentWorkService
+
+    _, comparison, review, example = _release_notes_guidance()
+
+    # The verdict keeps the example as written, with the reviewer's model beside it.
+    evidence = json.loads(example)
+    verdict = AgentReviewVerdict(assignment_id=1, verdict="pass", expected_task_version=1,
+                                 observed_model="model-y", evidence=evidence)
+    assert verdict.evidence == evidence and AgentWorkService._review_findings(verdict.evidence) == []
+    assert set(evidence["release_notes"]) == {"text_sha256", "previous_release_commit", "release_commit"}
+    service = (REPOSITORY_ROOT / "backend/app/services/agent_work_service.py").read_text(encoding="utf-8")
+    for event in ("agent.verification_verdict", "agent.verification_approval"):
+        assert f'"{event}"' in service and f"`{event}`" in comparison, event
+
+    # The author's model is read from the fields a run carries.
+    for field in ("resolved_model_id", "model"):
+        assert field in AgentRunReadItem.model_fields
+        assert f"`{field}`" in comparison and f"`{field}`" in review, field
+
+    # The command takes late tasks apart from required ones, publishes after the tag,
+    # and reads a published text with line feeds whatever it was written with.
+    source = Path(iteration_release.__file__).read_text(encoding="utf-8")
+    assert 'plan.get("closeout_tasks"' in source and "`closeout_tasks`" in comparison
+    assert {"tag", "provider_release"} <= set(iteration_release.STAGES)
+    assert iteration_release.notes_sha256("a\r\nb\rc") == iteration_release.notes_sha256("a\nb\nc")
+    assert "line-feed line endings" in comparison and "line-feed line endings" in review
