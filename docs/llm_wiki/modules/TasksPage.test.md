@@ -24,8 +24,8 @@ _Auto-generated from `frontend/src/pages/TasksPage.test.tsx`._
 
 | Signal | Values |
 |--------|--------|
-| Constants | `iterationServiceMock`, `workScopeMock`, `savedViewServiceMock`, `taskServiceMock`, `focusedTask` |
-| Module calls | `iterationServiceMock = hoisted`, `workScopeMock = hoisted`, `savedViewServiceMock = hoisted`, `taskServiceMock = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `describe` |
+| Constants | `iterationServiceMock`, `workScopeMock`, `savedViewServiceMock`, `taskServiceMock`, `listProps`, `focusedTask` |
+| Module calls | `iterationServiceMock = hoisted`, `workScopeMock = hoisted`, `savedViewServiceMock = hoisted`, `taskServiceMock = hoisted`, `mock`, `mock`, `mock`, `mock`, `listProps = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `describe` |
 
 ## Local dependency map
 

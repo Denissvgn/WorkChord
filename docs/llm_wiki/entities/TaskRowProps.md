@@ -1,6 +1,6 @@
 # TaskRowProps
 
-**Location:** `frontend/src/components/tasks/TaskRow.tsx:22`
+**Location:** `frontend/src/components/tasks/TaskRow.tsx:28`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TaskRow](../modules/TaskRow.md)

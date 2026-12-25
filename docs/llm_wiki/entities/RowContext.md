@@ -1,6 +1,6 @@
 # RowContext
 
-**Location:** `frontend/src/components/tasks/TaskList.tsx:619`
+**Location:** `frontend/src/components/tasks/TaskList.tsx:677`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TaskList](../modules/TaskList.md)
@@ -24,6 +24,7 @@ What every row of the list shares: selection, hierarchy state and inline edits.
 | `isDraggingEnabled` | `boolean` | Yes | — | — |
 | `manualOrder` | `boolean` | Yes | — | — |
 | `readOnlyReason` | `string \| null` | Yes | — | — |
+| `narrow` | `boolean` | Yes | — | — |
 | `taskMap` | `Map<number, Task>` | Yes | — | — |
 | `labelsBySlug` | `Map<string, Label>` | Yes | — | — |
 | `nowMs` | `number` | Yes | — | — |
@@ -32,6 +33,8 @@ What every row of the list shares: selection, hierarchy state and inline edits.
 | `onToggleSelect` | `(taskId: number, shiftKey: boolean) => void` | Yes | — | — |
 | `collapsedParents` | `Set<number>` | Yes | — | — |
 | `onToggleParent` | `(taskId: number) => void` | Yes | — | — |
+| `detailRows` | `Set<number>` | Yes | — | — |
+| `onToggleDetails` | `(taskId: number) => void` | Yes | — | — |
 | `assigneeOptions` | `TaskRowAssigneeOption[]` | Yes | — | — |
 | `agentFacts` | `AgentRowFacts` | Yes | — | — |
 | `onAssign` | `(task: Task, assigneeId: number \| null) => void` | Yes | — | — |
@@ -51,4 +54,4 @@ What every row of the list shares: selection, hierarchy state and inline edits.
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [TaskList](../modules/TaskList.md) | 0 | `agentFacts`, `assigneeOptions`, `collapsedParents`, `isDraggingEnabled`, `isUnmergePending`, `labelsBySlug`, `manualOrder`, `nowMs`, `onAddSubtask`, `onAssign`, `onChildDragEnd`, `onDelete` |
+| [TaskList](../modules/TaskList.md) | 0 | `agentFacts`, `assigneeOptions`, `collapsedParents`, `detailRows`, `isDraggingEnabled`, `isUnmergePending`, `labelsBySlug`, `manualOrder`, `narrow`, `nowMs`, `onAddSubtask`, `onAssign` |

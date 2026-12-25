@@ -7,7 +7,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 | Surface | Count | Start here |
 |---|---:|---|
 | Entities | 2631 | [Open section](#entities) |
-| Modules | 1683 | [Open section](#modules) |
+| Modules | 1685 | [Open section](#modules) |
 | Workflows | 423 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 805 | [Open section](#entry-point-flows) |
@@ -3552,6 +3552,7 @@ Retained history; these declarations are absent from the selected source invento
 - [mutation_versions](modules/mutation_versions.md) - Server-controlled version rollout with explicit offline repair separation.
 - [namedIteration](modules/namedIteration.md) - `frontend/src/features/scope/namedIteration.ts`
 - [namedIteration.test](modules/namedIteration.test.md) - `frontend/src/features/scope/namedIteration.test.ts`
+- [narrowScreen](modules/narrowScreen.md) - `frontend/src/test/narrowScreen.ts`
 - [native_connection](modules/native_connection.md) - Short-lived browser consent for a proof-bound native session.
 - [native_session_service](modules/native_session_service.md) - Explicit browser consent and one-use proof-bound native authentication.
 - [nextStepKinds.test](modules/nextStepKinds.test.md) - `frontend/src/i18n/nextStepKinds.test.ts`
@@ -4288,6 +4289,7 @@ Retained history; these declarations are absent from the selected source invento
 - [useIterationRowData](modules/useIterationRowData.md) - `frontend/src/components/tasks/useIterationRowData.ts`
 - [useLiveWindow](modules/useLiveWindow.md) - `frontend/src/features/useLiveWindow.ts`
 - [useLiveWindow.test](modules/useLiveWindow.test.md) - `frontend/src/features/useLiveWindow.test.tsx`
+- [useNarrowTaskRows](modules/useNarrowTaskRows.md) - `frontend/src/components/tasks/useNarrowTaskRows.ts`
 - [useNextSetupAction](modules/useNextSetupAction.md) - `frontend/src/features/firstRun/useNextSetupAction.ts`
 - [useOperatingTeamChoices](modules/useOperatingTeamChoices.md) - `frontend/src/components/projects/useOperatingTeamChoices.ts`
 - [usePipeline](modules/usePipeline.md) - `frontend/src/components/tasks/usePipeline.ts`

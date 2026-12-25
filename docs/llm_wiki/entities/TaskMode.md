@@ -1,6 +1,6 @@
 # TaskMode
 
-**Location:** `frontend/src/components/tasks/TaskList.tsx:69`
+**Location:** `frontend/src/components/tasks/TaskList.tsx:71`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [TaskList](../modules/TaskList.md)
