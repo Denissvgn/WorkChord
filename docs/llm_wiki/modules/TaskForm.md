@@ -41,6 +41,7 @@ An unresolved write freezes its submitted draft and every write target. Its pers
 | `../../utils/formatDate` | `formatDate`, `formatDateTime` | — | compiler-dependent |
 | `../../utils/routingCheck` | `routingCheckFromError` | — | compiler-dependent |
 | `../../utils/templateDefaults` | `getPayloadBoolean`, `getPayloadString`, `mergeLabels` | — | compiler-dependent |
+| `../../utils/workNumbers` | `effortDayCount`, `formatDecimal` | — | compiler-dependent |
 | `../capacity/StaffingRoster` | `StaffingRosterStatus` | — | compiler-dependent |
 | `../capacity/useStaffingRoster` | `useStaffingRoster` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
@@ -99,7 +100,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (7) |
-| Outbound | `frontend` (48) |
+| Outbound | `frontend` (49) |
 
 ### External packages
 
@@ -107,14 +108,14 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 55 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 56 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TaskFormProps](../entities/TaskFormProps.md) | Interface | 69 | — | — |
-| [TaskFormFocusField](../entities/TaskFormFocusField.md) | Type alias | 90 | `'labels' \| 'brief' \| 'effort'` | — |
+| [TaskFormProps](../entities/TaskFormProps.md) | Interface | 70 | — | — |
+| [TaskFormFocusField](../entities/TaskFormFocusField.md) | Type alias | 91 | `'labels' \| 'brief' \| 'effort'` | — |
 
 ## Functions
 

@@ -7209,3 +7209,19 @@ Members, the member drawer and Connect read one shared connection state from `co
 - Dependency pages initialized: 0
 - Surface policy updated: no
 - Generated surface pages retired: 1
+
+## 2026-12-25
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.5.0`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:56bd550b8175757f2b8804d3fa609d6bee5f2cb93ff5e6266473d778dd1fb127`
+- Pages created: 4
+- Pages updated: 78
+- Pages metadata-only: 2
+- Pages skipped (unchanged): 5455
+- Pages deprecated: 0
+- Semantic fields preserved: 8
+- Moved entities: none

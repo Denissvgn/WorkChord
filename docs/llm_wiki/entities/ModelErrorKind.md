@@ -1,6 +1,6 @@
 # ModelErrorKind
 
-**Location:** `frontend/src/components/team/ConnectAgentSteps.tsx:60`
+**Location:** `frontend/src/components/team/ConnectAgentSteps.tsx:61`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [ConnectAgentSteps](../modules/ConnectAgentSteps.md)

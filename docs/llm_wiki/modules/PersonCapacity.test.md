@@ -10,6 +10,7 @@ _Auto-generated from `frontend/src/components/tasks/PersonCapacity.test.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../i18n/i18n` | `changeAppLanguage` | — | compiler-dependent |
 | `../../test/identityFixtures` | `memberIdentity` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `./PersonCapacity` | `PersonCapacity` | — | compiler-dependent |
@@ -24,7 +25,7 @@ _Auto-generated from `frontend/src/components/tasks/PersonCapacity.test.tsx`._
 | Module calls | `api = hoisted`, `mock`, `beforeEach`, `it`, `it`, `it`, `it`, `it`, `it`, `it`, `it`, `it.each([
     ['observe', true],
     ['full', false],
-] as const)` |
+] as const)`, `it` |
 
 ## Local dependency map
 
@@ -33,15 +34,19 @@ _Auto-generated from `frontend/src/components/tasks/PersonCapacity.test.tsx`._
 flowchart LR
     n0["frontend/src/components/tasks/PersonCapacity.test.tsx"]
     n1["frontend/src/components/tasks/PersonCapacity.tsx"]
-    n2["frontend/src/test/identityFixtures.ts"]
-    n3["frontend/src/test/renderWithProviders.tsx"]
+    n2["frontend/src/i18n/i18n.ts"]
+    n3["frontend/src/test/identityFixtures.ts"]
+    n4["frontend/src/test/renderWithProviders.tsx"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
+    n0 --> n4
+    n4 --> n2
     click n0 "../modules/PersonCapacity.test.md"
     click n1 "../modules/PersonCapacity.md"
-    click n2 "../modules/identityFixtures.md"
-    click n3 "../modules/renderWithProviders.md"
+    click n2 "../modules/i18n.md"
+    click n3 "../modules/identityFixtures.md"
+    click n4 "../modules/renderWithProviders.md"
 ```
 
 ### Internal neighbors
@@ -49,6 +54,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Outbound | [PersonCapacity](../modules/PersonCapacity.md) |
+| Outbound | [i18n](../modules/i18n.md) |
 | Outbound | [identityFixtures](../modules/identityFixtures.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 

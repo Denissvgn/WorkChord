@@ -18,6 +18,7 @@ When the selected stage contains a visible held rework task, the stage explains 
 | `../../types/agent` | `PIPELINE_COLUMNS` | — | compiler-dependent |
 | `../../types/task` | `Task` | Declaration | erased |
 | `../../utils/graphLimitError` | `isGraphLimitError` | — | compiler-dependent |
+| `../../utils/workNumbers` | `formatEffortDays` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState`, `QueryStaleState` | — | compiler-dependent |
 | `../settings/AdminAccessGate` | `AdminAccessGate` | — | compiler-dependent |
@@ -59,8 +60,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (5) |
-| Outbound | `frontend` (14) |
+| Inbound | `frontend` (6) |
+| Outbound | `frontend` (15) |
 
 ### External packages
 
@@ -68,7 +69,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

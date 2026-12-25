@@ -132,4 +132,4 @@ flowchart LR
 | `deliveryLabels.test` | import | [deliveryLabels.test](../modules/deliveryLabels.test.md) | — |
 | `deliveryReads.test` | import | [deliveryReads.test](../modules/deliveryReads.test.md) | — |
 
-> References: showing 12 of 20 logical references; 8 omitted by the 12-row generated summary limit.
+> References: showing 12 of 21 logical references; 9 omitted by the 12-row generated summary limit.

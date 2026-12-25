@@ -13,6 +13,7 @@ _Auto-generated from `frontend/src/components/tasks/taskRowParts.tsx`._
 | `../../features/agentDispatch` | `AgentDispatchState` | Declaration | erased |
 | `../../features/agentDispatch` | `AGENT_DISPATCH_LABEL_KEY` | — | compiler-dependent |
 | `../../features/deliveryState` | `DELIVERY_STATE_LABEL_KEY` | — | compiler-dependent |
+| `../../utils/workNumbers` | `formatEffortDays` | — | compiler-dependent |
 | `./DefinitionReasonsChip` | `DefinitionReasonsChip` | — | compiler-dependent |
 | `./taskStateChip` | `TaskStateChip` | Declaration | erased |
 | `clsx` | `clsx` | — | compiler-dependent |
@@ -43,6 +44,7 @@ flowchart LR
     n7["frontend/src/components/tasks/taskStateChip.ts"]
     n8["frontend/src/features/agentDispatch.ts"]
     n9["frontend/src/features/deliveryState.ts"]
+    n10["frontend/src/utils/workNumbers.ts"]
     n0 --> n6
     n1 --> n6
     n1 --> n7
@@ -50,6 +52,7 @@ flowchart LR
     n3 --> n6
     n3 --> n7
     n4 --> n6
+    n4 --> n10
     n5 --> n6
     n5 --> n7
     n5 --> n8
@@ -57,6 +60,7 @@ flowchart LR
     n6 --> n7
     n6 --> n8
     n6 --> n9
+    n6 --> n10
     n7 --> n9
     n8 --> n9
     click n0 "../modules/TemplateLabelSettings.test.md"
@@ -69,6 +73,7 @@ flowchart LR
     click n7 "../modules/taskStateChip.md"
     click n8 "../modules/agentDispatch.md"
     click n9 "../modules/deliveryState.md"
+    click n10 "../modules/workNumbers.md"
 ```
 
 ### Internal neighbors
@@ -84,6 +89,7 @@ flowchart LR
 | Outbound | [taskStateChip](../modules/taskStateChip.md) |
 | Outbound | [agentDispatch](../modules/agentDispatch.md) |
 | Outbound | [deliveryState](../modules/deliveryState.md) |
+| Outbound | [workNumbers](../modules/workNumbers.md) |
 
 ### External packages
 
