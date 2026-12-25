@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field, PrivateAttr, field_validator, model_valid
 from app.schemas.delivery_evidence import DeliveryEvidence
 from app.schemas.external_link import ExternalLinkResponse
 from app.schemas.merge_approval import AgentMergeApprovalReceipt
+from app.schemas.task_approval import OwnerApprovalWait
 from app.schemas.team import AssigneeRecommendationResponse
 from app.utils.source_link_policy import SourceLinkRefused, normalize_source_link
 
@@ -324,6 +325,11 @@ class TaskResponse(TaskMetricSignals):
         default_factory=list,
         description="Delivery prerequisites not yet satisfied, each with reason, hold case and next owner. Filled on the agent pipeline and task context.",
     )
+    owner_approval_wait: Optional[OwnerApprovalWait] = Field(default=None, exclude_if=lambda value: value is None,
+        description=("Planned work whose start would be refused until the owner's approval of a prerequisite is recorded: "
+                     "the prerequisites and what this caller can do. agent_readiness does not judge it. Filled on task "
+                     "lists, task reads, task detail, the agent pipeline, assigned work and task context; absent when "
+                     "no approval is missing."))
     merge_hold: Optional[dict[str, Any]] = Field(
         default=None,
         description=("Why Implemented work cannot be accepted yet: its delivery pull request is not verified as merged into "

@@ -6,12 +6,16 @@ instruction and with a reason. The record is advisory: it never changes the task
 status, progress or acceptance and never counts as an independent review. A task
 whose brief sets ``owner_approval_gate`` keeps the work that depends on it from
 starting until an approval of it is recorded.
+
+``unmet_gates`` is the one rule for that wait. The start refusal, the start blockers and
+the signal on task and plan reads (``waits_for``, ``annotate``) all take their answer from it.
 """
 
+from collections import defaultdict
 from dataclasses import replace
 from datetime import timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import Text, cast, exists, func, select, union
 
 from app.authority import AuthorityError, internal_authority
 from app.commands import PlanningConflict, atomic_command
@@ -22,6 +26,8 @@ from app.utils.time import utc_now
 
 EVENT_TYPE = "owner_approval_recorded"
 MAX_APPROVALS = 50
+# A read lists at most this many gates of one task; its total is always complete.
+MAX_LISTED_GATES = 10
 RECORDER_MESSAGE = "Only a workspace operator or the project's PM agent can record an owner's approval."
 
 
@@ -80,31 +86,94 @@ async def approvals_for(db, task, *, limit=MAX_APPROVALS) -> list[dict]:
     return [record_response(task, row) for row in rows]
 
 
-async def unmet_approval_gates(db, task_id) -> list[dict]:
-    """The prerequisites of a task that gate its start on an owner's approval that is not recorded yet.
+async def unmet_gates(db, task_ids) -> dict[int, list]:
+    """For each task, the prerequisites that gate its start on an owner's approval that is not recorded yet.
 
     A prerequisite is a dependency link or a delivery task prerequisite. Gates are read with
-    server authority, so a prerequisite the caller cannot read still holds the start; its
-    title is returned only to a caller who can read it.
+    server authority, so a prerequisite the caller cannot read still holds the start. The rows
+    are for the server: show a caller only what ``_readable`` allows. Any number of tasks takes
+    one query.
     """
     from app.models.delivery_dependency import DeliveryDependency
+    from app.models.task_acceptance import acceptance_exists
+    ids = set(task_ids)
+    if not ids:
+        return {}
+    ordinary = select(TaskDependency.task_id.label("waiting_id"), TaskDependency.depends_on_id.label("gate_id")).where(
+        TaskDependency.task_id.in_(ids))
+    delivery = select(DeliveryDependency.task_id, DeliveryDependency.prerequisite_task_id).where(
+        DeliveryDependency.task_id.in_(ids), DeliveryDependency.prerequisite_task_id.is_not(None))
+    links = union(ordinary, delivery).subquery("approval_gate_links")
+    statement = (select(links.c.waiting_id, Task.id, Task.title, Task.project_id, Task.status, Task.is_summary,
+                        Task.brief, acceptance_exists(Task.__table__).label("accepted"))
+                 .join(Task, Task.id == links.c.gate_id)
+                 .where(Task.canceled_at.is_(None), ~exists().where(TaskApproval.task_id == Task.id),
+                        # Leaves large briefs without the field unread; approval_gate decides on the rest.
+                        cast(Task.brief, Text).contains("owner_approval_gate"))
+                 .order_by(links.c.waiting_id, Task.id))
     with internal_authority(db):
-        ordinary = select(TaskDependency.depends_on_id).where(TaskDependency.task_id == task_id)
-        delivery = select(DeliveryDependency.prerequisite_task_id).where(
-            DeliveryDependency.task_id == task_id, DeliveryDependency.prerequisite_task_id.is_not(None))
-        ids = set((await db.scalars(ordinary)).all()) | set((await db.scalars(delivery)).all())
-        if not ids:
-            return []
-        rows = (await db.execute(select(Task.id, Task.title, Task.project_id, Task.brief, Task.canceled_at)
-                                 .where(Task.id.in_(ids)).order_by(Task.id))).all()
-        gated = [row for row in rows if row.canceled_at is None and approval_gate(row)]
-        if not gated:
-            return []
-        approved = set((await db.scalars(select(TaskApproval.task_id).where(
-            TaskApproval.task_id.in_([row.id for row in gated])).distinct())).all())
+        rows = (await db.execute(statement)).all()
+    waits = defaultdict(list)
+    for row in rows:
+        if approval_gate(row):
+            waits[row.waiting_id].append(row)
+    return dict(waits)
+
+
+def _readable(db, project_id) -> bool:
     authority = db.info.get("authority")
-    return [{"task_id": row.id, "title": row.title if authority is None or authority.allows(row.project_id, "read") else None}
-            for row in gated if row.id not in approved]
+    return authority is None or authority.allows(project_id, "read")
+
+
+async def unmet_approval_gates(db, task_id) -> list[dict]:
+    """The unmet gates of one task, with a title only for a caller who can read the prerequisite."""
+    return [{"task_id": row.id, "title": row.title if _readable(db, row.project_id) else None}
+            for row in (await unmet_gates(db, [task_id])).get(task_id, [])]
+
+
+def _gate_view(db, row) -> dict:
+    """One unmet gate as this caller may see it, and whether this caller could record its approval now."""
+    from app.refusal_next_steps import approval_record_commands
+    blockers = recorder_blockers(db, row)
+    view = {"task_id": row.id, "can_record": not blockers,
+            "record_blocker": blockers[0]["code"] if blockers else None,
+            "record_commands": {} if blockers else approval_record_commands(row.id)}
+    if _readable(db, row.project_id):
+        view.update(title=row.title, status=row.status, accepted=bool(row.accepted))
+    return view
+
+
+def _wait_step(task_id, gates) -> dict:
+    """The step this caller can take about the wait: record an approval, repair the gate, or ask a recorder."""
+    from app.refusal_next_steps import next_step_for
+    if any(gate["can_record"] for gate in gates):
+        return next_step_for("owner_approval_required", task_id=task_id)
+    summary = next((gate for gate in gates if gate["record_blocker"] == "approval_requires_leaf_work"), None)
+    if summary is not None:
+        return next_step_for(None, task_id=summary["task_id"], variant="move_approval_gate")
+    return next_step_for("approval_recorder_required")
+
+
+async def waits_for(db, task_ids) -> dict:
+    """The missing-approval signal of each task that has one, for tasks whose start is still ahead."""
+    from app.schemas.task_approval import OwnerApprovalWait
+    signals = {}
+    for task_id, rows in (await unmet_gates(db, task_ids)).items():
+        gates = [_gate_view(db, row) for row in rows]
+        # Judged on every gate, so a step never depends on where the list is cut.
+        signals[task_id] = OwnerApprovalWait(total=len(gates), gates=gates[:MAX_LISTED_GATES],
+                                             next_step=_wait_step(task_id, gates))
+    return signals
+
+
+async def annotate(db, responses) -> None:
+    """Fill ``owner_approval_wait`` on the task responses whose start is still ahead: planned, uncanceled leaves."""
+    from app.schemas.task import TaskResponse
+    waiting = [item for item in responses if isinstance(item, TaskResponse) and item.status == "planned"
+               and item.canceled_at is None and not item.is_composite]
+    signals = await waits_for(db, {item.id for item in waiting})
+    for item in waiting:
+        item.owner_approval_wait = signals.get(item.id)
 
 
 def gate_message(waits) -> str:

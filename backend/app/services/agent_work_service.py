@@ -2694,6 +2694,8 @@ class AgentWorkService:
         context_task = self.task_service.task_to_response(task)
         from app.services.delivery_dependency_service import DeliveryDependencyService
         context_task.delivery_holds = await DeliveryDependencyService(self.db).holds(task.id)
+        from app.services import task_approval_service
+        await task_approval_service.annotate(self.db, [context_task])
         if task.status == TaskStatus.RESOLVED.value:
             from app.services.delivery_merge_gate import merge_hold
             context_task.merge_hold = await merge_hold(self.db, task)
@@ -5946,6 +5948,8 @@ class AgentWorkService:
         task_view = self.task_service.task_to_response(task)
         from app.services.delivery_dependency_service import DeliveryDependencyService
         task_view.delivery_holds = await DeliveryDependencyService(self.db).holds(task.id)
+        from app.services import task_approval_service
+        await task_approval_service.annotate(self.db, [task_view])
         return AgentWorkItem(
             assignment=assignment_view,
             task=task_view,

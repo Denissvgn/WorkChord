@@ -3102,6 +3102,14 @@
             "title": "Missing Calendar Years",
             "type": "array"
           },
+          "owner_approval_waits": {
+            "items": {
+              "$ref": "#/components/schemas/TaskOwnerApprovalWait"
+            },
+            "maxItems": 20,
+            "title": "Owner Approval Waits",
+            "type": "array"
+          },
           "planned_hours": {
             "default": 0.0,
             "title": "Planned Hours",
@@ -3147,6 +3155,11 @@
           "tasks_agent_without_capacity": {
             "default": 0,
             "title": "Tasks Agent Without Capacity",
+            "type": "integer"
+          },
+          "tasks_waiting_on_owner_approval": {
+            "default": 0,
+            "title": "Tasks Waiting On Owner Approval",
             "type": "integer"
           },
           "tasks_without_assignee": {
@@ -4226,6 +4239,120 @@
           "reason"
         ],
         "title": "OwnerAcceptanceWrite",
+        "type": "object"
+      },
+      "OwnerApprovalGate": {
+        "description": "A prerequisite that holds a start until the owner's approval of it is recorded, as this caller may see it.",
+        "properties": {
+          "accepted": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The prerequisite's work is accepted. Acceptance is not the owner's approval. Null when the caller cannot read it.",
+            "title": "Accepted"
+          },
+          "can_record": {
+            "description": "This caller may record the owner's approval, on the owner's instruction.",
+            "title": "Can Record",
+            "type": "boolean"
+          },
+          "record_blocker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why this caller cannot record it: approval_recorder_required, or approval_requires_leaf_work for a summary.",
+            "title": "Record Blocker"
+          },
+          "record_commands": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The REST route and MCP tool that record the approval; empty when can_record is false.",
+            "title": "Record Commands",
+            "type": "object"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The prerequisite's status: with resolved or closed only the approval is missing on it. Null when the caller cannot read it.",
+            "title": "Status"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the caller cannot read the prerequisite.",
+            "title": "Title"
+          }
+        },
+        "required": [
+          "task_id",
+          "can_record"
+        ],
+        "title": "OwnerApprovalGate",
+        "type": "object"
+      },
+      "OwnerApprovalWait": {
+        "description": "The start of this task would be refused because an owner's approval is not recorded. The same rule decides both.",
+        "properties": {
+          "code": {
+            "const": "owner_approval_required",
+            "default": "owner_approval_required",
+            "description": "The code the start refusal and the start blockers use.",
+            "title": "Code",
+            "type": "string"
+          },
+          "gates": {
+            "description": "The first 10 of them by task ID.",
+            "items": {
+              "$ref": "#/components/schemas/OwnerApprovalGate"
+            },
+            "maxItems": 10,
+            "title": "Gates",
+            "type": "array"
+          },
+          "next_step": {
+            "$ref": "#/components/schemas/RefusalNextStep",
+            "description": "What this caller can do: record_owner_approval, ask_approval_recorder, or move_approval_gate when the prerequisite is a summary."
+          },
+          "total": {
+            "description": "All prerequisites that wait for an approval.",
+            "minimum": 1.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "gates",
+          "next_step"
+        ],
+        "title": "OwnerApprovalWait",
         "type": "object"
       },
       "PlanCheckpoint": {
@@ -9202,6 +9329,29 @@
         "title": "TaskMoveRequest",
         "type": "object"
       },
+      "TaskOwnerApprovalWait": {
+        "description": "A planned task whose start would be refused until the owner's approval of a prerequisite is recorded.",
+        "properties": {
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          },
+          "task_title": {
+            "title": "Task Title",
+            "type": "string"
+          },
+          "wait": {
+            "$ref": "#/components/schemas/OwnerApprovalWait"
+          }
+        },
+        "required": [
+          "task_id",
+          "task_title",
+          "wait"
+        ],
+        "title": "TaskOwnerApprovalWait",
+        "type": "object"
+      },
       "TaskPostponementRecord": {
         "properties": {
           "from_status": {
@@ -10084,6 +10234,17 @@
                 "type": "null"
               }
             ]
+          },
+          "owner_approval_wait": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OwnerApprovalWait"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Planned work whose start would be refused until the owner's approval of a prerequisite is recorded: the prerequisites and what this caller can do. agent_readiness does not judge it. Filled on task lists, task reads, task detail, the agent pipeline, assigned work and task context; absent when no approval is missing."
           },
           "owner_profile_id": {
             "anyOf": [

@@ -17,6 +17,9 @@ UNDISPATCHABLE_ROWS_CODE = "agent_rows_not_dispatchable"
 SUPPLIER_QUOTA_CODES = ("supplier_quota_overcommitted", "supplier_quota_shared_overcommit", "supplier_quota_drift",
                         "supplier_quota_unknown")
 REPORTED_TEAM_CODES = frozenset({UNDISPATCHABLE_ROWS_CODE, *SUPPLIER_QUOTA_CODES})
+# Tasks whose start waits for an owner's approval of a prerequisite, under the code the start refusal uses.
+# Reported on Blockers in any state and never changes one: the plan can be complete while a start waits.
+OWNER_APPROVAL_CODE = "owner_approval_required"
 PLAN_CHECKPOINT_IDS = ("iteration", "team", "work", "blockers", "schedule", "review")
 
 
@@ -35,6 +38,7 @@ def plan_checkpoints(
     inverted_dependency_count: int = 0,
     agent_rows_undispatchable: int = 0,
     supplier_quota_counts: dict[str, int] | None = None,
+    tasks_waiting_on_owner_approval: int = 0,
 ) -> list[dict[str, Any]]:
     """Return the ordered checkpoints for one existing planning period."""
 
@@ -99,4 +103,8 @@ def plan_checkpoints(
         items.append(checkpoint("review", "warn", "risks_to_acknowledge", risks=risk_count))
     else:
         items.append(checkpoint("review", "done"))
+    if tasks_waiting_on_owner_approval:
+        blockers = items[PLAN_CHECKPOINT_IDS.index("blockers")]
+        blockers["reason_codes"].append(OWNER_APPROVAL_CODE)
+        blockers["counts"][OWNER_APPROVAL_CODE] = tasks_waiting_on_owner_approval
     return items

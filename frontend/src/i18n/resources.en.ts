@@ -315,6 +315,7 @@ export const englishResources = {
                     "ask_approval_recorder": "Only a workspace operator or the project's PM agent can record an owner's approval. Ask one of them to record it on the owner's instruction.",
                     "give_approval_reason": "Repeat the request with a written reason, in the body or the X-Command-Reason header (a reason that is not plain ASCII as utf-8'' followed by its percent-encoded UTF-8), that says why the approval is recorded.",
                     "confirm_approved_revision": "Read the task again and confirm that the owner approved its current brief and artifact revisions, then record the approval with those revisions.",
+                    "move_approval_gate": "This prerequisite is a summary, so no approval can be recorded on it. Set owner_approval_gate to false in its brief. To keep the gate, set it on the leaf task the owner approves and make the waiting work depend on that task.",
                     "approve_leaf_work": "Record the owner's approval on the leaf task that holds the approved work, not on its summary.",
                     "read_recorded_approvals": "This task already holds the most approvals a read returns. Read the recorded approvals instead of adding another one.",
                     "resolve_work_first": "Review applies to uncanceled leaf work its executor resolved. Read the task's status: wait for the executor to submit the work as resolved, or review the leaf tasks instead of a summary, then review again.",

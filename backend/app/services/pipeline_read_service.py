@@ -256,4 +256,6 @@ class PipelineReadService:
             if entry.stage == "recovery_required":
                 response = AgentPipelineRecoveryTask(**response.model_dump(), rework_handoff=entry.handoff)
             responses.append(response)
+        from app.services import task_approval_service
+        await task_approval_service.annotate(self.db, responses)
         return responses

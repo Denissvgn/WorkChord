@@ -1614,6 +1614,15 @@ async def apply_planning_schedule(
     return receipt.model_dump(mode="json")
 
 
+async def _task_rows(db: AsyncSession, service: TaskService, tasks) -> list[dict[str, Any]]:
+    """Task responses as JSON, each naming the owner's approvals its start waits for at any depth."""
+    from app.services import task_approval_service
+    from app.services.accepted_prerequisites import response_tree
+    responses = [service.task_to_response(task) for task in tasks]
+    await task_approval_service.annotate(db, response_tree(responses))
+    return [response.model_dump(mode="json") for response in responses]
+
+
 async def search_tasks(
     db: AsyncSession,
     actor: AgentActor,
@@ -1630,10 +1639,7 @@ async def search_tasks(
             if query_lower in task.title.lower()
             or (task.description and query_lower in task.description.lower())
         ]
-    return [
-        service.task_service.task_to_response(task).model_dump(mode="json")
-        for task in tasks
-    ]
+    return await _task_rows(db, service.task_service, tasks)
 
 
 async def get_task(
@@ -1647,8 +1653,10 @@ async def get_task(
     if task is None:
         return None
     from app.services.task_routing_service import routing_check_on_read
+    from app.services import task_approval_service
     response = service.task_service.task_to_response(task)
     response.routing_check = await routing_check_on_read(db, task)
+    await task_approval_service.annotate(db, [response])
     return response.model_dump(mode="json")
 
 
@@ -1663,8 +1671,9 @@ async def get_task_context(
     if not task:
         return None
     timeline = await service.get_task_timeline(task_id)
+    row, = await _task_rows(db, service.task_service, [task])
     return {
-        "task": service.task_service.task_to_response(task).model_dump(mode="json"),
+        "task": row,
         "timeline": timeline,
     }
 
@@ -2686,10 +2695,7 @@ async def list_ready_tasks(
     """MCP handler: list ready tasks."""
     service = AgentService(db)
     tasks = await service.list_ready_tasks(actor, **filters)
-    return [
-        service.task_service.task_to_response(task).model_dump(mode="json")
-        for task in tasks
-    ]
+    return await _task_rows(db, service.task_service, tasks)
 
 
 async def claim_task(
@@ -2936,8 +2942,7 @@ async def list_project_tasks(db: AsyncSession, project_id: int, status: Optional
     tasks = await ProjectService(db).get_tasks(project_id, status)
     if tasks is None:
         return None
-    task_service = TaskService(db)
-    return [task_service.task_to_response(task).model_dump(mode="json") for task in tasks]
+    return await _task_rows(db, TaskService(db), tasks)
 
 
 async def list_triage_items(

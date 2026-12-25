@@ -198,8 +198,9 @@ class TaskDetailService:
             response.accepted_awaiting_merge = await awaiting_merge_approval(self.db, task) is not None
         from app.services.accepted_prerequisites import acceptance_flags
         response.prerequisite_acceptance_flags = (await acceptance_flags(self.db, [task])).get(task.id, [])
-        from app.services import delivery_evidence
+        from app.services import delivery_evidence, task_approval_service
         await delivery_evidence.annotate(self.db, [response])
+        await task_approval_service.annotate(self.db, [response])
         children = await self.page(self.references().where(Task.parent_id == task.id), limit=limit, after_id=children_after_id)
         dependencies = await self.page(self.references().join(TaskDependency, TaskDependency.depends_on_id == Task.id).where(TaskDependency.task_id == task.id), limit=limit, after_id=dependencies_after_id)
         ancestors, seen, parent_id = [], {task.id}, task.parent_id
