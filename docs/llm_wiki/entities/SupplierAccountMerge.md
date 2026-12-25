@@ -36,12 +36,15 @@ flowchart LR
     n1["BaseModel"]
     n2["merge_supplier_accounts (backend/app/routers/supplier_accounts.py)"]
     n3["SupplierQuotaService.merge_accounts (backend/app/services/supplier_quota_service.py)"]
+    n4["test_a_merge_gives_the_moved_agent_the_observation_of_the_kept_account (backend/tests/test_quota_observation.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
+    n4 --> n0
     click n0 "../modules/schemas_supplier_quota.md"
     click n2 "../modules/supplier_accounts.md"
     click n3 "../modules/supplier_quota_service.md"
+    click n4 "../modules/test_quota_observation.md"
 ```
 
 ### Summary
@@ -62,3 +65,4 @@ flowchart LR
 |---|---|---|---:|
 | `merge_supplier_accounts` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
 | `SupplierQuotaService.merge_accounts` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
+| `test_a_merge_gives_the_moved_agent_the_observation_of_the_kept_account` | call | [test_quota_observation](../modules/test_quota_observation.md) | 1 |

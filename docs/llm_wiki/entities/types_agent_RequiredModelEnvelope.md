@@ -1,6 +1,6 @@
 # RequiredModelEnvelope
 
-**Location:** `frontend/src/types/agent.ts:551`
+**Location:** `frontend/src/types/agent.ts:552`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

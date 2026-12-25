@@ -1,6 +1,6 @@
 # Connection
 
-**Location:** `backend/app/cli/iteration_coordinator.py:506`
+**Location:** `backend/app/cli/iteration_coordinator.py:508`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_coordinator](../modules/iteration_coordinator.md)
@@ -38,10 +38,10 @@ flowchart LR
     n6["linked_delivery (backend/tests/test_iteration_coordinator.py)"]
     n7["test_activation_requires_the_pm_harness_write_scope (backend/tests/test_iteration_coordinator.py)"]
     n8["test_ambiguous_write_stops_with_no_credential_or_body (backend/tests/test_iteration_coordinator.py)"]
-    n9["test_busy_or_unapproved_first_task_and_late_receipt (backend/tests/test_iteration_coordinator.py)"]
-    n10["test_capacity_accepts_contract_quantities_and_optional_reset (backend/tests/test_iteration_coordinator.py)"]
-    n11["test_cold_routing_hold_ranks_attributable_team_blockers (backend/tests/test_iteration_coordinator.py)"]
-    n12["test_contactless_secondary_role_gains_detail_only_for_its_actor (backend/tests/test_iteration_coordinator.py)"]
+    n9["test_approved_free_local_roles_need_no_supplier_account (backend/tests/test_iteration_coordinator.py)"]
+    n10["test_busy_or_unapproved_first_task_and_late_receipt (backend/tests/test_iteration_coordinator.py)"]
+    n11["test_capacity_accepts_contract_quantities_and_optional_reset (backend/tests/test_iteration_coordinator.py)"]
+    n12["test_cold_routing_hold_ranks_attributable_team_blockers (backend/tests/test_iteration_coordinator.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -87,9 +87,9 @@ flowchart LR
 | `linked_delivery` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
 | `test_activation_requires_the_pm_harness_write_scope` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
 | `test_ambiguous_write_stops_with_no_credential_or_body` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
+| `test_approved_free_local_roles_need_no_supplier_account` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
 | `test_busy_or_unapproved_first_task_and_late_receipt` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
 | `test_capacity_accepts_contract_quantities_and_optional_reset` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
 | `test_cold_routing_hold_ranks_attributable_team_blockers` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
-| `test_contactless_secondary_role_gains_detail_only_for_its_actor` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
 
-> References: showing 12 of 70 logical references; 58 omitted by the 12-row generated summary limit.
+> References: showing 12 of 71 logical references; 59 omitted by the 12-row generated summary limit.

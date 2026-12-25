@@ -108,10 +108,11 @@ flowchart LR
     n3["backend/app/services/agent_service.py"]
     n4["backend/tests/support/authority.py"]
     n5["backend/tests/test_agent_write_route_authority.py"]
-    n6["backend/tests/test_quota_planning.py"]
-    n7["backend/tests/test_release_move_archive.py"]
-    n8["backend/tests/test_support_authority.py"]
-    n9["backend/tests/test_time_entries.py"]
+    n6["backend/tests/test_quota_observation.py"]
+    n7["backend/tests/test_quota_planning.py"]
+    n8["backend/tests/test_release_move_archive.py"]
+    n9["backend/tests/test_support_authority.py"]
+    n10["backend/tests/test_time_entries.py"]
     n0 --> n1
     n0 --> n2
     n1 --> n0
@@ -127,25 +128,30 @@ flowchart LR
     n5 --> n4
     n6 --> n0
     n6 --> n2
-    n6 --> n3
     n6 --> n4
+    n6 --> n7
     n7 --> n0
     n7 --> n2
+    n7 --> n3
     n7 --> n4
+    n8 --> n0
     n8 --> n2
     n8 --> n4
-    n9 --> n0
+    n9 --> n2
     n9 --> n4
+    n10 --> n0
+    n10 --> n4
     click n0 "../modules/app_authority.md"
     click n1 "../modules/http_authority.md"
     click n2 "../modules/models_agent.md"
     click n3 "../modules/agent_service.md"
     click n4 "../modules/support_authority.md"
     click n5 "../modules/test_agent_write_route_authority.md"
-    click n6 "../modules/test_quota_planning.md"
-    click n7 "../modules/test_release_move_archive.md"
-    click n8 "../modules/test_support_authority.md"
-    click n9 "../modules/test_time_entries.md"
+    click n6 "../modules/test_quota_observation.md"
+    click n7 "../modules/test_quota_planning.md"
+    click n8 "../modules/test_release_move_archive.md"
+    click n9 "../modules/test_support_authority.md"
+    click n10 "../modules/test_time_entries.md"
 ```
 
 ### Internal neighbors
@@ -153,6 +159,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [test_agent_write_route_authority](../modules/test_agent_write_route_authority.md) |
+| Inbound | [test_quota_observation](../modules/test_quota_observation.md) |
 | Inbound | [test_quota_planning](../modules/test_quota_planning.md) |
 | Inbound | [test_release_move_archive](../modules/test_release_move_archive.md) |
 | Inbound | [test_support_authority](../modules/test_support_authority.md) |

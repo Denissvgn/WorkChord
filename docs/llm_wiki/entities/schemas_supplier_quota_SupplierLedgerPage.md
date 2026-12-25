@@ -1,6 +1,6 @@
 # SupplierLedgerPage
 
-**Location:** `backend/app/schemas/supplier_quota.py:353`
+**Location:** `backend/app/schemas/supplier_quota.py:380`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)

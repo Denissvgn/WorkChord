@@ -2,11 +2,12 @@
 
 **Entry point:** `read_supplier_capacity` (`http`)
 **Source:** [supplier_accounts](../modules/supplier_accounts.md)
-**Modules touched:** [app_authority](../modules/app_authority.md), [subscription_learning](../modules/subscription_learning.md), [supplier_accounts](../modules/supplier_accounts.md), and 4 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [quota_coverage](../modules/quota_coverage.md), [subscription_learning](../modules/subscription_learning.md), and 5 more
 
 **Complete modules touched:**
 
 - [app_authority](../modules/app_authority.md)
+- [quota_coverage](../modules/quota_coverage.md)
 - [subscription_learning](../modules/subscription_learning.md)
 - [supplier_accounts](../modules/supplier_accounts.md)
 - [supplier_capacity_service](../modules/supplier_capacity_service.md)
@@ -32,24 +33,24 @@ sequenceDiagram
     participant p8 as SupplierCapacityService._load
     participant p9 as SupplierCapacityService._compute
     participant p10 as SupplierCapacityService._calculate
-    participant p11 as SupplierCapacityService._own_allocation
-    participant p12 as recent_intervals
-    participant p13 as estimate
-    participant p14 as SupplierLimitService.agent_positions
-    participant p15 as month_bounds
-    participant p16 as default_min_reservation
-    participant p17 as as_utc
-    participant p18 as AuthorityError
-    participant p19 as utc_now
-    participant p20 as internal_authority
-    participant p21 as SupplierCapacityService._entry
-    participant p22 as SupplierQuotaError
-    participant p23 as SupplierCapacityService._actor_account
-    participant p24 as SupplierCapacityService._resolve_entries
-    participant p25 as SupplierCapacityService._mask
-    participant p26 as SupplierLimitService
-    participant p27 as Estimate
-    participant p28 as SupplierCapacityService._unknown
+    participant p11 as SupplierCapacityService._observe
+    participant p12 as SupplierCapacityService._own_allocation
+    participant p13 as SupplierLimitService.hold_ends
+    participant p14 as recent_intervals
+    participant p15 as estimate
+    participant p16 as SupplierLimitService.agent_positions
+    participant p17 as SupplierCapacityService.observe_account
+    participant p18 as SupplierCapacityService._observe_allocation
+    participant p19 as SupplierCapacityService._model_windows
+    participant p20 as month_bounds
+    participant p21 as default_min_reservation
+    participant p22 as as_utc
+    participant p23 as AuthorityError
+    participant p24 as utc_now
+    participant p25 as internal_authority
+    participant p26 as SupplierCapacityService._entry
+    participant p27 as SupplierQuotaError
+    participant p28 as SupplierCapacityService._actor_account
     participant p29 as getattr
     participant p30 as authority.scopes.intersection
     p0->>p1: read_access
@@ -62,31 +63,31 @@ sequenceDiagram
     p5->>p8: SupplierCapacityService._load
     p5->>p9: SupplierCapacityService._compute
     p9->>p10: SupplierCapacityService._calculate
-    p9->>p11: SupplierCapacityService._own_allocation
-    p8->>p12: recent_intervals
-    p8->>p13: estimate
-    p8->>p14: SupplierLimitService.agent_positions
-    p14->>p15: month_bounds
-    p14->>p16: default_min_reservation
-    p2->>p17: as_utc
-    p1->>p18: AuthorityError
-    p2->>p19: utc_now
-    p2->>p20: internal_authority
-    p2->>p21: SupplierCapacityService._entry
-    p2->>p22: SupplierQuotaError
-    p2->>p23: SupplierCapacityService._actor_account
-    p7->>p24: SupplierCapacityService._resolve_entries
-    p9->>p25: SupplierCapacityService._mask
-    p8->>p26: SupplierLimitService
-    p13->>p27: Estimate
-    p10->>p28: SupplierCapacityService._unknown
+    p9->>p11: SupplierCapacityService._observe
+    p9->>p12: SupplierCapacityService._own_allocation
+    p8->>p13: SupplierLimitService.hold_ends
+    p8->>p14: recent_intervals
+    p8->>p15: estimate
+    p8->>p16: SupplierLimitService.agent_positions
+    p11->>p17: SupplierCapacityService.observe_account
+    p11->>p18: SupplierCapacityService._observe_allocation
+    p10->>p19: SupplierCapacityService._model_windows
+    p16->>p20: month_bounds
+    p16->>p21: default_min_reservation
+    p2->>p22: as_utc
+    p1->>p23: AuthorityError
+    p2->>p24: utc_now
+    p2->>p25: internal_authority
+    p2->>p26: SupplierCapacityService._entry
+    p2->>p27: SupplierQuotaError
+    p2->>p28: SupplierCapacityService._actor_account
     p0-->>p29: getattr(request.state, 'authority', None)
     p1-->>p30: authority.scopes.intersection({...})
 ```
 
-> Call sequence diagram shows 30 of 377 interactions; 347 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 409 interactions; 379 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 87 (86 omitted); unresolved 1 of 201 (200 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 89 (88 omitted); unresolved 1 of 211 (210 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -100,7 +101,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/supplier_capacity_service.py:SupplierCapacityService.read` | 9 | [backend/app/authority.py](../modules/app_authority.md) | internal | 4 |
 | `backend/app/authority.py:internal_authority` | 16 | - | unresolved | 1 |
 | `backend/app/services/supplier_capacity_service.py:SupplierCapacityService.read` | 9 | - | unresolved | 41 |
-> Omission summary shows 8 of 63 groups; 55 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 76 groups; 68 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -113,9 +114,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 90; effect analysis evaluated: 78, partial: 3, unavailable: 9. Counts include steps omitted from the displayed trace.
+Source steps: 110; effect analysis evaluated: 97, partial: 4, unavailable: 9. Counts include steps omitted from the displayed trace.
 
-Collector observations for 81 source steps with known totals: observed: 444, emitted: 439, omitted: 5. Unavailable totals are excluded.
+Collector observations for 101 source steps with known totals: observed: 545, emitted: 539, omitted: 6. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -201,14 +202,14 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | read_supplier_capacity | read_access | 334 | `read_access(getattr(...), worker_ok=True)` |
-| read_access | authority.scopes.intersection | 189 | `authority.scopes.intersection({...})` |
-| read_access | AuthorityError | 192 | `AuthorityError('agent_scope_required', 'Reading supplier accounts needs planning:read or team:read.')` |
-| read_access | any (backend/app/services/supp…ta_service.py:read_access) | 198 | `any(...)` |
-| read_access | authority.allows | 198 | `authority.allows(project_id, 'read')` |
-| read_access | AuthorityError | 201 | `AuthorityError(data not statically known)` |
+| read_access | authority.scopes.intersection | 283 | `authority.scopes.intersection({...})` |
+| read_access | AuthorityError | 286 | `AuthorityError('agent_scope_required', 'Reading supplier accounts needs planning:read or team:read.')` |
+| read_access | any (backend/app/services/supp…ta_service.py:read_access) | 292 | `any(...)` |
+| read_access | authority.allows | 292 | `authority.allows(project_id, 'read')` |
+| read_access | AuthorityError | 295 | `AuthorityError(data not statically known)` |
 | read_supplier_capacity | getattr | 334 | `getattr(request.state, 'authority', None)` |
 | read_supplier_capacity | SupplierCapacityService.read | 336 | `SupplierCapacityService(db).read(account_id=account_id, catalog_key=catalog_key, actor_id=actor_id, access=access, viewer_id=...)` |
-| SupplierCapacityService.read | as_utc | 563 | `as_utc(utc_now(...))` |
+| SupplierCapacityService.read | as_utc | 625 | `as_utc(utc_now(...))` |
 | as_utc | value.replace | 24 | `value.replace(tzinfo=UTC)` |
 | as_utc | value.astimezone | 25 | `value.astimezone(UTC)` |
 
@@ -216,17 +217,17 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `models.append` | `SupplierCapacityService.read` | 591 |
-| mutation | `pairs.update` | `SupplierCapacityService.read` | 618 |
-| mutation | `models.append` | `SupplierCapacityService.read` | 630 |
+| mutation | `models.append` | `SupplierCapacityService.read` | 653 |
+| mutation | `pairs.update` | `SupplierCapacityService.read` | 680 |
+| mutation | `models.append` | `SupplierCapacityService.read` | 692 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `read_access` | `authority.scopes.intersection` | 189 |
-| external_call | `read_access` | `any` | 198 |
-| unresolved_call | `read_access` | `authority.allows` | 198 |
+| unresolved_call | `read_access` | `authority.scopes.intersection` | 283 |
+| external_call | `read_access` | `any` | 292 |
+| unresolved_call | `read_access` | `authority.allows` | 292 |
 | external_call | `read_supplier_capacity` | `getattr` | 334 |
 | unresolved_call | `as_utc` | `value.replace` | 24 |
 | unresolved_call | `as_utc` | `value.astimezone` | 25 |

@@ -1,6 +1,6 @@
 # SupplierDispatchHold
 
-**Location:** `frontend/src/types/supplierQuota.ts:71`
+**Location:** `frontend/src/types/supplierQuota.ts:88`
 **Kind:** Interface
 **Bases:** —
 **Module:** [supplierQuota](../modules/supplierQuota.md)

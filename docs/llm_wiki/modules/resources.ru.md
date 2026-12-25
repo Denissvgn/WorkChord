@@ -23,7 +23,7 @@ _Auto-generated from `frontend/src/i18n/resources.ru.ts`._
 | `./planSchedule` | `planScheduleRussian` | — | compiler-dependent |
 | `./planWork` | `planWorkRussian` | — | compiler-dependent |
 | `./planningInputMessages` | `planningInputRussian` | — | compiler-dependent |
-| `./quotaAdmin.ru` | `quotaAdminRussian` | — | compiler-dependent |
+| `./quotaAdmin.ru` | `quotaAdminRussian`, `quotaNextStepsRussian` | — | compiler-dependent |
 | `./surfaces.ru` | `surfacesRussian` | — | compiler-dependent |
 | `./teamwork.ru` | `teamworkRussian` | — | compiler-dependent |
 | `./timeEntries` | `timeEntriesRU` | — | compiler-dependent |

@@ -1,6 +1,6 @@
 # ModelCardBenchmark
 
-**Location:** `frontend/src/types/agent.ts:253`
+**Location:** `frontend/src/types/agent.ts:254`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

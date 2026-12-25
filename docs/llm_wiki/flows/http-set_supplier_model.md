@@ -41,11 +41,26 @@ sequenceDiagram
 
 ### Analysis coverage
 
-**Effect analysis evaluated.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
+**Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 3; effect analysis evaluated: 3, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
+Source steps: 3; effect analysis evaluated: 2, partial: 1, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 3 source steps with known totals: observed: 18, emitted: 18, omitted: 0. Unavailable totals are excluded.
+Collector observations for 3 source steps with known totals: observed: 19, emitted: 18, omitted: 1. Unavailable totals are excluded.
+
+- Effect collector omitted observations before flow assembly; displayed effects are partial.
+
+| Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
+|---|---|---|---|---:|---:|---:|
+| `set_supplier_model` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
+| `SupplierCapacityService(…).set_model` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `SupplierCapacityService` | `available` | `partial` | `available` | `11` | `10` | `1` |
+| `_refuse` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
+| `isinstance` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `isinstance` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -79,7 +94,7 @@ flowchart LR
 |---|---|---|---|---|
 | `set_supplier_model` | `account_id: int`, `catalog_key: str`, `data: SupplierModelSettingUpdate`, `db: Database` | - | - | `...` |
 | `SupplierCapacityService(…).set_model` | - | - | - | - |
-| `SupplierCapacityService` | `db`, `quota: Optional[SupplierQuotaService]` | - | `self.db`, `self.quota`, `self._accounts`, `self._windows`, `self._states`, `self._settings`, `self._learning`, `self._allocations` | - |
+| `SupplierCapacityService` | `db`, `quota: Optional[SupplierQuotaService]` | - | `self.db`, `self.quota`, `self._accounts`, `self._windows`, `self._states`, `self._hold_ends`, `self._settings`, `self._learning` | - |
 | `_refuse` | `exc: Exception` | `SupplierQuotaError`, `status` | - | - |
 | `isinstance` | - | - | - | - |
 | `HTTPException` | - | - | - | - |

@@ -111,9 +111,9 @@ sequenceDiagram
     p0-->>p30: build_parser().parse_args (backend/app/cli/iteration_publish.py:main)(argv)
 ```
 
-> Call sequence diagram shows 30 of 3234 interactions; 3204 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 3236 interactions; 3206 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 756 (755 omitted); unresolved 1 of 1349 (1348 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 758 (757 omitted); unresolved 1 of 1349 (1348 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -142,7 +142,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 1130; effect analysis evaluated: 641, partial: 19, unavailable: 470. Counts include steps omitted from the displayed trace.
 
-Collector observations for 660 source steps with known totals: observed: 3484, emitted: 3389, omitted: 95. Unavailable totals are excluded.
+Collector observations for 660 source steps with known totals: observed: 3488, emitted: 3393, omitted: 95. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -244,12 +244,12 @@ flowchart LR
 | build_parser (backend/app/cli/iteration_publish.py) | argparse.ArgumentParser (backend/app/cli/iteration_publish.py:build_parser) | 983 | `argparse.ArgumentParser(description=__doc__)` |
 | build_parser (backend/app/cli/iteration_publish.py) | parser.add_subparsers (backend/app/cli/iteration_publish.py:build_parser) | 984 | `parser.add_subparsers(dest='command', required=True)` |
 | build_parser (backend/app/cli/iteration_publish.py) | add_arguments (backend/app/cli/iteration_coordinator.py) | 986 | `iteration_coordinator.add_arguments(commands)` |
-| add_arguments (backend/app/cli/iteration_coordinator.py) | commands.add_parser (backend/app/cli/iteration…rdinator.py:add_arguments) | 2301 | `commands.add_parser('coordinate', help='Run an enrolled PM writer on a scoped assignment queue')` |
-| add_arguments (backend/app/cli/iteration_coordinator.py) | parser.add_argument (backend/app/cli/iteration…rdinator.py:add_arguments) | 2302 | `parser.add_argument('--instance-profile', required=True, type=Path)` |
-| add_arguments (backend/app/cli/iteration_coordinator.py) | parser.add_argument (backend/app/cli/iteration…rdinator.py:add_arguments) | 2303 | `parser.add_argument('--expected-generation', required=True, type=int)` |
-| add_arguments (backend/app/cli/iteration_coordinator.py) | parser.add_argument (backend/app/cli/iteration…rdinator.py:add_arguments) | 2304 | `parser.add_argument('--handover', action='store_true', help='Explicitly replace the specified current writer')` |
-| add_arguments (backend/app/cli/iteration_coordinator.py) | parser.add_argument (backend/app/cli/iteration…rdinator.py:add_arguments) | 2305 | `parser.add_argument('--interval', type=int, default=60)` |
-| add_arguments (backend/app/cli/iteration_coordinator.py) | parser.add_argument (backend/app/cli/iteration…rdinator.py:add_arguments) | 2306 | `parser.add_argument('--once', action='store_true')` |
+| add_arguments (backend/app/cli/iteration_coordinator.py) | commands.add_parser (backend/app/cli/iteration…rdinator.py:add_arguments) | 2316 | `commands.add_parser('coordinate', help='Run an enrolled PM writer on a scoped assignment queue')` |
+| add_arguments (backend/app/cli/iteration_coordinator.py) | parser.add_argument (backend/app/cli/iteration…rdinator.py:add_arguments) | 2317 | `parser.add_argument('--instance-profile', required=True, type=Path)` |
+| add_arguments (backend/app/cli/iteration_coordinator.py) | parser.add_argument (backend/app/cli/iteration…rdinator.py:add_arguments) | 2318 | `parser.add_argument('--expected-generation', required=True, type=int)` |
+| add_arguments (backend/app/cli/iteration_coordinator.py) | parser.add_argument (backend/app/cli/iteration…rdinator.py:add_arguments) | 2319 | `parser.add_argument('--handover', action='store_true', help='Explicitly replace the specified current writer')` |
+| add_arguments (backend/app/cli/iteration_coordinator.py) | parser.add_argument (backend/app/cli/iteration…rdinator.py:add_arguments) | 2320 | `parser.add_argument('--interval', type=int, default=60)` |
+| add_arguments (backend/app/cli/iteration_coordinator.py) | parser.add_argument (backend/app/cli/iteration…rdinator.py:add_arguments) | 2321 | `parser.add_argument('--once', action='store_true')` |
 
 ### Boundary effects
 
@@ -271,12 +271,12 @@ flowchart LR
 | unresolved_call | `main` | `build_parser().parse_args` | 1051 |
 | external_call | `build_parser` | `argparse.ArgumentParser` | 983 |
 | unresolved_call | `build_parser` | `parser.add_subparsers` | 984 |
-| unresolved_call | `add_arguments` | `commands.add_parser` | 2301 |
-| unresolved_call | `add_arguments` | `parser.add_argument` | 2302 |
-| unresolved_call | `add_arguments` | `parser.add_argument` | 2303 |
-| unresolved_call | `add_arguments` | `parser.add_argument` | 2304 |
-| unresolved_call | `add_arguments` | `parser.add_argument` | 2305 |
-| unresolved_call | `add_arguments` | `parser.add_argument` | 2306 |
+| unresolved_call | `add_arguments` | `commands.add_parser` | 2316 |
+| unresolved_call | `add_arguments` | `parser.add_argument` | 2317 |
+| unresolved_call | `add_arguments` | `parser.add_argument` | 2318 |
+| unresolved_call | `add_arguments` | `parser.add_argument` | 2319 |
+| unresolved_call | `add_arguments` | `parser.add_argument` | 2320 |
+| unresolved_call | `add_arguments` | `parser.add_argument` | 2321 |
 | step_limit | `main` | `first 12 steps` | 0 |
 | truncated_flow | `main` | `depth limit` | 0 |
 

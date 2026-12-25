@@ -33,15 +33,18 @@ flowchart LR
     n2["choose_task_model (backend/app/routers/task_domain.py)"]
     n3["task_model_options (backend/app/routers/task_domain.py)"]
     n4["tasks_needing_model (backend/app/routers/task_domain.py)"]
+    n5["test_choice_preserves_exact_pair_without_dispatch_and_rechecks_team (backend/tests/test_task_model_choice.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
     n4 --> n0
+    n5 --> n0
     click n0 "../modules/services_task_model_choice.md"
     click n1 "../modules/mcp_server.md"
     click n2 "../modules/routers_task_domain.md"
     click n3 "../modules/routers_task_domain.md"
     click n4 "../modules/routers_task_domain.md"
+    click n5 "../modules/test_task_model_choice.md"
 ```
 
 ### Summary
@@ -58,3 +61,4 @@ flowchart LR
 | `choose_task_model` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
 | `task_model_options` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
 | `tasks_needing_model` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
+| `test_choice_preserves_exact_pair_without_dispatch_and_rechecks_team` | call | [test_task_model_choice](../modules/test_task_model_choice.md) | 1 |

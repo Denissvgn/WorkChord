@@ -1,6 +1,6 @@
 # ModelCardDomainStrength
 
-**Location:** `frontend/src/types/agent.ts:263`
+**Location:** `frontend/src/types/agent.ts:264`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

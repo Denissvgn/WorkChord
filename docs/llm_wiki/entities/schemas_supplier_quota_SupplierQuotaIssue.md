@@ -1,6 +1,6 @@
 # SupplierQuotaIssue
 
-**Location:** `backend/app/schemas/supplier_quota.py:627`
+**Location:** `backend/app/schemas/supplier_quota.py:657`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)
@@ -51,6 +51,7 @@ and ``utilization_percent`` how much of that share the scheduler fills. Money is
 | `observed_at` | `datetime \| None` | `observed_at` | No | Yes | `None` | — | — | — |
 | `observation_revision` | `int \| None` | `observation_revision` | No | Yes | `None` | — | — | — |
 | `observation_stale` | `bool` | `observation_stale` | No | No | `True` | — | — | — |
+| `observation` | `Optional[QuotaObservation]` | `observation` | No | Yes | `None` | — | — | — |
 
 ## Methods
 

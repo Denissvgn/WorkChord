@@ -1,6 +1,6 @@
 # SupplierQuotaIssueIteration
 
-**Location:** `backend/app/schemas/supplier_quota.py:604`
+**Location:** `backend/app/schemas/supplier_quota.py:634`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)

@@ -1,6 +1,6 @@
 # AgentActorRosterItem
 
-**Location:** `frontend/src/types/agent.ts:528`
+**Location:** `frontend/src/types/agent.ts:529`
 **Kind:** Interface
 **Bases:** `AgentActor`
 **Module:** [types_agent](../modules/types_agent.md)

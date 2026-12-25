@@ -1,7 +1,7 @@
 # TaskModelChoiceService_options
 
 **Entry point:** `task_model_choice.TaskModelChoiceService.options`
-**Modules involved:** [agent_dispatchability](../modules/agent_dispatchability.md), [agent_team_setup_service](../modules/agent_team_setup_service.md), [app_authority](../modules/app_authority.md), [quota_coverage](../modules/quota_coverage.md), [schemas_task_model_choice](../modules/schemas_task_model_choice.md), [services_operating_teams](../modules/services_operating_teams.md), [services_task_model_choice](../modules/services_task_model_choice.md), [supplier_capacity_service](../modules/supplier_capacity_service.md), [supplier_limit_service](../modules/supplier_limit_service.md), [task_routing_service](../modules/task_routing_service.md), [team_eligibility](../modules/team_eligibility.md)
+**Modules involved:** [agent_dispatchability](../modules/agent_dispatchability.md), [agent_team_setup_service](../modules/agent_team_setup_service.md), [app_authority](../modules/app_authority.md), [quota_coverage](../modules/quota_coverage.md), [schemas_task_model_choice](../modules/schemas_task_model_choice.md), [services_operating_teams](../modules/services_operating_teams.md), [services_task_model_choice](../modules/services_task_model_choice.md), [supplier_capacity_service](../modules/supplier_capacity_service.md), [supplier_limit_service](../modules/supplier_limit_service.md), [supplier_quota_service](../modules/supplier_quota_service.md), [task_routing_service](../modules/task_routing_service.md), [team_eligibility](../modules/team_eligibility.md)
 
 ## Sequence
 
@@ -27,8 +27,10 @@
 19. `supplier_limit_service.SupplierLimitService`
 20. `supplier_capacity_service.SupplierCapacityService.agent_capacities`
 21. `supplier_capacity_service.SupplierCapacityService`
-22. `task_routing_service.check_routing`
-23. `schemas_task_model_choice.ModelOption`
+22. `supplier_quota_service.read_access`
+23. `supplier_quota_service.quota_observation`
+24. `task_routing_service.check_routing`
+25. `schemas_task_model_choice.ModelOption`
 
 ## Touches
 
@@ -41,6 +43,7 @@
 - [services_task_model_choice](../modules/services_task_model_choice.md)
 - [supplier_capacity_service](../modules/supplier_capacity_service.md)
 - [supplier_limit_service](../modules/supplier_limit_service.md)
+- [supplier_quota_service](../modules/supplier_quota_service.md)
 - [task_routing_service](../modules/task_routing_service.md)
 - [team_eligibility](../modules/team_eligibility.md)
 

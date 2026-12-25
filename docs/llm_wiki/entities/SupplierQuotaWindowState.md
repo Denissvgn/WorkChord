@@ -44,10 +44,10 @@ flowchart LR
     n6["SupplierQuotaService._close (backend/app/services/supplier_quota_service.py)"]
     n7["SupplierQuotaService._entry (backend/app/services/supplier_quota_service.py)"]
     n8["SupplierQuotaService._latest_state (backend/app/services/supplier_quota_service.py)"]
-    n9["SupplierQuotaService._new_state (backend/app/services/supplier_quota_service.py)"]
-    n10["SupplierQuotaService._state_view (backend/app/services/supplier_quota_service.py)"]
-    n11["SupplierQuotaService.current_state (backend/app/services/supplier_quota_service.py)"]
-    n12["SupplierRunService._state_at (backend/app/services/supplier_run_service.py)"]
+    n9["SupplierQuotaService._move_reset (backend/app/services/supplier_quota_service.py)"]
+    n10["SupplierQuotaService._new_state (backend/app/services/supplier_quota_service.py)"]
+    n11["SupplierQuotaService._reset_assumed (backend/app/services/supplier_quota_service.py)"]
+    n12["SupplierQuotaService._state_view (backend/app/services/supplier_quota_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -72,7 +72,7 @@ flowchart LR
     click n9 "../modules/supplier_quota_service.md"
     click n10 "../modules/supplier_quota_service.md"
     click n11 "../modules/supplier_quota_service.md"
-    click n12 "../modules/supplier_run_service.md"
+    click n12 "../modules/supplier_quota_service.md"
 ```
 
 ### Summary
@@ -98,10 +98,10 @@ flowchart LR
 | `SupplierQuotaService._close` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
 | `SupplierQuotaService._entry` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
 | `SupplierQuotaService._latest_state` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
+| `SupplierQuotaService._move_reset` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
 | `SupplierQuotaService._new_state` | call | [supplier_quota_service](../modules/supplier_quota_service.md) | 1 |
 | `SupplierQuotaService._new_state` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
+| `SupplierQuotaService._reset_assumed` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
 | `SupplierQuotaService._state_view` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
-| `SupplierQuotaService.current_state` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
-| `SupplierRunService._state_at` | type_reference | [supplier_run_service](../modules/supplier_run_service.md) | — |
 
-> References: showing 12 of 20 logical references; 8 omitted by the 12-row generated summary limit.
+> References: showing 12 of 24 logical references; 12 omitted by the 12-row generated summary limit.

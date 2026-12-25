@@ -10,6 +10,7 @@ Model planning must pin an eligible actor without queueing work.
 
 | Source | Symbols |
 |--------|---------|
+| `app.authority` | `Authority` |
 | `app.commands` | `PlanningConflict` |
 | `app.models.agent` | `AgentActor`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentTaskAssignment` |
 | `app.models.identity` | `Principal`, `WorkspaceAuthorityState` |
@@ -17,6 +18,7 @@ Model planning must pin an eligible actor without queueing work.
 | `app.models.project` | `Project` |
 | `app.models.task` | `Task` |
 | `app.models.team_member` | `TeamMember`, `TeamMemberProfile`, `TeamMember` |
+| `app.services.task_model_choice` | `TaskModelChoiceService` |
 | `app.services.team_eligibility` | `require_task_actor` |
 | `asyncio` | `asyncio` |
 | `pytest` | `pytest` |
@@ -44,7 +46,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (13) |
+| Outbound | `backend` (15) |
 
 ### External packages
 
@@ -52,7 +54,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 1 |
 
-> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

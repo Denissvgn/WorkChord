@@ -30,7 +30,7 @@ closes the old one.
 | `app.schemas.supplier_quota` | `SupplierAccountCreate`, `SupplierAccountMerge`, `SupplierAccountUpdate`, `SupplierActorLink`, `SupplierCorrectionCreate`, `SupplierObservationCreate`, `SupplierQuotaMeasurement`, `SupplierWindowUpdate` |
 | `app.services.agent_service` | `actor_has_scope` |
 | `app.services.quota_coverage` | `guard_account_removal`, `guard_account_removal` |
-| `app.services.supplier_limit_service` | `SupplierLimitService`, `SupplierLimitService`, `require_person_admin`, `require_person_admin`, `SupplierLimitService`, `SupplierLimitService`, `SupplierLimitService` |
+| `app.services.supplier_limit_service` | `SUPPLIER_COST_LIMIT_REACHED`, `default_min_reservation`, `SupplierLimitService`, `SupplierLimitService`, `require_person_admin`, `require_person_admin`, `SupplierLimitService`, `SupplierLimitService`, `SupplierLimitService` |
 | `app.services.supplier_run_service` | `SupplierRunService`, `SupplierRunService`, `SupplierRunService`, `SupplierRunService` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `datetime` | `UTC`, `datetime`, `timedelta` |
@@ -58,7 +58,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (24) |
+| Inbound | `backend` (26) |
 | Outbound | `backend` (12) |
 
 ### External packages
@@ -67,14 +67,14 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 32 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 34 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [SupplierQuotaError](../entities/SupplierQuotaError.md) | 70 | `RuntimeError` | A refusal with a stable code, an HTTP status and the context needed to act on it. |
-| [SupplierQuotaService](../entities/SupplierQuotaService.md) | 216 | — | — |
+| [SupplierQuotaError](../entities/SupplierQuotaError.md) | 79 | `RuntimeError` | A refusal with a stable code, an HTTP status and the context needed to act on it. |
+| [SupplierQuotaService](../entities/SupplierQuotaService.md) | 310 | — | — |
 
 ## Functions
 
@@ -85,6 +85,10 @@ flowchart LR
 | `_amount` | `(value: Decimal) -> Decimal` | — | — |
 | `_json` | `(value: Any) -> Any` | — | — |
 | `_add_months` | `(value: datetime, months: int) -> datetime` | — | — |
+| `quota_observation` | `(state: str, reason: Optional[str] = None, next_action: str = 'none', **values: Any) -> dict[str, Any]` | — | One observation in the shape every capacity read returns; what is not known stays null. |
+| `reading_effect` | `(recorded_reset: datetime, recorded_used: Decimal, observed_at: datetime, resets_at: datetime, used: Decimal) -> str` | — | What a reading, not older than the recorded one, does to the recorded window. The host check uses the same rule. |
+| `observe_window` | `(account: SupplierAccount, window: SupplierQuotaWindow, view: Optional[dict], now: datetime, hold_end: Optional[datetime]) -> dict[str, Any]` | — | What one window's recorded reading allows, from its ``_state_view`` with amounts. |
+| `worst_observation` | `(observations: list[dict[str, Any]]) -> dict[str, Any]` | — | The observation that decides: the worst state, then the longest exhaustion or the reading that ends first. |
 | `month_bounds` | `(at: datetime, cycle_day: Optional[int]) -> tuple[datetime, datetime]` | — | The billing month containing ``at``: calendar month in UTC, or from ``cycle_day`` (1-28). |
 | `next_instance` | `(account: SupplierAccount, state: SupplierQuotaWindowState, at: datetime) -> tuple[datetime, datetime]` | — | Bounds of the instance containing ``at`` after ``state`` has reset. |
 | `lock_supplier_account` | *(async)* `(db, account_id: int) -> SupplierAccount` | — | Lock the account row for the rest of the transaction and return it freshly read. |

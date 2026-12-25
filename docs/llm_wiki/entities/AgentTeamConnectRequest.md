@@ -1,6 +1,6 @@
 # AgentTeamConnectRequest
 
-**Location:** `frontend/src/types/agent.ts:1023`
+**Location:** `frontend/src/types/agent.ts:1024`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

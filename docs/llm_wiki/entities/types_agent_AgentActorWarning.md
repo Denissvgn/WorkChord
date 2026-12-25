@@ -1,6 +1,6 @@
 # AgentActorWarning
 
-**Location:** `frontend/src/types/agent.ts:523`
+**Location:** `frontend/src/types/agent.ts:524`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

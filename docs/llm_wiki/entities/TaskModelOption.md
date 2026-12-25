@@ -25,6 +25,7 @@ _Auto-generated from `TaskModelOption` in `frontend/src/types/task.ts`._
 | `available_hours` | `number \| null` | Yes | — | — |
 | `reason` | `string \| null` | Yes | — | — |
 | `revision` | `string` | Yes | — | — |
+| `observation` | `import('./supplierQuota').QuotaObservation \| null` | No | — | — |
 
 ## Methods
 
@@ -49,7 +50,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_task](../modules/types_task.md) | 0 | `actor_id`, `actor_name`, `assignee_id`, `available_hours`, `binding_id`, `binding_revision`, `catalog_key`, `effort`, `model`, `quota_mode`, `reason`, `revision` |
+| [types_task](../modules/types_task.md) | 0 | `actor_id`, `actor_name`, `assignee_id`, `available_hours`, `binding_id`, `binding_revision`, `catalog_key`, `effort`, `model`, `observation`, `quota_mode`, `reason` |
 
 ### References
 

@@ -1,6 +1,6 @@
 # _Snapshot
 
-**Location:** `backend/app/services/quota_coverage.py:33`
+**Location:** `backend/app/services/quota_coverage.py:38`
 **Kind:** Class
 **Bases:** —
 **Module:** [quota_coverage](../modules/quota_coverage.md)

@@ -1,6 +1,6 @@
 # SupplierQuotaIssueParams
 
-**Location:** `frontend/src/types/quota.ts:58`
+**Location:** `frontend/src/types/quota.ts:59`
 **Kind:** Interface
 **Bases:** —
 **Module:** [quota](../modules/quota.md)

@@ -44,9 +44,10 @@ flowchart LR
     n5["backend/app/schemas/agent.py"]
     n6["backend/app/services/work_metrics.py"]
     n7["backend/tests/test_iteration_dispatch.py"]
-    n8["backend/tests/test_quota_planning.py"]
-    n9["backend/tests/test_start_on_accepted_prerequisite.py"]
-    n10["backend/tests/test_supplier_cost_limits.py"]
+    n8["backend/tests/test_quota_observation.py"]
+    n9["backend/tests/test_quota_planning.py"]
+    n10["backend/tests/test_start_on_accepted_prerequisite.py"]
+    n11["backend/tests/test_supplier_cost_limits.py"]
     n1 --> n0
     n1 --> n2
     n1 --> n3
@@ -63,13 +64,17 @@ flowchart LR
     n7 --> n0
     n7 --> n1
     n7 --> n3
+    n8 --> n0
     n8 --> n1
     n8 --> n6
-    n9 --> n0
+    n8 --> n9
     n9 --> n1
-    n9 --> n5
+    n9 --> n6
+    n10 --> n0
     n10 --> n1
-    n10 --> n6
+    n10 --> n5
+    n11 --> n1
+    n11 --> n6
     click n0 "../modules/iteration_ci.md"
     click n1 "../modules/iteration_dispatch.md"
     click n2 "../modules/iteration_profiles.md"
@@ -78,9 +83,10 @@ flowchart LR
     click n5 "../modules/schemas_agent.md"
     click n6 "../modules/services_work_metrics.md"
     click n7 "../modules/test_iteration_dispatch.md"
-    click n8 "../modules/test_quota_planning.md"
-    click n9 "../modules/test_start_on_accepted_prerequisite.md"
-    click n10 "../modules/test_supplier_cost_limits.md"
+    click n8 "../modules/test_quota_observation.md"
+    click n9 "../modules/test_quota_planning.md"
+    click n10 "../modules/test_start_on_accepted_prerequisite.md"
+    click n11 "../modules/test_supplier_cost_limits.md"
 ```
 
 ### Internal neighbors
@@ -90,6 +96,7 @@ flowchart LR
 | Inbound | [iteration_publish](../modules/iteration_publish.md) |
 | Inbound | [iteration_supervisor](../modules/iteration_supervisor.md) |
 | Inbound | [test_iteration_dispatch](../modules/test_iteration_dispatch.md) |
+| Inbound | [test_quota_observation](../modules/test_quota_observation.md) |
 | Inbound | [test_quota_planning](../modules/test_quota_planning.md) |
 | Inbound | [test_start_on_accepted_prerequisite](../modules/test_start_on_accepted_prerequisite.md) |
 | Inbound | [test_supplier_cost_limits](../modules/test_supplier_cost_limits.md) |
@@ -114,6 +121,7 @@ flowchart LR
 | `_positive` | `(value)` | — | — |
 | `_sha` | `(value)` | — | — |
 | `_capacity` | `(read, task, profile, now, project_day)` | — | — |
+| `_supplier_start` | `(read, row)` | — | Hold the lane unless its agent's own supplier evidence, for its model, allows a start now. |
 | `_submitted_review` | `(read, current, approval, instance, review_root, repository_root)` | — | Join the operator-retained assessment to its assigned reviewer and submitted artifact. |
 | `_source` | `(read, provider, scope, dependencies, approval, *, review_root, repository_root, merges = None)` | — | — |
 | `_source_checkout` | `(root, remote, state_root, row, provider, repo)` | — | Recover only our deterministic checkout of this exact reservation. |

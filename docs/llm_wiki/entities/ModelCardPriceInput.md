@@ -1,6 +1,6 @@
 # ModelCardPriceInput
 
-**Location:** `frontend/src/types/agent.ts:293`
+**Location:** `frontend/src/types/agent.ts:294`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

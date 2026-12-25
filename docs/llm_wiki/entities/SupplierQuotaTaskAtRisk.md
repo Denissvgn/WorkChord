@@ -1,6 +1,6 @@
 # SupplierQuotaTaskAtRisk
 
-**Location:** `backend/app/schemas/supplier_quota.py:615`
+**Location:** `backend/app/schemas/supplier_quota.py:645`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)

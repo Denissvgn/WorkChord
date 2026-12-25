@@ -1,6 +1,6 @@
 # SupplierWindow
 
-**Location:** `frontend/src/types/supplierQuota.ts:23`
+**Location:** `frontend/src/types/supplierQuota.ts:39`
 **Kind:** Interface
 **Bases:** —
 **Module:** [supplierQuota](../modules/supplierQuota.md)
@@ -18,6 +18,7 @@ _Auto-generated from `SupplierWindow` in `frontend/src/types/supplierQuota.ts`._
 | `limit` | `QuotaDecimal \| null` | No | — | — |
 | `revision` | `number` | Yes | — | — |
 | `state` | `SupplierWindowState \| null` | No | — | — |
+| `observation` | `QuotaObservation \| null` | No | — | — |
 
 ## Methods
 
@@ -42,7 +43,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [supplierQuota](../modules/supplierQuota.md) | 0 | `applies_to`, `key`, `limit`, `revision`, `state` |
+| [supplierQuota](../modules/supplierQuota.md) | 0 | `applies_to`, `key`, `limit`, `observation`, `revision`, `state` |
 
 ### References
 

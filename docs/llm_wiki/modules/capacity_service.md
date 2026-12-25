@@ -34,7 +34,7 @@ An uncovered year in a saved commitment leaves its proportional daily effort unc
 | `app.services.quota_planning` | `resolve_quota_profiles`, `QuotaPlanner` |
 | `app.services.snapshot_service` | `SnapshotService` |
 | `app.services.supplier_capacity_service` | `SupplierCapacityService` |
-| `app.services.supplier_quota_service` | `PERCENT`, `read_access` |
+| `app.services.supplier_quota_service` | `PERCENT`, `quota_observation`, `read_access` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.work_metrics` | `CURRENT_EFFORT_EXCLUDED_STATUSES`, `included_work_ids`, `working_today`, `CURRENT_EFFORT_EXCLUDED_STATUSES`, `included_work_ids`, `working_today`, `included_work_ids` |
 | `collections` | `defaultdict` |
@@ -64,7 +64,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (23) |
+| Inbound | `backend` (24) |
 | Inbound | `scripts` (1) |
 | Outbound | `backend` (21) |
 
@@ -74,7 +74,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 43 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 44 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

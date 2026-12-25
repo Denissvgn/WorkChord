@@ -126,12 +126,12 @@ flowchart LR
 | [_QueueCause](../entities/QueueCause.md) | 381 | — | — |
 | [_ProfileReadPause](../entities/ProfileReadPause.md) | 393 | `Pause` | — |
 | [_CapacityPause](../entities/CapacityPause.md) | 404 | `Pause` | Stop selection for this poll when capacity is blocked or cannot be verified. |
-| [_PlanQuotaReadPause](../entities/PlanQuotaReadPause.md) | 441 | `_CapacityPause` | — |
-| [Scope](../entities/iteration_coordinator_Scope.md) | 489 | — | — |
-| [Connection](../entities/Connection.md) | 506 | — | Owned by one role. Never pass a connection or response headers to a different role. |
-| [Writer](../entities/Writer.md) | 542 | — | — |
-| [_PollEvidence](../entities/PollEvidence.md) | 1580 | — | Diagnostic evidence shared across selection, confirmation and dispatch in one poll. |
-| [_Selection](../entities/Selection.md) | 1869 | — | — |
+| [_PlanQuotaReadPause](../entities/PlanQuotaReadPause.md) | 443 | `_CapacityPause` | — |
+| [Scope](../entities/iteration_coordinator_Scope.md) | 491 | — | — |
+| [Connection](../entities/Connection.md) | 508 | — | Owned by one role. Never pass a connection or response headers to a different role. |
+| [Writer](../entities/Writer.md) | 544 | — | — |
+| [_PollEvidence](../entities/PollEvidence.md) | 1595 | — | Diagnostic evidence shared across selection, confirmation and dispatch in one poll. |
+| [_Selection](../entities/Selection.md) | 1884 | — | — |
 
 ## Functions
 

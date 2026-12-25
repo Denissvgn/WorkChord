@@ -11,26 +11,26 @@ Summary statistics for an iteration.
 
 ## Attributes
 
-| Name | Type | Default | Description |
-|------|------|---------|-------------|
-| `missing_calendar_years` | `list[int]` | *required* | — |
-| `id` | `int` | *required* | — |
-| `name` | `str` | *required* | — |
-| `project_id` | `Optional[int]` | `None` | — |
-| `project` | `Optional[IterationProjectSummary]` | `None` | — |
-| `start_date` | `date` | *required* | — |
-| `end_date` | `date` | *required* | — |
-| `working_days` | `int` | *required* | — |
-| `total_tasks` | `int` | *required* | — |
-| `completed_tasks` | `int` | *required* | — |
-| `total_effort_days` | `float` | *required* | — |
-| `team_capacity_days` | `float` | *required* | — |
-| `overdue_tasks_count` | `int` | *required* | — |
-| `status_counts` | `dict[str, int]` | *required* | — |
-| `blocked_tasks` | `int` | `0` | — |
-| `remaining_effort_days` | `float` | `0.0` | — |
-| `scheduled_finish` | `Optional[date]` | `None` | — |
-| `remaining_working_days` | `Optional[int]` | `None` | — |
+| Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
+|------|------|-----------|----------|----------|---------|-------------|-------------|----------|
+| `missing_calendar_years` | `list[int]` | `missing_calendar_years` | No | No | factory: `list` | — | — | — |
+| `id` | `int` | `id` | Yes | No | — | — | — | — |
+| `name` | `str` | `name` | Yes | No | — | — | — | — |
+| `project_id` | `Optional[int]` | `project_id` | No | Yes | `None` | — | — | — |
+| `project` | `Optional[IterationProjectSummary]` | `project` | No | Yes | `None` | — | — | — |
+| `start_date` | `date` | `start_date` | Yes | No | — | — | — | — |
+| `end_date` | `date` | `end_date` | Yes | No | — | — | — | — |
+| `working_days` | `int` | `working_days` | Yes | No | — | — | — | — |
+| `total_tasks` | `int` | `total_tasks` | Yes | No | — | — | — | — |
+| `completed_tasks` | `int` | `completed_tasks` | Yes | No | — | — | — | — |
+| `total_effort_days` | `float` | `total_effort_days` | Yes | No | — | — | — | — |
+| `team_capacity_days` | `float` | `team_capacity_days` | Yes | No | — | — | — | — |
+| `overdue_tasks_count` | `int` | `overdue_tasks_count` | Yes | No | — | — | — | — |
+| `status_counts` | `dict[str, int]` | `status_counts` | No | No | factory: `dict` | — | — | — |
+| `blocked_tasks` | `int` | `blocked_tasks` | No | No | `0` | — | — | — |
+| `remaining_effort_days` | `float` | `remaining_effort_days` | No | No | `0.0` | — | — | — |
+| `scheduled_finish` | `Optional[date]` | `scheduled_finish` | No | Yes | `None` | — | — | — |
+| `remaining_working_days` | `Optional[int]` | `remaining_working_days` | No | Yes | `None` | — | — | — |
 
 ## Methods
 

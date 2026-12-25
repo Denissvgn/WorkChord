@@ -1,6 +1,6 @@
 # RoutingCheck
 
-**Location:** `frontend/src/types/task.ts:685`
+**Location:** `frontend/src/types/task.ts:686`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

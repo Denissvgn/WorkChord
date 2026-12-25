@@ -98,34 +98,34 @@ flowchart LR
 | [ModelTask](../entities/types_task_ModelTask.md) | Interface | 618 | — | — |
 | [ModelTaskPage](../entities/types_task_ModelTaskPage.md) | Interface | 628 | — | — |
 | [TaskModelOption](../entities/TaskModelOption.md) | Interface | 633 | — | — |
-| [TaskModelOptions](../entities/types_task_TaskModelOptions.md) | Interface | 648 | `ModelTask` | — |
-| [TaskModelChoiceRequest](../entities/TaskModelChoiceRequest.md) | Interface | 659 | — | — |
-| [TaskModelSaved](../entities/types_task_TaskModelSaved.md) | Interface | 667 | — | — |
-| [RoutingIssue](../entities/types_task_RoutingIssue.md) | Interface | 675 | — | — |
-| [RoutingCheck](../entities/types_task_RoutingCheck.md) | Interface | 685 | — | Whether a task's routing fits an assignee and the project's review policy, with a consistent replacement. |
-| [CriterionProgress](../entities/types_task_CriterionProgress.md) | Interface | 703 | — | — |
-| [TaskProgress](../entities/TaskProgress.md) | Interface | 710 | — | — |
-| [TaskProgressHistoryEntry](../entities/TaskProgressHistoryEntry.md) | Interface | 717 | — | — |
-| [TaskReference](../entities/types_task_TaskReference.md) | Interface | 724 | — | — |
-| [TaskReferencePage](../entities/types_task_TaskReferencePage.md) | Interface | 731 | — | — |
-| [TaskDetail](../entities/TaskDetail.md) | Interface | 732 | — | — |
-| [TaskApprovalRecord](../entities/types_task_TaskApprovalRecord.md) | Interface | 744 | — | An owner's approval, recorded on the owner's instruction. Advisory: it never accepts work. |
-| [TaskApprovals](../entities/TaskApprovals.md) | Interface | 752 | — | — |
-| [OwnerApprovalGate](../entities/types_task_OwnerApprovalGate.md) | Interface | 762 | — | A prerequisite whose missing owner approval holds the start. Its facts are null when this caller cannot read it. |
-| [OwnerApprovalWait](../entities/types_task_OwnerApprovalWait.md) | Interface | 773 | — | The start of this task is refused until these owner approvals are recorded. |
-| [TaskApprovalWrite](../entities/types_task_TaskApprovalWrite.md) | Interface | 780 | — | — |
-| [ReactivationRequirementInput](../entities/types_task_ReactivationRequirementInput.md) | Interface | 785 | — | — |
-| [ReactivationRequirement](../entities/ReactivationRequirement.md) | Interface | 788 | — | — |
-| [TaskPostponementRecord](../entities/types_task_TaskPostponementRecord.md) | Interface | 792 | — | — |
-| [TaskPostponementResponse](../entities/types_task_TaskPostponementResponse.md) | Interface | 798 | — | — |
-| [TaskReviewRecord](../entities/types_task_TaskReviewRecord.md) | Interface | 800 | — | One recorded review. `owner_override` marks an explicit owner or operator override. |
-| [RefusalNextStep](../entities/types_task_RefusalNextStep.md) | Interface | 805 | — | What a person or agent may do about a refusal, from the server's one refusal catalogue. |
-| [RootBlocker](../entities/types_task_RootBlocker.md) | Interface | 811 | — | The first task in a dependency chain that is blocked for its own reason. |
-| [TaskActionAvailability](../entities/types_task_TaskActionAvailability.md) | Interface | 812 | — | — |
-| [ManualProvenanceExecutor](../entities/types_task_ManualProvenanceExecutor.md) | Interface | 819 | — | The executor of work that was delivered outside recorded runs. |
-| [ManualProvenanceWrite](../entities/types_task_ManualProvenanceWrite.md) | Interface | 820 | — | — |
-| [TaskActions](../entities/TaskActions.md) | Interface | 824 | — | — |
-| [TaskCommand](../entities/TaskCommand.md) | Interface | 828 | — | — |
+| [TaskModelOptions](../entities/types_task_TaskModelOptions.md) | Interface | 649 | `ModelTask` | — |
+| [TaskModelChoiceRequest](../entities/TaskModelChoiceRequest.md) | Interface | 660 | — | — |
+| [TaskModelSaved](../entities/types_task_TaskModelSaved.md) | Interface | 668 | — | — |
+| [RoutingIssue](../entities/types_task_RoutingIssue.md) | Interface | 676 | — | — |
+| [RoutingCheck](../entities/types_task_RoutingCheck.md) | Interface | 686 | — | Whether a task's routing fits an assignee and the project's review policy, with a consistent replacement. |
+| [CriterionProgress](../entities/types_task_CriterionProgress.md) | Interface | 704 | — | — |
+| [TaskProgress](../entities/TaskProgress.md) | Interface | 711 | — | — |
+| [TaskProgressHistoryEntry](../entities/TaskProgressHistoryEntry.md) | Interface | 718 | — | — |
+| [TaskReference](../entities/types_task_TaskReference.md) | Interface | 725 | — | — |
+| [TaskReferencePage](../entities/types_task_TaskReferencePage.md) | Interface | 732 | — | — |
+| [TaskDetail](../entities/TaskDetail.md) | Interface | 733 | — | — |
+| [TaskApprovalRecord](../entities/types_task_TaskApprovalRecord.md) | Interface | 745 | — | An owner's approval, recorded on the owner's instruction. Advisory: it never accepts work. |
+| [TaskApprovals](../entities/TaskApprovals.md) | Interface | 753 | — | — |
+| [OwnerApprovalGate](../entities/types_task_OwnerApprovalGate.md) | Interface | 763 | — | A prerequisite whose missing owner approval holds the start. Its facts are null when this caller cannot read it. |
+| [OwnerApprovalWait](../entities/types_task_OwnerApprovalWait.md) | Interface | 774 | — | The start of this task is refused until these owner approvals are recorded. |
+| [TaskApprovalWrite](../entities/types_task_TaskApprovalWrite.md) | Interface | 781 | — | — |
+| [ReactivationRequirementInput](../entities/types_task_ReactivationRequirementInput.md) | Interface | 786 | — | — |
+| [ReactivationRequirement](../entities/ReactivationRequirement.md) | Interface | 789 | — | — |
+| [TaskPostponementRecord](../entities/types_task_TaskPostponementRecord.md) | Interface | 793 | — | — |
+| [TaskPostponementResponse](../entities/types_task_TaskPostponementResponse.md) | Interface | 799 | — | — |
+| [TaskReviewRecord](../entities/types_task_TaskReviewRecord.md) | Interface | 801 | — | One recorded review. `owner_override` marks an explicit owner or operator override. |
+| [RefusalNextStep](../entities/types_task_RefusalNextStep.md) | Interface | 806 | — | What a person or agent may do about a refusal, from the server's one refusal catalogue. |
+| [RootBlocker](../entities/types_task_RootBlocker.md) | Interface | 812 | — | The first task in a dependency chain that is blocked for its own reason. |
+| [TaskActionAvailability](../entities/types_task_TaskActionAvailability.md) | Interface | 813 | — | — |
+| [ManualProvenanceExecutor](../entities/types_task_ManualProvenanceExecutor.md) | Interface | 820 | — | The executor of work that was delivered outside recorded runs. |
+| [ManualProvenanceWrite](../entities/types_task_ManualProvenanceWrite.md) | Interface | 821 | — | — |
+| [TaskActions](../entities/TaskActions.md) | Interface | 825 | — | — |
+| [TaskCommand](../entities/TaskCommand.md) | Interface | 829 | — | — |
 | [TaskReadinessStage](../entities/TaskReadinessStage.md) | Type alias | 39 | `'planned' \| 'active' \| 'in_review' \| 'waiting_on_merge' \| 'done' \| 'postponed' \| 'canceled'` | — |
 | [TaskStatus](../entities/types_task_TaskStatus.md) | Type alias | 56 | `'planned' \| 'active' \| 'resolved' \| 'postponed' \| 'closed'` | — |
 | [TaskTerminalState](../entities/TaskTerminalState.md) | Type alias | 58 | `'canceled' \| 'superseded'` | Withdrawn work: canceled, or superseded when another task delivers its work (a clean replacement included). |
@@ -136,5 +136,5 @@ flowchart LR
 | [TaskBulkOutcome](../entities/types_task_TaskBulkOutcome.md) | Type alias | 463 | `'updated' \| 'deleted' \| 'skipped' \| 'failed' \| 'would_update' \| 'would_delete'` | — |
 | [TaskRoutingConflictMode](../entities/TaskRoutingConflictMode.md) | Type alias | 615 | `'refuse' \| 'warn'` | — |
 | [TaskRoutingResolution](../entities/TaskRoutingResolution.md) | Type alias | 616 | `'check' \| 'apply_suggestion'` | — |
-| [TaskApprovalRecorderKind](../entities/TaskApprovalRecorderKind.md) | Type alias | 742 | `'person' \| 'operator_key' \| 'local_operator' \| 'pm_agent'` | Who recorded an owner's approval: a signed-in owner or operator, the operator key, a trusted-local admin, or the PM agent. |
-| [ReactivationRequirementKind](../entities/ReactivationRequirementKind.md) | Type alias | 784 | `'predecessor_accepted' \| 'date' \| 'owner_decision' \| 'linked_resolved'` | — |
+| [TaskApprovalRecorderKind](../entities/TaskApprovalRecorderKind.md) | Type alias | 743 | `'person' \| 'operator_key' \| 'local_operator' \| 'pm_agent'` | Who recorded an owner's approval: a signed-in owner or operator, the operator key, a trusted-local admin, or the PM agent. |
+| [ReactivationRequirementKind](../entities/ReactivationRequirementKind.md) | Type alias | 785 | `'predecessor_accepted' \| 'date' \| 'owner_decision' \| 'linked_resolved'` | — |

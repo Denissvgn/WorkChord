@@ -1,6 +1,6 @@
 # QuotaPlanner
 
-**Location:** `backend/app/services/quota_planning.py:221`
+**Location:** `backend/app/services/quota_planning.py:223`
 **Kind:** Class
 **Bases:** —
 **Module:** [quota_planning](../modules/quota_planning.md)
@@ -32,7 +32,8 @@ _Auto-generated from `QuotaPlanner` in `backend/app/services/quota_planning.py`.
 | `_mask` | `(item: dict[str, Any], access: str) -> dict[str, Any]` | — | — |
 | `_worded` | `(issue: dict[str, Any]) -> dict[str, Any]` | — | Add the message key, its values and the text in the reader's language to a finding. |
 | `_issue` | `(code: str, item: dict[str, Any], access: str, **extra: Any) -> dict[str, Any]` | — | — |
-| `_shared_issue` | `(iteration, account, window_key, instance, by_iteration, iterations, total, access, authority) -> dict[str, Any]` | — | — |
+| `_observed` | `(account: SupplierAccount, window: SupplierQuotaWindow) -> dict[str, Any]` | — | — |
+| `_shared_issue` | `(iteration, account, window, instance, by_iteration, iterations, total, access, authority) -> dict[str, Any]` | — | — |
 | `_drift` | `(task_bases: dict[int, QuotaBasis], account_windows: dict[int, dict[str, _Window]], work: list[Any], access: str) -> list[dict[str, Any]]` | — | Work dated inside each window's current instance, in planned order, against what the window has left. |
 
 ## Relationships
@@ -57,7 +58,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [quota_planning](../modules/quota_planning.md) | 17 | — |
+| [quota_planning](../modules/quota_planning.md) | 18 | — |
 
 ### References
 

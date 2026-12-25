@@ -48,13 +48,13 @@ flowchart LR
     n4["IterationModelTargetService._account_for (backend/app/services/quota_planning.py)"]
     n5["QuotaPlanner._allocation_units (backend/app/services/quota_planning.py)"]
     n6["QuotaPlanner._instances (backend/app/services/quota_planning.py)"]
-    n7["QuotaPlanner._windows (backend/app/services/quota_planning.py)"]
-    n8["SupplierCapacityService._actor_account (backend/app/services/supplier_capacity_service.py)"]
-    n9["SupplierCapacityService._compute (backend/app/services/supplier_capacity_service.py)"]
-    n10["SupplierCapacityService._measure (backend/app/services/supplier_capacity_service.py)"]
-    n11["SupplierCapacityService.capacity (backend/app/services/supplier_capacity_service.py)"]
-    n12["SupplierCapacityService.expected_charge (backend/app/services/supplier_capacity_service.py)"]
-    n13["SupplierCapacityService.refresh_weight (backend/app/services/supplier_capacity_service.py)"]
+    n7["QuotaPlanner._observed (backend/app/services/quota_planning.py)"]
+    n8["QuotaPlanner._windows (backend/app/services/quota_planning.py)"]
+    n9["SupplierCapacityService._actor_account (backend/app/services/supplier_capacity_service.py)"]
+    n10["SupplierCapacityService._compute (backend/app/services/supplier_capacity_service.py)"]
+    n11["SupplierCapacityService._measure (backend/app/services/supplier_capacity_service.py)"]
+    n12["SupplierCapacityService._model_windows (backend/app/services/supplier_capacity_service.py)"]
+    n13["SupplierCapacityService._observe_allocation (backend/app/services/supplier_capacity_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -76,7 +76,7 @@ flowchart LR
     click n5 "../modules/quota_planning.md"
     click n6 "../modules/quota_planning.md"
     click n7 "../modules/quota_planning.md"
-    click n8 "../modules/supplier_capacity_service.md"
+    click n8 "../modules/quota_planning.md"
     click n9 "../modules/supplier_capacity_service.md"
     click n10 "../modules/supplier_capacity_service.md"
     click n11 "../modules/supplier_capacity_service.md"
@@ -105,12 +105,12 @@ flowchart LR
 | `IterationModelTargetService._account_for` | type_reference | [quota_planning](../modules/quota_planning.md) | — |
 | `QuotaPlanner._allocation_units` | type_reference | [quota_planning](../modules/quota_planning.md) | — |
 | `QuotaPlanner._instances` | type_reference | [quota_planning](../modules/quota_planning.md) | — |
+| `QuotaPlanner._observed` | type_reference | [quota_planning](../modules/quota_planning.md) | — |
 | `QuotaPlanner._windows` | type_reference | [quota_planning](../modules/quota_planning.md) | — |
 | `SupplierCapacityService._actor_account` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
 | `SupplierCapacityService._compute` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
 | `SupplierCapacityService._measure` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
-| `SupplierCapacityService.capacity` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
-| `SupplierCapacityService.expected_charge` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
-| `SupplierCapacityService.refresh_weight` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
+| `SupplierCapacityService._model_windows` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
+| `SupplierCapacityService._observe_allocation` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
 
-> References: showing 12 of 71 logical references; 59 omitted by the 12-row generated summary limit.
+> References: showing 12 of 79 logical references; 67 omitted by the 12-row generated summary limit.

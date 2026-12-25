@@ -190,12 +190,12 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | list_supplier_allocations | SupplierLimitService.list_allocations | 217 | `SupplierLimitService(db).list_allocations(account_id, access=_access(...))` |
-| SupplierLimitService.list_allocations | internal_authority | 658 | `internal_authority(self.db)` |
+| SupplierLimitService.list_allocations | internal_authority | 673 | `internal_authority(self.db)` |
 | internal_authority | db.info.get | 185 | `db.info.get('authority_internal', False)` |
-| SupplierLimitService.list_allocations | self.quota._account | 659 | `self.quota._account(account_id)` |
-| SupplierLimitService.list_allocations | SupplierQuotaError | 661 | `SupplierQuotaError('supplier_account_not_api', 'Only API accounts have cost allocations.', 422)` |
-| SupplierLimitService.list_allocations | SupplierLimitService._cost_view | 662 | `self._cost_view(account, ..., as_utc(...))` |
-| SupplierLimitService._cost_view | SupplierLimitService.position | 625 | `self.position(account, now=now)` |
+| SupplierLimitService.list_allocations | self.quota._account | 674 | `self.quota._account(account_id)` |
+| SupplierLimitService.list_allocations | SupplierQuotaError | 676 | `SupplierQuotaError('supplier_account_not_api', 'Only API accounts have cost allocations.', 422)` |
+| SupplierLimitService.list_allocations | SupplierLimitService._cost_view | 677 | `self._cost_view(account, ..., as_utc(...))` |
+| SupplierLimitService._cost_view | SupplierLimitService.position | 640 | `self.position(account, now=now)` |
 | SupplierLimitService.position | as_utc | 170 | `as_utc(...)` |
 | as_utc | value.replace (backend/app/utils/time.py:as_utc) | 24 | `value.replace(tzinfo=UTC)` |
 | as_utc | value.astimezone | 25 | `value.astimezone(UTC)` |
@@ -205,14 +205,14 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `allocations.append` | `SupplierLimitService._cost_view` | 636 |
+| mutation | `allocations.append` | `SupplierLimitService._cost_view` | 651 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | unresolved_call | `internal_authority` | `db.info.get` | 185 |
-| unresolved_call | `SupplierLimitService.list_allocations` | `self.quota._account` | 659 |
+| unresolved_call | `SupplierLimitService.list_allocations` | `self.quota._account` | 674 |
 | unresolved_call | `as_utc` | `value.replace` | 24 |
 | unresolved_call | `as_utc` | `value.astimezone` | 25 |
 | step_limit | `list_supplier_allocations` | `first 12 steps` | 0 |

@@ -1,6 +1,6 @@
 # PMHarnessHandoff
 
-**Location:** `frontend/src/types/agent.ts:1314`
+**Location:** `frontend/src/types/agent.ts:1315`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

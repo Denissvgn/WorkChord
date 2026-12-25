@@ -67,20 +67,20 @@ sequenceDiagram
     participant p12 as coverage_by_actor
     participant p13 as SupplierLimitService.binding_blockers
     participant p14 as SupplierCapacityService.agent_capacities
-    participant p15 as _proposal
-    participant p16 as _snapshots
-    participant p17 as get_settings
-    participant p18 as model_binding_required
-    participant p19 as project_policy
-    participant p20 as project_ownership
-    participant p21 as SupplierLimitService._api_blockers
-    participant p22 as teams_required
-    participant p23 as AgentTeamSetupService._status_for_topology
-    participant p24 as _roster
-    participant p25 as _iso_or_none
-    participant p26 as project_actors
-    participant p27 as SupplierCapacityService._load
-    participant p28 as assignee_models
+    participant p15 as read_access
+    participant p16 as _proposal
+    participant p17 as _snapshots
+    participant p18 as get_settings
+    participant p19 as model_binding_required
+    participant p20 as project_policy
+    participant p21 as project_ownership
+    participant p22 as SupplierLimitService._api_blockers
+    participant p23 as teams_required
+    participant p24 as AgentTeamSetupService._status_for_topology
+    participant p25 as _roster
+    participant p26 as _iso_or_none
+    participant p27 as project_actors
+    participant p28 as SupplierCapacityService._load
     participant p29 as HTTPException
     participant p30 as exc.detail
     p0->>p1: TaskModelChoiceService.options
@@ -97,27 +97,27 @@ sequenceDiagram
     p1->>p12: coverage_by_actor
     p1->>p13: SupplierLimitService.binding_blockers
     p1->>p14: SupplierCapacityService.agent_capacities
-    p1->>p15: _proposal
-    p11->>p16: _snapshots
-    p5->>p17: get_settings
-    p10->>p18: model_binding_required
-    p8->>p19: project_policy
-    p7->>p20: project_ownership
-    p13->>p21: SupplierLimitService._api_blockers
-    p6->>p22: teams_required
-    p7->>p23: AgentTeamSetupService._status_for_topology
-    p6->>p24: _roster
-    p7->>p25: _iso_or_none
-    p8->>p26: project_actors
-    p14->>p27: SupplierCapacityService._load
-    p8->>p28: assignee_models
+    p1->>p15: read_access
+    p1->>p16: _proposal
+    p11->>p17: _snapshots
+    p5->>p18: get_settings
+    p10->>p19: model_binding_required
+    p8->>p20: project_policy
+    p7->>p21: project_ownership
+    p13->>p22: SupplierLimitService._api_blockers
+    p6->>p23: teams_required
+    p7->>p24: AgentTeamSetupService._status_for_topology
+    p6->>p25: _roster
+    p7->>p26: _iso_or_none
+    p8->>p27: project_actors
+    p14->>p28: SupplierCapacityService._load
     p2-->>p29: HTTPException(409, detail=exc.detail(...))
     p2-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 1155 interactions; 1125 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1194 interactions; 1164 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 282 (281 omitted); unresolved 1 of 578 (577 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 285 (284 omitted); unresolved 1 of 590 (589 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -131,7 +131,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_model_choice.py:TaskModelChoiceService.options` | 16 | - | external | 12 |
 | `backend/app/authority.py:require_project` | 22 | - | unresolved | 3 |
 | `backend/app/config.py:get_settings` | 24 | [backend/app/config.py](../modules/config.md) | internal | 1 |
-> Omission summary shows 8 of 260 groups; 252 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 277 groups; 269 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -144,9 +144,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 296; effect analysis evaluated: 228, partial: 11, unavailable: 57. Counts include steps omitted from the displayed trace.
+Source steps: 320; effect analysis evaluated: 249, partial: 12, unavailable: 59. Counts include steps omitted from the displayed trace.
 
-Collector observations for 239 source steps with known totals: observed: 1291, emitted: 1239, omitted: 52. Unavailable totals are excluded.
+Collector observations for 261 source steps with known totals: observed: 1408, emitted: 1354, omitted: 54. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

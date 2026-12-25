@@ -40,11 +40,11 @@ flowchart LR
     n5["SupplierQuotaService.link_actor (backend/app/services/supplier_quota_service.py)"]
     n6["SupplierQuotaService.unlink_actor (backend/app/services/supplier_quota_service.py)"]
     n7["test_report_and_versioned_admin_repair (backend/tests/test_quota_coverage.py)"]
-    n8["_api_account (backend/tests/test_supplier_cost_limits.py)"]
-    n9["test_an_agent_leaving_an_account_gives_its_allocation_back (backend/tests/test_supplier_cost_limits.py)"]
-    n10["_linked_api_account (backend/tests/test_supplier_quota.py)"]
-    n11["_subscription_account (backend/tests/test_supplier_quota.py)"]
-    n12["_api_account (backend/tests/test_supplier_run_charges.py)"]
+    n8["test_late_future_and_foreign_readings_allow_nothing (backend/tests/test_quota_observation.py)"]
+    n9["test_two_adapters_share_one_reading_and_missing_exhausted_and_inapplicable_differ (backend/tests/test_quota_observation.py)"]
+    n10["_api_account (backend/tests/test_supplier_cost_limits.py)"]
+    n11["test_an_agent_leaving_an_account_gives_its_allocation_back (backend/tests/test_supplier_cost_limits.py)"]
+    n12["_linked_api_account (backend/tests/test_supplier_quota.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -64,11 +64,11 @@ flowchart LR
     click n5 "../modules/supplier_quota_service.md"
     click n6 "../modules/supplier_quota_service.md"
     click n7 "../modules/test_quota_coverage.md"
-    click n8 "../modules/test_supplier_cost_limits.md"
-    click n9 "../modules/test_supplier_cost_limits.md"
-    click n10 "../modules/test_supplier_quota.md"
-    click n11 "../modules/test_supplier_quota.md"
-    click n12 "../modules/test_supplier_run_charges.md"
+    click n8 "../modules/test_quota_observation.md"
+    click n9 "../modules/test_quota_observation.md"
+    click n10 "../modules/test_supplier_cost_limits.md"
+    click n11 "../modules/test_supplier_cost_limits.md"
+    click n12 "../modules/test_supplier_quota.md"
 ```
 
 ### Summary
@@ -94,10 +94,10 @@ flowchart LR
 | `SupplierQuotaService.link_actor` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
 | `SupplierQuotaService.unlink_actor` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
 | `test_report_and_versioned_admin_repair` | call | [test_quota_coverage](../modules/test_quota_coverage.md) | 1 |
+| `test_late_future_and_foreign_readings_allow_nothing` | call | [test_quota_observation](../modules/test_quota_observation.md) | 1 |
+| `test_two_adapters_share_one_reading_and_missing_exhausted_and_inapplicable_differ` | call | [test_quota_observation](../modules/test_quota_observation.md) | 1 |
 | `_api_account` | call | [test_supplier_cost_limits](../modules/test_supplier_cost_limits.md) | 1 |
 | `test_an_agent_leaving_an_account_gives_its_allocation_back` | call | [test_supplier_cost_limits](../modules/test_supplier_cost_limits.md) | 2 |
 | `_linked_api_account` | call | [test_supplier_quota](../modules/test_supplier_quota.md) | 1 |
-| `_subscription_account` | call | [test_supplier_quota](../modules/test_supplier_quota.md) | 1 |
-| `_api_account` | call | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) | 1 |
 
-> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.
+> References: showing 12 of 16 logical references; 4 omitted by the 12-row generated summary limit.

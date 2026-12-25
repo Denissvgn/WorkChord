@@ -1,6 +1,6 @@
 # SupplierQuotaPercentBase
 
-**Location:** `frontend/src/types/quota.ts:55`
+**Location:** `frontend/src/types/quota.ts:56`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [quota](../modules/quota.md)

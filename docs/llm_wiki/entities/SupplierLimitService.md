@@ -24,6 +24,7 @@ _Auto-generated from `SupplierLimitService` in `backend/app/services/supplier_li
 | `_actor_account` | *(async)* `(actor: AgentActor) -> Optional[SupplierAccount]` | — | — |
 | `_catalog_key` | *(async)* `(actor_id: int) -> Optional[str]` | — | — |
 | `active_holds` | *(async)* `(account: SupplierAccount, *, catalog_key: Optional[str] = None, any_model: bool = True, now: Optional[datetime] = None) -> list[dict[str, Any]]` | — | Weekly-exhausted holds in force; with ``any_model`` off, only those whose window applies to the model. |
+| `hold_ends` | *(async)* `(window_ids) -> dict[int, datetime]` | — | The latest end of each window's dispatch holds that nothing lifted; one that lies ahead is in force. |
 | `_cost_refusal` | `(position: CostPosition, requested: Decimal)` | — | — |
 | `_hold_refusal` | `(account: SupplierAccount, actor_id: int, holds: list[dict[str, Any]])` | — | — |
 | `refusal_for` | *(async)* `(actor: AgentActor, *, now: Optional[datetime] = None, binding_id = None, decision = None)` | — | Why no work may be handed to this agent now, as a refusal, or None. Reserves nothing. |
@@ -97,7 +98,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [supplier_limit_service](../modules/supplier_limit_service.md) | 30 | — |
+| [supplier_limit_service](../modules/supplier_limit_service.md) | 31 | — |
 
 ### References
 
@@ -116,4 +117,4 @@ flowchart LR
 | `AgentWorkService.requeue_recovery` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 | `AgentWorkService.update_assignment` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 
-> References: showing 12 of 31 logical references; 19 omitted by the 12-row generated summary limit.
+> References: showing 12 of 36 logical references; 24 omitted by the 12-row generated summary limit.
