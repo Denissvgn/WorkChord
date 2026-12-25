@@ -193,6 +193,20 @@ describe('TaskRow on a narrow screen', () => {
         expect(screen.getByRole('button', { name: menuName })).toHaveClass('min-h-[44px]', 'min-w-[44px]');
     });
 
+    it('shows the pointer around the checkbox only where a touch there ticks it', () => {
+        const resize = stubNarrowScreen();
+        const square = () => screen.getByRole('checkbox', { name: selectName }).parentElement!;
+        const { rerender } = renderWithProviders(<TaskRow {...full} onToggleSelect={vi.fn()} />);
+        expect(square()).toHaveClass('cursor-pointer');
+        rerender(<TaskRow {...full} onToggleSelect={vi.fn()} selectDisabledReason="Select its subtasks instead." />);
+        expect(square()).toHaveClass('cursor-auto');
+        expect(square()).not.toHaveClass('cursor-pointer');
+        resize(false);
+        rerender(<TaskRow {...full} onToggleSelect={vi.fn()} />);
+        expect(square()).toHaveClass('cursor-auto');
+        expect(square()).not.toHaveClass('cursor-pointer');
+    });
+
     it('shows the state label that a one-line row leaves to screen readers, and lets it wrap', () => {
         const resize = stubNarrowScreen();
         renderWithProviders(<TaskRow {...full} />);

@@ -108,6 +108,7 @@ export const TaskRow = ({
     const menuShown = hovered || focused || revealed;
     // A read-only session can select nothing to change, so its reason replaces any other.
     const selectReason = readOnlyReason ?? selectDisabledReason;
+    const selectable = onToggleSelect !== undefined && selectReason == null;
     const state = shownState ?? status;
     const stopped = isStoppedState(state);
     const statusName = t(`statuses.${state}`, { defaultValue: state });
@@ -127,8 +128,9 @@ export const TaskRow = ({
         // The slot keeps its width for rows that cannot be selected, so the columns line up.
         // A disabled checkbox gets no pointer events, so the slot carries the tooltip too.
         // The slot is a label, so on a narrow row the whole 44 px square ticks the box.
+        // A label has its own cursor, so it says which one: the pointer only where a touch ticks the box.
         select: (
-            <label className={clsx('flex shrink-0 items-center justify-center', narrow ? `${narrowTouchSquareClassName} cursor-pointer` : 'h-5 w-5')} title={selectReason}>
+            <label className={clsx('flex shrink-0 items-center justify-center', narrow ? narrowTouchSquareClassName : 'h-5 w-5', narrow && selectable ? 'cursor-pointer' : 'cursor-auto')} title={selectReason}>
                 {(onToggleSelect || selectDisabledReason !== undefined) && (
                     <input
                         type="checkbox"

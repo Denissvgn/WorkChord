@@ -144,6 +144,8 @@ const TasksPage = () => {
     const isBacklogView = isBacklog || legacyBacklogRequested;
     const [isCreating, setIsCreating] = useState(false);
     const newTaskButtonRef = useRef<HTMLButtonElement>(null);
+    // The list draws only the rows near the viewport of the box that scrolls it, so it is handed that box.
+    const [listScrollBox, setListScrollBox] = useState<HTMLDivElement | null>(null);
     const savedViewTriggerRef = useRef<HTMLButtonElement>(null);
     const saveViewActionRef = useRef<HTMLButtonElement>(null);
     const [createTitle, setCreateTitle] = useState('');
@@ -914,12 +916,13 @@ const TasksPage = () => {
                         )}
 
                         {viewMode === 'list' && (
-                            <div className="h-full overflow-y-auto">
+                            <div ref={setListScrollBox} className="h-full overflow-y-auto">
                                 <div className={clsx(
                                     'tasks-list-content',
                                     isFullScreen ? 'p-6' : 'px-4 pb-6',
                                 )}>
                                     <TaskList
+                                        scrollElement={listScrollBox}
                                         iterationId={selectedIterationId}
                                         filters={filters}
                                         sortKey={sortKey}

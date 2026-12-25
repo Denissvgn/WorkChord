@@ -60,6 +60,79 @@ try {
   await other.screenshot({ path: join(artifacts, 'browser-readback.png'), fullPage: true });
   await independent.close();
 
+  // A list of more than 80 rows draws only those near the box that scrolls it. Scrolled to its end it has to
+  // show every task and no blank stretch, at phone and desktop width. It gets an iteration of its own.
+  const sample = await (await context.request.get('/api/iterations/1')).json();
+  const longIterationResponse = await context.request.post('/api/iterations', {
+    data: { name: 'Long list', start_date: '2026-02-02', end_date: '2026-02-27', calendar_id: sample.calendar_id, project_id: sample.project_id },
+  });
+  assert.ok(longIterationResponse.ok(), await longIterationResponse.text());
+  const longList = await longIterationResponse.json();
+  const longTitles = Array.from({ length: 90 }, (_, index) => `Long list task ${index + 1}`);
+  // One import makes them all, in this order.
+  const imported = await context.request.post(`/api/iterations/${longList.id}/tasks/import`,
+    { data: { text: longTitles.map(title => `- ${title}`).join('\n'), expected_revision: longList.revision } });
+  assert.ok(imported.ok(), await imported.text());
+  assert.equal((await imported.json()).task_count, longTitles.length);
+  for (const viewport of [{ width: 320, height: 800 }, { width: 1280, height: 800 }]) {
+    const touch = viewport.width < 640;
+    const sized = await browser.newContext({ baseURL, locale: 'en-US', viewport, hasTouch: touch, isMobile: touch });
+    const list = await sized.newPage();
+    list.on('pageerror', error => errors.push(error.message));
+    await list.goto(`/tasks?iteration=${longList.id}`);
+    const first = list.getByRole('button', { name: longTitles[0], exact: true });
+    await first.waitFor();
+    const walk = await list.evaluate(async () => {
+      // What scrolls the list is found, not assumed: the nearest box around a row with something to scroll.
+      let box = document.querySelector('[data-task-row]').parentElement;
+      while (box && !(box.scrollHeight > box.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+      const seen = new Set();
+      let blank = 0;
+      // More than the quick add row and a group heading, or the padding under the list, leave free.
+      for (let step = 0; step < 60 && blank <= 150; step += 1) {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const view = box.getBoundingClientRect();
+        let covered = view.top;
+        for (const row of box.querySelectorAll('[data-task-row]')) {
+          const rect = row.getBoundingClientRect();
+          if (rect.bottom <= view.top || rect.top >= view.bottom) continue;
+          seen.add(row.dataset.taskRow);
+          blank = Math.max(blank, rect.top - covered);
+          covered = Math.max(covered, rect.bottom);
+        }
+        blank = Math.max(blank, view.bottom - covered);
+        if (box.scrollTop + box.clientHeight >= box.scrollHeight - 1) break;
+        box.scrollTop += box.clientHeight / 2;
+      }
+      box.scrollTop = 0;
+      return { tasksSeen: seen.size, blankStretch: blank > 150 };
+    });
+    assert.deepEqual(walk, { tasksSeen: longTitles.length, blankStretch: false }, `${viewport.width} px: ${JSON.stringify(walk)}`);
+
+    // End reaches the last task from the first one. On a phone a second press scrolls the page header away too.
+    await first.focus();
+    let lastShown = false;
+    for (let press = 0; press < 3 && !lastShown; press += 1) {
+      await list.keyboard.press('End');
+      lastShown = await list.evaluate(async title => {
+        for (let frame = 0; frame < 45; frame += 1) {
+          await new Promise(resolve => requestAnimationFrame(resolve));
+          const rect = document.querySelector(`[data-task-row] button[title="${title}"]`)?.getBoundingClientRect();
+          if (rect && rect.top >= 0 && rect.bottom <= window.innerHeight) return true;
+        }
+        return false;
+      }, longTitles.at(-1));
+    }
+    assert.equal(lastShown, true, `End does not reach the last task at ${viewport.width} px`);
+    // The row that was left behind keeps the focus, so Tab goes on from it.
+    await list.keyboard.press('Tab');
+    assert.equal(await first.evaluate(button => button.closest('[data-task-row]').contains(document.activeElement)), true,
+      `the focus left the first row at ${viewport.width} px`);
+    await sized.close();
+  }
+  const removed = await context.request.delete(`/api/iterations/${longList.id}`);
+  assert.ok(removed.ok(), await removed.text());
+
   // Below 640 px a task row gives a nested title the first line; the unit suite has no layout to show it.
   const iterationTasks = '/api/iterations/1/tasks';
   const parentTask = (await (await context.request.get(iterationTasks)).json()).find(task => task.title === 'Parent');
@@ -144,6 +217,7 @@ try {
     renderedFixtureProjects: ['Orchard', 'Harbor'], createdProject: created.id,
     writeStatus: response.status(), independentReadStatus: readback.status(), reloadVerified: true,
     narrowRows: { width: 320, focusStops: stops.length },
+    longList: { tasks: longTitles.length, widths: [320, 1280] },
   }, null, 2));
 } catch (error) {
   await page.screenshot({ path: join(artifacts, 'browser-failure.png'), fullPage: true }).catch(() => {});

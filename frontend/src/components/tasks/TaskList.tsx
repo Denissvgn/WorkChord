@@ -4,10 +4,11 @@ import { PagedTaskBrowser } from './PagedTaskBrowser';
 import { stateTextClassName } from '../ui/tone';
 import { stateOf } from '../../utils/taskState';
 import { LabelChip } from '../labels/LabelChip';
-import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { useVirtualizer } from '@tanstack/react-virtual';
+import { defaultRangeExtractor, useVirtualizer } from '@tanstack/react-virtual';
+import type { Range } from '@tanstack/react-virtual';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
@@ -75,9 +76,15 @@ const VIRTUALIZE_AFTER_ROWS = 80;
 /** A row on one line is 44 px tall, its bottom line included. */
 const ROW_HEIGHT = 44;
 /** A narrow row has the title's line and the line under it; a long state label can take a third. */
-const NARROW_ROW_HEIGHT = 89;
+const NARROW_ROW_HEIGHT = 91;
+/** The heading of a status group. */
+const GROUP_ROW_HEIGHT = 28;
 type RowItem = { kind: 'group'; status: string; count: number; collapsed: boolean } | { kind: 'task'; task: Task };
 const rowItemKey = (item: RowItem) => item.kind === 'group' ? `group:${item.status}` : `task:${item.task.id}`;
+/** The rows a task shows: its own and, while it is expanded, those of its children. */
+const shownRowCount = (task: Task, collapsedParents: Set<number>): number => collapsedParents.has(task.id)
+    ? 1
+    : (task.children ?? []).reduce((count, child) => count + shownRowCount(child, collapsedParents), 1);
 type TaskOrderRequest = Parameters<typeof taskService.reorder>[0];
 type ReorderVariables = {
     order: TaskOrderRequest;
@@ -110,6 +117,11 @@ interface TaskListProps {
     preselectAllInBulk?: boolean;
     /** Open a task in the page's read-first view (keeps ?task=<id> in the URL). */
     onOpenTask?: (task: Task) => void;
+    /**
+     * The box that scrolls the list, handed over by the page that owns it. A long list draws only the
+     * rows near its viewport; without a box every row is drawn.
+     */
+    scrollElement?: HTMLElement | null;
 }
 
 export const TaskList = ({
@@ -127,6 +139,7 @@ export const TaskList = ({
     onModeChange,
     preselectAllInBulk = false,
     onOpenTask,
+    scrollElement = null,
 }: TaskListProps) => {
     const queryClient = useQueryClient();
     const { t } = useTranslation();
@@ -144,6 +157,13 @@ export const TaskList = ({
     const [nowMs, setNowMs] = useState(() => Date.now());
     const [collapsedParents, setCollapsedParents] = useState<Set<number>>(() => new Set());
     const toggleParent = useCallback((taskId: number) => setCollapsedParents(previous => {
+        const next = new Set(previous);
+        if (next.has(taskId)) next.delete(taskId); else next.add(taskId);
+        return next;
+    }), []);
+    // Held by the list, not by the row: a row that scrolls out of a long list is not drawn until it returns.
+    const [detailRows, setDetailRows] = useState<Set<number>>(() => new Set());
+    const toggleDetails = useCallback((taskId: number) => setDetailRows(previous => {
         const next = new Set(previous);
         if (next.has(taskId)) next.delete(taskId); else next.add(taskId);
         return next;
@@ -362,10 +382,8 @@ export const TaskList = ({
                 ...(collapsed ? [] : inGroup.map(task => ({ kind: 'task' as const, task })))];
         });
     }, [grouped, filteredAndSortedTasks, collapsedGroups]);
-    // The workspace scrolls inside #workspace-main; without it (as in tests) every row renders.
-    const [rowsNode, setRowsNode] = useState<HTMLDivElement | null>(null);
-    const scrollElement = rowsNode?.closest<HTMLElement>('#workspace-main') ?? null;
-    const virtualizeRows = !isDraggingEnabled && scrollElement !== null && rowItems.length > VIRTUALIZE_AFTER_ROWS;
+    // Manual order is one sequence that is dragged, so every row of it is drawn.
+    const virtualizeRows = sortKey !== 'sort_order' && scrollElement !== null && rowItems.length > VIRTUALIZE_AFTER_ROWS;
     const { options: assigneeOptions, error: assigneeOptionsError, refetch: refetchAssigneeOptions } = useAssigneeOptions(iterationId);
     // Every row the list shows, parents and the children of expanded parents, for the Reviewer reads.
     const displayedTasks = useMemo(() => {
@@ -423,6 +441,8 @@ export const TaskList = ({
         onToggleSelect: selection.toggle,
         collapsedParents,
         onToggleParent: toggleParent,
+        detailRows,
+        onToggleDetails: toggleDetails,
         assigneeOptions,
         agentFacts,
         onAssign: (task: Task, assigneeId: number | null) => rowEdits.assign(task, assigneeId),
@@ -496,7 +516,7 @@ export const TaskList = ({
             )}
             {selectionBarHost ? (selectionBarNode && createPortal(selectionBarNode, selectionBarHost)) : selectionBarNode}
 
-            <div ref={setRowsNode} className="rounded-lg border border-border bg-surface-card">
+            <div className="rounded-lg border border-border bg-surface-card">
             {leadingRow && <div className="task-list-leading-row">{leadingRow}</div>}
             {isDraggingEnabled ? (
                 <DndContext
@@ -513,10 +533,9 @@ export const TaskList = ({
                         ))}
                     </SortableContext>
                 </DndContext>
-            ) : virtualizeRows && rowsNode && scrollElement ? (
-                <VirtualTaskRows items={rowItems} rowsNode={rowsNode} scrollElement={scrollElement} renderItem={renderRowItem} rowHeight={narrow ? NARROW_ROW_HEIGHT : ROW_HEIGHT} />
             ) : (
-                rowItems.map(item => <Fragment key={rowItemKey(item)}>{renderRowItem(item)}</Fragment>)
+                <TaskRows items={rowItems} scrollElement={scrollElement} virtual={virtualizeRows} renderItem={renderRowItem}
+                    rowHeight={narrow ? NARROW_ROW_HEIGHT : ROW_HEIGHT} collapsedParents={collapsedParents} />
             )}
             </div>
 
@@ -582,40 +601,72 @@ export const TaskList = ({
 };
 
 /**
- * Renders only the rows near the viewport of the workspace scroller. Rows are
- * placed with `top`, not a transform, so a row's menu keeps its backdrop and layering.
+ * The rows of the list. A long list renders only those near the viewport of the box that scrolls it,
+ * placed with `top`, not a transform, so a row's menu keeps its backdrop and layering. A short list
+ * renders every row in the flow. Both keep one element per row, so a list that grows or shrinks across
+ * the limit does not remake its rows and drop the focus.
  */
-const VirtualTaskRows = ({ items, rowsNode, scrollElement, renderItem, rowHeight }: {
-    items: RowItem[]; rowsNode: HTMLElement; scrollElement: HTMLElement; renderItem: (item: RowItem) => ReactNode;
+const TaskRows = ({ items, scrollElement, virtual, renderItem, rowHeight, collapsedParents }: {
+    items: RowItem[]; scrollElement: HTMLElement | null; renderItem: (item: RowItem) => ReactNode;
+    /** Render only the rows near the viewport; this needs the scroll box. */
+    virtual: boolean;
     /** The expected height of one task row, for rows that were not measured yet. */
     rowHeight: number;
+    collapsedParents: Set<number>;
 }) => {
     'use no memo';
+    const [listNode, setListNode] = useState<HTMLDivElement | null>(null);
     const [scrollMargin, setScrollMargin] = useState(0);
     useLayoutEffect(() => {
-        // Content above the list (filters, bulk panel) moves its offset in the scroller.
-        const measure = () => setScrollMargin(rowsNode.getBoundingClientRect().top - scrollElement.getBoundingClientRect().top + scrollElement.scrollTop);
+        if (!listNode || !scrollElement) return undefined;
+        // Content above the rows (quick add, notices, bulk panel) moves their offset in the box.
+        const measure = () => setScrollMargin(listNode.getBoundingClientRect().top - scrollElement.getBoundingClientRect().top + scrollElement.scrollTop);
         measure();
         if (typeof ResizeObserver === 'undefined') return undefined;
         const observer = new ResizeObserver(measure);
         observer.observe(scrollElement.firstElementChild ?? scrollElement);
         return () => observer.disconnect();
-    }, [rowsNode, scrollElement]);
+    }, [listNode, scrollElement]);
+    // The row that holds or last held the focus stays drawn with its neighbours wherever the list is
+    // scrolled or sorted to: removing it would drop the focus to the page, and Tab needs the next row.
+    const [focusedKey, setFocusedKey] = useState<string | null>(null);
+    const rangeExtractor = useCallback((range: Range) => {
+        const near = defaultRangeExtractor(range);
+        const focused = focusedKey === null ? -1 : items.findIndex(item => rowItemKey(item) === focusedKey);
+        if (focused < 0) return near;
+        const kept = [focused - 1, focused, focused + 1].filter(index => index >= 0 && index < items.length);
+        return [...new Set([...near, ...kept])].sort((a, b) => a - b);
+    }, [items, focusedKey]);
     // Stable callbacks: new ones on every render would reset the measurements.
     const estimateSize = useCallback((index: number) => {
         const item = items[index];
-        return item?.kind === 'task' && item.task.children?.length ? rowHeight * (1 + item.task.children.length) : rowHeight;
-    }, [items, rowHeight]);
+        if (item?.kind === 'group') return GROUP_ROW_HEIGHT;
+        return item ? rowHeight * shownRowCount(item.task, collapsedParents) : rowHeight;
+    }, [items, rowHeight, collapsedParents]);
     const getItemKey = useCallback((index: number) => items[index] ? rowItemKey(items[index]) : index, [items]);
     const getScrollElement = useCallback(() => scrollElement, [scrollElement]);
     // eslint-disable-next-line react-hooks/incompatible-library -- 'use no memo' keeps this component uncompiled, so the virtualizer is read fresh each render.
-    const virtualizer = useVirtualizer({ count: items.length, getScrollElement, estimateSize, getItemKey, overscan: 12, scrollMargin });
+    const virtualizer = useVirtualizer({
+        count: items.length, getScrollElement, estimateSize, getItemKey, rangeExtractor, overscan: 12, scrollMargin,
+        enabled: virtual,
+        // A list that turns long draws the rows in view in the same render: one render later, every row
+        // would be remade and the focus lost.
+        initialRect: { width: 0, height: scrollElement?.clientHeight ?? 0 },
+        initialOffset: () => scrollElement?.scrollTop ?? 0,
+    });
+    const rows = virtual
+        ? virtualizer.getVirtualItems().map(row => ({
+            index: row.index,
+            style: { position: 'absolute' as const, left: 0, width: '100%', top: row.start - scrollMargin },
+        }))
+        : items.map((_, index) => ({ index, style: undefined }));
     return (
-        <div style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>
-            {virtualizer.getVirtualItems().map(virtualRow => (
-                <div key={virtualRow.key} data-index={virtualRow.index} ref={virtualizer.measureElement}
-                    style={{ position: 'absolute', left: 0, width: '100%', top: virtualRow.start - scrollMargin }}>
-                    {renderItem(items[virtualRow.index])}
+        <div ref={setListNode} style={virtual ? { height: virtualizer.getTotalSize(), position: 'relative' } : undefined}>
+            {rows.map(({ index, style }) => (
+                <div key={rowItemKey(items[index])} data-index={virtual ? index : undefined} style={style}
+                    ref={virtual ? virtualizer.measureElement : undefined}
+                    onFocus={() => setFocusedKey(rowItemKey(items[index]))}>
+                    {renderItem(items[index])}
                 </div>
             ))}
         </div>
@@ -648,6 +699,9 @@ interface RowContext {
     onToggleSelect: (taskId: number, shiftKey: boolean) => void;
     collapsedParents: Set<number>;
     onToggleParent: (taskId: number) => void;
+    /** Rows whose details are open. */
+    detailRows: Set<number>;
+    onToggleDetails: (taskId: number) => void;
     assigneeOptions: TaskRowAssigneeOption[];
     agentFacts: AgentRowFacts;
     onAssign: (task: Task, assigneeId: number | null) => void;
@@ -697,7 +751,7 @@ interface TaskItemContentProps extends TaskItemProps {
 }
 
 const TaskItemContent = ({ task, level, ctx, dragHandleProps, dragging = false }: TaskItemContentProps) => {
-    const [showDetails, setShowDetails] = useState(false);
+    const showDetails = ctx.detailRows.has(task.id);
     const detailsId = useId();
     const { t } = useTranslation();
     const hasChildren = task.children && task.children.length > 0;
@@ -789,7 +843,7 @@ const TaskItemContent = ({ task, level, ctx, dragHandleProps, dragging = false }
                     {
                         label: t('taskList.detailsCount', { count: detailsCount }),
                         icon: <Info className="h-4 w-4" aria-hidden="true" />,
-                        onSelect: () => setShowDetails(value => !value),
+                        onSelect: () => ctx.onToggleDetails(task.id),
                     },
                     {
                         label: t('tasks.editTask'),

@@ -39,16 +39,20 @@ vi.mock('../features/scope/useWorkScope', () => ({
     useSetWorkScope: () => ({ setProject: vi.fn(), setIteration: vi.fn(), setScope: vi.fn() }),
 }));
 
+const listProps = vi.hoisted(() => ({ scrollElement: null as HTMLElement | null }));
+
 vi.mock('../components/tasks/TaskList', () => ({
     TaskList: ({
         requestedMode,
         filters,
         selectionBarHost,
+        scrollElement,
     }: {
+        scrollElement?: HTMLElement | null;
         selectionBarHost?: HTMLElement | null;
         requestedMode?: string | null;
         filters?: { planningIssue?: string | null };
-    }) => (
+    }) => (listProps.scrollElement = scrollElement ?? null,
         <div>
             Task list{requestedMode ? ` — ${requestedMode}` : ''}
             <output data-testid="task-planning-issue">
@@ -156,6 +160,13 @@ describe('TasksPage', () => {
         taskServiceMock.getDetail.mockResolvedValue({ task: focusedTask, ancestors: [], ancestors_complete: true,
             children: { items: [], has_more: false, next_after_id: null, limit: 50 },
             dependencies: { items: [], has_more: false, next_after_id: null, limit: 50 }, execution_context_complete: false });
+    });
+
+    it('hands the list the box that scrolls it', async () => {
+        renderWithProviders(<TasksPage />, { initialEntries: ['/tasks'] });
+        const list = await screen.findByText(/^Task list/);
+        await waitFor(() => expect(listProps.scrollElement).toBe(list.closest('.overflow-y-auto')));
+        expect(listProps.scrollElement).not.toBeNull();
     });
 
     it('clears create intent while preserving a return to its Plan checkpoint', async () => {
