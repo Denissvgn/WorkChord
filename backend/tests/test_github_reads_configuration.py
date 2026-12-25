@@ -176,7 +176,7 @@ async def test_a_configured_server_reads_the_pull_request_and_its_checks(
     (httpx.Response(403, json={"message": "Forbidden"}), "GitHub returned 403"),
     (httpx.Response(500, json={}), "GitHub returned 500"),
     (httpx.ConnectTimeout("slow"), "GitHub request timed out"),
-    (httpx.ConnectError(f"refused {TOKEN}"), "GitHub request failed"),
+    (httpx.ConnectError("text of the network library"), "GitHub request failed"),
 ], ids=["wrong-token", "forbidden", "outage", "timeout", "unreachable"])
 @pytest.mark.parametrize("entry", ["refresh", "catch-up"])
 async def test_a_provider_failure_stays_a_provider_failure(
@@ -200,8 +200,11 @@ async def test_a_provider_failure_stays_a_provider_failure(
     async with factory() as db:
         with internal_authority(db):
             events = " ".join((await db.scalars(select(TaskEvent.payload).where(TaskEvent.task_id == task_id))).all())
-    assert "github_reads_not_configured" not in json.dumps(result) + events
-    assert TOKEN not in json.dumps(result) + events + json.dumps(after)
+    shown = json.dumps(result) + events + json.dumps(after)
+    assert "github_reads_not_configured" not in shown and "text of the network library" not in shown
+    # The failure is logged with its traceback, and neither that nor anything a caller sees holds the token.
+    assert "GitHub pull-request refresh failed" in caplog.text
+    assert TOKEN not in shown + caplog.text
 
 
 async def test_the_setting_is_saved_audited_and_resolved_like_its_neighbours(managed_store, server):  # noqa: F811
