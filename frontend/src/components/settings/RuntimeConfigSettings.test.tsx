@@ -43,6 +43,7 @@ const settingsFixture = (): SystemSettings => ({
         api_url: 'https://api.github.com',
         request_timeout_seconds: 10,
         webhook_create_triage_for_unmatched: false,
+        anonymous_reads: false,
         has_token: true,
         has_webhook_secret: true,
         field_sources: {},
@@ -221,6 +222,34 @@ describe('RuntimeConfigSettings', () => {
             clear_token: true,
         }));
         expect(systemSettingsServiceMock.updateGitHub.mock.calls[0][0]).not.toHaveProperty('token');
+    });
+
+    it('allows reads without a token by itself, and leaves the choice out of any other save', async () => {
+        const settings = settingsFixture();
+        settings.github.has_token = false;
+        systemSettingsServiceMock.getSettings.mockResolvedValue(settings);
+        const { user } = renderRuntimeSettings();
+        const choice = await screen.findByRole('checkbox', { name: 'Read public repositories without a token' });
+        expect(choice).not.toBeChecked();
+        expect(choice).toHaveAccessibleDescription(
+            'Without a token WorkChord reads only public repositories, and GitHub allows few such requests per hour.');
+
+        const triage = screen.getByRole('checkbox', { name: 'Create triage items for unmatched PR webhooks' });
+        await user.click(triage);
+        await user.click(screen.getByRole('button', { name: 'Save GitHub' }));
+        await waitFor(() => expect(systemSettingsServiceMock.updateGitHub).toHaveBeenCalledTimes(1));
+        expect(systemSettingsServiceMock.updateGitHub.mock.calls[0][0]).not.toHaveProperty('anonymous_reads');
+
+        await user.click(await screen.findByRole('checkbox', { name: 'Read public repositories without a token' }));
+        await user.click(screen.getByRole('button', { name: 'Save GitHub' }));
+        await waitFor(() => expect(systemSettingsServiceMock.updateGitHub).toHaveBeenCalledTimes(2));
+        expect(systemSettingsServiceMock.updateGitHub.mock.calls[1][0]).toEqual(expect.objectContaining({ anonymous_reads: true }));
+    });
+
+    it('says that a saved token is used instead of reads without one', async () => {
+        renderRuntimeSettings();
+        expect(await screen.findByRole('checkbox', { name: 'Read public repositories without a token' }))
+            .toHaveAccessibleDescription('A token is saved, so WorkChord uses it and this setting has no effect.');
     });
 
     it('keeps a failed mutation draft visible in the accessible error summary', async () => {

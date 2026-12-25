@@ -70,6 +70,7 @@ SETTING_DEFINITIONS: dict[str, SettingDefinition] = {
     "github.request_timeout_seconds": SettingDefinition("github.request_timeout_seconds", "github", "request_timeout_seconds", "github_request_timeout_seconds", 10.0, value_type=float),
     "github.webhook_secret": SettingDefinition("github.webhook_secret", "github", "webhook_secret", "github_webhook_secret", "", is_secret=True, value_type=str),
     "github.webhook_create_triage_for_unmatched": SettingDefinition("github.webhook_create_triage_for_unmatched", "github", "webhook_create_triage_for_unmatched", "github_webhook_create_triage_for_unmatched", False, value_type=bool),
+    "github.anonymous_reads": SettingDefinition("github.anonymous_reads", "github", "anonymous_reads", "github_anonymous_reads", False, value_type=bool),
     "web_intake.token": SettingDefinition("web_intake.token", "web_intake", "token", "web_intake_token", "", is_secret=True, value_type=str),
     "web_intake.rate_limit_per_minute": SettingDefinition("web_intake.rate_limit_per_minute", "web_intake", "rate_limit_per_minute", "web_intake_rate_limit_per_minute", 30, value_type=int),
     "email.enabled": SettingDefinition("email.enabled", "email", "enabled", "notifications_enabled", False, value_type=bool),
@@ -347,12 +348,14 @@ class RuntimeSettingsService:
         timeout, _ = await self.resolve("github.request_timeout_seconds")
         webhook_secret, _ = await self.resolve("github.webhook_secret")
         create_triage, _ = await self.resolve("github.webhook_create_triage_for_unmatched")
+        anonymous_reads, _ = await self.resolve("github.anonymous_reads")
         return SimpleNamespace(
             github_api_url=api_url,
             github_token=token,
             github_request_timeout_seconds=timeout,
             github_webhook_secret=webhook_secret,
             github_webhook_create_triage_for_unmatched=create_triage,
+            github_anonymous_reads=anonymous_reads,
         )
 
     async def get_web_intake_settings(self):
@@ -404,12 +407,14 @@ class RuntimeSettingsService:
         api_url, _ = await self.resolve("github.api_url")
         timeout, _ = await self.resolve("github.request_timeout_seconds")
         create_triage, _ = await self.resolve("github.webhook_create_triage_for_unmatched")
+        anonymous_reads, _ = await self.resolve("github.anonymous_reads")
         has_token, _ = await self.has_secret("github.token")
         has_webhook_secret, _ = await self.has_secret("github.webhook_secret")
         return GitHubRuntimeSettingsResponse(
             api_url=api_url,
             request_timeout_seconds=timeout,
             webhook_create_triage_for_unmatched=create_triage,
+            anonymous_reads=anonymous_reads,
             has_token=has_token,
             has_webhook_secret=has_webhook_secret,
             field_sources=await self._field_sources("github"),
@@ -518,6 +523,8 @@ class RuntimeSettingsService:
                 "github.webhook_create_triage_for_unmatched",
                 data.webhook_create_triage_for_unmatched,
             )
+        if data.anonymous_reads is not None:
+            await self.set_value("github.anonymous_reads", data.anonymous_reads)
         if data.clear_token:
             await self.clear_key("github.token")
         elif data.token:

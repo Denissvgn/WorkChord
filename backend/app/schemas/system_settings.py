@@ -53,6 +53,7 @@ class GitHubRuntimeSettingsResponse(BaseModel):
     api_url: str
     request_timeout_seconds: float
     webhook_create_triage_for_unmatched: bool
+    anonymous_reads: bool
     has_token: bool
     has_webhook_secret: bool
     field_sources: dict[str, RuntimeSettingSource] = Field(default_factory=dict)
@@ -68,6 +69,8 @@ class GitHubRuntimeSettingsUpdate(BaseModel):
     webhook_secret: str | None = None
     clear_webhook_secret: bool = False
     webhook_create_triage_for_unmatched: bool | None = None
+    # Read public repositories while no token is saved; left out, the saved choice stays.
+    anonymous_reads: bool | None = None
     reset_fields: list[str] = Field(default_factory=list)
 
 

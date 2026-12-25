@@ -40,6 +40,7 @@ export interface GitHubRuntimeSettings {
     api_url: string;
     request_timeout_seconds: number;
     webhook_create_triage_for_unmatched: boolean;
+    anonymous_reads: boolean;
     has_token: boolean;
     has_webhook_secret: boolean;
     field_sources: Record<string, RuntimeSettingSource>;
@@ -53,6 +54,7 @@ export interface GitHubRuntimeSettingsUpdate {
     webhook_secret?: string | null;
     clear_webhook_secret?: boolean;
     webhook_create_triage_for_unmatched?: boolean;
+    anonymous_reads?: boolean;
     reset_fields?: string[];
 }
 

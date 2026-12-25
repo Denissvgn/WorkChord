@@ -196,6 +196,9 @@ export const getApiNextStep = (error: unknown): RefusalNextStep | null => {
     };
 };
 
+/** Whether a read was refused before any request because the server is not set up to read GitHub. */
+export const isGitHubReadsOff = (error: unknown) => normalizeApiError(error, '').code === 'github_reads_not_configured';
+
 /** The capacity issues a refused schedule names, from its structured envelope; empty when it names none. */
 export const getApiCapacityIssues = (error: unknown): CapacityIssue[] => {
     const data = asApiError(error).response?.data;

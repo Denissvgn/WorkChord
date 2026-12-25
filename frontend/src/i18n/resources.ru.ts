@@ -15,11 +15,13 @@ import { agentTeamSetupRussian } from './agentTeamSetup.ru';
 import { planRussian } from './plan.ru';
 import { waitingWorkRussian } from './waitingWork.ru';
 import { ownWorkNextStepsRussian, ownWorkRussian } from './ownWork.ru';
+import { githubReadsNextStepsRussian, githubReadsRussian } from './githubReads.ru';
 import { surfacesRussian } from './surfaces.ru';
 import { literalsRussian } from './literals.ru';
 export const russianResources = {
         translation: {
             planWork: planWorkRussian,
+            githubReads: githubReadsRussian,
             firstRun: firstRunRussian,
             emptyStates: emptyStatesRussian,
             adminView: adminViewRussian,
@@ -314,6 +316,7 @@ export const russianResources = {
                     "grant_quota_report_scope": "Попросите оператора рабочего пространства дать этому агенту набор роли с одним из прав, которые назвал отказ (work:execute, verification:write, tasks:write, planning:write или admin), либо изменить его права. Затем сообщите об использовании снова.",
                     ...quotaNextStepsRussian,
                     ...ownWorkNextStepsRussian,
+                    ...githubReadsNextStepsRussian,
                     "ready_routing_topology": "Маршрутизация по моделям ждёт свою команду. Откройте статус настройки команды, подготовьте участников, перечисленных в topology_readiness этого отказа, и повторите предпросмотр.",
                     "correct_provenance_candidate": "Исправьте головной коммит, список коммитов, пул-реквест или базовый коммит, названные в этом отказе, чтобы это были неизменяемые ссылки GitHub на одного кандидата, и снова запишите происхождение.",
                     "reconcile_recorded_execution": "У задачи уже есть записанное выполнение, которое само даёт происхождение, поэтому запись отклоняется. Согласуйте это выполнение либо замените задачу чистой.",

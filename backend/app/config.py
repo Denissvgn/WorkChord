@@ -64,6 +64,8 @@ class Settings(BaseSettings):
     # GitHub integration (optional)
     github_api_url: str = "https://api.github.com"
     github_token: str = ""
+    # Read public repositories without a token. Off, a server without a token never contacts GitHub.
+    github_anonymous_reads: bool = False
     github_request_timeout_seconds: float = 10.0
     github_webhook_secret: str = ""
     github_webhook_create_triage_for_unmatched: bool = False

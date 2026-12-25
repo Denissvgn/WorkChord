@@ -143,6 +143,51 @@ workspace. For shared deployments, use the
 [server](runbooks/self-hosted-server-acceptance.md) and
 [PostgreSQL](runbooks/postgresql-deployment.md) guides.
 
+### Let the server read GitHub
+
+WorkChord shows the state of a linked pull request from two sources: signed
+webhooks that GitHub sends, and reads that the server makes itself. The server
+reads for **Refresh** on a task's link, for **Run catch-up**, and to check the
+candidate when an agent reviewer passes work or when manual provenance is
+recorded.
+
+The server reads only when an operator has set it up. Otherwise each of these
+actions is refused with the code `github_reads_not_configured` before any
+request is made, and the saved status stays as it is.
+
+| Choice | Settings → GitHub | Environment |
+| --- | --- | --- |
+| A token, for private and public repositories | **Replace GitHub token** | `GITHUB_TOKEN` |
+| No token, only public repositories; GitHub allows few such requests per hour | **Read public repositories without a token** | `GITHUB_ANONYMOUS_READS=true` |
+
+A saved token is used even when reads without one are allowed. An API address
+alone does not turn reads on. A value saved in Settings takes the place of the
+one from the environment. A [demo workspace](demo-workspace.md) never reads
+GitHub, whatever is set. Webhooks need neither choice, only their secret
+(`GITHUB_WEBHOOK_SECRET`).
+
+An answer of 401 or 403 from GitHub, for example for a wrong token, is an error
+of the read. It is shown on the link as "GitHub returned 401".
+
+Without reads:
+
+- Work whose delivery is a pull request, or a commit range on GitHub, cannot get
+  an agent reviewer's pass. The reviewer gets HTTP 409
+  `github_reads_not_configured`, nothing is recorded, and the review stays
+  assigned. A workspace owner or operator sets up one of the two choices; then
+  the reviewer sends the same verdict again. A rejection needs no read.
+- Manual provenance for such work is refused in the same way.
+- A task that waits for its merge closes when a webhook delivers the merge.
+  Without a webhook it waits until reads are set up. The task says so.
+
+To see whether a server has a token, ask it with the admin key; `false` means
+that it has none:
+
+```bash
+curl -s -H "X-Admin-API-Key: $WORKCHORD_ADMIN_API_KEY" "$WORKCHORD_URL/api/system-settings" \
+  | python3 -c 'import json, sys; print(json.load(sys.stdin)["github"]["has_token"])'
+```
+
 ## Maintain the LLM wiki
 
 ### Install the wiki tool

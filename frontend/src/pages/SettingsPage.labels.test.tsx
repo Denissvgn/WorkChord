@@ -108,7 +108,7 @@ const systemSettings: SystemSettings = {
     },
     github: {
         api_url: 'https://github.example.com/api/v3', request_timeout_seconds: 15,
-        webhook_create_triage_for_unmatched: true, has_token: true, has_webhook_secret: true, field_sources: {},
+        webhook_create_triage_for_unmatched: true, anonymous_reads: false, has_token: true, has_webhook_secret: true, field_sources: {},
     },
     web_intake: { rate_limit_per_minute: 30, has_token: true, field_sources: {} },
     restart_required: [],

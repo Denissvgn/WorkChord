@@ -231,7 +231,9 @@ The PM agent, or any agent with the same project access, uses the MCP tools
 `agent_retarget_delivery_dependency` for these commands, and
 `agent_get_github_reconciliation` and `agent_run_github_catch_up` for a task's
 GitHub reconciliation (`GET /api/tasks/{task_id}/github-reconciliation`) and
-catch-up (`POST /api/tasks/{task_id}/github-reconciliation/catch-up`). The add
+catch-up (`POST /api/tasks/{task_id}/github-reconciliation/catch-up`). A catch-up
+works only where an operator has
+[let the server read GitHub](local-development.md#let-the-server-read-github). The add
 and retarget tools are audited planning commands that take an idempotency key, a
 rationale and a correlation ID; their receipt carries the prerequisite list.
 

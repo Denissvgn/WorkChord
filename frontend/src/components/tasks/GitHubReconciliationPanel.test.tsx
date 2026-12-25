@@ -7,6 +7,8 @@ import type { GitHubPullReconciliation, GitHubReconciliation } from '../../types
 import type { Task } from '../../types/task';
 import { GitHubReconciliationPanel } from './GitHubReconciliationPanel';
 import { useTaskViewSession } from './taskViewSession';
+import { githubReadsRefusal } from '../../test/githubReadsRefusal';
+import { changeAppLanguage } from '../../i18n/i18n';
 
 const service = vi.hoisted(() => ({ getReconciliation: vi.fn(), catchUp: vi.fn() }));
 const tasks = vi.hoisted(() => ({ getById: vi.fn() }));
@@ -127,6 +129,27 @@ describe('GitHub reconciliation panel', () => {
             expect(service.catchUp).toHaveBeenCalledWith(41);
             expect(await screen.findByText('Catch-up finished. The view shows what GitHub reports now.')).toBeInTheDocument();
             expect(screen.queryByText('This pull request has not been read from GitHub yet.')).not.toBeInTheDocument();
+        });
+
+        it.each([
+            ['en', 'Run catch-up', 'not_configured', 'This server is not configured to read GitHub, so GitHub was not contacted.', /saves a GitHub token in Settings.*If you are neither, ask one of them\./],
+            ['en', 'Run catch-up', 'demo', 'This is a demo workspace, so GitHub was not contacted.', /never reads GitHub, and no setting changes that/],
+            ['ru', 'Запустить догоняющее чтение', 'not_configured', 'Этот сервер не настроен на чтение GitHub, поэтому запрос к GitHub не отправлялся.', /сохраняет токен GitHub в разделе «Настройки → GitHub».*попросите владельца или оператора/],
+            ['ru', 'Запустить догоняющее чтение', 'demo', 'Это демонстрационное рабочее пространство, поэтому запрос к GitHub не отправлялся.', /никогда не читает GitHub/],
+        ] as const)('says in %s that GitHub was not contacted and keeps the saved status (%s, %s)', async (language, button, cause, headline, step) => {
+            await changeAppLanguage(language);
+            try {
+                service.getReconciliation.mockResolvedValue(view(pull()));
+                service.catchUp.mockRejectedValue(githubReadsRefusal(cause));
+                const { user } = renderPanel();
+                await user.click(await screen.findByRole('button', { name: button }));
+                expect(await screen.findByText(headline)).toBeInTheDocument();
+                expect(screen.getByTestId('refusal-next-step')).toHaveTextContent(step);
+                // Neither an outage nor a failed check: no alert, and the last observation stays.
+                expect(screen.queryByRole('alert')).toBeNull();
+                expect(screen.getByRole('link', { name: 'Add export' })).toBeInTheDocument();
+                expect(onTaskUpdated).not.toHaveBeenCalled();
+            } finally { await changeAppLanguage('en'); }
         });
 
         it('hands the refreshed task to the page so its next versioned action is not stale', async () => {

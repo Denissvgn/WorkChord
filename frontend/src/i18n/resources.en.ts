@@ -268,6 +268,8 @@ export const englishResources = {
                 "nextStep": "Next step:",
                 "nextStepCommands": "Agents and scripts use:",
                 "nextStepKinds": {
+                    "configure_github_reads": "A workspace owner or operator saves a GitHub token in Settings → GitHub, or allows reading public repositories without a token there. Then repeat the request. If you are neither, ask one of them.",
+                    "demo_reads_no_github": "A demo workspace never reads GitHub, and no setting changes that. To read a pull request, use a workspace that is not a demo.",
                     "accept_own_work_as_owner": "You did this work yourself, so accept it as owner with a reason. The acceptance is recorded as an owner override, not as an independent review. If you want an independent review instead, ask someone who did not contribute.",
                     "record_own_evidence": "Set every current acceptance criterion to Implemented (completed), add its evidence and save the progress. Then accept the task as owner.",
                     "finish_own_work": "Finish the work first: save the evidence of every criterion and submit the task for review. Then accept it as owner.",
@@ -4349,6 +4351,14 @@ export const englishResources = {
                     availabilityPercent: '{{count}}% availability',
                     openPlanMaster: 'Open Plan Master',
                 },
+            },
+            githubReads: {
+                notConfigured: 'This server is not configured to read GitHub, so GitHub was not contacted.',
+                demo: 'This is a demo workspace, so GitHub was not contacted.',
+                savedStays: 'The status shown is the last one saved. It has not changed.',
+                allowAnonymous: 'Read public repositories without a token',
+                anonymousHelp: 'Without a token WorkChord reads only public repositories, and GitHub allows few such requests per hour.',
+                tokenUsed: 'A token is saved, so WorkChord uses it and this setting has no effect.',
             },
             settings: {
                 runtimeConfig: 'Server settings',

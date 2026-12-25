@@ -216,7 +216,7 @@ async def test_github_candidate_uses_full_head_and_contributions():
     current = {"head": {"sha": sha}, "commits": 2}
     def response(request):
         return httpx.Response(200, json=changes if request.url.path.endswith("/commits") else current)
-    service = GitHubStatusService(None, SimpleNamespace(github_api_url="https://api.github.com", github_token="",
+    service = GitHubStatusService(None, SimpleNamespace(github_api_url="https://api.github.com", github_token="", github_anonymous_reads=True,
         github_request_timeout_seconds=2), httpx.MockTransport(response))
     pr = parse_github_url("https://github.com/example/project/pull/1")
     assert await service.verify_review_head(pr, old_sha, {}) == "verification_candidate_stale"
@@ -241,7 +241,7 @@ async def test_commit_only_review_verifies_the_entire_pinned_range():
     def response(request):
         assert request.url.path.endswith("/compare/"+base_sha+"..."+head_sha)
         return httpx.Response(200, json=package)
-    github = GitHubStatusService(None, SimpleNamespace(github_api_url="https://api.github.com", github_token="",
+    github = GitHubStatusService(None, SimpleNamespace(github_api_url="https://api.github.com", github_token="", github_anonymous_reads=True,
         github_request_timeout_seconds=2), httpx.MockTransport(response))
     assert await github.verify_review_range(base, head, {head_sha: {3}}) == "verification_contributors_unverifiable"
     assert await github.verify_review_range(base, head, {head_sha: {3}, first_sha: {3}}) is None
