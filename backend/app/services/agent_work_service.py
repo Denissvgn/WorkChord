@@ -3514,9 +3514,27 @@ class AgentWorkService:
             "submission_sha256": identity.get("submission_sha256", submission_sha256),
             "commit_url": identity.get("commit_url") or submitted_run.get("commit_url"),
             "pr_url": identity.get("pr_url") or submitted_run.get("pr_url"),
-            "criteria": [{"id": item["id"], "revision": item["revision"]}
-                         for item in (brief or {}).get("acceptance_criteria", [])],
+            "criteria": AgentWorkService._criterion_revisions(brief),
         }
+
+    @staticmethod
+    def _criterion_revisions(brief):
+        return [{"id": item["id"], "revision": item["revision"]} for item in (brief or {}).get("acceptance_criteria", [])]
+
+    async def _findings_basis(self, task, submitted_run, reviewed_submission):
+        """The criteria that review findings must name.
+
+        They are those of the reviewed submission. Work that no agent submission stands
+        for, such as manual work, is reviewed against the task's current brief. A
+        submission the server can no longer match to the task keeps its findings refused.
+        """
+        from app.services.review_provenance import returned_to_work
+
+        if reviewed_submission is not None:
+            return reviewed_submission["criteria"]
+        if submitted_run is not None and not await returned_to_work(self.db, task, submitted_run):
+            return []
+        return self._criterion_revisions(task.brief)
 
     @staticmethod
     def _review_findings(evidence):
@@ -3532,10 +3550,10 @@ class AgentWorkService:
         return findings
 
     @staticmethod
-    def _validate_review_findings(findings, reviewed_submission):
+    def _validate_review_findings(findings, criteria):
         from app.services.agent_routing_service import AgentRoutingConflictError
 
-        revisions = {item["id"]: item["revision"] for item in (reviewed_submission or {}).get("criteria", [])}
+        revisions = {item["id"]: item["revision"] for item in criteria}
         for finding in findings:
             criterion_id = finding.get("id") if isinstance(finding, dict) else None
             revision = finding.get("revision") if isinstance(finding, dict) else None
@@ -3722,7 +3740,9 @@ class AgentWorkService:
         reviewed_submission = None
         if findings or data.verdict == "reject" or (not verified_review and candidate and candidate["pr_url"]):
             reviewed_submission = self._reviewed_submission(task, submitted_run, submission, candidate, submission_sha256)
-            self._validate_review_findings(findings, reviewed_submission)
+            if findings:
+                self._validate_review_findings(
+                    findings, await self._findings_basis(task, submitted_run, reviewed_submission))
         if merge_pending is not None:
             # Every check passed except the merge: keep the pass as a non-closing approval.
             return await self._record_merge_approval(

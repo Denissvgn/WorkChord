@@ -11,7 +11,7 @@ from datetime import datetime
 from urllib.parse import urlsplit
 import httpx
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import contains_eager, selectinload
 
 from app.services.model_identity import matches_runtime_model
@@ -24,6 +24,7 @@ from app.models.external_link import ExternalLink
 from app.models.identity import Principal
 from app.models.project import Project
 from app.models.task_brief import TaskProgressRecord
+from app.models.task_status_log import TaskStatusLog
 from app.models.team_member import TeamMember, TeamMemberProfile
 from app.query_limits import CollectionLimitExceededError, MAX_BOUNDED_LIST_ITEMS
 from app.services.agent_routing_policy import ROUTING_DECISION_AUTHORITY, ROUTING_LINEAGE_AUTHORITY, canonical_routing_json_bytes
@@ -1036,6 +1037,13 @@ async def latest_submitted_run(db, task, *, through=None):
     if through is not None:
         query = query.where(AgentRun.ended_at <= through)
     return await db.scalar(query.order_by(AgentRun.ended_at.desc(), AgentRun.id.desc()).limit(1))
+
+
+async def returned_to_work(db, task, run):
+    """Whether the task went back to work after this submission, so a later completion replaced it."""
+    back = await db.scalar(select(func.max(TaskStatusLog.changed_at)).where(
+        TaskStatusLog.task_id == task.id, TaskStatusLog.to_status.in_(("active", "planned"))))
+    return back is not None and as_utc(back) > as_utc(run.ended_at)
 
 
 async def require_recorded_candidate_head(db, task, candidate):
