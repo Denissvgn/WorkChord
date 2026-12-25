@@ -563,7 +563,6 @@ async def test_no_read_of_the_signal_writes_anything(gated, monkeypatch):
                     ok, body = await call(key, tool, "", "", arguments=arguments)
                     assert ok and "owner_approval_required" in json.dumps(body), (tool, body)
 
-    await read_all()
     before = await _copy(factory)
     assert sum(map(len, before.values())) > 20
     await read_all()
