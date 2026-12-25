@@ -5,8 +5,10 @@ import { useAdminAccess } from '../../hooks/useAdminAccess';
 import { teamStatusOptions, useTeamTargets } from '../../features/agentTeamSetup/teamQueries';
 import { agentService } from '../../services/agentService';
 import { stepUpRequestFrom } from '../../services/stepUp';
-import { getApiErrorMessage } from '../../utils/apiError';
+import { useRequestFailure } from '../../features/agentTeamSetup/requestFailure';
+import { useRefocusAfterRefusal } from '../../features/agentTeamSetup/useRefocusAfterRefusal';
 import { Button } from '../common/Button';
+import { RequestFailureText } from './RequestFailureText';
 
 const P = 'agentTeamSetup.runtimeIdentity.remedy';
 
@@ -21,6 +23,7 @@ const commandId = (prefix: string): string => (
  */
 export const IdentityChangeRemedy = ({ actorId }: { actorId: number }) => {
     const { t } = useTranslation();
+    const describe = useRequestFailure();
     const { hasAdminAccess } = useAdminAccess();
     const targets = useTeamTargets(hasAdminAccess);
     const topologyKey = targets.data?.find(team => team.members?.some(member => member.actor_id === actorId))?.topology_key;
@@ -43,9 +46,11 @@ export const IdentityChangeRemedy = ({ actorId }: { actorId: number }) => {
                 { idempotencyKey: commandId('identity-change'), rationale: t(`${P}.rationale`), correlationId: commandId('agent-team-ui') },
             ),
         onSuccess: () => setSettled(true),
+        onError: () => refocus.refuse(),
         // Settled or refused, the status is read again: a refusal means the change on record is not the one shown.
         onSettled: () => queryClient.invalidateQueries({ queryKey: ['agent-team-setup'] }),
     });
+    const refocus = useRefocusAfterRefusal(settle.isPending);
     if (settled && identity?.state !== 'changed') {
         return <p role="status" className="text-sm" data-identity-change-settled>{t(`${P}.settled`)}</p>;
     }
@@ -60,16 +65,19 @@ export const IdentityChangeRemedy = ({ actorId }: { actorId: number }) => {
             <p className="break-all">{acknowledged ? t(`${P}.now`, { id: acknowledged }) : t(`${P}.nowWithoutIdentity`)}</p>
             {status.data?.can_mutate
                 ? <Button size="sm" variant="secondary" disabled={settle.isPending}
-                    onClick={() => settle.mutate({ actorKey: member.actor_key, previous, acknowledged })}>
+                    onClick={() => { refocus.remember(); settle.mutate({ actorKey: member.actor_key, previous, acknowledged }); }}>
                     {settle.isPending ? t(`${P}.acknowledging`) : t(`${P}.acknowledge`)}
                 </Button>
                 : <p className="text-content-secondary">{t(`${P}.operatorOnly`)}</p>}
-            {settle.isError && <p role="alert" className="text-feedback-danger-foreground">
+            {settle.isError && <div role="alert" className="space-y-1 text-feedback-danger-foreground">
                 {/* A confirmation the person set aside is not a mismatch: the identities need no second look. */}
                 {stepUpRequestFrom(settle.error)
-                    ? t(`${P}.notConfirmed`)
-                    : t(`${P}.failed`, { message: getApiErrorMessage(settle.error, '') })}
-            </p>}
+                    ? <p>{t(`${P}.notConfirmed`)}</p>
+                    : <>
+                        <RequestFailureText lead={t(`${P}.failed`)} failure={describe(settle.error, true)} />
+                        <p>{t(`${P}.reread`)}</p>
+                    </>}
+            </div>}
         </section>
     );
 };

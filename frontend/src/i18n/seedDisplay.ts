@@ -134,6 +134,15 @@ export const labelBaselines: Record<string, string> = {
     label_cap_research: 'Research',
 };
 
+// Mirrors CAPABILITY_LABEL_DESCRIPTIONS in the backend label service (seedDisplay.test.ts checks this against the
+// backend source). A description is localized only while it equals this text, so an edited one stays as it was written.
+export const labelDescriptionBaselines: Record<string, string> = {
+    label_cap_code: 'Readiness category only; exact routing requires one or more explicit profile skills: backend-go, backend-python, backend-rust, frontend-react, mcp-agent-api.',
+    label_cap_docs: 'Readiness category only; exact routing requires one or more explicit profile skills: documentation, status-reporting.',
+    label_cap_research: 'Readiness category only; exact routing requires one or more explicit profile skills: agent-discovery-triage, planning-intake.',
+    label_cap_test: 'Readiness category only; exact routing requires one or more explicit profile skills: data-integrity-review, quality-verification, security-review.',
+};
+
 export const savedViewBaselines: Record<string, { name: string; description: string }> = {
     triage_needs_triage: { name: 'Needs triage', description: 'New requests that need review.' },
     tasks_unassigned: { name: 'Unassigned', description: 'Tasks without an assignee.' },
@@ -213,7 +222,7 @@ export const labelDisplay = (label: Label | { seed_key?: string | null; name: st
     const baseline = seedKey ? labelBaselines[seedKey] : undefined;
     return {
         name: localizeIfBaseline(label.name, baseline, `labels.${seedKey}.name`) ?? label.name,
-        description: label.description,
+        description: localizeIfBaseline(label.description, seedKey ? labelDescriptionBaselines[seedKey] : undefined, `labels.${seedKey}.description`) ?? label.description,
     };
 };
 

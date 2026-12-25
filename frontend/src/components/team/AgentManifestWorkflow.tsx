@@ -14,6 +14,8 @@ import { AdminAccessGate } from '../../components/settings/AdminAccessGate';
 import { MasterProgress } from '../../components/ui/MasterProgress';
 import { buildRecoveryManifest } from '../../features/agentTeamSetup/connectAgent';
 import { parseAgentTeamMasterEditor } from '../../features/agentTeamSetup/manifest';
+import { codeLines, useRequestFailure } from '../../features/agentTeamSetup/requestFailure';
+import { useRefocusAfterRefusal } from '../../features/agentTeamSetup/useRefocusAfterRefusal';
 import { addManifestSection, fieldIssues, lineForExactPath, lineRange, pathIssue, syntaxIssue } from '../../features/agentTeamSetup/manifestLocations';
 import type { EditorIssue } from '../../features/agentTeamSetup/manifestLocations';
 import { AgentTeamManifestPreview } from '../../components/settings/AgentTeamManifestPreview';
@@ -44,6 +46,7 @@ import { normalizeApiError } from '../../utils/apiError';
 import { createAgentCommandMetadata } from '../../utils/modelRouting';
 import { RuntimeIdentity } from './RuntimeIdentity';
 import { ServerCodes } from './ServerCodes';
+import { RequestErrorState, RequestFailureText } from './RequestFailureText';
 import { AgentTeamRemovalDialog } from './AgentTeamRemovalDialog';
 import { TeamManifestForm } from './TeamManifestForm';
 import { PMProjectOwnership } from './PMProjectOwnership';
@@ -53,19 +56,6 @@ import { Select } from '../../components/common/Select';
 import { UnsavedLeaveGuard } from '../common/UnsavedLeaveGuard';
 import { navigateWithoutLeaveGuards } from '../common/leaveGuardBypass';
 import { QueryErrorState, QueryLoadingState } from '../../components/feedback/QueryState';
-const errorMessage = (error: unknown): string => {
-    if (axios.isAxiosError(error)) {
-        const detail = error.response?.data?.detail;
-        if (typeof detail === 'string') return detail;
-        if (detail && typeof detail === 'object') {
-            const code = 'code' in detail ? String(detail.code) : '';
-            const message = 'message' in detail ? String(detail.message) : '';
-            return [code, message].filter(Boolean).join(': ');
-        }
-    }
-    return error instanceof Error ? error.message : String(error);
-};
-
 /**
  * Why a dry run was refused before planning. A draft for another topology cannot be
  * fixed by refreshing, only by naming the team; a revision change is fixed by reading
@@ -287,9 +277,9 @@ const AgentManifestWorkflow = ({ embedded = false, ...props }: WorkflowProps) =>
                 ) : targets.data ? (
                     <TeamSelection targets={targets.data} {...props} />
                 ) : targets.isError ? (
-                    <QueryErrorState
+                    <RequestErrorState
                         error={targets.error}
-                        fallback={t('agentTeamSetup.loadTeamsFailed')}
+                        lead={t('agentTeamSetup.loadTeamsFailed')}
                         isRetrying={targets.isFetching}
                         onRetry={() => void targets.refetch()}
                     />
@@ -388,6 +378,8 @@ const AgentManifestEditor = ({
     const workflowFocusSequence = useRef(0);
     const pendingWorkflowFocus = useRef<WorkflowFocusIntent | null>(null);
     const pendingStatusRecoveryFocus = useRef<HTMLElement | null>(null);
+    const statusRefreshed = useRef(false);
+    const statusRetryRef = useRef<HTMLButtonElement>(null);
     const commandInFlight = useRef(false);
     const [draft, setEditor] = useState<string | null>(null);
     const draftRevision = useRef<number | null>(null);
@@ -400,7 +392,9 @@ const AgentManifestEditor = ({
     const [plan, setPlan] = useState<AgentTeamPlan | null>(null);
     const [archiveCleanupIds, setArchiveCleanupIds] = useState<number[] | null>(null);
     const [lastReceipt, setLastReceipt] = useState<AgentTeamApplyResponse | null>(null);
-    const [localError, setLocalError] = useState<string | null>(null);
+    // The failure itself is kept, not its sentence, so it follows a change of language. `write` marks a refused apply.
+    const [localError, setLocalError] = useState<{ error: unknown; write: boolean } | null>(null);
+    const describe = useRequestFailure();
     const [planConflict, setPlanConflict] = useState<PlanConflict | null>(null);
     // The reason is the person's own words; nothing is prefilled.
     const [rationale, setRationale] = useState('');
@@ -409,7 +403,7 @@ const AgentManifestEditor = ({
     const editorRef = useRef<HTMLTextAreaElement>(null);
     const toast = useToast();
     const [confirmations, setConfirmations] = useState<Record<string, boolean>>({});
-    const [preservedStatusError, setPreservedStatusError] = useState<string | null>(null);
+    const [preservedStatusError, setPreservedStatusError] = useState<unknown>(null);
     const [statusRecoveryFocusVersion, setStatusRecoveryFocusVersion] = useState(0);
     const [workflowFocusVersion, setWorkflowFocusVersion] = useState(0);
     const applyAttempts = useRef(new Map<string, AgentCommandMetadata>());
@@ -519,7 +513,7 @@ const AgentManifestEditor = ({
             cancelWorkflowFocus(variables.focusToken);
             if (variables.cleanup) {
                 setEditor(null);
-                setLocalError(errorMessage(error));
+                setLocalError({ error, write: false });
                 void queryClient.invalidateQueries({ queryKey: startingPointsKey(teamKey), exact: true });
                 return;
             }
@@ -528,7 +522,8 @@ const AgentManifestEditor = ({
             const issues = axios.isAxiosError(error) ? fieldIssues(variables.editor, error.response?.data?.detail, t) : [];
             setEditorIssues(issues);
             if (issues.length && !structured) setEditorOpen(true);
-            setLocalError(conflict || issues.length ? null : errorMessage(error));
+            setLocalError(conflict || issues.length ? null : { error, write: false });
+            refocus.refuse();
         },
         onSettled: () => {
             commandInFlight.current = false;
@@ -580,7 +575,8 @@ const AgentManifestEditor = ({
         },
         onError: (error, variables) => {
             cancelWorkflowFocus(variables.focusToken);
-            setLocalError(errorMessage(error));
+            setLocalError({ error, write: true });
+            refocus.refuse();
         },
         onSettled: () => {
             commandInFlight.current = false;
@@ -608,6 +604,7 @@ const AgentManifestEditor = ({
         // eslint-disable-next-line react-hooks/exhaustive-deps -- starts once per recovery, when the setup can be changed
     }, [canMutate, recoverMember, teamKey]);
     const busy = planMutation.isPending || applyMutation.isPending || importing;
+    const refocus = useRefocusAfterRefusal(planMutation.isPending || applyMutation.isPending);
     const dirty = draft !== null && (!saved || draft !== manifestText(saved));
     useEffect(() => { onDraftChange?.(dirty, busy); }, [onDraftChange, dirty, busy]);
     const statusFailure = normalizeApiError(readiness.error, '');
@@ -616,8 +613,8 @@ const AgentManifestEditor = ({
         || (startingPoints.isSuccess && !saved)
     );
     const statusAccessDenied = statusFailure.status === 401 || statusFailure.status === 403;
-    const statusError = readiness.isError && !broken
-        ? (statusAccessDenied ? t('agentTeamSetup.statusNeedsKey') : errorMessage(readiness.error))
+    const statusError: unknown = readiness.isError && !broken
+        ? (statusAccessDenied && !codeLines(t, i18n, statusFailure.code ?? '') ? t('agentTeamSetup.statusNeedsKey') : readiness.error)
         : preservedStatusError;
     const statusScopes = deriveAgentTeamStatusScopes({
         status: readiness.status,
@@ -633,10 +630,17 @@ const AgentManifestEditor = ({
 
         focusOwnedTarget(
             origin,
-            statusError ? origin : workflowRegionRef.current,
+            statusError !== null ? origin : workflowRegionRef.current,
         );
         pendingStatusRecoveryFocus.current = null;
     }, [readiness.isFetching, statusError, statusRecoveryFocusVersion]);
+
+    // A refresh that fails replaces its own button with the message and Retry, so focus goes there.
+    useEffect(() => {
+        if (!statusRefreshed.current || readiness.isFetching) return;
+        statusRefreshed.current = false;
+        if (statusError !== null && document.activeElement === document.body) statusRetryRef.current?.focus();
+    }, [readiness.isFetching, statusError]);
 
     const retryStatus = async (origin: HTMLElement) => {
         if (readiness.isFetching) return;
@@ -659,7 +663,10 @@ const AgentManifestEditor = ({
         } catch (error) {
             // Point at the line: a syntax position, or the JSON path the secret check names.
             setEditorOpen(true);
-            setEditorIssues([syntaxIssue(editor, error) ?? pathIssue(editor, errorMessage(error))]);
+            const refusal = describe(error);
+            const issue = syntaxIssue(editor, error) ?? pathIssue(editor, error instanceof Error ? error.message : String(error));
+            // The page's own checks are worded; a syntax error keeps the browser's words in the disclosure.
+            setEditorIssues([{ ...issue, message: refusal.lines.join(' '), ...(refusal.messages.length ? { serverMessage: refusal.messages.join(' ') } : {}) }]);
             setLocalError(null);
             return null;
         }
@@ -717,7 +724,7 @@ const AgentManifestEditor = ({
         const next = addManifestSection(editor, missingSection);
         if (next === null) {
             setMissingSection(null);
-            setLocalError(t('agentTeamSetup.sectionNotAddable', { section: missingSection.split('.').pop() }));
+            setLocalError({ error: t('agentTeamSetup.sectionNotAddable', { section: missingSection.split('.').pop() }), write: false });
             return;
         }
         const previous = draft;
@@ -745,10 +752,9 @@ const AgentManifestEditor = ({
             setValidation(null);
             setPlan(null);
             setLastReceipt(null);
-            const focusToken = beginWorkflowFocus(
-                'plan',
-                origin ?? captureFocusOrigin(),
-            );
+            const control = origin ?? captureFocusOrigin();
+            refocus.remember(control);
+            const focusToken = beginWorkflowFocus('plan', control);
             planMutation.mutate({ manifest, focusToken, editor });
         }
     };
@@ -782,10 +788,9 @@ const AgentManifestEditor = ({
         const manifest = currentManifest();
         if (!manifest || !plan) return;
         commandInFlight.current = true;
-        const focusToken = beginWorkflowFocus(
-            'receipt',
-            origin ?? captureFocusOrigin(),
-        );
+        const control = origin ?? captureFocusOrigin();
+        refocus.remember(control);
+        const focusToken = beginWorkflowFocus('receipt', control);
         applyMutation.mutate({
             manifest,
             currentPlan: plan,
@@ -825,13 +830,14 @@ const AgentManifestEditor = ({
             const manifest = parseAgentTeamMasterEditor(nextEditor);
             replaceEditor(manifestText(manifest));
         } catch (error) {
-            setLocalError(errorMessage(error));
+            setLocalError({ error, write: false });
         } finally {
             setImporting(false);
             if (fileInput.current) fileInput.current.value = '';
         }
     };
 
+    const receiptCodes = [...new Set([...(lastReceipt?.blocker_codes ?? []), ...(lastReceipt?.receipts ?? []).flatMap(receipt => receipt.blocker_code ?? [])])];
     const visibleMembers = readiness.status?.members.filter(member => !member.directory_archived) ?? [];
     const memberCounts = {
         ready: visibleMembers.filter(member => member.runtime_ready).length,
@@ -1006,7 +1012,9 @@ const AgentManifestEditor = ({
                                 message={t('agentTeamSetup.start.unavailable')}
                                 isRetrying={startingPoints.isFetching}
                                 onRetry={() => void startingPoints.refetch()}
-                            />
+                            >
+                                <RequestFailureText failure={describe(startingPoints.error)} subject={t('agentTeamSetup.start.unavailable')} />
+                            </QueryErrorState>
                         )}
                         {showStartActions && (
                             <>
@@ -1073,17 +1081,21 @@ const AgentManifestEditor = ({
                                         </div>
                                     )}
                                     {editorIssues.length > 0 && (
-                                        <ul id="agent-team-editor-issues" role="alert" className="mt-2 space-y-1 text-sm text-feedback-danger-foreground">
-                                            {editorIssues.map((issue, index) => (
-                                                <li key={`${issue.line}-${index}`} className="flex flex-wrap items-baseline gap-2">
-                                                    {issue.line !== null
-                                                        ? <Button type="button" className="font-semibold underline" onClick={() => goToLine(issue.line!)} variant="plain">{t('agentTeamSetup.issueLine', { line: issue.line })}</Button>
-                                                        : <strong>{t('agentTeamSetup.issueNoLine')}</strong>}
-                                                    {issue.path && <code className="mono">{issue.path}</code>}
-                                                    <span>{issue.message}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
+                                        <div role="alert" className="mt-2 space-y-1 text-sm text-feedback-danger-foreground">
+                                            <ul id="agent-team-editor-issues" className="space-y-1">
+                                                {editorIssues.map((issue, index) => (
+                                                    <li key={`${issue.line}-${index}`} className="flex flex-wrap items-baseline gap-2">
+                                                        {issue.line !== null
+                                                            ? <Button type="button" className="font-semibold underline" onClick={() => goToLine(issue.line!)} variant="plain">{t('agentTeamSetup.issueLine', { line: issue.line })}</Button>
+                                                            : <strong>{t('agentTeamSetup.issueNoLine')}</strong>}
+                                                        {issue.path && <code className="mono break-all">{issue.path}</code>}
+                                                        <span className="min-w-0 wrap-anywhere">{issue.message}</span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                            <ServerCodes codes={[...new Set(editorIssues.flatMap(issue => issue.code ?? []))]}
+                                                messages={editorIssues.flatMap(issue => issue.serverMessage ?? [])} subject={t('agentTeamSetup.secretFreeJson')} />
+                                        </div>
                                     )}
                                 </div>
                             </div>
@@ -1116,7 +1128,7 @@ const AgentManifestEditor = ({
                     </section>
                     {localError && (
                         <div className="space-y-2">
-                            <QueryErrorState message={localError} title={t('agentTeamSetup.errorTitle')} />
+                            <RequestErrorState error={localError.error} write={localError.write} title={t('agentTeamSetup.errorTitle')} />
                             {plan && applyMutation.isError && (
                                 <Button variant="secondary" onClick={event => handlePlan(event.currentTarget)}>
                                     {t('agentTeamSetup.planConflict.retryPlan')}
@@ -1309,6 +1321,19 @@ const AgentManifestEditor = ({
                                     })}
                                 </span>
                             </div>
+                            {receiptCodes.length > 0 && (
+                                <div role="alert" className="mt-2">
+                                    <ul className="agent-team-code-list" aria-label={t('agentTeamSetup.blockersLabel')}>
+                                        {receiptCodes.map(code => (
+                                            <li key={code}>
+                                                <strong>{codeText(code).label}</strong>
+                                                <span className="muted">{codeText(code).recovery}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    <ServerCodes codes={receiptCodes} subject={t('agentTeamSetup.receiptTitle')} />
+                                </div>
+                            )}
                             <ul className="agent-team-receipts">
                                 {lastReceipt.receipts.map(receipt => (
                                     <li
@@ -1335,12 +1360,13 @@ const AgentManifestEditor = ({
                     {t('agentTeamSetup.diagnostics')}
                 </summary>
                 <div className="mt-4 space-y-4">
-                    {statusError && (
-                        <QueryErrorState
+                    {statusError !== null && (
+                        <RequestErrorState
                             title={t('agentTeamSetup.statusUnavailableTitle')}
-                            message={statusError}
+                            error={statusError}
                             isRetrying={readiness.isFetching}
                             keepRetryFocus
+                            retryButtonRef={statusRetryRef}
                             onRetry={statusAccessDenied ? undefined : () => {
                                 const origin = captureFocusOrigin();
                                 if (origin) void retryStatus(origin);
@@ -1415,8 +1441,8 @@ const AgentManifestEditor = ({
                         </p>
                     </section>
 
-                    {!statusError && !broken && (
-                        <Button variant="secondary" size="sm" onClick={() => void readiness.refetch()} isLoading={readiness.isFetching}>
+                    {statusError === null && !broken && (
+                        <Button variant="secondary" size="sm" onClick={() => { statusRefreshed.current = true; void readiness.refetch(); }} isLoading={readiness.isFetching}>
                             <RefreshCw size={13} aria-hidden="true" />
                             {t('actions.refresh')}
                         </Button>

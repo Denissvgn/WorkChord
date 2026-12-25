@@ -28,7 +28,7 @@ describe('manifest locations', () => {
         expect(pathIssue(text, 'Secret-bearing field is not allowed at $.workers[0].actor_key').line).toBe(12);
     });
 
-    it('words an item by its stable code or its Pydantic type and keeps the server text for what it does not know', () => {
+    it('words an item by its stable code or its Pydantic type and keeps the server text of what it does not know aside', () => {
         const t = ((keys: string | string[], options?: Record<string, unknown>) => {
             const found = (Array.isArray(keys) ? keys : [keys]).find(key => key in table);
             return found ? table[found].replace('{{path}}', String(options?.path)).replace('{{field}}', String(options?.field)) : String(options?.defaultValue);
@@ -37,6 +37,7 @@ describe('manifest locations', () => {
             'agentTeamSetup.schemaErrors.types.extra_forbidden': '{{path}} is not allowed.',
             'agentTeamSetup.schemaErrors.rules.team_values_not_unique': 'Repeated {{field}}.',
             'agentTeamSetup.schemaErrors.rules.role_rule_violated_scope_preset': 'Wrong preset.',
+            'agentTeamSetup.requestFailure.unknownItem': 'Refused: {{path}}.',
         };
         const issues = fieldIssues(text, [
             { type: 'extra_forbidden', loc: ['body', 'manifest', 'workers', 0, 'role'], msg: 'Extra inputs are not permitted' },
@@ -45,7 +46,10 @@ describe('manifest locations', () => {
             { type: 'value_error', loc: ['body', 'manifest', 'workers', 1], msg: 'Value error, z', code: 'unknown_rule' },
             { type: 'unknown_type', loc: ['body', 'manifest', 'workers', 1, 'role'], msg: 'Server words it' },
         ], t);
-        expect(issues.map(issue => issue.message)).toEqual(['workers[0].role is not allowed.', 'Repeated credential_ref.', 'Wrong preset.', 'Value error, z', 'Server words it']);
+        expect(issues.map(issue => issue.message)).toEqual(['workers[0].role is not allowed.', 'Repeated credential_ref.', 'Wrong preset.',
+            'Refused: workers[1].', 'Refused: workers[1].role.']);
+        expect(issues.map(issue => issue.code)).toEqual([undefined, 'team_values_not_unique', 'role_rule_violated', 'unknown_rule', undefined]);
+        expect(issues.map(issue => issue.serverMessage)).toEqual([undefined, undefined, undefined, 'Value error, z', 'Server words it']);
         // Without a translator the server text is kept as before.
         expect(fieldIssues(text, [{ type: 'extra_forbidden', loc: ['body', 'manifest', 'workers', 0, 'role'], msg: 'Extra inputs are not permitted' }])[0].message).toBe('Extra inputs are not permitted');
     });

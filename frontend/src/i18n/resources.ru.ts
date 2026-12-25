@@ -11,7 +11,7 @@ import { timeEntriesRU } from './timeEntries';
 import { teamworkRussian } from './teamwork.ru';
 import { quotaAdminRussian, quotaNextStepsRussian } from './quotaAdmin.ru';
 import { landingRussian } from './landing.ru';
-import { agentTeamSetupRussian } from './agentTeamSetup.ru';
+import { agentTeamSetupRussian, capabilityLabelsRussian } from './agentTeamSetup.ru';
 import { planRussian } from './plan.ru';
 import { waitingWorkRussian } from './waitingWork.ru';
 import { ownWorkNextStepsRussian, ownWorkRussian } from './ownWork.ru';
@@ -3683,10 +3683,7 @@ export const russianResources = {
                     label_internal: { name: 'Внутреннее' },
                     label_agent: { name: 'Агент' },
                     label_import: { name: 'Импорт' },
-                    label_cap_docs: { name: 'Документация' },
-                    label_cap_code: { name: 'Код' },
-                    label_cap_test: { name: 'Тест' },
-                    label_cap_research: { name: 'Исследование' },
+                    ...capabilityLabelsRussian,
                 },
                 savedViews: {
                     triage_needs_triage: { name: 'Ждут решения', description: 'Новые запросы, требующие проверки.' },

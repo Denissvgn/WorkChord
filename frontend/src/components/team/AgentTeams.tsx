@@ -2,15 +2,17 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useReadOnly } from '../../features/identity/useReadOnly';
+import { useRequestFailure } from '../../features/agentTeamSetup/requestFailure';
+import { useRefocusAfterRefusal } from '../../features/agentTeamSetup/useRefocusAfterRefusal';
 import { TEAM_TARGETS_KEY, teamLabel, useTeamTargets } from '../../features/agentTeamSetup/teamQueries';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
 import { agentService } from '../../services/agentService';
 import type { AgentTeamSetupTarget } from '../../types/agent';
-import { getApiErrorMessage } from '../../utils/apiError';
 import { AdminLockedSurface } from '../admin/AdminLockedSurface';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
-import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
+import { QueryLoadingState } from '../feedback/QueryState';
+import { RequestErrorState, RequestFailureText } from './RequestFailureText';
 import AgentManifestWorkflow from './AgentManifestWorkflow';
 import { TeamRecordLink } from './TeamRecordLink';
 
@@ -18,6 +20,7 @@ const P = 'agentTeamSetup.teamManagement';
 
 function TeamNameEditor({ team }: { team: AgentTeamSetupTarget }) {
     const { t } = useTranslation();
+    const describe = useRequestFailure();
     const client = useQueryClient();
     const [draft, setDraft] = useState<{ name: string; revision: number } | null>(null);
     const display = team.display_name ?? team.topology_key;
@@ -29,8 +32,9 @@ function TeamNameEditor({ team }: { team: AgentTeamSetupTarget }) {
                 row.topology_key === team.topology_key ? { ...row, ...saved } : row));
             setDraft(null);
         },
-        onError: () => { void client.invalidateQueries({ queryKey: TEAM_TARGETS_KEY }); },
+        onError: () => { refocus.refuse(); void client.invalidateQueries({ queryKey: TEAM_TARGETS_KEY }); },
     });
+    const refocus = useRefocusAfterRefusal(rename.isPending);
     if (!draft) return <Button variant="secondary" onClick={() => {
         rename.reset();
         setDraft({ name: display, revision: team.name_revision ?? 1 });
@@ -38,11 +42,13 @@ function TeamNameEditor({ team }: { team: AgentTeamSetupTarget }) {
 
     return <form className="max-w-md space-y-3" onSubmit={event => {
         event.preventDefault();
-        if (draft.name.trim() && !rename.isPending) rename.mutate({ ...draft, name: draft.name.trim() });
+        if (!draft.name.trim() || rename.isPending) return;
+        refocus.remember();
+        rename.mutate({ ...draft, name: draft.name.trim() });
     }}>
         <Input label={t(`${P}.name`)} value={draft.name} required maxLength={255} disabled={rename.isPending}
             onChange={event => setDraft({ ...draft, name: event.target.value })} />
-        {rename.isError && <p role="alert">{getApiErrorMessage(rename.error, t(`${P}.renameFailed`))}</p>}
+        {rename.isError && <div role="alert" className="space-y-1"><RequestFailureText lead={t(`${P}.renameFailed`)} failure={describe(rename.error, true)} /></div>}
         {draft.revision !== (team.name_revision ?? 1) && <div className="space-y-2" role="status">
             <p>{t(`${P}.currentName`, { name: display })}</p>
             <Button type="button" variant="secondary" onClick={() => {
@@ -65,7 +71,7 @@ export function AgentTeams({ teamKey, onTeamRemoved }: { teamKey?: string; onTea
     const canManage = hasAdminAccess && !readOnly;
     const targets = useTeamTargets(canManage);
     if (!canManage) return <AdminLockedSurface surface="setup" />;
-    if (targets.isError) return <QueryErrorState error={targets.error} fallback={t('agentTeamSetup.loadTeamsFailed')} onRetry={() => void targets.refetch()} />;
+    if (targets.isError) return <RequestErrorState error={targets.error} lead={t('agentTeamSetup.loadTeamsFailed')} onRetry={() => void targets.refetch()} />;
     if (targets.isPending) return <QueryLoadingState message={t('agentTeamSetup.loadTeams')} />;
     const teams = targets.data;
     const selected = teamKey ? teams.find(team => team.topology_key === teamKey) : undefined;

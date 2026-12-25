@@ -9,6 +9,10 @@ export interface EditorIssue {
     line: number | null;
     path: string | null;
     message: string;
+    /** The server's code for the rule, quoted in the disclosure below the problems. */
+    code?: string;
+    /** The server's own words, kept there too when the page has none for the rule. */
+    serverMessage?: string;
 }
 
 const lineAt = (text: string, position: number) => text.slice(0, Math.max(0, position)).split('\n').length;
@@ -144,38 +148,64 @@ export const pathIssue = (text: string, message: string): EditorIssue => {
     return { line: path ? lineForPath(text, path) : null, path, message };
 };
 
-/**
- * FastAPI field errors: `loc` such as ["body", "manifest", "workers", 0, "role"]. With `t`, an item is worded in the
- * interface language from its stable `code` (a manifest rule) or its Pydantic `type`; an item with neither known
- * keeps the server's `msg`.
- */
-export const fieldIssues = (text: string, detail: unknown, t?: TFunction): EditorIssue[] => {
-    if (!Array.isArray(detail)) return [];
-    return detail.flatMap(item => {
+const KEY_SHAPE = /^[a-z][a-z0-9_]*$/;
+
+/** A value i18next never holds, so that a missing text is told apart from an empty one. */
+const NO_TEXT = '\u0000';
+
+/** One broken rule as the server names it: in a 422 `detail`, a 400 `detail.errors` or a refused connection. */
+export interface RuleItem {
+    path: string;
+    serverMessage: string;
+    type: unknown;
+    code: string | null;
+    params: unknown;
+}
+
+/** The items of a list of broken rules; `loc` such as ["body", "manifest", "workers", 0, "role"] becomes `workers[0].role`. */
+export const ruleItems = (list: unknown): RuleItem[] => {
+    if (!Array.isArray(list)) return [];
+    return list.flatMap(item => {
         if (!item || typeof item !== 'object' || !Array.isArray((item as { loc?: unknown }).loc)) return [];
-        const loc = ((item as { loc: Array<string | number> }).loc).filter(part => part !== 'body' && part !== 'manifest');
+        const loc = ((item as { loc: Array<string | number> }).loc).filter(part => part !== 'body' && part !== 'manifest' && part !== 'header');
         const path = loc.reduce<string>((value, part) => typeof part === 'number' ? `${value}[${part}]` : value ? `${value}.${part}` : String(part), '');
         const { msg, type, code, params } = item as { msg?: unknown; type?: unknown; code?: unknown; params?: unknown };
-        const message = String(msg ?? '');
-        return [{ line: path ? lineForPath(text, path) : null, path: path || null, message: t ? schemaErrorText(t, { message, type, code, params, path }) : message }];
+        return [{ path, serverMessage: String(msg ?? ''), type, code: typeof code === 'string' && code ? code : null, params }];
     });
 };
 
-const KEY_SHAPE = /^[a-z][a-z0-9_]*$/;
-
-/** The sentence for one schema error item, or the server's message when this page has no text for it. */
-const schemaErrorText = (t: TFunction, item: { message: string; type: unknown; code: unknown; params: unknown; path: string }): string => {
+/** The sentence for one broken rule, from its stable code or its Pydantic type; null when this page has no text for it. */
+export const ruleText = (t: TFunction, item: Pick<RuleItem, 'type' | 'code' | 'params' | 'path'>): string | null => {
     const params = item.params && typeof item.params === 'object' ? item.params as Record<string, unknown> : {};
     const keys: string[] = [];
-    if (typeof item.code === 'string' && KEY_SHAPE.test(item.code)) {
+    if (item.code && KEY_SHAPE.test(item.code)) {
         const rule = typeof params.rule === 'string' && KEY_SHAPE.test(params.rule) ? params.rule : null;
         if (rule) keys.push(`agentTeamSetup.schemaErrors.rules.${item.code}_${rule}`);
         keys.push(`agentTeamSetup.schemaErrors.rules.${item.code}`);
     }
     if (typeof item.type === 'string' && KEY_SHAPE.test(item.type)) keys.push(`agentTeamSetup.schemaErrors.types.${item.type}`);
-    if (keys.length === 0) return item.message;
-    return t(keys, { path: item.path || '/', ...params, defaultValue: item.message });
+    if (keys.length === 0) return null;
+    const text = t(keys, { path: item.path || '/', ...params, defaultValue: NO_TEXT });
+    return text === NO_TEXT ? null : text;
 };
+
+/**
+ * FastAPI field errors, worded in the interface language and placed on the line of their path. A rule the page does not
+ * know gets a general sentence that names the path, and keeps the server's words for the disclosure. Without `t` an
+ * item keeps the server's `msg`.
+ */
+export const fieldIssues = (text: string, detail: unknown, t?: TFunction): EditorIssue[] => ruleItems(detail).map(item => {
+    const line = item.path ? lineForPath(text, item.path) : null;
+    const path = item.path || null;
+    if (!t) return { line, path, message: item.serverMessage };
+    const worded = ruleText(t, item);
+    const unknown = () => t(item.path ? 'agentTeamSetup.requestFailure.unknownItem' : 'agentTeamSetup.requestFailure.unknownItemNoPath', { path: item.path });
+    return {
+        line, path, message: worded ?? unknown(),
+        ...(item.code ? { code: item.code } : {}),
+        ...(worded === null && item.serverMessage ? { serverMessage: item.serverMessage } : {}),
+    };
+});
 
 /** Character offsets of a 1-based line, to select it in a textarea. */
 export const lineRange = (text: string, line: number): [number, number] => {

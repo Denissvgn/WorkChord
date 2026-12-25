@@ -10,6 +10,9 @@ import {
     AGENT_RUNTIMES, CONNECT_STEPS, RUNTIME_PRODUCT_NAMES, SETUP_GUIDE_URL, STEP_INDEX, applyOutcomeUnknown, buildConnectedMember, connectIssue, currentPM, hasPM, memberConnection,
     hasPendingPM, newAgentIdentityNamespace, recoveryMembers, roleTemplate, runtimeOfMember, waitingMembers, type AgentRuntime, type ConnectIssue, type MemberConnection,
 } from '../../features/agentTeamSetup/connectAgent';
+import { ruleItems } from '../../features/agentTeamSetup/manifestLocations';
+import { codeLines, describeRuleItems, useRequestFailure, type RequestFailure } from '../../features/agentTeamSetup/requestFailure';
+import { useRefocusAfterRefusal } from '../../features/agentTeamSetup/useRefocusAfterRefusal';
 import { assertAgentTeamMasterSecretFree } from '../../features/agentTeamSetup/manifest';
 import { TEAM_TARGETS_KEY, teamStartingPointsKey, teamStatusKey } from '../../features/agentTeamSetup/teamQueries';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
@@ -27,6 +30,7 @@ import AgentManifestWorkflow from './AgentManifestWorkflow';
 import { AgentWaitingRemovalDialog } from './AgentWaitingRemovalDialog';
 import { ConnectionSteps } from './ConnectionSteps';
 import { ServerCodes } from './ServerCodes';
+import { RequestFailureText } from './RequestFailureText';
 import { ConnectSupplierAccount } from './ConnectSupplierAccount';
 import { MemberConnectionSummary } from './ConnectionState';
 import { PMProjectOwnership } from './PMProjectOwnership';
@@ -69,18 +73,15 @@ const modelErrorKind = (error: unknown): ModelErrorKind => {
     return 'unavailable';
 };
 
-/** The server's own reason for a failed read: its message and code, when it sent them. */
-const serverReason = (error: unknown): { message: string | null; code: string | null } => {
-    const detail = axios.isAxiosError(error) ? error.response?.data?.detail : null;
-    const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim().slice(0, 300) : null);
-    if (typeof detail === 'string') return { message: text(detail), code: null };
-    const code = text(detail?.code);
-    const status = axios.isAxiosError(error) ? error.response?.status : undefined;
-    return { message: text(detail?.message), code: code ? (status ? `${code} (${status})` : code) : null };
-};
 const PREREQUISITES_URL = `${SETUP_GUIDE_URL}#prerequisites`;
 /** Names this page gives its own failures, for which no server code exists to quote. */
-const PAGE_CODES: ReadonlySet<string> = new Set(['request_failed', 'team_unavailable', 'apply_incomplete', 'apply_unconfirmed']);
+const PAGE_CODES: ReadonlySet<string> = new Set([
+    'request_failed', 'team_unavailable', 'apply_incomplete', 'apply_unconfirmed', 'role_unavailable', 'create_action_unavailable', 'invalid_answer',
+]);
+/** Reasons whose own sentence says more than the code's words: what to set on the server, or that the outcome is unknown. */
+const OWN_SENTENCE: ReadonlySet<string> = new Set(['sink', 'applyUnconfirmed']);
+/** The refusals that only mean the reviewed plan is out of date, which "review again" answers in full. */
+const PLAN_OUT_OF_DATE: ReadonlySet<string> = new Set(['agent_team_topology_revision_conflict', 'agent_team_plan_digest_conflict']);
 /** An unconfirmed key delivery as the apply receipt reports it, in the words the member's persisted state is shown with later. */
 const DELIVERY_UNCONFIRMED: MemberConnection = { state: 'delivery_unconfirmed', action: 'advanced', resumable: false, identity: null };
 /** A plan warning about another member's unconfirmed key delivery, with or without the validation prefix. */
@@ -116,7 +117,8 @@ export const ConnectAgentSteps = ({
     showTitle = true, origin, selectedActor, onSelectActor, profileId, topologyKey, teamName, newTeamName,
     onCreated, onDraftChange, onTeamRemoved,
 }: ConnectAgentStepsProps) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const describe = useRequestFailure();
     const { hasAdminAccess } = useAdminAccess();
     const queryClient = useQueryClient();
     const unlock = useAdminUnlock({ keepOpenAfterUnlock: true });
@@ -138,6 +140,7 @@ export const ConnectAgentSteps = ({
     const [issues, setIssues] = useState<ConnectIssue[]>([]);
     const [busy, setBusy] = useState(false);
     const inFlight = useRef(false);
+    const refocus = useRefocusAfterRefusal(busy);
     const [applied, setApplied] = useState(false);
     const [appliedActorId, setAppliedActorId] = useState<number | null>(null);
     const [uncertain, setUncertain] = useState(false);
@@ -277,8 +280,10 @@ export const ConnectAgentSteps = ({
     const showIssues = (next: ConnectIssue[]) => { setIssues(next); setStep(Math.min(...next.map(issue => issue.step), STEP_INDEX.review)); };
     const requestIssues = (error: unknown): ConnectIssue[] => {
         const detail = axios.isAxiosError(error) ? error.response?.data?.detail : null;
-        if (Array.isArray(detail)) {
-            return detail.map(item => connectIssue(String(item?.type ?? 'invalid_answer'), Array.isArray(item?.loc) ? item.loc.join('.') : ''));
+        const items = ruleItems(Array.isArray(detail) ? detail : detail?.errors);
+        // A refusal that names only broken rules is one problem per rule, each beside the answer it is about.
+        if (items.length && (Array.isArray(detail) || detail?.code === 'agent_validation_error')) {
+            return items.map(item => ({ ...connectIssue(item.code ?? String(item.type ?? 'invalid_answer'), item.path), item }));
         }
         if (typeof detail?.code === 'string') {
             const issue = connectIssue(detail.code);
@@ -287,18 +292,42 @@ export const ConnectAgentSteps = ({
             const displayName = typeof detail.display_name === 'string' ? detail.display_name : actorName;
             const skillPackage = typeof detail.package_name === 'string' && typeof detail.package_version === 'string'
                 ? { name: detail.package_name, version: detail.package_version } : undefined;
-            return [{ ...issue, member: displayName && actorIdentityLabel({ displayName, actorName }), memberKey, skillPackage }];
+            return [{ ...issue, member: displayName && actorIdentityLabel({ displayName, actorName }), memberKey, skillPackage, error }];
         }
-        return [{ step: STEP_INDEX.review, reason: axios.isAxiosError(error) ? 'other' : 'unavailable', code: 'request_failed' }];
+        const answered = axios.isAxiosError(error) && error.response;
+        return [{ step: STEP_INDEX.review, reason: answered ? 'other' : 'unavailable', code: 'request_failed', error }];
+    };
+    /** What one problem says: its own remedy where the page has one, else the words for its code or its failed request. */
+    const issueText = (issue: ConnectIssue): RequestFailure => {
+        const sentence = { lines: [t(`${P}.issues.${issue.reason}`)], codes: [], messages: [] };
+        const codes = PAGE_CODES.has(issue.code) ? [] : [issue.code];
+        if (issue.item) return describeRuleItems(t, [issue.item]);
+        // A failed request without a code of its own: the answer, or its absence, is all there is to say.
+        if (issue.code === 'request_failed') return describe(issue.error);
+        if (PAGE_CODES.has(issue.code)) return sentence;
+        const failure = issue.error ? describe(issue.error) : null;
+        const withCodes = (lines: string[]) => ({ lines, codes: failure?.codes ?? codes, messages: failure?.messages ?? [] });
+        const words = codeLines(t, i18n, issue.code);
+        if (OWN_SENTENCE.has(issue.reason) || PLAN_OUT_OF_DATE.has(issue.code)) {
+            return { lines: sentence.lines, codes: failure?.codes ?? codes, messages: [] };
+        }
+        const isRefusal = i18n.exists(`agentTeamSetup.refusals.${issue.code}.label`);
+        // A blocker whose step already says what to change keeps that sentence; `action_blocked` names no cause at all.
+        if (words && !isRefusal && (issue.reason !== 'other' || issue.code === 'action_blocked')) {
+            return { lines: sentence.lines, codes: failure?.codes ?? codes, messages: [] };
+        }
+        if (words) return withCodes(failure?.lines ?? words);
+        return withCodes(failure?.lines ?? [t('agentTeamSetup.requestFailure.unknownCode')]);
     };
     const review = async () => {
         if (inFlight.current) return;
+        refocus.remember();
         inFlight.current = true; setBusy(true); reset();
         try {
             // Read both snapshots again together; the plan is fenced to the topology revision read here.
             const [freshStatus, freshPoints] = await Promise.all([status.refetch(), points.refetch()]);
             if (!freshStatus.data || freshStatus.error || !freshPoints.data || freshPoints.error || !freshStatus.data.can_mutate) {
-                setIssues([{ step: STEP_INDEX.review, reason: 'unavailable', code: 'team_unavailable' }]); setStep(STEP_INDEX.review); return;
+                setIssues([{ step: STEP_INDEX.review, reason: 'unavailable', code: 'team_unavailable' }]); setStep(STEP_INDEX.review); refocus.refuse(); return;
             }
             const { topology_key, topology_revision } = freshStatus.data;
             if ((freshPoints.data.current?.topology_key ?? null) !== topology_key
@@ -343,7 +372,9 @@ export const ConnectAgentSteps = ({
                 plan.topology_key !== built.team.topology_key || plan.expected_topology_revision !== revision
                 || !connectionAction(plan, { ...built, existingActorId: selectedActorRow?.id }) || plan.blocker_codes.length
             ) {
-                showIssues([connectIssue('create_action_unavailable')]);
+                const blockers = [...new Set([...plan.blocker_codes, ...plan.actions.flatMap(action => action.blocker_code ?? [])])];
+                showIssues(blockers.length ? blockers.map(code => connectIssue(code)) : [connectIssue('create_action_unavailable')]);
+                refocus.refuse();
                 return;
             }
             setCandidate({ ...built, plan, additionalPM, existingActorId: selectedActorRow?.id });
@@ -351,6 +382,7 @@ export const ConnectAgentSteps = ({
         } catch (error) {
             showIssues(error instanceof Error && error.message === 'role_unavailable'
                 ? [{ step: STEP_INDEX.role, reason: 'role', code: 'role_unavailable' }] : requestIssues(error));
+            refocus.refuse();
         } finally { inFlight.current = false; setBusy(false); }
     };
     const apply = async () => {
@@ -358,6 +390,7 @@ export const ConnectAgentSteps = ({
         if (!candidate || !plan || inFlight.current) return;
         const action = connectionAction(plan, candidate);
         if (!action) return;
+        refocus.remember();
         inFlight.current = true; setBusy(true); setIssues([]);
         // One idempotency key per candidate, so a retry recovers the first receipt instead of creating a second agent.
         command.current ??= createAgentCommandMetadata(`Connect ${candidate.member.display_name} with model ${candidate.member.default_model_binding_key}.`);
@@ -404,9 +437,10 @@ export const ConnectAgentSteps = ({
             if (candidate.existingActorId) void queryClient.invalidateQueries({ queryKey: ['agent-actor-roster'] });
             await Promise.all([status.refetch(), points.refetch()]);
         } catch (error) {
+            refocus.refuse();
             if (!applyOutcomeUnknown(error)) { reviewAgain(requestIssues(error)); return; }
             setUncertain(true);
-            setIssues([{ step: STEP_INDEX.connect, reason: 'applyUnconfirmed', code: 'apply_unconfirmed' }]);
+            setIssues([{ step: STEP_INDEX.connect, reason: 'applyUnconfirmed', code: 'apply_unconfirmed', error }]);
         } finally { inFlight.current = false; setBusy(false); }
     };
     const addModel = async () => {
@@ -421,9 +455,18 @@ export const ConnectAgentSteps = ({
     };
     const loading = status.isPending || (status.data?.can_mutate && (points.isPending || catalog.isPending));
     const failed = status.isError || points.isError || catalog.isError;
-    const loadReasons = [status, points, catalog].map(query => (query.isError ? serverReason(query.error) : null))
-        .filter((reason): reason is NonNullable<typeof reason> => Boolean(reason && (reason.message || reason.code)))
-        .filter((reason, index, all) => all.findIndex(item => item.code === reason.code && item.message === reason.message) === index);
+    // Three reads fill this page; what one of them says is said once. The status goes with each code, as support quotes both.
+    const loadFailures = [status, points, catalog].flatMap(query => {
+        if (!query.isError) return [];
+        const failure = describe(query.error);
+        const answered = axios.isAxiosError(query.error) ? query.error.response?.status : undefined;
+        return [answered ? { ...failure, codes: failure.codes.map(code => `${code} (${answered})`) } : failure];
+    });
+    const loadFailure = {
+        lines: [...new Set(loadFailures.flatMap(failure => failure.lines))],
+        codes: [...new Set(loadFailures.flatMap(failure => failure.codes))],
+        messages: [...new Set(loadFailures.flatMap(failure => failure.messages))],
+    };
     const invalidTeam = normalizeApiError(status.error, '').code === 'agent_team_stored_manifest_invalid';
     const scopedProfile = profileId === undefined ? undefined : profiles.data?.find(item => item.id === profileId);
     const compatible = scopedProfile?.automation_enabled && scopedProfile.profile_kind !== 'human';
@@ -553,9 +596,7 @@ export const ConnectAgentSteps = ({
                 {invalidTeam && <p role="alert" className="text-sm text-feedback-danger-foreground">{t('agentTeamSetup.brokenConfig')}</p>}
                 {targetMissing && <p role="alert" className="text-sm">{t('agentTeamSetup.teamManagement.missingTeam')}</p>}
                 {failed && !invalidTeam && <div role="alert" className="space-y-2 text-sm">
-                    <p>{t(`${P}.loadFailed`)}</p>
-                    {loadReasons.map(reason => reason.message && <p key={reason.code ?? reason.message}>{t(`${P}.serverReason`, { reason: reason.message })}</p>)}
-                    <ServerCodes codes={[...new Set(loadReasons.flatMap(reason => reason.code ?? []))]} />
+                    <RequestFailureText lead={t(`${P}.loadFailed`)} failure={loadFailure} />
                     <Button variant="secondary" onClick={() => { void status.refetch(); void points.refetch(); void catalog.refetch(); }}>{t(`${P}.retryLoading`)}</Button>
                 </div>}
                 {!loading && !failed && !status.data?.can_mutate && <p role="alert" className="text-sm">{t(`${P}.cannotEdit`)}</p>}
@@ -760,19 +801,22 @@ export const ConnectAgentSteps = ({
                                 )}
                             </>}
                         </>}
-                        {stepIssues.map(issue => {
+                        {stepIssues.map((issue, index) => {
+                            const said = issueText(issue);
                             const packageIssue = issue.skillPackage && issue.member ? PACKAGE_ISSUES.get(issue.code) : undefined;
                             const packageDetails = { member: issue.member, packageName: issue.skillPackage?.name, version: issue.skillPackage?.version };
-                            return <div key={`${issue.reason}-${issue.code}`} role="alert" className="space-y-2 text-sm text-feedback-danger-foreground [overflow-wrap:anywhere]">
+                            // These three have a remedy of their own above and below; only their code goes to the disclosure.
+                            const ownRemedy = Boolean(packageIssue) || issue.reason === 'deliveryUncertain' || issue.reason === 'otherDeliveryUnconfirmed';
+                            return <div key={`${issue.reason}-${issue.code}-${index}`} role="alert" className="space-y-2 text-sm text-feedback-danger-foreground [overflow-wrap:anywhere]">
                                 {packageIssue
                                     ? <p>{t(`${P}.issues.${packageIssue}`, packageDetails)}</p>
                                     : issue.reason === 'deliveryUncertain'
                                         ? <MemberConnectionSummary connection={DELIVERY_UNCONFIRMED} />
                                         : issue.reason === 'otherDeliveryUnconfirmed'
                                             ? <p>{issue.member ? t(`${P}.issues.otherDeliveryNamed`, { name: issue.member }) : t(`${P}.issues.otherDelivery`)}</p>
-                                            : <p>{t(`${P}.issues.${issue.reason}`)}</p>}
+                                            : said.lines.map((line, position) => <p key={position}>{line}</p>)}
                                 {!packageIssue && issue.skillPackage && issue.member && <p>{t(`${P}.issues.memberPackage`, packageDetails)}</p>}
-                                {!PAGE_CODES.has(issue.code) && <details><summary className="cursor-pointer">{t(`${P}.serverCode`)}</summary><code>{issue.code}</code></details>}
+                                <ServerCodes codes={ownRemedy ? [issue.code] : said.codes} messages={ownRemedy ? [] : said.messages} />
                                 {issue.reason === 'sink' && <p><a href={PREREQUISITES_URL} target="_blank" rel="noreferrer" className="underline">{t(`${P}.issues.sinkGuide`)}</a></p>}
                                 {issue.reason === 'otherDeliveryUnconfirmed' && <>
                                     <p>{issue.member ? t(`${P}.issues.recoverySteps`, { name: issue.member }) : t(`${P}.issues.recoveryStepsUnnamed`)}</p>

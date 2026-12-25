@@ -1,9 +1,9 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { agentService } from '../../services/agentService';
-import { getApiErrorMessage } from '../../utils/apiError';
 import { ConfirmDialog } from '../common/ConfirmDialog';
-import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
+import { QueryLoadingState } from '../feedback/QueryState';
+import { RequestErrorState } from './RequestFailureText';
 
 export function AgentTeamRemovalDialog({ teamKey, onClose, onRemoved }: {
     teamKey: string;
@@ -37,7 +37,7 @@ export function AgentTeamRemovalDialog({ teamKey, onClose, onRemoved }: {
             open
             title={t(`${prefix}.title`, { team: teamKey })}
             description={error ? (
-                <QueryErrorState error={error} message={getApiErrorMessage(error, t(`${prefix}.failed`))} onRetry={reviewAgain} />
+                <RequestErrorState error={error} lead={t(`${prefix}.failed`)} write={Boolean(removal.error)} onRetry={reviewAgain} />
             ) : !plan || preview.isFetching ? (
                 <QueryLoadingState />
             ) : (
