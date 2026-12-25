@@ -648,26 +648,97 @@ through the iteration CLI above.
    a Triage item with its evidence, as in [Report a system
    defect](intake-planning-and-task-briefs.md#report-a-system-defect), and name
    it in the final project update.
-5. **Cut from a green base.** Cut, tag and publish only from a base commit that
+5. **Have the release notes compared.** Before the tag and the publication, an
+   independent reviewer on another model passes their final text against the
+   exact range of the release, as in [Compare the release notes with the merged
+   changes](#compare-the-release-notes-with-the-merged-changes). Publication
+   waits for that pass.
+6. **Cut from a green base.** Cut, tag and publish only from a base commit that
    has a completed, successful CI run for that exact SHA, as in [Gate every
    merge on the head's CI run](#gate-every-merge-on-the-heads-ci-run). The run
    of the last pull request's head does not replace it.
-6. **Record the deployment and ship the release.** Record each deployment with
+7. **Record the deployment and ship the release.** Record each deployment with
    `workspace_record_release_deployment`, and make sure the release reads as
    shipped: publishing the full GitHub release for its tag ships it when the
    repository is mapped to the project (see
    [api-and-mcp.md](api-and-mcp.md#manage-releases-and-their-deployments)).
    Read it back with `workspace_get_release`, and link the release to its tag
    or merge pull request with `workspace_create_release_github_link`.
-7. **List what stays open.** Publish a final project update that lists what
+8. **List what stays open.** Publish a final project update that lists what
    stays open with its owner: unaccepted tasks, filed defects, held approvals,
    follow-up tasks, and residuals from evidence records.
 
 Closing tasks depend on each other only where one needs the other's result: the
-cut needs the final confirmation and a green base, the tag needs the cut, a
-deployment needs the tag, and the final update needs the deployment record.
-Filing older defects, refreshing documentation and drafting the update need
-none of these, so run them in parallel.
+cut needs the final confirmation and a green base, the tag needs the cut and the
+passed release notes, a deployment needs the tag, and the final update needs the
+deployment record. Filing older defects, refreshing documentation and drafting
+the notes and the update need none of these, so run them in parallel.
+
+### Compare the release notes with the merged changes
+
+People upgrade and integrate by the release notes. Check their claims against
+what was merged, not against descriptions of it.
+
+1. **Make the notes a task of the release, for a worker,** so its run records who
+   wrote them and on which model. The brief names the range as two full commit
+   IDs, from the commit of the previous published release to the exact commit of
+   this one, and takes steps 2 to 4 as acceptance criteria. In a release plan
+   for the iteration CLI, list the task under `closeout_tasks`, because it
+   finishes after the cut.
+2. **The author traces every material claim to a change.** A material claim says
+   what changed, what someone has to do, or what stays the same; an
+   introduction, a heading or a line that leads into a list can make one. The
+   claim matrix quotes it and names the merged change, what the author read or
+   tried there, and the basis: `change`, or `summary`, `title` or `report` when
+   the claim rests only on a description, such as a pull request text, a task
+   title or somebody's account. Only `change` supports a claim. A claim of
+   completeness or absence ("every", "same", "only", "never", "no migration")
+   has to hold for everything it names: check the whole range for what changed,
+   and the released code, also where the range did not touch it, for what it says
+   now holds. What neither reading nor trying settles is unsupported.
+3. **The author traces every change back to the notes.** Go through the
+   difference between the two commits, not the titles or the tasks of the
+   release, and compare with the previous release; generated files need no row of
+   their own. Each behavior that a user, an operator or an integration notices
+   has a row with its sentence, or with the reason why it has none, such as a
+   repair of something that never shipped. One merge can hold several. A sentence
+   that names only the area or a new version number does not say what behaves
+   differently. The notes keep apart, where a reader finds each, what an operator
+   has to do, what a client or integration notices, and fixes.
+4. **Settle the text.** Correct or remove unsupported text; do not soften it.
+   Record the SHA-256 digest of the text exactly as it will be published, with
+   line-feed line endings. When publishing changes the file, for example by
+   dropping its title or rewriting links, digest the result. Submit that text,
+   the digest, both commit IDs and the matrix. The matrix is an internal evidence
+   record, redacted as in [Accept work without a pull
+   request](#accept-work-without-a-pull-request); nothing from it goes into the
+   published notes.
+5. **Route the review to another model.** The reviewer's model differs from the
+   model of every run that wrote or changed the notes (`resolved_model_id`, or
+   `model`). Another client, session or effort setting of the same model is not
+   another model. When a model is not recorded, or no other one is available, a
+   person who did not contribute reviews, or publication waits. The reviewer
+   gets the text, the range and the matrix, and checks against the changes
+   themselves.
+6. **Read the verdict on the notes task.** That review is the one record of the
+   comparison. `GET /api/tasks/{task_id}/timeline` shows
+   `agent.verification_verdict`, or `agent.verification_approval` for a pass held
+   for a merge, with the `observed_model` and the `evidence`. Confirm that the
+   model is another one than the author's, and that the evidence names your
+   digest and both commits. A person who reviews names them in the review's
+   `reason`. In a [coordinator
+   run](system-map-and-authority.md#run-as-a-coordinator) without agent keys,
+   both models are there too.
+7. **Publish only what the pass covers.** Right before the tag, and again before
+   the publication, compute the digest and read what the release commit gained
+   since the compared commit. A changed text, or a later change of behavior, such
+   as code, a setting, a default, a migration or a dependency, reopens the
+   comparison for what changed: the author updates those rows, and the reviewer
+   passes the new digest and range. A commit that changes no behavior, such as
+   one that only adds the notes, does not. Reopen an accepted notes task with the
+   [`reopen` command](#reopen-a-closed-prerequisite-whose-acceptance-is-stale).
+   The iteration command does not judge the notes: give its `tag` and
+   `provider_release` decisions only after the pass.
 
 ## Move Tasks Through Their Statuses
 

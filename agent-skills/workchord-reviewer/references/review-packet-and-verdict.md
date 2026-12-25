@@ -12,6 +12,7 @@ changes, and hand rework to an explicit owner.
 - [Check model evidence](#check-model-evidence)
 - [Review a merge resolution](#review-a-merge-resolution)
 - [Review a commit range](#review-a-commit-range)
+- [Review release notes](#review-release-notes)
 - [Recheck after your verdict](#recheck-after-your-verdict)
 - [Probe beyond the diff](#probe-beyond-the-diff)
 - [Check interface changes](#check-interface-changes)
@@ -482,6 +483,46 @@ or coordinator hands you the base and the head of the range.
    assignment. Record the verdict, for the same reviewed head, only after the
    PM reports that the batch pull request merged and is linked to the subtask.
    A Request changes verdict is not held: record it at once.
+
+## Review Release Notes
+
+The task asks whether the notes are true and complete for a range of commits.
+The submission gives the text, its SHA-256 digest, the commit of the previous
+published release, the commit of this one and the author's claim matrix.
+
+1. **Check your model.** It differs from every model that wrote or changed the
+   notes, as their runs record it (`resolved_model_id`, or `model`). Another
+   client, session or effort setting of the same model is not another model.
+   When it is the same or not recorded, report to the PM without a verdict.
+2. **Fix what you review.** Compute the digest of the text you read, with
+   line-feed line endings, and compare it. Confirm that the first commit is the
+   one the previous release was published from.
+3. **List what people notice before you read the matrix.** Go through the
+   difference between the two commits yourself: what an operator has to do, what
+   a client or integration notices, what users see and what is fixed. Then look
+   for each in the notes.
+4. **Check each material claim yourself,** also in an introduction, a heading or
+   a line that leads into a list. The matrix says where the author looked. It is
+   not evidence, and neither is a pull request text, a task title or a report:
+   read the code, setting, migration or test, or try the behavior. A claim with
+   "every", "same", "only", "never" or "no" has to hold for everything it names,
+   also where the range did not touch the code.
+5. **Request changes** for an overstated claim (wider or more certain than what
+   you can show), an omitted change (someone notices it, and there is no sentence
+   and no reason that holds), a claim that rests only on a summary, a title or a
+   report, and private review evidence in the text. Quote the sentence and name
+   the change. Unsupported text is corrected or removed; a hedge added instead
+   of a check is not a correction.
+6. **Record the text and the range** in `evidence`, beside the criteria, and
+   your model in `observed_model`:
+
+   ```json
+   {"release_notes": {"text_sha256": "<digest>", "previous_release_commit": "<full SHA>", "release_commit": "<full SHA>"}}
+   ```
+
+Your verdict covers that text and that range only. A later change of the text or
+of behavior comes back to you: check what changed and what relies on it, and
+record the new digest and commits.
 
 ## Recheck After Your Verdict
 

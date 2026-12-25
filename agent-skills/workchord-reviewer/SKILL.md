@@ -116,7 +116,9 @@ independent verification when assessing historical evidence.
    [Use Only What Is Yours](references/review-packet-and-verdict.md#use-only-what-is-yours).
 5. Build the review packet described in
    [review-packet-and-verdict.md](references/review-packet-and-verdict.md):
-   one result for every acceptance criterion, with evidence you checked.
+   one result for every acceptance criterion, with evidence you checked. When
+   the work is the text of release notes, also follow
+   [Review Release Notes](references/review-packet-and-verdict.md#review-release-notes).
    Challenge evidence without a revision, a test run without counts or without
    tests, and a check that did not run. Repeat the new and changed tests from a
    clean export, and show with a change of your own that they can fail, as in
