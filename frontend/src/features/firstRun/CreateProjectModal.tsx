@@ -38,8 +38,11 @@ export const CreateProjectModal = ({ onClose, onCreated }: { onClose: () => void
         }),
         meta: { success: data => feedbackMessage(t, 'created', 'project', (data as Project).name) } satisfies MutationFeedbackMeta,
         onSuccess: async project => {
-            await queryClient.invalidateQueries({ queryKey: ['projects'] });
+            // The project is chosen before the list is read again: a step counts as done as soon as
+            // the list holds the project, and its link has to carry the new scope by then.
             onCreated(project);
+            await queryClient.invalidateQueries({ queryKey: ['projects'] });
+            onClose();
         },
     });
     const close = () => { if (!create.isPending) onClose(); };
