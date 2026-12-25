@@ -94,7 +94,7 @@ async def test_short_tasks_occupy_one_day_each_however_few_hours_they_hold(db_se
     starts = {task["start_date"] for task in preview["tasks"]}
     assert len(starts) == 22 and all(task["start_date"] == task["end_date"] for task in preview["tasks"])
     # Nothing is saved yet: the saved plan's figures hold no day.
-    assert by_row(before["row_days"]) == {member.id: (22, 0, 22)}
+    assert by_row(before.get("row_days", [])) == {member.id: (22, 0, 22)}
     assert by_row(after["row_days"]) == {member.id: (22, 22, 0)}
 
 
