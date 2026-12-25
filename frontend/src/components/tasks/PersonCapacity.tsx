@@ -1,3 +1,5 @@
+import { QuotaReading } from '../capacity/QuotaReading';
+import type { ProfileSupplierQuota } from '../../types/supplierQuota';
 import { useId, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +22,7 @@ interface Capacity {
     calendar_uncertain: boolean; outside_calendar_year: boolean; timezone: string | null; has_unknown_effort: boolean;
     allocations: { member_id: number; availability_percent: number; operational_utilization: number; professionalism_coefficient: number }[];
     days: { date: string; available_hours: number | null; allocated_hours: number | null; productive_hours: number | null; private_busy_hours: number | null; committed_effort_hours: number; overallocated_hours: number | null }[];
+    supplier_quota?: ProfileSupplierQuota | null;
 }
 
 const localDate = () => { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`; };
@@ -87,6 +90,8 @@ export const PersonCapacity = ({ profileId, startDate, endDate, manage = false, 
         {capacity.isLoading && <p role="status">{t('common.loading')}</p>}
         {capacity.isError && <QueryErrorState error={capacity.error} fallback={t('teamwork.loadFailed')} onRetry={() => void capacity.refetch()} />}
         {capacity.data && <>
+            {capacity.data.supplier_quota && <QuotaReading observation={capacity.data.supplier_quota.observation} receivedAt={capacity.dataUpdatedAt}
+                accountId={capacity.data.supplier_quota.account_id} subject={capacity.data.supplier_quota.catalog_key} compact />}
             <p className="text-sm text-content-secondary">{t('teamwork.capacityFormula')} · {capacity.data.timezone ?? t('teamwork.unknownCalendar')}</p>
             {capacity.data.allocations.map(item => <p key={item.member_id} className="text-sm text-content-secondary">{t('teamwork.capacityFactors', { availability: item.availability_percent, utilization: item.operational_utilization, coefficient: item.professionalism_coefficient })}</p>)}
             {(capacity.data.calendar_uncertain || capacity.data.outside_calendar_year) && <p role="status" className="text-sm text-feedback-warning-foreground">{t('teamwork.calendarUncertain')}</p>}

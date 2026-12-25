@@ -134,7 +134,7 @@ It holds no amounts.
 | `expired` | The reading is older than 24 hours. | Record a new reading. |
 | `reset` | The window reset and nobody has read it since. The full window shown is an assumption. | Record a new reading. |
 | `unavailable` | No reading was ever recorded, or the agent has no usable supplier account, window, model binding, local approval or cost allocation. `reason` names which. | Record a reading, or correct the source under **Team → Quotas**. |
-| `exhausted` | The window, the cost total or the agent's allocation is used up. With `quota_reserved_by_open_work` the estimates of running work take the rest. | Wait until `expires_at`, review the cost limit, or record a new reading. |
+| `exhausted` | The window, the cost total or the agent's allocation is used up. With `quota_reserved_by_open_work` the estimates of running work take the rest. | For a used-up window, wait until `expires_at`, then record a new reading. For a cost total or an allocation, review the cost limit. With `quota_reserved_by_open_work`, record a new reading: there `expires_at` is only the end of the reading's validity, and waiting for it does not end the hold. |
 | `paused` | The agent's own session limit still runs, until `expires_at`. | Wait, then record a new reading. |
 | `restricted` | You may read this plan, but not supplier quota. | Ask a planning reader. |
 
@@ -146,6 +146,17 @@ expires.
 Reading an observation, a plan or a schedule preview writes nothing and never
 contacts the provider. A newer reading that counts changes the next decision,
 even when the earlier one was less than a day old.
+
+In the web app the same words describe the reading wherever capacity is shown:
+Plan's supplier quota and agent rows, a task's model choice, the routing
+candidates of the pipeline and **Team → Quotas**. Each gives the state, the
+saved reading's time and age, its confidence, what waits and who acts next. A
+link and the command appear only for a person who may record a reading. When a
+reading runs out on an open page, the page stops calling it current and asks
+the server once more. The ledger marks a reading that did not count. While the
+page is visible, Plan's open capacity table reads each agent row that plans by
+supplier quota again every two minutes, so a session limit that starts appears
+there without **Refresh**.
 
 A row of the plan's quota utilization belongs to an account and a model. It
 does not show the session limit of one agent: while the limit runs, the agent's

@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { QuotaDecimal, QuotaModelIdentity } from '../../types/quota';
 import { catalogModelName } from './directoryModel';
+import { refreshQuotaReadings } from '../../features/quotaReading';
 import type { QueryClient } from '@tanstack/react-query';
 import type { SupplierAccount, SupplierWindow } from '../../types/supplierQuota';
 
@@ -11,11 +12,19 @@ export const supplierAccountLabel = (account: SupplierAccount) => (
     [`${account.name} (#${account.id})`, account.provider, account.harness].filter(Boolean).join(' · ')
 );
 
+/**
+ * The capacity of an account's models and agents. It is read again when the account list, which is
+ * polled, shows another revision, reading or session limit, so that both say the same.
+ */
+export const supplierCapacityKey = (account: SupplierAccount) => ['supplier-capacity', account.id, account.revision,
+    account.windows.map(window => `${window.observation?.state} ${window.observation?.observed_at}`).join(),
+    account.actors.map(actor => actor.session_limited_until ?? '').join()] as const;
+
 export async function invalidateSupplierAssignments(queryClient: QueryClient) {
     await Promise.all([
-        ['supplier-accounts'], ['supplier-resolution'], ['supplier-ledger'], ['supplier-capacity'],
-        ['agent-model-catalog'], ['agent-model-bindings'], ['agent-actor-roster'], ['capacity'],
-    ].map(key => queryClient.invalidateQueries({ queryKey: key })));
+        ['supplier-resolution'], ['supplier-ledger'],
+        ['agent-model-catalog'], ['agent-actor-roster'], ['capacity'],
+    ].map(key => queryClient.invalidateQueries({ queryKey: key })).concat(refreshQuotaReadings(queryClient).then(() => undefined)));
 }
 
 export const toNumber = (value: QuotaDecimal | null | undefined): number | null => {
@@ -88,6 +97,16 @@ export const monthWindow = (account: SupplierAccount): SupplierWindow | undefine
 export const sessionLimited = (until: string | null | undefined, now: number) => (
     Boolean(until) && Date.parse(until as string) > now
 );
+
+/** A reading time in the reader's own zone, which it names. */
+export const formatReadingTime = (value: string, language: string) => {
+    const date = new Date(value);
+    if (Number.isNaN(date.valueOf())) return '—';
+    return new Intl.DateTimeFormat(language, {
+        day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit',
+        second: '2-digit', timeZoneName: 'short',
+    }).format(date);
+};
 
 export interface AgeParts {
     unit: 'minutes' | 'hours' | 'days';

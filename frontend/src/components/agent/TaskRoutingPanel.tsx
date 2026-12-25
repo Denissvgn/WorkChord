@@ -369,8 +369,18 @@ export const TaskRoutingPanel = ({ task, onAssigned }: TaskRoutingPanelProps) =>
             setDispatchReason('');
             setConflict(null);
             setClock(Date.now());
+            void queryClient.invalidateQueries({ queryKey: ['agent-model-bindings'] });
         },
         onError: error => handleConflict(error, t('taskRouting.previewFailed')),
+    });
+
+    // The candidates carry no supplier reading; their bindings do.
+    // feedback-policy: query loading,error,retry,empty - without an answer a candidate's reading is not known.
+    const bindingsQuery = useQuery({
+        queryKey: ['agent-model-bindings', false],
+        queryFn: () => agentService.getModelBindings(),
+        enabled: hasAgentKey && previewMutation.data !== undefined,
+        retry: protectedQueryRetry,
     });
 
     // feedback-policy: mutation pending,toast
@@ -1147,6 +1157,8 @@ export const TaskRoutingPanel = ({ task, onAssigned }: TaskRoutingPanelProps) =>
                                 setDispatchReason('');
                             }}
                             selectionDisabled={previewEvidenceStale}
+                            bindings={bindingsQuery.isPending ? undefined : bindingsQuery.data ?? []}
+                            bindingsReceivedAt={bindingsQuery.dataUpdatedAt}
                         />
                         {preview.eligible_candidates.length === 0 && (
                             <div className="rounded-md border border-feedback-warning-border bg-surface-muted p-4">

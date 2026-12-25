@@ -15,6 +15,7 @@ import { Select } from '../common/Select';
 import { QueryEmptyState, QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
 import { RoutingCheckNotice } from '../tasks/RoutingCheckNotice';
 import { ModelCardsView } from './ModelCardsView';
+import { QuotaReading } from '../capacity/QuotaReading';
 import { taskCardDomain } from './modelCardsModel';
 
 const reasonText = (t: TFunction, reason: string, key = '') => t([
@@ -49,7 +50,7 @@ const ModelChoiceEditor = ({ taskId }: { taskId: number }) => {
     // feedback-policy: query loading,error,retry,empty - reasons explain tasks without eligible options.
     const optionsQuery = useInfiniteQuery({
         queryKey: ['tasks', 'model-choice', taskId, hasAgentKey],
-        queryFn: ({ signal, pageParam }) => taskService.taskModelOptions(taskId, pageParam, signal),
+        queryFn: async ({ signal, pageParam }) => ({ ...await taskService.taskModelOptions(taskId, pageParam, signal), receivedAt: Date.now() }),
         initialPageParam: 0,
         getNextPageParam: page => page.next_after_binding_id ?? undefined,
         retry: protectedQueryRetry,
@@ -165,6 +166,8 @@ const ModelChoiceEditor = ({ taskId }: { taskId: number }) => {
                     : t('modelCards.capacityUnknown')}</p>
                 {current.reason && <p className="text-feedback-warning-foreground">{reasonText(t, current.reason, current.catalog_key)}</p>}
             </div>}
+            {current && <QuotaReading observation={current.observation} subject={`${current.actor_name} · ${current.model}`}
+                receivedAt={optionsQuery.data?.pages.find(page => page.options.includes(current))?.receivedAt ?? optionsQuery.dataUpdatedAt} />}
             {reviewing && detail.isPending && <QueryLoadingState message={t('modelChoice.loadingTask')} />}
             {reviewing && detail.isError && <QueryErrorState error={detail.error} fallback={t('modelChoice.taskFailed')}
                 onRetry={() => void detail.refetch()} isRetrying={detail.isFetching} />}

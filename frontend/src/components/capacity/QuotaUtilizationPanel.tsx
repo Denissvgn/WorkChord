@@ -1,4 +1,5 @@
 import { PlanQuotaWindows } from './PlanQuotaWindows';
+import { QuotaReading } from './QuotaReading';
 import { quotaModelName } from '../team/quotaAdminModel';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -30,8 +31,8 @@ const hoursText = (value: number | null | undefined, locale: string, t: TFunctio
     t('capacity.quota.hours', { hours: formatDecimal(value ?? 0, locale, 1) });
 
 /** One finding in words, from its message key and values: which supplier, which model, the quantities and what to do next. */
-const IssueItem = ({ issue, quota, onEditTarget }: {
-    issue: SupplierQuotaIssue; quota: QuotaUtilization[]; onEditTarget?: (key: string) => void;
+const IssueItem = ({ issue, quota, onEditTarget, receivedAt }: {
+    issue: SupplierQuotaIssue; quota: QuotaUtilization[]; onEditTarget?: (key: string) => void; receivedAt: number;
 }) => {
     const { t, i18n } = useTranslation();
     const scopeLink = useScopeLink();
@@ -74,6 +75,8 @@ const IssueItem = ({ issue, quota, onEditTarget }: {
         <li className="space-y-1 py-3">
             <p className="font-medium">{title}</p>
             <p className="text-sm">{body}</p>
+            <QuotaReading observation={issue.observation} receivedAt={receivedAt} accountId={issue.account_id}
+                subject={[supplier, issue.catalog_key ? model : issue.window_key].filter(Boolean).join(' · ')} compact />
             {issue.code === 'supplier_quota_shared_overcommit' && <ul className="list-disc space-y-0.5 pl-5 text-sm">
                 {(issue.iterations ?? []).map(row => <li key={row.iteration_id}>
                     {row.is_current ? t(`${base}.thisIteration`, { name: row.name })
@@ -100,8 +103,8 @@ const IssueItem = ({ issue, quota, onEditTarget }: {
     );
 };
 
-const ModelLine = ({ item, onEditTarget, t, locale }: {
-    item: QuotaUtilization; onEditTarget?: (key: string) => void; t: TFunction; locale: string;
+const ModelLine = ({ item, onEditTarget, t, locale, receivedAt }: {
+    item: QuotaUtilization; onEditTarget?: (key: string) => void; t: TFunction; locale: string; receivedAt: number;
 }) => {
     const effect = currentEffect(item);
     const width = effect ? Math.min(100, effect.availableHours > 0 ? effect.plannedHours / effect.availableHours * 100 : 100) : 0;
@@ -128,6 +131,8 @@ const ModelLine = ({ item, onEditTarget, t, locale }: {
                 </p>
                 {item.unknown_effort_task_count > 0 && <p className="text-xs text-content-secondary">{t('capacity.quota.unknownEffort', { count: item.unknown_effort_task_count })}</p>}
             </> : <p className="text-sm text-content-secondary">{t('capacity.quota.unknown', { reason: t(`capacity.quota.reason.${item.reason ?? 'unknown'}`, { defaultValue: t('capacity.quota.reason.unknown') }) })}</p>}
+            <QuotaReading observation={item.observation} receivedAt={receivedAt} accountId={item.account_id}
+                subject={`${item.account_name} · ${quotaModelName(item, t)}`} />
         </li>
     );
 };
@@ -137,8 +142,10 @@ const ModelLine = ({ item, onEditTarget, t, locale }: {
  * drift and unknown-quota findings and what to do about each. Reported, not enforced here: planning readiness
  * carries the findings and a schedule commitment refuses an over-commitment on its own.
  */
-export const QuotaUtilizationPanel = ({ quota, issues, onEditTarget }: {
+export const QuotaUtilizationPanel = ({ quota, issues, onEditTarget, receivedAt }: {
     quota: QuotaUtilization[]; issues: SupplierQuotaIssue[];
+    /** When planning readiness answered; the readings' ages grow from it. */
+    receivedAt: number;
     /** Absent for a reader who may not manage the iteration: the targets are then read-only. */
     onEditTarget?: (key: string) => void;
 }) => {
@@ -153,6 +160,7 @@ export const QuotaUtilizationPanel = ({ quota, issues, onEditTarget }: {
             <div className="space-y-1">
                 <h3 id="capacity-quota" className="font-semibold">{t('capacity.quota.title')}{attention && <> · {issues.length}</>}</h3>
                 <p className="text-sm text-content-secondary">{t('capacity.quota.intro')}</p>
+                <p className="text-sm text-content-secondary">{t('quotaAdmin.reading.planScope')}</p>
             </div>
             {accounts.map(([accountId, name]) => {
                 const share = accountShare(quota, accountId);
@@ -165,7 +173,7 @@ export const QuotaUtilizationPanel = ({ quota, issues, onEditTarget }: {
                 <PlanQuotaWindows id={accountId} name={name} />
                 <ul className="divide-y divide-border">
                     {quota.filter(item => item.account_id === accountId).map(item =>
-                        <ModelLine key={quotaKey(item)} item={item} onEditTarget={onEditTarget} t={t} locale={locale} />)}
+                        <ModelLine key={quotaKey(item)} item={item} onEditTarget={onEditTarget} t={t} locale={locale} receivedAt={receivedAt} />)}
                 </ul>
                 </div>;
             })}
@@ -173,7 +181,7 @@ export const QuotaUtilizationPanel = ({ quota, issues, onEditTarget }: {
                 <h4 className="text-sm font-semibold text-feedback-warning-foreground">{t('capacity.quota.issuesTitle')}</h4>
                 <ul className="divide-y divide-border">
                     {issues.map((issue, index) => <IssueItem key={`${issue.code}-${issue.account_id}-${issue.catalog_key ?? ''}-${issue.window_key ?? ''}-${index}`}
-                        issue={issue} quota={quota} onEditTarget={onEditTarget} />)}
+                        issue={issue} quota={quota} onEditTarget={onEditTarget} receivedAt={receivedAt} />)}
                 </ul>
             </div>}
         </section>

@@ -4,10 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { adminIdentity, confirmedLocalIdentity, localIdentity, memberIdentity } from '../../test/identityFixtures';
 import { changeAppLanguage } from '../../i18n/i18n';
-import type { SupplierAccount, SupplierCapacityRead } from '../../types/supplierQuota';
+import type { QuotaObservation, SupplierAccount, SupplierCapacityRead } from '../../types/supplierQuota';
 import { ConnectSupplierAccount } from './ConnectSupplierAccount';
 import { QuotaAdministration } from './QuotaAdministration';
-import { checkAllocations } from './quotaAdminModel';
+import { checkAllocations, formatReadingTime } from './quotaAdminModel';
 
 const service = vi.hoisted(() => ({
     list: vi.fn(),
@@ -31,6 +31,13 @@ vi.mock('../../services/agentService', () => ({ agentService: { getActorRoster: 
 
 const NOW = '2026-12-06T10:00:00Z';
 
+/** The evidence the server states beside each window; each case sets what differs. */
+const reading = (overrides: Partial<QuotaObservation> = {}): QuotaObservation => ({
+    state: 'current', reason: 'newer_reading_unknown', confidence: 'measured', source: 'measured', observed_at: NOW,
+    age_seconds: 600, expires_at: '2999-01-01T00:00:00Z', resets_at: '2026-12-10T00:00:00Z', window_key: 'weekly',
+    revision: 3, next_action: 'none', ...overrides,
+});
+
 const subscription = (overrides: Partial<SupplierAccount> = {}): SupplierAccount => ({
     id: 1, key: 'anthropic-claude-code-subscription', name: 'Claude subscription', provider: 'anthropic', harness: 'claude-code',
     kind: 'subscription', quota_unit: 'percent', currency: null, billing_cycle_day: null,
@@ -38,7 +45,7 @@ const subscription = (overrides: Partial<SupplierAccount> = {}): SupplierAccount
     amounts_visible: true, flagged_runs: null, min_reservation: null, cost_limits: null, dispatch_holds: [],
     actors: [{ id: 7, name: 'worker', display_name: 'Worker', enabled: true, session_limited_until: null }],
     windows: [{
-        key: 'weekly', applies_to: [], limit: '100', revision: 2,
+        key: 'weekly', applies_to: [], limit: '100', revision: 2, observation: reading(),
         state: {
             starts_at: '2026-12-03T00:00:00Z', resets_at: '2026-12-10T00:00:00Z', used: '46', estimated: '0', reserved: '0', remaining: '54',
             used_percent: '46', remaining_percent: '54', source: 'measured', observed_at: NOW, age_seconds: 600, stale: false, reset_pending: false, revision: 3,
@@ -147,10 +154,14 @@ describe('QuotaAdministration', () => {
     it('does not present a projected reset as spendable quota', async () => {
         const window = subscription().windows[0];
         const state = { ...window.state!, reset_pending: true, used: '0', remaining: '100', observed_at: null };
-        service.list.mockResolvedValue([subscription({ windows: [{ ...window, state }] })]);
+        const observation = reading({ state: 'reset', reason: 'quota_window_reset', confidence: 'assumed', source: 'window_reset',
+            observed_at: null, age_seconds: null, expires_at: null, next_action: 'report_reading' });
+        service.list.mockResolvedValue([subscription({ windows: [{ ...window, state, observation }] })]);
         renderQuotas();
         const row = within(await screen.findByTestId('quota-window-weekly'));
-        expect(row.getByText(/Waiting for a fresh usage reading/)).toBeInTheDocument();
+        expect(row.getByText('Not read since the reset')).toBeInTheDocument();
+        expect(row.getByText('Dispatch of new work is on hold until a new reading.')).toBeInTheDocument();
+        expect(row.getByText(/Next reset, assumed/)).toBeInTheDocument();
         expect(row.queryByRole('progressbar')).not.toBeInTheDocument();
         expect(row.queryByText(/100%/)).not.toBeInTheDocument();
     });
@@ -158,15 +169,18 @@ describe('QuotaAdministration', () => {
     it('loads the matching account only on demand in Plan and distinguishes model limits', async () => {
         const window = subscription().windows[0];
         const state = { ...window.state!, stale: true, resets_at: '2027-03-28T01:05:00Z' };
-        service.list.mockResolvedValue([api(), subscription({ windows: [{ ...window, state, applies_to: ['model-x'] }] })]);
+        const observation = reading({ state: 'expired', reason: 'quota_reading_expired', resets_at: state.resets_at,
+            expires_at: '2026-12-07T10:00:00Z', next_action: 'report_reading' });
+        service.list.mockResolvedValue([api(), subscription({ windows: [{ ...window, state, observation, applies_to: ['model-x'] }] })]);
         const { user } = renderWithProviders(<PlanQuotaWindows id={1} name="Subscription" />);
         expect(service.list).not.toHaveBeenCalled();
         const button = screen.getByRole('button', { name: /Current usage and reset for Subscription/ });
         await user.click(button);
         const row = within(await screen.findByTestId('quota-window-weekly'));
         expect(row.getByText('model-x')).toBeInTheDocument();
-        expect(row.getByText(/Refresh usage before assigning/)).toBeInTheDocument();
-        expect(row.getByText(/Resets /)).toHaveAttribute('datetime', state.resets_at);
+        expect(row.getByText('Reading too old')).toBeInTheDocument();
+        expect(row.getByText('Dispatch of new work is on hold until a new reading.')).toBeInTheDocument();
+        expect(row.getByText(/Window resets/).querySelector('time')).toHaveAttribute('datetime', state.resets_at);
         expect(screen.queryByTestId('quota-window-month')).not.toBeInTheDocument();
         await user.click(button);
         expect(button).toHaveAttribute('aria-expanded', 'false');
@@ -175,12 +189,15 @@ describe('QuotaAdministration', () => {
     it('explains a weekly stop and an estimate hold separately', async () => {
         const window = subscription().windows[0];
         const state = { ...window.state!, used: '100', remaining: '0', used_percent: '100', remaining_percent: '0' };
-        service.list.mockResolvedValue([subscription({ windows: [{ ...window, state }, {
+        const usedUp = reading({ state: 'exhausted', reason: 'supplier_quota_exhausted', next_action: 'wait_for_reset',
+            expires_at: '2026-12-10T00:00:00Z' });
+        service.list.mockResolvedValue([subscription({ windows: [{ ...window, state, observation: usedUp }, {
             ...window, key: 'other', state: { ...state, used: '80', estimated: '20' },
+            observation: reading({ state: 'exhausted', reason: 'quota_reserved_by_open_work', next_action: 'report_reading', window_key: 'other' }),
         }] })]);
         renderQuotas();
-        expect(await screen.findByText(/Wait for the reset/)).toBeInTheDocument();
-        expect(screen.getByText(/Review active estimates/)).toBeInTheDocument();
+        expect(await screen.findByText(`Dispatch of new work is on hold until the window resets, ${formatReadingTime('2026-12-10T00:00:00Z', 'en')}. Then a new reading is needed.`)).toBeInTheDocument();
+        expect(screen.getByText(/Estimates of running work take the rest/)).toBeInTheDocument();
     });
 
     it('shows each account with remaining quota, reset time, age and source', async () => {
@@ -188,8 +205,9 @@ describe('QuotaAdministration', () => {
         const account = await screen.findByTestId('quota-account-1');
         expect(within(account).getByText('Claude subscription')).toBeInTheDocument();
         expect(within(account).getByTestId('quota-window-remaining-weekly')).toHaveTextContent('Used 46%, remaining 54%');
-        expect(within(account).getByTestId('quota-window-age-weekly')).toHaveTextContent('10 minutes ago');
-        expect(within(account).getByText('Measured by the agent')).toBeInTheDocument();
+        const shown = within(account).getByRole('group', { name: 'Supplier quota reading: Claude subscription · weekly' });
+        expect(shown).toHaveTextContent('Saved reading from 10 minutes ago');
+        expect(shown).toHaveTextContent('percent of the window, measured by the agent');
         expect(within(account).getByText(/auto|automatically/)).toBeInTheDocument();
         expect(await within(account).findByTestId('quota-weight-value-anthropic.claude-opus-5-5.high')).toHaveTextContent(/4\.5/);
     });
@@ -217,8 +235,8 @@ describe('QuotaAdministration', () => {
         })]);
         renderQuotas();
         const banner = await screen.findByTestId('quota-hold-banner');
-        expect(banner).toHaveTextContent(/weekly window is used up/);
-        expect(banner).toHaveTextContent(/Dec 10, 2026/);
+        expect(banner).toHaveTextContent(/weekly window was used up/);
+        expect(banner).toHaveTextContent(formatReadingTime('2026-12-10T00:00:00Z', 'en'));
         expect(screen.getAllByText('Stale').length).toBeGreaterThan(0);
         expect(screen.getByText(/Session limit until/)).toBeInTheDocument();
     });
@@ -418,6 +436,16 @@ describe('QuotaAdministration', () => {
         expect(row).toHaveTextContent(/4[.,]5/);
     });
 
+    it('says beside each model weight how far its supplier reading can be trusted', async () => {
+        const data = capacity();
+        data.models[0] = { ...data.models[0], observation: reading() } as typeof data.models[number];
+        service.capacity.mockResolvedValue(data);
+        renderQuotas();
+        const row = await within(await screen.findByTestId('quota-account-1')).findByTestId('quota-weight-anthropic.claude-opus-5-5.high');
+        const shown = within(row).getByRole('group', { name: /^Supplier quota reading: Claude subscription · / });
+        expect(shown).toHaveTextContent('Reading current · 10 minutes ago · Window resets');
+    });
+
     it('sets and clears a person weight', async () => {
         service.setModelWeight.mockResolvedValue(capacity().models[0]);
         const { user } = renderQuotas();
@@ -475,17 +503,18 @@ describe('QuotaAdministration', () => {
         const first = await screen.findByTestId('quota-window-remaining-weekly');
         expect(first).toHaveTextContent('46');
         const state = { ...subscription().windows[0].state!, used: '58', used_percent: '58', remaining: '42', remaining_percent: '42', age_seconds: 5 };
-        service.list.mockResolvedValue([subscription({ revision: 5, windows: [{ key: 'weekly', applies_to: [], limit: '100', revision: 2, state }] })]);
+        service.list.mockResolvedValue([subscription({ revision: 5, windows: [{ key: 'weekly', applies_to: [], limit: '100', revision: 2, state,
+            observation: reading({ age_seconds: 5 }) }] })]);
         await act(async () => { await vi.advanceTimersByTimeAsync(30_000); });
         await waitFor(() => expect(screen.getByTestId('quota-window-remaining-weekly')).toHaveTextContent('58'));
-        expect(screen.getByTestId('quota-window-age-weekly')).toHaveTextContent('0 minutes ago');
+        expect(screen.getByRole('group', { name: 'Supplier quota reading: Claude subscription · weekly' })).toHaveTextContent('0 minutes ago');
     });
 
     it('is written in Russian', async () => {
         await changeAppLanguage('ru');
         renderQuotas();
         expect(await screen.findByRole('button', { name: 'Добавить аккаунт поставщика' })).toBeInTheDocument();
-        expect(screen.getByTestId('quota-window-age-weekly')).toHaveTextContent('10 минут назад');
+        expect(screen.getByRole('group', { name: 'Показание квоты поставщика: Claude subscription · weekly' })).toHaveTextContent('10 минут назад');
         await changeAppLanguage('en');
     });
 });

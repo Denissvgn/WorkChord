@@ -1,7 +1,9 @@
 import { CheckCircle2, ShieldX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { QuotaReading } from '../capacity/QuotaReading';
 import type {
     AgentActorRosterItem,
+    AgentModelBinding,
     AgentRoutingCandidate,
     AgentRoutingExclusion,
     AgentRoutingPreviewResponse,
@@ -19,6 +21,9 @@ interface RoutingCandidateComparisonProps {
     selectedCandidateKey: string | null;
     onSelectCandidate: (candidate: AgentRoutingCandidate) => void;
     selectionDisabled?: boolean;
+    /** The bindings with their supplier readings; absent while they are being read. */
+    bindings?: AgentModelBinding[];
+    bindingsReceivedAt?: number;
 }
 
 /** `exact` shows each value as written, for operator-declared keys. */
@@ -50,6 +55,8 @@ export const RoutingCandidateComparison = ({
     selectedCandidateKey,
     onSelectCandidate,
     selectionDisabled = false,
+    bindings,
+    bindingsReceivedAt = 0,
 }: RoutingCandidateComparisonProps) => {
     const { t } = useTranslation();
 
@@ -118,6 +125,12 @@ export const RoutingCandidateComparison = ({
                                                 {t('taskRouting.eligible')}
                                             </span>
                                         </div>
+                                        {bindings && <div className="mt-2">
+                                            <QuotaReading receivedAt={bindingsReceivedAt} subject={`${identity.actorName} · ${candidate.configured_model_alias}`}
+                                                observation={bindings.find(binding => binding.id === candidate.model_binding_id
+                                                    && binding.actor_id === candidate.actor_id
+                                                    && binding.model_catalog_id === candidate.model_catalog_id)?.capacity?.observation} />
+                                        </div>}
                                         <dl className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
                                             <div><dt className="text-content-tertiary">{t('taskRouting.modelEnvelope')}</dt><dd className="text-content-primary">{reasoningTierLabel(candidate.reasoning_tier, band => t(`modelAdministration.reasoningTierNames.${band}`))} / {t(`modelAdministration.effort_${candidate.effort}`)} / {candidate.context_tier}</dd></div>
                                             <div><dt className="text-content-tertiary">{t('taskRouting.costLatency')}</dt><dd className="text-content-primary">{candidate.cost_tier}{candidate.local_first ? ` (${t('modelAdministration.localFirst')})` : ''} / {candidate.latency_tier}</dd></div>

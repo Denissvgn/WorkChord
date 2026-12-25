@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { agentService } from '../../services/agentService';
 import { supplierQuotaService } from '../../services/supplierQuotaService';
 import type { SupplierAccount, SupplierActorSummary } from '../../types/supplierQuota';
 import { getApiErrorMessage, getApiErrorStatus } from '../../utils/apiError';
-import { formatDateTime } from '../../utils/formatDate';
 import { protectedQueryRetry } from '../../utils/protectedQueries';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
@@ -15,7 +14,8 @@ import { useToast } from '../feedback/toast';
 import { Pill } from '../ui/Pill';
 import { TeamRecordLink } from './TeamRecordLink';
 import { actorIdentityLabel } from './directoryModel';
-import { invalidateSupplierAssignments, sessionLimited, supplierAccountLabel } from './quotaAdminModel';
+import { formatReadingTime, invalidateSupplierAssignments, quotaModelName, sessionLimited, supplierAccountLabel, supplierCapacityKey } from './quotaAdminModel';
+import { QuotaReading } from '../capacity/QuotaReading';
 
 type ActorName = Pick<SupplierActorSummary, 'id' | 'name' | 'display_name'>;
 type Action = { kind: 'link' } | { kind: 'move' | 'unlink' | 'confirm'; actor: ActorName };
@@ -143,6 +143,26 @@ export function QuotaAccountAgents({ account, accounts, canEdit, now }: {
     const active = account.state === 'active';
     const canMove = canEdit && accounts.some(other => other.id !== account.id && other.state === 'active');
     const flagged = Object.entries(account.flagged_runs ?? {}).filter(([, count]) => count > 0);
+    // The same answer as the model weights below, which says when it cannot be read.
+    // feedback-policy: query loading,error,retry,empty - without an answer a row shows no reading.
+    const capacity = useQuery({
+        queryKey: supplierCapacityKey(account),
+        queryFn: () => supplierQuotaService.capacity(account.id),
+        retry: protectedQueryRetry,
+        placeholderData: keepPreviousData,
+        enabled: account.actors.length > 0,
+    });
+    // What this agent is held by is said here; while nothing is, one line is enough beside the windows above.
+    const reading = (actor: ActorName) => {
+        const agent = capacity.data && !capacity.isPlaceholderData
+            ? capacity.data.agents.find(item => item.actor_id === actor.id) : undefined;
+        if (!agent) return null;
+        const model = agent.catalog_key ? quotaModelName({ ...agent, catalog_key: agent.catalog_key }, t) : null;
+        return <div className="w-full">
+            <QuotaReading observation={agent.observation} receivedAt={capacity.dataUpdatedAt}
+                subject={[actorLabel(actor), model].filter(Boolean).join(' · ')} onQuotas brief />
+        </div>;
+    };
     return (
         <section aria-label={t('quotaAdmin.agents.title')} className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -162,9 +182,10 @@ export function QuotaAccountAgents({ account, accounts, canEdit, now }: {
                                 <span className="text-content-secondary">{t(`${prefix}.source.${actor.assignment_source ?? 'unknown'}`)}</span>
                                 {!actor.enabled && <Pill tone="gray">{t('quotaAdmin.account.disabled')}</Pill>}
                                 {sessionLimited(actor.session_limited_until, now) && (
-                                    <Pill tone="yellow">{t('quotaAdmin.agents.sessionLimitedUntil', { at: formatDateTime(actor.session_limited_until, i18n.language) })}</Pill>
+                                    <Pill tone="yellow" className="whitespace-normal!">{t('quotaAdmin.agents.sessionLimitedUntil', { at: formatReadingTime(actor.session_limited_until!, i18n.language) })}</Pill>
                                 )}
                             </div>
+                            {reading(actor)}
                             {canEdit && <div className="flex flex-wrap gap-1">
                                 {active && actor.assignment_source !== 'admin' && (
                                     <Button type="button" variant="ghost" size="sm" onClick={() => setAction({ kind: 'confirm', actor })}>

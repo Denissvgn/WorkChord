@@ -28,7 +28,7 @@ const AccountReadings = ({ id }: { id: number }) => {
     if (!account || account.state !== 'active') return <p>{t('quotaAdmin.window.unavailable')}</p>;
     if (!account.windows.length) return <p>{t('quotaAdmin.window.none')}</p>;
     return <ul className="space-y-2">
-        {account.windows.map(item => <QuotaWindowRow key={item.key} account={account} item={item} />)}
+        {account.windows.map(item => <QuotaWindowRow key={item.key} account={account} item={item} receivedAt={accounts.dataUpdatedAt} />)}
     </ul>;
 };
 

@@ -31,6 +31,7 @@ const agentServiceMock = vi.hoisted(() => ({
     updateAssignment: vi.fn(),
     listAssignments: vi.fn(),
     listTaskAssignmentsAsPerson: vi.fn(),
+    getModelBindings: vi.fn(),
 }));
 
 const useAgentAccessMock = vi.hoisted(() => vi.fn());
@@ -300,6 +301,8 @@ describe('TaskRoutingPanel routing gates', () => {
         agentServiceMock.createAssignment.mockResolvedValue({});
         agentServiceMock.updateAssignment.mockResolvedValue({});
         agentServiceMock.listAssignments.mockResolvedValue([]);
+        agentServiceMock.getModelBindings.mockReset();
+        agentServiceMock.getModelBindings.mockResolvedValue([]);
     });
 
     describe('reviewer feasibility', () => {
@@ -451,6 +454,29 @@ describe('TaskRoutingPanel routing gates', () => {
             'Standard (2)',
             'Advanced (3)',
         ]);
+    });
+
+    it('reads each candidate’s supplier reading from its binding, again for every new preview', async () => {
+        const candidate = modelAwareRoutingPreview.eligible_candidates[0];
+        agentServiceMock.previewTaskRouting.mockResolvedValue(previewFixture());
+        agentServiceMock.getModelBindings.mockResolvedValue([{
+            id: candidate.model_binding_id, actor_id: candidate.actor_id, model_catalog_id: candidate.model_catalog_id,
+            capacity: { status: 'available', reason: null, observation: {
+                state: 'paused', reason: 'session_limited', confidence: 'measured', source: 'measured', observed_at: null,
+                age_seconds: null, expires_at: new Date(Date.now() + 3_600_000).toISOString(), resets_at: null,
+                window_key: 'weekly', revision: 1, next_action: 'wait_for_session',
+            } },
+        }]);
+        const { user } = renderPanel();
+        expect(agentServiceMock.getModelBindings).not.toHaveBeenCalled();
+
+        await generatePreview(user);
+        expect(await screen.findByRole('group', { name: /^Supplier quota reading: Ada Lovelace/ }))
+            .toHaveTextContent('Session limit running');
+        const reads = agentServiceMock.getModelBindings.mock.calls.length;
+
+        await generatePreview(user, 2);
+        await waitFor(() => expect(agentServiceMock.getModelBindings.mock.calls.length).toBeGreaterThan(reads));
     });
 
     it('keeps a recommended candidate unselected until reason and confirmation are explicit', async () => {

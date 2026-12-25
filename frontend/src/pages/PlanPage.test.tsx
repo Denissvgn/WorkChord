@@ -13,13 +13,15 @@ import type { IterationPlanningReadinessSummary, PlanCheckpoint } from '../types
 import PlanPage from './PlanPage';
 import type { Task, TaskBulkOperationRequest } from '../types/task';
 import type { GanttTask, SchedulePreviewResponse } from '../types/gantt';
+import type { QuotaUtilization } from '../types/quota';
+import type { QuotaObservation } from '../types/supplierQuota';
 import planPageSource from './PlanPage.tsx?raw';
 
 const services = vi.hoisted(() => ({
     operating: { roster: vi.fn(), list: vi.fn() },
     projects: { getById: vi.fn() },
-    iterations: { getAll: vi.fn(), getPlanningReadiness: vi.fn(), getById: vi.fn() },
-    team: { getByIteration: vi.fn(), getProfiles: vi.fn(), create: vi.fn(), getWorkload: vi.fn(), addVacation: vi.fn() },
+    iterations: { getAll: vi.fn(), getPlanningReadiness: vi.fn(), getById: vi.fn(), close: vi.fn() },
+    team: { getByIteration: vi.fn(), getProfiles: vi.fn(), create: vi.fn(), getWorkload: vi.fn(), addVacation: vi.fn(), getProfileCapacity: vi.fn() },
     tasks: { getByIteration: vi.fn(), getAssigneeRecommendations: vi.fn(), runBulkOperation: vi.fn(), update: vi.fn(), lookup: vi.fn(), move: vi.fn(), importFromText: vi.fn() },
     labels: { getLabels: vi.fn() },
     gantt: { getChart: vi.fn(), previewSchedule: vi.fn(), schedule: vi.fn() },
@@ -571,6 +573,64 @@ describe('capacity inside Plan', () => {
         ], 412));
         renderPlan();
         expect(await screen.findByText('2 people, 3 agents, 412 h')).toBeVisible();
+    });
+});
+
+// The supplier reading the plan and an agent row carry: taken ten minutes before it is served, valid for an hour more.
+const supplierReading = (): QuotaObservation => ({
+    state: 'current', reason: 'newer_reading_unknown', confidence: 'measured', source: 'measured',
+    observed_at: new Date(Date.now() - 10 * 60_000).toISOString(), age_seconds: 600,
+    expires_at: new Date(Date.now() + 60 * 60_000).toISOString(), resets_at: new Date(Date.now() + 3 * 86_400_000).toISOString(),
+    window_key: 'weekly', revision: 3, next_action: 'none',
+});
+const plannedQuota = (observation: QuotaObservation, rowIds: number[]): QuotaUtilization => ({
+    account_id: 3, account_key: 'sub', account_name: 'Team subscription', account_kind: 'subscription', quota_unit: 'percent',
+    currency: null, catalog_entry_id: 11, catalog_key: 'code.suite', team_member_ids: rowIds, status: 'available', reason: null,
+    target_percent: '100', target_source: 'default', target_revision: null, utilization_percent: '80', binding_window: 'weekly',
+    capacity_hours: '20', available_hours: '16', planned_hours: '8', unknown_effort_task_count: 0, pace_hours: '40', limited_by: 'quota',
+    observation,
+});
+const modelReading = async () => within(await screen.findByTestId('plan-section-team')).findByRole('group', { name: 'Supplier quota reading: Team subscription · code.suite' });
+
+describe('supplier readings inside Plan', () => {
+    afterEach(() => vi.useRealTimers());
+
+    it('counts a reading’s age from the answer that brought the plan, also after the iteration is closed', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const closure = { revision: 1, can_manage: true, blocking_tasks: {}, closed_on: null, released_hours: null };
+        services.iterations.getPlanningReadiness.mockResolvedValueOnce({ ...capacityReady([capacityRow(1, 'human')], 64),
+            closure, quota_utilization: [plannedQuota(supplierReading(), [])] })
+            // No later answer arrives, so the age can only be counted from the first one.
+            .mockImplementation(() => new Promise(() => undefined));
+        services.iterations.close.mockResolvedValue({ ...closure, revision: 2, closed_on: '2026-08-05', released_hours: 0 });
+        const { user } = renderPlan('/plan?step=team&project=1&iteration=1');
+        expect(await modelReading()).toHaveTextContent('Reading current');
+        expect(await modelReading()).toHaveTextContent('10 minutes ago');
+        await act(async () => { await vi.advanceTimersByTimeAsync(30 * 60_000); });
+        expect(await modelReading()).toHaveTextContent('40 minutes ago');
+
+        await user.click(toggle('Iteration'));
+        await user.click(await screen.findByRole('button', { name: 'Close iteration' }));
+        await waitFor(() => expect(screen.queryByRole('button', { name: 'Close iteration' })).not.toBeInTheDocument());
+        await user.click(toggle('Capacity'));
+        expect(await modelReading()).toHaveTextContent('40 minutes ago');
+    });
+
+    it('reads the agent rows again on Refresh', async () => {
+        const rows = [capacityRow(2, 'agent')];
+        const observation = supplierReading();
+        services.team.getByIteration.mockResolvedValue(rows);
+        services.team.getWorkload.mockResolvedValue({ team_member_id: 2, capacity_hours: 64 });
+        services.iterations.getPlanningReadiness.mockResolvedValue({ ...capacityReady(rows, 64),
+            quota_utilization: [plannedQuota(observation, [2])] });
+        services.team.getProfileCapacity.mockResolvedValue({ calendar_year: 2026, days: [], capacity_basis: 'supplier_quota',
+            supplier_quota: { actor_id: 12, account_id: 3, catalog_key: 'code.suite', observation } });
+        const { user } = renderPlan('/plan?step=team&project=1&iteration=1');
+        await screen.findByRole('group', { name: 'Supplier quota reading: Agent 2 · code.suite' });
+        expect(services.team.getProfileCapacity).toHaveBeenCalledTimes(1);
+        await user.click(screen.getByRole('button', { name: 'Refresh' }));
+        await screen.findByText('Planning data updated.');
+        expect(services.team.getProfileCapacity).toHaveBeenCalledTimes(2);
     });
 });
 
