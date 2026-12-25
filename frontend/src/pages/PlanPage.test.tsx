@@ -964,8 +964,9 @@ describe('schedule and review inside Plan', () => {
         expect(await within(table).findByText('Saved plan · Tasks: 22 · Occupied working days: 0 · Tasks without occupied days: 22')).toBeVisible();
         expect(screen.queryByText(/Effort hours and capacity come from the saved tasks/)).not.toBeInTheDocument();
         await user.click(screen.getByText('Why days and hours differ'));
-        expect(screen.getByText(/one task per day for each person or agent/)).toBeVisible();
-        expect(screen.getByText(/accepted, postponed, deferred and canceled tasks are not counted/)).toBeVisible();
+        expect(screen.getByText(/When the scheduler places planned work, it reserves whole days and gives each row one task per day/)).toBeVisible();
+        expect(screen.getByText('Counted: planned, in progress, and implemented until it is accepted. Implemented work keeps its days.')).toBeVisible();
+        expect(screen.getByText('Not counted: accepted, postponed, deferred and canceled.')).toBeVisible();
 
         await user.click(screen.getByRole('button', { name: 'Calculate schedule' }));
         expect(await within(table).findByText('Calculated, not saved · Tasks: 22 · Occupied working days: 22')).toBeVisible();
@@ -989,6 +990,47 @@ describe('schedule and review inside Plan', () => {
         expect(within(table).queryByText(/Occupied working days/)).not.toBeInTheDocument();
         release();
         expect(await within(table).findByText('Saved plan · Tasks: 22 · Occupied working days: 22')).toBeVisible();
+    });
+
+    it('shows no saved figure and says so when the plan cannot be read after an apply, until a later read succeeds', async () => {
+        rowDaysWorkspace([rowDays(3)], [rowDays(22)]);
+        const { user } = openSchedule();
+        const table = await loadsTable();
+        await within(table).findByText('Saved plan · Tasks: 22 · Occupied working days: 3');
+        await user.click(await screen.findByRole('button', { name: 'Calculate schedule' }));
+        await within(table).findByText(/Calculated, not saved/);
+        const read = services.gantt.getChart.getMockImplementation()!;
+        services.gantt.getChart.mockRejectedValue(new Error('offline'));
+        await user.click(screen.getByRole('button', { name: 'Apply schedule' }));
+        const failure = await screen.findByText('Tasks and occupied days could not be loaded.');
+        expect(within(table).queryByText(/Occupied working days/)).not.toBeInTheDocument();
+        // Closing and opening the checkpoint again does not bring the figures from before the apply back.
+        await user.click(toggle('Schedule'));
+        await user.click(toggle('Schedule'));
+        expect(await screen.findByText('Tasks and occupied days could not be loaded.')).toBeVisible();
+        expect(within(await loadsTable()).queryByText(/Occupied working days/)).not.toBeInTheDocument();
+        expect(failure).not.toBeInTheDocument();
+        services.gantt.getChart.mockImplementation(read);
+        await user.click(within(screen.getByText('Tasks and occupied days could not be loaded.').closest('[role="alert"]') as HTMLElement)
+            .getByRole('button', { name: 'Retry' }));
+        expect(await within(await loadsTable()).findByText('Saved plan · Tasks: 22 · Occupied working days: 22')).toBeVisible();
+        expect(screen.queryByText('Tasks and occupied days could not be loaded.')).not.toBeInTheDocument();
+    });
+
+    it('shows the applied figures once another part of the page reads the plan again', async () => {
+        rowDaysWorkspace([rowDays(3)], [rowDays(22)]);
+        const { user, queryClient } = openSchedule();
+        const table = await loadsTable();
+        await user.click(await screen.findByRole('button', { name: 'Calculate schedule' }));
+        await within(table).findByText(/Calculated, not saved/);
+        const read = services.gantt.getChart.getMockImplementation()!;
+        services.gantt.getChart.mockRejectedValue(new Error('offline'));
+        await user.click(screen.getByRole('button', { name: 'Apply schedule' }));
+        await screen.findByText('Tasks and occupied days could not be loaded.');
+        services.gantt.getChart.mockImplementation(read);
+        await act(() => queryClient.refetchQueries({ queryKey: ['gantt'] }));
+        expect(await within(table).findByText('Saved plan · Tasks: 22 · Occupied working days: 22')).toBeVisible();
+        expect(screen.queryByText('Tasks and occupied days could not be loaded.')).not.toBeInTheDocument();
     });
 
     it('returns to the saved figures when the plan changes after the calculation', async () => {
@@ -1015,7 +1057,8 @@ describe('schedule and review inside Plan', () => {
             expect(await screen.findByText('Расчёт, не сохранён · Задач: 4 · Занятых рабочих дней: неизвестно')).toBeVisible();
             expect(screen.getByText('Трудозатраты в часах и мощность взяты из сохранённых задач, а не из этого расчёта.')).toBeVisible();
             await user.click(screen.getByText('Почему дни и часы различаются'));
-            expect(screen.getByText(/дни ожидания; они не считаются занятыми/)).toBeVisible();
+            expect(screen.getByText(/даёт каждой строке одну задачу в день.*дни ожидания; они не считаются занятыми/)).toBeVisible();
+            expect(screen.getByText('Не считаются: принятые, приостановленные, отложенные и отменённые.')).toBeVisible();
         } finally {
             await changeAppLanguage('en');
         }

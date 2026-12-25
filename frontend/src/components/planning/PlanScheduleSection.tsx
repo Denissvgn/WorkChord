@@ -1,5 +1,5 @@
 import { ButtonLink } from '../common/ButtonLink';
-import { Fragment, useState } from 'react';
+import { Fragment, useState, useSyncExternalStore } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -79,6 +79,13 @@ export const PlanScheduleSection = ({ iteration, members, gantt, tasks: iteratio
     const scopeLink = useScopeLink();
     const readOnly = useReadOnly();
     const workloads = usePlanScheduleWorkloads(iteration.id, members);
+    // The page's own read of the chart, as the cache holds it. The cache marks it invalidated when something it shows
+    // has changed, as an apply does, and when a read of it fails; only a later read that succeeds clears the mark.
+    const chartKey = ['gantt', iteration.id];
+    const chart = useSyncExternalStore(
+        notify => client.getQueryCache().subscribe(notify),
+        () => client.getQueryState<GanttResponse>(chartKey),
+    );
     const [preview, setPreview] = useState<SchedulePreviewResponse | null>(null);
     const [pending, setPending] = useState<'calculate' | 'apply' | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -125,9 +132,10 @@ export const PlanScheduleSection = ({ iteration, members, gantt, tasks: iteratio
     // A calculation describes the plan revision it was made from; after a later one its figures are history.
     const outdated = preview !== null && (gantt?.iteration.revision ?? iteration.revision) !== preview.input_revision;
     const projected = preview !== null && !outdated;
-    // Until an apply is read back, the saved figures still describe the plan before it.
+    // A saved figure read before an apply, or before a read that failed, is not the saved plan's: it is left out.
     const rowDays = projected ? preview.schedule_result?.row_days
-        : preview === null && pending === 'apply' ? undefined : gantt?.row_days;
+        : chart?.isInvalidated ? undefined : chart?.data?.row_days;
+    const rowDaysUnread = !projected && chart?.status === 'error';
     const rowDaysText = (row: RowDays): string => [
         t(projected ? 'planDays.projected' : 'planDays.saved'),
         t('planDays.tasks', { number: row.task_count }),
@@ -218,11 +226,17 @@ export const PlanScheduleSection = ({ iteration, members, gantt, tasks: iteratio
                                 </Fragment>;
                             })}</tbody>
                         </table>{members.length === 0 && <p className="text-sm text-content-secondary">{t('plan.status.noPeople')}</p>}</div>
+                        {rowDaysUnread && <QueryErrorState message={t('planDays.readFailed')} isRetrying={chart.fetchStatus === 'fetching'}
+                            onRetry={() => void client.refetchQueries({ queryKey: chartKey, exact: true })} />}
                         {outdated && <p role="status" className="text-sm text-content-secondary">{t('planDays.outdated')}</p>}
                         {projected && rowDays && <p className="text-sm text-content-secondary">{t('planDays.hoursSaved')}</p>}
                         {rowDays && <details className="text-sm">
                             <summary className="cursor-pointer py-2 text-action">{t('planDays.why')}</summary>
-                            <div className="space-y-2 text-content-secondary"><p>{t('planDays.whyDays')}</p><p>{t('planDays.whatCounts')}</p></div>
+                            <div className="space-y-2 text-content-secondary">
+                                <p>{t('planDays.whyDays')}</p>
+                                <p>{t('planDays.whatCounts')}</p>
+                                <ul className="list-disc space-y-1 pl-5"><li>{t('planDays.counted')}</li><li>{t('planDays.notCounted')}</li></ul>
+                            </div>
                         </details>}
                     </div>}
             <section aria-label={t('planSchedule.withoutDates')} className="space-y-2">
