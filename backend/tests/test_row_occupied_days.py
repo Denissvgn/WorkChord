@@ -173,8 +173,10 @@ async def test_each_kind_of_work_is_counted_once_or_not_at_all(db_session):
     add_work(db_session, member, "Second part", 8, parent_id=parent.id)
     held = dict(start_date=date(2026, 1, 19), end_date=date(2026, 1, 20))
     add_work(db_session, member, "In progress", 8, status="active", **held)
+    # Saved over the same dates: it holds them too, and they count once.
+    add_work(db_session, member, "Also in progress", 8, status="active", **held)
     add_work(db_session, member, "Implemented", 8, status="resolved",
-             start_date=date(2026, 1, 20), end_date=date(2026, 1, 21))
+             start_date=date(2026, 1, 21), end_date=date(2026, 1, 22))
     add_work(db_session, member, "Accepted", 8, status="closed", **past)
     add_work(db_session, member, "Postponed", 8, status="postponed", **past)
     add_work(db_session, member, "Deferred", 8, is_deferred=True, **past)
@@ -192,10 +194,10 @@ async def test_each_kind_of_work_is_counted_once_or_not_at_all(db_session):
         await apply(api, iteration.id, preview)
         after = await saved(api, iteration.id)
 
-    # Counted: two parts, in progress, implemented, blocked and the unestimated task.
-    assert workload["allocated_hours"] == 40
-    # Days: one for each part, then 19, 20 and 21 January: the 20th, held twice, counts once.
-    expected = {member.id: (6, 5, 2), other.id: (0, 0, 0)}
+    # Counted: two parts, both in progress, implemented, blocked and the unestimated task.
+    assert workload["allocated_hours"] == 48
+    # Days: one for each part, then 19 to 22 January; the two days two tasks hold count once.
+    expected = {member.id: (7, 6, 2), other.id: (0, 0, 0)}
     assert by_row(preview["schedule_result"]["row_days"]) == expected
     assert by_row(after["row_days"]) == expected
 
