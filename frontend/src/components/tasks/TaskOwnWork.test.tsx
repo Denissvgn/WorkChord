@@ -38,10 +38,11 @@ const ordinary = (blockers: TaskActionAvailability['blockers']) => ({ ...respons
 
 const owner: WorkspaceIdentity = { mode: 'managed', authenticated: true, configured: true, principal: { id: 9, kind: 'human', display_name: 'Olga' },
     profile: null, workspace_role: 'owner', projects: {}, csrf_token: 'x', access: 'full' };
-const renderPanel = (task: Task = decision, onReload = vi.fn()) => {
+const renderPanel = (task: Task = decision, onReload = vi.fn(), viewClass = '') => {
     const onUpdated = vi.fn();
     return { onUpdated, onReload, ...renderWithProviders(<IdentityContext.Provider value={{ identity: owner, refresh: vi.fn(), signOut: vi.fn() }}>
-        <TaskWorkPanel task={task} disabled={false} draftKey={null} onDirty={vi.fn()} onPending={vi.fn()} onUpdated={onUpdated} onReload={onReload} />
+        <div className={viewClass}><header data-testid="view-header" />
+            <TaskWorkPanel task={task} disabled={false} draftKey={null} onDirty={vi.fn()} onPending={vi.fn()} onUpdated={onUpdated} onReload={onReload} /></div>
     </IdentityContext.Provider>) };
 };
 
@@ -120,13 +121,39 @@ describe.each(['en', 'ru'])('an owner closing their own work in %s', language =>
         expect(service.recordApproval).not.toHaveBeenCalled();
     });
 
+    it('stops the link below the header that stays on top of the task view', async () => {
+        const { user } = renderPanel(decision, vi.fn(), 'task-read-view');
+        vi.spyOn(screen.getByTestId('view-header'), 'getBoundingClientRect').mockReturnValue({ height: 140 } as DOMRect);
+        await user.click(await screen.findByRole('button', { name: i18n.t('domain.approvalRecordOpen') }));
+        await user.click(screen.getByRole('link', { name: i18n.t('domain.ownWork.goTo_accept_as_owner') }));
+        expect(screen.getByRole('region', { name: i18n.t('domain.ownWork.heading') })).toHaveStyle({ scrollMarginTop: '148px' });
+    });
+
+    it.each([
+        ['another reviewer has to accept', () => ordinary([{ code: 'independent_review_required', message: 'No.', next_step: step('use_another_reviewer') }])],
+        ['the policy keeps the owner out as well', () => ({ ...response({ code: 'independent_review_required', message: 'No.' }), actions: response({ code: 'independent_review_required', message: 'No.' }).actions
+            .map(item => item.action === 'accept_review' ? { ...item, blockers: [{ code: 'verified_publisher_review_required', message: 'No.' }] } : item).filter(item => item.action !== 'review') })],
+    ])('does not send a person to an Accept that is closed to them: %s', async (_case, actions) => {
+        service.actions.mockResolvedValue(actions());
+        const { user } = renderPanel();
+        await user.click(await screen.findByRole('button', { name: i18n.t('domain.approvalRecordOpen') }));
+        expect(screen.getByText(i18n.t('domain.ownWork.goTo_unavailable'), { exact: false })).toHaveTextContent(i18n.t('domain.ownWork.approvalDoesNotClose'));
+        for (const link of ['accept', 'accept_as_owner', 'finish']) expect(screen.queryByRole('link', { name: i18n.t(`domain.ownWork.goTo_${link}`) })).not.toBeInTheDocument();
+    });
+
     it.each([[true, 0, true], [true, 1, false], [false, 0, false]])('says that an approval gate without an approval keeps work waiting (gate %s, approvals %s)', async (gate, count, shown) => {
         service.approvals.mockResolvedValue({ task_id: 42, approval_gate: gate, waiting_on: [], advisory: true, approvals: Array.from({ length: count }, () => ({
             id: 1, task_id: 42, approver_name: 'Olga', approved_on: '2026-12-08', task_version: 3, brief_revision: 1, artifact_revision: 1, note: null, reason: 'Said so',
             recorded_by_kind: 'person', recorded_by_name: 'Olga', created_at: '2026-12-08T10:00:00Z', current: true })) });
-        renderPanel({ ...decision, status: 'closed', accepted_at: '2026-12-08T10:00:00Z' } as Task);
+        const open = renderPanel();
         await screen.findByText(i18n.t('domain.approvalsAdvisory'));
         expect(screen.queryAllByText(i18n.t('domain.ownWork.gateWaits'))).toHaveLength(shown ? 1 : 0);
+        open.unmount();
+        renderPanel({ ...decision, status: 'closed', accepted_at: '2026-12-08T10:00:00Z' } as Task);
+        await screen.findByText(i18n.t('domain.approvalsAdvisory'));
+        // The closed task no longer speaks of being closed later.
+        expect(screen.queryByText(i18n.t('domain.ownWork.gateWaits'))).not.toBeInTheDocument();
+        expect(screen.queryAllByText(i18n.t('domain.ownWork.gateWaitsClosed'))).toHaveLength(shown ? 1 : 0);
         // The decisions stay readable on the closed task.
         for (const criterion of criteria) expect(screen.getByText(`Decided: ${criterion.text}`, { exact: false })).toBeInTheDocument();
     });

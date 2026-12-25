@@ -15,8 +15,8 @@ import { useActiveMount } from './useDraftDismissal';
 /** Under the live actions root, so recording an approval refreshes this task's and its dependants' availability. */
 const approvalsKey = (taskId: number) => ['taskActions', taskId, 'approvals'];
 
-/** What closes the task in its present state: the owner acceptance, an ordinary Accept, or finishing the work first. */
-export type ClosingAction = 'accept_as_owner' | 'accept' | 'finish';
+/** What closes the task in its present state: the owner acceptance, an ordinary Accept, finishing the work first, or nothing this person can use now. */
+export type ClosingAction = 'accept_as_owner' | 'accept' | 'finish' | 'unavailable';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -75,7 +75,7 @@ export const TaskApprovalsPanel = ({ task, canRecord, disabled, onPending, closi
         {approvals.isError && <QueryErrorState error={approvals.error} fallback={t('domain.approvalsFailed')} onRetry={() => void approvals.refetch()} />}
         {data && <>
             {data.approval_gate && (data.approvals.length > 0 ? <p role="status" className="text-content-primary">{t('domain.approvalsGate')}</p>
-                : <p role="status" className="text-feedback-warning-foreground">{t('domain.ownWork.gateWaits')}</p>)}
+                : <p role="status" className="text-feedback-warning-foreground">{t(task.status === 'closed' ? 'domain.ownWork.gateWaitsClosed' : 'domain.ownWork.gateWaits')}</p>)}
             {data.waiting_on.length > 0 && <div role="status" className="text-feedback-warning-foreground">
                 <p>{t('domain.approvalsWaitingOn')}</p>
                 <ul className="list-disc pl-5">{data.waiting_on.map(item => <li key={item.task_id}>#{item.task_id}{item.title ? ` · ${item.title}` : ''}</li>)}</ul>
@@ -89,7 +89,8 @@ export const TaskApprovalsPanel = ({ task, canRecord, disabled, onPending, closi
         {canRecord && open && <div className="space-y-2">
             <p className="font-medium text-content-primary">{t('domain.approvalRecordHeading')}</p>
             {closingAction && <p className="text-content-primary">{t('domain.ownWork.approvalDoesNotClose')}{' '}
-                <a href={`#${id}-heading`} className="text-action underline" onClick={event => { event.preventDefault(); onGoToClosing?.(); }}>{t(`domain.ownWork.goTo_${closingAction}`)}</a></p>}
+                {closingAction === 'unavailable' ? t('domain.ownWork.goTo_unavailable')
+                    : <a href={`#${id}-heading`} className="text-action underline" onClick={event => { event.preventDefault(); onGoToClosing?.(); }}>{t(`domain.ownWork.goTo_${closingAction}`)}</a>}</p>}
             <Input label={t('domain.approvalApprover')} required value={approver} maxLength={255} disabled={disabled || record.isPending} onChange={event => setApprover(event.target.value)} />
             <Input label={t('domain.approvalApprovedOn')} type="date" value={approvedOn} disabled={disabled || record.isPending} onChange={event => setApprovedOn(event.target.value)} />
             <Textarea label={t('domain.approvalNoteLabel')} value={note} maxLength={4000} disabled={disabled || record.isPending} onChange={event => setNote(event.target.value)} />

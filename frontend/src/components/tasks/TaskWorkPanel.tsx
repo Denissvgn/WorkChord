@@ -262,12 +262,18 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
     const panelRef = useRef<HTMLElement>(null);
     const acceptRef = useRef<HTMLDivElement>(null);
     const ownerRef = useRef<HTMLElement>(null);
+    // The owner's own work names there what is missing; any other acceptance has to be open to this person now.
+    const mayAcceptAsOwner = Boolean(ownWork || needsOwnerAcceptance && actions.data?.actions.find(item => item.action === 'accept_as_owner')?.allowed);
     const closingAction: ClosingAction | null = task.status === 'closed' || task.canceled_at ? null
-        : ownWork || needsOwnerAcceptance ? 'accept_as_owner' : task.status === 'resolved' ? 'accept' : 'finish';
+        : task.status !== 'resolved' ? 'finish' : mayAcceptAsOwner ? 'accept_as_owner' : canAccept ? 'accept' : 'unavailable';
     const goToClosing = () => {
-        const target = { accept_as_owner: ownerRef, accept: acceptRef, finish: panelRef }[closingAction ?? 'finish'].current;
-        target?.scrollIntoView?.({ block: 'start' });
-        target?.focus({ preventScroll: true });
+        const target = (closingAction === 'accept_as_owner' ? ownerRef : closingAction === 'accept' ? acceptRef : panelRef).current;
+        if (!target) return;
+        // The task view's header stays on top and grows as it wraps, so the target stops below its present height.
+        const header = target.closest('.task-read-view')?.querySelector('header');
+        target.style.scrollMarginTop = `${(header?.getBoundingClientRect().height ?? 0) + 8}px`;
+        target.scrollIntoView?.({ block: 'start' });
+        target.focus({ preventScroll: true });
     };
     return <section ref={panelRef} tabIndex={-1} className="space-y-4 border-t border-border pt-4" aria-labelledby={`${id}-heading`}>
         <h3 id={`${id}-heading`} className="text-base font-semibold text-content-primary">{t('domain.workAndReview')}</h3>
