@@ -39,6 +39,7 @@ from app.services.iteration_service import IterationService
 from app.services.language_service import supplier_quota_issue_params, supplier_quota_issue_text
 from app.services.plan_checkpoints import plan_checkpoints
 from app.services.scheduler_service import SchedulerService
+from app.services.task_service import TaskService
 from app.services.team_service import TeamService
 from tests.support.authority import as_authority, http_authority_override  # noqa: F401
 
@@ -266,7 +267,8 @@ async def test_agents_on_one_account_each_hold_their_own_days(factory):
         result = await SchedulerService(db).schedule_iteration(iteration.id)
         loaded = await IterationService(db).get_by_id(iteration.id, refresh=True)
         members = list(await TeamService(db).get_by_iteration(iteration.id))
-        saved = await SchedulerService(db).saved_row_days(loaded, members)
+        tree = await TaskService(db).get_by_iteration(iteration.id)
+        saved = await SchedulerService(db).saved_row_days(loaded, members, tree)
 
     # 40, 30 and 20 hours at 6.4 hours a day. All three rows start on the same Monday; no day is merged or shared.
     expected = {rows["opus"].id: (1, 7, 0), rows["sonnet"].id: (1, 5, 0), rows["haiku"].id: (1, 4, 0)}

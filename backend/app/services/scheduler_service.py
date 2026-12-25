@@ -1237,7 +1237,7 @@ class SchedulerService:
             calendar = coverage.primary
             self._member_day_hours[member.id] = calendar.nominal_day_hours
             working_dates = self.calendar_service.get_working_dates(coverage, iteration.start_date, iteration.end_date)
-            vacation_dates = await self._absence_dates(shared_capacity, member, iteration)
+            vacation_dates = self._absence_dates(await shared_capacity.absence_ranges(member), iteration)
 
             # Calculate capacity
             capacity = await self.team_service.calculate_capacity(member.id)
@@ -1270,33 +1270,44 @@ class SchedulerService:
         return schedules
 
     @staticmethod
-    async def _absence_dates(capacity, member: TeamMember, iteration: Iteration) -> set[date]:
-        """The dates a row is absent, from the start of its iteration on."""
+    def _absence_dates(ranges, iteration: Iteration) -> set[date]:
+        """The dates of a row's absence ranges, from the start of its iteration on."""
         absent: set[date] = set()
-        for start, end in await capacity.absence_ranges(member):
+        for start, end in ranges:
             current = max(start, iteration.start_date)
             while current <= end:
                 absent.add(current)
                 current += timedelta(days=1)
         return absent
 
-    async def saved_row_days(self, iteration: Iteration, members: Sequence[TeamMember]) -> list[RowDays]:
-        """Every row's tasks and the working days their saved dates hold, by the rows' current calendars."""
+    async def saved_row_days(
+        self, iteration: Iteration, members: Sequence[TeamMember], tasks: Sequence[Task],
+    ) -> list[RowDays]:
+        """Every row's tasks and the working days their saved dates hold, by the rows' current calendars.
+
+        ``tasks`` are the iteration's loaded task tree: its roots, or any list that reaches every task.
+        """
         from app.services.capacity_adjustments import load_dated_availability
         from app.services.capacity_service import CapacityService
         from app.services.work_metrics import effective_work_flags
 
-        all_tasks = await self.task_service.get_all_tasks(iteration.id)
-        task_map = {task.id: task for task in all_tasks}
+        task_map, pending = {}, list(tasks)
+        while pending:
+            task = pending.pop()
+            if task.id not in task_map:
+                task_map[task.id] = task
+                pending.extend(task.children)
+        all_tasks = list(task_map.values())
         self._work_flags = {task.id: effective_work_flags(task, by_id=task_map) for task in all_tasks}
-        capacity = CapacityService(self.db)
+        rules = await CapacityService(self.db).coverage_and_absences(members)
         dated = await load_dated_availability(self.db, [member.id for member in members])
         schedules = {}
         for member in members:
+            coverage, absences = rules[member.id]
             schedules[member.id] = MemberSchedule(
                 member_id=member.id, member_name=member.name, capacity_days=0,
-                annual_calendars=await capacity.coverage_for(member),
-                vacation_dates=await self._absence_dates(capacity, member, iteration),
+                annual_calendars=coverage,
+                vacation_dates=self._absence_dates(absences, iteration),
                 # Only whether a date has any capacity matters here.
                 dated_factors={day: float(percent > 0) for day, percent in dated.adjusted_days(member)},
             )
