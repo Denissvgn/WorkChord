@@ -611,7 +611,7 @@ def test_argv_first_call_binds_its_plan_before_the_server_is_asked(world, comman
     code, error = command("--plan", plan, *(("--decision", decision) if decided else ()))
     assert code == 2 and reason in error, error
     # The server's first request already found the journal with the plan and its decision.
-    assert command.requests[0] == ("GET", "/api/auth/me")
+    assert command.requests[0] == ("GET", "/api/auth/me") and command.saved
     assert command.saved["plan_sha256"] == sha256 and len(command.saved["decisions"]) == decided
     assert (command.saved["next"], command.saved["server"], command.saved["stages"]) == (None, None, {})
     assert world.state()["plan_sha256"] == sha256 and world.server.puts == [] and world.provider.created == Counter()
