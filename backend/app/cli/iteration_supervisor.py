@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from contextlib import ExitStack
 from copy import deepcopy
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 import json
 import os
@@ -16,7 +16,7 @@ from time import monotonic as _monotonic
 import httpx
 
 from app.cli import iteration_publish as publication
-from app.cli.iteration_ci import Hold, digest, load_json, verify_qualification, without_directories
+from app.cli.iteration_ci import Hold, digest, journal_text, load_json, repeated, verify_qualification
 
 
 FULFILLMENT_OBSERVED = "fulfillment_observed_pending_submit_confirmation"
@@ -98,24 +98,26 @@ def _retry_read_step(record, blocker):
     return NextStep(owner, "retry_readback", blocker)
 
 
-def _hold_step(record, exc):
+def _hold_step(record, exc, directory=None):
+    """Who acts next, with the reason as the journal in this directory keeps it."""
+    reason = journal_text(exc, directory)
     if isinstance(exc, Intervention) and exc.fence_state in {"expired", "lost", "stale"}:
-        return NextStep(_owner("pm"), "recover_fence", str(exc))
+        return NextStep(_owner("pm"), "recover_fence", reason)
     if isinstance(exc, PublicationAuthorizationRequired):
-        return NextStep(_owner("coordinator"), "authorize_publication", str(exc))
+        return NextStep(_owner("coordinator"), "authorize_publication", reason)
     if isinstance(exc, PublicationConflict):
-        return NextStep(_owner("coordinator"), "reconcile_publication", str(exc))
+        return NextStep(_owner("coordinator"), "reconcile_publication", reason)
     if isinstance(exc, CheckoutAttachmentFailed):
-        return NextStep(_owner("coordinator"), "attach_published_branch", str(exc))
+        return NextStep(_owner("coordinator"), "attach_published_branch", reason)
     if isinstance(exc, SubmissionPacketRequired):
-        return NextStep(_owner("worker", record["actor_id"]), "confirm_submit", str(exc))
+        return NextStep(_owner("worker", record["actor_id"]), "confirm_submit", reason)
     if isinstance(exc, READBACK_ERRORS):
-        blocker = str(exc) if isinstance(exc, publication.WorkChordReadUnavailable) else "Read unavailable; retry reconciliation"
-        return _retry_read_step(record, blocker)
+        own = isinstance(exc, publication.WorkChordReadUnavailable)
+        return _retry_read_step(record, reason if own else f"Read unavailable ({reason}); retry reconciliation")
     if owner := getattr(exc, "owner", None):
         # The caller that confirms a merge knows who has to act.
-        return NextStep(_owner(owner), exc.action, str(exc))
-    return NextStep(_owner("coordinator"), "reconcile", str(exc))
+        return NextStep(_owner(owner), exc.action, reason)
+    return NextStep(_owner("coordinator"), "reconcile", reason)
 
 
 @dataclass(frozen=True)
@@ -228,7 +230,7 @@ class Journal:
             raise Intervention("Task version moved; WorkChord must reconcile the issued assignment", "stale")
 
     def observe_intervention(self, exc):
-        self.state["fence"].update(state=exc.fence_state, blocker=str(exc))
+        self.state["fence"].update(state=exc.fence_state, blocker=journal_text(exc))
 
     def save(self):
         if not self.read_only:
@@ -449,7 +451,7 @@ def _renew(workchord, journal, ownership):
         except (DispatchUnavailable, Intervention):
             raise
         except Hold as exc:
-            raise Intervention(str(exc), "unconfirmed") from exc
+            raise repeated(Intervention, exc, "unconfirmed") from exc
         version, expiry = result["task"]["version"], result["claim_expires_at"]
         if (result["claim_id"] != fence["claim_id"] or result["claim_generation"] != fence["claim_generation"]
                 or result["assignment"]["id"] != fence["assignment_id"] or result["run"]["id"] != fence["run_id"]
@@ -628,7 +630,7 @@ def _recover_submission(workchord, journal, operation, observed, packet):
     try:
         fence = load_json(packet).get("fence")
     except Hold as exc:
-        raise SubmissionPacketRequired(str(exc)) from exc
+        raise repeated(SubmissionPacketRequired, exc) from exc
     if not isinstance(fence, dict) or digest(fence) != journal.record["fence_sha256"]:
         raise SubmissionPacketRequired("Protected submission packet does not match the journaled original fence")
     _dispatch_submit(workchord, journal, operation, {
@@ -645,7 +647,7 @@ def _attach_published_branch(provider, journal, root):
             provider.attach_published_branch(root, journal.record)
             attached = True
     except (Hold, OSError, subprocess.SubprocessError) as exc:
-        raise CheckoutAttachmentFailed(f"Cannot attach the published branch: {exc}") from exc
+        raise repeated(CheckoutAttachmentFailed, exc, before="Cannot attach the published branch: ") from exc
     if attached:
         if journal.state.pop("recheck", None) is not None:
             journal.save()
@@ -720,7 +722,7 @@ def _validate_publication_pr(pr, record):
     try:
         publication.validate_provider_candidate(pr, record)
     except Hold as exc:
-        raise PublicationConflict(str(exc)) from exc
+        raise repeated(PublicationConflict, exc) from exc
 
 
 def _check_pr(provider, record):
@@ -963,8 +965,9 @@ def _confirm_prerequisite_merges(read, provider, record):
         current = _merge_decision(edges, policy, lane)
     except Hold as exc:
         owner = lane.get("next_owner", "pm")
-        raise PublicationConflict(f"Prerequisite evidence changed ({exc}); the prerequisite owner ({owner}) must "
-                                  "resolve it and the coordinator must reconcile this run before publication") from exc
+        raise repeated(PublicationConflict, exc, before="Prerequisite evidence changed (", after=(
+            f"); the prerequisite owner ({owner}) must resolve it and the coordinator must reconcile this run before "
+            "publication")) from exc
     if current != expected:
         raise PublicationConflict("Prerequisite merges changed since dispatch (prerequisite_evidence_changed); "
                                   "the coordinator must reconcile this run before publication")
@@ -1056,8 +1059,7 @@ def _advance_worker(journal, provider, root, workchord, resources, packet=None):
 
 def _remember_hold(journal, exc, root):
     state = journal.state
-    step = _hold_step(journal.record, exc)
-    step = replace(step, blocker=without_directories(step.blocker))
+    step = _hold_step(journal.record, exc, journal.path.parent)
     state.pop("recheck", None)
     state.pop("dispatch_blocker", None)
     state.pop("publication_blocker", None)

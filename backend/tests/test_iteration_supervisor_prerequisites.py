@@ -6,10 +6,11 @@ import json
 import pytest
 
 from app.services.delivery_dependency_service import DeliveryDependencyService
+from tests.support.host_names import tmp_path  # noqa: F401
 from tests.test_agent_discovery_report import frozen_working_day  # noqa: F401
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
 from tests.test_iteration_publish import qualification_store  # noqa: F401
-from tests.test_iteration_supervisor import _run_arguments, _statuses, runner  # noqa: F401
+from tests.test_iteration_supervisor import _arguments, _run_arguments, _status_arguments, _statuses, runner  # noqa: F401
 
 REPO = "https://github.com/acme/demo"
 PREREQUISITE = 4242
@@ -92,6 +93,21 @@ async def test_changed_prerequisite_holds_publication_with_owner(runner, decisio
     for status in await _statuses(driver, args):
         assert status["next_owner"]["role"] == "coordinator" and status["next_action"] == "reconcile_publication"
         assert expected in status["blocker"]
+
+
+async def test_failed_read_of_the_prerequisites_keeps_its_whole_route(runner, decision):
+    driver, args, begun, _ = runner
+    route = f"/tasks/{begun['task']['id']}/delivery-dependencies"
+    expected = f"WorkChord read failed (503) at {route}"
+    code, _, error = await driver.cli(_run_arguments(args), fail_before=f"/api{route}")
+    assert code == 2 and expected in error, error
+    for _ in range(2):
+        state = json.loads(args.journal.read_text())["supervisor"]
+        assert state["blocked"] == expected and state["recheck"]["action"] == "retry_readback"
+        code, _, error = await driver.cli(["resume", *_arguments(args)], fail_before=f"/api{route}")
+        assert code == 2 and expected in error, error
+    code, output, error = await driver.cli([*_status_arguments(args), "--live"], fail_before=f"/api{route}")
+    assert code == 2 and json.loads(output)["blocker"] == expected, (output, error)
 
 
 async def test_base_without_the_verified_merge_holds_publication(runner, decision):

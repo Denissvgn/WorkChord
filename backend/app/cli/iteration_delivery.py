@@ -462,7 +462,7 @@ def _delivery(setup, path, host, clients):
 
 def _held(setup, exc):
     """The owner and action for what stopped this step now, whatever an earlier pass recorded."""
-    step = releases.next_step(exc)
+    step = releases.next_step(exc, setup.directory)
     return {"next_owner": {"role": step["owner"], "actor_id": setup.scope.pm if step["owner"] == "pm" else None},
             "next_action": step["action"], "blocker": step["blocker"]}
 

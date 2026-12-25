@@ -27,7 +27,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 import httpx
 
 from app.cli import iteration_publish
-from app.cli.iteration_ci import Hold, digest, load_json, without_directories
+from app.cli.iteration_ci import Hold, digest, journal_text, load_json
 from app.cli.iteration_publish import _check_remote, _endpoint, _journal_lock, _write_atomic
 from app.schemas.release import RECOVERY_POINT_REFERENCE_PATTERN, RECOVERY_POINT_SECRET_MARKERS
 from app.utils.command_reason import encode_command_reason
@@ -551,6 +551,11 @@ class Context:
             check_owner(load_json(self.path), self.host)
         _write_atomic(self.path, self.journal)
 
+    @property
+    def saved_text(self) -> Callable[[Hold], str]:
+        """How this journal keeps the reason of a hold. Only a supervised journal can move to another host."""
+        return str if self.host is None else journal_text
+
     def confirm_owner(self):
         """Read the writer from WorkChord right before an effect; a replaced coordinator stops here."""
         if self.host is not None:
@@ -1012,7 +1017,7 @@ def _run_hook(ctx: Context, operation: dict, attempt: int, name: str, commit: st
         try:
             state.update(_hook_evidence(ctx, operation, name, evidence, commit), outcome="succeeded")
         except Hold as exc:
-            state.update(outcome="failed", reason=without_directories(str(exc)))
+            state.update(outcome="failed", reason=ctx.saved_text(exc))
     else:
         state["outcome"] = "failed"
         if ctx.host:
@@ -1622,19 +1627,18 @@ def _next_step(ctx: Context):
         raise
     except (Hold, *UNREAD, *UNEXPECTED) as exc:
         stage = next((name for name in _stages(ctx.plan) if name not in journal["stages"]), ctx.plan["ship_at"])
-        journal["next"] = {**next_step(exc), "stage": stage}
-        if ctx.host is not None:
-            journal["next"]["blocker"] = without_directories(journal["next"]["blocker"])
+        journal["next"] = {**next_step(exc, ctx.path.parent, ctx.saved_text), "stage": stage}
         ctx.save()
         raise
 
 
-def next_step(exc: BaseException) -> dict:
-    """Who acts next after a hold or an unanswered read, and what stopped the release."""
+def next_step(exc: BaseException, directory: Path, text: Callable[[Hold], str] = str) -> dict:
+    """Who acts next after a hold or an unanswered read, and what stopped the release whose journal is in this directory."""
     if not isinstance(exc, (Hold, *UNREAD)):
         return {"owner": "operator", "action": "reconcile", "blocker": f"An answer has an unexpected form ({type(exc).__name__})"}
     return {"owner": getattr(exc, "owner", "coordinator"), "action": getattr(exc, "action", "reconcile_and_resume"),
-            "blocker": str(exc) if isinstance(exc, Hold) else "Read unavailable; retry the pass"}
+            "blocker": text(exc) if isinstance(exc, Hold) else
+            f"Read unavailable ({journal_text(exc, directory)}); retry the pass"}
 
 
 def _advance(ctx: Context) -> None:

@@ -15,9 +15,10 @@ import pytest
 from app.cli import iteration_delivery, iteration_publish, iteration_release
 from app.cli.iteration_ci import Hold, load_json
 from app.cli.iteration_delivery import deliver
+from tests.support.host_names import CHECKOUT, HOME, HOOKS, INPUT, PROFILES, STATE, tmp_path, toml
 from tests.test_iteration_release import ADMIN, REPO, closed_task, digest, git
 from tests.test_iteration_release import deliver as merge_branch
-from tests.test_iteration_release_target import SECRET, Killed, Target, host_paths, install_hook, now
+from tests.test_iteration_release_target import SECRET, Killed, Target, install_hook, now
 
 
 INSTALLATIONS = {"1" * 32: "wcpm-i." + "a" * 64, "2" * 32: "wcpm-i." + "b" * 64}
@@ -78,15 +79,15 @@ class Machine:
 
     def __init__(self, fleet, name, installation):
         self.fleet, self.home, self.installation = fleet, fleet.root / name, installation
-        self.checkout, self.state = self.home / "checkout", self.home / "var" / "state"
+        self.checkout, self.state = self.home / CHECKOUT, self.home / STATE / INPUT
         self.home.mkdir()
-        git(self.home, "clone", "-q", str(fleet.world.bare), "checkout")
+        git(self.home, "clone", "-q", str(fleet.world.bare), CHECKOUT)
         git(self.checkout, "remote", "set-url", "origin", f"https://github.com/{REPO}.git")
-        install_hook(self.home / "etc" / "hooks")
-        self.instance, self.host = self.home / "etc" / "instance.toml", self.home / "etc" / "host.toml"
+        self.hook = install_hook(self.home / PROFILES / HOOKS)
+        self.instance, self.host = (self.home / PROFILES / name for name in ("instance.toml", "host.toml"))
         self.write_profiles()
 
-    def write_profiles(self, *, stages='["plan", "merge", "deploy"]', runner=None, installation=None, runtimes="", hook="hooks/release-hook"):
+    def write_profiles(self, *, stages='["plan", "merge", "deploy"]', runner=None, installation=None, runtimes="", hook=f"{HOOKS}/release-hook"):
         self.instance.write_text(f'''base_url = "http://127.0.0.1:9"
 secret_refs = {{ pm = "PM_INSTALLATION", operator = "OPERATOR_KEY" }}
 authorized_stages = {stages}
@@ -103,7 +104,7 @@ secret_ref = "pm"
 runner_version = "{runner or iteration_delivery.runner_version()}"
 operator_secret_ref = "operator"
 ''')
-        self.host.write_text(f'''state_root = "{self.state}"
+        self.host.write_text(f'''state_root = "{toml(self.state)}"
 authorized_stages = {stages}
 [delivery.hooks]
 release-hook = "{hook}"
@@ -198,7 +199,7 @@ class Fleet:
         self.plan, self.plans = root / "plan.json", {}
         self.world.provider.tags.clear()
         self.plan.write_text(json.dumps({**self.target.plan, "instance": "http://127.0.0.1:9"}))
-        self.first, self.second = Machine(self, "host-a", "1" * 32), Machine(self, "host-b", "2" * 32)
+        self.first, self.second = Machine(self, f"{HOME} a", "1" * 32), Machine(self, f"{HOME} b", "2" * 32)
         self.programs, start = set(), subprocess.Popen.__init__
 
         def started(process, argv, *args, **kwargs):
@@ -257,7 +258,6 @@ class Fleet:
 def fleet(tmp_path, monkeypatch, capsys):
     fleet = Fleet(tmp_path, monkeypatch, capsys)
     yield fleet
-    assert host_paths(tmp_path) == []
     # A pass runs Git, gh, the configured hooks and a runtime's session program, and no agent.
     assert fleet.programs <= {"git", "gh", "release-hook", "adapter", Path(sys.executable).name}, fleet.programs
     for path in tmp_path.rglob("deliveries/*.json"):
@@ -305,8 +305,8 @@ def answer(fleet, part, response):
     (lambda f, h: f.monkeypatch.delenv("OPERATOR_KEY"), "credential: operator reader"),
     (lambda f, h: h.instance.write_text(h.instance.read_text().replace("PM_INSTALLATION", "UNSET_PM")), "credential: PM installation"),
     (lambda f, h: f.monkeypatch.delenv("TARGET_PASSWORD"), "release plan: hook environment"),
-    (lambda f, h: (h.home / "etc" / "hooks" / "release-hook").unlink(), "release plan: deploy hook"),
-    (lambda f, h: (h.home / "etc" / "hooks" / "release-hook").write_text("#!/bin/sh\n"), "release plan: deploy hook"),
+    (lambda f, h: h.hook.unlink(), "release plan: deploy hook"),
+    (lambda f, h: h.hook.write_text("#!/bin/sh\n"), "release plan: deploy hook"),
     (lambda f, h: h.write_profiles(stages='["plan"]'), "stage: deploy"),
     (lambda f, h: h.write_profiles(runner="0.0.1"), "runner"),
     (lambda f, h: h.write_profiles(installation="3" * 32), "PM installation"),
@@ -326,7 +326,7 @@ def answer(fleet, part, response):
     (lambda f, h: answer(f, "/auth/me", httpx.Response(200, json=[])), "operator reader"),
     (lambda f, h: answer(f, "/auth/me", httpx.Response(200, json={"principal": None, "workspace_role": "operator"})), "operator reader"),
     (lambda f, h: answer(f, "/auth/me", httpx.Response(200, json={"principal": {"id": 1}, "workspace_role": "member"})), "operator reader"),
-    (lambda f, h: h.host.write_text(h.host.read_text().replace(str(h.state), str(h.checkout / "state"))), "state root"),
+    (lambda f, h: h.host.write_text(h.host.read_text().replace(toml(h.state), toml(h.checkout / "state"))), "state root"),
     (lambda f, h: h.instance.write_text(h.instance.read_text() + f'note = "{INSTALLATIONS["1" * 32]}"\n'), "profile secrets"),
     (lambda f, h: f.plan.write_text("{}"), "release plan"),
     (lambda f, h: (h.deliveries / "task-1.json").unlink(), "release plan: task 1 journal"),
@@ -405,14 +405,14 @@ def unavailable(*args, **kwargs):
     (lambda f, h: (f.monkeypatch.setenv("not a name", "wcpm-i." + "c" * 64), profile("instance", '"PM_INSTALLATION"', '"not a name"')(f, h)),
      "credential: PM installation", "operator"),
     (profile("host", "state_root", "other_root"), "state root", "host owner"),
-    (lambda f, h: profile("host", f'"{h.state}"', '""')(f, h), "state root", "host owner"),
-    (lambda f, h: profile("host", f'"{h.state}"', "5")(f, h), "state root", "host owner"),
-    (lambda f, h: profile("host", str(h.state), str(h.home))(f, h), "state root", "host owner"),
-    (lambda f, h: (h.home.joinpath("locked").mkdir(mode=0o500), profile("host", str(h.state), str(h.home / "locked" / "state"))(f, h)),
+    (lambda f, h: profile("host", f'"{toml(h.state)}"', '""')(f, h), "state root", "host owner"),
+    (lambda f, h: profile("host", f'"{toml(h.state)}"', "5")(f, h), "state root", "host owner"),
+    (lambda f, h: profile("host", toml(h.state), toml(h.home))(f, h), "state root", "host owner"),
+    (lambda f, h: (h.home.joinpath("locked").mkdir(mode=0o500), profile("host", toml(h.state), toml(h.home / "locked" / "state"))(f, h)),
      "state root", "host owner"),
     (profile("host", "[delivery.hooks]", "[delivery]\nremote = 5\n[delivery.hooks]"), "checkout", "host owner"),
     (profile("host", "[delivery.hooks]", '[delivery]\nremote = "other"\n[delivery.hooks]'), "checkout", "host owner"),
-    (profile("host", '"hooks/release-hook"', "5"), "release plan: deploy hook", "host owner"),
+    (profile("host", f'"{HOOKS}/release-hook"', "5"), "release plan: deploy hook", "host owner"),
     (lambda f, h: h.write_profiles(runtimes="[runtime]\ndesk = 5\n"), "runtime: desk", "host owner"),
     (lambda f, h: h.write_profiles(runtimes='[runtime.desk]\nresume = "always"\n'), "runtime: desk", "host owner"),
     (lambda f, h: h.write_profiles(runtimes='[runtime.desk]\nresume = "session"\n'), "runtime: desk", "host owner"),
@@ -670,6 +670,47 @@ def test_second_host_with_other_paths_finishes_an_interrupted_deployment(fleet):
     assert fleet.target.effects() == ["maintenance", "deploy", "acceptance"] and len(fleet.world.server.puts) == 1
 
 
+@pytest.mark.parametrize("fault,reason", [
+    ("no-evidence", "Cannot read JSON input deployment-1-maintenance.json"),
+    ("not-json", "Cannot read JSON input deployment-1-maintenance.json"),
+    ("list", "Expected a JSON object in deployment-1-maintenance.json"),
+    ("unreadable", "The hook output deployment-1-maintenance.json cannot be checked for credentials; restore access to it"),
+    ("directory", "The hook output deployment-1-maintenance.json cannot be checked for credentials; restore access to it"),
+])
+def test_unusable_evidence_is_named_by_its_file_on_both_hosts(fleet, fault, reason):
+    first, second = fleet.first, fleet.second
+    decision = fleet.authorize_deployment(first)
+    fleet.target.fault(maintenance=fault)
+    code, result = first.run(*decision)
+    assert code == 2 and result["releases"][0]["next_action"] == "authorize_deployment"
+    evidence = first.deliveries / "release-10.json.evidence" / "deployment-1-maintenance.json"
+    if fault == "unreadable":
+        evidence.chmod(0o600)
+    if fault == "directory":
+        evidence.rmdir()
+    shutil.copytree(first.deliveries, second.deliveries)
+    second.run()
+    for host in (first, second):
+        assert load_json(host.journal)["operations"]["deployment-1"]["hooks"]["maintenance"]["reason"] == reason
+    fleet.target.fault()
+    code, result = second.run(*second.decision("deployment", commit=fleet.world.merges[2], attempt=2))
+    assert code == 0 and result["deliveries"][0]["stage"] == "deployed"
+    assert load_json(second.journal)["operations"]["deployment-1"]["hooks"]["maintenance"]["reason"] == reason
+
+
+def test_operating_system_error_names_only_a_file_that_moves_with_the_journal(fleet):
+    host = fleet.first
+    decision = fleet.authorize_deployment(host)
+    evidence = host.deliveries / "release-10.json.evidence"
+    evidence.write_text("not a directory")
+    code, result = host.run(*decision)
+    expected = "Read unavailable (FileExistsError EEXIST for release-10.json.evidence); retry the pass"
+    assert code == 2 and result["releases"][0]["blocker"] == expected and fleet.target.effects() == []
+    assert load_json(host.journal)["next"]["blocker"] == expected
+    evidence.unlink()
+    assert host.run()[0] == 0
+
+
 def test_replaced_coordinator_stops_at_the_next_side_effect(fleet):
     first, second = fleet.first, fleet.second
     decision = fleet.authorize_deployment(first)
@@ -724,7 +765,7 @@ print(json.dumps({"resumable": query["session_id"] == "live-session" and not {"O
 def runtimes(fleet, resume):
     script = fleet.root / "adapter.py"
     script.write_text(ADAPTER)
-    return f'[runtime.desk]\nresume = "{resume}"\nargv = ["{sys.executable}", "{script}"]\n'
+    return f'[runtime.desk]\nresume = "{resume}"\nargv = ["{sys.executable}", "{toml(script)}"]\n'
 
 
 @pytest.mark.parametrize("configured,session,run_status,action,owner", [

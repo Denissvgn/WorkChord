@@ -10,11 +10,12 @@ import pytest
 
 from app.cli import iteration_publish, iteration_release
 from app.cli.iteration_ci import Hold, load_json
+from tests.support.host_names import REVIEWS, tmp_path
 from tests.test_iteration_delivery import DONE, fleet
 from tests.test_iteration_release import closed_task, commit, git
 from tests.test_iteration_release_target import SECRET, Killed, now
 
-__all__ = ["fleet"]
+__all__ = ["fleet", "tmp_path"]
 
 ALL_HOOKS = ["maintenance", "deploy", "acceptance"]
 
@@ -531,6 +532,127 @@ def test_provider_timeout_at_an_earlier_stage_names_the_coordinator(fleet, name,
     assert "Read unavailable" in load_json(host.journal)["next"]["blocker"]
 
 
+@pytest.mark.parametrize("error,facts", [
+    (lambda path: subprocess.TimeoutExpired(["git", "-C", path, "fetch"], 60), "git -C: no result after 60 seconds"),
+    (lambda path: subprocess.CalledProcessError(128, ["gh", "api", path], stderr=f"cannot read {path}"), "gh api: exit code 128"),
+    (lambda path: subprocess.CalledProcessError(3, [f"{path}/a tool", path]), "a tool: exit code 3"),
+    (lambda path: FileNotFoundError(2, "No such file or directory", path), "FileNotFoundError ENOENT"),
+    (lambda path: OSError(f"cannot use {path}"), "OSError"),
+    (lambda path: httpx.ConnectError(f"no route from {path}"), "ConnectError"),
+    (lambda path: httpx.ReadTimeout(path, request=httpx.Request("GET", "http://127.0.0.1:9/api/tasks/1?q=1")), "ReadTimeout at /api/tasks/1"),
+])
+def test_text_from_outside_is_replaced_by_its_facts(fleet, error, facts):
+    host = fleet.first
+    decision = fleet.authorize_deployment(host)
+
+    def fails(*args):
+        raise error(str(host.checkout))
+
+    with fleet.monkeypatch.context() as patch:
+        patch.setattr(fleet.world.provider, "current_base", fails)
+        code, result = host.run(*decision)
+    expected = f"Read unavailable ({facts}); retry the pass"
+    assert code == 2 and releases(result)[10]["blocker"] == expected == load_json(host.journal)["next"]["blocker"]
+
+
+def test_unreadable_file_is_shown_with_its_path_and_saved_by_its_name(fleet):
+    host = fleet.first
+    fleet.authorize_deployment(host)
+    path = host.home / REVIEWS / "approval of (Mona).json"
+    path.parent.mkdir()
+    path.write_text("[]")
+    real = iteration_release.load_json
+
+    def damaged(name):
+        # The prerequisites read the decision first. It is damaged before the release reads it again.
+        if name == path:
+            path.write_text("{")
+        return real(name)
+
+    path.write_text(host.decision("deployment", commit=fleet.world.merges[2], attempt=1)[1].read_text())
+    fleet.monkeypatch.setattr(iteration_release, "load_json", damaged)
+    code, result = host.run("--decision", path)
+    assert code == 2 and releases(result)[10]["blocker"] == f"Cannot read JSON input {path}"
+    assert load_json(host.journal)["next"]["blocker"] == "Cannot read JSON input approval of (Mona).json"
+
+
+@pytest.mark.parametrize("cause", ["server route", "pull request", "branch", "check"])
+def test_own_text_is_saved_and_shown_without_a_change(fleet, cause):
+    """A route, an address, a branch and a check name can look like a path and are none of this host."""
+    host, server = fleet.first, fleet.world.server
+    host.task_journal()
+    plan = load_json(fleet.plan)
+    if cause == "server route":
+        refuse(fleet, "/tasks/2")
+        expected = "WorkChord GET tasks/2 refused with HTTP 503; reconcile and resume"
+    elif cause == "pull request":
+        server.tasks[2]["external_links"][0]["metadata_json"]["base_ref"] = "release/(old), 'x'"
+        expected = ("Task 2 has a merged pull request WorkChord did not observe on the release target: "
+                    "https://github.com/acme/delivery/pull/2. Remove this link from the task and record the task's acceptance again")
+    elif cause == "branch":
+        plan["tasks"][0]["resources"] = [{"kind": "remote_branch", "name": "feature/(old)/a,b"}]
+        plan["cleanup"] = {"remote": "origin"}
+        expected = "Remote branch feature/(old)/a,b is not task 1's published branch"
+    else:
+        plan["required_ci_checks"] = ["CI (sqlite) /opt/checks, part 'a'"]
+        expected = (f"Final CI on main at {fleet.world.merges[2]} is pending or missing (CI (sqlite) /opt/checks, part 'a'); "
+                    "resume when it passes")
+    fleet.plan.write_text(json.dumps(plan))
+    code, result = host.run("--plan", fleet.plan, *host.decision("cut"))
+    assert code == 2 and releases(result)[10]["blocker"] == expected == load_json(host.journal)["next"]["blocker"], result
+
+
+@pytest.mark.parametrize("state", ["reopened", "canceled", "accepted again"])
+def test_finished_release_does_not_follow_a_task_without_a_journal(fleet, state):
+    host, server = fleet.first, fleet.world.server
+    ship(fleet)
+    # Task 2 is in the plan of the finished release, and no journal of it is on this host.
+    if state == "accepted again":
+        server.tasks[2]["accepted_at"] = now()
+    else:
+        status = "active" if state == "reopened" else "canceled"
+        server.tasks[2].update(status=status, displayed_state=status, is_accepted=False, accepted_at=None)
+    code, result = host.run()
+    assert code == 0 and list(deliveries(result)) == ["task-1"] and step(releases(result)[10]) == (None, None)
+    assert "task 2" not in json.dumps(result).lower()
+    # A later release follows it only when its plan names it in `tasks`.
+    merge = fleet.another_task(4)
+    fleet.another_release([4], closeout=[2])
+    code, result = host.run(*host.start(11, merge))
+    assert code == 0 and releases(result)[11]["shipped"], result
+    merge = fleet.another_task(5)
+    fleet.another_release([5, 2], release=12, version="1.4.0")
+    code, result = host.run("--plan", fleet.plans[12], *host.decision("cut", 12))
+    held = releases(result)[12]
+    assert code == 2
+    if state == "accepted again":
+        assert step(held) == ("authorize_tag", "release approver")
+    else:
+        assert step(held) == ("reconcile", "pm") and "task 2" in held["blocker"].lower(), held
+
+
+@pytest.mark.parametrize("listed", ["tasks", "closeout_tasks"])
+def test_unfinished_release_holds_for_a_reopened_task_only_under_tasks(fleet, listed):
+    host, server = fleet.first, fleet.world.server
+    ship(fleet)
+    merge = fleet.another_task(4)
+    fleet.another_release([4, 2] if listed == "tasks" else [4], closeout=[] if listed == "tasks" else [2])
+    decision = host.start(11, merge)
+    server.tasks[2].update(status="active", displayed_state="active", is_accepted=False, accepted_at=None)
+    link, = closed_task(77, "7" * 40, "8" * 40, "elsewhere")["external_links"]
+    link["metadata_json"]["base_ref"] = "another-branch"
+    server.tasks[2]["external_links"].append(link)
+    effects = fleet.target.effects()
+    code, result = host.run(*decision)
+    if listed == "tasks":
+        assert code == 2 and step(releases(result)[11]) == ("reconcile", "pm") and fleet.target.effects() == effects
+        server.tasks[2].update(status="closed", displayed_state="closed", is_accepted=True, accepted_at=now())
+        code, result = host.run()
+        assert code == 2 and link["url"] in releases(result)[11]["blocker"] and fleet.target.effects() == effects
+    else:
+        assert code == 0 and releases(result)[11]["shipped"], result
+
+
 def test_decision_that_does_not_fit_names_the_release_approver(fleet):
     host = fleet.first
     commit = fleet.world.merges[2]
@@ -930,7 +1052,7 @@ def test_delivery_journal_of_another_scope_counts_for_nothing(fleet, foreign):
 
 def correct_hook(host):
     """Change the approved hook file, as a correction of the hook itself does."""
-    path = host.home / "etc" / "hooks" / "release-hook"
+    path = host.hook
     approved = path.read_text()
     path.write_text(approved + "# corrected\n")
     return path, approved

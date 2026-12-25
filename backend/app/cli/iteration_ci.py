@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import errno
 from functools import cache
 import hashlib
 import json
@@ -11,6 +12,7 @@ import re
 import subprocess
 import tempfile
 
+import httpx
 import yaml
 
 from app import ci_scope
@@ -45,16 +47,50 @@ def load_json(path: Path) -> dict:
     try:
         value = json.loads(path.read_bytes())
     except (OSError, ValueError) as exc:
-        raise Hold(f"Cannot read JSON input {path}") from exc
+        # A directory given in place of a file has a name of this host.
+        name = "from a directory" if path.is_dir() else path.name
+        raise Hold(f"Cannot read JSON input {path}", journal_text=f"Cannot read JSON input {name}") from exc
     if not isinstance(value, dict):
-        raise Hold(f"Expected a JSON object in {path}")
+        raise Hold(f"Expected a JSON object in {path}", journal_text=f"Expected a JSON object in {path.name}")
     return value
 
 
-def without_directories(text: str) -> str:
-    """Name a file without the directory of this host, for a journal that another host may continue."""
-    # WorkChord's own routes are no paths of the host.
-    return re.sub(r"(?<![\w:/.-])/(?!agent/)(?:[^\s/'\"]+/)+", "", text)
+def journal_text(exc: BaseException, directory: Path | None = None) -> str:
+    """What a journal that another host may continue keeps of an exception.
+
+    A hold brings its own text for the journal. What the operating system, Git
+    or a client library says can name any path of this host, so it is never
+    repeated: only its facts are kept. A file is named when it is below
+    ``directory``, which moves to another host together with the journal.
+    """
+    if isinstance(exc, Hold):
+        return exc.journal_text
+    if isinstance(exc, (subprocess.CalledProcessError, subprocess.TimeoutExpired)):
+        program, *arguments = map(str, exc.cmd)
+        # The first argument of these two is a word of their own. Any other program can have a path there.
+        words = arguments[:1] if program in {"git", "gh"} else []
+        end = (f"exit code {exc.returncode}" if isinstance(exc, subprocess.CalledProcessError) else
+               f"no result after {exc.timeout} seconds")
+        return f"{' '.join([Path(program).name, *words])}: {end}"
+    if isinstance(exc, httpx.HTTPError):
+        what = f"HTTP {exc.response.status_code}" if isinstance(exc, httpx.HTTPStatusError) else type(exc).__name__
+        request = getattr(exc, "_request", None)
+        return f"{what} at {request.url.path}" if request is not None else what
+    if isinstance(exc, OSError):
+        what = " ".join(filter(None, (type(exc).__name__, errno.errorcode.get(exc.errno))))
+        if directory is not None and isinstance(exc.filename, str):
+            path, base = Path(os.path.abspath(exc.filename)), Path(os.path.abspath(directory))
+            if base in path.parents:
+                return f"{what} for {path.relative_to(base)}"
+        return what
+    return type(exc).__name__
+
+
+def repeated(kind: type[Hold], exc: BaseException, *args, before: str = "", after: str = "") -> Hold:
+    """A hold that gives another exception as its reason, to the person and to the journal in their own text."""
+    hold = kind(f"{before}{exc}{after}", *args)
+    hold.journal_text = f"{before}{journal_text(exc)}{after}"
+    return hold
 
 
 def _git_bytes(root: Path, *args: str) -> bytes:

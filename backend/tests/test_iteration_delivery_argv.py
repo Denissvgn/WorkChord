@@ -11,10 +11,11 @@ import pytest
 
 from app.cli import iteration_release
 from app.cli.iteration_ci import Hold, load_json
+from tests.support.host_names import tmp_path
 from tests.test_iteration_delivery import fleet
 from tests.test_iteration_release import ADMIN, git
 
-__all__ = ["fleet"]
+__all__ = ["fleet", "tmp_path"]
 
 
 class ArgvRelease:

@@ -9,6 +9,7 @@ import hmac
 from importlib.metadata import entry_points
 import json
 import multiprocessing
+import subprocess
 from types import SimpleNamespace
 
 import httpx
@@ -26,6 +27,7 @@ from app.schemas.task import TaskCreate
 from app.schemas.task_brief import BriefCriterion, TaskBrief
 from app.services.github_status_service import GitHubStatusService
 from app.services.task_service import TaskService
+from tests.support.host_names import CHECKOUT, REVIEWS, names_host, tmp_path
 from tests.test_agent_discovery_report import frozen_working_day
 from tests.test_agent_team_setup_qualification import provision_ready_topology
 from tests.test_delivery_scenarios import delivery_store
@@ -42,6 +44,10 @@ EARLIER_HEAD = "f" * 40
 def command_headers(key, operation):
     return {"X-Agent-API-Key": key, "Idempotency-Key": operation,
             "X-Agent-Rationale": "Independent review of submitted delivery", "X-Correlation-ID": operation}
+
+
+def timed_out(root):
+    raise subprocess.TimeoutExpired(["gh", "pr", str(root)], 60)
 
 
 def signed_merge(observed):
@@ -1439,15 +1445,60 @@ async def test_merge_stage_that_one_profile_leaves_out_names_who_can_add_it(deli
     assert len(provider.merges) == 1 and done["stage"] == "merged", done
 
 
-async def test_unreadable_reviewer_journal_holds_without_a_host_path_in_the_journal(delivery, monkeypatch):
+@pytest.mark.parametrize("content,blocker", [
+    (None, "Cannot read JSON input left (there).json"), ("{", "Cannot read JSON input left (there).json"),
+    ("[]", "Expected a JSON object in left (there).json"),
+])
+@pytest.mark.parametrize("directory", [".", REVIEWS, f"../{REVIEWS}"])
+async def test_unusable_reviewer_journal_holds_without_a_host_path_in_the_journal(delivery, monkeypatch, directory, content, blocker):
     f = delivery
     provider = await authorized_merge(f, reviewer_id=3)
+    path = f.journal.parent / directory / "left (there).json"
+    path.parent.mkdir(exist_ok=True)
+    if content is not None:
+        path.write_text(content)
     record = json.loads(f.journal.read_text())
-    record["supervisor"]["merge_review_journal"] = "left-on-the-other-host.json"
+    record["supervisor"]["merge_review_journal"] = f"{directory}/left (there).json"
     f.journal.write_text(json.dumps(record))
     held = await coordinator_pass(f, monkeypatch, provider)()
-    assert held["next_action"] == "reconcile" and "left-on-the-other-host.json" in held["blocker"] and provider.merges == []
-    assert str(f.journal.parent) not in f.journal.read_text()
+    assert held["next_action"] == "reconcile" and held["blocker"] == blocker and provider.merges == []
+    state = json.loads(f.journal.read_text())["supervisor"]
+    assert state["blocked"] == state["recheck"]["blocker"] == blocker
+
+
+@pytest.mark.parametrize("fails,blocker,action", [
+    (lambda root: iteration_publish._git(root / CHECKOUT, "status"),
+     "Git inspection failed (FileNotFoundError ENOENT); check the checkout on the host that ran the command", "reconcile"),
+    (lambda root: iteration_publish._git(root, "rev-parse", "--resolve-git-dir", str(root)),
+     "Git inspection failed (git rev-parse: exit code 128); check the checkout on the host that ran the command", "reconcile"),
+    (lambda root: (root / "reviews/first.json").read_bytes(),
+     "Read unavailable (FileNotFoundError ENOENT for reviews/first.json); retry reconciliation",
+     "retry_readback"),
+    (lambda root: (root.parent / CHECKOUT).read_bytes(), "Read unavailable (FileNotFoundError ENOENT); retry reconciliation",
+     "retry_readback"),
+    (timed_out, "Read unavailable (gh pr: no result after 60 seconds); retry reconciliation", "retry_readback"),
+    (lambda root: httpx.Response(502, request=httpx.Request("GET", "http://test/api/tasks/7?x=1"), text=str(root)).raise_for_status(),
+     "Read unavailable (HTTP 502 at /api/tasks/7); retry reconciliation", "retry_readback"),
+])
+async def test_text_from_outside_is_replaced_in_the_task_journal(delivery, monkeypatch, capsys, fails, blocker, action):
+    from app.cli import iteration_supervisor
+
+    f = delivery
+    provider = await authorized_merge(f)
+    provider.pull_request_for_merge = lambda repository, number: fails(f.journal.parent)
+    held = await coordinator_pass(f, monkeypatch, provider)()
+    assert (held["blocker"], held["next_action"]) == (blocker, action)
+    resume = Namespace(command="resume", journal=f.journal, repository_root=f.journal.parent, submission=None,
+                       merge_authorization=None, authorize_merge=False, authorize_publication=False)
+    for step in (None, lambda: iteration_supervisor.execute(resume, provider=provider)):
+        if step:
+            with pytest.raises((iteration_publish.Hold, OSError, subprocess.SubprocessError, httpx.HTTPError)):
+                step()
+        state = json.loads(f.journal.read_text())["supervisor"]
+        assert state["blocked"] == blocker and state["recheck"]["action"] == action
+    capsys.readouterr()
+    assert iteration_supervisor.status(Namespace(journal=f.journal, live=False)) == 0
+    assert not names_host(capsys.readouterr().out)
 
 
 async def test_way_out_of_a_pull_request_that_was_not_observed_works_on_the_server(delivery, monkeypatch):

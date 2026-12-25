@@ -22,6 +22,7 @@ from app.cli.iteration_release import (
     AwaitingDecision, Context, Host, StaleOwner, TaskReopened, _advance, _record_decision, continue_release, validate_plan,
 )
 from tests.support import delivery_target
+from tests.support.host_names import HOOKS, tmp_path
 from tests.test_iteration_release import Provider, Server, World, digest, git
 
 
@@ -57,7 +58,7 @@ class Target:
         monkeypatch.setenv("TARGET_STATE", str(self.root))
         monkeypatch.setenv("TARGET_PASSWORD", SECRET)
         monkeypatch.setenv("WORKCHORD_ADMIN_API_KEY", "disposable-operator-key")
-        self.hook = install_hook(root / "host-a")
+        self.hook = install_hook(root / HOOKS)
         self.journal = self.world.journal
         self.world.task_journal()
         sha256 = hashlib.sha256(self.hook.read_bytes()).hexdigest()
@@ -164,24 +165,9 @@ class Target:
         self.world.server.windows[2]["state"] = state
 
 
-def host_paths(root):
-    """The journals of supervised deliveries below a directory that name a path of this host."""
-    found = []
-    for path in root.rglob("*.json"):
-        try:
-            journal = load_json(path)
-            supervised = "supervisor" in journal or iteration_release.portable(journal["plan"])
-        except (Hold, KeyError, TypeError, AttributeError):
-            continue
-        if supervised and str(root) in path.read_text():
-            found.append(path.name)
-    return found
-
-
 @pytest.fixture
 def target(tmp_path, monkeypatch):
-    yield Target(tmp_path, monkeypatch)
-    assert host_paths(tmp_path) == []
+    return Target(tmp_path, monkeypatch)
 
 
 def test_every_effect_of_a_release_is_preceded_by_its_own_check_of_the_writer(tmp_path, monkeypatch):

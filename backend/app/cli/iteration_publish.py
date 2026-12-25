@@ -19,7 +19,7 @@ from urllib.parse import quote
 import httpx
 
 from app.cli.iteration_ci import (
-    write_json_atomic as _write_atomic, Hold, aggregate_components, collect_qualification, digest, load_json as _load, project_ci_contract, project_ci_jobs, validate_ci_receipt, verify_qualification,
+    write_json_atomic as _write_atomic, Hold, aggregate_components, collect_qualification, digest, journal_text, load_json as _load, project_ci_contract, project_ci_jobs, repeated, validate_ci_receipt, verify_qualification,
 )
 from app.cli.iteration_profiles import add_doctor_arguments, main as profiles_main
 from app.schemas.agent import AgentWorkSubmit
@@ -474,15 +474,15 @@ def _coordinator_readback(journal, client, resources, *, record=None, read_only=
         if events and client.task(record["task_id"])["version"] != task["version"]:
             raise Hold("Task advanced during coordinator timeline readback; retry readback")
     except Hold as exc:
-        reason = f"Coordinator must reconcile rework or stale state: {exc}"
+        hold = repeated(Hold, exc, before="Coordinator must reconcile rework or stale state: ")
         record["stage"] = STALE
         version = task.get("version") if task.get("id") == record["task_id"] else None
         record["coordinator_readback"] = {"required": True, "status": task.get("status"), "version": version}
         if supervisor is not None:
-            supervisor.update(next_owner={"role": "coordinator", "actor_id": None}, blocked=reason)
+            supervisor.update(next_owner={"role": "coordinator", "actor_id": None}, blocked=hold.journal_text)
         if not read_only:
             _write_atomic(journal, record)
-        raise Hold(reason) from exc
+        raise hold from exc
     record["stage"] = VERIFIED
     record["coordinator_readback"] = {"required": False, "observed_at": datetime.now(timezone.utc).isoformat(),
                                       "status": "resolved", "version": task["version"],
@@ -700,7 +700,8 @@ def _git(repo: Path, *args: str) -> str:
     try:
         return subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, text=True, timeout=15).stdout.strip()
     except (OSError, subprocess.SubprocessError) as exc:
-        raise Hold(f"Git inspection failed: {exc}") from exc
+        raise Hold(f"Git inspection failed: {exc}", journal_text=f"Git inspection failed ({journal_text(exc)}); check the "
+                   "checkout on the host that ran the command") from exc
 
 
 def _check_remote(root: Path, remote: str, repository: str) -> None:
@@ -918,7 +919,8 @@ def _publish_candidate(args, provider, workchord, root, binding, fence, payload,
                   "created_at": datetime.now(timezone.utc).isoformat()}
         _write_atomic(journal, record)
     if not args.authorize_publication:
-        raise Hold(f"Candidate journaled at {journal}; rerun with --authorize-publication after approval")
+        raise Hold(f"Candidate journaled at {journal}; rerun with --authorize-publication after approval",
+                   journal_text="Candidate journaled; rerun with --authorize-publication after approval")
     stage = record["stage"]
     if stage not in {"prepared", "creating_pr", "pr_confirmed", "submitting", *SUBMITTED}:
         raise Hold("Journal stage is unknown; coordinator reconciliation is required")

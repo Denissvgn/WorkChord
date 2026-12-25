@@ -7,6 +7,7 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 import json
+import shlex
 import shutil
 import signal
 from pathlib import Path
@@ -18,6 +19,7 @@ import pytest
 
 from app.cli import iteration_publish, iteration_supervisor
 from app.main import app
+from tests.support.host_names import REVIEWS, tmp_path
 from tests.support.preloaded_cli import InterpreterCli, PreloadedCli
 from tests.test_agent_discovery_report import NOW, begin_as_worker, frozen_working_day
 from tests.test_delivery_scenarios import delivery_store
@@ -1466,6 +1468,46 @@ async def test_authorized_merge_live_status_checks_readiness_before_dispatch(run
     assert driver.provider.counts == Counter(push=1, create_pull_request=1, merge=1)
 
 
+@pytest.mark.parametrize("content,blocker", [
+    (None, "Cannot read JSON input protected packet.json"),
+    ("{", "Cannot read JSON input protected packet.json"),
+    ("[]", "Expected a JSON object in protected packet.json"),
+    ("directory", "Cannot read JSON input from a directory"),
+])
+async def test_unusable_submission_packet_is_saved_by_its_name(runner, tmp_path, content, blocker):
+    driver, args, _, _ = runner
+    code, _, error = await driver.cli(_run_arguments(args), kill_after="submit")
+    assert code == -signal.SIGKILL, error
+    path = tmp_path / REVIEWS / "protected packet.json"
+    (path if content == "directory" else path.parent).mkdir(parents=True)
+    if content == "directory":
+        path = path.parent
+    elif content is not None:
+        path.write_text(content)
+    code, _, error = await driver.cli(["resume", *_arguments(args), "--submission", str(path)])
+    assert code == 2 and str(path) in error, error
+    state = json.loads(args.journal.read_text())["supervisor"]
+    assert state["blocked"] == blocker and state["next_owner"]["role"] == "worker"
+    for status in await _statuses(driver, args):
+        assert status["next_action"] == "confirm_submit"
+
+
+async def test_unusable_qualification_is_saved_by_its_name(runner, tmp_path):
+    driver, args, _, _ = runner
+    code, _, error = await driver.cli(_run_arguments(args), kill_before="push")
+    assert code == -signal.SIGKILL, error
+    receipt = tmp_path / "trusted/acme/demo/disposable-run/receipt.json"
+    kept = receipt.read_bytes()
+    receipt.write_text("{")
+    code, _, error = await driver.cli(["resume", *_arguments(args)])
+    assert code == 2 and f"Cannot read JSON input {receipt}" in error, error
+    state = json.loads(args.journal.read_text())["supervisor"]
+    assert state["blocked"] == state["recheck"]["blocker"] == "Cannot read JSON input receipt.json"
+    receipt.write_bytes(kept)
+    code, _, error = await driver.cli(["resume", *_arguments(args)])
+    assert code == 2 and "separate coordinator readback" in error
+
+
 @pytest.mark.parametrize("saved_response", [False, True], ids=["exhausted", "saved-response"])
 async def test_submit_confirmation_status_names_next_owner(runner, tmp_path, saved_response):
     from sqlalchemy import select
@@ -2043,7 +2085,7 @@ case "$2" in
 esac
 """)
     ssh.chmod(0o700)
-    monkeypatch.setenv("GIT_SSH_COMMAND", f'"{ssh}"')
+    monkeypatch.setenv("GIT_SSH_COMMAND", shlex.quote(str(ssh)))
     monkeypatch.setenv("GIT_SSH_VARIANT", "simple")
     monkeypatch.setenv("GIT_ALLOW_PROTOCOL", "ssh")
     monkeypatch.setenv("FIXTURE_BARE", str(bare))
