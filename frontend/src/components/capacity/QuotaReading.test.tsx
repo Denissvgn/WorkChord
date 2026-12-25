@@ -511,11 +511,34 @@ describe('the screens of a planner and a dispatcher', () => {
         const agent = await group('Builder (builder) · code.suite');
         expect(said(screen.getByText(/^Session limit until/), 'Session limit until ')).toBe(time);
         expect(within(agent).getByText(/Session limit ends/).textContent).toContain(time);
-        expect(screen.getByTestId('quota-hold-banner')).toHaveTextContent(`It resets ${time}.`);
+        expect(screen.getByTestId('quota-hold-banner')).toHaveTextContent(`until ${time}: the weekly window was used up.`);
         const window = screen.getByRole('group', { name: 'Supplier quota reading: Team subscription · weekly' });
         expect(within(window).getByText(`Dispatch of new work is on hold until the window resets, ${time}. Then a new reading is needed.`)).toBeVisible();
         // The sentence holds the time, so no second line repeats it.
         expect(within(window).queryByText(/^Work on hold until/)).toBeNull();
+    });
+
+    // The same words serve a hold that ends at the window's reset and one left over from a week that was reset early.
+    const banners = {
+        en: (at: string) => `No new work goes to this account’s agents until ${at}: the weekly window was used up.`,
+        ru: (at: string) => `Новая работа агентам этого аккаунта не выдаётся до ${at}: окно weekly было исчерпано.`,
+    };
+    it.each([
+        ['en', 'ends at the window’s reset', '2026-12-28T00:00:00Z', 100],
+        ['en', 'is left over from an early reset', '2027-01-04T00:00:00Z', 10],
+        ['ru', 'ends at the window’s reset', '2026-12-28T00:00:00Z', 100],
+        ['ru', 'is left over from an early reset', '2027-01-04T00:00:00Z', 10],
+    ] as const)('names only the end of a hold in the account banner, in %s, when the hold %s', async (language, _case, windowReset, used) => {
+        await changeAppLanguage(language);
+        const until = '2026-12-28T00:00:00Z';
+        const base = account(used, reading({ state: 'exhausted', reason: 'supplier_quota_exhausted', expires_at: until,
+            resets_at: windowReset, next_action: 'wait_for_reset' }));
+        http.get.mockImplementation(() => answer({ computed_at: NOW, models: [], agents: [] }));
+        renderWithProviders(<QuotaAccountPanel account={{ ...base,
+            windows: [{ ...base.windows[0], state: { ...base.windows[0].state!, resets_at: windowReset } }],
+            dispatch_holds: [{ id: 1, reason: 'weekly_exhausted', window_key: 'weekly', applies_to: [], used_percent: '100', resets_at: until, since: NOW }] }}
+            accounts={[]} canEdit={false} now={Date.now()} />);
+        expect(screen.getByTestId('quota-hold-banner').textContent).toBe(banners[language](formatReadingTime(until, language)));
     });
 
     it('shows a finding with the reading behind it', () => {

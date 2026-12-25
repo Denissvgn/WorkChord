@@ -34,7 +34,7 @@ export const quotaAdminEnglish = {
         sessionLimited_one: '{{count}} agent session-limited',
         sessionLimited_other: '{{count}} agents session-limited',
         onHold: 'No new work',
-        holdBanner: 'No new work goes to this account’s agents: the {{window}} window is used up. It resets {{at}}.',
+        holdBanner: 'No new work goes to this account’s agents until {{at}}: the {{window}} window was used up.',
         rename: 'Rename',
         name: 'Account name',
         saveName: 'Save name',

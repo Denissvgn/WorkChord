@@ -235,7 +235,7 @@ describe('QuotaAdministration', () => {
         })]);
         renderQuotas();
         const banner = await screen.findByTestId('quota-hold-banner');
-        expect(banner).toHaveTextContent(/weekly window is used up/);
+        expect(banner).toHaveTextContent(/weekly window was used up/);
         expect(banner).toHaveTextContent(formatReadingTime('2026-12-10T00:00:00Z', 'en'));
         expect(screen.getAllByText('Stale').length).toBeGreaterThan(0);
         expect(screen.getByText(/Session limit until/)).toBeInTheDocument();

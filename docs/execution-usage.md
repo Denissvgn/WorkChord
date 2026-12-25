@@ -134,7 +134,7 @@ It holds no amounts.
 | `expired` | The reading is older than 24 hours. | Record a new reading. |
 | `reset` | The window reset and nobody has read it since. The full window shown is an assumption. | Record a new reading. |
 | `unavailable` | No reading was ever recorded, or the agent has no usable supplier account, window, model binding, local approval or cost allocation. `reason` names which. | Record a reading, or correct the source under **Team → Quotas**. |
-| `exhausted` | The window, the cost total or the agent's allocation is used up. With `quota_reserved_by_open_work` the estimates of running work take the rest. | Wait until `expires_at`, review the cost limit, or record a new reading. |
+| `exhausted` | The window, the cost total or the agent's allocation is used up. With `quota_reserved_by_open_work` the estimates of running work take the rest. | For a used-up window, wait until `expires_at`, then record a new reading. For a cost total or an allocation, review the cost limit. With `quota_reserved_by_open_work`, record a new reading: there `expires_at` is only the end of the reading's validity, and waiting for it does not end the hold. |
 | `paused` | The agent's own session limit still runs, until `expires_at`. | Wait, then record a new reading. |
 | `restricted` | You may read this plan, but not supplier quota. | Ask a planning reader. |
 
