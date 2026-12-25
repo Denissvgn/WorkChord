@@ -5,6 +5,7 @@ import { emptyStatesRussian } from './emptyStates';
 import { adminViewRussian } from './adminView';
 import { planWorkRussian } from './planWork';
 import { planScheduleRussian } from './planSchedule';
+import { planDaysRussian } from './planDays.ru';
 import { planningInputRussian } from './planningInputMessages';
 import { paginationRU } from './pagination';
 import { timeEntriesRU } from './timeEntries';
@@ -23,6 +24,7 @@ export const russianResources = {
             emptyStates: emptyStatesRussian,
             adminView: adminViewRussian,
             planSchedule: planScheduleRussian,
+            planDays: planDaysRussian,
             capacity: {
                 hourValue: '{{hours}} ч',
                 people_one: '{{count}} человек',

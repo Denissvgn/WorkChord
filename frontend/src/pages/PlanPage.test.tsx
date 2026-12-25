@@ -12,7 +12,7 @@ import type { TeamMember, TeamMemberCreate, TeamMemberProfile } from '../types/t
 import type { IterationPlanningReadinessSummary, PlanCheckpoint } from '../types/iteration';
 import PlanPage from './PlanPage';
 import type { Task, TaskBulkOperationRequest } from '../types/task';
-import type { GanttTask, SchedulePreviewResponse } from '../types/gantt';
+import type { GanttTask, RowDays, SchedulePreviewResponse } from '../types/gantt';
 import type { QuotaUtilization } from '../types/quota';
 import type { QuotaObservation } from '../types/supplierQuota';
 import planPageSource from './PlanPage.tsx?raw';
@@ -937,6 +937,90 @@ const scheduleWorkspace = (end = '2026-08-10') => {
 };
 
 describe('schedule and review inside Plan', () => {
+    const rowDays = (occupied_days: number | null, over: Partial<RowDays> = {}): RowDays =>
+        ({ member_id: 1, task_count: 22, occupied_days, tasks_without_days: 0, ...over });
+    /** The schedule workspace with a saved plan and a calculation that give different days for the one row. */
+    const rowDaysWorkspace = (saved: RowDays[], calculated: RowDays[]) => {
+        const { preview, result } = scheduleWorkspace();
+        let applied = false;
+        let revision = 7;
+        services.team.getWorkload.mockResolvedValue({ team_member_id: 1, name: 'Person 1', allocated_hours: 68, capacity_hours: 80 });
+        services.gantt.getChart.mockImplementation(async () => ({ iteration: { ...ITERATION, revision }, tasks: [], row_days: applied ? calculated : saved }));
+        services.gantt.previewSchedule.mockResolvedValue({ ...preview, schedule_result: { ...result, row_days: calculated } });
+        services.gantt.schedule.mockImplementation(async () => { applied = true; revision = 8; return result; });
+        // A built schedule: the saved plan shows its result before anything is calculated.
+        services.iterations.getPlanningReadiness.mockResolvedValue(summary([
+            ...scheduleReady.checkpoints!.slice(0, 4), checkpoint('schedule', 'done'), checkpoint('review', 'done'),
+        ], { team_member_count: 1, team_capacity_hours: 80, task_count: 22, has_schedule: true }));
+        return { edit: () => { revision = 8; } };
+    };
+    const openSchedule = () => renderPlan(`${PLAN_ENTRY}&step=schedule`);
+    const loadsTable = () => screen.findByRole('table', { name: 'Hours against capacity per assignee' });
+
+    it('shows each row’s tasks and occupied days beside its hours, saved first and calculated after Calculate', async () => {
+        rowDaysWorkspace([rowDays(0, { tasks_without_days: 22 })], [rowDays(22)]);
+        const { user } = openSchedule();
+        const table = await loadsTable();
+        expect(await within(table).findByText('Saved plan · Tasks: 22 · Occupied working days: 0 · Tasks without occupied days: 22')).toBeVisible();
+        expect(screen.queryByText(/Effort hours and capacity come from the saved tasks/)).not.toBeInTheDocument();
+        await user.click(screen.getByText('Why days and hours differ'));
+        expect(screen.getByText(/one task per day for each person or agent/)).toBeVisible();
+        expect(screen.getByText(/accepted, postponed, deferred and canceled tasks are not counted/)).toBeVisible();
+
+        await user.click(screen.getByRole('button', { name: 'Calculate schedule' }));
+        expect(await within(table).findByText('Calculated, not saved · Tasks: 22 · Occupied working days: 22')).toBeVisible();
+        expect(within(table).queryByText(/Saved plan/)).not.toBeInTheDocument();
+        // The hours are effort, not days, and stay what they were.
+        expect(within(table).getByText('68 h')).toBeVisible();
+        expect(screen.getByText('Effort hours and capacity come from the saved tasks, not from this calculation.')).toBeVisible();
+    });
+
+    it('drops the calculated days once they are applied and shows no old saved figure while the plan is read back', async () => {
+        rowDaysWorkspace([rowDays(3)], [rowDays(22)]);
+        const { user } = openSchedule();
+        const table = await loadsTable();
+        await user.click(await screen.findByRole('button', { name: 'Calculate schedule' }));
+        await within(table).findByText(/Calculated, not saved/);
+        let release: () => void = () => {};
+        const read = services.gantt.getChart.getMockImplementation()!;
+        services.gantt.getChart.mockImplementation(async (id: number) => { await new Promise<void>(resolve => { release = resolve; }); return read(id); });
+        await user.click(screen.getByRole('button', { name: 'Apply schedule' }));
+        await waitFor(() => expect(screen.getByText('Schedule applied.')).toBeVisible());
+        expect(within(table).queryByText(/Occupied working days/)).not.toBeInTheDocument();
+        release();
+        expect(await within(table).findByText('Saved plan · Tasks: 22 · Occupied working days: 22')).toBeVisible();
+    });
+
+    it('returns to the saved figures when the plan changes after the calculation', async () => {
+        const { edit } = rowDaysWorkspace([rowDays(3)], [rowDays(22)]);
+        const { user, queryClient } = openSchedule();
+        const table = await loadsTable();
+        await user.click(await screen.findByRole('button', { name: 'Calculate schedule' }));
+        await within(table).findByText(/Calculated, not saved/);
+        expect(screen.queryByText(/The plan changed after this calculation/)).not.toBeInTheDocument();
+        edit();
+        await act(() => queryClient.invalidateQueries({ queryKey: ['gantt'] }));
+        expect(await within(table).findByText('Saved plan · Tasks: 22 · Occupied working days: 3')).toBeVisible();
+        expect(within(table).queryByText(/Calculated, not saved/)).not.toBeInTheDocument();
+        expect(screen.getByText(/The plan changed after this calculation/)).toBeVisible();
+    });
+
+    it('says in Russian what a row without tasks and a row without a calendar hold', async () => {
+        rowDaysWorkspace([rowDays(0, { task_count: 0 })], [rowDays(null, { task_count: 4, tasks_without_days: null })]);
+        await changeAppLanguage('ru');
+        try {
+            const { user } = openSchedule();
+            expect(await screen.findByText('Сохранённый план · Задач: 0 · Занятых рабочих дней: 0')).toBeVisible();
+            await user.click(screen.getByRole('button', { name: 'Рассчитать расписание' }));
+            expect(await screen.findByText('Расчёт, не сохранён · Задач: 4 · Занятых рабочих дней: неизвестно')).toBeVisible();
+            expect(screen.getByText('Трудозатраты в часах и мощность взяты из сохранённых задач, а не из этого расчёта.')).toBeVisible();
+            await user.click(screen.getByText('Почему дни и часы различаются'));
+            expect(screen.getByText(/дни ожидания не считаются занятыми/)).toBeVisible();
+        } finally {
+            await changeAppLanguage('en');
+        }
+    });
+
     it('tells the PM to preview when saved dates start work before its prerequisites end', async () => {
         scheduleWorkspace();
         services.iterations.getPlanningReadiness.mockResolvedValue(summary([

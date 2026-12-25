@@ -4,6 +4,7 @@ import { emptyStatesEnglish } from './emptyStates';
 import { adminViewEnglish } from './adminView';
 import { planWorkEnglish } from './planWork';
 import { planScheduleEnglish } from './planSchedule';
+import { planDaysEnglish } from './planDays.en';
 import { planningInputEnglish } from './planningInputMessages';
 import { paginationEN } from './pagination';
 import { timeEntriesEN } from './timeEntries';
@@ -17,6 +18,7 @@ export const englishResources = {
             emptyStates: emptyStatesEnglish,
             adminView: adminViewEnglish,
             planSchedule: planScheduleEnglish,
+            planDays: planDaysEnglish,
             capacity: {
                 hourValue: '{{hours}} h',
                 people_one: '{{count}} person',

@@ -79,6 +79,8 @@ export interface GanttResponse {
     weekends: string[];
     member_vacations: Record<number, string[]>;
     schedule_result?: ScheduleResult | null;
+    /** Every row's tasks and the working days their saved dates hold. */
+    row_days?: RowDays[];
 }
 
 export type UnscheduledReason = 'no_assignee' | 'assignee_not_in_iteration' | 'no_estimate' | 'no_capacity'
@@ -196,6 +198,17 @@ export interface CapacityIssue {
     forecast_date?: string;
 }
 
+/** One capacity row's work in tasks and whole working days; never converted to or from hours. */
+export interface RowDays {
+    member_id: number;
+    /** The tasks whose effort makes up the row's planned hours. */
+    task_count: number;
+    /** Distinct working days the row's tasks hold; null when a date has no calendar. */
+    occupied_days: number | null;
+    /** How many of those tasks hold no day; null with occupied_days. */
+    tasks_without_days: number | null;
+}
+
 export interface ScheduleResult {
     planning_revision?: number;
     capacity_issues?: CapacityIssue[];
@@ -206,6 +219,7 @@ export interface ScheduleResult {
     unscheduled?: UnscheduledTask[];
     kept_dates?: KeptDatesTask[];
     idle_days?: AssigneeIdleDays[];
+    row_days?: RowDays[];
 }
 
 /** Server dry-run of sandbox edits through the real scheduler (nothing persisted). */

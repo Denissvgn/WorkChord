@@ -175,6 +175,17 @@ class AssigneeIdleDays(BaseModel):
     gaps: list[IdleGap]
 
 
+class RowDays(BaseModel):
+    """One capacity row's work counted in tasks and in whole working days, never converted to or from hours."""
+    member_id: int
+    # The tasks whose effort makes up the row's planned hours.
+    task_count: int
+    # Distinct working days the row's tasks hold; None when a date falls in a year without a calendar.
+    occupied_days: int | None
+    # How many of those tasks hold no day, such as blocked work or work without dates; None with occupied_days.
+    tasks_without_days: int | None
+
+
 class WorkloadIssue(BaseModel):
     """Workload issue for a team member."""
     member_id: int
@@ -206,6 +217,8 @@ class ScheduleResult(BaseModel):
     kept_dates: list[KeptDatesTask] = Field(default_factory=list, exclude_if=lambda rows: not rows)
     # Each assignee's remaining idle working days before its last work, with the task that follows them.
     idle_days: list[AssigneeIdleDays] = Field(default_factory=list, exclude_if=lambda rows: not rows)
+    # Every row's tasks and the working days this calculation reserves for them; omitted when nothing was calculated.
+    row_days: list[RowDays] = Field(default_factory=list, exclude_if=lambda rows: not rows)
     # Planned utilization per supplier model, for agent rows that plan by supplier quota.
     quota_utilization: list[QuotaUtilization] = Field(default_factory=list, exclude_if=lambda rows: not rows)
 
@@ -220,6 +233,8 @@ class GanttResponse(BaseModel):
     holidays: list[date] = []
     weekends: list[date] = []
     member_vacations: dict[int, list[date]] = {}  # member_id -> vacation dates
+    # Every row's tasks and the working days their saved dates hold.
+    row_days: list[RowDays] = Field(default_factory=list, exclude_if=lambda rows: not rows)
     schedule_result: Optional[ScheduleResult] = None
 
 

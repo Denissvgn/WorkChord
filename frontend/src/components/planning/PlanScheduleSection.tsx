@@ -1,5 +1,5 @@
 import { ButtonLink } from '../common/ButtonLink';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -12,7 +12,7 @@ import { ganttService } from '../../services/ganttService';
 import { usePlanScheduleWorkloads } from '../../features/planningMasters/usePlanScheduleWorkloads';
 import { withPlanReturn } from '../../features/planningMasters/planningReturn';
 import { useScopeLink } from '../../features/scope/useScopeLink';
-import type { GanttResponse, GanttTask, IdleGap, SchedulePreviewResponse } from '../../types/gantt';
+import type { GanttResponse, GanttTask, IdleGap, RowDays, SchedulePreviewResponse } from '../../types/gantt';
 import { unscheduledReasonText } from '../gantt/unscheduledReason';
 import { scheduleLeaves } from '../../features/planningMasters/scheduleEvidence';
 import { blockingCapacityIssues } from '../../features/planningMasters/scheduleCapacityIssues';
@@ -122,6 +122,18 @@ export const PlanScheduleSection = ({ iteration, members, gantt, tasks: iteratio
             await refresh();
         } finally { setPending(null); }
     };
+    // A calculation describes the plan revision it was made from; after a later one its figures are history.
+    const outdated = preview !== null && (gantt?.iteration.revision ?? iteration.revision) !== preview.input_revision;
+    const projected = preview !== null && !outdated;
+    // Until an apply is read back, the saved figures still describe the plan before it.
+    const rowDays = projected ? preview.schedule_result?.row_days
+        : preview === null && pending === 'apply' ? undefined : gantt?.row_days;
+    const rowDaysText = (row: RowDays): string => [
+        t(projected ? 'planDays.projected' : 'planDays.saved'),
+        t('planDays.tasks', { number: row.task_count }),
+        row.occupied_days === null ? t('planDays.daysUnknown') : t('planDays.days', { number: row.occupied_days }),
+        ...(row.tasks_without_days ? [t('planDays.withoutDays', { number: row.tasks_without_days })] : []),
+    ].join(' · ');
     const tasks = preview?.tasks ?? gantt?.tasks ?? [];
     const ends = scheduleLeaves(tasks).flatMap(task => task.end_date ? [task.end_date] : []);
     const finish = ends.sort().at(-1);
@@ -190,15 +202,29 @@ export const PlanScheduleSection = ({ iteration, members, gantt, tasks: iteratio
             </section>
             {workloads.isLoading ? <QueryLoadingState message={t('planSchedule.loadingCapacity')} />
                 : workloads.isError ? <QueryErrorState error={workloads.error} fallback={t('planSchedule.capacityFailed')} onRetry={() => void workloads.refetch()} />
-                    : <div className="overflow-x-auto"><table className="plan-schedule-loads">
-                        <caption>{t('planSchedule.hoursAgainstCapacity')}</caption>
-                        <thead><tr><th scope="col">{t('planWork.row')}</th><th scope="col">{t('planSchedule.hours')}</th><th scope="col">{t('planWork.capacity')}</th></tr></thead>
-                        <tbody>{(workloads.data ?? []).map(row => <tr key={row.team_member_id}>
-                            <th scope="row">{row.name}</th>
-                            <td className={row.allocated_hours !== undefined && row.capacity_hours !== undefined && row.allocated_hours > row.capacity_hours ? 'text-feedback-warning-foreground' : undefined}>{row.allocated_hours === undefined ? t('plan.master.unknown') : t('capacity.hourValue', { hours: formatDecimal(row.allocated_hours, i18n.language) })}</td>
-                            <td>{row.capacity_hours === undefined ? t('plan.master.unknown') : t('capacity.hourValue', { hours: formatDecimal(row.capacity_hours, i18n.language) })}</td>
-                        </tr>)}</tbody>
-                    </table>{members.length === 0 && <p className="text-sm text-content-secondary">{t('plan.status.noPeople')}</p>}</div>}
+                    : <div className="space-y-2">
+                        <div className="overflow-x-auto"><table className="plan-schedule-loads">
+                            <caption>{t('planSchedule.hoursAgainstCapacity')}</caption>
+                            <thead><tr><th scope="col">{t('planWork.row')}</th><th scope="col">{t('planSchedule.hours')}</th><th scope="col">{t('planWork.capacity')}</th></tr></thead>
+                            <tbody>{(workloads.data ?? []).map(row => {
+                                const held = rowDays?.find(item => item.member_id === row.team_member_id);
+                                return <Fragment key={row.team_member_id}>
+                                    <tr className={held ? 'plan-schedule-loads-figures' : undefined}>
+                                        <th scope="row">{row.name}</th>
+                                        <td className={row.allocated_hours !== undefined && row.capacity_hours !== undefined && row.allocated_hours > row.capacity_hours ? 'text-feedback-warning-foreground' : undefined}>{row.allocated_hours === undefined ? t('plan.master.unknown') : t('capacity.hourValue', { hours: formatDecimal(row.allocated_hours, i18n.language) })}</td>
+                                        <td>{row.capacity_hours === undefined ? t('plan.master.unknown') : t('capacity.hourValue', { hours: formatDecimal(row.capacity_hours, i18n.language) })}</td>
+                                    </tr>
+                                    {held && <tr className="plan-schedule-loads-days"><td colSpan={3}>{rowDaysText(held)}</td></tr>}
+                                </Fragment>;
+                            })}</tbody>
+                        </table>{members.length === 0 && <p className="text-sm text-content-secondary">{t('plan.status.noPeople')}</p>}</div>
+                        {outdated && <p role="status" className="text-sm text-content-secondary">{t('planDays.outdated')}</p>}
+                        {projected && rowDays && <p className="text-sm text-content-secondary">{t('planDays.hoursSaved')}</p>}
+                        {rowDays && <details className="text-sm">
+                            <summary className="cursor-pointer py-2 text-action">{t('planDays.why')}</summary>
+                            <div className="space-y-2 text-content-secondary"><p>{t('planDays.whyDays')}</p><p>{t('planDays.whatCounts')}</p></div>
+                        </details>}
+                    </div>}
             <section aria-label={t('planSchedule.withoutDates')} className="space-y-2">
                 <h3 className="text-sm font-semibold">{t('planSchedule.withoutDates')}</h3>
                 {everyTaskDated ? <p className="text-sm text-content-secondary">{t('planSchedule.allDated')}</p>

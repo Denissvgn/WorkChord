@@ -243,6 +243,7 @@ async def get_gantt_data(
         holidays=working_days_info.holidays,
         weekends=working_days_info.weekends,
         member_vacations=member_vacations,
+        row_days=await SchedulerService(db).saved_row_days(iteration, team_members),
     )
 
 

@@ -5072,6 +5072,77 @@
         "type": "object",
         "x-secret-free": true
       },
+      "AssigneeIdleDays": {
+        "description": "An assignee's working days left idle inside the scheduled span, before the row's last work.",
+        "properties": {
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/IdleGap"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "idle_working_days": {
+            "title": "Idle Working Days",
+            "type": "integer"
+          },
+          "member_id": {
+            "title": "Member Id",
+            "type": "integer"
+          },
+          "member_name": {
+            "title": "Member Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "member_id",
+          "member_name",
+          "idle_working_days",
+          "gaps"
+        ],
+        "title": "AssigneeIdleDays",
+        "type": "object"
+      },
+      "AssignmentSelectionRefresh": {
+        "properties": {
+          "action": {
+            "const": "refresh_model_selection",
+            "title": "Action",
+            "type": "string"
+          },
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "integer"
+          },
+          "assignment_id": {
+            "title": "Assignment Id",
+            "type": "integer"
+          },
+          "from_task_version": {
+            "title": "From Task Version",
+            "type": "integer"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          },
+          "to_task_version": {
+            "title": "To Task Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "task_id",
+          "assignment_id",
+          "actor_id",
+          "from_task_version",
+          "to_task_version",
+          "action"
+        ],
+        "title": "AssignmentSelectionRefresh",
+        "type": "object"
+      },
       "BindingCleanupAgent": {
         "properties": {
           "bindings": {
@@ -6710,6 +6781,494 @@
         "title": "ExternalLinkResponse",
         "type": "object"
       },
+      "GanttAssignee": {
+        "description": "Assignee info for Gantt task.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "human",
+                  "agent",
+                  "hybrid"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Kind of the assignee's profile. Read-only; null when it is not known.",
+            "title": "Kind"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "GanttAssignee",
+        "type": "object"
+      },
+      "GanttMilestone": {
+        "description": "Milestone info for Gantt task editing.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "target_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Date"
+          }
+        },
+        "required": [
+          "id",
+          "project_id",
+          "name",
+          "status"
+        ],
+        "title": "GanttMilestone",
+        "type": "object"
+      },
+      "GanttResponse": {
+        "description": "Full Gantt chart response.",
+        "properties": {
+          "holidays": {
+            "default": [],
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "title": "Holidays",
+            "type": "array"
+          },
+          "inverted_dependencies": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/InvertedDependency"
+            },
+            "title": "Inverted Dependencies",
+            "type": "array"
+          },
+          "iteration": {
+            "$ref": "#/components/schemas/IterationResponse"
+          },
+          "member_vacations": {
+            "additionalProperties": {
+              "items": {
+                "format": "date",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "default": {},
+            "title": "Member Vacations",
+            "type": "object"
+          },
+          "overdue_task_ids": {
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "title": "Overdue Task Ids",
+            "type": "array"
+          },
+          "row_days": {
+            "items": {
+              "$ref": "#/components/schemas/RowDays"
+            },
+            "title": "Row Days",
+            "type": "array"
+          },
+          "schedule_result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScheduleResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/GanttTask"
+            },
+            "title": "Tasks",
+            "type": "array"
+          },
+          "weekends": {
+            "default": [],
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "title": "Weekends",
+            "type": "array"
+          }
+        },
+        "required": [
+          "iteration",
+          "tasks"
+        ],
+        "title": "GanttResponse",
+        "type": "object"
+      },
+      "GanttTask": {
+        "description": "Task representation for Gantt chart.",
+        "properties": {
+          "acceptance_unknown": {
+            "default": false,
+            "title": "Acceptance Unknown",
+            "type": "boolean"
+          },
+          "accepted_awaiting_merge": {
+            "default": false,
+            "title": "Accepted Awaiting Merge",
+            "type": "boolean"
+          },
+          "actual_end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual End Date"
+          },
+          "actual_start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Start Date"
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GanttAssignee"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assignees": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/GanttAssignee"
+            },
+            "title": "Assignees",
+            "type": "array"
+          },
+          "calculated_effort_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calculated Effort Days"
+          },
+          "children": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/GanttTask"
+            },
+            "title": "Children",
+            "type": "array"
+          },
+          "dependencies": {
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "title": "Dependencies",
+            "type": "array"
+          },
+          "displayed_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Displayed State"
+          },
+          "effective_is_deferred": {
+            "default": false,
+            "title": "Effective Is Deferred",
+            "type": "boolean"
+          },
+          "effective_is_optional": {
+            "default": false,
+            "title": "Effective Is Optional",
+            "type": "boolean"
+          },
+          "effort_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effort Days"
+          },
+          "effort_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effort Hours"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "has_inverted_dependency": {
+            "default": false,
+            "title": "Has Inverted Dependency",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_accepted": {
+            "default": false,
+            "title": "Is Accepted",
+            "type": "boolean"
+          },
+          "is_composite": {
+            "default": false,
+            "title": "Is Composite",
+            "type": "boolean"
+          },
+          "is_delayed": {
+            "default": false,
+            "title": "Is Delayed",
+            "type": "boolean"
+          },
+          "is_implemented": {
+            "default": false,
+            "title": "Is Implemented",
+            "type": "boolean"
+          },
+          "is_iteration_overflow": {
+            "default": false,
+            "title": "Is Iteration Overflow",
+            "type": "boolean"
+          },
+          "is_late_start": {
+            "default": false,
+            "title": "Is Late Start",
+            "type": "boolean"
+          },
+          "is_optional": {
+            "default": false,
+            "title": "Is Optional",
+            "type": "boolean"
+          },
+          "is_outside_constraints": {
+            "default": false,
+            "title": "Is Outside Constraints",
+            "type": "boolean"
+          },
+          "is_overdue": {
+            "default": false,
+            "title": "Is Overdue",
+            "type": "boolean"
+          },
+          "is_project_target_overflow": {
+            "default": false,
+            "title": "Is Project Target Overflow",
+            "type": "boolean"
+          },
+          "max_end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max End Date"
+          },
+          "metric_contract_version": {
+            "default": 2,
+            "title": "Metric Contract Version",
+            "type": "integer"
+          },
+          "milestone": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GanttMilestone"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "milestone_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Milestone Id"
+          },
+          "min_start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Start Date"
+          },
+          "prerequisite_acceptance_flags": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PrerequisiteAcceptanceFlag"
+            },
+            "title": "Prerequisite Acceptance Flags",
+            "type": "array"
+          },
+          "priority": {
+            "title": "Priority",
+            "type": "integer"
+          },
+          "progress": {
+            "default": 0.0,
+            "title": "Progress",
+            "type": "number"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "tags": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "default": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "start_date",
+          "end_date",
+          "priority",
+          "effort_days",
+          "effort_hours"
+        ],
+        "title": "GanttTask",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -6721,6 +7280,121 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "IdleGap": {
+        "description": "Working days an assignee is left idle before the task that follows them on the row.",
+        "properties": {
+          "earliest_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earliest Start"
+          },
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "waits_for_prerequisite",
+              "earliest_start",
+              "fixed_dates",
+              "uninterrupted_slot"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          },
+          "task_title": {
+            "title": "Task Title",
+            "type": "string"
+          },
+          "waiting_on": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WaitingOnTask"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "working_days": {
+            "title": "Working Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "start_date",
+          "end_date",
+          "working_days",
+          "task_id",
+          "task_title",
+          "reason",
+          "message"
+        ],
+        "title": "IdleGap",
+        "type": "object"
+      },
+      "InvertedDependency": {
+        "description": "A saved dependency whose dates start the dependent on or before its prerequisite's last day.",
+        "properties": {
+          "prerequisite_end_date": {
+            "format": "date",
+            "title": "Prerequisite End Date",
+            "type": "string"
+          },
+          "prerequisite_id": {
+            "title": "Prerequisite Id",
+            "type": "integer"
+          },
+          "prerequisite_title": {
+            "title": "Prerequisite Title",
+            "type": "string"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          },
+          "task_start_date": {
+            "format": "date",
+            "title": "Task Start Date",
+            "type": "string"
+          },
+          "task_title": {
+            "title": "Task Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "task_title",
+          "task_start_date",
+          "prerequisite_id",
+          "prerequisite_title",
+          "prerequisite_end_date"
+        ],
+        "title": "InvertedDependency",
         "type": "object"
       },
       "IterationModelTarget": {
@@ -6882,6 +7556,279 @@
           "target_utilization_percent"
         ],
         "title": "IterationModelTargetUpdate",
+        "type": "object"
+      },
+      "IterationProjectSummary": {
+        "description": "Compact project identity embedded in iteration responses.",
+        "properties": {
+          "health": {
+            "title": "Health",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status",
+          "health"
+        ],
+        "title": "IterationProjectSummary",
+        "type": "object"
+      },
+      "IterationResponse": {
+        "properties": {
+          "additional_calendar_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Additional Calendar Ids",
+            "type": "array"
+          },
+          "calendar_id": {
+            "title": "Calendar Id",
+            "type": "integer"
+          },
+          "closed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed On"
+          },
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "manager_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manager Email"
+          },
+          "missing_calendar_years": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Missing Calendar Years",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "nominal_day_hours": {
+            "default": 8,
+            "title": "Nominal Day Hours",
+            "type": "number"
+          },
+          "prerequisite_branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prerequisite Branch"
+          },
+          "prerequisite_repository": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prerequisite Repository"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IterationProjectSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "released_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Released hours recorded when the iteration closed, the same value the closure read reports. Null while the iteration is open; null on a closed iteration means the value is unknown, never 0.",
+            "title": "Released Hours"
+          },
+          "require_merged_prerequisites": {
+            "default": false,
+            "title": "Require Merged Prerequisites",
+            "type": "boolean"
+          },
+          "revision": {
+            "default": 1,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "working_days": {
+            "default": 0,
+            "title": "Working Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "calendar_id",
+          "start_date",
+          "end_date"
+        ],
+        "title": "IterationResponse",
+        "type": "object"
+      },
+      "KeptDatesTask": {
+        "description": "A planned task the scheduler could not place; it keeps the dates it already had.",
+        "properties": {
+          "also": {
+            "default": [],
+            "items": {
+              "enum": [
+                "no_assignee",
+                "assignee_not_in_iteration",
+                "no_estimate",
+                "no_capacity",
+                "prerequisites_pending",
+                "predecessor_unscheduled",
+                "predecessor_postponed",
+                "deferred",
+                "blocked",
+                "not_placed"
+              ],
+              "type": "string"
+            },
+            "title": "Also",
+            "type": "array"
+          },
+          "date_rule": {
+            "anyOf": [
+              {
+                "enum": [
+                  "dates_incomplete",
+                  "dates_inverted",
+                  "outside_iteration",
+                  "before_min_start_date"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Rule"
+          },
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "no_assignee",
+              "assignee_not_in_iteration",
+              "no_estimate",
+              "no_capacity",
+              "prerequisites_pending",
+              "predecessor_unscheduled",
+              "predecessor_postponed",
+              "deferred",
+              "blocked",
+              "not_placed"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          },
+          "task_title": {
+            "title": "Task Title",
+            "type": "string"
+          },
+          "waiting_on": {
+            "items": {
+              "$ref": "#/components/schemas/WaitingOnTask"
+            },
+            "title": "Waiting On",
+            "type": "array"
+          }
+        },
+        "required": [
+          "task_id",
+          "task_title",
+          "reason",
+          "message",
+          "start_date",
+          "end_date"
+        ],
+        "title": "KeptDatesTask",
         "type": "object"
       },
       "LatencyTier": {
@@ -10703,6 +11650,279 @@
         "title": "RoutingRung",
         "type": "object"
       },
+      "RowDays": {
+        "description": "One capacity row's work counted in tasks and in whole working days, never converted to or from hours.",
+        "properties": {
+          "member_id": {
+            "title": "Member Id",
+            "type": "integer"
+          },
+          "occupied_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occupied Days"
+          },
+          "task_count": {
+            "title": "Task Count",
+            "type": "integer"
+          },
+          "tasks_without_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tasks Without Days"
+          }
+        },
+        "required": [
+          "member_id",
+          "task_count",
+          "occupied_days",
+          "tasks_without_days"
+        ],
+        "title": "RowDays",
+        "type": "object"
+      },
+      "SchedulePreviewRequest": {
+        "description": "Sandbox edits to dry-run through the real scheduler.\n\n``changes`` uses the same item shape as the batch-update endpoint so a\npreview exercises exactly the payload a later apply would send.",
+        "properties": {
+          "changes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/TaskBatchUpdateItem"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "expected_planning_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Planning Revision"
+          },
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          }
+        },
+        "title": "SchedulePreviewRequest",
+        "type": "object"
+      },
+      "SchedulePreviewResponse": {
+        "description": "Projected Gantt state after applying changes and rescheduling.\n\nProduced by the real scheduler inside a rolled-back transaction; nothing\nis persisted.",
+        "properties": {
+          "input_planning_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Planning Revision"
+          },
+          "input_revision": {
+            "title": "Input Revision",
+            "type": "integer"
+          },
+          "overdue_task_ids": {
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "title": "Overdue Task Ids",
+            "type": "array"
+          },
+          "schedule_result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScheduleResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/GanttTask"
+            },
+            "title": "Tasks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "input_revision",
+          "tasks"
+        ],
+        "title": "SchedulePreviewResponse",
+        "type": "object"
+      },
+      "ScheduleResult": {
+        "description": "Result of scheduling operation.",
+        "properties": {
+          "assignment_refreshes": {
+            "items": {
+              "$ref": "#/components/schemas/AssignmentSelectionRefresh"
+            },
+            "title": "Assignment Refreshes",
+            "type": "array"
+          },
+          "capacity_issues": {
+            "default": [],
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Capacity Issues",
+            "type": "array"
+          },
+          "decisions": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/SchedulingDecision"
+            },
+            "title": "Decisions",
+            "type": "array"
+          },
+          "idle_days": {
+            "items": {
+              "$ref": "#/components/schemas/AssigneeIdleDays"
+            },
+            "title": "Idle Days",
+            "type": "array"
+          },
+          "kept_dates": {
+            "items": {
+              "$ref": "#/components/schemas/KeptDatesTask"
+            },
+            "title": "Kept Dates",
+            "type": "array"
+          },
+          "planning_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planning Revision"
+          },
+          "quota_utilization": {
+            "items": {
+              "$ref": "#/components/schemas/QuotaUtilization"
+            },
+            "title": "Quota Utilization",
+            "type": "array"
+          },
+          "row_days": {
+            "items": {
+              "$ref": "#/components/schemas/RowDays"
+            },
+            "title": "Row Days",
+            "type": "array"
+          },
+          "success": {
+            "title": "Success",
+            "type": "boolean"
+          },
+          "unscheduled": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/UnscheduledTask"
+            },
+            "title": "Unscheduled",
+            "type": "array"
+          },
+          "workload_balanced": {
+            "default": true,
+            "title": "Workload Balanced",
+            "type": "boolean"
+          },
+          "workload_issues": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/WorkloadIssue"
+            },
+            "title": "Workload Issues",
+            "type": "array"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "title": "ScheduleResult",
+        "type": "object"
+      },
+      "SchedulingDecision": {
+        "description": "Explanation for a scheduling decision.",
+        "properties": {
+          "affected_tasks": {
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "title": "Affected Tasks",
+            "type": "array"
+          },
+          "decision_type": {
+            "enum": [
+              "scheduled",
+              "reordered",
+              "delayed",
+              "overdue",
+              "unavailable"
+            ],
+            "title": "Decision Type",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          },
+          "task_title": {
+            "title": "Task Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "task_title",
+          "decision_type",
+          "reason"
+        ],
+        "title": "SchedulingDecision",
+        "type": "object"
+      },
       "SetTaskModel": {
         "additionalProperties": false,
         "properties": {
@@ -14036,6 +15256,47 @@
         "title": "TaskAssignee",
         "type": "object"
       },
+      "TaskBatchUpdateItem": {
+        "description": "Schema for a single task update item in a batch.",
+        "properties": {
+          "expected_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version"
+          },
+          "status_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Reason"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          },
+          "update": {
+            "$ref": "#/components/schemas/TaskUpdate"
+          }
+        },
+        "required": [
+          "task_id",
+          "update"
+        ],
+        "title": "TaskBatchUpdateItem",
+        "type": "object"
+      },
       "TaskBrief": {
         "additionalProperties": false,
         "properties": {
@@ -15214,6 +16475,310 @@
           }
         },
         "title": "TaskRouting",
+        "type": "object"
+      },
+      "TaskStatus": {
+        "description": "Task status enumeration for work tracking.\n\nWorkflow: PLANNED -> ACTIVE -> RESOLVED -> CLOSED",
+        "enum": [
+          "planned",
+          "active",
+          "resolved",
+          "closed"
+        ],
+        "title": "TaskStatus",
+        "type": "string"
+      },
+      "TaskUpdate": {
+        "description": "Schema for updating a task.",
+        "properties": {
+          "assignee_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee Id"
+          },
+          "brief": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "depends_on": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Task IDs this task depends on",
+            "title": "Depends On"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "effort_days": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effort Days"
+          },
+          "effort_hours": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effort Hours"
+          },
+          "estimate_provenance": {
+            "anyOf": [
+              {
+                "enum": [
+                  "unknown",
+                  "assumed",
+                  "estimated"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimate Provenance"
+          },
+          "expected_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version"
+          },
+          "external_key": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Key"
+          },
+          "is_deferred": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Deferred"
+          },
+          "is_optional": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Optional"
+          },
+          "max_end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max End Date"
+          },
+          "milestone_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Milestone Id"
+          },
+          "min_start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Start Date"
+          },
+          "owner_profile_id": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Profile Id"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "routing_resolution": {
+            "default": "check",
+            "description": "How an assignee or routing change treats the brief's structured routing: check it against the assignee and the project's review policy (refused or warned as the project is configured), or save the suggested consistent routing.",
+            "enum": [
+              "check",
+              "apply_suggestion"
+            ],
+            "title": "Routing Resolution",
+            "type": "string"
+          },
+          "sort_order": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sort Order"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "TaskUpdate",
         "type": "object"
       },
       "TeamCleanupConfirmation": {
@@ -17138,6 +18703,96 @@
         "title": "TeamTransitionReport",
         "type": "object"
       },
+      "UnscheduledTask": {
+        "description": "A planned task the scheduler left without dates, and what would change that.",
+        "properties": {
+          "also": {
+            "default": [],
+            "items": {
+              "enum": [
+                "no_assignee",
+                "assignee_not_in_iteration",
+                "no_estimate",
+                "no_capacity",
+                "prerequisites_pending",
+                "predecessor_unscheduled",
+                "predecessor_postponed",
+                "deferred",
+                "blocked",
+                "not_placed"
+              ],
+              "type": "string"
+            },
+            "title": "Also",
+            "type": "array"
+          },
+          "date_rule": {
+            "anyOf": [
+              {
+                "enum": [
+                  "dates_incomplete",
+                  "dates_inverted",
+                  "outside_iteration",
+                  "before_min_start_date"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Rule"
+          },
+          "dates_cleared": {
+            "default": false,
+            "title": "Dates Cleared",
+            "type": "boolean"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "no_assignee",
+              "assignee_not_in_iteration",
+              "no_estimate",
+              "no_capacity",
+              "prerequisites_pending",
+              "predecessor_unscheduled",
+              "predecessor_postponed",
+              "deferred",
+              "blocked",
+              "not_placed"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          },
+          "task_title": {
+            "title": "Task Title",
+            "type": "string"
+          },
+          "waiting_on": {
+            "items": {
+              "$ref": "#/components/schemas/WaitingOnTask"
+            },
+            "title": "Waiting On",
+            "type": "array"
+          }
+        },
+        "required": [
+          "task_id",
+          "task_title",
+          "reason",
+          "message"
+        ],
+        "title": "UnscheduledTask",
+        "type": "object"
+      },
       "VacationCreate": {
         "description": "Schema for creating a vacation.",
         "properties": {
@@ -17304,6 +18959,49 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "WaitingOnTask": {
+        "description": "A task a planned task waits on: postponed work, or the prerequisite behind idle days.",
+        "properties": {
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          },
+          "task_title": {
+            "title": "Task Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "task_title"
+        ],
+        "title": "WaitingOnTask",
+        "type": "object"
+      },
+      "WorkloadIssue": {
+        "description": "Workload issue for a team member.",
+        "properties": {
+          "issue": {
+            "title": "Issue",
+            "type": "string"
+          },
+          "member_id": {
+            "title": "Member Id",
+            "type": "integer"
+          },
+          "member_name": {
+            "title": "Member Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "member_id",
+          "member_name",
+          "issue"
+        ],
+        "title": "WorkloadIssue",
         "type": "object"
       }
     }
@@ -20362,6 +22060,49 @@
         ]
       }
     },
+    "/api/iterations/{iteration_id}/gantt": {
+      "get": {
+        "description": "Get Gantt chart data for an iteration.\n\nDatabase queries are deliberately sequential because all services share the\nrequest-scoped ``AsyncSession``. SQLAlchemy does not permit concurrent work\non one async session. Vacation dates still use O(1) set lookups.",
+        "operationId": "get_gantt_data_api_iterations__iteration_id__gantt_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "iteration_id",
+            "required": true,
+            "schema": {
+              "title": "Iteration Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GanttResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Gantt Data",
+        "tags": [
+          "Gantt"
+        ]
+      }
+    },
     "/api/iterations/{iteration_id}/model-targets": {
       "get": {
         "description": "Each supplier model the iteration's quota rows plan with, its target and its planned utilization.",
@@ -20566,6 +22307,59 @@
         "summary": "Record Quota Review",
         "tags": [
           "Iterations"
+        ]
+      }
+    },
+    "/api/iterations/{iteration_id}/schedule/preview": {
+      "post": {
+        "description": "Dry-run sandbox edits through the real scheduler and roll everything back.\n\nApplies the submitted task changes (same item shape as batch-update) and\nruns the actual scheduling pass in one transaction, serializes the\nprojected Gantt state, then rolls the transaction back. The preview is\ntherefore always consistent with what a subsequent batch-update apply\n(which auto-reschedules) will produce.",
+        "operationId": "preview_iteration_schedule_api_iterations__iteration_id__schedule_preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "iteration_id",
+            "required": true,
+            "schema": {
+              "title": "Iteration Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchedulePreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedulePreviewResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Iteration Schedule",
+        "tags": [
+          "Gantt"
         ]
       }
     },
