@@ -7775,6 +7775,7 @@ async def test_planning_quota_read_failure_holds_poll(failure, reason, action, t
     ("paused_session", "wait_session_limit"),
     ("reset_nobody_observed", "refresh_capacity"),
     ("restricted_observation", "refresh_capacity"),
+    ("hold_after_early_reset", "wait_quota_hold"),
     ("api_limit_reached", "check_capacity_units"),
 ])
 async def test_capacity_read_failure_holds_poll(role, failure, reason, tmp_path, monkeypatch, capsys):
@@ -7860,6 +7861,8 @@ async def test_capacity_read_failure_holds_poll(role, failure, reason, tmp_path,
             # A run after the reset wrote the new window: it looks fresh, but no reading confirmed it.
             "reset_nobody_observed": dict(observation={"state": "reset"}),
             "restricted_observation": dict(observation={"state": "restricted"}),
+            # The new window has units left, but the server still holds the account.
+            "hold_after_early_reset": dict(observation={"state": "exhausted"}),
             "api_limit_reached": dict(account_kind="api", windows=[], observation={"state": "exhausted"}),
         }
         missing_fields = {"missing_account": "account_id", "missing_status": "status",
@@ -7913,6 +7916,7 @@ async def test_capacity_read_failure_holds_poll(role, failure, reason, tmp_path,
         "check_capacity_availability": "quota measurements",
         "check_capacity_units": "remaining quota",
         "wait_session_limit": "session limit ends",
+        "wait_quota_hold": "quota hold ends",
         "refresh_capacity": "Refresh the role's quota observations",
     }
     assert expected_action[reason] in hold["corrective_action"]

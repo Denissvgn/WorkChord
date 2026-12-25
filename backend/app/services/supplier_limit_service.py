@@ -245,6 +245,18 @@ class SupplierLimitService:
                           "observed_at": as_utc(row.last_observed_at) if row.last_observed_at else None})
         return holds
 
+    async def hold_ends(self, window_ids) -> dict[int, datetime]:
+        """The latest end of each window's dispatch holds that nothing lifted; one that lies ahead is in force.
+
+        It includes the hold of an instance that an early reset closed: the server keeps it until its own end.
+        """
+        rows = (await self.db.execute(
+            select(SupplierQuotaWindowState.window_id, func.max(SupplierDispatchHold.until))
+            .join(SupplierDispatchHold, SupplierDispatchHold.window_state_id == SupplierQuotaWindowState.id)
+            .where(SupplierQuotaWindowState.window_id.in_(window_ids), SupplierDispatchHold.lifted_at.is_(None))
+            .group_by(SupplierQuotaWindowState.window_id))).all()
+        return {window_id: as_utc(until) for window_id, until in rows}
+
     # ------------------------------------------------------------------ checks
     def _cost_refusal(self, position: CostPosition, requested: Decimal):
         if position.allocation is None:

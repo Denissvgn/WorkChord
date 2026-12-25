@@ -422,6 +422,7 @@ class _CapacityPause(Pause):
             "Have the PM check capacity ownership, availability and supplier quota for both proposed roles."
         ),
         "check_capacity_units": "Have the PM check the role's remaining quota and allocation.",
+        "wait_quota_hold": "Wait until the supplier quota hold ends, as the role's quota observation says in expires_at.",
         "wait_session_limit": "Wait until the role's session limit ends, then refresh its quota observations.",
         "refresh_capacity": (
             "Refresh the role's quota observations and verify that the current windows have remaining capacity."
@@ -1278,6 +1279,8 @@ def capacity(data, actor, binding, role, contact, now):
         # WorkChord books API spending itself: no provider reading that could expire.
         require(observation.get("state") == "current", "check_capacity_units", role, contact)
         return row["account_id"], ()
+    # Units are left, but the server still refuses the work: a hold from before an early reset.
+    require(observation.get("state") != "exhausted", "wait_quota_hold", role, contact)
     require(row["account_kind"] != "subscription" or windows, "refresh_capacity", role, contact)
     validity = []
     for window in windows:

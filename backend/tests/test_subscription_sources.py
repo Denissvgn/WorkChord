@@ -61,7 +61,9 @@ def test_bad_or_incomplete_limits_never_become_a_fresh_balance(event):
     ("antigravity", agy, ["--window", "a-weekly=weekly"]),
     ("lab-runtime", portable, ["--portable"]),
 ])
-def test_capture_and_reconcile_via_the_same_gate(harness, make, argv, monkeypatch, tmp_path):
+@pytest.mark.parametrize("recorded_reset", [NOW + timedelta(days=1), WEEK])
+def test_capture_and_reconcile_via_the_same_gate(harness, make, argv, recorded_reset, monkeypatch, tmp_path):
+    """A new window, and lower usage in the recorded one, both wait for a second fresh event."""
     instance = "http://127.0.0.1:8001"
     profile = tmp_path / "instance.toml"
     profile.write_text(f'base_url = "{instance}"')
@@ -71,7 +73,7 @@ def test_capture_and_reconcile_via_the_same_gate(harness, make, argv, monkeypatc
     binding = {"actor_id": 7, "account_id": 8, "status": "set"}
     row = {"key": "weekly", "limit": "100", "used": "91", "remaining": "9", "estimated": "0", "reserved": "0",
            "source": "measured", "stale": False, "reset_pending": False, "observed_at": (NOW - timedelta(days=1)).isoformat(),
-           "resets_at": (NOW + timedelta(days=1)).isoformat()}
+           "resets_at": recorded_reset.isoformat()}
 
     def capacity():
         return {**binding, "account_kind": "subscription", "quota_unit": "percent", "windows": [deepcopy(row)]}
@@ -128,7 +130,7 @@ def test_capture_and_reconcile_via_the_same_gate(harness, make, argv, monkeypatc
         with pytest.raises(Hold, match="limit reached"):
             gate.check(report=True)
     else:
-        assert gate.check(report=True)["rollover"]
+        assert gate.check(report=True)["rollover"] == (recorded_reset != WEEK)
     assert len(sent) == 1 and sent[0]["harness"] == harness
     assert sent[0]["windows"][0]["used_percent"] == "20.250000"
 

@@ -1,7 +1,8 @@
 """What recorded quota evidence allows: newer readings, expiry, resets, misbound evidence, sharing and access."""
 
+import asyncio
 import json
-from datetime import timedelta
+from datetime import datetime, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
 
@@ -23,9 +24,11 @@ from app.models.supplier_quota import (
 from app.models.task import Task
 from app.schemas.supplier_quota import (
     QuotaObservation,
+    SupplierAccountMerge,
     SupplierAllocationSet,
     SupplierActorLink,
     SupplierCapacityRead,
+    SupplierCorrectionCreate,
     SupplierObservationCreate,
     SupplierQuotaMeasurement,
 )
@@ -258,7 +261,7 @@ async def test_a_session_window_reported_as_the_week_does_not_shorten_it(deliver
     *kept, added = after[SupplierQuotaLedgerEntry.__tablename__]
     assert kept == before[SupplierQuotaLedgerEntry.__tablename__]
     assert (added["account_id"], added["kind"], added["amount"]) == (account, "observation", 0)
-    assert added["details"]["superseded_reason"] == "reset_before_recorded_window"
+    assert added["details"]["superseded_reason"] == "possible_session_window"
     # The five hours pass: the week is still used up, and WorkChord still refuses the work.
     clock.set(NOW + 6 * H)
     assert await _seen(factory, actor) == exhausted
@@ -270,26 +273,626 @@ async def test_a_session_window_reported_as_the_week_does_not_shorten_it(deliver
     assert (await _seen(factory, other))[0] == "current"
 
 
-@pytest.mark.parametrize(("earlier", "applied"), [(30 * SECOND * 60, True), (H, True), (H + SECOND, False)])
-async def test_a_small_correction_of_the_reset_still_applies(delivery_store, clock, earlier, applied):
+# What a reading does to a recorded state, by who recorded it. WIN: use and reset of the reading. USE: its use, the
+# recorded reset stays. NEW: a new window opens. OLD: kept only for the record, nothing changes.
+# Each row: how long before the recorded reset it is read, where its reset lies, then the result for use 10, 40, 60
+# and 100 against a recorded 40.
+OBSERVED_USE = {
+    "one hour earlier": (48 * H, -H, "WIN WIN WIN WIN"),
+    "one hour earlier, in the last hours": (3 * H, -H, "WIN WIN WIN WIN"),
+    "over one hour earlier, in the last hours": (3 * H, -H - SECOND, "OLD USE USE USE"),
+    "over one hour earlier, days ahead": (48 * H, -H - SECOND, "WIN WIN WIN WIN"),
+    "days earlier, a session ahead": (48 * H, -43 * H, "OLD USE USE USE"),
+    "days earlier, six hours ahead": (48 * H, -42 * H, "OLD USE USE USE"),
+    "days earlier, over six hours ahead": (48 * H, -42 * H + SECOND, "WIN WIN WIN WIN"),
+    "a day earlier": (48 * H, -24 * H, "WIN WIN WIN WIN"),
+    "equal": (48 * H, 0 * H, "WIN WIN WIN WIN"),
+    "equal, in the last hours": (2 * H, 0 * H, "WIN WIN WIN WIN"),
+    "one hour later, in the last hours": (2 * H, H, "WIN WIN WIN WIN"),
+    "over one hour later, in the last hours": (2 * H, H + SECOND, "OLD WIN WIN WIN"),
+    "later, six hours ahead": (2 * H, 4 * H, "OLD WIN WIN WIN"),
+    "later, over six hours ahead": (2 * H, 4 * H + SECOND, "WIN WIN WIN WIN"),
+    "under a day later": (48 * H, 24 * H - SECOND, "WIN WIN WIN WIN"),
+    "a day later": (48 * H, 24 * H, "NEW NEW NEW NEW"),
+    "read at the reset": (0 * H, 5 * H, "NEW NEW NEW NEW"),
+}
+# A person entered use after a passed reset: the use counts like any other, the reset is still an assumption.
+ASSUMED_RESET = {label: (before, end, results.replace("USE", "WIN"))
+                 for label, (before, end, results) in OBSERVED_USE.items()}
+# Nobody touched the window since its reset passed: every measured reading replaces the assumption.
+UNTOUCHED = {label: (before, end, results.replace("USE", "WIN").replace("OLD", "WIN"))
+             for label, (before, end, results) in OBSERVED_USE.items()}
+RECORDED_STATES = {"measured": OBSERVED_USE, "person with a reset": OBSERVED_USE, "estimated": OBSERVED_USE,
+                   "person after a passed reset": ASSUMED_RESET, "passed reset, written": UNTOUCHED}
+WEEK = timedelta(days=7)
+
+
+async def _new_agent(factory, name):
+    """One more agent with its own subscription account."""
+    async with factory() as db:
+        entry = await db.scalar(select(AgentModelCatalogEntry.id).where(AgentModelCatalogEntry.key == CATALOG_KEY))
+        actor = AgentActor(name=name, display_name=name, role="worker", api_key_hash=name,
+                           scopes='["runs:write","tasks:read","tasks:write"]')
+        db.add(actor)
+        await db.flush()
+        db.add(AgentModelBinding(actor_id=actor.id, model_catalog_id=entry, is_default=True))
+        await db.commit()
+        actor_id = actor.id
+    return actor_id, await _subscription_account(factory, [actor_id], name=name)
+
+
+async def _enter(factory, account_id, used, observed, resets=None):
+    """What an admin enters in Quotas, or sends with a reset time."""
+    async with factory() as db:
+        await SupplierQuotaService(db).record_observation(account_id, SupplierObservationCreate(
+            window_key="weekly", used=Decimal(used), observed_at=observed, resets_at=resets))
+
+
+async def _recorded(factory, account_id):
+    """The window's instances, oldest first, and its holds."""
+    async with factory() as db:
+        states = (await db.execute(select(SupplierQuotaWindowState.__table__).join(
+            SupplierQuotaWindow, SupplierQuotaWindow.id == SupplierQuotaWindowState.window_id).where(
+            SupplierQuotaWindow.account_id == account_id).order_by(SupplierQuotaWindowState.id))).mappings().all()
+        holds = (await db.execute(select(SupplierDispatchHold.__table__).where(
+            SupplierDispatchHold.account_id == account_id))).mappings().all()
+    return [dict(row) for row in states], [dict(row) for row in holds]
+
+
+async def _allowed(factory, actor_id):
+    """The observation, the dispatcher's hold for this lane, and the server's own refusal."""
+    from app.cli.iteration_dispatch import _supplier_start
+
+    capacity = await _agent_capacity(factory, actor_id)
+    lane = None
+    try:
+        _supplier_start(lambda path: {"agents": [capacity]}, {"actor_id": actor_id, "catalog_key": CATALOG_KEY})
+    except Hold as hold:
+        lane = str(hold)
+    async with factory() as db:
+        refusal = await SupplierLimitService(db).refusal_for(await db.get(AgentActor, actor_id))
+    return capacity["observation"], lane, getattr(refusal, "code", None)
+
+
+def _gate(tmp_path, actor_id, account_id, capacity, reading, clock, **changes):
+    """The host check on a live reading of the week, reading capacity as it was fetched."""
+    return SubscriptionGate(**{**dict(
+        actor=actor_id, account=account_id, state=tmp_path / f"{actor_id}.json", capacity=lambda: capacity,
+        resolve=lambda: {"actor_id": actor_id, "account_id": account_id, "status": "set"},
+        measure=lambda payload: pytest.fail("Nothing may be reported"),
+        read=lambda: snapshot(*reading), clock=clock.now), **changes})
+
+
+def _held(gate, **options):
+    """Why the host check holds, or None when it allows the next step."""
+    try:
+        gate.check(**options)
+    except Hold as hold:
+        return str(hold)
+    return None
+
+
+@pytest.mark.parametrize("recorded", RECORDED_STATES)
+async def test_what_each_reading_does_to_each_recorded_state(delivery_store, clock, tmp_path, recorded):
+    """Expected results come from the table above; the reset is RESETS in every recorded state."""
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    await _grant(factory, scenario)
+    found, expected = {}, {}
+    for label, (before, end, results) in RECORDED_STATES[recorded].items():
+        for used, result in zip((10, 40, 60, 100), results.split()):
+            at, resets, cell = RESETS - before, RESETS + end, f"{label}, {used}"
+            clock.set(RESETS - WEEK - 2 * H)
+            actor, account = await _new_agent(factory, cell)
+            if recorded in ("measured", "estimated"):
+                clock.set(at - H)
+                await _report(factory, actor, 40, observed=at - H)
+                if recorded == "estimated":
+                    await _start(factory, actor, scenario.tasks["planned"], at - H)
+            elif recorded == "person with a reset":
+                clock.set(at - H)
+                await _enter(factory, account, 40, at - H, RESETS)
+            else:
+                await _report(factory, actor, 70, observed=clock.now(), resets=RESETS - WEEK)
+                clock.set(at - H)
+                async with factory() as db:
+                    window = await db.scalar(select(SupplierQuotaWindow).where(
+                        SupplierQuotaWindow.account_id == account))
+                    await SupplierQuotaService(db).current_state(await db.get(SupplierAccount, account), window, at - H)
+                    await db.commit()
+                if recorded == "person after a passed reset":
+                    await _enter(factory, account, 40, at - H)
+            states, holds = await _recorded(factory, account)
+            source = states[-1]["last_source"]
+            assert (source, as_utc(states[-1]["resets_at"])) == ({
+                "measured": "measured", "estimated": "estimated", "passed reset, written": "window_reset"
+            }.get(recorded, "person"), RESETS), cell
+            clock.set(at)
+            capacity = await _agent_capacity(factory, actor)
+            asked = _held(_gate(tmp_path, actor, account, capacity, (used, resets), clock), report=False)
+
+            receipt = await _report(factory, actor, used, observed=at, resets=resets)
+            after, holds_after = await _recorded(factory, account)
+            state, entry = after[-1], (await _entries(factory, account, ("observation",)))[-1]
+            seen, lane, refusal = await _allowed(factory, actor)
+            capacity = await _agent_capacity(factory, actor)
+            if (after, holds_after) == (states, holds):
+                kind = "OLD"
+            else:
+                assert (state["used"], state["last_source"], as_utc(state["last_observed_at"])) == (
+                    used, "measured", at), cell
+                kind = ("NEW" if len(after) > len(states) else "USE" if resets != as_utc(state["resets_at"]) else "WIN")
+                assert as_utc(state["resets_at"]) == (RESETS if kind == "USE" else resets), cell
+            found[cell], expected[cell] = kind, result
+            again = _gate(tmp_path, actor, account, capacity, (used, resets), clock)
+            if result == "OLD":
+                assert (receipt["quota_recorded"], receipt["reason"], receipt["next_step"]["kind"]) == (
+                    False, "possible_session_window", "recheck_weekly_window"), cell
+                assert (entry.details["superseded_reason"], entry.amount) == ("possible_session_window", 0), cell
+                assert (seen["state"], lane, refusal) == ("current", None, None), cell
+                # The host check names the reason and both ways out, and asks for no second reading.
+                assert "possible_session_window" in asked and resets.isoformat() in asked, cell
+                assert "after its reset, or have an admin" in _held(again, report=True), cell
+                assert again.comparison["windows"][0]["state"] == "superseded", cell
+                continue
+            assert (receipt["quota_recorded"], receipt["reason"], receipt["next_step"]) == (True, None, None), cell
+            assert "superseded" not in entry.details and (
+                entry.details.get("kept_resets_at") == (RESETS.isoformat() if result == "USE" else None)), cell
+            assert (seen["state"], lane, refusal) == (
+                ("exhausted", "supplier_quota_exhausted", "supplier_quota_exhausted") if used == 100
+                else ("current", None, None)), cell
+            # Before the report the check asks for it, unless WorkChord holds these figures already.
+            known = source == "measured" and used == 40 and (result == "USE" or result == "WIN" and resets == RESETS)
+            assert asked == (None if known else "Refresh usage before dispatch"), cell
+            # After it, the same live figures leave nothing to record.
+            held = _held(again, report=False)
+            assert "limit reached" in held if used == 100 else held is None, cell
+            assert again.comparison["synchronized"], cell
+    assert found == expected
+
+
+async def test_a_reset_entered_too_late_does_not_hide_newer_readings(delivery_store, clock):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    actor = scenario.actors[0]
+    account = await _subscription_account(factory, [actor])
+    # An admin rounds the first reset to the end of a day, six hours too late.
+    await _enter(factory, account, 23, NOW, RESETS + 6 * H)
+    clock.set(NOW + 4 * H)
+    await _report(factory, actor, 90, observed=clock.now())
+    observation, lane, refusal = await _allowed(factory, actor)
+    assert (observation["state"], lane, refusal) == ("current", None, None)
+    assert Decimal((await _agent_capacity(factory, actor))["available_units"]) == 10
+    clock.set(NOW + 5 * H)
+    await _report(factory, actor, 100, observed=clock.now())
+    observation, lane, refusal = await _allowed(factory, actor)
+    assert (observation["state"], observation["expires_at"]) == ("exhausted", RESETS.isoformat().replace("+00:00", "Z"))
+    assert lane == refusal == "supplier_quota_exhausted"
+
+
+async def test_the_linked_accounts_readings_count_after_one_of_another_login(delivery_store, clock):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    first, second = scenario.actors
+    await _subscription_account(factory, [first, second])
+    await _report(factory, first, 90, observed=NOW)
+    clock.set(NOW + H)
+    # The second runtime is still signed in to another login, whose week ends two days later.
+    await _report(factory, second, 5, observed=clock.now(), resets=RESETS + 48 * H)
+    for hours, actor, used, state in ((2, first, 97, "current"), (3, second, 100, "exhausted")):
+        clock.set(NOW + hours * H)
+        assert (await _report(factory, actor, used, observed=clock.now()))["reason"] is None
+        assert Decimal((await _agent_capacity(factory, first))["available_units"]) == 100 - used
+        observation, lane, refusal = await _allowed(factory, first)
+        assert observation["state"] == state and (lane is None) == (refusal is None) == (state == "current")
+
+
+async def test_a_use_entered_after_an_unobserved_reset_leaves_the_reset_open(delivery_store, clock):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    actor = scenario.actors[0]
+    account = await _subscription_account(factory, [actor])
+    await _report(factory, actor, 40, observed=NOW)
+    clock.set(RESETS + 24 * H)
+    # Quotas sends no reset time for a window that has a state.
+    await _enter(factory, account, 10, clock.now())
+    clock.set(RESETS + 26 * H)
+    real = RESETS + timedelta(days=5)
+    assert (await _report(factory, actor, 100, observed=clock.now(), resets=real))["reason"] is None
+    observation, lane, refusal = await _allowed(factory, actor)
+    assert (observation["state"], observation["confidence"], observation["expires_at"]) == (
+        "exhausted", "measured", real.isoformat().replace("+00:00", "Z"))
+    assert lane == refusal == "supplier_quota_exhausted"
+
+
+@pytest.mark.parametrize("vouched", [True, False])
+async def test_a_person_who_names_the_assumed_reset_vouches_for_it(delivery_store, clock, vouched):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    actor = scenario.actors[0]
+    account = await _subscription_account(factory, [actor])
+    await _report(factory, actor, 40, observed=NOW)
+    clock.set(RESETS + 24 * H)
+    await _enter(factory, account, 100, clock.now(), RESETS + WEEK if vouched else None)
+    clock.set(RESETS + 25 * H)
+    session = clock.now() + 5 * H
+    # A session window lowers neither, and only the entry without a reset gives way to more use.
+    await _report(factory, actor, 10, observed=clock.now(), resets=session)
+    assert (await _allowed(factory, actor))[1:] == ("supplier_quota_exhausted", "supplier_quota_exhausted")
+    clock.set(RESETS + 26 * H)
+    await _report(factory, actor, 100, observed=clock.now(), resets=session)
+    states, _ = await _recorded(factory, account)
+    assert as_utc(states[-1]["resets_at"]) == (RESETS + WEEK if vouched else session)
+
+
+async def test_a_corrected_use_is_not_lowered_by_a_session_window(delivery_store, clock):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    actor = scenario.actors[0]
+    account = await _subscription_account(factory, [actor])
+    await _report(factory, actor, 40, observed=NOW)
+    clock.set(RESETS + H)
+    async with factory() as db:
+        await SupplierQuotaService(db).record_correction(account, SupplierCorrectionCreate(
+            window_key="weekly", amount=Decimal(100), reason="The provider page shows a used-up week"))
+    clock.set(RESETS + 2 * H)
+    receipt = await _report(factory, actor, 10, observed=clock.now(), resets=clock.now() + 5 * H)
+    assert receipt["reason"] == "possible_session_window"
+    assert (await _allowed(factory, actor))[1:] == ("supplier_quota_exhausted", "supplier_quota_exhausted")
+
+
+@pytest.mark.parametrize("ahead", [timedelta(days=9), timedelta(days=30)])
+async def test_a_reset_entered_days_too_far_ahead_can_be_corrected(delivery_store, clock, ahead):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    actor, other = scenario.actors
+    measured = await _subscription_account(factory, [actor])
+    entered = await _subscription_account(factory, [other], name="Second subscription")
+    # Such a window seems to start only after the genuine week ends.
+    for account in (measured, entered):
+        await _enter(factory, account, 23, NOW, RESETS + ahead)
+    clock.set(NOW + H)
+    session = await _report(factory, actor, 10, observed=clock.now(), resets=clock.now() + 5 * H)
+    assert session["reason"] == "possible_session_window"
+    clock.set(NOW + 2 * H)
+    assert (await _report(factory, actor, 100, observed=clock.now()))["reason"] is None
+    async with factory() as db:
+        with pytest.raises(SupplierQuotaError, match="precedes the window"):
+            await SupplierQuotaService(db).record_observation(entered, SupplierObservationCreate(
+                window_key="weekly", used=Decimal(100), resets_at=NOW + H, observed_at=clock.now()))
+    await _enter(factory, entered, 100, clock.now(), RESETS)
+    for account, agent in ((measured, actor), (entered, other)):
+        (state,), _ = await _recorded(factory, account)
+        assert (as_utc(state["starts_at"]), as_utc(state["resets_at"]), state["used"]) == (RESETS - WEEK, RESETS, 100)
+        assert (await _allowed(factory, agent))[1:] == ("supplier_quota_exhausted", "supplier_quota_exhausted")
+    # The next genuine week opens as usual.
+    clock.set(RESETS + H)
+    await _report(factory, actor, 3, observed=clock.now(), resets=RESETS + WEEK)
+    assert (await _allowed(factory, actor))[0]["state"] == "current"
+
+
+async def test_a_moved_window_start_stays_after_the_previous_window(delivery_store, clock):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    actor = scenario.actors[0]
+    account = await _subscription_account(factory, [actor])
+    await _report(factory, actor, 40, observed=NOW)
+    clock.set(RESETS + H)
+    await _report(factory, actor, 5, observed=clock.now(), resets=RESETS + timedelta(days=20))
+    clock.set(RESETS + 2 * H)
+    await _report(factory, actor, 60, observed=clock.now(), resets=RESETS + timedelta(days=5))
+    (old, new), _ = await _recorded(factory, account)
+    assert as_utc(new["starts_at"]) == as_utc(old["resets_at"]) == RESETS
+    assert (new["used"], as_utc(new["resets_at"])) == (60, RESETS + timedelta(days=5))
+
+
+@pytest.mark.parametrize("correction", ["weekly reading", "admin", "admin with the reset"])
+async def test_a_used_up_session_reported_as_the_week_is_corrected_at_once(delivery_store, clock, correction):
     factory, scenario, _ = delivery_store
     await _store(factory, scenario)
     actor = scenario.actors[0]
     account = await _subscription_account(factory, [actor])
     await _report(factory, actor, 40, observed=NOW)
     clock.set(NOW + H)
-    await _report(factory, actor, 45, observed=NOW + H, resets=RESETS - earlier)
+    await _report(factory, actor, 100, observed=clock.now(), resets=clock.now() + 4 * H)
+    observation, lane, refusal = await _allowed(factory, actor)
+    # It holds the lane until the recorded reset, not only for the session.
+    assert (observation["state"], observation["expires_at"]) == ("exhausted", RESETS.isoformat().replace("+00:00", "Z"))
+    assert lane == refusal == "supplier_quota_exhausted"
+    clock.set(NOW + 2 * H)
+    if correction == "weekly reading":
+        await _report(factory, actor, 45, observed=clock.now())
+    else:
+        await _enter(factory, account, 45, clock.now(), RESETS if correction == "admin with the reset" else None)
+    observation, lane, refusal = await _allowed(factory, actor)
+    assert (observation["state"], lane, refusal) == ("current", None, None)
+    _, (hold,) = await _recorded(factory, account)
+    assert as_utc(hold["lifted_at"]) == clock.now()
+
+
+async def test_a_lower_reading_counts_once_its_own_reset_has_passed(delivery_store, clock):
+    """The recorded reset is two days late. A lower reading in the last hours waits, the next week's does not."""
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    agent, helped = scenario.actors
+    accounts = [await _subscription_account(factory, [agent]),
+                await _subscription_account(factory, [helped], name="Second subscription")]
+    start = RESETS - 3 * H
+    clock.set(start - H)
+    for account in accounts:
+        await _enter(factory, account, 80, clock.now(), RESETS + 48 * H)
+    clock.set(start)
+    for actor in (agent, helped):
+        assert (await _report(factory, actor, 60, observed=start))["reason"] == "possible_session_window"
+        assert Decimal((await _agent_capacity(factory, actor))["available_units"]) == 20
+    # The admin's step works at once, the agent's step after the reset that its reading named.
+    clock.set(start + H)
+    await _enter(factory, accounts[1], 60, clock.now(), RESETS)
+    assert Decimal((await _agent_capacity(factory, helped))["available_units"]) == 40
+    clock.set(RESETS + H)
+    assert (await _report(factory, agent, 2, observed=clock.now(), resets=RESETS + WEEK))["reason"] is None
+    assert Decimal((await _agent_capacity(factory, agent))["available_units"]) == 98
+    assert (await _allowed(factory, agent))[0]["state"] == "current"
+
+
+async def test_a_hold_outlives_an_early_reset_and_the_observation_says_so(delivery_store, clock, tmp_path):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    actor = scenario.actors[0]
+    account = await _subscription_account(factory, [actor])
+    await _report(factory, actor, 100, observed=NOW)
+    clock.set(NOW + H)
+    early = RESETS + timedelta(days=3)
+    await _report(factory, actor, 5, observed=clock.now(), resets=early)
+    held_until = RESETS.isoformat().replace("+00:00", "Z")
+    held = ("exhausted", "supplier_quota_exhausted", "wait_for_reset")
+
+    async def check():
+        observation, lane, refusal = await _allowed(factory, actor)
+        assert (observation["state"], observation["reason"], observation["next_action"]) == held
+        assert observation["expires_at"] == held_until and lane == refusal == "supplier_quota_exhausted"
+        assert observation["resets_at"] == early.isoformat().replace("+00:00", "Z")
+
+    await check()
     async with factory() as db:
-        state = await db.scalar(select(SupplierQuotaWindowState))
-        assert (as_utc(state.resets_at), int(state.used)) == ((RESETS - earlier, 45) if applied else (RESETS, 40))
-        # A person can still correct a wrong recorded reset by more than that.
+        window, = (await SupplierQuotaService(db).get_account(account))["windows"]
+    assert (window["observation"]["state"], window["observation"]["expires_at"], window["state"]["used"]) == (
+        "exhausted", RESETS, 5)
+    # The live figures are recorded, and still the host check allows no start before the hold ends.
+    capacity = await _agent_capacity(factory, actor)
+    with pytest.raises(Hold, match=f"no work before {held_until}"):
+        _gate(tmp_path, actor, account, capacity, (5, early), clock).check(report=False)
+    # Nothing an admin enters for the new window ends the old window's hold.
+    clock.set(NOW + 2 * H)
+    await _enter(factory, account, 5, clock.now(), early)
+    await check()
+    clock.set(RESETS - SECOND)
+    await _report(factory, actor, 6, observed=clock.now(), resets=early)
+    await check()
+    clock.set(RESETS)
+    observation, lane, refusal = await _allowed(factory, actor)
+    assert (observation["state"], lane, refusal) == ("current", None, None)
+
+
+async def test_a_hold_counts_only_for_the_models_of_its_window(delivery_store, clock):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    actor = scenario.actors[0]
+    await _subscription_account(factory, [actor])
+    for hours, used, resets in ((0, 100, RESETS), (1, 5, RESETS + timedelta(days=3))):
+        clock.set(NOW + hours * H)
+        await _report(factory, actor, 40, observed=clock.now(), windows=[
+            {"key": "weekly", "used_percent": "40", "resets_at": RESETS.isoformat()},
+            {"key": "weekly-other", "used_percent": str(used), "resets_at": resets.isoformat(),
+             "applies_to": ["another.model"]}])
+    assert (await _allowed(factory, actor))[0]["state"] == "current"
+
+
+async def test_a_repeated_report_repeats_its_receipt_and_writes_nothing(delivery_store, clock):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    actor = scenario.actors[0]
+    await _subscription_account(factory, [actor])
+    clock.set(NOW + H)
+    await _report(factory, actor, 40, observed=NOW + H)
+    for observed, used, resets, reason in ((NOW + H, 40, RESETS, None), (NOW, 10, RESETS, "newer_reading_recorded"),
+                                           (NOW + H + SECOND, 10, NOW + 5 * H, "possible_session_window")):
+        clock.set(NOW + 2 * H)
+        first = await _report(factory, actor, used, observed=observed, resets=resets)
+        written = await _rows(factory, SupplierQuotaWindowState, SupplierQuotaLedgerEntry)
+        again = await _report(factory, actor, used, observed=observed, resets=resets)
+        assert await _rows(factory, SupplierQuotaWindowState, SupplierQuotaLedgerEntry) == written
+        for receipt in (first, again):
+            assert (receipt["quota_recorded"], receipt["reason"]) == (reason is None, reason)
+
+
+async def test_a_receipt_names_a_kept_reading_beside_a_counted_one(delivery_store, clock):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    actor = scenario.actors[0]
+    await _subscription_account(factory, [actor])
+
+    def windows(weekly, model, resets=RESETS):
+        return [{"key": "weekly", "used_percent": str(weekly), "resets_at": RESETS.isoformat()},
+                {"key": "weekly-model", "used_percent": str(model), "resets_at": resets.isoformat()}]
+
+    await _report(factory, actor, 40, observed=NOW, windows=windows(40, 70))
+    clock.set(NOW + H)
+    receipt = await _report(factory, actor, 40, observed=clock.now(), windows=windows(45, 10, NOW + 5 * H))
+    assert (receipt["quota_recorded"], receipt["reason"]) == (True, "possible_session_window")
+    used = {row["key"]: Decimal(row["used"]) for row in (await _agent_capacity(factory, actor))["windows"]}
+    assert used == {"weekly": 45, "weekly-model": 70}
+
+
+async def test_the_host_check_records_what_the_server_accepts(delivery_store, clock, tmp_path):
+    """The real check against the real service: more use, a corrected 100 percent, a new week, and a refusal to send."""
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    actor = scenario.actors[0]
+    account = await _subscription_account(factory, [actor])
+    loop, sent, reads = asyncio.get_running_loop(), [], []
+
+    def call(coroutine):
+        return asyncio.run_coroutine_threadsafe(coroutine, loop).result(60)
+
+    async def measure(payload):
+        sent.append(payload)
+        async with factory() as db:
+            return await SupplierQuotaService(db).record_measurement(
+                await db.get(AgentActor, actor), SupplierQuotaMeasurement(**payload))
+
+    async def check(hours, used, resets, *, report=True):
+        clock.set(NOW + hours * H)
+        reads.clear()
+
+        def live():
+            reads.append(used)
+            clock.set(clock.now() + SECOND)
+            return snapshot(used, resets)
+
+        gate = _gate(tmp_path, actor, account, None, None, clock, read=live, measure=lambda body: call(measure(body)))
+        gate.capacity = lambda: call(_agent_capacity(factory, actor))
+        before = len(sent)
+        try:
+            result = await asyncio.to_thread(gate.check, report=report)
+            assert result["windows"]["weekly"]["used"] == f"{used:.6f}"
+            hold = None
+        except Hold as caught:
+            hold = str(caught)
+        return hold, len(sent) - before, len(reads)
+
+    # An admin entered a reset six hours too late.
+    await _enter(factory, account, 23, NOW, RESETS + 6 * H)
+    assert await check(1, 30, RESETS, report=False) == ("Refresh usage before dispatch", 0, 2)
+    assert await check(2, 30, RESETS) == (None, 1, 2)
+    assert await check(3, 35, RESETS) == (None, 1, 1)
+    # A used-up session was sent as the week. The genuine lower figure needs two agreeing readings, then counts.
+    clock.set(NOW + 4 * H)
+    await _report(factory, actor, 100, observed=clock.now(), resets=clock.now() + 5 * H)
+    assert (await _allowed(factory, actor))[1] == "supplier_quota_exhausted"
+    assert await check(5, 36, RESETS) == (None, 1, 2)
+    assert (await _allowed(factory, actor))[1:] == (None, None)
+    # Less use and a reset within a session's reach: one reading, a reason, nothing sent and nothing pending.
+    hold, posts, live_reads = await check(6, 10, NOW + 10 * H)
+    assert "possible_session_window" in hold and (posts, live_reads) == (0, 1)
+    assert "pending" not in json.loads((tmp_path / f"{actor}.json").read_text())
+    # More use counts there; the recorded reset stays and the next check is satisfied.
+    assert await check(7, 50, NOW + 12 * H) == (None, 1, 1)
+    assert await check(8, 50, NOW + 12 * H, report=False) == (None, 0, 1)
+    hold, posts, _ = await check(80, 100, RESETS)
+    assert "limit reached" in hold and posts == 1
+    assert await check(82, 1, RESETS + WEEK) == (None, 1, 2)
+
+
+async def test_a_reading_overtaken_while_it_is_sent_leaves_nothing_pending(delivery_store, clock, tmp_path):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    actor, peer = scenario.actors
+    account = await _subscription_account(factory, [actor, peer])
+    await _report(factory, actor, 40, observed=NOW)
+    capacity = await _agent_capacity(factory, actor)
+    clock.set(NOW + 2 * H)
+    # A peer on the same login records a newer reading between the check's own read and its report.
+    await _report(factory, peer, 60, observed=NOW + 2 * H)
+    receipt = await _report(factory, actor, 50, observed=NOW + H)
+    entries = [{"kind": "observation", "actor_id": actor, "account_id": account, "window_key": "weekly",
+                "details": entry.details} for entry in await _entries(factory, account, ("observation",))]
+    journal = tmp_path / f"{actor}.json"
+    clock.set(NOW + H)
+    gate = _gate(tmp_path, actor, account, capacity, (50, RESETS), clock, measure=lambda payload: receipt)
+    with pytest.raises(Hold, match="newer_reading_recorded"):
+        gate.check(report=True)
+    assert set(json.loads(journal.read_text())) == {"binding"}
+    # The same when the answer was lost: the ledger shows what became of the reading.
+    gate.measure = lambda payload: (_ for _ in ()).throw(TimeoutError())
+    with pytest.raises(TimeoutError):
+        gate.check(report=True)
+    assert "pending" in json.loads(journal.read_text())
+    clock.set(NOW + 2 * H)
+    later = await _agent_capacity(factory, actor)
+    with pytest.raises(Hold, match="newer_reading_recorded"):
+        _gate(tmp_path, actor, account, later, (60, RESETS), clock, ledger=lambda: entries[-1:]).check(report=True)
+    assert set(json.loads(journal.read_text())) == {"binding"}
+
+
+async def test_a_merge_gives_the_moved_agent_the_observation_of_the_kept_account(delivery_store, clock):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    kept_agent, moved = scenario.actors
+    kept = await _subscription_account(factory, [kept_agent])
+    source = await _subscription_account(factory, [moved], name="Second subscription")
+    await _report(factory, kept_agent, 100, observed=NOW)
+    await _report(factory, moved, 10, observed=NOW)
+    assert (await _allowed(factory, moved))[0]["state"] == "current"
+    clock.set(NOW + H)
+    async with factory() as db:
+        await SupplierQuotaService(db).merge_accounts(kept, SupplierAccountMerge(source_account_id=source))
+    observation, lane, refusal = await _allowed(factory, moved)
+    assert observation["state"] == "exhausted" and lane == refusal == "supplier_quota_exhausted"
+    assert observation == (await _allowed(factory, kept_agent))[0]
+    # A reading from before the merge belongs to the old login.
+    late = await _report(factory, moved, 10, observed=NOW + H - SECOND)
+    assert (late["quota_recorded"], late["reason"]) == (False, "supplier_measurement_before_assignment")
+    assert (await _allowed(factory, moved))[0]["state"] == "exhausted"
+    async with factory() as db:
+        window, = (await SupplierQuotaService(db).get_account(source))["windows"]
+    assert (window["observation"]["state"], window["observation"]["reason"]) == (
+        "unavailable", "supplier_account_disabled")
+
+
+async def test_a_changed_model_binding_is_judged_by_the_windows_of_the_new_model(delivery_store, clock):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    actor = scenario.actors[0]
+    await _subscription_account(factory, [actor])
+    await _report(factory, actor, 40, observed=NOW, windows=[
+        {"key": "weekly", "used_percent": "40", "resets_at": RESETS.isoformat()},
+        {"key": "weekly-other", "used_percent": "100", "resets_at": RESETS.isoformat(),
+         "applies_to": ["another.model"]}])
+    assert (await _allowed(factory, actor))[0]["state"] == "current"
+    async with factory() as db:
+        entry = AgentModelCatalogEntry(key="another.model", provider="anthropic", configured_model_alias="other",
+                                       reasoning_tier=3, effort="high", context_tier="large", cost_tier="high",
+                                       latency_tier="balanced")
+        db.add(entry)
+        await db.flush()
+        binding = await db.scalar(select(AgentModelBinding).where(AgentModelBinding.actor_id == actor))
+        binding.model_catalog_id = entry.id
+        await db.commit()
+    capacity = await _agent_capacity(factory, actor)
+    assert (capacity["catalog_key"], capacity["observation"]["state"], capacity["observation"]["window_key"]) == (
+        "another.model", "exhausted", "weekly-other")
+    async with factory() as db:
+        refusal = await SupplierLimitService(db).refusal_for(await db.get(AgentActor, actor))
+    assert refusal.code == "supplier_quota_exhausted"
+
+
+async def test_an_api_account_starts_the_new_month_with_its_whole_total(delivery_store, clock):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    actor = scenario.actors[0]
+    account = await _api_account(factory, [actor])
+    turn = datetime(2027, 1, 1, tzinfo=NOW.tzinfo)
+    clock.set(turn - H)
+    async with factory() as db:
+        total = (await SupplierQuotaService(db).get_account(account))["windows"][0]["limit"]
         await SupplierQuotaService(db).record_observation(account, SupplierObservationCreate(
-            window_key="weekly", used=Decimal(45), resets_at=RESETS - timedelta(days=1), observed_at=NOW + H))
-    observation = (await _agent_capacity(factory, actor))["observation"]
-    assert (observation["state"], observation["confidence"]) == ("current", "person")
-    await _report(factory, actor, 46, observed=NOW + H + SECOND * 60, resets=RESETS - timedelta(days=1))
+            window_key="month", used=total))
+    untouched = await _rows(factory, SupplierQuotaWindowState, SupplierQuotaLedgerEntry)
+    clock.set(turn - SECOND)
     async with factory() as db:
-        assert int((await db.scalar(select(SupplierQuotaWindowState))).used) == 46
+        refusal = await SupplierLimitService(db).refusal_for(await db.get(AgentActor, actor))
+    observation = (await _agent_capacity(factory, actor))["observation"]
+    assert (observation["state"], observation["reason"]) == ("exhausted", refusal.code)
+    clock.set(turn)
+    capacity = await _agent_capacity(factory, actor)
+    async with factory() as db:
+        assert await SupplierLimitService(db).refusal_for(await db.get(AgentActor, actor)) is None
+    observation = capacity["observation"]
+    # Booked spending needs no provider reading, so the turn of the month asks for none.
+    assert (observation["state"], observation["confidence"], observation["next_action"]) == ("current", "booked", "none")
+    assert observation["resets_at"] == "2027-02-01T00:00:00Z" and capacity["currency"] == "USD"
+    assert await _rows(factory, SupplierQuotaWindowState, SupplierQuotaLedgerEntry) == untouched
 
 
 async def test_a_measured_reset_replaces_an_assumed_one(delivery_store, clock):

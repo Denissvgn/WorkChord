@@ -16,7 +16,7 @@ from threading import Timer
 from typing import Callable
 
 from app.cli.iteration_ci import Hold, load_json, write_json_atomic
-from app.services.supplier_quota_service import RESET_CORRECTION
+from app.services.supplier_quota_service import POSSIBLE_SESSION_WINDOW, SUPERSEDED_REASONS, reading_effect
 
 
 def now_utc() -> datetime:
@@ -136,22 +136,33 @@ def _account(view: dict, actor: int, account: int) -> dict:
     return result
 
 
-def _check_order(rows: dict, reading: Sample) -> bool:
-    boundary = False
+def _effect(row: dict, observed: datetime, used, end: datetime) -> str:
+    """What the server would do with this newer reading of one window, by the server's own rule."""
+    if not row.get("resets_at") or row.get("used") is None:
+        return "apply"
+    return reading_effect(instant(row["resets_at"]), Decimal(row["used"]), observed, end, Decimal(used))
+
+
+def _check_order(rows: dict, reading: Sample) -> tuple[bool, bool]:
+    """Whether the reading changes a reset, and whether a second live reading must agree before it is recorded.
+
+    Lower use needs that second reading too: the server takes the lower figure as it is.
+    """
+    rollover = confirm = False
     for name, (used, end) in reading.windows.items():
         row = rows[name]
         if row.get("observed_at") and instant(row["observed_at"]) > reading.observed:
             raise Hold("Newer supplier observation")
-        previous = instant(row["resets_at"]) if row.get("resets_at") else None
-        if (previous and row.get("source") != "window_reset" and reading.observed < previous
-                and end < previous - RESET_CORRECTION):
-            raise Hold("Reading resets before the recorded window. Check its window key or have an admin correct the reset")
-        if row.get("reset_pending") or previous != end:
-            boundary = True
-        if row.get("used") is not None and Decimal(used) < Decimal(row["used"]) and not row.get("reset_pending"):
-            if not previous or (reading.observed < previous and end < previous + timedelta(days=1)):
-                raise Hold("Usage decreased without a verified rollover")
-    return boundary
+        effect = _effect(row, reading.observed, used, end)
+        if effect == "superseded":
+            raise Hold(f"WorkChord would not count this reading of {name} ({POSSIBLE_SESSION_WINDOW}). It shows less use than recorded, and its reset "
+                       f"{end.isoformat()} is not the recorded {row['resets_at']} but close enough for a session window. "
+                       "Check that it is the weekly window. If it is, check again after its reset, or have an admin "
+                       "record the usage with the correct resets_at")
+        moved = row.get("reset_pending") or not row.get("resets_at") or instant(row["resets_at"]) != end
+        rollover |= bool(moved and effect == "apply")
+        confirm |= not row.get("reset_pending") and row.get("used") is not None and Decimal(used) < Decimal(row["used"])
+    return rollover, rollover or confirm
 
 
 def _figures(used, observed, end, open_work, limit) -> dict:
@@ -174,7 +185,8 @@ def compare(rows: dict, reading: Sample) -> dict:
         recorded = row.get("observed_at") if row.get("source") != "window_reset" else None
         if not recorded:
             state = "unavailable"
-        elif instant(recorded) > reading.observed:
+        elif (instant(recorded) > reading.observed
+              or _effect(row, reading.observed, used, end) == "superseded"):
             state = "superseded"
         elif _matches({name: row}, Sample(reading.observed, {name: (used, end)}, None)):
             state = "synchronized"
@@ -187,10 +199,12 @@ def compare(rows: dict, reading: Sample) -> dict:
 
 
 def _matches(rows: dict, reading: Sample) -> bool:
+    """Whether the server already holds this reading, also where it kept its own reset."""
     return all(
         rows[k].get("source") == "measured" and not rows[k]["stale"] and not rows[k]["reset_pending"]
         and rows[k].get("observed_at") and rows[k].get("used") is not None
-        and Decimal(rows[k]["used"]) == Decimal(used) and instant(rows[k]["resets_at"]) == end
+        and Decimal(rows[k]["used"]) == Decimal(used)
+        and (instant(rows[k]["resets_at"]) == end or _effect(rows[k], reading.observed, used, end) == "keep_reset")
         for k, (used, end) in reading.windows.items()
     )
 
@@ -267,8 +281,11 @@ class SubscriptionGate:
                 rows = _account(self.capacity(), self.actor, self.account)
             entries = self.ledger() if self.ledger else []
             for window in pending["windows"]:
-                if not any(self._confirmed(entry, observed, window) for entry in entries):
+                found = [entry["details"] for entry in entries if self._confirmed(entry, observed, window)]
+                if not found:
                     raise Hold("Unconfirmed actor measurement. Reconcile the supplier ledger")
+                if found[0].get("superseded"):
+                    self._not_counted(found[0].get("superseded_reason"))
             session = pending.get("session_limited_until")
             if session and instant(session) > self.clock():
                 hold = self.resolve().get("session_limited_until")
@@ -288,10 +305,10 @@ class SubscriptionGate:
         if saved.get("wake_at") and reading.observed < instant(saved["wake_at"]) <= self.clock():
             raise Hold("Waiting for a reading after the session limit")
         self.comparison = compare(rows, reading)
-        rollover = _check_order(rows, reading)
-        if rollover and self.readings is not None and not confirmed:
-            raise Hold("Confirm the new window with a second fresh status event")
-        if rollover and self.readings is None:
+        rollover, confirm = _check_order(rows, reading)
+        if confirm and self.readings is not None and not confirmed:
+            raise Hold("Confirm the new window or the lower usage with a second fresh status event")
+        if confirm and self.readings is None:
             again = sample(self.read(), self.clock(), buckets)
             if (reading.short_stop != again.short_stop or any(
                     end != again.windows[k][1] or used > again.windows[k][0]
@@ -335,13 +352,17 @@ class SubscriptionGate:
             remaining = Decimal(row["limit"]) - sum(Decimal(row[k]) for k in ("used", "estimated", "reserved"))
             if remaining <= 0 or remaining != Decimal(row["remaining"]):
                 raise Hold("No verified headroom")
+        seen = current.get("observation") or {}
+        if seen.get("state") == "exhausted":
+            # The server keeps the hold of a used-up week that the supplier reset early.
+            raise Hold(f"WorkChord hands out no work before {seen.get('expires_at')}: {seen.get('reason')}")
         return {**result, "windows": rows}
 
     def _confirmed(self, entry, observed, window):
         details = entry.get("details") or {}
         return (entry.get("actor_id") == self.actor and entry.get("account_id") == self.account
                 and entry.get("window_key") == window["key"] and entry.get("kind") == "observation"
-                and not details.get("superseded") and details.get("observed_at")
+                and details.get("observed_at")
                 and instant(details["observed_at"]) == observed
                 and Decimal(details["used_percent"]) == Decimal(window["used_percent"])
                 and instant(details["resets_at"]) == instant(window["resets_at"]))
@@ -349,7 +370,14 @@ class SubscriptionGate:
     def _send(self, payload):
         receipt = self.measure(payload)
         if receipt.get("actor_id") != self.actor or not receipt.get("quota_recorded"):
+            if receipt.get("actor_id") == self.actor and receipt.get("reason") in SUPERSEDED_REASONS:
+                self._not_counted(receipt["reason"])
             raise Hold("Measurement refused")
+
+    def _not_counted(self, reason):
+        """The server kept the reading only for the record. Nothing is pending any more: the next check reads again."""
+        write_json_atomic(self.state, {"binding": load_json(self.state)["binding"]})
+        raise Hold(f"WorkChord kept the reading only for the record ({reason}). Take a new reading")
 
 
 @dataclass(frozen=True)

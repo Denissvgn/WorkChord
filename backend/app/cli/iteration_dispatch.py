@@ -36,7 +36,9 @@ _REPORT = ("Take a live reading of the agent's subscription and record it with q
 SUPPLIER_EVIDENCE_HOLDS = {
     "report_reading": ("supplier_reading_required", "worker", _REPORT),
     "wait_for_reset": ("supplier_quota_exhausted", "pm",
-                       "Wait for the reset, then record a new reading, or plan the work on another supplier."),
+                       "Wait until the observation's expires_at, then record a new reading, or plan the work on "
+                       "another supplier. If the live weekly figure is lower, record it with quota-check --report: "
+                       "that ends the hold, unless the supplier reset the week early."),
     "wait_for_session": ("supplier_session_limited", "worker",
                          "Wait until the session limit ends, then record a new reading and dispatch again."),
     "link_account": ("supplier_source_unavailable", "operator",

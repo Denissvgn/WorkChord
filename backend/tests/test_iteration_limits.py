@@ -76,11 +76,22 @@ def test_lazy_reset_needs_actual_report(server):
 
 
 @pytest.mark.parametrize("days", [4, 4.5])
-def test_same_window_decrease_or_small_boundary_shift_requires_reconciliation(server, days):
-    server.snap = snapshot(1, NOW + days * DAY)
-    with pytest.raises(Hold, match="decreased"):
-        server.gate().check(report=True)
+def test_lower_usage_in_the_same_window_needs_a_second_agreeing_reading(server, days):
+    lower = snapshot(1, NOW + days * DAY)
+    for second in (snapshot(0, NOW + days * DAY), snapshot(1, NOW + 5 * DAY)):
+        gate = server.gate()
+        gate.read = iter([lower, second]).__next__
+        with pytest.raises(Hold, match="Inconsistent"):
+            gate.check(report=True)
+    server.snap = lower
+    with pytest.raises(Hold, match="Refresh usage"):
+        server.gate().check(report=False)
     assert not server.writes
+    gate = server.gate()
+    gate.read = iter([lower, snapshot(2, NOW + days * DAY)]).__next__
+    result = gate.check(report=True)
+    assert result["refresh_decision"] and result["rollover"] == (days != 4)
+    assert [w["used_percent"] for w in server.writes[0]["windows"]] == [2]
 
 
 @pytest.mark.parametrize(("row", "used", "state"), [
@@ -109,15 +120,30 @@ def test_a_check_shows_the_recorded_figures_beside_the_live_ones(server, row, us
     assert not server.writes and not server.path.exists()
 
 
-@pytest.mark.parametrize(("early", "held"), [(timedelta(hours=1), False), (timedelta(hours=1, seconds=1), True)])
-def test_a_reading_of_a_shorter_window_is_not_sent(server, early, held):
-    server.snap = snapshot(35, NOW + 4 * DAY - early)
+def test_an_unlikely_weekly_reading_is_named_and_not_asked_for_twice(server):
+    """Less use and a reset within a session's reach: the server would not count it, so nothing is sent."""
+    reads = []
+    server.snap = snapshot(10, NOW + timedelta(hours=6))
+    for report in (False, True):
+        gate = server.gate()
+        gate.read = lambda: reads.append(1) or server.snap
+        with pytest.raises(Hold, match="possible_session_window.*check again after its reset, or have an admin"):
+            gate.check(report=report)
+        assert gate.comparison["windows"][0]["state"] == "superseded"
+    assert len(reads) == 2 and not server.writes and not server.path.exists()
+
+
+@pytest.mark.parametrize("observation, held", [
+    ({"state": "current"}, False),
+    ({"state": "exhausted", "reason": "supplier_quota_exhausted", "expires_at": "2026-03-30T00:00:00Z"}, True)])
+def test_a_server_hold_leaves_no_headroom(server, observation, held):
+    server.snap = snapshot(34, NOW + 4 * DAY)
+    server.data["observation"] = observation
     if held:
-        with pytest.raises(Hold, match="resets before the recorded window"):
-            server.gate().check(report=True)
-        assert not server.writes and not server.path.exists()
+        with pytest.raises(Hold, match="no work before 2026-03-30T00:00:00Z: supplier_quota_exhausted"):
+            server.gate().check(report=False)
     else:
-        assert server.gate().check(report=True)["refresh_decision"]
+        assert server.gate().check(report=False)["windows"]
 
 
 def test_changing_boundary_and_competing_observations_hold(server):

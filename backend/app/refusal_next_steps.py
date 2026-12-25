@@ -80,6 +80,12 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
     "supplier_measurement_before_assignment": _step(
         "take_supplier_measurement", AUTHORITY_ANY,
         "Take a fresh quota measurement using the agent's assigned supplier account."),
+    # The weekly window was reported with less use and a reset that a short session window could have.
+    "possible_session_window": _step(
+        "recheck_weekly_window", AUTHORITY_ANY,
+        "Check that the reading is of the weekly window, not of a session window. If it was the weekly one, the recorded"
+        " reset is wrong: report again after the reset the reading named, or have an admin record the observed usage"
+        " with the correct reset time.", {"rest": "POST /api/supplier-accounts/{account_id}/observations"}),
     # A stored brief that no longer validates reads as no brief, so the task is not offered to agents.
     "brief_unreadable": _step(
         "rewrite_brief", AUTHORITY_ANY,

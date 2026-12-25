@@ -113,6 +113,7 @@ class SupplierCapacityService:
         self._accounts: dict[int, SupplierAccount] = {}
         self._windows: dict[int, list[SupplierQuotaWindow]] = {}
         self._states: dict[int, SupplierQuotaWindowState] = {}
+        self._hold_ends: dict[int, datetime] = {}
         self._settings: dict[tuple[int, int], SupplierModelSetting] = {}
         self._learning: dict[tuple[int, int], Estimate] = {}
         # (account, API agent) → allocation remaining; None when the agent has no allocation.
@@ -303,6 +304,9 @@ class SupplierCapacityService:
                 ranked, ranked.c.id == SupplierQuotaWindowState.id).where(ranked.c.position == 1))).all()
             for state in states:
                 self._states[state.window_id] = state
+            from app.services.supplier_limit_service import SupplierLimitService
+            self._hold_ends.update(await SupplierLimitService(self.db, self.quota).hold_ends(
+                [window.id for window in windows]))
         for setting in (await self.db.scalars(select(SupplierModelSetting).where(
                 SupplierModelSetting.account_id.in_(missing)))).all():
             self._settings[(setting.account_id, setting.catalog_entry_id)] = setting
@@ -392,7 +396,7 @@ class SupplierCapacityService:
 
     def observe_window(self, account: SupplierAccount, window: SupplierQuotaWindow, now: datetime) -> dict[str, Any]:
         return observe_window(account, window, self.quota._state_view(
-            account, window, self._states.get(window.id), now, True))
+            account, window, self._states.get(window.id), now, True), now, self._hold_ends.get(window.id))
 
     def _model_windows(self, account: SupplierAccount, catalog_key: Optional[str]) -> list[SupplierQuotaWindow]:
         """A window whose catalog keys exclude the model is not an input of its capacity."""
