@@ -36,7 +36,10 @@ def spoken_exceptions(source):
 
     def visit(node, function, caught):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            function, caught = node.name, caught | {row.arg for row in node.args.args if row.arg == "exc"}
+            # A hold that repeats another one is an exception that was not raised yet.
+            made = {target.id for row in ast.walk(node) if isinstance(row, ast.Assign) and isinstance(row.value, ast.Call)
+                    and isinstance(row.value.func, ast.Name) and row.value.func.id == "repeated" for target in row.targets}
+            function, caught = node.name, caught | made | {row.arg for row in node.args.args if row.arg == "exc"}
         if isinstance(node, ast.ExceptHandler) and node.name:
             caught = caught | {node.name}
         value = None
@@ -65,6 +68,11 @@ def test_exceptions_become_saved_text_in_one_place_only():
 @pytest.mark.parametrize("use", ['str(exc)', 'f"failed: {exc}"', 'repr(exc)', 'exc.strerror', '"%s" % str(exc)'])
 def test_a_new_place_that_saves_the_text_of_an_exception_is_found(use):
     assert spoken_exceptions(f"def save(state):\n    try:\n        pass\n    except OSError as exc:\n        state['blocker'] = {use}\n") == {"save"}
+
+
+def test_a_repeated_hold_is_read_like_an_exception():
+    assert spoken_exceptions("def save(state, exc):\n    held = repeated(Hold, exc)\n    state['blocked'] = str(held)\n") == {"save"}
+    assert spoken_exceptions("def save(state, exc):\n    held = repeated(Hold, exc)\n    state['blocked'] = held.journal_text\n") == set()
 
 
 def test_every_part_of_a_difficult_path_is_found(tmp_path):
@@ -120,7 +128,11 @@ def failure(kind, *args, **kwargs):
 ])
 def test_journal_keeps_our_own_text_or_only_facts(tmp_path, error, saved):
     exc = error(tmp_path)
-    assert journal_text(exc, tmp_path / "deliveries") == saved
+    try:
+        text = journal_text(exc, tmp_path / "deliveries")
+    except Exception as failed:
+        text = f"no text, but {failed!r}"
+    assert text == saved
     hold = repeated(Hold, exc, before="Cannot attach (", after=")")
     assert str(hold) == f"Cannot attach ({exc})"
     assert hold.journal_text == f"Cannot attach ({journal_text(exc)})" and not names_host(hold.journal_text)
@@ -130,7 +142,11 @@ def test_relative_journal_directory_names_its_files_too(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     exc = PermissionError(13, "Permission denied", str(Path(os.path.abspath("deliveries")) / "x.json"))
     assert journal_text(exc, Path("deliveries")) == "PermissionError EACCES for x.json"
-    assert journal_text(exc) == "PermissionError EACCES"
+    try:
+        text = journal_text(exc)
+    except Exception as failed:
+        text = f"no text, but {failed!r}"
+    assert text == "PermissionError EACCES"
 
 
 @pytest.mark.parametrize("raises,saved", [
