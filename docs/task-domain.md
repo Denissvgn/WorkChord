@@ -136,19 +136,22 @@ The acceptance is recorded as an owner override, never as an independent review.
 
 In a project that does not require a different review publisher, a signed-in workspace owner or operator can close a task they did by hand themselves: they accept it as owner and give a reason. Once an agent has worked on a task, somebody who did not contribute has to review it, even if a person finished the work later.
 
-The command is the same `POST /api/tasks/{task_id}/owner-acceptance`, without the `X-Review-Override` header. The record is an owner override, as above, and never an independent review. What decides is who executed the task, not its `execution_mode`: the caller must be its recorded executor, and no agent may ever have executed any of it.
+The command is the same `POST /api/tasks/{task_id}/owner-acceptance`, without the `X-Review-Override` header. The record is an owner override, as above, and never an independent review. What decides is who executed the task, not its `execution_mode`: the caller must be its recorded executor, and the task's history must show that signed-in people took every step that began, resumed or ended the work.
 
-- An agent worked on the task when it has an agent run in any state, a begun assignment, a claim, evidence an agent submitted, a work package, a provenance record that does not name a person, or runs carried over from a replaced task. Evidence an agent wrote counts even after a person replaced it.
-- Planning is not work on the task. An agent may have filed it, written its brief, assigned it, left a note on it or reviewed it. An assignment that was offered, queued or canceled and never begun does not count either, because beginning one always records a run.
+- An agent worked on the task when it started the task, took finished or closed work back to active, set work to resolved or returned closed work to resolved, whoever finished it afterwards. An agent run in any state, a begun assignment, a claim, evidence an agent submitted, a work package and a provenance record that names an agent count as well. Evidence an agent wrote counts even after a person replaced it.
+- Planning and reviewing are not work on the task. An agent may have filed it, written its brief, assigned it, left a note on it, canceled it, or reopened it before anybody had started. It may have postponed it and moved it back into the plan, and it may have accepted or rejected it in review. An assignment that was offered, queued or canceled and never begun does not count either, because beginning one always records a run.
+- A step that names no signed-in person leaves open who worked, so the work needs another reviewer too. This holds for a change with the admin API key, by GitHub automation, or in a trusted-local browser without a signed-in person, and for work whose status came from an imported file. A task that was deleted and restored has lost its history, and older records may not name anybody.
+- A task that replaces or supersedes another one takes over that task's history for this rule.
 
 This suits a task that asks the owner for decisions. The owner starts it, saves each decision as the evidence of its criterion, submits it for review and accepts it as owner, all under **Work and review**. The decisions stay readable on the closed task.
 
 `GET /api/tasks/{task_id}/actions` lists `accept_as_owner` for a signed-in owner or operator on a resolved task, with what still holds it; other callers do not get the entry. Every other acceptance check applies. The refusals name the step to take:
 
-- `independent_review_required` on an ordinary review of the owner's own work: accept it as owner. On an owner acceptance it means that an agent worked on the task, or that somebody else did the work and the caller contributed to it: ask a reviewer who did not contribute.
+- `independent_review_required` on an ordinary review of the owner's own work: accept it as owner. On an owner acceptance it means that an agent worked on the task, that the history does not show that signed-in people did all of the work, or that the caller contributed to work somebody else finished: ask a reviewer who did not contribute.
 - `criterion_evidence_missing` and `brief_evidence_stale`: save the current evidence of every criterion, then accept as owner.
-- `review_requires_resolved_leaf`: finish the work and submit it for review first, or reopen it if it is canceled.
+- `review_requires_resolved_leaf`: finish the work and submit it for review first, clear Deferred if the work is deferred, or reopen it if it is canceled.
 - `task_blocked`: remove the block first.
+- `task_replaced`: review the task that replaces this one.
 
 ### Owner approval as a start gate
 

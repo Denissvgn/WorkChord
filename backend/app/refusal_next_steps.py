@@ -457,7 +457,12 @@ VARIANTS: dict[str, dict[str, Any]] = {
     "finish_own_work": _step(
         "finish_own_work", AUTHORITY_OWNER_OPERATOR,
         "Finish the work first: save the evidence of every criterion and submit the task for review. Then accept it as owner.",
-        _TASK_COMMANDS),
+        # Finishes work started either way; the manual command refuses work the status control started.
+        {"rest": "PUT /api/tasks/{task_id}/status"}),
+    "resume_deferred_work": _step(
+        "resume_deferred_work", AUTHORITY_ANY,
+        "This work is deferred, so it cannot be finished yet. Clear Deferred on the task, or on its parent task, then"
+        " finish the work and accept it as owner."),
     "reopen_canceled_work": _step(
         "reopen_canceled_work", AUTHORITY_ANY,
         "This task is canceled. If its work counts after all, reopen it with a reason and finish it again before it is"

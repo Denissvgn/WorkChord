@@ -306,8 +306,12 @@ send that override.
 In every other project, an owner or operator can close a task they did by hand
 themselves with **Accept as owner** and a reason. Once an agent has worked on a
 task, somebody who did not contribute has to review it, even if you finished the
-work. For a task that asks you for decisions, save each decision as the evidence of
-its criterion, submit the task for review, and accept it as owner in the same place.
+work. Starting a task or taking it back to active is work, too. The same holds when
+the task's history does not show that signed-in people did all of the work, for
+example after a change with the admin API key.
+
+For a task that asks you for decisions, save each decision as the evidence of its
+criterion, submit the task for review, and accept it as owner in the same place.
 **Record the owner's approval** is a different step: it lets waiting work start, but
 it does not close the task.
 

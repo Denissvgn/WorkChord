@@ -521,7 +521,7 @@ class TaskBriefService:
         if not self_review_override and not own_work and await self._acting_contributed(task):
             if not policy and await owner_acceptance.is_own_manual_work(self.db, task):
                 # An ordinary review of the caller's own work is refused, but they may accept it as owner.
-                self._require_finished_leaf(task)
+                await self._require_finished_leaf(task)
                 raise AuthorityError("independent_review_required",
                     "You did this work yourself, so this cannot be an independent review.",
                     extra={"next_step": next_step_for(None, task_id=task.id, variant="accept_own_work")})
@@ -575,17 +575,24 @@ class TaskBriefService:
     async def _acting_contributed(self, task) -> bool:
         return bool(await self.db.scalar(select(await acting_reviewer_contributed(self.db)).where(Task.id == task.id)))
 
-    def _require_finished_leaf(self, task):
-        """Refuse an owner's acceptance of work that is not ready for one, with the step that fits its state."""
+    async def _require_finished_leaf(self, task):
+        """Refuse an owner's acceptance of work that is not ready for one, with a step that works in its state."""
+        from app.services.task_replacement_service import require_acceptable
+        from app.services.work_metrics import effective_work_flags
+        # A replaced task cannot be reopened or finished, so its replacement is named before anything else.
+        await require_acceptable(self.db, task, accepting=False)
         if task.canceled_at:
             raise ReviewRefused("review_requires_resolved_leaf", "This task is canceled, so it cannot be accepted.",
                                 task_id=task.id, step="reopen_canceled_work")
-        if task.is_summary or task.status != "resolved":
-            unfinished = not task.is_summary and task.status == "active" and owner_acceptance.is_recorded_executor(self.db, task)
-            raise ReviewRefused("review_requires_resolved_leaf", "Review requires resolved, uncanceled leaf work",
-                                task_id=task.id, step="finish_own_work" if unfinished else None)
         if task.blocked_reason:
+            # Blocked work can be neither finished nor accepted.
             raise ReviewRefused("task_blocked", f"This task is blocked: {task.blocked_reason}", task_id=task.id)
+        if task.is_summary or task.status != "resolved":
+            step = None
+            if not task.is_summary and task.status == "active" and await owner_acceptance.is_own_manual_work(self.db, task):
+                step = "resume_deferred_work" if effective_work_flags(task)["effective_is_deferred"] else "finish_own_work"
+            raise ReviewRefused("review_requires_resolved_leaf", "Review requires resolved, uncanceled leaf work",
+                                task_id=task.id, step=step)
 
     async def owner_acceptance_ground(self, task) -> str:
         """Why the caller may accept this task as owner, or the refusal with the step that works for them.
@@ -599,15 +606,15 @@ class TaskBriefService:
         require_owner_override(self.db)
         if await different_publisher_required(self.db, task.project_id):
             return PUBLISHER_POLICY
-        self._require_finished_leaf(task)
-        if await owner_acceptance.is_own_manual_work(self.db, task):
-            return OWN_WORK
+        await self._require_finished_leaf(task)
         if owner_acceptance.is_recorded_executor(self.db, task):
-            raise AuthorityError("independent_review_required",
-                "An agent has worked on this task, so its work needs a reviewer who did not contribute.")
+            foreign = await owner_acceptance.foreign_execution(self.db, task)
+            if foreign is None:
+                return OWN_WORK
+            raise AuthorityError("independent_review_required", owner_acceptance.REFUSALS[foreign])
         if await self._acting_contributed(task):
             raise AuthorityError("independent_review_required",
-                "Another person executed this work and you contributed to it, so another reviewer must review it.")
+                "You contributed to this work but are not its recorded executor, so another reviewer must review it.")
         raise PlanningConflict("owner_override_not_required",
             "This project does not require a different review publisher. Use an ordinary review.")
 

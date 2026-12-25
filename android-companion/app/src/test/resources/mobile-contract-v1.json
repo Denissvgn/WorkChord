@@ -17558,7 +17558,7 @@
       },
       "/api/tasks/{task_id}/owner-acceptance": {
         "post": {
-          "description": "Accept resolved work as a signed-in workspace owner or operator, with a reason.\n\nUnder the different-publisher policy it accepts one task while the policy stays on. Without that\npolicy it accepts only work the caller executed and no agent ever worked on; other work gets an\nordinary review. The acceptance is recorded as an owner override, never as an independent review.",
+          "description": "Accept resolved work as a signed-in workspace owner or operator, with a reason.\n\nUnder the different-publisher policy it accepts one task while the policy stays on. Without that\npolicy it accepts only work the caller executed, when its history shows that signed-in people took\nevery step; other work gets an ordinary review. The acceptance is recorded as an owner override,\nnever as an independent review.",
           "operationId": "owner_accept_task_api_tasks__task_id__owner_acceptance_post",
           "parameters": [
             {

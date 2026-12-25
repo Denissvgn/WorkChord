@@ -29,6 +29,7 @@ from tests.test_observer_sessions import pair_managed
 DECISIONS = ("Which database the report uses", "Who may open the report")
 REASON = "I made both decisions myself"
 ADMIN_KEY = "managed-operator-fixture"
+COMMIT = f"https://github.com/example/project/commit/{'a' * 40}"
 
 
 class Person:
@@ -337,23 +338,20 @@ AGENT_TRACES = {
         task_id=task.id, event_type="task_claimed", actor_type="agent", actor_id=actor.id, payload="{}")],
     "submission-event": lambda task, actor: [TaskEvent(
         task_id=task.id, event_type="agent.work_submitted", actor_type="agent", actor_id=actor.id, payload="{}")],
-    "resolved-by-an-agent": lambda task, actor: [TaskEvent(
-        task_id=task.id, event_type="status_changed", actor_type="agent", actor_id=actor.id,
-        payload='{"from_status": "active", "to_status": "resolved"}')],
     "provenance-names-an-agent": lambda task, actor: [TaskEvent(
-        task_id=task.id, event_type="manual_provenance_recorded", actor_type="user", payload="{}")],
+        task_id=task.id, event_type="manual_provenance_recorded", actor_type="user", payload=json.dumps({
+            "schema": "manual-provenance-v1", "version": 1, "brief_revision": 1, "artifact_revision": 1, "reason": "Outside WorkChord",
+            "head_commit_url": COMMIT, "commit_urls": [COMMIT], "executor": {"kind": "agent", "actor_id": actor.id}}))],
     "work-package": lambda task, actor: [AgentWorkPackage(
         package_key="decision", package_version=1, execution_task_id=task.id, state="planned", artifact_set_digest="a" * 64,
         contract_manifest_digest="b" * 64, source_contract_digest="c" * 64, creation_request_digest="d" * 64,
         external_journal_revision=1)],
     "live-claim": lambda task, actor: [],
-    "carried-run": lambda task, actor: [],
 }
 
 
 @pytest.mark.parametrize("trace", AGENT_TRACES)
-async def test_one_agent_attempt_keeps_the_independent_review_for_good(managed_store, monkeypatch, trace):  # noqa: F811
-    from app.services import task_replacement_service
+async def test_one_agent_attempt_keeps_the_independent_review_for_good(managed_store, trace):  # noqa: F811
     factory, scenario, _, _ = managed_store
     await roles(managed_store)
     task_id = await decision_task(factory, scenario)
@@ -366,10 +364,6 @@ async def test_one_agent_attempt_keeps_the_independent_review_for_good(managed_s
             if trace == "live-claim":
                 task.claimed_by = actor.id
             await db.commit()
-        if trace == "carried-run":
-            async def carried(db, task):
-                return [{"run_id": 5, "profile_id": 1, "publisher_key": "example", "actor_id": 1}]
-            monkeypatch.setattr(task_replacement_service, "carried_contributors", carried)
         for headers in (None, {"X-Review-Override": "true", "X-Command-Reason": "Mine"}):
             detail = refusal(await owner.accept_as_owner(task_id, headers=headers), 403, "independent_review_required", "use_another_reviewer")
         assert "agent has worked" in detail["message"]
@@ -401,7 +395,7 @@ async def test_evidence_an_agent_wrote_stays_agent_work_after_the_owner_replaces
 
 
 @pytest.mark.parametrize("state", ["queued", "cancelled"])
-async def test_an_offered_assignment_that_never_began_and_an_agents_review_are_not_agent_work(managed_store, state):  # noqa: F811
+async def test_an_offered_assignment_that_never_began_and_a_review_assignment_are_not_agent_work(managed_store, state):  # noqa: F811
     factory, scenario, _, _ = managed_store
     await roles(managed_store)
     task_id = await decision_task(factory, scenario)
@@ -411,13 +405,7 @@ async def test_an_offered_assignment_that_never_began_and_an_agents_review_are_n
         async with factory() as db:
             db.add_all([
                 AgentTaskAssignment(task_id=task_id, actor_id=scenario.actors[0], purpose="execution", state=state, task_version=1),
-                AgentTaskAssignment(task_id=task_id, actor_id=scenario.actors[1], purpose="verification", state="fulfilled", task_version=1),
-                TaskEvent(task_id=task_id, event_type="agent.verification_verdict", actor_type="agent",
-                          actor_id=scenario.actors[1], payload='{"verdict": "reject"}'),
-                TaskEvent(task_id=task_id, event_type="status_changed", actor_type="agent", actor_id=scenario.actors[1],
-                          payload='{"from_status": "resolved", "to_status": "active"}'),
-                TaskEvent(task_id=task_id, event_type="status_changed", actor_type="agent", actor_id=scenario.actors[1],
-                          payload='{"from_status": "postponed", "to_status": "resolved"}')])
+                AgentTaskAssignment(task_id=task_id, actor_id=scenario.actors[1], purpose="verification", state="fulfilled", task_version=1)])
             await db.commit()
         assert (await owner.accept_as_owner(task_id)).status_code == 200
 
