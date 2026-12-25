@@ -29,6 +29,8 @@ class CommandState:
     # A workspace owner's recorded decision to accept exactly this task state without
     # a verified publisher; it never applies to another task, revision or command.
     owner_acceptance_overrides: set[tuple[int, int, int, int]] = field(default_factory=set)
+    # Work, by task, brief and artifact revision, that this command found its owner did alone and by hand.
+    own_work_acceptances: set[tuple[int, int, int]] = field(default_factory=set)
     # Tasks whose owner-override command is running; every audit row of the command names them.
     owner_acceptance_tasks: set[int] = field(default_factory=set)
     evidence_returns: set[tuple[int, int]] = field(default_factory=set)

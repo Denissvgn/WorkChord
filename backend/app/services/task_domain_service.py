@@ -5,8 +5,8 @@ from decimal import Decimal, ROUND_HALF_UP
 from sqlalchemy import or_, select
 
 from app.utils.not_found import NotFoundError
-from app.authority import AuthorityError, internal_authority, require_project
-from app.commands import atomic_command, current_command, lock_iterations
+from app.authority import AuthorityError, internal_authority, may_override_as_owner, require_project
+from app.commands import PlanningConflict, atomic_command, current_command, lock_iterations
 from app.config import get_settings
 from app.models.agent import AgentActor, AgentRun, AgentTaskAssignment
 from app.models.iteration import Iteration
@@ -14,7 +14,8 @@ from app.models.task import Task
 from app.models.team_member import TeamMemberProfile
 from app.schemas.task_domain import TaskActionsResponse, TaskActionRequest
 from app.services.delivery_merge_gate import DeliveryMergePending, merge_hold
-from app.services.task_brief_service import clear_acceptance
+from app.services.owner_acceptance import is_own_manual_work
+from app.services.task_brief_service import TaskBriefService, clear_acceptance
 from app.utils.time import utc_now
 
 
@@ -285,7 +286,6 @@ class TaskDomainService:
         accept_action["action"] = "accept_review"
         for availability, accepting in ((review_action, False), (accept_action, True)):
             if availability["allowed"]:
-                from app.services.task_brief_service import TaskBriefService
                 try:
                     try:
                         await TaskBriefService(self.db).require_review(task, accepting=accepting)
@@ -303,6 +303,7 @@ class TaskDomainService:
                     availability["allowed"] = False
                     availability["blockers"] = [{"code": getattr(exc, "code", "review_refused"), "message": str(exc)}]
         actions.append(accept_action)
+        await self._offer_owner_acceptance(task, authority, actions)
         actions.append(await self._hold_for_merge_availability(task, authority))
         progress_blockers = []
         if authority is not None and not authority.allows(task.project_id, "execute"):
@@ -331,7 +332,6 @@ class TaskDomainService:
             review_assignment = next((item for item in assignments if item.actor_id == authority.actor_id and item.purpose == "verification" and item.task_version == task.version), None)
             review_codes = [] if review_assignment is not None else ["exact_verification_assignment_required"]
             if not review_codes:
-                from app.services.task_brief_service import TaskBriefService
                 try:
                     # A pass while the delivery merge is pending records a non-closing approval.
                     await TaskBriefService(self.db).require_review(task, accepting=True, merge_gate=False)
@@ -348,6 +348,8 @@ class TaskDomainService:
         from app.refusal_next_steps import next_step_for
         for item in actions:
             for blocker in item.get("blockers", ()):
+                if "next_step" in blocker:
+                    continue  # The check that knows the cause already chose the step.
                 step = next_step_for(blocker.get("code"), task_id=task.id)
                 if step is not None:
                     blocker["next_step"] = step
@@ -433,6 +435,31 @@ class TaskDomainService:
         await self.tasks.record_task_event(task.id, f"task_{data.action}", payload)
         await self.db.flush()
         return await self.tasks.get_by_id(task.id)
+
+    async def _offer_owner_acceptance(self, task, authority, actions):
+        """Say whether this owner may accept the task as owner, and point their refused review there when they may.
+
+        Only a signed-in workspace owner or operator gets the entry: nobody else can ever use it, and what
+        refuses it says who worked on the task.
+        """
+        if not may_override_as_owner(authority) or task.status != "resolved":
+            return
+        from app.refusal_next_steps import next_step_for
+        from app.services.review_provenance import different_publisher_required
+        service, blockers = TaskBriefService(self.db), []
+        try:
+            await service.require_review(task, accepting=True, probe=await service.owner_acceptance_ground(task))
+        except (AuthorityError, PlanningConflict, ValueError) as exc:
+            blocker = {"code": getattr(exc, "code", "review_refused"), "message": str(exc)}
+            step = exc.detail().get("next_step") if hasattr(exc, "detail") else None
+            blockers = [{**blocker, "next_step": step} if step else blocker]
+        actions.append({"action": "accept_as_owner", "allowed": not blockers, "blockers": blockers})
+        if await different_publisher_required(self.db, task.project_id) or not await is_own_manual_work(self.db, task):
+            return
+        for item in actions:
+            for blocker in item["blockers"]:
+                if item["action"] in {"review", "accept_review"} and blocker["code"] == "independent_review_required":
+                    blocker["next_step"] = next_step_for(None, task_id=task.id, variant="accept_own_work")
 
     async def _hold_for_merge_availability(self, task, authority):
         """Closed work whose delivery pull request is not verified as merged can return to Implemented."""

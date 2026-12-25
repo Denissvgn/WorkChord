@@ -10,8 +10,9 @@ from app.utils.not_found import NotFoundError
 from app.authority import AuthorityError, require_owner_override, require_project
 from app.commands import atomic_command
 from app.models.task import Task
-from app.refusal_next_steps import ReviewRefused
+from app.refusal_next_steps import ReviewRefused, next_step_for
 from app.models.task_brief import TaskBriefRevision, TaskProgressRecord, TaskReviewRecord
+from app.services import owner_acceptance
 from app.services.accepted_prerequisites import require_closed_prerequisites
 from app.services.identity_service import acting_principal_id
 from app.services.task_review_projection import acting_reviewer_contributed
@@ -240,6 +241,10 @@ def brief_from_draft(draft, *, title=None, context=None) -> TaskBrief:
     return TaskBrief(goal=title or value("title", "") or "", context="\n\n".join(part for part in context_parts if part),
         scope=lines("scope"), exclusions=lines("out_of_scope"), verification=lines("verification"), artifact_expectations=lines("expected_artifacts"),
         acceptance_criteria=[BriefCriterion(text=item) for item in value("acceptance_criteria", []) or []])
+
+
+# Why an owner may accept a task as owner: the project's publisher policy, or their own work by hand.
+PUBLISHER_POLICY, OWN_WORK = "publisher_policy", "own_work"
 
 
 def _accountable_review_override(authority):
@@ -475,39 +480,51 @@ class TaskBriefService:
         await self.db.flush()
         return task
 
-    async def require_review(self, task: Task, *, accepting: bool, merge_gate: bool = True, defer_prerequisites: bool = False):
+    async def require_review(self, task: Task, *, accepting: bool, merge_gate: bool = True, defer_prerequisites: bool = False,
+                             probe: str | None = None):
         """One independence and evidence boundary for human and assigned-agent review.
 
         Acceptance also needs a verified merge of the delivery pull request. Only the
         assigned verifier's non-closing approval checks everything else without it.
         ``defer_prerequisites`` is for a real acceptance: closed prerequisites are then
         judged when its command finishes. Availability probes leave it off.
+        ``probe`` is the ground ``owner_acceptance_ground`` returned, for a read that asks what an
+        owner acceptance would meet. A command never passes it: its grants are on the command.
         """
         require_project(self.db, task.project_id, "review")
         from app.services.task_replacement_service import require_acceptable
         await require_acceptable(self.db, task, accepting=accepting)
         from app.commands import current_command
         from app.services.review_provenance import different_publisher_required
-        if await different_publisher_required(self.db, task.project_id):
+        policy = await different_publisher_required(self.db, task.project_id)
+        if policy:
             command = current_command(self.db)
             key = (task.id, task.version, task.brief_revision, task.artifact_revision)
             # An owner override grants acceptance of exactly this task state in this command;
             # it never satisfies a rejection and never changes the project's policy.
-            owner_override = accepting and command is not None and key in command.owner_acceptance_overrides
-            if command is None or key not in command.verified_publishers and not owner_override:
+            owner_override = accepting and (probe is not None or command is not None and key in command.owner_acceptance_overrides)
+            if not owner_override and (command is None or key not in command.verified_publishers):
                 raise AuthorityError("verified_publisher_review_required", "Use an assigned agent verifier for formal review. Work requires attributable agent execution or an authenticated manual executor and current artifact evidence.")
         authority = self.db.info.get("authority")
         self_review_override = override = _accountable_review_override(authority)
         command = current_command(self.db)
-        if command is not None and task.id in command.owner_acceptance_tasks:
+        if probe is not None or command is not None and task.id in command.owner_acceptance_tasks:
             # On an owner override the header waives only self-review independence;
             # criterion evidence and every other acceptance check still apply.
             override = False
         if authority and authority.kind == "agent" and authority.actor_role != "verifier":
             raise AuthorityError("independent_review_required", "Execution cannot accept its own work.")
-        if not self_review_override and await self.db.scalar(
-            select(await acting_reviewer_contributed(self.db)).where(Task.id == task.id)
-        ):
+        # The policy keeps its own rule for self-executed work, so this grant never applies under it.
+        own_work = accepting and not policy and (
+            probe == OWN_WORK or command is not None
+            and (task.id, task.brief_revision, task.artifact_revision) in command.own_work_acceptances)
+        if not self_review_override and not own_work and await self._acting_contributed(task):
+            if not policy and await owner_acceptance.is_own_manual_work(self.db, task):
+                # An ordinary review of the caller's own work is refused, but they may accept it as owner.
+                self._require_finished_leaf(task)
+                raise AuthorityError("independent_review_required",
+                    "You did this work yourself, so this cannot be an independent review.",
+                    extra={"next_step": next_step_for(None, task_id=task.id, variant="accept_own_work")})
             raise AuthorityError("independent_review_required", "Another reviewer must review this work.")
         if task.canceled_at or task.is_summary or task.status != "resolved":
             raise ReviewRefused("review_requires_resolved_leaf", "Review requires resolved, uncanceled leaf work", task_id=task.id)
@@ -534,12 +551,14 @@ class TaskBriefService:
         if task.brief and not override:
             progress = task.progress or {}
             if progress.get("brief_revision") != task.brief_revision:
-                raise ReviewRefused("brief_evidence_stale", "Current brief evidence is required before acceptance", task_id=task.id)
+                raise ReviewRefused("brief_evidence_stale", "Current brief evidence is required before acceptance", task_id=task.id,
+                    step="record_own_evidence" if own_work else None)
             reported = {item["criterion_id"]: item for item in progress.get("criteria", [])}
             for criterion in task.brief.get("acceptance_criteria", []):
                 item = reported.get(criterion["id"], {})
                 if item.get("criterion_revision") != criterion["revision"] or item.get("state") != "completed" or not item.get("evidence", "").strip():
-                    raise ReviewRefused("criterion_evidence_missing", "Every current criterion requires completed progress and evidence", task_id=task.id)
+                    raise ReviewRefused("criterion_evidence_missing", "Every current criterion requires completed progress and evidence", task_id=task.id,
+                        step="record_own_evidence" if own_work else None)
 
     async def record_review(self, task, *, reviewed_task_version, verdict, reason, evidence=""):
         from app.commands import current_command
@@ -553,11 +572,51 @@ class TaskBriefService:
         self.db.add(record)
         return record
 
-    async def owner_accept(self, task_id: int, data: OwnerAcceptanceWrite):
-        """Accept one resolved task as an owner override of publisher independence.
+    async def _acting_contributed(self, task) -> bool:
+        return bool(await self.db.scalar(select(await acting_reviewer_contributed(self.db)).where(Task.id == task.id)))
 
-        The project's policy stays on. The grant covers this task at the supplied
-        revisions for this command only; every other review check still applies.
+    def _require_finished_leaf(self, task):
+        """Refuse an owner's acceptance of work that is not ready for one, with the step that fits its state."""
+        if task.canceled_at:
+            raise ReviewRefused("review_requires_resolved_leaf", "This task is canceled, so it cannot be accepted.",
+                                task_id=task.id, step="reopen_canceled_work")
+        if task.is_summary or task.status != "resolved":
+            unfinished = not task.is_summary and task.status == "active" and owner_acceptance.is_recorded_executor(self.db, task)
+            raise ReviewRefused("review_requires_resolved_leaf", "Review requires resolved, uncanceled leaf work",
+                                task_id=task.id, step="finish_own_work" if unfinished else None)
+        if task.blocked_reason:
+            raise ReviewRefused("task_blocked", f"This task is blocked: {task.blocked_reason}", task_id=task.id)
+
+    async def owner_acceptance_ground(self, task) -> str:
+        """Why the caller may accept this task as owner, or the refusal with the step that works for them.
+
+        Under the different-publisher policy an owner may set that policy aside for one task. Without it
+        the ordinary review is open to every owner who did not contribute, so an owner acceptance is
+        only for work the owner did by hand.
+        """
+        from app.commands import PlanningConflict
+        from app.services.review_provenance import different_publisher_required
+        require_owner_override(self.db)
+        if await different_publisher_required(self.db, task.project_id):
+            return PUBLISHER_POLICY
+        self._require_finished_leaf(task)
+        if await owner_acceptance.is_own_manual_work(self.db, task):
+            return OWN_WORK
+        if owner_acceptance.is_recorded_executor(self.db, task):
+            raise AuthorityError("independent_review_required",
+                "An agent has worked on this task, so its work needs a reviewer who did not contribute.")
+        if await self._acting_contributed(task):
+            raise AuthorityError("independent_review_required",
+                "Another person executed this work and you contributed to it, so another reviewer must review it.")
+        raise PlanningConflict("owner_override_not_required",
+            "This project does not require a different review publisher. Use an ordinary review.")
+
+    async def owner_accept(self, task_id: int, data: OwnerAcceptanceWrite):
+        """Accept one resolved task as an owner override of review independence.
+
+        It sets aside the different-publisher policy, which stays on, or, in a project without
+        that policy, the independent review of work the owner did by hand. The grant covers this
+        task at the supplied revisions for this command only; every other review check still applies.
         """
         authority = require_owner_override(self.db)
         reason = data.reason.strip()
@@ -573,16 +632,14 @@ class TaskBriefService:
 
     @atomic_command
     async def _owner_accept(self, task_id, data, reason):
-        from app.commands import PlanningConflict, current_command
+        from app.commands import current_command
         command = current_command(self.db)
         command.owner_acceptance_tasks.add(task_id)
         task = await self._locked(task_id, data.expected_version)
         if (task.brief_revision, task.artifact_revision) != (data.brief_revision, data.artifact_revision):
-            raise ValueError("Brief or artifact revision is stale")
-        from app.services.review_provenance import different_publisher_required
-        if not await different_publisher_required(self.db, task.project_id):
-            raise PlanningConflict("owner_override_not_required",
-                "This project does not require a different review publisher. Use an ordinary review.")
+            raise ValueError("Brief or artifact revision is stale. Read the task again, then accept its current state.")
+        if await self.owner_acceptance_ground(task) == OWN_WORK:
+            command.own_work_acceptances.add((task.id, task.brief_revision, task.artifact_revision))
         command.owner_acceptance_overrides.add((task.id, task.version, task.brief_revision, task.artifact_revision))
         task, _, _ = await self.tasks.change_status(task.id, "closed", reason=reason, expected_version=task.version,
             review_evidence=data.evidence, commit=False)

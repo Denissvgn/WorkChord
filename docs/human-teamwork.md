@@ -297,10 +297,19 @@ required, and choose the action; it also works from the keyboard, and the result
 announced. The project's policy stays on and covers only that task. **Review
 history** shows the acceptance with an **Owner override** label and your reason, so
 it is never read as an independent review, and the task's Activity records it too.
-If you executed the work yourself, the action is not offered to you: ask another
-owner or operator to accept it, or use the API with `X-Review-Override: true`. If you
-only wrote the task's current evidence, the server refuses the acceptance and the
-page shows its message; the web interface does not send that override.
+If you executed the work yourself in such a project, the action is not offered to
+you: ask another owner or operator to accept it, or use the API with
+`X-Review-Override: true`. If you only wrote the task's current evidence, the server
+refuses the acceptance and the page shows its message; the web interface does not
+send that override.
+
+In every other project, an owner or operator can close a task they did by hand
+themselves with **Accept as owner** and a reason. Once an agent has worked on a
+task, somebody who did not contribute has to review it, even if you finished the
+work. For a task that asks you for decisions, save each decision as the evidence of
+its criterion, submit the task for review, and accept it as owner in the same place.
+**Record the owner's approval** is a different step: it lets waiting work start, but
+it does not close the task.
 
 **Accept as owner** needs a person who is signed in. A trusted-local workspace
 browser with no signed-in person is not an owner or operator, even though it can

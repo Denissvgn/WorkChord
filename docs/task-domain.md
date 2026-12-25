@@ -122,19 +122,37 @@ A template's structured brief takes precedence over its legacy description and c
 
 `POST /api/tasks/{task_id}/progress` saves criterion states, evidence and artifact links separately from acceptance. It requires the current task version and criterion revisions. An agent supplies criterion progress through its fenced assigned-work submission.
 
-`POST /api/tasks/{task_id}/review` records an independent acceptance or rejection with the current task, brief and artifact revisions and a reason. A reviewer cannot accept work they executed or whose current progress evidence they authored. Existing privileged override policy requires explicit operator authority and a recorded reason. Ordinary task review cannot replace a work package's trusted verifier protocol; package verification is bound to its captured task, brief and artifact context. Historical verdicts remain available after later edits invalidate acceptance.
+`POST /api/tasks/{task_id}/review` records an independent acceptance or rejection with the current task, brief and artifact revisions and a reason. A reviewer cannot accept work they executed or whose current progress evidence they authored; [an owner closes work they did themselves](#an-owner-closes-their-own-work) in a different way. Existing privileged override policy requires explicit operator authority and a recorded reason. Ordinary task review cannot replace a work package's trusted verifier protocol; package verification is bound to its captured task, brief and artifact context. Historical verdicts remain available after later edits invalidate acceptance.
 
 Under `require_different_review_publisher`, ordinary acceptance needs a pass from an assigned agent verifier with a verified publisher, so a person's review is refused with `verified_publisher_review_required`. A signed-in workspace owner or operator can accept one resolved task anyway with `POST /api/tasks/{task_id}/owner-acceptance` and `{expected_version, brief_revision, artifact_revision, reason, evidence}`. The request needs the task's current version and brief and artifact revisions, and a non-empty `reason`. The project policy stays on: the override covers only that task at those revisions in that request, and every other task in the project still needs a verified publisher. All other acceptance checks still apply: current criterion evidence, delivery prerequisites, work-package verification and replacement holds. An owner who executed the work or authored its current evidence must also send `X-Review-Override: true`; the body `reason` is the reason recorded for it. On this path the header waives only that self-review rule, never criterion evidence or any other check. The admin API key and a trusted-local install with no signed-in person cannot use this path; sign in as an owner or operator first. The command refuses:
 
 - `owner_acceptance_required`: the caller is not a signed-in human workspace owner or operator. A project manager, a reviewer, an agent, the operator API key, a paired observer and a trusted-local browser with no signed-in person are all refused.
 - `override_reason_required` (or a validation error): the reason is missing or blank.
-- `owner_override_not_required`: the project does not require a different review publisher. Use an ordinary review instead.
+- `owner_override_not_required`: the project does not require a different review publisher and somebody else did the work. Use an ordinary review instead.
 
 The acceptance is recorded as an owner override, never as an independent review. In `GET /api/tasks/{task_id}/reviews` and `/reviews/current` its `kind` is `owner_override`; ordinary reviews have `kind` `review`. The task timeline gets an `owner_acceptance_override` event with the reason. Every command audit row the request writes carries the reason and `owner_acceptance_override_task_ids`. In `GET /api/tasks/delivery-metrics`, `owner_override_acceptance_events` counts these acceptances separately. They are still included in `acceptance_events`.
 
+### An owner closes their own work
+
+In a project that does not require a different review publisher, a signed-in workspace owner or operator can close a task they did by hand themselves: they accept it as owner and give a reason. Once an agent has worked on a task, somebody who did not contribute has to review it, even if a person finished the work later.
+
+The command is the same `POST /api/tasks/{task_id}/owner-acceptance`, without the `X-Review-Override` header. The record is an owner override, as above, and never an independent review. What decides is who executed the task, not its `execution_mode`: the caller must be its recorded executor, and no agent may ever have executed any of it.
+
+- An agent worked on the task when it has an agent run in any state, a begun assignment, a claim, evidence an agent submitted, a work package, a provenance record that does not name a person, or runs carried over from a replaced task. Evidence an agent wrote counts even after a person replaced it.
+- Planning is not work on the task. An agent may have filed it, written its brief, assigned it, left a note on it or reviewed it. An assignment that was offered, queued or canceled and never begun does not count either, because beginning one always records a run.
+
+This suits a task that asks the owner for decisions. The owner starts it, saves each decision as the evidence of its criterion, submits it for review and accepts it as owner, all under **Work and review**. The decisions stay readable on the closed task.
+
+`GET /api/tasks/{task_id}/actions` lists `accept_as_owner` for a signed-in owner or operator on a resolved task, with what still holds it; other callers do not get the entry. Every other acceptance check applies. The refusals name the step to take:
+
+- `independent_review_required` on an ordinary review of the owner's own work: accept it as owner. On an owner acceptance it means that an agent worked on the task, or that somebody else did the work and the caller contributed to it: ask a reviewer who did not contribute.
+- `criterion_evidence_missing` and `brief_evidence_stale`: save the current evidence of every criterion, then accept as owner.
+- `review_requires_resolved_leaf`: finish the work and submit it for review first, or reopen it if it is canceled.
+- `task_blocked`: remove the block first.
+
 ### Owner approval as a start gate
 
-When a brief sets `owner_approval_gate` to `true`, work that depends on the task starts only after the owner's approval of it is recorded. Accepting or closing the task is not that approval. A workspace operator or the project's PM agent records it, on the owner's instruction and with a reason, with `POST /api/tasks/{task_id}/approvals` or `agent_record_owner_approval`.
+When a brief sets `owner_approval_gate` to `true`, work that depends on the task starts only after the owner's approval of it is recorded. Accepting or closing the task is not that approval, and recording the approval does not close the task. The task view says so on the approval form, and says when a gate has no approval yet. A workspace operator or the project's PM agent records it, on the owner's instruction and with a reason, with `POST /api/tasks/{task_id}/approvals` or `agent_record_owner_approval`.
 
 Planned work that waits for such an approval carries `owner_approval_wait` on task reads, task lists, the task detail, the agent pipeline, the ready-task list, assigned work and task context. The start refusal `owner_approval_required` uses the same rule. The field is absent when no approval is missing. It holds:
 

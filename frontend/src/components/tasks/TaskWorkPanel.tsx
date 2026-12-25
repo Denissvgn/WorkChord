@@ -3,7 +3,7 @@ import { usePlanningObservation } from '../../features/usePlanningObservation';
 import type { ObservedRevisions } from '../../services/planningInputService';
 import { planningInputService } from '../../services/planningInputService';
 import type { Iteration } from '../../types/iteration';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useScopeLink } from '../../features/scope/useScopeLink';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -27,10 +27,10 @@ import { TaskReviewer } from './TaskReviewer';
 import { TaskReviewHistory } from './TaskReviewHistory';
 import { TaskHeldAcceptance } from './TaskHeldAcceptance';
 import { TaskEvidenceHistory } from './TaskEvidenceHistory';
-import { TaskOwnerAcceptance, VERIFIED_PUBLISHER_CODE } from './TaskOwnerAcceptance';
+import { OWN_WORK_STEP, TaskOwnerAcceptance, VERIFIED_PUBLISHER_CODE } from './TaskOwnerAcceptance';
 import { TaskPostponeForm } from './TaskPostponeForm';
 import { TaskPostponementPanel } from './TaskPostponementPanel';
-import { TaskApprovalsPanel } from './TaskApprovalsPanel';
+import { TaskApprovalsPanel, type ClosingAction } from './TaskApprovalsPanel';
 import { TaskSupersedeForm } from './TaskSupersedeForm';
 import { useProjectManageAccess } from '../../features/identity/useProjectEditAccess';
 import { stateOf } from '../../utils/taskState';
@@ -159,7 +159,9 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
     const reviewer = useTaskReviewer(task);
     const { name: reviewerName, known: reviewerKnown } = reviewerOf(task, reviewer.data);
     // Who decides acceptance is only known once the work is submitted and the reviewer is known.
-    const acceptanceNote = task.status !== 'resolved' || !(reviewer.data || reviewerKnown) ? null
+    // The person who did the work is told what they may do beside the action, never that anyone may accept it.
+    const mustBeIndependent = Boolean(actions.data?.actions.find(item => item.action === 'accept_review')?.blockers.some(blocker => blocker.code === 'independent_review_required'));
+    const acceptanceNote = task.status !== 'resolved' || mustBeIndependent || !(reviewer.data || reviewerKnown) ? null
         : reviewerName && reviewerName !== task.assignee?.name ? t('domain.acceptSeparateReviewer') : t('domain.acceptAnyone');
     const submitBlocked = task.status === 'active' && reviewCriteria.length === 0;
     const [reviewResults, setReviewResults] = useState<Record<string, { result: '' | 'pass' | 'fail'; note: string }>>({});
@@ -240,11 +242,15 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
     // The next step of every refusal on this page: the action blockers, a stale acceptance and a refused command.
     const reviewAction = actions.data?.actions.find(item => item.action === 'review');
     const blockerSteps = [...(acceptAction?.blockers ?? []), ...(reviewAction?.blockers ?? [])].flatMap(blocker => blocker.next_step ? [blocker.next_step] : []);
+    // The owner did this work by hand, so an ordinary review by them is refused: the owner acceptance is the one way they close it.
+    const ownWork = task.status === 'resolved' && blockerSteps.some(step => step.kind === OWN_WORK_STEP)
+        ? actions.data?.actions.find(item => item.action === 'accept_as_owner') : undefined;
     const refusedStep = command.isError ? getApiNextStep(command.error) : null;
     const heldStep = task.merge_approval?.next_step;
-    const shownSteps = uniqueSteps([...blockerSteps, ...(heldStep ? [heldStep] : []), ...(refusedStep ? [refusedStep] : [])]);
+    const shownSteps = uniqueSteps([...blockerSteps, ...(heldStep ? [heldStep] : []), ...(refusedStep ? [refusedStep] : [])])
+        .filter(step => !(ownWork && step.kind === OWN_WORK_STEP));
     const offers = (uiAction: string) => shownSteps.some(step => step.ui_action === uiAction);
-    const needsOwnerAcceptance = task.status === 'resolved' && (Boolean(acceptAction?.blockers.some(blocker => blocker.code === VERIFIED_PUBLISHER_CODE)) || offers('accept_as_owner'));
+    const needsOwnerAcceptance = task.status === 'resolved' && !ownWork && (Boolean(acceptAction?.blockers.some(blocker => blocker.code === VERIFIED_PUBLISHER_CODE)) || offers('accept_as_owner'));
     // The server says whether a record would be accepted; a person who may not record still sees why, when a refusal points at it.
     const provenanceAction = actions.data?.actions.find(item => item.action === 'record_provenance');
     const needsProvenance = task.status === 'resolved' && (needsOwnerAcceptance || offers('record_provenance'))
@@ -252,7 +258,18 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
     const manualActions = ['start_manual', 'resolve_manual', 'block', 'unblock', 'cancel', 'reopen', 'hold_for_merge', 'commit', 'uncommit']
         .filter(item => !(offerDispatch && item === 'start_manual'));
     const available = actions.data?.actions.filter(item => item.allowed && manualActions.includes(item.action)) ?? [];
-    return <section className="space-y-4 border-t border-border pt-4" aria-labelledby={`${id}-heading`}>
+    // The approval form links to whatever closes this task now.
+    const panelRef = useRef<HTMLElement>(null);
+    const acceptRef = useRef<HTMLDivElement>(null);
+    const ownerRef = useRef<HTMLElement>(null);
+    const closingAction: ClosingAction | null = task.status === 'closed' || task.canceled_at ? null
+        : ownWork || needsOwnerAcceptance ? 'accept_as_owner' : task.status === 'resolved' ? 'accept' : 'finish';
+    const goToClosing = () => {
+        const target = { accept_as_owner: ownerRef, accept: acceptRef, finish: panelRef }[closingAction ?? 'finish'].current;
+        target?.scrollIntoView?.({ block: 'start' });
+        target?.focus({ preventScroll: true });
+    };
+    return <section ref={panelRef} tabIndex={-1} className="space-y-4 border-t border-border pt-4" aria-labelledby={`${id}-heading`}>
         <h3 id={`${id}-heading`} className="text-base font-semibold text-content-primary">{t('domain.workAndReview')}</h3>
         <DisabledReason id={`${id}-read-only`} reason={readOnly.reason} />
         {task.canceled_at && <p className="text-sm text-content-secondary">{t('domain.canceled')}: {task.canceled_reason}</p>}
@@ -310,7 +327,7 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
         </div>}
         <fieldset disabled={readOnly.readOnly || disabled || pending || criteriaDirty || staleDraft || actions.isError || actions.isLoading} className="space-y-3"
             aria-describedby={readOnly.reason ? `${id}-read-only` : undefined} title={readOnly.reason ?? undefined}>
-            {task.status !== 'resolved' && <Input label={t('domain.reason')} required value={reason} maxLength={2000} onChange={event => setReason(event.target.value)} />}
+            {(task.status !== 'resolved' || ownWork && available.length > 0) && <Input label={t('domain.reason')} required value={reason} maxLength={2000} onChange={event => setReason(event.target.value)} />}
             {available.length > 0 ? <div className="flex flex-wrap items-end gap-2">
                 <div className="min-w-0 flex-1">
                     <label className="field-lbl" htmlFor={`${id}-action`}>{t('domain.action')}</label>
@@ -350,11 +367,11 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
                 </div>)}
                 {reviewEvidenceTooLong && <p role="alert" className="text-sm text-feedback-danger-foreground">{t('domain.reviewEvidenceTooLong')}</p>}
             </fieldset>}
-            {task.status === 'resolved' && <p className="text-sm text-content-secondary">{task.assignee?.name
+            {task.status === 'resolved' && !ownWork && <p className="text-sm text-content-secondary">{task.assignee?.name
                 ? t('domain.reworkOwner', { name: task.assignee.name })
                 : t('domain.reworkOwnerNone')}</p>}
-            {task.status === 'resolved' && <Input label={t('domain.reason')} required value={reason} maxLength={2000} onChange={event => setReason(event.target.value)} />}
-            {task.status === 'resolved' && <div className="flex flex-wrap items-center gap-2">
+            {task.status === 'resolved' && !ownWork && <Input label={t('domain.reason')} required value={reason} maxLength={2000} onChange={event => setReason(event.target.value)} />}
+            {task.status === 'resolved' && !ownWork && <div ref={acceptRef} tabIndex={-1} role="group" aria-label={t('domain.reviewDecision')} className="flex flex-wrap items-center gap-2">
                 {holdsForMerge && <p id={`${id}-accept-holds`} role="status" className="w-full text-sm text-content-secondary">
                     {t('domain.acceptHoldsForMerge', { pr: acceptAction?.merge_hold?.external_key ?? t('domain.heldThePullRequest') })}</p>}
                 <Button type="button" aria-describedby={[acceptMissing.length ? `${id}-accept-missing` : '', holdsForMerge ? `${id}-accept-holds` : ''].filter(Boolean).join(' ') || undefined}
@@ -365,7 +382,7 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
             {task.status === 'resolved' && shownSteps.map(step => <RefusalNextStepNote key={step.kind} step={step} />)}
         </fieldset>
         {task.status === 'resolved' && pairedObserver && <p role="status" className="text-sm text-content-secondary">{t('domain.ownerAcceptObserver')}</p>}
-        {needsOwnerAcceptance && <TaskOwnerAcceptance task={task} disabled={disabled || pending || criteriaDirty || staleDraft}
+        {(ownWork || needsOwnerAcceptance) && <TaskOwnerAcceptance task={task} ownWork={ownWork} sectionRef={ownerRef} onReload={onReload} disabled={disabled || pending || criteriaDirty || staleDraft}
             disabledReasons={[disabled && t('domain.acceptFinishEditing'), pending && t('domain.acceptSaving'), staleDraft && t('domain.staleProgress'), criteriaDirty && t('domain.acceptSaveProgress')].filter((item): item is string => Boolean(item))} onPending={onPending}
             onUpdated={latest => { if (!isActive()) return; if (key) { try { sessionStorage.removeItem(key); } catch { /* Storage may be unavailable. */ } } onDirty(false); onUpdated(latest); }} />}
         {task.status === 'closed' && task.acceptance_unknown && !task.canceled_at && !task.is_composite && <TaskRecordAcceptance task={task}
@@ -388,16 +405,17 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
             return <TaskSupersedeForm task={task} disabled={outside.length > 0} disabledReasons={outside} onPending={onPending} onUpdated={finished} />;
         })()}
         {!task.is_composite && <TaskApprovalsPanel task={task} disabled={readOnly.readOnly || disabled || pending} onPending={onPending}
-            canRecord={Boolean(actions.data?.actions.find(item => item.action === 'record_approval')?.allowed)} />}
+            canRecord={Boolean(actions.data?.actions.find(item => item.action === 'record_approval')?.allowed)}
+            closingAction={actions.isSuccess ? closingAction : null} onGoToClosing={goToClosing} />}
         <details className="text-sm text-content-secondary">
             <summary className="cursor-pointer">{t('domain.unavailableActions')}</summary>
-            <ul className="mt-2 space-y-2">{actions.data?.actions.filter(item => !item.allowed && item.action !== 'record_provenance' && item.action !== 'record_approval').map(item => <li key={item.action}>
+            <ul className="mt-2 space-y-2">{actions.data?.actions.filter(item => !item.allowed && item.action !== 'record_provenance' && item.action !== 'record_approval' && item.action !== 'accept_as_owner').map(item => <li key={item.action}>
                 <span className="font-medium">{t(`domain.action_${item.action}`)}</span>: {item.blockers.map(blocker => blocker.message).join(' ')}
                 {item.blockers.flatMap(blocker => blocker.root_blocker ? [blocker.root_blocker] : []).slice(0, 1).map(root => <p key={root.task_id} className="mt-1">
                     {t('domain.rootBlocker')} <Link className="text-action underline" to={scopeLink(`/tasks?task=${root.task_id}`)} onClick={event => { if (onNavigate) { event.preventDefault(); onNavigate(root.task_id); } }}>#{root.task_id} · {root.title}</Link>
                     {' '}({root.code}). {root.next_action}
                 </p>)}
-                {uniqueSteps(item.blockers.flatMap(blocker => blocker.next_step ? [blocker.next_step] : [])).filter(step => !(task.status === 'resolved' && shownSteps.some(shown => shown.kind === step.kind))).map(step => <RefusalNextStepNote key={step.kind} step={step} className="mt-1 space-y-1" />)}
+                {uniqueSteps(item.blockers.flatMap(blocker => blocker.next_step ? [blocker.next_step] : [])).filter(step => !(ownWork && step.kind === OWN_WORK_STEP) && !(task.status === 'resolved' && shownSteps.some(shown => shown.kind === step.kind))).map(step => <RefusalNextStepNote key={step.kind} step={step} className="mt-1 space-y-1" />)}
             </li>)}</ul>
         </details>
     </section>;
