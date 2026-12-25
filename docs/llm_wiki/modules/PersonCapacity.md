@@ -20,7 +20,9 @@ The personal availability editor retains an explicit annual calendar selection a
 | `../../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
 | `../../services/api` | `api` | — | compiler-dependent |
 | `../../services/calendarService` | `calendarService` | — | compiler-dependent |
+| `../../types/supplierQuota` | `ProfileSupplierQuota` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
+| `../capacity/QuotaReading` | `QuotaReading` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/DisabledReason` | `DisabledReason` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
@@ -39,6 +41,8 @@ The personal availability editor retains an explicit annual calendar selection a
 ## Local dependency map
 
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
+This graph shows full source coupling. Type dependencies can be erased; compiler-dependent cycle groups are runtime candidates, not confirmed initialization cycles.
+
 ```mermaid
 flowchart LR
     n0["frontend"]
@@ -55,7 +59,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (5) |
-| Outbound | `frontend` (11) |
+| Outbound | `frontend` (13) |
 
 ### External packages
 
@@ -63,15 +67,15 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Absence](../entities/Absence.md) | Interface | 17 | — | — |
-| [Availability](../entities/Availability.md) | Interface | 18 | — | — |
-| [Capacity](../entities/Capacity.md) | Interface | 19 | — | — |
+| [Absence](../entities/Absence.md) | Interface | 19 | — | — |
+| [Availability](../entities/Availability.md) | Interface | 20 | — | — |
+| [Capacity](../entities/Capacity.md) | Interface | 21 | — | — |
 
 ## Functions
 

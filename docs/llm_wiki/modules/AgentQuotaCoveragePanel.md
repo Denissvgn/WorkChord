@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/components/team/AgentQuotaCoveragePanel.tsx`.
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
+| `../../features/quotaReading` | `refreshQuotaReadings` | — | compiler-dependent |
 | `../../hooks/useAdminView` | `useAdminView` | — | compiler-dependent |
 | `../../services/supplierQuotaService` | `supplierQuotaService` | — | compiler-dependent |
 | `../../types/supplierQuota` | `AgentQuotaCoverage`, `AgentQuotaSource`, `SupplierAccount` | Declaration | erased |
@@ -54,7 +55,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (13) |
+| Outbound | `frontend` (14) |
 
 ### External packages
 
@@ -62,7 +63,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 3 | 0 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

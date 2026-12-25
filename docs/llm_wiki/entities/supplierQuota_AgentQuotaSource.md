@@ -1,6 +1,6 @@
 # AgentQuotaSource
 
-**Location:** `frontend/src/types/supplierQuota.ts:203`
+**Location:** `frontend/src/types/supplierQuota.ts:213`
 **Kind:** Interface
 **Bases:** —
 **Module:** [supplierQuota](../modules/supplierQuota.md)

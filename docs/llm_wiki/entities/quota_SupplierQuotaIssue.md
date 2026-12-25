@@ -49,17 +49,20 @@ flowchart LR
     n0["SupplierQuotaIssue (frontend/src/types/quota.ts)"]
     n1["CapacitySection (frontend/src/components/capacity/CapacitySection.tsx)"]
     n2["frontend/src/components/capacity/QuotaCapacity.test.tsx"]
-    n3["QuotaUtilizationPanel (frontend/src/components/capacity/QuotaUtilizationPanel.tsx)"]
-    n4["frontend/src/types/iteration.ts"]
+    n3["frontend/src/components/capacity/QuotaReading.test.tsx"]
+    n4["QuotaUtilizationPanel (frontend/src/components/capacity/QuotaUtilizationPanel.tsx)"]
+    n5["frontend/src/types/iteration.ts"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
     n4 --> n0
+    n5 --> n0
     click n0 "../modules/quota.md"
     click n1 "../modules/CapacitySection.md"
     click n2 "../modules/QuotaCapacity.test.md"
-    click n3 "../modules/QuotaUtilizationPanel.md"
-    click n4 "../modules/types_iteration.md"
+    click n3 "../modules/QuotaReading.test.md"
+    click n4 "../modules/QuotaUtilizationPanel.md"
+    click n5 "../modules/types_iteration.md"
 ```
 
 ### Summary
@@ -74,5 +77,6 @@ flowchart LR
 |---|---|---|---:|
 | `CapacitySection` | type_reference | [CapacitySection](../modules/CapacitySection.md) | — |
 | `QuotaCapacity.test` | import | [QuotaCapacity.test](../modules/QuotaCapacity.test.md) | — |
+| `QuotaReading.test` | import | [QuotaReading.test](../modules/QuotaReading.test.md) | — |
 | `QuotaUtilizationPanel` | type_reference | [QuotaUtilizationPanel](../modules/QuotaUtilizationPanel.md) | — |
 | `iteration` | import | [types_iteration](../modules/types_iteration.md) | — |

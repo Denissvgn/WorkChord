@@ -46,18 +46,18 @@ _Auto-generated from `SupplierAccount` in `frontend/src/types/supplierQuota.ts`.
 ```mermaid
 flowchart LR
     n0["SupplierAccount (frontend/src/types/supplierQuota.ts)"]
-    n1["AgentQuotaCoveragePanel (frontend/src/components/team/AgentQuotaCoveragePanel.tsx)"]
-    n2["AgentQuotaSourceFields (frontend/src/components/team/AgentQuotaSourceFields.tsx)"]
-    n3["frontend/src/components/team/ConnectSupplierAccount.tsx"]
-    n4["QuotaAccountAgents (frontend/src/components/team/QuotaAccountAgents.tsx)"]
-    n5["QuotaAccountPanel (frontend/src/components/team/QuotaAccountPanel.tsx)"]
-    n6["frontend/src/components/team/QuotaAdministration.test.tsx"]
-    n7["monthWindow (frontend/src/components/team/quotaAdminModel.ts)"]
-    n8["supplierAccountLabel (frontend/src/components/team/quotaAdminModel.ts)"]
-    n9["QuotaCostLimits (frontend/src/components/team/QuotaCostLimits.tsx)"]
-    n10["hasApprovedQuota (frontend/src/components/team/quotaCoverageModel.ts)"]
-    n11["QuotaLedger (frontend/src/components/team/QuotaLedger.tsx)"]
-    n12["QuotaModelWeights (frontend/src/components/team/QuotaModelWeights.tsx)"]
+    n1["frontend/src/components/capacity/QuotaReading.test.tsx"]
+    n2["AgentQuotaCoveragePanel (frontend/src/components/team/AgentQuotaCoveragePanel.tsx)"]
+    n3["AgentQuotaSourceFields (frontend/src/components/team/AgentQuotaSourceFields.tsx)"]
+    n4["frontend/src/components/team/ConnectSupplierAccount.tsx"]
+    n5["QuotaAccountAgents (frontend/src/components/team/QuotaAccountAgents.tsx)"]
+    n6["QuotaAccountPanel (frontend/src/components/team/QuotaAccountPanel.tsx)"]
+    n7["frontend/src/components/team/QuotaAdministration.test.tsx"]
+    n8["monthWindow (frontend/src/components/team/quotaAdminModel.ts)"]
+    n9["supplierAccountLabel (frontend/src/components/team/quotaAdminModel.ts)"]
+    n10["supplierCapacityKey (frontend/src/components/team/quotaAdminModel.ts)"]
+    n11["QuotaCostLimits (frontend/src/components/team/QuotaCostLimits.tsx)"]
+    n12["hasApprovedQuota (frontend/src/components/team/quotaCoverageModel.ts)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -71,18 +71,18 @@ flowchart LR
     n11 --> n0
     n12 --> n0
     click n0 "../modules/supplierQuota.md"
-    click n1 "../modules/AgentQuotaCoveragePanel.md"
-    click n2 "../modules/AgentQuotaSourceFields.md"
-    click n3 "../modules/ConnectSupplierAccount.md"
-    click n4 "../modules/QuotaAccountAgents.md"
-    click n5 "../modules/QuotaAccountPanel.md"
-    click n6 "../modules/QuotaAdministration.test.md"
-    click n7 "../modules/quotaAdminModel.md"
+    click n1 "../modules/QuotaReading.test.md"
+    click n2 "../modules/AgentQuotaCoveragePanel.md"
+    click n3 "../modules/AgentQuotaSourceFields.md"
+    click n4 "../modules/ConnectSupplierAccount.md"
+    click n5 "../modules/QuotaAccountAgents.md"
+    click n6 "../modules/QuotaAccountPanel.md"
+    click n7 "../modules/QuotaAdministration.test.md"
     click n8 "../modules/quotaAdminModel.md"
-    click n9 "../modules/QuotaCostLimits.md"
-    click n10 "../modules/quotaCoverageModel.md"
-    click n11 "../modules/QuotaLedger.md"
-    click n12 "../modules/QuotaModelWeights.md"
+    click n9 "../modules/quotaAdminModel.md"
+    click n10 "../modules/quotaAdminModel.md"
+    click n11 "../modules/QuotaCostLimits.md"
+    click n12 "../modules/quotaCoverageModel.md"
 ```
 
 ### Summary
@@ -95,6 +95,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `QuotaReading.test` | import | [QuotaReading.test](../modules/QuotaReading.test.md) | — |
 | `AgentQuotaCoveragePanel` | type_reference | [AgentQuotaCoveragePanel](../modules/AgentQuotaCoveragePanel.md) | — |
 | `AgentQuotaSourceFields` | type_reference | [AgentQuotaSourceFields](../modules/AgentQuotaSourceFields.md) | — |
 | `ConnectSupplierAccount` | import | [ConnectSupplierAccount](../modules/ConnectSupplierAccount.md) | — |
@@ -103,9 +104,8 @@ flowchart LR
 | `QuotaAdministration.test` | import | [QuotaAdministration.test](../modules/QuotaAdministration.test.md) | — |
 | `monthWindow` | type_reference | [quotaAdminModel](../modules/quotaAdminModel.md) | — |
 | `supplierAccountLabel` | type_reference | [quotaAdminModel](../modules/quotaAdminModel.md) | — |
+| `supplierCapacityKey` | type_reference | [quotaAdminModel](../modules/quotaAdminModel.md) | — |
 | `QuotaCostLimits` | type_reference | [QuotaCostLimits](../modules/QuotaCostLimits.md) | — |
 | `hasApprovedQuota` | type_reference | [quotaCoverageModel](../modules/quotaCoverageModel.md) | — |
-| `QuotaLedger` | type_reference | [QuotaLedger](../modules/QuotaLedger.md) | — |
-| `QuotaModelWeights` | type_reference | [QuotaModelWeights](../modules/QuotaModelWeights.md) | — |
 
-> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.
+> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.

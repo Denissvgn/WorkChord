@@ -14,8 +14,8 @@ _Auto-generated from `frontend/src/components/team/QuotaAccountAgents.tsx`._
 | `../../services/supplierQuotaService` | `supplierQuotaService` | — | compiler-dependent |
 | `../../types/supplierQuota` | `SupplierAccount`, `SupplierActorSummary` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage`, `getApiErrorStatus` | — | compiler-dependent |
-| `../../utils/formatDate` | `formatDateTime` | — | compiler-dependent |
 | `../../utils/protectedQueries` | `protectedQueryRetry` | — | compiler-dependent |
+| `../capacity/QuotaReading` | `QuotaReading` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/Modal` | `Modal` | — | compiler-dependent |
 | `../common/Select` | `Select` | — | compiler-dependent |
@@ -24,8 +24,8 @@ _Auto-generated from `frontend/src/components/team/QuotaAccountAgents.tsx`._
 | `../ui/Pill` | `Pill` | — | compiler-dependent |
 | `./TeamRecordLink` | `TeamRecordLink` | — | compiler-dependent |
 | `./directoryModel` | `actorIdentityLabel` | — | compiler-dependent |
-| `./quotaAdminModel` | `invalidateSupplierAssignments`, `sessionLimited`, `supplierAccountLabel` | — | compiler-dependent |
-| `@tanstack/react-query` | `useMutation`, `useQuery`, `useQueryClient` | — | compiler-dependent |
+| `./quotaAdminModel` | `formatReadingTime`, `invalidateSupplierAssignments`, `quotaModelName`, `sessionLimited`, `supplierAccountLabel`, `supplierCapacityKey` | — | compiler-dependent |
+| `@tanstack/react-query` | `keepPreviousData`, `useMutation`, `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `react` | `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 
