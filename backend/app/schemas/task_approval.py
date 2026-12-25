@@ -5,6 +5,8 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.schemas.task_domain import RefusalNextStep
+
 
 class TaskApprovalWrite(BaseModel):
     """Record that the owner approved this task, on the owner's instruction.
@@ -65,6 +67,35 @@ class TaskApprovalGateWait(BaseModel):
 
     task_id: int
     title: Optional[str] = Field(default=None, description="Left out when the caller cannot read the prerequisite.")
+
+
+class OwnerApprovalGate(BaseModel):
+    """A prerequisite that holds a start until the owner's approval of it is recorded, as this caller may see it."""
+
+    task_id: int
+    title: Optional[str] = Field(default=None, description="Null when the caller cannot read the prerequisite.")
+    status: Optional[str] = Field(default=None, description=(
+        "The prerequisite's status: with resolved or closed only the approval is missing on it. Null when the caller "
+        "cannot read it."))
+    accepted: Optional[bool] = Field(default=None, description=(
+        "The prerequisite's work is accepted. Acceptance is not the owner's approval. Null when the caller cannot read it."))
+    can_record: bool = Field(description="This caller may record the owner's approval, on the owner's instruction.")
+    record_blocker: Optional[str] = Field(default=None, description=(
+        "Why this caller cannot record it: approval_recorder_required, or approval_requires_leaf_work for a summary."))
+    record_commands: dict[str, str] = Field(default_factory=dict, description=(
+        "The REST route and MCP tool that record the approval; empty when can_record is false."))
+
+
+class OwnerApprovalWait(BaseModel):
+    """The start of this task would be refused because an owner's approval is not recorded. The same rule decides both."""
+
+    code: Literal["owner_approval_required"] = Field(default="owner_approval_required", description=(
+        "The code the start refusal and the start blockers use."))
+    total: int = Field(ge=1, description="All prerequisites that wait for an approval.")
+    gates: list[OwnerApprovalGate] = Field(max_length=10, description="The first 10 of them by task ID.")
+    next_step: RefusalNextStep = Field(description=(
+        "What this caller can do: record_owner_approval, ask_approval_recorder, or move_approval_gate when the "
+        "prerequisite is a summary."))
 
 
 class TaskApprovalsResponse(BaseModel):

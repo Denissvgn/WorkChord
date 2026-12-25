@@ -1,4 +1,4 @@
-import type { TaskDisplayedState } from './task';
+import type { OwnerApprovalWait, TaskDisplayedState } from './task';
 import type { WorkMetrics } from './workMetrics';
 import type { QuotaUtilization, SupplierQuotaIssue } from './quota';
 export interface IterationProject {
@@ -140,6 +140,9 @@ export interface IterationPlanningReadinessSummary {
     /** Planned agent tasks that fail the agent definition check: the complete count, and a bounded list. */
     tasks_agent_definition_gaps?: number;
     agent_definition_blockers?: AgentDefinitionBlocker[];
+    /** Planned tasks whose start waits for an owner's approval of a prerequisite: the complete count, and at most 20 of them. */
+    tasks_waiting_on_owner_approval?: number;
+    owner_approval_waits?: { task_id: number; task_title: string; wait: OwnerApprovalWait }[];
     team_agent_count?: number;
     /** Agent rows with open work that no agent can be dispatched for (reported, not enforced). */
     agent_rows_undispatchable?: number;

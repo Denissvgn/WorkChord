@@ -256,6 +256,8 @@ export interface Task {
     external_links: ExternalLink[];
     request_count: number;
     agent_readiness: TaskAgentReadiness;
+    /** Planned work whose start is refused until an owner's approval of a prerequisite is recorded; absent when none is missing. */
+    owner_approval_wait?: OwnerApprovalWait | null;
     /** Implemented work that cannot be accepted until its delivery pull request's merge is verified. */
     merge_hold?: TaskMergeHold | null;
     /** Implemented work with a current independent approval that waits only for its delivery merge. */
@@ -755,6 +757,25 @@ export interface TaskApprovals {
     /** Prerequisites of this task whose owner-approval gate is not met yet. */
     waiting_on: { task_id: number; title?: string | null }[];
     advisory: true;
+}
+/** A prerequisite whose missing owner approval holds the start. Its facts are null when this caller cannot read it. */
+export interface OwnerApprovalGate {
+    task_id: number; title?: string | null;
+    /** `resolved` or `closed`: only the approval is missing on it. */
+    status?: TaskStatus | null;
+    /** Its work is accepted, which is not the owner's approval. */
+    accepted?: boolean | null;
+    /** This caller may record the approval on the owner's instruction, with `record_commands`. */
+    can_record: boolean; record_blocker?: 'approval_recorder_required' | 'approval_requires_leaf_work' | null;
+    record_commands?: Record<string, string>;
+}
+/** The start of this task is refused until these owner approvals are recorded. */
+export interface OwnerApprovalWait {
+    code: 'owner_approval_required';
+    /** All waiting prerequisites; `gates` lists the first 10 by task ID. */
+    total: number; gates: OwnerApprovalGate[];
+    /** Kind `record_owner_approval`, `ask_approval_recorder` or `move_approval_gate`, by what this caller can do. */
+    next_step: RefusalNextStep;
 }
 export interface TaskApprovalWrite {
     approver_name?: string; approver_principal_id?: number; approved_on?: string; brief_revision: number; artifact_revision: number;

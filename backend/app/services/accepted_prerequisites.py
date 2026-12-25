@@ -261,8 +261,13 @@ def response_tree(responses: Iterable[Any]) -> list[Any]:
 
 
 async def annotate(db, responses: Iterable[Any]) -> None:
-    """Fill the accepted-awaiting-merge state and prerequisite flags on response trees (tasks or Gantt rows)."""
+    """Fill the accepted-awaiting-merge state, prerequisite flags and missing owner approvals on response trees.
+
+    The trees hold tasks or Gantt rows; only tasks carry the missing owner approvals.
+    """
     nodes = response_tree(responses)
+    from app.services import task_approval_service
+    await task_approval_service.annotate(db, nodes)
     candidates = {node.id for node in nodes if node.status in {"active", "resolved"}}
     if not candidates:
         return

@@ -36,6 +36,8 @@ from app.schemas.iteration import (
 from app.services.calendar_service import CalendarService
 
 MAX_SERIES_ITERATIONS = 100
+# The readiness response lists at most this many tasks that wait for an owner's approval; the count is complete.
+MAX_OWNER_APPROVAL_WAITS = 20
 
 
 @dataclass(frozen=True)
@@ -777,6 +779,7 @@ class IterationService:
         from app.services.agent_definition_gaps import agent_definition_gaps
         definition_gap_count, definition_gaps = await agent_definition_gaps(self.db, iteration_id, included)
         dispatch_team, undispatchable = await self._undispatchable_agent_rows(iteration_id, is_planning_leaf)
+        approval_wait_count, approval_waits = await self._owner_approval_waits(and_(is_planning_leaf, is_gap_candidate))
         inputs = dict(
             team_member_count=len(members),
             team_members_no_capacity=no_capacity,
@@ -795,6 +798,7 @@ class IterationService:
             inverted_dependency_count=len(inverted),
             agent_rows_undispatchable=len(undispatchable),
             supplier_quota_counts=quota_counts,
+            tasks_waiting_on_owner_approval=approval_wait_count,
         )
         summary = IterationPlanningReadinessSummary(
             closure=await self.closure_status(iteration, included),
@@ -811,6 +815,8 @@ class IterationService:
             agent_rows_undispatchable=len(undispatchable),
             undispatchable_agent_rows=undispatchable,
             dispatch_team_key=dispatch_team.topology_key,
+            tasks_waiting_on_owner_approval=approval_wait_count,
+            owner_approval_waits=approval_waits,
             quota_utilization=quota_plan.utilization,
             supplier_quota_issues=quota_issues,
             checkpoints=checkpoints,
@@ -821,6 +827,21 @@ class IterationService:
         from app.services.quota_review import current_review
         summary.quota_review = await current_review(self.db, summary, quota_plan.review_weights)
         return summary
+
+    async def _owner_approval_waits(self, is_planned_leaf):
+        """Count the planned leaves whose start waits for an owner's approval, with a bounded list."""
+        from app.schemas.iteration import TaskOwnerApprovalWait
+        from app.services.task_approval_service import waits_for
+        titles = dict((await self.db.execute(select(Task.id, Task.title).where(is_planned_leaf))).all())
+        waits = await waits_for(self.db, titles)
+
+        def order(task_id):
+            # A prerequisite the reader cannot read has no status here, so it never sorts by a hidden fact.
+            due = any(gate.status in {None, "resolved", "closed"} for gate in waits[task_id].gates)
+            return not due, task_id
+
+        return len(waits), [TaskOwnerApprovalWait(task_id=task_id, task_title=titles[task_id], wait=waits[task_id])
+                            for task_id in sorted(waits, key=order)[:MAX_OWNER_APPROVAL_WAITS]]
 
     async def _undispatchable_agent_rows(self, iteration_id: int, is_planning_leaf):
         """Agent rows carrying open, non-deferred leaf work that no agent can be dispatched for.

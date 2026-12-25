@@ -91,3 +91,20 @@ def test_agent_definition_gaps_do_not_hide_other_blockers_behind_the_schedule() 
         **{**READY, "tasks_agent_definition_gaps": 1, "tasks_without_assignee": 2})}
     assert items["blockers"]["reason_codes"] == ["unassigned_tasks", "agent_definition_incomplete"]
     assert items["schedule"]["state"] == "blocked"
+
+
+@pytest.mark.parametrize("overrides", [{}, {"tasks_without_assignee": 2}, {"tasks_agent_definition_gaps": 1},
+                                       {"has_schedule": False}, {"risk_count": 1}])
+def test_a_missing_owner_approval_is_reported_on_blockers_and_changes_no_state(overrides) -> None:
+    plain = plan_checkpoints(**{**READY, **overrides})
+    waiting = plan_checkpoints(**{**READY, **overrides, "tasks_waiting_on_owner_approval": 3})
+    assert [(item["id"], item["state"]) for item in waiting] == [(item["id"], item["state"]) for item in plain]
+    before, after = ({item["id"]: item for item in items} for items in (plain, waiting))
+    # The code the start refusal uses, after the codes that decide the state.
+    assert after["blockers"]["reason_codes"] == [*before["blockers"]["reason_codes"], "owner_approval_required"]
+    assert after["blockers"]["counts"] == {**before["blockers"]["counts"], "owner_approval_required": 3}
+    assert all(after[name] == before[name] for name in before if name != "blockers")
+
+
+def test_no_missing_owner_approval_leaves_the_code_out() -> None:
+    assert plan_checkpoints(**READY, tasks_waiting_on_owner_approval=0) == plan_checkpoints(**READY)

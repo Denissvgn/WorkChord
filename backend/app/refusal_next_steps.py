@@ -427,6 +427,12 @@ VARIANTS: dict[str, dict[str, Any]] = {
         " (work:execute, verification:write, tasks:write, planning:write or admin), or to change its scopes. Then report"
         " the usage again.",
         _TEAM_STATUS_COMMANDS),
+    # A summary keeps the start gate its brief had as leaf work, and no approval can be recorded on it.
+    "move_approval_gate": _step(
+        "move_approval_gate", AUTHORITY_TEAM_MANAGER,
+        "This prerequisite is a summary, so no approval can be recorded on it. Set owner_approval_gate to false in its brief."
+        " To keep the gate, set it on the leaf task the owner approves and make the waiting work depend on that task.",
+        {"rest": "PUT /api/tasks/{task_id}/brief"}),
     "enable_routing_mode": _step(
         "enable_routing_mode", AUTHORITY_DEPLOYMENT_OPERATOR,
         "Model-aware routing is switched off for this deployment. The deployment operator sets MODEL_AWARE_ROUTING_MODE to"
@@ -499,6 +505,11 @@ def next_step_for(code: str | None, *, task_id: int | None = None, variant: str 
         return _fill(VARIANTS[variant], task_id)
     entry = NEXT_STEPS.get(code or "")
     return None if entry is None else _fill(entry, task_id)
+
+
+def approval_record_commands(task_id: int) -> dict[str, str]:
+    """The route and the tool that record an owner's approval of this task."""
+    return {key: value.replace("{task_id}", str(task_id)) for key, value in _APPROVAL_RECORD_COMMANDS.items()}
 
 
 def with_next_step(detail: dict[str, Any], *, task_id: int | None = None) -> dict[str, Any]:

@@ -2,6 +2,7 @@
 
 from app.schemas.planning_inputs import PlanningInputRevisions, WorkingZone
 from app.schemas.supplier_quota import QuotaUtilization, SupplierQuotaIssue
+from app.schemas.task_approval import OwnerApprovalWait
 
 from app.schemas.work_metrics import WorkMetricSummary
 from datetime import date, datetime
@@ -182,6 +183,13 @@ class AgentDefinitionBlocker(BaseModel):
     criteria: list[AgentDefinitionCriterion] = Field(default_factory=list)
 
 
+class TaskOwnerApprovalWait(BaseModel):
+    """A planned task whose start would be refused until the owner's approval of a prerequisite is recorded."""
+    task_id: int
+    task_title: str
+    wait: OwnerApprovalWait
+
+
 class UndispatchableAgentRow(BaseModel):
     """An agent capacity row carrying open work whose profile has no agent the team's PM can dispatch."""
     team_member_id: int
@@ -264,6 +272,11 @@ class IterationPlanningReadinessSummary(BaseModel):
     # and a bounded list of them in task order.
     tasks_agent_definition_gaps: int = 0
     agent_definition_blockers: list[AgentDefinitionBlocker] = Field(default_factory=list)
+    # Planned leaves whose start waits for an owner's approval of a prerequisite (complete count), and a
+    # bounded list of them: first those with a prerequisite on which only the approval may be missing.
+    # Reported on Blockers with the code owner_approval_required; no checkpoint state depends on it.
+    tasks_waiting_on_owner_approval: int = 0
+    owner_approval_waits: list[TaskOwnerApprovalWait] = Field(default_factory=list, max_length=20)
     # Agent rows with open work that no agent can be dispatched for, judged for the reading PM's team
     # (any team for other readers, named by dispatch_team_key when a team is used). Reported, not enforced.
     agent_rows_undispatchable: int = 0
