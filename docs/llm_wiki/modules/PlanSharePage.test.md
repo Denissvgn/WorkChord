@@ -10,6 +10,7 @@ _Auto-generated from `frontend/src/pages/PlanSharePage.test.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../i18n/i18n` | `changeAppLanguage` | — | compiler-dependent |
 | `../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `./PlanSharePage` | `PlanSharePage` | — | compiler-dependent |
 | `@testing-library/react` | `screen` | — | compiler-dependent |
@@ -28,20 +29,25 @@ _Auto-generated from `frontend/src/pages/PlanSharePage.test.tsx`._
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["frontend/src/pages/PlanSharePage.test.tsx"]
-    n1["frontend/src/pages/PlanSharePage.tsx"]
-    n2["frontend/src/test/renderWithProviders.tsx"]
-    n0 --> n1
-    n0 --> n2
-    click n0 "../modules/PlanSharePage.test.md"
-    click n1 "../modules/PlanSharePage.md"
-    click n2 "../modules/renderWithProviders.md"
+    n0["frontend/src/i18n/i18n.ts"]
+    n1["frontend/src/pages/PlanSharePage.test.tsx"]
+    n2["frontend/src/pages/PlanSharePage.tsx"]
+    n3["frontend/src/test/renderWithProviders.tsx"]
+    n1 --> n0
+    n1 --> n2
+    n1 --> n3
+    n3 --> n0
+    click n0 "../modules/i18n.md"
+    click n1 "../modules/PlanSharePage.test.md"
+    click n2 "../modules/PlanSharePage.md"
+    click n3 "../modules/renderWithProviders.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Outbound | [i18n](../modules/i18n.md) |
 | Outbound | [PlanSharePage](../modules/PlanSharePage.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 

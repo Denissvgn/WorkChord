@@ -28,25 +28,30 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 flowchart LR
     n0["frontend/src/features/planningMasters/masters.test.ts"]
     n1["frontend/src/features/planningMasters/masters.ts"]
-    n2["frontend/src/features/planningMasters/planEvidence.ts"]
-    n3["frontend/src/features/planningMasters/planningReturn.ts"]
-    n4["frontend/src/features/planningMasters/planningTaskIssues.ts"]
-    n5["frontend/src/features/planningMasters/usePlanningReadiness.ts"]
+    n2["frontend/src/features/planningMasters/planCheckpoints.test.ts"]
+    n3["frontend/src/features/planningMasters/planEvidence.ts"]
+    n4["frontend/src/features/planningMasters/planningReturn.ts"]
+    n5["frontend/src/features/planningMasters/planningTaskIssues.ts"]
+    n6["frontend/src/features/planningMasters/usePlanningReadiness.ts"]
     n0 --> n1
-    n1 --> n3
     n1 --> n4
+    n1 --> n5
     n2 --> n1
     n2 --> n3
     n2 --> n4
-    n4 --> n3
-    n5 --> n1
+    n3 --> n1
+    n3 --> n4
+    n3 --> n5
     n5 --> n4
+    n6 --> n1
+    n6 --> n5
     click n0 "../modules/planningMasters_masters.test.md"
     click n1 "../modules/planningMasters_masters.md"
-    click n2 "../modules/planEvidence.md"
-    click n3 "../modules/planningReturn.md"
-    click n4 "../modules/planningTaskIssues.md"
-    click n5 "../modules/usePlanningReadiness.md"
+    click n2 "../modules/planCheckpoints.test.md"
+    click n3 "../modules/planEvidence.md"
+    click n4 "../modules/planningReturn.md"
+    click n5 "../modules/planningTaskIssues.md"
+    click n6 "../modules/usePlanningReadiness.md"
 ```
 
 ### Internal neighbors
@@ -54,6 +59,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [planningMasters_masters.test](../modules/planningMasters_masters.test.md) |
+| Inbound | [planCheckpoints.test](../modules/planCheckpoints.test.md) |
 | Inbound | [planEvidence](../modules/planEvidence.md) |
 | Inbound | [usePlanningReadiness](../modules/usePlanningReadiness.md) |
 | Outbound | [planningReturn](../modules/planningReturn.md) |

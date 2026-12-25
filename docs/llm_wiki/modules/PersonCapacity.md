@@ -22,6 +22,7 @@ The personal availability editor retains an explicit annual calendar selection a
 | `../../services/calendarService` | `calendarService` | — | compiler-dependent |
 | `../../types/supplierQuota` | `ProfileSupplierQuota` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
+| `../../utils/workNumbers` | `formatDecimal` | — | compiler-dependent |
 | `../capacity/QuotaReading` | `QuotaReading` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/DisabledReason` | `DisabledReason` | — | compiler-dependent |
@@ -59,7 +60,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (5) |
-| Outbound | `frontend` (13) |
+| Outbound | `frontend` (14) |
 
 ### External packages
 
@@ -67,15 +68,15 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Absence](../entities/Absence.md) | Interface | 19 | — | — |
-| [Availability](../entities/Availability.md) | Interface | 20 | — | — |
-| [Capacity](../entities/Capacity.md) | Interface | 21 | — | — |
+| [Absence](../entities/Absence.md) | Interface | 20 | — | — |
+| [Availability](../entities/Availability.md) | Interface | 21 | — | — |
+| [Capacity](../entities/Capacity.md) | Interface | 22 | — | — |
 
 ## Functions
 

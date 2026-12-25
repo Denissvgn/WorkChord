@@ -12,7 +12,7 @@ _Auto-generated from `frontend/src/pages/PlanPage.test.tsx`._
 |--------|---------|-----------|------------------|
 | `../features/scope/scopeStore` | `useScopeStore` | — | compiler-dependent |
 | `../features/scope/useWorkScope` | `useSetWorkScope` | — | compiler-dependent |
-| `../i18n/i18n` | `changeAppLanguage` | — | compiler-dependent |
+| `../i18n/i18n` | `i18n`, `changeAppLanguage` | — | compiler-dependent |
 | `../navigation/LegacyRedirect` | `LegacyRedirect` | — | compiler-dependent |
 | `../test/identityFixtures` | `memberIdentity` | — | compiler-dependent |
 | `../test/pageChrome` | `expectPageChrome` | — | compiler-dependent |

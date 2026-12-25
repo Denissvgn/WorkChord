@@ -12,6 +12,7 @@ _Auto-generated from `frontend/src/components/agent/RoutingCandidateComparison.t
 |--------|---------|-----------|------------------|
 | `../../types/agent` | `AgentActorRosterItem`, `AgentModelBinding`, `AgentRoutingCandidate`, `AgentRoutingExclusion`, `AgentRoutingPreviewResponse` | Declaration | erased |
 | `../../utils/modelRouting` | `formatRoutingCode` | — | compiler-dependent |
+| `../../utils/workNumbers` | `formatDecimal` | — | compiler-dependent |
 | `../capacity/QuotaReading` | `QuotaReading` | — | compiler-dependent |
 | `../team/directoryModel` | `reasoningTierLabel` | — | compiler-dependent |
 | `lucide-react` | `CheckCircle2`, `ShieldX` | — | compiler-dependent |
@@ -38,11 +39,13 @@ flowchart LR
     n5["frontend/src/components/team/directoryModel.ts"]
     n6["frontend/src/types/agent.ts"]
     n7["frontend/src/utils/modelRouting.ts"]
+    n8["frontend/src/utils/workNumbers.ts"]
     n0 --> n1
     n1 --> n4
     n1 --> n5
     n1 --> n6
     n1 --> n7
+    n1 --> n8
     n2 --> n1
     n2 --> n5
     n2 --> n6
@@ -60,6 +63,7 @@ flowchart LR
     click n5 "../modules/directoryModel.md"
     click n6 "../modules/types_agent.md"
     click n7 "../modules/modelRouting.md"
+    click n8 "../modules/workNumbers.md"
 ```
 
 ### Internal neighbors
@@ -73,6 +77,7 @@ flowchart LR
 | Outbound | [directoryModel](../modules/directoryModel.md) |
 | Outbound | [types_agent](../modules/types_agent.md) |
 | Outbound | [modelRouting](../modules/modelRouting.md) |
+| Outbound | [workNumbers](../modules/workNumbers.md) |
 
 ### External packages
 
@@ -84,7 +89,7 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [RoutingCandidateComparisonProps](../entities/RoutingCandidateComparisonProps.md) | Interface | 18 | — | — |
+| [RoutingCandidateComparisonProps](../entities/RoutingCandidateComparisonProps.md) | Interface | 19 | — | — |
 
 ## Functions
 

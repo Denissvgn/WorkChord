@@ -1,6 +1,6 @@
 # ManagementSection
 
-**Location:** `frontend/src/components/settings/TemplateLabelSettings.tsx:39`
+**Location:** `frontend/src/components/settings/TemplateLabelSettings.tsx:40`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [TemplateLabelSettings](../modules/TemplateLabelSettings.md)

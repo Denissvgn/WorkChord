@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2640 | [Open section](#entities) |
-| Modules | 1694 | [Open section](#modules) |
+| Entities | 2641 | [Open section](#entities) |
+| Modules | 1697 | [Open section](#modules) |
 | Workflows | 425 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 805 | [Open section](#entry-point-flows) |
@@ -572,6 +572,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [EditorMode](entities/EditorMode.md)
 - [EffectiveCapacityDay](entities/EffectiveCapacityDay.md)
 - [EffectiveTeam](entities/EffectiveTeam.md)
+- [EffortDigits](entities/EffortDigits.md)
 - [EffortModifierCard_Props](entities/EffortModifierCard_Props.md)
 - [EffortModifierSchema](entities/EffortModifierSchema.md)
 - [EmailSettingsResponse](entities/EmailSettingsResponse.md)
@@ -3058,6 +3059,7 @@ Retained history; these declarations are absent from the selected source invento
 - [SegmentedControl](modules/SegmentedControl.md) - `frontend/src/components/ui/SegmentedControl.tsx`
 - [Select](modules/Select.md) - `frontend/src/components/common/Select.tsx`
 - [Select.test](modules/Select.test.md) - `frontend/src/components/common/Select.test.tsx`
+- [ServerCodes](modules/ServerCodes.md) - `frontend/src/components/team/ServerCodes.tsx`
 - [SetDatesPopover](modules/SetDatesPopover.md) - `frontend/src/components/projects/SetDatesPopover.tsx`
 - [SettingsAccessAndAbout.test](modules/SettingsAccessAndAbout.test.md) - `frontend/src/components/settings/SettingsAccessAndAbout.test.tsx`
 - [SettingsGoalHelpContent](modules/SettingsGoalHelpContent.md) - `frontend/src/components/settings/SettingsGoalHelpContent.tsx`
@@ -3385,6 +3387,7 @@ Retained history; these declarations are absent from the selected source invento
 - [directoryModel.test](modules/directoryModel.test.md) - `frontend/src/components/team/directoryModel.test.ts`
 - [discussionService](modules/discussionService.md) - `frontend/src/services/discussionService.ts`
 - [discussion_service](modules/discussion_service.md) - Versioned discussion and inbox delivery with live recipient authorization.
+- [effortDisplay.test](modules/effortDisplay.test.md) - `frontend/src/components/tasks/effortDisplay.test.tsx`
 - [emailSettings](modules/emailSettings.md) - `frontend/src/types/emailSettings.ts`
 - [emailSettingsService](modules/emailSettingsService.md) - `frontend/src/services/emailSettingsService.ts`
 - [email_settings_service](modules/email_settings_service.md) - Email settings service backed by runtime system settings.
@@ -4348,6 +4351,7 @@ Retained history; these declarations are absent from the selected source invento
 - [wiki_lock_root_preflight](modules/wiki_lock_root_preflight.md) - Refuse wiki writer runs whose storage and governance locks would leave this repository.
 - [workMetrics](modules/workMetrics.md) - `frontend/src/types/workMetrics.ts`
 - [workNumbers](modules/workNumbers.md) - /** * One way to write work numbers everywhere: counts, decimals, percent and effort * in days, in the reader's locale. A missing value returns null so the caller says * "unknown" in words instead of showing 0. */
+- [workNumbers.test](modules/workNumbers.test.md) - `frontend/src/utils/workNumbers.test.ts`
 - [workQueryFreshness](modules/workQueryFreshness.md) - `frontend/src/features/workQueryFreshness.ts`
 - [workQueryFreshness.test](modules/workQueryFreshness.test.md) - `frontend/src/features/workQueryFreshness.test.ts`
 - [workScope](modules/workScope.md) - `frontend/src/features/scope/workScope.ts`

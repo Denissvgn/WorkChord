@@ -107,4 +107,4 @@ flowchart LR
 | `RoadmapView` | type_reference | [RoadmapView](../modules/RoadmapView.md) | — |
 | `SetDatesPopover` | type_reference | [SetDatesPopover](../modules/SetDatesPopover.md) | — |
 
-> References: showing 12 of 24 logical references; 12 omitted by the 12-row generated summary limit.
+> References: showing 12 of 25 logical references; 13 omitted by the 12-row generated summary limit.

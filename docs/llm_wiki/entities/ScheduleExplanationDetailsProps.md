@@ -1,6 +1,6 @@
 # ScheduleExplanationDetailsProps
 
-**Location:** `frontend/src/components/gantt/ScheduleExplanationDetails.tsx:12`
+**Location:** `frontend/src/components/gantt/ScheduleExplanationDetails.tsx:13`
 **Kind:** Interface
 **Bases:** —
 **Module:** [ScheduleExplanationDetails](../modules/ScheduleExplanationDetails.md)

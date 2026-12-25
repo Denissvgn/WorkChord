@@ -10,6 +10,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskForm.test.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../i18n/i18n` | `changeAppLanguage` | — | compiler-dependent |
 | `../../test/fixtures/deliveryEvidence` | `deliveryEvidence` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../../types/task` | `Task` | Declaration | erased |
@@ -24,7 +25,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskForm.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `api` |
-| Module calls | `api = hoisted`, `mock`, `describe`, `describe`, `describe` |
+| Module calls | `api = hoisted`, `mock`, `mock`, `mock`, `describe`, `describe`, `describe` |
 
 ## Local dependency map
 
@@ -36,28 +37,32 @@ flowchart LR
     n0["frontend/src/components/tasks/taskEditorContract.ts"]
     n1["frontend/src/components/tasks/TaskForm.test.tsx"]
     n2["frontend/src/components/tasks/TaskForm.tsx"]
-    n3["frontend/src/test/fixtures/deliveryEvidence.ts"]
-    n4["frontend/src/test/renderWithProviders.tsx"]
-    n5["frontend/src/types/task.ts"]
-    n6["frontend/src/types/template.ts"]
-    n0 --> n5
+    n3["frontend/src/i18n/i18n.ts"]
+    n4["frontend/src/test/fixtures/deliveryEvidence.ts"]
+    n5["frontend/src/test/renderWithProviders.tsx"]
+    n6["frontend/src/types/task.ts"]
+    n7["frontend/src/types/template.ts"]
+    n0 --> n6
     n1 --> n0
     n1 --> n2
     n1 --> n3
     n1 --> n4
     n1 --> n5
     n1 --> n6
+    n1 --> n7
     n2 --> n0
-    n2 --> n5
     n2 --> n6
-    n3 --> n5
+    n2 --> n7
+    n4 --> n6
+    n5 --> n3
     click n0 "../modules/taskEditorContract.md"
     click n1 "../modules/TaskForm.test.md"
     click n2 "../modules/TaskForm.md"
-    click n3 "../modules/deliveryEvidence.md"
-    click n4 "../modules/renderWithProviders.md"
-    click n5 "../modules/types_task.md"
-    click n6 "../modules/types_template.md"
+    click n3 "../modules/i18n.md"
+    click n4 "../modules/deliveryEvidence.md"
+    click n5 "../modules/renderWithProviders.md"
+    click n6 "../modules/types_task.md"
+    click n7 "../modules/types_template.md"
 ```
 
 ### Internal neighbors
@@ -66,6 +71,7 @@ flowchart LR
 |---|---|
 | Outbound | [taskEditorContract](../modules/taskEditorContract.md) |
 | Outbound | [TaskForm](../modules/TaskForm.md) |
+| Outbound | [i18n](../modules/i18n.md) |
 | Outbound | [deliveryEvidence](../modules/deliveryEvidence.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 | Outbound | [types_task](../modules/types_task.md) |

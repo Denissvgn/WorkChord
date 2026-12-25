@@ -14,7 +14,7 @@
 
 | Signal | Values |
 |--------|--------|
-| Exports | `formatCount`, `formatDecimal`, `formatEffortDays`, `formatPercent` |
+| Exports | `effortDayCount`, `formatCount`, `formatDecimal`, `formatEffortDays`, `formatPercent` |
 
 ## Local dependency map
 
@@ -33,9 +33,15 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (18) |
+| Inbound | `frontend` (34) |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 34 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+
+## Classes
+
+| Class | Kind | Line | Bases / Target | Description |
+|-------|------|------|----------------|-------------|
+| [EffortDigits](../entities/EffortDigits.md) | Type alias | 18 | `1 \| 2` | — |
 
 ## Functions
 
@@ -44,4 +50,5 @@ flowchart LR
 | `formatCount` | `(value: number \| null \| undefined, locale: string)` | — | — |
 | `formatDecimal` | `(value: number \| null \| undefined, locale: string, digits = 1)` | — | — |
 | `formatPercent` | `(value: number \| null \| undefined, locale: string)` | — | `value` is 0–100, as the server reports completion. |
-| `formatEffortDays` | `(value: number \| null \| undefined, locale: string)` | — | — |
+| `formatEffortDays` | `(value: number \| null \| undefined, locale: string, digits: EffortDigits = 2)` | — | Effort in days. Two decimals unless the caller says otherwise, so the estimate of one task or template keeps its |
+| `effortDayCount` | `(value: number \| null \| undefined, locale: string)` | — | The same two decimals for a sentence that writes the unit itself, such as a hint beside an effort field. |
