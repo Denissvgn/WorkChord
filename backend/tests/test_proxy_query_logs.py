@@ -77,27 +77,58 @@ PROXIES = {
 
 # --- Finding and reading the configurations --------------------------------
 
-# Trees that hold no configuration of this repository.
-_SKIPPED_DIRECTORIES = {".git", ".llm-wiki", ".venv", "venv", "node_modules", "dist", "build", "__pycache__"}
 # Sources and prose may quote a server block; they are not loaded by a proxy.
 _SKIPPED_SUFFIXES = {".py", ".md", ".ts", ".tsx", ".js", ".mjs", ".json"}
 _SERVER_BLOCK = re.compile(r"(?m)^[^#\n]*\bserver\s*\{")
 _LISTEN = re.compile(r"(?m)^[^#\n]*\blisten\s+[^;\n]+;")
 
 
+def _repository_files(root: Path) -> set[str]:
+    """The files under ``root`` that Git tracks, and new ones it does not ignore.
+
+    Caches and ignored copies may quote a server block, so the folder itself is
+    not searched. The test fails where Git cannot list the files.
+    """
+    command = ["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
+    try:
+        listing = subprocess.run(command, capture_output=True, check=False)
+    except OSError as error:
+        pytest.fail(f"Git is needed to list the files of {root}: {error}")
+    # A set, because a file in a merge conflict is listed once for each side.
+    names = {os.fsdecode(name) for name in listing.stdout.split(b"\0") if name}
+    if listing.returncode or not names:
+        reason = listing.stderr.decode(errors="replace").strip() or "it lists no file"
+        pytest.fail(f"Git cannot list the files of {root}: {reason}")
+    return names
+
+
 def proxy_configurations(root: Path) -> list[str]:
-    """Every file under ``root`` that configures an nginx listener."""
+    """Every file of the repository at ``root`` that configures an nginx listener."""
     found = []
-    for directory, subdirectories, files in os.walk(root):
-        subdirectories[:] = [name for name in subdirectories if name not in _SKIPPED_DIRECTORIES]
-        for name in files:
-            path = Path(directory) / name
-            if path.suffix in _SKIPPED_SUFFIXES or not path.is_file() or path.stat().st_size > 500_000:
-                continue
-            text = path.read_text(encoding="utf-8", errors="ignore")
-            if _SERVER_BLOCK.search(text) and _LISTEN.search(text):
-                found.append(path.relative_to(root).as_posix())
+    for name in _repository_files(root):
+        path = root / name
+        # A tracked file may be gone from the folder.
+        if path.suffix in _SKIPPED_SUFFIXES or not path.is_file() or path.stat().st_size > 500_000:
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        if _SERVER_BLOCK.search(text) and _LISTEN.search(text):
+            found.append(name)
     return sorted(found)
+
+
+def _configurations_to_read() -> list[str]:
+    """What the reading tests run on, asked for while the tests are collected.
+
+    Without a file list they read the listed proxies, so that they never run on
+    nothing. The listing test then fails and says why.
+    """
+    try:
+        return proxy_configurations(ROOT)
+    except pytest.fail.Exception:
+        return sorted(PROXIES)
+
+
+CONFIGURATIONS = _configurations_to_read()
 
 
 @dataclass
@@ -239,17 +270,17 @@ def test_every_proxy_configuration_of_the_repository_is_checked() -> None:
     assert proxy_configurations(ROOT) == sorted(PROXIES)
 
 
-@pytest.mark.parametrize("path", proxy_configurations(ROOT))
+@pytest.mark.parametrize("path", CONFIGURATIONS)
 def test_every_server_block_has_an_access_log_of_its_own(path: str) -> None:
     assert unlogged_servers(_read(path)) == []
 
 
-@pytest.mark.parametrize("path", proxy_configurations(ROOT))
+@pytest.mark.parametrize("path", CONFIGURATIONS)
 def test_no_access_log_can_write_a_query_string(path: str) -> None:
     assert unsafe_access_logs(_read(path)) == []
 
 
-@pytest.mark.parametrize("path", proxy_configurations(ROOT))
+@pytest.mark.parametrize("path", CONFIGURATIONS)
 def test_the_error_log_takes_only_critical_messages(path: str) -> None:
     assert unsafe_error_logs(_read(path)) == []
 
@@ -312,15 +343,121 @@ def test_the_reading_check_refuses_a_file_without_an_error_log() -> None:
     assert [problem.split(":")[0] for problem in _problems(config)] == ["no error_log for the whole file"]
 
 
-def test_a_new_configuration_is_found_wherever_it_is_added(tmp_path: Path) -> None:
-    added = "server {\n    listen 80;\n}\n"
-    for name in ("deploy/nginx.other.conf.template", "gateway.conf", "a/b/site"):
-        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
-        (tmp_path / name).write_text(added, encoding="utf-8")
-    for name in ("node_modules/x/nginx.conf", "docs/proxy.md", "settings.conf"):
-        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
-        (tmp_path / name).write_text(added if name != "settings.conf" else "listen = 1\n", encoding="utf-8")
-    assert proxy_configurations(tmp_path) == ["a/b/site", "deploy/nginx.other.conf.template", "gateway.conf"]
+# --- What is searched for configurations -----------------------------------
+
+_ADDED = "server {\n    listen 80;\n}\n"
+
+
+def _git(root: Path, *arguments: str, text: str = "") -> str:
+    command = ["git", "-C", str(root), *arguments]
+    return subprocess.run(command, input=text, capture_output=True, text=True, check=True).stdout
+
+
+def _write(root: Path, name: str, text: str = _ADDED) -> None:
+    (root / name).parent.mkdir(parents=True, exist_ok=True)
+    (root / name).write_text(text, encoding="utf-8")
+
+
+@pytest.fixture
+def repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A repository with one tracked file, out of reach of the Git settings here."""
+    # A Git hook sets variables that would turn these commands onto its repository.
+    for name in [name for name in os.environ if name.startswith("GIT_")]:
+        monkeypatch.delenv(name)
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "no-settings"))  # ignore rules of the user
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))
+    root = tmp_path / "repository"
+    _git(tmp_path, "init", "-q", "--template=", str(root))
+    _write(root, "tracked", "no configuration\n")
+    _git(root, "add", "tracked")
+    return root
+
+
+def test_a_new_configuration_is_found_wherever_it_is_added(repository: Path) -> None:
+    for name in ("deploy/nginx.other.conf.template", "gateway.conf", "a/b/site", "två ord/prøxy.conf"):
+        _write(repository, name)
+    _write(repository, ".gitignore", "node_modules/\n")
+    _write(repository, "node_modules/x/nginx.conf")
+    _write(repository, "docs/proxy.md")
+    _write(repository, "settings.conf", "listen = 1\n")
+    assert proxy_configurations(repository) == [
+        "a/b/site",
+        "deploy/nginx.other.conf.template",
+        "gateway.conf",
+        "två ord/prøxy.conf",
+    ]
+
+
+def test_an_ignored_copy_of_a_configuration_is_not_taken_for_one(repository: Path) -> None:
+    _write(repository, ".gitignore", "drafts/\n")
+    _write(repository, "drafts/nginx.conf")
+    _write(repository, "gateway.conf")
+    assert proxy_configurations(repository) == ["gateway.conf"]
+
+
+def test_a_pytest_cache_is_not_taken_for_a_configuration(repository: Path) -> None:
+    # pytest ignores its own cache and keeps the test ids in it, and the ids of
+    # this file quote server blocks.
+    _write(repository, ".pytest_cache/.gitignore", "*\n")
+    _write(repository, ".pytest_cache/v/cache/nodeids", '["test_one[server { listen 81; }]"]\n')
+    _write(repository, "gateway.conf")
+    assert proxy_configurations(repository) == ["gateway.conf"]
+
+
+def test_a_tracked_configuration_counts_until_it_is_deleted(repository: Path) -> None:
+    _write(repository, ".gitignore", "*.conf\n")
+    _write(repository, "kept.conf")
+    _write(repository, "deleted.conf")
+    _git(repository, "add", "--force", "kept.conf", "deleted.conf")
+    (repository / "deleted.conf").unlink()
+    try:
+        found = proxy_configurations(repository)
+    except FileNotFoundError as error:
+        pytest.fail(f"a deleted file that is still tracked breaks the search: {error}")
+    assert found == ["kept.conf"]
+
+
+def test_a_configuration_in_a_merge_conflict_is_listed_once(repository: Path) -> None:
+    _write(repository, "gateway.conf")
+    blob = _git(repository, "hash-object", "-w", "gateway.conf").strip()
+    sides = "".join(f"100644 {blob} {stage}\tgateway.conf\n" for stage in (1, 2, 3))
+    _git(repository, "update-index", "--index-info", text=sides)
+    assert proxy_configurations(repository) == ["gateway.conf"]
+
+
+@pytest.mark.parametrize(
+    ("case", "reason"),
+    [
+        ("no Git command", "Git is needed"),
+        ("no repository", "not a git repository"),
+        ("an ignored folder", "it lists no file"),
+        ("a listing that breaks off", "broken off"),
+    ],
+)
+def test_without_a_file_list_the_search_fails_and_says_why(
+    repository: Path, monkeypatch: pytest.MonkeyPatch, case: str, reason: str
+) -> None:
+    root = repository.parent / "plain" if case == "no repository" else repository / "copy"
+    _write(root, "gateway.conf")
+    _write(repository, ".gitignore", "copy/\n")
+    programs = repository.parent / "programs"
+    if case == "no Git command":
+        monkeypatch.setenv("PATH", str(programs))
+    if case == "a listing that breaks off":
+        _write(programs, "git", "#!/bin/sh\necho gateway.conf\necho 'fatal: broken off' >&2\nexit 128\n")
+        (programs / "git").chmod(0o755)
+        monkeypatch.setenv("PATH", str(programs))
+    with pytest.raises(pytest.fail.Exception, match=reason):
+        proxy_configurations(root)
+
+
+def test_without_a_file_list_the_reading_tests_read_the_listed_proxies(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("PATH", str(tmp_path / "no-programs"))
+    assert _configurations_to_read() == sorted(PROXIES)
 
 
 # --- The rendered configurations in nginx ----------------------------------
