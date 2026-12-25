@@ -970,7 +970,8 @@ async def test_forged_review_journal_cannot_authorize_a_merge(delivery, tmp_path
         await _guard(f, monkeypatch, {"review_journal": str(forged_path)}, submission, authorization)
 
 
-async def test_resumed_merge_checks_the_reviewer_again_after_waiting_for_hosted_checks(delivery, tmp_path, monkeypatch):
+@pytest.mark.parametrize("beside", [True, False])
+async def test_resumed_merge_checks_the_reviewer_again_after_waiting_for_hosted_checks(delivery, tmp_path, monkeypatch, beside):
     from contextlib import ExitStack
 
     from app.cli import iteration_supervisor
@@ -983,9 +984,15 @@ async def test_resumed_merge_checks_the_reviewer_again_after_waiting_for_hosted_
     f.journal.write_text(json.dumps(record))
     scope = {key: record[key] for key in ("instance", "project_id", "iteration_id", "task_id", "assignment_id",
                                           "run_id", "repository", "base", "base_head", "head")}
+    named = f.path.name
+    if not beside:
+        elsewhere = tmp_path.parent / REVIEWS / "review.json"
+        elsewhere.parent.mkdir()
+        elsewhere.write_bytes(f.path.read_bytes())
+        named = str(elsewhere)
     authorization = tmp_path / "merge-authorization.json"
     authorization.write_text(json.dumps({**scope, "authorized": True, "action": "github.pull_request.merge",
-        "pr_number": 7, "task_version": record["coordinator_readback"]["version"], "review_journal": f.path.name}))
+        "pr_number": 7, "task_version": record["coordinator_readback"]["version"], "review_journal": named}))
     merges = []
     provider = SimpleNamespace(
         checks_ready=False, pull_request_for_merge=lambda repository, number: {**record["pr"], "isDraft": False},
@@ -1010,7 +1017,7 @@ async def test_resumed_merge_checks_the_reviewer_again_after_waiting_for_hosted_
         await resume(authorization=authorization, authorize=True)
     saved = json.loads(f.journal.read_text())["supervisor"]
     assert saved["merge_authorization"]["reviewer_id"] == f.packet["reviewer_id"]
-    assert saved["merge_review_journal"] == f.path.name
+    assert saved["merge_review_journal"] == (f.path.name if beside else f"../{REVIEWS}/review.json")
     # While the reviewer still holds the verification, a plain resume waits on the checks alone.
     with pytest.raises(iteration_publish.Hold, match="Required hosted checks"):
         await resume()

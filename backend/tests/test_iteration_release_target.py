@@ -482,6 +482,18 @@ def test_unusable_evidence_fails_the_attempt_without_naming_a_host_path(target, 
     assert target.effects()[-1] == name and not target.world.server.deployments and target.world.server.puts == []
 
 
+def test_path_in_the_repository_is_saved_whole(tmp_path, monkeypatch):
+    real = Provider.changed_files
+    changed = "docs/(old) notes, 'draft'/a.md"
+    with monkeypatch.context() as patch:
+        patch.setattr(Provider, "changed_files", lambda *args: {*real(*args), changed})
+        with pytest.raises(Hold, match="outside the protected docs"):
+            Target(tmp_path, monkeypatch, publish=True)
+    journal, = (load_json(path) for path in tmp_path.rglob("release.json"))
+    assert journal["next"]["blocker"] == (f"The docs commit changes files outside the protected docs since the cut ({changed}); "
+                                          "cut the release again or approve a docs-only commit")
+
+
 @pytest.mark.parametrize("change", ["sha256", "reference", "deployment_id", "missing"])
 def test_backup_that_differs_at_readback_stops_the_deploy(target, change):
     real = subprocess.run
