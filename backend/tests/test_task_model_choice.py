@@ -7,7 +7,9 @@ from app.models.operating_teams import OperatingTeam, OperatingTeamMember
 from app.models.project import Project
 from app.models.identity import Principal, WorkspaceAuthorityState
 from app.models.task import Task
+from app.authority import Authority
 from app.commands import PlanningConflict
+from app.services.task_model_choice import TaskModelChoiceService
 from app.services.team_eligibility import require_task_actor
 from tests.test_task_routing_consistency import _client, create_task, routing_scope
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
@@ -59,6 +61,16 @@ async def test_choice_preserves_exact_pair_without_dispatch_and_rechecks_team(de
         assert {o["actor_id"] for o in options} == {worker}, choices.text
         selected = next(o for o in options if o["catalog_key"] == "openai.gpt-astra.high")
         assert selected["reason"] is None and selected["quota_mode"] == "free_local"
+        assert selected["observation"]["state"] == "not_applicable"
+        # A planner that may not read supplier quota still chooses, and learns nothing about the readings.
+        planner = Authority(None, "agent", actor_role="pm", projects={scenario.projects[0]: "manager"},
+                            scopes=frozenset({"tasks:read", "planning:write"}))
+        async with factory() as db:
+            db.info["authority"] = planner
+            shown = await TaskModelChoiceService(db).options(task_id)
+            db.info.pop("authority")
+        assert {(o.actor_id, o.observation.state, o.observation.observed_at) for o in shown.options} == {
+            (worker, "restricted", None)}
         payload = {k: selected[k] for k in ("actor_id", "assignee_id", "binding_id", "revision")}
         payload["expected_version"] = created["version"]
         assert (await client.post(url, json={**payload, "actor_id": sibling})).status_code == 409

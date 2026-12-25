@@ -389,16 +389,17 @@ class CapacityService:
         from app.services.agent_dispatchability import requesting_dispatch_team
         from app.services.quota_planning import resolve_quota_profiles
         from app.services.supplier_capacity_service import SupplierCapacityService
-        from app.services.supplier_quota_service import PERCENT, read_access
+        from app.services.supplier_quota_service import PERCENT, quota_observation, read_access
 
         basis = (await resolve_quota_profiles(self.db, [profile_id], team=await requesting_dispatch_team(self.db))
                  ).get(profile_id)
         if basis is None:
             return {"capacity_basis": "day", "supplier_quota": None}
+        restricted = None
         try:
             access = read_access(self.db.info.get("authority"))
         except AuthorityError:
-            access = PERCENT
+            access, restricted = PERCENT, quota_observation("restricted")
         with internal_authority(self.db):
             actor = await self.db.get(AgentActor, basis.actor_id)
         capacity = await SupplierCapacityService(self.db).agent_capacity(actor, access=access)
@@ -406,6 +407,7 @@ class CapacityService:
             "actor_id": basis.actor_id, "account_id": basis.account_id, "account_key": capacity["account_key"],
             "catalog_key": basis.catalog_key, "status": capacity.get("status"), "reason": capacity.get("reason"),
             "available_hours": capacity.get("available_hours"),
+            "observation": restricted or capacity["observation"],
         }}
 
     async def _projection(self, profile_id, start, end, baseline_overrides=None):

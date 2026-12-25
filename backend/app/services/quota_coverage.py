@@ -29,6 +29,11 @@ class Coverage:
     catalog_key: str | None = None
 
 
+def runs_free_locally(actor: AgentActor, entry: AgentModelCatalogEntry | None) -> bool:
+    """Whether the approved local source covers this model; a mixed agent without a bound model needs its account."""
+    return actor.quota_free_local and (entry.local_first if entry else not actor.supplier_account_id)
+
+
 @dataclass
 class _Snapshot:
     actor: AgentActor
@@ -56,7 +61,7 @@ class _Snapshot:
             return Coverage(None, None, "quota_binding_unavailable", revision)
         entry = pair[1] if pair else None
         # A mixed agent running without a bound model must never skip a paid reservation.
-        if actor.quota_free_local and (entry.local_first if entry else not actor.supplier_account_id):
+        if runs_free_locally(actor, entry):
             return Coverage("free_local", None, None, revision, entry.key if entry else None)
         if actor.supplier_account_opt_out:
             reason = "supplier_account_unlinked"

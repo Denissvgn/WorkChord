@@ -147,7 +147,7 @@ def test_unidentified_and_missing_readers_cannot_fall_back_to_codex(tmp_path):
         sources.normalize("other", portable(), NOW, {"weekly": "weekly"}, portable=True)
 
 
-def test_cli_uses_only_bound_workchord_routes_and_no_provider_writes(monkeypatch, tmp_path):
+def test_cli_uses_only_bound_workchord_routes_and_no_provider_writes(monkeypatch, tmp_path, capsys):
     import httpx
 
     now = datetime.now(timezone.utc) - timedelta(seconds=5)
@@ -193,8 +193,14 @@ def test_cli_uses_only_bound_workchord_routes_and_no_provider_writes(monkeypatch
     monkeypatch.setattr(httpx, "Client", lambda **kw: real(transport=httpx.MockTransport(respond), **kw))
     args = ["quota-check", "--instance-profile", str(profile), "--state", str(tmp_path / "state.json"),
             "--secret-ref", "review", "--reader-ref", "planner", *ids]
+    capsys.readouterr()
     assert iteration_publish.main(args) == 2
     assert not written
+    held = capsys.readouterr()
+    window, = json.loads(held.out)["comparison"]["windows"]
+    assert (window["state"], window["recorded"]["remaining"], window["observed"]["remaining"]) == (
+        "unsynchronized", "80", "76.500000")
+    assert "Refresh usage before dispatch" in held.err
     assert iteration_publish.main([*args, "--report"]) == 0
     assert len(written) == 1 and written[0]["harness"] == "lab-runtime"
     assert iteration_publish.main(args) == 0

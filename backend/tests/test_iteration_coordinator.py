@@ -1031,7 +1031,8 @@ async def test_handoff_dispatch_with_real_readiness_and_revoked_grant(
             await response.aread()
             forecast = response.json()
             row, = forecast["agents"]
-            row.update(account_id=3, account_kind="subscription", status="available", available_units="14", windows=[
+            row.update(account_id=3, account_kind="subscription", status="available", available_units="14",
+                       observation={"state": "current"}, windows=[
                 dict(stale=False, remaining="14", reset_pending=False, observed_at=forecast_at),
             ])
             return httpx.Response(200, json=forecast)
@@ -1153,7 +1154,8 @@ def workspace():
                 dict(id=actor + 30, revision=1, selectable=True, is_default=True, model_catalog_key=role,
                      model_catalog_id=actor)]))
         capacity_rows[actor] = dict(actor_id=actor, catalog_key=role, catalog_entry_id=actor,
-            available_units="14", account_id=3, status="available", account_kind="subscription", windows=[
+            available_units="14", account_id=3, status="available", account_kind="subscription",
+            observation={"state": "current"}, windows=[
                 dict(stale=False, remaining="14", reset_pending=False, observed_at=when.isoformat())])
     task = dict(id=31, version=5, project_id=4, iteration_id=9, status="planned", priority=1,
                 blocked_reason=None, effective_is_deferred=False, children=[], is_composite=False,
@@ -5848,7 +5850,7 @@ async def test_failed_pre_dispatch_reads_preserve_verified_capacity(
                     reset += timedelta(seconds=2 if expired else -2)
                 window["resets_at"] = reset.isoformat()
             row.update(account_id=3, account_kind="subscription", status="available", available_units="14",
-                       windows=[window])
+                       observation={"state": "current"}, windows=[window])
             return httpx.Response(200, json=forecast)
         return response
 
@@ -7769,6 +7771,11 @@ async def test_planning_quota_read_failure_holds_poll(failure, reason, action, t
     ("boolean_window_remaining", "check_capacity_source"),
     ("infinite_window_remaining", "check_capacity_source"),
     ("nan_window_remaining", "check_capacity_source"),
+    ("no_quota_observation", "check_capacity_source"),
+    ("paused_session", "wait_session_limit"),
+    ("reset_nobody_observed", "refresh_capacity"),
+    ("restricted_observation", "refresh_capacity"),
+    ("api_limit_reached", "check_capacity_units"),
 ])
 async def test_capacity_read_failure_holds_poll(role, failure, reason, tmp_path, monkeypatch, capsys):
     from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
@@ -7848,6 +7855,12 @@ async def test_capacity_read_failure_holds_poll(role, failure, reason, tmp_path,
             "invalid_windows": dict(windows=None),
             "empty_subscription_windows": dict(windows=[]),
             "invalid_window": dict(windows=[detail]),
+            "no_quota_observation": dict(observation=None),
+            "paused_session": dict(observation={"state": "paused"}),
+            # A run after the reset wrote the new window: it looks fresh, but no reading confirmed it.
+            "reset_nobody_observed": dict(observation={"state": "reset"}),
+            "restricted_observation": dict(observation={"state": "restricted"}),
+            "api_limit_reached": dict(account_kind="api", windows=[], observation={"state": "exhausted"}),
         }
         missing_fields = {"missing_account": "account_id", "missing_status": "status",
                           "missing_units": "available_units", "missing_subscription_windows": "windows"}
@@ -7899,6 +7912,7 @@ async def test_capacity_read_failure_holds_poll(role, failure, reason, tmp_path,
         "check_capacity_account": "supplier account",
         "check_capacity_availability": "quota measurements",
         "check_capacity_units": "remaining quota",
+        "wait_session_limit": "session limit ends",
         "refresh_capacity": "Refresh the role's quota observations",
     }
     assert expected_action[reason] in hold["corrective_action"]
@@ -7907,6 +7921,19 @@ async def test_capacity_read_failure_holds_poll(role, failure, reason, tmp_path,
     assert request_paths[-1] == "/api/supplier-capacity"
     assert write_paths == [f"/api/agent/me/pm-harnesses/{scope.installation}/activate"]
     assert not dispatched
+
+
+async def test_approved_free_local_roles_need_no_supplier_account():
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, _, rows, dispatched, respond = workspace()
+    for row in rows.values():
+        row.update(status="unknown", reason="local_model", account_id=None, account_kind=None, available_units=None,
+                   windows=[], observation={"state": "not_applicable"})
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(respond)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        assert (await tick(writer))["action"] == "assigned"
+    assert len(dispatched) == 1
 
 
 async def test_capacity_accepts_contract_quantities_and_optional_reset():

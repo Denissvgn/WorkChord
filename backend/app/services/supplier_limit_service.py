@@ -227,7 +227,8 @@ class SupplierLimitService:
         rows = (await self.db.execute(
             select(SupplierDispatchHold.id, SupplierDispatchHold.reason, SupplierDispatchHold.until,
                    SupplierDispatchHold.created_at, SupplierQuotaWindow.key, SupplierQuotaWindow.applies_to,
-                   SupplierQuotaWindowState.used)
+                   SupplierQuotaWindowState.used, SupplierQuotaWindowState.last_source,
+                   SupplierQuotaWindowState.last_observed_at)
             .join(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierDispatchHold.window_state_id)
             .join(SupplierQuotaWindow, SupplierQuotaWindow.id == SupplierQuotaWindowState.window_id)
             .where(SupplierDispatchHold.account_id == account.id, SupplierDispatchHold.lifted_at.is_(None),
@@ -240,7 +241,8 @@ class SupplierLimitService:
                 continue
             holds.append({"id": row.id, "reason": row.reason, "window_key": row.key, "applies_to": applies_to,
                           "used_percent": _amount(Decimal(str(row.used))), "resets_at": as_utc(row.until),
-                          "since": as_utc(row.created_at)})
+                          "since": as_utc(row.created_at), "source": row.last_source,
+                          "observed_at": as_utc(row.last_observed_at) if row.last_observed_at else None})
         return holds
 
     # ------------------------------------------------------------------ checks
@@ -265,7 +267,8 @@ class SupplierLimitService:
                         "The supplier's weekly quota is used up; no work is handed out until it resets.",
                         **_json({"account_id": account.id, "account_key": account.key, "actor_id": actor_id,
                                  "window_key": hold["window_key"], "used_percent": hold["used_percent"],
-                                 "resets_at": hold["resets_at"]}))
+                                 "resets_at": hold["resets_at"], "source": hold["source"],
+                                 "observed_at": hold["observed_at"]}))
 
     async def refusal_for(self, actor: AgentActor, *, now: Optional[datetime] = None, binding_id=None, decision=None):
         """Why no work may be handed to this agent now, as a refusal, or None. Reserves nothing."""

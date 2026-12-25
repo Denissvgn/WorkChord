@@ -83,6 +83,43 @@ def test_same_window_decrease_or_small_boundary_shift_requires_reconciliation(se
     assert not server.writes
 
 
+@pytest.mark.parametrize(("row", "used", "state"), [
+    ({}, 34, "synchronized"),
+    ({}, 35, "unsynchronized"),
+    ({"stale": True}, 34, "unsynchronized"),
+    ({"observed_at": (NOW + DAY).isoformat()}, 35, "superseded"),
+    ({"observed_at": None, "used": None, "remaining": None}, 35, "unavailable"),
+    ({"source": "window_reset", "reset_pending": True, "used": "0"}, 35, "unavailable"),
+])
+def test_a_check_shows_the_recorded_figures_beside_the_live_ones(server, row, used, state):
+    server.data["windows"][0].update(row)
+    server.snap = snapshot(used, NOW + 4 * DAY)
+    gate = server.gate()
+    try:
+        gate.check(report=False)
+    except Hold:
+        assert state != "synchronized"
+    window, = gate.comparison["windows"]
+    assert (window["key"], window["state"], gate.comparison["synchronized"]) == (
+        "weekly", state, state == "synchronized")
+    # Both remainders leave out the 1.75 points kept for running work.
+    assert (window["observed"]["used"], window["observed"]["remaining"]) == (str(used), str(98.25 - used))
+    if row.get("used", "34") == "34":
+        assert (window["recorded"]["used"], window["recorded"]["remaining"]) == ("34", "64.25")
+    assert not server.writes and not server.path.exists()
+
+
+@pytest.mark.parametrize(("early", "held"), [(timedelta(hours=1), False), (timedelta(hours=1, seconds=1), True)])
+def test_a_reading_of_a_shorter_window_is_not_sent(server, early, held):
+    server.snap = snapshot(35, NOW + 4 * DAY - early)
+    if held:
+        with pytest.raises(Hold, match="resets before the recorded window"):
+            server.gate().check(report=True)
+        assert not server.writes and not server.path.exists()
+    else:
+        assert server.gate().check(report=True)["refresh_decision"]
+
+
 def test_changing_boundary_and_competing_observations_hold(server):
     gate = server.gate()
     gate.read = iter([snapshot(), snapshot(reset=NOW + 6 * DAY)]).__next__

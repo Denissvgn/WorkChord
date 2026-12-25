@@ -15,7 +15,7 @@ from app.schemas.task_brief import TaskBrief
 from app.schemas.task_model_choice import ModelOption, ModelTask, ModelTaskPage, SetTaskModel, TaskModelOptions, TaskModelSaved
 from app.services.agent_dispatchability import profile_dispatchability, requesting_dispatch_team
 from app.services.supplier_capacity_service import SupplierCapacityService
-from app.services.supplier_quota_service import PERCENT
+from app.services.supplier_quota_service import PERCENT, quota_observation, read_access
 from app.services.supplier_limit_service import SupplierLimitService
 from app.services.task_routing_service import check_routing
 from app.services.task_service import TaskService
@@ -173,6 +173,11 @@ class TaskModelChoiceService:
         blockers = await SupplierLimitService(self.db).binding_blockers(snapshots)
         capacities = await SupplierCapacityService(self.db).agent_capacities(
             [(a, b.model_catalog) for a, b in pairs], access=PERCENT)
+        restricted = None
+        try:
+            read_access(authority)
+        except AuthorityError:
+            restricted = quota_observation("restricted")
         options = []
         for (actor, binding), capacity in zip(pairs, capacities):
             entry = binding.model_catalog
@@ -191,7 +196,8 @@ class TaskModelChoiceService:
             options.append(ModelOption(actor_id=actor.id, actor_name=actor.display_name, binding_id=binding.id,
                 binding_revision=binding.revision, catalog_key=entry.key, model=entry.configured_model_alias,
                 assignee_id=member, effort=entry.effort, quota_mode=coverage.mode,
-                available_hours=capacity.get("available_hours"), reason=reason, revision=revision))
+                available_hours=capacity.get("available_hours"), reason=reason, revision=revision,
+                observation=restricted or capacity["observation"]))
         return result(None if options or cursor else "no_eligible_binding", options)
 
     @atomic_command

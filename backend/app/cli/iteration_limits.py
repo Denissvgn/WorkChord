@@ -5,7 +5,7 @@ These checks never authorize a dispatch, a paid API allocation or a claim renewa
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 import json
@@ -16,6 +16,7 @@ from threading import Timer
 from typing import Callable
 
 from app.cli.iteration_ci import Hold, load_json, write_json_atomic
+from app.services.supplier_quota_service import RESET_CORRECTION
 
 
 def now_utc() -> datetime:
@@ -142,12 +143,47 @@ def _check_order(rows: dict, reading: Sample) -> bool:
         if row.get("observed_at") and instant(row["observed_at"]) > reading.observed:
             raise Hold("Newer supplier observation")
         previous = instant(row["resets_at"]) if row.get("resets_at") else None
+        if (previous and row.get("source") != "window_reset" and reading.observed < previous
+                and end < previous - RESET_CORRECTION):
+            raise Hold("Reading resets before the recorded window. Check its window key or have an admin correct the reset")
         if row.get("reset_pending") or previous != end:
             boundary = True
         if row.get("used") is not None and Decimal(used) < Decimal(row["used"]) and not row.get("reset_pending"):
             if not previous or (reading.observed < previous and end < previous + timedelta(days=1)):
                 raise Hold("Usage decreased without a verified rollover")
     return boundary
+
+
+def _figures(used, observed, end, open_work, limit) -> dict:
+    remaining = None if used is None else str(limit - Decimal(used) - open_work)
+    return {"used": None if used is None else str(used), "remaining": remaining,
+            "observed_at": observed, "resets_at": end}
+
+
+def compare(rows: dict, reading: Sample) -> dict:
+    """The recorded figures beside the provider's newer ones, per window. It writes nothing.
+
+    Both remainders leave out what WorkChord keeps open for running work, so they compare like for like.
+    """
+    windows = []
+    for name, (used, end) in sorted(reading.windows.items()):
+        row = rows[name]
+        open_work = sum((Decimal(row.get(k) or 0) for k in ("estimated", "reserved")), Decimal(0))
+        limit = Decimal(row["limit"])
+        # The time of an unobserved reset is no observation.
+        recorded = row.get("observed_at") if row.get("source") != "window_reset" else None
+        if not recorded:
+            state = "unavailable"
+        elif instant(recorded) > reading.observed:
+            state = "superseded"
+        elif _matches({name: row}, Sample(reading.observed, {name: (used, end)}, None)):
+            state = "synchronized"
+        else:
+            state = "unsynchronized"
+        windows.append({"key": name, "state": state,
+                        "recorded": _figures(row.get("used"), recorded, row.get("resets_at"), open_work, limit),
+                        "observed": _figures(used, reading.observed.isoformat(), end.isoformat(), open_work, limit)})
+    return {"synchronized": all(w["state"] == "synchronized" for w in windows), "windows": windows}
 
 
 def _matches(rows: dict, reading: Sample) -> bool:
@@ -174,6 +210,8 @@ class SubscriptionGate:
     harness: str = "codex"
     readings: Path | None = None
     instance: str = ""
+    # The last reading beside the recorded one, kept for the operator when the check holds.
+    comparison: dict | None = field(default=None, init=False)
 
     def check(self, *, report: bool, boundary: bool = False, buckets: dict[str, str] | None = None) -> dict:
         """A changed input invalidates prior decisions even after successful reconciliation."""
@@ -183,6 +221,7 @@ class SubscriptionGate:
             return self._check(report, boundary, buckets)
 
     def _check(self, report, boundary, buckets):
+        self.comparison = None
         binding = {"actor": self.actor, "account": self.account, "harness": self.harness, "instance": self.instance}
         if self.readings is None and self.harness != "codex":
             raise Hold("Waiting for a fresh subscription status event")
@@ -248,6 +287,7 @@ class SubscriptionGate:
             confirmed = False
         if saved.get("wake_at") and reading.observed < instant(saved["wake_at"]) <= self.clock():
             raise Hold("Waiting for a reading after the session limit")
+        self.comparison = compare(rows, reading)
         rollover = _check_order(rows, reading)
         if rollover and self.readings is not None and not confirmed:
             raise Hold("Confirm the new window with a second fresh status event")
@@ -426,6 +466,11 @@ def quota_check(args) -> int:
         gate = SubscriptionGate(args.actor_id, args.account_id, args.state, capacity, resolve, measure,
                                 ledger=lambda: pm.get(f"/supplier-accounts/{args.account_id}/ledger?limit=100")["items"],
                                 harness=harness, readings=args.readings, instance=origin.rstrip("/"))
-        result = gate.check(report=args.report, boundary=args.boundary)
-        print(json.dumps(result, sort_keys=True))
+        try:
+            result = gate.check(report=args.report, boundary=args.boundary)
+        except Hold:
+            if gate.comparison:
+                print(json.dumps({"comparison": gate.comparison}, sort_keys=True))
+            raise
+        print(json.dumps({**result, "comparison": gate.comparison}, sort_keys=True))
     return 0

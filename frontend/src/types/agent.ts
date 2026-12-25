@@ -230,6 +230,7 @@ export interface SupplierCapacity {
     binding_window?: string | null;
     available_hours?: string | number | null;
     windows?: SupplierCapacityWindow[];
+    observation?: import('./supplierQuota').QuotaObservation | null;
 }
 
 export interface ModelCardPriceCliff {

@@ -154,6 +154,10 @@ async def test_a_worker_reports_a_measurement_and_a_pm_reads_the_same_quota_and_
         http_capacity = await client.get("/api/supplier-capacity", headers=PM)
         assert http_capacity.status_code == 200
         assert _without_clock(capacity) == _without_clock(http_capacity.json())
+        observations = [item["observation"] for item in capacity["agents"]] + [
+            item["observation"] for item in one["windows"]]
+        # Only the account read runs on the fixed clock here; the capacity read sees the week as over.
+        assert {item["state"] for item in observations} == {"current", "reset"}
         narrowed = await call("agent_get_model_capacity", PM_KEY, catalog_key=CATALOG_KEY, actor_id=scenario.actors[0])
         http_narrowed = await client.get(
             f"/api/supplier-capacity?catalog_key={CATALOG_KEY}&actor_id={scenario.actors[0]}", headers=PM)

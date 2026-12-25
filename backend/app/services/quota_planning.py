@@ -82,7 +82,9 @@ from app.services.supplier_quota_service import (
     WEEK,
     ZERO,
     _amount,
+    _json,
     month_bounds,
+    quota_observation,
     read_access,
 )
 from app.utils.time import as_utc, utc_now
@@ -228,6 +230,8 @@ class QuotaPlanner:
         self.capacity = SupplierCapacityService(db)
         # The reader's language: findings are worded in it (the workspace language).
         self.language = "en"
+        # Set for a reader without access to supplier quota: it learns no reading times.
+        self.restricted: Optional[dict[str, Any]] = None
 
     # ------------------------------------------------------------------ windows
     def _instances(self, account: SupplierAccount, window: SupplierQuotaWindow, start: datetime,
@@ -452,7 +456,7 @@ class QuotaPlanner:
         try:
             access = read_access(authority)
         except AuthorityError:
-            access = PERCENT
+            access, self.restricted = PERCENT, quota_observation("restricted")
         today = working_today(iteration.working_timezone)
         first, start, end = self._span(iteration, today)
 
@@ -498,6 +502,7 @@ class QuotaPlanner:
                                                  for row in tasks),
                 "pace_hours": await self._pace_hours(rows, first, iteration.capacity_end_date),
                 "limited_by": None,
+                "observation": self.restricted or self.capacity.observe_account(account, basis.catalog_key, self.now),
             }
             windows, reason = self._windows(account, basis.catalog_key, start, end)
             if not weight:
@@ -606,7 +611,7 @@ class QuotaPlanner:
                     if total <= instance.capacity + EPSILON or iteration.id not in by_iteration:
                         continue
                     issues.append(self._shared_issue(
-                        iteration, account, window.key, instance, by_iteration, iterations, total, access, authority))
+                        iteration, account, window_row, instance, by_iteration, iterations, total, access, authority))
         return issues
 
     # ------------------------------------------------------------------ issues
@@ -642,11 +647,15 @@ class QuotaPlanner:
             "available_units": _number(item["available_units"]) if money else None,
             "target_percent": _number(item["target_percent"]),
             "utilization_percent": _number(item["utilization_percent"]),
+            "observation": _json(item["observation"]),
             **extra,
         }
         return self._worded(issue)
 
-    def _shared_issue(self, iteration, account, window_key, instance, by_iteration, iterations, total, access,
+    def _observed(self, account: SupplierAccount, window: SupplierQuotaWindow) -> dict[str, Any]:
+        return _json(self.restricted or self.capacity.observe_window(account, window, self.now))
+
+    def _shared_issue(self, iteration, account, window, instance, by_iteration, iterations, total, access,
                       authority) -> dict[str, Any]:
         money = access != PERCENT or account.kind != "api"
         named, hidden = [], 0
@@ -666,7 +675,8 @@ class QuotaPlanner:
             "profile_id": None, "code": code, "account_id": account.id, "account_key": account.key,
             "account_name": account.name, "catalog_key": None, "quota_unit": account.quota_unit,
             "percent_base": percent_base(account.quota_unit), "currency": account.currency,
-            "window_key": window_key, "instance_starts_at": instance.starts_at.isoformat(),
+            "window_key": window.key, "observation": self._observed(account, window),
+            "instance_starts_at": instance.starts_at.isoformat(),
             "instance_resets_at": instance.resets_at.isoformat(), "current_instance": instance.current,
             "planned_units": _number(total) if money else None,
             "available_units": _number(instance.capacity) if money else None,
@@ -724,7 +734,9 @@ class QuotaPlanner:
                     "tasks_at_risk": at_risk,
                     "observed_at": observation["observed_at"].isoformat() if observation["observed_at"] else None,
                     "observation_revision": observation["revision"],
-                    "observation_stale": observation["stale"] or observation["reset_pending"],
+                    # An instance that only follows from a passed reset was never observed.
+                    "observation_stale": observation["stale"] or observation["source"] == "window_reset",
+                    "observation": self._observed(account, window_row),
                 }
                 issues.append(self._worded(issue))
         return issues

@@ -34,6 +34,7 @@ from app.models.supplier_quota import (
 )
 from app.models.task import Task
 from app.schemas.supplier_quota import SupplierModelSettingUpdate
+from app.services.quota_coverage import runs_free_locally
 from app.services.subscription_learning import Estimate, SAMPLE_WINDOW, SAMPLES_REQUIRED, estimate, recent_intervals
 from app.services.supplier_quota_service import (
     API_WINDOW,
@@ -45,7 +46,10 @@ from app.services.supplier_quota_service import (
     SupplierQuotaService,
     _amount,
     lock_supplier_account,
+    observe_window,
+    quota_observation,
     require_admin,
+    worst_observation,
 )
 from app.utils.time import as_utc, utc_now
 
@@ -62,7 +66,7 @@ EMPTY_CAPACITY: dict[str, Any] = {
     "currency": None, "account_revision": None, "catalog_entry_id": None, "catalog_key": None, "actor_id": None,
     "share": None, "windows": [], "binding_window": None, "account_remaining_units": None,
     "allocation_remaining": None, "available_units": None, "weight": None, "available_hours": None,
-    "target_utilization_percent": None,
+    "target_utilization_percent": None, "observation": None,
 }
 
 
@@ -334,10 +338,66 @@ class SupplierCapacityService:
     def _compute(self, account: Optional[SupplierAccount], entry: Optional[AgentModelCatalogEntry], *,
                  actor: Optional[AgentActor], reason: Optional[str], now: datetime, access: str) -> dict[str, Any]:
         """One capacity from loaded rows; call ``_load`` for the account first."""
-        result = {**EMPTY_CAPACITY, **self._calculate(account, entry, actor=actor, reason=reason, now=now)}
+        result = {**EMPTY_CAPACITY, **self._calculate(account, entry, actor=actor, reason=reason, now=now),
+                  "observation": self._observe(account, entry, actor=actor, reason=reason, now=now)}
         if access == WORKER:
             return self._mask(self._own_allocation(result), own=True)
         return self._mask(result) if access == PERCENT else result
+
+    def _observe(self, account, entry, *, actor, reason, now) -> dict[str, Any]:
+        """Whether the recorded quota evidence of this model, and of this agent, allows a start."""
+        if actor is not None and runs_free_locally(actor, entry):
+            return quota_observation("not_applicable", "free_local")
+        if entry is None:
+            return quota_observation("unavailable", reason or "model_binding_missing", "link_account")
+        if entry.local_first:
+            if actor is None:
+                return quota_observation("not_applicable", "local_model")
+            return quota_observation("unavailable", "quota_local_approval_required", "link_account")
+        if account is None:
+            return quota_observation("unavailable", reason or "supplier_account_not_set", "link_account")
+        found = self.observe_account(account, entry.key, now)
+        if actor is None:
+            return found
+        if account.kind == "api" and found["state"] == "current":
+            found = self._observe_allocation(account, actor, found)
+        until = self.quota.session_limit(actor, now)
+        if until is None:
+            return found
+        return worst_observation([found, {**found, "state": "paused", "reason": "session_limited",
+                                          "expires_at": until, "next_action": "wait_for_session"}])
+
+    def _observe_allocation(self, account: SupplierAccount, actor: AgentActor, found: dict[str, Any]) -> dict[str, Any]:
+        """An API agent also needs its own share of the total, by the same rule that refuses its work."""
+        from app.services import supplier_limit_service as limits
+
+        allocation = self._allocations.get((account.id, actor.id))
+        if allocation is None:
+            return {**found, "state": "unavailable", "reason": limits.AGENT_COST_ALLOCATION_MISSING,
+                    "next_action": "review_cost_limit"}
+        total = next(window.quota_limit for window in self._windows[account.id] if window.key == API_WINDOW)
+        if allocation < limits.default_min_reservation(account, total):
+            return {**found, "state": "exhausted", "reason": limits.AGENT_COST_ALLOCATION_REACHED,
+                    "next_action": "review_cost_limit"}
+        return found
+
+    def observe_account(self, account: SupplierAccount, catalog_key: Optional[str], now: datetime) -> dict[str, Any]:
+        """The deciding observation of the windows that apply to the model; call ``_load`` for the account first."""
+        if account.state != "active":
+            return quota_observation("unavailable", "supplier_account_disabled", "link_account")
+        windows = self._model_windows(account, catalog_key)
+        if not windows:
+            return quota_observation("unavailable", "window_not_applicable", "link_account")
+        return worst_observation([self.observe_window(account, window, now) for window in windows])
+
+    def observe_window(self, account: SupplierAccount, window: SupplierQuotaWindow, now: datetime) -> dict[str, Any]:
+        return observe_window(account, window, self.quota._state_view(
+            account, window, self._states.get(window.id), now, True))
+
+    def _model_windows(self, account: SupplierAccount, catalog_key: Optional[str]) -> list[SupplierQuotaWindow]:
+        """A window whose catalog keys exclude the model is not an input of its capacity."""
+        return [window for window in self._windows.get(account.id, [])
+                if (window.key == API_WINDOW if account.kind == "api" else _applies(window, catalog_key))]
 
     def _calculate(self, account, entry, *, actor, reason, now) -> dict[str, Any]:
         base: dict[str, Any] = {
@@ -384,9 +444,7 @@ class SupplierCapacityService:
             else account.default_target_utilization_percent)
         if account.state != "active":
             return self._unknown("supplier_account_disabled", **base)
-        # A window whose catalog keys exclude the model is not an input of its capacity.
-        windows = [window for window in self._windows.get(account.id, [])
-                   if (window.key == API_WINDOW if account.kind == "api" else _applies(window, entry.key))]
+        windows = self._model_windows(account, entry.key)
         if not windows:
             return self._unknown("window_not_applicable", **base)
         views, remaining, binding, measured = [], None, None, True

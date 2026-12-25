@@ -1,6 +1,8 @@
 """Planning choices do not create an execution assignment."""
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.supplier_quota import QuotaObservation
+
 
 class ModelTask(BaseModel):
     task_id: int
@@ -30,6 +32,7 @@ class ModelOption(BaseModel):
     available_hours: float | None
     reason: str | None
     revision: str
+    observation: QuotaObservation | None = None
 
 
 class TaskModelOptions(ModelTask):
