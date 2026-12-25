@@ -78,5 +78,5 @@ def is_recorded_executor(db, task) -> bool:
 
 
 async def is_own_manual_work(db, task) -> bool:
-    """Whether the caller may accept this work as an owner because they did all of it by hand."""
+    """Whether the caller may accept this work as an owner because they are its recorded executor and no agent worked on it."""
     return is_recorded_executor(db, task) and not await agent_executed(db, task)
