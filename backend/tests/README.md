@@ -164,9 +164,9 @@ PYTHONPATH=.. UV_PROJECT_ENVIRONMENT=<scratch>/backend-venv \
   ../.venv/bin/uv run --frozen --all-extras --all-groups python ../scripts/ci/run_early_signal.py
 ```
 
-On 2026-12-25 it ran 392 tests, 245 on SQLite and 147 on PostgreSQL, in 31 to 33
-seconds with three workers on an 18-core computer. Two planted defects each
-failed it in under 40 seconds: one lets an agent key with only read scopes write
+On 2026-12-25 it ran 392 tests, 245 on SQLite and 147 on PostgreSQL, in about
+half a minute with three workers on an 18-core computer. Two planted defects each
+failed it in about 40 seconds: one lets an agent key with only read scopes write
 outside `/agent`, the other lets the migration run configure logging from
 `alembic.ini`. Neither fails the files of the `heavy` database shard, so among
 the backend test shards both first fail when the SQLite `rest` shard ends; the
