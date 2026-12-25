@@ -18,7 +18,7 @@ from app.models.task import Task, TaskDependency, TaskStatus
 from app.models.team_member import TeamMember, Vacation
 from app.models.iteration import Iteration
 from app.services.calendar_service import CalendarService
-from app.services.calendar_rules import AnnualCalendars
+from app.services.calendar_rules import AnnualCalendars, dates_within
 from app.services.task_service import TaskService
 from app.services.team_service import TeamService
 from app.services.scheduling_rules_service import SchedulingRulesService
@@ -1237,7 +1237,7 @@ class SchedulerService:
             calendar = coverage.primary
             self._member_day_hours[member.id] = calendar.nominal_day_hours
             working_dates = self.calendar_service.get_working_dates(coverage, iteration.start_date, iteration.end_date)
-            vacation_dates = self._absence_dates(await shared_capacity.absence_ranges(member), iteration)
+            vacation_dates = self._absence_dates(await shared_capacity.absence_ranges(member), iteration, coverage)
 
             # Calculate capacity
             capacity = await self.team_service.calculate_capacity(member.id)
@@ -1270,15 +1270,17 @@ class SchedulerService:
         return schedules
 
     @staticmethod
-    def _absence_dates(ranges, iteration: Iteration) -> set[date]:
-        """The dates of a row's absence ranges, from the start of its iteration on."""
-        absent: set[date] = set()
-        for start, end in ranges:
-            current = max(start, iteration.start_date)
-            while current <= end:
-                absent.add(current)
-                current += timedelta(days=1)
-        return absent
+    def _absence_dates(ranges, iteration: Iteration, coverage: AnnualCalendars) -> set[date]:
+        """A row's absent dates from the start of its iteration on, in the years its calendars span.
+
+        A person enters a range, so it is not walked to its ends: a row works on no date of a year
+        without a calendar, and nothing asks whether it is absent there.
+        """
+        if not coverage.by_year:
+            return set()
+        first = max(iteration.start_date, date(min(coverage.by_year), 1, 1))
+        last = date(max(coverage.by_year), 12, 31)
+        return {day for start, end in ranges for day in dates_within(start, end, first, last)}
 
     async def saved_row_days(
         self, iteration: Iteration, members: Sequence[TeamMember], tasks: Sequence[Task],
@@ -1307,7 +1309,7 @@ class SchedulerService:
             schedules[member.id] = MemberSchedule(
                 member_id=member.id, member_name=member.name, capacity_days=0,
                 annual_calendars=coverage,
-                vacation_dates=self._absence_dates(absences, iteration),
+                vacation_dates=self._absence_dates(absences, iteration, coverage),
                 # Only whether a date has any capacity matters here.
                 dated_factors={day: float(percent > 0) for day, percent in dated.adjusted_days(member)},
             )

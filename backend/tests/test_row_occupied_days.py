@@ -2,6 +2,7 @@
 
 from contextlib import asynccontextmanager, contextmanager
 from datetime import date, datetime, timezone
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -15,6 +16,8 @@ from app.models.calendar import Calendar
 from app.models.capacity import ProfileAbsence, ProfileAvailability
 from app.models.task import Task
 from app.models.team_member import TeamMember, TeamMemberCapacityAdjustment, Vacation
+from app.routers import gantt
+from app.services.calendar_rules import AnnualCalendars, dates_within
 from app.services.capacity_service import CapacityService
 from app.services.iteration_service import IterationService
 from app.services.scheduler_service import SchedulerService
@@ -41,7 +44,9 @@ async def plan_api(db):
     previous = app.dependency_overrides.copy()
     app.dependency_overrides[get_db] = isolated_db
     try:
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        # A read that fails is an answer to assert on, not an exception to the test.
+        transport = httpx.ASGITransport(app=app, raise_app_exceptions=False)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
             yield client
     finally:
         app.dependency_overrides.clear()
@@ -353,3 +358,141 @@ async def test_the_read_for_all_rows_gives_what_each_row_is_given_alone(db_sessi
         == dict(zip(ids, [True, False, False, False, False]))
     assert {key: sorted(tuple(item) for item in absences) for key, (_, absences) in together.items()} \
         == dict(zip(ids, [[], [], [days(2, 3)], [days(9, 10)], [days(16, 17)]]))
+
+
+# Entered ranges may reach any date the calendar type has. Calendars stop at 2100 and one capacity adjustment at
+# 366 days, both refused beyond that on entry; absences, time off, iteration periods and imported task dates do not.
+LAST = date.max
+
+
+async def time_off(api, member, first, last):
+    iteration = member.iteration_id
+    revision = (await read(api, "GET", f"/api/iterations/{iteration}/gantt"))["iteration"]["revision"]
+    response = await api.post(f"/api/team-members/{member.id}/vacations", json={
+        "start_date": str(first), "end_date": str(last), "expected_revisions": {str(iteration): revision}})
+    assert response.status_code == 201, response.text
+
+
+async def recorded_absence(api, member, first, last):
+    response = await api.post(f"/api/team-member-profiles/{member.profile_id}/absences",
+                              json={"start_date": str(first), "end_date": str(last)})
+    assert response.status_code == 201, response.text
+
+
+@pytest.mark.parametrize("enter", [recorded_absence, time_off])
+async def test_an_absence_without_a_practical_end_neither_fails_the_chart_nor_the_calculation(db_session, enter):
+    iteration, (member,), (task,) = await make_plan(db_session, 1, [0], [])
+    task.effort_hours = 16
+    await db_session.commit()
+
+    async with plan_api(db_session) as api:
+        # Monday and Tuesday are the only days the row still has.
+        await enter(api, member, date(2026, 1, 7), LAST)
+        before = await saved(api, iteration.id)
+        preview = await projected(api, iteration.id)
+        await apply(api, iteration.id, preview)
+        after = await saved(api, iteration.id)
+
+    assert by_row(before["row_days"]) == {member.id: (1, 0, 1)}
+    assert [(row["start_date"], row["end_date"]) for row in preview["tasks"]] == [("2026-01-05", "2026-01-06")]
+    assert by_row(preview["schedule_result"]["row_days"]) == {member.id: (1, 2, 0)}
+    assert by_row(after["row_days"]) == {member.id: (1, 2, 0)}
+
+
+async def test_an_absence_that_began_long_ago_on_an_iteration_that_did_too_is_read(db_session):
+    iteration, (member,), (task,) = await make_plan(db_session, 1, [0], [])
+    iteration.start_date = date.min
+    task.status, task.start_date, task.end_date = "active", date(2026, 1, 5), date(2026, 1, 9)
+    await db_session.commit()
+
+    async with plan_api(db_session) as api:
+        await recorded_absence(api, member, date.min, date(2026, 1, 6))
+        chart = await saved(api, iteration.id)
+
+    assert by_row(chart["row_days"]) == {member.id: (1, 3, 0)}
+
+
+async def test_an_absence_entirely_in_the_far_future_takes_no_day(db_session):
+    iteration, (member,), (task,) = await make_plan(db_session, 1, [0], [])
+    task.status, task.start_date, task.end_date = "active", date(2026, 1, 5), date(2026, 1, 9)
+    await db_session.commit()
+
+    async with plan_api(db_session) as api:
+        await recorded_absence(api, member, date(9000, 1, 1), LAST)
+        chart = await saved(api, iteration.id)
+
+    assert by_row(chart["row_days"]) == {member.id: (1, 5, 0)}
+
+
+@pytest.mark.parametrize(("starts", "ranges", "expected"), [
+    # From the start of the iteration to the end of the last year with a calendar, however far the range reaches.
+    (date(2026, 1, 5), [(date(2026, 1, 5), date.max)], (date(2026, 1, 5), date(2027, 12, 31))),
+    (date(2026, 1, 5), [(date.min, date.max)], (date(2026, 1, 5), date(2027, 12, 31))),
+    # An iteration that began long ago is walked from the first year with a calendar.
+    (date.min, [(date.min, date.max)], (date(2026, 1, 1), date(2027, 12, 31))),
+    (date(2026, 1, 5), [(date(9000, 1, 1), date.max)], None),
+    (date(2026, 1, 5), [(date.min, date(2000, 1, 1))], None),
+    # One day stays one day, and a range that ends before it starts holds none.
+    (date(2026, 1, 5), [(date(2026, 1, 9), date(2026, 1, 9))], (date(2026, 1, 9), date(2026, 1, 9))),
+    (date(2026, 1, 5), [(date(2026, 1, 9), date(2026, 1, 8))], None),
+])
+def test_absent_dates_are_walked_only_where_a_calendar_can_be_asked(starts, ranges, expected):
+    calendars = [own_week("This year"), Calendar(name="Next year", year=2027, nominal_day_hours=8, holidays=[],
+                                                 short_days=[], weekend_days=[5, 6])]
+    coverage = AnnualCalendars(calendars[0], calendars[1:])
+
+    absent = SchedulerService._absence_dates(ranges, SimpleNamespace(start_date=starts), coverage)
+
+    days = () if expected is None else range(expected[0].toordinal(), expected[1].toordinal() + 1)
+    assert len(absent) == len(days) and absent == {date.fromordinal(day) for day in days}
+
+
+async def test_the_chart_walks_time_off_only_across_the_days_it_shows(db_session, monkeypatch):
+    iteration, (member,), _ = await make_plan(db_session, 1, [], [])
+    walked = []
+
+    def noted(*arguments):
+        walked.append(arguments)
+        return dates_within(*arguments)
+
+    monkeypatch.setattr(gantt, "dates_within", noted)
+
+    async with plan_api(db_session) as api:
+        await time_off(api, member, date.min, LAST)
+        walked.clear()
+        chart = await saved(api, iteration.id)
+
+    assert walked == [(date.min, LAST, iteration.start_date, iteration.end_date)]
+    days = chart["member_vacations"][str(member.id)]
+    assert (days[0], days[-1], len(days)) == ("2026-01-05", "2026-12-31", 361)
+
+
+async def test_a_capacity_adjustment_on_the_last_dates_a_far_iteration_takes_is_read(db_session):
+    iteration, (member,), _ = await make_plan(db_session, 1, [0], [])
+    iteration.end_date = LAST
+    db_session.add(TeamMemberCapacityAdjustment(
+        team_member_id=member.id, start_date=date(9999, 12, 1), end_date=date(9999, 12, 30),
+        availability_percent=0, base_availability_percent=100, reason="Far ahead", group_token="far"))
+    await db_session.commit()
+
+    async with plan_api(db_session) as api:
+        chart = await saved(api, iteration.id)
+
+    assert by_row(chart["row_days"]) == {member.id: (1, 0, 1)}
+
+
+@pytest.mark.parametrize(("first", "last"), [
+    (date(2026, 1, 5), date.max),
+    (date.min, date(2026, 1, 9)),
+    (date(9999, 1, 1), date.max),
+])
+async def test_task_dates_far_apart_leave_the_day_count_unknown(db_session, first, last):
+    iteration, (member,), (task,) = await make_plan(db_session, 1, [0], [])
+    task.status, task.start_date, task.end_date = "active", first, last
+    await db_session.commit()
+
+    async with plan_api(db_session) as api:
+        chart = await saved(api, iteration.id)
+
+    assert chart["row_days"] == [
+        {"member_id": member.id, "task_count": 1, "occupied_days": None, "tasks_without_days": None}]

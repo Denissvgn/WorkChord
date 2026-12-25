@@ -139,6 +139,15 @@ class AnnualCalendars:
         return [day for day, rule in self.dated_rules(start, end) if rule.kind(day) == "working"]
 
 
+def dates_within(start: date, end: date, first: date, last: date):
+    """The dates of ``start`` through ``end`` that also lie in ``first`` through ``last``.
+
+    A person can enter a range that reaches any date, so only its part inside the window is walked.
+    Counted as ordinals, since a loop over dates would step past the last date there is.
+    """
+    return map(date.fromordinal, range(max(start, first).toordinal(), min(end, last).toordinal() + 1))
+
+
 def task_uses_years(task, years) -> bool:
     windows = [
         (task.start_date, task.end_date),
