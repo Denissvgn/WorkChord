@@ -1,6 +1,6 @@
 # TaskRowAssigneeOption
 
-**Location:** `frontend/src/components/tasks/TaskRow.tsx:20`
+**Location:** `frontend/src/components/tasks/TaskRow.tsx:26`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TaskRow](../modules/TaskRow.md)

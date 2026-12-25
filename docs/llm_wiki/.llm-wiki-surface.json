@@ -25,11 +25,11 @@
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1683,
+      "modules": 1685,
       "workflows": 423
     },
     "dependency_architecture": 2,
-    "total": 5561
+    "total": 5563
   },
   "dependency_pages": {
     "count": 2,
@@ -71694,6 +71694,7 @@
         "modules/MyWorkPage.test.md",
         "modules/namedIteration.md",
         "modules/namedIteration.test.md",
+        "modules/narrowScreen.md",
         "modules/native_connection.md",
         "modules/native_session_service.md",
         "modules/NativeConnectionPage.md",
@@ -72702,6 +72703,7 @@
         "modules/useIterationRowData.md",
         "modules/useLiveWindow.md",
         "modules/useLiveWindow.test.md",
+        "modules/useNarrowTaskRows.md",
         "modules/useNextSetupAction.md",
         "modules/useOperatingTeamChoices.md",
         "modules/usePipeline.md",
@@ -101699,6 +101701,7 @@
       "mcp_uri": "llm-wiki://entities/TaskList_SortKey",
       "outgoing_internal_links": [
         "modules/TaskList.md",
+        "modules/TaskList.test.md",
         "modules/TasksPage.md",
         "modules/TaskViewOptions.md",
         "modules/taskViewParams.md",
@@ -119352,6 +119355,20 @@
       "title": "namedIteration.test Module"
     },
     {
+      "canonical_path": "modules/narrowScreen.md",
+      "id": "narrowScreen",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/narrowScreen",
+      "outgoing_internal_links": [
+        "modules/narrowScreen.md",
+        "modules/TaskList.test.md",
+        "modules/TaskRow.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/test/narrowScreen.ts",
+      "title": "narrowScreen Module"
+    },
+    {
       "canonical_path": "modules/native_connection.md",
       "id": "native_connection",
       "kind": "modules",
@@ -128386,6 +128403,7 @@
         "modules/deliveryEvidence.md",
         "modules/i18n.md",
         "modules/identityFixtures.md",
+        "modules/narrowScreen.md",
         "modules/renderWithProviders.md",
         "modules/taskDetail.md",
         "modules/taskFilterDefaults.md",
@@ -128878,6 +128896,7 @@
       "mcp_uri": "llm-wiki://modules/TaskRow.test",
       "outgoing_internal_links": [
         "modules/Button.md",
+        "modules/narrowScreen.md",
         "modules/renderWithProviders.md",
         "modules/TaskRow.md",
         "modules/TaskRow.test.md"
@@ -136361,6 +136380,20 @@
       "role": "semantic",
       "source_path": "frontend/src/features/useLiveWindow.test.tsx",
       "title": "useLiveWindow.test Module"
+    },
+    {
+      "canonical_path": "modules/useNarrowTaskRows.md",
+      "id": "useNarrowTaskRows",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/useNarrowTaskRows",
+      "outgoing_internal_links": [
+        "modules/TaskList.md",
+        "modules/TaskRow.md",
+        "modules/useNarrowTaskRows.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/useNarrowTaskRows.ts",
+      "title": "useNarrowTaskRows Module"
     },
     {
       "canonical_path": "modules/useNextSetupAction.md",
@@ -163532,6 +163565,7 @@
         "modules/MyWorkPage.test.md",
         "modules/namedIteration.md",
         "modules/namedIteration.test.md",
+        "modules/narrowScreen.md",
         "modules/native_connection.md",
         "modules/native_session_service.md",
         "modules/NativeConnectionPage.md",
@@ -164540,6 +164574,7 @@
         "modules/useIterationRowData.md",
         "modules/useLiveWindow.md",
         "modules/useLiveWindow.test.md",
+        "modules/useNarrowTaskRows.md",
         "modules/useNextSetupAction.md",
         "modules/useOperatingTeamChoices.md",
         "modules/usePipeline.md",
@@ -165226,6 +165261,7 @@
         "modules/MyWorkPage.test.md",
         "modules/namedIteration.md",
         "modules/namedIteration.test.md",
+        "modules/narrowScreen.md",
         "modules/native_connection.md",
         "modules/native_session_service.md",
         "modules/NativeConnectionPage.md",
@@ -166234,6 +166270,7 @@
         "modules/useIterationRowData.md",
         "modules/useLiveWindow.md",
         "modules/useLiveWindow.test.md",
+        "modules/useNarrowTaskRows.md",
         "modules/useNextSetupAction.md",
         "modules/useOperatingTeamChoices.md",
         "modules/usePipeline.md",
@@ -166308,5 +166345,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:df0414186c36dc17d82c93372a8ee7e7cfb893eeaa9e0f53a61b365eeab77427"
+  "source_hash": "sha256:50e009d7136bd9dae2d3e8799d35c5c01b2d4b1ca49a879f2a3e26004e8b8727"
 }

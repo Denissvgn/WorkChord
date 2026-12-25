@@ -1,6 +1,6 @@
 # TaskOrderRequest
 
-**Location:** `frontend/src/components/tasks/TaskList.tsx:78`
+**Location:** `frontend/src/components/tasks/TaskList.tsx:88`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [TaskList](../modules/TaskList.md)

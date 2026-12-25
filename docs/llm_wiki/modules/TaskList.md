@@ -45,6 +45,7 @@ Merge drafts capture the aggregate revision when their confirmation editor opens
 | `./taskStateChip` | `taskStateChip` | — | compiler-dependent |
 | `./useAgentRowFacts` | `AgentRowFacts` | Declaration | erased |
 | `./useAgentRowFacts` | `agentRowValues`, `useAgentRowFacts` | — | compiler-dependent |
+| `./useNarrowTaskRows` | `narrowRowIndent`, `narrowTouchSquareClassName`, `useNarrowTaskRows` | — | compiler-dependent |
 | `./useTaskRowEdits` | `useAssigneeOptions`, `useTaskRowEdits` | — | compiler-dependent |
 | `./useTaskSelection` | `useTaskSelection` | — | compiler-dependent |
 | `@dnd-kit/core` | `DragEndEvent` | Declaration | erased |
@@ -52,11 +53,12 @@ Merge drafts capture the aggregate revision when their confirmation editor opens
 | `@dnd-kit/sortable` | `arrayMove`, `SortableContext`, `sortableKeyboardCoordinates`, `useSortable`, `verticalListSortingStrategy` | — | compiler-dependent |
 | `@dnd-kit/utilities` | `CSS` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery`, `useMutation`, `useQueryClient` | — | compiler-dependent |
-| `@tanstack/react-virtual` | `useVirtualizer` | — | compiler-dependent |
+| `@tanstack/react-virtual` | `Range` | Declaration | erased |
+| `@tanstack/react-virtual` | `defaultRangeExtractor`, `useVirtualizer` | — | compiler-dependent |
 | `clsx` | `clsx` | — | compiler-dependent |
 | `lucide-react` | `ChevronRight`, `ChevronDown`, `Trash2`, `Plus`, `Edit`, `AlertTriangle`, `GripVertical`, `Unlink`, `Bot`, `Info` | — | compiler-dependent |
 | `react` | `ReactNode` | Declaration | erased |
-| `react` | `Fragment`, `useCallback`, `useEffect`, `useId`, `useLayoutEffect`, `useMemo`, `useState` | — | compiler-dependent |
+| `react` | `useCallback`, `useEffect`, `useId`, `useLayoutEffect`, `useMemo`, `useState` | — | compiler-dependent |
 | `react-dom` | `createPortal` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 | `react-router-dom` | `useSearchParams` | — | compiler-dependent |
@@ -66,7 +68,7 @@ Merge drafts capture the aggregate revision when their confirmation editor opens
 | Signal | Values |
 |--------|--------|
 | Exports | `SortKey`, `TaskList`, `TaskMode` |
-| Constants | `STATUS_GROUP_ORDER`, `VIRTUALIZE_AFTER_ROWS`, `ROW_HEIGHT` |
+| Constants | `STATUS_GROUP_ORDER`, `VIRTUALIZE_AFTER_ROWS`, `ROW_HEIGHT`, `NARROW_ROW_HEIGHT`, `GROUP_ROW_HEIGHT` |
 
 ## Local dependency map
 
@@ -89,7 +91,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (9) |
-| Outbound | `frontend` (35) |
+| Outbound | `frontend` (36) |
 
 ### External packages
 
@@ -97,24 +99,24 @@ flowchart LR
 |---|---:|---:|
 | typescript | 11 | 0 |
 
-> All 44 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 45 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TaskListProps](../entities/TaskListProps.md) | Interface | 89 | — | — |
-| [RowContext](../entities/RowContext.md) | Interface | 619 | — | What every row of the list shares: selection, hierarchy state and inline edits. |
-| [TaskItemProps](../entities/TaskItemProps.md) | Interface | 650 | — | — |
-| [TaskItemContentProps](../entities/TaskItemContentProps.md) | Interface | 685 | `TaskItemProps` | — |
-| [SortKey](../entities/TaskList_SortKey.md) | Type alias | 68 | `'priority' \| 'sort_order' \| 'status' \| 'title'` | — |
-| [TaskMode](../entities/TaskMode.md) | Type alias | 69 | `'bulk' \| 'merge'` | — |
-| [RowItem](../entities/RowItem.md) | Type alias | 76 | `{ kind: 'group'; status: string; count: number; collapsed: boolean } \| { kind: 'task'; task: Task }` | — |
-| [TaskOrderRequest](../entities/TaskOrderRequest.md) | Type alias | 78 | `Parameters<typeof taskService.reorder>[0]` | — |
-| [ReorderVariables](../entities/ReorderVariables.md) | Type alias | 79 | <pre><code>&#123;&#10;    order&#58; TaskOrderRequest&#59;&#10;    undoOrder&#58; TaskOrderRequest&#59;&#10;&#125;</code></pre> | — |
+| [TaskListProps](../entities/TaskListProps.md) | Interface | 99 | — | — |
+| [RowContext](../entities/RowContext.md) | Interface | 677 | — | What every row of the list shares: selection, hierarchy state and inline edits. |
+| [TaskItemProps](../entities/TaskItemProps.md) | Interface | 713 | — | — |
+| [TaskItemContentProps](../entities/TaskItemContentProps.md) | Interface | 748 | `TaskItemProps` | — |
+| [SortKey](../entities/TaskList_SortKey.md) | Type alias | 70 | `'priority' \| 'sort_order' \| 'status' \| 'title'` | — |
+| [TaskMode](../entities/TaskMode.md) | Type alias | 71 | `'bulk' \| 'merge'` | — |
+| [RowItem](../entities/RowItem.md) | Type alias | 82 | `{ kind: 'group'; status: string; count: number; collapsed: boolean } \| { kind: 'task'; task: Task }` | — |
+| [TaskOrderRequest](../entities/TaskOrderRequest.md) | Type alias | 88 | `Parameters<typeof taskService.reorder>[0]` | — |
+| [ReorderVariables](../entities/ReorderVariables.md) | Type alias | 89 | <pre><code>&#123;&#10;    order&#58; TaskOrderRequest&#59;&#10;    undoOrder&#58; TaskOrderRequest&#59;&#10;&#125;</code></pre> | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `TaskList` | <pre><code>&#40;&#123;&#10;    iterationId&#44;&#10;    filters&#44;&#10;    sortKey&#44;&#10;    groupByStatus &#61; true&#44;&#10;    leadingRow&#44;&#10;    selectionBarHost&#44;&#10;    hasActiveFilters &#61; false&#44;&#10;    activeViewName&#44;&#10;    onClearFilters&#44;&#10;    onCreateTask&#44;&#10;    requestedMode&#44;&#10;    onModeChange&#44;&#10;    preselectAllInBulk &#61; false&#44;&#10;    onOpenTask&#44;&#10;&#125;&#58; TaskListProps&#41;</code></pre> | — | — |
+| `TaskList` | <pre><code>&#40;&#123;&#10;    iterationId&#44;&#10;    filters&#44;&#10;    sortKey&#44;&#10;    groupByStatus &#61; true&#44;&#10;    leadingRow&#44;&#10;    selectionBarHost&#44;&#10;    hasActiveFilters &#61; false&#44;&#10;    activeViewName&#44;&#10;    onClearFilters&#44;&#10;    onCreateTask&#44;&#10;    requestedMode&#44;&#10;    onModeChange&#44;&#10;    preselectAllInBulk &#61; false&#44;&#10;    onOpenTask&#44;&#10;    scrollElement &#61; null&#44;&#10;&#125;&#58; TaskListProps&#41;</code></pre> | — | — |

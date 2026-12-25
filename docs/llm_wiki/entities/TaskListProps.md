@@ -1,6 +1,6 @@
 # TaskListProps
 
-**Location:** `frontend/src/components/tasks/TaskList.tsx:89`
+**Location:** `frontend/src/components/tasks/TaskList.tsx:99`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TaskList](../modules/TaskList.md)
@@ -27,6 +27,7 @@ _Auto-generated from `TaskListProps` in `frontend/src/components/tasks/TaskList.
 | `onModeChange` | `(mode: TaskMode \| null) => void` | No | — | — |
 | `preselectAllInBulk` | `boolean` | No | — | — |
 | `onOpenTask` | `(task: Task) => void` | No | — | — |
+| `scrollElement` | `HTMLElement \| null` | No | — | — |
 
 ## Methods
 

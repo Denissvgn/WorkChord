@@ -335,6 +335,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [TaskFormSections.test](modules/TaskFormSections.test.md) | [types_task](modules/types_task.md) |
 | [TaskHeldAcceptance](modules/TaskHeldAcceptance.md) | [types_task](modules/types_task.md) |
 | [TaskList.test](modules/TaskList.test.md) | [TaskFiltersBar](modules/TaskFiltersBar.md) |
+| [TaskList.test](modules/TaskList.test.md) | [TaskList](modules/TaskList.md) |
 | [TaskList.test](modules/TaskList.test.md) | [types_task](modules/types_task.md) |
 | [TaskList](modules/TaskList.md) | [TaskFiltersBar](modules/TaskFiltersBar.md) |
 | [TaskList](modules/TaskList.md) | [TaskRow](modules/TaskRow.md) |
@@ -1090,7 +1091,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_schedule_follows_actual_dates](modules/test_schedule_follows_actual_dates.md) | 10 | 15 |
 | [CollapsibleSection](modules/CollapsibleSection.md) | 10 | 0 |
 | [ScopeBar](modules/ScopeBar.md) | 10 | 9 |
-| [TaskRow](modules/TaskRow.md) | 10 | 11 |
+| [TaskRow](modules/TaskRow.md) | 10 | 12 |
 | [teamQueries](modules/teamQueries.md) | 10 | 2 |
 | [resources.ru](modules/resources.ru.md) | 10 | 18 |
 | [stepUp](modules/stepUp.md) | 10 | 0 |
@@ -1112,7 +1113,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [task_review_projection](modules/task_review_projection.md) | 9 | 4 |
 | [team_eligibility](modules/team_eligibility.md) | 9 | 11 |
 | [ToastProvider](modules/ToastProvider.md) | 9 | 2 |
-| [TaskList](modules/TaskList.md) | 9 | 35 |
+| [TaskList](modules/TaskList.md) | 9 | 36 |
 | [OverflowMenu](modules/OverflowMenu.md) | 9 | 2 |
 | [routeModules](modules/routeModules.md) | 9 | 2 |
 | [TasksPage](modules/TasksPage.md) | 9 | 51 |
@@ -1607,6 +1608,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [WaitingWorkNotice](modules/WaitingWorkNotice.md) | 2 | 8 |
 | [taskEditorSnapshot](modules/taskEditorSnapshot.md) | 2 | 2 |
 | [useIterationRowData](modules/useIterationRowData.md) | 2 | 5 |
+| [useNarrowTaskRows](modules/useNarrowTaskRows.md) | 2 | 0 |
 | [useSavedViewManager](modules/useSavedViewManager.md) | 2 | 15 |
 | [useTaskAssigneeDisplay](modules/useTaskAssigneeDisplay.md) | 2 | 8 |
 | [useTaskReviewer](modules/useTaskReviewer.md) | 2 | 3 |
@@ -1682,6 +1684,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [snapshotService](modules/snapshotService.md) | 2 | 1 |
 | [systemSettingsService](modules/systemSettingsService.md) | 2 | 2 |
 | [accessibilityInvariants](modules/accessibilityInvariants.md) | 2 | 0 |
+| [narrowScreen](modules/narrowScreen.md) | 2 | 0 |
 | [routeRegistry](modules/routeRegistry.md) | 2 | 1 |
 | [executionUsage](modules/executionUsage.md) | 2 | 0 |
 | [requestSource](modules/requestSource.md) | 2 | 0 |
@@ -2326,7 +2329,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [TaskForm.focusField.test](modules/TaskForm.focusField.test.md) | 0 | 4 |
 | [TaskForm.test](modules/TaskForm.test.md) | 0 | 6 |
 | [TaskFormSections.test](modules/TaskFormSections.test.md) | 0 | 4 |
-| [TaskList.test](modules/TaskList.test.md) | 0 | 10 |
+| [TaskList.test](modules/TaskList.test.md) | 0 | 11 |
 | [TaskOwnerAcceptance.test](modules/TaskOwnerAcceptance.test.md) | 0 | 8 |
 | [TaskPostponement.test](modules/TaskPostponement.test.md) | 0 | 7 |
 | [TaskReadView.brief.test](modules/TaskReadView.brief.test.md) | 0 | 5 |
@@ -2338,7 +2341,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [TaskRecordAcceptance.test](modules/TaskRecordAcceptance.test.md) | 0 | 8 |
 | [TaskRefusalNextSteps.test](modules/TaskRefusalNextSteps.test.md) | 0 | 8 |
 | [TaskReviewHistory.test](modules/TaskReviewHistory.test.md) | 0 | 3 |
-| [TaskRow.test](modules/TaskRow.test.md) | 0 | 3 |
+| [TaskRow.test](modules/TaskRow.test.md) | 0 | 4 |
 | [TaskTextEditorModal.test](modules/TaskTextEditorModal.test.md) | 0 | 3 |
 | [TaskTimelinePanel.test](modules/TaskTimelinePanel.test.md) | 0 | 4 |
 | [TaskWorkPanel.test](modules/TaskWorkPanel.test.md) | 0 | 7 |
