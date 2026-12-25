@@ -279,10 +279,12 @@ describe('a reading that runs out while the page is open', () => {
     });
 
     it('takes the next reading the server gives', async () => {
+        http.get.mockImplementation(() => answer(agentCapacity(short())));
         await open([1]);
         http.get.mockImplementation(() => answer(agentCapacity(reading({ state: 'expired', reason: 'quota_reading_expired',
-            age_seconds: 4260, next_action: 'report_reading' }))));
-        await later(61);
+            expires_at: clock(1), age_seconds: 660, next_action: 'report_reading' }))));
+        // Before the first slow re-read, so that only the page's own question can have brought the answer.
+        await later(1.1);
         expect(await screen.findByText('Reading too old')).toBeVisible();
     });
 
