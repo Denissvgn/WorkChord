@@ -1579,6 +1579,9 @@ def continue_release(ctx: Context, decisions: list[Path] | None = None, plan: di
     """Record new decisions, then run every stage they authorize; the caller holds the journal's lock."""
     journal, host = ctx.journal, ctx.host
     check_owner(journal, host)
+    if host is None:
+        # A call that is refused here writes nothing, so a first call leaves no journal and its plan can be corrected.
+        _check_call(ctx, decisions, plan)
     with _next_step(ctx):
         if host is not None:
             try:
@@ -1586,12 +1589,7 @@ def continue_release(ctx: Context, decisions: list[Path] | None = None, plan: di
                     _clean_files(ctx)
             except HookRunning:
                 pass
-        if ctx.workchord.origin != ctx.plan["instance"]:
-            raise Hold("Configured WorkChord endpoint differs from the release plan instance")
-        if plan is not None and digest(plan) != journal["plan_sha256"]:
-            raise Stop("This release already has a journal for a different plan", "coordinator")
-        for path in decisions or []:
-            _record_decision(journal, load_json(path))
+            _check_call(ctx, decisions, plan)
         if host is not None and completed(journal) and all(stage in journal["stages"] for stage in _stages(ctx.plan)):
             # A completed release is history: WorkChord is not asked about it any more.
             journal["next"] = None
@@ -1602,6 +1600,16 @@ def continue_release(ctx: Context, decisions: list[Path] | None = None, plan: di
         ctx.save()
         journal["server"] = _capabilities(ctx)
     _advance(ctx)
+
+
+def _check_call(ctx: Context, decisions: list[Path] | None, plan: dict | None) -> None:
+    """Refuse a call that does not belong to this release, and record its decisions."""
+    if ctx.workchord.origin != ctx.plan["instance"]:
+        raise Hold("Configured WorkChord endpoint differs from the release plan instance")
+    if plan is not None and digest(plan) != ctx.journal["plan_sha256"]:
+        raise Stop("This release already has a journal for a different plan", "coordinator")
+    for path in decisions or []:
+        _record_decision(ctx.journal, load_json(path))
 
 
 @contextmanager

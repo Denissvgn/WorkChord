@@ -81,7 +81,7 @@ workchord-iteration release-status --journal "$journal"
 
 The command exits with status 2 when it stops at an unauthorized stage or holds, and prints the next owner and action. `release-status` reads the journal without network access. A decision for a completed stage is refused.
 
-The journal records the next owner and action for the cause of the latest stop. After a failed deployment attempt, that is the release approver. Once a release is deployed and shipped, the command no longer reads the WorkChord release, so a later change of its status neither holds it nor ships it again. Only its cleanup can still run.
+The journal records the next owner and action for the cause of the latest stop. After a failed deployment attempt, that is the release approver. A call that is refused before it asks WorkChord creates no journal and changes none: the plan is unusable or names another instance, `WORKCHORD_BASE_URL` or `WORKCHORD_ADMIN_API_KEY` is not set, or a decision cannot be read or does not fit the plan. After such a first call, correct the plan or the decision and start again. The journal is written before the first request to WorkChord. It is bound to its plan from then on, and a changed plan is refused. Once a release is deployed and shipped, the command no longer reads the WorkChord release, so a later change of its status neither holds it nor ships it again. Only its cleanup can still run.
 
 ## Holds and recovery
 

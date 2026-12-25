@@ -499,6 +499,145 @@ def simple(world, deploy=None):
     return world.merges[2]
 
 
+class Command:
+    """`workchord-iteration release` as an operator runs it, with the fixture server behind its own HTTP client."""
+
+    def __init__(self, world, monkeypatch, capsys):
+        self.world, self.capsys, self.requests, self.saved = world, capsys, [], None
+        monkeypatch.setenv("WORKCHORD_BASE_URL", "http://wc.test")
+        monkeypatch.setenv("WORKCHORD_ADMIN_API_KEY", ADMIN)
+        real = httpx.Client
+        monkeypatch.setattr(httpx, "Client", lambda **kwargs: real(**{**kwargs, "transport": httpx.MockTransport(self.answer)}))
+
+    def answer(self, request):
+        if not self.requests:
+            self.saved = self.world.journal.exists() and self.world.state()
+        self.requests.append((request.method, request.url.path))
+        return self.world.server.handler(request)
+
+    def __call__(self, *arguments):
+        self.requests.clear()
+        code = iteration_publish.main(["release", "--journal", str(self.world.journal), *map(str, arguments)])
+        return code, self.capsys.readouterr().err
+
+    def left(self):
+        """What a call left beside its inputs. The lock file is no record of a release."""
+        directory = self.world.journal.parent
+        return sorted(path.name for path in directory.glob("release*")) if directory.exists() else []
+
+
+@pytest.fixture
+def command(world, monkeypatch, capsys):
+    return Command(world, monkeypatch, capsys)
+
+
+def unfit_decision(**changes):
+    def arguments(world, monkeypatch):
+        plan = world.plan()
+        sha256 = digest(iteration_release.validate_plan(json.loads(plan.read_text())))
+        path = world.root / "decision.json"
+        path.write_text(json.dumps({"authorized": True, "stage": "cut", "release_id": 10, "plan_sha256": sha256,
+                                    "decided_by": "release owner", "reason": "Approve", **changes}))
+        return "--plan", plan, "--decision", path
+    return arguments
+
+
+def written(name, text):
+    def arguments(world, monkeypatch):
+        path = world.root / "input.json"
+        path.write_text(text)
+        return ("--plan", path) if name == "plan" else ("--plan", world.plan(), "--decision", path)
+    return arguments
+
+
+def without(name):
+    def arguments(world, monkeypatch):
+        monkeypatch.delenv(name)
+        return "--plan", world.plan()
+    return arguments
+
+
+@pytest.mark.parametrize("arguments,reason", [
+    (lambda w, m: (), "Supply --plan"),
+    (lambda w, m: ("--plan", w.root / "missing.json"), "Cannot read JSON input"),
+    (written("plan", "{"), "Cannot read JSON input"),
+    (written("plan", "[]"), "Expected a JSON object"),
+    (lambda w, m: ("--plan", w.plan(tag="a b")), "Release plan is incomplete"),
+    (without("WORKCHORD_BASE_URL"), "Set WORKCHORD_BASE_URL"),
+    (without("WORKCHORD_ADMIN_API_KEY"), "Set WORKCHORD_BASE_URL and WORKCHORD_ADMIN_API_KEY"),
+    (lambda w, m: ("--plan", w.plan(instance="http://typo.test")), "endpoint differs"),
+    (lambda w, m: ("--plan", w.plan(), "--decision", w.root / "missing.json"), "Cannot read JSON input"),
+    (written("decision", "{"), "Cannot read JSON input"),
+    (written("decision", "[]"), "Expected a JSON object"),
+    (written("decision", "{}"), "A decision must authorize"),
+    (unfit_decision(plan_sha256="0" * 64), "A decision must authorize"),
+    (unfit_decision(release_id=11), "A decision must authorize"),
+    (unfit_decision(stage="cleanup"), "A decision must authorize"),
+    (unfit_decision(commit="1" * 40), "others name none"),
+])
+def test_argv_first_call_that_is_refused_before_the_server_is_asked_leaves_nothing(world, command, monkeypatch, arguments, reason):
+    with monkeypatch.context() as patch:
+        code, error = command(*arguments(world, patch))
+    assert code == 2 and reason in error, error
+    assert set(command.left()) <= {"release.json.lock"} and command.requests == []
+    assert world.server.puts == [] and world.provider.created == Counter()
+    # The corrected call starts the release as if nothing had happened.
+    plan = world.plan()
+    code, error = command("--plan", plan)
+    assert code == 2 and "Stopped before cut" in error
+    assert world.state()["plan_sha256"] == digest(iteration_release.validate_plan(json.loads(plan.read_text())))
+
+
+def expired(world):
+    world.server.handler = lambda request: httpx.Response(401, json={})
+
+
+@pytest.mark.parametrize("overrides,change,decided,reason", [
+    ({}, expired, True, "auth/me refused with HTTP 401"),
+    ({"project_id": 8}, None, True, "release identity differs"),
+    ({"release_id": 11}, None, True, "releases/11 refused with HTTP 404"),
+    ({}, lambda world: world.server.releases[10].update(status="canceled"), True, "release is canceled"),
+    ({"repository": "acme/other"}, None, True, "did not observe on the release target"),
+    ({}, None, False, "Stopped before cut"),
+])
+def test_argv_first_call_binds_its_plan_before_the_server_is_asked(world, command, overrides, change, decided, reason):
+    plan = world.plan(**overrides)
+    sha256 = digest(iteration_release.validate_plan(json.loads(plan.read_text())))
+    decision = world.root / "cut.json"
+    decision.write_text(json.dumps({"authorized": True, "stage": "cut", "release_id": overrides.get("release_id", 10),
+                                    "plan_sha256": sha256, "decided_by": "release owner", "reason": "Approve"}))
+    if change:
+        change(world)
+    code, error = command("--plan", plan, *(("--decision", decision) if decided else ()))
+    assert code == 2 and reason in error, error
+    # The server's first request already found the journal with the plan and its decision.
+    assert command.requests[0] == ("GET", "/api/auth/me")
+    assert command.saved["plan_sha256"] == sha256 and len(command.saved["decisions"]) == decided
+    assert (command.saved["next"], command.saved["server"], command.saved["stages"]) == (None, None, {})
+    assert world.state()["plan_sha256"] == sha256 and world.server.puts == [] and world.provider.created == Counter()
+    kept = world.journal.read_bytes()
+    code, error = command("--plan", world.plan(version="1.2.1"))
+    assert code == 2 and "different release plan" in error and world.journal.read_bytes() == kept and command.requests == []
+
+
+def test_argv_release_that_had_an_effect_is_not_started_again(world, command):
+    simple(world)
+    assert world.provider.created == Counter(tag=1)
+    kept = world.journal.read_bytes()
+    plan = world.root / "coordinator" / "plan.json"
+    changed = {**json.loads(plan.read_text()), "tag": "1.2.0-final"}
+    for arguments, reason in (({**changed}, "different release plan"), ({**changed, "instance": "http://typo.test"}, "different release plan")):
+        plan.write_text(json.dumps(arguments))
+        code, error = command("--plan", plan)
+        assert code == 2 and reason in error and world.journal.read_bytes() == kept
+    # A later call that is refused before the server is asked leaves the journal as it was.
+    unfit = world.root / "unfit.json"
+    unfit.write_text("{}")
+    code, error = command("--decision", unfit)
+    assert code == 2 and "A decision must authorize" in error and world.journal.read_bytes() == kept
+    assert command.requests == [] and world.provider.created == Counter(tag=1)
+
+
 def test_argv_release_reads_its_tasks_and_release_only_at_the_cut_and_the_ship(world):
     commit = simple(world)
     world.server.tasks[1].update(status="active", displayed_state="active", is_accepted=False)
