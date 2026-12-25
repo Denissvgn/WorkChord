@@ -154,8 +154,8 @@ adds to the suite and replaces no part of it. A test that moves or is renamed
 must be updated in `EARLY_SIGNAL`; the CI helper suite fails otherwise. A run
 also fails when fewer cases run on a database path than `MINIMUM_CASES` states;
 the script's docstring says what those numbers cannot see.
-`tests/test_agent_route_permission_matrix.py` is not in the set: it takes 40 to
-55 seconds on one worker, and on the planted defects tried here it failed only
+`tests/test_agent_route_permission_matrix.py` is not in the set: it takes about
+40 to 55 seconds on one worker, and on the planted defects tried here it failed only
 where the set already fails. To run the set from `backend/`, with the PostgreSQL
 variables above:
 
@@ -164,7 +164,7 @@ PYTHONPATH=.. UV_PROJECT_ENVIRONMENT=<scratch>/backend-venv \
   ../.venv/bin/uv run --frozen --all-extras --all-groups python ../scripts/ci/run_early_signal.py
 ```
 
-On 2026-12-25 it ran 392 tests, 245 on SQLite and 147 on PostgreSQL, in 31
+On 2026-12-25 it ran 392 tests, 245 on SQLite and 147 on PostgreSQL, in 31 to 33
 seconds with three workers on an 18-core computer. Two planted defects each
 failed it in under 40 seconds: one lets an agent key with only read scopes write
 outside `/agent`, the other lets the migration run configure logging from
