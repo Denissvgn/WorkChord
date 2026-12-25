@@ -132,8 +132,8 @@ async def test_an_owner_closes_their_own_decision_task_and_it_never_reads_as_a_r
     async with signed_in(managed_store, **{"X-Correlation-ID": "own-work"}) as http:
         owner = Person(http)
         await owner.do_by_hand(task_id)
-        offered = (await owner.actions(task_id))["accept_as_owner"]
-        assert offered["allowed"] is True and offered["blockers"] == []
+        assert (await owner.actions(task_id)).get("accept_as_owner") == {
+            "action": "accept_as_owner", "allowed": True, "blockers": []}
 
         accepted = await owner.accept_as_owner(task_id)
         assert accepted.status_code == 200, accepted.text
@@ -616,6 +616,14 @@ async def test_the_grant_covers_one_task_at_one_revision_and_only_its_acceptance
                 with pytest.raises(AuthorityError) as refused:
                     await service.require_review(target, accepting=accepting)
                 assert refused.value.code == "independent_review_required"
+            granted = (task.id, task.brief_revision, task.artifact_revision)
             command.own_work_acceptances = {(task.id, task.brief_revision, task.artifact_revision - 1)}
             with pytest.raises(AuthorityError):
                 await service.require_review(task, accepting=True)
+            # Under the different-publisher policy the grant for own work waives nothing.
+            command.own_work_acceptances = {granted}
+            command.owner_acceptance_overrides = {(task.id, task.version, task.brief_revision, task.artifact_revision)}
+            await db.execute(update(Project).where(Project.id == task.project_id).values(require_different_review_publisher=True))
+            with pytest.raises(AuthorityError) as refused:
+                await service.require_review(task, accepting=True)
+            assert refused.value.code == "independent_review_required"

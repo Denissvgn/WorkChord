@@ -74,15 +74,15 @@ export const TaskApprovalsPanel = ({ task, canRecord, disabled, onPending, closi
         {approvals.isLoading && <QueryLoadingState className="min-h-12" />}
         {approvals.isError && <QueryErrorState error={approvals.error} fallback={t('domain.approvalsFailed')} onRetry={() => void approvals.refetch()} />}
         {data && <>
-            {data.approval_gate && <p role="status" className="text-content-primary">{t('domain.approvalsGate')}</p>}
-            {data.approval_gate && data.approvals.length === 0 && <p role="status" className="text-feedback-warning-foreground">{t('domain.ownWork.gateWaits')}</p>}
+            {data.approval_gate && (data.approvals.length > 0 ? <p role="status" className="text-content-primary">{t('domain.approvalsGate')}</p>
+                : <p role="status" className="text-feedback-warning-foreground">{t('domain.ownWork.gateWaits')}</p>)}
             {data.waiting_on.length > 0 && <div role="status" className="text-feedback-warning-foreground">
                 <p>{t('domain.approvalsWaitingOn')}</p>
                 <ul className="list-disc pl-5">{data.waiting_on.map(item => <li key={item.task_id}>#{item.task_id}{item.title ? ` · ${item.title}` : ''}</li>)}</ul>
             </div>}
             {data.approvals.length > 0
                 ? <ul className="space-y-2">{data.approvals.map(item => <ApprovalItem key={item.id} item={item} />)}</ul>
-                : <p className="text-content-secondary">{t('domain.approvalsNone')}</p>}
+                : !data.approval_gate && <p className="text-content-secondary">{t('domain.approvalsNone')}</p>}
             <p className="text-xs text-content-secondary">{t('domain.approvalsAdvisory')}</p>
         </>}
         {canRecord && !open && <Button type="button" size="sm" variant="secondary" disabled={disabled} onClick={() => setOpen(true)}>{t('domain.approvalRecordOpen')}</Button>}

@@ -53,7 +53,7 @@ export const TaskOwnerAcceptance = ({ task, disabled, disabledReasons = [], ownW
     // Everything that keeps the button disabled is named, so it never looks broken.
     const unproven = (task.brief?.acceptance_criteria ?? []).filter(criterion => !completedProgress(task, criterion)?.evidence.trim());
     const ownWorkMissing = (ownWork?.blockers ?? []).map(blocker => EVIDENCE_CODES.includes(blocker.code) && unproven.length
-        ? t('domain.ownWork.evidenceMissing', { criteria: unproven.map(criterion => `«${criterion.text}»`).join(', ') })
+        ? t('domain.ownWork.evidenceMissing', { criteria: unproven.map(criterion => t('domain.ownWork.criterion', { text: criterion.text })).join(', ') })
         : blocker.next_step ? t(`domain.nextStepKinds.${blocker.next_step.kind}`, { defaultValue: blocker.next_step.message }) : blocker.message);
     const held = disabled || ownWorkMissing.length > 0;
     const refusedStep = accept.isError ? getApiNextStep(accept.error) : null;

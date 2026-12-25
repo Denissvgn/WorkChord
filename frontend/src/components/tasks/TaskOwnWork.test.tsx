@@ -84,7 +84,7 @@ describe.each(['en', 'ru'])('an owner closing their own work in %s', language =>
         const button = await screen.findByRole('button', { name: i18n.t('domain.ownerAccept') });
         await user.type(screen.getByRole('textbox', { name: new RegExp(i18n.t('domain.ownerAcceptReason')) }), 'I decided both');
         expect(button).toBeDisabled();
-        expect(button).toHaveAccessibleDescription(i18n.t('domain.ownWork.evidenceMissing', { criteria: '«Who may open the report»' }));
+        expect(button).toHaveAccessibleDescription(i18n.t('domain.ownWork.evidenceMissing', { criteria: language === 'ru' ? '«Who may open the report»' : '“Who may open the report”' }));
     });
 
     it('names the step of any other hold in the person\'s language', async () => {

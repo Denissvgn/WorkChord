@@ -256,6 +256,7 @@ export const englishResources = {
                     "heading": "Close your own work",
                     "help": "You did this work yourself. Accepting it as owner closes the task. Your reason is recorded as an owner override, not as an independent review.",
                     "evidenceMissing": "Set these criteria to Implemented and save their evidence first: {{criteria}}.",
+                    "criterion": "“{{text}}”",
                     "gateWaits": "This task is an approval gate, and no owner approval is recorded yet. Work that depends on it keeps waiting, even after this task is closed.",
                     "approvalDoesNotClose": "Recording an approval does not close this task.",
                     "goTo_accept_as_owner": "To close it, go to Accept as owner",
