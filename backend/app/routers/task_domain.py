@@ -350,9 +350,12 @@ async def review_task(task_id: int, data: TaskReviewWrite, db: DB):
 @router.post("/tasks/{task_id}/owner-acceptance", response_model=TaskResponse, responses=REVIEW_REFUSAL_RESPONSES)
 @with_acceptance_state
 async def owner_accept_task(task_id: int, data: OwnerAcceptanceWrite, db: DB):
-    """Accept resolved work as a signed-in owner while the different-publisher policy stays on.
+    """Accept resolved work as a signed-in workspace owner or operator, with a reason.
 
-    The acceptance is recorded as an owner override, never as an independent review.
+    Under the different-publisher policy it accepts one task while the policy stays on. Without that
+    policy it accepts only work the caller executed, when its history shows that signed-in people took
+    every step; other work gets an ordinary review. The acceptance is recorded as an owner override,
+    never as an independent review.
     """
     task = await domain_result(TaskBriefService(db).owner_accept(task_id, data))
     return TaskService(db).task_to_response(task)

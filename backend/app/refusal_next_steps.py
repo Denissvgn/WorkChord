@@ -41,6 +41,7 @@ _PROVENANCE_COMMANDS = {
     "mcp": "agent_record_manual_provenance",
 }
 _OWNER_ACCEPT_COMMANDS = {"rest": "POST /api/tasks/{task_id}/owner-acceptance"}
+_TASK_COMMANDS = {"rest": "POST /api/tasks/{task_id}/commands"}
 _ASSIGN_VERIFIER_COMMANDS = {"rest": "POST /api/agent/assignments", "mcp": "agent_create_assignment"}
 _REVIEW_QUEUE_COMMANDS = {"rest": "GET /api/agent/me/reviews", "mcp": "agent_get_my_reviews"}
 _TEAM_STATUS_COMMANDS = {"rest": "GET /api/agent/team-setup/status", "mcp": "agent_get_team_setup_status"}
@@ -103,6 +104,10 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
         "Review applies to uncanceled leaf work its executor resolved. Read the task's status: wait for the executor to submit"
         " the work as resolved, or review the leaf tasks instead of a summary, then review again.",
         {"rest": "GET /api/tasks/{task_id}"}),
+    "task_blocked": _step(
+        "unblock_task", AUTHORITY_ANY,
+        "Read why the task is blocked. Once that reason no longer holds, unblock the task with a written reason, then repeat"
+        " the request.", _TASK_COMMANDS),
     "task_replaced": _step(
         "review_replacement", AUTHORITY_ANY,
         "A replaced original is kept for audit and is never accepted. Review the replacement task the refusal names instead.",
@@ -439,6 +444,29 @@ VARIANTS: dict[str, dict[str, Any]] = {
         "This prerequisite is a summary, so no approval can be recorded on it. Set owner_approval_gate to false in its brief."
         " To keep the gate, set it on the leaf task the owner approves and make the waiting work depend on that task.",
         {"rest": "PUT /api/tasks/{task_id}/brief"}),
+    # An owner or operator who did the work by hand, in a project that needs no different review publisher.
+    "accept_own_work": _step(
+        "accept_own_work_as_owner", AUTHORITY_OWNER_OPERATOR,
+        "You did this work yourself, so accept it as owner with a reason. The acceptance is recorded as an owner override,"
+        " not as an independent review. If you want an independent review instead, ask someone who did not contribute.",
+        _OWNER_ACCEPT_COMMANDS, UI_ACTION_ACCEPT_AS_OWNER),
+    "record_own_evidence": _step(
+        "record_own_evidence", AUTHORITY_OWNER_OPERATOR,
+        "Set every current acceptance criterion to Implemented (completed), add its evidence and save the progress. Then accept"
+        " the task as owner.", {"rest": "POST /api/tasks/{task_id}/progress"}),
+    "finish_own_work": _step(
+        "finish_own_work", AUTHORITY_OWNER_OPERATOR,
+        "Finish the work first: save the evidence of every criterion and submit the task for review. Then accept it as owner.",
+        # Finishes work started either way; the manual command refuses work the status control started.
+        {"rest": "PUT /api/tasks/{task_id}/status"}),
+    "resume_deferred_work": _step(
+        "resume_deferred_work", AUTHORITY_ANY,
+        "This work is deferred, so it cannot be finished yet. Clear Deferred on the task, or on its parent task, then"
+        " finish the work and accept it as owner."),
+    "reopen_canceled_work": _step(
+        "reopen_canceled_work", AUTHORITY_ANY,
+        "This task is canceled. If its work counts after all, reopen it with a reason and finish it again before it is"
+        " accepted.", _TASK_COMMANDS),
     "enable_routing_mode": _step(
         "enable_routing_mode", AUTHORITY_DEPLOYMENT_OPERATOR,
         "Model-aware routing is switched off for this deployment. The deployment operator sets MODEL_AWARE_ROUTING_MODE to"
@@ -485,11 +513,14 @@ class ReviewRefused(ValueError):
     value errors keep working; the code and the catalogue's next step travel with it.
     """
 
-    def __init__(self, code: str, message: str, *, task_id: int | None = None):
-        self.code, self.task_id = code, task_id
+    def __init__(self, code: str, message: str, *, task_id: int | None = None, step: str | None = None):
+        self.code, self.task_id, self.step = code, task_id, step
         super().__init__(message)
 
     def detail(self) -> dict[str, Any]:
+        if self.step is not None:
+            return {"code": self.code, "message": str(self),
+                    "next_step": next_step_for(self.code, task_id=self.task_id, variant=self.step)}
         return with_next_step({"code": self.code, "message": str(self)}, task_id=self.task_id)
 
 

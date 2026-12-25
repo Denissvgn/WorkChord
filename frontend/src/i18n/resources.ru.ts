@@ -14,6 +14,7 @@ import { landingRussian } from './landing.ru';
 import { agentTeamSetupRussian } from './agentTeamSetup.ru';
 import { planRussian } from './plan.ru';
 import { waitingWorkRussian } from './waitingWork.ru';
+import { ownWorkNextStepsRussian, ownWorkRussian } from './ownWork.ru';
 import { surfacesRussian } from './surfaces.ru';
 import { literalsRussian } from './literals.ru';
 export const russianResources = {
@@ -267,6 +268,7 @@ export const russianResources = {
                 "ownerAcceptTrustedLocal": "В этом браузере нет вошедшего пользователя, поэтому принять как владелец нельзя. Войдите как владелец или оператор рабочего пространства и перезагрузите задачу.",
                 "ownerAcceptNoAuthority": "Принять как владелец может только вошедший владелец или оператор рабочего пространства. Попросите одного из них принять задачу или назначить проверяющего агента.",
                 "ownerAcceptObserver": "Подключённый наблюдатель не может принимать работу. Войдите как пользователь с правом проверки; владелец или оператор также может принять как владелец.",
+                ...ownWorkRussian,
                 "nextStep": "Следующий шаг:",
                 "nextStepCommands": "Агенты и скрипты используют:",
                 "nextStepKinds": {
@@ -311,6 +313,7 @@ export const russianResources = {
                     "ask_for_workspace_admin": "Попросите владельца рабочего пространства выдать вам роль владельца или оператора рабочего пространства (principal_id в отказе называет вас); в доверенном локальном рабочем пространстве подтвердите доступ администратора локальным кодом администратора в «Настройки → Доступ → Доступ администратора». Затем повторите запрос.",
                     "grant_quota_report_scope": "Попросите оператора рабочего пространства дать этому агенту набор роли с одним из прав, которые назвал отказ (work:execute, verification:write, tasks:write, planning:write или admin), либо изменить его права. Затем сообщите об использовании снова.",
                     ...quotaNextStepsRussian,
+                    ...ownWorkNextStepsRussian,
                     "ready_routing_topology": "Маршрутизация по моделям ждёт свою команду. Откройте статус настройки команды, подготовьте участников, перечисленных в topology_readiness этого отказа, и повторите предпросмотр.",
                     "correct_provenance_candidate": "Исправьте головной коммит, список коммитов, пул-реквест или базовый коммит, названные в этом отказе, чтобы это были неизменяемые ссылки GitHub на одного кандидата, и снова запишите происхождение.",
                     "reconcile_recorded_execution": "У задачи уже есть записанное выполнение, которое само даёт происхождение, поэтому запись отклоняется. Согласуйте это выполнение либо замените задачу чистой.",
