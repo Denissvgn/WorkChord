@@ -151,16 +151,26 @@ approval:
 the "Packaging and contracts" job: agent, admin and project permissions, MCP
 write scopes, and logging across an in-process migration, on both databases. It
 adds to the suite and replaces no part of it. A test that moves or is renamed
-must be updated in `EARLY_SIGNAL`; the CI helper suite fails otherwise. To run it
-from `backend/`, with the PostgreSQL variables above:
+must be updated in `EARLY_SIGNAL`; the CI helper suite fails otherwise. A run
+also fails when fewer cases run on a database path than `MINIMUM_CASES` states;
+the script's docstring says what those numbers cannot see.
+`tests/test_agent_route_permission_matrix.py` is not in the set: it takes 40 to
+55 seconds on one worker, and on the planted defects tried here it failed only
+where the set already fails. To run the set from `backend/`, with the PostgreSQL
+variables above:
 
 ```bash
 PYTHONPATH=.. UV_PROJECT_ENVIRONMENT=<scratch>/backend-venv \
   ../.venv/bin/uv run --frozen --all-extras --all-groups python ../scripts/ci/run_early_signal.py
 ```
 
-On 2026-12-25 it ran 383 tests in under 50 seconds with three workers on an
-18-core computer. A planted write-scope defect failed it after 39 seconds and a
-planted migration logging defect after 49. Without it, both first
-fail when the SQLite `rest` shard ends, 19 to 32 minutes after its job starts
-(CI runs for `main` and pull requests on 2026-12-24).
+On 2026-12-25 it ran 392 tests, 245 on SQLite and 147 on PostgreSQL, in 31
+seconds with three workers on an 18-core computer. Two planted defects each
+failed it in under 40 seconds: one lets an agent key with only read scopes write
+outside `/agent`, the other lets the migration run configure logging from
+`alembic.ini`. Neither fails the files of the `heavy` database shard, so among
+the backend test shards both first fail when the SQLite `rest` shard ends; the
+browser jobs were not run against them. In CI run 51699550560, when the set held
+383 tests, the step took 45 seconds and the "Packaging and contracts" job 205
+seconds, while the SQLite `heavy` shard job took 820 seconds and the SQLite
+`rest` shard job 1228.

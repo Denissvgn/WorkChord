@@ -13,9 +13,10 @@ nothing, when a case is skipped and when fewer cases run than the minimum.
 PostgreSQL cases run too, so ``POSTGRES_ADMIN_URL`` must name a disposable
 local server.
 
-Some losses stay unseen: a case that only claims to run on PostgreSQL, an entry
-removed from ``EARLY_SIGNAL`` or a number lowered in ``MINIMUM_CASES``, a case
-replaced by another, and cases added above the minimum that disappear again.
+The numbers do not see everything. A case that only claims to run on PostgreSQL
+counts as one that does. A removed ``EARLY_SIGNAL`` entry, a lost parameter or a
+lost case passes when cases added since the numbers were set make up for it, or
+when a number is lowered with it.
 """
 
 import argparse
