@@ -1,6 +1,6 @@
 # WriteMethod
 
-**Location:** `frontend/src/services/teamService.contract.test.ts:169`
+**Location:** `frontend/src/services/teamService.contract.test.ts:281`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [teamService.contract.test](../modules/teamService.contract.test.md)

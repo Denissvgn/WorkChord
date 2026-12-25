@@ -1,6 +1,6 @@
 # ContextInput
 
-**Location:** `frontend/src/services/teamService.contract.test.ts:162`
+**Location:** `frontend/src/services/teamService.contract.test.ts:274`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [teamService.contract.test](../modules/teamService.contract.test.md)

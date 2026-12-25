@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2613,
+      "entities": 2615,
       "flows": 803,
       "guides": 0,
       "index": 1,
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1678,
+      "modules": 1679,
       "workflows": 422
     },
     "dependency_architecture": 2,
-    "total": 5535
+    "total": 5538
   },
   "dependency_pages": {
     "count": 2,
@@ -68278,6 +68278,7 @@
         "entities/LegacySnapshotImport.md",
         "entities/LegacySnapshotImportRequest.md",
         "entities/LegacySQLiteFactory.md",
+        "entities/Limit.md",
         "entities/LinkedPull.md",
         "entities/LinkProfileError.md",
         "entities/LinkStoppedError.md",
@@ -68824,6 +68825,7 @@
         "entities/ReviewRefused.md",
         "entities/ReviewState.md",
         "entities/ReviewTestEvidence.md",
+        "entities/RevisionContextPlace.md",
         "entities/RevocationObservation.md",
         "entities/RevocationResolver.md",
         "entities/ReworkReadCache.md",
@@ -71030,6 +71032,7 @@
         "modules/api.md",
         "modules/api.stepUp.test.md",
         "modules/apiContract.md",
+        "modules/apiContract.test.md",
         "modules/apiError.md",
         "modules/apiError.personProfile.test.md",
         "modules/apiError.routing.test.md",
@@ -76911,7 +76914,8 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/ApiContract",
       "outgoing_internal_links": [
-        "modules/apiContract.md"
+        "modules/apiContract.md",
+        "modules/apiContract.test.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/test/apiContract.ts",
@@ -79476,6 +79480,7 @@
       "outgoing_internal_links": [
         "modules/agentService.contract.test.md",
         "modules/apiContract.md",
+        "modules/apiContract.test.md",
         "modules/supplierQuotaService.contract.test.md",
         "modules/teamService.contract.test.md"
       ],
@@ -79502,7 +79507,8 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/ContractName",
       "outgoing_internal_links": [
-        "modules/apiContract.md"
+        "modules/apiContract.md",
+        "modules/apiContract.test.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/test/apiContract.ts",
@@ -84465,6 +84471,18 @@
       "role": "semantic",
       "source_path": "backend/tests/support/factories.py",
       "title": "LegacySQLiteFactory"
+    },
+    {
+      "canonical_path": "entities/Limit.md",
+      "id": "Limit",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Limit",
+      "outgoing_internal_links": [
+        "modules/apiContract.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/test/apiContract.test.ts",
+      "title": "Limit"
     },
     {
       "canonical_path": "entities/LinkedPull.md",
@@ -92066,6 +92084,19 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/review_evidence.py",
       "title": "ReviewTestEvidence"
+    },
+    {
+      "canonical_path": "entities/RevisionContextPlace.md",
+      "id": "RevisionContextPlace",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/RevisionContextPlace",
+      "outgoing_internal_links": [
+        "modules/apiContract.md",
+        "modules/teamService.contract.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/test/apiContract.ts",
+      "title": "RevisionContextPlace"
     },
     {
       "canonical_path": "entities/RevocationObservation.md",
@@ -102902,7 +102933,7 @@
         "modules/teamService.contract.test.md"
       ],
       "role": "semantic",
-      "source_path": "frontend/src/services/teamService.contract.test.ts",
+      "source_path": null,
       "title": "Method"
     },
     {
@@ -111663,15 +111694,31 @@
         "entities/ContractName.md",
         "entities/Operation.md",
         "entities/Parameter.md",
+        "entities/RevisionContextPlace.md",
         "entities/Schema.md",
         "modules/agentService.contract.test.md",
         "modules/apiContract.md",
+        "modules/apiContract.test.md",
         "modules/supplierQuotaService.contract.test.md",
         "modules/teamService.contract.test.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/test/apiContract.ts",
       "title": "apiContract Module"
+    },
+    {
+      "canonical_path": "modules/apiContract.test.md",
+      "id": "apiContract.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/apiContract.test",
+      "outgoing_internal_links": [
+        "entities/Limit.md",
+        "modules/apiContract.md",
+        "modules/apiContract.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/test/apiContract.test.ts",
+      "title": "apiContract.test Module"
     },
     {
       "canonical_path": "modules/apiError.md",
@@ -129274,9 +129321,9 @@
         "entities/ProfileMethod.md",
         "entities/ReadMethod.md",
         "entities/teamService.contract.test_Case.md",
-        "entities/teamService.contract.test_Method.md",
         "entities/teamService.contract.test_Write.md",
         "entities/WriteMethod.md",
+        "modules/api.md",
         "modules/apiContract.md",
         "modules/PersonCapacity.md",
         "modules/renderWithProviders.md",
@@ -162442,6 +162489,7 @@
         "modules/api.md",
         "modules/api.stepUp.test.md",
         "modules/apiContract.md",
+        "modules/apiContract.test.md",
         "modules/apiError.md",
         "modules/apiError.personProfile.test.md",
         "modules/apiError.routing.test.md",
@@ -164131,6 +164179,7 @@
         "modules/api.md",
         "modules/api.stepUp.test.md",
         "modules/apiContract.md",
+        "modules/apiContract.test.md",
         "modules/apiError.md",
         "modules/apiError.personProfile.test.md",
         "modules/apiError.routing.test.md",
@@ -165647,5 +165696,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:f21ddebb459bd4cf2b997951bc4acde9f25bd83737a26d9d9dd5edf5898723ff"
+  "source_hash": "sha256:7d2b5d4aa3a85e7d3240c9172f440197b75a3f4d5495a1d9fee9d8a51cd30081"
 }

@@ -1,6 +1,6 @@
 # Parameter
 
-**Location:** `frontend/src/test/apiContract.ts:24`
+**Location:** `frontend/src/test/apiContract.ts:41`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [apiContract](../modules/apiContract.md)

@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2613 | [Open section](#entities) |
-| Modules | 1678 | [Open section](#modules) |
+| Entities | 2615 | [Open section](#entities) |
+| Modules | 1679 | [Open section](#modules) |
 | Workflows | 422 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 803 | [Open section](#entry-point-flows) |
@@ -795,6 +795,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [LegacySQLiteFactory](entities/LegacySQLiteFactory.md)
 - [LegacySnapshotImport](entities/LegacySnapshotImport.md)
 - [LegacySnapshotImportRequest](entities/LegacySnapshotImportRequest.md)
+- [Limit](entities/Limit.md)
 - [LinkProfileError](entities/LinkProfileError.md)
 - [LinkStoppedError](entities/LinkStoppedError.md)
 - [LinkedPull](entities/LinkedPull.md)
@@ -1236,6 +1237,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ReviewState](entities/ReviewState.md)
 - [ReviewTestEvidence](entities/ReviewTestEvidence.md)
 - [ReviewerFeasibilityPanel_Props](entities/ReviewerFeasibilityPanel_Props.md)
+- [RevisionContextPlace](entities/RevisionContextPlace.md)
 - [RevocationObservation](entities/RevocationObservation.md)
 - [RevocationResolver](entities/RevocationResolver.md)
 - [ReworkReadCache](entities/ReworkReadCache.md)
@@ -2305,7 +2307,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [task_routing_TaskRouting](entities/task_routing_TaskRouting.md)
 - [task_status_log_TaskStatusLog](entities/task_status_log_TaskStatusLog.md)
 - [teamService.contract.test_Case](entities/teamService.contract.test_Case.md)
-- [teamService.contract.test_Method](entities/teamService.contract.test_Method.md)
 - [teamService.contract.test_Write](entities/teamService.contract.test_Write.md)
 - [teamService_AgentDeletionPreview](entities/teamService_AgentDeletionPreview.md)
 - [teamService_BindingCleanupPreview](entities/teamService_BindingCleanupPreview.md)
@@ -2636,6 +2637,7 @@ Retained history; these declarations are absent from the selected source invento
 - [WorkspaceAttention](entities/WorkspaceAttention.md)
 - [atRiskReasons_Translate](entities/atRiskReasons_Translate.md)
 - [planEvidence_Translate](entities/planEvidence_Translate.md)
+- [teamService.contract.test_Method](entities/teamService.contract.test_Method.md)
 
 ## Modules
 
@@ -3244,6 +3246,7 @@ Retained history; these declarations are absent from the selected source invento
 - [api](modules/api.md) - `frontend/src/services/api.ts`
 - [api.stepUp.test](modules/api.stepUp.test.md) - `frontend/src/services/api.stepUp.test.ts`
 - [apiContract](modules/apiContract.md) - `frontend/src/test/apiContract.ts`
+- [apiContract.test](modules/apiContract.test.md) - `frontend/src/test/apiContract.test.ts`
 - [apiError](modules/apiError.md) - `frontend/src/utils/apiError.ts`
 - [apiError.personProfile.test](modules/apiError.personProfile.test.md) - `frontend/src/utils/apiError.personProfile.test.ts`
 - [apiError.routing.test](modules/apiError.routing.test.md) - `frontend/src/utils/apiError.routing.test.ts`
