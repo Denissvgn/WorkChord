@@ -1,3 +1,4 @@
+import type { ProfileSupplierQuota } from '../types/supplierQuota';
 import { revisionHeaders, type ObservedRevisions } from './planningInputService';
 import api from './api';
 import type {
@@ -200,6 +201,7 @@ export const teamService = {
         const response = await api.get<{
             calendar_year: number | null;
             days: { date: string; allocated_hours: number; committed_effort_hours: number }[];
+            supplier_quota?: ProfileSupplierQuota | null;
         }>(`/team-member-profiles/${profileId}/capacity`, { params: { start, end } });
         return response.data;
     },

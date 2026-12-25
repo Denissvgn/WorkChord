@@ -1,3 +1,4 @@
+import { QuotaReading } from '../capacity/QuotaReading';
 import { TeamRecordLink } from './TeamRecordLink';
 import { useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -10,7 +11,7 @@ import { supplierQuotaService } from '../../services/supplierQuotaService';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { protectedQueryRetry } from '../../utils/protectedQueries';
 import type { SupplierAccount, SupplierCapacity } from '../../types/supplierQuota';
-import { formatQuotaAmount, parseAmount, quotaModelName, toNumber } from './quotaAdminModel';
+import { formatQuotaAmount, parseAmount, quotaModelName, supplierCapacityKey, toNumber } from './quotaAdminModel';
 
 /**
  * The consumption weight of each model on an account: the weight in use with its source and sample count,
@@ -25,7 +26,7 @@ export const QuotaModelWeights = ({ account, canEdit }: { account: SupplierAccou
 
     // feedback-policy: query loading,error,retry,empty
     const capacity = useQuery({
-        queryKey: ['supplier-capacity', account.id, account.revision],
+        queryKey: supplierCapacityKey(account),
         queryFn: () => supplierQuotaService.capacity(account.id),
         retry: protectedQueryRetry,
         placeholderData: keepPreviousData,
@@ -98,6 +99,8 @@ export const QuotaModelWeights = ({ account, canEdit }: { account: SupplierAccou
                                         })}
                                     </p>
                                 )}
+                                {!capacity.isPlaceholderData && <QuotaReading observation={model.observation} receivedAt={capacity.dataUpdatedAt}
+                                    subject={`${account.name} · ${label}`} compact onQuotas />}
                                 {model.status !== 'available' && model.reason && !(learning && model.reason === 'weight_learning') && <p className="text-content-secondary">{t(`quotaAdmin.capacityReason.${model.reason}`, { defaultValue: model.reason })}</p>}
                                 {canEdit && (
                                     <div className="flex flex-wrap items-end gap-2">

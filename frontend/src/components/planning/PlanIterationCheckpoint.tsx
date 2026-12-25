@@ -26,8 +26,10 @@ export const PlanIterationCheckpoint = ({ iteration, closure, done, calendarOuts
     const close = useMutation({
         mutationFn: ({ id, revision }: { id: number; revision: number }) => iterationService.close(id, revision),
         onSuccess: (result, { id }) => {
-            client.setQueryData<IterationPlanningReadinessSummary>(planningNavigationSummaryKey(id), summary =>
-                summary && { ...summary, closure: result });
+            const key = planningNavigationSummaryKey(id);
+            // Keeps the time of the server's answer: only the closure is new here.
+            client.setQueryData<IterationPlanningReadinessSummary>(key, summary =>
+                summary && { ...summary, closure: result }, { updatedAt: client.getQueryState(key)?.dataUpdatedAt });
         },
         onSettled: () => Promise.all(['iterations', 'planning-navigation-summary', 'profile-capacity',
             'workload', 'capacity', 'plan-schedule-workloads', 'gantt', 'iterationSummary', 'projectSummary'].map(key =>

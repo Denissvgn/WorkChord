@@ -53,7 +53,8 @@ export const QuotaCostLimits = ({ account, canEdit, actorId }: { actorId?: numbe
             setPending(null);
             for (const key of [['supplier-accounts'], ['supplier-capacity', account.id], ['supplier-ledger', account.id],
                 ['agent-model-catalog'], ['agent-model-bindings'], ['agent-actor-roster'], ['agent-assignments'],
-                ['tasks', 'assignee-detail'], ['routing-preview'], ['capacity']]) {
+                ['tasks', 'assignee-detail'], ['routing-preview'], ['capacity'],
+                ['tasks', 'model-choice'], ['profile-capacity'], ['planning-navigation-summary']]) {
                 void queryClient.invalidateQueries({ queryKey: key });
             }
         },

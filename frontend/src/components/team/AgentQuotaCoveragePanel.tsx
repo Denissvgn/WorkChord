@@ -1,4 +1,5 @@
 import { quotaModelName } from './quotaAdminModel';
+import { refreshQuotaReadings } from '../../features/quotaReading';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -32,12 +33,9 @@ function RepairQuota({ entry, accounts, reviewExpired, reload, onClose }: {
         mutationFn: () => supplierQuotaService.repairCoverage(entry.actor_id, { ...value, reason: reason.trim(), expected_revision: entry.revision }),
         onSuccess: () => {
             void Promise.all([
-                client.invalidateQueries({ queryKey: ['supplier-accounts'] }),
-                client.invalidateQueries({ queryKey: ['supplier-capacity'] }),
+                refreshQuotaReadings(client),
                 client.invalidateQueries({ queryKey: ['agent-actor-roster'] }),
-                client.invalidateQueries({ queryKey: ['planning-navigation-summary'] }),
                 client.invalidateQueries({ queryKey: ['tasks', 'needs-model'] }),
-                client.invalidateQueries({ queryKey: ['tasks', 'model-choice'] }),
             ]);
             onClose();
         },

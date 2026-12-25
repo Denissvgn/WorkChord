@@ -225,6 +225,7 @@ const CheckpointBody = ({
             undispatchable={readiness.planningSummary?.undispatchable_agent_rows ?? []}
             quotaReview={readiness.planningSummary?.quota_review} reviewTasks={readiness.planningLeafTasks}
             quota={readiness.planningSummary?.quota_utilization} quotaIssues={readiness.planningSummary?.supplier_quota_issues}
+            quotaReceivedAt={readiness.queryStates.checkpoints.dataUpdatedAt}
             canManage={readiness.planningSummary?.closure?.can_manage !== false} />;
     }
     if (section.id === 'work' && readiness.currentIteration) {
@@ -421,6 +422,9 @@ const PlanCheckpoints = () => {
         setRefreshStatus('idle');
         setRefreshing(true);
         const results = await refetch();
+        // The agent rows and account windows read their supplier readings on their own.
+        void queryClient.invalidateQueries({ queryKey: ['profile-capacity'] });
+        void queryClient.invalidateQueries({ queryKey: ['supplier-accounts'] });
         let failed = results.some(result => result.status === 'rejected'
             || Boolean((result.value as { isError?: boolean } | undefined)?.isError));
         if (!failed && currentIteration) {

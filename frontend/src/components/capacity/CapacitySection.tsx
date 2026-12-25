@@ -33,13 +33,15 @@ const CONNECT_PARAM = 'connect';
 
 class CapacityCopyBlocked extends Error {}
 
-export const CapacitySection = ({ iteration, iterations, members, primary, undispatchable = [], quota = [], quotaIssues = [], quotaReview, reviewTasks = [], canManage = true }: {
+export const CapacitySection = ({ iteration, iterations, members, primary, undispatchable = [], quota = [], quotaIssues = [], quotaReceivedAt = 0, quotaReview, reviewTasks = [], canManage = true }: {
     iteration: Iteration; iterations: Iteration[]; members: TeamMember[]; primary: boolean;
     /** Agent rows with open work that no agent can be dispatched for, from planning readiness. */
     undispatchable?: UndispatchableAgentRow[];
     /** Agent rows that plan by supplier quota, and the quota findings, from planning readiness. */
     quota?: QuotaUtilization[];
     quotaIssues?: SupplierQuotaIssue[];
+    /** When planning readiness, which holds them, answered. */
+    quotaReceivedAt?: number;
     quotaReview?: QuotaReview | null;
     reviewTasks?: Task[];
     /** Whether the reader may manage the iteration (set its model targets); readers see the targets only. */
@@ -137,7 +139,7 @@ export const CapacitySection = ({ iteration, iterations, members, primary, undis
         {copy.isError && <p role="alert" className="text-sm text-feedback-danger-foreground">{copy.error instanceof CapacityCopyBlocked ? copy.error.message : getApiErrorMessage(copy.error, t('capacity.copyFailed'))}</p>}
         {copy.isSuccess && <p role="status" className="text-sm text-content-secondary">{t('capacity.copied')}</p>}
         <UndispatchableAgentRows rows={undispatchable} />
-        <QuotaUtilizationPanel quota={quota} issues={quotaIssues} onEditTarget={mayEditTargets ? setEditingTarget : undefined} />
+        <QuotaUtilizationPanel quota={quota} issues={quotaIssues} receivedAt={quotaReceivedAt} onEditTarget={mayEditTargets ? setEditingTarget : undefined} />
         {quotaReview && <QuotaReviewPanel key={`${quotaReview.digest}-${quotaReview.allowed_task_id}`}
             review={quotaReview} tasks={reviewTasks.filter(task => task.assignee && quotaRows.has(task.assignee.id))}
             iterationId={iteration.id}

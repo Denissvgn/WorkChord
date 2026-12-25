@@ -147,6 +147,14 @@ Reading an observation, a plan or a schedule preview writes nothing and never
 contacts the provider. A newer reading that counts changes the next decision,
 even when the earlier one was less than a day old.
 
+In the web app the same words describe the reading wherever capacity is shown:
+Plan's supplier quota and agent rows, a task's model choice, the routing
+candidates of the pipeline and **Team → Quotas**. Each gives the state, the
+saved reading's time and age, its confidence, what waits and who acts next. A
+link and the command appear only for a person who may record a reading. When a
+reading runs out on an open page, the page stops calling it current and asks
+the server once more. The ledger marks a reading that did not count.
+
 A row of the plan's quota utilization belongs to an account and a model. It
 does not show the session limit of one agent: while the limit runs, the agent's
 capacity says `paused` and the plan row can still say `current`.

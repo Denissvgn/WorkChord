@@ -6,6 +6,7 @@ import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
 import { supplierQuotaService } from '../../services/supplierQuotaService';
 import { protectedQueryRetry } from '../../utils/protectedQueries';
 import { formatDateTime } from '../../utils/formatDate';
+import { formatDecimal } from '../../utils/workNumbers';
 import type { SupplierAccount } from '../../types/supplierQuota';
 import { formatQuotaAmount, toNumber } from './quotaAdminModel';
 
@@ -52,7 +53,7 @@ export const QuotaLedger = ({ account }: { account: SupplierAccount }) => {
                                             {entry.estimate && ` (${t('quotaAdmin.ledger.estimate')})`}
                                         </span>
                                         <span>
-                                            {amount !== null && entry.kind !== 'configuration' && `${amount > 0 ? '+' : ''}${formatQuotaAmount(amount, account.quota_unit, account.currency, i18n.language)}`}
+                                            {amount !== null && !entry.details.superseded && entry.kind !== 'configuration' && `${amount > 0 ? '+' : ''}${formatQuotaAmount(amount, account.quota_unit, account.currency, i18n.language)}`}
                                             {entry.used_after != null && ` → ${formatQuotaAmount(toNumber(entry.used_after), account.quota_unit, account.currency, i18n.language)}`}
                                         </span>
                                     </div>
@@ -64,6 +65,10 @@ export const QuotaLedger = ({ account }: { account: SupplierAccount }) => {
                                             entry.principal_id != null ? t('quotaAdmin.ledger.byPerson', { id: entry.principal_id }) : null,
                                         ].filter(Boolean).join(' · ')}
                                     </p>
+                                    {Boolean(entry.details.superseded) && <p className="text-xs font-medium text-feedback-warning-foreground">
+                                        {t('quotaAdmin.ledger.setAside', { sent: formatDecimal(toNumber(String(entry.details.used_percent)), i18n.language, 2) })}{' '}
+                                        {t(`quotaAdmin.ledger.setAsideReason.${String(entry.details.superseded_reason)}`, { defaultValue: '' })}
+                                    </p>}
                                     {entry.reason && <p className="wrap-break-word text-xs text-content-secondary">{entry.reason}</p>}
                                 </li>
                             );

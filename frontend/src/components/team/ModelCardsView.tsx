@@ -1,3 +1,4 @@
+import { QuotaReading } from '../capacity/QuotaReading';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -43,15 +44,17 @@ export interface ModelCardChoice {
 
 export const MAX_COMPARED_CARDS = 4;
 
-const Capacity = ({ agent }: { agent: CardAgent }) => {
+const Capacity = ({ agent, receivedAt }: { agent: CardAgent; receivedAt: number }) => {
     const { t } = useTranslation();
     const { status, hours, percent } = capacityFigures(agent.capacity);
+    const reading = <QuotaReading observation={agent.capacity?.observation} receivedAt={receivedAt}
+        subject={[agent.actor?.display_name, agent.binding.model_catalog_key].filter(Boolean).join(' · ')} compact />;
     if (status === 'available' && hours !== null) {
-        return <span>{percent !== null
+        return <><span>{percent !== null
             ? t('modelCards.capacityHoursPercent', { hours: Math.round(hours * 10) / 10, percent: Math.round(percent) })
-            : t('modelCards.capacityHours', { hours: Math.round(hours * 10) / 10 })}</span>;
+            : t('modelCards.capacityHours', { hours: Math.round(hours * 10) / 10 })}</span>{reading}</>;
     }
-    return <span className="text-content-secondary">{t(status === 'learning' ? 'modelCards.capacityLearning' : 'modelCards.capacityUnknown')}</span>;
+    return <><span className="text-content-secondary">{t(status === 'learning' ? 'modelCards.capacityLearning' : 'modelCards.capacityUnknown')}</span>{reading}</>;
 };
 
 const priceWindow = (pricing: ModelCardPricing, t: TFunction, language: string) => {
@@ -111,7 +114,9 @@ const BenchmarkList = ({ card }: { card: ModelCard }) => {
     );
 };
 
-const ComparisonTable = ({ cards, agentsOf, showBindings }: { cards: ModelCard[]; agentsOf: (card: ModelCard) => CardAgent[]; showBindings: boolean }) => {
+const ComparisonTable = ({ cards, agentsOf, showBindings, receivedAt }: {
+    cards: ModelCard[]; agentsOf: (card: ModelCard) => CardAgent[]; showBindings: boolean; receivedAt: number;
+}) => {
     const { t, i18n } = useTranslation();
     const number = (value: number | null) => (value === null ? t('common.none') : new Intl.NumberFormat(i18n.language).format(value));
     const rows: { key: string; render: (card: ModelCard) => React.ReactNode }[] = [
@@ -128,7 +133,7 @@ const ComparisonTable = ({ cards, agentsOf, showBindings }: { cards: ModelCard[]
             render: card => {
                 const agents = agentsOf(card);
                 if (agents.length === 0) return <span className="text-content-secondary">{t('modelCards.noAgents')}</span>;
-                return <ul className="space-y-1">{agents.map(agent => <li key={agent.binding.id}>{agent.actor ? actorName(agent.actor) : `#${agent.binding.actor_id}`}: <Capacity agent={agent} /></li>)}</ul>;
+                return <ul className="space-y-1">{agents.map(agent => <li key={agent.binding.id}>{agent.actor ? actorName(agent.actor) : `#${agent.binding.actor_id}`}: <Capacity agent={agent} receivedAt={receivedAt} /></li>)}</ul>;
             },
         },
     ];
@@ -251,7 +256,7 @@ export const ModelCardsView = ({ initialDomain = '', onChoose, cardKey, showBind
             {comparedCards.length >= 2 && (
                 <section className="card space-y-3" aria-label={t('modelCards.comparison')}>
                     <h3 className="font-semibold text-content-primary">{t('modelCards.comparison')}</h3>
-                    <ComparisonTable cards={comparedCards} agentsOf={agentsOf} showBindings={showAgents} />
+                    <ComparisonTable cards={comparedCards} agentsOf={agentsOf} showBindings={showAgents} receivedAt={bindingsQuery.dataUpdatedAt} />
                 </section>
             )}
             {comparedCards.length === 1 && <p className="text-sm text-content-secondary">{t('modelCards.pickMore')}</p>}
@@ -301,7 +306,7 @@ export const ModelCardsView = ({ initialDomain = '', onChoose, cardKey, showBind
                                                 const name = agent.actor ? actorName(agent.actor) : `#${agent.binding.actor_id}`;
                                                 return (
                                                     <li key={agent.binding.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                                                        <span className="min-w-0 wrap-break-word"><span className="font-medium">{onChoose ? name : <TeamRecordLink target={{ tab: 'members', actorId: agent.binding.actor_id }}>{name}</TeamRecordLink>}</span>{' · '}<Capacity agent={agent} /></span>
+                                                        <span className="min-w-0 wrap-break-word"><span className="font-medium">{onChoose ? name : <TeamRecordLink target={{ tab: 'members', actorId: agent.binding.actor_id }}>{name}</TeamRecordLink>}</span>{' · '}<Capacity agent={agent} receivedAt={bindingsQuery.dataUpdatedAt} /></span>
                                                         {!onChoose && <TeamRecordLink target={{ tab: 'models', bindingId: agent.binding.id }}>
                                                             {t('teamProfiles.modelBinding')} · {agent.binding.model_catalog
                                                                 ? modelName(agent.binding, effort => t(`modelAdministration.effort_${effort}`))

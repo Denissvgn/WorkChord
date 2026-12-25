@@ -1,3 +1,4 @@
+import { refreshQuotaReadings } from '../../features/quotaReading';
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -43,7 +44,8 @@ export const QuotaAccountPanel = ({
     const [reason, setReason] = useState('');
     const [resetsAt, setResetsAt] = useState('');
     const close = () => { setDialog(null); setReason(''); setAmount(''); setResetsAt(''); };
-    const refresh = () => queryClient.invalidateQueries({ queryKey: ['supplier-accounts'] });
+    // A recorded or refused figure changes what every screen says about the reading.
+    const refresh = () => refreshQuotaReadings(queryClient);
     // A refused write may have used a stale revision, so every failure reads the accounts again.
     const failed = (fallback: string) => (error: unknown) => {
         toast.error(getApiErrorMessage(error, fallback));
@@ -117,7 +119,7 @@ export const QuotaAccountPanel = ({
                 {account.windows.length === 0 ? (
                     <p className="text-sm text-content-secondary">{t('quotaAdmin.window.none')}</p>
                 ) : (
-                    <ul className="space-y-2">{account.windows.map(item => <QuotaWindowRow key={item.key} account={account} item={item} />)}</ul>
+                    <ul className="space-y-2">{account.windows.map(item => <QuotaWindowRow key={item.key} account={account} item={item} receivedAt={now} onQuotas />)}</ul>
                 )}
             </section>
 

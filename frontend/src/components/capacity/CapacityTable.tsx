@@ -3,16 +3,44 @@ import { TeamRecordLink } from '../team/TeamRecordLink';
 import { Fragment } from 'react';
 import { Bot, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { UseQueryResult } from '@tanstack/react-query';
+import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import type { MemberWorkload, TeamMember } from '../../types/team';
 import { Button } from '../common/Button';
 import { OverflowMenu } from '../ui/OverflowMenu';
-import { QueryErrorState } from '../feedback/QueryState';
+import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
+import { teamService } from '../../services/teamService';
+import { protectedQueryRetry } from '../../utils/protectedQueries';
+import { localIsoDate } from '../team/modelCardsModel';
+import { QuotaReading } from './QuotaReading';
 import { formatDate } from '../../utils/formatDate';
 import { formatDecimal } from '../../utils/workNumbers';
 import type { QuotaUtilization } from '../../types/quota';
 import { QuotaTargetEditor } from './QuotaTargetEditor';
 import { currentEffect, quotaKey, quotaNumber } from './quotaPlanning';
+
+/**
+ * The reading this agent's own dispatch is judged by, which its session limit can hold while the account's
+ * reading is current. Shown only when the answer is about the same account and model as the row.
+ */
+const AgentReading = ({ profileId, planned, name }: { profileId: number; planned: QuotaUtilization; name: string }) => {
+    const { t } = useTranslation();
+    const today = localIsoDate();
+    const account = planned.observation;
+    // Read again when the plan's answer shows another account reading; this adds no polling of its own.
+    // feedback-policy: query loading,error,retry,empty - an answer about another model reads as not known.
+    const capacity = useQuery({
+        queryKey: ['profile-capacity', profileId, today, today, account?.state, account?.observed_at, account?.revision],
+        queryFn: () => teamService.getProfileCapacity(profileId, today, today),
+        retry: protectedQueryRetry,
+        refetchInterval: false,
+    });
+    if (capacity.isPending) return <QueryLoadingState />;
+    if (capacity.isError && !capacity.data) return <QueryErrorState error={capacity.error} onRetry={() => void capacity.refetch()} />;
+    const quota = capacity.data?.supplier_quota;
+    const same = quota && quota.account_id === planned.account_id && quota.catalog_key === planned.catalog_key;
+    return <QuotaReading observation={same ? quota.observation : null} receivedAt={capacity.dataUpdatedAt}
+        accountId={planned.account_id} subject={`${name} · ${quotaModelName(planned, t)}`} />;
+};
 
 /** The supplier model's quota that an agent row plans by, in place of days of availability. */
 const QuotaHours = ({ item }: { item: QuotaUtilization }) => {
@@ -69,7 +97,8 @@ export const CapacityTable = ({ members, workloads, onEdit, onTimeOff, onRemove,
                 const planned = quota?.get(member.id);
                 const editing = planned !== undefined && editingTarget === quotaKey(planned)
                     && Math.min(...planned.team_member_ids) === member.id;
-                return <Fragment key={member.id}><tr className="border-b border-border align-top">
+                const read = planned !== undefined && Boolean(member.profile_id);
+                return <Fragment key={member.id}><tr className={read ? 'align-top' : 'border-b border-border align-top'}>
                     <th scope="row" className="wrap-break-word px-2 py-4 font-medium">
                         <span className="flex items-start gap-2">
                             <Icon className="mt-0.5 h-4 w-4 shrink-0 text-content-secondary" aria-label={t(agent ? 'capacity.agent' : 'capacity.person')} />
@@ -120,6 +149,11 @@ export const CapacityTable = ({ members, workloads, onEdit, onTimeOff, onRemove,
                         ]} />
                     </td>
                 </tr>
+                {read && planned && member.profile_id && <tr className="border-b border-border">
+                    <td colSpan={5} className="px-2 pb-3">
+                        <AgentReading profileId={member.profile_id} planned={planned} name={member.profile?.display_name ?? member.name} />
+                    </td>
+                </tr>}
                 {editing && planned && iterationId !== undefined && <tr className="border-b border-border">
                     <td colSpan={5} className="px-2 py-3">
                         <QuotaTargetEditor iterationId={iterationId} item={planned} accountItems={[...new Set(quota?.values())]} onClose={() => onEditTarget?.(null)} />

@@ -179,6 +179,8 @@ export interface SupplierCapacityWeight {
 export interface SupplierCapacity {
     status: 'available' | 'learning' | 'unknown';
     reason?: string | null;
+    /** The agent, on the reads that answer per agent. */
+    actor_id?: number | null;
     account_id?: number | null;
     quota_unit?: 'percent' | 'cost' | null;
     currency?: string | null;
@@ -189,6 +191,14 @@ export interface SupplierCapacity {
     weight?: SupplierCapacityWeight | null;
     available_hours?: QuotaDecimal | null;
     target_utilization_percent?: QuotaDecimal | null;
+    observation?: QuotaObservation | null;
+}
+
+/** The quota an agent profile plans by, as the profile capacity read states it. */
+export interface ProfileSupplierQuota {
+    actor_id: number;
+    account_id: number;
+    catalog_key: string;
     observation?: QuotaObservation | null;
 }
 
