@@ -344,7 +344,9 @@ async def test_each_kind_of_task_counts_once_on_the_date_it_has(factory):  # noq
         undated = _dated(lane, "No estimate", None, None)
         parent = _dated(lane, "Parent", 40, MONDAY)
         unplaced = _dated(lane, "Keeps its dates", 1, MONDAY)
-        blocker = _work(lane, "Blocked by nobody", None, project_id=iteration.project_id)
+        half_dated = _dated(lane, "Loses its half date", 1, MONDAY)
+        half_dated.end_date = None
+        blocker = _work(lane, "Never placed", None, project_id=iteration.project_id)
         db.add_all([
             _dated(lane, "Running", 1, date(2026, 12, 8), status="active"),
             _dated(lane, "Pinned", 1, MONDAY, min_start_date=date(2026, 12, 16)),
@@ -354,12 +356,12 @@ async def test_each_kind_of_task_counts_once_on_the_date_it_has(factory):  # noq
             _dated(lane, "Postponed", 1, MONDAY, status="postponed"),
             _dated(lane, "Deferred", 1, MONDAY, is_deferred=True),
             _dated(elsewhere, "Other iteration", 1, MONDAY),
-            waiting, undated, parent, unplaced, blocker,
+            waiting, undated, parent, unplaced, half_dated, blocker,
             _dated(lane, "Child", 1, MONDAY, parent=parent),
         ])
         await db.flush()
         db.add_all([TaskDependency(task_id=waiting.id, depends_on_id=undated.id),
-                    TaskDependency(task_id=unplaced.id, depends_on_id=blocker.id)])
+                    *(TaskDependency(task_id=task.id, depends_on_id=blocker.id) for task in (unplaced, half_dated))])
         await db.commit()
         iteration_id = iteration.id
     issues = await _agreed(factory, iteration_id)
