@@ -157,7 +157,7 @@ flowchart LR
 | revoke_owned_session | UserSession.principal_id.is_ | 664 | `UserSession.principal_id.is_(None)` |
 | revoke_owned_session | AuthorityError | 666 | `AuthorityError('session_not_found', 'Session not found.', 404)` |
 | revoke_owned_session | internal_authority | 667 | `internal_authority(db)` |
-| internal_authority | db.info.get | 185 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get | 197 | `db.info.get('authority_internal', False)` |
 
 ### Boundary effects
 
@@ -168,7 +168,7 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | unresolved_call | `revoke_owned_session` | `UserSession.principal_id.is_` | 664 |
-| unresolved_call | `internal_authority` | `db.info.get` | 185 |
+| unresolved_call | `internal_authority` | `db.info.get` | 197 |
 | step_limit | `revoke_owned_session` | `first 12 steps` | 0 |
 
 ## Behavior

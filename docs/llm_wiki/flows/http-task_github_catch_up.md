@@ -199,7 +199,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_github_catch_up | domain_result | 462 | `domain_result(...)` |
+| task_github_catch_up | domain_result | 465 | `domain_result(...)` |
 | domain_result | HTTPException | 73 | `HTTPException(409, detail=exc.detail(...))` |
 | domain_result | exc.detail | 73 | `exc.detail(data not statically known)` |
 | domain_result | HTTPException | 75 | `HTTPException(409, detail=exc.detail(...))` |

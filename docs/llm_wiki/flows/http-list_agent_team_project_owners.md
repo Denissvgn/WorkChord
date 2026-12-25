@@ -172,7 +172,7 @@ flowchart LR
 |---|---|---:|---|
 | list_agent_team_project_owners | PMOwnershipService.list | 391 | `PMOwnershipService(db).list(topology_key)` |
 | PMOwnershipService.list | internal_authority | 154 | `internal_authority(self.db)` |
-| internal_authority | db.info.get | 185 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get | 197 | `db.info.get('authority_internal', False)` |
 | PMOwnershipService.list | self.db.scalar | 155 | `self.db.scalar(...)` |
 | PMOwnershipService.list | select(…).where | 155 | `select(AgentTeamTopology).where(...)` |
 | PMOwnershipService.list | select | 155 | `select(AgentTeamTopology)` |
@@ -190,7 +190,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `internal_authority` | `db.info.get` | 185 |
+| unresolved_call | `internal_authority` | `db.info.get` | 197 |
 | unresolved_call | `PMOwnershipService.list` | `self.db.scalar` | 155 |
 | unresolved_call | `PMOwnershipService.list` | `select(AgentTeamTopology).where` | 155 |
 | external_call | `PMOwnershipService.list` | `select` | 155 |

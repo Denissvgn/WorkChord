@@ -31,11 +31,12 @@ flowchart LR
     n1["Base (backend/app/database.py)"]
     n2["backend/app/models/__init__.py"]
     n3["backend/app/models/delivery_observation.py"]
-    n4["backend/app/services/task_recovery_service.py"]
-    n5["backend/tests/database_migration/test_postgresql_transfer.py"]
-    n6["test_ledger_is_immutable_and_restoration_does_not_create_capture_history (backend/tests/test_delivery_metrics.py)"]
-    n7["backend/tests/test_task_domain_integrity.py"]
-    n8["scripts/ci/installed_wheel_postgresql_qualification.py"]
+    n4["backend/app/services/owner_acceptance.py"]
+    n5["backend/app/services/task_recovery_service.py"]
+    n6["backend/tests/database_migration/test_postgresql_transfer.py"]
+    n7["test_ledger_is_immutable_and_restoration_does_not_create_capture_history (backend/tests/test_delivery_metrics.py)"]
+    n8["backend/tests/test_task_domain_integrity.py"]
+    n9["scripts/ci/installed_wheel_postgresql_qualification.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -44,15 +45,17 @@ flowchart LR
     n6 --> n0
     n7 --> n0
     n8 --> n0
+    n9 --> n0
     click n0 "../modules/recovery.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
     click n3 "../modules/delivery_observation.md"
-    click n4 "../modules/task_recovery_service.md"
-    click n5 "../modules/test_postgresql_transfer.md"
-    click n6 "../modules/test_delivery_metrics.md"
-    click n7 "../modules/test_task_domain_integrity.md"
-    click n8 "../modules/installed_wheel_postgresql_qualification.md"
+    click n4 "../modules/owner_acceptance.md"
+    click n5 "../modules/task_recovery_service.md"
+    click n6 "../modules/test_postgresql_transfer.md"
+    click n7 "../modules/test_delivery_metrics.md"
+    click n8 "../modules/test_task_domain_integrity.md"
+    click n9 "../modules/installed_wheel_postgresql_qualification.md"
 ```
 
 ### Summary
@@ -73,6 +76,7 @@ flowchart LR
 |---|---|---|---:|
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `delivery_observation` | import | [delivery_observation](../modules/delivery_observation.md) | — |
+| `owner_acceptance` | import | [owner_acceptance](../modules/owner_acceptance.md) | — |
 | `task_recovery_service` | import | [task_recovery_service](../modules/task_recovery_service.md) | — |
 | `test_postgresql_transfer` | import | [test_postgresql_transfer](../modules/test_postgresql_transfer.md) | — |
 | `test_ledger_is_immutable_and_restoration_does_not_create_capture_history` | call | [test_delivery_metrics](../modules/test_delivery_metrics.md) | 1 |

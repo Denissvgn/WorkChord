@@ -18,8 +18,8 @@ Progress availability follows open-leaf execution permission and excludes direct
 
 | Source | Symbols |
 |--------|---------|
-| `app.authority` | `AuthorityError`, `internal_authority`, `require_project` |
-| `app.commands` | `atomic_command`, `current_command`, `lock_iterations`, `PlanningConflict`, `PlanningConflict` |
+| `app.authority` | `AuthorityError`, `internal_authority`, `may_override_as_owner`, `require_project` |
+| `app.commands` | `PlanningConflict`, `atomic_command`, `current_command`, `lock_iterations`, `PlanningConflict`, `PlanningConflict` |
 | `app.config` | `get_settings`, `get_settings` |
 | `app.models.agent` | `AgentActor`, `AgentRun`, `AgentTaskAssignment` |
 | `app.models.calendar` | `Calendar` |
@@ -28,7 +28,7 @@ Progress availability follows open-leaf execution permission and excludes direct
 | `app.models.task` | `Task`, `TaskDependency` |
 | `app.models.task_status_log` | `TaskStatusLog`, `TaskStatusLog` |
 | `app.models.team_member` | `TeamMemberProfile` |
-| `app.refusal_next_steps` | `next_step_for` |
+| `app.refusal_next_steps` | `next_step_for`, `next_step_for` |
 | `app.schemas.task_domain` | `TaskActionsResponse`, `TaskActionRequest` |
 | `app.services.agent_work_service` | `AgentWorkService` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
@@ -36,11 +36,12 @@ Progress availability follows open-leaf execution permission and excludes direct
 | `app.services.live_attempt` | `only_observed_updates` |
 | `app.services.manual_provenance_service` | `provenance_blockers` |
 | `app.services.operating_teams` | `resolve_project_team`, `clear_planned_choice` |
+| `app.services.owner_acceptance` | `is_own_manual_work` |
 | `app.services.profile_merge_service` | `refuse_merged_profile` |
-| `app.services.review_provenance` | `different_publisher_required`, `mark_server_interruption`, `record_server_end_profile` |
+| `app.services.review_provenance` | `different_publisher_required`, `mark_server_interruption`, `record_server_end_profile`, `different_publisher_required` |
 | `app.services.snapshot_service` | `SnapshotService` |
 | `app.services.task_approval_service` | `gate_message`, `unmet_approval_gates`, `recorder_blockers` |
-| `app.services.task_brief_service` | `clear_acceptance`, `TaskBriefService`, `TaskBriefService` |
+| `app.services.task_brief_service` | `TaskBriefService`, `clear_acceptance` |
 | `app.services.task_hierarchy_service` | `TaskTreeIntegrityError`, `TaskTreeIntegrityError` |
 | `app.services.task_postponement_service` | `postponement_actions` |
 | `app.services.task_replacement_service` | `replaced_by`, `SUPERSESSION`, `replacing` |
@@ -71,8 +72,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (30) |
-| Outbound | `backend` (31) |
+| Inbound | `backend` (31) |
+| Outbound | `backend` (32) |
 
 ### External packages
 
@@ -80,13 +81,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 58 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 60 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskDomainService](../entities/TaskDomainService.md) | 215 | — | — |
+| [TaskDomainService](../entities/TaskDomainService.md) | 216 | — | — |
 
 ## Functions
 

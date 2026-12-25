@@ -62,7 +62,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (186) |
+| Inbound | `backend` (189) |
 | Inbound | `scripts` (1) |
 | Outbound | `backend` (9) |
 
@@ -72,7 +72,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 194 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 197 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -80,7 +80,7 @@ flowchart LR
 |-------|------|-------|-------------|
 | [AuthorityError](../entities/AuthorityError.md) | 27 | `RuntimeError` | — |
 | [Authority](../entities/Authority.md) | 53 | — | — |
-| [ProjectlessWrite](../entities/ProjectlessWrite.md) | 223 | — | Which agent, short of an operator, may write a table that belongs to no project. |
+| [ProjectlessWrite](../entities/ProjectlessWrite.md) | 235 | — | Which agent, short of an operator, may write a table that belongs to no project. |
 
 ## Functions
 
@@ -89,7 +89,9 @@ flowchart LR
 | `refuse_person_without_agent_key` | `(authority) -> None` | — | Refuse a signed-in person, or a paired observer, on a route only an agent key opens. |
 | `require_project` | `(db, project_id, action = 'read')` | — | — |
 | `require_operator` | `(db)` | — | Require a workspace admin for a command on this session. |
-| `require_owner_override` | `(db)` | — | Only a signed-in workspace owner or operator may set aside publisher independence. |
+| `may_override_as_owner` | `(authority) -> bool` | — | Whether the caller is a signed-in workspace owner or operator. |
+| `require_owner_override` | `(db)` | — | Only a signed-in workspace owner or operator may accept work as an owner override. |
+| `command_accepts_own_work` | `(session, authority, task) -> bool` | — | Whether the running command granted this owner the acceptance of exactly this work of their own. |
 | `internal_authority` | `(db)` | `@contextmanager` | Allow identity resolution or verified automation inside a trusted server boundary. |
 | `attributed_command` | *(async)* `(db, *, reason, correlation_id)` | `@asynccontextmanager` | Give one command's audit rows its own reason and correlation id, one for each object it writes. |
 | `_model_card_audit` | `(obj)` | — | — |

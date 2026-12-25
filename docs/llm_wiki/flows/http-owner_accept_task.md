@@ -2,7 +2,7 @@
 
 **Entry point:** `owner_accept_task` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [agent_readiness](../modules/agent_readiness.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [external_link_service](../modules/external_link_service.md), and 12 more
+**Modules touched:** [agent_readiness](../modules/agent_readiness.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [external_link_service](../modules/external_link_service.md), and 17 more
 
 **Complete modules touched:**
 
@@ -11,7 +11,9 @@
 - [commands](../modules/commands.md)
 - [external_link_service](../modules/external_link_service.md)
 - [github_links](../modules/github_links.md)
+- [identity_service](../modules/identity_service.md)
 - [not_found](../modules/not_found.md)
+- [owner_acceptance](../modules/owner_acceptance.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [review_provenance](../modules/review_provenance.md)
 - [routers_task_domain](../modules/routers_task_domain.md)
@@ -19,7 +21,10 @@
 - [schemas_task](../modules/schemas_task.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
 - [snapshot_service](../modules/snapshot_service.md)
+- [task_acceptance](../modules/task_acceptance.md)
 - [task_brief_service](../modules/task_brief_service.md)
+- [task_replacement_service](../modules/task_replacement_service.md)
+- [task_review_projection](../modules/task_review_projection.md)
 - [task_service](../modules/task_service.md)
 - [time](../modules/time.md)
 
@@ -45,20 +50,20 @@ sequenceDiagram
     participant p12 as ExternalLinkService.link_to_response
     participant p13 as ExternalLinkService.legacy_task_link_response
     participant p14 as TaskBriefService._locked
-    participant p15 as different_publisher_required
+    participant p15 as TaskBriefService.owner_acceptance_ground
     participant p16 as _add_criterion
     participant p17 as brief_definition_blockers
     participant p18 as current_link_observation
-    participant p19 as pull_request_key
-    participant p20 as current_command
-    participant p21 as AuthorityError
-    participant p22 as TaskAssignee
-    participant p23 as TaskProject
-    participant p24 as TaskMilestone
-    participant p25 as TaskClaimedBy
-    participant p26 as tolerant_brief_for_read
-    participant p27 as TaskResponse
-    participant p28 as ExternalLinkService
+    participant p19 as different_publisher_required
+    participant p20 as TaskBriefService._require_finished_leaf
+    participant p21 as TaskBriefService._acting_contributed
+    participant p22 as require_acceptable
+    participant p23 as is_own_manual_work
+    participant p24 as acting_reviewer_contributed
+    participant p25 as pull_request_key
+    participant p26 as current_command
+    participant p27 as AuthorityError
+    participant p28 as TaskAssignee
     participant p29 as HTTPException
     participant p30 as exc.detail
     p0->>p1: TaskBriefService.owner_accept
@@ -75,27 +80,27 @@ sequenceDiagram
     p10->>p12: ExternalLinkService.link_to_response
     p10->>p13: ExternalLinkService.legacy_task_link_response
     p7->>p14: TaskBriefService._locked
-    p7->>p15: different_publisher_required
+    p7->>p15: TaskBriefService.owner_acceptance_ground
     p9->>p16: _add_criterion
     p9->>p17: brief_definition_blockers
     p12->>p18: current_link_observation
-    p18->>p19: pull_request_key
-    p2->>p20: current_command
-    p1->>p21: AuthorityError
-    p2->>p22: TaskAssignee
-    p2->>p23: TaskProject
-    p2->>p24: TaskMilestone
-    p2->>p25: TaskClaimedBy
-    p2->>p26: tolerant_brief_for_read
-    p2->>p27: TaskResponse
-    p2->>p28: ExternalLinkService
+    p15->>p19: different_publisher_required
+    p15->>p20: TaskBriefService._require_finished_leaf
+    p15->>p21: TaskBriefService._acting_contributed
+    p20->>p22: require_acceptable
+    p20->>p23: is_own_manual_work
+    p21->>p24: acting_reviewer_contributed
+    p18->>p25: pull_request_key
+    p2->>p26: current_command
+    p1->>p27: AuthorityError
+    p2->>p28: TaskAssignee
     p3-->>p29: HTTPException(409, detail=exc.detail(...))
     p3-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 210 interactions; 180 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 245 interactions; 215 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 62 (61 omitted); unresolved 1 of 87 (86 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 68 (67 omitted); unresolved 1 of 91 (90 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -104,12 +109,12 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 9 |
 | `backend/app/routers/task_domain.py:domain_result` | 2 | - | unresolved | 2 |
 | `backend/app/authority.py:require_owner_override` | 17 | - | unresolved | 1 |
-| `backend/app/authority.py:require_owner_override` | 17 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
+| `backend/app/authority.py:require_owner_override` | 17 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
 | `backend/app/services/task_brief_service.py:TaskBriefService.owner_accept` | 16 | - | unresolved | 1 |
 | `backend/app/services/task_brief_service.py:TaskBriefService.owner_accept` | 16 | - | external | 1 |
-| `backend/app/services/task_brief_service.py:TaskBriefService._owner_accept` | 23 | [backend/app/commands.py](../modules/commands.md) | internal | 2 |
-| `backend/app/commands.py:current_command` | 24 | - | external | 2 |
-> Omission summary shows 8 of 59 groups; 51 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/services/task_brief_service.py:TaskBriefService._owner_accept` | 24 | [backend/app/commands.py](../modules/commands.md) | internal | 1 |
+| `backend/app/commands.py:current_command` | 25 | - | external | 2 |
+> Omission summary shows 8 of 76 groups; 68 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -122,9 +127,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 62; effect analysis evaluated: 47, partial: 0, unavailable: 15. Counts include steps omitted from the displayed trace.
+Source steps: 87; effect analysis evaluated: 65, partial: 0, unavailable: 22. Counts include steps omitted from the displayed trace.
 
-Collector observations for 47 source steps with known totals: observed: 264, emitted: 264, omitted: 0. Unavailable totals are excluded.
+Collector observations for 65 source steps with known totals: observed: 370, emitted: 370, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -194,7 +199,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| owner_accept_task | domain_result | 357 | `domain_result(...)` |
+| owner_accept_task | domain_result | 360 | `domain_result(...)` |
 | domain_result | HTTPException | 73 | `HTTPException(409, detail=exc.detail(...))` |
 | domain_result | exc.detail | 73 | `exc.detail(data not statically known)` |
 | domain_result | HTTPException | 75 | `HTTPException(409, detail=exc.detail(...))` |

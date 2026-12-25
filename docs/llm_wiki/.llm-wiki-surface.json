@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2637,
+      "entities": 2640,
       "flows": 805,
       "guides": 0,
       "index": 1,
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1689,
-      "workflows": 423
+      "modules": 1694,
+      "workflows": 425
     },
     "dependency_architecture": 2,
-    "total": 5573
+    "total": 5583
   },
   "dependency_pages": {
     "count": 2,
@@ -1517,43 +1517,43 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "info.get"
             },
             {
               "kind": "external_call",
-              "line": 84,
+              "line": 86,
               "step": "lock_planning",
               "target": "RuntimeError"
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing"
             },
@@ -1865,43 +1865,43 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "info.get"
             },
             {
               "kind": "external_call",
-              "line": 84,
+              "line": 86,
               "step": "lock_planning",
               "target": "RuntimeError"
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing"
             },
@@ -2061,13 +2061,13 @@
             },
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
@@ -3357,13 +3357,13 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 437,
+              "line": 442,
               "step": "TaskBriefService._locked",
               "target": "self.tasks._lock_task_scope"
             },
             {
               "kind": "unresolved_call",
-              "line": 438,
+              "line": 443,
               "step": "TaskBriefService._locked",
               "target": "self.tasks.get_by_id"
             },
@@ -3400,7 +3400,7 @@
             "backend/app/services/task_replacement_service.py",
             "backend/app/services/review_provenance.py",
             "backend/app/commands.py",
-            "backend/app/services/task_review_projection.py",
+            "backend/app/services/owner_acceptance.py",
             "backend/app/services/delivery_dependency_service.py",
             "backend/app/services/accepted_prerequisites.py",
             "backend/app/autonomy/canonical.py",
@@ -3417,7 +3417,7 @@
             "backend/app/services/iteration_service.py",
             "backend/app/schemas/task.py"
           ],
-          "step_count": 381,
+          "step_count": 382,
           "truncated": true
         }
       },
@@ -3762,7 +3762,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -4198,43 +4198,43 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "info.get"
             },
             {
               "kind": "external_call",
-              "line": 84,
+              "line": 86,
               "step": "lock_planning",
               "target": "RuntimeError"
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing"
             },
@@ -4986,23 +4986,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 148,
-              "step": "command_transaction",
-              "step_index": 2,
-              "target": "db.info.pop"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 167,
-              "step": "command_transaction",
-              "step_index": 2,
-              "target": "db.info.pop"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 168,
+              "line": 150,
               "step": "command_transaction",
               "step_index": 2,
               "target": "db.info.pop"
@@ -5026,7 +5010,23 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
+              "line": 171,
+              "step": "command_transaction",
+              "step_index": 2,
+              "target": "db.info.pop"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
               "line": 172,
+              "step": "command_transaction",
+              "step_index": 2,
+              "target": "db.info.pop"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 174,
               "step": "command_transaction",
               "step_index": 2,
               "target": "db.info.pop"
@@ -5051,43 +5051,43 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "info.get"
             },
             {
               "kind": "external_call",
-              "line": 123,
+              "line": 125,
               "step": "command_transaction",
               "target": "RuntimeError"
             },
             {
               "kind": "external_call",
-              "line": 135,
+              "line": 137,
               "step": "command_transaction",
               "target": "RuntimeError"
             },
             {
               "kind": "unresolved_call",
-              "line": 136,
+              "line": 138,
               "step": "command_transaction",
               "target": "db.flush"
             },
             {
               "kind": "unresolved_call",
-              "line": 137,
+              "line": 139,
               "step": "command_transaction",
               "target": "db.info.get"
             },
@@ -9378,43 +9378,43 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "info.get"
             },
             {
               "kind": "external_call",
-              "line": 84,
+              "line": 86,
               "step": "lock_planning",
               "target": "RuntimeError"
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing"
             },
@@ -10441,7 +10441,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -11285,13 +11285,13 @@
             },
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
@@ -12285,7 +12285,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -12337,7 +12337,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -12411,7 +12411,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -13769,7 +13769,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -15471,13 +15471,13 @@
             },
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
@@ -16766,7 +16766,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -18578,7 +18578,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -18667,7 +18667,7 @@
             "backend/app/services/language_service.py",
             "backend/app/services/system_settings_service.py",
             "backend/app/services/task_brief_service.py",
-            "backend/app/models/identity.py",
+            "backend/app/services/owner_acceptance.py",
             "backend/app/refusal_next_steps.py",
             "backend/app/services/delivery_merge_gate.py",
             "backend/app/autonomy/canonical.py",
@@ -18696,7 +18696,7 @@
             "backend/app/utils/url_policy.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 1506,
+          "step_count": 1524,
           "truncated": true
         }
       },
@@ -19467,7 +19467,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -19810,13 +19810,13 @@
             },
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
@@ -20506,7 +20506,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -22466,13 +22466,13 @@
             },
             {
               "kind": "external_call",
-              "line": 497,
+              "line": 528,
               "step": "_fill",
               "target": "deepcopy"
             },
             {
               "kind": "unresolved_call",
-              "line": 499,
+              "line": 530,
               "step": "_fill",
               "target": "value.replace"
             },
@@ -22721,7 +22721,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -22818,7 +22818,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -22890,7 +22890,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -22978,7 +22978,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -23663,7 +23663,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -24920,7 +24920,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -25120,9 +25120,14 @@
             "backend/app/utils/not_found.py",
             "backend/app/services/snapshot_service.py",
             "backend/app/services/review_provenance.py",
+            "backend/app/services/task_replacement_service.py",
             "backend/app/refusal_next_steps.py",
-            "backend/app/services/task_service.py",
+            "backend/app/services/owner_acceptance.py",
             "backend/app/services/work_metrics.py",
+            "backend/app/services/task_review_projection.py",
+            "backend/app/services/identity_service.py",
+            "backend/app/models/task_acceptance.py",
+            "backend/app/services/task_service.py",
             "backend/app/utils/time.py",
             "backend/app/schemas/task.py",
             "backend/app/services/agent_readiness.py",
@@ -25130,7 +25135,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 211,
+          "step_count": 246,
           "truncated": true
         }
       },
@@ -25891,43 +25896,43 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "info.get"
             },
             {
               "kind": "external_call",
-              "line": 84,
+              "line": 86,
               "step": "lock_planning",
               "target": "RuntimeError"
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing"
             },
@@ -26583,43 +26588,43 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "info.get"
             },
             {
               "kind": "external_call",
-              "line": 84,
+              "line": 86,
               "step": "lock_planning",
               "target": "RuntimeError"
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing"
             },
@@ -27248,7 +27253,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -28208,7 +28213,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 390,
+          "step_count": 391,
           "truncated": true
         }
       },
@@ -28878,7 +28883,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -30559,19 +30564,19 @@
             },
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "info.get"
             }
@@ -32057,13 +32062,13 @@
             },
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
@@ -32117,7 +32122,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -32256,31 +32261,31 @@
             },
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 113,
+              "line": 115,
               "step": "commit_or_flush",
               "target": "db.flush"
             },
             {
               "kind": "unresolved_call",
-              "line": 115,
+              "line": 117,
               "step": "commit_or_flush",
               "target": "db.commit"
             },
@@ -32672,19 +32677,19 @@
             },
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "info.get"
             },
@@ -33851,9 +33856,9 @@
             "backend/app/services/task_postponement_service.py",
             "backend/app/services/task_brief_service.py",
             "backend/app/services/identity_service.py",
-            "backend/app/maintenance.py",
             "backend/app/models/identity.py",
             "backend/app/sql_semantics.py",
+            "backend/app/services/owner_acceptance.py",
             "backend/app/refusal_next_steps.py",
             "backend/app/services/delivery_merge_gate.py",
             "backend/app/autonomy/canonical.py",
@@ -33886,7 +33891,7 @@
             "backend/app/utils/url_policy.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 2427,
+          "step_count": 2446,
           "truncated": true
         }
       },
@@ -34000,13 +34005,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 390,
+              "line": 393,
               "step": "brief_history_page",
               "target": "db.get"
             },
             {
               "kind": "external_call",
-              "line": 392,
+              "line": 395,
               "step": "brief_history_page",
               "target": "HTTPException"
             },
@@ -34067,31 +34072,31 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 59,
+              "line": 60,
               "step": "domain_capabilities",
               "target": "db.scalar"
             },
             {
               "kind": "unresolved_call",
-              "line": 59,
+              "line": 60,
               "step": "domain_capabilities",
               "target": "select(Task.id).where(Task.domain_backfill_version < 1).limit"
             },
             {
               "kind": "unresolved_call",
-              "line": 59,
+              "line": 60,
               "step": "domain_capabilities",
               "target": "select(Task.id).where"
             },
             {
               "kind": "external_call",
-              "line": 59,
+              "line": 60,
               "step": "domain_capabilities",
               "target": "select"
             }
@@ -35088,13 +35093,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 390,
+              "line": 393,
               "step": "brief_history_page",
               "target": "db.get"
             },
             {
               "kind": "external_call",
-              "line": 392,
+              "line": 395,
               "step": "brief_history_page",
               "target": "HTTPException"
             },
@@ -36022,19 +36027,19 @@
             },
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "info.get"
             },
@@ -45411,7 +45416,7 @@
             "backend/app/services/task_root_blocker_service.py",
             "backend/app/services/language_service.py",
             "backend/app/services/system_settings_service.py",
-            "backend/app/sql_semantics.py",
+            "backend/app/services/owner_acceptance.py",
             "backend/app/services/delivery_merge_gate.py",
             "backend/app/autonomy/canonical.py",
             "backend/app/services/task_postponement_service.py",
@@ -45419,6 +45424,7 @@
             "backend/app/services/execution_planning_window.py",
             "backend/app/services/retained_planning_output.py",
             "backend/app/services/execution_reconciliation.py",
+            "backend/app/sql_semantics.py",
             "backend/app/services/model_identity.py",
             "backend/app/services/planning_window_reconciliation.py",
             "backend/app/services/agent_team_setup_service.py",
@@ -45436,7 +45442,7 @@
             "backend/app/utils/url_policy.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 1869,
+          "step_count": 1814,
           "truncated": true
         }
       },
@@ -54400,23 +54406,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 148,
-              "step": "command_transaction",
-              "step_index": 11,
-              "target": "db.info.pop"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 167,
-              "step": "command_transaction",
-              "step_index": 11,
-              "target": "db.info.pop"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 168,
+              "line": 150,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -54440,7 +54430,23 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
+              "line": 171,
+              "step": "command_transaction",
+              "step_index": 11,
+              "target": "db.info.pop"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
               "line": 172,
+              "step": "command_transaction",
+              "step_index": 11,
+              "target": "db.info.pop"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 174,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -54531,23 +54537,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 148,
-              "step": "command_transaction",
-              "step_index": 11,
-              "target": "db.info.pop"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 167,
-              "step": "command_transaction",
-              "step_index": 11,
-              "target": "db.info.pop"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 168,
+              "line": 150,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -54571,7 +54561,23 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
+              "line": 171,
+              "step": "command_transaction",
+              "step_index": 11,
+              "target": "db.info.pop"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
               "line": 172,
+              "step": "command_transaction",
+              "step_index": 11,
+              "target": "db.info.pop"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 174,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -54662,23 +54668,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 148,
-              "step": "command_transaction",
-              "step_index": 11,
-              "target": "db.info.pop"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 167,
-              "step": "command_transaction",
-              "step_index": 11,
-              "target": "db.info.pop"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 168,
+              "line": 150,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -54702,7 +54692,23 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
+              "line": 171,
+              "step": "command_transaction",
+              "step_index": 11,
+              "target": "db.info.pop"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
               "line": 172,
+              "step": "command_transaction",
+              "step_index": 11,
+              "target": "db.info.pop"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 174,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -65328,23 +65334,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 148,
-              "step": "command_transaction",
-              "step_index": 9,
-              "target": "db.info.pop"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 167,
-              "step": "command_transaction",
-              "step_index": 9,
-              "target": "db.info.pop"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 168,
+              "line": 150,
               "step": "command_transaction",
               "step_index": 9,
               "target": "db.info.pop"
@@ -65368,7 +65358,23 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
+              "line": 171,
+              "step": "command_transaction",
+              "step_index": 9,
+              "target": "db.info.pop"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
               "line": 172,
+              "step": "command_transaction",
+              "step_index": 9,
+              "target": "db.info.pop"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 174,
               "step": "command_transaction",
               "step_index": 9,
               "target": "db.info.pop"
@@ -65413,13 +65419,13 @@
             },
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
@@ -68058,6 +68064,7 @@
         "entities/CloseoutDecision.md",
         "entities/CloseoutEvidenceError.md",
         "entities/CloseRefused.md",
+        "entities/ClosingAction.md",
         "entities/CodedRefusal.md",
         "entities/CodedRefusalResponse.md",
         "entities/CodeText.md",
@@ -68190,6 +68197,7 @@
         "entities/DemoSink.md",
         "entities/DemoWorkspaceRefusal.md",
         "entities/Dependency.md",
+        "entities/Desk.md",
         "entities/Destination.md",
         "entities/DestinationCounterSource.md",
         "entities/DestinationCounterValues.md",
@@ -68768,6 +68776,7 @@
         "entities/PeriodCommitments.md",
         "entities/PersistedState.md",
         "entities/PersistedTaskRoutingAssessmentFields.md",
+        "entities/Person.md",
         "entities/PersonCapacityDay.md",
         "entities/PickerItem.md",
         "entities/PillTone.md",
@@ -71738,6 +71747,8 @@
         "modules/overviewSignals.test.md",
         "modules/OverviewTaskReturnBar.md",
         "modules/overviewTaskThread.md",
+        "modules/owner_acceptance.md",
+        "modules/ownWork.ru.md",
         "modules/pageChrome.md",
         "modules/pageChrome.test.md",
         "modules/PagedTaskBrowser.md",
@@ -72221,6 +72232,7 @@
         "modules/TaskModelPicker.test.md",
         "modules/TaskOwnerAcceptance.md",
         "modules/TaskOwnerAcceptance.test.md",
+        "modules/TaskOwnWork.test.md",
         "modules/TaskPostponeForm.md",
         "modules/TaskPostponement.test.md",
         "modules/TaskPostponementPanel.md",
@@ -72473,6 +72485,8 @@
         "modules/test_observability.md",
         "modules/test_observer_sessions.md",
         "modules/test_operating_teams.md",
+        "modules/test_own_work_history.md",
+        "modules/test_owner_accepts_own_work.md",
         "modules/test_owner_override_acceptance.md",
         "modules/test_person_assignment_reads.md",
         "modules/test_person_merge_approval_migration.md",
@@ -73137,9 +73151,10 @@
         "workflows/SupplierRunService_sweep.md",
         "workflows/task_review_queue.md",
         "workflows/TaskApprovalService__record.md",
-        "workflows/TaskBriefService__owner_accept.md",
         "workflows/TaskBriefService__record_closed_acceptance.md",
+        "workflows/TaskBriefService__require_finished_leaf.md",
         "workflows/TaskBriefService_apply_brief.md",
+        "workflows/TaskBriefService_owner_acceptance_ground.md",
         "workflows/TaskBriefService_record_review.md",
         "workflows/TaskBriefService_require_review.md",
         "workflows/TaskBriefService_review_or_hold.md",
@@ -73152,6 +73167,7 @@
         "workflows/TaskDetailService_lookup.md",
         "workflows/TaskDetailService_my_work.md",
         "workflows/TaskDomainService__hold_for_merge.md",
+        "workflows/TaskDomainService__offer_owner_acceptance.md",
         "workflows/TaskDomainService_allowed_actions.md",
         "workflows/TaskDomainService_command.md",
         "workflows/TaskImportService_bulk_update_tasks_from_text.md",
@@ -76878,7 +76894,7 @@
         "modules/autonomy_work_package_service.md",
         "modules/models___init__.md",
         "modules/models_autonomy.md",
-        "modules/snapshot_service.md"
+        "modules/owner_acceptance.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/autonomy.py",
@@ -77840,6 +77856,7 @@
         "modules/routers_task_domain.md",
         "modules/task_service.md",
         "modules/test_allocation_recovery.md",
+        "modules/test_own_work_history.md",
         "modules/test_task_discussion.md",
         "modules/test_task_domain.md",
         "modules/test_task_domain_integrity.md"
@@ -79177,6 +79194,19 @@
       "role": "semantic",
       "source_path": "backend/app/services/merge_approval_service.py",
       "title": "_CloseRefused"
+    },
+    {
+      "canonical_path": "entities/ClosingAction.md",
+      "id": "ClosingAction",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ClosingAction",
+      "outgoing_internal_links": [
+        "modules/TaskApprovalsPanel.md",
+        "modules/TaskWorkPanel.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/TaskApprovalsPanel.tsx",
+      "title": "ClosingAction"
     },
     {
       "canonical_path": "entities/CodedRefusal.md",
@@ -80905,6 +80935,18 @@
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/DeliveryDependencies.tsx",
       "title": "Dependency"
+    },
+    {
+      "canonical_path": "entities/Desk.md",
+      "id": "Desk",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Desk",
+      "outgoing_internal_links": [
+        "modules/test_own_work_history.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_own_work_history.py",
+      "title": "Desk"
     },
     {
       "canonical_path": "entities/Destination.md",
@@ -87225,12 +87267,12 @@
         "modules/github_reconciliation_service.md",
         "modules/models___init__.md",
         "modules/models_task_brief.md",
+        "modules/owner_acceptance.md",
         "modules/routers_task_domain.md",
         "modules/task_acceptance.md",
         "modules/task_brief_service.md",
         "modules/task_recovery_service.md",
-        "modules/task_review_projection.md",
-        "modules/test_acceptance_attribution.md"
+        "modules/task_review_projection.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/task_brief.py",
@@ -88768,6 +88810,19 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/agent_routing.py",
       "title": "PersistedTaskRoutingAssessmentFields"
+    },
+    {
+      "canonical_path": "entities/Person.md",
+      "id": "Person",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Person",
+      "outgoing_internal_links": [
+        "modules/test_own_work_history.md",
+        "modules/test_owner_accepts_own_work.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_owner_accepts_own_work.py",
+      "title": "Person"
     },
     {
       "canonical_path": "entities/PersonCapacityDay.md",
@@ -95202,7 +95257,8 @@
         "modules/schemas___init__.md",
         "modules/schemas_github.md",
         "modules/test_github_closure_concurrency.md",
-        "modules/test_github_reconciliation.md"
+        "modules/test_github_reconciliation.md",
+        "modules/test_own_work_history.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/github.py",
@@ -101238,6 +101294,7 @@
         "modules/delivery_observation.md",
         "modules/installed_wheel_postgresql_qualification.md",
         "modules/models___init__.md",
+        "modules/owner_acceptance.md",
         "modules/recovery.md",
         "modules/task_recovery_service.md",
         "modules/test_delivery_metrics.md",
@@ -102092,14 +102149,14 @@
         "modules/mcp_agent_tools.md",
         "modules/models___init__.md",
         "modules/models_task_brief.md",
+        "modules/owner_acceptance.md",
         "modules/review_provenance.md",
         "modules/routers_task_domain.md",
         "modules/services_delivery_evidence.md",
         "modules/task_acceptance.md",
         "modules/task_brief_service.md",
         "modules/task_recovery_service.md",
-        "modules/test_acceptance_attribution.md",
-        "modules/test_criterion_evidence_contract.md"
+        "modules/test_acceptance_attribution.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/task_brief.py",
@@ -102184,9 +102241,9 @@
         "modules/test_current_workload_transport.md",
         "modules/test_github_reconciliation.md",
         "modules/test_iteration_closure.md",
+        "modules/test_own_work_history.md",
         "modules/test_replacement_carried_provenance.md",
         "modules/test_task_replacement.md",
-        "modules/test_task_supersession.md",
         "modules/test_task_supersession_migration.md"
       ],
       "role": "semantic",
@@ -107239,6 +107296,8 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/types_task_TaskActionAvailability",
       "outgoing_internal_links": [
+        "modules/TaskOwnerAcceptance.md",
+        "modules/TaskOwnWork.test.md",
         "modules/types_task.md"
       ],
       "role": "semantic",
@@ -109560,11 +109619,11 @@
         "modules/ConnectedReadersPanel.test.md",
         "modules/DeliveryDependencies.test.md",
         "modules/GetStartedFlow.test.md",
-        "modules/GetStartedPanel.test.md",
         "modules/GitHubReconciliationPanel.test.md",
         "modules/identityService.md",
         "modules/StoppedWork.test.md",
         "modules/TaskOwnerAcceptance.test.md",
+        "modules/TaskOwnWork.test.md",
         "modules/TaskPostponement.test.md",
         "modules/TaskRecordAcceptance.test.md",
         "modules/TaskRefusalNextSteps.test.md"
@@ -113671,6 +113730,7 @@
       "outgoing_internal_links": [
         "modules/AcceptedCriteria.md",
         "modules/closedAcceptance.md",
+        "modules/TaskOwnerAcceptance.md",
         "modules/TaskReadView.md",
         "modules/TaskWorkPanel.md",
         "modules/types_task.md"
@@ -118693,10 +118753,12 @@
         "modules/autonomy_work_package_service.md",
         "modules/models___init__.md",
         "modules/models_autonomy.md",
+        "modules/owner_acceptance.md",
         "modules/snapshot_service.md",
         "modules/supplier_limit_service.md",
         "modules/task_brief_service.md",
         "modules/test_autonomy_migrations.md",
+        "modules/test_owner_accepts_own_work.md",
         "modules/test_work_package_service.md",
         "modules/time.md"
       ],
@@ -120116,6 +120178,31 @@
       "role": "semantic",
       "source_path": "frontend/src/features/overview/overviewTaskThread.ts",
       "title": "overviewTaskThread Module"
+    },
+    {
+      "canonical_path": "modules/owner_acceptance.md",
+      "id": "owner_acceptance",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/owner_acceptance",
+      "outgoing_internal_links": [
+        "modules/owner_acceptance.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/owner_acceptance.py",
+      "title": "owner_acceptance Module"
+    },
+    {
+      "canonical_path": "modules/ownWork.ru.md",
+      "id": "ownWork.ru",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/ownWork.ru",
+      "outgoing_internal_links": [
+        "modules/ownWork.ru.md",
+        "modules/resources.ru.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/ownWork.ru.ts",
+      "title": "ownWork.ru Module"
     },
     {
       "canonical_path": "modules/pageChrome.md",
@@ -122670,6 +122757,7 @@
       "outgoing_internal_links": [
         "modules/RefusalNextStepNote.md",
         "modules/RefusalNextStepNote.test.md",
+        "modules/TaskOwnerAcceptance.md",
         "modules/TaskRecordProvenance.md",
         "modules/TaskRoutingPanel.md",
         "modules/TaskWorkPanel.md",
@@ -124752,7 +124840,8 @@
         "modules/schemas___init__.md",
         "modules/schemas_github.md",
         "modules/test_github_closure_concurrency.md",
-        "modules/test_github_reconciliation.md"
+        "modules/test_github_reconciliation.md",
+        "modules/test_own_work_history.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/github.py",
@@ -127929,6 +128018,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/TaskApprovalsPanel",
       "outgoing_internal_links": [
+        "entities/ClosingAction.md",
         "modules/TaskApprovalsPanel.md"
       ],
       "role": "semantic",
@@ -128617,9 +128707,11 @@
       "outgoing_internal_links": [
         "modules/apiError.md",
         "modules/Button.md",
+        "modules/closedAcceptance.md",
         "modules/identityContext.md",
         "modules/Input.md",
         "modules/mutationFeedback.md",
+        "modules/RefusalNextStepNote.md",
         "modules/TaskOwnerAcceptance.md",
         "modules/taskService.md",
         "modules/TaskWorkPanel.md",
@@ -128649,6 +128741,25 @@
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/TaskOwnerAcceptance.test.tsx",
       "title": "TaskOwnerAcceptance.test Module"
+    },
+    {
+      "canonical_path": "modules/TaskOwnWork.test.md",
+      "id": "TaskOwnWork.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/TaskOwnWork.test",
+      "outgoing_internal_links": [
+        "modules/i18n.md",
+        "modules/identityContext.md",
+        "modules/identityService.md",
+        "modules/renderWithProviders.md",
+        "modules/taskEditorContract.md",
+        "modules/TaskOwnWork.test.md",
+        "modules/TaskWorkPanel.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/TaskOwnWork.test.tsx",
+      "title": "TaskOwnWork.test Module"
     },
     {
       "canonical_path": "modules/TaskPostponeForm.md",
@@ -132512,6 +132623,32 @@
       "role": "semantic",
       "source_path": "backend/tests/test_operating_teams.py",
       "title": "test_operating_teams Module"
+    },
+    {
+      "canonical_path": "modules/test_own_work_history.md",
+      "id": "test_own_work_history",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_own_work_history",
+      "outgoing_internal_links": [
+        "entities/Desk.md",
+        "modules/test_own_work_history.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_own_work_history.py",
+      "title": "test_own_work_history Module"
+    },
+    {
+      "canonical_path": "modules/test_owner_accepts_own_work.md",
+      "id": "test_owner_accepts_own_work",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_owner_accepts_own_work",
+      "outgoing_internal_links": [
+        "entities/Person.md",
+        "modules/test_owner_accepts_own_work.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_owner_accepts_own_work.py",
+      "title": "test_owner_accepts_own_work Module"
     },
     {
       "canonical_path": "modules/test_owner_override_acceptance.md",
@@ -143510,21 +143647,6 @@
       "title": "TaskApprovalService__record"
     },
     {
-      "canonical_path": "workflows/TaskBriefService__owner_accept.md",
-      "id": "TaskBriefService__owner_accept",
-      "kind": "workflows",
-      "mcp_uri": "llm-wiki://workflows/TaskBriefService__owner_accept",
-      "outgoing_internal_links": [
-        "modules/commands.md",
-        "modules/refusal_next_steps.md",
-        "modules/review_provenance.md",
-        "modules/task_brief_service.md"
-      ],
-      "role": "mixed",
-      "source_path": "backend/app/services/task_brief_service.py",
-      "title": "TaskBriefService__owner_accept"
-    },
-    {
       "canonical_path": "workflows/TaskBriefService__record_closed_acceptance.md",
       "id": "TaskBriefService__record_closed_acceptance",
       "kind": "workflows",
@@ -143545,6 +143667,22 @@
       "title": "TaskBriefService__record_closed_acceptance"
     },
     {
+      "canonical_path": "workflows/TaskBriefService__require_finished_leaf.md",
+      "id": "TaskBriefService__require_finished_leaf",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/TaskBriefService__require_finished_leaf",
+      "outgoing_internal_links": [
+        "modules/owner_acceptance.md",
+        "modules/refusal_next_steps.md",
+        "modules/services_work_metrics.md",
+        "modules/task_brief_service.md",
+        "modules/task_replacement_service.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/task_brief_service.py",
+      "title": "TaskBriefService__require_finished_leaf"
+    },
+    {
       "canonical_path": "workflows/TaskBriefService_apply_brief.md",
       "id": "TaskBriefService_apply_brief",
       "kind": "workflows",
@@ -143559,6 +143697,22 @@
       "role": "mixed",
       "source_path": "backend/app/services/task_brief_service.py",
       "title": "TaskBriefService_apply_brief"
+    },
+    {
+      "canonical_path": "workflows/TaskBriefService_owner_acceptance_ground.md",
+      "id": "TaskBriefService_owner_acceptance_ground",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/TaskBriefService_owner_acceptance_ground",
+      "outgoing_internal_links": [
+        "modules/app_authority.md",
+        "modules/commands.md",
+        "modules/owner_acceptance.md",
+        "modules/review_provenance.md",
+        "modules/task_brief_service.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/task_brief_service.py",
+      "title": "TaskBriefService_owner_acceptance_ground"
     },
     {
       "canonical_path": "workflows/TaskBriefService_record_review.md",
@@ -143587,11 +143741,11 @@
         "modules/commands.md",
         "modules/delivery_dependency_service.md",
         "modules/delivery_merge_gate.md",
+        "modules/owner_acceptance.md",
         "modules/refusal_next_steps.md",
         "modules/review_provenance.md",
         "modules/task_brief_service.md",
-        "modules/task_replacement_service.md",
-        "modules/task_review_projection.md"
+        "modules/task_replacement_service.md"
       ],
       "role": "mixed",
       "source_path": "backend/app/services/task_brief_service.py",
@@ -143757,6 +143911,23 @@
       "role": "mixed",
       "source_path": "backend/app/services/task_domain_service.py",
       "title": "TaskDomainService__hold_for_merge"
+    },
+    {
+      "canonical_path": "workflows/TaskDomainService__offer_owner_acceptance.md",
+      "id": "TaskDomainService__offer_owner_acceptance",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/TaskDomainService__offer_owner_acceptance",
+      "outgoing_internal_links": [
+        "modules/app_authority.md",
+        "modules/owner_acceptance.md",
+        "modules/refusal_next_steps.md",
+        "modules/review_provenance.md",
+        "modules/task_brief_service.md",
+        "modules/task_domain_service.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/task_domain_service.py",
+      "title": "TaskDomainService__offer_owner_acceptance"
     },
     {
       "canonical_path": "workflows/TaskDomainService_allowed_actions.md",
@@ -145379,6 +145550,7 @@
         "modules/merge_approval_service.md",
         "modules/models_identity.md",
         "modules/not_found.md",
+        "modules/owner_acceptance.md",
         "modules/refusal_next_steps.md",
         "modules/review_provenance.md",
         "modules/schemas_task.md",
@@ -145388,7 +145560,6 @@
         "modules/task_brief_service.md",
         "modules/task_merge_approval.md",
         "modules/task_replacement_service.md",
-        "modules/task_review_projection.md",
         "modules/tasks.md",
         "modules/time.md"
       ],
@@ -148832,8 +149003,8 @@
         "modules/manual_provenance_service.md",
         "modules/model_identity.md",
         "modules/models_delivery_dependency.md",
-        "modules/models_identity.md",
         "modules/not_found.md",
+        "modules/owner_acceptance.md",
         "modules/planning_window_reconciliation.md",
         "modules/pm_ownership_service.md",
         "modules/quota_coverage.md",
@@ -150325,7 +150496,9 @@
         "modules/commands.md",
         "modules/external_link_service.md",
         "modules/github_links.md",
+        "modules/identity_service.md",
         "modules/not_found.md",
+        "modules/owner_acceptance.md",
         "modules/refusal_next_steps.md",
         "modules/review_provenance.md",
         "modules/routers_task_domain.md",
@@ -150333,7 +150506,10 @@
         "modules/schemas_task.md",
         "modules/services_work_metrics.md",
         "modules/snapshot_service.md",
+        "modules/task_acceptance.md",
         "modules/task_brief_service.md",
+        "modules/task_replacement_service.md",
+        "modules/task_review_projection.md",
         "modules/task_service.md",
         "modules/time.md"
       ],
@@ -152113,7 +152289,6 @@
         "modules/agent_team_setup_service.md",
         "modules/agent_work_service.md",
         "modules/app_authority.md",
-        "modules/app_maintenance.md",
         "modules/autonomy_canonical.md",
         "modules/commands.md",
         "modules/config.md",
@@ -152133,6 +152308,7 @@
         "modules/models_delivery_dependency.md",
         "modules/models_identity.md",
         "modules/not_found.md",
+        "modules/owner_acceptance.md",
         "modules/planning_window_reconciliation.md",
         "modules/pm_harness_service.md",
         "modules/pm_ownership_service.md",
@@ -155882,6 +156058,7 @@
         "modules/models_identity.md",
         "modules/models_outbound_webhook.md",
         "modules/not_found.md",
+        "modules/owner_acceptance.md",
         "modules/planning_window_reconciliation.md",
         "modules/pm_harness_service.md",
         "modules/pm_ownership_service.md",
@@ -163748,6 +163925,8 @@
         "modules/overviewSignals.test.md",
         "modules/OverviewTaskReturnBar.md",
         "modules/overviewTaskThread.md",
+        "modules/owner_acceptance.md",
+        "modules/ownWork.ru.md",
         "modules/pageChrome.md",
         "modules/pageChrome.test.md",
         "modules/PagedTaskBrowser.md",
@@ -164231,6 +164410,7 @@
         "modules/TaskModelPicker.test.md",
         "modules/TaskOwnerAcceptance.md",
         "modules/TaskOwnerAcceptance.test.md",
+        "modules/TaskOwnWork.test.md",
         "modules/TaskPostponeForm.md",
         "modules/TaskPostponement.test.md",
         "modules/TaskPostponementPanel.md",
@@ -164483,6 +164663,8 @@
         "modules/test_observability.md",
         "modules/test_observer_sessions.md",
         "modules/test_operating_teams.md",
+        "modules/test_own_work_history.md",
+        "modules/test_owner_accepts_own_work.md",
         "modules/test_owner_override_acceptance.md",
         "modules/test_person_assignment_reads.md",
         "modules/test_person_merge_approval_migration.md",
@@ -165448,6 +165630,8 @@
         "modules/overviewSignals.test.md",
         "modules/OverviewTaskReturnBar.md",
         "modules/overviewTaskThread.md",
+        "modules/owner_acceptance.md",
+        "modules/ownWork.ru.md",
         "modules/pageChrome.md",
         "modules/pageChrome.test.md",
         "modules/PagedTaskBrowser.md",
@@ -165931,6 +166115,7 @@
         "modules/TaskModelPicker.test.md",
         "modules/TaskOwnerAcceptance.md",
         "modules/TaskOwnerAcceptance.test.md",
+        "modules/TaskOwnWork.test.md",
         "modules/TaskPostponeForm.md",
         "modules/TaskPostponement.test.md",
         "modules/TaskPostponementPanel.md",
@@ -166183,6 +166368,8 @@
         "modules/test_observability.md",
         "modules/test_observer_sessions.md",
         "modules/test_operating_teams.md",
+        "modules/test_own_work_history.md",
+        "modules/test_owner_accepts_own_work.md",
         "modules/test_owner_override_acceptance.md",
         "modules/test_person_assignment_reads.md",
         "modules/test_person_merge_approval_migration.md",
@@ -166498,5 +166685,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:dd66b316308098c14bd6c2cda65d1f1dd27982c0919f61b990a0b2ab6b4e9672"
+  "source_hash": "sha256:803a3c92f53ad07e51b305ee1fe52c29783b246189b4a421e466a7ee35d1ca94"
 }

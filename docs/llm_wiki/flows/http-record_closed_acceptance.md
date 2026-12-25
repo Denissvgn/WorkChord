@@ -101,7 +101,7 @@ sequenceDiagram
     p1-->>p30: self.db.info.get (backend/app/services/task….record_closed_acceptance)('authority')
 ```
 
-> Call sequence diagram shows 30 of 389 interactions; 359 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 390 interactions; 360 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
 > Captured boundary calls: external 1 of 114 (113 omitted); unresolved 1 of 159 (158 omitted). These counts cover the captured static trace.
 
@@ -130,9 +130,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 117; effect analysis evaluated: 90, partial: 0, unavailable: 27. Counts include steps omitted from the displayed trace.
+Source steps: 118; effect analysis evaluated: 91, partial: 0, unavailable: 27. Counts include steps omitted from the displayed trace.
 
-Collector observations for 90 source steps with known totals: observed: 467, emitted: 467, omitted: 0. Unavailable totals are excluded.
+Collector observations for 91 source steps with known totals: observed: 469, emitted: 469, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -202,7 +202,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| record_closed_acceptance | domain_result | 370 | `domain_result(...)` |
+| record_closed_acceptance | domain_result | 373 | `domain_result(...)` |
 | domain_result | HTTPException | 73 | `HTTPException(409, detail=exc.detail(...))` |
 | domain_result | exc.detail | 73 | `exc.detail(data not statically known)` |
 | domain_result | HTTPException | 75 | `HTTPException(409, detail=exc.detail(...))` |

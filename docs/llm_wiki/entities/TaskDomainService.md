@@ -1,6 +1,6 @@
 # TaskDomainService
 
-**Location:** `backend/app/services/task_domain_service.py:215`
+**Location:** `backend/app/services/task_domain_service.py:216`
 **Kind:** Class
 **Bases:** —
 **Module:** [task_domain_service](../modules/task_domain_service.md)
@@ -23,6 +23,7 @@ _Auto-generated from `TaskDomainService` in `backend/app/services/task_domain_se
 | `_policy_task` | *(async)* `(task_id)` | — | — |
 | `allowed_actions` | *(async)* `(task_id, *, root_blocker = False)` | — | — |
 | `command` | *(async)* `(task_id: int, data: TaskActionRequest)` | `@atomic_command` | — |
+| `_offer_owner_acceptance` | *(async)* `(task, authority, actions)` | — | Say whether this owner may accept the task as owner, and point their refused review there when they may. |
 | `_hold_for_merge_availability` | *(async)* `(task, authority)` | — | Closed work whose delivery pull request is not verified as merged can return to Implemented. |
 | `_hold_for_merge` | *(async)* `(task, data)` | — | Return prematurely closed work to Implemented without rewriting its history. |
 | `_cancel_execution` | *(async)* `(task, data)` | — | — |
@@ -77,7 +78,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [task_domain_service](../modules/task_domain_service.md) | 10 | — |
+| [task_domain_service](../modules/task_domain_service.md) | 11 | — |
 
 ### References
 

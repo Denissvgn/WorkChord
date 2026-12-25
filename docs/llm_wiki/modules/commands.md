@@ -69,7 +69,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (171) |
+| Inbound | `backend` (172) |
 | Outbound | `backend` (22) |
 
 ### External packages
@@ -78,16 +78,16 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 183 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 184 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [CommandState](../entities/CommandState.md) | 15 | — | — |
-| [AggregateVersionConflict](../entities/AggregateVersionConflict.md) | 48 | `RuntimeError` | — |
-| [HierarchyScopeError](../entities/HierarchyScopeError.md) | 59 | `RuntimeError` | — |
-| [PlanningConflict](../entities/PlanningConflict.md) | 64 | `RuntimeError` | — |
+| [AggregateVersionConflict](../entities/AggregateVersionConflict.md) | 50 | `RuntimeError` | — |
+| [HierarchyScopeError](../entities/HierarchyScopeError.md) | 61 | `RuntimeError` | — |
+| [PlanningConflict](../entities/PlanningConflict.md) | 66 | `RuntimeError` | — |
 
 ## Functions
 

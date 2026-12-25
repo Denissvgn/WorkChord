@@ -160,10 +160,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_progress_history | brief_history_page | 416 | `brief_history_page(db, task_id, TaskProgressRecord, after_id, limit)` |
-| brief_history_page | db.get | 390 | `db.get(Task, task_id)` |
-| brief_history_page | HTTPException | 392 | `HTTPException(404, detail='Task not found or inaccessible')` |
-| brief_history_page | require_project | 393 | `require_project(db, task.project_id)` |
+| task_progress_history | brief_history_page | 419 | `brief_history_page(db, task_id, TaskProgressRecord, after_id, limit)` |
+| brief_history_page | db.get | 393 | `db.get(Task, task_id)` |
+| brief_history_page | HTTPException | 395 | `HTTPException(404, detail='Task not found or inaccessible')` |
+| brief_history_page | require_project | 396 | `require_project(db, task.project_id)` |
 | require_project | db.info.get | 147 | `db.info.get('authority')` |
 | require_project | get_settings | 149 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
@@ -180,8 +180,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `brief_history_page` | `db.get` | 390 |
-| external_call | `brief_history_page` | `HTTPException` | 392 |
+| unresolved_call | `brief_history_page` | `db.get` | 393 |
+| external_call | `brief_history_page` | `HTTPException` | 395 |
 | unresolved_call | `require_project` | `db.info.get` | 147 |
 | unresolved_call | `require_project` | `authority.allows_project_role` | 152 |
 | unresolved_call | `require_project` | `authority.pm_ownership.require` | 155 |

@@ -129,4 +129,4 @@ flowchart LR
 | `AgentService._run_payload` | type_reference | [agent_service](../modules/agent_service.md) | — |
 | `AgentService._validate_run_fence` | type_reference | [agent_service](../modules/agent_service.md) | — |
 
-> References: showing 12 of 161 logical references; 149 omitted by the 12-row generated summary limit.
+> References: showing 12 of 164 logical references; 152 omitted by the 12-row generated summary limit.

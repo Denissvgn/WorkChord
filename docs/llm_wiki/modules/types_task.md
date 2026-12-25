@@ -39,10 +39,10 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (167) |
+| Inbound | `frontend` (168) |
 | Outbound | `frontend` (2) |
 
-> All 168 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 169 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

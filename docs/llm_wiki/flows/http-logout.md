@@ -147,7 +147,7 @@ flowchart LR
 | require_identity_writes | MaintenanceModeError | 36 | `MaintenanceModeError(operation='identity lifecycle', mode=...)` |
 | require_identity_writes | get_settings | 36 | `get_settings(data not statically known)` |
 | logout | internal_authority | 680 | `internal_authority(db)` |
-| internal_authority | db.info.get | 185 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get | 197 | `db.info.get('authority_internal', False)` |
 | logout | db.get | 681 | `db.get(UserSession, authority.session_id)` |
 | logout | utc_now | 682 | `utc_now(data not statically known)` |
 | utc_now | datetime.now | 13 | `datetime.now(UTC)` |
@@ -161,7 +161,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `internal_authority` | `db.info.get` | 185 |
+| unresolved_call | `internal_authority` | `db.info.get` | 197 |
 | unresolved_call | `logout` | `db.get` | 681 |
 | external_call | `utc_now` | `datetime.now` | 13 |
 | unresolved_call | `logout` | `db.flush` | 684 |
