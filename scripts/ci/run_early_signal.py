@@ -7,13 +7,19 @@ broken permission matrix or a migration run that takes over the application's
 logging shows within minutes instead of at the end of a shard.
 
 ``EARLY_SIGNAL`` names whole test files and, for each, the tests that carry the
-signal. The run fails when a named file or test disappears, when a file collects
-nothing and when a case is skipped, so the set cannot shrink without notice.
+signal; ``MINIMUM_CASES`` states how many cases must run on each database path.
+The run fails when a named file or test disappears, when a file collects
+nothing, when a case is skipped and when fewer cases run than the minimum.
 PostgreSQL cases run too, so ``POSTGRES_ADMIN_URL`` must name a disposable
 local server.
+
+Some losses stay unseen: a case that only claims to run on PostgreSQL, an entry
+removed from ``EARLY_SIGNAL`` or a number lowered in ``MINIMUM_CASES``, a case
+replaced by another, and cases added above the minimum that disappear again.
 """
 
 import argparse
+from collections import Counter
 import json
 import os
 from pathlib import Path
@@ -47,6 +53,10 @@ EARLY_SIGNAL = {
     "tests/test_admin_step_up.py": (
         "test_sensitive_writes_need_a_fresh_sign_in_that_lasts_a_fixed_time",
     ),
+    # an agent key with only read scopes may not write outside /agent
+    "tests/test_support_authority.py": (
+        "test_one_client_switches_authority_per_call_and_the_real_checks_decide",
+    ),
     # project roles, scoped reads and command denials in managed access
     "tests/test_managed_authority.py": (
         "test_scoped_nonmanager_deletion_is_denied_without_domain_changes",
@@ -68,14 +78,22 @@ EARLY_SIGNAL = {
     ),
 }
 
+# The fewest cases that must run on each database path. A case with the
+# ``postgresql`` marker is on that path, every other case on the ``sqlite`` path.
+# More cases pass, so an added test needs no change here.
+MINIMUM_CASES = {"sqlite": 245, "postgresql": 147}
 
-def problems(required, collected, skipped):
+
+def problems(required, collected, skipped, minimum, ran):
     """Return why a run is not a complete signal; empty when it is one.
 
     ``collected`` holds the node IDs that were collected or reported, ``skipped``
-    those that did not check anything.
+    those that did not check anything. ``ran`` maps each case whose body ran to
+    its database path, and ``minimum`` states how many each path needs.
     """
-    found = []
+    counts = Counter(ran.values())
+    found = [f"{path}: {counts[path]} cases ran, the minimum is {least}"
+             for path, least in minimum.items() if counts[path] < least]
     for file, names in required.items():
         cases = [node.partition("::")[2] for node in collected if node.partition("::")[0] == file]
         if not cases:
@@ -88,12 +106,14 @@ def problems(required, collected, skipped):
 
 
 class Guard:
-    """Fail the session when a named test is missing or a case is skipped."""
+    """Fail the session when a named test is missing, a case is skipped or too few ran."""
 
-    def __init__(self, required):
+    def __init__(self, required, minimum):
         self.required = required
+        self.minimum = minimum
         self.collected = set()
         self.skipped = set()
+        self.ran = {}
 
     def pytest_collection_finish(self, session):
         # Under pytest-xdist the workers collect, so this stays empty there and
@@ -104,9 +124,15 @@ class Guard:
         self.collected.add(report.nodeid)
         if report.skipped:
             self.skipped.add(report.nodeid)
+        elif report.when == "call":
+            # A report carries the case's markers as keywords, also from a worker.
+            self.ran[report.nodeid] = "postgresql" if "postgresql" in report.keywords else "sqlite"
 
     def pytest_sessionfinish(self, session):
-        found = problems(self.required, self.collected, self.skipped)
+        found = problems(self.required, self.collected, self.skipped, self.minimum, self.ran)
+        counts = Counter(self.ran.values())
+        if self.minimum:
+            print("\nEarly signal cases run:", ", ".join(f"{counts[path]} {path}" for path in self.minimum), flush=True)
         if not found:
             return
         print("\nThe early signal is incomplete:", *found, sep="\n  ", file=sys.stderr, flush=True)
@@ -114,13 +140,13 @@ class Guard:
             session.exitstatus = 1
 
 
-def run_session(required, args):
+def run_session(expected, args):
     import pytest
 
-    return int(pytest.main(args, plugins=[Guard(json.loads(required))]))
+    return int(pytest.main(args, plugins=[Guard(*json.loads(expected))]))
 
 
-def run(root, required, *, collect_only=False, timeout=300, output=None):
+def run(root, required, *, minimum=None, collect_only=False, timeout=300, output=None):
     """Run ``required`` from ``root``/backend in an isolated environment.
 
     ``output`` receives what pytest prints; by default it goes to the console.
@@ -146,7 +172,9 @@ def run(root, required, *, collect_only=False, timeout=300, output=None):
         )
         workers = min(SHARD_WORKERS["postgresql"], os.cpu_count() or 1)
         mode = ["--collect-only"] if collect_only else ["-n", str(workers), "--dist", "worksteal"]
-        command = [sys.executable, str(Path(__file__).resolve()), "--session", json.dumps(required),
+        # A collection runs no case, so there is nothing to count.
+        expected = [required, {} if collect_only else minimum or {}]
+        command = [sys.executable, str(Path(__file__).resolve()), "--session", json.dumps(expected),
                    "-q", "-o", f"cache_dir={scratch / 'pytest-cache'}", *mode, *required]
         try:
             return subprocess.run(command, cwd=backend, env=env, timeout=timeout, stdout=output,
@@ -163,7 +191,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--collect-only", action="store_true", help="only check that the named tests exist")
     args = parser.parse_args(argv)
-    return run(ROOT, EARLY_SIGNAL, collect_only=args.collect_only)
+    return run(ROOT, EARLY_SIGNAL, minimum=MINIMUM_CASES, collect_only=args.collect_only)
 
 
 if __name__ == "__main__":

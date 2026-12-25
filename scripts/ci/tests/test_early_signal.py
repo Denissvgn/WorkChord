@@ -1,4 +1,4 @@
-"""The early backend signal cannot shrink, skip or stop counting without notice."""
+"""The early backend signal fails on a lost, skipped or failing case."""
 
 import os
 from pathlib import Path
@@ -18,6 +18,22 @@ import run_early_signal as early
 ADMIN_URL = "postgresql+psycopg://fixture@127.0.0.1:55432/postgres"
 NAMED = {"tests/test_sample.py": ("test_guarded",)}
 COMPLETE = "def test_guarded():\n    pass\n\ndef test_other():\n    pass\n"
+# A named test with two roles on each database path, as the shared delivery fixture parametrizes it.
+BOTH_PATHS = """
+import pytest
+
+@pytest.fixture(params=[
+    pytest.param("sqlite"),
+    pytest.param("postgresql", marks=pytest.mark.postgresql),
+])
+def store(request):
+    return request.param
+
+@pytest.mark.parametrize("role", ["viewer", "editor"])
+def test_guarded(store, role):
+    pass
+"""
+MINIMUM = {"sqlite": 2, "postgresql": 2}
 
 
 class CheckedInSet(unittest.TestCase):
@@ -28,8 +44,10 @@ class CheckedInSet(unittest.TestCase):
             self.assertEqual(status, 0, output.read())
 
 
-class IncompleteSignal(unittest.TestCase):
-    def signal(self, source, required=NAMED, admin_url=ADMIN_URL):
+class SampleRun:
+    """Run the signal on a one-file checkout of its own."""
+
+    def signal(self, source, required=NAMED, admin_url=ADMIN_URL, minimum=None):
         with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryFile("w+") as output:
             backend = Path(directory) / "backend"
             (backend / "tests").mkdir(parents=True)
@@ -37,7 +55,7 @@ class IncompleteSignal(unittest.TestCase):
             if source is not None:
                 (backend / "tests/test_sample.py").write_text(source)
             with mock.patch.dict(os.environ, {"POSTGRES_ADMIN_URL": admin_url}):
-                status = early.run(directory, required, output=output)
+                status = early.run(directory, required, minimum=minimum, output=output)
             output.seek(0)
             return status, output.read()
 
@@ -46,6 +64,8 @@ class IncompleteSignal(unittest.TestCase):
         self.assertNotEqual(status, 0, text)
         self.assertIn(message, text)
 
+
+class IncompleteSignal(SampleRun, unittest.TestCase):
     def test_a_complete_signal_passes(self):
         status, text = self.signal(COMPLETE)
         self.assertEqual(status, 0, text)
@@ -81,6 +101,39 @@ class IncompleteSignal(unittest.TestCase):
         self.assert_refused(COMPLETE, "POSTGRES_ADMIN_URL", admin_url="")
 
 
+class MinimumCases(SampleRun, unittest.TestCase):
+    def assert_accepted(self, source, counted):
+        status, text = self.signal(source, minimum=MINIMUM)
+        self.assertEqual(status, 0, text)
+        self.assertIn(f"Early signal cases run: {counted}", text)
+
+    def test_the_cases_are_counted_on_each_database_path(self):
+        self.assert_accepted(BOTH_PATHS, "2 sqlite, 2 postgresql")
+
+    def test_an_added_test_passes_without_a_new_number(self):
+        self.assert_accepted(BOTH_PATHS + "\ndef test_added(store):\n    pass\n", "3 sqlite, 3 postgresql")
+
+    def test_a_lost_postgresql_parameter_fails(self):
+        source = BOTH_PATHS.replace('    pytest.param("postgresql", marks=pytest.mark.postgresql),\n', "")
+        self.assert_refused(source, "postgresql: 0 cases ran, the minimum is 2", minimum=MINIMUM)
+
+    def test_a_named_test_that_loses_cases_fails(self):
+        source = BOTH_PATHS.replace('["viewer", "editor"]', '["viewer"]')
+        self.assert_refused(source, "sqlite: 1 cases ran, the minimum is 2", minimum=MINIMUM)
+
+    def test_a_collected_case_that_never_runs_is_not_counted(self):
+        source = BOTH_PATHS.replace("    return request.param\n",
+                                    "    assert request.param == 'sqlite'\n    return request.param\n")
+        self.assert_refused(source, "postgresql: 0 cases ran, the minimum is 2", minimum=MINIMUM)
+
+    def test_the_checked_in_run_holds_both_minimum_numbers(self):
+        with mock.patch.object(early, "run", return_value=0) as run:
+            early.main([])
+        self.assertEqual(run.call_args.kwargs["minimum"], early.MINIMUM_CASES)
+        self.assertEqual(set(early.MINIMUM_CASES), {"sqlite", "postgresql"})
+        self.assertTrue(all(early.MINIMUM_CASES.values()))
+
+
 class WorkflowStep(unittest.TestCase):
     def test_the_packaging_job_runs_the_signal_and_its_failure_fails_the_job(self):
         jobs = yaml.safe_load((REPO / ".github/workflows/ci.yml").read_text())["jobs"]
@@ -91,8 +144,8 @@ class WorkflowStep(unittest.TestCase):
         self.assertEqual(step["run"], ".venv/bin/python scripts/ci/run_early_signal.py")
         self.assertNotIn("continue-on-error", step)
         self.assertNotIn("continue-on-error", jobs["packaging"])
-        # A failed packaging check above must not hide the signal.
-        self.assertEqual(step["if"], "always()")
+        # A failed packaging check above must not hide the signal; a cancelled run must not perform it.
+        self.assertEqual(step["if"], "${{ !cancelled() }}")
         self.assertIn("packaging", jobs["build"]["needs"])
         names = [item.get("name") for item in jobs["packaging"]["steps"]]
         for setup in ("Set up native PostgreSQL", "Install the backend"):
