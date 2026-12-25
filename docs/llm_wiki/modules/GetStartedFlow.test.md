@@ -30,7 +30,7 @@ _Auto-generated from `frontend/src/features/firstRun/GetStartedFlow.test.tsx`._
 | `./FirstRunLanding` | `FirstRunLanding` | — | compiler-dependent |
 | `./getStartedVisibility` | `useGetStartedVisibility` | — | compiler-dependent |
 | `./setupReturn` | `SETUP_RETURN_KEY`, `useSetupReturn` | — | compiler-dependent |
-| `@testing-library/react` | `screen`, `waitFor`, `within` | — | compiler-dependent |
+| `@testing-library/react` | `act`, `screen`, `waitFor`, `within` | — | compiler-dependent |
 | `react` | `ReactNode` | Declaration | erased |
 | `react` | `useState` | — | compiler-dependent |
 | `react-router-dom` | `Route`, `Routes`, `useLocation` | — | compiler-dependent |
@@ -40,8 +40,8 @@ _Auto-generated from `frontend/src/features/firstRun/GetStartedFlow.test.tsx`._
 
 | Signal | Values |
 |--------|--------|
-| Constants | `server` |
-| Module calls | `server = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `beforeEach`, `afterEach`, `describe`, `describe` |
+| Constants | `server`, `respond` |
+| Module calls | `server = hoisted`, `respond = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `beforeEach`, `afterEach`, `describe`, `describe`, `describe`, `describe` |
 
 ## Local dependency map
 
@@ -76,4 +76,6 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [User](../entities/User.md) | Type alias | 282 | `ReturnType<typeof renderWorkspace>['user']` | — |
+| [User](../entities/User.md) | Type alias | 293 | `ReturnType<typeof renderWorkspace>['user']` | — |
+| [ProjectDialog](../entities/ProjectDialog.md) | Type alias | 561 | `Awaited<ReturnType<typeof openProjectDialog>>` | — |
+| [IterationDrawer](../entities/IterationDrawer.md) | Type alias | 645 | `Awaited<ReturnType<typeof openIterationForm>>` | — |

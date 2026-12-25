@@ -18,7 +18,7 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2615,
+      "entities": 2617,
       "flows": 803,
       "guides": 0,
       "index": 1,
@@ -29,7 +29,7 @@
       "workflows": 422
     },
     "dependency_architecture": 2,
-    "total": 5538
+    "total": 5540
   },
   "dependency_pages": {
     "count": 2,
@@ -68226,6 +68226,7 @@
         "entities/IterationDateMovePreview.md",
         "entities/IterationDateMoveRequest.md",
         "entities/IterationDateMoveService.md",
+        "entities/IterationDrawer.md",
         "entities/IterationEditorDrawerProps.md",
         "entities/IterationEditorState.md",
         "entities/IterationFormProps.md",
@@ -68648,6 +68649,7 @@
         "entities/ProgressWrite.md",
         "entities/ProjectAccessNotice.md",
         "entities/ProjectAccessNoticeMiddleware.md",
+        "entities/ProjectDialog.md",
         "entities/ProjectFormProps.md",
         "entities/ProjectGitHubRepositoriesUpdate.md",
         "entities/ProjectGitHubRepository.md",
@@ -83809,6 +83811,18 @@
       "title": "IterationDateMoveService"
     },
     {
+      "canonical_path": "entities/IterationDrawer.md",
+      "id": "IterationDrawer",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/IterationDrawer",
+      "outgoing_internal_links": [
+        "modules/GetStartedFlow.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/features/firstRun/GetStartedFlow.test.tsx",
+      "title": "IterationDrawer"
+    },
+    {
       "canonical_path": "entities/IterationEditorDrawerProps.md",
       "id": "IterationEditorDrawerProps",
       "kind": "entities",
@@ -89742,6 +89756,18 @@
       "role": "semantic",
       "source_path": "backend/app/project_access.py",
       "title": "ProjectAccessNoticeMiddleware"
+    },
+    {
+      "canonical_path": "entities/ProjectDialog.md",
+      "id": "ProjectDialog",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ProjectDialog",
+      "outgoing_internal_links": [
+        "modules/GetStartedFlow.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/features/firstRun/GetStartedFlow.test.tsx",
+      "title": "ProjectDialog"
     },
     {
       "canonical_path": "entities/ProjectFormProps.md",
@@ -115394,6 +115420,8 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/GetStartedFlow.test",
       "outgoing_internal_links": [
+        "entities/IterationDrawer.md",
+        "entities/ProjectDialog.md",
         "entities/User.md",
         "modules/GetStartedFlow.test.md"
       ],
@@ -165696,5 +165724,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:7d2b5d4aa3a85e7d3240c9172f440197b75a3f4d5495a1d9fee9d8a51cd30081"
+  "source_hash": "sha256:7c96c7908f266b4705143a29722bbb78718864a4a8ae0f30e2d87d0a458f6f39"
 }

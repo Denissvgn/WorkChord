@@ -6,7 +6,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2615 | [Open section](#entities) |
+| Entities | 2617 | [Open section](#entities) |
 | Modules | 1679 | [Open section](#modules) |
 | Workflows | 422 | [Open section](#workflows) |
 | Guides | 0 | No pages |
@@ -743,6 +743,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [IterationDateMovePreview](entities/IterationDateMovePreview.md)
 - [IterationDateMoveRequest](entities/IterationDateMoveRequest.md)
 - [IterationDateMoveService](entities/IterationDateMoveService.md)
+- [IterationDrawer](entities/IterationDrawer.md)
 - [IterationEditorDrawerProps](entities/IterationEditorDrawerProps.md)
 - [IterationEditorState](entities/IterationEditorState.md)
 - [IterationFormProps](entities/IterationFormProps.md)
@@ -1070,6 +1071,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ProgressWrite](entities/ProgressWrite.md)
 - [ProjectAccessNotice](entities/ProjectAccessNotice.md)
 - [ProjectAccessNoticeMiddleware](entities/ProjectAccessNoticeMiddleware.md)
+- [ProjectDialog](entities/ProjectDialog.md)
 - [ProjectFormProps](entities/ProjectFormProps.md)
 - [ProjectGitHubRepositoriesUpdate](entities/ProjectGitHubRepositoriesUpdate.md)
 - [ProjectGitHubRepository](entities/ProjectGitHubRepository.md)
