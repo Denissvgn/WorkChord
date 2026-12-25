@@ -128,4 +128,4 @@ flowchart LR
 | `admin_read_settings` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `admin_read_team_setup_status` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 
-> References: showing 12 of 718 logical references; 706 omitted by the 12-row generated summary limit.
+> References: showing 12 of 719 logical references; 707 omitted by the 12-row generated summary limit.

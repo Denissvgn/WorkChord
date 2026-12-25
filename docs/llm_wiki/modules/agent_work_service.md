@@ -53,7 +53,7 @@ Work discovery, fencing and recovery read the same live assignment and run state
 | `app.schemas.task_brief` | `ProgressWrite` |
 | `app.schemas.task_routing` | `DEFAULT_FAILED_RUN_LIMIT` |
 | `app.schemas.triage` | `TriageItemCreate` |
-| `app.services` | `retained_work`, `merge_approval_service`, `merge_approval_service`, `merge_approval_service` |
+| `app.services` | `retained_work`, `task_approval_service`, `merge_approval_service`, `merge_approval_service`, `merge_approval_service`, `task_approval_service` |
 | `app.services.agent_model_catalog_service` | `AgentModelCatalogService`, `assignment_binding_stale_reasons` |
 | `app.services.agent_routing_observability` | `RoutingOperationalEvent`, `opaque_value_digest`, `record_routing_operational_event` |
 | `app.services.agent_routing_policy` | `MODEL_FAILURE_CATEGORIES`, `ROUTING_DECISION_AUTHORITY`, `ROUTING_DECISION_LINEAGE_FIELDS`, `ROUTING_LINEAGE_AUTHORITY`, `ROUTING_POLICY_VERSION`, `canonical_routing_json_bytes`, `evaluate_actor_authorization`, `normalize_model_failure_category`, `validate_routing_packet_size` |

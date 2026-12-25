@@ -19,12 +19,13 @@
 11. `accepted_prerequisites.awaiting_merge_approval`
 12. `accepted_prerequisites.acceptance_flags`
 13. `services_delivery_evidence.annotate`
-14. `commands.PlanningConflict`
-15. `task_postponement_service.open_postponement`
-16. `task_postponement_service.postponement_record`
-17. `task_approval_service.TaskApprovalService.read`
-18. `task_approval_service.TaskApprovalService`
-19. `task_detail.TaskDetailResponse`
+14. `task_approval_service.annotate`
+15. `commands.PlanningConflict`
+16. `task_postponement_service.open_postponement`
+17. `task_postponement_service.postponement_record`
+18. `task_approval_service.TaskApprovalService.read`
+19. `task_approval_service.TaskApprovalService`
+20. `task_detail.TaskDetailResponse`
 
 ## Touches
 

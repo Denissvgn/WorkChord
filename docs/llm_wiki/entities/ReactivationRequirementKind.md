@@ -1,6 +1,6 @@
 # ReactivationRequirementKind
 
-**Location:** `frontend/src/types/task.ts:763`
+**Location:** `frontend/src/types/task.ts:784`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

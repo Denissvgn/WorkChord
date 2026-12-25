@@ -15,7 +15,6 @@ superseded. With it the result is a flat list of the tasks at any depth shown in
 2. `project_service.ProjectService.get_tasks`
 3. `project_service.ProjectService`
 4. `task_service.TaskService`
-5. `task_service.TaskService.task_to_response`
 
 ## Touches
 

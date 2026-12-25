@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_reviews_resource` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 47 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 48 more
 
 **Complete modules touched:**
 
@@ -43,6 +43,7 @@
 - [review_provenance](../modules/review_provenance.md)
 - [review_workload](../modules/review_workload.md)
 - [schemas_agent](../modules/schemas_agent.md)
+- [schemas_task_approval](../modules/schemas_task_approval.md)
 - [services_operating_teams](../modules/services_operating_teams.md)
 - [services_review_evidence](../modules/services_review_evidence.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
@@ -127,9 +128,9 @@ sequenceDiagram
     p2-->>p30: result.model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 1152 interactions; 1122 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1137 interactions; 1107 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 272 (271 omitted); unresolved 1 of 493 (492 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 267 (266 omitted); unresolved 1 of 477 (476 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -143,7 +144,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 21 | - | unresolved | 1 |
-> Omission summary shows 8 of 339 groups; 331 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 345 groups; 337 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -156,9 +157,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 388; effect analysis evaluated: 322, partial: 8, unavailable: 58. Counts include steps omitted from the displayed trace.
+Source steps: 394; effect analysis evaluated: 327, partial: 8, unavailable: 59. Counts include steps omitted from the displayed trace.
 
-Collector observations for 330 source steps with known totals: observed: 1845, emitted: 1766, omitted: 79. Unavailable totals are excluded.
+Collector observations for 335 source steps with known totals: observed: 1868, emitted: 1789, omitted: 79. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

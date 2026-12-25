@@ -19,6 +19,7 @@ Classify Pipeline work and load only the response graphs a reader requests.
 | `app.query_limits` | `CollectionLimitExceededError`, `MAX_BOUNDED_LIST_ITEMS` |
 | `app.schemas.agent` | `AgentPipelinePage`, `AgentPipelinePageQuery`, `AgentPipelineRecoveryTask`, `AgentPipelineStage`, `AgentReworkHandoff` |
 | `app.schemas.task` | `TaskResponse` |
+| `app.services` | `task_approval_service` |
 | `app.services.agent_readiness` | `evaluate_agent_readiness` |
 | `app.services.agent_work_service` | `AgentWorkService` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
@@ -56,7 +57,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (3) |
-| Outbound | `backend` (18) |
+| Outbound | `backend` (19) |
 
 ### External packages
 
@@ -64,7 +65,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

@@ -1,6 +1,6 @@
 # QuotaReviewDecision
 
-**Location:** `backend/app/schemas/iteration.py:235`
+**Location:** `backend/app/schemas/iteration.py:243`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)

@@ -2,12 +2,11 @@
 
 **Entry point:** `workspace_list_project_tasks` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_readiness](../modules/agent_readiness.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), and 30 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 27 more
 
 **Complete modules touched:**
 
 - [accepted_prerequisites](../modules/accepted_prerequisites.md)
-- [agent_readiness](../modules/agent_readiness.md)
 - [agent_service](../modules/agent_service.md)
 - [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
@@ -16,8 +15,6 @@
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
 - [discussion_service](../modules/discussion_service.md)
-- [external_link_service](../modules/external_link_service.md)
-- [github_links](../modules/github_links.md)
 - [identity_service](../modules/identity_service.md)
 - [mcp_agent_tools](../modules/mcp_agent_tools.md)
 - [mcp_server](../modules/mcp_server.md)
@@ -30,10 +27,10 @@
 - [query_limits](../modules/query_limits.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [retained_work](../modules/retained_work.md)
-- [schemas_external_link](../modules/schemas_external_link.md)
-- [schemas_task](../modules/schemas_task.md)
-- [services_work_metrics](../modules/services_work_metrics.md)
+- [schemas_task_approval](../modules/schemas_task_approval.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
+- [task_acceptance](../modules/task_acceptance.md)
+- [task_approval_service](../modules/task_approval_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_context_revision_service](../modules/task_context_revision_service.md)
 - [task_display_state](../modules/task_display_state.md)
@@ -55,28 +52,28 @@ sequenceDiagram
     participant p4 as _agent_context
     participant p5 as ProjectService.get_tasks
     participant p6 as db_project_access_notice
-    participant p7 as _structured_tool_error
-    participant p8 as TaskService.task_to_response
+    participant p7 as _task_rows
+    participant p8 as _structured_tool_error
     participant p9 as get_settings
     participant p10 as project_access_notice
     participant p11 as ProjectService.get_by_id
     participant p12 as ProjectService._get_tasks_in_state
-    participant p13 as command_transaction
-    participant p14 as _authenticate_agent_key
-    participant p15 as _require_scope_requirement
-    participant p16 as task_signals
+    participant p13 as annotate
+    participant p14 as command_transaction
+    participant p15 as _authenticate_agent_key
+    participant p16 as _require_scope_requirement
     participant p17 as IdentityService.actor_context
     participant p18 as begin_pm_command
     participant p19 as observe_pm_harness
-    participant p20 as evaluate_agent_readiness
-    participant p21 as ExternalLinkService.task_links_to_response
-    participant p22 as with_next_step
-    participant p23 as working_today
-    participant p24 as ExternalLinkService.link_to_response
-    participant p25 as require_scope
-    participant p26 as lock_planning
-    participant p27 as ExternalLinkService.legacy_task_link_response
-    participant p28 as AgentService.authenticate
+    participant p20 as with_next_step
+    participant p21 as require_scope
+    participant p22 as lock_planning
+    participant p23 as waits_for
+    participant p24 as AgentService.authenticate
+    participant p25 as require_quota_report_scope
+    participant p26 as lock_pm_team
+    participant p27 as ProjectService._project_query
+    participant p28 as task_state_clause
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -85,35 +82,35 @@ sequenceDiagram
     p1->>p4: _agent_context
     p2->>p5: ProjectService.get_tasks
     p1->>p6: db_project_access_notice
-    p1->>p7: _structured_tool_error
-    p2->>p8: TaskService.task_to_response
+    p2->>p7: _task_rows
+    p1->>p8: _structured_tool_error
     p3->>p9: get_settings
     p6->>p10: project_access_notice
     p5->>p11: ProjectService.get_by_id
     p5->>p12: ProjectService._get_tasks_in_state
-    p4->>p13: command_transaction
-    p4->>p14: _authenticate_agent_key
-    p4->>p15: _require_scope_requirement
-    p8->>p16: task_signals
+    p7->>p13: annotate
+    p4->>p14: command_transaction
+    p4->>p15: _authenticate_agent_key
+    p4->>p16: _require_scope_requirement
     p4->>p17: IdentityService.actor_context
     p4->>p18: begin_pm_command
     p4->>p19: observe_pm_harness
-    p8->>p20: evaluate_agent_readiness
-    p8->>p21: ExternalLinkService.task_links_to_response
-    p10->>p22: with_next_step
-    p16->>p23: working_today
-    p21->>p24: ExternalLinkService.link_to_response
-    p15->>p25: require_scope
-    p18->>p26: lock_planning
-    p21->>p27: ExternalLinkService.legacy_task_link_response
-    p14->>p28: AgentService.authenticate
+    p10->>p20: with_next_step
+    p16->>p21: require_scope
+    p18->>p22: lock_planning
+    p13->>p23: waits_for
+    p15->>p24: AgentService.authenticate
+    p16->>p25: require_quota_report_scope
+    p18->>p26: lock_pm_team
+    p11->>p27: ProjectService._project_query
+    p12->>p28: task_state_clause
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 780 interactions; 750 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 689 interactions; 659 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 206 (205 omitted); unresolved 1 of 346 (345 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 181 (180 omitted); unresolved 1 of 307 (306 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -127,7 +124,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 235 groups; 227 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 212 groups; 204 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -140,9 +137,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 229; effect analysis evaluated: 177, partial: 3, unavailable: 49. Counts include steps omitted from the displayed trace.
+Source steps: 202; effect analysis evaluated: 159, partial: 3, unavailable: 40. Counts include steps omitted from the displayed trace.
 
-Collector observations for 180 source steps with known totals: observed: 860, emitted: 829, omitted: 31. Unavailable totals are excluded.
+Collector observations for 162 source steps with known totals: observed: 726, emitted: 695, omitted: 31. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

@@ -1,6 +1,6 @@
 # TaskReorder
 
-**Location:** `backend/app/schemas/task.py:128`
+**Location:** `backend/app/schemas/task.py:129`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task](../modules/schemas_task.md)

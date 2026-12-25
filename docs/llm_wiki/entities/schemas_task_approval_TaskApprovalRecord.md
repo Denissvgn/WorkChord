@@ -1,6 +1,6 @@
 # TaskApprovalRecord
 
-**Location:** `backend/app/schemas/task_approval.py:41`
+**Location:** `backend/app/schemas/task_approval.py:43`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task_approval](../modules/schemas_task_approval.md)

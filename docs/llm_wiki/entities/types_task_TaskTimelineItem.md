@@ -1,6 +1,6 @@
 # TaskTimelineItem
 
-**Location:** `frontend/src/types/task.ts:526`
+**Location:** `frontend/src/types/task.ts:528`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

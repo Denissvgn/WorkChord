@@ -2,7 +2,7 @@
 
 **Entry point:** `get_iteration_plan_readiness` (`http`)
 **Source:** [routers_agent_planning](../modules/routers_agent_planning.md)
-**Modules touched:** [agent_definition_gaps](../modules/agent_definition_gaps.md), [agent_dispatchability](../modules/agent_dispatchability.md), [agent_readiness](../modules/agent_readiness.md), and 31 more
+**Modules touched:** [agent_definition_gaps](../modules/agent_definition_gaps.md), [agent_dispatchability](../modules/agent_dispatchability.md), [agent_readiness](../modules/agent_readiness.md), and 35 more
 
 **Complete modules touched:**
 
@@ -27,16 +27,20 @@
 - [quota_coverage](../modules/quota_coverage.md)
 - [quota_planning](../modules/quota_planning.md)
 - [quota_review](../modules/quota_review.md)
+- [refusal_next_steps](../modules/refusal_next_steps.md)
 - [retained_work](../modules/retained_work.md)
 - [routers_agent_planning](../modules/routers_agent_planning.md)
 - [schemas_iteration](../modules/schemas_iteration.md)
 - [schemas_task](../modules/schemas_task.md)
+- [schemas_task_approval](../modules/schemas_task_approval.md)
 - [schemas_team](../modules/schemas_team.md)
 - [services_operating_teams](../modules/services_operating_teams.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
 - [supplier_capacity_service](../modules/supplier_capacity_service.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
 - [system_settings_service](../modules/system_settings_service.md)
+- [task_acceptance](../modules/task_acceptance.md)
+- [task_approval_service](../modules/task_approval_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [team_service](../modules/team_service.md)
 - [time](../modules/time.md)
@@ -62,21 +66,21 @@ sequenceDiagram
     participant p11 as inverted_saved_dependencies
     participant p12 as agent_definition_gaps
     participant p13 as IterationService._undispatchable_agent_rows
-    participant p14 as plan_checkpoints
-    participant p15 as IterationService.closure_status
-    participant p16 as current_review
-    participant p17 as TeamService.get_by_id
-    participant p18 as CapacityService.coverage_for
-    participant p19 as review_snapshot
-    participant p20 as CapacityService.calendar_status
-    participant p21 as CalendarService.get_working_dates
-    participant p22 as CapacityService.absence_ranges
-    participant p23 as QuotaPlanner.plan
-    participant p24 as load_dated_availability
-    participant p25 as evaluate_agent_readiness
-    participant p26 as agent_row_dispatchability
-    participant p27 as IterationService._released_hours
-    participant p28 as TeamService._attach_assignee_profiles
+    participant p14 as IterationService._owner_approval_waits
+    participant p15 as plan_checkpoints
+    participant p16 as IterationService.closure_status
+    participant p17 as current_review
+    participant p18 as TeamService.get_by_id
+    participant p19 as CapacityService.coverage_for
+    participant p20 as review_snapshot
+    participant p21 as CapacityService.calendar_status
+    participant p22 as CalendarService.get_working_dates
+    participant p23 as waits_for
+    participant p24 as CapacityService.absence_ranges
+    participant p25 as QuotaPlanner.plan
+    participant p26 as load_dated_availability
+    participant p27 as evaluate_agent_readiness
+    participant p28 as agent_row_dispatchability
     participant p29 as HTTPException (backend/app/routers/agent…_iteration_plan_readiness)
     participant p30 as exc.detail
     p0->>p1: require_scope
@@ -92,28 +96,28 @@ sequenceDiagram
     p5->>p11: inverted_saved_dependencies
     p5->>p12: agent_definition_gaps
     p5->>p13: IterationService._undispatchable_agent_rows
-    p5->>p14: plan_checkpoints
-    p5->>p15: IterationService.closure_status
-    p5->>p16: current_review
-    p9->>p17: TeamService.get_by_id
-    p9->>p18: CapacityService.coverage_for
-    p16->>p19: review_snapshot
-    p9->>p20: CapacityService.calendar_status
-    p9->>p21: CalendarService.get_working_dates
-    p9->>p22: CapacityService.absence_ranges
-    p10->>p23: QuotaPlanner.plan
-    p9->>p24: load_dated_availability
-    p12->>p25: evaluate_agent_readiness
-    p13->>p26: agent_row_dispatchability
-    p15->>p27: IterationService._released_hours
-    p8->>p28: TeamService._attach_assignee_profiles
+    p5->>p14: IterationService._owner_approval_waits
+    p5->>p15: plan_checkpoints
+    p5->>p16: IterationService.closure_status
+    p5->>p17: current_review
+    p9->>p18: TeamService.get_by_id
+    p9->>p19: CapacityService.coverage_for
+    p17->>p20: review_snapshot
+    p9->>p21: CapacityService.calendar_status
+    p9->>p22: CalendarService.get_working_dates
+    p14->>p23: waits_for
+    p9->>p24: CapacityService.absence_ranges
+    p10->>p25: QuotaPlanner.plan
+    p9->>p26: load_dated_availability
+    p12->>p27: evaluate_agent_readiness
+    p13->>p28: agent_row_dispatchability
     p0-->>p29: HTTPException (backend/app/routers/agent…_iteration_plan_readiness)(status_code=status.HTTP_404_NOT_FOUND, detail='Iteration not found')
     p3-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 1117 interactions; 1087 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1176 interactions; 1146 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 375 (374 omitted); unresolved 1 of 495 (494 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 393 (392 omitted); unresolved 1 of 520 (519 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -127,7 +131,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/iteration_service.py:IterationService.get_by_id` | 10 | - | external | 3 |
 | `backend/app/services/work_metrics.py:working_today` | 19 | - | unresolved | 2 |
 | `backend/app/services/work_metrics.py:working_today` | 19 | [backend/app/utils/time.py](../modules/time.md) | internal | 2 |
-> Omission summary shows 8 of 230 groups; 222 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 248 groups; 240 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -140,9 +144,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 248; effect analysis evaluated: 214, partial: 8, unavailable: 26. Counts include steps omitted from the displayed trace.
+Source steps: 264; effect analysis evaluated: 228, partial: 8, unavailable: 28. Counts include steps omitted from the displayed trace.
 
-Collector observations for 222 source steps with known totals: observed: 1234, emitted: 1189, omitted: 45. Unavailable totals are excluded.
+Collector observations for 236 source steps with known totals: observed: 1298, emitted: 1252, omitted: 46. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -227,9 +231,9 @@ flowchart LR
 | require_scope | AgentPermissionError | 216 | `AgentPermissionError(...)` |
 | get_iteration_plan_readiness (backend/app/routers/agent_planning.py) | get_iteration_plan_readiness (backend/app/mcp_agent_tools.py) | 146 | `mcp_agent_tools.get_iteration_plan_readiness(db, iteration_id)` |
 | get_iteration_plan_readiness (backend/app/mcp_agent_tools.py) | IterationService.get_planning_readiness_summary | 673 | `IterationService(db).get_planning_readiness_summary(iteration_id)` |
-| IterationService.get_planning_readiness_summary | IterationService.get_by_id | 652 | `self.get_by_id(iteration_id)` |
-| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 359 | `self.db.execute(...)` |
-| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 360 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
+| IterationService.get_planning_readiness_summary | IterationService.get_by_id | 654 | `self.get_by_id(iteration_id)` |
+| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 361 | `self.db.execute(...)` |
+| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 362 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
 
 ### Boundary effects
 
@@ -241,8 +245,8 @@ flowchart LR
 |---|---|---|---:|
 | external_call | `actor_scopes` | `json.loads` | 146 |
 | external_call | `actor_scopes` | `isinstance` | 149 |
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 359 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 360 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 361 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 362 |
 | step_limit | `get_iteration_plan_readiness` | `first 12 steps` | 0 |
 | truncated_flow | `get_iteration_plan_readiness` | `depth limit` | 0 |
 

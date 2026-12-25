@@ -50,6 +50,8 @@ the same audited command and read-model paths.
 | `app.schemas.team` | `MemberCapacity`, `MemberWorkload`, `TeamMemberProfileResponse`, `TeamMemberProfileCreate`, `TeamMemberProfileUpdate`, `TeamMemberCreate`, `TeamMemberDetailResponse`, `TeamMemberUpdate`, `VacationCreate`, `VacationResponse`, `VacationUpdate`, `CapacityAdjustmentCommand`, `CapacityAdjustmentResult`, `CapacityAdjustmentCommand`, `CapacityTransferCommand`, `CapacityTransferResult`, `CapacityTransferCommand`, `CapacityTransferResult`, `CapacityTransferWithdrawal`, `CapacityTransferWithdrawal` |
 | `app.schemas.template` | `TemplateType`, `WorkTemplateResponse` |
 | `app.schemas.triage` | `TriageActionRequest`, `TriageClassificationSuggestionResponse`, `TriageConvertToTaskRequest`, `TriageConvertToTaskResponse`, `TriageDuplicateRequest`, `TriageItemCreate`, `TriageItemResponse`, `TriageItemStatus`, `TriageItemUpdate`, `TriageSnoozeRequest`, `TriageSourceLinkOutcome`, `TriageTaskDraftRequest`, `TriageConvertToBacklogRequest` |
+| `app.services` | `task_approval_service`, `task_approval_service` |
+| `app.services.accepted_prerequisites` | `response_tree` |
 | `app.services.agent_model_catalog_service` | `AgentModelCatalogService` |
 | `app.services.agent_planning_service` | `AgentPlanningService` |
 | `app.services.agent_profile_catalog_service` | `AgentProfileCatalogService` |
@@ -132,7 +134,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (32) |
-| Outbound | `backend` (83) |
+| Outbound | `backend` (84) |
 
 ### External packages
 
@@ -140,7 +142,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 115 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 116 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -221,6 +223,7 @@ flowchart LR
 | `update_planning_vacation` | *(async)* `(db: AsyncSession, actor: AgentActor, vacation_id: int, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: update one validated vacation period. |
 | `preview_planning_schedule` | *(async)* `(db: AsyncSession, actor: AgentActor, iteration_id: int, *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: preview schedule changes in a rolled-back savepoint. |
 | `apply_planning_schedule` | *(async)* `(db: AsyncSession, actor: AgentActor, iteration_id: int, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: apply a schedule using exact task-version tokens. |
+| `_task_rows` | *(async)* `(db: AsyncSession, service: TaskService, tasks) -> list[dict[str, Any]]` | — | Task responses as JSON, each naming the owner's approvals its start waits for at any depth. |
 | `search_tasks` | *(async)* `(db: AsyncSession, actor: AgentActor, iteration_id: Optional[int] = None, query: Optional[str] = None) -> list[dict[str, Any]]` | — | MCP handler: search tasks by title/description. |
 | `get_task` | *(async)* `(db: AsyncSession, actor: AgentActor, task_id: int) -> dict[str, Any] \| None` | — | MCP handler: get task details. |
 | `get_task_context` | *(async)* `(db: AsyncSession, actor: AgentActor, task_id: int) -> dict[str, Any] \| None` | — | MCP handler: return task plus timeline context. |

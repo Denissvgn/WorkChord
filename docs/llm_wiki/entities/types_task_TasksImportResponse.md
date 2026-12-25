@@ -1,6 +1,6 @@
 # TasksImportResponse
 
-**Location:** `frontend/src/types/task.ts:431`
+**Location:** `frontend/src/types/task.ts:433`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

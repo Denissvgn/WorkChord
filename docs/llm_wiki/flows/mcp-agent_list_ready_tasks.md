@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_list_ready_tasks` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_readiness](../modules/agent_readiness.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), and 27 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_readiness](../modules/agent_readiness.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), and 30 more
 
 **Complete modules touched:**
 
@@ -27,10 +27,13 @@
 - [quota_coverage](../modules/quota_coverage.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [schemas_task](../modules/schemas_task.md)
+- [schemas_task_approval](../modules/schemas_task_approval.md)
 - [services_operating_teams](../modules/services_operating_teams.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
 - [supplier_limit_service](../modules/supplier_limit_service.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
+- [task_acceptance](../modules/task_acceptance.md)
+- [task_approval_service](../modules/task_approval_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_context_revision_service](../modules/task_context_revision_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
@@ -52,65 +55,65 @@ sequenceDiagram
     participant p4 as _agent_context
     participant p5 as AgentService.list_ready_tasks
     participant p6 as db_project_access_notice
-    participant p7 as _structured_tool_error
-    participant p8 as get_settings
-    participant p9 as project_access_notice
-    participant p10 as command_transaction
-    participant p11 as _authenticate_agent_key
-    participant p12 as _require_scope_requirement
-    participant p13 as IdentityService.actor_context
-    participant p14 as begin_pm_command
-    participant p15 as observe_pm_harness
-    participant p16 as teams_required
-    participant p17 as SupplierLimitService.blocker
-    participant p18 as evaluate_agent_readiness
-    participant p19 as require_task_actor
-    participant p20 as with_next_step
-    participant p21 as resolve_coverage
-    participant p22 as resolve_project_team
-    participant p23 as require_scope
-    participant p24 as lock_planning
-    participant p25 as coverage_required
-    participant p26 as project_actors
-    participant p27 as AgentService.authenticate
-    participant p28 as require_quota_report_scope
+    participant p7 as _task_rows
+    participant p8 as _structured_tool_error
+    participant p9 as get_settings
+    participant p10 as project_access_notice
+    participant p11 as annotate
+    participant p12 as command_transaction
+    participant p13 as _authenticate_agent_key
+    participant p14 as _require_scope_requirement
+    participant p15 as IdentityService.actor_context
+    participant p16 as begin_pm_command
+    participant p17 as observe_pm_harness
+    participant p18 as teams_required
+    participant p19 as SupplierLimitService.blocker
+    participant p20 as evaluate_agent_readiness
+    participant p21 as require_task_actor
+    participant p22 as with_next_step
+    participant p23 as resolve_coverage
+    participant p24 as resolve_project_team
+    participant p25 as require_scope
+    participant p26 as lock_planning
+    participant p27 as coverage_required
+    participant p28 as project_actors
     participant p29 as ToolError
-    participant p30 as service.task_service.task_to_response(…).model_dump
+    participant p30 as func
     p0->>p1: _tool_call
     p0->>p2: list_ready_tasks
     p1->>p3: enforce_mcp_access
     p1->>p4: _agent_context
     p2->>p5: AgentService.list_ready_tasks
     p1->>p6: db_project_access_notice
-    p1->>p7: _structured_tool_error
-    p3->>p8: get_settings
-    p6->>p9: project_access_notice
-    p4->>p10: command_transaction
-    p4->>p11: _authenticate_agent_key
-    p4->>p12: _require_scope_requirement
-    p4->>p13: IdentityService.actor_context
-    p4->>p14: begin_pm_command
-    p4->>p15: observe_pm_harness
-    p5->>p16: teams_required
-    p5->>p17: SupplierLimitService.blocker
-    p5->>p18: evaluate_agent_readiness
-    p5->>p19: require_task_actor
-    p9->>p20: with_next_step
-    p17->>p21: resolve_coverage
-    p19->>p22: resolve_project_team
-    p12->>p23: require_scope
-    p14->>p24: lock_planning
-    p17->>p25: coverage_required
-    p19->>p26: project_actors
-    p11->>p27: AgentService.authenticate
-    p12->>p28: require_quota_report_scope
+    p2->>p7: _task_rows
+    p1->>p8: _structured_tool_error
+    p3->>p9: get_settings
+    p6->>p10: project_access_notice
+    p7->>p11: annotate
+    p4->>p12: command_transaction
+    p4->>p13: _authenticate_agent_key
+    p4->>p14: _require_scope_requirement
+    p4->>p15: IdentityService.actor_context
+    p4->>p16: begin_pm_command
+    p4->>p17: observe_pm_harness
+    p5->>p18: teams_required
+    p5->>p19: SupplierLimitService.blocker
+    p5->>p20: evaluate_agent_readiness
+    p5->>p21: require_task_actor
+    p10->>p22: with_next_step
+    p19->>p23: resolve_coverage
+    p21->>p24: resolve_project_team
+    p14->>p25: require_scope
+    p16->>p26: lock_planning
+    p19->>p27: coverage_required
+    p21->>p28: project_actors
     p1-->>p29: ToolError(_structured_tool_error(...))
-    p2-->>p30: service.task_service.task_to_response(…).model_dump(mode='json')
+    p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 865 interactions; 835 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 926 interactions; 896 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 198 (197 omitted); unresolved 1 of 412 (411 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 217 (216 omitted); unresolved 1 of 437 (436 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -124,7 +127,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 251 groups; 243 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 272 groups; 264 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -137,9 +140,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 256; effect analysis evaluated: 206, partial: 2, unavailable: 48. Counts include steps omitted from the displayed trace.
+Source steps: 273; effect analysis evaluated: 222, partial: 2, unavailable: 49. Counts include steps omitted from the displayed trace.
 
-Collector observations for 208 source steps with known totals: observed: 989, emitted: 971, omitted: 18. Unavailable totals are excluded.
+Collector observations for 224 source steps with known totals: observed: 1060, emitted: 1042, omitted: 18. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

@@ -18,7 +18,7 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2617,
+      "entities": 2622,
       "flows": 803,
       "guides": 0,
       "index": 1,
@@ -26,10 +26,10 @@
       "load-order": 1,
       "log": 1,
       "modules": 1679,
-      "workflows": 422
+      "workflows": 423
     },
     "dependency_architecture": 2,
-    "total": 5540
+    "total": 5546
   },
   "dependency_pages": {
     "count": 2,
@@ -2543,49 +2543,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 362,
+              "line": 364,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 363,
+              "line": 365,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 368,
+              "line": 370,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -3045,49 +3045,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 362,
+              "line": 364,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 363,
+              "line": 365,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 368,
+              "line": 370,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -6686,7 +6686,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
@@ -7620,31 +7620,31 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
@@ -7671,12 +7671,17 @@
             "backend/app/routers/tasks.py",
             "backend/app/services/iteration_service.py",
             "backend/app/services/accepted_prerequisites.py",
+            "backend/app/services/task_approval_service.py",
+            "backend/app/models/task_acceptance.py",
+            "backend/app/authority.py",
+            "backend/app/refusal_next_steps.py",
+            "backend/app/schemas/task_approval.py",
             "backend/app/services/delivery_merge_gate.py",
             "backend/app/utils/github_links.py",
             "backend/app/services/merge_approval_service.py",
             "backend/app/services/execution_planning_window.py"
           ],
-          "step_count": 138,
+          "step_count": 211,
           "truncated": true
         }
       },
@@ -7763,49 +7768,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 362,
+              "line": 364,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 363,
+              "line": 365,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 368,
+              "line": 370,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -8813,15 +8818,15 @@
             "backend/app/schemas/delivery_evidence.py",
             "backend/app/services/github_status_service.py",
             "backend/app/services/agent_work_service.py",
+            "backend/app/services/task_approval_service.py",
+            "backend/app/models/task_acceptance.py",
+            "backend/app/schemas/task_approval.py",
             "backend/app/schemas/task_detail.py",
             "backend/app/services/task_display_state.py",
-            "backend/app/models/task_acceptance.py",
-            "backend/app/sql_semantics.py",
             "backend/app/services/task_postponement_service.py",
-            "backend/app/services/task_approval_service.py",
             "backend/app/services/task_review_projection.py"
           ],
-          "step_count": 1180,
+          "step_count": 1182,
           "truncated": true
         }
       },
@@ -11846,49 +11851,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 362,
+              "line": 364,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 363,
+              "line": 365,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 368,
+              "line": 370,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -12864,6 +12869,7 @@
             "backend/app/models/delivery_dependency.py",
             "backend/app/services/accepted_prerequisites.py",
             "backend/app/services/task_approval_service.py",
+            "backend/app/models/task_acceptance.py",
             "backend/app/services/task_brief_service.py",
             "backend/app/schemas/agent.py",
             "backend/app/services/agent_readiness.py",
@@ -12871,9 +12877,10 @@
             "backend/app/services/delivery_merge_gate.py",
             "backend/app/services/github_reconciliation_service.py",
             "backend/app/services/external_link_service.py",
-            "backend/app/refusal_next_steps.py"
+            "backend/app/refusal_next_steps.py",
+            "backend/app/schemas/task_approval.py"
           ],
-          "step_count": 1047,
+          "step_count": 1070,
           "truncated": true
         }
       },
@@ -14140,43 +14147,43 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 362,
+              "line": 364,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 363,
+              "line": 365,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
@@ -14218,12 +14225,16 @@
             "backend/app/commands.py",
             "backend/app/schemas/iteration.py",
             "backend/app/services/accepted_prerequisites.py",
+            "backend/app/services/task_approval_service.py",
+            "backend/app/models/task_acceptance.py",
+            "backend/app/refusal_next_steps.py",
+            "backend/app/schemas/task_approval.py",
             "backend/app/services/delivery_merge_gate.py",
             "backend/app/utils/github_links.py",
             "backend/app/services/merge_approval_service.py",
             "backend/app/services/execution_planning_window.py"
           ],
-          "step_count": 373,
+          "step_count": 445,
           "truncated": true
         }
       },
@@ -14360,49 +14371,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 362,
+              "line": 364,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 363,
+              "line": 365,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 368,
+              "line": 370,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -14522,13 +14533,13 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
@@ -14583,11 +14594,15 @@
             "backend/app/services/agent_readiness.py",
             "backend/app/schemas/task.py",
             "backend/app/services/task_brief_service.py",
+            "backend/app/services/task_approval_service.py",
+            "backend/app/models/task_acceptance.py",
+            "backend/app/refusal_next_steps.py",
+            "backend/app/schemas/task_approval.py",
             "backend/app/services/plan_checkpoints.py",
             "backend/app/services/quota_review.py",
             "backend/app/utils/not_found.py"
           ],
-          "step_count": 1118,
+          "step_count": 1177,
           "truncated": true
         }
       },
@@ -14649,49 +14664,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 362,
+              "line": 364,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 363,
+              "line": 365,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 368,
+              "line": 370,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -15517,49 +15532,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 362,
+              "line": 364,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 363,
+              "line": 365,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 368,
+              "line": 370,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -16664,43 +16679,43 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 362,
+              "line": 364,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 363,
+              "line": 365,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
@@ -16881,43 +16896,43 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 362,
+              "line": 364,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 363,
+              "line": 365,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
@@ -16956,12 +16971,16 @@
             "backend/app/services/manual_provenance_service.py",
             "backend/app/services/task_replacement_service.py",
             "backend/app/services/accepted_prerequisites.py",
+            "backend/app/services/task_approval_service.py",
+            "backend/app/models/task_acceptance.py",
+            "backend/app/refusal_next_steps.py",
+            "backend/app/schemas/task_approval.py",
             "backend/app/services/delivery_merge_gate.py",
             "backend/app/utils/github_links.py",
             "backend/app/services/merge_approval_service.py",
             "backend/app/services/execution_planning_window.py"
           ],
-          "step_count": 428,
+          "step_count": 500,
           "truncated": true
         }
       },
@@ -17530,49 +17549,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 362,
+              "line": 364,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 363,
+              "line": 365,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 368,
+              "line": 370,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -17630,49 +17649,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 362,
+              "line": 364,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 363,
+              "line": 365,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 368,
+              "line": 370,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -18677,7 +18696,7 @@
             "backend/app/utils/url_policy.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 1499,
+          "step_count": 1506,
           "truncated": true
         }
       },
@@ -19108,49 +19127,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 362,
+              "line": 364,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 363,
+              "line": 365,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 368,
+              "line": 370,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -20961,49 +20980,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 362,
+              "line": 364,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 363,
+              "line": 365,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 368,
+              "line": 370,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -22447,13 +22466,13 @@
             },
             {
               "kind": "external_call",
-              "line": 485,
+              "line": 491,
               "step": "_fill",
               "target": "deepcopy"
             },
             {
               "kind": "unresolved_call",
-              "line": 487,
+              "line": 493,
               "step": "_fill",
               "target": "value.replace"
             },
@@ -22601,49 +22620,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 362,
+              "line": 364,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 363,
+              "line": 365,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 368,
+              "line": 370,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -24406,49 +24425,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 362,
+              "line": 364,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 363,
+              "line": 365,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 368,
+              "line": 370,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -24853,7 +24872,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
@@ -26387,49 +26406,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 362,
+              "line": 364,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 363,
+              "line": 365,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 368,
+              "line": 370,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -26648,49 +26667,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 362,
+              "line": 364,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 363,
+              "line": 365,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 368,
+              "line": 370,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -31280,49 +31299,49 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 362,
+              "line": 364,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 363,
+              "line": 365,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 368,
+              "line": 370,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -32401,49 +32420,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 362,
+              "line": 364,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 363,
+              "line": 365,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 368,
+              "line": 370,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -33866,7 +33885,7 @@
             "backend/app/utils/url_policy.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 2419,
+          "step_count": 2426,
           "truncated": true
         }
       },
@@ -33938,22 +33957,29 @@
               "line": 0,
               "step": "task_approvals",
               "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "task_approvals",
+              "target": "depth limit"
             }
           ],
           "generated": true,
           "step_count": 12,
           "transfer_count": 11,
-          "truncated": false
+          "truncated": true
         },
         "flow": {
           "modules_touched": [
             "backend/app/routers/task_domain.py",
             "backend/app/services/task_approval_service.py",
             "backend/app/authority.py",
-            "backend/app/config.py"
+            "backend/app/config.py",
+            "backend/app/models/task_acceptance.py"
           ],
-          "step_count": 73,
-          "truncated": false
+          "step_count": 95,
+          "truncated": true
         }
       },
       "id": "http-task_approvals",
@@ -34389,14 +34415,14 @@
             "backend/app/schemas/delivery_evidence.py",
             "backend/app/services/github_status_service.py",
             "backend/app/services/agent_work_service.py",
+            "backend/app/services/task_approval_service.py",
+            "backend/app/models/task_acceptance.py",
+            "backend/app/schemas/task_approval.py",
             "backend/app/schemas/task_detail.py",
             "backend/app/services/task_display_state.py",
-            "backend/app/models/task_acceptance.py",
-            "backend/app/sql_semantics.py",
-            "backend/app/services/task_postponement_service.py",
-            "backend/app/services/task_approval_service.py"
+            "backend/app/services/task_postponement_service.py"
           ],
-          "step_count": 1169,
+          "step_count": 1171,
           "truncated": true
         }
       },
@@ -35411,14 +35437,14 @@
             "backend/app/schemas/delivery_evidence.py",
             "backend/app/services/github_status_service.py",
             "backend/app/services/agent_work_service.py",
+            "backend/app/services/task_approval_service.py",
+            "backend/app/models/task_acceptance.py",
+            "backend/app/schemas/task_approval.py",
             "backend/app/schemas/task_detail.py",
             "backend/app/services/task_display_state.py",
-            "backend/app/models/task_acceptance.py",
-            "backend/app/sql_semantics.py",
-            "backend/app/services/task_postponement_service.py",
-            "backend/app/services/task_approval_service.py"
+            "backend/app/services/task_postponement_service.py"
           ],
-          "step_count": 1176,
+          "step_count": 1178,
           "truncated": true
         }
       },
@@ -36189,31 +36215,31 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
@@ -38342,13 +38368,13 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 361,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 360,
+              "line": 362,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
@@ -38375,12 +38401,17 @@
             "backend/app/routers/tasks.py",
             "backend/app/services/iteration_service.py",
             "backend/app/services/accepted_prerequisites.py",
+            "backend/app/services/task_approval_service.py",
+            "backend/app/models/task_acceptance.py",
+            "backend/app/authority.py",
+            "backend/app/refusal_next_steps.py",
+            "backend/app/schemas/task_approval.py",
             "backend/app/services/delivery_merge_gate.py",
             "backend/app/utils/github_links.py",
             "backend/app/services/merge_approval_service.py",
             "backend/app/services/execution_planning_window.py"
           ],
-          "step_count": 141,
+          "step_count": 214,
           "truncated": true
         }
       },
@@ -43486,13 +43517,15 @@
             "backend/app/services/quota_coverage.py",
             "backend/app/models/delivery_dependency.py",
             "backend/app/services/task_approval_service.py",
+            "backend/app/models/task_acceptance.py",
             "backend/app/services/task_timeline_service.py",
             "backend/app/query_limits.py",
+            "backend/app/schemas/task_approval.py",
             "backend/app/services/delivery_merge_gate.py",
             "backend/app/services/github_reconciliation_service.py",
             "backend/app/services/external_link_service.py"
           ],
-          "step_count": 1437,
+          "step_count": 1460,
           "truncated": true
         }
       },
@@ -43910,10 +43943,13 @@
             "backend/app/services/agent_definition_gaps.py",
             "backend/app/services/agent_readiness.py",
             "backend/app/schemas/task.py",
+            "backend/app/services/task_approval_service.py",
+            "backend/app/models/task_acceptance.py",
+            "backend/app/schemas/task_approval.py",
             "backend/app/services/plan_checkpoints.py",
             "backend/app/services/quota_review.py"
           ],
-          "step_count": 1537,
+          "step_count": 1596,
           "truncated": true
         }
       },
@@ -44522,9 +44558,10 @@
             "backend/app/services/execution_reconciliation.py",
             "backend/app/services/supplier_limit_service.py",
             "backend/app/services/quota_coverage.py",
-            "backend/app/services/task_approval_service.py"
+            "backend/app/services/task_approval_service.py",
+            "backend/app/schemas/task_approval.py"
           ],
-          "step_count": 1260,
+          "step_count": 1245,
           "truncated": true
         }
       },
@@ -44634,9 +44671,10 @@
             "backend/app/services/team_eligibility.py",
             "backend/app/services/supplier_limit_service.py",
             "backend/app/services/quota_coverage.py",
-            "backend/app/services/task_approval_service.py"
+            "backend/app/services/task_approval_service.py",
+            "backend/app/schemas/task_approval.py"
           ],
-          "step_count": 1015,
+          "step_count": 1000,
           "truncated": true
         }
       },
@@ -44746,7 +44784,7 @@
             "backend/app/services/github_reconciliation_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 731,
+          "step_count": 735,
           "truncated": true
         }
       },
@@ -44861,9 +44899,10 @@
             "backend/app/schemas/agent.py",
             "backend/app/services/delivery_merge_gate.py",
             "backend/app/services/github_reconciliation_service.py",
-            "backend/app/services/external_link_service.py"
+            "backend/app/services/external_link_service.py",
+            "backend/app/schemas/task_approval.py"
           ],
-          "step_count": 1074,
+          "step_count": 1059,
           "truncated": true
         }
       },
@@ -45366,10 +45405,10 @@
             "backend/app/services/external_link_service.py",
             "backend/app/services/work_metrics.py",
             "backend/app/services/task_approval_service.py",
+            "backend/app/models/task_acceptance.py",
             "backend/app/services/task_root_blocker_service.py",
             "backend/app/services/language_service.py",
             "backend/app/services/system_settings_service.py",
-            "backend/app/models/task_acceptance.py",
             "backend/app/sql_semantics.py",
             "backend/app/services/delivery_merge_gate.py",
             "backend/app/autonomy/canonical.py",
@@ -45395,7 +45434,7 @@
             "backend/app/utils/url_policy.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 1854,
+          "step_count": 1869,
           "truncated": true
         }
       },
@@ -45488,9 +45527,10 @@
             "backend/app/services/pm_ownership_service.py",
             "backend/app/project_access.py",
             "backend/app/mcp_agent_tools.py",
-            "backend/app/services/task_approval_service.py"
+            "backend/app/services/task_approval_service.py",
+            "backend/app/models/task_acceptance.py"
           ],
-          "step_count": 520,
+          "step_count": 535,
           "truncated": true
         }
       },
@@ -45584,9 +45624,12 @@
             "backend/app/project_access.py",
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/task_timeline_service.py",
-            "backend/app/query_limits.py"
+            "backend/app/query_limits.py",
+            "backend/app/services/task_approval_service.py",
+            "backend/app/models/task_acceptance.py",
+            "backend/app/schemas/task_approval.py"
           ],
-          "step_count": 578,
+          "step_count": 639,
           "truncated": true
         }
       },
@@ -45700,13 +45743,14 @@
             "backend/app/services/delivery_evidence.py",
             "backend/app/services/github_status_service.py",
             "backend/app/schemas/delivery_evidence.py",
+            "backend/app/services/task_approval_service.py",
+            "backend/app/models/task_acceptance.py",
+            "backend/app/schemas/task_approval.py",
             "backend/app/schemas/task_detail.py",
             "backend/app/services/task_display_state.py",
-            "backend/app/models/task_acceptance.py",
-            "backend/app/services/task_postponement_service.py",
-            "backend/app/services/task_approval_service.py"
+            "backend/app/services/task_postponement_service.py"
           ],
-          "step_count": 1416,
+          "step_count": 1422,
           "truncated": true
         }
       },
@@ -47577,9 +47621,12 @@
             "backend/app/services/agent_readiness.py",
             "backend/app/services/work_metrics.py",
             "backend/app/schemas/task.py",
-            "backend/app/services/team_eligibility.py"
+            "backend/app/services/team_eligibility.py",
+            "backend/app/services/task_approval_service.py",
+            "backend/app/models/task_acceptance.py",
+            "backend/app/schemas/task_approval.py"
           ],
-          "step_count": 866,
+          "step_count": 927,
           "truncated": true
         }
       },
@@ -48177,7 +48224,7 @@
             "backend/app/services/github_reconciliation_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 622,
+          "step_count": 626,
           "truncated": true
         }
       },
@@ -50607,9 +50654,10 @@
             "backend/app/services/execution_reconciliation.py",
             "backend/app/services/supplier_limit_service.py",
             "backend/app/services/quota_coverage.py",
-            "backend/app/services/task_approval_service.py"
+            "backend/app/services/task_approval_service.py",
+            "backend/app/schemas/task_approval.py"
           ],
-          "step_count": 1153,
+          "step_count": 1138,
           "truncated": true
         }
       },
@@ -52635,9 +52683,10 @@
             "backend/app/services/team_eligibility.py",
             "backend/app/services/supplier_limit_service.py",
             "backend/app/services/quota_coverage.py",
-            "backend/app/services/task_approval_service.py"
+            "backend/app/services/task_approval_service.py",
+            "backend/app/schemas/task_approval.py"
           ],
-          "step_count": 908,
+          "step_count": 893,
           "truncated": true
         }
       },
@@ -52875,13 +52924,15 @@
             "backend/app/services/quota_coverage.py",
             "backend/app/models/delivery_dependency.py",
             "backend/app/services/task_approval_service.py",
+            "backend/app/models/task_acceptance.py",
             "backend/app/services/task_timeline_service.py",
             "backend/app/query_limits.py",
+            "backend/app/schemas/task_approval.py",
             "backend/app/services/delivery_merge_gate.py",
             "backend/app/services/github_reconciliation_service.py",
             "backend/app/services/external_link_service.py"
           ],
-          "step_count": 1331,
+          "step_count": 1354,
           "truncated": true
         }
       },
@@ -54017,9 +54068,12 @@
             "backend/app/services/operating_teams.py",
             "backend/app/utils/not_found.py",
             "backend/app/services/team_eligibility.py",
-            "backend/app/services/task_replacement_service.py"
+            "backend/app/services/task_replacement_service.py",
+            "backend/app/services/task_approval_service.py",
+            "backend/app/models/task_acceptance.py",
+            "backend/app/schemas/task_approval.py"
           ],
-          "step_count": 588,
+          "step_count": 657,
           "truncated": true
         }
       },
@@ -54195,9 +54249,11 @@
             "backend/app/refusal_next_steps.py",
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/task_timeline_service.py",
-            "backend/app/query_limits.py"
+            "backend/app/query_limits.py",
+            "backend/app/services/task_approval_service.py",
+            "backend/app/schemas/task_approval.py"
           ],
-          "step_count": 471,
+          "step_count": 492,
           "truncated": true
         }
       },
@@ -56316,10 +56372,12 @@
             "backend/app/schemas/gantt.py",
             "backend/app/services/dependency_order.py",
             "backend/app/schemas/iteration.py",
+            "backend/app/services/task_approval_service.py",
+            "backend/app/schemas/task_approval.py",
             "backend/app/services/delivery_merge_gate.py",
             "backend/app/services/merge_approval_service.py"
           ],
-          "step_count": 811,
+          "step_count": 821,
           "truncated": true
         }
       },
@@ -58075,14 +58133,11 @@
             "backend/app/services/project_service.py",
             "backend/app/query_limits.py",
             "backend/app/services/retained_work.py",
-            "backend/app/services/work_metrics.py",
-            "backend/app/schemas/task.py",
-            "backend/app/services/agent_readiness.py",
-            "backend/app/services/external_link_service.py",
-            "backend/app/utils/github_links.py",
-            "backend/app/schemas/external_link.py"
+            "backend/app/services/task_approval_service.py",
+            "backend/app/models/task_acceptance.py",
+            "backend/app/schemas/task_approval.py"
           ],
-          "step_count": 781,
+          "step_count": 690,
           "truncated": true
         }
       },
@@ -65311,6 +65366,7 @@
             "backend/app/services/supplier_limit_service.py",
             "backend/app/services/quota_coverage.py",
             "backend/app/services/task_approval_service.py",
+            "backend/app/schemas/task_approval.py",
             "backend/app/services/task_timeline_service.py",
             "backend/app/query_limits.py",
             "backend/app/services/delivery_merge_gate.py",
@@ -65324,7 +65380,7 @@
             "backend/app/services/review_evidence.py",
             "backend/app/schemas/merge_approval.py"
           ],
-          "step_count": 1487,
+          "step_count": 1473,
           "truncated": true
         }
       },
@@ -69137,6 +69193,8 @@
         "entities/schemas_system_settings_RestartRequiredSetting.md",
         "entities/schemas_system_settings_RuntimeSettingSource.md",
         "entities/schemas_system_settings_WebIntakeRuntimeSettingsUpdate.md",
+        "entities/schemas_task_approval_OwnerApprovalGate.md",
+        "entities/schemas_task_approval_OwnerApprovalWait.md",
         "entities/schemas_task_approval_TaskApprovalRecord.md",
         "entities/schemas_task_approval_TaskApprovalWrite.md",
         "entities/schemas_task_brief_BriefCriterion.md",
@@ -69502,6 +69560,7 @@
         "entities/TaskModelChoiceService.md",
         "entities/TaskModelOption.md",
         "entities/TaskOrderRequest.md",
+        "entities/TaskOwnerApprovalWait.md",
         "entities/TaskPostponeForm_Row.md",
         "entities/TaskPostponement.md",
         "entities/TaskPostponementService.md",
@@ -69859,6 +69918,8 @@
         "entities/types_task_ManualProvenanceWrite.md",
         "entities/types_task_ModelTask.md",
         "entities/types_task_ModelTaskPage.md",
+        "entities/types_task_OwnerApprovalGate.md",
+        "entities/types_task_OwnerApprovalWait.md",
         "entities/types_task_PrerequisiteAcceptanceFlag.md",
         "entities/types_task_ReactivationRequirementInput.md",
         "entities/types_task_RefusalNextStep.md",
@@ -72697,7 +72758,8 @@
         "workflows/get_agent_run_detail.md",
         "workflows/get_gantt_data.md",
         "workflows/get_or_create_session.md",
-        "workflows/get_task.md",
+        "workflows/get_task__6fae0eb9d871.md",
+        "workflows/get_task__78ad5ef9a43f.md",
         "workflows/get_task_timeline_page.md",
         "workflows/GitHubReconciliationService__pull.md",
         "workflows/GitHubReconciliationService_view.md",
@@ -96386,6 +96448,33 @@
       "title": "WebIntakeRuntimeSettingsUpdate"
     },
     {
+      "canonical_path": "entities/schemas_task_approval_OwnerApprovalGate.md",
+      "id": "schemas_task_approval_OwnerApprovalGate",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/schemas_task_approval_OwnerApprovalGate",
+      "outgoing_internal_links": [
+        "modules/schemas_task_approval.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/task_approval.py",
+      "title": "OwnerApprovalGate"
+    },
+    {
+      "canonical_path": "entities/schemas_task_approval_OwnerApprovalWait.md",
+      "id": "schemas_task_approval_OwnerApprovalWait",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/schemas_task_approval_OwnerApprovalWait",
+      "outgoing_internal_links": [
+        "modules/schemas_iteration.md",
+        "modules/schemas_task.md",
+        "modules/schemas_task_approval.md",
+        "modules/task_approval_service.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/task_approval.py",
+      "title": "OwnerApprovalWait"
+    },
+    {
       "canonical_path": "entities/schemas_task_approval_TaskApprovalRecord.md",
       "id": "schemas_task_approval_TaskApprovalRecord",
       "kind": "entities",
@@ -96494,6 +96583,7 @@
         "modules/merge_approval.md",
         "modules/schemas_project_access.md",
         "modules/schemas_supplier_quota.md",
+        "modules/schemas_task_approval.md",
         "modules/schemas_task_domain.md"
       ],
       "role": "semantic",
@@ -101532,6 +101622,19 @@
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/TaskList.tsx",
       "title": "TaskOrderRequest"
+    },
+    {
+      "canonical_path": "entities/TaskOwnerApprovalWait.md",
+      "id": "TaskOwnerApprovalWait",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/TaskOwnerApprovalWait",
+      "outgoing_internal_links": [
+        "modules/iteration_service.md",
+        "modules/schemas_iteration.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/iteration.py",
+      "title": "TaskOwnerApprovalWait"
     },
     {
       "canonical_path": "entities/TaskPostponeForm_Row.md",
@@ -106589,6 +106692,31 @@
       "role": "semantic",
       "source_path": "frontend/src/types/task.ts",
       "title": "ModelTaskPage"
+    },
+    {
+      "canonical_path": "entities/types_task_OwnerApprovalGate.md",
+      "id": "types_task_OwnerApprovalGate",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/types_task_OwnerApprovalGate",
+      "outgoing_internal_links": [
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/task.ts",
+      "title": "OwnerApprovalGate"
+    },
+    {
+      "canonical_path": "entities/types_task_OwnerApprovalWait.md",
+      "id": "types_task_OwnerApprovalWait",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/types_task_OwnerApprovalWait",
+      "outgoing_internal_links": [
+        "modules/types_iteration.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/task.ts",
+      "title": "OwnerApprovalWait"
     },
     {
       "canonical_path": "entities/types_task_PrerequisiteAcceptanceFlag.md",
@@ -124223,6 +124351,7 @@
         "entities/schemas_iteration_QuotaReview.md",
         "entities/schemas_iteration_ReleasedHoursRow.md",
         "entities/schemas_iteration_UndispatchableAgentRow.md",
+        "entities/TaskOwnerApprovalWait.md",
         "modules/schemas_iteration.md"
       ],
       "role": "semantic",
@@ -124906,13 +125035,19 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/schemas_task_approval",
       "outgoing_internal_links": [
+        "entities/schemas_task_approval_OwnerApprovalGate.md",
+        "entities/schemas_task_approval_OwnerApprovalWait.md",
         "entities/schemas_task_approval_TaskApprovalRecord.md",
         "entities/schemas_task_approval_TaskApprovalWrite.md",
         "entities/TaskApprovalGateWait.md",
         "entities/TaskApprovalsResponse.md",
         "modules/mcp_agent_tools.md",
         "modules/routers_task_domain.md",
+        "modules/schemas_iteration.md",
+        "modules/schemas_task.md",
         "modules/schemas_task_approval.md",
+        "modules/schemas_task_domain.md",
+        "modules/task_approval_service.md",
         "modules/task_detail.md",
         "modules/test_task_approvals.md"
       ],
@@ -126906,6 +127041,7 @@
         "modules/services_work_metrics.md",
         "modules/sql_semantics.md",
         "modules/task_acceptance.md",
+        "modules/task_approval_service.md",
         "modules/task_detail_service.md",
         "modules/task_review_projection.md"
       ],
@@ -135341,6 +135477,8 @@
         "entities/types_task_ManualProvenanceWrite.md",
         "entities/types_task_ModelTask.md",
         "entities/types_task_ModelTaskPage.md",
+        "entities/types_task_OwnerApprovalGate.md",
+        "entities/types_task_OwnerApprovalWait.md",
         "entities/types_task_PrerequisiteAcceptanceFlag.md",
         "entities/types_task_ReactivationRequirementInput.md",
         "entities/types_task_RefusalNextStep.md",
@@ -137785,6 +137923,7 @@
         "modules/delivery_dependency_service.md",
         "modules/execution_planning_window.md",
         "modules/schemas_agent.md",
+        "modules/task_approval_service.md",
         "modules/time.md"
       ],
       "role": "mixed",
@@ -137943,6 +138082,7 @@
         "modules/delivery_merge_gate.md",
         "modules/not_found.md",
         "modules/schemas_agent.md",
+        "modules/task_approval_service.md",
         "modules/time.md"
       ],
       "role": "mixed",
@@ -139574,10 +139714,10 @@
       "title": "get_or_create_session"
     },
     {
-      "canonical_path": "workflows/get_task.md",
-      "id": "get_task",
+      "canonical_path": "workflows/get_task__6fae0eb9d871.md",
+      "id": "get_task__6fae0eb9d871",
       "kind": "workflows",
-      "mcp_uri": "llm-wiki://workflows/get_task",
+      "mcp_uri": "llm-wiki://workflows/get_task__6fae0eb9d871",
       "outgoing_internal_links": [
         "modules/accepted_prerequisites.md",
         "modules/iteration_service.md",
@@ -139586,7 +139726,22 @@
       ],
       "role": "mixed",
       "source_path": "backend/app/routers/tasks.py",
-      "title": "get_task"
+      "title": "get_task__6fae0eb9d871"
+    },
+    {
+      "canonical_path": "workflows/get_task__78ad5ef9a43f.md",
+      "id": "get_task__78ad5ef9a43f",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/get_task__78ad5ef9a43f",
+      "outgoing_internal_links": [
+        "modules/agent_service.md",
+        "modules/mcp_agent_tools.md",
+        "modules/task_approval_service.md",
+        "modules/task_routing_service.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/mcp_agent_tools.py",
+      "title": "get_task__78ad5ef9a43f"
     },
     {
       "canonical_path": "workflows/get_task_timeline_page.md",
@@ -140729,7 +140884,8 @@
         "modules/delivery_dependency_service.md",
         "modules/delivery_merge_gate.md",
         "modules/pipeline_read_service.md",
-        "modules/schemas_agent.md"
+        "modules/schemas_agent.md",
+        "modules/task_approval_service.md"
       ],
       "role": "mixed",
       "source_path": "backend/app/services/pipeline_read_service.py",
@@ -145704,11 +145860,16 @@
       "mcp_uri": "llm-wiki://flows/http-create_subtask",
       "outgoing_internal_links": [
         "modules/accepted_prerequisites.md",
+        "modules/app_authority.md",
         "modules/delivery_merge_gate.md",
         "modules/execution_planning_window.md",
         "modules/github_links.md",
         "modules/iteration_service.md",
         "modules/merge_approval_service.md",
+        "modules/refusal_next_steps.md",
+        "modules/schemas_task_approval.md",
+        "modules/task_acceptance.md",
+        "modules/task_approval_service.md",
         "modules/tasks.md"
       ],
       "role": "mixed",
@@ -145941,10 +146102,10 @@
         "modules/schemas_delivery_evidence.md",
         "modules/schemas_external_link.md",
         "modules/schemas_task.md",
+        "modules/schemas_task_approval.md",
         "modules/services_delivery_evidence.md",
         "modules/services_operating_teams.md",
         "modules/services_work_metrics.md",
-        "modules/sql_semantics.md",
         "modules/task_acceptance.md",
         "modules/task_approval_service.md",
         "modules/task_brief_service.md",
@@ -146863,11 +147024,13 @@
         "modules/routers_agent.md",
         "modules/schemas_agent.md",
         "modules/schemas_task.md",
+        "modules/schemas_task_approval.md",
         "modules/services_operating_teams.md",
         "modules/services_work_metrics.md",
         "modules/sql_semantics.md",
         "modules/supplier_limit_service.md",
         "modules/supplier_quota_service.md",
+        "modules/task_acceptance.md",
         "modules/task_approval_service.md",
         "modules/task_brief_service.md",
         "modules/team_eligibility.md",
@@ -147144,12 +147307,16 @@
         "modules/iteration_service.md",
         "modules/merge_approval_service.md",
         "modules/query_limits.md",
+        "modules/refusal_next_steps.md",
         "modules/routers_gantt.md",
         "modules/schemas_calendar.md",
         "modules/schemas_gantt.md",
         "modules/schemas_iteration.md",
+        "modules/schemas_task_approval.md",
         "modules/schemas_team.md",
         "modules/services_work_metrics.md",
+        "modules/task_acceptance.md",
+        "modules/task_approval_service.md",
         "modules/task_hierarchy_service.md",
         "modules/task_service.md",
         "modules/team_service.md",
@@ -147258,16 +147425,20 @@
         "modules/quota_coverage.md",
         "modules/quota_planning.md",
         "modules/quota_review.md",
+        "modules/refusal_next_steps.md",
         "modules/retained_work.md",
         "modules/routers_agent_planning.md",
         "modules/schemas_iteration.md",
         "modules/schemas_task.md",
+        "modules/schemas_task_approval.md",
         "modules/schemas_team.md",
         "modules/services_operating_teams.md",
         "modules/services_work_metrics.md",
         "modules/supplier_capacity_service.md",
         "modules/supplier_quota_service.md",
         "modules/system_settings_service.md",
+        "modules/task_acceptance.md",
+        "modules/task_approval_service.md",
         "modules/task_brief_service.md",
         "modules/team_service.md",
         "modules/time.md"
@@ -147763,9 +147934,13 @@
         "modules/manual_provenance_service.md",
         "modules/merge_approval_service.md",
         "modules/not_found.md",
+        "modules/refusal_next_steps.md",
         "modules/review_provenance.md",
         "modules/schemas_operating_teams.md",
+        "modules/schemas_task_approval.md",
         "modules/services_operating_teams.md",
+        "modules/task_acceptance.md",
+        "modules/task_approval_service.md",
         "modules/task_replacement_service.md",
         "modules/task_routing.md",
         "modules/task_routing_service.md",
@@ -151480,6 +151655,7 @@
         "modules/app_authority.md",
         "modules/config.md",
         "modules/routers_task_domain.md",
+        "modules/task_acceptance.md",
         "modules/task_approval_service.md"
       ],
       "role": "mixed",
@@ -151583,10 +151759,10 @@
         "modules/schemas_delivery_evidence.md",
         "modules/schemas_external_link.md",
         "modules/schemas_task.md",
+        "modules/schemas_task_approval.md",
         "modules/services_delivery_evidence.md",
         "modules/services_operating_teams.md",
         "modules/services_work_metrics.md",
-        "modules/sql_semantics.md",
         "modules/task_acceptance.md",
         "modules/task_approval_service.md",
         "modules/task_brief_service.md",
@@ -151860,10 +152036,10 @@
         "modules/schemas_delivery_evidence.md",
         "modules/schemas_external_link.md",
         "modules/schemas_task.md",
+        "modules/schemas_task_approval.md",
         "modules/services_delivery_evidence.md",
         "modules/services_operating_teams.md",
         "modules/services_work_metrics.md",
-        "modules/sql_semantics.md",
         "modules/task_acceptance.md",
         "modules/task_approval_service.md",
         "modules/task_brief_service.md",
@@ -152483,11 +152659,16 @@
       "mcp_uri": "llm-wiki://flows/http-update_task",
       "outgoing_internal_links": [
         "modules/accepted_prerequisites.md",
+        "modules/app_authority.md",
         "modules/delivery_merge_gate.md",
         "modules/execution_planning_window.md",
         "modules/github_links.md",
         "modules/iteration_service.md",
         "modules/merge_approval_service.md",
+        "modules/refusal_next_steps.md",
+        "modules/schemas_task_approval.md",
+        "modules/task_acceptance.md",
+        "modules/task_approval_service.md",
         "modules/tasks.md"
       ],
       "role": "mixed",
@@ -154344,11 +154525,13 @@
         "modules/retained_planning_output.md",
         "modules/review_provenance.md",
         "modules/schemas_agent.md",
+        "modules/schemas_task_approval.md",
         "modules/services_operating_teams.md",
         "modules/services_work_metrics.md",
         "modules/sql_semantics.md",
         "modules/supplier_limit_service.md",
         "modules/supplier_quota_service.md",
+        "modules/task_acceptance.md",
         "modules/task_approval_service.md",
         "modules/task_brief_service.md",
         "modules/task_context_revision_service.md",
@@ -154530,12 +154713,15 @@
         "modules/retained_work.md",
         "modules/schemas_iteration.md",
         "modules/schemas_task.md",
+        "modules/schemas_task_approval.md",
         "modules/schemas_team.md",
         "modules/services_operating_teams.md",
         "modules/services_work_metrics.md",
         "modules/supplier_capacity_service.md",
         "modules/supplier_quota_service.md",
         "modules/system_settings_service.md",
+        "modules/task_acceptance.md",
+        "modules/task_approval_service.md",
         "modules/task_brief_service.md",
         "modules/task_context_revision_service.md",
         "modules/task_reactivation_service.md",
@@ -154786,6 +154972,7 @@
         "modules/review_provenance.md",
         "modules/review_workload.md",
         "modules/schemas_agent.md",
+        "modules/schemas_task_approval.md",
         "modules/services_operating_teams.md",
         "modules/services_review_evidence.md",
         "modules/services_work_metrics.md",
@@ -154841,6 +155028,7 @@
         "modules/retained_planning_output.md",
         "modules/review_provenance.md",
         "modules/schemas_agent.md",
+        "modules/schemas_task_approval.md",
         "modules/services_operating_teams.md",
         "modules/services_work_metrics.md",
         "modules/supplier_limit_service.md",
@@ -154950,6 +155138,7 @@
         "modules/review_provenance.md",
         "modules/schemas_agent.md",
         "modules/schemas_task.md",
+        "modules/schemas_task_approval.md",
         "modules/services_operating_teams.md",
         "modules/services_work_metrics.md",
         "modules/supplier_limit_service.md",
@@ -155228,6 +155417,7 @@
         "modules/pm_ownership_service.md",
         "modules/refusal_next_steps.md",
         "modules/supplier_quota_service.md",
+        "modules/task_acceptance.md",
         "modules/task_approval_service.md",
         "modules/task_brief_service.md",
         "modules/task_context_revision_service.md",
@@ -155264,7 +155454,10 @@
         "modules/pm_ownership_service.md",
         "modules/query_limits.md",
         "modules/refusal_next_steps.md",
+        "modules/schemas_task_approval.md",
         "modules/supplier_quota_service.md",
+        "modules/task_acceptance.md",
+        "modules/task_approval_service.md",
         "modules/task_brief_service.md",
         "modules/task_context_revision_service.md",
         "modules/task_reactivation_service.md",
@@ -155314,6 +155507,7 @@
         "modules/schemas_delivery_evidence.md",
         "modules/schemas_external_link.md",
         "modules/schemas_task.md",
+        "modules/schemas_task_approval.md",
         "modules/services_delivery_evidence.md",
         "modules/services_operating_teams.md",
         "modules/services_work_metrics.md",
@@ -156074,10 +156268,13 @@
         "modules/quota_coverage.md",
         "modules/refusal_next_steps.md",
         "modules/schemas_task.md",
+        "modules/schemas_task_approval.md",
         "modules/services_operating_teams.md",
         "modules/services_work_metrics.md",
         "modules/supplier_limit_service.md",
         "modules/supplier_quota_service.md",
+        "modules/task_acceptance.md",
+        "modules/task_approval_service.md",
         "modules/task_brief_service.md",
         "modules/task_context_revision_service.md",
         "modules/task_reactivation_service.md",
@@ -157296,6 +157493,7 @@
         "modules/review_provenance.md",
         "modules/review_workload.md",
         "modules/schemas_agent.md",
+        "modules/schemas_task_approval.md",
         "modules/services_operating_teams.md",
         "modules/services_review_evidence.md",
         "modules/services_work_metrics.md",
@@ -158111,6 +158309,7 @@
         "modules/retained_planning_output.md",
         "modules/review_provenance.md",
         "modules/schemas_agent.md",
+        "modules/schemas_task_approval.md",
         "modules/services_operating_teams.md",
         "modules/services_work_metrics.md",
         "modules/supplier_limit_service.md",
@@ -158225,11 +158424,13 @@
         "modules/retained_planning_output.md",
         "modules/review_provenance.md",
         "modules/schemas_agent.md",
+        "modules/schemas_task_approval.md",
         "modules/services_operating_teams.md",
         "modules/services_work_metrics.md",
         "modules/sql_semantics.md",
         "modules/supplier_limit_service.md",
         "modules/supplier_quota_service.md",
+        "modules/task_acceptance.md",
         "modules/task_approval_service.md",
         "modules/task_brief_service.md",
         "modules/task_context_revision_service.md",
@@ -158698,8 +158899,11 @@
         "modules/pm_ownership_service.md",
         "modules/refusal_next_steps.md",
         "modules/review_provenance.md",
+        "modules/schemas_task_approval.md",
         "modules/services_operating_teams.md",
         "modules/supplier_quota_service.md",
+        "modules/task_acceptance.md",
+        "modules/task_approval_service.md",
         "modules/task_brief_service.md",
         "modules/task_context_revision_service.md",
         "modules/task_reactivation_service.md",
@@ -158774,7 +158978,9 @@
         "modules/pm_ownership_service.md",
         "modules/query_limits.md",
         "modules/refusal_next_steps.md",
+        "modules/schemas_task_approval.md",
         "modules/supplier_quota_service.md",
+        "modules/task_approval_service.md",
         "modules/task_brief_service.md",
         "modules/task_context_revision_service.md",
         "modules/task_reactivation_service.md",
@@ -159586,9 +159792,11 @@
         "modules/schemas_calendar.md",
         "modules/schemas_gantt.md",
         "modules/schemas_iteration.md",
+        "modules/schemas_task_approval.md",
         "modules/schemas_team.md",
         "modules/services_work_metrics.md",
         "modules/supplier_quota_service.md",
+        "modules/task_approval_service.md",
         "modules/task_brief_service.md",
         "modules/task_context_revision_service.md",
         "modules/task_hierarchy_service.md",
@@ -160264,7 +160472,6 @@
       "mcp_uri": "llm-wiki://flows/mcp-workspace_list_project_tasks",
       "outgoing_internal_links": [
         "modules/accepted_prerequisites.md",
-        "modules/agent_readiness.md",
         "modules/agent_service.md",
         "modules/app_authority.md",
         "modules/app_maintenance.md",
@@ -160273,8 +160480,6 @@
         "modules/config.md",
         "modules/delivery_dependency_service.md",
         "modules/discussion_service.md",
-        "modules/external_link_service.md",
-        "modules/github_links.md",
         "modules/identity_service.md",
         "modules/mcp_agent_tools.md",
         "modules/mcp_server.md",
@@ -160287,10 +160492,10 @@
         "modules/query_limits.md",
         "modules/refusal_next_steps.md",
         "modules/retained_work.md",
-        "modules/schemas_external_link.md",
-        "modules/schemas_task.md",
-        "modules/services_work_metrics.md",
+        "modules/schemas_task_approval.md",
         "modules/supplier_quota_service.md",
+        "modules/task_acceptance.md",
+        "modules/task_approval_service.md",
         "modules/task_brief_service.md",
         "modules/task_context_revision_service.md",
         "modules/task_display_state.md",
@@ -161789,6 +161994,7 @@
         "modules/review_workload.md",
         "modules/runtime_peer.md",
         "modules/schemas_agent.md",
+        "modules/schemas_task_approval.md",
         "modules/services_operating_teams.md",
         "modules/services_review_evidence.md",
         "modules/services_work_metrics.md",
@@ -165724,5 +165930,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:7c96c7908f266b4705143a29722bbb78718864a4a8ae0f30e2d87d0a458f6f39"
+  "source_hash": "sha256:9d46a13cc71b3105ea3c136a6e37d9365430c06944ab82a48560ff1f1e748e67"
 }

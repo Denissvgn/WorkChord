@@ -31,7 +31,7 @@ Iterations and series retain the primary calendar and their explicit additional 
 | `app.models.task` | `Task`, `TaskStatus` |
 | `app.models.team_member` | `TeamMember`, `TeamMember`, `TeamMemberProfile`, `TeamMemberProfile` |
 | `app.query_limits` | `CollectionLimitExceededError`, `MAX_ITERATION_LIST_ITEMS`, `MAX_ITERATION_TREE_TASKS` |
-| `app.schemas.iteration` | `IterationClosure`, `IterationCreate`, `IterationPlanningReadinessSummary`, `IterationProjectSummary`, `IterationResponse`, `IterationSeriesCreate`, `IterationSummary`, `IterationUpdate`, `ReleasedHoursRow`, `UndispatchableAgentRow` |
+| `app.schemas.iteration` | `IterationClosure`, `IterationCreate`, `IterationPlanningReadinessSummary`, `IterationProjectSummary`, `IterationResponse`, `IterationSeriesCreate`, `IterationSummary`, `IterationUpdate`, `ReleasedHoursRow`, `TaskOwnerApprovalWait`, `UndispatchableAgentRow` |
 | `app.schemas.work_metrics` | `WorkMetricSummary` |
 | `app.services.agent_definition_gaps` | `agent_definition_gaps` |
 | `app.services.agent_dispatchability` | `agent_row_dispatchability`, `requesting_dispatch_team` |
@@ -48,6 +48,7 @@ Iterations and series retain the primary calendar and their explicit additional 
 | `app.services.quota_planning` | `QUOTA_ISSUE_CODES` |
 | `app.services.quota_review` | `current_review` |
 | `app.services.snapshot_service` | `SnapshotService` |
+| `app.services.task_approval_service` | `waits_for` |
 | `app.services.task_domain_service` | `require_owner`, `nominal_day_hours`, `refresh_nominal_day_hours` |
 | `app.services.task_postponement_service` | `require_unreferenced` |
 | `app.services.task_service` | `TaskService` |
@@ -81,8 +82,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (37) |
-| Outbound | `backend` (34) |
+| Inbound | `backend` (38) |
+| Outbound | `backend` (35) |
 
 ### External packages
 
@@ -90,14 +91,14 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 67 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 69 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [IterationSeriesItem](../entities/IterationSeriesItem.md) | 42 | — | Computed iteration row for a series create request. |
-| [IterationService](../entities/IterationService.md) | 57 | — | Service for iteration operations. |
+| [IterationSeriesItem](../entities/IterationSeriesItem.md) | 44 | — | Computed iteration row for a series create request. |
+| [IterationService](../entities/IterationService.md) | 59 | — | Service for iteration operations. |
 
 ## Functions
 

@@ -41,15 +41,15 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (22) |
+| Inbound | `backend` (23) |
 
-> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ReviewRefused](../entities/ReviewRefused.md) | 469 | `ValueError` | A review or acceptance refused for one specific cause. |
+| [ReviewRefused](../entities/ReviewRefused.md) | 475 | `ValueError` | A review or acceptance refused for one specific cause. |
 
 ## Functions
 
@@ -59,4 +59,5 @@ flowchart LR
 | `_index_kinds` | `(defaults: dict[str, dict[str, Any]], variants: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]` | — | Index definitions by public kind and report both catalogue locations on a conflict. |
 | `_fill` | `(step: dict[str, Any], task_id: int \| None) -> dict[str, Any]` | — | — |
 | `next_step_for` | `(code: str \| None, *, task_id: int \| None = None, variant: str \| None = None) -> dict[str, Any] \| None` | — | The machine-readable next step for a refusal code, or None when the code has none. |
+| `approval_record_commands` | `(task_id: int) -> dict[str, str]` | — | The route and the tool that record an owner's approval of this task. |
 | `with_next_step` | `(detail: dict[str, Any], *, task_id: int \| None = None) -> dict[str, Any]` | — | Add the code's next step to a refusal envelope that does not carry one yet. |

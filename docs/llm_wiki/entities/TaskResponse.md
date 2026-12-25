@@ -1,7 +1,7 @@
 # TaskResponse
 
-**Location:** `backend/app/schemas/task.py:250`
-**Kind:** Class
+**Location:** `backend/app/schemas/task.py:251`
+**Kind:** Pydantic model
 **Bases:** `TaskMetricSignals`
 **Module:** [schemas_task](../modules/schemas_task.md)
 
@@ -83,6 +83,7 @@ Schema for task response.
 | `request_count` | `int` | `request_count` | No | No | `0` | — | — | — |
 | `agent_readiness` | `TaskAgentReadiness` | `agent_readiness` | No | No | factory: `TaskAgentReadiness` | — | — | — |
 | `delivery_holds` | `list[dict[str, Any]]` | `delivery_holds` | No | No | factory: `list` | — | — | Delivery prerequisites not yet satisfied, each with reason, hold case and next owner. Filled on the agent pipeline and task context. |
+| `owner_approval_wait` | `Optional[OwnerApprovalWait]` | `owner_approval_wait` | No | Yes | `None` | — | — | Planned work whose start would be refused until the owner's approval of a prerequisite is recorded: the prerequisites and what this caller can do. agent_readiness does not judge it. Filled on task lists, task reads, task detail, the agent pipeline, assigned work and task context; absent when no approval is missing. |
 | `merge_hold` | `Optional[dict[str, Any]]` | `merge_hold` | No | Yes | `None` | — | — | Why Implemented work cannot be accepted yet: its delivery pull request is not verified as merged into the intended target. Filled on the agent pipeline, task detail and a pass recorded as a merge approval. |
 | `merge_approval` | `Optional[AgentMergeApprovalReceipt]` | `merge_approval` | No | Yes | `None` | — | — | The approval that waits for this task's delivery merge: returned by an accepting review recorded while the merge is not verified, and on the task detail of Implemented work that has one. |
 | `accepted_awaiting_merge` | `bool` | `accepted_awaiting_merge` | No | No | `False` | — | — | Implemented work with a current independent approval that waits only for its delivery merge. Work that depends on it may start when an assigned agent verifier gave the approval; on a person's or operator's approval it starts once the merge is verified. None of it can be accepted until this task closes. Filled on iteration task lists, task reads and the Gantt. |
@@ -181,4 +182,4 @@ flowchart LR
 | `review_task` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `task_command` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 
-> References: showing 12 of 44 logical references; 32 omitted by the 12-row generated summary limit.
+> References: showing 12 of 45 logical references; 33 omitted by the 12-row generated summary limit.

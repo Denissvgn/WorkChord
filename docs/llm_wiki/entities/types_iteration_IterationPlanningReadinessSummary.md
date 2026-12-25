@@ -30,6 +30,8 @@ _Auto-generated from `IterationPlanningReadinessSummary` in `frontend/src/types/
 | `tasks_agent_without_capacity` | `number` | No | — | — |
 | `tasks_agent_definition_gaps` | `number` | No | — | — |
 | `agent_definition_blockers` | `AgentDefinitionBlocker[]` | No | — | — |
+| `tasks_waiting_on_owner_approval` | `number` | No | — | — |
+| `owner_approval_waits` | `{ task_id: number; task_title: string; wait: OwnerApprovalWait }[]` | No | — | — |
 | `team_agent_count` | `number` | No | — | — |
 | `agent_rows_undispatchable` | `number` | No | — | — |
 | `undispatchable_agent_rows` | `UndispatchableAgentRow[]` | No | — | — |

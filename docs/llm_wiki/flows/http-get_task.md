@@ -2,7 +2,7 @@
 
 **Entry point:** `get_task` (`http`)
 **Source:** [tasks](../modules/tasks.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 15 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 19 more
 
 **Complete modules touched:**
 
@@ -17,9 +17,13 @@
 - [manual_provenance_service](../modules/manual_provenance_service.md)
 - [merge_approval_service](../modules/merge_approval_service.md)
 - [not_found](../modules/not_found.md)
+- [refusal_next_steps](../modules/refusal_next_steps.md)
 - [review_provenance](../modules/review_provenance.md)
 - [schemas_operating_teams](../modules/schemas_operating_teams.md)
+- [schemas_task_approval](../modules/schemas_task_approval.md)
 - [services_operating_teams](../modules/services_operating_teams.md)
+- [task_acceptance](../modules/task_acceptance.md)
+- [task_approval_service](../modules/task_approval_service.md)
 - [task_replacement_service](../modules/task_replacement_service.md)
 - [task_routing](../modules/task_routing.md)
 - [task_routing_service](../modules/task_routing_service.md)
@@ -35,70 +39,70 @@
 sequenceDiagram
     participant p0 as get_task
     participant p1 as routing_check_on_read
-    participant p2 as annotate
+    participant p2 as annotate (backend/app/services/accepted_prerequisites.py)
     participant p3 as IterationService
     participant p4 as IterationService.get_by_id
-    participant p5 as get_settings
-    participant p6 as check_routing
-    participant p7 as stored_routing_invalid_check
-    participant p8 as awaiting_merge_approvals
-    participant p9 as acceptance_flags
-    participant p10 as current_submissions
-    participant p11 as project_policy
-    participant p12 as _current
-    participant p13 as start_eligible (backend/app/services/accepted_prerequisites.py)
-    participant p14 as resolve_project_team
-    participant p15 as project_actors
-    participant p16 as assignee_models
-    participant p17 as _contributor_publishers
-    participant p18 as _issues
-    participant p19 as suggest_routing
-    participant p20 as different_publisher_required
-    participant p21 as stale_reasons
-    participant p22 as _rung_from
-    participant p23 as review_history
-    participant p24 as teams_required
-    participant p25 as _roster
-    participant p26 as submission_identity
-    participant p27 as _attempt_history
-    participant p28 as pull_request_key
+    participant p5 as annotate (backend/app/services/task_approval_service.py)
+    participant p6 as get_settings
+    participant p7 as check_routing
+    participant p8 as stored_routing_invalid_check
+    participant p9 as awaiting_merge_approvals
+    participant p10 as acceptance_flags
+    participant p11 as waits_for
+    participant p12 as current_submissions
+    participant p13 as project_policy
+    participant p14 as _current
+    participant p15 as start_eligible (backend/app/services/accepted_prerequisites.py)
+    participant p16 as resolve_project_team
+    participant p17 as project_actors
+    participant p18 as assignee_models
+    participant p19 as _contributor_publishers
+    participant p20 as _issues
+    participant p21 as suggest_routing
+    participant p22 as different_publisher_required
+    participant p23 as stale_reasons
+    participant p24 as unmet_gates
+    participant p25 as _gate_view
+    participant p26 as _rung_from
+    participant p27 as review_history
+    participant p28 as _wait_step
     participant p29 as HTTPException
     participant p30 as service.get_by_id
     p0->>p1: routing_check_on_read
-    p0->>p2: annotate
+    p0->>p2: annotate (backend/app/services/accepted_prerequisites.py)
     p0->>p3: IterationService
     p0->>p4: IterationService.get_by_id
-    p1->>p5: get_settings
-    p1->>p6: check_routing
-    p1->>p7: stored_routing_invalid_check
-    p2->>p8: awaiting_merge_approvals
-    p2->>p9: acceptance_flags
-    p8->>p10: current_submissions
-    p6->>p11: project_policy
-    p8->>p12: _current
-    p8->>p13: start_eligible (backend/app/services/accepted_prerequisites.py)
-    p6->>p14: resolve_project_team
-    p6->>p15: project_actors
-    p6->>p16: assignee_models
-    p6->>p17: _contributor_publishers
-    p6->>p18: _issues
-    p6->>p19: suggest_routing
-    p11->>p20: different_publisher_required
-    p12->>p21: stale_reasons
-    p19->>p22: _rung_from
-    p17->>p23: review_history
-    p14->>p24: teams_required
-    p14->>p25: _roster
-    p10->>p26: submission_identity
-    p23->>p27: _attempt_history
-    p26->>p28: pull_request_key
+    p2->>p5: annotate (backend/app/services/task_approval_service.py)
+    p1->>p6: get_settings
+    p1->>p7: check_routing
+    p1->>p8: stored_routing_invalid_check
+    p2->>p9: awaiting_merge_approvals
+    p2->>p10: acceptance_flags
+    p5->>p11: waits_for
+    p9->>p12: current_submissions
+    p7->>p13: project_policy
+    p9->>p14: _current
+    p9->>p15: start_eligible (backend/app/services/accepted_prerequisites.py)
+    p7->>p16: resolve_project_team
+    p7->>p17: project_actors
+    p7->>p18: assignee_models
+    p7->>p19: _contributor_publishers
+    p7->>p20: _issues
+    p7->>p21: suggest_routing
+    p13->>p22: different_publisher_required
+    p14->>p23: stale_reasons
+    p11->>p24: unmet_gates
+    p11->>p25: _gate_view
+    p21->>p26: _rung_from
+    p19->>p27: review_history
+    p11->>p28: _wait_step
     p0-->>p29: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
     p0-->>p30: service.get_by_id(task_id)
 ```
 
-> Call sequence diagram shows 30 of 427 interactions; 397 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 499 interactions; 469 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 93 (92 omitted); unresolved 1 of 220 (219 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 115 (114 omitted); unresolved 1 of 250 (249 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -112,7 +116,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/config.py:get_settings` | 19 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/services/task_routing_service.py:check_routing` | 22 | [backend/app/schemas/task_routing.py](../modules/task_routing.md) | internal | 5 |
 | `backend/app/services/task_routing_service.py:check_routing` | 22 | - | external | 5 |
-> Omission summary shows 8 of 106 groups; 98 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 137 groups; 129 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -125,9 +129,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 115; effect analysis evaluated: 87, partial: 4, unavailable: 24. Counts include steps omitted from the displayed trace.
+Source steps: 135; effect analysis evaluated: 106, partial: 4, unavailable: 25. Counts include steps omitted from the displayed trace.
 
-Collector observations for 91 source steps with known totals: observed: 494, emitted: 485, omitted: 9. Unavailable totals are excluded.
+Collector observations for 110 source steps with known totals: observed: 574, emitted: 565, omitted: 9. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -203,13 +207,13 @@ flowchart LR
 | get_task | HTTPException | 303 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
 | get_task | IterationService | 308 | `IterationService(db)` |
 | get_task | IterationService.get_by_id | 309 | `iteration_service.get_by_id(task.iteration_id)` |
-| IterationService.get_by_id | self.db.execute | 359 | `self.db.execute(...)` |
-| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 360 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
-| IterationService.get_by_id | select(…).options(…).where | 360 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
-| IterationService.get_by_id | select(…).options | 360 | `select(Iteration).options(selectinload(...), selectinload(...))` |
-| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 360 | `select(Iteration)` |
-| IterationService.get_by_id | selectinload | 362 | `selectinload(Iteration.calendar)` |
-| IterationService.get_by_id | selectinload | 363 | `selectinload(Iteration.project)` |
+| IterationService.get_by_id | self.db.execute | 361 | `self.db.execute(...)` |
+| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 362 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
+| IterationService.get_by_id | select(…).options(…).where | 362 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
+| IterationService.get_by_id | select(…).options | 362 | `select(Iteration).options(selectinload(...), selectinload(...))` |
+| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 362 | `select(Iteration)` |
+| IterationService.get_by_id | selectinload | 364 | `selectinload(Iteration.calendar)` |
+| IterationService.get_by_id | selectinload | 365 | `selectinload(Iteration.project)` |
 
 ### Boundary effects
 
@@ -221,13 +225,13 @@ flowchart LR
 |---|---|---|---:|
 | unresolved_call | `get_task` | `service.get_by_id` | 301 |
 | external_call | `get_task` | `HTTPException` | 303 |
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 359 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 360 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 360 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 360 |
-| external_call | `IterationService.get_by_id` | `select` | 360 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 362 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 363 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 361 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 362 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 362 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 362 |
+| external_call | `IterationService.get_by_id` | `select` | 362 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 364 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 365 |
 | step_limit | `get_task` | `first 12 steps` | 0 |
 | truncated_flow | `get_task` | `depth limit` | 0 |
 

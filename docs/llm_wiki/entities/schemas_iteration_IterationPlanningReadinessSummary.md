@@ -1,6 +1,6 @@
 # IterationPlanningReadinessSummary
 
-**Location:** `backend/app/schemas/iteration.py:243`
+**Location:** `backend/app/schemas/iteration.py:251`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)
@@ -30,6 +30,8 @@ Compact planning inputs used by persistent navigation.
 | `tasks_agent_without_capacity` | `int` | `tasks_agent_without_capacity` | No | No | `0` | — | — | — |
 | `tasks_agent_definition_gaps` | `int` | `tasks_agent_definition_gaps` | No | No | `0` | — | — | — |
 | `agent_definition_blockers` | `list[AgentDefinitionBlocker]` | `agent_definition_blockers` | No | No | factory: `list` | — | — | — |
+| `tasks_waiting_on_owner_approval` | `int` | `tasks_waiting_on_owner_approval` | No | No | `0` | — | — | — |
+| `owner_approval_waits` | `list[TaskOwnerApprovalWait]` | `owner_approval_waits` | No | No | factory: `list` | max_length=20 | — | — |
 | `agent_rows_undispatchable` | `int` | `agent_rows_undispatchable` | No | No | `0` | — | — | — |
 | `undispatchable_agent_rows` | `list[UndispatchableAgentRow]` | `undispatchable_agent_rows` | No | No | factory: `list` | — | — | — |
 | `dispatch_team_key` | `str \| None` | `dispatch_team_key` | No | Yes | `None` | — | — | — |

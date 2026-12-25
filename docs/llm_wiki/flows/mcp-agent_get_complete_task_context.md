@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_get_complete_task_context` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 49 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 51 more
 
 **Complete modules touched:**
 
@@ -45,11 +45,13 @@
 - [retained_planning_output](../modules/retained_planning_output.md)
 - [review_provenance](../modules/review_provenance.md)
 - [schemas_agent](../modules/schemas_agent.md)
+- [schemas_task_approval](../modules/schemas_task_approval.md)
 - [services_operating_teams](../modules/services_operating_teams.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
 - [sql_semantics](../modules/sql_semantics.md)
 - [supplier_limit_service](../modules/supplier_limit_service.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
+- [task_acceptance](../modules/task_acceptance.md)
 - [task_approval_service](../modules/task_approval_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_context_revision_service](../modules/task_context_revision_service.md)
@@ -91,10 +93,10 @@ sequenceDiagram
     participant p22 as AgentWorkService._started_blockers
     participant p23 as AgentWorkService._start_blockers
     participant p24 as AgentService.get_task_timeline
-    participant p25 as merge_hold
-    participant p26 as with_next_step
-    participant p27 as current_submission
-    participant p28 as require_scope
+    participant p25 as annotate
+    participant p26 as merge_hold
+    participant p27 as with_next_step
+    participant p28 as current_submission
     participant p29 as ToolError
     participant p30 as context.model_dump
     p0->>p1: _tool_call
@@ -121,17 +123,17 @@ sequenceDiagram
     p4->>p22: AgentWorkService._started_blockers
     p4->>p23: AgentWorkService._start_blockers
     p4->>p24: AgentService.get_task_timeline
-    p4->>p25: merge_hold
-    p9->>p26: with_next_step
-    p25->>p27: current_submission
-    p13->>p28: require_scope
+    p4->>p25: annotate
+    p4->>p26: merge_hold
+    p9->>p27: with_next_step
+    p26->>p28: current_submission
     p1-->>p29: ToolError(_structured_tool_error(...))
     p2-->>p30: context.model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 1436 interactions; 1406 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1459 interactions; 1429 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 333 (332 omitted); unresolved 1 of 675 (674 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 337 (336 omitted); unresolved 1 of 679 (678 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -145,7 +147,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 398 groups; 390 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 413 groups; 405 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -158,9 +160,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 429; effect analysis evaluated: 350, partial: 9, unavailable: 70. Counts include steps omitted from the displayed trace.
+Source steps: 444; effect analysis evaluated: 364, partial: 9, unavailable: 71. Counts include steps omitted from the displayed trace.
 
-Collector observations for 359 source steps with known totals: observed: 1954, emitted: 1862, omitted: 92. Unavailable totals are excluded.
+Collector observations for 373 source steps with known totals: observed: 2016, emitted: 1924, omitted: 92. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

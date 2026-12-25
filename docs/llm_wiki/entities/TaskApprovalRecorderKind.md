@@ -1,6 +1,6 @@
 # TaskApprovalRecorderKind
 
-**Location:** `frontend/src/types/task.ts:740`
+**Location:** `frontend/src/types/task.ts:742`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

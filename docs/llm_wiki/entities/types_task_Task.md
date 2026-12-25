@@ -84,6 +84,7 @@ _Auto-generated from `Task` in `frontend/src/types/task.ts`._
 | `external_links` | `ExternalLink[]` | Yes | — | — |
 | `request_count` | `number` | Yes | — | — |
 | `agent_readiness` | `TaskAgentReadiness` | Yes | — | — |
+| `owner_approval_wait` | `OwnerApprovalWait \| null` | No | — | — |
 | `merge_hold` | `TaskMergeHold \| null` | No | — | — |
 | `accepted_awaiting_merge` | `boolean` | No | — | — |
 | `delivery_evidence` | `TaskDeliveryEvidence \| null` | No | — | — |

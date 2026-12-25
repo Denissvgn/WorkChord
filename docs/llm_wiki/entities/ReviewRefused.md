@@ -1,6 +1,6 @@
 # ReviewRefused
 
-**Location:** `backend/app/refusal_next_steps.py:469`
+**Location:** `backend/app/refusal_next_steps.py:475`
 **Kind:** Class
 **Bases:** `ValueError`
 **Module:** [refusal_next_steps](../modules/refusal_next_steps.md)

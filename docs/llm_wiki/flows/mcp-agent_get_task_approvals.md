@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_get_task_approvals` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 21 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 22 more
 
 **Complete modules touched:**
 
@@ -25,6 +25,7 @@
 - [pm_ownership_service](../modules/pm_ownership_service.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
+- [task_acceptance](../modules/task_acceptance.md)
 - [task_approval_service](../modules/task_approval_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_context_revision_service](../modules/task_context_revision_service.md)
@@ -64,10 +65,10 @@ sequenceDiagram
     participant p22 as AgentService.authenticate
     participant p23 as require_quota_report_scope
     participant p24 as lock_pm_team
-    participant p25 as process_reactivation_checks
-    participant p26 as require_identity_writes
-    participant p27 as DeliveryDependencyService.reconcile
-    participant p28 as check_pending_prerequisites
+    participant p25 as unmet_gates
+    participant p26 as process_reactivation_checks
+    participant p27 as require_identity_writes
+    participant p28 as DeliveryDependencyService.reconcile
     participant p29 as ToolError
     participant p30 as TaskApprovalsResponse.model_validate(…).model_dump
     p0->>p1: _tool_call
@@ -94,17 +95,17 @@ sequenceDiagram
     p11->>p22: AgentService.authenticate
     p13->>p23: require_quota_report_scope
     p17->>p24: lock_pm_team
-    p10->>p25: process_reactivation_checks
-    p14->>p26: require_identity_writes
-    p10->>p27: DeliveryDependencyService.reconcile
-    p10->>p28: check_pending_prerequisites
+    p16->>p25: unmet_gates
+    p10->>p26: process_reactivation_checks
+    p14->>p27: require_identity_writes
+    p10->>p28: DeliveryDependencyService.reconcile
     p1-->>p29: ToolError(_structured_tool_error(...))
     p2-->>p30: TaskApprovalsResponse.model_validate(…).model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 519 interactions; 489 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 534 interactions; 504 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 119 (118 omitted); unresolved 1 of 235 (234 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 124 (123 omitted); unresolved 1 of 240 (239 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -118,7 +119,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 173 groups; 165 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 181 groups; 173 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -131,9 +132,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 166; effect analysis evaluated: 127, partial: 2, unavailable: 37. Counts include steps omitted from the displayed trace.
+Source steps: 171; effect analysis evaluated: 132, partial: 2, unavailable: 37. Counts include steps omitted from the displayed trace.
 
-Collector observations for 129 source steps with known totals: observed: 530, emitted: 512, omitted: 18. Unavailable totals are excluded.
+Collector observations for 134 source steps with known totals: observed: 546, emitted: 528, omitted: 18. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

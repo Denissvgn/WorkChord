@@ -90,15 +90,15 @@ flowchart LR
     n1["planning_input_reservation (backend/app/commands.py)"]
     n2["_stage_context_command_audit_event (backend/app/mcp_agent_tools.py)"]
     n3["_stage_triage_command_audit_event (backend/app/mcp_agent_tools.py)"]
-    n4["apply_task_command (backend/app/mcp_agent_tools.py)"]
-    n5["convert_triage_to_backlog (backend/app/mcp_agent_tools.py)"]
-    n6["convert_triage_to_task (backend/app/mcp_agent_tools.py)"]
-    n7["create_project_backlog_task (backend/app/mcp_agent_tools.py)"]
-    n8["get_agent_pipeline_page (backend/app/mcp_agent_tools.py)"]
-    n9["list_project_tasks (backend/app/mcp_agent_tools.py)"]
-    n10["write_task_brief (backend/app/mcp_agent_tools.py)"]
-    n11["_import_task (backend/app/routers/export.py)"]
-    n12["_import_task_record (backend/app/routers/export.py)"]
+    n4["_task_rows (backend/app/mcp_agent_tools.py)"]
+    n5["apply_task_command (backend/app/mcp_agent_tools.py)"]
+    n6["convert_triage_to_backlog (backend/app/mcp_agent_tools.py)"]
+    n7["convert_triage_to_task (backend/app/mcp_agent_tools.py)"]
+    n8["create_project_backlog_task (backend/app/mcp_agent_tools.py)"]
+    n9["get_agent_pipeline_page (backend/app/mcp_agent_tools.py)"]
+    n10["list_project_tasks (backend/app/mcp_agent_tools.py)"]
+    n11["write_task_brief (backend/app/mcp_agent_tools.py)"]
+    n12["_import_task (backend/app/routers/export.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -122,7 +122,7 @@ flowchart LR
     click n8 "../modules/mcp_agent_tools.md"
     click n9 "../modules/mcp_agent_tools.md"
     click n10 "../modules/mcp_agent_tools.md"
-    click n11 "../modules/export.md"
+    click n11 "../modules/mcp_agent_tools.md"
     click n12 "../modules/export.md"
 ```
 
@@ -139,6 +139,7 @@ flowchart LR
 | `planning_input_reservation` | call | [commands](../modules/commands.md) | 1 |
 | `_stage_context_command_audit_event` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `_stage_triage_command_audit_event` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
+| `_task_rows` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `apply_task_command` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `convert_triage_to_backlog` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `convert_triage_to_task` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
@@ -147,6 +148,5 @@ flowchart LR
 | `list_project_tasks` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `write_task_brief` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `_import_task` | type_reference | [export](../modules/export.md) | — |
-| `_import_task_record` | type_reference | [export](../modules/export.md) | — |
 
-> References: showing 12 of 220 logical references; 208 omitted by the 12-row generated summary limit.
+> References: showing 12 of 221 logical references; 209 omitted by the 12-row generated summary limit.

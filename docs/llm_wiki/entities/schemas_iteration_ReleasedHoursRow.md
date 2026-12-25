@@ -1,6 +1,6 @@
 # ReleasedHoursRow
 
-**Location:** `backend/app/schemas/iteration.py:204`
+**Location:** `backend/app/schemas/iteration.py:212`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)

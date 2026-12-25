@@ -100,4 +100,4 @@ flowchart LR
 | `snapshot_service` | import | [snapshot_service](../modules/snapshot_service.md) | — |
 | `task_approval_service` | import | [task_approval_service](../modules/task_approval_service.md) | — |
 
-> References: showing 12 of 38 logical references; 26 omitted by the 12-row generated summary limit.
+> References: showing 12 of 39 logical references; 27 omitted by the 12-row generated summary limit.

@@ -106,4 +106,4 @@ flowchart LR
 | `test_historical_progress_attribution_uses_the_matching_audit_event` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 1 |
 | `test_criterion_evidence_contract` | import | [test_criterion_evidence_contract](../modules/test_criterion_evidence_contract.md) | — |
 
-> References: showing 12 of 20 logical references; 8 omitted by the 12-row generated summary limit.
+> References: showing 12 of 21 logical references; 9 omitted by the 12-row generated summary limit.
