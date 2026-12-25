@@ -683,8 +683,8 @@ what was merged, not against descriptions of it.
    wrote them and on which model. The brief names the range as two full commit
    IDs, from the commit of the previous published release to the exact commit of
    this one, and takes steps 2 to 4 as acceptance criteria. In a release plan
-   for the iteration CLI, list the task under `closeout_tasks`, because it
-   finishes after the cut.
+   for the iteration CLI, list the task under `closeout_tasks`, so that the cut
+   does not wait for it.
 2. **The author traces every material claim to a change.** A material claim says
    what changed, what someone has to do, or what stays the same; an
    introduction, a heading or a line that leads into a list can make one. The
