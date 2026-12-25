@@ -192,7 +192,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| record_manual_provenance | domain_result | 472 | `domain_result(...)` |
+| record_manual_provenance | domain_result | 475 | `domain_result(...)` |
 | domain_result | HTTPException | 73 | `HTTPException(409, detail=exc.detail(...))` |
 | domain_result | exc.detail | 73 | `exc.detail(data not statically known)` |
 | domain_result | HTTPException | 75 | `HTTPException(409, detail=exc.detail(...))` |

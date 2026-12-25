@@ -113,9 +113,9 @@ flowchart LR
 | reorder_tasks | HTTPException | 705 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
 | reorder_tasks | str | 705 | `str(e)` |
 | reorder_tasks | current_command | 707 | `current_command(service.db)` |
-| current_command | getattr | 106 | `getattr(db, 'info', None)` |
-| current_command | isinstance | 107 | `isinstance(info, dict)` |
-| current_command | info.get | 107 | `info.get('command')` |
+| current_command | getattr | 108 | `getattr(db, 'info', None)` |
+| current_command | isinstance | 109 | `isinstance(info, dict)` |
+| current_command | info.get | 109 | `info.get('command')` |
 | reorder_tasks | str | 709 | `str(...)` |
 | reorder_tasks | MessageResponse | 710 | `MessageResponse(message='Tasks reordered', success=True)` |
 
@@ -129,9 +129,9 @@ flowchart LR
 |---|---|---|---:|
 | unresolved_call | `reorder_tasks` | `service.reorder_tasks` | 698 |
 | external_call | `reorder_tasks` | `HTTPException` | 705 |
-| external_call | `current_command` | `getattr` | 106 |
-| external_call | `current_command` | `isinstance` | 107 |
-| unresolved_call | `current_command` | `info.get` | 107 |
+| external_call | `current_command` | `getattr` | 108 |
+| external_call | `current_command` | `isinstance` | 109 |
+| unresolved_call | `current_command` | `info.get` | 109 |
 
 ## Behavior
 

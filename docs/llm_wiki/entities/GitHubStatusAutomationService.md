@@ -97,3 +97,5 @@ flowchart LR
 | `_seed` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 1 |
 | `test_a_stored_rule_targeting_closed_loads_and_reports_why_it_cannot_apply` | call | [test_closed_acceptance_record](../modules/test_closed_acceptance_record.md) | 1 |
 | `_merge_rule` | call | [test_github_reconciliation](../modules/test_github_reconciliation.md) | 1 |
+
+> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.

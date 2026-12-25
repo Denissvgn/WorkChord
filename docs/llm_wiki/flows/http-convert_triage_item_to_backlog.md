@@ -228,27 +228,27 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | convert_triage_item_to_backlog | command_transaction | 409 | `command_transaction(service.db)` |
-| command_transaction | current_command | 120 | `current_command(db)` |
-| current_command | getattr (backend/app/commands.py:current_command) | 106 | `getattr(db, 'info', None)` |
-| current_command | isinstance (backend/app/commands.py:current_command) | 107 | `isinstance(info, dict)` |
-| current_command | info.get | 107 | `info.get('command')` |
-| command_transaction | RuntimeError (backend/app/commands.py:command_transaction) | 123 | `RuntimeError('A preview must own its rollback boundary')` |
-| command_transaction | CommandState | 130 | `CommandState(mode=mode)` |
-| command_transaction | RuntimeError (backend/app/commands.py:command_transaction) | 135 | `RuntimeError('A failed nested command cannot commit')` |
-| command_transaction | db.flush | 136 | `db.flush(data not statically known)` |
-| command_transaction | db.info.get (backend/app/commands.py:command_transaction) | 137 | `db.info.get('reactivation_checks')` |
-| command_transaction | process_reactivation_checks | 140 | `process_reactivation_checks(db)` |
+| command_transaction | current_command | 122 | `current_command(db)` |
+| current_command | getattr (backend/app/commands.py:current_command) | 108 | `getattr(db, 'info', None)` |
+| current_command | isinstance (backend/app/commands.py:current_command) | 109 | `isinstance(info, dict)` |
+| current_command | info.get | 109 | `info.get('command')` |
+| command_transaction | RuntimeError (backend/app/commands.py:command_transaction) | 125 | `RuntimeError('A preview must own its rollback boundary')` |
+| command_transaction | CommandState | 132 | `CommandState(mode=mode)` |
+| command_transaction | RuntimeError (backend/app/commands.py:command_transaction) | 137 | `RuntimeError('A failed nested command cannot commit')` |
+| command_transaction | db.flush | 138 | `db.flush(data not statically known)` |
+| command_transaction | db.info.get (backend/app/commands.py:command_transaction) | 139 | `db.info.get('reactivation_checks')` |
+| command_transaction | process_reactivation_checks | 142 | `process_reactivation_checks(db)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.info.pop` | `command_transaction` | 148 |
-| mutation | `db.info.pop` | `command_transaction` | 167 |
-| mutation | `db.info.pop` | `command_transaction` | 168 |
+| mutation | `db.info.pop` | `command_transaction` | 150 |
 | mutation | `db.info.pop` | `command_transaction` | 169 |
 | mutation | `db.info.pop` | `command_transaction` | 170 |
+| mutation | `db.info.pop` | `command_transaction` | 171 |
 | mutation | `db.info.pop` | `command_transaction` | 172 |
+| mutation | `db.info.pop` | `command_transaction` | 174 |
 | mutation | `db.info.pop` | `process_reactivation_checks` | 64 |
 | mutation | `db.info.pop` | `process_reactivation_checks` | 68 |
 
@@ -256,13 +256,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `current_command` | `getattr` | 106 |
-| external_call | `current_command` | `isinstance` | 107 |
-| unresolved_call | `current_command` | `info.get` | 107 |
-| external_call | `command_transaction` | `RuntimeError` | 123 |
-| external_call | `command_transaction` | `RuntimeError` | 135 |
-| unresolved_call | `command_transaction` | `db.flush` | 136 |
-| unresolved_call | `command_transaction` | `db.info.get` | 137 |
+| external_call | `current_command` | `getattr` | 108 |
+| external_call | `current_command` | `isinstance` | 109 |
+| unresolved_call | `current_command` | `info.get` | 109 |
+| external_call | `command_transaction` | `RuntimeError` | 125 |
+| external_call | `command_transaction` | `RuntimeError` | 137 |
+| unresolved_call | `command_transaction` | `db.flush` | 138 |
+| unresolved_call | `command_transaction` | `db.info.get` | 139 |
 | step_limit | `convert_triage_item_to_backlog` | `first 12 steps` | 0 |
 | truncated_flow | `convert_triage_item_to_backlog` | `depth limit` | 0 |
 

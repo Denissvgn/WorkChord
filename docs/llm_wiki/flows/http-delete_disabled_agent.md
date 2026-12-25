@@ -210,15 +210,15 @@ flowchart LR
 |---|---|---:|---|
 | delete_disabled_agent | agent_deletion | 110 | `agent_deletion(db, actor_id, confirmation)` |
 | agent_deletion | lock_planning | 85 | `lock_planning(db, observe_only=True)` |
-| lock_planning | current_command | 82 | `current_command(db)` |
-| current_command | getattr | 106 | `getattr(db, 'info', None)` |
-| current_command | isinstance (backend/app/commands.py:current_command) | 107 | `isinstance(info, dict)` |
-| current_command | info.get | 107 | `info.get('command')` |
-| lock_planning | RuntimeError | 84 | `RuntimeError('Shared planning requires a command transaction')` |
-| lock_planning | internal_authority | 91 | `internal_authority(db)` |
-| internal_authority | db.info.get | 185 | `db.info.get('authority_internal', False)` |
-| lock_planning | db.execute (backend/app/commands.py:lock_planning) | 92 | `db.execute(...)` |
-| lock_planning | insert(…).values(…).on_conflict_do_nothing | 92 | `insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing(data not statically known)` |
+| lock_planning | current_command | 84 | `current_command(db)` |
+| current_command | getattr | 108 | `getattr(db, 'info', None)` |
+| current_command | isinstance (backend/app/commands.py:current_command) | 109 | `isinstance(info, dict)` |
+| current_command | info.get | 109 | `info.get('command')` |
+| lock_planning | RuntimeError | 86 | `RuntimeError('Shared planning requires a command transaction')` |
+| lock_planning | internal_authority | 93 | `internal_authority(db)` |
+| internal_authority | db.info.get | 197 | `db.info.get('authority_internal', False)` |
+| lock_planning | db.execute (backend/app/commands.py:lock_planning) | 94 | `db.execute(...)` |
+| lock_planning | insert(…).values(…).on_conflict_do_nothing | 94 | `insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing(data not statically known)` |
 
 ### Boundary effects
 
@@ -237,13 +237,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `current_command` | `getattr` | 106 |
-| external_call | `current_command` | `isinstance` | 107 |
-| unresolved_call | `current_command` | `info.get` | 107 |
-| external_call | `lock_planning` | `RuntimeError` | 84 |
-| unresolved_call | `internal_authority` | `db.info.get` | 185 |
-| unresolved_call | `lock_planning` | `db.execute` | 92 |
-| unresolved_call | `lock_planning` | `insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing` | 92 |
+| external_call | `current_command` | `getattr` | 108 |
+| external_call | `current_command` | `isinstance` | 109 |
+| unresolved_call | `current_command` | `info.get` | 109 |
+| external_call | `lock_planning` | `RuntimeError` | 86 |
+| unresolved_call | `internal_authority` | `db.info.get` | 197 |
+| unresolved_call | `lock_planning` | `db.execute` | 94 |
+| unresolved_call | `lock_planning` | `insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing` | 94 |
 | step_limit | `delete_disabled_agent` | `first 12 steps` | 0 |
 
 ## Behavior

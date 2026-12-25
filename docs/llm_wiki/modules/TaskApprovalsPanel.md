@@ -28,7 +28,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskApprovalsPanel.tsx`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `TaskApprovalsPanel` |
+| Exports | `ClosingAction`, `TaskApprovalsPanel` |
 
 ## Local dependency map
 
@@ -61,8 +61,14 @@ flowchart LR
 
 > All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
+## Classes
+
+| Class | Kind | Line | Bases / Target | Description |
+|-------|------|------|----------------|-------------|
+| [ClosingAction](../entities/ClosingAction.md) | Type alias | 19 | `'accept_as_owner' \| 'accept' \| 'finish' \| 'unavailable'` | What closes the task in its present state: the owner acceptance, an ordinary Accept, finishing the work first, or nothing this person can use now. |
+
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `TaskApprovalsPanel` | <pre><code>&#40;&#123; task&#44; canRecord&#44; disabled&#44; onPending &#125;&#58; &#123;&#10;    task&#58; Task&#59; canRecord&#58; boolean&#59; disabled&#58; boolean&#59; onPending&#58; &#40;pending&#58; boolean&#41; &#61;&#62; void&#59;&#10;&#125;&#41;</code></pre> | — | The owner's approvals recorded on this task by an operator or the project's PM agent, whether its brief makes |
+| `TaskApprovalsPanel` | <pre><code>&#40;&#123; task&#44; canRecord&#44; disabled&#44; onPending&#44; closingAction &#61; null&#44; onGoToClosing &#125;&#58; &#123;&#10;    task&#58; Task&#59; canRecord&#58; boolean&#59; disabled&#58; boolean&#59; onPending&#58; &#40;pending&#58; boolean&#41; &#61;&#62; void&#59;&#10;    closingAction&#63;&#58; ClosingAction &#124; null&#59; onGoToClosing&#63;&#58; &#40;&#41; &#61;&#62; void&#59;&#10;&#125;&#41;</code></pre> | — | The owner's approvals recorded on this task by an operator or the project's PM agent, whether its brief makes |

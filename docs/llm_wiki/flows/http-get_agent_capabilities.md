@@ -221,7 +221,7 @@ flowchart LR
 | AgentTeamSetupService.routing_readiness | self.db.info.get (backend/app/services/agen…Service.routing_readiness) | 6454 | `self.db.info.get('authority')` |
 | AgentTeamSetupService.routing_readiness | authority.allows (backend/app/services/agen…Service.routing_readiness) | 6457 | `authority.allows(project_id)` |
 | AgentTeamSetupService.routing_readiness | internal_authority | 6460 | `internal_authority(self.db)` |
-| internal_authority | db.info.get | 185 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get | 197 | `db.info.get('authority_internal', False)` |
 
 ### Boundary effects
 
@@ -236,7 +236,7 @@ flowchart LR
 |---|---|---|---:|
 | unresolved_call | `AgentTeamSetupService.routing_readiness` | `self.db.info.get` | 6454 |
 | unresolved_call | `AgentTeamSetupService.routing_readiness` | `authority.allows` | 6457 |
-| unresolved_call | `internal_authority` | `db.info.get` | 185 |
+| unresolved_call | `internal_authority` | `db.info.get` | 197 |
 | step_limit | `get_agent_capabilities` | `first 12 steps` | 0 |
 | truncated_flow | `get_agent_capabilities` | `depth limit` | 0 |
 

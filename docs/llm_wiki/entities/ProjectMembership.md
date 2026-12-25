@@ -99,4 +99,4 @@ flowchart LR
 | `team_eligibility` | import | [team_eligibility](../modules/team_eligibility.md) | — |
 | `test_project_identity` | import | [test_project_identity](../modules/test_project_identity.md) | — |
 
-> References: showing 12 of 77 logical references; 65 omitted by the 12-row generated summary limit.
+> References: showing 12 of 81 logical references; 69 omitted by the 12-row generated summary limit.
