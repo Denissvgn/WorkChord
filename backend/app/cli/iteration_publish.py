@@ -919,8 +919,7 @@ def _publish_candidate(args, provider, workchord, root, binding, fence, payload,
                   "created_at": datetime.now(timezone.utc).isoformat()}
         _write_atomic(journal, record)
     if not args.authorize_publication:
-        raise Hold(f"Candidate journaled at {journal}; rerun with --authorize-publication after approval",
-                   journal_text="Candidate journaled; rerun with --authorize-publication after approval")
+        raise Hold(f"Candidate journaled at {journal}; rerun with --authorize-publication after approval")
     stage = record["stage"]
     if stage not in {"prepared", "creating_pr", "pr_confirmed", "submitting", *SUBMITTED}:
         raise Hold("Journal stage is unknown; coordinator reconciliation is required")
