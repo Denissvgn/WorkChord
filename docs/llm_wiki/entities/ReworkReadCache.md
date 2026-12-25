@@ -1,6 +1,6 @@
 # ReworkReadCache
 
-**Location:** `backend/app/services/review_provenance.py:65`
+**Location:** `backend/app/services/review_provenance.py:66`
 **Kind:** Class
 **Bases:** —
 **Module:** [review_provenance](../modules/review_provenance.md)

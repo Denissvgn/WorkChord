@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2630,
+      "entities": 2631,
       "flows": 805,
       "guides": 0,
       "index": 1,
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1682,
+      "modules": 1683,
       "workflows": 423
     },
     "dependency_architecture": 2,
-    "total": 5559
+    "total": 5561
   },
   "dependency_pages": {
     "count": 2,
@@ -68529,6 +68529,7 @@
         "entities/ManualProvenanceResponse.md",
         "entities/ManualProvenanceService.md",
         "entities/ManualPublicationHandoff.md",
+        "entities/ManualReview.md",
         "entities/MappedModelFactory.md",
         "entities/MasterProgressProps.md",
         "entities/MasterStepDef.md",
@@ -72436,6 +72437,7 @@
         "modules/test_managed_authority.md",
         "modules/test_managed_worker_discovery.md",
         "modules/test_manual_provenance_record.md",
+        "modules/test_manual_review_findings.md",
         "modules/test_manual_review_provenance.md",
         "modules/test_mcp_proxy_host_header.md",
         "modules/test_mcp_quota_card_tools.md",
@@ -85310,6 +85312,18 @@
       "title": "ManualPublicationHandoff"
     },
     {
+      "canonical_path": "entities/ManualReview.md",
+      "id": "ManualReview",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ManualReview",
+      "outgoing_internal_links": [
+        "modules/test_manual_review_findings.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_manual_review_findings.py",
+      "title": "ManualReview"
+    },
+    {
       "canonical_path": "entities/MappedModelFactory.md",
       "id": "MappedModelFactory",
       "kind": "entities",
@@ -96757,7 +96771,7 @@
         "modules/test_iteration_coordinator.md",
         "modules/test_iteration_review.md",
         "modules/test_live_attempt_updates.md",
-        "modules/test_owner_override_acceptance.md"
+        "modules/test_manual_review_findings.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/task_brief.py",
@@ -100789,6 +100803,7 @@
         "modules/app_database.md",
         "modules/models___init__.md",
         "modules/models_task.md",
+        "modules/review_provenance.md",
         "modules/services_delivery_evidence.md",
         "modules/task_domain_service.md",
         "modules/task_status_log.md",
@@ -100796,7 +100811,6 @@
         "modules/task_timeline_service.md",
         "modules/test_delivery_commit_identity.md",
         "modules/test_delivery_merge_gate.md",
-        "modules/test_delivery_prerequisite_tools.md",
         "modules/test_github_closure_concurrency.md",
         "modules/test_task_postponement_migration.md"
       ],
@@ -131984,6 +131998,19 @@
       "role": "semantic",
       "source_path": "backend/tests/test_manual_provenance_record.py",
       "title": "test_manual_provenance_record Module"
+    },
+    {
+      "canonical_path": "modules/test_manual_review_findings.md",
+      "id": "test_manual_review_findings",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_manual_review_findings",
+      "outgoing_internal_links": [
+        "entities/ManualReview.md",
+        "modules/test_manual_review_findings.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_manual_review_findings.py",
+      "title": "test_manual_review_findings Module"
     },
     {
       "canonical_path": "modules/test_manual_review_provenance.md",
@@ -164248,6 +164275,7 @@
         "modules/test_managed_authority.md",
         "modules/test_managed_worker_discovery.md",
         "modules/test_manual_provenance_record.md",
+        "modules/test_manual_review_findings.md",
         "modules/test_manual_review_provenance.md",
         "modules/test_mcp_proxy_host_header.md",
         "modules/test_mcp_quota_card_tools.md",
@@ -165941,6 +165969,7 @@
         "modules/test_managed_authority.md",
         "modules/test_managed_worker_discovery.md",
         "modules/test_manual_provenance_record.md",
+        "modules/test_manual_review_findings.md",
         "modules/test_manual_review_provenance.md",
         "modules/test_mcp_proxy_host_header.md",
         "modules/test_mcp_quota_card_tools.md",
@@ -166279,5 +166308,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:d43551e977f9c5b49776de6f2976b5d2db969657f350d65a399a94d4549ae051"
+  "source_hash": "sha256:df0414186c36dc17d82c93372a8ee7e7cfb893eeaa9e0f53a61b365eeab77427"
 }

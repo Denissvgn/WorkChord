@@ -24,6 +24,7 @@ An evidence-backed verdict rechecks the packet against the current submission an
 | `app.models.identity` | `Principal` |
 | `app.models.project` | `Project` |
 | `app.models.task_brief` | `TaskProgressRecord` |
+| `app.models.task_status_log` | `TaskStatusLog` |
 | `app.models.team_member` | `TeamMember`, `TeamMemberProfile` |
 | `app.query_limits` | `CollectionLimitExceededError`, `MAX_BOUNDED_LIST_ITEMS` |
 | `app.refusal_next_steps` | `next_step_for` |
@@ -50,7 +51,7 @@ An evidence-backed verdict rechecks the packet against the current submission an
 | `httpx` | `httpx` |
 | `json` | `json` |
 | `re` | `re` |
-| `sqlalchemy` | `select` |
+| `sqlalchemy` | `func`, `select` |
 | `sqlalchemy.orm` | `contains_eager`, `selectinload` |
 | `urllib.parse` | `urlsplit` |
 
@@ -73,7 +74,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (29) |
-| Outbound | `backend` (26) |
+| Outbound | `backend` (27) |
 
 ### External packages
 
@@ -81,14 +82,14 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 49 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 50 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ReworkReadCache](../entities/ReworkReadCache.md) | 65 | — | Ephemeral evidence for one queue/context request or one locked begin transaction. |
-| [ReviewHistory](../entities/ReviewHistory.md) | 722 | — | — |
+| [ReworkReadCache](../entities/ReworkReadCache.md) | 66 | — | Ephemeral evidence for one queue/context request or one locked begin transaction. |
+| [ReviewHistory](../entities/ReviewHistory.md) | 723 | — | — |
 
 ## Functions
 
@@ -130,6 +131,7 @@ flowchart LR
 | `prospective_review_history` | *(async)* `(db, task, assignments)` | — | Known authors of retained and reworked output before a submission exists. |
 | `_run_history` | *(async)* `(db, task, assignments, executions, runs, *, strict, contributors_only = False)` | — | — |
 | `latest_submitted_run` | *(async)* `(db, task, *, through = None)` | — | — |
+| `returned_to_work` | *(async)* `(db, task, run)` | — | Whether the task went back to work after this submission, so a later completion replaced it. |
 | `require_recorded_candidate_head` | *(async)* `(db, task, candidate)` | — | Compare the immutable submission to all observations of its PR under the task lock. |
 | `worker_submission_receipt` | *(async)* `(db, task, run)` | — | Read the immutable work.submit receipt for the current evidence revision. |
 | `compatibility_submission_candidate` | *(async)* `(db, task, receipt, submission)` | — | Bind a compatibility verdict to submission bytes without reading mutable task links. |

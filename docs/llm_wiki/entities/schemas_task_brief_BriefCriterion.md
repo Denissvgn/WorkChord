@@ -54,7 +54,7 @@ flowchart LR
     n10["submitted_delivery (backend/tests/test_iteration_review.py)"]
     n11["change_brief (backend/tests/test_live_attempt_updates.py)"]
     n12["test_criterion_progress_is_submitted_after_an_update (backend/tests/test_live_attempt_updates.py)"]
-    n13["test_review_override_header_waives_only_self_review_on_an_owner_override (backend/tests/test_owner_override_acceptance.py)"]
+    n13["manual_review (backend/tests/test_manual_review_findings.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -80,7 +80,7 @@ flowchart LR
     click n10 "../modules/test_iteration_review.md"
     click n11 "../modules/test_live_attempt_updates.md"
     click n12 "../modules/test_live_attempt_updates.md"
-    click n13 "../modules/test_owner_override_acceptance.md"
+    click n13 "../modules/test_manual_review_findings.md"
 ```
 
 ### Summary
@@ -110,6 +110,6 @@ flowchart LR
 | `submitted_delivery` | call | [test_iteration_review](../modules/test_iteration_review.md) | 1 |
 | `change_brief` | call | [test_live_attempt_updates](../modules/test_live_attempt_updates.md) | 1 |
 | `test_criterion_progress_is_submitted_after_an_update` | call | [test_live_attempt_updates](../modules/test_live_attempt_updates.md) | 1 |
-| `test_review_override_header_waives_only_self_review_on_an_owner_override` | call | [test_owner_override_acceptance](../modules/test_owner_override_acceptance.md) | 1 |
+| `manual_review` | call | [test_manual_review_findings](../modules/test_manual_review_findings.md) | 1 |
 
-> References: showing 12 of 26 logical references; 14 omitted by the 12-row generated summary limit.
+> References: showing 12 of 27 logical references; 15 omitted by the 12-row generated summary limit.
