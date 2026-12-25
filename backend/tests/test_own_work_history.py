@@ -4,7 +4,7 @@ import json
 from contextlib import asynccontextmanager
 
 import pytest
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 
 from app.config import get_settings
 from app.models.agent import AgentActor, AgentRun, AgentTaskAssignment, TaskEvent
@@ -423,6 +423,17 @@ async def test_a_history_that_does_not_name_signed_in_people_needs_another_revie
         assert reviewed.status_code == 200 and reviewed.json()["status"] == "closed", reviewed.text
 
 
+async def test_a_present_status_without_an_event_is_a_gap(managed_store, monkeypatch):  # noqa: F811
+    async with desk(managed_store, monkeypatch) as at:
+        task = await at.new_task()
+        await at.owner_finishes(task)
+        async with at.factory() as db:
+            last = await db.scalar(select(func.max(TaskEvent.id)).where(TaskEvent.task_id == task, TaskEvent.event_type == "status_changed"))
+            await db.execute(update(TaskEvent).where(TaskEvent.id == last).values(event_type="note"))
+            await db.commit()
+        await at.owner_is_refused(task, "unrecorded")
+
+
 async def _backlog_restore(at, http, snapshot_id):
     async with at.factory() as db:
         versions = dict((await db.execute(select(Task.id, Task.version).where(
@@ -470,6 +481,25 @@ async def test_a_restored_task_keeps_its_history_while_it_was_never_deleted(mana
             await at.owner_is_refused(task, "unrecorded" if case == "older-restore" else "by_agent")
 
 
+async def _iteration_restore(at, name_part):
+    path = f"/api/iterations/{at.scenario.iterations[0]}/snapshots"
+    async with client(**{"X-Admin-API-Key": ADMIN_KEY}) as shared:
+        name = next(item["filename"] for item in (await shared.get(path)).json() if name_part in item["filename"])
+        restored = await shared.post(f"{path}/{name}/restore", json={"confirm": True})
+        assert restored.status_code == 200, restored.text
+
+
+async def test_restoring_an_iteration_to_planned_work_does_not_take_it_from_the_owner(managed_store, monkeypatch):  # noqa: F811
+    async with desk(managed_store, monkeypatch) as at:
+        task = await at.new_task()
+        await at.owner_command(task, "start_manual")
+        await _iteration_restore(at, "before_task_command")
+        async with at.factory() as db:
+            assert await db.scalar(select(Task.status).where(Task.id == task)) == "planned"
+        await at.owner_finishes(task)
+        await at.owner_accepts(task)
+
+
 async def test_a_restore_cannot_present_a_state_the_task_never_had(managed_store, monkeypatch):  # noqa: F811
     async with desk(managed_store, monkeypatch) as at:
         task = await at.new_task()
@@ -493,12 +523,7 @@ async def test_a_deleted_and_restored_task_has_lost_its_history(managed_store, m
         if scope == "backlog":
             await _backlog_restore(at, at.owner.http, saved)
         else:
-            path = f"/api/iterations/{at.scenario.iterations[0]}/snapshots"
-            async with client(**{"X-Admin-API-Key": ADMIN_KEY}) as shared:
-                listed = (await shared.get(path)).json()
-                name = next(item["filename"] for item in listed if f"before_delete_task_{task}" in item["filename"])
-                restored = await shared.post(f"{path}/{name}/restore", json={"confirm": True})
-                assert restored.status_code == 200, restored.text
+            await _iteration_restore(at, f"before_delete_task_{task}")
         async with at.factory() as db:
             # The run still exists, but nothing leads from the task to it any more.
             assert await db.scalar(select(AgentRun.id)) and await db.scalar(select(AgentRun.id).where(AgentRun.task_id == task)) is None
