@@ -111,6 +111,7 @@ try {
 
     // End reaches the last task from the first one. On a phone a second press scrolls the page header away too.
     await first.focus();
+    const firstRow = await first.evaluate(button => button.closest('[data-task-row]').dataset.taskRow);
     let lastShown = false;
     for (let press = 0; press < 3 && !lastShown; press += 1) {
       await list.keyboard.press('End');
@@ -126,7 +127,8 @@ try {
     assert.equal(lastShown, true, `End does not reach the last task at ${viewport.width} px`);
     // The row that was left behind keeps the focus, so Tab goes on from it.
     await list.keyboard.press('Tab');
-    assert.equal(await first.evaluate(button => button.closest('[data-task-row]').contains(document.activeElement)), true,
+    // Asked of the focused element: without the row there would be nothing left to look up.
+    assert.equal(await list.evaluate(() => document.activeElement.closest('[data-task-row]')?.dataset.taskRow ?? null), firstRow,
       `the focus left the first row at ${viewport.width} px`);
     await sized.close();
   }
