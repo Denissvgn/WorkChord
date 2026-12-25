@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { renderWithProviders } from '../../test/renderWithProviders';
+import { stubNarrowScreen } from '../../test/narrowScreen';
 import { TaskRow } from './TaskRow';
 
 import { Button } from '../../components/common/Button';
@@ -130,5 +131,114 @@ describe('TaskRow', () => {
         expect(screen.queryByRole('button', { name: 'Drag: Task 1' })).toBeNull();
         rerender(<TaskRow {...props} revealed />);
         expect(screen.getByRole('button', { name: 'Drag: Task 1' })).toBeInTheDocument();
+    });
+});
+
+describe('TaskRow on a narrow screen', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    const title = 'Collect the booking numbers from every regional office';
+    const full = {
+        id: 1, title, status: 'planned' as const, priority: 2, effort: 3, level: 2, assignee: { id: 5, name: 'Ada' },
+        onAssign: vi.fn(), onStatusChange: vi.fn(), onOpen: vi.fn(), menuItems: [{ label: 'Details', onSelect: vi.fn() }],
+        onToggleSelect: vi.fn(), chip: { kind: 'implemented' as const },
+        lead: <Button type="button" variant="secondary">Expand</Button>, handle: <Button type="button" variant="secondary">Drag</Button>,
+    };
+    const rowOf = () => screen.getByRole('button', { name: title }).closest<HTMLElement>('[data-task-row]')!;
+    /** The controls of the row in the order Tab reaches them. */
+    const controls = () => Array.from(rowOf().querySelectorAll<HTMLElement>('button, input, select'))
+        .filter(control => !control.closest('[data-assignee-cell]'))
+        .map(control => control.getAttribute('aria-label') ?? control.textContent);
+    const selectName = `Select: ${title}`;
+    const statusName = `Status: Planned: ${title}`;
+    const menuName = `Actions for ${title}`;
+
+    it('puts the title on the first line, after the checkbox and the expander, and the rest under it in Tab order', () => {
+        stubNarrowScreen();
+        renderWithProviders(<TaskRow {...full} revealed />);
+        expect(controls()).toEqual([selectName, 'Expand', title, statusName, 'Drag', menuName]);
+        const row = rowOf();
+        // The first line ends after the title; the priority, state and effort follow on the next one.
+        const parts = Array.from(row.children);
+        const titleAt = parts.indexOf(screen.getByRole('button', { name: title }));
+        expect(parts[titleAt + 1]).toHaveClass('w-full', 'h-0');
+        const after = parts.slice(titleAt + 2).map(part => part.textContent).join('|');
+        expect(after).toContain('P2');
+        expect(after).toContain('Implemented');
+        expect(after).toContain('3d');
+        expect(row).toHaveClass('flex-wrap');
+        expect(row).not.toHaveClass('h-11');
+    });
+
+    it('wraps the title over two lines and keeps the whole title as its name', () => {
+        stubNarrowScreen();
+        renderWithProviders(<TaskRow {...full} />);
+        const button = screen.getByRole('button', { name: title });
+        expect(button).toHaveAttribute('title', title);
+        expect(button).not.toHaveClass('truncate');
+        expect(button.querySelector('[data-title-text]')).toHaveClass('line-clamp-2');
+        expect(button.querySelector('[data-title-text]')).toHaveTextContent(title);
+    });
+
+    it('gives the checkbox, the status and the menu 44 px touch squares, and ticks from anywhere in the square', () => {
+        stubNarrowScreen();
+        const onToggleSelect = vi.fn();
+        renderWithProviders(<TaskRow {...full} onToggleSelect={onToggleSelect} revealed />);
+        const square = screen.getByRole('checkbox', { name: selectName }).parentElement!;
+        expect(square.tagName).toBe('LABEL');
+        expect(square).toHaveClass('h-[44px]', 'w-[44px]');
+        fireEvent.click(square);
+        expect(onToggleSelect).toHaveBeenCalledTimes(1);
+        expect(screen.getByRole('button', { name: statusName })).toHaveClass('min-h-[44px]', 'min-w-[44px]');
+        expect(screen.getByRole('button', { name: menuName })).toHaveClass('min-h-[44px]', 'min-w-[44px]');
+    });
+
+    it('shows the state label that a one-line row leaves to screen readers, and lets it wrap', () => {
+        const resize = stubNarrowScreen();
+        renderWithProviders(<TaskRow {...full} />);
+        const chip = () => rowOf().querySelector('[data-state-chip]');
+        expect(chip()).not.toHaveClass('max-sm:sr-only');
+        expect(chip()).not.toHaveClass('whitespace-nowrap');
+        resize(false);
+        expect(chip()).toHaveClass('max-sm:sr-only', 'whitespace-nowrap');
+    });
+
+    it('indents 12 px a level, up to six levels', () => {
+        stubNarrowScreen();
+        const { rerender } = renderWithProviders(<TaskRow {...full} level={0} />);
+        for (const [level, indent] of [[0, '0px'], [1, '12px'], [6, '72px'], [9, '72px']] as const) {
+            rerender(<TaskRow {...full} level={level} />);
+            expect(rowOf().style.paddingLeft).toBe(indent);
+        }
+    });
+
+    it('keeps the one-line order, height and indent on a wide screen', () => {
+        const resize = stubNarrowScreen();
+        renderWithProviders(<TaskRow {...full} revealed />);
+        resize(false);
+        expect(controls()).toEqual([selectName, 'Drag', 'Expand', statusName, title, menuName]);
+        expect(rowOf()).toHaveClass('h-11', 'gap-2');
+        expect(rowOf()).not.toHaveClass('flex-wrap');
+        expect(rowOf().style.paddingLeft).toBe('56px');
+        expect(screen.getByRole('button', { name: title })).toHaveClass('truncate', 'flex-1');
+        expect(rowOf().querySelector('[data-title-text]')).toBeNull();
+        expect(screen.getByRole('checkbox', { name: selectName }).parentElement).toHaveClass('h-5', 'w-5');
+    });
+
+    it('moves a control, and does not make a new one, when the width crosses the breakpoint, so it keeps the focus', () => {
+        const resize = stubNarrowScreen();
+        renderWithProviders(<TaskRow {...full} revealed />);
+        const controlsToKeep = [
+            () => screen.getByRole('button', { name: title }),
+            () => screen.getByRole('button', { name: statusName }),
+            () => screen.getByRole('checkbox', { name: selectName }),
+        ];
+        for (const control of controlsToKeep) {
+            for (const narrow of [false, true]) {
+                act(() => control().focus());
+                resize(narrow);
+                expect(document.activeElement).toBe(control());
+            }
+        }
     });
 });

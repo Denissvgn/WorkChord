@@ -28,6 +28,7 @@ import { WorkFreshness } from '../feedback/WorkFreshness';
 import { TaskAgentReadinessBadge } from './TaskAgentReadinessBadge';
 import { TaskSelectionBar } from './TaskSelectionBar';
 import { TaskRow } from './TaskRow';
+import { narrowRowIndent, narrowTouchSquareClassName, useNarrowTaskRows } from './useNarrowTaskRows';
 import { useTaskSelection } from './useTaskSelection';
 import { taskStateChip } from './taskStateChip';
 import { deliveryStateOf } from '../../features/deliveryState';
@@ -71,8 +72,10 @@ export type TaskMode = 'bulk' | 'merge';
 const STATUS_GROUP_ORDER = ['active', 'planned', 'resolved', 'closed', 'postponed', 'canceled', 'superseded'];
 /** Longer lists render only the rows near the viewport. */
 const VIRTUALIZE_AFTER_ROWS = 80;
-/** Every row is 44 px tall, its bottom line included. */
+/** A row on one line is 44 px tall, its bottom line included. */
 const ROW_HEIGHT = 44;
+/** A narrow row has the title's line and the line under it; a long state label can take a third. */
+const NARROW_ROW_HEIGHT = 89;
 type RowItem = { kind: 'group'; status: string; count: number; collapsed: boolean } | { kind: 'task'; task: Task };
 const rowItemKey = (item: RowItem) => item.kind === 'group' ? `group:${item.status}` : `task:${item.task.id}`;
 type TaskOrderRequest = Parameters<typeof taskService.reorder>[0];
@@ -130,6 +133,7 @@ export const TaskList = ({
     const scopeLink = useScopeLink();
     const toast = useToast();
     const { readOnly, reason: readOnlyReason } = useReadOnly();
+    const narrow = useNarrowTaskRows();
     const [editingTask, setEditingTask] = useState<Task | null>(null);
     const [searchParams, setSearchParams] = useSearchParams();
     const searchText = searchParams.get('q')?.slice(0, 200) ?? '';
@@ -410,6 +414,7 @@ export const TaskList = ({
         isDraggingEnabled,
         manualOrder: sortKey === 'sort_order',
         readOnlyReason,
+        narrow,
         taskMap,
         labelsBySlug,
         nowMs,
@@ -509,7 +514,7 @@ export const TaskList = ({
                     </SortableContext>
                 </DndContext>
             ) : virtualizeRows && rowsNode && scrollElement ? (
-                <VirtualTaskRows items={rowItems} rowsNode={rowsNode} scrollElement={scrollElement} renderItem={renderRowItem} />
+                <VirtualTaskRows items={rowItems} rowsNode={rowsNode} scrollElement={scrollElement} renderItem={renderRowItem} rowHeight={narrow ? NARROW_ROW_HEIGHT : ROW_HEIGHT} />
             ) : (
                 rowItems.map(item => <Fragment key={rowItemKey(item)}>{renderRowItem(item)}</Fragment>)
             )}
@@ -580,8 +585,10 @@ export const TaskList = ({
  * Renders only the rows near the viewport of the workspace scroller. Rows are
  * placed with `top`, not a transform, so a row's menu keeps its backdrop and layering.
  */
-const VirtualTaskRows = ({ items, rowsNode, scrollElement, renderItem }: {
+const VirtualTaskRows = ({ items, rowsNode, scrollElement, renderItem, rowHeight }: {
     items: RowItem[]; rowsNode: HTMLElement; scrollElement: HTMLElement; renderItem: (item: RowItem) => ReactNode;
+    /** The expected height of one task row, for rows that were not measured yet. */
+    rowHeight: number;
 }) => {
     'use no memo';
     const [scrollMargin, setScrollMargin] = useState(0);
@@ -597,8 +604,8 @@ const VirtualTaskRows = ({ items, rowsNode, scrollElement, renderItem }: {
     // Stable callbacks: new ones on every render would reset the measurements.
     const estimateSize = useCallback((index: number) => {
         const item = items[index];
-        return item?.kind === 'task' && item.task.children?.length ? ROW_HEIGHT * (1 + item.task.children.length) : ROW_HEIGHT;
-    }, [items]);
+        return item?.kind === 'task' && item.task.children?.length ? rowHeight * (1 + item.task.children.length) : rowHeight;
+    }, [items, rowHeight]);
     const getItemKey = useCallback((index: number) => items[index] ? rowItemKey(items[index]) : index, [items]);
     const getScrollElement = useCallback(() => scrollElement, [scrollElement]);
     // eslint-disable-next-line react-hooks/incompatible-library -- 'use no memo' keeps this component uncompiled, so the virtualizer is read fresh each render.
@@ -631,6 +638,8 @@ interface RowContext {
     manualOrder: boolean;
     /** Why inline edits are off in this session, or null when it may edit. */
     readOnlyReason: string | null;
+    /** Rows stack below the title here, so the controls beside them take a 44 px touch. */
+    narrow: boolean;
     taskMap: Map<number, Task>;
     labelsBySlug: Map<string, Label>;
     nowMs: number;
@@ -703,11 +712,12 @@ const TaskItemContent = ({ task, level, ctx, dragHandleProps, dragging = false }
         + 1;
     const claimExpired = Boolean(task.claim_expires_at && new Date(task.claim_expires_at).getTime() < ctx.nowMs);
 
+    const touchSquare = ctx.narrow && `flex items-center justify-center ${narrowTouchSquareClassName}`;
     const handle = ctx.isDraggingEnabled && dragHandleProps ? (
         <Button data-page-chrome-control="button"
             type="button"
             aria-label={`${t('literalWords.drag')}: ${task.title}`} title={`${t('literalWords.drag')}: ${task.title}`}
-                className="shrink-0 cursor-grab touch-none p-1 text-content-tertiary hover:text-content-secondary active:cursor-grabbing"
+                className={clsx('shrink-0 cursor-grab touch-none p-1 text-content-tertiary hover:text-content-secondary active:cursor-grabbing', touchSquare)}
             {...dragHandleProps}
          variant="plain">
             <GripVertical className="w-4 h-4" />
@@ -717,7 +727,7 @@ const TaskItemContent = ({ task, level, ctx, dragHandleProps, dragging = false }
             {props => (
                 <Button {...props} data-page-chrome-control="button" type="button" variant="plain"
                     aria-label={`${t('literalWords.drag')}: ${task.title}`}
-                    className="shrink-0 touch-none p-1 text-content-tertiary">
+                    className={clsx('shrink-0 touch-none p-1 text-content-tertiary', touchSquare)}>
                     <GripVertical className="w-4 h-4" aria-hidden="true" />
                 </Button>
             )}
@@ -732,12 +742,12 @@ const TaskItemContent = ({ task, level, ctx, dragHandleProps, dragging = false }
                     aria-label={`${isExpanded ? t('surfaces.ganttChart.collapseAll') : t('literalWords.expand')}: ${task.title}`} title={`${isExpanded ? t('surfaces.ganttChart.collapseAll') : t('literalWords.expand')}: ${task.title}`}
                     aria-expanded={isExpanded}
                     onClick={() => ctx.onToggleParent(task.id)}
-                    className="shrink-0 rounded p-1 hover:bg-surface-subtle"
+                    className={clsx('shrink-0 rounded p-1 hover:bg-surface-subtle', touchSquare)}
                  variant="plain">
                     {isExpanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                 </Button>
             ) : (
-                <span className="h-6 w-6 shrink-0" aria-hidden="true" />
+                <span className={clsx('shrink-0', ctx.narrow ? narrowTouchSquareClassName : 'h-6 w-6')} aria-hidden="true" />
             )}
         </>
     );
@@ -812,7 +822,7 @@ const TaskItemContent = ({ task, level, ctx, dragHandleProps, dragging = false }
 
             {showDetails && (
                 <div id={detailsId} className="flex flex-wrap items-center gap-1.5 border-b border-border-subtle bg-surface-muted py-2 pr-3 text-xs text-content-secondary"
-                    style={{ paddingLeft: 40 + level * 24 }}>
+                    style={{ paddingLeft: ctx.narrow ? 48 + narrowRowIndent(level) : 40 + level * 24 }}>
                     {task.is_overdue && (
                         <span className="flex items-center rounded-full bg-feedback-danger-muted px-2 py-0.5 text-feedback-danger-foreground">
                             <AlertTriangle aria-hidden="true" className="mr-1 h-3 w-3" /> {t('taskList.overdue')}

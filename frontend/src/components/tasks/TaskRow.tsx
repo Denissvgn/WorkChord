@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { Fragment, useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import clsx from 'clsx';
 import { ArrowRightCircle, CheckCircle2, Circle, CornerDownRight, PauseCircle, XCircle } from 'lucide-react';
@@ -15,8 +15,14 @@ import type { TaskDisplayedState, TaskStatus } from '../../types/task';
 import { AgentDispatchLine, AssigneeKindIcon, EffortValue, TaskStateChipBadge } from './taskRowParts';
 import { AssigneeSelect } from './AssigneeSelect';
 import { DisabledControl } from '../common/DisabledControl';
+import { narrowRowIndent, narrowTouchSquareClassName, useNarrowTaskRows } from './useNarrowTaskRows';
 
 import { Button } from '../../components/common/Button';
+/** At least 44 px both ways, over the small button sizes. */
+const touchSizeClassName = 'min-h-[44px] min-w-[44px]';
+/** The Needs definition chip on a narrow row: it wraps, takes a 44 px touch and opens its list across the row. */
+const narrowReasonsChipClassName = 'static! min-w-0 shrink! [&>button]:relative [&>button]:max-w-full [&>button]:wrap-anywhere [&>button]:whitespace-normal [&>button]:text-left [&>button]:before:absolute [&>button]:before:inset-x-0 [&>button]:before:-inset-y-3';
+
 export interface TaskRowAssigneeOption { id: number; name: string; kind?: 'human' | 'agent' | 'hybrid'; profileId?: number | null; agentConnected?: boolean }
 
 export interface TaskRowProps {
@@ -82,9 +88,11 @@ export interface TaskRowProps {
 }
 
 /**
- * One 44 px task row for the list, My Work and the project task tree. At rest it holds the
+ * One task row for the list, My Work and the project task tree. At rest it holds the
  * status, the title and the assignee; the selection checkbox is always shown, and the drag handle and
- * the menu appear on hover and focus.
+ * the menu appear on hover and focus. It is 44 px tall on one line. Below 640 px the title takes the
+ * first line, after the checkbox and the expander, and the rest moves under it. The order of the
+ * controls in the page follows what is seen at either width.
  */
 export const TaskRow = ({
     id, title, titleText, status, state: shownState, successor, statusLocked = false, priority, chip, meta, reasons, assignee, assigneeOptions, onAssign, effort,
@@ -95,6 +103,7 @@ export const TaskRow = ({
     const [hovered, setHovered] = useState(false);
     const [focused, setFocused] = useState(false);
     const selectReasonId = useId();
+    const narrow = useNarrowTaskRows();
     // The checkbox is always shown, so selecting never means hunting for it; the menu stays on hover and focus.
     const menuShown = hovered || focused || revealed;
     // A read-only session can select nothing to change, so its reason replaces any other.
@@ -114,25 +123,12 @@ export const TaskRow = ({
         ? [{ id: assignee.id, name: assignee.name }, ...(assigneeOptions ?? [])]
         : assigneeOptions ?? [];
 
-    return (
-        <div
-            data-task-row={id}
-            className={clsx(
-                'relative flex h-11 items-center gap-2 border-b border-border-subtle bg-surface-card pr-2 hover:bg-surface-hover',
-                overdue && 'border-l-4 border-l-feedback-danger-border',
-                deferred && 'bg-surface-muted opacity-75',
-                selected && 'bg-action-muted',
-                className,
-            )}
-            style={{ paddingLeft: 8 + level * 24 }}
-            onMouseEnter={() => setHovered(true)}
-            onMouseLeave={() => setHovered(false)}
-            onFocus={() => setFocused(true)}
-            onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false); }}
-        >
-            {/* The slot keeps its width for rows that cannot be selected, so the columns line up. */}
-            {/* A disabled checkbox gets no pointer events, so the slot carries the tooltip too. */}
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center" title={selectReason}>
+    const parts = {
+        // The slot keeps its width for rows that cannot be selected, so the columns line up.
+        // A disabled checkbox gets no pointer events, so the slot carries the tooltip too.
+        // The slot is a label, so on a narrow row the whole 44 px square ticks the box.
+        select: (
+            <label className={clsx('flex shrink-0 items-center justify-center', narrow ? `${narrowTouchSquareClassName} cursor-pointer` : 'h-5 w-5')} title={selectReason}>
                 {(onToggleSelect || selectDisabledReason !== undefined) && (
                     <input
                         type="checkbox"
@@ -147,130 +143,175 @@ export const TaskRow = ({
                     />
                 )}
                 {selectReason != null && <span id={selectReasonId} className="sr-only">{selectReason}</span>}
+            </label>
+        ),
+        corner: level > 0 && <CornerDownRight aria-hidden="true" className="h-4 w-4 shrink-0 text-content-tertiary" />,
+        handle: handle !== undefined && (
+            <span data-drag-slot="" className={clsx('flex shrink-0 items-center justify-center', narrow ? narrowTouchSquareClassName : 'h-6 w-6')}>{menuShown && handle}</span>
+        ),
+        lead,
+        status: transitions.length > 0 && onStatusChange && readOnlyReason ? (
+            <DisabledControl reason={readOnlyReason} className="shrink-0">
+                {props => (
+                    <Button {...props} type="button" variant="ghost" size="sm" iconOnly
+                        aria-label={`${t('taskList.taskStatus', { status: statusName })}: ${title}`}
+                        className={clsx(stateTextClassName[state], narrow && touchSizeClassName)}>
+                        {statusIcon}
+                    </Button>
+                )}
+            </DisabledControl>
+        ) : transitions.length > 0 && onStatusChange ? (
+            <OverflowMenu
+                alwaysMenu
+                align="start"
+                label={`${t('taskList.taskStatus', { status: statusName })}: ${title}`}
+                className="shrink-0"
+                triggerClassName={clsx(stateTextClassName[state], narrow && touchSizeClassName)}
+                triggerVariant="ghost"
+                triggerSize="sm"
+                triggerIconOnly
+                trigger={statusIcon}
+                items={transitions.filter(next => canTransition(status, next)).map(next => ({
+                    label: t(`statuses.${next}`, { defaultValue: next }),
+                    onSelect: () => onStatusChange(next),
+                }))}
+            />
+        ) : (
+            <span className={clsx('flex shrink-0 items-center justify-center', narrow ? narrowTouchSquareClassName : 'h-8 w-8', stateTextClassName[state])}
+                title={t('taskList.taskStatus', { status: statusName })}>
+                {statusIcon}
+                <span className="sr-only">{t('taskList.taskStatus', { status: statusName })}</span>
             </span>
-
-            {level > 0 && <CornerDownRight aria-hidden="true" className="h-4 w-4 shrink-0 text-content-tertiary" />}
-            {handle !== undefined && <span data-drag-slot="" className="flex h-6 w-6 shrink-0 items-center justify-center">{menuShown && handle}</span>}
-            {lead}
-
-            {transitions.length > 0 && onStatusChange && readOnlyReason ? (
-                <DisabledControl reason={readOnlyReason} className="shrink-0">
-                    {props => (
-                        <Button {...props} type="button" variant="ghost" size="sm" iconOnly
-                            aria-label={`${t('taskList.taskStatus', { status: statusName })}: ${title}`}
-                            className={stateTextClassName[state]}>
-                            {statusIcon}
-                        </Button>
-                    )}
-                </DisabledControl>
-            ) : transitions.length > 0 && onStatusChange ? (
-                <OverflowMenu
-                    alwaysMenu
-                    align="start"
-                    label={`${t('taskList.taskStatus', { status: statusName })}: ${title}`}
-                    className="shrink-0"
-                    triggerClassName={stateTextClassName[state]}
-                    triggerVariant="ghost"
-                    triggerSize="sm"
-                    triggerIconOnly
-                    trigger={statusIcon}
-                    items={transitions.filter(next => canTransition(status, next)).map(next => ({
-                        label: t(`statuses.${next}`, { defaultValue: next }),
-                        onSelect: () => onStatusChange(next),
-                    }))}
-                />
-            ) : (
-                <span className={clsx('flex h-8 w-8 shrink-0 items-center justify-center', stateTextClassName[state])}
-                    title={t('taskList.taskStatus', { status: statusName })}>
-                    {statusIcon}
-                    <span className="sr-only">{t('taskList.taskStatus', { status: statusName })}</span>
-                </span>
-            )}
-
-            {priority != null && (
-                <span className="shrink-0 text-xs tabular-nums text-content-tertiary" title={t('taskList.priorityTitle', { priority })}>
-                    P{priority}
-                </span>
-            )}
-
+        ),
+        priority: priority != null && (
+            <span className="shrink-0 text-xs tabular-nums text-content-tertiary" title={t('taskList.priorityTitle', { priority })}>
+                P{priority}
+            </span>
+        ),
+        title: (
             <Button
                 data-page-chrome-control="button"
                 type="button"
                 onClick={onOpen}
                 title={title}
                 className={clsx(
-                    'min-w-0 flex-1 truncate text-left font-medium hover:text-action hover:underline focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus',
+                    'min-w-0 text-left font-medium hover:text-action hover:underline focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus',
+                    // With very large text the controls leave too little beside them: the title takes a whole line then.
+                    narrow ? 'min-h-[44px] grow basis-[7em] py-0.5' : 'flex-1 truncate',
                     (status === 'closed' || isEndedState(state)) && 'text-content-secondary line-through',
                 )}
-             variant="plain">
-                {titleText ?? title}
+                variant="plain">
+                {/* Two lines of words; the whole title stays the button's name and opens with the task. */}
+                {narrow ? <span data-title-text="" className="line-clamp-2 wrap-anywhere">{titleText ?? title}</span> : titleText ?? title}
             </Button>
-
-            {stopped && <span data-task-state={state} className={clsx('shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold', pillToneClassName[STATE_TONE[state]])}>{statusName}</span>}
-            {state === 'superseded' && successor && (
-                <Button type="button" variant="ghost" size="sm" className="shrink-0" onClick={successor.onOpen}>{t('stoppedWork.supersededBy', { id: successor.id })}</Button>
-            )}
-
-            {meta && <span className="hidden min-w-0 max-w-[16rem] shrink truncate text-xs text-content-secondary lg:block">{meta}</span>}
-
-            {reasons && reasons.length > 0 && (
-                <span data-task-reasons="" title={reasons.join('; ')} className="hidden w-44 shrink-0 flex-col justify-center text-wc-micro leading-3.5 text-content-secondary md:flex">
-                    {reasons.map(reason => <span key={reason} className="block truncate">{reason}</span>)}
-                </span>
-            )}
-
-            {/* Narrow rows leave the room to the title; the state stays readable to assistive technology. */}
-            {chip && <TaskStateChipBadge chip={chip} className={chip.kind === 'needsDefinition' ? 'hidden sm:inline' : 'max-sm:sr-only sm:inline'} />}
-
-            {assignee !== undefined && (
-                // Two tight lines, 16 px and 14 px, so the row stays 44 px: the name, then the agent status under it.
-                <span data-assignee-cell="" className="hidden w-40 shrink-0 flex-col justify-center text-xs text-content-secondary md:flex">
-                    <span className={clsx('flex min-w-0 items-center gap-1', dispatch && 'h-4')}>
-                        <AssigneeKindIcon kind={assigneeKind} className="h-3.5 w-3.5" />
-                        {onAssign ? (
-                            <DisabledControl reason={readOnlyReason} className="min-w-0 flex-1">
-                                {props => (
-                                    <AssigneeSelect data-page-chrome-control="select"
-                                        aria-label={`${t('taskList.assignee')}: ${title}`}
-                                        {...props}
-                                        title={props.title ?? assigneeName}
-                                        value={assignee?.id}
-                                        options={options}
-                                        emptyLabel={t('common.unassigned')}
-                                        onChange={onAssign}
-                                        className={clsx(
-                                            'min-w-0 flex-1 cursor-pointer appearance-none truncate rounded border-0 bg-transparent px-1 py-0 text-xs text-content-secondary hover:bg-surface-subtle focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:hover:bg-transparent',
-                                            dispatch ? 'h-4 leading-4' : 'h-8',
-                                        )}
-                                    />
-                                )}
-                            </DisabledControl>
-                        ) : (
-                            <span className="min-w-0 flex-1 truncate leading-4" title={assigneeName}>
-                                <span className="sr-only">{t('taskList.assignee')}: </span>{assigneeName}
-                            </span>
-                        )}
-                    </span>
-                    {dispatch && <AgentDispatchLine dispatch={dispatch} className="block h-3.5 truncate pl-4.5 text-wc-micro text-content-tertiary" />}
-                </span>
-            )}
-
-            {reviewer !== undefined && (
-                <span data-reviewer-cell="" className="hidden w-32 shrink-0 text-xs text-content-secondary lg:block">
-                    {reviewer && (
-                        <span className="block truncate" title={reviewer.name ? t('taskList.reviewerName', { name: reviewer.name }) : t('taskList.reviewerAnyoneTitle')}>
-                            {reviewer.name ? t('taskList.reviewerName', { name: reviewer.name }) : t('taskList.reviewerAnyone')}
+        ),
+        // Ends the first line of a narrow row.
+        lineBreak: <span aria-hidden="true" className="h-0 w-full" />,
+        state: stopped && <span data-task-state={state} className={clsx(narrow ? 'min-w-0 wrap-anywhere' : 'shrink-0', 'rounded-full px-2 py-0.5 text-xs font-semibold', pillToneClassName[STATE_TONE[state]])}>{statusName}</span>,
+        successor: state === 'superseded' && successor && (
+            <Button type="button" variant="ghost" size="sm" className={narrow ? 'h-auto! min-h-[44px] min-w-0 whitespace-normal! text-left' : 'shrink-0'} onClick={successor.onOpen}>{t('stoppedWork.supersededBy', { id: successor.id })}</Button>
+        ),
+        meta: meta && <span className="hidden min-w-0 max-w-[16rem] shrink truncate text-xs text-content-secondary lg:block">{meta}</span>,
+        reasons: reasons && reasons.length > 0 && (
+            <span data-task-reasons="" title={reasons.join('; ')} className="hidden w-44 shrink-0 flex-col justify-center text-wc-micro leading-3.5 text-content-secondary md:flex">
+                {reasons.map(reason => <span key={reason} className="block truncate">{reason}</span>)}
+            </span>
+        ),
+        // A narrow row has room to show the state on its second line. A one-line row keeps the classes that
+        // leave a state to assistive technology alone below the `sm` width, which very large text can reach.
+        chip: chip && (
+            <TaskStateChipBadge
+                chip={chip}
+                wraps={narrow}
+                className={narrow
+                    // The reasons list opens across the row, and the chip takes a 44 px touch.
+                    ? chip.kind === 'needsDefinition' ? narrowReasonsChipClassName : 'min-w-0 wrap-anywhere'
+                    : chip.kind === 'needsDefinition' ? 'hidden sm:inline' : 'max-sm:sr-only sm:inline'}
+            />
+        ),
+        assignee: assignee !== undefined && (
+            // Two tight lines, 16 px and 14 px, so the row stays 44 px: the name, then the agent status under it.
+            <span data-assignee-cell="" className="hidden w-40 shrink-0 flex-col justify-center text-xs text-content-secondary md:flex">
+                <span className={clsx('flex min-w-0 items-center gap-1', dispatch && 'h-4')}>
+                    <AssigneeKindIcon kind={assigneeKind} className="h-3.5 w-3.5" />
+                    {onAssign ? (
+                        <DisabledControl reason={readOnlyReason} className="min-w-0 flex-1">
+                            {props => (
+                                <AssigneeSelect data-page-chrome-control="select"
+                                    aria-label={`${t('taskList.assignee')}: ${title}`}
+                                    {...props}
+                                    title={props.title ?? assigneeName}
+                                    value={assignee?.id}
+                                    options={options}
+                                    emptyLabel={t('common.unassigned')}
+                                    onChange={onAssign}
+                                    className={clsx(
+                                        'min-w-0 flex-1 cursor-pointer appearance-none truncate rounded border-0 bg-transparent px-1 py-0 text-xs text-content-secondary hover:bg-surface-subtle focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:hover:bg-transparent',
+                                        dispatch ? 'h-4 leading-4' : 'h-8',
+                                    )}
+                                />
+                            )}
+                        </DisabledControl>
+                    ) : (
+                        <span className="min-w-0 flex-1 truncate leading-4" title={assigneeName}>
+                            <span className="sr-only">{t('taskList.assignee')}: </span>{assigneeName}
                         </span>
                     )}
                 </span>
-            )}
-
-            {effort !== undefined && <EffortValue effort={effort} className="w-12 shrink-0 text-right" />}
-
-            {/* The slot keeps its width, so the row does not shift when the menu appears. */}
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center">
-                {menuShown && <OverflowMenu label={t('taskList.taskActions', { title })} items={menuItems} alwaysMenu triggerVariant="ghost" triggerSize="sm" triggerIconOnly />}
+                {dispatch && <AgentDispatchLine dispatch={dispatch} className="block h-3.5 truncate pl-4.5 text-wc-micro text-content-tertiary" />}
             </span>
+        ),
+        reviewer: reviewer !== undefined && (
+            <span data-reviewer-cell="" className="hidden w-32 shrink-0 text-xs text-content-secondary lg:block">
+                {reviewer && (
+                    <span className="block truncate" title={reviewer.name ? t('taskList.reviewerName', { name: reviewer.name }) : t('taskList.reviewerAnyoneTitle')}>
+                        {reviewer.name ? t('taskList.reviewerName', { name: reviewer.name }) : t('taskList.reviewerAnyone')}
+                    </span>
+                )}
+            </span>
+        ),
+        effort: effort !== undefined && <EffortValue effort={effort} className={narrow ? 'shrink-0' : 'w-12 shrink-0 text-right'} />,
+        // The slot keeps its width, so the row does not shift when the menu appears.
+        menu: (
+            <span className={clsx('flex shrink-0 items-center justify-center', narrow ? `${narrowTouchSquareClassName} ml-auto` : 'h-8 w-8')}>
+                {menuShown && <OverflowMenu label={t('taskList.taskActions', { title })} items={menuItems} alwaysMenu triggerVariant="ghost" triggerSize="sm" triggerIconOnly triggerClassName={narrow ? touchSizeClassName : undefined} />}
+            </span>
+        ),
+    };
+    // What follows the title. A narrow row wraps it, the priority included, within the free width beside the
+    // controls, so it does not push them to a line of their own; on one line the group adds no box. A drag
+    // handle takes another 44 px, so the group asks for less there.
+    const after = ['state', 'successor', 'meta', 'reasons', 'chip', 'assignee', 'reviewer', 'effort'] as const;
+    const grouped = narrow ? ['priority', ...after] as const : after;
+    const details = (
+        <span className={narrow ? clsx('flex min-w-0 grow flex-wrap items-center gap-x-1', handle === undefined ? 'basis-[6em]' : 'basis-[3.5em]') : 'contents'}>
+            {grouped.map(part => <Fragment key={part}>{parts[part]}</Fragment>)}
+        </span>
+    );
+    const all = { ...parts, details };
+    const order: (keyof typeof all)[] = narrow
+        ? ['select', 'lead', 'title', 'lineBreak', 'status', 'details', 'handle', 'menu']
+        : ['select', 'corner', 'handle', 'lead', 'status', 'priority', 'title', 'details', 'menu'];
+
+    return (
+        <div
+            data-task-row={id}
+            className={clsx(
+                'relative flex items-center border-b border-border-subtle bg-surface-card pr-2 hover:bg-surface-hover',
+                narrow ? 'flex-wrap gap-x-1' : 'h-11 gap-2',
+                overdue && 'border-l-4 border-l-feedback-danger-border',
+                deferred && 'bg-surface-muted opacity-75',
+                selected && 'bg-action-muted',
+                className,
+            )}
+            style={{ paddingLeft: narrow ? narrowRowIndent(level) : 8 + level * 24 }}
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+            onFocus={() => setFocused(true)}
+            onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false); }}
+        >
+            {/* Keyed by part, so a change of width moves a control, with its focus and open menu, and does not make a new one. */}
+            {order.map(part => <Fragment key={part}>{all[part]}</Fragment>)}
         </div>
     );
 };

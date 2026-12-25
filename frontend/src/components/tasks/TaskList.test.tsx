@@ -1,5 +1,5 @@
 import { deliveryEvidence } from '../../test/fixtures/deliveryEvidence';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defaultFilters } from '../../utils/taskFilterDefaults';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { Task } from '../../types/task';
@@ -10,6 +10,7 @@ import { taskDetailResponse } from '../../test/fixtures/taskDetail';
 import type { TaskFilters } from './TaskFiltersBar';
 import { changeAppLanguage } from '../../i18n/i18n';
 import { memberIdentity } from '../../test/identityFixtures';
+import { stubNarrowScreen } from '../../test/narrowScreen';
 
 const taskServiceMock = vi.hoisted(() => ({
     getByIteration: vi.fn(),
@@ -749,5 +750,68 @@ describe('TaskList in a read-only session', () => {
         await user.click(status);
         expect(screen.getByRole('menu')).toBeInTheDocument();
         expect(screen.queryByText(READ_ONLY)).not.toBeInTheDocument();
+    });
+});
+
+describe('TaskList on a narrow screen', () => {
+    beforeEach(() => {
+        Object.values(taskServiceMock).forEach(mock => mock.mockReset());
+        teamMock.getByIteration.mockResolvedValue([]);
+        labelServiceMock.getGroups.mockReset();
+        labelServiceMock.getGroups.mockResolvedValue([]);
+    });
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.unstubAllGlobals();
+    });
+
+    const parent = () => ({ ...task(1), children: [{ ...task(2), parent_id: 1 }] });
+    const rowOf = (title: string) => screen.getByRole('button', { name: title }).closest<HTMLElement>('[data-task-row]')!;
+
+    it('gives the expander, the spacer of a leaf and the drag handle 44 px squares, and indents the child', async () => {
+        const resize = stubNarrowScreen();
+        taskServiceMock.getByIteration.mockResolvedValue([parent()]);
+        renderWithProviders(<TaskList iterationId={1} sortKey="sort_order" />);
+        const expander = await screen.findByRole('button', { name: 'Collapse all: Task 1' });
+        expect(expander).toHaveClass('h-[44px]', 'w-[44px]');
+        const title = screen.getByRole('button', { name: 'Task 2' });
+        // The leaf keeps the expander's width, so a child's title never starts left of its parent's.
+        expect(title.previousElementSibling).toHaveClass('h-[44px]', 'w-[44px]');
+        expect(rowOf('Task 2').style.paddingLeft).toBe('12px');
+        act(() => title.focus());
+        expect(within(rowOf('Task 2')).getByRole('button', { name: 'Drag: Task 2' })).toHaveClass('h-[44px]', 'w-[44px]');
+
+        resize(false);
+        expect(screen.getByRole('button', { name: 'Collapse all: Task 1' })).not.toHaveClass('h-[44px]');
+        expect(screen.getByRole('button', { name: 'Task 2' }).parentElement!.style.paddingLeft).toBe('32px');
+    });
+
+    it('lines the details up under a narrow row', async () => {
+        stubNarrowScreen();
+        taskServiceMock.getByIteration.mockResolvedValue([parent()]);
+        const { user } = renderWithProviders(<TaskList iterationId={1} sortKey="priority" />);
+        const title = await screen.findByRole('button', { name: 'Task 2' });
+        act(() => title.focus());
+        await user.click(within(rowOf('Task 2')).getByRole('button', { name: 'Actions for Task 2' }));
+        await user.click(screen.getByRole('menuitem', { name: /Details/ }));
+        expect((rowOf('Task 2').nextElementSibling as HTMLElement).style.paddingLeft).toBe('60px');
+    });
+
+    it('expects two-line rows when it places the rows of a long list that were not measured', async () => {
+        stubNarrowScreen();
+        taskServiceMock.getByIteration.mockResolvedValue(Array.from({ length: 120 }, (_, index) => task(index + 1)));
+        // A measured row reports the narrow height, so the total is exact only if the others are expected to match it.
+        vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+            return this.hasAttribute('data-index') ? 89 : 900;
+        });
+        vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(320);
+        vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(900);
+        vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(320);
+        renderWithProviders(<main id="workspace-main"><TaskList iterationId={1} sortKey="priority" /></main>);
+        expect(await screen.findByRole('heading', { name: /Planned/ })).toBeInTheDocument();
+        const list = document.querySelector<HTMLElement>('[data-index]')!.parentElement!;
+        expect(list.querySelectorAll('[data-index]').length).toBeLessThan(121);
+        // One group heading and 120 tasks.
+        expect(list.style.height).toBe(`${121 * 89}px`);
     });
 });

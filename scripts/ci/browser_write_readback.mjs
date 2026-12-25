@@ -58,13 +58,93 @@ try {
   await other.reload();
   await other.getByRole('link', { name, exact: true }).waitFor();
   await other.screenshot({ path: join(artifacts, 'browser-readback.png'), fullPage: true });
+  await independent.close();
+
+  // Below 640 px a task row gives a nested title the first line; the unit suite has no layout to show it.
+  const iterationTasks = '/api/iterations/1/tasks';
+  const parentTask = (await (await context.request.get(iterationTasks)).json()).find(task => task.title === 'Parent');
+  const nested = parentTask.children[0];
+  const nestedTitle = 'Collect the booking numbers from every regional office before Friday';
+  const added = await context.request.post(iterationTasks, { data: { title: nestedTitle, parent_id: nested.id, project_id: nested.project_id, priority: 2 } });
+  assert.ok(added.ok(), await added.text());
+  const phone = await browser.newContext({ baseURL, locale: 'en-US', viewport: { width: 320, height: 800 }, hasTouch: true, isMobile: true });
+  const small = await phone.newPage();
+  small.on('pageerror', error => errors.push(error.message));
+  await small.goto('/tasks?iteration=1');
+  const title = small.getByRole('button', { name: nestedTitle, exact: true });
+  // Attached, not visible: a title squeezed to no width must fail the layout assertion below, not the wait.
+  await title.waitFor({ state: 'attached' });
+  const row = small.locator('[data-task-row]').filter({ has: title });
+  const layout = await title.evaluate(button => {
+    const words = button.querySelector('[data-title-text]') ?? button;
+    const box = words.getBoundingClientRect();
+    const range = document.createRange();
+    range.setStart(words.firstChild, 0);
+    range.setEnd(words.firstChild, words.textContent.split(' ').slice(0, 3).join(' ').length);
+    return {
+      firstThreeWordsShown: box.width > 0 && [...range.getClientRects()].every(rect => rect.right <= box.right + 1 && rect.bottom <= box.bottom + 1),
+      pageOverflow: document.documentElement.scrollWidth - window.innerWidth,
+      // The list scrolls in a box of its own, so a row that is too wide does not show in the page width.
+      rowsTooWide: [...document.querySelectorAll('[data-task-row]')]
+        .filter(element => element.scrollWidth > element.clientWidth || element.getBoundingClientRect().right > window.innerWidth).length,
+    };
+  });
+  await small.screenshot({ path: join(artifacts, 'browser-narrow-rows.png'), fullPage: true });
+  assert.deepEqual(layout, { firstThreeWordsShown: true, pageOverflow: 0, rowsTooWide: 0 });
+
+  // Tab goes through the row in the order it is seen, and every stop takes a 44 px touch.
+  await row.getByRole('checkbox').focus();
+  const stops = [];
+  while (stops.length < 10 && await row.evaluate(element => element.contains(document.activeElement))) {
+    stops.push(await small.evaluate(() => {
+      const control = document.activeElement.closest('label') ?? document.activeElement;
+      const { left, top, width, height } = control.getBoundingClientRect();
+      const middle = top + height / 2;
+      // What a finger hits 21 px above and below the centre, which also counts a hit area larger than the drawn control.
+      const tall = [middle - 21, middle + 21].every(y => control.contains(document.elementFromPoint(left + width / 2, y)));
+      return { name: document.activeElement.getAttribute('aria-label') ?? document.activeElement.textContent, left, middle, width, tall };
+    }));
+    await small.keyboard.press('Tab');
+  }
+  assert.deepEqual(stops.map(stop => stop.name), [
+    `Select: ${nestedTitle}`, nestedTitle, `Status: Planned: ${nestedTitle}`, 'Needs definition', `Actions for ${nestedTitle}`,
+  ]);
+  for (const [index, stop] of stops.entries()) {
+    assert.ok(stop.width >= 44 && stop.tall, `${stop.name} takes less than a 44 px touch`);
+    const before = stops[index - 1];
+    if (before) assert.ok(stop.middle > before.middle + 20 || stop.left > before.left, `${stop.name} is focused after ${before.name} but stands before it`);
+  }
+
+  // The list of what is missing opens across the narrow row and stays on the screen.
+  await row.getByRole('button', { name: 'Needs definition', exact: true }).click();
+  const reasons = await row.getByRole('region').boundingBox();
+  assert.ok(reasons.x >= 0 && reasons.x + reasons.width <= 320, `the reasons list spans ${reasons.x} to ${reasons.x + reasons.width}`);
+  await small.keyboard.press('Escape');
+
+  // Widening past the breakpoint and back moves the controls; the focused one keeps the focus.
+  const status = row.getByRole('button', { name: `Status: Planned: ${nestedTitle}`, exact: true });
+  for (const control of [title, status]) {
+    await control.focus();
+    for (const width of [900, 320]) {
+      await small.setViewportSize({ width, height: 800 });
+      // The row is one 44 px line when wide and two when narrow; wait for the new shape.
+      await small.waitForFunction(([element, wide]) => (element.getBoundingClientRect().height < 60) === wide,
+        [await row.elementHandle(), width > 639]);
+      assert.equal(await control.evaluate(element => element === document.activeElement), true, `focus is lost at ${width} px`);
+      if (width > 639) {
+        assert.deepEqual(await row.evaluate(element => [getComputedStyle(element).flexWrap, element.getBoundingClientRect().height]), ['nowrap', 44]);
+      }
+    }
+  }
+  await phone.close();
+
   assert.deepEqual(errors, []);
   await writeFile(join(artifacts, 'browser.json'), JSON.stringify({
     status: 'passed', browser: browser.version(), node: process.version,
     renderedFixtureProjects: ['Orchard', 'Harbor'], createdProject: created.id,
     writeStatus: response.status(), independentReadStatus: readback.status(), reloadVerified: true,
+    narrowRows: { width: 320, focusStops: stops.length },
   }, null, 2));
-  await independent.close();
 } catch (error) {
   await page.screenshot({ path: join(artifacts, 'browser-failure.png'), fullPage: true }).catch(() => {});
   throw error;
