@@ -19,7 +19,8 @@ import pytest
 
 from app.cli import iteration_publish, iteration_supervisor
 from app.main import app
-from tests.support.host_names import REVIEWS, tmp_path
+from tests.support.host_names import REVIEWS
+from tests.support.unusable_input import STATES, saved, shown, unusable
 from tests.support.preloaded_cli import InterpreterCli, PreloadedCli
 from tests.test_agent_discovery_report import NOW, begin_as_worker, frozen_working_day
 from tests.test_delivery_scenarios import delivery_store
@@ -1468,31 +1469,56 @@ async def test_authorized_merge_live_status_checks_readiness_before_dispatch(run
     assert driver.provider.counts == Counter(push=1, create_pull_request=1, merge=1)
 
 
-@pytest.mark.parametrize("content,blocker", [
-    (None, "Cannot read JSON input protected packet.json"),
-    ("{", "Cannot read JSON input protected packet.json"),
-    ("[]", "Expected a JSON object in protected packet.json"),
-    ("directory", "Cannot read JSON input from a directory"),
-])
-async def test_unusable_submission_packet_is_saved_by_its_name(runner, tmp_path, content, blocker):
+@pytest.mark.parametrize("state,beside", [*((state, False) for state in STATES), ("missing", True), ("not JSON", True), ("not an object", True)])
+async def test_unusable_submission_packet_is_saved_by_its_purpose(runner, tmp_path, state, beside):
     driver, args, _, _ = runner
     code, _, error = await driver.cli(_run_arguments(args), kill_after="submit")
     assert code == -signal.SIGKILL, error
-    path = tmp_path / REVIEWS / "protected packet.json"
-    (path if content == "directory" else path.parent).mkdir(parents=True)
-    if content == "directory":
-        path = path.parent
-    elif content is not None:
-        path.write_text(content)
-    code, _, error = await driver.cli(["resume", *_arguments(args), "--submission", str(path)])
-    assert code == 2 and str(path) in error, error
-    state = json.loads(args.journal.read_text())["supervisor"]
-    assert state["blocked"] == blocker and state["next_owner"]["role"] == "worker"
+    # Only a file beside the journal is named: it moves to another host together with the journal.
+    with unusable((args.journal.parent if beside else tmp_path / REVIEWS) / "protected packet.json", state) as path:
+        code, _, error = await driver.cli(["resume", *_arguments(args), "--submission", str(path)])
+    assert code == 2 and error == f"HOLD: {shown(path, state)}\n", error
+    supervisor = json.loads(args.journal.read_text())["supervisor"]
+    called = f"the submission packet {path.name}" if beside else "the submission packet"
+    assert supervisor["blocked"] == saved(called, state)
+    assert supervisor["next_owner"]["role"] == "worker" and "recheck" not in supervisor
     for status in await _statuses(driver, args):
         assert status["next_action"] == "confirm_submit"
 
 
-async def test_unusable_qualification_is_saved_by_its_name(runner, tmp_path):
+@pytest.mark.parametrize("state", STATES)
+async def test_unusable_merge_authorization_is_saved_by_its_purpose(runner, tmp_path, state):
+    driver, args, _, _ = runner
+    await driver.cli(_run_arguments(args))
+    code, _, error = await driver.cli(["coordinator-readback", "--journal", str(args.journal)])
+    assert code == 0, error
+    with unusable(tmp_path / REVIEWS / "scope.json", state) as path:
+        code, _, error = await driver.cli(["resume", *_arguments(args), "--merge-authorization", str(path), "--authorize-merge"])
+    assert code == 2 and error == f"HOLD: {shown(path, state)}\n", error
+    supervisor = json.loads(args.journal.read_text())["supervisor"]
+    assert supervisor["blocked"] == supervisor["recheck"]["blocker"] == saved("the merge authorization", state)
+    assert supervisor["next_owner"]["role"] == "coordinator" and supervisor["recheck"]["action"] == "reconcile"
+
+
+async def test_reviewer_journal_beside_the_journal_is_named_by_resume_and_by_a_live_status(runner, tmp_path):
+    driver, args, begun, _ = runner
+    await driver.cli(_run_arguments(args))
+    await driver.cli(["coordinator-readback", "--journal", str(args.journal)])
+    driver.provider.hosted_checks_ready = False
+    await driver.cli(["resume", *_arguments(args), *_authorize_merge(driver, args, tmp_path)])
+    record = json.loads(args.journal.read_text())
+    record["supervisor"]["merge_authorization"]["reviewer_id"] = 3
+    record["supervisor"]["merge_review_journal"] = "review.json"
+    args.journal.write_text(json.dumps(record))
+    expected = saved(f"the reviewer journal of task {begun['task']['id']} review.json", "missing")
+    code, output, error = await driver.cli([*_status_arguments(args), "--live"])
+    assert code == 0 and json.loads(output)["blocker"] == expected, error
+    code, _, error = await driver.cli(["resume", *_arguments(args)])
+    assert code == 2 and str(tmp_path / "review.json") in error, error
+    assert json.loads(args.journal.read_text())["supervisor"]["blocked"] == expected
+
+
+async def test_unusable_qualification_is_saved_by_its_purpose(runner, tmp_path):
     driver, args, _, _ = runner
     code, _, error = await driver.cli(_run_arguments(args), kill_before="push")
     assert code == -signal.SIGKILL, error
@@ -1502,7 +1528,19 @@ async def test_unusable_qualification_is_saved_by_its_name(runner, tmp_path):
     code, _, error = await driver.cli(["resume", *_arguments(args)])
     assert code == 2 and f"Cannot read JSON input {receipt}" in error, error
     state = json.loads(args.journal.read_text())["supervisor"]
-    assert state["blocked"] == state["recheck"]["blocker"] == "Cannot read JSON input receipt.json"
+    assert state["blocked"] == state["recheck"]["blocker"] == (
+        "Cannot read the qualification receipt (JSONDecodeError)")
+    # Its directory may not be searched: that is no hold, but the journal says which file it was.
+    receipt.write_bytes(kept)
+    receipt.parent.chmod(0)
+    try:
+        code, _, error = await driver.cli(["resume", *_arguments(args)])
+    finally:
+        receipt.parent.chmod(0o755)
+    assert code == 2 and "I/O failed" in error, error
+    state = json.loads(args.journal.read_text())["supervisor"]
+    assert state["blocked"] == "Read unavailable (PermissionError EACCES for the qualification receipt); retry reconciliation"
+    assert state["recheck"]["action"] == "retry_readback"
     receipt.write_bytes(kept)
     code, _, error = await driver.cli(["resume", *_arguments(args)])
     assert code == 2 and "separate coordinator readback" in error

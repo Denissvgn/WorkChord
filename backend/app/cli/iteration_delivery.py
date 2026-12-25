@@ -23,7 +23,7 @@ import httpx
 
 from app.cli import iteration_publish as publication
 from app.cli import iteration_release as releases
-from app.cli.iteration_ci import Hold, load_json
+from app.cli.iteration_ci import Hold, load_json, naming_files_beside
 from app.cli.iteration_coordinator import (
     Connection, Pause, Scope, _read_pm_capabilities, _validate_pm_capabilities, activate, utcnow,
 )
@@ -462,7 +462,7 @@ def _delivery(setup, path, host, clients):
 
 def _held(setup, exc):
     """The owner and action for what stopped this step now, whatever an earlier pass recorded."""
-    step = releases.next_step(exc, setup.directory)
+    step = releases.next_step(exc)
     return {"next_owner": {"role": step["owner"], "actor_id": setup.scope.pm if step["owner"] == "pm" else None},
             "next_action": step["action"], "blocker": step["blocker"]}
 
@@ -683,7 +683,8 @@ def deliver(args, *, provider=None):
         resources.callback(coordinator.client.close)
         clients = (provider or publication.GitHubCli(repository_root=setup.root), provider or releases.ReleaseGitHub(),
                    coordinator, workchord)
-        deliveries, results = _pass(setup, host, clients)
+        with naming_files_beside(setup.directory, setup.releases.values()):
+            deliveries, results = _pass(setup, host, clients)
     waiting = any(entry.get("next_action") for entry in (*deliveries, *results))
     _emit(setup, {"action": "waiting" if waiting else "complete", "deliveries": deliveries, "releases": results,
                   "project": setup.scope.project, "iteration": setup.scope.iteration, "pm": setup.scope.pm,

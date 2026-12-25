@@ -10,7 +10,7 @@ import pytest
 
 from app.cli import iteration_publish, iteration_release
 from app.cli.iteration_ci import Hold, load_json
-from tests.support.host_names import REVIEWS, tmp_path
+from tests.support.host_names import REVIEWS
 from tests.test_iteration_delivery import DONE, fleet
 from tests.test_iteration_release import closed_task, commit, git
 from tests.test_iteration_release_target import SECRET, Killed, now
@@ -535,7 +535,7 @@ def test_provider_timeout_at_an_earlier_stage_names_the_coordinator(fleet, name,
 @pytest.mark.parametrize("error,facts", [
     (lambda path: subprocess.TimeoutExpired(["git", "-C", path, "fetch"], 60), "git -C: no result after 60 seconds"),
     (lambda path: subprocess.CalledProcessError(128, ["gh", "api", path], stderr=f"cannot read {path}"), "gh api: exit code 128"),
-    (lambda path: subprocess.CalledProcessError(3, [f"{path}/a tool", path]), "a tool: exit code 3"),
+    (lambda path: subprocess.CalledProcessError(3, [f"{path}/a tool", path]), "a command: exit code 3"),
     (lambda path: FileNotFoundError(2, "No such file or directory", path), "FileNotFoundError ENOENT"),
     (lambda path: OSError(f"cannot use {path}"), "OSError"),
     (lambda path: httpx.ConnectError(f"no route from {path}"), "ConnectError"),
@@ -555,7 +555,7 @@ def test_text_from_outside_is_replaced_by_its_facts(fleet, error, facts):
     assert code == 2 and releases(result)[10]["blocker"] == expected == load_json(host.journal)["next"]["blocker"]
 
 
-def test_unreadable_file_is_shown_with_its_path_and_saved_by_its_name(fleet):
+def test_unreadable_file_is_shown_with_its_path_and_saved_by_its_purpose(fleet):
     host = fleet.first
     fleet.authorize_deployment(host)
     path = host.home / REVIEWS / "approval of (Mona).json"
@@ -563,17 +563,17 @@ def test_unreadable_file_is_shown_with_its_path_and_saved_by_its_name(fleet):
     path.write_text("[]")
     real = iteration_release.load_json
 
-    def damaged(name):
+    def damaged(name, *purpose):
         # The prerequisites read the decision first. It is damaged before the release reads it again.
         if name == path:
             path.write_text("{")
-        return real(name)
+        return real(name, *purpose)
 
     path.write_text(host.decision("deployment", commit=fleet.world.merges[2], attempt=1)[1].read_text())
     fleet.monkeypatch.setattr(iteration_release, "load_json", damaged)
     code, result = host.run("--decision", path)
     assert code == 2 and releases(result)[10]["blocker"] == f"Cannot read JSON input {path}"
-    assert load_json(host.journal)["next"]["blocker"] == "Cannot read JSON input approval of (Mona).json"
+    assert load_json(host.journal)["next"]["blocker"] == "Cannot read a decision (JSONDecodeError)"
 
 
 @pytest.mark.parametrize("cause", ["server route", "pull request", "branch", "check"])

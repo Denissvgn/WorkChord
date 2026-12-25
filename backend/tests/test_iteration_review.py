@@ -17,6 +17,7 @@ import pytest
 from sqlalchemy import select
 
 from app.cli import iteration_publish, iteration_review
+from app.cli.iteration_ci import naming_files_beside
 from app.config import get_settings
 from app.main import app
 from app.models.agent import AgentModelCatalogEntry
@@ -27,7 +28,8 @@ from app.schemas.task import TaskCreate
 from app.schemas.task_brief import BriefCriterion, TaskBrief
 from app.services.github_status_service import GitHubStatusService
 from app.services.task_service import TaskService
-from tests.support.host_names import CHECKOUT, REVIEWS, names_host, tmp_path
+from tests.support.host_names import CHECKOUT, REVIEWS, names_host
+from tests.support.unusable_input import STATES, saved, unusable
 from tests.test_agent_discovery_report import frozen_working_day
 from tests.test_agent_team_setup_qualification import provision_ready_topology
 from tests.test_delivery_scenarios import delivery_store
@@ -1266,7 +1268,8 @@ def coordinator_pass(f, monkeypatch, provider, confirm=pytest.fail, *, authorize
         workchord = iteration_release.ReleaseWorkChord("http://test", f.coordinator_key)
         workchord.client = httpx.Client(base_url="http://test/api/", headers={"X-Admin-API-Key": f.coordinator_key})
         coordinator = iteration_publish.CoordinatorReadbackClient("http://test/api", f.coordinator_key)
-        return iteration_delivery._delivery(setup, f.journal, setup.release_host(1, confirm), (provider, provider, coordinator, workchord))
+        with naming_files_beside(setup.directory):
+            return iteration_delivery._delivery(setup, f.journal, setup.release_host(1, confirm), (provider, provider, coordinator, workchord))
 
     async def run():
         with monkeypatch.context() as patch:
@@ -1452,22 +1455,18 @@ async def test_merge_stage_that_one_profile_leaves_out_names_who_can_add_it(deli
     assert len(provider.merges) == 1 and done["stage"] == "merged", done
 
 
-@pytest.mark.parametrize("content,blocker", [
-    (None, "Cannot read JSON input left (there).json"), ("{", "Cannot read JSON input left (there).json"),
-    ("[]", "Expected a JSON object in left (there).json"),
-])
-@pytest.mark.parametrize("directory", [".", REVIEWS, f"../{REVIEWS}"])
-async def test_unusable_reviewer_journal_holds_without_a_host_path_in_the_journal(delivery, monkeypatch, directory, content, blocker):
+@pytest.mark.parametrize("state,directory", [
+    *((state, directory) for state in ("missing", "not JSON", "not an object") for directory in (".", REVIEWS, f"../{REVIEWS}")),
+    *((state, f"../{REVIEWS}") for state in STATES if state not in ("missing", "not JSON", "not an object"))])
+async def test_unusable_reviewer_journal_holds_without_a_host_path_in_the_journal(delivery, monkeypatch, directory, state):
     f = delivery
     provider = await authorized_merge(f, reviewer_id=3)
-    path = f.journal.parent / directory / "left (there).json"
-    path.parent.mkdir(exist_ok=True)
-    if content is not None:
-        path.write_text(content)
-    record = json.loads(f.journal.read_text())
-    record["supervisor"]["merge_review_journal"] = f"{directory}/left (there).json"
-    f.journal.write_text(json.dumps(record))
-    held = await coordinator_pass(f, monkeypatch, provider)()
+    with unusable(f.journal.parent / directory / "left (there).json", state) as path:
+        record = json.loads(f.journal.read_text())
+        record["supervisor"]["merge_review_journal"] = f"{directory}/{path.name}"
+        f.journal.write_text(json.dumps(record))
+        held = await coordinator_pass(f, monkeypatch, provider)()
+    blocker = saved(f"the reviewer journal of task {record['task_id']}" + (f" {path.name}" if directory == "." else ""), state)
     assert held["next_action"] == "reconcile" and held["blocker"] == blocker and provider.merges == []
     state = json.loads(f.journal.read_text())["supervisor"]
     assert state["blocked"] == state["recheck"]["blocker"] == blocker
@@ -1479,7 +1478,8 @@ async def test_unusable_reviewer_journal_holds_without_a_host_path_in_the_journa
     (lambda root: iteration_publish._git(root, "rev-parse", "--resolve-git-dir", str(root)),
      "Git inspection failed (git rev-parse: exit code 128); check the checkout on the host that ran the command", "reconcile"),
     (lambda root: (root / "reviews/first.json").read_bytes(),
-     "Read unavailable (FileNotFoundError ENOENT for reviews/first.json); retry reconciliation",
+     "Read unavailable (FileNotFoundError ENOENT); retry reconciliation", "retry_readback"),
+    (lambda root: (root / "first.json").read_bytes(), "Read unavailable (FileNotFoundError ENOENT for first.json); retry reconciliation",
      "retry_readback"),
     (lambda root: (root.parent / CHECKOUT).read_bytes(), "Read unavailable (FileNotFoundError ENOENT); retry reconciliation",
      "retry_readback"),

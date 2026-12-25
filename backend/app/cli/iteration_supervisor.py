@@ -16,7 +16,7 @@ from time import monotonic as _monotonic
 import httpx
 
 from app.cli import iteration_publish as publication
-from app.cli.iteration_ci import Hold, digest, journal_text, load_json, repeated, verify_qualification
+from app.cli.iteration_ci import Hold, digest, journal_text, load_json, naming_files_beside, repeated, verify_qualification
 
 
 FULFILLMENT_OBSERVED = "fulfillment_observed_pending_submit_confirmation"
@@ -98,9 +98,9 @@ def _retry_read_step(record, blocker):
     return NextStep(owner, "retry_readback", blocker)
 
 
-def _hold_step(record, exc, directory=None):
-    """Who acts next, with the reason as the journal in this directory keeps it."""
-    reason = journal_text(exc, directory)
+def _hold_step(record, exc):
+    """Who acts next, with the reason as the journal keeps it."""
+    reason = journal_text(exc)
     if isinstance(exc, Intervention) and exc.fence_state in {"expired", "lost", "stale"}:
         return NextStep(_owner("pm"), "recover_fence", reason)
     if isinstance(exc, PublicationAuthorizationRequired):
@@ -628,7 +628,7 @@ def _recover_submission(workchord, journal, operation, observed, packet):
     if packet is None:
         return
     try:
-        fence = load_json(packet).get("fence")
+        fence = load_json(packet, "the submission packet").get("fence")
     except Hold as exc:
         raise repeated(SubmissionPacketRequired, exc) from exc
     if not isinstance(fence, dict) or digest(fence) != journal.record["fence_sha256"]:
@@ -767,7 +767,7 @@ def _merge(provider, journal, coordinator, resources, *, authorization=None, aut
     if bool(authorization) != authorize:
         raise Hold("Supply both --merge-authorization and --authorize-merge to authorize a merge")
     if authorization:
-        supplied = load_json(authorization)
+        supplied = load_json(authorization, "the merge authorization")
         binding = {key: record[key] for key in ("instance", "project_id", "iteration_id", "task_id",
                                                "assignment_id", "run_id", "repository", "base", "base_head", "head")}
         if (supplied.get("authorized") is not True or supplied.get("action") != "github.pull_request.merge"
@@ -1059,7 +1059,7 @@ def _advance_worker(journal, provider, root, workchord, resources, packet=None):
 
 def _remember_hold(journal, exc, root):
     state = journal.state
-    step = _hold_step(journal.record, exc, journal.path.parent)
+    step = _hold_step(journal.record, exc)
     state.pop("recheck", None)
     state.pop("dispatch_blocker", None)
     state.pop("publication_blocker", None)
@@ -1083,7 +1083,7 @@ def execute(args, *, provider=None, workchord=None, coordinator=None):
     root = args.repository_root.resolve()
     if args.command == "run" and args.journal.resolve().is_relative_to(root):
         raise Hold("Keep the operation journal outside the candidate checkout")
-    with publication._journal_lock(args.journal), ExitStack() as resources:
+    with (naming_files_beside(args.journal.parent), publication._journal_lock(args.journal), ExitStack() as resources):
         if args.command == "run":
             if args.journal.exists():
                 raise Hold("This journal already exists; use resume")
@@ -1437,7 +1437,7 @@ def _status(journal, *, live=None):
 def status(args):
     journal = Journal(args.journal, load_json(args.journal), read_only=True)
     live = None
-    with ExitStack() as resources:
+    with naming_files_beside(args.journal.parent), ExitStack() as resources:
         if args.live:
             root = args.repository_root.resolve()
             provider = publication.GitHubCli(repository_root=root)

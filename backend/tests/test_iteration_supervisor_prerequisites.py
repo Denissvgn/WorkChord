@@ -6,7 +6,6 @@ import json
 import pytest
 
 from app.services.delivery_dependency_service import DeliveryDependencyService
-from tests.support.host_names import tmp_path  # noqa: F401
 from tests.test_agent_discovery_report import frozen_working_day  # noqa: F401
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
 from tests.test_iteration_publish import qualification_store  # noqa: F401

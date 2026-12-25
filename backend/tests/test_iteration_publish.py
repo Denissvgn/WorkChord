@@ -24,7 +24,7 @@ from types import SimpleNamespace
 from app.cli.iteration_publish import Hold, WorkChordClient, publish, validate_ci_receipt
 from app.schemas.agent import AgentWorkSubmit
 from app.main import app
-from tests.support.host_names import tmp_path, toml
+from tests.support.host_names import toml
 from tests.test_agent_discovery_report import WORKER_SCOPES, begin_as_worker, frozen_working_day
 from tests.test_delivery_scenarios import delivery_store
 

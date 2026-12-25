@@ -17,12 +17,12 @@ import httpx
 import pytest
 
 from app.cli import iteration_release
-from app.cli.iteration_ci import Hold, load_json
+from app.cli.iteration_ci import Hold, journal_text, load_json, naming_files_beside
 from app.cli.iteration_release import (
     AwaitingDecision, Context, Host, StaleOwner, TaskReopened, _advance, _record_decision, continue_release, validate_plan,
 )
 from tests.support import delivery_target
-from tests.support.host_names import HOOKS, tmp_path
+from tests.support.host_names import HOOKS
 from tests.test_iteration_release import Provider, Server, World, digest, git
 
 
@@ -121,7 +121,8 @@ class Target:
 
     def run(self, host=None, journal=None):
         path = journal or self.journal
-        _advance(Context(path, load_json(path), self.world.client, self.world.provider, None, host or self.host))
+        with naming_files_beside(path.parent, [path]):
+            _advance(Context(path, load_json(path), self.world.client, self.world.provider, None, host or self.host))
 
     def resume(self):
         """One release step of a coordinator pass, from the saved journal on."""
@@ -479,6 +480,15 @@ def test_unusable_evidence_fails_the_attempt_without_naming_a_host_path(target, 
     if fault == "unreadable":
         evidence.chmod(0o600)
     assert str(evidence.parent) not in target.journal.read_text() and "/" not in state["reason"]
+    output = f"The hook output {evidence.name} cannot be checked for credentials"
+    expected = {"unreadable": f"{output} (PermissionError EACCES); restore access to it",
+                "directory": f"{output} (IsADirectoryError EISDIR); restore access to it"}
+    if name == "maintenance":
+        called = f"the maintenance evidence {evidence.name}"
+        expected.update({"no-evidence": f"Cannot read {called} (FileNotFoundError ENOENT)", "not-json": f"Cannot read {called} (JSONDecodeError)",
+                         "list": f"Expected a JSON object in {called}"})
+    # The other two hooks have to confirm the build, and evidence without a build does not.
+    assert state["reason"] == expected.get(fault, state["reason"]) and name in state["reason"]
     assert target.effects()[-1] == name and not target.world.server.deployments and target.world.server.puts == []
 
 
@@ -1371,7 +1381,16 @@ def test_backup_evidence_counts_only_when_every_field_is_right(change):
 def test_unreadable_task_journal_is_named_without_its_directory(target):
     (target.journal.parent / "task-1.json").write_text("{")
     holds_for(target, "coordinator", "reconcile_and_resume", "Cannot read JSON input /.*/task-1.json")
-    assert load_json(target.journal)["next"]["blocker"] == "Cannot read JSON input task-1.json"
+    assert load_json(target.journal)["next"]["blocker"] == "Cannot read the journal of task 1 task-1.json (JSONDecodeError)"
+
+
+def test_release_journal_that_was_damaged_since_it_was_read_is_not_overwritten(target):
+    context = Context(target.journal, load_json(target.journal), target.world.client, target.world.provider, None, target.host)
+    target.journal.write_text("{")
+    with naming_files_beside(target.journal.parent), pytest.raises(Hold) as held:
+        context.save()
+    assert str(held.value) == f"Cannot read JSON input {target.journal}" and target.journal.read_text() == "{"
+    assert journal_text(held.value) == "Cannot read the release journal release.json (JSONDecodeError)"
 
 
 def test_task_without_a_displayed_state_is_named_by_its_status(target):

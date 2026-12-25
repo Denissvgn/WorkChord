@@ -27,7 +27,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 import httpx
 
 from app.cli import iteration_publish
-from app.cli.iteration_ci import Hold, digest, journal_text, load_json
+from app.cli.iteration_ci import Hold, digest, failure_kind, journal_text, load_json, reading
 from app.cli.iteration_publish import _check_remote, _endpoint, _journal_lock, _write_atomic
 from app.schemas.release import RECOVERY_POINT_REFERENCE_PATTERN, RECOVERY_POINT_SECRET_MARKERS
 from app.utils.command_reason import encode_command_reason
@@ -69,8 +69,8 @@ UNEXPECTED = (KeyError, TypeError, ValueError, AttributeError)
 class Stop(Hold):
     """A hold that names who acts next; any other hold is the coordinator's to reconcile."""
 
-    def __init__(self, message: str, owner: str, action: str = "reconcile"):
-        super().__init__(message)
+    def __init__(self, message: str, owner: str, action: str = "reconcile", *, journal_text: str | None = None):
+        super().__init__(message, journal_text=journal_text)
         self.owner, self.action = owner, action
 
 
@@ -548,7 +548,7 @@ class Context:
 
     def save(self):
         if self.host is not None and self.path.exists():
-            check_owner(load_json(self.path), self.host)
+            check_owner(load_json(self.path, "the release journal"), self.host)
         _write_atomic(self.path, self.journal)
 
     @property
@@ -692,7 +692,7 @@ def _merged_pulls(plan: dict, task: dict) -> list[dict]:
 
 def _task_journal_merge(plan: dict, entry: dict, pulls: list[dict], directory: Path) -> dict:
     # A portable plan names the task journal beside the release journal.
-    record = load_json(directory / entry["journal"])
+    record = load_json(directory / entry["journal"], f"the journal of task {entry['task_id']}")
     receipt = (record.get("supervisor") or {}).get("operations", {}).get("merge", {}).get("receipt")
     if (record.get("schema_version") != 2 or record.get("task_id") != entry["task_id"]
             or record.get("repository") != plan["repository"] or record.get("base") != plan["target"]
@@ -1084,7 +1084,9 @@ def _scrub(ctx: Context, path: Path) -> bool:
     except FileNotFoundError:
         return False
     except OSError as exc:
-        raise Stop(f"The hook output {path.name} cannot be checked for credentials; restore access to it", "operator") from exc
+        failed = f"The hook output {path.name} cannot be checked for credentials"
+        raise Stop(f"{failed}; restore access to it", "operator",
+                   journal_text=f"{failed} ({failure_kind(exc)}); restore access to it") from exc
     return clean != data
 
 
@@ -1100,11 +1102,13 @@ def _clean_files(ctx: Context) -> None:
 def _hook_evidence(ctx: Context, operation: dict, name: str, path: Path, commit: str) -> dict:
     if ctx.host and _scrub(ctx, path):
         raise Hold(f"The {name} evidence carried a credential, which was removed; fix the hook")
-    receipt = _evidence(name, path, commit, ctx.plan["version"])
+    purpose = f"the {name} evidence"
+    with reading(purpose):
+        receipt = _evidence(name, path, commit, ctx.plan["version"])
     if not ctx.host:
         return receipt
     receipt["evidence"] = path.name
-    value = load_json(path)
+    value = load_json(path, purpose)
     if value.get("deployment_id") != operation["deployment_id"]:
         raise Hold(f"The {name} evidence belongs to a different deployment")
     if name == "maintenance":
@@ -1614,7 +1618,7 @@ def _check_call(ctx: Context, decisions: list[Path] | None, plan: dict | None) -
     if plan is not None and digest(plan) != ctx.journal["plan_sha256"]:
         raise Stop("This release already has a journal for a different plan", "coordinator")
     for path in decisions or []:
-        _record_decision(ctx.journal, load_json(path))
+        _record_decision(ctx.journal, load_json(path, "a decision"))
 
 
 @contextmanager
@@ -1627,18 +1631,18 @@ def _next_step(ctx: Context):
         raise
     except (Hold, *UNREAD, *UNEXPECTED) as exc:
         stage = next((name for name in _stages(ctx.plan) if name not in journal["stages"]), ctx.plan["ship_at"])
-        journal["next"] = {**next_step(exc, ctx.path.parent, ctx.saved_text), "stage": stage}
+        journal["next"] = {**next_step(exc, ctx.saved_text), "stage": stage}
         ctx.save()
         raise
 
 
-def next_step(exc: BaseException, directory: Path, text: Callable[[Hold], str] = str) -> dict:
-    """Who acts next after a hold or an unanswered read, and what stopped the release whose journal is in this directory."""
+def next_step(exc: BaseException, text: Callable[[Hold], str] = str) -> dict:
+    """Who acts next after a hold or an unanswered read, and what stopped the release."""
     if not isinstance(exc, (Hold, *UNREAD)):
         return {"owner": "operator", "action": "reconcile", "blocker": f"An answer has an unexpected form ({type(exc).__name__})"}
     return {"owner": getattr(exc, "owner", "coordinator"), "action": getattr(exc, "action", "reconcile_and_resume"),
             "blocker": text(exc) if isinstance(exc, Hold) else
-            f"Read unavailable ({journal_text(exc, directory)}); retry the pass"}
+            f"Read unavailable ({journal_text(exc)}); retry the pass"}
 
 
 def _advance(ctx: Context) -> None:

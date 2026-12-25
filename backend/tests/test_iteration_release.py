@@ -19,6 +19,7 @@ from app.cli import iteration_publish, iteration_release
 from app.cli.iteration_ci import Hold, digest
 from app.cli.iteration_release import AwaitingDecision, LocalGit, ReleaseWorkChord, notes_sha256, release
 from app.schemas.release import ReleaseUpdateRequest
+from tests.support.unusable_input import STATES, shown, unusable
 
 
 REPO = "acme/delivery"
@@ -586,6 +587,18 @@ def test_argv_first_call_that_is_refused_before_the_server_is_asked_leaves_nothi
     code, error = command("--plan", plan)
     assert code == 2 and "Stopped before cut" in error
     assert world.state()["plan_sha256"] == digest(iteration_release.validate_plan(json.loads(plan.read_text())))
+
+
+@pytest.mark.parametrize("state", STATES)
+def test_unusable_input_of_an_argv_release_is_shown_with_its_path(world, command, capsys, state):
+    for option in ("--plan", "--decision"):
+        with unusable(world.root / option / "input.json", state) as path:
+            code, error = command(*(("--plan", path) if option == "--plan" else ("--plan", world.plan(), "--decision", path)))
+        assert (code, error) == (2, f"HOLD: {shown(path, state)}\n") and set(command.left()) <= {"release.json.lock"}
+    with unusable(world.root / "journal.json", state) as path:
+        capsys.readouterr()
+        assert iteration_publish.main(["release-status", "--journal", str(path)]) == 2
+        assert capsys.readouterr().err == f"HOLD: {shown(path, state)}\n"
 
 
 def expired(world):

@@ -15,7 +15,8 @@ import pytest
 from app.cli import iteration_delivery, iteration_publish, iteration_release
 from app.cli.iteration_ci import Hold, load_json
 from app.cli.iteration_delivery import deliver
-from tests.support.host_names import CHECKOUT, HOME, HOOKS, INPUT, PROFILES, STATE, tmp_path, toml
+from tests.support.host_names import CHECKOUT, HOME, HOOKS, INPUT, PROFILES, STATE, toml
+from tests.support.unusable_input import STATES, shown, unusable
 from tests.test_iteration_release import ADMIN, REPO, closed_task, digest, git
 from tests.test_iteration_release import deliver as merge_branch
 from tests.test_iteration_release_target import SECRET, Killed, Target, install_hook, now
@@ -468,6 +469,27 @@ def test_decision_that_names_no_release_of_this_host_is_a_named_prerequisite(fle
     assert code == 2 and blocked == ("decision: decision.json", "release approver") and fleet.authority.writes == []
 
 
+@pytest.mark.parametrize("option,state", [
+    *((option, state) for option in ("--plan", "--decision") for state in STATES),
+    # A pass finds a journal by listing its directory, so it exists and has a usable name.
+    *(("a journal", state) for state in STATES if state not in {"missing", "name too long", "NUL in the path"})])
+def test_unusable_input_is_a_named_prerequisite(fleet, option, state):
+    host = fleet.first
+    host.task_journal()
+    if option == "a journal":
+        with unusable(host.deliveries / "task-2.json", state):
+            code, result = host.run()
+        expected = "journal: task-2.json", "operator"
+    else:
+        with unusable(fleet.root / "given" / "input.json", state) as path:
+            code, result = host.run("--plan", fleet.plan, option, path)
+        expected = ("release plan" if option == "--plan" else f"decision: {path.name}"), "release approver"
+    blocked = {(row["check"], row["owner"]): row["reason"] for row in result["checks"] if row["status"] == "blocked"}
+    assert code == 2 and expected in blocked and fleet.authority.writes == []
+    if option == "--plan":
+        assert blocked[expected] == shown(path, state)
+
+
 @pytest.mark.parametrize("version", [1, 3, None])
 def test_delivery_journal_of_another_format_is_named_and_not_read(fleet, version):
     host = fleet.first
@@ -671,11 +693,11 @@ def test_second_host_with_other_paths_finishes_an_interrupted_deployment(fleet):
 
 
 @pytest.mark.parametrize("fault,reason", [
-    ("no-evidence", "Cannot read JSON input deployment-1-maintenance.json"),
-    ("not-json", "Cannot read JSON input deployment-1-maintenance.json"),
-    ("list", "Expected a JSON object in deployment-1-maintenance.json"),
-    ("unreadable", "The hook output deployment-1-maintenance.json cannot be checked for credentials; restore access to it"),
-    ("directory", "The hook output deployment-1-maintenance.json cannot be checked for credentials; restore access to it"),
+    ("no-evidence", "Cannot read the maintenance evidence deployment-1-maintenance.json (FileNotFoundError ENOENT)"),
+    ("not-json", "Cannot read the maintenance evidence deployment-1-maintenance.json (JSONDecodeError)"),
+    ("list", "Expected a JSON object in the maintenance evidence deployment-1-maintenance.json"),
+    ("unreadable", "The hook output deployment-1-maintenance.json cannot be checked for credentials (PermissionError EACCES); restore access to it"),
+    ("directory", "The hook output deployment-1-maintenance.json cannot be checked for credentials (IsADirectoryError EISDIR); restore access to it"),
 ])
 def test_unusable_evidence_is_named_by_its_file_on_both_hosts(fleet, fault, reason):
     first, second = fleet.first, fleet.second
@@ -696,6 +718,16 @@ def test_unusable_evidence_is_named_by_its_file_on_both_hosts(fleet, fault, reas
     code, result = second.run(*second.decision("deployment", commit=fleet.world.merges[2], attempt=2))
     assert code == 0 and result["deliveries"][0]["stage"] == "deployed"
     assert load_json(second.journal)["operations"]["deployment-1"]["hooks"]["maintenance"]["reason"] == reason
+
+
+def test_evidence_of_a_release_that_this_pass_started_by_a_plan_is_named_too(fleet):
+    host, commit = fleet.first, fleet.world.merges[2]
+    host.task_journal()
+    fleet.target.fault(maintenance="not-json")
+    host.run("--plan", fleet.plan, *host.decision("cut"), *host.decision("tag", commit=commit),
+             *host.decision("deployment", commit=commit, attempt=1))
+    assert load_json(host.journal)["operations"]["deployment-1"]["hooks"]["maintenance"]["reason"] == (
+        "Cannot read the maintenance evidence deployment-1-maintenance.json (JSONDecodeError)")
 
 
 def test_operating_system_error_names_only_a_file_that_moves_with_the_journal(fleet):
