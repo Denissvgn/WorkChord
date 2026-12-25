@@ -68,6 +68,7 @@ describe.each(['en', 'ru'])('an owner closing their own work in %s', language =>
         expect(screen.queryByRole('button', { name: i18n.t('domain.requestRework') })).not.toBeInTheDocument();
         expect(screen.queryByText(i18n.t('domain.ownerAcceptHelp'))).not.toBeInTheDocument();
         expect(screen.queryByText(i18n.t('domain.acceptAnyone'), { exact: false })).not.toBeInTheDocument();
+        expect(screen.queryByRole('heading', { name: i18n.t('domain.recordProvenance') })).not.toBeInTheDocument();
         expect(screen.queryByTestId('refusal-next-step')).not.toBeInTheDocument();
         expect(button).toBeDisabled();
         expect(button).toHaveAccessibleDescription(i18n.t('domain.ownerAcceptNeedsReason'));

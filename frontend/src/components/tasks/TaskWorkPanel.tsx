@@ -250,7 +250,7 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
     const shownSteps = uniqueSteps([...blockerSteps, ...(heldStep ? [heldStep] : []), ...(refusedStep ? [refusedStep] : [])])
         .filter(step => !(ownWork && step.kind === OWN_WORK_STEP));
     const offers = (uiAction: string) => shownSteps.some(step => step.ui_action === uiAction);
-    const needsOwnerAcceptance = task.status === 'resolved' && !ownWork && (Boolean(acceptAction?.blockers.some(blocker => blocker.code === VERIFIED_PUBLISHER_CODE)) || offers('accept_as_owner'));
+    const needsOwnerAcceptance = task.status === 'resolved' && (Boolean(acceptAction?.blockers.some(blocker => blocker.code === VERIFIED_PUBLISHER_CODE)) || offers('accept_as_owner'));
     // The server says whether a record would be accepted; a person who may not record still sees why, when a refusal points at it.
     const provenanceAction = actions.data?.actions.find(item => item.action === 'record_provenance');
     const needsProvenance = task.status === 'resolved' && (needsOwnerAcceptance || offers('record_provenance'))

@@ -85,7 +85,8 @@ def signed_in(managed_store, index=0, **headers):  # noqa: F811
 def refusal(response, status, code, step):
     assert response.status_code == status, response.text
     detail = response.json()["detail"]
-    assert (detail["code"], detail["next_step"]["kind"]) == (code, step), detail
+    assert isinstance(detail, dict), detail
+    assert (detail.get("code"), (detail.get("next_step") or {}).get("kind")) == (code, step), detail
     return detail
 
 
