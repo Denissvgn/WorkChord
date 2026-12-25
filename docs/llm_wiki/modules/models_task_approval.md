@@ -48,8 +48,10 @@ flowchart LR
     n3 --> n4
     n5 --> n2
     n5 --> n4
+    n6 --> n0
     n6 --> n2
     n6 --> n3
+    n6 --> n4
     click n0 "../modules/app_database.md"
     click n1 "../modules/models___init__.md"
     click n2 "../modules/models_task_approval.md"

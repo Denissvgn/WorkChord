@@ -1,6 +1,6 @@
 # PrerequisiteAcceptanceFlag
 
-**Location:** `backend/app/schemas/task.py:217`
+**Location:** `backend/app/schemas/task.py:218`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task](../modules/schemas_task.md)

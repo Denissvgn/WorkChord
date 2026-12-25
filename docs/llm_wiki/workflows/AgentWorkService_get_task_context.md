@@ -1,7 +1,7 @@
 # AgentWorkService_get_task_context
 
 **Entry point:** `agent_work_service.AgentWorkService.get_task_context`
-**Modules involved:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [delivery_merge_gate](../modules/delivery_merge_gate.md), [not_found](../modules/not_found.md), [schemas_agent](../modules/schemas_agent.md), [time](../modules/time.md)
+**Modules involved:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [delivery_merge_gate](../modules/delivery_merge_gate.md), [not_found](../modules/not_found.md), [schemas_agent](../modules/schemas_agent.md), [task_approval_service](../modules/task_approval_service.md), [time](../modules/time.md)
 
 > Return complete worker context with brief and dependency states.
 
@@ -24,8 +24,9 @@
 14. `agent_service.AgentService`
 15. `delivery_dependency_service.DeliveryDependencyService.holds`
 16. `delivery_dependency_service.DeliveryDependencyService`
-17. `delivery_merge_gate.merge_hold`
-18. `schemas_agent.AgentTaskContextResponse`
+17. `task_approval_service.annotate`
+18. `delivery_merge_gate.merge_hold`
+19. `schemas_agent.AgentTaskContextResponse`
 
 ## Touches
 
@@ -35,6 +36,7 @@
 - [delivery_merge_gate](../modules/delivery_merge_gate.md)
 - [not_found](../modules/not_found.md)
 - [schemas_agent](../modules/schemas_agent.md)
+- [task_approval_service](../modules/task_approval_service.md)
 - [time](../modules/time.md)
 
 ## Behavior

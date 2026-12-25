@@ -43,7 +43,7 @@ flowchart LR
     n2["backend/app/models/__init__.py"]
     n3["TaskApprovalService._record (backend/app/services/task_approval_service.py)"]
     n4["backend/tests/migrations/test_task_approvals_migration.py"]
-    n5["backend/tests/test_task_approvals.py"]
+    n5["_rebuild (backend/tests/test_task_approvals.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -76,4 +76,4 @@ flowchart LR
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `TaskApprovalService._record` | call | [task_approval_service](../modules/task_approval_service.md) | 1 |
 | `test_task_approvals_migration` | import | [test_task_approvals_migration](../modules/test_task_approvals_migration.md) | — |
-| `test_task_approvals` | import | [test_task_approvals](../modules/test_task_approvals.md) | — |
+| `_rebuild` | call | [test_task_approvals](../modules/test_task_approvals.md) | 1 |

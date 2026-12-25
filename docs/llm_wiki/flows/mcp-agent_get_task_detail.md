@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_get_task_detail` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_readiness](../modules/agent_readiness.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), and 46 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_readiness](../modules/agent_readiness.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), and 47 more
 
 **Complete modules touched:**
 
@@ -38,6 +38,7 @@
 - [schemas_delivery_evidence](../modules/schemas_delivery_evidence.md)
 - [schemas_external_link](../modules/schemas_external_link.md)
 - [schemas_task](../modules/schemas_task.md)
+- [schemas_task_approval](../modules/schemas_task_approval.md)
 - [services_delivery_evidence](../modules/services_delivery_evidence.md)
 - [services_operating_teams](../modules/services_operating_teams.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
@@ -89,10 +90,10 @@ sequenceDiagram
     participant p22 as receipt
     participant p23 as awaiting_merge_approval
     participant p24 as acceptance_flags
-    participant p25 as annotate
-    participant p26 as TaskDetailService.page
-    participant p27 as TaskDetailService.references
-    participant p28 as postponement_record
+    participant p25 as annotate (backend/app/services/delivery_evidence.py)
+    participant p26 as annotate (backend/app/services/task_approval_service.py)
+    participant p27 as TaskDetailService.page
+    participant p28 as TaskDetailService.references
     participant p29 as ToolError
     participant p30 as detail.model_dump
     p0->>p1: _tool_call
@@ -119,17 +120,17 @@ sequenceDiagram
     p4->>p22: receipt
     p4->>p23: awaiting_merge_approval
     p4->>p24: acceptance_flags
-    p4->>p25: annotate
-    p4->>p26: TaskDetailService.page
-    p4->>p27: TaskDetailService.references
-    p4->>p28: postponement_record
+    p4->>p25: annotate (backend/app/services/delivery_evidence.py)
+    p4->>p26: annotate (backend/app/services/task_approval_service.py)
+    p4->>p27: TaskDetailService.page
+    p4->>p28: TaskDetailService.references
     p1-->>p29: ToolError(_structured_tool_error(...))
     p2-->>p30: detail.model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 1415 interactions; 1385 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1421 interactions; 1391 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 322 (321 omitted); unresolved 1 of 691 (690 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 320 (319 omitted); unresolved 1 of 688 (687 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -143,7 +144,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 407 groups; 399 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 414 groups; 406 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -156,9 +157,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 403; effect analysis evaluated: 317, partial: 5, unavailable: 81. Counts include steps omitted from the displayed trace.
+Source steps: 414; effect analysis evaluated: 327, partial: 5, unavailable: 82. Counts include steps omitted from the displayed trace.
 
-Collector observations for 322 source steps with known totals: observed: 1557, emitted: 1518, omitted: 39. Unavailable totals are excluded.
+Collector observations for 332 source steps with known totals: observed: 1603, emitted: 1563, omitted: 40. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

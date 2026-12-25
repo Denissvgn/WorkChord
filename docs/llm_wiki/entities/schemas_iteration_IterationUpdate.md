@@ -1,6 +1,6 @@
 # IterationUpdate
 
-**Location:** `backend/app/schemas/iteration.py:34`
+**Location:** `backend/app/schemas/iteration.py:35`
 **Kind:** Class
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)

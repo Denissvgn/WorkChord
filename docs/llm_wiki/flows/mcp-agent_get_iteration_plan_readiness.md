@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_get_iteration_plan_readiness` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_definition_gaps](../modules/agent_definition_gaps.md), [agent_dispatchability](../modules/agent_dispatchability.md), and 45 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_definition_gaps](../modules/agent_definition_gaps.md), [agent_dispatchability](../modules/agent_dispatchability.md), and 48 more
 
 **Complete modules touched:**
 
@@ -42,12 +42,15 @@
 - [retained_work](../modules/retained_work.md)
 - [schemas_iteration](../modules/schemas_iteration.md)
 - [schemas_task](../modules/schemas_task.md)
+- [schemas_task_approval](../modules/schemas_task_approval.md)
 - [schemas_team](../modules/schemas_team.md)
 - [services_operating_teams](../modules/services_operating_teams.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
 - [supplier_capacity_service](../modules/supplier_capacity_service.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
 - [system_settings_service](../modules/system_settings_service.md)
+- [task_acceptance](../modules/task_acceptance.md)
+- [task_approval_service](../modules/task_approval_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_context_revision_service](../modules/task_context_revision_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
@@ -86,11 +89,11 @@ sequenceDiagram
     participant p21 as inverted_saved_dependencies
     participant p22 as agent_definition_gaps
     participant p23 as IterationService._undispatchable_agent_rows
-    participant p24 as plan_checkpoints
-    participant p25 as IterationService.closure_status
-    participant p26 as current_review
-    participant p27 as with_next_step
-    participant p28 as TeamService.get_by_id
+    participant p24 as IterationService._owner_approval_waits
+    participant p25 as plan_checkpoints
+    participant p26 as IterationService.closure_status
+    participant p27 as current_review
+    participant p28 as with_next_step
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -116,18 +119,18 @@ sequenceDiagram
     p4->>p21: inverted_saved_dependencies
     p4->>p22: agent_definition_gaps
     p4->>p23: IterationService._undispatchable_agent_rows
-    p4->>p24: plan_checkpoints
-    p4->>p25: IterationService.closure_status
-    p4->>p26: current_review
-    p9->>p27: with_next_step
-    p19->>p28: TeamService.get_by_id
+    p4->>p24: IterationService._owner_approval_waits
+    p4->>p25: plan_checkpoints
+    p4->>p26: IterationService.closure_status
+    p4->>p27: current_review
+    p9->>p28: with_next_step
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 1536 interactions; 1506 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1595 interactions; 1565 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 452 (451 omitted); unresolved 1 of 691 (690 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 470 (469 omitted); unresolved 1 of 716 (715 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -141,7 +144,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 381 groups; 373 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 401 groups; 393 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -154,9 +157,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 394; effect analysis evaluated: 325, partial: 9, unavailable: 60. Counts include steps omitted from the displayed trace.
+Source steps: 410; effect analysis evaluated: 339, partial: 9, unavailable: 62. Counts include steps omitted from the displayed trace.
 
-Collector observations for 334 source steps with known totals: observed: 1693, emitted: 1638, omitted: 55. Unavailable totals are excluded.
+Collector observations for 348 source steps with known totals: observed: 1757, emitted: 1701, omitted: 56. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

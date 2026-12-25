@@ -1,6 +1,6 @@
 # TaskApprovalWrite
 
-**Location:** `backend/app/schemas/task_approval.py:9`
+**Location:** `backend/app/schemas/task_approval.py:11`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task_approval](../modules/schemas_task_approval.md)

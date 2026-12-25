@@ -1,6 +1,6 @@
 # TaskApprovalGateWait
 
-**Location:** `backend/app/schemas/task_approval.py:63`
+**Location:** `backend/app/schemas/task_approval.py:65`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task_approval](../modules/schemas_task_approval.md)

@@ -6,9 +6,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2617 | [Open section](#entities) |
+| Entities | 2622 | [Open section](#entities) |
 | Modules | 1679 | [Open section](#modules) |
-| Workflows | 422 | [Open section](#workflows) |
+| Workflows | 423 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 803 | [Open section](#entry-point-flows) |
 | Infrastructure | 15 | [Open section](#infrastructure) |
@@ -1610,6 +1610,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [TaskModelChoiceService](entities/TaskModelChoiceService.md)
 - [TaskModelOption](entities/TaskModelOption.md)
 - [TaskOrderRequest](entities/TaskOrderRequest.md)
+- [TaskOwnerApprovalWait](entities/TaskOwnerApprovalWait.md)
 - [TaskPostponeForm_Row](entities/TaskPostponeForm_Row.md)
 - [TaskPostponeRequest](entities/TaskPostponeRequest.md)
 - [TaskPostponement](entities/TaskPostponement.md)
@@ -2217,6 +2218,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [schemas_task_TaskUpdate](entities/schemas_task_TaskUpdate.md)
 - [schemas_task_TasksImportRequest](entities/schemas_task_TasksImportRequest.md)
 - [schemas_task_TasksImportResponse](entities/schemas_task_TasksImportResponse.md)
+- [schemas_task_approval_OwnerApprovalGate](entities/schemas_task_approval_OwnerApprovalGate.md)
+- [schemas_task_approval_OwnerApprovalWait](entities/schemas_task_approval_OwnerApprovalWait.md)
 - [schemas_task_approval_TaskApprovalRecord](entities/schemas_task_approval_TaskApprovalRecord.md)
 - [schemas_task_approval_TaskApprovalWrite](entities/schemas_task_approval_TaskApprovalWrite.md)
 - [schemas_task_brief_BriefCriterion](entities/schemas_task_brief_BriefCriterion.md)
@@ -2513,6 +2516,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [types_task_ManualProvenanceWrite](entities/types_task_ManualProvenanceWrite.md)
 - [types_task_ModelTask](entities/types_task_ModelTask.md)
 - [types_task_ModelTaskPage](entities/types_task_ModelTaskPage.md)
+- [types_task_OwnerApprovalGate](entities/types_task_OwnerApprovalGate.md)
+- [types_task_OwnerApprovalWait](entities/types_task_OwnerApprovalWait.md)
 - [types_task_PrerequisiteAcceptanceFlag](entities/types_task_PrerequisiteAcceptanceFlag.md)
 - [types_task_ReactivationRequirementInput](entities/types_task_ReactivationRequirementInput.md)
 - [types_task_RefusalNextStep](entities/types_task_RefusalNextStep.md)
@@ -4647,7 +4652,8 @@ Retained history; these declarations are absent from the selected source invento
 - [get_agent_run_detail](workflows/get_agent_run_detail.md) - entry: `mcp_agent_tools.get_agent_run_detail`
 - [get_gantt_data](workflows/get_gantt_data.md) - entry: `gantt.get_gantt_data`
 - [get_or_create_session](workflows/get_or_create_session.md) - entry: `session_service.get_or_create_session`
-- [get_task](workflows/get_task.md) - entry: `tasks.get_task`
+- [get_task__6fae0eb9d871](workflows/get_task__6fae0eb9d871.md) - entry: `tasks.get_task`
+- [get_task__78ad5ef9a43f](workflows/get_task__78ad5ef9a43f.md) - entry: `mcp_agent_tools.get_task`
 - [get_task_timeline_page](workflows/get_task_timeline_page.md) - entry: `tasks.get_task_timeline_page`
 - [import_task_record](workflows/import_task_record.md) - entry: `export._import_task_record`
 - [init_db](workflows/init_db.md) - entry: `database.init_db`

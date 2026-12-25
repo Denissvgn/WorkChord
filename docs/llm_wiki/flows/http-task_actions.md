@@ -104,7 +104,7 @@ sequenceDiagram
     participant p25 as DeliveryDependencyService.projection
     participant p26 as require_acceptable
     participant p27 as _receipt_task
-    participant p28 as different_publisher_required
+    participant p28 as unmet_gates
     participant p29 as HTTPException
     participant p30 as exc.detail
     p0->>p1: TaskDomainService.allowed_actions
@@ -134,14 +134,14 @@ sequenceDiagram
     p5->>p25: DeliveryDependencyService.projection
     p11->>p26: require_acceptable
     p16->>p27: _receipt_task
-    p11->>p28: different_publisher_required
+    p7->>p28: unmet_gates
     p2-->>p29: HTTPException(409, detail=exc.detail(...))
     p2-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 2418 interactions; 2388 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 2425 interactions; 2395 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 599 (598 omitted); unresolved 1 of 1191 (1190 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 601 (600 omitted); unresolved 1 of 1193 (1192 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -155,7 +155,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_domain_service.py:TaskDomainService.allowed_actions` | 16 | [backend/app/services/task_domain_service.py](../modules/task_domain_service.md) | internal | 1 |
 | `backend/app/services/task_domain_service.py:TaskDomainService.ownership` | 21 | - | unresolved | 11 |
 | `backend/app/services/task_domain_service.py:TaskDomainService.ownership` | 21 | - | external | 4 |
-> Omission summary shows 8 of 536 groups; 528 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 541 groups; 533 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -168,9 +168,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 629; effect analysis evaluated: 519, partial: 14, unavailable: 96. Counts include steps omitted from the displayed trace.
+Source steps: 632; effect analysis evaluated: 522, partial: 14, unavailable: 96. Counts include steps omitted from the displayed trace.
 
-Collector observations for 533 source steps with known totals: observed: 3040, emitted: 2933, omitted: 107. Unavailable totals are excluded.
+Collector observations for 536 source steps with known totals: observed: 3047, emitted: 2940, omitted: 107. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

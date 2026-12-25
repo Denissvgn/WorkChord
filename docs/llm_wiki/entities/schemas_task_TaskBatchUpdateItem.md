@@ -1,6 +1,6 @@
 # TaskBatchUpdateItem
 
-**Location:** `backend/app/schemas/task.py:541`
+**Location:** `backend/app/schemas/task.py:547`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task](../modules/schemas_task.md)

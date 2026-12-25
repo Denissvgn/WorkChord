@@ -1,7 +1,7 @@
 # AgentWorkService__work_item
 
 **Entry point:** `agent_work_service.AgentWorkService._work_item`
-**Modules involved:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [execution_planning_window](../modules/execution_planning_window.md), [schemas_agent](../modules/schemas_agent.md), [time](../modules/time.md)
+**Modules involved:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [execution_planning_window](../modules/execution_planning_window.md), [schemas_agent](../modules/schemas_agent.md), [task_approval_service](../modules/task_approval_service.md), [time](../modules/time.md)
 
 ## Sequence
 
@@ -12,7 +12,8 @@
 4. `time.as_utc`
 5. `delivery_dependency_service.DeliveryDependencyService.holds`
 6. `delivery_dependency_service.DeliveryDependencyService`
-7. `schemas_agent.AgentWorkItem`
+7. `task_approval_service.annotate`
+8. `schemas_agent.AgentWorkItem`
 
 ## Touches
 
@@ -21,6 +22,7 @@
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
 - [execution_planning_window](../modules/execution_planning_window.md)
 - [schemas_agent](../modules/schemas_agent.md)
+- [task_approval_service](../modules/task_approval_service.md)
 - [time](../modules/time.md)
 
 ## Behavior

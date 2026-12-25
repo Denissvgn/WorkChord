@@ -1,6 +1,6 @@
 # TaskApprovalWrite
 
-**Location:** `frontend/src/types/task.ts:759`
+**Location:** `frontend/src/types/task.ts:780`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

@@ -2,7 +2,7 @@
 
 **Entry point:** `workspace_get_iteration_gantt` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 35 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 37 more
 
 **Complete modules touched:**
 
@@ -35,9 +35,11 @@
 - [schemas_calendar](../modules/schemas_calendar.md)
 - [schemas_gantt](../modules/schemas_gantt.md)
 - [schemas_iteration](../modules/schemas_iteration.md)
+- [schemas_task_approval](../modules/schemas_task_approval.md)
 - [schemas_team](../modules/schemas_team.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
+- [task_approval_service](../modules/task_approval_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_context_revision_service](../modules/task_context_revision_service.md)
 - [task_hierarchy_service](../modules/task_hierarchy_service.md)
@@ -76,12 +78,12 @@ sequenceDiagram
     participant p20 as observe_pm_harness
     participant p21 as _task_to_gantt
     participant p22 as inverted_saved_dependencies
-    participant p23 as annotate
+    participant p23 as annotate (backend/app/services/accepted_prerequisites.py)
     participant p24 as with_next_step
     participant p25 as included_work_ids
     participant p26 as require_scope
     participant p27 as lock_planning
-    participant p28 as AgentService.authenticate
+    participant p28 as annotate (backend/app/services/task_approval_service.py)
     participant p29 as LookupError
     participant p30 as func
     p0->>p1: _tool_call
@@ -106,19 +108,19 @@ sequenceDiagram
     p4->>p20: observe_pm_harness
     p7->>p21: _task_to_gantt
     p7->>p22: inverted_saved_dependencies
-    p7->>p23: annotate
+    p7->>p23: annotate (backend/app/services/accepted_prerequisites.py)
     p10->>p24: with_next_step
     p22->>p25: included_work_ids
     p14->>p26: require_scope
     p17->>p27: lock_planning
-    p12->>p28: AgentService.authenticate
+    p23->>p28: annotate (backend/app/services/task_approval_service.py)
     p2-->>p29: LookupError('Iteration not found')
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 810 interactions; 780 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 820 interactions; 790 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 218 (217 omitted); unresolved 1 of 372 (371 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 220 (219 omitted); unresolved 1 of 374 (373 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -132,7 +134,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 240 groups; 232 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 247 groups; 239 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -145,9 +147,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 221; effect analysis evaluated: 170, partial: 2, unavailable: 49. Counts include steps omitted from the displayed trace.
+Source steps: 227; effect analysis evaluated: 175, partial: 2, unavailable: 50. Counts include steps omitted from the displayed trace.
 
-Collector observations for 172 source steps with known totals: observed: 763, emitted: 745, omitted: 18. Unavailable totals are excluded.
+Collector observations for 177 source steps with known totals: observed: 785, emitted: 767, omitted: 18. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

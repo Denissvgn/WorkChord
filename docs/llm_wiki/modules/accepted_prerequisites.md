@@ -36,7 +36,7 @@ prerequisite is *accepted, awaiting merge*:
 | `app.refusal_next_steps` | `next_step_for` |
 | `app.schemas.gantt` | `GanttTask` |
 | `app.schemas.task` | `TaskResponse`, `TaskResponse` |
-| `app.services` | `delivery_evidence` |
+| `app.services` | `task_approval_service`, `delivery_evidence` |
 | `app.services.delivery_merge_gate` | `current_submissions` |
 | `app.services.merge_approval_service` | `start_eligible`, `stale_reasons` |
 | `functools` | `functools` |
@@ -64,8 +64,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (17) |
-| Outbound | `backend` (12) |
+| Inbound | `backend` (18) |
+| Outbound | `backend` (13) |
 
 ### External packages
 
@@ -73,7 +73,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 26 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 28 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -99,7 +99,7 @@ flowchart LR
 | `check_pending_prerequisites` | *(async)* `(db) -> None` | — | Run the closed-prerequisite checks a command deferred, against its final state. |
 | `_refuse_open_prerequisites` | *(async)* `(db, task_id: int, authority) -> None` | — | — |
 | `response_tree` | `(responses: Iterable[Any]) -> list[Any]` | — | Every response of the given trees, once. |
-| `annotate` | *(async)* `(db, responses: Iterable[Any]) -> None` | — | Fill the accepted-awaiting-merge state and prerequisite flags on response trees (tasks or Gantt rows). |
+| `annotate` | *(async)* `(db, responses: Iterable[Any]) -> None` | — | Fill the accepted-awaiting-merge state, prerequisite flags and missing owner approvals on response trees. |
 | `_collect` | `(value, nodes, depth = 0)` | — | — |
 | `annotate_result` | *(async)* `(db, result)` | — | Annotate every task row a route returns; a returned task model becomes its response first. |
 | `with_acceptance_state` | `(endpoint)` | — | Route decorator: fill accepted_awaiting_merge, acceptance flags and delivery_evidence on its task rows. |

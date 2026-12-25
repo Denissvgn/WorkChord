@@ -16,6 +16,7 @@ Task schemas.
 | `app.schemas.delivery_evidence` | `DeliveryEvidence` |
 | `app.schemas.external_link` | `ExternalLinkResponse` |
 | `app.schemas.merge_approval` | `AgentMergeApprovalReceipt` |
+| `app.schemas.task_approval` | `OwnerApprovalWait` |
 | `app.schemas.task_brief` | `TaskBrief` |
 | `app.schemas.task_routing` | `RoutingCheck`, `RoutingResolution` |
 | `app.schemas.team` | `AssigneeRecommendationResponse` |
@@ -46,9 +47,9 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (55) |
+| Inbound | `backend` (56) |
 | Inbound | `scripts` (1) |
-| Outbound | `backend` (9) |
+| Outbound | `backend` (10) |
 
 ### External packages
 
@@ -56,48 +57,48 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 65 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 67 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TaskStatus](../entities/schemas_task_TaskStatus.md) | Enum | 32 | `str`, `Enum` | Task status enumeration for work tracking. |
-| [TaskCreate](../entities/schemas_task_TaskCreate.md) | Pydantic model | 43 | `BaseModel` | Schema for creating a task. |
-| [TaskUpdate](../entities/schemas_task_TaskUpdate.md) | Pydantic model | 75 | `BaseModel` | Schema for updating a task. |
-| [TaskDependencyCreate](../entities/TaskDependencyCreate.md) | Pydantic model | 122 | `BaseModel` | Schema for creating a task dependency. |
-| [TaskReorder](../entities/TaskReorder.md) | Pydantic model | 128 | `BaseModel` | Schema for reordering tasks. |
-| [TaskMoveRequest](../entities/schemas_task_TaskMoveRequest.md) | Pydantic model | 137 | `BaseModel` | Schema for moving a task subtree to another iteration. |
-| [TaskAssignee](../entities/schemas_task_TaskAssignee.md) | Pydantic model | 146 | `BaseModel` | Brief assignee info for task. |
-| [TaskClaimedBy](../entities/schemas_task_TaskClaimedBy.md) | Pydantic model | 159 | `BaseModel` | Brief agent info for task claim state. |
-| [TaskProject](../entities/schemas_task_TaskProject.md) | Pydantic model | 169 | `BaseModel` | Brief project info for task. |
-| [TaskMilestone](../entities/schemas_task_TaskMilestone.md) | Pydantic model | 180 | `BaseModel` | Brief milestone info for task. |
-| [TaskAgentReadinessCriterion](../entities/schemas_task_TaskAgentReadinessCriterion.md) | Pydantic model | 192 | `BaseModel` | One deterministic criterion used for agent-readiness evaluation. |
-| [TaskAgentReadiness](../entities/schemas_task_TaskAgentReadiness.md) | Pydantic model | 200 | `BaseModel` | Computed advisory readiness for agent execution. |
-| [PrerequisiteAcceptanceFlag](../entities/schemas_task_PrerequisiteAcceptanceFlag.md) | Pydantic model | 217 | `BaseModel` | A prerequisite this work started on while it was accepted, awaiting merge, whose acceptance later changed. |
-| [RetainedWork](../entities/RetainedWork.md) | Pydantic model | 229 | `BaseModel` | A released attempt with output awaiting a new, authorized delivery. |
-| [TaskResponse](../entities/TaskResponse.md) | Pydantic model | 250 | `TaskMetricSignals` | Schema for task response. |
-| [TaskMerge](../entities/TaskMerge.md) | Pydantic model | 361 | `BaseModel` | Request schema for merging tasks under a new parent. |
-| [TaskUnmerge](../entities/TaskUnmerge.md) | Pydantic model | 370 | `BaseModel` | Request schema for unmerging a parent task. |
-| [TaskBulkAction](../entities/schemas_task_TaskBulkAction.md) | Type alias | 377 | `Literal['set_assignee', 'clear_assignee', 'auto_assign', 'set_project', 'clear_project', 'set_milestone', 'clear_milestone', 'set_priority', 'add_labels', 'remove_labels', 'set_flags', 'change_status', 'delete']` | — |
-| [TaskBulkOutcome](../entities/schemas_task_TaskBulkOutcome.md) | Type alias | 393 | `Literal['updated', 'deleted', 'skipped', 'failed', 'would_update', 'would_delete']` | — |
-| [TaskBulkOperationRequest](../entities/schemas_task_TaskBulkOperationRequest.md) | Pydantic model | 396 | `BaseModel` | Request schema for selected-task bulk operations. |
-| [TaskBulkOperationResult](../entities/schemas_task_TaskBulkOperationResult.md) | Pydantic model | 406 | `BaseModel` | Per-task result returned by a selected-task bulk operation. |
-| [TaskBulkOperationResponse](../entities/schemas_task_TaskBulkOperationResponse.md) | Pydantic model | 422 | `BaseModel` | Response for selected-task bulk operations. |
-| [TaskImportDestination](../entities/schemas_task_TaskImportDestination.md) | Type alias | 433 | `Literal['tasks', 'triage', 'auto']` | — |
-| [TasksImportRequest](../entities/schemas_task_TasksImportRequest.md) | Pydantic model | 436 | `BaseModel` | Request for importing tasks from text. |
-| [TaskTextContext](../entities/schemas_task_TaskTextContext.md) | Pydantic model | 451 | `BaseModel` | One text editing base and its observed iteration revision. |
-| [TaskImportTriageItemResponse](../entities/TaskImportTriageItemResponse.md) | Pydantic model | 458 | `BaseModel` | Triage item shape returned by task import endpoints. |
-| [TasksImportResponse](../entities/schemas_task_TasksImportResponse.md) | Pydantic model | 483 | `BaseModel` | Response for task import. |
-| [TaskStatusChange](../entities/TaskStatusChange.md) | Pydantic model | 492 | `BaseModel` | Request for changing task status. |
-| [TaskStatusLogResponse](../entities/TaskStatusLogResponse.md) | Pydantic model | 504 | `BaseModel` | Response for task status log entry. |
-| [TaskStatusStats](../entities/schemas_task_TaskStatusStats.md) | Pydantic model | 517 | `BaseModel` | Response for status transition statistics (aggregated). |
-| [CascadeUpdateInfo](../entities/schemas_task_CascadeUpdateInfo.md) | Pydantic model | 524 | `BaseModel` | Information about cascading date updates. |
-| [TaskStatusChangeResponse](../entities/schemas_task_TaskStatusChangeResponse.md) | Pydantic model | 534 | `BaseModel` | Response for status change with cascade info. |
-| [TaskBatchUpdateItem](../entities/schemas_task_TaskBatchUpdateItem.md) | Pydantic model | 541 | `BaseModel` | Schema for a single task update item in a batch. |
-| [TaskBatchUpdateRequest](../entities/schemas_task_TaskBatchUpdateRequest.md) | Pydantic model | 549 | `BaseModel` | Schema for updating multiple tasks in a single request. |
-| [TaskBatchUpdateResponseItem](../entities/schemas_task_TaskBatchUpdateResponseItem.md) | Pydantic model | 556 | `BaseModel` | Schema for a single task update response inside a batch response. |
-| [TaskBatchUpdateResponse](../entities/schemas_task_TaskBatchUpdateResponse.md) | Pydantic model | 563 | `BaseModel` | Response schema for a batch task update. |
+| [TaskStatus](../entities/schemas_task_TaskStatus.md) | Enum | 33 | `str`, `Enum` | Task status enumeration for work tracking. |
+| [TaskCreate](../entities/schemas_task_TaskCreate.md) | Pydantic model | 44 | `BaseModel` | Schema for creating a task. |
+| [TaskUpdate](../entities/schemas_task_TaskUpdate.md) | Pydantic model | 76 | `BaseModel` | Schema for updating a task. |
+| [TaskDependencyCreate](../entities/TaskDependencyCreate.md) | Pydantic model | 123 | `BaseModel` | Schema for creating a task dependency. |
+| [TaskReorder](../entities/TaskReorder.md) | Pydantic model | 129 | `BaseModel` | Schema for reordering tasks. |
+| [TaskMoveRequest](../entities/schemas_task_TaskMoveRequest.md) | Pydantic model | 138 | `BaseModel` | Schema for moving a task subtree to another iteration. |
+| [TaskAssignee](../entities/schemas_task_TaskAssignee.md) | Pydantic model | 147 | `BaseModel` | Brief assignee info for task. |
+| [TaskClaimedBy](../entities/schemas_task_TaskClaimedBy.md) | Pydantic model | 160 | `BaseModel` | Brief agent info for task claim state. |
+| [TaskProject](../entities/schemas_task_TaskProject.md) | Pydantic model | 170 | `BaseModel` | Brief project info for task. |
+| [TaskMilestone](../entities/schemas_task_TaskMilestone.md) | Pydantic model | 181 | `BaseModel` | Brief milestone info for task. |
+| [TaskAgentReadinessCriterion](../entities/schemas_task_TaskAgentReadinessCriterion.md) | Pydantic model | 193 | `BaseModel` | One deterministic criterion used for agent-readiness evaluation. |
+| [TaskAgentReadiness](../entities/schemas_task_TaskAgentReadiness.md) | Pydantic model | 201 | `BaseModel` | Computed advisory readiness for agent execution. |
+| [PrerequisiteAcceptanceFlag](../entities/schemas_task_PrerequisiteAcceptanceFlag.md) | Pydantic model | 218 | `BaseModel` | A prerequisite this work started on while it was accepted, awaiting merge, whose acceptance later changed. |
+| [RetainedWork](../entities/RetainedWork.md) | Pydantic model | 230 | `BaseModel` | A released attempt with output awaiting a new, authorized delivery. |
+| [TaskResponse](../entities/TaskResponse.md) | Pydantic model | 251 | `TaskMetricSignals` | Schema for task response. |
+| [TaskMerge](../entities/TaskMerge.md) | Pydantic model | 367 | `BaseModel` | Request schema for merging tasks under a new parent. |
+| [TaskUnmerge](../entities/TaskUnmerge.md) | Pydantic model | 376 | `BaseModel` | Request schema for unmerging a parent task. |
+| [TaskBulkAction](../entities/schemas_task_TaskBulkAction.md) | Type alias | 383 | `Literal['set_assignee', 'clear_assignee', 'auto_assign', 'set_project', 'clear_project', 'set_milestone', 'clear_milestone', 'set_priority', 'add_labels', 'remove_labels', 'set_flags', 'change_status', 'delete']` | — |
+| [TaskBulkOutcome](../entities/schemas_task_TaskBulkOutcome.md) | Type alias | 399 | `Literal['updated', 'deleted', 'skipped', 'failed', 'would_update', 'would_delete']` | — |
+| [TaskBulkOperationRequest](../entities/schemas_task_TaskBulkOperationRequest.md) | Pydantic model | 402 | `BaseModel` | Request schema for selected-task bulk operations. |
+| [TaskBulkOperationResult](../entities/schemas_task_TaskBulkOperationResult.md) | Pydantic model | 412 | `BaseModel` | Per-task result returned by a selected-task bulk operation. |
+| [TaskBulkOperationResponse](../entities/schemas_task_TaskBulkOperationResponse.md) | Pydantic model | 428 | `BaseModel` | Response for selected-task bulk operations. |
+| [TaskImportDestination](../entities/schemas_task_TaskImportDestination.md) | Type alias | 439 | `Literal['tasks', 'triage', 'auto']` | — |
+| [TasksImportRequest](../entities/schemas_task_TasksImportRequest.md) | Pydantic model | 442 | `BaseModel` | Request for importing tasks from text. |
+| [TaskTextContext](../entities/schemas_task_TaskTextContext.md) | Pydantic model | 457 | `BaseModel` | One text editing base and its observed iteration revision. |
+| [TaskImportTriageItemResponse](../entities/TaskImportTriageItemResponse.md) | Pydantic model | 464 | `BaseModel` | Triage item shape returned by task import endpoints. |
+| [TasksImportResponse](../entities/schemas_task_TasksImportResponse.md) | Pydantic model | 489 | `BaseModel` | Response for task import. |
+| [TaskStatusChange](../entities/TaskStatusChange.md) | Pydantic model | 498 | `BaseModel` | Request for changing task status. |
+| [TaskStatusLogResponse](../entities/TaskStatusLogResponse.md) | Pydantic model | 510 | `BaseModel` | Response for task status log entry. |
+| [TaskStatusStats](../entities/schemas_task_TaskStatusStats.md) | Pydantic model | 523 | `BaseModel` | Response for status transition statistics (aggregated). |
+| [CascadeUpdateInfo](../entities/schemas_task_CascadeUpdateInfo.md) | Pydantic model | 530 | `BaseModel` | Information about cascading date updates. |
+| [TaskStatusChangeResponse](../entities/schemas_task_TaskStatusChangeResponse.md) | Pydantic model | 540 | `BaseModel` | Response for status change with cascade info. |
+| [TaskBatchUpdateItem](../entities/schemas_task_TaskBatchUpdateItem.md) | Pydantic model | 547 | `BaseModel` | Schema for a single task update item in a batch. |
+| [TaskBatchUpdateRequest](../entities/schemas_task_TaskBatchUpdateRequest.md) | Pydantic model | 555 | `BaseModel` | Schema for updating multiple tasks in a single request. |
+| [TaskBatchUpdateResponseItem](../entities/schemas_task_TaskBatchUpdateResponseItem.md) | Pydantic model | 562 | `BaseModel` | Schema for a single task update response inside a batch response. |
+| [TaskBatchUpdateResponse](../entities/schemas_task_TaskBatchUpdateResponse.md) | Pydantic model | 569 | `BaseModel` | Response schema for a batch task update. |
 
 ## Functions
 

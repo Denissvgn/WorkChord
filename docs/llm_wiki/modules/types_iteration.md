@@ -11,7 +11,7 @@ _Auto-generated from `frontend/src/types/iteration.ts`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `./quota` | `QuotaUtilization`, `SupplierQuotaIssue` | Declaration | erased |
-| `./task` | `TaskDisplayedState` | Declaration | erased |
+| `./task` | `OwnerApprovalWait`, `TaskDisplayedState` | Declaration | erased |
 | `./workMetrics` | `WorkMetrics` | Declaration | erased |
 
 ## Module Signals
@@ -61,7 +61,7 @@ flowchart LR
 | [ReleasedHoursRow](../entities/types_iteration_ReleasedHoursRow.md) | Interface | 107 | — | — |
 | [QuotaReview](../entities/types_iteration_QuotaReview.md) | Interface | 114 | — | — |
 | [IterationPlanningReadinessSummary](../entities/types_iteration_IterationPlanningReadinessSummary.md) | Interface | 123 | — | — |
-| [UndispatchableAgentRow](../entities/types_iteration_UndispatchableAgentRow.md) | Interface | 173 | — | — |
-| [PlanCheckpoint](../entities/types_iteration_PlanCheckpoint.md) | Interface | 183 | — | — |
+| [UndispatchableAgentRow](../entities/types_iteration_UndispatchableAgentRow.md) | Interface | 176 | — | — |
+| [PlanCheckpoint](../entities/types_iteration_PlanCheckpoint.md) | Interface | 186 | — | — |
 | [IterationSeriesStop](../entities/types_iteration_IterationSeriesStop.md) | Type alias | 48 | <pre><code>&#124; &#123; mode&#58; &#39;count&#39;&#59; count&#58; number &#125;&#10;    &#124; &#123; mode&#58; &#39;until&#95;date&#39;&#59; until&#95;date&#58; string &#125;</code></pre> | — |
-| [UndispatchableReason](../entities/UndispatchableReason.md) | Type alias | 169 | <pre><code>&#124; &#39;no&#95;agent&#39; &#124; &#39;agent&#95;disabled&#39; &#124; &#39;agent&#95;not&#95;active&#39; &#124; &#39;agent&#95;not&#95;authorized&#39;&#10;    &#124; &#39;agent&#95;team&#95;disabled&#39; &#124; &#39;agent&#95;outside&#95;team&#39; &#124; &#39;no&#95;model&#95;binding&#39;</code></pre> | — |
+| [UndispatchableReason](../entities/UndispatchableReason.md) | Type alias | 172 | <pre><code>&#124; &#39;no&#95;agent&#39; &#124; &#39;agent&#95;disabled&#39; &#124; &#39;agent&#95;not&#95;active&#39; &#124; &#39;agent&#95;not&#95;authorized&#39;&#10;    &#124; &#39;agent&#95;team&#95;disabled&#39; &#124; &#39;agent&#95;outside&#95;team&#39; &#124; &#39;no&#95;model&#95;binding&#39;</code></pre> | — |

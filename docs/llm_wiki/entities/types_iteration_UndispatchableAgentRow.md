@@ -1,6 +1,6 @@
 # UndispatchableAgentRow
 
-**Location:** `frontend/src/types/iteration.ts:173`
+**Location:** `frontend/src/types/iteration.ts:176`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_iteration](../modules/types_iteration.md)

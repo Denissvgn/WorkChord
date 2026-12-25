@@ -28,10 +28,10 @@
 - [schemas_delivery_evidence](../modules/schemas_delivery_evidence.md)
 - [schemas_external_link](../modules/schemas_external_link.md)
 - [schemas_task](../modules/schemas_task.md)
+- [schemas_task_approval](../modules/schemas_task_approval.md)
 - [services_delivery_evidence](../modules/services_delivery_evidence.md)
 - [services_operating_teams](../modules/services_operating_teams.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
-- [sql_semantics](../modules/sql_semantics.md)
 - [task_acceptance](../modules/task_acceptance.md)
 - [task_approval_service](../modules/task_approval_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
@@ -66,22 +66,22 @@ sequenceDiagram
     participant p10 as receipt
     participant p11 as awaiting_merge_approval
     participant p12 as acceptance_flags
-    participant p13 as annotate
-    participant p14 as TaskDetailService.page
-    participant p15 as TaskDetailService.references
-    participant p16 as postponement_record
-    participant p17 as TaskApprovalService.read
-    participant p18 as current_submission
-    participant p19 as stale_reasons
-    participant p20 as _current
-    participant p21 as get_settings
-    participant p22 as GitHubReconciliationService._pull_links
-    participant p23 as _stale_next_step
-    participant p24 as start_eligible (backend/app/services/accepted_prerequisites.py)
-    participant p25 as _hold
-    participant p26 as displayed_state_expression
-    participant p27 as task_signals
-    participant p28 as check_routing
+    participant p13 as annotate (backend/app/services/delivery_evidence.py)
+    participant p14 as annotate (backend/app/services/task_approval_service.py)
+    participant p15 as TaskDetailService.page
+    participant p16 as TaskDetailService.references
+    participant p17 as postponement_record
+    participant p18 as TaskApprovalService.read
+    participant p19 as current_submission
+    participant p20 as stale_reasons
+    participant p21 as _current
+    participant p22 as get_settings
+    participant p23 as GitHubReconciliationService._pull_links
+    participant p24 as waits_for
+    participant p25 as _stale_next_step
+    participant p26 as start_eligible (backend/app/services/accepted_prerequisites.py)
+    participant p27 as _hold
+    participant p28 as displayed_state_expression
     participant p29 as list (backend/app/routers/task_domain.py:task_reviews)
     participant p30 as (…).all (backend/app/routers/task_domain.py:task_reviews)
     p0->>p1: TaskDetailService.detail
@@ -96,29 +96,29 @@ sequenceDiagram
     p1->>p10: receipt
     p1->>p11: awaiting_merge_approval
     p1->>p12: acceptance_flags
-    p1->>p13: annotate
-    p1->>p14: TaskDetailService.page
-    p1->>p15: TaskDetailService.references
-    p1->>p16: postponement_record
-    p1->>p17: TaskApprovalService.read
-    p9->>p18: current_submission
-    p10->>p19: stale_reasons
-    p11->>p20: _current
-    p4->>p21: get_settings
-    p9->>p22: GitHubReconciliationService._pull_links
-    p10->>p23: _stale_next_step
-    p11->>p24: start_eligible (backend/app/services/accepted_prerequisites.py)
-    p9->>p25: _hold
-    p15->>p26: displayed_state_expression
-    p6->>p27: task_signals
-    p8->>p28: check_routing
+    p1->>p13: annotate (backend/app/services/delivery_evidence.py)
+    p1->>p14: annotate (backend/app/services/task_approval_service.py)
+    p1->>p15: TaskDetailService.page
+    p1->>p16: TaskDetailService.references
+    p1->>p17: postponement_record
+    p1->>p18: TaskApprovalService.read
+    p9->>p19: current_submission
+    p10->>p20: stale_reasons
+    p11->>p21: _current
+    p4->>p22: get_settings
+    p9->>p23: GitHubReconciliationService._pull_links
+    p14->>p24: waits_for
+    p10->>p25: _stale_next_step
+    p11->>p26: start_eligible (backend/app/services/accepted_prerequisites.py)
+    p9->>p27: _hold
+    p16->>p28: displayed_state_expression
     p0-->>p29: list (backend/app/routers/task_domain.py:task_reviews)(...)
     p0-->>p30: (…).all (backend/app/routers/task_domain.py:task_reviews)
 ```
 
-> Call sequence diagram shows 30 of 1175 interactions; 1145 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1177 interactions; 1147 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 285 (284 omitted); unresolved 1 of 600 (599 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 285 (284 omitted); unresolved 1 of 593 (592 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -132,7 +132,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/config.py:get_settings` | 30 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/authority.py:require_project` | 28 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
 | `backend/app/services/task_service.py:TaskService.load_owner_names` | 36 | [backend/app/authority.py](../modules/app_authority.md) | internal | 3 |
-> Omission summary shows 8 of 308 groups; 300 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 320 groups; 312 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -145,9 +145,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 291; effect analysis evaluated: 236, partial: 3, unavailable: 52. Counts include steps omitted from the displayed trace.
+Source steps: 300; effect analysis evaluated: 244, partial: 3, unavailable: 53. Counts include steps omitted from the displayed trace.
 
-Collector observations for 239 source steps with known totals: observed: 1235, emitted: 1214, omitted: 21. Unavailable totals are excluded.
+Collector observations for 247 source steps with known totals: observed: 1262, emitted: 1240, omitted: 22. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

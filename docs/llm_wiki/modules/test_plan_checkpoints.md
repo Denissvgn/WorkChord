@@ -62,3 +62,5 @@ flowchart LR
 | `test_agent_held_work_is_reported_apart_from_unassigned` | `() -> None` | — | — |
 | `test_unfinished_agent_definitions_are_counted_but_keep_a_saved_schedule` | `() -> None` | — | — |
 | `test_agent_definition_gaps_do_not_hide_other_blockers_behind_the_schedule` | `() -> None` | — | — |
+| `test_a_missing_owner_approval_is_reported_on_blockers_and_changes_no_state` | `(overrides) -> None` | `@pytest.mark.parametrize('overrides', [{}, {'tasks_without_assignee': 2}, {'tasks_agent_definition_gaps': 1}, {'has_schedule': False}, {'risk_count': 1}])` | — |
+| `test_no_missing_owner_approval_leaves_the_code_out` | `() -> None` | — | — |

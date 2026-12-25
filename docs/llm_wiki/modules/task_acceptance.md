@@ -28,10 +28,11 @@ flowchart LR
     n3["backend/app/models/identity.py"]
     n4["backend/app/models/task_acceptance.py"]
     n5["backend/app/models/task_brief.py"]
-    n6["backend/app/services/task_detail_service.py"]
-    n7["backend/app/services/task_review_projection.py"]
-    n8["backend/app/services/work_metrics.py"]
-    n9["backend/app/sql_semantics.py"]
+    n6["backend/app/services/task_approval_service.py"]
+    n7["backend/app/services/task_detail_service.py"]
+    n8["backend/app/services/task_review_projection.py"]
+    n9["backend/app/services/work_metrics.py"]
+    n10["backend/app/sql_semantics.py"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
@@ -43,23 +44,28 @@ flowchart LR
     n4 --> n2
     n4 --> n3
     n4 --> n5
-    n4 --> n9
+    n4 --> n10
     n6 --> n1
+    n6 --> n3
     n6 --> n4
-    n6 --> n9
+    n7 --> n1
     n7 --> n4
-    n7 --> n5
+    n7 --> n6
+    n7 --> n10
     n8 --> n4
+    n8 --> n5
+    n9 --> n4
     click n0 "../modules/models___init__.md"
     click n1 "../modules/models_agent.md"
     click n2 "../modules/delivery_observation.md"
     click n3 "../modules/models_identity.md"
     click n4 "../modules/task_acceptance.md"
     click n5 "../modules/models_task_brief.md"
-    click n6 "../modules/task_detail_service.md"
-    click n7 "../modules/task_review_projection.md"
-    click n8 "../modules/services_work_metrics.md"
-    click n9 "../modules/sql_semantics.md"
+    click n6 "../modules/task_approval_service.md"
+    click n7 "../modules/task_detail_service.md"
+    click n8 "../modules/task_review_projection.md"
+    click n9 "../modules/services_work_metrics.md"
+    click n10 "../modules/sql_semantics.md"
 ```
 
 ### Internal neighbors
@@ -67,6 +73,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [models___init__](../modules/models___init__.md) |
+| Inbound | [task_approval_service](../modules/task_approval_service.md) |
 | Inbound | [task_detail_service](../modules/task_detail_service.md) |
 | Inbound | [task_review_projection](../modules/task_review_projection.md) |
 | Inbound | [services_work_metrics](../modules/services_work_metrics.md) |

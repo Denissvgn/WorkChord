@@ -1,6 +1,6 @@
 # TaskApprovalService
 
-**Location:** `backend/app/services/task_approval_service.py:124`
+**Location:** `backend/app/services/task_approval_service.py:193`
 **Kind:** Class
 **Bases:** —
 **Module:** [task_approval_service](../modules/task_approval_service.md)

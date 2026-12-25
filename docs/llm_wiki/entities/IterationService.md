@@ -1,6 +1,6 @@
 # IterationService
 
-**Location:** `backend/app/services/iteration_service.py:57`
+**Location:** `backend/app/services/iteration_service.py:59`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_service](../modules/iteration_service.md)
@@ -45,6 +45,7 @@ Calendar reassignment refreshes nominal workday and derived effort-day values un
 | `get_summary` | *(async)* `(iteration_id: int) -> IterationSummary \| None` | — | Get iteration summary with statistics. |
 | `_remaining_working_days` | `(iteration, calendar_service)` | `@staticmethod` | Working days left from today (in the iteration's zone) to its end: all of them before it starts, 0 after it ends. |
 | `get_planning_readiness_summary` | *(async)* `(iteration_id: int) -> IterationPlanningReadinessSummary \| None` | — | Return bounded aggregate planning inputs without loading task graphs. |
+| `_owner_approval_waits` | *(async)* `(is_planned_leaf)` | — | Count the planned leaves whose start waits for an owner's approval, with a bounded list. |
 | `_undispatchable_agent_rows` | *(async)* `(iteration_id: int, is_planning_leaf)` | — | Agent rows carrying open, non-deferred leaf work that no agent can be dispatched for. |
 | `_calculate_team_capacity` | *(async)* `(iteration: Iteration) -> float` | — | Calculate total team capacity for iteration. |
 
@@ -97,7 +98,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [iteration_service](../modules/iteration_service.md) | 28 | — |
+| [iteration_service](../modules/iteration_service.md) | 29 | — |
 
 ### References
 

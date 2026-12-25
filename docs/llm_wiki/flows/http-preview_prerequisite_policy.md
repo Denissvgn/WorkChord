@@ -201,14 +201,14 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | preview_prerequisite_policy | IterationService.get_by_id | 192 | `IterationService(db).get_by_id(iteration_id)` |
-| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 359 | `self.db.execute(...)` |
-| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 360 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
-| IterationService.get_by_id | select(…).options(…).where | 360 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
-| IterationService.get_by_id | select(…).options | 360 | `select(Iteration).options(selectinload(...), selectinload(...))` |
-| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 360 | `select(Iteration)` |
-| IterationService.get_by_id | selectinload | 362 | `selectinload(Iteration.calendar)` |
-| IterationService.get_by_id | selectinload | 363 | `selectinload(Iteration.project)` |
-| IterationService.get_by_id | result.scalar_one_or_none | 368 | `result.scalar_one_or_none(data not statically known)` |
+| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 361 | `self.db.execute(...)` |
+| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 362 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
+| IterationService.get_by_id | select(…).options(…).where | 362 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
+| IterationService.get_by_id | select(…).options | 362 | `select(Iteration).options(selectinload(...), selectinload(...))` |
+| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 362 | `select(Iteration)` |
+| IterationService.get_by_id | selectinload | 364 | `selectinload(Iteration.calendar)` |
+| IterationService.get_by_id | selectinload | 365 | `selectinload(Iteration.project)` |
+| IterationService.get_by_id | result.scalar_one_or_none | 370 | `result.scalar_one_or_none(data not statically known)` |
 | preview_prerequisite_policy | IterationService | 192 | `IterationService(db)` |
 | preview_prerequisite_policy | HTTPException | 194 | `HTTPException(status_code=404, detail='Iteration not found')` |
 
@@ -220,14 +220,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 359 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 360 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 360 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 360 |
-| external_call | `IterationService.get_by_id` | `select` | 360 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 362 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 363 |
-| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 368 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 361 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 362 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 362 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 362 |
+| external_call | `IterationService.get_by_id` | `select` | 362 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 364 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 365 |
+| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 370 |
 | external_call | `preview_prerequisite_policy` | `HTTPException` | 194 |
 | step_limit | `preview_prerequisite_policy` | `first 12 steps` | 0 |
 | truncated_flow | `preview_prerequisite_policy` | `depth limit` | 0 |

@@ -1,6 +1,6 @@
 # TaskStatus
 
-**Location:** `backend/app/schemas/task.py:32`
+**Location:** `backend/app/schemas/task.py:33`
 **Kind:** Enum
 **Bases:** `str`, `Enum`
 **Module:** [schemas_task](../modules/schemas_task.md)
