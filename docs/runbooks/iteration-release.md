@@ -86,7 +86,7 @@ The journal records the next owner and action for the cause of the latest stop. 
 ## Holds and recovery
 
 - **Final CI fails or is pending on the target.** The cut holds. Fix the target and resume. The cut reads the new target head.
-- **A task is not closed and accepted, or its merge is missing from the target.** The cut holds until WorkChord and the provider agree.
+- **A task under `tasks` is not closed and accepted, or its merge is missing from the target.** The cut holds until WorkChord and the provider agree.
 - **A provider command does not confirm.** Resume. The runner reads the tag or release back before it issues the command again, and issues it at most twice.
 - **A deployment hook fails, times out or is interrupted.** The attempt fails and the release stays unshipped. Record a deployment decision for the next attempt number to run the hooks again.
 
