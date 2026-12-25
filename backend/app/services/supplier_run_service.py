@@ -293,7 +293,8 @@ class SupplierRunService:
             delta = target - state.estimated
             previous = state.estimated
             state.estimated = target
-            if mark_estimated and delta > 0:
+            # An estimate does not turn a reset that nobody observed into a reading.
+            if mark_estimated and delta > 0 and state.last_source != "window_reset":
                 state.last_source = "estimated"
             state.revision += 1
             self.quota._entry(account, "estimate", delta, state=state, used_after=state.used, actor_id=actor_id,

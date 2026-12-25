@@ -464,6 +464,10 @@ async def test_catalog_and_binding_reads_take_the_same_queries_for_few_and_many_
                 bound = await service.list_bindings(pm)
         assert all(entry.capacity is not None for entry in entries)
         assert all(binding.capacity is not None for binding in bound)
+        # Catalog and binding reads say how far the capacity they show can be trusted.
+        assert {entry.capacity.observation.state for entry in entries if entry.key.startswith("anthropic.model-")} == {
+            "current"}
+        assert all(binding.capacity.observation.state in {"current", "unavailable"} for binding in bound)
         assert {entry.capacity.status for entry in entries if entry.key.startswith("anthropic.model-")} == {
             "available"}
         return len(entries), len(catalog), len(bindings)

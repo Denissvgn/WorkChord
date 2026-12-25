@@ -30,6 +30,23 @@ LANE_ERRORS = (Hold, httpx.HTTPError, OSError, subprocess.SubprocessError, Attri
 # agent's cost total or allocation. Each holds the lane for the PM, who raises the limit or waits.
 SUPPLIER_LIMIT_HOLDS = ("supplier_quota_exhausted", "supplier_cost_limit_reached", "agent_cost_allocation_reached",
                         "agent_cost_allocation_missing")
+# What the recorded supplier evidence asks for when it allows no start: the lane's hold, who acts next and how.
+_REPORT = ("Take a live reading of the agent's subscription and record it with quota-check --report, or have an "
+           "admin enter the observed usage in Quotas. Then dispatch again.")
+SUPPLIER_EVIDENCE_HOLDS = {
+    "report_reading": ("supplier_reading_required", "worker", _REPORT),
+    "wait_for_reset": ("supplier_quota_exhausted", "pm",
+                       "Wait until the observation's expires_at, then record a new reading, or plan the work on "
+                       "another supplier. If the live weekly figure is lower, record it with quota-check --report: "
+                       "that ends the hold, unless the supplier reset the week early."),
+    "wait_for_session": ("supplier_session_limited", "worker",
+                         "Wait until the session limit ends, then record a new reading and dispatch again."),
+    "link_account": ("supplier_source_unavailable", "operator",
+                     "Correct the agent's supplier account, window scope, model binding or free local approval in "
+                     "WorkChord."),
+    "review_cost_limit": ("supplier_cost_limit_reached", "pm",
+                          "Have an admin review the account's cost total and the agent's allocation in Quotas."),
+}
 HANDOFF_FIELDS = ("begin", "actor_id", "slot", "profile_id", "reviewer_profile_id", "task_id", "task_version",
                   "queue_class", "queue_rank", "catalog_key", "model_alias", "source", "predecessor_versions")
 
@@ -127,6 +144,23 @@ def _capacity(read, task, profile, now, project_day):
         raise Hold("capacity_occupied")
     return {"member_id": member, "date": str(today), "row_productive_hours": round(available, 4),
             "profile_productive_hours": productive, "committed_effort_hours": committed}
+
+
+def _supplier_start(read, row):
+    """Hold the lane unless its agent's own supplier evidence, for its model, allows a start now."""
+    query = urlencode({"actor_id": row["actor_id"], "catalog_key": row["catalog_key"]})
+    agents = read(f"/supplier-capacity?{query}")["agents"]
+    if len(agents) != 1 or (agents[0]["actor_id"], agents[0]["catalog_key"]) != (row["actor_id"], row["catalog_key"]):
+        raise Hold("supplier_capacity_unavailable")
+    seen = agents[0].get("observation") or {}
+    # The age is left out: the journal records a lane again only when something changed.
+    row["quota_observation"] = {key: value for key, value in seen.items() if key != "age_seconds"}
+    if seen.get("state") in ("current", "not_applicable"):
+        return
+    code, row["next_owner"], row["corrective_action"] = SUPPLIER_EVIDENCE_HOLDS.get(seen.get("next_action"), (
+        "supplier_observation_unavailable", "operator",
+        "Check that the server returns a quota observation and that the dispatch reader may read supplier capacity."))
+    raise Hold(seen["reason"] if seen.get("reason") in SUPPLIER_LIMIT_HOLDS else code)
 
 
 def _submitted_review(read, current, approval, instance, review_root, repository_root):
@@ -860,6 +894,7 @@ def dispatch(args):
                 raise Hold("queue_changed_during_dispatch")
             task = context["task"]
             now = datetime.fromisoformat(latest["server_time"])
+            _supplier_start(read, row)
             try:
                 row["capacity"] = _capacity(read, task, row["profile_id"], now, working_today(project["timezone"], now))
             except Hold as exc:

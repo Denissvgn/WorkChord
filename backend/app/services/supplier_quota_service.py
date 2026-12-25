@@ -49,6 +49,15 @@ WEEK = timedelta(days=7)
 STALE_AFTER = timedelta(hours=24)
 # A measured reset this much later than the stored one means the supplier reset the window early.
 EARLY_RESET = timedelta(days=1)
+# A reset this close to the stored one is the same reset: providers round reset times to the hour.
+RESET_CORRECTION = timedelta(hours=1)
+# A reading that ends later than this after it was taken is no five-hour session window. The sixth hour
+# leaves room for rounded resets and clock differences.
+SESSION_REACH = timedelta(hours=6)
+# Why a measurement is only kept for the record; the receipt and the ledger entry name it.
+NEWER_READING_RECORDED = "newer_reading_recorded"
+POSSIBLE_SESSION_WINDOW = "possible_session_window"
+SUPERSEDED_REASONS = (NEWER_READING_RECORDED, POSSIBLE_SESSION_WINDOW)
 MAX_RESET_AHEAD = timedelta(days=31)
 MAX_SESSION_LIMIT_AHEAD = timedelta(days=7)
 MAX_WINDOWS_PER_ACCOUNT = 10
@@ -113,6 +122,91 @@ def _json(value: Any) -> Any:
 def _add_months(value: datetime, months: int) -> datetime:
     years, month = divmod(value.month - 1 + months, 12)
     return value.replace(year=value.year + years, month=month + 1)
+
+
+# The state a reader must act on first when several windows apply.
+OBSERVATION_ORDER = ("exhausted", "unavailable", "paused", "reset", "expired", "current")
+CONFIDENCE = {"measured": "measured", "person": "person", "estimated": "estimated", "window_reset": "assumed"}
+
+
+def quota_observation(state: str, reason: Optional[str] = None, next_action: str = "none",
+                      **values: Any) -> dict[str, Any]:
+    """One observation in the shape every capacity read returns; what is not known stays null."""
+    return {"state": state, "reason": reason, "confidence": "none", "source": None, "observed_at": None,
+            "age_seconds": None, "expires_at": None, "resets_at": None, "window_key": None, "revision": None,
+            "next_action": next_action, **values}
+
+
+def reading_effect(recorded_reset: datetime, recorded_used: Decimal, observed_at: datetime, resets_at: datetime,
+                   used: Decimal) -> str:
+    """What a reading, not older than the recorded one, does to the recorded window. The host check uses the same rule.
+
+    A session window sent as the weekly one always ends soon after it was read.
+    Such a reading may add use, but never lower it: ``superseded``. It also never
+    shortens the recorded window: ``keep_reset``. Every other reading sets use
+    and reset: ``apply``.
+    """
+    if (observed_at >= recorded_reset or resets_at > observed_at + SESSION_REACH
+            or abs(resets_at - recorded_reset) <= RESET_CORRECTION):
+        return "apply"
+    if used < recorded_used:
+        return "superseded"
+    return "keep_reset" if resets_at < recorded_reset else "apply"
+
+
+def observe_window(account: SupplierAccount, window: SupplierQuotaWindow, view: Optional[dict], now: datetime,
+                   hold_end: Optional[datetime]) -> dict[str, Any]:
+    """What one window's recorded reading allows, from its ``_state_view`` with amounts.
+
+    ``hold_end`` is the end of the window's latest dispatch hold. WorkChord knows
+    only what was recorded: ``current`` says that the reading is valid, never
+    that the provider shows no newer figure.
+    """
+    facts: dict[str, Any] = {"window_key": window.key}
+    if account.state != "active":
+        return quota_observation("unavailable", "supplier_account_disabled", "link_account", **facts)
+    if view is None:
+        return quota_observation("unavailable", "quota_not_measured", "report_reading", **facts)
+    facts.update(resets_at=view["resets_at"], revision=view["revision"])
+    seen = {key: view[key] for key in ("source", "observed_at", "age_seconds")}
+    if account.kind == "api":
+        from app.services.supplier_limit_service import SUPPLIER_COST_LIMIT_REACHED, default_min_reservation
+
+        # WorkChord's own bookings against the total a person set: no provider reading that could expire.
+        facts.update(confidence="booked", **(seen if view["source"] == "person" and view["observed_at"] else {}))
+        if view["remaining"] < default_min_reservation(account, window.quota_limit):
+            return quota_observation("exhausted", SUPPLIER_COST_LIMIT_REACHED, "review_cost_limit", **facts)
+        return quota_observation("current", **facts)
+    # Nothing was observed in an instance that only follows from a passed reset.
+    assumed = view["source"] == "window_reset"
+    facts.update({"source": "window_reset"} if assumed else seen, confidence=CONFIDENCE[view["source"]])
+    if hold_end is not None and hold_end > now:
+        # The server refuses this work until then, also when an early reset opened a new window since.
+        return quota_observation("exhausted", "supplier_quota_exhausted", "wait_for_reset",
+                                 **facts, expires_at=hold_end)
+    if view["used"] >= window.quota_limit:
+        # Used-up quota does not return before the reset, however old the reading is.
+        return quota_observation("exhausted", "supplier_quota_exhausted", "wait_for_reset",
+                                 **facts, expires_at=view["resets_at"])
+    if assumed:
+        return quota_observation("reset", "quota_window_reset", "report_reading", **facts)
+    if view["observed_at"] is None:
+        return quota_observation("unavailable", "quota_not_measured", "report_reading", **facts)
+    facts["expires_at"] = min(view["resets_at"], view["observed_at"] + STALE_AFTER)
+    if view["stale"]:
+        return quota_observation("expired", "quota_reading_expired", "report_reading", **facts)
+    if view["remaining"] <= 0:
+        return quota_observation("exhausted", "quota_reserved_by_open_work", "report_reading", **facts)
+    return quota_observation("current", "newer_reading_unknown", **facts)
+
+
+def worst_observation(observations: list[dict[str, Any]]) -> dict[str, Any]:
+    """The observation that decides: the worst state, then the longest exhaustion or the reading that ends first."""
+    def urgency(item: dict[str, Any]) -> tuple[int, float]:
+        ends = item["expires_at"].timestamp() if item["expires_at"] is not None else float("inf")
+        return OBSERVATION_ORDER.index(item["state"]), (-ends if item["state"] == "exhausted" else ends)
+
+    return min(observations, key=urgency)
 
 
 def month_bounds(at: datetime, cycle_day: Optional[int]) -> tuple[datetime, datetime]:
@@ -357,20 +451,24 @@ class SupplierQuotaService:
         if worker:
             access = PERCENT
         amounts = access != PERCENT
+        from app.services.supplier_limit_service import SupplierLimitService
         windows = []
-        for window in await self._windows(account.id):
+        rows = await self._windows(account.id)
+        hold_ends = await SupplierLimitService(self.db, self).hold_ends([window.id for window in rows])
+        for window in rows:
             state = await self._latest_state(window.id)
             windows.append({
                 "key": window.key, "applies_to": list(window.applies_to or []),
                 "limit": window.quota_limit if amounts or account.kind != "api" else None,
                 "revision": window.revision, "state": self._state_view(account, window, state, now, amounts),
+                "observation": observe_window(account, window, self._state_view(account, window, state, now, True),
+                                              now, hold_ends.get(window.id)),
             })
         actors = (await self.db.scalars(select(AgentActor).where(AgentActor.supplier_account_id == account.id)
                                         .order_by(AgentActor.id))).all()
         hidden_charge = not amounts and account.kind == "api"
         from app.services.supplier_run_service import SupplierRunService
         flagged = None if not amounts else await SupplierRunService(self.db, self).flag_counts(account.id, now)
-        from app.services.supplier_limit_service import SupplierLimitService
         limits = await SupplierLimitService(self.db, self).view(account, access=access, now=now)
         view = {
             **limits,
@@ -576,12 +674,14 @@ class SupplierQuotaService:
         if account is not None and reason is None and data.windows:
             weekly = None
             for measured in data.windows:
-                applied = await self._apply_measured_window(account, measured, observed_at, actor.id)
+                applied, kept_only = await self._apply_measured_window(account, measured, observed_at, actor.id)
+                if kept_only is None:
+                    recorded = True
+                reason = reason or kept_only
                 if measured.key == SUBSCRIPTION_WINDOW:
                     weekly = applied
             from app.services.supplier_run_service import SupplierRunService
             await SupplierRunService(self.db, self).after_measurement(account, actor.id, observed_at, weekly)
-            recorded = True
         # Multiple actors can share a meter. Only this actor's newer observation can change
         # its session stop, including when a response was lost and a report is replayed.
         last_session = actor.session_limit_observed_at
@@ -597,9 +697,38 @@ class SupplierQuotaService:
         return {"actor_id": actor.id, "quota_recorded": recorded, "reason": reason, "next_step": next_step_for(reason),
                 "account_created": False, "account": view, "session_limited_until": self.session_limit(actor)}
 
+    async def _reset_assumed(self, state: SupplierQuotaWindowState) -> bool:
+        """Whether the instance's reset only follows from a passed one: nobody measured or entered it since."""
+        if state.last_source in ("window_reset", "measured"):
+            return state.last_source == "window_reset"
+        rows = (await self.db.execute(select(SupplierQuotaLedgerEntry.kind, SupplierQuotaLedgerEntry.details).where(
+            SupplierQuotaLedgerEntry.window_state_id == state.id,
+            SupplierQuotaLedgerEntry.kind.in_(("window_reset", "observation", "person_entry"))))).all()
+        entries = [(kind, details or {}) for kind, details in rows]
+        return (any(kind == "window_reset" and not details.get("measured_reset") for kind, details in entries)
+                and not any(kind == "observation" and not details.get("superseded")
+                            or kind == "person_entry" and ("resets_at" in details or "previous_resets_at" in details)
+                            for kind, details in entries))
+
+    async def _move_reset(self, state: SupplierQuotaWindowState, resets_at: datetime) -> bool:
+        """Set the instance's reset. One at or before its start moves the start too, up to the instance before it."""
+        if resets_at <= as_utc(state.starts_at):
+            closed = await self.db.scalar(select(func.max(SupplierQuotaWindowState.resets_at)).where(
+                SupplierQuotaWindowState.window_id == state.window_id, SupplierQuotaWindowState.id != state.id))
+            starts_at = resets_at - WEEK if closed is None else max(resets_at - WEEK, as_utc(closed))
+            if starts_at >= resets_at:
+                return False
+            state.starts_at = starts_at
+        state.resets_at = resets_at
+        return True
+
     async def _apply_measured_window(self, account: SupplierAccount, measured, observed_at: datetime,
-                                     actor_id: int) -> Optional[SupplierQuotaLedgerEntry]:
-        """Set the window from the measurement; return its observation entry when it set the state."""
+                                     actor_id: int) -> tuple[Optional[SupplierQuotaLedgerEntry], Optional[str]]:
+        """Set the window from the measurement.
+
+        Returns its observation entry when it set the state, and the reason when
+        it was only kept for the record. A replay answers like the first call.
+        """
         source_ref = f"measurement:{actor_id}:{observed_at.isoformat()}:{measured.key}"
         used = _amount(measured.used_percent)
         resets_at = as_utc(measured.resets_at)
@@ -613,7 +742,7 @@ class SupplierQuotaService:
                 raise SupplierQuotaError("supplier_measurement_conflict",
                                          f"A different measurement of {measured.key} at this time was recorded.",
                                          window_key=measured.key)
-            return None
+            return None, sent.get("superseded_reason") or (NEWER_READING_RECORDED if sent.get("superseded") else None)
         window = await self.db.scalar(select(SupplierQuotaWindow).where(
             SupplierQuotaWindow.account_id == account.id, SupplierQuotaWindow.key == measured.key))
         if window is None:
@@ -624,24 +753,31 @@ class SupplierQuotaService:
             await self.db.flush()
             self._entry(account, "configuration", actor_id=actor_id,
                         details={"action": "window_created", "window_key": window.key, "applies_to": window.applies_to})
-        elif measured.applies_to is not None and sorted(measured.applies_to) != sorted(window.applies_to or []):
+        state = await self._latest_state(window.id)
+        superseded, effect = None, "apply"
+        if state is not None:
+            last = as_utc(state.last_observed_at) if state.last_observed_at else None
+            if last is not None and observed_at < last:
+                superseded = NEWER_READING_RECORDED
+            else:
+                effect = reading_effect(as_utc(state.resets_at), state.used, observed_at, resets_at, used)
+                if effect == "superseded":
+                    superseded = POSSIBLE_SESSION_WINDOW
+        if superseded is not None:
+            self._entry(account, "observation", ZERO, state=state, used_after=state.used, source_ref=source_ref,
+                        actor_id=actor_id, details={**record, "superseded": True, "superseded_reason": superseded})
+            return None, superseded
+        if measured.applies_to is not None and sorted(measured.applies_to) != sorted(window.applies_to or []):
             self._entry(account, "configuration", actor_id=actor_id, details={
                 "action": "window_changed", "window_key": window.key,
                 "applies_to": [window.applies_to, measured.applies_to]})
             window.applies_to = measured.applies_to
             window.revision += 1
-        state = await self._latest_state(window.id)
         if state is None:
             state = await self._new_state(window, resets_at - WEEK, resets_at, source="measured",
                                           observed_at=observed_at, used=used)
             return self._entry(account, "observation", used, state=state, used_after=used, source_ref=source_ref,
-                               actor_id=actor_id, details={**record, "first_measurement": True})
-        last = as_utc(state.last_observed_at) if state.last_observed_at else None
-        if last is not None and observed_at < last or resets_at <= as_utc(state.starts_at):
-            # The newest observation wins: an older one is recorded and changes nothing.
-            self._entry(account, "observation", ZERO, state=state, used_after=state.used, source_ref=source_ref,
-                        actor_id=actor_id, details={**record, "superseded": True})
-            return None
+                               actor_id=actor_id, details={**record, "first_measurement": True}), None
         stored_reset = as_utc(state.resets_at)
         if observed_at >= stored_reset or resets_at >= stored_reset + EARLY_RESET:
             if observed_at < stored_reset:
@@ -659,14 +795,16 @@ class SupplierQuotaService:
             drift = used - state.used - state.estimated
             previous_used = state.used
             record["previous_estimated"] = state.estimated
-            if resets_at != stored_reset:
+            if effect == "keep_reset" and not await self._reset_assumed(state):
+                record["kept_resets_at"] = stored_reset
+            elif resets_at != stored_reset:
                 record["previous_resets_at"] = stored_reset
-                state.resets_at = resets_at
+                await self._move_reset(state, resets_at)
         state.used, state.estimated = used, ZERO
         state.last_source, state.last_observed_at = "measured", observed_at
         state.revision += 1
         return self._entry(account, "observation", drift, state=state, used_after=used, source_ref=source_ref,
-                           actor_id=actor_id, details={**record, "previous_used": previous_used})
+                           actor_id=actor_id, details={**record, "previous_used": previous_used}), None
 
     # ------------------------------------------------------------------ admin commands
     def _check_revision(self, account: SupplierAccount, expected: Optional[int]) -> None:
@@ -851,11 +989,15 @@ class SupplierQuotaService:
                                   "previous_used": state.used, "previous_estimated": state.estimated}
         if data.remaining is not None:
             record["remaining"] = data.remaining
-        if resets_at is not None and account.kind == "subscription" and resets_at != as_utc(state.resets_at):
-            if resets_at <= as_utc(state.starts_at):
-                raise SupplierQuotaError("supplier_window_reset_invalid", "The reset time precedes the window.", 422)
-            record["previous_resets_at"] = state.resets_at
-            state.resets_at = resets_at
+        if resets_at is not None and account.kind == "subscription":
+            # Named also when it equals the recorded one: from now on a person vouches for it.
+            record["resets_at"] = resets_at
+            previous = as_utc(state.resets_at)
+            if resets_at != previous:
+                if (resets_at <= as_utc(state.starts_at) and resets_at <= observed_at
+                        or not await self._move_reset(state, resets_at)):
+                    raise SupplierQuotaError("supplier_window_reset_invalid", "The reset time precedes the window.", 422)
+                record["previous_resets_at"] = previous
         drift = _amount(used) - state.used - state.estimated
         state.used, state.estimated = _amount(used), ZERO
         state.last_source, state.last_observed_at = "person", observed_at

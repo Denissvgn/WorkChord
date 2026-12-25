@@ -643,6 +643,7 @@ export interface TaskModelOption {
     available_hours: number | null;
     reason: string | null;
     revision: string;
+    observation?: import('./supplierQuota').QuotaObservation | null;
 }
 
 export interface TaskModelOptions extends ModelTask {

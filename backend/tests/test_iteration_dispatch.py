@@ -16,7 +16,7 @@ import tomllib
 
 import httpx
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from app.cli import iteration_publish as cli
 from app.config import get_settings
@@ -25,9 +25,11 @@ from app.models.agent import AgentActor, AgentModelBinding, AgentModelCatalogEnt
 from app.models.delivery_dependency import DeliveryDependency
 from app.models.external_link import ExternalLink
 from app.models.identity import Principal, WorkspaceAuthorityState
+from app.models.supplier_quota import SupplierAccount, SupplierQuotaWindow, SupplierQuotaWindowState
 from app.models.task import Task, TaskDependency
 from app.models.team_member import TeamMember, TeamMemberProfile
 from tests.test_schedule_follows_actual_dates import _begin_next, _client, _headers, _seed
+from app.services import supplier_capacity_service
 from app.services.agent_service import hash_api_key
 from tests.test_agent_team_setup_qualification import provision_ready_topology
 from tests.test_agent_discovery_report import WORKER_SCOPES, frozen_working_day
@@ -89,6 +91,18 @@ async def create_lanes(db, scenario, day, submitted):
     verifier = AgentTaskAssignment(task_id=pred.id, actor_id=scenario.actors[1], purpose="verification",
                                    task_version=pred.version, state="queued")
     db.add(verifier)
+    # The lanes share one subscription with a reading that was just recorded.
+    account = SupplierAccount(key="fixture-subscription", name="Fixture subscription", provider="fixture",
+                              kind="subscription", quota_unit="percent", created_by="person", revision=1)
+    db.add(account)
+    await db.flush()
+    weekly = SupplierQuotaWindow(account_id=account.id, key="weekly", applies_to=[], quota_limit=100, revision=1)
+    db.add(weekly)
+    await db.flush()
+    observed = supplier_capacity_service.utc_now()
+    db.add(SupplierQuotaWindowState(window_id=weekly.id, starts_at=observed - timedelta(days=1),
+                                    resets_at=observed + timedelta(days=6), used=20, estimated=0, reserved=0,
+                                    last_source="measured", last_observed_at=observed, revision=1))
     lanes = []
     for rank, name in enumerate(("Consumer", "Delivery", "Independent"), start=1):
         if name == "Consumer":
@@ -101,6 +115,7 @@ async def create_lanes(db, scenario, day, submitted):
             db.add(actor)
             await db.flush()
             db.add(AgentModelBinding(actor_id=actor.id, model_catalog_id=catalog.id))
+        actor.supplier_account_id = account.id
         member = TeamMember(name=name, position="Engineering", profile_id=actor.profile_id,
                             iteration_id=scenario.iterations[0], availability_percent=50)
         db.add(member)
@@ -437,6 +452,45 @@ async def test_host_begins_reserved_stack_and_reconciles_paused_checkout(dispatc
     provider.pr["headRefOid"] = "e" * 40
     current = await host.dispatch("stack_provider_candidate_changed", *after_begin)
     assert current["lanes"][0]["checkout"] == row["checkout"]
+
+
+async def test_supplier_evidence_holds_a_lane_until_it_is_refreshed(dispatch_fixture, capsys):
+    host, factory, _, lanes, *_ = dispatch_fixture
+    blocked = "delivery_prerequisite_unavailable"
+
+    async def reading(**values):
+        async with factory() as db:
+            await db.execute(update(SupplierQuotaWindowState).values(**values))
+            await db.commit()
+
+    fresh = supplier_capacity_service.utc_now()
+    issued = await host.dispatch("start_assigned", blocked, "start_assigned")
+    assert issued["lanes"][0]["quota_observation"]["state"] == "current"
+    await reading(last_observed_at=fresh - timedelta(hours=25))
+    # The reservation made on the old evidence cannot be used either.
+    await invoke([*host.argv, "--consume", issued["lanes"][0]["handoff_id"]], capsys, hold="supplier_reading_required")
+    held = await host.dispatch("supplier_reading_required", blocked, "supplier_reading_required")
+    row = held["lanes"][0]
+    assert (row["next_owner"], row["quota_observation"]["state"], row["quota_observation"]["next_action"]) == (
+        "worker", "expired", "report_reading")
+    assert "quota-check --report" in row["corrective_action"]
+    # The same hold is one journal entry, however often the host polls.
+    assert await host.dispatch("supplier_reading_required", blocked, "supplier_reading_required") == held
+
+    # Approved free local work keeps running without any reading.
+    async with factory() as db:
+        await db.execute(update(AgentModelCatalogEntry).values(local_first=True))
+        await db.execute(update(AgentActor).where(AgentActor.id == lanes[2][1]).values(quota_free_local=True))
+        await db.commit()
+    local = await host.dispatch("supplier_source_unavailable", blocked, "start_assigned")
+    assert local["lanes"][0]["next_owner"] == "operator"
+    assert local["lanes"][2]["quota_observation"]["state"] == "not_applicable"
+    async with factory() as db:
+        await db.execute(update(AgentModelCatalogEntry).values(local_first=False))
+        await db.execute(update(AgentActor).values(quota_free_local=False))
+        await db.commit()
+    await reading(last_observed_at=fresh)
+    await host.dispatch("start_assigned", blocked, "start_assigned")
 
 
 async def test_overlapping_coordinators_share_a_host_slot(dispatch_fixture):

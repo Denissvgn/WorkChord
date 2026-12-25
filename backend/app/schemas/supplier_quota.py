@@ -207,6 +207,32 @@ class SupplierAccountMerge(BaseModel):
     reason: Optional[Reason] = None
 
 
+class QuotaObservation(BaseModel):
+    """How far the recorded quota evidence can be trusted for a start. It holds no amounts.
+
+    Only ``current`` and ``not_applicable`` allow a start. ``current`` covers what
+    WorkChord recorded: it cannot know whether the provider shows a newer figure
+    (reason ``newer_reading_unknown``), so compare the live reading before dispatch.
+    A client that finds no observation treats it as not known.
+    """
+
+    state: Literal["current", "expired", "reset", "unavailable", "exhausted", "paused", "not_applicable",
+                   "restricted"]
+    reason: Optional[str]
+    # ``booked`` is WorkChord's own cost record of an API account; ``assumed`` follows from a passed reset.
+    confidence: Literal["measured", "person", "estimated", "assumed", "booked", "none"]
+    source: Optional[Literal["measured", "person", "estimated", "window_reset"]]
+    observed_at: Optional[datetime]
+    age_seconds: Optional[int]
+    # When this state ends by itself: the reading's validity, the reset of used-up quota or the session limit.
+    expires_at: Optional[datetime]
+    resets_at: Optional[datetime]
+    window_key: Optional[str]
+    revision: Optional[int]
+    next_action: Literal["none", "report_reading", "wait_for_reset", "wait_for_session", "link_account",
+                         "review_cost_limit"]
+
+
 class SupplierWindowStateResponse(BaseModel):
     starts_at: datetime
     resets_at: datetime
@@ -231,6 +257,7 @@ class SupplierWindowResponse(BaseModel):
     limit: Optional[Decimal]
     revision: int
     state: Optional[SupplierWindowStateResponse]
+    observation: Optional[QuotaObservation] = None
 
 
 class SupplierActorSummary(BaseModel):
@@ -549,6 +576,7 @@ class SupplierCapacity(BaseModel):
     weight: Optional[SupplierCapacityWeight] = None
     available_hours: Optional[Decimal] = None
     target_utilization_percent: Optional[Decimal] = None
+    observation: Optional[QuotaObservation] = None
 
 
 class SupplierCapacityRead(BaseModel):
@@ -599,6 +627,8 @@ class QuotaUtilization(BaseModel):
     pace_hours: Decimal
     # ``quota`` when the quota allows less than the rows' pace, ``pace`` otherwise; null while unknown.
     limited_by: Optional[Literal["quota", "pace"]] = None
+    # The recorded reading the projection starts from.
+    observation: Optional[QuotaObservation] = None
 
 
 class SupplierQuotaIssueIteration(BaseModel):
@@ -669,6 +699,7 @@ class SupplierQuotaIssue(BaseModel):
     observed_at: datetime | None = None
     observation_revision: int | None = None
     observation_stale: bool = True
+    observation: Optional[QuotaObservation] = None
 
 
 class IterationModelTargetUpdate(BaseModel):

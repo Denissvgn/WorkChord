@@ -39,6 +39,7 @@ export interface QuotaUtilization extends QuotaModelIdentity {
     unknown_effort_task_count: number;
     pace_hours: QuotaDecimal;
     limited_by?: 'quota' | 'pace' | null;
+    observation?: import('./supplierQuota').QuotaObservation | null;
 }
 
 export type SupplierQuotaIssueCode =
@@ -108,6 +109,7 @@ export interface SupplierQuotaIssue {
     tasks_at_risk?: Array<QuotaModelIdentity & {
         task_id: number; title: string; start_date: string; planned_units?: number | null;
     }>;
+    observation?: import('./supplierQuota').QuotaObservation | null;
 }
 
 export interface IterationModelTargetUpdate {

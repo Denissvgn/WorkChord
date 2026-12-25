@@ -3,6 +3,22 @@ import type { QuotaDecimal, QuotaModelIdentity } from './quota';
 export type SupplierAccountKind = 'subscription' | 'api';
 export type SupplierWindowSource = 'measured' | 'person' | 'estimated' | 'window_reset';
 
+/** How far the recorded quota evidence can be trusted for a start. Only `current` and `not_applicable` allow one. */
+export interface QuotaObservation {
+    state: 'current' | 'expired' | 'reset' | 'unavailable' | 'exhausted' | 'paused' | 'not_applicable' | 'restricted';
+    reason: string | null;
+    confidence: 'measured' | 'person' | 'estimated' | 'assumed' | 'booked' | 'none';
+    source: SupplierWindowSource | null;
+    observed_at: string | null;
+    age_seconds: number | null;
+    /** When this state ends by itself. */
+    expires_at: string | null;
+    resets_at: string | null;
+    window_key: string | null;
+    revision: number | null;
+    next_action: 'none' | 'report_reading' | 'wait_for_reset' | 'wait_for_session' | 'link_account' | 'review_cost_limit';
+}
+
 export interface SupplierWindowState {
     starts_at: string;
     resets_at: string;
@@ -26,6 +42,7 @@ export interface SupplierWindow {
     limit?: QuotaDecimal | null;
     revision: number;
     state?: SupplierWindowState | null;
+    observation?: QuotaObservation | null;
 }
 
 export interface SupplierActorSummary {
@@ -172,6 +189,7 @@ export interface SupplierCapacity {
     weight?: SupplierCapacityWeight | null;
     available_hours?: QuotaDecimal | null;
     target_utilization_percent?: QuotaDecimal | null;
+    observation?: QuotaObservation | null;
 }
 
 export interface SupplierCapacityRead {

@@ -5319,6 +5319,161 @@
           "title": "QualificationKeyCatalogReference",
           "type": "object"
         },
+        "QuotaObservation": {
+          "description": "How far the recorded quota evidence can be trusted for a start. It holds no amounts.\n\nOnly ``current`` and ``not_applicable`` allow a start. ``current`` covers what\nWorkChord recorded: it cannot know whether the provider shows a newer figure\n(reason ``newer_reading_unknown``), so compare the live reading before dispatch.\nA client that finds no observation treats it as not known.",
+          "properties": {
+            "age_seconds": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Age Seconds"
+            },
+            "confidence": {
+              "enum": [
+                "measured",
+                "person",
+                "estimated",
+                "assumed",
+                "booked",
+                "none"
+              ],
+              "title": "Confidence",
+              "type": "string"
+            },
+            "expires_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expires At"
+            },
+            "next_action": {
+              "enum": [
+                "none",
+                "report_reading",
+                "wait_for_reset",
+                "wait_for_session",
+                "link_account",
+                "review_cost_limit"
+              ],
+              "title": "Next Action",
+              "type": "string"
+            },
+            "observed_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Observed At"
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reason"
+            },
+            "resets_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Resets At"
+            },
+            "revision": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Revision"
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "measured",
+                    "person",
+                    "estimated",
+                    "window_reset"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source"
+            },
+            "state": {
+              "enum": [
+                "current",
+                "expired",
+                "reset",
+                "unavailable",
+                "exhausted",
+                "paused",
+                "not_applicable",
+                "restricted"
+              ],
+              "title": "State",
+              "type": "string"
+            },
+            "window_key": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Window Key"
+            }
+          },
+          "required": [
+            "state",
+            "reason",
+            "confidence",
+            "source",
+            "observed_at",
+            "age_seconds",
+            "expires_at",
+            "resets_at",
+            "window_key",
+            "revision",
+            "next_action"
+          ],
+          "title": "QuotaObservation",
+          "type": "object"
+        },
         "QuotaReview": {
           "description": "A weekly drift decision only applies to this exact plan and observation.",
           "properties": {
@@ -5512,6 +5667,16 @@
                 }
               ],
               "title": "Limited By"
+            },
+            "observation": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/QuotaObservation"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "pace_hours": {
               "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
@@ -7540,6 +7705,16 @@
               ],
               "title": "Limited By"
             },
+            "observation": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/QuotaObservation"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "quota_unit": {
               "anyOf": [
                 {
@@ -7999,6 +8174,16 @@
               ],
               "title": "Message Key",
               "type": "string"
+            },
+            "observation": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/QuotaObservation"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "observation_revision": {
               "anyOf": [

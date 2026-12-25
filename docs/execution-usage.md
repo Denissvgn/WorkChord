@@ -101,13 +101,114 @@ workchord-iteration quota-check --instance-profile "$INSTANCE" \
   --readings "$PRIVATE/claude-status.json" --state "$PRIVATE/claude-journal.json"
 ```
 
-The check makes no remote writes by default. Add `--report` to record a
-verified observation in WorkChord. Use `--boundary --report` for fresh
+The check makes no remote writes by default. It prints a `comparison` with the
+recorded and the observed usage and remainder of each window, also when it
+holds. `unsynchronized` means that the provider shows another figure than
+WorkChord recorded: the check holds until you record it. `superseded` means
+that recording the reading would change nothing, because WorkChord has a later
+one or because it could be a session window (see
+[Which reading counts](#which-reading-counts)). `unavailable` means that
+WorkChord has no reading.
+Add `--report` to record a verified observation in WorkChord. Use `--boundary --report` for fresh
 start and end readings. The capture keeps two normalized observations.
-A changed reset needs two distinct, agreeing readings no more than ten minutes old.
+A changed reset, or less use than recorded, needs two distinct, agreeing readings
+no more than ten minutes old.
 Repeated display events without fresh meter evidence do not confirm a reset.
 Wait for the next genuine event if data is missing or stale. After a
 change, check the plan, assignment and reviewer again before dispatch.
+
+### What a recorded reading allows
+
+WorkChord knows only the readings it was given. Every read that shows capacity
+returns an `observation` that says how far the recorded evidence can be
+trusted: the capacity and account reads, the catalog and binding reads, a
+task's model options, a profile's capacity and the iteration's quota
+utilization and findings. It names the window, `source`, `confidence`,
+`observed_at`, `age_seconds`, `expires_at`, `resets_at` and the `next_action`.
+It holds no amounts.
+
+| State | Meaning | What to do |
+| --- | --- | --- |
+| `current` | The reading is at most 24 hours old and its window has not reset. The reason `newer_reading_unknown` is a reminder that the provider can already show more use. | Compare the live figure with `quota-check` before dispatch. |
+| `not_applicable` | Approved free local work, or a local model. No supplier limit applies. | Nothing. |
+| `expired` | The reading is older than 24 hours. | Record a new reading. |
+| `reset` | The window reset and nobody has read it since. The full window shown is an assumption. | Record a new reading. |
+| `unavailable` | No reading was ever recorded, or the agent has no usable supplier account, window, model binding, local approval or cost allocation. `reason` names which. | Record a reading, or correct the source under **Team → Quotas**. |
+| `exhausted` | The window, the cost total or the agent's allocation is used up. With `quota_reserved_by_open_work` the estimates of running work take the rest. | Wait until `expires_at`, review the cost limit, or record a new reading. |
+| `paused` | The agent's own session limit still runs, until `expires_at`. | Wait, then record a new reading. |
+| `restricted` | You may read this plan, but not supplier quota. | Ask a planning reader. |
+
+Only `current` and `not_applicable` allow a start. When several windows apply
+to a model, the worst one decides. An API account is judged by its cost total
+and allocation (`confidence: booked`). It needs no provider reading and never
+expires.
+
+Reading an observation, a plan or a schedule preview writes nothing and never
+contacts the provider. A newer reading that counts changes the next decision,
+even when the earlier one was less than a day old.
+
+A row of the plan's quota utilization belongs to an account and a model. It
+does not show the session limit of one agent: while the limit runs, the agent's
+capacity says `paused` and the plan row can still say `current`.
+
+### Which reading counts
+
+The newest reading sets the use and the reset of its window. A session window
+of about five hours that is sent as `weekly` must not make a used-up week look
+free. WorkChord therefore compares the reset of a reading with the recorded one:
+
+| Reset of the reading | Effect |
+| --- | --- |
+| At most one hour before or after the recorded one | Use and reset count. |
+| More than six hours after the observation | Use and reset count, also when they are lower or earlier. A reset later by a day or more opens a new window. |
+| Within six hours of the observation and more than one hour from the recorded one, with equal or higher use | The use counts. An earlier reset is ignored; a later one counts. |
+| The same, with lower use | Nothing changes. The receipt says `quota_recorded: false` with the reason `possible_session_window`. |
+
+An earlier reset is not ignored when the recorded one was only assumed because
+the last one passed unobserved. A reading older than the recorded one changes
+nothing either (`newer_reading_recorded`). Both stay in the ledger as
+superseded.
+
+After `possible_session_window`, check that the reading is of the weekly
+window. If it is, the recorded reset is wrong. Report again after the reset that
+the reading named, at most six hours later. An admin does not have to wait and
+sends the observed usage with the correct `resets_at` to
+`POST /api/supplier-accounts/{account_id}/observations`. Correct a wrong reset
+the same way whenever you notice it, because a used-up week is held until the
+recorded reset.
+
+These cases cannot be told apart from a genuine weekly reading:
+
+- A session window that ends within an hour of the recorded weekly reset can
+  still lower the recorded use, for at most the last six hours of the week.
+- A session window sent as the first reading, or as the first one after a
+  reset, counts as the week until it ends, at most six hours.
+- A window of another length, for example a daily one, sent as `weekly`.
+- A reading from another login than the one the agent is linked to. Check the
+  login before you report.
+
+### When dispatch waits for a reading
+
+`workchord-iteration dispatch` and `coordinate` start work only on a `current`
+or `not_applicable` observation. The dispatcher's lane shows the hold as its
+`reason`, with `next_owner`, `corrective_action` and the `quota_observation`:
+
+| Hold | Who acts | Next step |
+| --- | --- | --- |
+| `supplier_reading_required` | worker | Record a reading with `quota-check --report`. If the runtime cannot be read, an admin enters the observed usage under **Team → Quotas**. |
+| `supplier_session_limited` | worker | Wait until the session limit ends, then record a reading. |
+| `supplier_quota_exhausted` | PM | Wait until the observation's `expires_at`, or plan the work on another supplier. If the live weekly figure is lower, record it: that ends the hold, unless the supplier reset the week early. |
+| `supplier_cost_limit_reached`, `agent_cost_allocation_reached`, `agent_cost_allocation_missing` | PM | Ask an admin to review the total or the allocation. |
+| `supplier_source_unavailable` | operator | Link the agent to its supplier account, or approve free local work, in Quotas. |
+| `supplier_observation_unavailable` | operator | Update the server, and check that the dispatch reader may read supplier capacity. |
+
+The coordinator reports the same causes as `refresh_capacity`,
+`wait_session_limit`, `wait_quota_hold`, `check_capacity_units`, `check_capacity_availability`,
+`check_capacity_account` and `check_capacity_source`, for the PM, the worker
+and the reviewer. The hold ends by itself on the first poll after the cause is
+gone. Work that is already running, and approved free local work, goes on. The
+server itself does not refuse an assignment, a claim or a start because a
+reading is old or missing. It refuses used-up quota and reached cost limits.
 
 ### API billing accounts
 
@@ -273,6 +374,10 @@ A subscription account whose weekly window is measured at 100% holds new work
 for its agents (`supplier_quota_exhausted` with the window's reset time) until
 the measured reset; a sub-limit window holds only the agents whose model it
 applies to. A later measurement below the limit in the same week lifts the hold.
+When the supplier resets the week early, the hold of the old week stays until
+the old reset, because a reading of another login looks the same. Until then the
+observation says `exhausted` with the end of the hold as `expires_at`, whatever
+the new window shows, and no entry in Quotas ends it earlier.
 
 Reaching a limit (a weekly window used up, the total, or an agent's allocation)
 is noticed once per window instance and limit: the account read lists the
