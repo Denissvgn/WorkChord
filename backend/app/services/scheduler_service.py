@@ -1237,7 +1237,7 @@ class SchedulerService:
             calendar = coverage.primary
             self._member_day_hours[member.id] = calendar.nominal_day_hours
             working_dates = self.calendar_service.get_working_dates(coverage, iteration.start_date, iteration.end_date)
-            vacation_dates = self._absence_dates(await shared_capacity.absence_ranges(member), iteration, coverage)
+            vacation_dates = self._calculation_absence_dates(await shared_capacity.absence_ranges(member), iteration)
 
             # Calculate capacity
             capacity = await self.team_service.calculate_capacity(member.id)
@@ -1270,11 +1270,28 @@ class SchedulerService:
         return schedules
 
     @staticmethod
-    def _absence_dates(ranges, iteration: Iteration, coverage: AnnualCalendars) -> set[date]:
+    def _calculation_absence_dates(ranges, iteration: Iteration) -> set[date]:
+        """A row's absent dates, as a schedule calculation places work by them.
+
+        Every date of every range from the start of the iteration on, whatever years the row's
+        calendars cover: a calculation also reads the first of these dates without asking a calendar.
+        A range that ends on the last date there is raises OverflowError.
+        """
+        dates = set()
+        for start, end in ranges:
+            current = max(start, iteration.start_date)
+            while current <= end:
+                dates.add(current)
+                current += timedelta(days=1)
+        return dates
+
+    @staticmethod
+    def _saved_plan_absence_dates(ranges, iteration: Iteration, coverage: AnnualCalendars) -> set[date]:
         """A row's absent dates from the start of its iteration on, in the years its calendars span.
 
-        A person enters a range, so it is not walked to its ends: a row works on no date of a year
-        without a calendar, and nothing asks whether it is absent there.
+        Only for reading a saved plan, which asks a date's calendar before it asks whether the row is
+        absent: a year without a calendar is left out, so a range that reaches far is not walked to its
+        end. A calculation takes ``_calculation_absence_dates``.
         """
         if not coverage.by_year:
             return set()
@@ -1309,7 +1326,7 @@ class SchedulerService:
             schedules[member.id] = MemberSchedule(
                 member_id=member.id, member_name=member.name, capacity_days=0,
                 annual_calendars=coverage,
-                vacation_dates=self._absence_dates(absences, iteration, coverage),
+                vacation_dates=self._saved_plan_absence_dates(absences, iteration, coverage),
                 # Only whether a date has any capacity matters here.
                 dated_factors={day: float(percent > 0) for day, percent in dated.adjusted_days(member)},
             )

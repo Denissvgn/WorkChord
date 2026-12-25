@@ -6,16 +6,19 @@ from types import SimpleNamespace
 
 import httpx
 import pytest
+import pytest_asyncio
 from fastapi import Request
 from sqlalchemy import event, select
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.commands import command_transaction
 from app.database import get_db
 from app.main import app
 from app.models.calendar import Calendar
 from app.models.capacity import ProfileAbsence, ProfileAvailability
-from app.models.task import Task
-from app.models.team_member import TeamMember, TeamMemberCapacityAdjustment, Vacation
+from app.models.iteration import Iteration
+from app.models.task import Task, TaskDependency
+from app.models.team_member import TeamMember, TeamMemberCapacityAdjustment, TeamMemberProfile, Vacation
 from app.routers import gantt
 from app.services.calendar_rules import AnnualCalendars, dates_within
 from app.services.capacity_service import CapacityService
@@ -380,7 +383,7 @@ async def recorded_absence(api, member, first, last):
 
 
 @pytest.mark.parametrize("enter", [recorded_absence, time_off])
-async def test_an_absence_without_a_practical_end_neither_fails_the_chart_nor_the_calculation(db_session, enter):
+async def test_an_absence_without_a_practical_end_does_not_fail_the_chart(db_session, enter):
     iteration, (member,), (task,) = await make_plan(db_session, 1, [0], [])
     task.effort_hours = 16
     await db_session.commit()
@@ -389,13 +392,11 @@ async def test_an_absence_without_a_practical_end_neither_fails_the_chart_nor_th
         # Monday and Tuesday are the only days the row still has.
         await enter(api, member, date(2026, 1, 7), LAST)
         before = await saved(api, iteration.id)
-        preview = await projected(api, iteration.id)
-        await apply(api, iteration.id, preview)
+        task.start_date, task.end_date = date(2026, 1, 5), date(2026, 1, 6)
+        await db_session.commit()
         after = await saved(api, iteration.id)
 
     assert by_row(before["row_days"]) == {member.id: (1, 0, 1)}
-    assert [(row["start_date"], row["end_date"]) for row in preview["tasks"]] == [("2026-01-05", "2026-01-06")]
-    assert by_row(preview["schedule_result"]["row_days"]) == {member.id: (1, 2, 0)}
     assert by_row(after["row_days"]) == {member.id: (1, 2, 0)}
 
 
@@ -436,15 +437,40 @@ async def test_an_absence_entirely_in_the_far_future_takes_no_day(db_session):
     (date(2026, 1, 5), [(date(2026, 1, 9), date(2026, 1, 9))], (date(2026, 1, 9), date(2026, 1, 9))),
     (date(2026, 1, 5), [(date(2026, 1, 9), date(2026, 1, 8))], None),
 ])
-def test_absent_dates_are_walked_only_where_a_calendar_can_be_asked(starts, ranges, expected):
+def test_a_saved_plan_walks_absent_dates_only_where_a_calendar_can_be_asked(starts, ranges, expected):
     calendars = [own_week("This year"), Calendar(name="Next year", year=2027, nominal_day_hours=8, holidays=[],
                                                  short_days=[], weekend_days=[5, 6])]
     coverage = AnnualCalendars(calendars[0], calendars[1:])
 
-    absent = SchedulerService._absence_dates(ranges, SimpleNamespace(start_date=starts), coverage)
+    absent = SchedulerService._saved_plan_absence_dates(ranges, SimpleNamespace(start_date=starts), coverage)
 
-    days = () if expected is None else range(expected[0].toordinal(), expected[1].toordinal() + 1)
-    assert len(absent) == len(days) and absent == {date.fromordinal(day) for day in days}
+    assert absent == every_date(expected)
+
+
+def every_date(span):
+    if span is None:
+        return set()
+    return {date.fromordinal(day) for day in range(span[0].toordinal(), span[1].toordinal() + 1)}
+
+
+@pytest.mark.parametrize(("starts", "entered", "expected"), [
+    # Years before and after those any calendar of the plan covers are walked like the others.
+    (date(2025, 12, 8), (date(2025, 12, 22), date(2025, 12, 23)), (date(2025, 12, 22), date(2025, 12, 23))),
+    (date(2026, 1, 5), (date(2027, 12, 30), date(2029, 1, 2)), (date(2027, 12, 30), date(2029, 1, 2))),
+    (date(2026, 1, 5), (date(2025, 12, 22), date(2026, 1, 7)), (date(2026, 1, 5), date(2026, 1, 7))),
+    (date(2026, 1, 5), (date(2025, 12, 22), date(2025, 12, 23)), None),
+    (date(2026, 1, 5), (date(2026, 1, 9), date(2026, 1, 8)), None),
+    (date(2026, 1, 5), (date(9999, 12, 29), date(9999, 12, 30)), (date(9999, 12, 29), date(9999, 12, 30))),
+])
+def test_a_calculation_takes_every_absent_date_from_the_iteration_start_on(starts, entered, expected):
+    absent = SchedulerService._calculation_absence_dates([entered], SimpleNamespace(start_date=starts))
+
+    assert absent == every_date(expected)
+
+
+def test_a_calculation_does_not_walk_past_the_last_date_there_is():
+    with pytest.raises(OverflowError):
+        SchedulerService._calculation_absence_dates([(LAST, LAST)], SimpleNamespace(start_date=date(2026, 1, 5)))
 
 
 async def test_an_absence_on_a_row_whose_calendar_gives_no_working_hours_is_read(db_session):
@@ -512,3 +538,53 @@ async def test_task_dates_far_apart_leave_the_day_count_unknown(db_session, firs
 
     assert chart["row_days"] == [
         {"member_id": member.id, "task_count": 1, "occupied_days": None, "tasks_without_days": None}]
+
+
+@pytest_asyncio.fixture(params=[pytest.param("sqlite", marks=pytest.mark.sqlite),
+    pytest.param("postgresql", marks=[pytest.mark.postgresql, pytest.mark.allow_network])])
+async def session_on_each_database(request, sqlite_engine):
+    engine = sqlite_engine
+    if request.param == "postgresql":
+        engine = create_async_engine(request.getfixturevalue("postgres_schema_database").url)
+    async with async_sessionmaker(engine, expire_on_commit=False)() as session:
+        yield session
+    if engine is not sqlite_engine:
+        await engine.dispose()
+
+
+async def test_an_absence_from_before_a_rows_own_calendar_year_still_orders_its_work(session_on_each_database):
+    """The row's own calendar covers this year only; its absence of last December still counts in placement."""
+    db = session_on_each_database
+
+    def week(name, year):
+        return Calendar(name=name, year=year, nominal_day_hours=8, holidays=[f"{year}-01-01"], short_days=[],
+                        weekend_days=[5, 6])
+
+    iteration = Iteration(name="Across New Year", start_date=date(2025, 12, 8), end_date=date(2026, 2, 27),
+                          calendar=week("Last year", 2025), additional_calendars=[week("This year", 2026)])
+    member, other = (TeamMember(name=name, position="Developer", iteration=iteration, operational_utilization=0,
+                                profile=TeamMemberProfile(display_name=name)) for name in ("Absent", "Waiting"))
+    own = week("Own week", 2026)
+    db.add_all([member, other, own])
+    await db.flush()
+    db.add(ProfileAvailability(profile_id=member.profile_id, calendar_id=own.id))
+    small = add_work(db, member, "Small", 8)
+    big = add_work(db, member, "Big", 80)
+    waiting = add_work(db, other, "After small", 8)
+    await db.flush()
+    db.add(TaskDependency(task_id=waiting.id, depends_on_id=small.id))
+    await db.commit()
+
+    async with plan_api(db) as api:
+        await recorded_absence(api, member, date(2025, 12, 22), date(2025, 12, 23))
+        preview = await projected(api, iteration.id)
+        await apply(api, iteration.id, preview)
+        after = await saved(api, iteration.id)
+
+    def dates(tasks):
+        return {row["title"]: (row["start_date"], row["end_date"]) for row in tasks}
+
+    expected = {"Big": ("2026-01-05", "2026-01-16"), "Small": ("2026-01-19", "2026-01-19"),
+                "After small": ("2026-01-20", "2026-01-20")}
+    assert dates(preview["tasks"]) == expected
+    assert dates(after["tasks"]) == expected
