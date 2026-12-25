@@ -26,7 +26,8 @@ sharing an account spread their planned consumption evenly over their remaining
 working dates; a window instance whose total exceeds what it has is
 ``supplier_quota_shared_overcommit`` for every iteration involved. When the work
 dated inside the current window instance needs more than the window has left,
-``supplier_quota_drift`` names the tasks at risk. A model whose quota cannot be
+``supplier_quota_drift`` names the tasks at risk; a schedule run judges it on the
+dates it proposes (``QuotaPlan.issues_on``). A model whose quota cannot be
 read is ``supplier_quota_unknown``. Drift and unknown quota are advisory: they
 never refuse a schedule.
 
@@ -41,7 +42,8 @@ the availability percentage ignored. The day-based shared-profile checks do not
 apply to quota rows.
 
 Reads write nothing. Account time is UTC: a working date belongs to the window
-instance that contains its 12:00 UTC.
+instance that contains its 12:00 UTC. An instance starts at its reset, so a reset
+at exactly 12:00 UTC puts that date in the new instance.
 """
 
 from __future__ import annotations
@@ -50,7 +52,8 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
-from typing import Any, Iterable, Optional
+from functools import partial
+from typing import Any, Callable, Iterable, Mapping, Optional
 
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
@@ -147,6 +150,18 @@ class QuotaPlan:
     member_ids: set[int] = field(default_factory=set)
     utilization: list[dict[str, Any]] = field(default_factory=list)
     issues: list[dict[str, Any]] = field(default_factory=list)
+    # The drift from the work and quota this plan read, on other start dates than the saved ones.
+    drift_on: Optional[Callable[[Mapping[int, Optional[date]]], list[dict[str, Any]]]] = field(default=None, repr=False)
+
+    def issues_on(self, issues: list[dict[str, Any]],
+                  starts: Mapping[int, Optional[date]]) -> list[dict[str, Any]]:
+        """``issues`` with the drift of the dates a schedule run proposes: each task's start, None when it has none.
+
+        No other quota finding depends on dates. Reads and writes nothing.
+        """
+        if self.drift_on is None:
+            return issues
+        return [*(issue for issue in issues if issue["code"] != DRIFT), *self.drift_on(starts)]
 
     @property
     def profile_ids(self) -> set[int]:
@@ -535,7 +550,8 @@ class QuotaPlanner:
 
         if account_windows:
             plan.issues.extend(await self._shared(iteration, bases, task_bases, account_windows, work, access, today))
-            plan.issues.extend(self._drift(task_bases, account_windows, work, access))
+            plan.drift_on = partial(self._drift, task_bases, account_windows, work, access)
+            plan.issues.extend(plan.drift_on({row.id: row.start_date for row in work}))
         return plan
 
     # ------------------------------------------------------------------ cross-iteration sharing
@@ -689,8 +705,9 @@ class QuotaPlanner:
 
     # ------------------------------------------------------------------ drift
     def _drift(self, task_bases: dict[int, QuotaBasis],
-               account_windows: dict[int, dict[str, _Window]], work: list[Any], access: str) -> list[dict[str, Any]]:
-        """Work dated inside each window's current instance, in planned order, against what the window has left."""
+               account_windows: dict[int, dict[str, _Window]], work: list[Any], access: str,
+               starts: Mapping[int, Optional[date]]) -> list[dict[str, Any]]:
+        """Work starting inside each window's current instance, in order of ``starts``, against what it has left."""
         from app.services.supplier_capacity_service import _applies
 
         issues = []
@@ -705,20 +722,21 @@ class QuotaPlanner:
                     basis = task_bases.get(row.id)
                     if basis is None or not basis.weight or basis.account_id != account_id or row.effort_hours is None:
                         continue
-                    if row.start_date is None or datetime.combine(row.start_date, NOON) >= current.resets_at:
+                    start = starts.get(row.id)
+                    if start is None or datetime.combine(start, NOON) >= current.resets_at:
                         continue
                     if account.kind != "api" and not _applies(window_row, basis.catalog_key):
                         continue
-                    dated.append((row.start_date, row.id, row, basis))
+                    dated.append((start, row.id, row, basis))
                 dated.sort(key=lambda item: (item[0], item[1]))
                 cumulative, at_risk = ZERO, []
-                for _, _, row, basis in dated:
+                for start, _, row, basis in dated:
                     units = Decimal(str(row.effort_hours)) * basis.weight
                     cumulative += units
                     if cumulative > current.capacity + EPSILON:
                         at_risk.append({"task_id": row.id, "title": row.title, "catalog_key": basis.catalog_key,
                                         "configured_model_alias": basis.configured_model_alias, "effort": basis.effort,
-                                        "start_date": row.start_date.isoformat(),
+                                        "start_date": start.isoformat(),
                                         "planned_units": _number(units) if money else None})
                 if not at_risk:
                     continue

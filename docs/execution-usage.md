@@ -162,6 +162,30 @@ A row of the plan's quota utilization belongs to an account and a model. It
 does not show the session limit of one agent: while the limit runs, the agent's
 capacity says `paused` and the plan row can still say `current`.
 
+### Which finding looks at which limit
+
+A schedule preview, the result of an apply and planning readiness report the
+same quota findings for the same plan:
+
+| Finding | Work it counts | Limit it compares with |
+| --- | --- | --- |
+| `supplier_quota_drift` | Open work of the iteration that starts before the window resets, and no work of other iterations | What the present window has left. A window that holds only some models counts only their work. For an API account this is the billing month, never an agent's allocation. |
+| `supplier_quota_overcommitted` | All open work of the iteration, with or without dates | What the account can still give until the iteration ends. For API agents their cost allocations count too. |
+| `supplier_quota_shared_overcommit` | The work of every open iteration on the account, spread evenly over the iteration's remaining working days | Each window that the work falls in. When this iteration alone is over it, the finding is `supplier_quota_overcommitted` for the account as a whole. |
+
+A preview judges the drift on the start dates it proposes, and an apply on the
+dates it saves. Work that moves behind the reset leaves the finding, and work
+that moves forward can enter it. Work without a start date is not in the
+drift. When a run fails and keeps the saved dates, the drift is that of the
+saved dates. Reviewed remaining effort replaces the first estimate. The tasks
+are counted by start date, and `tasks_at_risk` names those that no longer fit,
+with their dates.
+
+A start date belongs to the window that contains 12:00 UTC of that day. When a
+window resets at 12:00 UTC or earlier, a task that starts on that day counts
+in the new window. When it resets later that day, the task counts in the old
+one.
+
 ### Which reading counts
 
 The newest reading sets the use and the reset of its window. A session window
