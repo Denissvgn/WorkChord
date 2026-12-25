@@ -66,7 +66,7 @@ import { feedbackMessage } from '../../features/mutationFeedback';
 import type { MutationFeedbackMeta } from '../../features/mutationFeedback';
 
 import { Select } from '../../components/common/Select';
-import { formatDecimal } from '../../utils/workNumbers';
+import { effortDayCount, formatDecimal } from '../../utils/workNumbers';
 interface TaskFormProps {
     iterationId: number | null;
     initialData?: Task;
@@ -762,7 +762,7 @@ export const TaskForm = ({
                         }}
                     />
                     <p className="mt-1 text-sm text-content-secondary">{t('surfaces.taskForm.effortDaysHint', {
-                        days: formData.effort_hours == null ? 'n' : (formData.effort_hours / dayHours).toLocaleString(i18n.language, { maximumFractionDigits: 1 }),
+                        days: effortDayCount(formData.effort_hours == null ? null : formData.effort_hours / dayHours, i18n.language)?.text ?? 'n',
                         hours: formatDecimal(dayHours, i18n.language, 2),
                     })}</p>
                 </div>

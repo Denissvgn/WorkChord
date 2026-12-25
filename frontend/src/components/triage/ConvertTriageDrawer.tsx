@@ -35,7 +35,7 @@ import { SlideOverDrawer } from '../ui/SlideOverDrawer';
 import { TriageConvertSource } from './TriageConvertSource';
 import { TriageDraftPreview } from './TriageDraftPreview';
 import { formatDraftDescription, makeLookup, optionalText, parseOptionalNumber } from './triageUtils';
-import { formatDecimal } from '../../utils/workNumbers';
+import { effortDayCount, formatDecimal } from '../../utils/workNumbers';
 interface ConvertTriageDrawerProps {
     item: TriageItem;
     projects: Project[];
@@ -167,7 +167,7 @@ export const ConvertTriageDrawer = ({
                         value={effortHours}
                         onChange={event => setEffortHours(event.target.value)}
                     />
-                    <p className="mt-1 text-xs text-content-secondary">{t('surfaces.taskForm.effortDaysHint', { days: effortHours === '' ? 'n' : (Number(effortHours) / dayHours).toLocaleString(i18n.language, { maximumFractionDigits: 1 }), hours: formatDecimal(dayHours, i18n.language, 2) })}</p>
+                    <p className="mt-1 text-xs text-content-secondary">{t('surfaces.taskForm.effortDaysHint', { days: effortDayCount(effortHours === '' ? null : Number(effortHours) / dayHours, i18n.language)?.text ?? 'n', hours: formatDecimal(dayHours, i18n.language, 2) })}</p>
                 </div>
 
                 }

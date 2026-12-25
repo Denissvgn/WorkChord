@@ -833,9 +833,12 @@ describe('work and blockers inside Plan', () => {
 
     it.each([
         // A day of 7.5 h: the fraction and the day length both take the comma.
-        { day: 7.5, typed: '8', hint: '1,1 дня при 7,5 ч/день' },
-        // 1.0125 days is written as 1, so the word agrees with 1.
-        { day: 8, typed: '8.1', hint: '1 день при 8 ч/день' },
+        { day: 7.5, typed: '8', hint: '1,07 дня при 7,5 ч/день' },
+        // Two hours are the quarter day the saved task will show.
+        { day: 8, typed: '2', hint: '0,25 дня при 8 ч/день' },
+        // 1.00375 days is written as 1, so the word agrees with 1.
+        { day: 8, typed: '8.03', hint: '1 день при 8 ч/день' },
+        { day: 8, typed: '0.02', hint: '<0,01 дня при 8 ч/день' },
     ])('writes the inline effort hint $hint in Russian and saves the typed hours', async ({ day, typed, hint }) => {
         await changeAppLanguage('ru');
         try {

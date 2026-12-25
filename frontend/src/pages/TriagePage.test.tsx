@@ -308,7 +308,7 @@ describe('request conversion shares task creation sections', () => {
             const { user } = renderWithProviders(<ConvertTriageDrawer item={item} projects={[project]} iterations={[{ ...iteration, nominal_day_hours: 7.5 }]} selectedIterationId={2}
                 isSubmitting={false} onSubmit={vi.fn()} onClose={vi.fn()} />);
             await user.type(screen.getByLabelText(i18n.t('surfaces.taskForm.effortHours')), '10');
-            expect(screen.getByText('= 1,3 дн. по 7,5 ч. в день')).toBeInTheDocument();
+            expect(screen.getByText('= 1,33 дн. по 7,5 ч. в день')).toBeInTheDocument();
         } finally {
             await changeAppLanguage('en');
         }

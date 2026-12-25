@@ -272,7 +272,7 @@ export const TaskRow = ({
                 )}
             </span>
         ),
-        effort: effort !== undefined && <EffortValue effort={effort} className={narrow ? 'shrink-0' : 'w-12 shrink-0 text-right'} />,
+        effort: effort !== undefined && <EffortValue effort={effort} className={narrow ? 'shrink-0' : 'min-w-12 shrink-0 text-right'} />,
         // The slot keeps its width, so the row does not shift when the menu appears.
         menu: (
             <span className={clsx('flex shrink-0 items-center justify-center', narrow ? `${narrowTouchSquareClassName} ml-auto` : 'h-8 w-8')}>

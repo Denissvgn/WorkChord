@@ -7,7 +7,7 @@ import { teamService } from '../../services/teamService';
 import type { GanttTask } from '../../types/gantt';
 
 import { Select } from '../../components/common/Select';
-import { formatDecimal } from '../../utils/workNumbers';
+import { effortDayCount, formatDecimal } from '../../utils/workNumbers';
 export interface GanttBarInputChanges {
     assignee: { id: number; name: string } | null;
     effort_hours: number | null;
@@ -90,7 +90,7 @@ export const GanttBarInputs = ({ task, iterationId, hoursPerDay, taskOptions, an
             <label className="block">
                 <span className="field-lbl">{t('surfaces.taskForm.effortHours')}</span>
                 <input aria-label={t('surfaces.taskForm.effortHours')} className="input w-full" type="number" min="0" step="0.5" value={effort} onChange={event => setEffort(event.target.value)} />
-                <span className="mt-1 block text-xs text-content-secondary">{t('surfaces.taskForm.effortDaysHint', { days: effort === '' ? 'n' : (Number(effort) / hoursPerDay).toLocaleString(i18n.language, { maximumFractionDigits: 1 }), hours: formatDecimal(hoursPerDay, i18n.language, 2) })}</span>
+                <span className="mt-1 block text-xs text-content-secondary">{t('surfaces.taskForm.effortDaysHint', { days: effortDayCount(effort === '' ? null : Number(effort) / hoursPerDay, i18n.language)?.text ?? 'n', hours: formatDecimal(hoursPerDay, i18n.language, 2) })}</span>
             </label>
             <div className="grid grid-cols-2 gap-2">
                 <label className="block">

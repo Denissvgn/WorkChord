@@ -93,7 +93,7 @@ describe('task template application', () => {
                 nominal_day_hours: 7.5, dependencies: [], children: [], tags: [], external_links: [], request_count: 0, sort_order: 0,
                 agent_readiness: { is_ready: false, blockers: [], warnings: [], criteria: [] } } as unknown as Task;
             renderWithProviders(<TaskForm initialData={task} iterationId={null} parentProjectId={1} onSuccess={vi.fn()} onCancel={vi.fn()} />);
-            expect(await screen.findByText('= 1,3 дн. по 7,5 ч. в день')).toBeInTheDocument();
+            expect(await screen.findByText('= 1,33 дн. по 7,5 ч. в день')).toBeInTheDocument();
         } finally {
             await changeAppLanguage('en');
         }

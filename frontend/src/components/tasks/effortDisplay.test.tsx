@@ -27,17 +27,18 @@ const task = (overrides: Partial<Task> = {}) => ({
 afterEach(async () => { await changeAppLanguage('en'); });
 
 describe.each([
-    { language: 'en', half: '0.5d', third: '1.3d', five: '5d', zero: '0d' },
-    { language: 'ru', half: '0,5 д.', third: '1,3 д.', five: '5 д.', zero: '0 д.' },
-])('effort in $language', ({ language, half, third, five, zero }) => {
+    { language: 'en', half: '0.5d', quarter: '0.25d', third: '1.33d', five: '5d', zero: '0d' },
+    { language: 'ru', half: '0,5 д.', quarter: '0,25 д.', third: '1,33 д.', five: '5 д.', zero: '0 д.' },
+])('effort in $language', ({ language, half, quarter, third, five, zero }) => {
     it('writes the fraction in a list row, and keeps zero and a missing estimate apart', async () => {
         await changeAppLanguage(language);
         const row = (id: number, effort: number | null) => <TaskRow id={id} title={`Task ${id}`} status="planned" effort={effort} onOpen={vi.fn()} menuItems={[]} />;
-        renderWithProviders(<>{row(1, 0.5)}{row(2, 0)}{row(3, null)}</>);
+        renderWithProviders(<>{row(1, 0.5)}{row(2, 0)}{row(3, null)}{row(4, 0.25)}</>);
         expect(screen.getByText(half)).toBeInTheDocument();
+        expect(screen.getByText(quarter)).toBeInTheDocument();
         expect(screen.getByText(zero)).toBeInTheDocument();
         expect(screen.getByText(i18n.t('domain.unknownEstimate'))).toBeInTheDocument();
-        // Only the two estimates are numbers: the missing one is not written as zero.
+        // Only the estimated rows are numbers: the missing one is not written as zero.
         expect(screen.getAllByText(zero)).toHaveLength(1);
     });
 
@@ -73,6 +74,14 @@ describe.each([
         ]);
     });
 
+    it('writes the total of a project with one decimal', async () => {
+        await changeAppLanguage(language);
+        renderWithProviders(<ProjectSummaryTab project={{ id: 1, name: 'Calendar' } as Project} summary={{ total_effort_days: 4.25, remaining_effort_days: 2 } as ProjectSummary}
+            updates={[]} milestones={{} as never} onPostUpdate={vi.fn()} />);
+        const total = screen.getByText(i18n.t('surfaces.projectDetail.total')).nextElementSibling;
+        expect(total?.textContent?.replace(/\s/g, ' ')).toBe(language === 'ru' ? '4,3 д.' : '4.3d');
+    });
+
     it('writes how far a project slipped with the same unit', async () => {
         await changeAppLanguage(language);
         renderWithProviders(<ProjectSummaryTab project={{ id: 1, name: 'Calendar' } as Project} summary={{ target_date_slip_days: 5 } as ProjectSummary}
@@ -83,17 +92,20 @@ describe.each([
 });
 
 describe.each([
-    { language: 'en', typed: '10', hint: '= 1.3 days at 7.5 hours per day' },
-    { language: 'ru', typed: '10', hint: '= 1,3 дн. по 7,5 ч. в день' },
-])('the effort typed on a schedule bar in $language', ({ language, typed, hint }) => {
+    { language: 'en', dayHours: 7.5, typed: '10', hint: '= 1.33 days at 7.5 hours per day' },
+    { language: 'ru', dayHours: 7.5, typed: '10', hint: '= 1,33 дн. по 7,5 ч. в день' },
+    { language: 'en', dayHours: 8, typed: '2', hint: '= 0.25 days at 8 hours per day' },
+    { language: 'ru', dayHours: 8, typed: '2', hint: '= 0,25 дн. по 8 ч. в день' },
+    { language: 'ru', dayHours: 8, typed: '0.02', hint: '= <0,01 дн. по 8 ч. в день' },
+])('$typed hours typed on a schedule bar in $language', ({ language, dayHours, typed, hint }) => {
     it('is explained in the interface language, and saved as typed', async () => {
         await changeAppLanguage(language);
         const onApply = vi.fn();
         const { user } = renderWithProviders(<GanttBarInputs task={task({ effort_hours: null, effort_days: null }) as unknown as GanttTask} iterationId={2}
-            hoursPerDay={7.5} taskOptions={[]} anchor={{ top: 0, left: 0 }} onApply={onApply} onMoreFields={vi.fn()} onClose={vi.fn()} />);
+            hoursPerDay={dayHours} taskOptions={[]} anchor={{ top: 0, left: 0 }} onApply={onApply} onMoreFields={vi.fn()} onClose={vi.fn()} />);
         const input = screen.getByRole('spinbutton', { name: i18n.t('surfaces.taskForm.effortHours') });
         await user.type(input, typed);
         expect(screen.getByText(hint)).toBeInTheDocument();
-        expect(input).toHaveValue(10);
+        expect(input).toHaveValue(Number(typed));
     });
 });

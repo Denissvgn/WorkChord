@@ -29,7 +29,7 @@ import { useSettingsReadOnly } from './sharedUnlock';
 import type { MutationFeedbackMeta } from '../../features/mutationFeedback';
 
 import { Select } from '../../components/common/Select';
-import { formatEffortDays } from '../../utils/workNumbers';
+import { effortDayCount, formatEffortDays } from '../../utils/workNumbers';
 const arrayMove = <T,>(items: T[], from: number, to: number) => {
     const next = [...items];
     const [moved] = next.splice(from, 1);
@@ -785,7 +785,7 @@ export const TemplateLabelSettings = () => {
                                             onChange={event => updateTemplateForm('default_effort_hours', event.target.value)}
                                         />
                                         <p className="mt-1 text-sm text-content-secondary">{t('surfaces.taskForm.effortDaysHint', {
-                                            days: templateForm.state.default_effort_hours === '' ? 'n' : (Number(templateForm.state.default_effort_hours) / TEMPLATE_DAY_HOURS).toLocaleString(i18n.language, { maximumFractionDigits: 1 }),
+                                            days: effortDayCount(templateForm.state.default_effort_hours === '' ? null : Number(templateForm.state.default_effort_hours) / TEMPLATE_DAY_HOURS, i18n.language)?.text ?? 'n',
                                             hours: TEMPLATE_DAY_HOURS,
                                         })}</p>
                                     </div>
