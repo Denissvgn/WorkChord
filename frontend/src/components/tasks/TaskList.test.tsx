@@ -1,15 +1,18 @@
+import { useState } from 'react';
 import { deliveryEvidence } from '../../test/fixtures/deliveryEvidence';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defaultFilters } from '../../utils/taskFilterDefaults';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { Task } from '../../types/task';
 import { createTestQueryClient, renderWithProviders } from '../../test/renderWithProviders';
 import { REVIEWER_PAGE_SIZE } from './useAgentRowFacts';
 import { TaskList } from './TaskList';
+import type { SortKey } from './TaskList';
 import { taskDetailResponse } from '../../test/fixtures/taskDetail';
 import type { TaskFilters } from './TaskFiltersBar';
 import { changeAppLanguage } from '../../i18n/i18n';
 import { memberIdentity } from '../../test/identityFixtures';
+import { stubNarrowScreen } from '../../test/narrowScreen';
 
 const taskServiceMock = vi.hoisted(() => ({
     getByIteration: vi.fn(),
@@ -100,6 +103,32 @@ beforeEach(() => {
 });
 
 const rowOf = (title: string) => screen.getByRole('button', { name: title }).closest<HTMLElement>('[data-task-row]')!;
+// The list as the Tasks page mounts it: in the box that scrolls it, which is handed over, inside the workspace.
+const ListInScrollBox = ({ sortKey = 'priority' }: { sortKey?: SortKey }) => {
+    const [box, setBox] = useState<HTMLDivElement | null>(null);
+    return (
+        <main id="workspace-main">
+            <div ref={setBox} data-testid="scroll-box">
+                <TaskList iterationId={1} sortKey={sortKey} scrollElement={box} />
+            </div>
+        </main>
+    );
+};
+// jsdom has no layout: a row of the list is one line high and everything else has the size of a viewport.
+const stubViewport = () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+        return this.hasAttribute('data-index') ? 44 : 900;
+    });
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(1200);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(900);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1200);
+};
+const scrollTo = (element: HTMLElement, top: number) => {
+    Object.defineProperty(element, 'scrollTop', { configurable: true, get: () => top, set: () => {} });
+    fireEvent.scroll(element);
+};
+const drawnTask = (id: number) => screen.queryByRole('button', { name: `Task ${id}` });
+const drawnRows = () => document.querySelectorAll('[data-task-row]').length;
 // user-event reports a move onto a child as the pointer leaving the row, so hover is raised directly.
 const hover = (row: HTMLElement) => fireEvent.mouseOver(row);
 const unhover = (row: HTMLElement) => fireEvent.mouseOut(row);
@@ -269,20 +298,6 @@ describe('TaskList rows and groups', () => {
         await user.click(screen.getByRole('button', { name: 'Actions for Task 1' }));
         await user.click(screen.getByRole('menuitem', { name: 'Details (2)' }));
         expect(screen.getByText('backend')).toBeInTheDocument();
-    });
-
-    it('renders only the rows near the viewport for a long list', async () => {
-        taskServiceMock.getByIteration.mockResolvedValue(Array.from({ length: 120 }, (_, index) => task(index + 1)));
-        // jsdom has no layout: give the workspace scroller a viewport-sized box.
-        vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(900);
-        vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(1200);
-        vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(900);
-        vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1200);
-        renderWithProviders(<main id="workspace-main"><TaskList iterationId={1} sortKey="priority" /></main>);
-        expect(await screen.findByRole('heading', { name: /Planned/ })).toBeInTheDocument();
-        const rendered = screen.getAllByRole('button', { name: /^Task \d+$/ }).length;
-        expect(rendered).toBeGreaterThan(0);
-        expect(rendered).toBeLessThan(120);
     });
 });
 
@@ -749,5 +764,174 @@ describe('TaskList in a read-only session', () => {
         await user.click(status);
         expect(screen.getByRole('menu')).toBeInTheDocument();
         expect(screen.queryByText(READ_ONLY)).not.toBeInTheDocument();
+    });
+});
+
+describe('TaskList on a narrow screen', () => {
+    beforeEach(() => {
+        Object.values(taskServiceMock).forEach(mock => mock.mockReset());
+        teamMock.getByIteration.mockResolvedValue([]);
+        labelServiceMock.getGroups.mockReset();
+        labelServiceMock.getGroups.mockResolvedValue([]);
+    });
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.unstubAllGlobals();
+    });
+
+    const parent = () => ({ ...task(1), children: [{ ...task(2), parent_id: 1 }] });
+    const rowOf = (title: string) => screen.getByRole('button', { name: title }).closest<HTMLElement>('[data-task-row]')!;
+
+    it('gives the expander, the spacer of a leaf and the drag handle 44 px squares, and indents the child', async () => {
+        const resize = stubNarrowScreen();
+        taskServiceMock.getByIteration.mockResolvedValue([parent()]);
+        renderWithProviders(<TaskList iterationId={1} sortKey="sort_order" />);
+        const expander = await screen.findByRole('button', { name: 'Collapse all: Task 1' });
+        expect(expander).toHaveClass('h-[44px]', 'w-[44px]');
+        const title = screen.getByRole('button', { name: 'Task 2' });
+        // The leaf keeps the expander's width, so a child's title never starts left of its parent's.
+        expect(title.previousElementSibling).toHaveClass('h-[44px]', 'w-[44px]');
+        expect(rowOf('Task 2').style.paddingLeft).toBe('12px');
+        act(() => title.focus());
+        expect(within(rowOf('Task 2')).getByRole('button', { name: 'Drag: Task 2' })).toHaveClass('h-[44px]', 'w-[44px]');
+
+        resize(false);
+        expect(screen.getByRole('button', { name: 'Collapse all: Task 1' })).not.toHaveClass('h-[44px]');
+        expect(screen.getByRole('button', { name: 'Task 2' }).parentElement!.style.paddingLeft).toBe('32px');
+    });
+
+    it('lines the details up under a narrow row', async () => {
+        stubNarrowScreen();
+        taskServiceMock.getByIteration.mockResolvedValue([parent()]);
+        const { user } = renderWithProviders(<TaskList iterationId={1} sortKey="priority" />);
+        const title = await screen.findByRole('button', { name: 'Task 2' });
+        act(() => title.focus());
+        await user.click(within(rowOf('Task 2')).getByRole('button', { name: 'Actions for Task 2' }));
+        await user.click(screen.getByRole('menuitem', { name: /Details/ }));
+        expect((rowOf('Task 2').nextElementSibling as HTMLElement).style.paddingLeft).toBe('60px');
+    });
+
+    it('expects two-line rows when it places the rows of a long list that were not measured', async () => {
+        stubNarrowScreen();
+        taskServiceMock.getByIteration.mockResolvedValue(Array.from({ length: 120 }, (_, index) => task(index + 1)));
+        // A measured row reports the narrow height, so the total is exact only if the others are expected to match it.
+        vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+            return this.hasAttribute('data-index') ? 91 : 900;
+        });
+        vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(320);
+        vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(900);
+        vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(320);
+        renderWithProviders(<ListInScrollBox />);
+        expect(await screen.findByRole('heading', { name: /Planned/ })).toBeInTheDocument();
+        const list = document.querySelector<HTMLElement>('[data-index]')!.parentElement!;
+        expect(list.querySelectorAll('[data-index]').length).toBeLessThan(121);
+        // One group heading and 120 tasks.
+        expect(list.style.height).toBe(`${121 * 91}px`);
+    });
+});
+
+describe('TaskList with a long list', () => {
+    const many = (count: number) => Array.from({ length: count }, (_, index) => task(index + 1));
+
+    beforeEach(() => {
+        Object.values(taskServiceMock).forEach(mock => mock.mockReset());
+        teamMock.getByIteration.mockResolvedValue([]);
+        labelServiceMock.getGroups.mockReset();
+        labelServiceMock.getGroups.mockResolvedValue([]);
+        taskServiceMock.getByIteration.mockResolvedValue(many(120));
+        stubViewport();
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    it('draws the rows near the viewport of the box it is handed, and follows the scrolling of that box only', async () => {
+        renderWithProviders(<ListInScrollBox />);
+        await screen.findByRole('button', { name: 'Task 1' });
+        expect(drawnRows()).toBeLessThan(60);
+        expect(drawnTask(100)).toBeNull();
+
+        scrollTo(screen.getByRole('main'), 90 * 44);
+        expect(drawnTask(100)).toBeNull();
+
+        scrollTo(screen.getByTestId('scroll-box'), 90 * 44);
+        expect(drawnTask(100)).not.toBeNull();
+        expect(drawnTask(1)).toBeNull();
+    });
+
+    it('draws every row when it is handed no scroll box', async () => {
+        renderWithProviders(<main id="workspace-main"><TaskList iterationId={1} sortKey="priority" /></main>);
+        await screen.findByRole('button', { name: 'Task 1' });
+        expect(drawnRows()).toBe(120);
+    });
+
+    it('draws every row in manual order, also while it cannot be dragged', async () => {
+        renderWithProviders(<ListInScrollBox sortKey="sort_order" />, { identity: memberIdentity({ access: 'observe', projects: {} }) });
+        await screen.findByRole('button', { name: 'Task 1' });
+        expect(drawnRows()).toBe(120);
+    });
+
+    it('keeps the focused row and its neighbours drawn when they are scrolled away', async () => {
+        renderWithProviders(<ListInScrollBox />);
+        const title = await screen.findByRole('button', { name: 'Task 30' });
+        act(() => title.focus());
+
+        scrollTo(screen.getByTestId('scroll-box'), 90 * 44);
+
+        expect(drawnTask(100)).not.toBeNull();
+        expect(drawnTask(30)).toBe(title);
+        expect(title).toHaveFocus();
+        expect(drawnTask(29)).not.toBeNull();
+        expect(drawnTask(31)).not.toBeNull();
+        expect(drawnTask(20)).toBeNull();
+    });
+
+    it('keeps the details of a row open while the row is out of view', async () => {
+        taskServiceMock.getByIteration.mockResolvedValue(many(120).map(item => item.id === 2 ? { ...item, tags: ['backend'] } : item));
+        const { user } = renderWithProviders(<ListInScrollBox />);
+        const title = await screen.findByRole('button', { name: 'Task 2' });
+        act(() => title.focus());
+        await user.click(within(rowOf('Task 2')).getByRole('button', { name: 'Actions for Task 2' }));
+        await user.click(screen.getByRole('menuitem', { name: /Details/ }));
+        expect(screen.getByText('backend')).toBeInTheDocument();
+
+        // Another row takes the focus, so this one is left undrawn.
+        act(() => screen.getByRole('button', { name: 'Task 30' }).focus());
+        scrollTo(screen.getByTestId('scroll-box'), 90 * 44);
+        expect(drawnTask(2)).toBeNull();
+        scrollTo(screen.getByTestId('scroll-box'), 0);
+
+        expect(drawnTask(2)).not.toBeNull();
+        expect(screen.getByText('backend')).toBeInTheDocument();
+    });
+
+    it('keeps its rows, and the focus, when a closed group leaves few enough to draw them all', async () => {
+        taskServiceMock.getByIteration.mockResolvedValue(many(100).map(item => item.id > 70 ? { ...item, status: 'active' as const } : item));
+        const { user } = renderWithProviders(<ListInScrollBox />);
+        const active = await screen.findByRole('button', { name: /^Active/ });
+        const planned = screen.getByRole('button', { name: /^Planned/ });
+        expect(drawnRows()).toBeLessThan(100);
+
+        act(() => planned.focus());
+        await user.keyboard('{Enter}');
+
+        expect(drawnRows()).toBe(30);
+        expect(screen.getByRole('button', { name: /^Planned/ })).toBe(planned);
+        expect(screen.getByRole('button', { name: /^Active/ })).toBe(active);
+        expect(planned).toHaveFocus();
+    });
+
+    it('expects a parent that was not drawn to be as tall as the rows it shows', async () => {
+        const child = (id: number, parentId: number) => ({ ...task(id), parent_id: parentId });
+        const parent = {
+            ...task(200),
+            children: [child(201, 200), child(202, 200), { ...child(203, 200), children: [child(204, 203), child(205, 203)] }],
+        };
+        taskServiceMock.getByIteration.mockResolvedValue([...many(100), parent]);
+        renderWithProviders(<ListInScrollBox />);
+        await screen.findByRole('button', { name: 'Task 1' });
+
+        const list = document.querySelector<HTMLElement>('[data-index]')!.parentElement!;
+        expect(drawnTask(200)).toBeNull();
+        // The group heading and 100 tasks of one row, then the parent with its five descendants.
+        expect(list.style.height).toBe(`${101 * 44 + 6 * 44}px`);
     });
 });
