@@ -378,7 +378,6 @@ async def test_what_each_reading_does_to_each_recorded_state(delivery_store, clo
     factory, scenario, _ = delivery_store
     await _store(factory, scenario)
     await _grant(factory, scenario)
-    found, expected = {}, {}
     for label, (before, end, results) in RECORDED_STATES[recorded].items():
         for used, result in zip((10, 40, 60, 100), results.split()):
             at, resets, cell = RESETS - before, RESETS + end, f"{label}, {used}"
@@ -423,11 +422,11 @@ async def test_what_each_reading_does_to_each_recorded_state(delivery_store, clo
                     used, "measured", at), cell
                 kind = ("NEW" if len(after) > len(states) else "USE" if resets != as_utc(state["resets_at"]) else "WIN")
                 assert as_utc(state["resets_at"]) == (RESETS if kind == "USE" else resets), cell
-            found[cell], expected[cell] = kind, result
+            assert kind == result, cell
             again = _gate(tmp_path, actor, account, capacity, (used, resets), clock)
             if result == "OLD":
-                assert (receipt["quota_recorded"], receipt["reason"], receipt["next_step"]["kind"]) == (
-                    False, "possible_session_window", "recheck_weekly_window"), cell
+                assert (receipt["quota_recorded"], receipt["reason"]) == (False, "possible_session_window"), cell
+                assert receipt["next_step"]["kind"] == "recheck_weekly_window", cell
                 assert (entry.details["superseded_reason"], entry.amount) == ("possible_session_window", 0), cell
                 assert (seen["state"], lane, refusal) == ("current", None, None), cell
                 # The host check names the reason and both ways out, and asks for no second reading.
@@ -448,7 +447,6 @@ async def test_what_each_reading_does_to_each_recorded_state(delivery_store, clo
             held = _held(again, report=False)
             assert "limit reached" in held if used == 100 else held is None, cell
             assert again.comparison["synchronized"], cell
-    assert found == expected
 
 
 async def test_a_reset_entered_too_late_does_not_hide_newer_readings(delivery_store, clock):
@@ -555,16 +553,26 @@ async def test_a_reset_entered_days_too_far_ahead_can_be_corrected(delivery_stor
     session = await _report(factory, actor, 10, observed=clock.now(), resets=clock.now() + 5 * H)
     assert session["reason"] == "possible_session_window"
     clock.set(NOW + 2 * H)
+
+    async def corrected(account, agent):
+        (state,), _ = await _recorded(factory, account)
+        assert (as_utc(state["starts_at"]), as_utc(state["resets_at"]), state["used"]) == (RESETS - WEEK, RESETS, 100)
+        assert (await _allowed(factory, agent))[1:] == ("supplier_quota_exhausted", "supplier_quota_exhausted")
+
     assert (await _report(factory, actor, 100, observed=clock.now()))["reason"] is None
+    await corrected(measured, actor)
+    # A reset that has already passed is still refused.
     async with factory() as db:
         with pytest.raises(SupplierQuotaError, match="precedes the window"):
             await SupplierQuotaService(db).record_observation(entered, SupplierObservationCreate(
                 window_key="weekly", used=Decimal(100), resets_at=NOW + H, observed_at=clock.now()))
-    await _enter(factory, entered, 100, clock.now(), RESETS)
-    for account, agent in ((measured, actor), (entered, other)):
-        (state,), _ = await _recorded(factory, account)
-        assert (as_utc(state["starts_at"]), as_utc(state["resets_at"]), state["used"]) == (RESETS - WEEK, RESETS, 100)
-        assert (await _allowed(factory, agent))[1:] == ("supplier_quota_exhausted", "supplier_quota_exhausted")
+    refused = None
+    try:
+        await _enter(factory, entered, 100, clock.now(), RESETS)
+    except SupplierQuotaError as error:
+        refused = error.code
+    assert refused is None
+    await corrected(entered, other)
     # The next genuine week opens as usual.
     clock.set(RESETS + H)
     await _report(factory, actor, 3, observed=clock.now(), resets=RESETS + WEEK)

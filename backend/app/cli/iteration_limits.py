@@ -155,10 +155,10 @@ def _check_order(rows: dict, reading: Sample) -> tuple[bool, bool]:
             raise Hold("Newer supplier observation")
         effect = _effect(row, reading.observed, used, end)
         if effect == "superseded":
-            raise Hold(f"WorkChord would not count this reading of {name} ({POSSIBLE_SESSION_WINDOW}). It shows less use than recorded, and its reset "
-                       f"{end.isoformat()} is not the recorded {row['resets_at']} but close enough for a session window. "
-                       "Check that it is the weekly window. If it is, check again after its reset, or have an admin "
-                       "record the usage with the correct resets_at")
+            raise Hold(f"WorkChord would not count this reading of {name} ({POSSIBLE_SESSION_WINDOW}). It shows less "
+                       f"use than recorded, and its reset {end.isoformat()} is not the recorded {row['resets_at']} but "
+                       "close enough for a session window. Check that it is the weekly window. If it is, check again "
+                       "after its reset, or have an admin record the usage with the correct resets_at")
         moved = row.get("reset_pending") or not row.get("resets_at") or instant(row["resets_at"]) != end
         rollover |= bool(moved and effect == "apply")
         confirm |= not row.get("reset_pending") and row.get("used") is not None and Decimal(used) < Decimal(row["used"])
