@@ -153,7 +153,10 @@ candidates of the pipeline and **Team → Quotas**. Each gives the state, the
 saved reading's time and age, its confidence, what waits and who acts next. A
 link and the command appear only for a person who may record a reading. When a
 reading runs out on an open page, the page stops calling it current and asks
-the server once more. The ledger marks a reading that did not count.
+the server once more. The ledger marks a reading that did not count. While the
+page is visible, Plan's open capacity table reads each agent row that plans by
+supplier quota again every two minutes, so a session limit that starts appears
+there without **Refresh**.
 
 A row of the plan's quota utilization belongs to an account and a model. It
 does not show the session limit of one agent: while the limit runs, the agent's

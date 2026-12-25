@@ -105,6 +105,22 @@ describe('the model cards view', () => {
         expect(within(small).getByText('No agent is connected to this model.')).toBeVisible();
     });
 
+    it('says beside each agent how far its supplier reading can be trusted, in the cards and the comparison', async () => {
+        const observation = { state: 'current', reason: 'newer_reading_unknown', confidence: 'measured', source: 'measured',
+            observed_at: new Date(Date.now() - 600_000).toISOString(), age_seconds: 600, expires_at: new Date(Date.now() + 3_600_000).toISOString(),
+            resets_at: null, window_key: 'weekly', revision: 3, next_action: 'none' as const };
+        service.getModelBindings.mockResolvedValue([
+            binding(11, 1, 'alpha.large', { capacity: { status: 'available', reason: null, available_hours: '12.5', observation } as AgentModelBinding['capacity'] }),
+        ]);
+        const { user } = renderWithProviders(<ModelCardsView />);
+        const name = 'Supplier quota reading: Claude Worker · alpha.large';
+        const card = await screen.findByRole('listitem', { name: 'Alpha Large' });
+        expect(within(card).getByRole('group', { name }).textContent).toBe('Reading current · 10 minutes ago');
+        for (const each of ['Alpha Large', 'Alpha Small']) await user.click(screen.getByRole('checkbox', { name: `Compare ${each}` }));
+        const table = screen.getByRole('region', { name: 'Model card comparison' });
+        expect(within(table).getByRole('group', { name }).textContent).toBe('Reading current · 10 minutes ago');
+    });
+
     it('omits archived actors and their links while keeping the other bindings visible', async () => {
         service.getActorRoster.mockResolvedValue([actor(1, 'Archived', { directory_archived: true, enabled: false }), actor(2, 'Current')]);
         renderWithProviders(<ModelCardsView />);

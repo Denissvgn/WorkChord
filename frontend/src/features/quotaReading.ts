@@ -12,6 +12,46 @@ export const refreshQuotaReadings = (client: QueryClient, options?: InvalidateOp
     READING_QUERY_KEYS.map(queryKey => client.invalidateQueries({ queryKey }, options)),
 );
 
+/**
+ * What holds the work of an observation and what its times mean, by the server's state and reason. The
+ * server's `expires_at` ends the state, which is not always the end of the hold: only `usedUp`,
+ * `earlierHold` and `session` may show it as that. A pair that is not listed here names no time.
+ */
+export type ReadingRule = 'validity' | 'usedUp' | 'earlierHold' | 'reserved' | 'costLimit' | 'session' | 'noEnd';
+
+const RULES: Readonly<Partial<Record<string, ReadingRule>>> = {
+    'current/newer_reading_unknown': 'validity',
+    'current/': 'validity',
+    'expired/quota_reading_expired': 'validity',
+    'reset/quota_window_reset': 'noEnd',
+    'unavailable/quota_not_measured': 'noEnd',
+    'unavailable/supplier_account_disabled': 'noEnd',
+    'unavailable/supplier_account_not_set': 'noEnd',
+    'unavailable/supplier_account_unlinked': 'noEnd',
+    'unavailable/supplier_account_ambiguous': 'noEnd',
+    'unavailable/window_not_applicable': 'noEnd',
+    'unavailable/model_binding_missing': 'noEnd',
+    'unavailable/quota_local_approval_required': 'noEnd',
+    'unavailable/agent_cost_allocation_missing': 'noEnd',
+    'exhausted/supplier_quota_exhausted': 'usedUp',
+    'exhausted/quota_reserved_by_open_work': 'reserved',
+    'exhausted/supplier_cost_limit_reached': 'costLimit',
+    'exhausted/agent_cost_allocation_reached': 'costLimit',
+    'paused/session_limited': 'session',
+    'not_applicable/free_local': 'noEnd',
+    'not_applicable/local_model': 'noEnd',
+    'restricted/': 'noEnd',
+};
+
+export const readingRule = (observation: QuotaObservation): ReadingRule | null => {
+    const rule = RULES[`${observation.state}/${observation.reason ?? ''}`] ?? null;
+    // A used-up window is held until its own reset. A hold that ends before that reset is left over from a window
+    // that an early reset closed, and no reading lifts it.
+    if (rule === 'usedUp' && observation.expires_at
+        && Date.parse(observation.expires_at) !== Date.parse(observation.resets_at ?? '')) return 'earlierHold';
+    return rule;
+};
+
 /** A state that ends at a known time, as the server describes it. */
 const endOf = (observation: QuotaObservation) => {
     if (observation.state !== 'current' && observation.state !== 'paused' && observation.state !== 'exhausted') return null;

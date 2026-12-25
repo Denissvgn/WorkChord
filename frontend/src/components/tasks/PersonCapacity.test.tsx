@@ -72,6 +72,17 @@ it('keeps the selected year on a failed save and retries with the observed profi
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
 });
 
+it('says how far the supplier reading of an agent can be trusted', async () => {
+    const observation = { state: 'current', reason: 'newer_reading_unknown', confidence: 'measured', source: 'measured',
+        observed_at: new Date(Date.now() - 600_000).toISOString(), age_seconds: 600, expires_at: new Date(Date.now() + 3_600_000).toISOString(),
+        resets_at: null, window_key: 'weekly', revision: 3, next_action: 'none' };
+    api.get.mockImplementation(async () => ({ data: { days: [], allocations: [], timezone: 'UTC',
+        supplier_quota: { actor_id: 12, account_id: 3, catalog_key: 'code.suite', observation } } }));
+    const view = renderWithProviders(<PersonCapacity profileId={42} label="Default availability" subject="agent" />);
+    await view.user.click(screen.getByText('Default availability'));
+    expect((await screen.findByRole('group', { name: 'Supplier quota reading: code.suite' })).textContent).toBe('Reading current · 10 minutes ago');
+});
+
 it('uses agent calendar wording for an agent default availability and links to Plan capacity', async () => {
     const view = renderWithProviders(<PersonCapacity profileId={42} manage label="Default availability" subject="agent" />);
     await view.user.click(screen.getByText('Default availability'));

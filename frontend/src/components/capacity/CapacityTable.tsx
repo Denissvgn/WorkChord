@@ -3,13 +3,14 @@ import { TeamRecordLink } from '../team/TeamRecordLink';
 import { Fragment } from 'react';
 import { Bot, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import type { MemberWorkload, TeamMember } from '../../types/team';
 import { Button } from '../common/Button';
 import { OverflowMenu } from '../ui/OverflowMenu';
 import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
 import { teamService } from '../../services/teamService';
 import { protectedQueryRetry } from '../../utils/protectedQueries';
+import { getApiErrorStatus } from '../../utils/apiError';
 import { localIsoDate } from '../team/modelCardsModel';
 import { QuotaReading } from './QuotaReading';
 import { formatDate } from '../../utils/formatDate';
@@ -17,6 +18,9 @@ import { formatDecimal } from '../../utils/workNumbers';
 import type { QuotaUtilization } from '../../types/quota';
 import { QuotaTargetEditor } from './QuotaTargetEditor';
 import { currentEffect, quotaKey, quotaNumber } from './quotaPlanning';
+
+/** How often an agent row reads again: a session limit that starts reaches an open page only so. */
+const AGENT_READING_MS = 120_000;
 
 /**
  * The reading this agent's own dispatch is judged by, which its session limit can hold while the account's
@@ -26,13 +30,25 @@ const AgentReading = ({ profileId, planned, name }: { profileId: number; planned
     const { t } = useTranslation();
     const today = localIsoDate();
     const account = planned.observation;
-    // Read again when the plan's answer shows another account reading; this adds no polling of its own.
+    const client = useQueryClient();
+    const key = ['profile-capacity', profileId, today, today, account?.state, account?.observed_at, account?.revision];
+    // Read again when the plan's answer shows another account reading, and slowly while the page is seen.
     // feedback-policy: query loading,error,retry,empty - an answer about another model reads as not known.
     const capacity = useQuery({
-        queryKey: ['profile-capacity', profileId, today, today, account?.state, account?.observed_at, account?.revision],
+        queryKey: key,
         queryFn: () => teamService.getProfileCapacity(profileId, today, today),
-        retry: protectedQueryRetry,
-        refetchInterval: false,
+        // Only the first read is retried at once: a later one waits for its turn, so a failing server is not asked faster.
+        retry: (count, error) => {
+            const state = client.getQueryState(key);
+            return !state?.dataUpdateCount && !state?.errorUpdateCount && protectedQueryRetry(count, error);
+        },
+        // Not for an agent that the answer names no supplier account for, nor after a refused read.
+        refetchInterval: ({ state }) => {
+            const status = getApiErrorStatus(state.error);
+            if (status === 401 || status === 403 || state.data && !state.data.supplier_quota?.account_id) return false;
+            return AGENT_READING_MS;
+        },
+        refetchIntervalInBackground: false,
     });
     if (capacity.isPending) return <QueryLoadingState />;
     if (capacity.isError && !capacity.data) return <QueryErrorState error={capacity.error} onRetry={() => void capacity.refetch()} />;

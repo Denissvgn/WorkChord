@@ -7,7 +7,7 @@ import { quotaAdminEnglish } from '../../i18n/quotaAdmin.en';
 import { quotaAdminRussian } from '../../i18n/quotaAdmin.ru';
 import { callFromAxiosArgs, contractViolations, loadContract } from '../../test/apiContract';
 import { eligibleRoutingCandidate, modelAwareRoutingPreview, modelAwareRoutingRoster } from '../../test/fixtures/modelAwareRouting';
-import { confirmedLocalIdentity, memberIdentity } from '../../test/identityFixtures';
+import { adminIdentity, confirmedLocalIdentity, memberIdentity } from '../../test/identityFixtures';
 import { createTestQueryClient, renderWithProviders } from '../../test/renderWithProviders';
 import type { AgentModelBinding } from '../../types/agent';
 import type { QuotaUtilization, SupplierQuotaIssue } from '../../types/quota';
@@ -147,7 +147,7 @@ describe('what a supplier reading says', () => {
         expect(screen.getByRole('group')).toHaveTextContent('No provider reading is needed.');
         view.unmount();
         shown({ ...booked, state: 'exhausted', reason: 'agent_cost_allocation_reached', next_action: 'review_cost_limit' });
-        expect(screen.getByRole('group')).toHaveTextContent('Dispatch of new work is on hold until the cost limit or the agent’s share is reviewed.');
+        expect(screen.getByRole('group')).toHaveTextContent('The cost total or the agent’s share has no room for new work. Dispatch of new work is on hold.');
         expect(screen.getByRole('group')).toHaveTextContent('the PM asks an admin to review');
         expect(screen.getByRole('group').querySelector('code')).toBeNull();
     });
@@ -187,6 +187,22 @@ describe('what a supplier reading says', () => {
         expect(block).toHaveTextContent(/admin|PM/);
     });
 
+    it.each([
+        // Both sessions read the admin view, so only their being read-only keeps the link and the command away.
+        ['an agent’s browser session', memberIdentity({ admin: true, workspace_role: null, principal: { id: 4, kind: 'agent', display_name: 'Reader agent' },
+            agent_admin_session: { actor_id: 4, expires_at: '2030-01-01T00:00:00Z', renewable: false } })],
+        ['a read-only session', adminIdentity({ access: 'observe' })],
+    ])('gives %s no link and no command for any step', (_case, identity) => {
+        for (const observation of [reading(), reading({ state: 'expired', reason: 'quota_reading_expired', next_action: 'report_reading' })]) {
+            const view = shown(observation, identity);
+            const block = screen.getByRole('group');
+            expect(within(block).queryByRole('link')).toBeNull();
+            expect(block.querySelector('code')).toBeNull();
+            expect(block).toHaveTextContent(/admin/);
+            view.unmount();
+        }
+    });
+
     it('reads in Russian with the same facts', async () => {
         await changeAppLanguage('ru');
         shown(paused());
@@ -218,6 +234,8 @@ describe('what a supplier reading says', () => {
 
 describe('a reading that runs out while the page is open', () => {
     beforeEach(() => { http.get.mockImplementation(() => answer(agentCapacity(reading()))); });
+    /** Runs out before the first slow re-read of a row, so that what is counted is the page's own question. */
+    const short = () => reading({ expires_at: clock(1) });
 
     const open = async (ids = [1, 2, 3]) => {
         const queryClient = createTestQueryClient();
@@ -230,20 +248,22 @@ describe('a reading that runs out while the page is open', () => {
 
     it.each([
         // A server whose clock has one second left still calls the reading current, then it runs out once more.
-        ['the same', () => answer(agentCapacity(reading({ age_seconds: 4199 })))],
+        ['the same', () => answer(agentCapacity(reading({ expires_at: clock(1), age_seconds: 659 })))],
         ['an error', () => Promise.reject({ response: { status: 403, data: {} } })],
         ['late', () => new Promise<never>(() => undefined)],
     ])('stops saying current and asks once, also when the answer is %s', async (_case, next) => {
+        http.get.mockImplementation(() => answer(agentCapacity(short())));
         const asks = await open();
         http.get.mockImplementation(next);
-        await later(61);
-        await later(1);
+        // In two steps, so that the answer to the question is on screen before its own time passes.
+        await later(1.1);
+        await later(0.6);
         await waitFor(() => expect(screen.getAllByText('Validity ended, not confirmed')).toHaveLength(3));
         expect(screen.queryAllByText('Reading current')).toHaveLength(0);
-        await later(30);
-        expect(profileAsks(asks)).toBe(1);
         // One request for each row's own read, not one for each row that noticed.
         expect(profileReads()).toBe(6);
+        await later(30);
+        expect(profileAsks(asks)).toBe(1);
     });
 
     it('asks a hidden tab only when it is seen again', async () => {
@@ -274,6 +294,107 @@ describe('a reading that runs out while the page is open', () => {
         expect(screen.getByRole('group')).toHaveTextContent('Reading current');
         await later(2);
         expect(screen.getByRole('group')).toHaveTextContent('Validity ended, not confirmed');
+    });
+});
+
+describe('the slow re-read of the agent rows', () => {
+    let stop: () => void = () => undefined;
+    beforeEach(() => { http.get.mockImplementation(() => answer(agentCapacity(reading({ expires_at: clock(600) })))); });
+    afterEach(() => stop());
+
+    /** Under the query client of the app, whose live policy reads profile capacity every 30 seconds by default. */
+    const open = async (table = agentTable([2]), ids = [2]) => {
+        const queryClient = createWorkspaceQueryClient('test');
+        stop = installWorkspaceQueryPolicy(queryClient);
+        const view = renderWithProviders(table, { queryClient });
+        await waitFor(() => expect(screen.getAllByRole('group', { name: /^Supplier quota reading:/ })).toHaveLength(ids.length));
+        return view;
+    };
+    const seconds = (count: number) => later(count / 60);
+
+    it('reads each row every two minutes and never faster while the page is seen', async () => {
+        await open();
+        await seconds(110);
+        expect(profileReads()).toBe(1);
+        await seconds(20);
+        expect(profileReads()).toBe(2);
+        await seconds(100);
+        expect(profileReads()).toBe(2);
+        await seconds(20);
+        expect(profileReads()).toBe(3);
+    });
+
+    it('shows a session limit that starts while the page is open', async () => {
+        await open();
+        http.get.mockImplementation(() => answer(agentCapacity(paused())));
+        await seconds(130);
+        expect(await group('Agent 2 · code.suite')).toHaveTextContent('Session limit running');
+    });
+
+    it('asks nothing while the page is hidden', async () => {
+        await open();
+        visibility('hidden');
+        act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+        await later(10);
+        expect(profileReads()).toBe(1);
+    });
+
+    it('asks once for each of many rows in two minutes', async () => {
+        const ids = [1, 2, 3, 4, 5];
+        await open(agentTable(ids), ids);
+        expect(profileReads()).toBe(5);
+        await seconds(130);
+        expect(profileReads()).toBe(10);
+        await seconds(120);
+        expect(profileReads()).toBe(15);
+    });
+
+    it('does not ask a failing server faster', async () => {
+        await open();
+        http.get.mockImplementation(() => Promise.reject({ response: { status: 500, data: {} } }));
+        await seconds(130);
+        expect(profileReads()).toBe(2);
+        await seconds(120);
+        expect(profileReads()).toBe(3);
+        // The last answer stays on screen.
+        expect(await group('Agent 2 · code.suite')).toHaveTextContent('Reading current');
+    });
+
+    it('retries a first read that fails as other reads do, then only every two minutes', async () => {
+        http.get.mockImplementation(() => Promise.reject({ response: { status: 500, data: {} } }));
+        const queryClient = createWorkspaceQueryClient('test');
+        stop = installWorkspaceQueryPolicy(queryClient);
+        renderWithProviders(agentTable([2]), { queryClient });
+        await seconds(30);
+        expect(profileReads()).toBe(4);
+        await seconds(120);
+        expect(profileReads()).toBe(5);
+        await seconds(120);
+        expect(profileReads()).toBe(6);
+    });
+
+    it.each([401, 403])('stops after a read is refused with %s', async status => {
+        await open();
+        http.get.mockImplementation(() => Promise.reject({ response: { status, data: {} } }));
+        await seconds(130);
+        await later(10);
+        expect(profileReads()).toBe(2);
+    });
+
+    it('asks nothing again for an agent whose answer names no supplier account', async () => {
+        http.get.mockImplementation(() => answer({ calendar_year: 2026, days: [], capacity_basis: 'days', supplier_quota: null }));
+        await open();
+        await later(10);
+        expect(profileReads()).toBe(1);
+    });
+
+    it('asks nothing for a row that plans by days', async () => {
+        const queryClient = createWorkspaceQueryClient('test');
+        stop = installWorkspaceQueryPolicy(queryClient);
+        renderWithProviders(<CapacityTable members={[member(2, 'Agent 2')]} workloads={[]} onEdit={vi.fn()} onTimeOff={vi.fn()}
+            onRemove={vi.fn()} removing={false} />, { queryClient });
+        await later(10);
+        expect(profileReads()).toBe(0);
     });
 });
 
@@ -390,7 +511,7 @@ describe('the screens of a planner and a dispatcher', () => {
         expect(within(agent).getByText(/Session limit ends/).textContent).toContain(time);
         expect(screen.getByTestId('quota-hold-banner')).toHaveTextContent(`It resets ${time}.`);
         const window = screen.getByRole('group', { name: 'Supplier quota reading: Team subscription · weekly' });
-        expect(within(window).getByText(`Dispatch of new work is on hold until ${time}.`)).toBeVisible();
+        expect(within(window).getByText(`Dispatch of new work is on hold until the window resets, ${time}. Then a new reading is needed.`)).toBeVisible();
         // The sentence holds the time, so no second line repeats it.
         expect(within(window).queryByText(/^Work on hold until/)).toBeNull();
     });
@@ -405,16 +526,16 @@ describe('the screens of a planner and a dispatcher', () => {
             .toHaveTextContent('Quota used up · 10 minutes ago · Work on hold until');
     });
 
-    it('reads an agent row again when the plan shows another account reading, and never on a timer of its own', async () => {
+    it('reads an agent row again at once when the plan shows another account reading', async () => {
         http.get.mockImplementation(() => answer(agentCapacity(reading())));
         const queryClient = createWorkspaceQueryClient('test');
         const stop = installWorkspaceQueryPolicy(queryClient);
         const view = renderWithProviders(agentTable([2]), { queryClient });
         await group('Agent 2 · code.suite');
-        await later(5);
+        await later(1);
         expect(profileReads()).toBe(1);
-        http.get.mockImplementation(() => answer(agentCapacity(reading({ observed_at: clock(4), age_seconds: 60, revision: 4 }))));
-        view.rerender(agentTable([2], reading({ observed_at: clock(4), revision: 4 })));
+        http.get.mockImplementation(() => answer(agentCapacity(reading({ observed_at: clock(0), age_seconds: 60, revision: 4 }))));
+        view.rerender(agentTable([2], reading({ observed_at: clock(0), revision: 4 })));
         await waitFor(async () => expect(await group('Agent 2 · code.suite')).toHaveTextContent('1 minute ago'));
         expect(profileReads()).toBe(2);
         view.unmount();
@@ -435,8 +556,11 @@ describe('the screens of a planner and a dispatcher', () => {
         await waitFor(async () => expect(await group('Builder (builder) · code.suite')).toHaveTextContent('Session limit running'));
     });
 
-    it('does not take an answer about another model for the agent’s row', async () => {
-        http.get.mockImplementation(() => answer(agentCapacity(reading(), 'another.model')));
+    it.each([
+        ['another model', agentCapacity(reading(), 'another.model')],
+        ['another account', { ...agentCapacity(reading()), supplier_quota: { ...agentCapacity(reading()).supplier_quota, account_id: 4 } }],
+    ])('does not take an answer about %s for the agent’s row', async (_case, other) => {
+        http.get.mockImplementation(() => answer(other));
         renderWithProviders(agentTable([2]));
         expect(await group('Agent 2 · code.suite')).toHaveTextContent('Reading not known');
     });
@@ -520,6 +644,9 @@ describe('the screens of a planner and a dispatcher', () => {
         await user.click(screen.getByRole('button', { name: /more/i }));
         await waitFor(() => expect(screen.getByRole('option', { name: /binding #48|48/ })).toBeInTheDocument());
         expect(readings()[0]).toContain('40 minutes ago');
+        // The page asks once when the reading runs out. No answer arrives, so none can call it current again
+        // before the last check.
+        http.get.mockImplementation(() => new Promise<never>(() => undefined));
         await later(16);
         expect(readings()[0]).toContain('Validity ended, not confirmed');
     });

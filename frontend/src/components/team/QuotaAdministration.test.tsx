@@ -196,7 +196,7 @@ describe('QuotaAdministration', () => {
             observation: reading({ state: 'exhausted', reason: 'quota_reserved_by_open_work', next_action: 'report_reading', window_key: 'other' }),
         }] })]);
         renderQuotas();
-        expect(await screen.findByText(`Dispatch of new work is on hold until ${formatReadingTime('2026-12-10T00:00:00Z', 'en')}.`)).toBeInTheDocument();
+        expect(await screen.findByText(`Dispatch of new work is on hold until the window resets, ${formatReadingTime('2026-12-10T00:00:00Z', 'en')}. Then a new reading is needed.`)).toBeInTheDocument();
         expect(screen.getByText(/Estimates of running work take the rest/)).toBeInTheDocument();
     });
 
@@ -434,6 +434,16 @@ describe('QuotaAdministration', () => {
         expect(row).toHaveTextContent(flat);
         expect(row).toHaveTextContent(/2[.,]75/);
         expect(row).toHaveTextContent(/4[.,]5/);
+    });
+
+    it('says beside each model weight how far its supplier reading can be trusted', async () => {
+        const data = capacity();
+        data.models[0] = { ...data.models[0], observation: reading() } as typeof data.models[number];
+        service.capacity.mockResolvedValue(data);
+        renderQuotas();
+        const row = await within(await screen.findByTestId('quota-account-1')).findByTestId('quota-weight-anthropic.claude-opus-5-5.high');
+        const shown = within(row).getByRole('group', { name: /^Supplier quota reading: Claude subscription · / });
+        expect(shown).toHaveTextContent('Reading current · 10 minutes ago · Window resets');
     });
 
     it('sets and clears a person weight', async () => {
