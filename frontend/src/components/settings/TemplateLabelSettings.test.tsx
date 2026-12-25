@@ -266,7 +266,7 @@ describe('TemplateLabelSettings hardening', () => {
         expect(await screen.findByRole('dialog', { name: 'Edit template' })).toBeInTheDocument();
     });
 
-    describe.each([['en', '2d', '0.5d'], ['ru', '2д', '0.5д']])('template card effort in %s', (language, whole, fraction) => {
+    describe.each([['en', '2d', '0.5d'], ['ru', '2 д.', '0,5 д.']])('template card effort in %s', (language, whole, fraction) => {
         const withEffort = (id: number, name: string, days: number) => ({ id, name, description: null, template_type: 'task', is_active: true, sort_order: id,
             seed_key: null, default_priority: null, default_effort_days: days, default_labels: [], default_description: null, default_checklist: [], default_payload: {},
             created_at: '2026-07-01T10:00:00Z', updated_at: '2026-07-01T10:00:00Z' });
@@ -282,7 +282,7 @@ describe('TemplateLabelSettings hardening', () => {
             renderWithProviders(<TemplateLabelSettings />);
             expect(await screen.findByText(whole)).toBeInTheDocument();
             expect(screen.getByText(fraction)).toBeInTheDocument();
-            expect(screen.queryByText(language === 'ru' ? /^\d+(\.\d+)?d$/ : /^\d+(\.\d+)?д$/)).not.toBeInTheDocument();
+            expect(screen.queryByText(language === 'ru' ? /^\d+([.,]\d+)?d$/ : /^\d+([.,]\d+)? ?д\.?$/)).not.toBeInTheDocument();
             const { container } = renderWithProviders(<><EffortValue effort={2} /><EffortValue effort={0.5} /></>);
             expect(container.textContent).toBe(whole + fraction);
         });

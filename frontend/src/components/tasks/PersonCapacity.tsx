@@ -16,6 +16,7 @@ import { QueryErrorState } from '../feedback/QueryState';
 import { getApiErrorMessage } from '../../utils/apiError';
 
 import { Select } from '../../components/common/Select';
+import { formatDecimal } from '../../utils/workNumbers';
 interface Absence { id: number; version: number; start_date: string; end_date: string }
 interface Availability { version: number; calendar_id: number | null; additional_calendar_ids?: number[]; calendar_selection_required: boolean; allocation_calendar_conflicts: number[]; absences: Absence[] }
 interface Capacity {
@@ -29,7 +30,8 @@ const localDate = () => { const now = new Date(); return `${now.getFullYear()}-$
 
 /** `subject` picks the wording. Leave it out where the profile kind is not known, such as the task owner list. */
 export const PersonCapacity = ({ profileId, startDate, endDate, manage = false, label, subject }: { profileId: number; startDate?: string; endDate?: string; manage?: boolean; label?: string; subject?: 'person' | 'agent' }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const hours = (value: number | null) => formatDecimal(value, i18n.language, 2) ?? '—';
     const scopeLink = useScopeLink();
     const isAgent = subject === 'agent';
     const chooseCalendarKey = isAgent ? 'teamwork.chooseAgentCalendar' : 'teamwork.chooseCalendar';
@@ -97,7 +99,7 @@ export const PersonCapacity = ({ profileId, startDate, endDate, manage = false, 
             {(capacity.data.calendar_uncertain || capacity.data.outside_calendar_year) && <p role="status" className="text-sm text-feedback-warning-foreground">{t('teamwork.calendarUncertain')}</p>}
             {capacity.data.has_unknown_effort && <p className="text-sm text-feedback-warning-foreground">{t('teamwork.unknownCommitment')}</p>}
             <div className="max-h-64 overflow-auto"><table className="w-full text-left text-sm"><caption className="sr-only">{t('teamwork.capacityHours')}</caption><thead><tr>{['date', 'available', 'allocated', 'productive', 'committed'].map(key => <th key={key} className="px-2 py-2 font-medium">{t(`teamwork.capacity_${key}`)}</th>)}</tr></thead>
-                <tbody>{capacity.data.days.map(day => <tr key={day.date} className="border-t border-border"><td className="whitespace-nowrap px-2 py-2">{day.date}</td><td className="px-2">{day.available_hours ?? '—'}</td><td className="px-2">{day.allocated_hours ?? '—'}{day.overallocated_hours != null && day.overallocated_hours > 0 && <span className="block text-feedback-warning-foreground">{t('teamwork.overallocated', { hours: day.overallocated_hours })}</span>}</td><td className="px-2">{day.productive_hours ?? '—'}</td><td className="px-2">{day.committed_effort_hours}</td></tr>)}</tbody></table></div>
+                <tbody>{capacity.data.days.map(day => <tr key={day.date} className="border-t border-border"><td className="whitespace-nowrap px-2 py-2">{day.date}</td><td className="px-2">{hours(day.available_hours)}</td><td className="px-2">{hours(day.allocated_hours)}{day.overallocated_hours != null && day.overallocated_hours > 0 && <span className="block text-feedback-warning-foreground">{t('teamwork.overallocated', { hours: hours(day.overallocated_hours) })}</span>}</td><td className="px-2">{hours(day.productive_hours)}</td><td className="px-2">{hours(day.committed_effort_hours)}</td></tr>)}</tbody></table></div>
             <p className="text-xs text-content-secondary">{t('teamwork.capacityRounding')}</p>
         </>}
         {manage && <>

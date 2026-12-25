@@ -15,5 +15,9 @@ export const formatDecimal = (value: number | null | undefined, locale: string, 
 export const formatPercent = (value: number | null | undefined, locale: string) =>
     known(value) ? new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(value / 100) : null;
 
-export const formatEffortDays = (value: number | null | undefined, locale: string) =>
-    known(value) ? new Intl.NumberFormat(locale, { style: 'unit', unit: 'day', unitDisplay: 'narrow', maximumFractionDigits: 1 }).format(value) : null;
+/** Days to one decimal. A small estimate is not zero, so it is written as less than a tenth rather than rounded to it. */
+export const formatEffortDays = (value: number | null | undefined, locale: string) => {
+    if (!known(value)) return null;
+    const format = new Intl.NumberFormat(locale, { style: 'unit', unit: 'day', unitDisplay: 'narrow', maximumFractionDigits: 1 });
+    return value > 0 && value < 0.05 ? `<${format.format(0.1)}` : format.format(value);
+};

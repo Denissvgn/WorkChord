@@ -188,6 +188,30 @@ describe('Connect agent steps', () => {
         expect(await screen.findByText(/No team is configured yet/)).toBeVisible();
     });
 
+    it('keeps the code of a failed read in a disclosure, with the reason and the retry in view', async () => {
+        service.getAgentTeamStatus.mockRejectedValue(new AxiosError('Unavailable', '503', undefined, undefined, {
+            status: 503, data: { detail: { code: 'team_status_busy', message: 'The team is being changed' } },
+        } as never));
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        const alert = await screen.findByRole('alert');
+        expect(alert).toHaveTextContent('Server reason: The team is being changed');
+        expect(within(alert).getByText('team_status_busy (503)')).not.toBeVisible();
+        expect(within(alert).getByRole('button', { name: i18n.t('agentTeamSetup.connect.retryLoading') })).toBeVisible();
+        await view.user.click(within(alert).getByText('Server code'));
+        expect(within(alert).getByText('team_status_busy (503)')).toBeVisible();
+    });
+
+    it('offers no code for a failed read that a server sent without one', async () => {
+        service.getAgentTeamStatus.mockRejectedValue(new AxiosError('Unavailable', '503', undefined, undefined, {
+            status: 503, data: { detail: 'The team is being changed' },
+        } as never));
+        renderWithProviders(<ConnectAgentSteps />);
+        const alert = await screen.findByRole('alert');
+        expect(alert).toHaveTextContent('The team is being changed');
+        expect(within(alert).queryByText('Server code')).not.toBeInTheDocument();
+        expect(within(alert).getByRole('button', { name: i18n.t('agentTeamSetup.connect.retryLoading') })).toBeVisible();
+    });
+
     it('shows the configuration failure and keeps manifest management reachable', async () => {
         service.getAgentTeamStatus.mockRejectedValue(new AxiosError('Conflict', '409', undefined, undefined, {
             status: 409, data: { detail: { code: 'agent_team_stored_manifest_invalid', message: 'Stored manifest is invalid' } },
@@ -1004,6 +1028,18 @@ describe('Connect agent steps', () => {
         expect(screen.getByRole('combobox', { name: 'Which model will it use?' })).toHaveValue('catalog-model');
         expect(screen.queryByRole('status')).not.toBeInTheDocument();
         expect(screen.queryByText(/Custom configuration/)).not.toBeInTheDocument();
+    });
+
+    it('shows guidance and the next step, and no code of its own, for a refusal that a server sent without one', async () => {
+        service.planAgentTeamConnection.mockRejectedValueOnce(new AxiosError('Conflict', '409', undefined, undefined, {
+            status: 409, data: { detail: 'The team is busy' },
+        } as never));
+        await toReview();
+        const alert = await screen.findByRole('alert');
+        expect(alert.textContent).not.toBe('');
+        expect(within(alert).queryByText('Server code')).not.toBeInTheDocument();
+        expect(screen.queryByText('request_failed')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Review change' })).toBeEnabled();
     });
 
     it('shows a plain validation error beside the model answer and reveals the server code on demand', async () => {

@@ -1032,7 +1032,6 @@ export const russianResources = {
                 superseded: 'Заменено',
             },
             units: {
-                daysCompact: '{{count}}д',
                 hoursCompact: '{{count}} ч',
                 days: '{{count}} дн.',
             },

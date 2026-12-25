@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { formatDate } from '../utils/formatDate';
-import { formatDecimal } from '../utils/workNumbers';
+import { formatEffortDays } from '../utils/workNumbers';
 import { getApiErrorStatus } from '../utils/apiError';
 import { taskService } from '../services/taskService';
 import { iterationService } from '../services/iterationService';
@@ -725,7 +725,7 @@ const TaskRow = ({ task, context, detailed }: { task: Task; context: string[]; d
     const risk = deliveryRisk(task);
     const effort = task.effort_days === null || task.effort_days === undefined
         ? t('domain.unknownEstimate')
-        : t('units.daysCompact', { count: formatDecimal(task.effort_days, i18n.resolvedLanguage ?? i18n.language, 1) ?? '' });
+        : formatEffortDays(task.effort_days, i18n.resolvedLanguage ?? i18n.language);
 
     return (
         <li>

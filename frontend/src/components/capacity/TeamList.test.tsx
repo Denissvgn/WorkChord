@@ -18,6 +18,24 @@ const workload = (id: number, capacity: number, planned: number) => ({ team_memb
     free_hours: capacity - planned, nominal_day_hours: 8 });
 
 describe('capacity picture', () => {
+    it('writes the fractions of the capacity breakdown in the interface language', async () => {
+        team.getByIteration.mockResolvedValue([member(1, 'Precise')]);
+        team.getWorkload.mockResolvedValue(workload(1, 32, 8));
+        team.getCapacity.mockResolvedValue({ working_days: 10, vacation_days: 0.5, available_days: 9.5, effective_days: 22 / 3, adjusted_days: 6.6, hours: 176 / 3 });
+        await ensureLanguageResources('ru');
+        await i18n.changeLanguage('ru');
+        try {
+            const { user } = renderWithProviders(<TeamList iterationId={9} onEdit={vi.fn()} />);
+            await user.click(await screen.findByRole('button', { name: i18n.t('teamCapacity.capacityBreakdown') }));
+            const value = async (key: string) => (await screen.findByText(i18n.t(key), { selector: 'p' })).nextElementSibling?.textContent;
+            expect(await value('teamCapacity.vacationDays')).toBe('0,5');
+            expect(await value('teamCapacity.effectiveDays')).toBe('7,33');
+            expect(await value('teamCapacity.capacityHours')).toBe('58,67');
+            expect(await value('teamCapacity.workingDays')).toBe('10');
+        } finally {
+            await i18n.changeLanguage('en');
+        }
+    });
     it('shows hundredths of an hour in the workload cell', async () => {
         team.getByIteration.mockResolvedValue([member(1, 'Precise')]);
         team.getWorkload.mockResolvedValue(workload(1, 29, 29.01));

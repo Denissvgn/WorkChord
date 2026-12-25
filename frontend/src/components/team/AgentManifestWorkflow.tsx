@@ -43,6 +43,7 @@ import { formatDateTime } from '../../utils/formatDate';
 import { normalizeApiError } from '../../utils/apiError';
 import { createAgentCommandMetadata } from '../../utils/modelRouting';
 import { RuntimeIdentity } from './RuntimeIdentity';
+import { ServerCodes } from './ServerCodes';
 import { AgentTeamRemovalDialog } from './AgentTeamRemovalDialog';
 import { TeamManifestForm } from './TeamManifestForm';
 import { PMProjectOwnership } from './PMProjectOwnership';
@@ -861,6 +862,7 @@ const AgentManifestEditor = ({
                 ? action.after.display_name
                 : action.actor_key,
         };
+        const heading = action.operation === 'update_team_settings' ? labels.action : t('agentTeamSetup.actionHeadingFor', labels);
         const individualApply = actionCanApply(action) && (scoped || !ordinaryActions.includes(action))
             && (!initialController || action === initialController);
         const applying = applyMutation.isPending
@@ -871,7 +873,7 @@ const AgentManifestEditor = ({
                 <div className="between agent-team-plan-action-layout">
                     <div className="min-w-0">
                         <h4 id={headingId} className="agent-team-plan-action-title wrap-anywhere">
-                            {action.operation === 'update_team_settings' ? labels.action : t('agentTeamSetup.actionHeadingFor', labels)}
+                            {heading}
                         </h4>
                         <div className="row wrap">
                             <span className="pill agent-team-technical-pill">{t(AGENT_TEAM_RECONCILIATION_KEYS[action.reconciliation_class])}</span>
@@ -881,7 +883,7 @@ const AgentManifestEditor = ({
                             <div className="agent-team-code-list mt-2" data-testid="plan-action-code">
                                 <strong className="text-feedback-danger-foreground">{codeText(action.blocker_code).label}</strong>
                                 <span className="muted">{codeText(action.blocker_code).recovery}</span>
-                                <small className="mono muted">{action.blocker_code}</small>
+                                <ServerCodes codes={[action.blocker_code]} subject={heading} />
                             </div>
                         )}
                     </div>
@@ -1095,10 +1097,10 @@ const AgentManifestEditor = ({
                                         <li key={code}>
                                             <strong>{codeText(code).label}</strong>
                                             <span className="muted">{codeText(code).recovery}</span>
-                                            <small className="mono muted">{code}</small>
                                         </li>
                                     ))}
                                 </ul>
+                                <ServerCodes codes={validation.blocker_codes} subject={t('agentTeamSetup.validationIssues')} />
                             </div>
                         )}
                         {!plan && editor.trim() && (
@@ -1437,15 +1439,17 @@ const AgentManifestEditor = ({
                     )}
                     {readiness.status && <p className="m-0 text-sm text-content-secondary">{runtimeAction}</p>}
                     {Boolean(readiness.status?.blocker_codes.length) && (
-                        <ul className="agent-team-code-list" aria-label={t('agentTeamSetup.blockersLabel')}>
-                            {readiness.status?.blocker_codes.map(code => (
-                                <li key={code}>
-                                    <strong>{codeText(code).label}</strong>
-                                    <span className="muted">{codeText(code).recovery}</span>
-                                    <small className="mono muted">{code}</small>
-                                </li>
-                            ))}
-                        </ul>
+                        <div>
+                            <ul className="agent-team-code-list" aria-label={t('agentTeamSetup.blockersLabel')}>
+                                {readiness.status?.blocker_codes.map(code => (
+                                    <li key={code}>
+                                        <strong>{codeText(code).label}</strong>
+                                        <span className="muted">{codeText(code).recovery}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                            <ServerCodes codes={readiness.status?.blocker_codes ?? []} subject={t('agentTeamSetup.blockersLabel')} />
+                        </div>
                     )}
                     {visibleMembers.map(member => (
                         <section key={member.actor_key} className="card card-pad">

@@ -1178,7 +1178,6 @@ export const englishResources = {
                 superseded: 'Superseded',
             },
             units: {
-                daysCompact: '{{count}}d',
                 hoursCompact: '{{count}}h',
                 days_one: '{{count}} day',
                 days_other: '{{count}} days',
@@ -3737,7 +3736,8 @@ export const englishResources = {
                     workers_below_minimum: { label: 'Too few workers would remain', recovery: 'Keep enough workers assigned or lower the minimum in Readiness.' },
                     verifier_not_runtime_ready: { label: 'The verifier is not ready', recovery: 'Connect the verifier’s runtime and have it acknowledge the role package.' },
                 },
-                unknownCode: { label: 'The server reported a code this page cannot explain', recovery: 'Review the setup check and follow its recovery action.' },
+                unknownCode: { label: 'The server reported a code this page cannot explain', recovery: 'Check again. If the message remains, give the server code below to whoever runs this server.' },
+                serverCodes: 'Server codes',
                 errorTitle: 'Setup request needs attention',
                 statusUnavailableTitle: 'Agent team status could not be confirmed',
                 masterTitle: 'Portable team master',

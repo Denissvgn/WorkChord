@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import i18n from '../../i18n/i18n';
+import i18n, { changeAppLanguage } from '../../i18n/i18n';
 import {
     eligibleRoutingCandidate,
     modelAwareRoutingPreview,
@@ -52,6 +52,32 @@ describe('RoutingCandidateComparison', () => {
 
         for (const secret of secretSentinels) {
             expect(document.body).not.toHaveTextContent(secret);
+        }
+    });
+
+    it('writes the days of a candidate and of an exclusion in the interface language', async () => {
+        await changeAppLanguage('ru');
+        try {
+            renderWithProviders(
+                <RoutingCandidateComparison
+                    preview={{
+                        ...modelAwareRoutingPreview,
+                        eligible_candidates: modelAwareRoutingPreview.eligible_candidates.map(candidate => ({ ...candidate,
+                            available_capacity_days: 4 / 3, committed_effort_days: 0.5, schedule_delay_days: 1.5 })),
+                        exclusions: modelAwareRoutingPreview.exclusions.map(exclusion => ({ ...exclusion,
+                            available_capacity_days: 2.5, committed_effort_days: 0.25, schedule_delay_days: null })),
+                    }}
+                    roster={modelAwareRoutingRoster}
+                    selectedCandidateKey={null}
+                    onSelectCandidate={vi.fn()}
+                />,
+            );
+            const values = (key: string) => screen.getAllByText(i18n.t(key), { selector: 'dt' }).map(label => label.nextElementSibling?.textContent);
+            expect(values('taskRouting.availableCapacity')).toEqual(['1,33', '2,5']);
+            expect(values('taskRouting.committedEffort')).toEqual(['0,5', '0,25']);
+            expect(values('taskRouting.scheduleDelay')).toEqual(['1,5', i18n.t('common.unknown')]);
+        } finally {
+            await changeAppLanguage('en');
         }
     });
 

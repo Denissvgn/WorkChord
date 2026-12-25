@@ -142,7 +142,7 @@ export const ProjectSummaryTab = ({ project, summary, updates: projectUpdates, m
                         </div>
                         <div className="flex items-baseline justify-between">
                             <span className="text-content-secondary">{t('surfaces.projectDetail.slip')}</span>
-                            <span className="font-semibold tabular-nums text-content-primary">{summary?.target_date_slip_days ?? 0}d</span>
+                            <span className="font-semibold tabular-nums text-content-primary">{formatEffortDays(summary?.target_date_slip_days ?? 0, i18n.language)}</span>
                         </div>
                         <div className="flex items-baseline justify-between">
                             <span className="text-content-secondary">{t('surfaces.projectDetail.taskRange')}</span>

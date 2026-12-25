@@ -267,7 +267,7 @@ const EffortRow = ({ task, disabled, readOnlyReason, onSaved }: { task: Task; di
             {props => <input {...props} id={`plan-effort-${task.id}`} className="input w-28" type="number" min="0.01" step="any" required value={value} onChange={event => setValue(event.target.value)}
                 aria-describedby={[props['aria-describedby'], `plan-days-${task.id}`].filter(Boolean).join(' ')} />}
         </DisabledControl>
-            <p id={`plan-days-${task.id}`} className="text-xs text-content-secondary">{t('planWork.days', { count: hours / (task.nominal_day_hours ?? 8), days: formatDecimal(hours / (task.nominal_day_hours ?? 8), i18n.language), hours: task.nominal_day_hours ?? 8 })}</p></div>
+            <p id={`plan-days-${task.id}`} className="text-xs text-content-secondary">{t('planWork.days', { count: Math.round(hours / (task.nominal_day_hours ?? 8) * 10) / 10, days: formatDecimal(hours / (task.nominal_day_hours ?? 8), i18n.language), hours: formatDecimal(task.nominal_day_hours ?? 8, i18n.language, 2) })}</p></div>
         <DisabledControl reason={readOnlyReason} disabled={disabled || pending || !Number.isFinite(hours) || hours <= 0}>
             {props => <Button {...props} type="submit" variant="secondary">{t('actions.save')}</Button>}
         </DisabledControl>
