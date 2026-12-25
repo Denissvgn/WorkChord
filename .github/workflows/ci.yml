@@ -298,6 +298,13 @@ jobs:
             -f docker-compose.server.yml \
             --profile autonomy \
             config --quiet
+      # The database shards still run the whole suite. This fixed set only reports a broken
+      # permission matrix or migration logging sooner. It runs after a failed check above, but not
+      # in a cancelled run, such as one that a newer push supersedes.
+      - name: Run the early backend signal
+        if: ${{ !cancelled() }}
+        timeout-minutes: 6
+        run: .venv/bin/python scripts/ci/run_early_signal.py
       - name: Stop the job-owned PostgreSQL cluster
         timeout-minutes: 1
         if: always()
