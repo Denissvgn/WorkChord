@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminAccess, keylessReader } from '../../test/adminAccessMock';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
@@ -35,7 +35,17 @@ const server = vi.hoisted(() => ({
     tasks: [] as Task[],
     scheduleApplied: false,
     writes: [] as string[],
+    /** Requests named here are answered only when the test answers them. */
+    held: new Set<string>(),
+    unanswered: [] as { name: string; answer: () => void }[],
 }));
+
+/** Answers a request at once, or when the test says so; either way with what the server held when it was asked. */
+const respond = vi.hoisted(() => <T,>(name: string, value: T): Promise<T> => (
+    server.held.has(name)
+        ? new Promise<T>(resolve => { server.unanswered.push({ name, answer: () => resolve(value) }); })
+        : Promise.resolve(value)
+));
 
 vi.mock('../../hooks/useAdminAccess', () => ({ useAdminAccess: () => adminAccess({ hasAdminAccess: true }), useKeylessReader: () => keylessReader({ workViews: true }) }));
 vi.mock('../../hooks/useAgentAccess', () => ({ useAgentAccess: () => ({ hasAgentKey: false }) }));
@@ -45,19 +55,20 @@ vi.mock('../../services/agentService', () => ({
             needs_definition: [], ready_to_assign: [], assigned_waiting: [], start_ready: [],
             executing: [], verification_required: [], recovery_required: [],
         })),
+        getPipelinePage: vi.fn(async () => ({ counts: {} })),
         getTaskTimeline: vi.fn(async () => ({ items: [] })),
     },
 }));
 vi.mock('../../services/projectService', () => ({
     projectService: {
-        getAll: vi.fn(async () => [...server.projects]),
+        getAll: vi.fn(async () => respond('project list', [...server.projects])),
         getById: vi.fn(async (id: number) => server.projects.find(project => project.id === id)),
         create: vi.fn(async (data: Partial<Project>) => {
             server.writes.push('project');
             const project = { id: 40 + server.projects.length, sort_order: 1, initiative: null,
                 effective_team_id: data.team_override_id, ...data } as Project;
             server.projects.push(project);
-            return project;
+            return respond('new project', project);
         }),
     },
 }));
@@ -72,9 +83,9 @@ vi.mock('../../services/operatingTeamService', async importOriginal => {
     });
     return { ...original, operatingTeamService: {
         ...original.operatingTeamService,
-        list: vi.fn(async () => [...server.operatingTeams]),
-        directory: vi.fn(async (params?: { team_id?: number }) => directory(params?.team_id)),
-        roster: vi.fn(async (teamId?: number) => directory(teamId)),
+        list: vi.fn(async () => respond('operating teams', [...server.operatingTeams])),
+        directory: vi.fn(async (params?: { team_id?: number }) => respond('operating teams', directory(params?.team_id))),
+        roster: vi.fn(async (teamId?: number) => respond('operating teams', directory(teamId))),
     } };
 });
 vi.mock('../../services/calendarService', () => ({
@@ -117,9 +128,9 @@ vi.mock('../../services/iterationService', () => {
     };
     return {
         iterationService: {
-            getAll: vi.fn(async () => [...server.iterations]),
+            getAll: vi.fn(async () => respond('iteration list', [...server.iterations])),
             getById: vi.fn(async (id: number) => ({ ...server.iterations.find(item => item.id === id), revision: 1 })),
-            getPlanningReadiness: vi.fn(async (id: number) => readiness(id)),
+            getPlanningReadiness: vi.fn(async (id: number) => respond('readiness', readiness(id))),
             create: vi.fn(async (data: Partial<Iteration>) => {
                 server.writes.push('iteration');
                 const project = server.projects.find(item => item.id === data.project_id);
@@ -128,14 +139,14 @@ vi.mock('../../services/iterationService', () => {
                     project: project && { id: project.id, name: project.name, status: 'planned', health: 'unknown' },
                 } as Iteration;
                 server.iterations.push(iteration);
-                return iteration;
+                return respond('new iteration', iteration);
             }),
         },
     };
 });
 vi.mock('../../services/teamService', () => ({
     teamService: {
-        getByIteration: vi.fn(async () => [...server.members]),
+        getByIteration: vi.fn(async () => respond('capacity', [...server.members])),
         getProfiles: vi.fn(async () => [...server.profiles]),
         createProfile: vi.fn(async (data: { display_name: string }) => {
             server.writes.push('profile');
@@ -242,7 +253,7 @@ const LocationProbe = () => {
 /** Gantt is a page of its own; on the way there and back only its return to Plan matters here. */
 const GanttWithReturn = () => <div><h1>Gantt</h1><PlanReturnBar /></div>;
 
-const renderWorkspace = () => renderWithProviders(
+const renderWorkspace = (entry = '/') => renderWithProviders(
     <TestIdentity>
         <FirstRunLanding />
         <ScopeBar />
@@ -254,7 +265,7 @@ const renderWorkspace = () => renderWithProviders(
         </Routes>
         <LocationProbe />
     </TestIdentity>,
-    { initialEntries: ['/'] },
+    { initialEntries: [entry] },
 );
 
 /** The app shell keeps the scope in the URL and in this browser in step on every page. */
@@ -311,6 +322,73 @@ const comeBack = async (user: User, id: string, nextId: string | null) => {
     await waitFor(() => expect(toggleOf(nextId)).toHaveAttribute('aria-expanded', 'true'));
 };
 
+const selected = (picker: 'project' | 'iteration') => (
+    within(screen.getByTestId('scope-bar')).getByRole<HTMLInputElement>('combobox', { name: i18n.t(`scopeBar.${picker}`) }).value
+);
+
+/** The address, both selections of the scope bar and the remembered scope name one and the same scope. */
+const expectScope = (path: string, project: Project, iteration: Iteration | 'backlog') => {
+    const iterationId = iteration === 'backlog' ? 'backlog' : iteration.id;
+    expect({ url: location(), project: selected('project'), iteration: selected('iteration'), store: {
+        project: useScopeStore.getState().project, iteration: useScopeStore.getState().iteration,
+    } }).toEqual({
+        url: `${path}?project=${project.id}&iteration=${iterationId}`,
+        project: project.name,
+        iteration: iteration === 'backlog' ? i18n.t('scopeBar.backlog') : iteration.name,
+        store: { project: project.id, iteration: iterationId },
+    });
+};
+
+const unanswered = (name: string) => server.unanswered.filter(request => request.name === name);
+const asked = (name: string, count = 1) => waitFor(() => expect(unanswered(name)).toHaveLength(count));
+
+/** Answers one held request, the oldest unless another is named, once `count` of them wait. */
+const answer = async (name: string, { count = 1, which = 0 } = {}) => {
+    await asked(name, count);
+    const request = unanswered(name)[which];
+    server.unanswered.splice(server.unanswered.indexOf(request), 1);
+    // Left outside act, so React renders the answer in the order the app would.
+    request.answer();
+};
+
+/** Stops holding requests and answers every one still waiting. */
+const answerRest = () => {
+    server.held.clear();
+    server.unanswered.splice(0).forEach(request => request.answer());
+};
+
+/** Nothing is being read or saved any more. */
+const settled = async (queryClient: ReturnType<typeof renderWorkspace>['queryClient']) => {
+    await waitFor(() => expect(queryClient.isFetching() + queryClient.isMutating()).toBe(0));
+    await act(async () => {});
+};
+
+/** The step's link in the first render that shows the project step as done with no dialog over it. */
+const watchFirstUsableLink = () => {
+    const links: (string | null | undefined)[] = [];
+    const observer = new MutationObserver(() => {
+        const done = screen.queryByTestId('get-started-step-project')?.getAttribute('data-done') === 'true';
+        if (!done || screen.queryByRole('dialog')) return;
+        links.push(screen.queryByRole('link', { name: i18n.t('firstRun.openPlan') })?.getAttribute('href'));
+        observer.disconnect();
+    });
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true });
+    return links;
+};
+
+const fillIterationForm = async (user: User, section: HTMLElement) => {
+    await user.click(within(section).getByRole('button', { name: 'New iteration' }));
+    const drawer = await screen.findByRole('dialog', { name: 'Create new iteration' });
+    await user.type(within(drawer).getByLabelText('Iteration name'), 'Iteration 1');
+    await user.type(within(drawer).getByLabelText('Start date'), '2026-11-16');
+    await user.type(within(drawer).getByLabelText('End date'), '2026-11-27');
+    return drawer;
+};
+
+const saveIteration = (user: User, drawer: HTMLElement) => (
+    user.click(within(drawer).getByRole('button', { name: 'Save iteration' }))
+);
+
 beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
@@ -326,6 +404,8 @@ beforeEach(() => {
     server.tasks = [];
     server.scheduleApplied = false;
     server.writes = [];
+    server.held.clear();
+    server.unanswered = [];
     Element.prototype.scrollIntoView = vi.fn();
 });
 
@@ -336,7 +416,7 @@ afterEach(() => {
 
 describe('Get started panel with the real Plan and Tasks pages', () => {
     it('completes the six steps with an operating team, applies the schedule, and hides itself', async () => {
-        const { user } = renderWorkspace();
+        const { user, queryClient } = renderWorkspace();
         await panel();
 
         // 1 Say who you are: the profile picker, in place.
@@ -362,19 +442,19 @@ describe('Get started panel with the real Plan and Tasks pages', () => {
         await waitFor(() => expect(step('project')).toHaveAttribute('data-done', 'true'));
         expect(server.projects[0]).toMatchObject({ team_override_id: 16, effective_team_id: 16 });
         const projectId = server.projects[0].id;
+        // The step is done as soon as the project is listed; the address follows in a later render.
+        await waitFor(() => expect(location()).toBe(`/?project=${projectId}&iteration=backlog`));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
         // 3 Create an iteration: Plan, checkpoint 1. Saving puts the iteration in scope, which
         // rewrites the link; the way back to Get started stays.
         let section = await openStep(user, 'iteration', 'iteration');
-        await user.click(within(section).getByRole('button', { name: 'New iteration' }));
-        const drawer = await screen.findByRole('dialog', { name: 'Create new iteration' });
-        await user.type(within(drawer).getByLabelText('Iteration name'), 'Iteration 1');
-        await user.type(within(drawer).getByLabelText('Start date'), '2026-11-16');
-        await user.type(within(drawer).getByLabelText('End date'), '2026-11-27');
-        await user.click(within(drawer).getByRole('button', { name: 'Save iteration' }));
+        await saveIteration(user, await fillIterationForm(user, section));
         const iterationId = 70;
         await waitFor(() => expect(location()).toBe(`/plan?project=${projectId}&iteration=${iterationId}`));
         await waitFor(() => expect(screen.getByTestId('plan-section-iteration')).toHaveAttribute('data-state', 'done'));
+        await settled(queryClient);
+        expectScope('/plan', server.projects[0], server.iterations[0]);
         await comeBack(user, 'iteration', 'capacity');
 
         // 4 Add capacity: Plan, checkpoint 2, with Add me and Connect an agent in place.
@@ -451,5 +531,174 @@ describe('first visit to an empty workspace with a scope this browser still reme
 
         await waitFor(() => expect(location()).toBe('/tasks?project=12&iteration=34'));
         expect(useScopeStore.getState()).toMatchObject({ project: 12, iteration: 34 });
+    });
+});
+
+/** A workspace where only the first project is missing, with its Create project dialog open. */
+const openProjectDialog = async () => {
+    server.profiles = [{ id: 7, display_name: 'Ada Lovelace', profile_kind: 'human' }];
+    server.identity = { ...localIdentity(), profile: { id: 7, display_name: 'Ada Lovelace' } };
+    server.operatingTeams = [{ id: 16, name: 'Launch team', version: 1, archived: false,
+        roster_complete: true, members: [{ kind: 'person', id: 7 }] }];
+    server.held.add('operating teams');
+    const view = renderWorkspace();
+    await panel();
+    await view.user.click(await within(step('project')).findByRole('button', { name: i18n.t('firstRun.steps.project.action') }));
+    const dialog = await screen.findByRole('dialog', { name: i18n.t('firstRun.createProject.title') });
+    await view.user.type(within(dialog).getByLabelText(i18n.t('surfaces.projectForm.projectName')), 'Launch');
+    const create = within(dialog).getByRole('button', { name: i18n.t('surfaces.projectForm.createProject') });
+    // The teams answer only after the name is typed; the project cannot be saved before.
+    expect(create).toBeDisabled();
+    answerRest();
+    const team = within(dialog).getByRole('combobox', { name: i18n.t('operatingTeams.workTeam') });
+    await within(team).findByRole('option', { name: /Launch team/ });
+    await view.user.selectOptions(team, '16');
+    await waitFor(() => expect(create).toBeEnabled());
+    server.held.add('new project').add('project list');
+    return { ...view, create };
+};
+
+type ProjectDialog = Awaited<ReturnType<typeof openProjectDialog>>;
+
+/** Reads the list again, as the app does from time to time and when its window gets focus. */
+const readAgain = async (queryClient: ProjectDialog['queryClient'], key: 'projects' | 'iterations') => {
+    void queryClient.refetchQueries({ queryKey: [key] });
+};
+
+describe('the scope of a new project, whatever order the server answers in', () => {
+    const chosen = () => waitFor(() => expect(location()).toBe(`/?project=${server.projects[0].id}&iteration=backlog`));
+
+    it.each<[string, (view: ProjectDialog) => Promise<void>]>([
+        ['the create request, then the list read it asks for', async ({ user, create }) => {
+            await user.click(create);
+            await answer('new project');
+            // The project is chosen before the list is read again.
+            await chosen();
+            await answer('project list');
+        }],
+        ['a list read made while the create request waits', async ({ user, create, queryClient }) => {
+            await user.click(create);
+            await readAgain(queryClient, 'projects');
+            await answer('project list');
+            // The step is done already, and the dialog stays until the create request is answered.
+            await waitFor(() => expect(step('project')).toHaveAttribute('data-done', 'true'));
+            expect(screen.getByRole('dialog', { name: i18n.t('firstRun.createProject.title') })).toBeInTheDocument();
+            await answer('new project');
+            await chosen();
+            await answer('project list');
+        }],
+        ['an older list read, after the newer one', async ({ user, create, queryClient }) => {
+            await readAgain(queryClient, 'projects');
+            await asked('project list');
+            await user.click(create);
+            await answer('new project');
+            await chosen();
+            await answer('project list', { count: 2, which: 1 });
+            await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+            await answer('project list');
+        }],
+        ['an older list read, before the newer one', async ({ user, create, queryClient }) => {
+            await readAgain(queryClient, 'projects');
+            await asked('project list');
+            await user.click(create);
+            await answer('new project');
+            await chosen();
+            await answer('project list', { count: 2 });
+            await answer('project list');
+        }],
+    ])('keeps the new project chosen after %s', async (_order, respondInOrder) => {
+        const view = await openProjectDialog();
+        const links = watchFirstUsableLink();
+
+        await respondInOrder(view);
+
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        await waitFor(() => expect(step('project')).toHaveAttribute('data-done', 'true'));
+        await chosen();
+        answerRest();
+        await settled(view.queryClient);
+        const project = server.projects[0];
+        expect(links).toEqual([`/plan?step=iteration&setup=1&project=${project.id}&iteration=backlog`]);
+        expectScope('/', project, 'backlog');
+
+        // The link leads to an iteration of the new project.
+        const section = await openStep(view.user, 'iteration', 'iteration');
+        await saveIteration(view.user, await fillIterationForm(view.user, section));
+        await waitFor(() => expect(location()).toBe(`/plan?project=${project.id}&iteration=70`));
+        await settled(view.queryClient);
+        expect(server.iterations[0].project_id).toBe(project.id);
+        expectScope('/plan', project, server.iterations[0]);
+    });
+});
+
+/** Plan with the new-iteration form filled in, in a workspace whose project is chosen. */
+const openIterationForm = async () => {
+    server.profiles = [{ id: 7, display_name: 'Ada Lovelace', profile_kind: 'human' }];
+    server.identity = { ...localIdentity(), profile: { id: 7, display_name: 'Ada Lovelace' } };
+    server.projects = [{ id: 40, name: 'Launch', sort_order: 1, initiative: null } as unknown as Project];
+    const view = renderWorkspace('/?project=40&iteration=backlog');
+    const drawer = await fillIterationForm(view.user, await openStep(view.user, 'iteration', 'iteration'));
+    server.held.add('new iteration').add('iteration list').add('project list').add('capacity').add('readiness');
+    return { ...view, drawer };
+};
+
+type IterationDrawer = Awaited<ReturnType<typeof openIterationForm>>;
+
+/** Saves, answers the create request and waits for the address to follow. */
+const saveAndAnswer = async ({ user, drawer }: IterationDrawer) => {
+    await saveIteration(user, drawer);
+    await answer('new iteration');
+    await waitFor(() => expect(location()).toBe('/plan?project=40&iteration=70'));
+};
+
+const answerAll = async (...names: string[]) => {
+    for (const name of names) await answer(name);
+};
+
+describe('the scope of a new iteration, whatever order the server answers in', () => {
+    it.each<[string, (view: IterationDrawer) => Promise<void>]>([
+        ...[
+            ['iteration list', 'project list', 'capacity'],
+            ['iteration list', 'capacity', 'project list'],
+            ['project list', 'iteration list', 'capacity'],
+            ['project list', 'capacity', 'iteration list'],
+            ['capacity', 'iteration list', 'project list'],
+            ['capacity', 'project list', 'iteration list'],
+        ].map((order): [string, (view: IterationDrawer) => Promise<void>] => [order.join(', then '), async view => {
+            await saveAndAnswer(view);
+            await answerAll(...order, 'readiness');
+        }]),
+        ['a list read made while the create request waits', async ({ user, drawer, queryClient }) => {
+            await saveIteration(user, drawer);
+            await readAgain(queryClient, 'iterations');
+            await answer('iteration list');
+            await waitFor(() => expect(queryClient.getQueryData(['iterations'])).toHaveLength(1));
+            await answer('new iteration');
+            await answerAll('iteration list', 'project list', 'capacity', 'readiness');
+        }],
+        ['a list read asked before the create request, after the navigation', async view => {
+            await readAgain(view.queryClient, 'iterations');
+            await asked('iteration list');
+            await saveAndAnswer(view);
+            await answer('iteration list', { count: 2, which: 1 });
+            await answer('iteration list');
+            await answerAll('project list', 'capacity', 'readiness');
+        }],
+        ['a list read made after the navigation', async view => {
+            await saveAndAnswer(view);
+            await answerAll('iteration list', 'project list', 'capacity', 'readiness');
+            await readAgain(view.queryClient, 'iterations');
+            await readAgain(view.queryClient, 'projects');
+            await answerAll('iteration list', 'project list');
+        }],
+    ])('agrees with the address after %s', async (_order, respondInOrder) => {
+        const view = await openIterationForm();
+
+        await respondInOrder(view);
+
+        answerRest();
+        await waitFor(() => expect(screen.getByTestId('plan-section-iteration')).toHaveAttribute('data-state', 'done'));
+        await settled(view.queryClient);
+        expectScope('/plan', server.projects[0], server.iterations[0]);
     });
 });

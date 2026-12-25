@@ -37,13 +37,16 @@ const StepResult = ({ step, progress }: { step: FirstRunStep; progress: FirstRun
     }
 };
 
-const StepBody = ({ step, isNext, progress }: { step: FirstRunStep; isNext: boolean; progress: FirstRunProgress }) => {
+const StepBody = ({ step, isNext, progress, onCreateProject }: {
+    step: FirstRunStep;
+    isNext: boolean;
+    progress: FirstRunProgress;
+    onCreateProject: () => void;
+}) => {
     const { t } = useTranslation();
     const scopeLink = useScopeLink();
     const identityContext = useIdentity();
     const identity = identityContext?.identity;
-    const { setProject } = useSetWorkScope();
-    const [creatingProject, setCreatingProject] = useState(false);
     // One primary action per page: only the next step's own action is primary.
     const primary = isNext && !step.done;
 
@@ -61,20 +64,10 @@ const StepBody = ({ step, isNext, progress }: { step: FirstRunStep; isNext: bool
             <>
                 <p className="plan-section-waiting">{t('firstRun.steps.project.body')}</p>
                 <div className="plan-section-owner">
-                    <Button variant={primary ? 'primary' : 'secondary'} onClick={() => setCreatingProject(true)}>
+                    <Button variant={primary ? 'primary' : 'secondary'} onClick={onCreateProject}>
                         {t('firstRun.steps.project.action')}
                     </Button>
                 </div>
-                {creatingProject && (
-                    <CreateProjectModal
-                        onClose={() => setCreatingProject(false)}
-                        onCreated={project => {
-                            setCreatingProject(false);
-                            // The new project becomes the scope, so its first iteration is created in it.
-                            setProject(project.id);
-                        }}
-                    />
-                )}
             </>
         );
     }
@@ -93,12 +86,13 @@ const StepBody = ({ step, isNext, progress }: { step: FirstRunStep; isNext: bool
     );
 };
 
-const StepRow = ({ step, open, isNext, onToggle, progress }: {
+const StepRow = ({ step, open, isNext, onToggle, progress, onCreateProject }: {
     step: FirstRunStep;
     open: boolean;
     isNext: boolean;
     onToggle: () => void;
     progress: FirstRunProgress;
+    onCreateProject: () => void;
 }) => {
     const { t } = useTranslation();
     const headingId = `get-started-${step.id}-title`;
@@ -137,7 +131,7 @@ const StepRow = ({ step, open, isNext, onToggle, progress }: {
             </div>
             {open && (
                 <div id={bodyId} className="plan-section-body" role="region" aria-labelledby={headingId}>
-                    <StepBody step={step} isNext={isNext} progress={progress} />
+                    <StepBody step={step} isNext={isNext} progress={progress} onCreateProject={onCreateProject} />
                 </div>
             )}
         </li>
@@ -156,6 +150,8 @@ export const GetStartedPanel = ({ progress, secondaryAction }: { progress: First
     // Opening a step by hand holds until the next step changes; then the new next step opens.
     const [override, setOverride] = useState<{ nextId: FirstRunStepId | null; open: FirstRunStepId | null } | null>(null);
     const openId = override && override.nextId === nextId ? override.open : nextId;
+    const { setProject } = useSetWorkScope();
+    const [creatingProject, setCreatingProject] = useState(false);
 
     return (
         <section className="get-started" aria-labelledby={TITLE_ID} data-testid="get-started-panel">
@@ -179,6 +175,7 @@ export const GetStartedPanel = ({ progress, secondaryAction }: { progress: First
                         isNext={nextId === step.id}
                         progress={progress}
                         onToggle={() => setOverride({ nextId, open: openId === step.id ? null : step.id })}
+                        onCreateProject={() => setCreatingProject(true)}
                     />
                 ))}
             </ol>
@@ -186,6 +183,15 @@ export const GetStartedPanel = ({ progress, secondaryAction }: { progress: First
                 <p id="get-started-reopen-hint">{t('firstRun.reopenHint')}</p>
                 <div className="get-started-secondary" data-testid="get-started-secondary-slot">{secondaryAction ?? <SampleProjectAction />}</div>
             </footer>
+            {/* Outside the steps: the project list can show the new project before the request that
+                created it is answered, and the step that closes then must not take the dialog with it. */}
+            {creatingProject && (
+                <CreateProjectModal
+                    onClose={() => setCreatingProject(false)}
+                    // The new project becomes the scope, so its first iteration is created in it.
+                    onCreated={project => setProject(project.id)}
+                />
+            )}
         </section>
     );
 };
