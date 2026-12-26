@@ -14,7 +14,7 @@ from pydantic import ValidationError
 from sqlalchemy import event, func, select, update
 
 from app.authority import Authority, internal_authority
-from app.commands import PlanningConflict
+from app.commands import PlanningConflict, command_transaction
 from app.config import Settings, get_settings
 from app.mcp_agent_tools import get_github_reconciliation
 from app.models.agent import TaskEvent
@@ -512,8 +512,16 @@ async def test_a_list_of_held_tasks_reads_the_setting_once(db_session, task_fact
         six = await listed()
         assert (one[0], six[0]) == (1, 6)
         assert six[2] == one[2]
-        # The next request sees a change, and so does the rest of the one that made it.
+        # The next request sees a change.
         await RuntimeSettingsService(db).update_github(GitHubRuntimeSettingsUpdate(anonymous_reads=True))
         assert (one[1], six[1], (await listed())[1]) == ({False}, {False}, {True})
     finally:
         event.remove(engine, "before_cursor_execute", statement)
+
+
+async def test_a_command_that_changes_the_setting_answers_with_the_change(db_session, server):
+    server(UNCONFIGURED)
+    settings = RuntimeSettingsService(db_session)
+    async with command_transaction(db_session):
+        assert await settings.github_reads() == "off"
+        assert (await settings.update_github(GitHubRuntimeSettingsUpdate(anonymous_reads=True))).reads == "anonymous"
