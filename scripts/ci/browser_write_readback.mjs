@@ -216,15 +216,17 @@ try {
   const drafted = await context.request.post(iterationTasks, { data: { title: 'Accepted step order', project_id: nested.project_id } });
   assert.ok(drafted.ok(), await drafted.text());
   let accepted = await drafted.json();
+  // Criterion text and evidence can be one long word, such as a path; neither may make a panel scroll sideways.
+  const longWord = 'Konfigurationsparameterueberpruefungsergebnisdokumentationxy';
   const criteria = [
-    { id: 'written', text: `The new step order is written down: ${'Konfigurationsparameter'.repeat(3)}` },
-    { id: 'read', text: 'Support has read the order and agrees with it.' },
+    { id: 'written', text: `The new step order is written down: ${longWord}` },
+    { id: 'read', text: `Support has read the order: ${longWord}` },
   ];
   const briefed = await context.request.put(`/api/tasks/${accepted.id}/brief`, { data: { expected_version: accepted.version, brief: { acceptance_criteria: criteria } } });
   assert.ok(briefed.ok(), await briefed.text());
   accepted = await briefed.json();
   const progressed = await context.request.post(`/api/tasks/${accepted.id}/progress`, { data: { expected_version: accepted.version, criteria: [
-    { criterion_id: 'written', criterion_revision: 1, state: 'completed', evidence: 'Read in the pull request.' },
+    { criterion_id: 'written', criterion_revision: 1, state: 'completed', evidence: longWord },
   ] } });
   assert.ok(progressed.ok(), await progressed.text());
   const reading = await phone.newPage();
@@ -241,6 +243,7 @@ try {
     await route.fulfill({ response: answer, json: { ...detail, task: { ...detail.task, status: 'closed', accepted_at: new Date().toISOString() } } });
   });
   const badges = { en: ['Met', 'Accepted without per-criterion evidence'], ru: ['Выполнен', 'Принято без доказательств по критерию'] };
+  const histories = { en: 'Criterion evidence history', ru: 'История подтверждений критериев' };
   for (language of ['en', 'ru']) {
     for (const part of ['brief', 'work']) {
       for (const width of [320, 1280]) {
@@ -249,24 +252,32 @@ try {
         await reading.goto(`/tasks?iteration=1&task=${accepted.id}&part=${part}`);
         const list = reading.getByRole('list').filter({ has: reading.getByText(badges[language][1], { exact: true }) });
         await list.waitFor();
-        const shown = await list.evaluate((element, texts) => ({
-          overflow: element.scrollWidth - element.clientWidth,
-          rows: [...element.children].map((item, index) => {
-            const badge = item.firstElementChild;
-            const column = badge.nextElementSibling;
-            const style = getComputedStyle(item);
-            const content = item.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-            const [mark, words] = [badge.getBoundingClientRect(), column.getBoundingClientRect()];
-            return {
-              badge: badge.textContent, text: column.firstElementChild.textContent === texts[index],
-              above: mark.bottom <= words.top && Math.abs(words.width - content) <= 1,
-              beside: mark.right <= words.left && Math.abs(mark.top - words.top) <= 4,
-            };
-          }),
-        }), criteria.map(criterion => criterion.text));
+        // Work & review shows the recorded evidence and wording above the list, once its own reads answer.
+        if (part === 'work') await reading.getByRole('region', { name: histories[language], exact: true }).getByText(longWord, { exact: true }).waitFor();
+        const shown = await list.evaluate((element, texts) => {
+          let panel = element.parentElement;
+          while (!/(auto|scroll)/.test(getComputedStyle(panel).overflowY)) panel = panel.parentElement;
+          return {
+            panelOverflow: panel.scrollWidth - panel.clientWidth,
+            overflow: element.scrollWidth - element.clientWidth,
+            rows: [...element.children].map((item, index) => {
+              const badge = item.firstElementChild;
+              const column = badge.nextElementSibling;
+              const style = getComputedStyle(item);
+              const content = item.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+              const [mark, words] = [badge.getBoundingClientRect(), column.getBoundingClientRect()];
+              return {
+                badge: badge.textContent, text: column.firstElementChild.textContent === texts[index],
+                above: mark.bottom <= words.top && Math.abs(words.width - content) <= 1,
+                beside: mark.right <= words.left && Math.abs(mark.top - words.top) <= 4,
+              };
+            }),
+          };
+        }, criteria.map(criterion => criterion.text));
         await list.evaluate(element => element.scrollIntoView({ block: 'center' }));
         await reading.screenshot({ path: join(artifacts, `browser-accepted-${part}-${language}-${width}.png`) });
         assert.deepEqual(shown, {
+          panelOverflow: 0,
           overflow: 0,
           rows: badges[language].map(badge => ({ badge, text: true, above: width < 640, beside: width >= 640 })),
         }, place);
