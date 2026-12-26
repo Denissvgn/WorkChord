@@ -10,24 +10,26 @@ import json
 import re
 import time
 
+# The two reads that say who may do what, and with which model, by their names in READ_NAMES.
+_TEAM_READS = ("roster", "team_status")
 # Times that move with every contact and say nothing about what a reader may use.
 _CONTACT_TIMES = frozenset({"last_seen_at", "last_contact", "updated_at", "age_seconds"})
 
 
-def answer_basis(*answers):
-    """What these answers say apart from contact times, in a form that can be compared."""
+def _apart_from_contact(reply):
+    """What a reply says apart from contact times, in a form that can be compared."""
 
     def stable(value):
         if isinstance(value, dict):
             return {key: stable(item) for key, item in value.items() if key not in _CONTACT_TIMES}
         return [stable(item) for item in value] if isinstance(value, list) else value
 
-    return json.dumps(stable(list(answers)), sort_keys=True)
+    return json.dumps(stable(reply), sort_keys=True)
 
 
-def capacity_identity(binding, basis):
-    """The request path names the actor. This says which of its models an answer is for, and on what team."""
-    return binding.get("id"), binding.get("revision"), binding.get("model_catalog_id"), basis
+def capacity_identity(binding):
+    """The request path names the actor. This says which of its models an answer is for."""
+    return binding.get("id"), binding.get("revision"), binding.get("model_catalog_id")
 
 
 class PassAnswers:
@@ -37,7 +39,26 @@ class PassAnswers:
     """
 
     def __init__(self, carry, tally=None):
-        self._carry, self._tally, self._held = carry, tally, {}
+        self._carry, self._tally, self._held, self._team = carry, tally, {}, {}
+
+    def watching(self, call):
+        """`call`, with each roster and team status compared as it arrives, before anything judges it.
+
+        One that differs from the one read before drops every reply held, so none of them is used again when the
+        old state returns.
+        """
+
+        async def watched(path, *args, **kwargs):
+            reply = await call(path, *args, **kwargs)
+            name = read_name(path, None)
+            if name in _TEAM_READS:
+                state = _apart_from_contact(reply)
+                if self._team.get(name, state) != state:
+                    self._held.clear()
+                self._team[name] = state
+            return reply
+
+        return watched
 
     async def answer(self, path, identity, read, judge, *, current=lambda reply: True):
         """Judge the held reply for this identity, or send the read. Only a reply just read can end the poll."""

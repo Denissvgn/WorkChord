@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 import httpx
 
 from app.cli.iteration_profiles import REVIEWER_ROLE_FEATURES, WORKER_ROLE_FEATURES, _read, _service_origin
-from app.cli.iteration_reads import PassAnswers, ReadTally, answer_basis, capacity_identity
+from app.cli.iteration_reads import PassAnswers, ReadTally, capacity_identity
 from app.cli.reviewer_preflight import REVISIONS, check_reviewer
 from app.project_access import NO_PROJECT_MEMBERSHIP
 from app.schemas.agent_team_setup import (
@@ -2111,7 +2111,7 @@ async def select(writer, clock, evidence, *, selected=None):
 async def _candidate(writer, clock, evidence, pm, today, picked, task, project, capacity_windows, team_blockers,
                      *, features, answers):
     scope = writer.scope
-    call = writer.session.call
+    call = answers.watching(writer.session.call)
     tid = picked["id"]
     require(scope.contains(task) and task["id"] == tid and task["version"] == picked["version"]
             and _eligible(task, scope, today), "refresh_task")
@@ -2206,12 +2206,11 @@ async def _candidate(writer, clock, evidence, pm, today, picked, task, project, 
     require(not any(a[k] for a in actors for k in ("running_runs", "queued_assignments", "accepted_assignments")),
             "finish_current_work")
     capacity_accounts = {}
-    basis = answer_basis(team, actors)
     for role, (actor, binding, contact) in roles.items():
         path = f"/supplier-capacity?actor_id={actor['id']}"
         try:
             capacity_accounts[role], windows = await answers.answer(
-                path, capacity_identity(binding, basis), partial(call, path),
+                path, capacity_identity(binding), partial(call, path),
                 lambda data: capacity(data, actor, binding, role, contact, clock()))
             capacity_windows[role] = windows, contact
         except Pause as exc:
@@ -2220,7 +2219,7 @@ async def _candidate(writer, clock, evidence, pm, today, picked, task, project, 
             raise _CapacityPause("check_capacity_source", role, contact) from None
     # A plan answer serves a task only while that task reports the iteration revision the answer names.
     plan = await answers.answer(
-        f"/agent/planning/iterations/{scope.iteration}/readiness", basis,
+        f"/agent/planning/iterations/{scope.iteration}/readiness", None,
         partial(_read_planning_readiness, call, scope.iteration, pm_contact), lambda reply: reply,
         current=lambda reply: _matches_ids(reply["closure"], revision=task.get("iteration_revision")))
     require(plan["closure"]["closed_on"] is None, "review_plan")

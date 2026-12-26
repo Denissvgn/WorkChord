@@ -9383,8 +9383,7 @@ def test_capacity_identity_names_the_binding(field, value):
     from app.cli.iteration_reads import capacity_identity
 
     binding = dict(id=46, revision=1, model_catalog_id=16)
-    assert capacity_identity(binding, "basis") != capacity_identity(dict(binding, **{field: value}), "basis")
-    assert capacity_identity(binding, "basis") != capacity_identity(binding, "other")
+    assert capacity_identity(binding) != capacity_identity(dict(binding, **{field: value}))
 
 
 def _change_at_task(number, apply, *, phase="selection"):
@@ -9420,7 +9419,7 @@ def _topology(views, capacity_rows):
         actor["topology_revision"] = 3
 
 
-@pytest.mark.parametrize("apply", [
+_ROSTER_AND_TEAM_CHANGES = [
     pytest.param(_peer_change(enabled=False), id="enabled"),
     pytest.param(_peer_change(lifecycle_state="disabled"), id="lifecycle"),
     pytest.param(_peer_change(scopes=["tasks:read"]), id="scopes"),
@@ -9436,7 +9435,10 @@ def _topology(views, capacity_rows):
                  id="acknowledgement"),
     pytest.param(lambda views, rows: _member(views, "worker").update(handoff={"runtime_instance_id": "replaced"}),
                  id="runtime-instance"),
-])
+]
+
+
+@pytest.mark.parametrize("apply", _ROSTER_AND_TEAM_CHANGES)
 async def test_changed_roster_or_team_status_reads_both_answers_again(apply, monkeypatch):
     def build():
         scope, views, capacity_rows, dispatched, respond = held_workspace(3, eligible=False)
@@ -9483,11 +9485,83 @@ async def test_task_without_an_iteration_revision_reads_the_plan_for_itself(monk
     assert head["run"].capacity_reads() == Counter({15: 1, 16: 1, 17: 1})
 
 
+def _read_by_the_second_task(apply, *, holds=None):
+    """The second task reads a changed roster and team status, and the third reads the old ones again.
+
+    `holds` makes the second task hold on its own before it uses capacity or plan.
+    """
+    def factory(views, capacity_rows):
+        if holds:
+            holds(views)
+        before = {}
+
+        def change(run, path, request):
+            if path == "/tasks/30" and not before:
+                before.update({key: deepcopy(views[key]) for key in (_TEAM_PATH, _ROSTER_PATH)})
+                apply(views, capacity_rows)
+            elif path == "/tasks/31":
+                views.update(before)
+        return change
+    return factory
+
+
+def _holds_on_its_model(views):
+    """The second task asks for a model alias that no binding of the worker carries."""
+    views["/tasks/30"]["brief"]["routing"]["first_rung"]["configured_model_alias"] = "another-alias"
+
+
+def _holds_on_its_routing_check(views):
+    """A routing hold reads the team status and the roster for itself."""
+    views["/tasks/30"]["routing_check"].update(consistent=False, issues=[
+        {"severity": "conflict", "code": "first_rung_not_assignee_model", "field": "first_rung"}])
+
+
+def _team_not_ready(views, capacity_rows):
+    """A task that reads this team status holds before it reads the roster."""
+    views[_TEAM_PATH]["runtime_ready"] = False
+    _member(views, "worker").update(runtime_ready=False, acknowledgement_state="stale",
+                                    blocker_codes=["runtime_acknowledgement_stale"])
+
+
+async def _returned(apply, holds, monkeypatch):
+    def build():
+        scope, views, capacity_rows, dispatched, respond = held_workspace(3, eligible=False)
+        add_peer(views, capacity_rows, "worker")
+        return scope, views, capacity_rows, dispatched, respond
+
+    base, head = await both_ways(build, monkeypatch, change=_read_by_the_second_task(apply, holds=holds))
+    assert head["outcomes"] == base["outcomes"] and not head["commands"]
+    return head["run"]
+
+
+@pytest.mark.parametrize("holds", [None, _holds_on_its_model], ids=["uses-the-answers", "holds-first"])
+@pytest.mark.parametrize("apply", _ROSTER_AND_TEAM_CHANGES)
+async def test_change_that_a_task_read_and_that_returned_leaves_nothing_carried(apply, holds, monkeypatch):
+    run = await _returned(apply, holds, monkeypatch)
+    # Every task that needs the two answers reads them: all three, or the first and the last.
+    reads = 2 if holds else 3
+    assert run.capacity_reads() == Counter({15: reads, 16: reads, 17: reads})
+    assert run.sent(_PLAN_PATH, "selection") == reads
+
+
+@pytest.mark.parametrize("apply, holds", [
+    pytest.param(_peer_change(queue_revision=2), _holds_on_its_routing_check, id="roster-of-a-routing-hold"),
+    pytest.param(lambda views, rows: views[_TEAM_PATH]["members"][-1].update(running_runs=1),
+                 _holds_on_its_routing_check, id="team-status-of-a-routing-hold"),
+    pytest.param(_peer_change(running_runs=1), _holds_on_its_model, id="running-work-in-the-roster"),
+    pytest.param(_team_not_ready, None, id="team-status-before-the-roster"),
+])
+async def test_every_read_of_the_roster_or_team_status_counts(apply, holds, monkeypatch):
+    run = await _returned(apply, holds, monkeypatch)
+    assert run.capacity_reads() == Counter({15: 2, 16: 2, 17: 2})
+    assert run.sent(_PLAN_PATH, "selection") == 2
+
+
 def _revised_plan(**changes):
     def apply(views, capacity_rows):
         views[_PLAN_PATH]["closure"]["revision"] = 2
-        for number in (30, 31):
-            views[f"/tasks/{number}"]["iteration_revision"] = 2
+        for task in views["/iterations/9/tasks"]:
+            task["iteration_revision"] = 2
         for key, value in changes.items():
             if key == "closed_on":
                 views[_PLAN_PATH]["closure"]["closed_on"] = value
@@ -10034,6 +10108,144 @@ async def test_change_before_the_confirmation_is_not_written(apply, reason, monk
     assert not head["commands"] and ("POST", "/agent/assignments") not in head["requests"][0]
 
 
+def _change_after(number, read, apply, *, undo=None):
+    """Change the mock service once, after the task `number` has made its `read` in the selection pass.
+
+    `read` is a path, and None stands for the task itself. The reply to that read shows the old state. `undo`
+    restores it when the next task is read.
+    """
+    def factory(views, capacity_rows):
+        task, due, done = [None], [], []
+
+        def change(run, path, request):
+            if done:
+                if undo and path == f"/tasks/{number + 1}":
+                    undo(views, capacity_rows)
+                return
+            if run.phase != "selection":
+                return
+            if due:
+                done.append(apply(views, capacity_rows))
+                return
+            if path.startswith("/tasks/") and path.count("/") == 2:
+                task[0] = int(path.rsplit("/", 1)[1])
+            if task[0] == number and path == (read or f"/tasks/{number}"):
+                due.append(True)
+        return change
+    return factory
+
+
+_OWN_READS = pytest.mark.parametrize("read", [None, _TEAM_PATH, _ROSTER_PATH], ids=["task", "team-status", "roster"])
+
+
+def _posted(result):
+    return [requests for requests in result["requests"] if ("POST", "/agent/assignments") in requests]
+
+
+@_OWN_READS
+async def test_plan_edit_behind_a_tasks_own_read_costs_the_eligible_task_one_poll(read, monkeypatch):
+    base, head = await both_ways(lambda: held_workspace(1), monkeypatch,
+                                 change=_change_after(31, read, _revised_plan()), polls=2)
+    assert base["outcomes"][0]["action"] == "assigned"
+    assert head["outcomes"][0]["reason"] == "refresh_selection"
+    assert len(_posted(head)) == 1 and head["outcomes"][1]["action"] == "assigned"
+    assert head["commands"] == base["commands"][:1] and head["keys"] == base["keys"][:1]
+
+
+@_OWN_READS
+async def test_bad_plan_behind_a_tasks_own_read_is_reported_by_the_confirmation(read, monkeypatch):
+    base, head = await both_ways(lambda: held_workspace(1), monkeypatch,
+                                 change=_change_after(31, read, _revised_plan(risk_count=1)))
+    assert not base["commands"] and not head["commands"] and not _posted(head)
+    # The base holds at the task whose read the change followed, the confirmation at the first task it looks at.
+    assert [(result["outcomes"][0]["reason"], result["outcomes"][0]["task"]) for result in (base, head)] == [
+        ("review_plan", 31), ("review_plan", 30)]
+
+
+@_OWN_READS
+async def test_bad_plan_behind_a_held_task_is_reported_by_a_later_task(read, monkeypatch):
+    base, head = await both_ways(lambda: held_workspace(2), monkeypatch,
+                                 change=_change_after(30, read, _revised_plan(risk_count=1)))
+    assert not base["commands"] and not head["commands"] and not _posted(head)
+    assert [(result["outcomes"][0]["reason"], result["outcomes"][0]["task"]) for result in (base, head)] == [
+        ("review_plan", 30), ("review_plan", 31)]
+    assert head["run"].sent(_PLAN_PATH, "selection") == 2 and not head["run"].sent(_PLAN_PATH, "confirmation")
+
+
+@_OWN_READS
+async def test_bad_plan_behind_the_last_held_task_waits_for_the_next_poll(read, monkeypatch):
+    base, head = await both_ways(lambda: held_workspace(3, eligible=False), monkeypatch,
+                                 change=_change_after(31, read, _revised_plan(risk_count=1)), polls=2)
+    assert [outcome["reason"] for outcome in base["outcomes"]] == ["review_plan"] * 2
+    assert [outcome["reason"] for outcome in head["outcomes"]] == ["refresh_assessment", "review_plan"]
+    assert all(method == "GET" for requests in head["requests"] for method, _ in requests)
+
+
+def _worker_disabled(views, capacity_rows):
+    _actor(views, "worker")["enabled"] = False
+    capacity_rows[16]["status"] = "unavailable"
+
+
+def _worker_default_moves(views, capacity_rows):
+    """The worker's default moves to another model, which is the one that capacity then answers for."""
+    bindings = _actor(views, "worker")["eligible_model_bindings"]
+    bindings.append(dict(bindings[0], id=99, model_catalog_key="other", model_catalog_id=99))
+    bindings[0]["is_default"] = False
+    capacity_rows[16].update(catalog_key="other", catalog_entry_id=99)
+
+
+_CHANGES_OF_AN_ACTOR = [
+    pytest.param(_worker_disabled, "check_capacity_availability", "check_role_access", id="disabled"),
+    pytest.param(_worker_default_moves, "check_capacity_source", "verify_binding", id="default-model"),
+]
+
+
+@pytest.mark.parametrize("apply, of_capacity, of_member", _CHANGES_OF_AN_ACTOR)
+async def test_actor_change_behind_the_roster_read_of_the_eligible_task_assigns_nothing(
+    apply, of_capacity, of_member, monkeypatch,
+):
+    base, head = await both_ways(lambda: held_workspace(1), monkeypatch,
+                                 change=_change_after(31, _ROSTER_PATH, apply))
+    assert not base["commands"] and not head["commands"] and not _posted(head)
+    assert (base["outcomes"][0]["reason"], base["outcomes"][0]["task"]) == (of_capacity, 31)
+    # The confirmation reads the roster again, and holds with what that read shows.
+    assert (head["outcomes"][0]["reason"], head["run"].sent(_ROSTER_PATH, "confirmation")) == (of_member, 2)
+
+
+@pytest.mark.parametrize("apply, of_capacity, of_member", _CHANGES_OF_AN_ACTOR)
+async def test_actor_change_behind_a_held_tasks_roster_read_is_reported_by_a_later_task(
+    apply, of_capacity, of_member, monkeypatch,
+):
+    base, head = await both_ways(lambda: held_workspace(3, eligible=False), monkeypatch,
+                                 change=_change_after(30, _ROSTER_PATH, apply))
+    assert (base["outcomes"][0]["reason"], base["outcomes"][0]["task"]) == (of_capacity, 30)
+    assert (head["outcomes"][0]["reason"], head["outcomes"][0]["task"]) == (of_member, 31)
+    assert not base["commands"] and not head["commands"]
+
+
+@pytest.mark.parametrize("apply, of_capacity, of_member", _CHANGES_OF_AN_ACTOR)
+async def test_actor_change_behind_the_last_roster_read_waits_for_the_next_poll(
+    apply, of_capacity, of_member, monkeypatch,
+):
+    base, head = await both_ways(lambda: held_workspace(3, eligible=False), monkeypatch,
+                                 change=_change_after(31, _ROSTER_PATH, apply), polls=2)
+    assert base["outcomes"][0]["reason"] == of_capacity
+    assert [outcome["reason"] for outcome in head["outcomes"]] == ["refresh_assessment", of_member]
+    assert all(method == "GET" for requests in head["requests"] for method, _ in requests)
+
+
+async def test_change_that_ends_before_a_read_would_show_it_is_not_seen(monkeypatch):
+    """The worker's units run out and return between two reads of them. Only the confirmation is relied on."""
+    change = _change_after(30, _ROSTER_PATH, _capacity(16, available_units="0"),
+                           undo=_capacity(16, available_units="14"))
+    base, head = await both_ways(lambda: held_workspace(2), monkeypatch, change=change)
+    assert (base["outcomes"][0]["reason"], base["outcomes"][0]["task"]) == ("check_capacity_units", 30)
+    assert head["outcomes"][0]["action"] == "assigned" and len(head["commands"]) == 1
+    # The assignment rests on a pass that read all four answers for the task it names.
+    assert head["run"].capacity_reads("confirmation") == Counter({15: 3, 16: 3, 17: 3})
+    assert head["run"].sent(_PLAN_PATH, "confirmation") == 3
+
+
 # -- the read tally ----------------------------------------------------------------------------------------------
 
 _TALLY_FIELDS = {"read", "pass", "sent", "reused", "failed", "throttled", "ms"}
@@ -10169,6 +10381,34 @@ async def test_read_report_names_reads_and_numbers_only(tmp_path, monkeypatch, c
             case in ("failed", "throttled"))
     assert len(secrets_seen) == 5
     assert all(value not in "".join(printed) for value in (*marks.values(), *secrets_seen))
+
+
+async def test_single_run_ends_without_the_assignment_when_the_plan_moved(tmp_path, monkeypatch, capsys):
+    scope, views, capacity_rows, dispatched, respond = held_workspace(1)
+    seen = []
+
+    def serve(request):
+        path = request.url.path.removeprefix("/api")
+        # The edit arrives after the eligible task's own read, so the selection still holds the earlier plan.
+        if path == _TEAM_PATH and "/tasks/31" in seen:
+            _revised_plan()(views, capacity_rows)
+        seen.append(path)
+        return respond(request)
+
+    code, output = await _hosted(tmp_path, monkeypatch, capsys, scope, serve, report=False)
+    assert (code, json.loads(output)["reason"]) == (2, "refresh_selection") and not dispatched
+
+
+def test_route_without_a_name_is_reported_as_other():
+    from app.cli.iteration_reads import ReadTally
+
+    tally, route = ReadTally(), "/agent/marked-route/7?marked=value"
+    with tally.request(route, None):
+        pass
+    tally.reused(route)
+    row, = tally.rows()
+    assert (row["read"], row["sent"], row["reused"]) == ("other", 1, 1)
+    assert "marked" not in json.dumps(row)
 
 
 async def test_line_without_the_flag_has_no_reads(tmp_path, monkeypatch, capsys):
