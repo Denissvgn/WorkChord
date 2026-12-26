@@ -11,7 +11,16 @@ import yaml
 
 
 class Hold(RuntimeError):
-    """The operation needs a corrected input or coordinator reconciliation."""
+    """The operation needs a corrected input or coordinator reconciliation.
+
+    The message is for the person at this host. A journal that another host
+    may continue keeps ``journal_text`` instead. The two differ when the
+    message names a path of this host or repeats a text from outside.
+    """
+
+    def __init__(self, message: str, *, journal_text: str | None = None):
+        super().__init__(message)
+        self.journal_text = message if journal_text is None else journal_text
 
 
 def digest(value) -> str:
