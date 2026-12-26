@@ -484,8 +484,13 @@ def quota_check(args) -> int:
             row, = pm.get(f"/supplier-capacity?actor_id={args.actor_id}")["agents"]
             return row
 
+        unused = [account]
+
         def resolve():
-            current = pm.get(f"/supplier-accounts/{args.account_id}")
+            current = unused.pop() if unused else None
+            # A pending report is sent right after the first resolution, which then checks the account for that write.
+            if current is None or args.state.exists() and load_json(args.state).get("pending"):
+                current = pm.get(f"/supplier-accounts/{args.account_id}")
             if current.get("state") != "active" or current.get("kind") != "subscription":
                 raise Hold("Inactive subscription")
             return {**pm.get(f"/supplier-accounts/resolve?actor_id={args.actor_id}"),

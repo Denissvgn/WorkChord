@@ -38,6 +38,46 @@ The host handles structured tasks in shadow routing mode with current independen
 
 A hold reports the responsible role and last contact when available. Reconnect a stale runtime, reconcile missing capacity or scope, or ask the PM to check the plan and assessment. Resolve approval gates through the normal owner process. If an assignment response is lost, check its receipt before restarting. No automatic retry of an uncertain mutation occurs.
 
+## Reads within one poll
+
+A poll looks for a task in a selection pass, then reads everything again in a confirmation pass before it assigns. When the selection pass holds one task and looks at the next, it may reuse two answers: the plan readiness and each actor's supplier capacity. The confirmation pass reuses nothing, so no assignment rests on a reused answer. Nothing is kept for another poll.
+
+A task reads an answer again when:
+
+- it reports another iteration revision than the plan readiness answer names, or none;
+- the roster or the team status differ from what they were, apart from contact times. This covers a changed actor, scope, grant, model binding, queue, topology, acknowledgement or runtime instance;
+- a quota window of the capacity answer has expired or grown too old.
+
+The roster, the team status, the writer check and each task's own reads are sent for every task.
+
+The following changes move neither the iteration revision nor the roster or team status. Within one selection pass, a later task can still use the earlier answer. The confirmation pass reports the change, or the next poll when no task is eligible:
+
+- a quota reading: usage, reset time or a used-up week;
+- a session limit that is set or lifted;
+- a supplier dispatch hold that is set or ends;
+- an account that is disabled or changed, including its default targets and limits;
+- an actor linked to, unlinked from or moved between accounts, or merged accounts;
+- the model weight of an account;
+- cost allocations, costs booked by other runs, the price on a model card or its expiry, and free local approval;
+- work added, scheduled or finished in another iteration, for the same person or account or for a prerequisite;
+- a new calendar day in the iteration's time zone, which can turn planned dates into risks.
+
+## Count the reads
+
+Add `--report-reads` to see what each poll reads.
+
+```sh
+workchord-iteration coordinate --instance-profile "$instance_profile" --expected-generation "$generation" --interval 60 --report-reads
+```
+
+Each printed line then has a `reads` list with one entry for each kind of read in each part of the poll:
+
+```json
+{"read": "supplier_capacity", "pass": "selection", "sent": 3, "reused": 9, "failed": 0, "throttled": 0, "ms": 13}
+```
+
+`read` names the reason for the read. `pass` is `selection`, `confirmation` or `dispatch`, the reads around the assignment. `sent` counts requests, including those in `failed` and `throttled`, which is HTTP 429. `reused` counts answers that were used again instead of a request. `ms` is the total time of the requests. The reads that activate the writer before the first poll are not listed. The list holds these names and numbers only: no path, identifier, request or response content, credential or host name. It goes to standard output with the rest of the line.
+
 ## Connect a queue listener
 
 Each trusted runtime creates its own `app.cli.iteration_queue.Runtime` with an `iteration_coordinator.Connection` using a dedicated `httpx.AsyncClient` for the instance origin and that role's private credential. Supply the authenticated actor ID, project, iteration, observed model and runtime kind. Keep these clients separate. An existing listener may instead use the [WorkChord role endpoints](../external-agent-runtime.md) directly.

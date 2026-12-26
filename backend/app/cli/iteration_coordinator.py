@@ -7,6 +7,7 @@ from collections import Counter
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+from functools import partial
 import json
 import os
 from pathlib import Path
@@ -18,6 +19,7 @@ from zoneinfo import ZoneInfo
 import httpx
 
 from app.cli.iteration_profiles import REVIEWER_ROLE_FEATURES, WORKER_ROLE_FEATURES, _read, _service_origin
+from app.cli.iteration_reads import PassAnswers, ReadTally, answer_basis, capacity_identity
 from app.cli.reviewer_preflight import REVISIONS, check_reviewer
 from app.project_access import NO_PROJECT_MEMBERSHIP
 from app.schemas.agent_team_setup import (
@@ -510,8 +512,15 @@ class Connection:
 
     client: httpx.AsyncClient = field(repr=False)
     credential: str = field(repr=False)
+    tally: ReadTally | None = field(default=None, repr=False, compare=False)
 
     async def call(self, path, body=None, *, key=None):
+        if self.tally is None:
+            return await self._exchange(path, body, key, {})
+        with self.tally.request(path, body) as seen:
+            return await self._exchange(path, body, key, seen)
+
+    async def _exchange(self, path, body, key, seen):
         require(path.startswith("/") and not path.startswith("//") and ".." not in path, "invalid_route")
         headers = {"X-Agent-API-Key": self.credential}
         if key:
@@ -525,6 +534,7 @@ class Connection:
             if body is None:
                 raise _ReadPause("retry_read", "runtime") from None
             raise _WritePause() from None
+        seen["status"] = response.status_code
         if body is not None and response.is_server_error:
             raise _WritePause()
         if response.status_code in (401, 403):
@@ -648,7 +658,8 @@ async def activate(scope, installation, expected, *, handover=False, require_ope
                                      {"expected_generation": expected, "credential": secret})
     require(result["installation_id"] == scope.installation and result["generation"] == expected + 1,
             "check_writer_receipt", "operator")
-    return Writer(scope, Connection(installation.client, secret), expected + 1, instant(result["expires_at"]))
+    session = Connection(installation.client, secret, installation.tally)
+    return Writer(scope, session, expected + 1, instant(result["expires_at"]))
 
 
 def _diagnostic_contact(row, now):
@@ -1964,8 +1975,19 @@ async def _corroborate_team_blockers(call, pm_id, clock, evidence, prior_blocker
     return details
 
 
+def _label_reads(writer, name):
+    if tally := getattr(writer.session, "tally", None):
+        tally.phase = name
+
+
 async def select(writer, clock, evidence, *, selected=None):
-    """Authorize a single operation from current WorkChord evidence, never from a heartbeat."""
+    """Authorize a single operation from current WorkChord evidence, never from a heartbeat.
+
+    The first pass of a poll may hand plan and capacity answers from one task to the next. The pass that
+    confirms a selection, which gets it as `selected`, reads everything itself.
+    """
+    _label_reads(writer, "selection" if selected is None else "confirmation")
+    answers = PassAnswers(selected is None, getattr(writer.session, "tally", None))
     evidence.begin_selection()
     scope = writer.scope
     call = writer.session.call
@@ -2047,7 +2069,7 @@ async def select(writer, clock, evidence, *, selected=None):
             task = await call(f"/tasks/{picked['id']}")
             task_read = True
             return await _candidate(writer, clock, evidence, pm, today, picked, task, project,
-                                    capacity_windows, team_blockers, features=features)
+                                    capacity_windows, team_blockers, features=features, answers=answers)
         except Pause as exc:
             exc.task = picked["id"]
             reason = str(exc)
@@ -2087,7 +2109,7 @@ async def select(writer, clock, evidence, *, selected=None):
 
 
 async def _candidate(writer, clock, evidence, pm, today, picked, task, project, capacity_windows, team_blockers,
-                     *, features):
+                     *, features, answers):
     scope = writer.scope
     call = writer.session.call
     tid = picked["id"]
@@ -2184,16 +2206,23 @@ async def _candidate(writer, clock, evidence, pm, today, picked, task, project, 
     require(not any(a[k] for a in actors for k in ("running_runs", "queued_assignments", "accepted_assignments")),
             "finish_current_work")
     capacity_accounts = {}
+    basis = answer_basis(team, actors)
     for role, (actor, binding, contact) in roles.items():
+        path = f"/supplier-capacity?actor_id={actor['id']}"
         try:
-            data = await call(f"/supplier-capacity?actor_id={actor['id']}")
-            capacity_accounts[role], windows = capacity(data, actor, binding, role, contact, clock())
+            capacity_accounts[role], windows = await answers.answer(
+                path, capacity_identity(binding, basis), partial(call, path),
+                lambda data: capacity(data, actor, binding, role, contact, clock()))
             capacity_windows[role] = windows, contact
         except Pause as exc:
             raise _CapacityPause(str(exc), role, contact) from None
         except (KeyError, ValueError, ArithmeticError, AttributeError, TypeError, RecursionError):
             raise _CapacityPause("check_capacity_source", role, contact) from None
-    plan = await _read_planning_readiness(call, scope.iteration, pm_contact)
+    # A plan answer serves a task only while that task reports the iteration revision the answer names.
+    plan = await answers.answer(
+        f"/agent/planning/iterations/{scope.iteration}/readiness", basis,
+        partial(_read_planning_readiness, call, scope.iteration, pm_contact), lambda reply: reply,
+        current=lambda reply: _matches_ids(reply["closure"], revision=task.get("iteration_revision")))
     require(plan["closure"]["closed_on"] is None, "review_plan")
     issues = plan["supplier_quota_issues"]
     if issues:
@@ -2261,6 +2290,7 @@ async def tick(writer, *, clock=utcnow):
         try:
             confirmed = await select(writer, clock, evidence, selected=selected)
             require(confirmed == selected, "refresh_selection")
+            _label_reads(writer, "dispatch")
             await evidence.check_writer(writer, clock)
         except _ReadPause as exc:
             # Candidate reads already used evidence for their own task in select().
@@ -2322,6 +2352,8 @@ def add_arguments(commands):
     parser.add_argument("--handover", action="store_true", help="Explicitly replace the specified current writer")
     parser.add_argument("--interval", type=int, default=60)
     parser.add_argument("--once", action="store_true")
+    parser.add_argument("--report-reads", action="store_true",
+                        help="Add the counts and times of each poll's reads to its printed line")
 
 
 async def host(args):
@@ -2333,10 +2365,14 @@ async def host(args):
             all({"plan", "execute", "verify"} <= set(profile[k]) for k in ("authorized_stages", "requested_stages")),
             "check_authorized_stages", "operator")
     secret = os.environ.get(profile["secret_refs"][config["secret_ref"]], "")
+    tally = ReadTally() if args.report_reads else None
     async with httpx.AsyncClient(base_url=origin, trust_env=False, timeout=10) as client:
-        writer = await activate(scope, Connection(client, secret), args.expected_generation, handover=args.handover)
+        writer = await activate(scope, Connection(client, secret, tally), args.expected_generation,
+                                handover=args.handover)
         while True:
             stop = False
+            if tally:
+                tally.new_poll()
             try:
                 result = await tick(writer)
             except (KeyError, ValueError, TypeError, ArithmeticError, AttributeError):
@@ -2360,9 +2396,11 @@ async def host(args):
                     result["request_stage"] = exc.request_stage
                 if exc.assignment_receipt:
                     result["assignment_receipt"] = exc.assignment_receipt
-            print(json.dumps(dict(result, project=scope.project, iteration=scope.iteration, pm=scope.pm,
-                                  host=scope.installation, generation=writer.generation, at=utcnow().isoformat())),
-                  flush=True)
+            line = dict(result, project=scope.project, iteration=scope.iteration, pm=scope.pm,
+                        host=scope.installation, generation=writer.generation, at=utcnow().isoformat())
+            if tally:
+                line["reads"] = tally.rows()
+            print(json.dumps(line), flush=True)
             if args.once or stop or result.get("reason") in (
                 "reconcile_write", "reconcile_assignment", "writer_changed", "check_access",
             ):
