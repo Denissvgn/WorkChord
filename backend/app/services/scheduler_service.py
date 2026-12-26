@@ -1290,8 +1290,8 @@ class SchedulerService:
         """A row's absent dates from the start of its iteration on, in the years its calendars span.
 
         Only for reading a saved plan, which asks a date's calendar before it asks whether the row is
-        absent: a year without a calendar is left out, so a range that reaches far is not walked to its
-        end. A calculation takes ``_calculation_absence_dates``.
+        absent: the years before the first calendar and after the last are left out, so a range that
+        reaches far is not walked to its end. A calculation takes ``_calculation_absence_dates``.
         """
         if not coverage.by_year:
             return set()

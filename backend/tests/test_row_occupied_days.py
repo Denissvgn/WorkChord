@@ -437,7 +437,7 @@ async def test_an_absence_entirely_in_the_far_future_takes_no_day(db_session):
     (date(2026, 1, 5), [(date(2026, 1, 9), date(2026, 1, 9))], (date(2026, 1, 9), date(2026, 1, 9))),
     (date(2026, 1, 5), [(date(2026, 1, 9), date(2026, 1, 8))], None),
 ])
-def test_a_saved_plan_walks_absent_dates_only_where_a_calendar_can_be_asked(starts, ranges, expected):
+def test_a_saved_plan_walks_absent_dates_only_within_the_years_the_calendars_span(starts, ranges, expected):
     calendars = [own_week("This year"), Calendar(name="Next year", year=2027, nominal_day_hours=8, holidays=[],
                                                  short_days=[], weekend_days=[5, 6])]
     coverage = AnnualCalendars(calendars[0], calendars[1:])
@@ -468,7 +468,7 @@ def test_a_calculation_takes_every_absent_date_from_the_iteration_start_on(start
     assert absent == every_date(expected)
 
 
-def test_a_calculation_does_not_walk_past_the_last_date_there_is():
+def test_a_calculation_overflows_on_a_range_that_ends_on_the_last_date():
     with pytest.raises(OverflowError):
         SchedulerService._calculation_absence_dates([(LAST, LAST)], SimpleNamespace(start_date=date(2026, 1, 5)))
 
