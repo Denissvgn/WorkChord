@@ -117,4 +117,4 @@ flowchart LR
 | `AgentPlanningService._require_iteration_for_update` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
 | `AgentPlanningService.create_iteration` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
 
-> References: showing 12 of 186 logical references; 174 omitted by the 12-row generated summary limit.
+> References: showing 12 of 187 logical references; 175 omitted by the 12-row generated summary limit.

@@ -25,11 +25,11 @@
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1698,
+      "modules": 1699,
       "workflows": 425
     },
     "dependency_architecture": 2,
-    "total": 5593
+    "total": 5594
   },
   "dependency_pages": {
     "count": 2,
@@ -14459,7 +14459,7 @@
             "backend/app/services/capacity_adjustments.py",
             "backend/app/utils/not_found.py"
           ],
-          "step_count": 386,
+          "step_count": 364,
           "truncated": true
         }
       },
@@ -14602,7 +14602,7 @@
             "backend/app/services/quota_review.py",
             "backend/app/utils/not_found.py"
           ],
-          "step_count": 1181,
+          "step_count": 1159,
           "truncated": true
         }
       },
@@ -21068,7 +21068,7 @@
             "backend/app/services/capacity_adjustments.py",
             "backend/app/utils/not_found.py"
           ],
-          "step_count": 386,
+          "step_count": 364,
           "truncated": true
         }
       },
@@ -43955,7 +43955,7 @@
             "backend/app/services/plan_checkpoints.py",
             "backend/app/services/quota_review.py"
           ],
-          "step_count": 1600,
+          "step_count": 1578,
           "truncated": true
         }
       },
@@ -72542,6 +72542,7 @@
         "modules/test_publish_over_existing_commitment.md",
         "modules/test_query_boundaries.md",
         "modules/test_quota_coverage.md",
+        "modules/test_quota_drift_projection.md",
         "modules/test_quota_observation.md",
         "modules/test_quota_planning.md",
         "modules/test_readiness_detail.md",
@@ -75827,6 +75828,7 @@
         "modules/routers_agent_planning.md",
         "modules/schemas_agent_planning.md",
         "modules/test_mutation_versions.md",
+        "modules/test_quota_drift_projection.md",
         "modules/test_unscheduled_tasks.md"
       ],
       "role": "semantic",
@@ -85840,7 +85842,8 @@
       "mcp_uri": "llm-wiki://entities/MissingCalendarYear",
       "outgoing_internal_links": [
         "modules/commands.md",
-        "modules/scheduler_service.md"
+        "modules/scheduler_service.md",
+        "modules/test_quota_drift_projection.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/services/scheduler_service.py",
@@ -91240,6 +91243,7 @@
         "modules/iterations.md",
         "modules/quota_review.md",
         "modules/schemas_iteration.md",
+        "modules/test_quota_drift_projection.md",
         "modules/test_quota_planning.md",
         "modules/test_retained_estimate_revalidation.md"
       ],
@@ -91255,6 +91259,7 @@
       "outgoing_internal_links": [
         "modules/iterations.md",
         "modules/quota_review.md",
+        "modules/test_quota_drift_projection.md",
         "modules/test_quota_planning.md",
         "modules/test_retained_estimate_revalidation.md"
       ],
@@ -96787,7 +96792,8 @@
       "mcp_uri": "llm-wiki://entities/schemas_supplier_quota_SupplierQuotaIssue",
       "outgoing_internal_links": [
         "modules/schemas_iteration.md",
-        "modules/schemas_supplier_quota.md"
+        "modules/schemas_supplier_quota.md",
+        "modules/test_quota_drift_projection.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/supplier_quota.py",
@@ -99894,6 +99900,7 @@
         "modules/models_supplier_quota.md",
         "modules/quota_planning.md",
         "modules/supplier_limit_service.md",
+        "modules/test_quota_drift_projection.md",
         "modules/test_quota_planning.md",
         "modules/test_supplier_cost_limits.md"
       ],
@@ -100283,8 +100290,8 @@
         "modules/supplier_quota_service.md",
         "modules/supplier_run_service.md",
         "modules/test_projectless_agent_writes.md",
-        "modules/test_quota_observation.md",
-        "modules/test_retained_estimate_revalidation.md"
+        "modules/test_quota_drift_projection.md",
+        "modules/test_quota_observation.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/supplier_quota.py",
@@ -133466,6 +133473,18 @@
       "title": "test_quota_coverage Module"
     },
     {
+      "canonical_path": "modules/test_quota_drift_projection.md",
+      "id": "test_quota_drift_projection",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_quota_drift_projection",
+      "outgoing_internal_links": [
+        "modules/test_quota_drift_projection.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_quota_drift_projection.py",
+      "title": "test_quota_drift_projection Module"
+    },
+    {
       "canonical_path": "modules/test_quota_observation.md",
       "id": "test_quota_observation",
       "kind": "modules",
@@ -164853,6 +164872,7 @@
         "modules/test_publish_over_existing_commitment.md",
         "modules/test_query_boundaries.md",
         "modules/test_quota_coverage.md",
+        "modules/test_quota_drift_projection.md",
         "modules/test_quota_observation.md",
         "modules/test_quota_planning.md",
         "modules/test_readiness_detail.md",
@@ -166562,6 +166582,7 @@
         "modules/test_publish_over_existing_commitment.md",
         "modules/test_query_boundaries.md",
         "modules/test_quota_coverage.md",
+        "modules/test_quota_drift_projection.md",
         "modules/test_quota_observation.md",
         "modules/test_quota_planning.md",
         "modules/test_readiness_detail.md",
@@ -166832,5 +166853,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:afd6e91174d0607661fecbafcda51bb94d9fec69c94641d3f46de9b02afc4ef3"
+  "source_hash": "sha256:6c49c131f11c2e8b22b8566c2e40674d926fcf73f7ab16b91a79dec7ff9326f1"
 }

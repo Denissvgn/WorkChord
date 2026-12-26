@@ -32,7 +32,8 @@ sharing an account spread their planned consumption evenly over their remaining
 working dates; a window instance whose total exceeds what it has is
 ``supplier_quota_shared_overcommit`` for every iteration involved. When the work
 dated inside the current window instance needs more than the window has left,
-``supplier_quota_drift`` names the tasks at risk. A model whose quota cannot be
+``supplier_quota_drift`` names the tasks at risk; a schedule run judges it on the
+dates it proposes (``QuotaPlan.issues_on``). A model whose quota cannot be
 read is ``supplier_quota_unknown``. Drift and unknown quota are advisory: they
 never refuse a schedule.
 
@@ -47,7 +48,8 @@ the availability percentage ignored. The day-based shared-profile checks do not
 apply to quota rows.
 
 Reads write nothing. Account time is UTC: a working date belongs to the window
-instance that contains its 12:00 UTC.
+instance that contains its 12:00 UTC. An instance starts at its reset, so a reset
+at exactly 12:00 UTC puts that date in the new instance.
 
 ## Imports
 
@@ -79,10 +81,11 @@ instance that contains its 12:00 UTC.
 | `dataclasses` | `dataclass`, `field` |
 | `datetime` | `UTC`, `date`, `datetime`, `time`, `timedelta` |
 | `decimal` | `Decimal` |
+| `functools` | `partial` |
 | `sqlalchemy` | `select` |
 | `sqlalchemy.orm` | `selectinload` |
 | `types` | `SimpleNamespace` |
-| `typing` | `Any`, `Iterable`, `Optional` |
+| `typing` | `Any`, `Callable`, `Iterable`, `Mapping`, `Optional` |
 
 ## Local dependency map
 
@@ -102,7 +105,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (8) |
+| Inbound | `backend` (9) |
 | Outbound | `backend` (21) |
 
 ### External packages
@@ -111,18 +114,18 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 27 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 28 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [QuotaBasis](../entities/QuotaBasis.md) | 127 | — | The account and model of an exact actor, or an unambiguous default. |
-| [QuotaPlan](../entities/QuotaPlan.md) | 141 | — | The quota view of one iteration: which rows plan by quota, per-model utilization and the issues. |
-| [_Instance](../entities/Instance.md) | 208 | — | — |
-| [_Window](../entities/Window.md) | 216 | — | — |
-| [QuotaPlanner](../entities/QuotaPlanner.md) | 223 | — | — |
-| [IterationModelTargetService](../entities/IterationModelTargetService.md) | 745 | — | Read and set an iteration's target per supplier model (its share of the account's projected quota). |
+| [QuotaBasis](../entities/QuotaBasis.md) | 130 | — | The account and model of an exact actor, or an unambiguous default. |
+| [QuotaPlan](../entities/QuotaPlan.md) | 144 | — | The quota view of one iteration: which rows plan by quota, per-model utilization and the issues. |
+| [_Instance](../entities/Instance.md) | 223 | — | — |
+| [_Window](../entities/Window.md) | 231 | — | — |
+| [QuotaPlanner](../entities/QuotaPlanner.md) | 238 | — | — |
+| [IterationModelTargetService](../entities/IterationModelTargetService.md) | 763 | — | Read and set an iteration's target per supplier model (its share of the account's projected quota). |
 
 ## Functions
 
