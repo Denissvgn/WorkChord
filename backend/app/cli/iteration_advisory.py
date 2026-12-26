@@ -250,8 +250,9 @@ def _entries(journal):
 def _require_event(entry, owner, shorten):
     """Refuse now what the server would refuse as an event later, or what must not be kept."""
     try:
-        ensure_secret_free(entry)
+        # The size comes first, because the search can need seconds for one endless word.
         TaskEventCreate(event_type=EVENT, payload={"advisory": entry})
+        ensure_secret_free(entry)
     except ValidationError as exc:
         raise AdvisoryHold(f"Shorten {shorten}: {exc.errors()[0]['msg']}", owner) from None
     except ValueError as exc:

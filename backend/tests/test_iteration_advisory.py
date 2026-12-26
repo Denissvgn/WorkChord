@@ -863,6 +863,20 @@ def test_a_reason_with_a_credential_is_not_recorded(delivery, capsys):
         assert said in told(capsys) and delivery.record() == before
 
 
+def test_a_text_over_the_limit_is_refused_before_it_is_searched(delivery, monkeypatch, capsys):
+    searched, search = [], iteration_advisory.ensure_secret_free
+    monkeypatch.setattr(iteration_advisory, "ensure_secret_free", lambda value: searched.append(value) or search(value))
+    delivery.ask()
+    before = delivery.record()
+    searched.clear()
+    secret = "Use postgresql://operator:hidden@db/app "
+    assert delivery.cli(delivery.proceed_arguments(secret + words(200_000)), key=None) == 2
+    assert "Shorten the reason" in told(capsys) and not searched
+    assert delivery.cli(delivery.proceed_arguments(secret), key=None) == 2
+    assert "Credential-shaped" in told(capsys) and len(searched) == 1
+    assert delivery.record() == before
+
+
 # -- several processes ------------------------------------------------------------------------------
 
 
