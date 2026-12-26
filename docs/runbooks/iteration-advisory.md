@@ -37,7 +37,7 @@ workchord-iteration advisory request --journal "$advisory" --plan "$plan" --pack
   --target-repository OWNER/REPO --target-branch BRANCH --remote REMOTE
 ```
 
-The command asks only about a clean checkout of `--head` whose base is the current target. Every changed file must lie in an allowed path, and every check must have passed for this head and base. A failed check stays in the journal and goes back to the worker. The task needs one running attempt, and the candidate needs the CI workflow that `ci-contract` reads.
+The command asks only about a clean checkout of `--head` whose base is the current target. Every changed file must lie in an allowed path, and every check must have passed for this head and base. A failed check goes back to the worker, and it stays in the journal when the rest of the plan fits. A plan that is refused for another reason records nothing. The task needs one running attempt, and the candidate needs the CI workflow that `ci-contract` reads.
 
 You can run `request` again. With the same brief and CI contract, a candidate that was already asked keeps its round and its packet, unless the round misses an open finding. The command still checks the candidate against the plan you give now. If that plan fits but differs from the plan of the question, the output says that it differs and was not used. If a check failed since and the rest of the plan fits, the command records and names the check and exits with code 2; the state of the round does not change.
 
@@ -105,7 +105,7 @@ workchord-iteration run-hooks --repository "$checkout" --host-profile "$host_pro
   --head "$head" --base-head "$base" --hook full-suite --advisory "$advisory"
 ```
 
-With `--advisory`, `ci-contract` runs in the coordinator's process and names no job until the advisory is clear or the PM decided to go on, and every entry is noted. It lists the missing evidence. Without the PM's decision it refuses when a counted answer asks for a CI job that the contract does not have.
+With `--advisory`, `ci-contract` runs in the coordinator's process and names no job until the advisory is clear or the PM decided to go on, and every entry is noted. It lists the missing evidence that the counted answers of the candidate's latest round name. Without the PM's decision it refuses when one of them asks for a CI job that the contract does not have. What an earlier round named stays in the journal and in the noted events, and is not required here.
 
 For `run-hooks`, name the expensive hooks in the host profile or in `.workchord/repository.toml`, above the first table:
 
@@ -124,7 +124,7 @@ A refusal by the advisory has exit code 2 and names the next owner:
 | Clear or decided by the PM, and not noted | Worker |
 | The brief, the CI contract, the head or the base changed | Coordinator, who asks again |
 | The candidate's round misses an open finding of another round, or was never asked and another round followed | Coordinator, who asks again |
-| A counted answer asks for a CI job or hook that this qualification does not produce | Coordinator |
+| A counted answer of the candidate's latest round asks for a CI job or hook that this qualification does not produce | Coordinator |
 | Nobody was eligible, and no other round followed | PM |
 
 An advisory counts for one head, base, CI contract, brief and artifact revision. A new schedule does not make it outdated. After a correction, run `request` with new checks. The new packet carries every open blocking finding with its first head and base. A new round does not change the earlier ones. A late answer is kept in the round it belongs to, and a decision of the PM in the latest round of its candidate.
@@ -148,7 +148,7 @@ The coordinator records the PM's word. No credential enforces that it is the PM'
 
 The decision holds while it lists every finding that is open for its candidate. A blocking finding of an answer that is accepted and counted later closes the gate again, also one of another candidate, until the PM decides anew. A finding of another candidate also stops closing it when a round shows it fixed, unless a counted answer left it open on this candidate.
 
-The decision also covers evidence that nothing produces, for example a misspelled job in an answer. The gate then lists it under `not_supplied`. The noted answer names it for the formal review.
+The decision also covers evidence that nothing produces, for example a misspelled job in an answer of the latest round. The gate then lists it under `not_supplied`. The noted answer names it for the formal review.
 
 ## Limits
 
