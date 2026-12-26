@@ -10,6 +10,7 @@ from app.models.agent import AgentActor, AgentModelBinding
 from app.models.supplier_quota import SupplierAccount, SupplierModelSetting
 from app.models.task import Task
 from app.models.team_member import TeamMemberCapacityAdjustment, TeamMemberProfile
+from app.services.quota_planning import QuotaPlanner
 from tests.support.authority import as_authority, http_authority_override  # noqa: F401
 from tests.test_agent_dispatchability import _membership, _topology
 from tests.test_quota_planning import (  # noqa: F401
@@ -211,3 +212,44 @@ async def test_the_chart_asks_the_database_as_often_for_ten_rows_at_zero_percent
                 asked[count] = len(statements)
 
     assert asked[1] == asked[10]
+
+
+async def test_the_chart_asks_who_plans_by_quota_once_and_for_the_rows_at_zero_percent_alone(factory, monkeypatch):
+    asked, asking = [], getattr(QuotaPlanner, "quota_rows", None)
+
+    async def observed(self, iteration, members):
+        asked.append(sorted(member.id for member in members))
+        return await asking(self, iteration, members)
+
+    monkeypatch.setattr(QuotaPlanner, "quota_rows", observed, raising=False)
+    async with factory() as db:
+        account = await _account(db, used="1")
+        iteration = _plan(db, "Asked")
+        rows = [(await _agent_row(db, iteration, account, f"row{index}", percent))[0]
+                for index, percent in enumerate((0, 100, 0))]
+        await db.commit()
+        async with plan_api(db) as api:
+            await saved(api, iteration.id)
+            assert asked == [[rows[0].id, rows[2].id]]
+            rows[0].availability_percent = rows[2].availability_percent = 50
+            await db.commit()
+            asked.clear()
+            await saved(api, iteration.id)
+            assert asked == []
+
+
+async def test_no_row_of_a_closed_iteration_plans_by_quota(factory):
+    async with factory() as db:
+        account = await _account(db, used="1")
+        iteration = _plan(db, "Closed")
+        member, _, _ = await _agent_row(db, iteration, account, "worker")
+        db.add(_work(member, "Kept", None, start_date=WEEK[0], end_date=WEEK[-1]))
+        await db.commit()
+        async with plan_api(db) as api:
+            open_chart = await saved(api, iteration.id)
+            iteration.closed_on = WEEK[-1]
+            await db.commit()
+            closed_chart = await saved(api, iteration.id)
+
+    assert by_row(open_chart["row_days"]) == {member.id: (1, 5, 0)}
+    assert by_row(closed_chart["row_days"]) == {member.id: (1, 0, 1)}
