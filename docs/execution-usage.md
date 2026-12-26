@@ -162,42 +162,23 @@ A row of the plan's quota utilization belongs to an account and a model. It
 does not show the session limit of one agent: while the limit runs, the agent's
 capacity says `paused` and the plan row can still say `current`.
 
-### Which finding looks at which limit
+### What the quota drift counts
 
-A schedule preview, the result of an apply and planning readiness report the
-same quota findings for the same work and dates:
+`supplier_quota_drift` is a warning and refuses no schedule commitment. It
+compares the open work of this iteration on a supplier account that starts before
+the present window resets, also when it started before that window began, with
+what the window has left. For an API account the window is the billing month; an
+agent's allocation is not part of this finding. A subscription window that holds
+only some models counts only their work.
 
-| Finding | Work it counts | Limit it compares with |
-| --- | --- | --- |
-| `supplier_quota_drift` | Open work of this iteration that starts before the present window resets, also when it started before that window began | What the present window has left. For an API account this is the billing month, never an agent's allocation. |
-| `supplier_quota_overcommitted` that names a model | All open work of this iteration on that model of the account, with or without dates | The iteration's share for the model (its target, 100% unless set) of what the account can still give during the iteration, and of that the target utilization (80% unless set). API agents get no more than their cost allocations give. |
-| `supplier_quota_overcommitted` that names no model | All open work of this iteration on the account, its models together, spread evenly over the remaining working days | What each window has left for the days that fall in it. No share, target utilization or allocation applies. |
-| `supplier_quota_shared_overcommit` | The same, and the work of every other open iteration on the account that is not past its end date, spread over its own remaining working days | The same. It replaces the finding without a model as soon as another iteration has work in the window. |
-
-The account can still give what the present window has left and the full limit
-of each later one. When only part of a window's coming time lies in the
-iteration, only that part of its quota counts. A window that holds only some
-models counts only their work, and the tightest window sets a model's limit.
-
-For example, a weekly window has 100% left and resets when the iteration ends.
-Two models use 1% per hour each. One model may plan 80 hours, so 90 hours give
-the finding although 100% is left. With a share of 25% it may plan 20 hours.
-With 60 hours each, both models are within their limits, but together they
-need 120% and give the finding without a model.
-
-An over-commitment, shared or not, refuses a schedule commitment. Defer or
-reduce work, or move it to another account. A higher share can clear only the
-finding that names a model, and other start dates clear none.
-
-A drift is a warning and refuses no commitment. A preview judges it on the
-start dates it proposes, an apply on those it saves, and a run that fails on
-the saved ones it keeps. Work moved behind the reset leaves the drift, and work
-moved before it can enter. A task without a start date is not in it, and one
-that starts on the day of the reset only when the reset is later than 12:00
-UTC. A task counts with its whole effort, also when it ends after the reset.
-`tasks_at_risk` names, by start date, the first task that does not fit and all
-after it. In every finding reviewed remaining effort replaces the first
-estimate.
+A preview judges it on the start dates it proposes, an apply on those it saves,
+and a run that fails on the saved ones it keeps. Work moved behind the reset
+leaves the drift, and work moved before it can enter. A task without a start
+date is not in it. A task that starts on the day of the reset, taken in UTC, is
+in it only when the reset is later than 12:00 UTC. A task counts with its whole
+effort, also when it ends after the reset. `tasks_at_risk` names, by start date,
+the first task that does not fit and all after it. Reviewed remaining effort
+replaces the first estimate.
 
 ### Which reading counts
 
