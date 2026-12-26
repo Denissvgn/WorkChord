@@ -127,7 +127,9 @@ one-time codes; keep it that way for any other proxy in front of
 included, in its error messages, so the LAN gateway, the production gateway and
 the frontend keep only critical error messages: error detail for sign-in paths
 (and every other path) is reduced, and a failed sign-in request shows up as its
-access-log line with `status` and `upstream_status` instead.
+access-log line with `status` and `upstream_status` instead. A critical message
+raised while nginx handles a request, such as for a full disk, still quotes the
+line: treat these error logs as able to hold a code.
 
 ## Rehearse first
 
