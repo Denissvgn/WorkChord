@@ -211,6 +211,68 @@ try {
       }
     }
   }
+  // The criteria of a closed, accepted task: below 640 px the badge stands above its criterion, which keeps the
+  // card's width; from 640 px it stands beside it. The unit suite has no layout to show either.
+  const drafted = await context.request.post(iterationTasks, { data: { title: 'Accepted step order', project_id: nested.project_id } });
+  assert.ok(drafted.ok(), await drafted.text());
+  let accepted = await drafted.json();
+  const criteria = [
+    { id: 'written', text: `The new step order is written down: ${'Konfigurationsparameter'.repeat(3)}` },
+    { id: 'read', text: 'Support has read the order and agrees with it.' },
+  ];
+  const briefed = await context.request.put(`/api/tasks/${accepted.id}/brief`, { data: { expected_version: accepted.version, brief: { acceptance_criteria: criteria } } });
+  assert.ok(briefed.ok(), await briefed.text());
+  accepted = await briefed.json();
+  const progressed = await context.request.post(`/api/tasks/${accepted.id}/progress`, { data: { expected_version: accepted.version, criteria: [
+    { criterion_id: 'written', criterion_revision: 1, state: 'completed', evidence: 'Read in the pull request.' },
+  ] } });
+  assert.ok(progressed.ok(), await progressed.text());
+  const reading = await phone.newPage();
+  reading.on('pageerror', error => errors.push(error.message));
+  let language = 'en';
+  await reading.route('**/api/auth/me', async route => {
+    const answer = await route.fetch();
+    await route.fulfill({ response: answer, json: { ...await answer.json(), ui_language: language } });
+  });
+  // Accepting needs an independent reviewer, and only the layout is checked here, so the answer states the outcome.
+  await reading.route(`**/api/tasks/${accepted.id}/detail*`, async route => {
+    const answer = await route.fetch();
+    const detail = await answer.json();
+    await route.fulfill({ response: answer, json: { ...detail, task: { ...detail.task, status: 'closed', accepted_at: new Date().toISOString() } } });
+  });
+  const badges = { en: ['Met', 'Accepted without per-criterion evidence'], ru: ['Выполнен', 'Принято без доказательств по критерию'] };
+  for (language of ['en', 'ru']) {
+    for (const part of ['brief', 'work']) {
+      for (const width of [320, 1280]) {
+        const place = `${part}, ${language}, ${width} px`;
+        await reading.setViewportSize({ width, height: 800 });
+        await reading.goto(`/tasks?iteration=1&task=${accepted.id}&part=${part}`);
+        const list = reading.getByRole('list').filter({ has: reading.getByText(badges[language][1], { exact: true }) });
+        await list.waitFor();
+        const shown = await list.evaluate((element, texts) => ({
+          overflow: element.scrollWidth - element.clientWidth,
+          rows: [...element.children].map((item, index) => {
+            const badge = item.firstElementChild;
+            const column = badge.nextElementSibling;
+            const style = getComputedStyle(item);
+            const content = item.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+            const [mark, words] = [badge.getBoundingClientRect(), column.getBoundingClientRect()];
+            return {
+              badge: badge.textContent, text: column.firstElementChild.textContent === texts[index],
+              above: mark.bottom <= words.top && Math.abs(words.width - content) <= 1,
+              beside: mark.right <= words.left && Math.abs(mark.top - words.top) <= 4,
+            };
+          }),
+        }), criteria.map(criterion => criterion.text));
+        await list.evaluate(element => element.scrollIntoView({ block: 'center' }));
+        await reading.screenshot({ path: join(artifacts, `browser-accepted-${part}-${language}-${width}.png`) });
+        assert.deepEqual(shown, {
+          overflow: 0,
+          rows: badges[language].map(badge => ({ badge, text: true, above: width < 640, beside: width >= 640 })),
+        }, place);
+      }
+    }
+  }
   await phone.close();
 
   assert.deepEqual(errors, []);
@@ -219,6 +281,7 @@ try {
     renderedFixtureProjects: ['Orchard', 'Harbor'], createdProject: created.id,
     writeStatus: response.status(), independentReadStatus: readback.status(), reloadVerified: true,
     narrowRows: { width: 320, focusStops: stops.length },
+    acceptedCriteria: { widths: [320, 1280], languages: ['en', 'ru'], panels: ['brief', 'work'] },
     longList: { tasks: longTitles.length, widths: [320, 1280] },
   }, null, 2));
 } catch (error) {
