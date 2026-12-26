@@ -67,3 +67,5 @@ For a Docker hook, set `image` to an alias in the repository hook. Configure `to
 For WorkChord CI qualification, use `ci-contract --target-repository OWNER/REPO --target-branch BRANCH --remote REMOTE` with the exact `--head`, `--base`, and `--repository-root` before allocating component runners. This reads the target through the coordinator's GitHub CLI. Issue the selected components on their required runners and assemble them with the installed `workchord-iteration ci-export`.
 
 Set `require_ci_export = true` in the host or repository profile to require that qualification when running hooks. Supply `--ci-receipt FILE` and configure the host's `[qualification]` with the trusted store's absolute `root`, `instance`, `repository`, `project` and `project_id`. The runner checks the export against the exact candidate and verifies its component commands, revisions and artifact bytes before binding it to any hook result.
+
+To let an expensive hook start only after an independent reviewer looked at the candidate, list it in `require_advisory` and pass `--advisory FILE`. See [Asking for an advisory before qualification](iteration-advisory.md).

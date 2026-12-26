@@ -840,9 +840,13 @@ def _independent_review(supplied, record, authorization, coordinator):
         if "independent_review" in supplied or not isinstance(supplied["review_journal"], str):
             raise Hold("Name either the reviewer journal or the independent review, not both")
         return _journal_review(record, _review_journal_path(supplied, authorization), coordinator)
+    from app.cli.iteration_advisory import MARK as ADVISORY_MARK
+
     text = supplied.get("independent_review")
     if not isinstance(text, str) or not text.strip():
         raise Hold("Merge authorization must cover this exact reviewed PR, target, and WorkChord submission")
+    if ADVISORY_MARK in text:
+        raise Hold("An advisory is not an independent review; name the formal review of the published candidate")
     return {"independent_review_sha256": digest(text)}
 
 
