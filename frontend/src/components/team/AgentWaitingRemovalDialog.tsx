@@ -49,7 +49,7 @@ export function AgentWaitingRemovalDialog({ teamKey, teamName, actor, onClose, o
         open
         title={t(`${P}.removeTitle`, { name: actor.display_name, team: teamName })}
         description={error
-            ? <RequestErrorState error={error} lead={t(`${P}.removeFailed`)} write={Boolean(removal.error)} onRetry={retry} />
+            ? <RequestErrorState error={error} lead={removal.error ? t(`${P}.removeFailed`) : undefined} write={Boolean(removal.error)} onRetry={retry} />
             : !plan || preview.isFetching ? <QueryLoadingState /> : (
                 <div className="space-y-3">
                     <p>{t(`${P}.removal.${plan.blocker ?? 'ready'}`)}</p>

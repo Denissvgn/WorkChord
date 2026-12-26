@@ -37,7 +37,7 @@ export function AgentTeamRemovalDialog({ teamKey, onClose, onRemoved }: {
             open
             title={t(`${prefix}.title`, { team: teamKey })}
             description={error ? (
-                <RequestErrorState error={error} lead={t(`${prefix}.failed`)} write={Boolean(removal.error)} onRetry={reviewAgain} />
+                <RequestErrorState error={error} lead={removal.error ? t(`${prefix}.failed`) : undefined} write={Boolean(removal.error)} onRetry={reviewAgain} />
             ) : !plan || preview.isFetching ? (
                 <QueryLoadingState />
             ) : (

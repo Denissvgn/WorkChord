@@ -51,6 +51,7 @@ export const IdentityChangeRemedy = ({ actorId }: { actorId: number }) => {
         onSettled: () => queryClient.invalidateQueries({ queryKey: ['agent-team-setup'] }),
     });
     const refocus = useRefocusAfterRefusal(settle.isPending);
+    const failure = settle.isError ? describe(settle.error, true) : null;
     if (settled && identity?.state !== 'changed') {
         return <p role="status" className="text-sm" data-identity-change-settled>{t(`${P}.settled`)}</p>;
     }
@@ -69,13 +70,14 @@ export const IdentityChangeRemedy = ({ actorId }: { actorId: number }) => {
                     {settle.isPending ? t(`${P}.acknowledging`) : t(`${P}.acknowledge`)}
                 </Button>
                 : <p className="text-content-secondary">{t(`${P}.operatorOnly`)}</p>}
-            {settle.isError && <div role="alert" className="space-y-1 text-feedback-danger-foreground">
+            {failure && <div role="alert" className="space-y-1 text-feedback-danger-foreground">
                 {/* A confirmation the person set aside is not a mismatch: the identities need no second look. */}
                 {stepUpRequestFrom(settle.error)
                     ? <p>{t(`${P}.notConfirmed`)}</p>
                     : <>
-                        <RequestFailureText lead={t(`${P}.failed`)} failure={describe(settle.error, true)} />
-                        <p>{t(`${P}.reread`)}</p>
+                        <RequestFailureText lead={t(`${P}.failed`)} failure={failure} />
+                        {/* Without an answer the new read may have failed too, so it is not said to have happened. */}
+                        {!failure.unknownOutcome && <p>{t(`${P}.reread`)}</p>}
                     </>}
             </div>}
         </section>

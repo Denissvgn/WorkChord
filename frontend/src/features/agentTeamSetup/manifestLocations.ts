@@ -176,6 +176,8 @@ export const ruleItems = (list: unknown): RuleItem[] => {
 
 /** The sentence for one broken rule, from its stable code or its Pydantic type; null when this page has no text for it. */
 export const ruleText = (t: TFunction, item: Pick<RuleItem, 'type' | 'code' | 'params' | 'path'>): string | null => {
+    // A header carries Latin letters only and the request client drops the rest, so a reason in other letters arrives empty.
+    if (item.path === 'X-Agent-Rationale' && item.type === 'string_too_short') return t('agentTeamSetup.requestFailure.reasonNotReceived');
     const params = item.params && typeof item.params === 'object' ? item.params as Record<string, unknown> : {};
     const keys: string[] = [];
     if (item.code && KEY_SHAPE.test(item.code)) {

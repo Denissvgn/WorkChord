@@ -14,7 +14,7 @@ import { AdminAccessGate } from '../../components/settings/AdminAccessGate';
 import { MasterProgress } from '../../components/ui/MasterProgress';
 import { buildRecoveryManifest } from '../../features/agentTeamSetup/connectAgent';
 import { parseAgentTeamMasterEditor } from '../../features/agentTeamSetup/manifest';
-import { codeLines, useRequestFailure } from '../../features/agentTeamSetup/requestFailure';
+import { useRequestFailure } from '../../features/agentTeamSetup/requestFailure';
 import { useRefocusAfterRefusal } from '../../features/agentTeamSetup/useRefocusAfterRefusal';
 import { addManifestSection, fieldIssues, lineForExactPath, lineRange, pathIssue, syntaxIssue } from '../../features/agentTeamSetup/manifestLocations';
 import type { EditorIssue } from '../../features/agentTeamSetup/manifestLocations';
@@ -613,9 +613,7 @@ const AgentManifestEditor = ({
         || (startingPoints.isSuccess && !saved)
     );
     const statusAccessDenied = statusFailure.status === 401 || statusFailure.status === 403;
-    const statusError: unknown = readiness.isError && !broken
-        ? (statusAccessDenied && !codeLines(t, i18n, statusFailure.code ?? '') ? t('agentTeamSetup.statusNeedsKey') : readiness.error)
-        : preservedStatusError;
+    const statusError: unknown = readiness.isError && !broken ? readiness.error : preservedStatusError;
     const statusScopes = deriveAgentTeamStatusScopes({
         status: readiness.status,
         isLoading: readiness.isPending,

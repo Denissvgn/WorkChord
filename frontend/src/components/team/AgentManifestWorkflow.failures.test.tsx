@@ -282,17 +282,20 @@ describe('other failures of the setup page', () => {
         expect(within(alert).getByText(t('requestFailure.unavailable'))).toBeVisible();
     });
 
-    it('words a coded refusal of the status read, and keeps the admin view advice for a sign-in refused without a code', async () => {
+    it('words a refused status read, coded or not, with the way to the admin view and no retry', async () => {
         service.getAgentTeamStatus.mockRejectedValue(coded('workspace_role_required', 'English', 403));
         const first = renderWithProviders(<AgentManifestWorkflow />);
         const alert = await within(await openDetails('diagnostics')).findByRole('alert');
         expect(within(alert).getByText(t('refusals.workspace_role_required.label'))).toBeVisible();
+        expect(within(alert).getByText(t('requestFailure.restoreAccess'))).toBeVisible();
+        expect(within(alert).queryByRole('button', { name: i18n.t('queryFeedback.retry') })).not.toBeInTheDocument();
         first.unmount();
 
         service.getAgentTeamStatus.mockRejectedValue(answered(403, { detail: 'English' }));
         renderWithProviders(<AgentManifestWorkflow />);
         const next = await within(await openDetails('diagnostics')).findByRole('alert');
-        expect(within(next).getByText(t('statusNeedsKey'))).toBeVisible();
+        expect(within(next).getByText(t('requestFailure.notAllowed'))).toBeVisible();
+        expect(within(next).getByText(t('requestFailure.restoreAccess'))).toBeVisible();
     });
 
     it.each([

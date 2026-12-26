@@ -31,18 +31,19 @@ describe('team request failure', () => {
     });
 
     it.each([
-        [401, 'signedOut', 'signedOut'],
-        [403, 'notAllowed', 'notAllowed'],
-        [404, 'notFound', 'notFound'],
-        [408, 'unavailable', 'unavailableWrite'],
-        [429, 'unavailable', 'unavailableWrite'],
-        [500, 'unavailable', 'unavailableWrite'],
-        [504, 'unavailable', 'unavailableWrite'],
-        [409, 'refused', 'refused'],
+        [401, ['signedOut', 'restoreAccess'], ['signedOut', 'restoreAccess']],
+        [403, ['notAllowed', 'restoreAccess'], ['notAllowed', 'restoreAccess']],
+        [404, ['notFound'], ['notFound']],
+        [408, ['unavailable'], ['unavailableWrite']],
+        [429, ['unavailable'], ['unavailableWrite']],
+        [500, ['unavailable'], ['unavailableWrite']],
+        [504, ['unavailable'], ['unavailableWrite']],
+        [409, ['refused'], ['refused']],
     ])('says what a %s without a code means, for a read and for a change', (status, read, write) => {
         for (const data of ['<html>proxy page</html>', { detail: 'Older server' }, null]) {
-            expect(describeIt(answered(status, data)).lines).toEqual([t(`requestFailure.${read}`)]);
-            expect(describeIt(answered(status, data), true).lines).toEqual([t(`requestFailure.${write}`)]);
+            expect(describeIt(answered(status, data)).lines).toEqual(read.map(key => t(`requestFailure.${key}`)));
+            expect(describeIt(answered(status, data), true).lines).toEqual(write.map(key => t(`requestFailure.${key}`)));
+            expect(Boolean(describeIt(answered(status, data), true).unknownOutcome)).toBe(write[0] === 'unavailableWrite');
             expect(describeIt(answered(status, data)).messages[0]).toBe(`HTTP ${status}`);
             expect(describeIt(answered(status, data)).codes).toEqual([]);
         }
@@ -53,8 +54,26 @@ describe('team request failure', () => {
         expect(describeIt(lost).lines).toEqual([t('requestFailure.noAnswer')]);
         expect(describeIt(lost, true).lines).toEqual([t('requestFailure.noAnswerWrite')]);
         const failed = answered(500, { detail: { code: 'team_status_busy', message: 'Busy' } });
-        expect(describeIt(failed, true).lines).toEqual([t('requestFailure.unknownCode'), t('requestFailure.unknownCodeWrite')]);
+        expect(describeIt(failed, true).lines).toEqual([t('requestFailure.unknownCode'), t('requestFailure.unknownOutcome')]);
         expect(describeIt(failed).lines).toEqual([t('requestFailure.unknownCode')]);
+        expect([describeIt(lost).unknownOutcome, describeIt(lost, true).unknownOutcome, describeIt(failed, true).unknownOutcome])
+            .toEqual([false, true, true]);
+    });
+
+    it.each([
+        ['database_unavailable', 503, true],
+        ['database_pool_timeout', 503, true],
+        ['maintenance_mode', 503, false],
+        ['identity_migration_required', 503, false],
+        ['database_transaction_conflict', 409, false],
+    ])('knows after %s whether a change can have been made', (code, status, unknown) => {
+        const failure = describeIt(answered(status, { detail: { code, message: 'Said in English' } }), true);
+
+        expect(failure.unknownOutcome).toBe(unknown);
+        // Where it can, the advice to try again gives way to the advice to check first; a read keeps its own advice.
+        expect(failure.lines).toEqual([t(`refusals.${code}.label`), unknown ? t('requestFailure.unknownOutcome') : t(`refusals.${code}.recovery`)]);
+        const read = describeIt(answered(status, { detail: { code, message: 'Said in English' } }));
+        expect([read.unknownOutcome, read.lines[1]]).toEqual([false, t(`refusals.${code}.recovery`)]);
     });
 
     it('keeps the server\'s words where the code names only the kind of refusal, and nowhere else', () => {
