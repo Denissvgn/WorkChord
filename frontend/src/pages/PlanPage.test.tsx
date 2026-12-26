@@ -967,6 +967,7 @@ describe('schedule and review inside Plan', () => {
         expect(screen.getByText(/When the scheduler places planned work, it reserves whole days and gives each row one task per day/)).toBeVisible();
         expect(screen.getByText('Counted: planned, in progress, and implemented until it is accepted. Implemented work keeps its days.')).toBeVisible();
         expect(screen.getByText('Not counted: accepted, postponed, deferred and canceled.')).toBeVisible();
+        expect(screen.getByText(/Planned work occupies only days on which its row has capacity; absences before the iteration starts are not taken into account\./)).toBeVisible();
 
         await user.click(screen.getByRole('button', { name: 'Calculate schedule' }));
         expect(await within(table).findByText('Calculated, not saved · Tasks: 22 · Occupied working days: 22')).toBeVisible();
@@ -1059,6 +1060,7 @@ describe('schedule and review inside Plan', () => {
             await user.click(screen.getByText('Почему дни и часы различаются'));
             expect(screen.getByText(/даёт каждой строке одну задачу в день.*дни ожидания; они не считаются занятыми/)).toBeVisible();
             expect(screen.getByText('Не считаются: принятые, приостановленные, отложенные и отменённые.')).toBeVisible();
+            expect(screen.getByText(/Запланированная работа занимает только те дни, в которые у строки есть мощность; отсутствия до начала итерации при этом не учитываются\./)).toBeVisible();
         } finally {
             await changeAppLanguage('en');
         }

@@ -25,6 +25,7 @@ from app.services.capacity_service import CapacityService
 from app.services.iteration_service import IterationService
 from app.services.scheduler_service import SchedulerService
 from app.services.team_service import TeamService
+from tests.support.authority import as_authority, http_authority_override  # noqa: F401
 from tests.test_scheduler_dependencies import make_plan
 
 
@@ -588,3 +589,177 @@ async def test_an_absence_from_before_a_rows_own_calendar_year_still_orders_its_
                 "After small": ("2026-01-20", "2026-01-20")}
     assert dates(preview["tasks"]) == expected
     assert dates(after["tasks"]) == expected
+
+
+def adjustment(member, first, last, percent):
+    """A dated capacity adjustment, written as it is stored."""
+    return TeamMemberCapacityAdjustment(
+        team_member_id=member.id, start_date=first, end_date=last, availability_percent=percent,
+        base_availability_percent=member.availability_percent, reason="Dated", group_token=f"{member.id}-{first}")
+
+
+async def figures_of_a_calculation(api, iteration_id):
+    """The rows' figures of a preview, of its apply and of the chart read after it."""
+    preview = await projected(api, iteration_id)
+    applied = await apply(api, iteration_id, preview)
+    chart = await saved(api, iteration_id)
+    return [by_row(preview["schedule_result"]["row_days"]), by_row(applied["row_days"]), by_row(chart["row_days"])]
+
+
+@pytest.mark.usefixtures("http_authority_override")
+async def test_a_row_at_zero_percent_holds_only_the_dates_lent_to_it(session_on_each_database):
+    db = session_on_each_database
+    iteration, (home,), _ = await make_plan(db, 1, [], [])
+    other = Iteration(name="Other project", start_date=date(2026, 1, 5), end_date=date(2026, 2, 27),
+                      calendar=iteration.calendar)
+    lent = TeamMember(name="Lent", position="Developer", iteration=other, profile_id=home.profile_id,
+                      operational_utilization=0, availability_percent=0)
+    db.add(lent)
+    await db.flush()
+    add_work(db, lent, "Help", 24)
+    await db.commit()
+
+    async with plan_api(db) as api:
+        person = as_authority(api, "human", local=True)
+        for first, last in ((5, 6), (12, 13)):
+            command = {"target_member_id": lent.id, "start_date": f"2026-01-{first:02}",
+                       "end_date": f"2026-01-{last:02}", "reason": "Lend two days",
+                       "sources": [{"member_id": home.id, "transferred_percent": 100}]}
+            proposal = await read(person, "POST", "/api/team-capacity-transfers/preview", json=command)
+            response = await person.post("/api/team-capacity-transfers",
+                                         json={**command, "expected_revisions": proposal["observed_revisions"]})
+            assert response.status_code == 200, response.text
+        figures = await figures_of_a_calculation(person, other.id)
+
+    # 24 hours at 8 a day on the lent 5, 6 and 12 January; the dates run from 5 to 12 January.
+    assert figures == [{lent.id: (1, 3, 0)}] * 3
+
+
+async def test_a_row_added_at_zero_percent_holds_only_the_dates_adjusted_above_it(session_on_each_database):
+    db = session_on_each_database
+
+    async def send(api, path, body):
+        response = await api.post(path, json=body)
+        assert response.status_code in (200, 201), (path, response.text)
+        return response.json()
+
+    async with plan_api(db) as api:
+        calendar = await send(api, "/api/calendars", {
+            "name": "2026", "year": 2026, "nominal_day_hours": 8, "weekend_days": [5, 6], "holidays": [],
+            "short_days": []})
+        iteration = await send(api, "/api/iterations", {
+            "name": "January", "start_date": "2026-01-05", "end_date": "2026-02-27", "calendar_id": calendar["id"]})
+        member = await send(api, f"/api/iterations/{iteration['id']}/team", {
+            "name": "Part time", "position": "Developer", "availability_percent": 0,
+            "expected_revisions": {str(iteration["id"]): iteration["revision"]}})
+        context = await read(api, "GET", f"/api/tasks/planning-inputs/member/{member['id']}/context")
+        await send(api, f"/api/team-members/{member['id']}/capacity-adjustments", {
+            "reason": "Two days a week here", "expected_revisions": context["expected_revisions"],
+            "adjustments": [{"start_date": f"2026-01-{day:02}", "end_date": f"2026-01-{day + 1:02}",
+                             "availability_percent": 100} for day in (5, 12, 19)]})
+        await send(api, f"/api/iterations/{iteration['id']}/tasks", {
+            "title": "Build the report", "assignee_id": member["id"], "effort_hours": 24, "priority": 5})
+        figures = await figures_of_a_calculation(api, iteration["id"])
+
+    # The default share of operational work leaves 6.4 hours a lent day, so 24 hours take 5, 6, 12 and 13 January.
+    assert figures == [{member["id"]: (1, 4, 0)}] * 3
+
+
+async def test_started_work_holds_every_working_day_and_planned_work_the_days_its_row_can_work(
+        session_on_each_database):
+    db = session_on_each_database
+    iteration, (member,), _ = await make_plan(db, 1, [], [])
+    iteration.calendar.holidays = ["2026-01-07"]
+    member.availability_percent = 0
+    await db.flush()
+    db.add_all([adjustment(member, date(2026, 1, day), date(2026, 1, day), 100) for day in (5, 13, 15)])
+    db.add(adjustment(member, date(2026, 1, 8), date(2026, 1, 8), 0))
+    db.add(ProfileAbsence(profile_id=member.profile_id, start_date=date(2026, 1, 9), end_date=date(2026, 1, 9)))
+    for title, status, first, last in (("In progress", "active", 5, 12), ("Implemented", "resolved", 8, 13)):
+        dates = date(2026, 1, first), date(2026, 1, last)
+        add_work(db, member, title, 8, status=status, start_date=dates[0], end_date=dates[1],
+                 baseline_start_date=dates[0], baseline_end_date=dates[1], baseline_revision=1)
+    # Without an estimate the planned task keeps its dates.
+    add_work(db, member, "Planned", None, start_date=date(2026, 1, 12), end_date=date(2026, 1, 16))
+    await db.commit()
+
+    async with plan_api(db) as api:
+        figures = await figures_of_a_calculation(api, iteration.id)
+
+    # Started work: 5, 6, 8, 12 and 13 January, past a holiday, an absence and a weekend, also where the row has
+    # no capacity. Planned work: 13 and 15 January, the lent dates inside its own. 13 January counts once.
+    assert figures == [{member.id: (3, 6, 0)}] * 3
+
+
+async def test_the_saved_plan_is_counted_with_the_capacity_the_row_has_now(session_on_each_database):
+    db = session_on_each_database
+    iteration, (member,), _ = await make_plan(db, 1, [], [])
+    add_work(db, member, "Kept", None, start_date=date(2026, 1, 5), end_date=date(2026, 1, 9))
+    await db.commit()
+
+    async with plan_api(db) as api:
+        assert await figures_of_a_calculation(api, iteration.id) == [{member.id: (1, 5, 0)}] * 3
+
+        async def figures_now():
+            await db.commit()
+            preview = await projected(api, iteration.id)
+            chart = await saved(api, iteration.id)
+            return by_row(preview["schedule_result"]["row_days"]), by_row(chart["row_days"])
+
+        def both(days, without=0):
+            return {member.id: (1, days, without)}, {member.id: (1, days, without)}
+
+        away = adjustment(member, date(2026, 1, 6), date(2026, 1, 7), 0)
+        db.add(away)
+        assert await figures_now() == both(3)
+        away.start_date = date(2026, 1, 7)
+        assert await figures_now() == both(4)
+        away.withdrawn_at = datetime(2026, 1, 5, 12, tzinfo=timezone.utc)
+        assert await figures_now() == both(5)
+        member.availability_percent = 0
+        assert await figures_now() == both(0, 1)
+        member.availability_percent = 100
+        db.add(ProfileAbsence(profile_id=member.profile_id, start_date=date(2026, 1, 5), end_date=date(2026, 1, 5)))
+        assert await figures_now() == both(4)
+
+
+async def test_the_days_the_scheduler_reserves_are_the_days_counted_from_the_tasks_dates(
+        session_on_each_database, monkeypatch):
+    db = session_on_each_database
+    iteration, (first, second, lent), _ = await make_plan(db, 3, [], [], end=date(2026, 1, 30))
+    iteration.calendar.short_days, iteration.calendar.holidays = ["2026-01-08"], ["2026-01-12"]
+    first.operational_utilization, lent.availability_percent = 20, 0
+    await db.flush()
+    db.add_all([adjustment(lent, date(2026, 1, first_day), date(2026, 1, last_day), percent)
+                for first_day, last_day, percent in ((6, 6, 100), (8, 8, 100), (14, 14, 50), (20, 22, 100))])
+    prerequisite = add_work(db, second, "Prerequisite", 40, priority=1)
+    waiting = add_work(db, first, "Waits for it", 8, priority=2)
+    add_work(db, first, "Pulled forward", 3, priority=9)
+    add_work(db, second, "Past the end", 200)
+    add_work(db, lent, "Over lent days", 14, priority=3)
+    add_work(db, lent, "One hour", 1, priority=4)
+    await db.flush()
+    db.add(TaskDependency(task_id=waiting.id, depends_on_id=prerequisite.id))
+    await db.commit()
+    run = {}
+    counting = SchedulerService._row_days
+
+    def observed(self, schedules, tasks, *rest):
+        run.update(schedules=schedules, tasks=list(tasks))
+        return counting(self, schedules, tasks, *rest)
+
+    monkeypatch.setattr(SchedulerService, "_row_days", observed)
+
+    result = await SchedulerService(db).schedule_iteration(iteration.id)
+
+    reserved, counted = {}, {}
+    for member_id, schedule in run["schedules"].items():
+        reserved[member_id] = set(schedule.allocated_dates)
+        counted[member_id] = {day for task in run["tasks"] if task.assignee_id == member_id
+                              for day in schedule.saved_days(task.start_date, task.end_date, started=False)}
+    assert reserved == counted
+    # The plan has what the comparison is about: work pulled forward, past the end, a short day, lent days.
+    assert "reordered" in {decision.decision_type for decision in result.decisions}
+    assert max(task.end_date for task in run["tasks"]) > iteration.end_date
+    assert date(2026, 1, 8) in reserved[second.id] | reserved[lent.id]
+    assert len(reserved[lent.id]) >= 3
