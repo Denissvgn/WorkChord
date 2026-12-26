@@ -261,6 +261,11 @@ class Delivery:
         self.head = commit(self.root, "corrected", {"src/watch": f"after {self.head}"})
         return self.head
 
+    def return_to(self, head):
+        """An exact earlier candidate on the same base."""
+        git(self.root, "checkout", "-q", head)
+        self.head = head
+
     # -- separate processes ------------------------------------------------------------------------
 
     @contextmanager

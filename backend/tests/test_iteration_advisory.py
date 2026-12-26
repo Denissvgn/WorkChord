@@ -34,6 +34,25 @@ def view(delivery, capsys):
     return shown(capsys)
 
 
+def refused(delivery, capsys, owner):
+    """The gate names no job and says who acts next."""
+    capsys.readouterr()
+    delivery.gate(2)
+    out = capsys.readouterr()
+    assert not out.out and f"Next owner: {owner}" in out.err, out.err
+    return out.err
+
+
+def answered(delivery, name, key=REVIEWER, **answer):
+    delivery.reply(name, key, **answer)
+    delivery.accept(name)
+    delivery.note()
+
+
+def carried(delivery):
+    return [(row["id"], row["head"], row["base_head"]) for row in json.loads(delivery.packet.read_text())["earlier_findings"]]
+
+
 def fixed(*names, state="fixed", shown_by="The new check passes"):
     return [{"id": name, "state": state, "shown_by": shown_by} for name in names]
 
@@ -198,6 +217,36 @@ def test_a_restarted_request_never_asks_twice(delivery, monkeypatch):
     delivery.packet.unlink()
     delivery.ask()
     assert delivery.packet.read_bytes() == first and len(delivery.record()["rounds"]) == 1
+
+
+@pytest.mark.parametrize("changed", [{"required_tools": ["browser"]}, {"required_skills": {}}, {"contracts": {}},
+                                     {"allowed_paths": ["src", "docs"]}, {"checks": "observed"}])
+def test_a_changed_plan_for_an_asked_candidate_is_named_and_not_used(delivery, capsys, changed):
+    delivery.ask()
+    assert shown(capsys).get("plan") == "used"
+    packet, before = delivery.packet.read_bytes(), delivery.record()
+    if changed == {"checks": "observed"}:
+        changed = {"checks": [{**json.loads(packet)["checks"][0], "observed": "41 passed"}]}
+    delivery.ask(**changed)
+    result = shown(capsys)
+    assert result.get("plan") == "differs from the plan of this question and was not used"
+    assert (result["round"], result["eligible"]) == (1, [8, 9])
+    assert delivery.packet.read_bytes() == packet and delivery.record() == before
+    delivery.ask()
+    assert shown(capsys).get("plan") == "used"
+
+
+def test_a_check_that_fails_after_the_question_is_recorded_and_leaves_the_round(delivery, capsys):
+    delivery.ask()
+    answered(delivery, "first")
+    packet, rounds = delivery.packet.read_bytes(), delivery.record()["rounds"]
+    failed = {**json.loads(packet)["checks"][0], "id": "limit", "result": "failed", "observed": "1 failed"}
+    delivery.ask(2, checks=[failed])
+    assert "Targeted checks failed: limit. Next owner: worker" in told(capsys)
+    record = delivery.record()
+    assert [(row["id"], row["head"]) for row in record["failed_checks"]] == [("limit", delivery.head)]
+    assert record["rounds"] == rounds and delivery.packet.read_bytes() == packet
+    delivery.gate()
 
 
 def test_missing_evidence_has_to_come_from_this_qualification(delivery, capsys):
@@ -394,22 +443,126 @@ def test_a_late_answer_stays_with_its_revision_and_closes_the_gate(delivery, cap
     delivery.gate()
 
 
-def test_an_exact_earlier_candidate_gets_its_round_back(delivery):
+def leave_in(delivery, state):
+    """Ask about the present candidate and leave its round never asked, clear, or asked without an answer."""
+    delivery.ask(*([2] if state == "never asked" else []), **({"required_tools": ["browser"]} if state == "never asked" else {}))
+    if state == "clear":
+        answered(delivery, "earlier")
+        delivery.gate()
+
+
+@pytest.mark.parametrize("stated", ["open", "fixed"])
+@pytest.mark.parametrize("before", ["never asked", "clear", "asked"])
+def test_a_finding_of_a_later_candidate_is_carried_to_an_earlier_one(delivery, capsys, before, stated):
     first = delivery.head
-    delivery.ask()
-    delivery.reply()
-    delivery.accept()
+    leave_in(delivery, before)
     second = delivery.correct()
     delivery.ask()
-    delivery.reply("second", SECOND, findings=[finding()])
-    delivery.accept("second")
-    delivery.note()
-    delivery.gate(2)
-    delivery.head = first
-    git(delivery.root, "checkout", "-q", first)
-    delivery.gate()
+    answered(delivery, "second", findings=[finding()])
+    delivery.return_to(first)
+    kept = json.dumps(delivery.record()["rounds"])
+    assert "ask again" in refused(delivery, capsys, "coordinator")
     delivery.ask()
-    assert [row["candidate"]["head"] for row in delivery.record()["rounds"]] == [first, second]
+    delivery.ask()
+    assert carried(delivery) == [("2.8.F1", second, delivery.base)]
+    rounds = delivery.record()["rounds"]
+    assert json.dumps(rounds[:2]) == kept and [row["candidate"]["head"] for row in rounds] == [first, second, first]
+    refused(delivery, capsys, "reviewer")
+    answered(delivery, "again", earlier_findings=fixed("2.8.F1", state=stated))
+    if stated == "open":
+        assert "2.8.F1" in refused(delivery, capsys, "worker")
+        assert view(delivery, capsys)["rounds"][2]["state"] == "blocked"
+    else:
+        delivery.gate()
+    assert json.dumps(delivery.record()["rounds"][:2]) == kept
+
+
+def test_a_finding_answered_open_closes_the_gate_after_a_return(delivery, capsys):
+    first = delivery.head
+    delivery.ask(2, required_tools=["browser"])
+    delivery.correct()
+    delivery.ask()
+    answered(delivery, "first", findings=[finding()])
+    delivery.return_to(first)
+    delivery.ask()
+    assert [name for name, *_ in carried(delivery)] == ["2.8.F1"]
+    answered(delivery, "again", earlier_findings=fixed("2.8.F1", state="open"))
+    code = delivery.cli(["ci-contract", *delivery.target_arguments(), "--advisory", delivery.journal])
+    assert code == 2, "the gate opened although the reviewer stated the carried finding 2.8.F1 as open"
+
+
+@pytest.mark.parametrize("before", ["never asked", "clear", "asked"])
+def test_a_finding_shown_fixed_elsewhere_leaves_an_earlier_candidate_as_it_was(delivery, capsys, before):
+    first = delivery.head
+    leave_in(delivery, before)
+    delivery.correct()
+    delivery.ask()
+    answered(delivery, "second", findings=[finding()])
+    delivery.correct()
+    delivery.ask()
+    answered(delivery, "third", earlier_findings=fixed("2.8.F1"))
+    delivery.gate()
+    delivery.return_to(first)
+    kept = delivery.record()["rounds"]
+    if before == "clear":
+        delivery.gate()
+        delivery.ask()
+        assert delivery.record()["rounds"] == kept
+        return
+    refused(delivery, capsys, "reviewer" if before == "asked" else "coordinator")
+    delivery.ask()
+    assert delivery.record()["rounds"][:3] == kept
+    assert len(delivery.record()["rounds"]) == (3 if before == "asked" else 4) and not carried(delivery)
+    answered(delivery, "again")
+    delivery.gate()
+
+
+def test_a_finding_stays_open_on_the_candidate_where_it_was_made(delivery, capsys):
+    delivery.ask()
+    answered(delivery, "first", findings=[finding()])
+    first = delivery.head
+    delivery.correct()
+    delivery.ask()
+    answered(delivery, "second", earlier_findings=fixed("1.8.F1"))
+    delivery.gate()
+    delivery.return_to(first)
+    assert "1.8.F1" in refused(delivery, capsys, "worker")
+    delivery.ask()
+    assert len(delivery.record()["rounds"]) == 2
+    third = delivery.correct()
+    delivery.ask()
+    assert not carried(delivery)
+    answered(delivery, "third", findings=[finding("F2")])
+    delivery.return_to(first)
+    assert "ask again" in refused(delivery, capsys, "coordinator")
+    delivery.ask()
+    assert carried(delivery) == [("1.8.F1", first, delivery.base), ("3.8.F2", third, delivery.base)]
+    answered(delivery, "fourth", earlier_findings=fixed("1.8.F1", "3.8.F2"))
+    error = refused(delivery, capsys, "worker")
+    assert "1.8.F1" in error and "3.8.F2" not in error
+    delivery.expect(0, delivery.proceed_arguments("The finding is disputed"))
+    delivery.note()
+    delivery.gate()
+
+
+def test_a_finding_left_open_on_a_candidate_stays_open_there(delivery, capsys):
+    delivery.ask()
+    answered(delivery, "first", findings=[finding()])
+    second = delivery.correct()
+    delivery.ask()
+    answered(delivery, "second", earlier_findings=fixed("1.8.F1"))
+    delivery.gate()
+    answered(delivery, "second too", SECOND, earlier_findings=fixed("1.8.F1", state="open"))
+    assert "1.8.F1" in refused(delivery, capsys, "worker")
+    delivery.correct()
+    delivery.ask()
+    answered(delivery, "third", earlier_findings=fixed("1.8.F1"), findings=[finding("F2")])
+    delivery.return_to(second)
+    delivery.ask()
+    assert [name for name, *_ in carried(delivery)] == ["1.8.F1", "3.8.F2"]
+    answered(delivery, "fourth", earlier_findings=fixed("1.8.F1", "3.8.F2"))
+    error = refused(delivery, capsys, "worker")
+    assert "1.8.F1" in error and "3.8.F2" not in error
 
 
 # -- in WorkChord -----------------------------------------------------------------------------------
@@ -458,14 +611,17 @@ def test_a_lost_claim_holds_for_the_pm_and_the_next_worker_notes_the_rest(delive
 
 
 @pytest.mark.parametrize("wrap", ["{}", "The reviewer wrote: {} and I agree"])
-@pytest.mark.parametrize("part", ["packet", "answer"])
-def test_a_merge_authorization_refuses_the_text_of_an_advisory(delivery, part, wrap):
+@pytest.mark.parametrize("part", ["packet", "answer", "status"])
+def test_a_merge_authorization_refuses_the_text_of_an_advisory(delivery, capsys, part, wrap):
     from app.cli.iteration_ci import Hold, digest
     from app.cli.iteration_supervisor import _independent_review
 
     delivery.ask()
     delivery.reply()
     path = delivery.packet if part == "packet" else delivery.reviews / "first.json"
+    if part == "status":
+        path = delivery.state / "status.json"
+        path.write_text(json.dumps(view(delivery, capsys)))
     with pytest.raises(Hold, match="An advisory is not an independent review"):
         _independent_review({"independent_review": wrap.replace("{}", path.read_text())}, {}, path, None)
     assert _independent_review({"independent_review": "Checked an advisory and every criterion"}, {}, path, None) == {
@@ -545,7 +701,8 @@ def test_the_pm_can_go_on_for_one_candidate_and_findings_stay_open(delivery, cap
     delivery.note()
     assert delivery.server.notes()[-1]["open_findings"] == ["1.8.F1"]
     delivery.gate()
-    assert shown(capsys)["advisory"] == {"round": 1, "state": "proceeding", "missing_evidence": [], "open_findings": ["1.8.F1"]}
+    assert shown(capsys)["advisory"] == {"round": 1, "state": "proceeding", "missing_evidence": [], "not_supplied": [],
+                                         "open_findings": ["1.8.F1"]}
     delivery.reply("second", SECOND, findings=[finding()])
     delivery.accept("second")
     delivery.note()
@@ -559,6 +716,51 @@ def test_the_pm_can_go_on_for_one_candidate_and_findings_stay_open(delivery, cap
     delivery.ask()
     delivery.gate(2)
     assert [row["id"] for row in json.loads(delivery.packet.read_text())["earlier_findings"]] == ["1.8.F1", "1.9.F1"]
+
+
+def test_the_pm_can_go_on_without_evidence_that_nothing_produces(delivery, capsys):
+    delivery.ask()
+    wanted = [{"name": name, "supplied_by": by, "reason": "Not shown yet"} for name, by in (
+        ("Backend (sqllite)", "ci"), ("Change scope", "ci"), ("full-suit", "hook"))]
+    answered(delivery, "first", missing_evidence=wanted)
+    assert "does not produce: Backend (sqllite)" in refused(delivery, capsys, "coordinator")
+    delivery.expect(0, delivery.proceed_arguments("The named job does not exist"))
+    delivery.note()
+    capsys.readouterr()
+    delivery.gate()
+    result = shown(capsys)["advisory"]
+    assert result["missing_evidence"] == wanted and result["not_supplied"] == ["Backend (sqllite)"]
+
+
+def test_a_decision_holds_only_while_it_lists_every_open_finding(delivery, capsys):
+    delivery.ask()
+    answered(delivery, "first", findings=[finding()])
+    first = delivery.head
+    delivery.expect(0, delivery.proceed_arguments("The finding is disputed"))
+    delivery.note()
+    delivery.gate()
+    delivery.correct()
+    delivery.ask()
+    answered(delivery, "second", earlier_findings=fixed("1.8.F1", state="open"), findings=[finding("F2")])
+    delivery.return_to(first)
+    refused(delivery, capsys, "coordinator")
+    # A new record opens the gate, although the round of this candidate does not carry the later finding.
+    record = delivery.journal.read_bytes()
+    capsys.readouterr()
+    delivery.expect(0, delivery.proceed_arguments("Both are disputed"))
+    assert shown(capsys)["open_findings"] == ["1.8.F1", "2.8.F2"]
+    delivery.note()
+    delivery.gate()
+    delivery.journal.write_bytes(record)
+    # So does a round that shows it fixed. The first record then lists everything that is open again.
+    delivery.ask()
+    answered(delivery, "third", earlier_findings=fixed("2.8.F2") + fixed("1.8.F1"))
+    capsys.readouterr()
+    delivery.gate()
+    assert shown(capsys)["advisory"]["open_findings"] == ["1.8.F1"]
+    kept = delivery.record()
+    delivery.expect(0, delivery.proceed_arguments("Again"))
+    assert shown(capsys)["reason"] == "The finding is disputed" and delivery.record() == kept
 
 
 def test_nobody_eligible_is_recorded_and_a_later_reviewer_is_asked_in_the_same_round(delivery, capsys):
@@ -623,6 +825,22 @@ def test_a_finding_stays_open_while_one_counted_answer_leaves_it_open(delivery, 
     delivery.accept("other again")
     seen = view(delivery, capsys)["rounds"][1]
     assert seen["state"] == "blocked" and [row["id"] for row in seen["open_findings"]] == ["1.9.F1"]
+
+
+def test_one_counted_answer_leaves_a_later_finding_open_on_an_earlier_candidate(delivery, capsys):
+    first = delivery.head
+    delivery.ask(2, required_tools=["browser"])
+    delivery.correct()
+    delivery.ask()
+    answered(delivery, "first", findings=[finding()])
+    answered(delivery, "other", SECOND, findings=[finding()])
+    delivery.return_to(first)
+    delivery.ask()
+    answered(delivery, "again", earlier_findings=fixed("2.8.F1", "2.9.F1"))
+    delivery.gate()
+    answered(delivery, "other again", SECOND, earlier_findings=fixed("2.8.F1") + fixed("2.9.F1", state="open"))
+    error = refused(delivery, capsys, "worker")
+    assert "2.9.F1" in error and "2.8.F1" not in error
 
 
 def test_only_blocking_findings_close_the_gate(delivery, capsys):
@@ -1037,6 +1255,16 @@ def test_missing_evidence_of_a_hook_has_to_be_selected(hooks, capsys):
     assert hooks.run("report") == 0
     listed = json.loads(told(capsys))["advisory"]["missing_evidence"]
     assert [(row["name"], row["supplied_by"]) for row in listed] == [("report", "hook"), ("Backend (sqlite)", "ci")]
+
+
+def test_a_hook_that_does_not_exist_is_listed_after_the_pms_decision(hooks, capsys):
+    wanted = [{"name": "ful", "supplied_by": "hook", "reason": "Misspelled"}]
+    hooks.write({"missing_evidence": wanted})
+    assert hooks.run("full") == 2 and "does not produce: ful." in told(capsys) and not hooks.ran()
+    hooks.write({"missing_evidence": wanted}, proceeding=[{"reason": "No such hook", "open_findings": []}])
+    assert hooks.run("full") == 0 and hooks.ran() == {"full"}
+    result = json.loads(told(capsys))["advisory"]
+    assert (result["state"], result["missing_evidence"], result["not_supplied"]) == ("proceeding", wanted, ["ful"])
 
 
 def test_a_refusal_stands_where_the_journal_cannot_be_written(hooks, monkeypatch, capsys):

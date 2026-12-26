@@ -39,12 +39,16 @@ workchord-iteration advisory request --journal "$advisory" --plan "$plan" --pack
 
 The command asks only about a clean checkout of `--head` whose base is the current target. Every changed file must lie in an allowed path, and every check must have passed for this head and base. A failed check stays in the journal and goes back to the worker. The task needs one running attempt, and the candidate needs the CI workflow that `ci-contract` reads.
 
+You can run `request` again. A candidate that was already asked keeps its round and its packet, unless the round misses an open finding. If the plan changed since, the output says that it differs and was not used. A check that failed since is recorded and named with exit code 2, but the state of the round does not change.
+
 The output names the eligible reviewers. A reviewer is eligible when all of this is true:
 
 - It is an active verifier with a profile and access to the project.
 - Neither its actor nor its profile worked on this task. The client it uses does not matter.
 - When the project requires another publisher, its model has one that no contributor has.
 - One of its models declares every required tool tag, and its profile has every required skill level.
+
+This filter does not recognize a contributor whose profile was linked anew later. The server decides again at the formal review.
 
 What WorkChord does not record refuses everybody, for example a contributor without a profile, manual provenance or a replaced task. When nobody is eligible, nothing is asked, and the output gives the reason for each verifier. A tool that no model declares makes nobody eligible: have the operator declare it, or leave it out of the plan.
 
@@ -118,10 +122,17 @@ A refusal has exit code 2 and names the next owner:
 | Asked and not answered | Reviewer |
 | A blocking finding is open | Worker |
 | Clear and not noted | Worker |
-| The brief, the CI contract, the head or the base changed, or a finding of an earlier revision arrived late | Coordinator, who asks again |
+| The brief, the CI contract, the head or the base changed | Coordinator, who asks again |
+| The candidate's round misses an open finding of another round, or was never asked and another round followed | Coordinator, who asks again |
 | Nobody was eligible | PM |
 
-An advisory counts for one head, base, CI contract, brief and artifact revision. A new schedule does not make it outdated. After a correction, run `request` with new checks. The new packet carries every open blocking finding with its first head and base, and the earlier rounds stay as they were. After a return to an exact earlier head and base, the round of that candidate applies again.
+An advisory counts for one head, base, CI contract, brief and artifact revision. A new schedule does not make it outdated. After a correction, run `request` with new checks. The new packet carries every open blocking finding with its first head and base, and the earlier rounds stay as they were.
+
+A finding is open until all counted answers of a round that carries it say that it is fixed. The order of the rounds does not matter:
+
+- After a return to an exact earlier head and base, the round of that candidate applies again only when no finding of another round is open. Otherwise run `request`; the new round carries the finding.
+- A finding stays open on the exact candidate where an answer made it or left it open, whatever other rounds show. Only a new candidate or the PM's decision helps there.
+- A finding that was shown fixed on one candidate is not carried to a later one that brings the old work back. It stays in the journal, and the later candidate gets its own look.
 
 ## Go on without an advisory
 
@@ -132,7 +143,9 @@ workchord-iteration advisory accept --journal "$advisory" --head "$head" --base 
   --proceed-without "The finding is disputed; the formal review decides"
 ```
 
-The coordinator records the PM's word. No credential enforces that it is the PM's. The decision opens this gate for this candidate only. Open findings stay open, are noted with the reason, and appear in the packet of the next candidate. A blocking finding that is accepted later closes the gate again.
+The coordinator records the PM's word. No credential enforces that it is the PM's. The decision opens this gate for this candidate only. Open findings stay open, are noted with the reason, and appear in the packet of the next candidate. The gate stays open while the decision lists every open finding. A blocking finding that is accepted later closes it again, also one of another candidate, until the PM decides anew. A finding of another candidate no longer closes it once a round shows it fixed.
+
+The decision also covers evidence that nothing produces, for example a misspelled job in an answer. The gate then lists it under `not_supplied`, for the formal review to see.
 
 ## Limits
 

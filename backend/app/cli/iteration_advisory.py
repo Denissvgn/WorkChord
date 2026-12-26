@@ -176,44 +176,49 @@ def _carried(entry):
     return {row["id"] for row in (entry["packet"] or {}).get("earlier_findings", [])}
 
 
-def _open_findings(journal, number):
-    """The blocking findings that stand in a round: its own, and those of earlier rounds not shown fixed since."""
-    standing = {}
-    for entry in journal["rounds"][:number]:
-        answers = _counted(entry)
-        states = [row for answer in answers for row in answer["answer"]["assessment"]["earlier_findings"]]
-        for name in _carried(entry):
-            if answers and all(row["state"] == "fixed" for row in states if row["id"] == name):
-                standing.pop(name, None)
-        for answer in answers:
-            for finding in answer["answer"]["assessment"]["findings"]:
-                if finding["kind"] == "blocking":
-                    name = _finding_id(entry, answer, finding)
-                    standing[name] = {**finding, "id": name, "head": entry["candidate"]["head"],
-                                      "base_head": entry["candidate"]["base_head"]}
-    return standing
+def _made(entry):
+    """The blocking findings of the round's counted answers, with the head and base on which they were made."""
+    revision = {key: entry["candidate"][key] for key in ("head", "base_head")}
+    return {(name := _finding_id(entry, answer, row)): {**row, "id": name, **revision} for answer in _counted(entry)
+            for row in answer["answer"]["assessment"]["findings"] if row["kind"] == "blocking"}
 
 
-def _not_carried(journal, entry):
-    """Open findings of earlier rounds that reached the journal after this round had been asked."""
-    return _open_findings(journal, entry["number"] - 1).keys() - _carried(entry)
+def _open_findings(journal, candidate):
+    """The blocking findings that no round shows fixed, and those made or left open on this very candidate."""
+    found, fixed, own = {}, set(), set()
+    for entry in journal["rounds"]:
+        stated = [row for answer in _counted(entry) for row in answer["answer"]["assessment"]["earlier_findings"]]
+        left_open = {row["id"] for row in stated if row["state"] == "open"}
+        found |= _made(entry)
+        fixed |= {row["id"] for row in stated} - left_open
+        if entry["candidate"] == candidate:
+            own |= _made(entry).keys() | left_open
+    return {name: row for name, row in found.items() if name in own or name not in fixed}
 
 
-def _goes_on(journal, entry):
-    """Whether the PM's recorded decision covers every finding that is open now."""
-    standing = _open_findings(journal, entry["number"]).keys()
-    return any(standing <= set(record["open_findings"]) for record in entry["proceeding"])
+def _outdated(journal, entry):
+    """Whether the round misses an open finding, or was never asked and is no longer the last one."""
+    if entry["packet"] is None:
+        return entry is not journal["rounds"][-1]
+    return bool(_open_findings(journal, entry["candidate"]).keys() - _carried(entry) - _made(entry).keys())
+
+
+def _decision(journal, candidate):
+    """The PM's latest record for this candidate that lists every finding open for it now."""
+    standing = _open_findings(journal, candidate).keys()
+    records = [record for entry in journal["rounds"] if entry["candidate"] == candidate for record in entry["proceeding"]]
+    return next((record for record in reversed(records) if standing <= set(record["open_findings"])), None)
 
 
 def _round_state(journal, entry):
     """The state of one round, who acts next, and why."""
-    standing = _open_findings(journal, entry["number"])
-    if _goes_on(journal, entry):
+    standing = _open_findings(journal, entry["candidate"])
+    if _decision(journal, entry["candidate"]):
         return "proceeding", "coordinator", "The PM decided to go on without an advisory"
+    if _outdated(journal, entry):
+        return "outdated", "coordinator", "The round misses an open finding of another round, or was never asked; ask again"
     if entry["packet"] is None:
         return "nobody_eligible", "pm", "Nobody was eligible to advise on this candidate"
-    if _not_carried(journal, entry):
-        return "outdated", "coordinator", "A finding of an earlier revision arrived after the question; ask again"
     if not _counted(entry):
         return "asked", "reviewer", "The advisory is asked and not answered"
     if standing:
@@ -385,7 +390,7 @@ def _ask_question(args):
         task = client.task(args.task_id)
         candidate = {"head": args.head, "base_head": args.base, "ci_contract_sha256": contract, **_task_basis(task)}
         entry = next((row for row in reversed(journal["rounds"]) if row["candidate"] == candidate), None)
-        if entry is None or entry["packet"] and _not_carried(journal, entry):
+        if entry is None or _outdated(journal, entry):
             entry = {"number": len(journal["rounds"]) + 1, "candidate": candidate, "recorded_at": _clock(), "asked_at": None,
                      "packet": None, "eligible": [], "not_eligible": [], "answers": [], "proceeding": []}
             journal["rounds"].append(entry)
@@ -398,7 +403,8 @@ def _ask_question(args):
             raise AdvisoryHold(f"No reviewer is eligible, so nothing was asked ({names or 'the roster has no verifier'})", "pm")
         write_json_atomic(args.packet, entry["packet"])
     _show(round=entry["number"], state=state, next_owner=owner, reason=reason, eligible=entry["eligible"],
-          not_eligible=entry["not_eligible"], packet_sha256=entry["packet"]["packet_sha256"])
+          not_eligible=entry["not_eligible"], packet_sha256=entry["packet"]["packet_sha256"],
+          plan="used" if entry["plan_sha256"] == digest(plan) else "differs from the plan of this question and was not used")
     return 0
 
 
@@ -423,10 +429,10 @@ def _fill_round(client, journal, entry, task, plan, changed):
                      for row in brief["acceptance_criteria"]],
         "changed_files": changed, "contracts": plan["contracts"], "checks": plan["checks"], **needs,
         "contributors": sorted(facts["contributors"]),
-        "earlier_findings": list(_open_findings(journal, len(journal["rounds"])).values()),
+        "earlier_findings": list(_open_findings(journal, entry["candidate"]).values()),
         "answer_format": AdvisoryAssessment.model_json_schema(),
     }
-    entry.update(packet={**packet, "packet_sha256": digest(packet)}, asked_at=_clock())
+    entry.update(packet={**packet, "packet_sha256": digest(packet)}, plan_sha256=digest(plan), asked_at=_clock())
     _require_event(next(row for row in _entries({"rounds": [entry]}) if row["part"] == "question"), "coordinator",
                    "the brief's goal, scope, exclusions and criteria, or the plan's checks")
 
@@ -545,12 +551,13 @@ def _proceed_without(args):
         raise Hold("Name the candidate's --head and --base")
     with _open_journal(args.journal) as journal:
         entry = _current_round(journal, args.head, args.base)
-        if not _goes_on(journal, entry):
-            entry["proceeding"].append({"reason": args.proceed_without, "recorded_at": _clock(),
-                                        "open_findings": sorted(_open_findings(journal, entry["number"]))})
+        record = _decision(journal, entry["candidate"])
+        if record is None:
+            record = {"reason": args.proceed_without, "recorded_at": _clock(),
+                      "open_findings": sorted(_open_findings(journal, entry["candidate"]))}
+            entry["proceeding"].append(record)
             _require_event([row for row in _entries({"rounds": [entry]}) if row["part"] == "proceeding"][-1], "pm", "the reason")
             write_json_atomic(args.journal, journal)
-        record = entry["proceeding"][-1]
     _show(round=entry["number"], state="proceeding", next_owner="worker", **record)
     return 0
 
@@ -643,11 +650,11 @@ def _open_gate(journal, entry, available, supplier):
         raise AdvisoryHold(reason, owner)
     evidence = [row for answer in _counted(entry) for row in answer["answer"]["assessment"]["missing_evidence"]]
     absent = sorted({row["name"] for row in evidence if row["supplied_by"] == supplier} - set(available))
-    if absent:
+    if absent and state != "proceeding":
         raise AdvisoryHold(f"The advisory asks for evidence that this qualification does not produce: {', '.join(absent)}",
                            "coordinator")
-    return {"round": entry["number"], "state": state, "missing_evidence": evidence,
-            "open_findings": sorted(_open_findings(journal, entry["number"]))}
+    return {"round": entry["number"], "state": state, "missing_evidence": evidence, "not_supplied": absent,
+            "open_findings": sorted(_open_findings(journal, entry["candidate"]))}
 
 
 def check_contract_gate(args, contract, jobs):
@@ -726,7 +733,7 @@ def _round_view(journal, entry):
     return {"round": entry["number"], "candidate": entry["candidate"], "state": state, "next_owner": owner, "reason": reason,
             "asked_at": entry["asked_at"], "eligible": entry["eligible"], "not_eligible": entry["not_eligible"],
             "answers": answers, "proceeding": entry["proceeding"],
-            "open_findings": list(_open_findings(journal, entry["number"]).values()),
+            "open_findings": list(_open_findings(journal, entry["candidate"]).values()),
             "seconds_to_first_blocking_finding": _seconds_to_first_finding(entry)}
 
 
@@ -736,7 +743,7 @@ def _print_rounds(args):
     order += [(answer["accepted_at"], "accepted", entry["number"]) for entry in journal["rounds"] for answer in entry["answers"]]
     order += [(record["recorded_at"], "proceeding", entry["number"]) for entry in journal["rounds"] for record in entry["proceeding"]]
     order += [(row["at"], f"refused by {row['gate']}", row["head"]) for row in journal["refusals"]]
-    _show(task_id=journal["task_id"], repository=journal["repository"],
+    _show(kind=MARK, part="status", task_id=journal["task_id"], repository=journal["repository"],
           rounds=[_round_view(journal, entry) for entry in journal["rounds"]], failed_checks=journal["failed_checks"],
           order=[{"at": at, "event": event, "of": of} for at, event, of in sorted(order, key=lambda row: row[0])],
           refusals=journal["refusals"])
