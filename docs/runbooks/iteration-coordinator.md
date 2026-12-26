@@ -45,8 +45,10 @@ A poll looks for a task in a selection pass, then reads everything again in a co
 A task reads an answer again when:
 
 - it reports another iteration revision than the plan readiness answer names, or none;
-- the roster or the team status differ from what they were, apart from contact times. This covers a changed actor, scope, grant, model binding, queue, topology, acknowledgement or runtime instance;
+- it plans another actor or model binding than the capacity answer is for;
 - a quota window of the capacity answer has expired or grown too old.
+
+All reused answers are dropped as soon as a task reads a roster or team status that differs from the one read before, apart from contact times. This covers a changed actor, scope, grant, model binding, queue, running work, topology, acknowledgement or runtime instance. They are dropped even when that task holds before it needs them, and they stay dropped when a later task reads the old state again.
 
 The roster, the team status, the writer check and each task's own reads are sent for every task.
 
@@ -62,6 +64,15 @@ The following changes move neither the iteration revision nor the roster or team
 - work added, scheduled or finished in another iteration, for the same person or account or for a prerequisite;
 - a new calendar day in the iteration's time zone, which can turn planned dates into risks.
 
+A change can also arrive while the poll is looking at a task: after that task has read itself, the team status or the roster, and before it would have read the plan or a capacity answer. With a reused answer, that task does not see it. No assignment rests on a reused answer, and this is what you see:
+
+- **The plan was edited without harm**, for example the effort of another task, while the poll was looking at the task it would assign. The poll holds with `refresh_selection` and writes nothing. The next poll assigns the task. With `--once` the run ends with exit code 2 and no assignment, so run it again.
+- **The plan is no longer ready.** Nothing is assigned. A later task, or the confirmation pass, reports the plan. When no task is eligible and none reads the plan after the change, this poll reports the holds of the tasks and the next poll reports the plan.
+- **A worker or reviewer changed**, so that its roster entry and its capacity answer both differ, for example a disabled actor or another default model. Nothing is assigned in this poll. It holds with the reason of the first read that shows the change, or with `refresh_selection`. When no task is eligible, this poll can report the holds of the tasks and the next poll reports the change, if it still prevents work.
+- **A change that ends before any read would show it** can stay unnoticed. An assignment then rests on the confirmation pass, which read every value again.
+
+A hold names the task, owner and contact of the read that shows the change, which can differ from the task during which the change arrived.
+
 ## Count the reads
 
 Add `--report-reads` to see what each poll reads.
@@ -76,7 +87,7 @@ Each printed line then has a `reads` list with one entry for each kind of read i
 {"read": "supplier_capacity", "pass": "selection", "sent": 3, "reused": 9, "failed": 0, "throttled": 0, "ms": 13}
 ```
 
-`read` names the reason for the read. `pass` is `selection`, `confirmation` or `dispatch`, the reads around the assignment. `sent` counts requests, including those in `failed` and `throttled`, which is HTTP 429. `reused` counts answers that were used again instead of a request. `ms` is the total time of the requests. The reads that activate the writer before the first poll are not listed. The list holds these names and numbers only: no path, identifier, request or response content, credential or host name. It goes to standard output with the rest of the line.
+`read` names the reason for the read, and is `other` for a read without a name of its own. `pass` is `selection`, `confirmation` or `dispatch`, the reads around the assignment. `sent` counts requests, including those in `failed` and `throttled`, which is HTTP 429. `reused` counts answers that were used again instead of a request. `ms` is the total time of the requests. The reads that activate the writer before the first poll are not listed. The list holds these names and numbers only: no path, identifier, request or response content, credential or host name. It goes to standard output with the rest of the line.
 
 ## Connect a queue listener
 
