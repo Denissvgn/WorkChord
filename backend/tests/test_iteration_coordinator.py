@@ -10234,6 +10234,26 @@ async def test_actor_change_behind_the_last_roster_read_waits_for_the_next_poll(
     assert all(method == "GET" for requests in head["requests"] for method, _ in requests)
 
 
+async def test_change_of_an_actor_that_the_eligible_task_does_not_plan_does_not_delay_it(monkeypatch):
+    def build():
+        scope, views, capacity_rows, dispatched, respond = held_workspace(2)
+        peer = add_peer(views, capacity_rows, "worker")
+        for number in (29, 30):
+            views[f"/tasks/{number}"]["routing_check"]["assignee_profile_id"] = peer["profile_id"]
+        return scope, views, capacity_rows, dispatched, respond
+
+    def disabled(views, capacity_rows):
+        views[_ROSTER_PATH][-1]["enabled"] = False
+        capacity_rows[26]["status"] = "unavailable"
+
+    base, head = await both_ways(build, monkeypatch, change=_change_after(30, _ROSTER_PATH, disabled), polls=2)
+    # Without reuse the second task holds the whole poll on the other worker's capacity, and the next poll assigns.
+    assert (base["outcomes"][0]["reason"], base["outcomes"][0]["task"]) == ("check_capacity_availability", 30)
+    assert base["outcomes"][1]["action"] == head["outcomes"][0]["action"] == "assigned"
+    assert head["commands"][0] == base["commands"][0] and head["keys"][0] == base["keys"][0]
+    assert head["run"].capacity_reads("confirmation")[16] == 1
+
+
 async def test_change_that_ends_before_a_read_would_show_it_is_not_seen(monkeypatch):
     """The worker's units run out and return between two reads of them. Only the confirmation is relied on."""
     change = _change_after(30, _ROSTER_PATH, _capacity(16, available_units="0"),
