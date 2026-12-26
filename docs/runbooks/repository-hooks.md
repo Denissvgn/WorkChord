@@ -68,4 +68,4 @@ For WorkChord CI qualification, use `ci-contract --target-repository OWNER/REPO 
 
 Set `require_ci_export = true` in the host or repository profile to require that qualification when running hooks. Supply `--ci-receipt FILE` and configure the host's `[qualification]` with the trusted store's absolute `root`, `instance`, `repository`, `project` and `project_id`. The runner checks the export against the exact candidate and verifies its component commands, revisions and artifact bytes before binding it to any hook result.
 
-To let an expensive hook start only after an independent reviewer looked at the candidate, list it in `require_advisory` and pass `--advisory FILE`. See [Asking for an advisory before qualification](iteration-advisory.md).
+To let an expensive hook start only after an independent reviewer looked at the candidate, or the PM decided to go on without that, list it in `require_advisory` and pass `--advisory FILE`. See [Asking for an advisory before qualification](iteration-advisory.md).
