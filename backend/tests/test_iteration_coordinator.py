@@ -9588,8 +9588,13 @@ async def test_moved_iteration_revision_reads_the_plan_at_the_next_task(changes,
 
 
 @pytest.mark.sqlite
+@pytest.mark.parametrize("kinds", [
+    pytest.param(("effort", "brief", "dependency"), id="task-edits"),
+    pytest.param(("approval", "model target"), id="approval-and-model-target"),
+    pytest.param(("capacity row", "vacation", "calendar", "project target"), id="capacity-and-dates"),
+])
 async def test_plan_changes_of_the_service_move_the_revision_a_task_reports(
-    db_session, db_session_factory, team_member_factory, task_factory, tmp_path, monkeypatch,
+    kinds, db_session, db_session_factory, team_member_factory, task_factory, tmp_path, monkeypatch,
 ):
     """Each plan change made through the service's own routes, between the two tasks of one selection pass."""
     team, routed, project, iteration = await routed_task_workspace(
@@ -9705,7 +9710,8 @@ async def test_plan_changes_of_the_service_move_the_revision_a_task_reports(
                 return str(held.value)
 
             assert await poll() == "refresh_assessment" and len(plans) == 1
-            for kind, apply in changes.items():
+            for kind in kinds:
+                apply = changes[kind]
                 versions = {task["id"]: task["version"] for task in await read(f"/iterations/{ids['iteration']}/tasks")
                             for task in [task, *task["children"]]}
                 pending[:] = [apply]
@@ -9719,7 +9725,7 @@ async def test_plan_changes_of_the_service_move_the_revision_a_task_reports(
                     assert plans[1] == second["iteration_revision"], kind
 
     # These leave the tasks' versions, so the second task reads the plan again.
-    assert not any(moved_versions[kind] for kind in ("effort", "brief", "dependency", "approval")), moved_versions
+    assert not any(moved_versions.get(kind) for kind in ("effort", "brief", "dependency", "approval")), moved_versions
 
 
 def _capacity(role_id, **changes):
