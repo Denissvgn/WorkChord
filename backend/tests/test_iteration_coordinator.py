@@ -10187,77 +10187,151 @@ async def test_bad_plan_behind_the_last_held_task_waits_for_the_next_poll(read, 
     assert all(method == "GET" for requests in head["requests"] for method, _ in requests)
 
 
-def _worker_disabled(views, capacity_rows):
-    _actor(views, "worker")["enabled"] = False
-    capacity_rows[16]["status"] = "unavailable"
+def _disabled(role):
+    def apply(views, capacity_rows):
+        actor = _actor(views, role)
+        actor["enabled"] = False
+        capacity_rows[actor["id"]]["status"] = "unavailable"
+    return apply
 
 
-def _worker_default_moves(views, capacity_rows):
-    """The worker's default moves to another model, which is the one that capacity then answers for."""
-    bindings = _actor(views, "worker")["eligible_model_bindings"]
-    bindings.append(dict(bindings[0], id=99, model_catalog_key="other", model_catalog_id=99))
-    bindings[0]["is_default"] = False
-    capacity_rows[16].update(catalog_key="other", catalog_entry_id=99)
+def _second_model(views, role):
+    """Give the actor of a role a second model, which is not its default."""
+    bindings = _actor(views, role)["eligible_model_bindings"]
+    bindings.append(dict(bindings[0], id=99, model_catalog_key="other", model_catalog_id=99, is_default=False))
+    _member(views, role)["binding_revisions"]["other"] = 1
+
+
+def _default_moves(role):
+    """The actor's default moves to its second model, which is then the one that capacity answers for."""
+    def apply(views, capacity_rows):
+        actor = _actor(views, role)
+        if len(actor["eligible_model_bindings"]) == 1:
+            _second_model(views, role)
+        first, second = actor["eligible_model_bindings"]
+        first["is_default"], second["is_default"] = False, True
+        capacity_rows[actor["id"]].update(catalog_key="other", catalog_entry_id=99)
+    return apply
 
 
 _CHANGES_OF_AN_ACTOR = [
-    pytest.param(_worker_disabled, "check_capacity_availability", "check_role_access", id="disabled"),
-    pytest.param(_worker_default_moves, "check_capacity_source", "verify_binding", id="default-model"),
+    pytest.param(role, change(role), of_capacity, of_member, id=f"{role}-{name}")
+    for role in ("pm", "worker", "verifier")
+    for name, change, of_capacity, of_member in (
+        ("disabled", _disabled, "check_capacity_availability", "check_role_access"),
+        ("default-model", _default_moves, "check_capacity_source", "verify_binding"),
+    )
 ]
 
 
-@pytest.mark.parametrize("apply, of_capacity, of_member", _CHANGES_OF_AN_ACTOR)
-async def test_actor_change_behind_the_roster_read_of_the_eligible_task_assigns_nothing(
-    apply, of_capacity, of_member, monkeypatch,
+def _held_by(result, poll=0):
+    hold = result["outcomes"][poll]
+    return hold["reason"], hold["owner"], hold["task"]
+
+
+@pytest.mark.parametrize("number", [31, 30], ids=["behind-its-own-read", "behind-a-held-tasks-read"])
+@pytest.mark.parametrize("role, apply, of_capacity, of_member", _CHANGES_OF_AN_ACTOR)
+async def test_eligible_task_is_not_assigned_with_an_actor_that_a_change_made_unfit(
+    role, apply, of_capacity, of_member, number, monkeypatch,
 ):
-    base, head = await both_ways(lambda: held_workspace(1), monkeypatch,
-                                 change=_change_after(31, _ROSTER_PATH, apply))
+    base, head = await both_ways(lambda: held_workspace(2), monkeypatch,
+                                 change=_change_after(number, _ROSTER_PATH, apply))
     assert not base["commands"] and not head["commands"] and not _posted(head)
-    assert (base["outcomes"][0]["reason"], base["outcomes"][0]["task"]) == (of_capacity, 31)
-    # The confirmation reads the roster again, and holds with what that read shows.
-    assert (head["outcomes"][0]["reason"], head["run"].sent(_ROSTER_PATH, "confirmation")) == (of_member, 2)
+    assert _held_by(base) == (of_capacity, role, number)
+    # Behind its own read, the confirmation is the first to read the roster again. Behind a held task, the
+    # eligible task reads it itself.
+    assert _held_by(head)[:2] == (of_member, role)
+    assert head["run"].sent(_ROSTER_PATH, "confirmation") == (3 if number == 31 else 0)
 
 
-@pytest.mark.parametrize("apply, of_capacity, of_member", _CHANGES_OF_AN_ACTOR)
+@pytest.mark.parametrize("role, apply, of_capacity, of_member", _CHANGES_OF_AN_ACTOR)
 async def test_actor_change_behind_a_held_tasks_roster_read_is_reported_by_a_later_task(
-    apply, of_capacity, of_member, monkeypatch,
+    role, apply, of_capacity, of_member, monkeypatch,
 ):
     base, head = await both_ways(lambda: held_workspace(3, eligible=False), monkeypatch,
                                  change=_change_after(30, _ROSTER_PATH, apply))
-    assert (base["outcomes"][0]["reason"], base["outcomes"][0]["task"]) == (of_capacity, 30)
-    assert (head["outcomes"][0]["reason"], head["outcomes"][0]["task"]) == (of_member, 31)
+    assert _held_by(base) == (of_capacity, role, 30)
+    assert _held_by(head) == (of_member, role, 31)
     assert not base["commands"] and not head["commands"]
 
 
-@pytest.mark.parametrize("apply, of_capacity, of_member", _CHANGES_OF_AN_ACTOR)
+@pytest.mark.parametrize("role, apply, of_capacity, of_member", _CHANGES_OF_AN_ACTOR)
 async def test_actor_change_behind_the_last_roster_read_waits_for_the_next_poll(
-    apply, of_capacity, of_member, monkeypatch,
+    role, apply, of_capacity, of_member, monkeypatch,
 ):
     base, head = await both_ways(lambda: held_workspace(3, eligible=False), monkeypatch,
                                  change=_change_after(31, _ROSTER_PATH, apply), polls=2)
-    assert base["outcomes"][0]["reason"] == of_capacity
+    assert _held_by(base)[:2] == (of_capacity, role)
     assert [outcome["reason"] for outcome in head["outcomes"]] == ["refresh_assessment", of_member]
+    assert head["outcomes"][1]["owner"] == role
     assert all(method == "GET" for requests in head["requests"] for method, _ in requests)
 
 
-async def test_change_of_an_actor_that_the_eligible_task_does_not_plan_does_not_delay_it(monkeypatch):
+def _assert_assigned_one_poll_earlier(base, head, role):
+    """The base holds the whole poll on the capacity of the second task and assigns in its next poll."""
+    assert _held_by(base)[1:] == (role, 30)
+    assert base["outcomes"][1]["action"] == head["outcomes"][0]["action"] == "assigned"
+    assert head["outcomes"][0]["task"] == 31
+    assert head["commands"][0] == base["commands"][0] and head["keys"][0] == base["keys"][0]
+
+    # The confirmation pass began after the change and sent every read itself, then came the one write.
+    def held_task(number):
+        return [f"/tasks/{number}", _TEAM_PATH, "/agent/actors?include_disabled=true", _HARNESS_PATH]
+
+    requests = [(target, phase) for (_, target), phase in zip(head["requests"][0], head["passes"][0])]
+    confirmation = [target for target, phase in requests if phase == "confirmation"]
+    feasibility = next(target for target in confirmation if "reviewer-feasibility" in target)
+    assert confirmation == [
+        _HARNESS_PATH, "/agent/capabilities", "/iterations/9", "/projects/4", "/iterations/9/tasks",
+        *held_task(29), *held_task(30), *held_task(31),
+        "/supplier-capacity?actor_id=15", "/supplier-capacity?actor_id=16", "/supplier-capacity?actor_id=17",
+        _PLAN_PATH, "/tasks/31/approvals", "/agent/planning/tasks/31/routing-assessment", feasibility,
+        "/agent/tasks/31/routing-preview",
+    ]
+    assert [target for target, phase in requests if phase == "dispatch"] == [
+        _HARNESS_PATH, "/agent/assignments", _HARNESS_PATH]
+
+
+@pytest.mark.parametrize("role", ["worker", "verifier"])
+async def test_change_of_an_actor_that_the_eligible_task_does_not_plan_does_not_delay_it(role, monkeypatch):
     def build():
         scope, views, capacity_rows, dispatched, respond = held_workspace(2)
-        peer = add_peer(views, capacity_rows, "worker")
+        peer = add_peer(views, capacity_rows, role)
         for number in (29, 30):
-            views[f"/tasks/{number}"]["routing_check"]["assignee_profile_id"] = peer["profile_id"]
+            if role == "worker":
+                views[f"/tasks/{number}"]["routing_check"]["assignee_profile_id"] = peer["profile_id"]
+            else:
+                views[f"/tasks/{number}"]["brief"]["routing"]["reviewer"]["profile_id"] = peer["profile_id"]
         return scope, views, capacity_rows, dispatched, respond
 
-    def disabled(views, capacity_rows):
-        views[_ROSTER_PATH][-1]["enabled"] = False
-        capacity_rows[26]["status"] = "unavailable"
+    def peer_disabled(views, capacity_rows):
+        peer = views[_ROSTER_PATH][-1]
+        peer["enabled"] = False
+        capacity_rows[peer["id"]]["status"] = "unavailable"
 
-    base, head = await both_ways(build, monkeypatch, change=_change_after(30, _ROSTER_PATH, disabled), polls=2)
-    # Without reuse the second task holds the whole poll on the other worker's capacity, and the next poll assigns.
-    assert (base["outcomes"][0]["reason"], base["outcomes"][0]["task"]) == ("check_capacity_availability", 30)
-    assert base["outcomes"][1]["action"] == head["outcomes"][0]["action"] == "assigned"
-    assert head["commands"][0] == base["commands"][0] and head["keys"][0] == base["keys"][0]
-    assert head["run"].capacity_reads("confirmation")[16] == 1
+    base, head = await both_ways(build, monkeypatch, change=_change_after(30, _ROSTER_PATH, peer_disabled), polls=2)
+    assert base["outcomes"][0]["reason"] == "check_capacity_availability"
+    _assert_assigned_one_poll_earlier(base, head, role)
+
+
+@pytest.mark.parametrize("role", ["worker", "verifier"])
+async def test_change_that_gives_the_eligible_task_its_model_does_not_delay_it(role, monkeypatch):
+    """The actor's default is the model that the held tasks plan, and then the one that the last task plans."""
+    def build():
+        scope, views, capacity_rows, dispatched, respond = held_workspace(2)
+        _second_model(views, role)
+        choice = "first_rung" if role == "worker" else "reviewer"
+        views["/tasks/31"]["brief"]["routing"][choice]["catalog_key"] = "other"
+        binding = "executor_binding_id" if role == "worker" else "reviewer_binding_id"
+        views["/agent/tasks/31/reviewer-feasibility"][binding] = 99
+        if role == "worker":
+            views["/agent/tasks/31/routing-preview"]["eligible_candidates"][0]["model_binding_id"] = 99
+        return scope, views, capacity_rows, dispatched, respond
+
+    base, head = await both_ways(build, monkeypatch,
+                                 change=_change_after(30, _ROSTER_PATH, _default_moves(role)), polls=2)
+    assert base["outcomes"][0]["reason"] == "check_capacity_source"
+    _assert_assigned_one_poll_earlier(base, head, role)
 
 
 async def test_change_that_ends_before_a_read_would_show_it_is_not_seen(monkeypatch):
