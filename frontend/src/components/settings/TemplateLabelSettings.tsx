@@ -70,6 +70,8 @@ interface LabelFormState {
     color: string;
     is_active: boolean;
     sort_order: number;
+    /** The description as the dialog first showed it, and as the server holds it. */
+    seededDescription?: { shown: string; stored: string };
 }
 
 const templateTypes: { value: TemplateType; labelKey: string }[] = [
@@ -191,7 +193,9 @@ const labelToForm = (label: Label): LabelFormState => ({
     slug: label.slug,
     name: label.name,
     group_id: String(label.group_id),
-    description: label.description ?? '',
+    // An untouched default description is read in the reader's language; saving it unchanged keeps the stored text.
+    description: labelDisplay(label).description ?? '',
+    seededDescription: { shown: labelDisplay(label).description ?? '', stored: label.description ?? '' },
     color: label.color,
     is_active: label.is_active,
     sort_order: label.sort_order,
@@ -210,7 +214,8 @@ const formToLabelPayload = (form: LabelFormState): LabelCreate => ({
     slug: form.slug.trim(),
     name: form.name.trim(),
     group_id: Number(form.group_id),
-    description: optionalText(form.description),
+    description: optionalText(form.seededDescription && form.description === form.seededDescription.shown
+        ? form.seededDescription.stored : form.description),
     color: form.color,
     is_active: form.is_active,
     sort_order: form.sort_order,

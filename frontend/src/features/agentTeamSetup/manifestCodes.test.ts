@@ -74,3 +74,39 @@ describe('team-setup schema error text', () => {
         expect(untranslated).toEqual([]);
     });
 });
+
+// Every code a team request can be refused with; backend/tests/test_agent_team_refusal_codes.py keeps this list equal
+// to the codes the server raises, so a new one lands there first and needs words here.
+const refusalCodes = (JSON.parse(
+    readFileSync(resolve(process.cwd(), '../config/agent-team-refusal-codes.json'), 'utf8'),
+) as { codes: string[] }).codes;
+
+type SetupTexts = { codes: Catalogue; refusals: Catalogue; requestFailure: Record<string, string>; schemaErrors: { rules: Record<string, string> } };
+const setupTexts = (resources: typeof englishResources | typeof russianResources) => resources.translation.agentTeamSetup as unknown as SetupTexts;
+const languages: Array<[string, SetupTexts]> = [['en', setupTexts(englishResources)], ['ru', setupTexts(russianResources)]];
+
+describe('team request refusal text', () => {
+    const worded = (text: CodeText | undefined) => typeof text?.label === 'string' && Boolean(text.label.trim())
+        && typeof text.recovery === 'string' && Boolean(text.recovery.trim());
+
+    it.each(languages)('says in %s what happened and what to do for every refusal code', (_locale, texts) => {
+        expect(refusalCodes.filter(code => !worded(texts.refusals[code]) && !worded(texts.codes[code]))).toEqual([]);
+    });
+
+    it.each(languages)('keeps one %s wording for a code, and none for a code the server no longer refuses with', (_locale, texts) => {
+        expect(Object.keys(texts.refusals).filter(code => !refusalCodes.includes(code) || code in texts.codes)).toEqual([]);
+    });
+
+    it('writes the Russian refusals, request rules and failure sentences in Russian', () => {
+        const [english, russian] = [languages[0][1], languages[1][1]];
+        const untranslated = [
+            ...Object.entries(russian.refusals).flatMap(([code, text]) => (['label', 'recovery'] as const)
+                .filter(part => text[part] === english.refusals[code][part] || !/[А-Яа-яЁё]/.test(String(text[part])))
+                .map(part => `refusals.${code}.${part}`)),
+            ...Object.entries(russian.requestFailure)
+                .filter(([key, text]) => text === english.requestFailure[key] || !/[А-Яа-яЁё]/.test(text)).map(([key]) => `requestFailure.${key}`),
+        ];
+        expect(untranslated).toEqual([]);
+        expect(Object.keys(russian.requestFailure)).toEqual(Object.keys(english.requestFailure));
+    });
+});

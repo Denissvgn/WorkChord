@@ -9,7 +9,8 @@ import type { AgentTeamSetupTarget } from '../../types/agent';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { Select } from '../common/Select';
-import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
+import { QueryLoadingState } from '../feedback/QueryState';
+import { RequestErrorState } from './RequestFailureText';
 import { useDraftDismissal } from '../tasks/useDraftDismissal';
 import { DraftDismissalDialog } from '../tasks/DraftDismissalDialog';
 import { ConnectAgentSteps, type ConnectOrigin } from './ConnectAgentSteps';
@@ -77,7 +78,7 @@ export function TeamConnect({ location, onNavigate, profileId, origin, showTitle
     };
     if (readOnly) return <p role="status">{reason ?? t('agentTeamSetup.connect.cannotEdit')}</p>;
     if (!hasAdminAccess) return <ConnectAgentSteps profileId={profileId} origin={origin} showTitle={showTitle} />;
-    if (targets.isError) return <QueryErrorState error={targets.error} fallback={t('agentTeamSetup.loadTeamsFailed')} onRetry={() => void targets.refetch()} />;
+    if (targets.isError) return <RequestErrorState error={targets.error} lead={t('agentTeamSetup.loadTeamsFailed')} onRetry={() => void targets.refetch()} />;
     if (targets.isPending) return <QueryLoadingState message={t('agentTeamSetup.loadTeams')} />;
 
     return <div className="space-y-5">

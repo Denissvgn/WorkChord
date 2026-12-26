@@ -89,10 +89,8 @@ def test_listed_codes_match_the_codes_the_setup_service_emits() -> None:
     )
 
 
-# The manifest rules that carry a stable code in the 422 detail, so the setup page can word them in its language,
-# and the request rules that carry one but that the page does not word yet.
+# The manifest and request rules that carry a stable code, so the setup page can word them in its language.
 SCHEMA_ERROR_CODE_LIST = Path(__file__).resolve().parents[2] / "config" / "agent-team-schema-error-codes.json"
-REQUEST_ERROR_CODE_LIST = Path(__file__).resolve().parents[2] / "config" / "agent-team-request-error-codes.json"
 # The modules whose rules carry a code: the setup schemas, the command headers of a setup write and the service.
 RULE_MODULES = (schema, agent_planning, service)
 
@@ -110,15 +108,12 @@ def raised_rule_codes() -> set[str]:
 
 
 def test_every_raised_rule_code_is_listed_exactly_once() -> None:
-    worded = json.loads(SCHEMA_ERROR_CODE_LIST.read_text(encoding="utf-8"))["codes"]
-    pending = json.loads(REQUEST_ERROR_CODE_LIST.read_text(encoding="utf-8"))["codes"]
-    raised = raised_rule_codes()
+    listed = json.loads(SCHEMA_ERROR_CODE_LIST.read_text(encoding="utf-8"))["codes"]
 
-    assert worded == sorted(worded) and pending == sorted(pending)
-    assert not set(worded) & set(pending)
-    assert set(worded) | set(pending) == raised, (
+    assert listed == sorted(set(listed))
+    assert set(listed) == raised_rule_codes(), (
         "Every code raised in the setup schemas is listed in config/agent-team-schema-error-codes.json (translate it "
-        "in the Team page text) or in config/agent-team-request-error-codes.json, and no list keeps a code that is gone"
+        "in the Team page text), and the list keeps no code that is gone"
     )
 
 

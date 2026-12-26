@@ -1,5 +1,5 @@
 import { AlertTriangle, Inbox, LoaderCircle, RefreshCw } from 'lucide-react';
-import type { Ref } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { Button } from '../common/Button';
@@ -13,6 +13,8 @@ interface QueryLoadingStateProps extends SharedStateProps {
 }
 
 interface QueryErrorStateProps extends SharedStateProps {
+    /** More about the failure, under the message. */
+    children?: ReactNode;
     error?: unknown;
     fallback?: string;
     headingLevel?: 2 | 3;
@@ -51,6 +53,7 @@ export const QueryLoadingState = ({ message, className = '' }: QueryLoadingState
 };
 
 export const QueryErrorState = ({
+    children,
     error,
     fallback,
     headingLevel,
@@ -86,6 +89,7 @@ export const QueryErrorState = ({
                         <p className="font-semibold">{title ?? t('queryFeedback.title')}</p>
                     )}
                     <p className="mt-1 wrap-break-word text-sm text-content-secondary">{detail}</p>
+                    {children && <div className="mt-1 space-y-1 text-sm text-content-secondary">{children}</div>}
                     {onRetry && (
                         <Button
                             ref={retryButtonRef}
