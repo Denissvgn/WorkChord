@@ -1,12 +1,15 @@
 """Exercise reviewer reconciliation through the CLI and a disposable WorkChord app."""
 
+from argparse import Namespace
 import asyncio
+from contextlib import ExitStack
 from datetime import timedelta
 from functools import partial
 import hmac
 from importlib.metadata import entry_points
 import json
 import multiprocessing
+import subprocess
 from types import SimpleNamespace
 
 import httpx
@@ -14,6 +17,7 @@ import pytest
 from sqlalchemy import select
 
 from app.cli import iteration_publish, iteration_review
+from app.cli.iteration_ci import naming_files_beside
 from app.config import get_settings
 from app.main import app
 from app.models.agent import AgentModelCatalogEntry
@@ -24,6 +28,8 @@ from app.schemas.task import TaskCreate
 from app.schemas.task_brief import BriefCriterion, TaskBrief
 from app.services.github_status_service import GitHubStatusService
 from app.services.task_service import TaskService
+from tests.support.host_names import CHECKOUT, REVIEWS, names_host
+from tests.support.unusable_input import STATES, saved, unusable
 from tests.test_agent_discovery_report import frozen_working_day
 from tests.test_agent_team_setup_qualification import provision_ready_topology
 from tests.test_delivery_scenarios import delivery_store
@@ -40,6 +46,10 @@ EARLIER_HEAD = "f" * 40
 def command_headers(key, operation):
     return {"X-Agent-API-Key": key, "Idempotency-Key": operation,
             "X-Agent-Rationale": "Independent review of submitted delivery", "X-Correlation-ID": operation}
+
+
+def timed_out(root):
+    raise subprocess.TimeoutExpired(["gh", "pr", str(root)], 60)
 
 
 def signed_merge(observed):
@@ -962,7 +972,8 @@ async def test_forged_review_journal_cannot_authorize_a_merge(delivery, tmp_path
         await _guard(f, monkeypatch, {"review_journal": str(forged_path)}, submission, authorization)
 
 
-async def test_resumed_merge_checks_the_reviewer_again_after_waiting_for_hosted_checks(delivery, tmp_path, monkeypatch):
+@pytest.mark.parametrize("beside", [True, False])
+async def test_resumed_merge_checks_the_reviewer_again_after_waiting_for_hosted_checks(delivery, tmp_path, monkeypatch, beside):
     from contextlib import ExitStack
 
     from app.cli import iteration_supervisor
@@ -975,9 +986,15 @@ async def test_resumed_merge_checks_the_reviewer_again_after_waiting_for_hosted_
     f.journal.write_text(json.dumps(record))
     scope = {key: record[key] for key in ("instance", "project_id", "iteration_id", "task_id", "assignment_id",
                                           "run_id", "repository", "base", "base_head", "head")}
+    named = f.path.name
+    if not beside:
+        elsewhere = tmp_path.parent / REVIEWS / "review.json"
+        elsewhere.parent.mkdir()
+        elsewhere.write_bytes(f.path.read_bytes())
+        named = str(elsewhere)
     authorization = tmp_path / "merge-authorization.json"
     authorization.write_text(json.dumps({**scope, "authorized": True, "action": "github.pull_request.merge",
-        "pr_number": 7, "task_version": record["coordinator_readback"]["version"], "review_journal": f.path.name}))
+        "pr_number": 7, "task_version": record["coordinator_readback"]["version"], "review_journal": named}))
     merges = []
     provider = SimpleNamespace(
         checks_ready=False, pull_request_for_merge=lambda repository, number: {**record["pr"], "isDraft": False},
@@ -1002,7 +1019,7 @@ async def test_resumed_merge_checks_the_reviewer_again_after_waiting_for_hosted_
         await resume(authorization=authorization, authorize=True)
     saved = json.loads(f.journal.read_text())["supervisor"]
     assert saved["merge_authorization"]["reviewer_id"] == f.packet["reviewer_id"]
-    assert saved["merge_review_journal"] == str(f.path.resolve())
+    assert saved["merge_review_journal"] == (f.path.name if beside else f"../{REVIEWS}/review.json")
     # While the reviewer still holds the verification, a plain resume waits on the checks alone.
     with pytest.raises(iteration_publish.Hold, match="Required hosted checks"):
         await resume()
@@ -1121,3 +1138,533 @@ async def test_merge_guard_requires_workchord_record_of_the_server_approval(deli
     forged_path.write_text(json.dumps(missing))
     with pytest.raises(iteration_publish.Hold, match="does not confirm the journal's non-closing approval"):
         await _guard(f, monkeypatch, {"review_journal": str(forged_path)}, submission, tmp_path / "authorization.json")
+
+
+def supervised(f, *, merge_head=MERGE):
+    """Give the fixture's publication journal the supervisor state a delivered candidate has."""
+    record = json.loads(f.journal.read_text())
+    operations = {} if merge_head is None else {"merge": {
+        "intent": {"pr_number": 7, "head": HEAD, "base_head": record["base_head"]}, "key": "merge", "attempts": [],
+        "receipt": {"operation": "merge", "key": "merge", "observed_at": "2026-01-20T10:10:00+00:00", "pr_number": 7,
+                    "head": HEAD, "merge_head": merge_head, "target_head": merge_head}}}
+    record["supervisor"] = {
+        "schema_version": 1, "operations": operations, "last_receipt": None, "blocked": None, "required_ci_checks": ["Backend"],
+        "publication_authorized": True, "lease_seconds": 3600, "next_owner": {"role": "reviewer", "actor_id": None},
+        "fence": {"generation": 1, "task_version": 1, "state": "released", "expires_at": None}}
+    f.journal.write_text(json.dumps(record))
+
+
+async def accept(f):
+    """Assess, merge and accept the submitted candidate, which closes its task."""
+    assert await f.run(assess=True) == 2
+    await f.merge()
+    assert await f.run() == 2 and await f.renew() == 0
+    assert await f.run() == 2 and await f.status() == 0
+    assert f.record()["outcome"] == "accepted"
+
+
+async def test_accepted_delivery_stays_discoverable_for_its_deployment(delivery, capsys):
+    from app.cli import iteration_supervisor
+
+    f = delivery
+    supervised(f)
+    await accept(f)
+    assert await f.readback() == 0
+    record = json.loads(f.journal.read_text())
+    receipt = record["supervisor"]["operations"]["acceptance"]["receipt"]
+    assert receipt["merge_head"] == MERGE and receipt["head"] == HEAD and receipt["accepted_at"]
+    capsys.readouterr()
+    status = Namespace(journal=f.journal, live=False)
+    assert iteration_supervisor.status(status) == 0
+    shown = json.loads(capsys.readouterr().out)
+    assert (shown["stage"], shown["next_action"], shown["next_owner"]["role"]) == ("accepted", "deliver_release", "coordinator")
+    provider = SimpleNamespace(
+        pull_request_for_merge=lambda repository, number: {**record["pr"], "state": "MERGED", "isDraft": False,
+                                                           "mergeCommit": {"oid": MERGE}, "mergedAt": "2026-01-20T10:10:00Z"},
+        merge_parents=lambda repository, commit: [record["base_head"], HEAD],
+        current_base=lambda repository, base: MERGE, target_contains=lambda repository, commit, target: True)
+    # A resumed supervisor only reads: no worker client exists to publish or submit with.
+    resume = Namespace(command="resume", journal=f.journal, repository_root=f.journal.parent / "checkout", submission=None,
+                       merge_authorization=None, authorize_merge=False, authorize_publication=True)
+    before = (await f.api.get(f"/api/tasks/{f.task['id']}", headers=f.pm)).json()["version"]
+    assert iteration_supervisor.execute(resume, provider=provider) == 0
+    assert json.loads(capsys.readouterr().out)["next_action"] == "deliver_release"
+    assert (await f.api.get(f"/api/tasks/{f.task['id']}", headers=f.pm)).json()["version"] == before
+
+
+async def test_lost_merge_and_acceptance_are_both_recovered_after_the_task_closed(delivery, capsys):
+    from app.cli import iteration_supervisor
+
+    f = delivery
+    supervised(f, merge_head=None)
+    await accept(f)
+    # An earlier readback of the closed task had left the journal stale.
+    record = json.loads(f.journal.read_text())
+    record["stage"] = iteration_publish.STALE
+    f.journal.write_text(json.dumps(record))
+    assert await f.readback() == 0
+    capsys.readouterr()
+    assert iteration_supervisor.status(Namespace(journal=f.journal, live=False)) == 0
+    assert json.loads(capsys.readouterr().out)["next_action"] == "confirm_merge"
+
+
+async def test_coordinator_pass_recovers_a_lost_merge_and_then_the_acceptance(delivery, monkeypatch):
+    from app.cli import iteration_supervisor
+
+    f = delivery
+    supervised(f, merge_head=None)
+    record = json.loads(f.journal.read_text())
+    # The authorized merge was issued and its reply lost with the process.
+    record["supervisor"]["operations"]["merge"] = {
+        "intent": {"pr_number": 7, "head": HEAD, "base_head": record["base_head"]}, "key": "merge", "receipt": None,
+        "attempts": [{"number": 1, "outcome": "in_flight", "started_at": "2026-01-20T10:09:00+00:00"}]}
+    f.journal.write_text(json.dumps(record))
+    provider = SimpleNamespace(
+        pull_request_for_merge=lambda repository, number: {**record["pr"], "state": "MERGED", "isDraft": False,
+                                                           "mergeCommit": {"oid": MERGE}, "mergedAt": "2026-01-20T10:10:00Z"},
+        merge_parents=lambda repository, commit: [record["base_head"], HEAD],
+        current_base=lambda repository, base: MERGE, target_contains=lambda repository, commit, target: True)
+
+    async def coordinate():
+        def advance():
+            return iteration_supervisor.coordinate_delivery(
+                f.journal, f.journal.parent, provider=provider, claim=lambda record: None, confirm_merge=pytest.fail,
+                coordinator=iteration_publish.CoordinatorReadbackClient("http://test/api", f.coordinator_key))
+        with monkeypatch.context() as patch:
+            patch.setenv("WORKCHORD_ADMIN_API_KEY", f.coordinator_key)
+            get_settings.cache_clear()
+            try:
+                return await asyncio.to_thread(advance)
+            finally:
+                get_settings.cache_clear()
+
+    assert await f.run(assess=True) == 2
+    await f.merge()
+    waiting = await coordinate()
+    assert (waiting["stage"], waiting["next_action"], waiting["next_owner"]["role"]) == ("merged", "review", "reviewer")
+    assert await f.run() == 2 and await f.renew() == 0 and await f.run() == 2 and await f.status() == 0
+    accepted = await coordinate()
+    assert (accepted["stage"], accepted["next_action"]) == ("accepted", "deliver_release")
+    assert await coordinate() == accepted
+
+
+ALL_STAGES = ["plan", "merge", "deploy"]
+
+
+def coordinator_pass(f, monkeypatch, provider, confirm=pytest.fail, *, authorized=ALL_STAGES, requested=ALL_STAGES, host=ALL_STAGES):
+    """The step of a `deliver` pass for this delivery, in its own process and with its own credential."""
+    from app.cli import iteration_delivery, iteration_release
+    from app.cli.iteration_coordinator import Scope
+
+    record = json.loads(f.journal.read_text())
+    setup = iteration_delivery.Setup(Namespace(repository_root=f.journal.parent / "checkout"))
+    setup.instance = {"authorized_stages": authorized, "requested_stages": requested}
+    setup.host, setup.runtimes, setup.origin, setup.repository = {"authorized_stages": host}, {}, "http://test", REPO
+    setup.directory, setup.scope = f.journal.parent, Scope(record["project_id"], record["iteration_id"], 15, "1" * 32)
+    # The disposable server has no loopback address.
+    monkeypatch.setattr(iteration_delivery, "_service_origin", lambda value: True)
+
+    def advance():
+        workchord = iteration_release.ReleaseWorkChord("http://test", f.coordinator_key)
+        workchord.client = httpx.Client(base_url="http://test/api/", headers={"X-Admin-API-Key": f.coordinator_key})
+        coordinator = iteration_publish.CoordinatorReadbackClient("http://test/api", f.coordinator_key)
+        with naming_files_beside(setup.directory):
+            return iteration_delivery._delivery(setup, f.journal, setup.release_host(1, confirm), (provider, provider, coordinator, workchord))
+
+    async def run():
+        with monkeypatch.context() as patch:
+            patch.setenv("WORKCHORD_ADMIN_API_KEY", f.coordinator_key)
+            get_settings.cache_clear()
+            try:
+                return await asyncio.to_thread(advance)
+            finally:
+                get_settings.cache_clear()
+    return run
+
+
+async def test_held_approval_is_read_after_the_pull_request_was_merged_by_hand(delivery, monkeypatch):
+    f = delivery
+    f.server_approval = True
+    supervised(f, merge_head=None)
+    pull = {**json.loads(f.journal.read_text())["pr"], "state": "OPEN", "isDraft": False}
+    provider = SimpleNamespace(
+        pull_request_for_merge=lambda repository, number: dict(pull),
+        merge_parents=lambda repository, commit: [json.loads(f.journal.read_text())["base_head"], HEAD],
+        current_base=lambda repository, base: MERGE, target_contains=lambda repository, commit, target: True)
+    step = coordinator_pass(f, monkeypatch, provider)
+    # The reviewer approved before the merge, and no coordinator was running.
+    assert await f.run(assess=True) == 2 and f.record()["server_approval"]["state"] == "pending"
+    held = await step()
+    assert (held["next_action"], held["next_owner"]["role"]) == ("authorize_merge", "coordinator"), held
+    await f.merge()
+    pull.update(state="MERGED", mergeCommit={"oid": MERGE}, mergedAt="2026-01-20T10:10:00Z")
+    merged = await step()
+    assert (merged["stage"], merged["next_action"], merged["next_owner"]["role"]) == ("merged", "review", "reviewer")
+    # The reviewer closes from the held approval; its verdict is posted once.
+    assert await f.run() == 2 and await f.status() == 0 and len(f.posts) == 1 and len(f.close_posts) == 1
+    accepted = await step()
+    assert (accepted["stage"], accepted["next_action"]) == ("accepted", "deliver_release")
+
+
+async def authorized_merge(f, **authorization):
+    """Record a merge authorization, and return a provider that can merge exactly this candidate."""
+    supervised(f, merge_head=None)
+    assert await f.run(assess=True, require_guard=True) == 2
+    record, merges = json.loads(f.journal.read_text()), []
+    pull = {**record["pr"], "state": "OPEN", "isDraft": False}
+    provider = SimpleNamespace(
+        merges=merges, pull_request_for_merge=lambda repository, number: dict(pull),
+        merge_exact=lambda *args: (merges.append(args), pull.update(
+            state="MERGED", mergeCommit={"oid": MERGE}, mergedAt="2026-01-20T10:10:00Z")),
+        required_checks_passed=lambda *args: True, merge_parents=lambda repository, commit: [record["base_head"], HEAD],
+        current_base=lambda repository, base: MERGE if merges else record["base_head"],
+        target_contains=lambda repository, commit, target: True)
+    supplied = {key: record[key] for key in ("instance", "project_id", "iteration_id", "task_id", "assignment_id", "run_id",
+                                             "repository", "base", "base_head", "head")}
+    version = record["submission_readback"]["task"]["version"]
+    record["supervisor"]["merge_authorization"] = {
+        **supplied, "pr_number": 7, "task_version": version, "action": "github.pull_request.merge",
+        "independent_review_sha256": "0" * 64, **authorization}
+    f.journal.write_text(json.dumps(record))
+    return provider
+
+
+async def test_interrupted_merge_is_read_back_and_kept_as_interrupted(delivery, monkeypatch):
+    f = delivery
+    provider = await authorized_merge(f)
+    real = provider.merge_exact
+
+    class Killed(BaseException):
+        """The coordinator process ends after the merge and before its result is saved."""
+
+    def dies(*args):
+        real(*args)
+        raise Killed
+
+    provider.merge_exact = dies
+    with pytest.raises(Killed):
+        await coordinator_pass(f, monkeypatch, provider, lambda: None)()
+    provider.merge_exact = pytest.fail
+    done = await coordinator_pass(f, monkeypatch, provider)()
+    merge = json.loads(f.journal.read_text())["supervisor"]["operations"]["merge"]
+    assert done["stage"] == "merged" and [row["outcome"] for row in merge["attempts"]] == ["interrupted"], merge
+
+
+def live_action(f, provider):
+    """What `status --live` names as the next action, read without a write."""
+    from app.cli import iteration_supervisor
+
+    before = f.journal.read_bytes()
+    journal = iteration_supervisor.Journal(f.journal, json.loads(before))
+    step = iteration_supervisor._live_step(journal, provider, f.journal.parent, None).step
+    assert f.journal.read_bytes() == before
+    return step.action
+
+
+async def test_merge_that_changed_at_the_provider_before_the_acceptance_is_reconciled(delivery, monkeypatch):
+    f = delivery
+    provider = await authorized_merge(f)
+    assert (await coordinator_pass(f, monkeypatch, provider, lambda: None)())["stage"] == "merged"
+    assert live_action(f, provider) == "review"
+    real = provider.pull_request_for_merge
+    provider.pull_request_for_merge = lambda *args: {**real(*args), "mergeCommit": {"oid": "e" * 40}}
+    held = await coordinator_pass(f, monkeypatch, provider)()
+    assert held["next_action"] == "reconcile" and "differs from the journaled receipt" in held["blocker"], held
+
+
+async def test_state_that_a_step_changed_is_saved_when_the_pass_ends(delivery, monkeypatch):
+    from app.cli import iteration_supervisor
+
+    f = delivery
+    supervised(f, merge_head=None)
+    monkeypatch.setattr(iteration_supervisor, "_merge", lambda provider, journal, *args, **kwargs: journal.state.update(blocked="changed"))
+    monkeypatch.setattr(iteration_publish, "_coordinator_readback", lambda *args, **kwargs: 0)
+    await coordinator_pass(f, monkeypatch, None)()
+    assert json.loads(f.journal.read_text())["supervisor"]["blocked"] == "changed"
+
+
+async def test_pass_reads_a_submission_that_no_coordinator_confirmed_yet(delivery, monkeypatch):
+    f = delivery
+    supervised(f, merge_head=None)
+    record = json.loads(f.journal.read_text())
+    del record["coordinator_readback"]
+    f.journal.write_text(json.dumps({**record, "stage": iteration_publish.PENDING}))
+    pull = {**record["pr"], "state": "OPEN", "isDraft": False}
+    provider = SimpleNamespace(pull_request_for_merge=lambda repository, number: dict(pull))
+    held = await coordinator_pass(f, monkeypatch, provider)()
+    stored = json.loads(f.journal.read_text())
+    assert (held["next_action"], held["next_owner"]["role"]) == ("authorize_merge", "coordinator"), held
+    assert held["stage"] == iteration_publish.VERIFIED
+    # The journal now also names the coordinator that continued it.
+    assert stored["stage"] == iteration_publish.VERIFIED and stored["owner"] == {
+        "actor_id": 15, "installation_id": "1" * 32, "generation": 1}
+
+
+async def test_accepted_candidate_takes_no_merge_authorization_and_only_its_own_merge(delivery, monkeypatch):
+    from app.cli import iteration_supervisor
+
+    f = delivery
+    supervised(f, merge_head=None)
+    await accept(f)
+    assert await f.readback() == 0
+    record = json.loads(f.journal.read_text())
+    path = f.journal.parent / "authorization.json"
+    path.write_text("{}")
+    for authorization, authorize in ((path, True), (path, False), (None, True)):
+        with pytest.raises(iteration_publish.Hold, match="already merged and accepted"):
+            iteration_supervisor._merge(None, iteration_supervisor.Journal(f.journal, json.loads(json.dumps(record))), None, None,
+                                        authorization=authorization, authorize=authorize)
+    merged = {**record["pr"], "state": "MERGED", "isDraft": False, "mergeCommit": {"oid": "e" * 40}, "mergedAt": "2026-01-20T10:10:00Z"}
+    provider = SimpleNamespace(
+        pull_request_for_merge=lambda repository, number: dict(merged), merge_parents=lambda repository, commit: [record["base_head"], HEAD],
+        current_base=lambda repository, base: MERGE, target_contains=lambda repository, commit, target: True)
+    held = await coordinator_pass(f, monkeypatch, provider)()
+    assert held["next_action"] == "reconcile" and "differs from the provider's merge" in held["blocker"], held
+    merged["mergeCommit"] = {"oid": MERGE}
+    done = await coordinator_pass(f, monkeypatch, provider)()
+    assert (done["stage"], done["next_action"]) == ("accepted", "deliver_release")
+    assert live_action(f, provider) == "deliver_release"
+    assert json.loads(f.journal.read_text())["supervisor"]["next_owner"]["role"] == "coordinator"
+
+
+async def test_replaced_coordinator_does_not_merge(delivery, monkeypatch):
+    f = delivery
+    provider = await authorized_merge(f)
+
+    def replaced():
+        raise iteration_publish.Hold("Another coordinator replaced this one")
+
+    held = await coordinator_pass(f, monkeypatch, provider, replaced)()
+    assert "replaced this one" in held["blocker"] and provider.merges == [], held
+    done = await coordinator_pass(f, monkeypatch, provider, lambda: None)()
+    assert len(provider.merges) == 1 and done["stage"] == "merged", done
+
+
+@pytest.mark.parametrize("profile,owner", [("authorized", "instance profile owner"), ("requested", "instance profile owner"),
+                                           ("host", "host owner")])
+async def test_merge_stage_that_one_profile_leaves_out_names_who_can_add_it(delivery, monkeypatch, profile, owner):
+    f = delivery
+    provider = await authorized_merge(f)
+    for _ in range(2):
+        held = await coordinator_pass(f, monkeypatch, provider, **{profile: ["plan", "deploy"]})()
+        assert (held["next_action"], held["next_owner"]["role"]) == ("authorize_merge", owner), held
+        assert "merge stage is not authorized" in held["blocker"] and provider.merges == []
+    # Somebody merges it by hand: that is only read, so it needs no stage.
+    provider.merge_exact()
+    done = await coordinator_pass(f, monkeypatch, provider, **{profile: ["plan", "deploy"]})()
+    assert len(provider.merges) == 1 and done["stage"] == "merged", done
+
+
+@pytest.mark.parametrize("state,directory", [
+    *((state, directory) for state in ("missing", "not JSON", "not an object") for directory in (".", REVIEWS, f"../{REVIEWS}")),
+    *((state, f"../{REVIEWS}") for state in STATES if state not in ("missing", "not JSON", "not an object"))])
+async def test_unusable_reviewer_journal_holds_without_a_host_path_in_the_journal(delivery, monkeypatch, directory, state):
+    f = delivery
+    provider = await authorized_merge(f, reviewer_id=3)
+    with unusable(f.journal.parent / directory / "left (there).json", state) as path:
+        record = json.loads(f.journal.read_text())
+        record["supervisor"]["merge_review_journal"] = f"{directory}/{path.name}"
+        f.journal.write_text(json.dumps(record))
+        held = await coordinator_pass(f, monkeypatch, provider)()
+    blocker = saved(f"the reviewer journal of task {record['task_id']}" + (f" {path.name}" if directory == "." else ""), state)
+    assert held["next_action"] == "reconcile" and held["blocker"] == blocker and provider.merges == []
+    state = json.loads(f.journal.read_text())["supervisor"]
+    assert state["blocked"] == state["recheck"]["blocker"] == blocker
+
+
+@pytest.mark.parametrize("fails,blocker,action", [
+    (lambda root: iteration_publish._git(root / CHECKOUT, "status"),
+     "Git inspection failed (FileNotFoundError ENOENT); check the checkout on the host that ran the command", "reconcile"),
+    (lambda root: iteration_publish._git(root, "rev-parse", "--resolve-git-dir", str(root)),
+     "Git inspection failed (git rev-parse: exit code 128); check the checkout on the host that ran the command", "reconcile"),
+    (lambda root: (root / "reviews/first.json").read_bytes(),
+     "Read unavailable (FileNotFoundError ENOENT); retry reconciliation", "retry_readback"),
+    (lambda root: (root / "first.json").read_bytes(), "Read unavailable (FileNotFoundError ENOENT for first.json); retry reconciliation",
+     "retry_readback"),
+    (lambda root: (root.parent / CHECKOUT).read_bytes(), "Read unavailable (FileNotFoundError ENOENT); retry reconciliation",
+     "retry_readback"),
+    (timed_out, "Read unavailable (gh pr: no result after 60 seconds); retry reconciliation", "retry_readback"),
+    (lambda root: httpx.Response(502, request=httpx.Request("GET", "http://test/api/tasks/7?x=1"), text=str(root)).raise_for_status(),
+     "Read unavailable (HTTP 502 at /api/tasks/7); retry reconciliation", "retry_readback"),
+])
+async def test_text_from_outside_is_replaced_in_the_task_journal(delivery, monkeypatch, capsys, fails, blocker, action):
+    from app.cli import iteration_supervisor
+
+    f = delivery
+    provider = await authorized_merge(f)
+    provider.pull_request_for_merge = lambda repository, number: fails(f.journal.parent)
+    held = await coordinator_pass(f, monkeypatch, provider)()
+    assert (held["blocker"], held["next_action"]) == (blocker, action)
+    resume = Namespace(command="resume", journal=f.journal, repository_root=f.journal.parent, submission=None,
+                       merge_authorization=None, authorize_merge=False, authorize_publication=False)
+    for step in (None, lambda: iteration_supervisor.execute(resume, provider=provider)):
+        if step:
+            with pytest.raises((iteration_publish.Hold, OSError, subprocess.SubprocessError, httpx.HTTPError)):
+                step()
+        state = json.loads(f.journal.read_text())["supervisor"]
+        assert state["blocked"] == blocker and state["recheck"]["action"] == action
+    capsys.readouterr()
+    assert iteration_supervisor.status(Namespace(journal=f.journal, live=False)) == 0
+    assert not names_host(capsys.readouterr().out)
+
+
+async def test_way_out_of_a_pull_request_that_was_not_observed_works_on_the_server(delivery, monkeypatch):
+    """Follow the text of the hold with the server's own routes, and read the task as the release does."""
+    from app.cli import iteration_release
+    from app.services.system_settings_service import RuntimeSettingsService
+
+    f = delivery
+    supervised(f)
+    await accept(f)
+    admin, address = {"X-Admin-API-Key": f.coordinator_key}, f"/api/tasks/{f.task['id']}"
+    monkeypatch.setenv("WORKCHORD_ADMIN_API_KEY", f.coordinator_key)
+    get_settings.cache_clear()
+    elsewhere, down = "https://github.com/acme/other/pull/3", []
+
+    def github(request):
+        if down:
+            return httpx.Response(503, json={})
+        if request.url.path.endswith("/check-runs"):
+            return httpx.Response(200, json={"total_count": 0, "check_runs": []})
+        if request.url.path == "/repos/acme/other/pulls/3":
+            repo = {"full_name": "acme/other"}
+            return httpx.Response(200, json={**f.observed, "number": 3, "html_url": elsewhere, "merge_commit_sha": "e" * 40,
+                                             "head": {"repo": repo, "ref": "topic", "sha": "9" * 40},
+                                             "base": {"repo": repo, "ref": "trunk"}})
+        return httpx.Response(200, json=f.observed)
+
+    async def disposable(cls, db):
+        settings = await RuntimeSettingsService(db).get_github_settings()
+        return cls(db, settings_override=settings, transport=httpx.MockTransport(github))
+
+    monkeypatch.setattr(GitHubStatusService, "from_runtime", classmethod(disposable))
+
+    async def read():
+        response = await f.api.get(address, headers=admin)
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    async def call(method, path, body=None, **headers):
+        response = await f.api.request(method, path, headers={**admin, **headers}, json=body)
+        assert response.status_code < 300, response.text
+        return response.json()
+
+    def pulls(task):
+        return [row["url"] for row in iteration_release._merged_pulls({"repository": REPO, "target": "trunk"}, task)]
+
+    task = await read()
+    assert task["is_accepted"] and pulls(task) == [PR]
+    own, = (link["id"] for link in task["external_links"] if link["url"] == PR)
+    # A failed read: refreshing the link is enough, and the acceptance stays.
+    down.append(True)
+    await call("POST", f"/api/external-links/{own}/refresh-github")
+    with pytest.raises(iteration_publish.Hold, match=f"{PR}. Refresh this link in WorkChord"):
+        pulls(await read())
+    down.clear()
+    await call("POST", f"/api/external-links/{own}/refresh-github")
+    task = await read()
+    assert task["is_accepted"] and pulls(task) == [PR]
+
+    async def accept_again():
+        task = await read()
+        await call("POST", f"{address}/acceptance", {
+            "expected_version": task["version"], "brief_revision": task["brief_revision"], "verdict": "accept",
+            "artifact_revision": task["artifact_revision"], "reason": "Accepted before", "evidence": "The review of this merge"},
+            **{"X-Review-Override": "true", "X-Command-Reason": "Accepted before"})
+        return await read()
+
+    # A pull request of another repository: its link goes, which also ends the acceptance, and the acceptance is recorded again.
+    link = await call("POST", f"{address}/external-links/github", {"url": elsewhere})
+    await call("POST", f"/api/external-links/{link['id']}/refresh-github")
+    task = await accept_again()
+    assert task["is_accepted"]
+    with pytest.raises(iteration_publish.Hold, match=f"{elsewhere}. Remove this link from the task and record"):
+        pulls(task)
+    await call("DELETE", f"/api/external-links/{link['id']}")
+    task = await read()
+    assert task["status"] == "closed" and not task["is_accepted"] and pulls(task) == [PR]
+    task = await accept_again()
+    assert task["is_accepted"] and pulls(task) == [PR]
+
+
+async def test_shipped_release_can_be_opened_again_on_the_server_for_another_cut(delivery, monkeypatch):
+    f = delivery
+    monkeypatch.setenv("WORKCHORD_ADMIN_API_KEY", f.coordinator_key)
+    get_settings.cache_clear()
+    headers = {"X-Admin-API-Key": f.coordinator_key, "X-Command-Reason": "Cut the release again"}
+    created = await f.api.post(f"/api/projects/{f.task['project_id']}/releases", headers=headers, json={
+        "name": "1.2.0", "version": "1.2.0", "status": "building", "task_ids": [f.task["id"]]})
+    assert created.status_code == 201, created.text
+    for body, status in (({"status": "shipped", "shipped_at": "2026-01-20T10:00:00+00:00"}, "shipped"),
+                         ({"status": "building", "version": "1.2.1"}, "building"),
+                         ({"status": "shipped", "shipped_at": "2026-01-21T10:00:00+00:00"}, "shipped")):
+        changed = await f.api.put(f"/api/releases/{created.json()['id']}", headers=headers, json=body)
+        assert changed.status_code == 200 and changed.json()["status"] == status, changed.text
+    assert changed.json()["version"] == "1.2.1" and changed.json()["shipped_at"].startswith("2026-01-21")
+
+
+async def test_acceptance_counts_only_for_the_submitted_candidate_and_its_merge(delivery, monkeypatch):
+    """Change one fact of the accepted task at a time; each of them alone keeps the acceptance out of the journal."""
+    from app.cli import iteration_supervisor
+
+    f = delivery
+    supervised(f)
+    await accept(f)
+    monkeypatch.setenv("WORKCHORD_ADMIN_API_KEY", f.coordinator_key)
+    get_settings.cache_clear()
+    record = json.loads(f.journal.read_text())
+    task = (await f.api.get(f"/api/tasks/{f.task['id']}", headers={"X-Admin-API-Key": f.coordinator_key})).json()
+    assert iteration_publish._accepted_observation(record, task)["merge_head"] == MERGE
+    for change in ({"is_accepted": False}, {"accepted_at": None}, {"status": "resolved"}, {"displayed_state": "canceled"},
+                   {"title": "Another result"}, {"artifact_revision": 99}):
+        with pytest.raises(iteration_publish.Hold, match="not an acceptance of the submitted candidate"):
+            iteration_publish._accepted_observation(record, {**task, **change})
+    links = task["external_links"]
+    own, = (link for link in links if link["url"] == PR)
+    rest = [link for link in links if link["url"] != PR]
+    for facts in ({"merged": False}, {"head_sha": "9" * 40}, {"base_ref": "other"}, {"repo_full_name": "acme/other"},
+                  {"repo_full_name": None}, {"merge_commit_sha": None}, {"merge_commit_sha": "main"}):
+        changed = {**own, "metadata_json": {**own["metadata_json"], **facts}}
+        with pytest.raises(iteration_publish.Hold):
+            iteration_publish._accepted_observation(record, {**task, "external_links": [*rest, changed]})
+    for changed in ([*links, own], [*rest, {**own, "metadata_json": None}], rest):
+        with pytest.raises(iteration_publish.Hold):
+            iteration_publish._accepted_observation(record, {**task, "external_links": changed})
+    # A merge that the journal recorded has to be the accepted one, and recording twice changes nothing.
+    observation = iteration_publish._accepted_observation(record, task)
+    with pytest.raises(iteration_publish.Hold, match="accepted merge differs"):
+        iteration_supervisor.record_acceptance(json.loads(f.journal.read_text()), {**observation, "merge_head": "e" * 40})
+    iteration_supervisor.record_acceptance(record, observation)
+    stored = json.dumps(record, sort_keys=True)
+    iteration_supervisor.record_acceptance(record, observation)
+    assert json.dumps(record, sort_keys=True) == stored
+
+
+async def test_acceptance_is_recorded_only_in_a_supervised_journal_that_may_be_written(delivery, monkeypatch):
+    f = delivery
+    await accept(f)
+    assert await f.readback() == 2 and json.loads(f.journal.read_text())["stage"] == iteration_publish.STALE
+    supervised(f)
+    before = f.journal.read_bytes()
+
+    def only_read():
+        with ExitStack() as resources:
+            client = iteration_publish.CoordinatorReadbackClient("http://test/api", f.coordinator_key)
+            return iteration_publish._coordinator_readback(f.journal, client, resources, read_only=True)
+
+    with monkeypatch.context() as patch:
+        patch.setenv("WORKCHORD_ADMIN_API_KEY", f.coordinator_key)
+        get_settings.cache_clear()
+        assert await asyncio.to_thread(only_read) == 0
+    get_settings.cache_clear()
+    assert f.journal.read_bytes() == before
+    assert await f.readback() == 0 and "acceptance" in json.loads(f.journal.read_text())["supervisor"]["operations"]
+
+
+async def test_acceptance_of_another_merge_is_refused(delivery, capsys):
+    f = delivery
+    supervised(f, merge_head="e" * 40)
+    await accept(f)
+    assert await f.readback() == 2
+    assert "accepted merge differs" in capsys.readouterr().err
+    assert "acceptance" not in json.loads(f.journal.read_text())["supervisor"]["operations"]

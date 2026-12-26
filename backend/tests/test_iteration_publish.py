@@ -8,6 +8,7 @@ import copy
 from pathlib import Path
 import subprocess
 import asyncio
+import shlex
 import shutil
 import platform
 import sys
@@ -23,6 +24,7 @@ from types import SimpleNamespace
 from app.cli.iteration_publish import Hold, WorkChordClient, publish, validate_ci_receipt
 from app.schemas.agent import AgentWorkSubmit
 from app.main import app
+from tests.support.host_names import toml
 from tests.test_agent_discovery_report import WORKER_SCOPES, begin_as_worker, frozen_working_day
 from tests.test_delivery_scenarios import delivery_store
 
@@ -1126,7 +1128,7 @@ case "$2" in
 esac
 """)
     ssh.chmod(0o700)
-    monkeypatch.setenv("GIT_SSH_COMMAND", '"' + str(ssh) + '"')
+    monkeypatch.setenv("GIT_SSH_COMMAND", shlex.quote(str(ssh)))
     monkeypatch.setenv("GIT_SSH_VARIANT", "simple")
     monkeypatch.setenv("GIT_ALLOW_PROTOCOL", "ssh")
     monkeypatch.setenv("FIXTURE_BARE", str(bare))
@@ -1288,16 +1290,16 @@ def test_cli_exports_a_real_disposable_database_job(tmp_path):
     subprocess.run(["git", "remote", "add", "origin", str(remote)], cwd=repo, check=True)
     (repo / ".workchord").mkdir()
     (repo / ".workchord/repository.toml").write_text(
-        f'remote = "origin"\nremote_url = "{remote}"\nbase_branch = "base"\nauthorized_stages = ["verify"]\n'
+        f'remote = "origin"\nremote_url = "{toml(remote)}"\nbase_branch = "base"\nauthorized_stages = ["verify"]\n'
         'require_ci_export = true\n[hooks.verify]\nargv = ["runtime", "--version"]\nworkdir = "backend"\n'
         'inputs = ["backend/tests/test_database.py"]\nlockfiles = ["test.lock"]\ntimeout_seconds = 5\nreceipt = "checks"\n')
     host = tmp_path / "host.toml"
     host.write_text(
-        f'target_url = "{remote}"\ntarget_branch = "base"\nauthorized_stages = ["verify"]\n'
-        f'state_root = "{tmp_path / "state"}"\nevidence_root = "{tmp_path / "evidence"}"\n'
+        f'target_url = "{toml(remote)}"\ntarget_branch = "base"\nauthorized_stages = ["verify"]\n'
+        f'state_root = "{toml(tmp_path / "state")}"\nevidence_root = "{toml(tmp_path / "evidence")}"\n'
         f'max_jobs = 1\nqueue_timeout_seconds = 10\n[tools]\nruntime = "{sys.executable}"\n'
         '[toolchain_probes]\nruntime = ["--version"]\n'
-        f'[qualification]\nroot = "{tmp_path / "ci-store"}"\nrepository = "acme/demo"\n'
+        f'[qualification]\nroot = "{toml(tmp_path / "ci-store")}"\nrepository = "acme/demo"\n'
         'project = "demo"\nproject_id = 7\ninstance = "http://test/api"\n')
     cli = str(Path(sys.executable).with_name("workchord-iteration"))
     with tempfile.TemporaryDirectory(dir="/tmp") as temp:
@@ -1343,7 +1345,7 @@ def test_cli_exports_a_real_disposable_database_job(tmp_path):
         altered_manifest = altered_bundle / "receipt.json"
         altered_manifest.write_text(json.dumps(manifest))
         altered_host = tmp_path / "altered-host.toml"
-        altered_host.write_text(host.read_text().replace(str(tmp_path / "ci-store"), str(altered)))
+        altered_host.write_text(host.read_text().replace(toml(tmp_path / "ci-store"), toml(altered)))
         hooks[hooks.index(str(host))] = str(altered_host)
         hooks[-1] = str(altered_manifest)
         rejected = subprocess.run(hooks, capture_output=True, text=True)

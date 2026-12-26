@@ -50,6 +50,7 @@ from tests.support import (
     PostgresTestDatabase,
     PostgresTestDatabaseManager,
 )
+from tests.support.host_names import searched_journals, tmp_path  # noqa: F401 - fixtures for every test
 
 
 # The mapped application keeps over half a million long-lived objects, and the
