@@ -162,6 +162,28 @@ A row of the plan's quota utilization belongs to an account and a model. It
 does not show the session limit of one agent: while the limit runs, the agent's
 capacity says `paused` and the plan row can still say `current`.
 
+### What the quota drift counts
+
+`supplier_quota_drift` is a warning and refuses no schedule commitment. It
+compares the open work of this iteration on a supplier account that starts
+before the present window resets, also when it started before that window began,
+with what the window has left. For an API account the window is the billing
+month; an agent's allocation is not part of this finding. A subscription window
+that holds only some models counts only their work. A window is compared only
+when at least one model of this iteration that it holds has no
+`supplier_quota_unknown` finding for the window's account.
+
+A preview judges it on the start dates it proposes, an apply on those it saves,
+and a run that fails on the saved ones it keeps. Work moved behind the reset
+leaves the drift, and work moved before it can enter. A task is not in it when
+it has no start date or no effort estimate, or when its use of the account
+cannot be calculated, for example because its model has no rate there. A task
+that starts on the day of the reset, taken in UTC, is in it only when the reset
+is later than 12:00 UTC. A task counts with its whole effort, also when it ends
+after the reset. `tasks_at_risk` names, by start date, the first task in the
+drift that does not fit and all that follow it there. Reviewed remaining effort
+replaces the first estimate.
+
 ### Which reading counts
 
 The newest reading sets the use and the reset of its window. A session window

@@ -249,7 +249,10 @@ async def test_quota_rows_ignore_availability_and_the_shared_profile_day_rule(fa
 
         result = await SchedulerService(db).schedule_iteration(iteration.id, commit_baseline=True)
         assert result.success
-        assert {issue["code"] for issue in result.capacity_issues} == set()
+        # Neither rule refuses the plan. Its first dates start more work before the reset than is left, as readiness says.
+        assert [issue["code"] for issue in result.capacity_issues] == ["supplier_quota_drift"]
+        (drift,) = (await IterationService(db).get_planning_readiness_summary(iteration.id)).supplier_quota_issues
+        assert (drift.code, drift.planned_units, drift.available_units) == ("supplier_quota_drift", 112.0, 54.0)
         # The 0% row is laid out at its pace (8 h × 0.8 = 6.4 h/day): 40 h take 7 working days.
         tasks = {task.title: task for task in (await db.scalars(select(Task).where(
             Task.iteration_id == iteration.id))).all()}

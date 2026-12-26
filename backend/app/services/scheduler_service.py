@@ -920,6 +920,9 @@ class SchedulerService:
                 assignment_refreshes.extend(await rebind_queued_assignments(self.db, task.id, previous_version, task.version,
                     protect_issued=commit_baseline or protect_issued))
 
+        # The quota drift was judged on the saved dates before the run: judge it on the dates the run gives.
+        capacity_issues = capacity.quota_plan.issues_on(capacity_issues, {task.id: task.start_date for task in all_tasks})
+
         # Only dates the run calculated are checked; dates it kept as saved are reported with their rule.
         # A preview reports the refusal the apply would give, so a plan is never shown as applicable when it is not.
         outside_ids = sorted(task.id for task in leaf_tasks
