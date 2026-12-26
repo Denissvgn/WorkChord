@@ -9505,9 +9505,14 @@ def _read_by_the_second_task(apply, *, holds=None):
     return factory
 
 
+def _holds_on_its_model_alias(views, number):
+    """The task asks for a model alias that no binding of the worker carries."""
+    views[f"/tasks/{number}"]["brief"]["routing"]["first_rung"]["configured_model_alias"] = "another-alias"
+
+
 def _holds_on_its_model(views):
-    """The second task asks for a model alias that no binding of the worker carries."""
-    views["/tasks/30"]["brief"]["routing"]["first_rung"]["configured_model_alias"] = "another-alias"
+    """The second task holds after the roster and the team status, before capacity and plan."""
+    _holds_on_its_model_alias(views, 30)
 
 
 def _holds_on_its_routing_check(views):
@@ -10332,6 +10337,39 @@ async def test_change_that_gives_the_eligible_task_its_model_does_not_delay_it(r
                                  change=_change_after(30, _ROSTER_PATH, _default_moves(role)), polls=2)
     assert base["outcomes"][0]["reason"] == "check_capacity_source"
     _assert_assigned_one_poll_earlier(base, head, role)
+
+
+def _second_reviewer_disabled(views, capacity_rows):
+    views[_ROSTER_PATH][-1]["enabled"] = False
+    capacity_rows[views[_ROSTER_PATH][-1]["id"]]["status"] = "unavailable"
+
+
+@pytest.mark.parametrize("apply, first_of_base, reported", [
+    pytest.param(_second_reviewer_disabled, ("check_capacity_availability", "verifier", 31),
+                 ("verify_binding", "worker", 29), id="the-hold-that-ranks-first"),
+    pytest.param(_revised_plan(risk_count=1), ("review_plan", "pm", 31), ("review_plan", "pm", 30),
+                 id="a-plan-hold-that-stops-at-once"),
+])
+async def test_confirmation_reports_the_hold_that_the_next_poll_of_the_base_reports(
+    apply, first_of_base, reported, monkeypatch,
+):
+    """An earlier task holds for a reason of its own, while the change arrives behind the last task's roster read."""
+    def build():
+        scope, views, capacity_rows, dispatched, respond = held_workspace(2)
+        peer = add_peer(views, capacity_rows, "verifier")
+        _holds_on_its_model_alias(views, 29)
+        for number in (30, 31):
+            views[f"/tasks/{number}"]["brief"]["routing"]["reviewer"]["profile_id"] = peer["profile_id"]
+        views["/agent/tasks/31/reviewer-feasibility"].update(
+            reviewer_profile_id=peer["profile_id"], reviewer_actor_id=peer["id"],
+            reviewer_binding_id=peer["eligible_model_bindings"][0]["id"])
+        views["/agent/tasks/31/routing-preview"]["reviewer_profile_id"] = peer["profile_id"]
+        return scope, views, capacity_rows, dispatched, respond
+
+    base, head = await both_ways(build, monkeypatch, change=_change_after(31, _ROSTER_PATH, apply), polls=2)
+    assert (_held_by(base), _held_by(base, 1), _held_by(head)) == (first_of_base, reported, reported)
+    assert head["outcomes"][0] == base["outcomes"][1]
+    assert not head["commands"] and not _posted(head)
 
 
 async def test_change_that_ends_before_a_read_would_show_it_is_not_seen(monkeypatch):
