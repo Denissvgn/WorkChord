@@ -4357,8 +4357,10 @@ export const englishResources = {
                 demo: 'This is a demo workspace, so GitHub was not contacted.',
                 savedStays: 'The status shown is the last one saved. It has not changed.',
                 allowAnonymous: 'Read public repositories without a token',
-                anonymousHelp: 'Without a token WorkChord reads only public repositories, and GitHub allows few such requests per hour.',
-                tokenUsed: 'A token is saved, so WorkChord uses it and this setting has no effect.',
+                helpToken: 'WorkChord reads GitHub with the configured token. While there is a token, this setting has no effect.',
+                helpAnonymous: 'WorkChord reads GitHub without a token. It can read only public repositories, and GitHub allows few such requests per hour.',
+                helpOff: 'WorkChord does not read GitHub, because it has no token. This setting would let it read public repositories without one. GitHub allows few such requests per hour.',
+                helpDemo: 'A demo workspace never reads GitHub. Neither a token nor this setting changes that.',
             },
             settings: {
                 runtimeConfig: 'Server settings',

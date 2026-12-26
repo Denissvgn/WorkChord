@@ -47,7 +47,7 @@ interface GitHubForm {
     webhook_secret: string;
     clear_webhook_secret: boolean;
     webhook_create_triage_for_unmatched: boolean;
-    anonymous_reads: boolean;
+    anonymous_reads?: boolean;
 }
 
 interface WebIntakeForm {
@@ -150,6 +150,13 @@ const SecretState = ({ configured, source }: { configured: boolean; source?: Run
         </div>
     );
 };
+
+const GITHUB_READS_HELP = {
+    token: 'githubReads.helpToken',
+    anonymous: 'githubReads.helpAnonymous',
+    off: 'githubReads.helpOff',
+    demo: 'githubReads.helpDemo',
+} as const;
 
 const fieldSource = (settings: { field_sources: Record<string, RuntimeSettingSource> }, field: string) => (
     settings.field_sources?.[field]
@@ -761,17 +768,18 @@ export const RuntimeConfigSettings = ({ parts = ALL_PARTS }: { parts?: readonly 
                                 clearFieldError('github.token', 'github');
                             }}
                         />
-                        <div>
+                        {effectiveGithubForm.anonymous_reads !== undefined && <div>
                             <div className="mb-1 flex justify-end"><SourceBadge source={fieldSource(settings.github, 'anonymous_reads')} /></div>
                             <Checkbox
-                                aria-describedby="runtime-github-anonymous-help"
+                                aria-describedby={settings.github.reads ? 'runtime-github-anonymous-help' : undefined}
                                 checked={effectiveGithubForm.anonymous_reads}
                                 label={t('githubReads.allowAnonymous')}
                                 onChange={checked => setGithubForm({ ...effectiveGithubForm, anonymous_reads: checked })}
                             />
-                            <p id="runtime-github-anonymous-help" className="mt-1 text-sm text-content-secondary">
-                                {t(settings.github.has_token ? 'githubReads.tokenUsed' : 'githubReads.anonymousHelp')}</p>
-                        </div>
+                            {/* Only the server knows what a read does there. Without its answer the page says nothing about it. */}
+                            {settings.github.reads && <p id="runtime-github-anonymous-help" className="mt-1 text-sm text-content-secondary">
+                                {t(GITHUB_READS_HELP[settings.github.reads])}</p>}
+                        </div>}
                         <SecretState configured={settings.github.has_webhook_secret} source={fieldSource(settings.github, 'webhook_secret')} />
                         <Input
                             disabled={effectiveGithubForm.clear_webhook_secret}

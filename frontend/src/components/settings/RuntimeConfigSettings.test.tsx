@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminAccess } from '../../test/adminAccessMock';
 import type { SystemSettings } from '../../types/systemSettings';
 import { renderWithProviders } from '../../test/renderWithProviders';
+import { changeAppLanguage } from '../../i18n/i18n';
 import { RuntimeConfigSettings } from './RuntimeConfigSettings';
 
 const adminAccessMock = vi.hoisted(() => ({
@@ -44,6 +45,7 @@ const settingsFixture = (): SystemSettings => ({
         request_timeout_seconds: 10,
         webhook_create_triage_for_unmatched: false,
         anonymous_reads: false,
+        reads: 'token',
         has_token: true,
         has_webhook_secret: true,
         field_sources: {},
@@ -226,13 +228,10 @@ describe('RuntimeConfigSettings', () => {
 
     it('allows reads without a token by itself, and leaves the choice out of any other save', async () => {
         const settings = settingsFixture();
-        settings.github.has_token = false;
+        Object.assign(settings.github, { has_token: false, reads: 'off' });
         systemSettingsServiceMock.getSettings.mockResolvedValue(settings);
         const { user } = renderRuntimeSettings();
-        const choice = await screen.findByRole('checkbox', { name: 'Read public repositories without a token' });
-        expect(choice).not.toBeChecked();
-        expect(choice).toHaveAccessibleDescription(
-            'Without a token WorkChord reads only public repositories, and GitHub allows few such requests per hour.');
+        expect(await screen.findByRole('checkbox', { name: 'Read public repositories without a token' })).not.toBeChecked();
 
         const triage = screen.getByRole('checkbox', { name: 'Create triage items for unmatched PR webhooks' });
         await user.click(triage);
@@ -246,10 +245,49 @@ describe('RuntimeConfigSettings', () => {
         expect(systemSettingsServiceMock.updateGitHub.mock.calls[1][0]).toEqual(expect.objectContaining({ anonymous_reads: true }));
     });
 
-    it('says that a saved token is used instead of reads without one', async () => {
+    const ALLOW = { en: 'Read public repositories without a token', ru: 'Читать публичные репозитории без токена' };
+
+    // The token fields say the opposite in each case: the server's answer decides, not what the page could derive.
+    it.each([
+        ['en', 'token', false, 'WorkChord reads GitHub with the configured token. While there is a token, this setting has no effect.'],
+        ['en', 'anonymous', true, 'WorkChord reads GitHub without a token. It can read only public repositories, and GitHub allows few such requests per hour.'],
+        ['en', 'off', true, 'WorkChord does not read GitHub, because it has no token. This setting would let it read public repositories without one. GitHub allows few such requests per hour.'],
+        ['en', 'demo', true, 'A demo workspace never reads GitHub. Neither a token nor this setting changes that.'],
+        ['ru', 'token', false, 'WorkChord читает GitHub с настроенным токеном. Пока токен есть, этот параметр ни на что не влияет.'],
+        ['ru', 'anonymous', true, 'WorkChord читает GitHub без токена. Так доступны только публичные репозитории, и GitHub разрешает мало таких запросов в час.'],
+        ['ru', 'off', true, 'WorkChord не читает GitHub, потому что у него нет токена. С этим параметром он мог бы читать публичные репозитории без токена. GitHub разрешает мало таких запросов в час.'],
+        ['ru', 'demo', true, 'Демонстрационное рабочее пространство никогда не читает GitHub. Ни токен, ни этот параметр этого не меняют.'],
+    ] as const)('says in %s what the server answered about its reads: %s', async (language, reads, has_token, help) => {
+        const settings = settingsFixture();
+        Object.assign(settings.github, { reads, has_token });
+        systemSettingsServiceMock.getSettings.mockResolvedValue(settings);
+        await changeAppLanguage(language);
+        try {
+            renderRuntimeSettings();
+            expect(await screen.findByRole('checkbox', { name: ALLOW[language] })).toHaveAccessibleDescription(help);
+        } finally { await changeAppLanguage('en'); }
+    });
+
+    it('claims nothing about reads that the server could not determine', async () => {
+        const settings = settingsFixture();
+        settings.github.reads = null;
+        systemSettingsServiceMock.getSettings.mockResolvedValue(settings);
         renderRuntimeSettings();
-        expect(await screen.findByRole('checkbox', { name: 'Read public repositories without a token' }))
-            .toHaveAccessibleDescription('A token is saved, so WorkChord uses it and this setting has no effect.');
+        const choice = await screen.findByRole('checkbox', { name: ALLOW.en });
+        expect(choice).toHaveAccessibleDescription('');
+        expect(choice).not.toHaveAttribute('aria-describedby');
+    });
+
+    it('offers no choice about reads to a server that does not know it', async () => {
+        const settings = settingsFixture();
+        const older: Partial<SystemSettings['github']> = settings.github;
+        delete older.reads;
+        delete older.anonymous_reads;
+        systemSettingsServiceMock.getSettings.mockResolvedValue(settings);
+        renderRuntimeSettings();
+        await screen.findByRole('button', { name: 'Save GitHub' });
+        expect(screen.queryByRole('checkbox', { name: ALLOW.en })).toBeNull();
+        expect(screen.queryByText(/reads GitHub|not read GitHub|public repositories/)).toBeNull();
     });
 
     it('keeps a failed mutation draft visible in the accessible error summary', async () => {

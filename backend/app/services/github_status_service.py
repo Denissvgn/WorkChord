@@ -24,6 +24,8 @@ from app.services.external_link_service import (
 )
 from app.models.agent import TaskEvent
 from app.refusal_next_steps import next_step_for
+from app.schemas.system_settings import GitHubReads
+from app.services.system_settings_service import RuntimeSettingsService, github_reads_state
 from app.services.task_context_revision_service import lock_task_context, reserve_task_context_revision
 from app.utils.github_links import pull_request_key
 from app.utils.url_policy import normalize_provider_api_url
@@ -81,41 +83,37 @@ class GitHubReadsDisabled(PlanningConflict):
     outage or for evidence that failed a check.
     """
 
-    def __init__(self, *, demo: bool):
-        self.demo = demo
+    def __init__(self, reads: Optional[GitHubReads]):
+        self.reads = reads
         super().__init__(
             GITHUB_READS_NOT_CONFIGURED,
-            "This is a demo workspace, so GitHub was not contacted and nothing was changed." if demo
+            "This is a demo workspace, so GitHub was not contacted and nothing was changed." if reads == "demo"
             else "Reading GitHub is not configured on this server, so GitHub was not contacted and nothing was changed.")
 
     @property
     def explanation(self) -> str:
         """Why a pull request stays as last observed, for a text that cannot recommend a read."""
-        if self.demo:
+        if self.reads == "demo":
             return "This is a demo workspace, which never reads GitHub. Only a GitHub webhook can update the pull request here."
+        if self.reads is None:
+            return ("The GitHub settings saved on this server cannot be read, so it does not read GitHub. A workspace owner or"
+                    " operator has to save them again.")
         return ("This server is not configured to read GitHub. A GitHub webhook can still update the pull request. Otherwise"
                 " a workspace owner or operator has to save a GitHub token in Settings → GitHub, or allow reading public"
                 " repositories without a token there.")
 
     def detail(self) -> dict[str, Any]:
         return {"code": self.code, "message": str(self),
-                "next_step": next_step_for(self.code, variant="demo_reads_no_github" if self.demo else None)}
+                "next_step": next_step_for(self.code, variant="demo_reads_no_github" if self.reads == "demo" else None)}
+
+
+def _refusal(reads: Optional[GitHubReads]) -> Optional[GitHubReadsDisabled]:
+    return None if reads in ("token", "anonymous") else GitHubReadsDisabled(reads)
 
 
 async def github_reads_refusal(db: AsyncSession) -> Optional[GitHubReadsDisabled]:
-    """The refusal a read would get now, or None; for texts that would otherwise recommend a read."""
-    from app.services.system_settings_service import RuntimeSettingsError, RuntimeSettingsService
-
-    if get_settings().workchord_demo_mode:
-        return GitHubReadsDisabled(demo=True)
-    runtime = RuntimeSettingsService(db)
-    if (await runtime.has_secret("github.token"))[0]:
-        return None
-    try:
-        allowed, _ = await runtime.resolve("github.anonymous_reads")
-    except RuntimeSettingsError:
-        allowed = False
-    return None if allowed else GitHubReadsDisabled(demo=False)
+    """Why a read would not be sent now, or None; for texts that would otherwise recommend a read."""
+    return _refusal(await RuntimeSettingsService(db).github_reads())
 
 
 class GitHubStatusService:
@@ -137,8 +135,6 @@ class GitHubStatusService:
         self.token = settings.github_token
         self.timeout_seconds = settings.github_request_timeout_seconds
         self.transport = transport
-        # The process setting, never the runtime settings: nothing saved in a demo can turn its reads on.
-        self.demo = get_settings().workchord_demo_mode
         self.anonymous_reads = settings.github_anonymous_reads
         self.link_service = ExternalLinkService(db)
 
@@ -149,15 +145,14 @@ class GitHubStatusService:
         transport: Optional[httpx.AsyncBaseTransport] = None,
     ) -> "GitHubStatusService":
         """Construct the service from DB-backed runtime GitHub settings."""
-        from app.services.system_settings_service import RuntimeSettingsService
-
         settings = await RuntimeSettingsService(db).get_github_settings()
         return cls(db, settings_override=settings, transport=transport)
 
     def require_reads(self) -> None:
-        """Refuse unless a token is saved or reads without one are allowed; a demo is refused whatever is set."""
-        if self.demo or not (self.token or self.anonymous_reads):
-            raise GitHubReadsDisabled(demo=self.demo)
+        """Refuse unless this server has a token or may read without one; a demo is refused whatever is set."""
+        refused = _refusal(github_reads_state(self.token, self.anonymous_reads))
+        if refused is not None:
+            raise refused
 
     def _now_iso(self) -> str:
         """Return an API-friendly UTC timestamp."""

@@ -40,7 +40,10 @@ export interface GitHubRuntimeSettings {
     api_url: string;
     request_timeout_seconds: number;
     webhook_create_triage_for_unmatched: boolean;
-    anonymous_reads: boolean;
+    /** Absent on a server that does not know this choice yet. */
+    anonymous_reads?: boolean;
+    /** What a read of GitHub does there; null or absent when the server cannot say. */
+    reads?: 'token' | 'anonymous' | 'off' | 'demo' | null;
     has_token: boolean;
     has_webhook_secret: boolean;
     field_sources: Record<string, RuntimeSettingSource>;

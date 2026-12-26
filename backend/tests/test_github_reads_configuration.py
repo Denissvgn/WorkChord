@@ -9,8 +9,9 @@ import logging
 
 import httpx
 import pytest
+from cryptography.fernet import Fernet
 from pydantic import ValidationError
-from sqlalchemy import func, select
+from sqlalchemy import event, func, select, update
 
 from app.authority import Authority, internal_authority
 from app.commands import PlanningConflict
@@ -22,11 +23,15 @@ from app.models.identity import CommandAudit
 from app.models.system_settings import SystemSetting
 from app.models.task import Task
 from app.models.task_merge_approval import TaskMergeApproval
+from app.schemas.agent import AgentPipelinePageQuery
+from app.schemas.system_settings import GitHubRuntimeSettingsUpdate
 from app.services.delivery_merge_gate import merge_hold
 from app.services.github_reconciliation_service import GitHubReconciliationService
 from app.services.github_status_service import GitHubStatusService, github_reads_refusal
 from app.services.manual_provenance_service import ManualProvenanceService
-from app.services.system_settings_service import RuntimeSettingsError
+from app.services.pipeline_read_service import PipelineReadService
+from app.services.system_settings_service import RuntimeSettingsError, RuntimeSettingsService
+from app.services.task_service import TaskService
 from tests.test_delivery_merge_gate import _observe, _reviewed_delivery
 from tests.test_delivery_prerequisite_tools import PM_KEY, linked_team, transport_api  # noqa: F401
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
@@ -38,8 +43,9 @@ from tests.test_review_provenance_transports import databases
 from tests.test_team_pm_dispatch import db_session_factory  # noqa: F401
 
 TOKEN = "dummy-provider-token-for-tests"
+SAVED = "dummy-saved-token-for-tests"
 OPERATOR = {"X-Admin-API-Key": "managed-operator-fixture"}
-NAMES = ("GITHUB_TOKEN", "GITHUB_API_URL", "GITHUB_ANONYMOUS_READS", "WORKCHORD_DEMO_MODE")
+NAMES = ("GITHUB_TOKEN", "GITHUB_API_URL", "GITHUB_ANONYMOUS_READS", "WORKCHORD_DEMO_MODE", "SETTINGS_ENCRYPTION_KEY")
 UNCONFIGURED = {"GITHUB_ANONYMOUS_READS": "false"}
 ADDRESS_ONLY = {**UNCONFIGURED, "GITHUB_API_URL": "https://github.example.com/api/v3"}
 # A demo that inherited everything a real server could have.
@@ -371,3 +377,143 @@ async def test_the_reconciliation_names_the_cause_where_it_would_recommend_a_rea
     pull, = (await GitHubReconciliationService(db_session).view(task_id))["pull_requests"]
     assert pull["next_action"] == "Assign an independent reviewer for the submitted commit."
     assert wire.sent == []
+
+
+# What the environment holds, what was saved in Settings after that, and the token a read then sends.
+TOKENS = {
+    "none": ({}, [], None),
+    "saved": ({}, [{"token": SAVED}], SAVED),
+    "environment": ({"GITHUB_TOKEN": TOKEN}, [], TOKEN),
+    "only-spaces": ({"GITHUB_TOKEN": "   "}, [], None),
+    "only-line-breaks": ({"GITHUB_TOKEN": "\n\r\n"}, [], None),
+    "cleared": ({}, [{"token": SAVED}, {"clear_token": True}], None),
+    "saved-beside-environment": ({"GITHUB_TOKEN": TOKEN}, [{"token": SAVED}], SAVED),
+}
+CHOICES = {
+    "never-set": ({}, [], False),
+    "on": ({}, [{"anonymous_reads": True}], True),
+    "off": ({"GITHUB_ANONYMOUS_READS": "true"}, [{"anonymous_reads": False}], False),
+}
+ADVICE = {"token": "catch-up", "anonymous": "catch-up", "off": CAUSE["configure_github_reads"], "demo": CAUSE["demo_reads_no_github"]}
+
+
+@pytest.fixture(params=[(demo, token, choice) for demo in (False, True) for token in TOKENS for choice in CHOICES],
+                ids=lambda state: "-".join(("demo" if state[0] else "server", f"token-{state[1]}", f"setting-{state[2]}")))
+async def state(request, db_session, server):
+    """One server state: the session it was saved in, what a read there does, and the token it sends."""
+    demo, token, choice = request.param
+    (environment, saved, sends), (allowed_by, chosen, allowed) = TOKENS[token], CHOICES[choice]
+    server({**environment, **allowed_by, "SETTINGS_ENCRYPTION_KEY": Fernet.generate_key().decode(),
+            **({"WORKCHORD_DEMO_MODE": "true"} if demo else {})})
+    for change in [*saved, *chosen]:
+        await RuntimeSettingsService(db_session).update_github(GitHubRuntimeSettingsUpdate(**change))
+    return db_session, "demo" if demo else "token" if sends else "anonymous" if allowed else "off", sends
+
+
+async def test_a_read_is_sent_only_as_the_state_says(state, task_factory, actor_factory, wire):
+    db, reads, token = state
+    _, link = await _delivery(db, task_factory, actor_factory, await _project(db))
+    service = await GitHubStatusService.from_runtime(db)
+    if reads in ("off", "demo"):
+        with pytest.raises(PlanningConflict) as refused:
+            await service.refresh_pull_request_status(link.id)
+        assert wire.sent == []
+        assert refused.value.detail()["next_step"]["kind"] == ("demo_reads_no_github" if reads == "demo" else "configure_github_reads")
+    else:
+        await service.refresh_pull_request_status(link.id)
+        assert {request.headers.get("Authorization") for request in wire.sent} == {f"Bearer {token}" if token else None}
+
+
+async def test_the_hold_says_what_a_read_would_do(state, task_factory, actor_factory):
+    db, reads, _ = state
+    task, _ = await _delivery(db, task_factory, actor_factory, await _project(db))
+    hold = await merge_hold(db, task)
+    assert ADVICE[reads] in hold["message"]
+    assert bool(hold["next_step"]["commands"]) is (reads in ("token", "anonymous"))
+
+
+async def test_the_next_action_says_what_a_read_would_do(state, task_factory, actor_factory):
+    db, reads, _ = state
+    task, _ = await _delivery(db, task_factory, actor_factory, await _project(db))
+    pull, = (await GitHubReconciliationService(db).view(task.id))["pull_requests"]
+    assert ADVICE[reads] in pull["next_action"]
+
+
+async def test_the_settings_answer_says_what_a_read_would_do(state):
+    db, reads, _ = state
+    assert (await RuntimeSettingsService(db).github_response()).model_dump().get("reads") == reads
+
+
+async def test_the_settings_answer_has_a_token_only_when_one_would_be_sent(state):
+    db, _, token = state
+    answer = await RuntimeSettingsService(db).github_response()
+    assert (answer.has_token, answer.field_sources["token"]) == (
+        token is not None, {None: "default", SAVED: "runtime", TOKEN: "environment"}[token])
+
+
+async def test_a_new_address_asks_for_a_new_token_only_when_there_is_one(state):
+    db, _, token = state
+    try:
+        await RuntimeSettingsService(db).update_github(GitHubRuntimeSettingsUpdate(api_url="https://github.example.com/api/v3"))
+        refusal = ""
+    except RuntimeSettingsError as refused:
+        refusal = str(refused)
+    assert ("rotating or clearing the secret" in refusal) is (token is not None)
+
+
+async def test_a_token_that_cannot_be_decrypted_is_never_said_to_be_used(
+    db_session, task_factory, actor_factory, wire, server,
+):
+    server({"SETTINGS_ENCRYPTION_KEY": Fernet.generate_key().decode()})
+    settings = RuntimeSettingsService(db_session)
+    await settings.update_github(GitHubRuntimeSettingsUpdate(token=SAVED))
+    await db_session.execute(update(SystemSetting).where(SystemSetting.key == "github.token").values(secret_ciphertext="unreadable"))
+    task, link = await _delivery(db_session, task_factory, actor_factory, await _project(db_session))
+    task_id = task.id
+    with pytest.raises(RuntimeSettingsError):
+        await (await GitHubStatusService.from_runtime(db_session)).refresh_pull_request_status(link.id)
+    # The task and the settings stay readable, and neither names a read that would fail.
+    hold = await merge_hold(db_session, task)
+    assert "cannot be read" in hold["message"] and hold["next_step"]["commands"] == {}
+    pull, = (await GitHubReconciliationService(db_session).view(task_id))["pull_requests"]
+    assert "cannot be read" in pull["next_action"]
+    assert (await settings.github_response()).reads is None
+    assert wire.sent == []
+
+
+async def test_a_list_of_held_tasks_reads_the_setting_once(db_session, task_factory, actor_factory, server):
+    db = db_session
+    project = await _project(db)
+    engine, reads = db.sync_session.get_bind(), []
+
+    def statement(_connection, _cursor, sql, *_):
+        if "system_settings" in sql:
+            reads.append(sql)
+
+    async def listed():
+        """How many held tasks a new request lists, what their holds say, and how often it asks for the settings."""
+        await db.commit()
+        reads.clear()
+        page = await PipelineReadService(db, TaskService(db)).page(AgentPipelinePageQuery(stage="verification_required"))
+        holds = [task.merge_hold["message"] for task in page.items if task.merge_hold]
+        return len(holds), {("catch-up" in text) for text in holds}, len(reads)
+
+    async def hold_more(count):
+        for _ in range(count):
+            task, _ = await _delivery(db, task_factory, actor_factory, project)
+            task.status = "resolved"
+
+    server(UNCONFIGURED)
+    event.listen(engine, "before_cursor_execute", statement)
+    try:
+        await hold_more(1)
+        one = await listed()
+        await hold_more(5)
+        six = await listed()
+        assert (one[0], six[0]) == (1, 6)
+        assert six[2] == one[2]
+        # The next request sees a change, and so does the rest of the one that made it.
+        await RuntimeSettingsService(db).update_github(GitHubRuntimeSettingsUpdate(anonymous_reads=True))
+        assert (one[1], six[1], (await listed())[1]) == ({False}, {False}, {True})
+    finally:
+        event.remove(engine, "before_cursor_execute", statement)

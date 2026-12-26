@@ -187,6 +187,12 @@ class Settings(BaseSettings):
             return False
         return value
 
+    @field_validator("github_token")
+    @classmethod
+    def strip_github_token(cls, value: str) -> str:
+        """A token of spaces or line breaks only is no token, for every place that asks whether there is one."""
+        return value.strip()
+
     @field_validator("cors_origins")
     @classmethod
     def require_explicit_cors_origins(cls, value: list[str]) -> list[str]:
