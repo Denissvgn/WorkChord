@@ -714,7 +714,8 @@ def test_the_pm_can_go_on_for_one_candidate_and_findings_stay_open(delivery, cap
     delivery.correct()
     delivery.gate(2)
     delivery.ask()
-    delivery.gate(2)
+    delivery.note()
+    refused(delivery, capsys, "reviewer")
     assert [row["id"] for row in json.loads(delivery.packet.read_text())["earlier_findings"]] == ["1.8.F1", "1.9.F1"]
 
 
@@ -825,6 +826,20 @@ def test_a_finding_stays_open_while_one_counted_answer_leaves_it_open(delivery, 
     delivery.accept("other again")
     seen = view(delivery, capsys)["rounds"][1]
     assert seen["state"] == "blocked" and [row["id"] for row in seen["open_findings"]] == ["1.9.F1"]
+
+
+@pytest.mark.parametrize("stated", ["fixed", "open"])
+def test_an_answer_that_does_not_count_says_nothing_about_a_carried_finding(delivery, capsys, stated):
+    delivery.ask()
+    answered(delivery, "first", findings=[finding()])
+    delivery.correct()
+    delivery.ask()
+    delivery.reply("unfit", SECOND, observed_model="another@high", earlier_findings=fixed("1.8.F1", state=stated))
+    delivery.accept("unfit", 2)
+    entry = view(delivery, capsys)["rounds"][1]
+    assert entry["state"] == "asked" and [row["id"] for row in entry["open_findings"]] == ["1.8.F1"]
+    answered(delivery, "again", earlier_findings=fixed("1.8.F1"))
+    delivery.gate()
 
 
 def test_one_counted_answer_leaves_a_later_finding_open_on_an_earlier_candidate(delivery, capsys):
