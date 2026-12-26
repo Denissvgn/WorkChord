@@ -14,7 +14,7 @@ from app.schemas.gantt import (
 )
 from app.schemas.gantt import ScheduleApplyRequest
 from app.schemas.iteration import IterationProjectSummary, IterationResponse
-from app.services.scheduler_service import SchedulerService
+from app.services.scheduler_service import RebaselineReasonTooShort, SchedulerService
 from app.services.iteration_service import IterationService, stored_released_hours
 from app.services.task_service import TaskService
 from app.services.calendar_service import CalendarService
@@ -47,9 +47,11 @@ async def schedule_iteration(
             detail=f"Iteration with id {iteration_id} not found"
         )
 
-    result = await service.schedule_iteration(iteration_id, expected_revision=data.expected_revision if data else None,
-        expected_planning_revision=data.expected_planning_revision if data else None, commit_baseline=True, rebaseline_reason=data.rebaseline_reason if data else None)
-    return result
+    try:
+        return await service.schedule_iteration(iteration_id, expected_revision=data.expected_revision if data else None,
+            expected_planning_revision=data.expected_planning_revision if data else None, commit_baseline=True, rebaseline_reason=data.rebaseline_reason if data else None)
+    except RebaselineReasonTooShort as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
 
 @router.post("/iterations/{iteration_id}/schedule/preview", response_model=SchedulePreviewResponse)
@@ -87,9 +89,9 @@ async def preview_iteration_schedule(
                     task_service, iteration_id, iteration.end_date, data.changes
                 )
 
-            # The preview reports the commitment check the publish (Apply) makes.
+            # The preview reports the commitment check the publish (Apply) makes with the same reason.
             schedule_result = await service.schedule_iteration(iteration_id, commit=False, expected_planning_revision=data.expected_planning_revision,
-                                                               check_publish=True)
+                                                               check_publish=True, rebaseline_reason=data.rebaseline_reason)
 
             tasks = await task_service.get_by_iteration(iteration_id)
             gantt_tasks: list[GanttTask] = []

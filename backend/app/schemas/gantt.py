@@ -238,6 +238,8 @@ class SchedulePreviewRequest(BaseModel):
     changes: list[TaskBatchUpdateItem] = []
     expected_revision: Optional[int] = None
     expected_planning_revision: Optional[int] = None
+    # Judge the plan as an apply with this reason would; the text itself is not kept.
+    rebaseline_reason: Optional[str] = None
 
 
 class SchedulePreviewResponse(BaseModel):

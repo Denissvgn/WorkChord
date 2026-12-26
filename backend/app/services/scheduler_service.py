@@ -1,5 +1,6 @@
 """Gantt Scheduler Service - automatic task scheduling with optimization."""
 
+from app.authority import AuthorityError
 from app.commands import atomic_command, command_transaction, commit_or_flush, lock_iterations, lock_planning, PlanningConflict
 import math
 import heapq
@@ -40,6 +41,16 @@ class MissingCalendarYear(PlanningConflict):
             message = (f"The forecast reaches {year}, for which no working calendar is selected: "
                        f"its first date without a calendar is {forecast_date.isoformat()}.")
         super().__init__("calendar_outside_year", f"{message} Select an annual calendar for {year} or plan less work.")
+
+
+class RebaselineReasonTooShort(ValueError):
+    """A rebaseline was asked for without saying why."""
+
+    MIN_LENGTH = 8
+
+    def __init__(self):
+        super().__init__(f"A rebaseline reason needs at least {self.MIN_LENGTH} characters, "
+                         "not counting spaces before or after it.")
 
 
 class ChangeType(Enum):
@@ -459,7 +470,10 @@ class SchedulerService:
 
         A publish (``commit_baseline``) is refused when the commitments it saves exceed a
         person's productive capacity on a day where they did not before, or add to a day
-        that was already over. ``check_publish`` makes a preview report that same check.
+        that was already over. ``check_publish`` makes a preview report that same check
+        without saving a commitment. A ``rebaseline_reason`` lets a publish commit work again
+        that already has a commitment, on the dates this run gives it; a preview with one
+        judges the plan the same way.
         """
         from app.services.iteration_service import IterationService
 
@@ -475,6 +489,9 @@ class SchedulerService:
 
         if iteration.closed_on is not None:
             raise PlanningConflict("iteration_closed", "This iteration is closed. Schedule work in an open iteration.")
+
+        if rebaseline_reason is not None and len(rebaseline_reason.strip()) < RebaselineReasonTooShort.MIN_LENGTH:
+            raise RebaselineReasonTooShort()
 
         # Get all data
         all_tasks = await self.task_service.get_all_tasks(iteration_id)
@@ -940,38 +957,37 @@ class SchedulerService:
             if task.start_date is not None and task.end_date is not None and task.id not in kept_dates
             and (not task.baseline_revision or rebaseline_reason)
         }
-        if check_publish and not commit_baseline:
+        authority = self.db.info.get("authority")
+        if commit_baseline and outside_allocation_issue is not None:
+            raise PlanningConflict(outside_allocation_issue["code"], outside_allocation_issue["message"], [outside_allocation_issue])
+        if commit_baseline or rebaseline_reason:
+            # Saving a commitment edits its task, also when the task keeps its dates.
+            if authority is not None and any(not authority.allows(task.project_id, "edit")
+                                             for task in all_leaf_tasks if task.id in published_baselines):
+                raise AuthorityError()
+            # The check reads across projects: the calculated values are written with the caller's own authority first.
+            await self.db.flush()
+        if commit_baseline or check_publish:
             published_issues = await CapacityService(self.db).schedule_issues(
                 iteration, team_members, before=commitments_before, baseline_overrides=published_baselines)
+            committed_issues = blocking(published_issues)
+            if commit_baseline and committed_issues:
+                raise PlanningConflict(committed_issues[0]["code"], committed_issues[0]["message"], committed_issues)
             capacity_issues = self._with_commitment_issues(capacity_issues, published_issues)
 
         if commit_baseline:
             from app.models.recovery import TaskScheduleBaseline
             from app.models.project import Project
-            if outside_allocation_issue is not None:
-                raise PlanningConflict(outside_allocation_issue["code"], outside_allocation_issue["message"], [outside_allocation_issue])
-            authority = self.db.info.get("authority")
             timezone = await self.db.scalar(select(Project.timezone).where(Project.id == iteration.project_id)) if iteration.project_id else iteration.calendar.timezone
             for task in all_leaf_tasks:
                 if task.id not in published_baselines:
                     continue
-                if rebaseline_reason is not None and len(rebaseline_reason.strip()) < 8:
-                    raise ValueError("A deliberate rebaseline requires a clear reason")
                 task.baseline_revision += 1
                 task.baseline_start_date, task.baseline_end_date = task.start_date, task.end_date
                 task.baseline_provenance = "committed" if getattr(authority, "principal_id", None) else "committed_unattributed"
                 self.db.add(TaskScheduleBaseline(task_id=task.id, revision=task.baseline_revision,
                     start_date=task.start_date, end_date=task.end_date, timezone=timezone or "UTC",
                     reason=rebaseline_reason or "Initial schedule commitment", principal_id=getattr(authority, "principal_id", None)))
-
-        if commit_baseline:
-            await self.db.flush()
-            published_issues = await CapacityService(self.db).schedule_issues(
-                iteration, team_members, before=commitments_before)
-            committed_issues = blocking(published_issues)
-            if committed_issues:
-                raise PlanningConflict(committed_issues[0]["code"], committed_issues[0]["message"], committed_issues)
-            capacity_issues = self._with_commitment_issues(capacity_issues, published_issues)
 
         # Agent command adapters need the schedule and their exact receipt to
         # share one transaction. Existing callers retain commit-by-default.
