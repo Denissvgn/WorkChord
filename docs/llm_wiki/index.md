@@ -7,7 +7,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 | Surface | Count | Start here |
 |---|---:|---|
 | Entities | 2646 | [Open section](#entities) |
-| Modules | 1698 | [Open section](#modules) |
+| Modules | 1699 | [Open section](#modules) |
 | Workflows | 425 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 805 | [Open section](#entry-point-flows) |
@@ -4144,6 +4144,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_publish_over_existing_commitment](modules/test_publish_over_existing_commitment.md) - Publishing a schedule over saved commitments that already exceed a shared person's capacity.
 - [test_query_boundaries](modules/test_query_boundaries.md) - DBM-PERF-001 bounded graph and aggregate-summary tests.
 - [test_quota_coverage](modules/test_quota_coverage.md) - Reviewed quota coverage and source stability across activation, dispatch and settlement.
+- [test_quota_drift_projection](modules/test_quota_drift_projection.md) - Quota drift follows the dates a schedule run proposes, and every read of one plan names the same tasks at risk.
 - [test_quota_observation](modules/test_quota_observation.md) - What recorded quota evidence allows: newer readings, expiry, resets, misbound evidence, sharing and access.
 - [test_quota_planning](modules/test_quota_planning.md) - Agent rows plan by supplier quota and a target per model; people, hybrid and other rows plan by days.
 - [test_readiness_detail](modules/test_readiness_detail.md) - Managed readiness stays status-only unless the readiness-detail token matches.

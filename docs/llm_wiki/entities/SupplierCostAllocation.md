@@ -39,8 +39,10 @@ flowchart LR
     n3["backend/app/services/quota_planning.py"]
     n4["_allocation_view (backend/app/services/supplier_limit_service.py)"]
     n5["SupplierLimitService.set_allocation (backend/app/services/supplier_limit_service.py)"]
-    n6["test_planning_readers_see_hours_and_percentages_never_money (backend/tests/test_quota_planning.py)"]
-    n7["backend/tests/test_supplier_cost_limits.py"]
+    n6["test_a_caller_without_amounts_gets_the_projected_drift_masked (backend/tests/test_quota_drift_projection.py)"]
+    n7["test_an_api_budget_has_its_billing_month_and_the_allocation_stays_an_overcommitment (backend/tests/test_quota_drift_projection.py)"]
+    n8["test_planning_readers_see_hours_and_percentages_never_money (backend/tests/test_quota_planning.py)"]
+    n9["backend/tests/test_supplier_cost_limits.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -48,14 +50,18 @@ flowchart LR
     n5 --> n0
     n6 --> n0
     n7 --> n0
+    n8 --> n0
+    n9 --> n0
     click n0 "../modules/models_supplier_quota.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
     click n3 "../modules/quota_planning.md"
     click n4 "../modules/supplier_limit_service.md"
     click n5 "../modules/supplier_limit_service.md"
-    click n6 "../modules/test_quota_planning.md"
-    click n7 "../modules/test_supplier_cost_limits.md"
+    click n6 "../modules/test_quota_drift_projection.md"
+    click n7 "../modules/test_quota_drift_projection.md"
+    click n8 "../modules/test_quota_planning.md"
+    click n9 "../modules/test_supplier_cost_limits.md"
 ```
 
 ### Summary
@@ -78,5 +84,7 @@ flowchart LR
 | `quota_planning` | import | [quota_planning](../modules/quota_planning.md) | — |
 | `_allocation_view` | type_reference | [supplier_limit_service](../modules/supplier_limit_service.md) | — |
 | `SupplierLimitService.set_allocation` | call | [supplier_limit_service](../modules/supplier_limit_service.md) | 1 |
+| `test_a_caller_without_amounts_gets_the_projected_drift_masked` | call | [test_quota_drift_projection](../modules/test_quota_drift_projection.md) | 1 |
+| `test_an_api_budget_has_its_billing_month_and_the_allocation_stays_an_overcommitment` | call | [test_quota_drift_projection](../modules/test_quota_drift_projection.md) | 1 |
 | `test_planning_readers_see_hours_and_percentages_never_money` | call | [test_quota_planning](../modules/test_quota_planning.md) | 1 |
 | `test_supplier_cost_limits` | import | [test_supplier_cost_limits](../modules/test_supplier_cost_limits.md) | — |

@@ -65,10 +65,13 @@ flowchart LR
     n0["SupplierQuotaIssue (backend/app/schemas/supplier_quota.py)"]
     n1["BaseModel"]
     n2["backend/app/schemas/iteration.py"]
+    n3["backend/tests/test_quota_drift_projection.py"]
     n0 --> n1
     n2 --> n0
+    n3 --> n0
     click n0 "../modules/schemas_supplier_quota.md"
     click n2 "../modules/schemas_iteration.md"
+    click n3 "../modules/test_quota_drift_projection.md"
 ```
 
 ### Summary
@@ -88,3 +91,4 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `iteration` | import | [schemas_iteration](../modules/schemas_iteration.md) | — |
+| `test_quota_drift_projection` | import | [test_quota_drift_projection](../modules/test_quota_drift_projection.md) | — |
