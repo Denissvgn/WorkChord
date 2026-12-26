@@ -10,7 +10,9 @@ import pytest
 
 from app.cli import iteration_advisory
 from app.cli.iteration_publish import main
-from tests.support.advisory import ADMIN, CRITERION, REVIEWER, SECOND, WORKER, Delivery, commit, finding, git, model, person
+from tests.support.advisory import (
+    ADMIN, CRITERION, REVIEWER, SECOND, WORKER, Delivery, commit, finding, git, longest_observed, model, person, words,
+)
 
 
 @pytest.fixture
@@ -805,15 +807,14 @@ def test_the_longest_answer_can_be_noted_whatever_is_decided_about_the_reviewer(
     tools = [f"tool-{index}-that-no-model-declares" for index in range(20)]
     delivery.server.roster[8]["eligible_model_bindings"] = [model(tools=tools)]
     delivery.ask(required_tools=tools)
-    refused, accepted = 32_768, 20_000
-    while refused - accepted > 1:
-        middle = (refused + accepted) // 2
-        (delivery.reviews / "first.json").unlink(missing_ok=True)
-        code = delivery.cli(delivery.answer_arguments(findings=[finding(observed="o" * middle)]), REVIEWER)
-        refused, accepted = (middle, accepted) if code else (refused, middle)
+    answer = delivery.reviews / "first.json"
+    delivery.reply(findings=[finding()])
+    longest = longest_observed(answer)
+    answer.unlink()
+    delivery.reply(code=2, findings=[finding(observed=words(longest + 1))])
     assert "Shorten the assessment: Value error, Task event payload must not exceed 32768 bytes" in told(capsys)
-    (delivery.reviews / "first.json").unlink(missing_ok=True)
-    delivery.reply(findings=[finding(observed="o" * accepted)])
+    assert not answer.exists() and longest > 20_000
+    delivery.reply(findings=[finding(observed=words(longest))])
     delivery.server.roster[8]["eligible_model_bindings"] = [model(tools=())]
     delivery.accept(code=2)
     assert len(delivery.record()["rounds"][0]["answers"][0]["reason"]) == 300
@@ -857,7 +858,7 @@ def test_an_advisory_journal_belongs_to_one_task(delivery, capsys):
 def test_a_reason_with_a_credential_is_not_recorded(delivery, capsys):
     delivery.ask()
     before = delivery.record()
-    for reason, said in (("Use postgresql://operator:hidden@db/app", "Credential-shaped"), ("x" * 40_000, "Shorten the reason")):
+    for reason, said in (("Use postgresql://operator:hidden@db/app", "Credential-shaped"), (words(40_000), "Shorten the reason")):
         assert delivery.cli(delivery.proceed_arguments(reason), key=None) == 2
         assert said in told(capsys) and delivery.record() == before
 

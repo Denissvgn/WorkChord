@@ -45,6 +45,31 @@ def commit(root, message, files):
     return git(root, "rev-parse", "HEAD")
 
 
+def words(length):
+    """Ordinary text. The search for credentials needs seconds for one endless word of this size."""
+    return ("word " * length)[:length]
+
+
+def longest_observed(path, text=words):
+    """The longest observed text with which this saved answer could still be noted.
+
+    Only the size is worked out here. A test then runs the command on both sides of it.
+    """
+    from app.cli.iteration_advisory import AdvisoryHold, _require_notable
+
+    answer = json.loads(path.read_text())
+    accepted, refused = 0, 32_768
+    while refused - accepted > 1:
+        middle = (accepted + refused) // 2
+        answer["assessment"]["findings"][0]["observed"] = text(middle)
+        try:
+            _require_notable(answer)
+            accepted = middle
+        except AdvisoryHold:
+            refused = middle
+    return accepted
+
+
 def finding(name="F1", **changes):
     return {"id": name, "kind": "blocking", "criterion": CRITERION, "statement": "Attempts of one watch reset another",
             "reproduction": "python -m pytest tests/test_watch.py -k alternating", "expected": "Polling stops",

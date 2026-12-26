@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from app.cli import iteration_publish
+from app.cli import iteration_advisory, iteration_publish
 from app.config import get_settings
 from app.main import app
 from app.models.identity import Principal, WorkspaceAuthorityState
@@ -19,7 +19,7 @@ from app.schemas.task_brief import BriefCriterion, TaskBrief
 from app.services import agent_service, agent_work_service, work_metrics
 from app.services.task_service import TaskService
 from app.utils import time
-from tests.support.advisory import ADMIN, Delivery, finding
+from tests.support.advisory import ADMIN, Delivery, finding, longest_observed, words
 from tests.test_agent_discovery_report import NOW, frozen_working_day  # noqa: F401
 from tests.test_agent_team_setup_qualification import provision_ready_topology
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
@@ -189,42 +189,38 @@ async def test_a_lost_reply_and_an_ended_lease_leave_one_event_each(live, capsys
 
 
 async def test_whatever_is_accepted_fits_the_event(live, capsys):
-    async def goal(length):
+    async def brief(length):
+        text = words(length)
         async with live.factory() as db:
             row = await db.get(Task, live.task_id)
-            brief = {**row.brief, "goal": "g" * min(length, 8000), "scope": "s" * min(max(length - 8000, 0), 12000),
-                     "exclusions": "e" * max(length - 20000, 0)}
-            row.brief = brief
+            row.brief = {**row.brief, "goal": text[:8000], "scope": text[8000:20000], "exclusions": text[20000:]}
             await db.commit()
 
-    refused, accepted = 32_768, 20_000
-    while refused - accepted > 1:
-        middle = (refused + accepted) // 2
-        await goal(middle)
-        live.candidate.journal.unlink(missing_ok=True)
-        arguments = live.candidate.request_arguments(**PLAN)
-        arguments[arguments.index("--task-id") + 1] = live.task_id
-        if await asyncio.to_thread(live.candidate.cli, arguments):
-            assert "Shorten the brief" in capsys.readouterr().err and not live.candidate.journal.exists()
-            refused = middle
-        else:
-            accepted = middle
-    await goal(accepted)
+    # One question of a known length gives the length that fills the event exactly.
+    await brief(24_000)
     await live.ask()
-    refused, accepted = 32_768, 20_000
+    question, = iteration_advisory._entries(live.candidate.record())
+    sent = json.dumps({"advisory": question}, ensure_ascii=False, separators=(",", ":")).encode()
+    longest = 24_000 + 32_768 - len(sent)
+    live.candidate.journal.unlink()
+    live.candidate.packet.unlink()
+    await brief(longest + 1)
+    await live.ask(2)
+    assert "Shorten the brief" in capsys.readouterr().err
+    assert not live.candidate.journal.exists() and not live.candidate.packet.exists()
+    await brief(longest)
+    await live.ask()
+
+    def observed(length):
+        return "é" * (length // 2) + "o" * (length % 2)
+
     answer = live.candidate.reviews / "first.json"
-    while refused - accepted > 1:
-        middle = (refused + accepted) // 2
-        answer.unlink(missing_ok=True)
-        arguments = live.candidate.answer_arguments(findings=[finding(observed="é" * (middle // 2) + "o" * (middle % 2))],
-                                                    observed_model=MODEL)
-        if await asyncio.to_thread(live.candidate.cli, arguments, live.keys["reviewer"]):
-            assert "Shorten the assessment" in capsys.readouterr().err and not answer.exists()
-            refused = middle
-        else:
-            accepted = middle
-    answer.unlink(missing_ok=True)
-    await live.reply(findings=[finding(observed="é" * (accepted // 2) + "o" * (accepted % 2))])
+    await live.reply(findings=[finding()])
+    longest = await asyncio.to_thread(longest_observed, answer, observed)
+    answer.unlink()
+    await live.reply(code=2, findings=[finding(observed=observed(longest + 1))])
+    assert "Shorten the assessment" in capsys.readouterr().err and not answer.exists() and longest > 20_000
+    await live.reply(findings=[finding(observed=observed(longest))])
     await live.step("accept")
     await live.note()
     assert [row["payload"]["advisory"]["part"] for row in await live.events()] == ["question", "answer"]
