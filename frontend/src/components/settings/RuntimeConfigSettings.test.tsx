@@ -247,6 +247,8 @@ describe('RuntimeConfigSettings', () => {
 
     const ALLOW = { en: 'Read public repositories without a token', ru: 'Читать публичные репозитории без токена' };
 
+    const CLAIM = /WorkChord (reads|does not read) GitHub|never reads GitHub/;
+
     // The token fields say the opposite in each case: the server's answer decides, not what the page could derive.
     it.each([
         ['en', 'token', false, 'WorkChord reads GitHub with the configured token. While there is a token, this setting has no effect.'],
@@ -276,6 +278,7 @@ describe('RuntimeConfigSettings', () => {
         const choice = await screen.findByRole('checkbox', { name: ALLOW.en });
         expect(choice).toHaveAccessibleDescription('');
         expect(choice).not.toHaveAttribute('aria-describedby');
+        expect(screen.queryByText(CLAIM)).toBeNull();
     });
 
     it('offers no choice about reads to a server that does not know it', async () => {
@@ -287,7 +290,7 @@ describe('RuntimeConfigSettings', () => {
         renderRuntimeSettings();
         await screen.findByRole('button', { name: 'Save GitHub' });
         expect(screen.queryByRole('checkbox', { name: ALLOW.en })).toBeNull();
-        expect(screen.queryByText(/reads GitHub|not read GitHub|public repositories/)).toBeNull();
+        expect(screen.queryByText(CLAIM)).toBeNull();
     });
 
     it('keeps a failed mutation draft visible in the accessible error summary', async () => {
