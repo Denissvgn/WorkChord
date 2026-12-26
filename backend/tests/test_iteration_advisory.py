@@ -230,9 +230,8 @@ def test_a_correction_gets_a_new_round_and_old_findings_keep_their_revision(deli
     delivery.gate(2)
     delivery.ask()
     packet = json.loads(delivery.packet.read_text())
-    carried, = packet["earlier_findings"]
-    assert (carried["id"], carried["head"], carried["base_head"]) == ("1.8.F1", first, delivery.base)
-    assert carried["reproduction"] == finding()["reproduction"] and packet["candidate"]["head"] == delivery.head
+    assert packet["earlier_findings"] == [{**finding(), "id": "1.8.F1", "head": first, "base_head": delivery.base}]
+    assert packet["candidate"]["head"] == delivery.head
     delivery.gate(2)
     delivery.reply("again", earlier_findings=fixed("1.8.F1"))
     delivery.accept("again")
@@ -309,6 +308,18 @@ def test_a_changed_brief_makes_the_advisory_outdated(delivery, capsys, moment, c
     assert len(delivery.record()["rounds"]) == 2
 
 
+def test_another_ci_contract_makes_the_advisory_outdated(delivery, capsys):
+    delivery.ask()
+    delivery.reply()
+    delivery.accept()
+    record = delivery.record()
+    record["rounds"][0]["candidate"]["ci_contract_sha256"] = "0" * 64
+    delivery.journal.write_text(json.dumps(record))
+    delivery.note()
+    delivery.gate(2)
+    assert "the advisory is outdated" in told(capsys)
+
+
 def test_a_schedule_run_leaves_the_advisory_valid(delivery):
     delivery.ask()
     delivery.server.task["version"] += 3
@@ -340,6 +351,17 @@ def test_an_earlier_finding_cannot_disappear(delivery, capsys, stated, reason):
     assert not delivery.record()["rounds"][1]["answers"]
 
 
+def test_a_carried_finding_stays_open_until_an_answer_shows_it_fixed(delivery):
+    first = delivery.head
+    delivery.ask()
+    delivery.reply(findings=[finding()])
+    delivery.accept()
+    for _ in range(2):
+        delivery.correct()
+        delivery.ask()
+        assert [(row["id"], row["head"]) for row in json.loads(delivery.packet.read_text())["earlier_findings"]] == [("1.8.F1", first)]
+
+
 @pytest.mark.parametrize("moment", ["asked", "clear"])
 def test_a_late_answer_stays_with_its_revision_and_closes_the_gate(delivery, capsys, moment):
     first = delivery.head
@@ -362,8 +384,8 @@ def test_a_late_answer_stays_with_its_revision_and_closes_the_gate(delivery, cap
     delivery.ask()
     delivery.ask()
     assert len(delivery.record()["rounds"]) == 3
-    carried, = json.loads(delivery.packet.read_text())["earlier_findings"]
-    assert (carried["id"], carried["head"]) == ("1.9.F1", first)
+    carried = json.loads(delivery.packet.read_text())["earlier_findings"]
+    assert [(row["id"], row["head"]) for row in carried] == [("1.9.F1", first)]
     delivery.reply("third", earlier_findings=fixed("1.9.F1"))
     delivery.accept("third")
     delivery.note()
@@ -514,8 +536,8 @@ def test_the_pm_can_go_on_for_one_candidate_and_findings_stay_open(delivery, cap
     assert not delivery.record()["rounds"][0]["proceeding"]
     for _ in range(2):
         assert delivery.cli(delivery.proceed_arguments("The finding is disputed"), key=None) == 0
-    record, = delivery.record()["rounds"][0]["proceeding"]
-    assert (record["reason"], record["open_findings"]) == ("The finding is disputed", ["1.8.F1"])
+    assert [(row["reason"], row["open_findings"]) for row in delivery.record()["rounds"][0]["proceeding"]] == [
+        ("The finding is disputed", ["1.8.F1"])]
     delivery.gate(2)
     assert "does not hold 1 entries" in told(capsys)
     delivery.note()
@@ -777,6 +799,26 @@ def test_an_answer_that_could_not_count_is_refused_before_it_is_saved(delivery, 
                   "credential": {"findings": [finding(observed="Authorization: Bearer abcdefghijklmnop123")]}}[fault]
     delivery.reply(key=key, code=2, packet=packet, **answer)
     assert reason in told(capsys) and not (delivery.reviews / "first.json").exists()
+
+
+def test_the_longest_answer_can_be_noted_whatever_is_decided_about_the_reviewer(delivery, capsys):
+    tools = [f"tool-{index}-that-no-model-declares" for index in range(20)]
+    delivery.server.roster[8]["eligible_model_bindings"] = [model(tools=tools)]
+    delivery.ask(required_tools=tools)
+    refused, accepted = 32_768, 20_000
+    while refused - accepted > 1:
+        middle = (refused + accepted) // 2
+        (delivery.reviews / "first.json").unlink(missing_ok=True)
+        code = delivery.cli(delivery.answer_arguments(findings=[finding(observed="o" * middle)]), REVIEWER)
+        refused, accepted = (middle, accepted) if code else (refused, middle)
+    assert "Shorten the assessment: Value error, Task event payload must not exceed 32768 bytes" in told(capsys)
+    (delivery.reviews / "first.json").unlink(missing_ok=True)
+    delivery.reply(findings=[finding(observed="o" * accepted)])
+    delivery.server.roster[8]["eligible_model_bindings"] = [model(tools=())]
+    delivery.accept(code=2)
+    assert len(delivery.record()["rounds"][0]["answers"][0]["reason"]) == 300
+    delivery.note()
+    assert [row["part"] for row in delivery.server.notes()] == ["question", "answer"]
 
 
 def test_a_packet_that_was_changed_with_its_digest_belongs_to_no_question(delivery, capsys):

@@ -104,7 +104,7 @@ async def live(delivery_store, frozen_working_day, monkeypatch, tmp_path, deploy
         async def ask(code=0):
             arguments = candidate.request_arguments(**PLAN)
             arguments[arguments.index("--task-id") + 1] = task_id
-            assert await asyncio.to_thread(candidate.cli, arguments) == code
+            await asyncio.to_thread(candidate.expect, code, arguments)
 
         async def task():
             async with factory() as db:

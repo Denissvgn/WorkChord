@@ -20,6 +20,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import httpx
 
+from app.schemas.agent import TaskEventCreate
 from tests.support.host_names import CHECKOUT, REVIEWS, STATE
 
 
@@ -108,6 +109,10 @@ class WorkChord:
         if (actor, key) not in self.receipts:
             if not self.claimed:
                 return 409, {"detail": "Claim fence is missing"}
+            try:
+                TaskEventCreate.model_validate(sent)
+            except ValueError as exc:
+                return 422, {"detail": str(exc)}
             self.receipts[actor, key] = len(self.receipts) + 1
             self.timeline.append({"item_type": "task_event", "title": sent["event_type"], "actor_type": "agent",
                                   "actor_id": actor, "payload": {**sent["payload"], "source": "agent_rest"}})
@@ -204,20 +209,24 @@ class Delivery:
                 patch.setenv(name, value)
             return iteration_publish.main([str(argument) for argument in arguments])
 
+    def expect(self, code, arguments, key=ADMIN):
+        exited = self.cli(arguments, key)
+        assert exited == code, f"{' '.join(map(str, arguments[:2]))} exited with {exited} instead of {code}"
+
     def ask(self, code=0, **plan):
-        assert self.cli(self.request_arguments(**plan)) == code
+        self.expect(code, self.request_arguments(**plan))
 
     def reply(self, name="first", key=REVIEWER, code=0, **answer):
-        assert self.cli(self.answer_arguments(name, **answer), key) == code
+        self.expect(code, self.answer_arguments(name, **answer), key)
 
     def accept(self, name="first", code=0):
-        assert self.cli(self.accept_arguments(name)) == code
+        self.expect(code, self.accept_arguments(name))
 
     def note(self, key=WORKER, code=0):
-        assert self.cli(["advisory", "note", "--journal", self.journal], key) == code
+        self.expect(code, ["advisory", "note", "--journal", self.journal], key)
 
-    def gate(self, code=0, *, advisory=None):
-        assert self.cli(["ci-contract", *self.target_arguments(), "--advisory", advisory or self.journal]) == code
+    def gate(self, code=0):
+        self.expect(code, ["ci-contract", *self.target_arguments(), "--advisory", self.journal])
 
     def record(self):
         return json.loads(self.journal.read_text())
