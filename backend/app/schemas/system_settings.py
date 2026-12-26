@@ -6,6 +6,8 @@ from pydantic import BaseModel, Field
 
 RuntimeSettingSource = Literal["runtime", "environment", "default"]
 LLMProvider = Literal["openai", "openrouter", "nvidia", "custom"]
+# Reads are sent with the token, or without one; or none is sent, because nothing allows it or this is a demo.
+GitHubReads = Literal["token", "anonymous", "off", "demo"]
 LanguageCode = Literal["en", "ru"]
 AILanguageMode = Literal["auto", "en", "ru"]
 
@@ -53,6 +55,9 @@ class GitHubRuntimeSettingsResponse(BaseModel):
     api_url: str
     request_timeout_seconds: float
     webhook_create_triage_for_unmatched: bool
+    anonymous_reads: bool
+    # What a read of GitHub does on this server; null when the saved values cannot be read.
+    reads: GitHubReads | None = None
     has_token: bool
     has_webhook_secret: bool
     field_sources: dict[str, RuntimeSettingSource] = Field(default_factory=dict)
@@ -68,6 +73,8 @@ class GitHubRuntimeSettingsUpdate(BaseModel):
     webhook_secret: str | None = None
     clear_webhook_secret: bool = False
     webhook_create_triage_for_unmatched: bool | None = None
+    # Read public repositories while no token is saved; left out, the saved choice stays.
+    anonymous_reads: bool | None = None
     reset_fields: list[str] = Field(default_factory=list)
 
 

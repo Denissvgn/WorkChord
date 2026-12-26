@@ -143,6 +143,66 @@ workspace. For shared deployments, use the
 [server](runbooks/self-hosted-server-acceptance.md) and
 [PostgreSQL](runbooks/postgresql-deployment.md) guides.
 
+### Let the server read GitHub
+
+WorkChord shows the state of a linked pull request from two sources: signed
+webhooks that GitHub sends, and reads that the server makes itself. The server
+reads for **Refresh** on a task's link, for **Run catch-up**, and to check the
+candidate when an agent reviewer passes work or when manual provenance is
+recorded.
+
+The server reads only when an operator has set it up. Otherwise each of these
+actions is refused with the code `github_reads_not_configured` before any
+request is made, and the saved status stays as it is.
+
+**An upgrade stops the reads of a server that has no token.** Earlier versions
+read public repositories without one. After the upgrade such a server reads
+nothing from GitHub until you make one of these choices. WorkChord does not make
+it for you:
+
+| Choice | Settings → GitHub | Environment |
+| --- | --- | --- |
+| A token, for private and public repositories | **Replace GitHub token** | `GITHUB_TOKEN` |
+| No token, only public repositories; GitHub allows few such requests per hour | **Read public repositories without a token** | `GITHUB_ANONYMOUS_READS=true` |
+
+A token is used even when reads without one are allowed. A token that consists
+only of spaces or line breaks counts as no token. An API address alone does not
+turn reads on. A value saved in Settings takes the place of the one from the
+environment. A [demo workspace](demo-workspace.md) never reads GitHub, whatever
+is set. Webhooks need neither choice, only their secret
+(`GITHUB_WEBHOOK_SECRET`).
+
+An answer of 401 or 403 from GitHub, for example for a wrong token, is an error
+of the read. It is shown on the link as "GitHub returned 401".
+
+Without reads:
+
+- Work whose delivery is a pull request, or a commit range on GitHub, cannot get
+  an agent reviewer's pass. The reviewer gets HTTP 409
+  `github_reads_not_configured`, nothing is recorded, and the review stays
+  assigned. A workspace owner or operator sets up one of the two choices; then
+  the reviewer sends the same verdict again. A rejection needs no read.
+- Manual provenance for such work is refused in the same way.
+- A task that waits for its merge needs a webhook that delivers the merge.
+  Without a webhook it waits until reads are set up, and the task says so. After
+  the merge is delivered, a task that a person or an operator accepted closes by
+  itself. A task that an agent reviewer passed stays Implemented until that
+  reviewer closes it, which needs no read.
+
+To see what a server does, ask it with the admin key:
+
+```bash
+curl -s -H "X-Admin-API-Key: $WORKCHORD_ADMIN_API_KEY" "$WORKCHORD_URL/api/system-settings" \
+  | python3 -c 'import json, sys; print(json.load(sys.stdin)["github"]["reads"])'
+```
+
+- `token`: it reads with a token.
+- `anonymous`: it reads public repositories without a token.
+- `off`: it does not read GitHub.
+- `demo`: it is a demo workspace and never reads GitHub.
+- `None`: the saved GitHub settings cannot be read, for example after the
+  encryption key was changed. Save them again.
+
 ## Maintain the LLM wiki
 
 ### Install the wiki tool

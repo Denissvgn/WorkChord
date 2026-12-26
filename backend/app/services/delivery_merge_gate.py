@@ -57,6 +57,16 @@ _NEXT = {
     "stale_head": "The work stays Implemented; submit the merged revision and have it reviewed again.",
     "too_many_links": "The work stays Implemented; remove pull request links that are not part of this delivery.",
 }
+# What replaces a sentence where a catch-up would be refused. These holds end with a new observation, so the
+# cause is added to them; every other hold keeps its sentence, because reading GitHub would not end it.
+_NEXT_WITHOUT_READS = {
+    _NEXT["draft"]: "The work stays Implemented; mark the pull request ready and merge it.",
+    _NEXT["open"]: "The work stays Implemented until WorkChord observes the merge; merge the pull request.",
+    _NEXT["closed_unmerged"]: _NEXT["closed_unmerged"],
+    _NEXT["unconfirmed"]: "The work stays Implemented until WorkChord observes the merge.",
+    _NEXT["not_linked"]: "The work stays Implemented; link the submitted pull request to the task.",
+    _NEXT["wrong_target"]: _NEXT["wrong_target"],
+}
 
 
 class DeliveryMergePending(PlanningConflict):
@@ -173,8 +183,23 @@ async def merge_hold(db, task) -> Optional[dict[str, Any]]:
         return None  # The newest submission delivers no pull request; links alone never hold work.
     links = await GitHubReconciliationService(db)._pull_links(task.id, limit=MAX_BOUNDED_LIST_ITEMS + 1)
     if len(links) > MAX_BOUNDED_LIST_ITEMS:
-        return _hold(task.id, "too_many_links", key)
-    return evaluate_delivery(task.id, key, sha, links, await project_target_branches(db, task.project_id))
+        hold = _hold(task.id, "too_many_links", key)
+    else:
+        hold = evaluate_delivery(task.id, key, sha, links, await project_target_branches(db, task.project_id))
+    return hold if hold is None else await _without_refused_catch_up(db, hold)
+
+
+async def _without_refused_catch_up(db, hold: dict[str, Any]) -> dict[str, Any]:
+    """The same hold, naming the cause instead of a catch-up where this server does not read GitHub."""
+    from app.services.github_status_service import github_reads_refusal
+
+    refused = await github_reads_refusal(db)
+    if refused is None:
+        return hold
+    advice = hold["next_step"]["message"]
+    step = f"{_NEXT_WITHOUT_READS[advice]} {refused.explanation}" if advice in _NEXT_WITHOUT_READS else advice
+    return {**hold, "message": hold["message"].removesuffix(advice) + step,
+            "next_step": {**hold["next_step"], "message": step, "commands": {}}}
 
 
 def evaluate_delivery(task_id: int, key: str, sha: Optional[str], links, targets: set[str]) -> Optional[dict[str, Any]]:

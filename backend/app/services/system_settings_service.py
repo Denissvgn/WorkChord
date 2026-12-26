@@ -16,6 +16,7 @@ from app.config import get_settings
 from app.models.system_settings import SystemSetting
 from app.schemas.system_settings import (
     AppRuntimeSettingsResponse,
+    GitHubReads,
     GitHubRuntimeSettingsResponse,
     LLMRuntimeSettingsResponse,
     RestartRequiredSetting,
@@ -70,6 +71,7 @@ SETTING_DEFINITIONS: dict[str, SettingDefinition] = {
     "github.request_timeout_seconds": SettingDefinition("github.request_timeout_seconds", "github", "request_timeout_seconds", "github_request_timeout_seconds", 10.0, value_type=float),
     "github.webhook_secret": SettingDefinition("github.webhook_secret", "github", "webhook_secret", "github_webhook_secret", "", is_secret=True, value_type=str),
     "github.webhook_create_triage_for_unmatched": SettingDefinition("github.webhook_create_triage_for_unmatched", "github", "webhook_create_triage_for_unmatched", "github_webhook_create_triage_for_unmatched", False, value_type=bool),
+    "github.anonymous_reads": SettingDefinition("github.anonymous_reads", "github", "anonymous_reads", "github_anonymous_reads", False, value_type=bool),
     "web_intake.token": SettingDefinition("web_intake.token", "web_intake", "token", "web_intake_token", "", is_secret=True, value_type=str),
     "web_intake.rate_limit_per_minute": SettingDefinition("web_intake.rate_limit_per_minute", "web_intake", "rate_limit_per_minute", "web_intake_rate_limit_per_minute", 30, value_type=int),
     "email.enabled": SettingDefinition("email.enabled", "email", "enabled", "notifications_enabled", False, value_type=bool),
@@ -111,6 +113,22 @@ RESTART_REQUIRED_SETTINGS = [
     RestartRequiredSetting(key="TRUSTED_PROXY_IPS", description="Proxy trust decisions are initialized from environment configuration."),
     RestartRequiredSetting(key="VITE_API_URL", description="Frontend dev proxy setting is read by Vite at build/dev-server start."),
 ]
+
+
+def github_reads_state(token: Optional[str], anonymous_reads: bool) -> Optional[GitHubReads]:
+    """Whether this server reads GitHub, with or without a token, and why not.
+
+    The only rule about it: the gate before every request, and each text or answer that says what a read
+    would do, ask here with the resolved values. ``token`` is None when the saved values cannot be read.
+    Demo mode is the process setting, so nothing saved in a demo can turn its reads on.
+    """
+    if get_settings().workchord_demo_mode:
+        return "demo"
+    if token is None:
+        return None
+    if token:
+        return "token"
+    return "anonymous" if anonymous_reads else "off"
 
 
 class RuntimeSettingsService:
@@ -347,13 +365,29 @@ class RuntimeSettingsService:
         timeout, _ = await self.resolve("github.request_timeout_seconds")
         webhook_secret, _ = await self.resolve("github.webhook_secret")
         create_triage, _ = await self.resolve("github.webhook_create_triage_for_unmatched")
+        anonymous_reads, _ = await self.resolve("github.anonymous_reads")
         return SimpleNamespace(
             github_api_url=api_url,
             github_token=token,
             github_request_timeout_seconds=timeout,
             github_webhook_secret=webhook_secret,
             github_webhook_create_triage_for_unmatched=create_triage,
+            github_anonymous_reads=anonymous_reads,
         )
+
+    async def github_reads(self) -> Optional[GitHubReads]:
+        """``github_reads_state`` of the saved values, kept for the transaction: a list asks for each held task."""
+        known = self.db.info.get("github_reads")
+        if known and known[0] is self.db.sync_session.get_transaction() and known[1] is self.env_settings:
+            return known[2]
+        try:
+            token, _ = await self.resolve("github.token")
+            anonymous_reads, _ = await self.resolve("github.anonymous_reads")
+        except RuntimeSettingsError:
+            token, anonymous_reads = None, False
+        reads = github_reads_state(token, anonymous_reads)
+        self.db.info["github_reads"] = self.db.sync_session.get_transaction(), self.env_settings, reads
+        return reads
 
     async def get_web_intake_settings(self):
         token, _ = await self.resolve("web_intake.token")
@@ -404,12 +438,15 @@ class RuntimeSettingsService:
         api_url, _ = await self.resolve("github.api_url")
         timeout, _ = await self.resolve("github.request_timeout_seconds")
         create_triage, _ = await self.resolve("github.webhook_create_triage_for_unmatched")
+        anonymous_reads, _ = await self.resolve("github.anonymous_reads")
         has_token, _ = await self.has_secret("github.token")
         has_webhook_secret, _ = await self.has_secret("github.webhook_secret")
         return GitHubRuntimeSettingsResponse(
             api_url=api_url,
             request_timeout_seconds=timeout,
             webhook_create_triage_for_unmatched=create_triage,
+            anonymous_reads=anonymous_reads,
+            reads=await self.github_reads(),
             has_token=has_token,
             has_webhook_secret=has_webhook_secret,
             field_sources=await self._field_sources("github"),
@@ -518,6 +555,8 @@ class RuntimeSettingsService:
                 "github.webhook_create_triage_for_unmatched",
                 data.webhook_create_triage_for_unmatched,
             )
+        if data.anonymous_reads is not None:
+            await self.set_value("github.anonymous_reads", data.anonymous_reads)
         if data.clear_token:
             await self.clear_key("github.token")
         elif data.token:
@@ -526,6 +565,7 @@ class RuntimeSettingsService:
             await self.clear_key("github.webhook_secret")
         elif data.webhook_secret:
             await self.set_secret("github.webhook_secret", data.webhook_secret)
+        self.db.info.pop("github_reads", None)
         return await self.github_response()
 
     async def update_web_intake(self, data) -> WebIntakeRuntimeSettingsResponse:

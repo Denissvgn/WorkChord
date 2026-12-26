@@ -7,10 +7,11 @@ import type { TaskViewSession, TaskViewSessionUpdate } from './taskViewSession';
 import type { GitHubPullReconciliation, GitHubReconciliation } from '../../types/github';
 import type { Task } from '../../types/task';
 import { useProjectEditAccess } from '../../features/identity/useProjectEditAccess';
-import { getApiErrorMessage } from '../../utils/apiError';
+import { getApiErrorMessage, isGitHubReadsOff } from '../../utils/apiError';
 import { formatDateTime } from '../../utils/formatDate';
 import { Button } from '../common/Button';
 import { QueryErrorState } from '../feedback/QueryState';
+import { GitHubReadsOffNote } from './GitHubReadsOffNote';
 
 const shortSha = (sha?: string | null) => (sha ? sha.slice(0, 7) : null);
 const KNOWN_DIFFERENCES = ['never_observed', 'observation_failed', 'head_differs_from_submission', 'checks_not_observed_for_head',
@@ -97,7 +98,7 @@ export const GitHubReconciliationPanel = ({ task, session, onSession, onTaskUpda
     const key = ['github-reconciliation', task.id, task.version];
     // feedback-policy: query loading,error,retry,empty - a failed read keeps a retry and never shows a stale view as current.
     const view = useQuery({ queryKey: key, queryFn: ({ signal }) => githubService.getReconciliation(task.id, signal) });
-    // feedback-policy: mutation pending,inline - catch-up disables repeat runs and names a failure beside the action.
+    // feedback-policy: mutation pending,inline - catch-up disables repeat runs and names a failure, or that GitHub reads are not configured, beside the action.
     const catchUp = useMutation({
         mutationFn: async () => {
             const latestView = await githubService.catchUp(task.id);
@@ -127,7 +128,8 @@ export const GitHubReconciliationPanel = ({ task, session, onSession, onTaskUpda
         <p className="text-sm text-content-secondary">{t('teamwork.ghHelp')}</p>
         {view.isLoading && <p role="status">{t('common.loading')}</p>}
         {view.isError && <QueryErrorState error={view.error} fallback={t('teamwork.ghLoadFailed')} onRetry={() => void view.refetch()} />}
-        {catchUp.isError && <p role="alert" className="text-sm text-feedback-danger-foreground">{getApiErrorMessage(catchUp.error, t('teamwork.ghCatchUpFailed'))}</p>}
+        {isGitHubReadsOff(catchUp.error) && <GitHubReadsOffNote error={catchUp.error} />}
+        {catchUp.isError && !isGitHubReadsOff(catchUp.error) && <p role="alert" className="text-sm text-feedback-danger-foreground">{getApiErrorMessage(catchUp.error, t('teamwork.ghCatchUpFailed'))}</p>}
         {session.catchUpDone && !catchUp.isPending && !catchUp.isError && <p role="status" className="text-sm text-content-secondary">{t('teamwork.ghCatchUpDone')}</p>}
         {data?.replacement && <p className="rounded-md bg-surface-muted px-3 py-2 text-sm">
             {data.replacement.role === 'original'

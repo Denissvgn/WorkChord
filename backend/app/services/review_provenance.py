@@ -1254,7 +1254,7 @@ def require_verifiable_candidate(task, selection):
 async def observe_review_candidate(db, assignment_id, actor_id):
     """Resolve remote PR evidence before taking the task, actor and assignment locks."""
     from app.models.agent import AgentTaskAssignment
-    from app.services.github_status_service import GitHubStatusService
+    from app.services.github_status_service import GitHubReadsDisabled, GitHubStatusService
 
     selection = await db.scalar(select(AgentTaskAssignment.review_selection).where(
         AgentTaskAssignment.id == assignment_id, AgentTaskAssignment.actor_id == actor_id,
@@ -1285,6 +1285,9 @@ async def observe_review_candidate(db, assignment_id, actor_id):
         else:
             blocker = await github.verify_review_range(parse_github_url(candidate["base_commit_url"]), commit, attributed,
                                                        failure_context=failure_context)
+    except GitHubReadsDisabled as refused:
+        # Nothing was checked. The verdict is refused with this cause, after a repeated command found its answer.
+        blocker = refused
     except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError):
         blocker = "verification_candidate_unverifiable"
     return candidate["digest"], blocker, failure_context
@@ -1319,6 +1322,8 @@ async def verify_verdict(db, task, assignments, assignment, actor, data, observe
     if data.verdict == "pass" and current["candidate"]["commit_url"]:
         if not observed_candidate or observed_candidate[0] != current["candidate"]["digest"]:
             _conflict("verification_candidate_stale", "The selected PR candidate changed during review.")
+        if isinstance(observed_candidate[1], Exception):
+            raise observed_candidate[1]
         if observed_candidate[1] is not None:
             _conflict(observed_candidate[1], "The candidate head and all contributing authors must be verifiable for this review.",
                       step="retry_candidate_check" if observed_candidate[1] == "verification_candidate_unverifiable" else None,

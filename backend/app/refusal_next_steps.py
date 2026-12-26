@@ -74,6 +74,11 @@ _APPROVAL_READ_COMMANDS = {"rest": "GET /api/tasks/{task_id}/approvals", "mcp": 
 _APPROVAL_RECORD_COMMANDS = {"rest": "POST /api/tasks/{task_id}/approvals", "mcp": "agent_record_owner_approval"}
 
 NEXT_STEPS: dict[str, dict[str, Any]] = {
+    "github_reads_not_configured": _step(
+        "configure_github_reads", AUTHORITY_OWNER_OPERATOR,
+        "A workspace owner or operator saves a GitHub token in Settings → GitHub, or allows reading public repositories"
+        " without a token there. Then repeat the request. If you are neither, ask one of them.",
+        {"rest": "PUT /api/system-settings/github"}),
     "supplier_account_not_set": _step(
         "assign_supplier_account", AUTHORITY_OPERATOR,
         "Choose the supplier account the agent uses in Team → Quotas.",
@@ -467,6 +472,11 @@ VARIANTS: dict[str, dict[str, Any]] = {
         "reopen_canceled_work", AUTHORITY_ANY,
         "This task is canceled. If its work counts after all, reopen it with a reason and finish it again before it is"
         " accepted.", _TASK_COMMANDS),
+    # A demo refuses every read of GitHub, so no setting is offered.
+    "demo_reads_no_github": _step(
+        "demo_reads_no_github", AUTHORITY_ANY,
+        "A demo workspace never reads GitHub, and no setting changes that. To read a pull request, use a workspace that is"
+        " not a demo."),
     "enable_routing_mode": _step(
         "enable_routing_mode", AUTHORITY_DEPLOYMENT_OPERATOR,
         "Model-aware routing is switched off for this deployment. The deployment operator sets MODEL_AWARE_ROUTING_MODE to"
