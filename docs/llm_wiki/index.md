@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2641 | [Open section](#entities) |
-| Modules | 1697 | [Open section](#modules) |
+| Entities | 2646 | [Open section](#entities) |
+| Modules | 1698 | [Open section](#modules) |
 | Workflows | 425 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 805 | [Open section](#entry-point-flows) |
@@ -535,6 +535,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DifficultyBand](entities/DifficultyBand.md)
 - [DifficultyScore](entities/DifficultyScore.md)
 - [Digest](entities/Digest.md)
+- [Directive](entities/Directive.md)
 - [DirectoryConnection](entities/DirectoryConnection.md)
 - [DirectoryKind](entities/DirectoryKind.md)
 - [DirectoryRole](entities/DirectoryRole.md)
@@ -808,6 +809,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [LinkStoppedError](entities/LinkStoppedError.md)
 - [LinkedPull](entities/LinkedPull.md)
 - [ListedDelivery](entities/ListedDelivery.md)
+- [Listener](entities/Listener.md)
 - [LiveOwnership](entities/LiveOwnership.md)
 - [LiveStatus](entities/LiveStatus.md)
 - [LoadedRelease](entities/LoadedRelease.md)
@@ -1064,6 +1066,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [Principal](entities/Principal.md)
 - [PrincipalProfileLink](entities/PrincipalProfileLink.md)
 - [PrincipalRecoveryRequest](entities/PrincipalRecoveryRequest.md)
+- [Probe](entities/Probe.md)
 - [ProfileAbsence](entities/ProfileAbsence.md)
 - [ProfileAvailability](entities/ProfileAvailability.md)
 - [ProfileChoice](entities/ProfileChoice.md)
@@ -1120,6 +1123,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ProviderMutationReceipt](entities/ProviderMutationReceipt.md)
 - [ProviderSessionDouble](entities/ProviderSessionDouble.md)
 - [ProviderSourceCollector](entities/ProviderSourceCollector.md)
+- [Proxy](entities/Proxy.md)
 - [PublicTrustAnchor](entities/PublicTrustAnchor.md)
 - [PublicTrustResolver](entities/PublicTrustResolver.md)
 - [PublicationAuthorizationRequired](entities/PublicationAuthorizationRequired.md)
@@ -1323,6 +1327,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [RowLoad](entities/RowLoad.md)
 - [RowTarget](entities/RowTarget.md)
 - [Rule](entities/Rule.md)
+- [Run](entities/Run.md)
 - [RunCancelled](entities/RunCancelled.md)
 - [RunCheckpoint](entities/RunCheckpoint.md)
 - [RunReceipt](entities/RunReceipt.md)
@@ -4134,6 +4139,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_project_routing_conflict_mode_migration](modules/test_project_routing_conflict_mode_migration.md) - Existing projects start refusing inconsistent routing, and the setting round-trips a downgrade.
 - [test_project_working_timezone](modules/test_project_working_timezone.md) - Declared project working zones survive transport and drive local work dates.
 - [test_projectless_agent_writes](modules/test_projectless_agent_writes.md) - Agent writes to project-less tables: the registered scope or command grant opens them, nothing else does.
+- [test_proxy_query_logs](modules/test_proxy_query_logs.md) - No log of a bundled proxy holds the query string of a request.
 - [test_public_origin](modules/test_public_origin.md) - Client-facing links use the configured external origin.
 - [test_publish_over_existing_commitment](modules/test_publish_over_existing_commitment.md) - Publishing a schedule over saved commitments that already exceed a shared person's capacity.
 - [test_query_boundaries](modules/test_query_boundaries.md) - DBM-PERF-001 bounded graph and aggregate-summary tests.
