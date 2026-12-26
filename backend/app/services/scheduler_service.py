@@ -296,8 +296,9 @@ class MemberSchedule:
     def saved_days(self, first_day: date, last_day: date, *, started: bool) -> list[date]:
         """The days a task with these dates holds on this row.
 
-        Work that has started holds every working day of its dates that the row is not absent on.
-        Planned work holds those of them on which the row can work.
+        Work that has started holds every working day of its dates without an absence. Planned work
+        holds those of them on which the row can work. Absences are read from the first day of the
+        iteration on, so an earlier one takes no day from either.
         """
         holds = self._is_projectable_working_day if started else self.is_productive_day
         held, day = [], first_day
@@ -1311,7 +1312,7 @@ class SchedulerService:
     async def saved_row_days(
         self, iteration: Iteration, members: Sequence[TeamMember], tasks: Sequence[Task],
     ) -> list[RowDays]:
-        """Every row's tasks and the working days their saved dates hold, by the rows' capacity of now.
+        """Every row's tasks and the working days their saved dates hold, by the capacity the rows have now.
 
         ``tasks`` are the iteration's loaded task tree: its roots, or any list that reaches every task.
         """
