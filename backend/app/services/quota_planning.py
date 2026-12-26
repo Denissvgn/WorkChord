@@ -219,6 +219,18 @@ async def resolve_quota_profiles(db, profile_ids: Iterable[int], *, team=None) -
     return bases
 
 
+@dataclass(frozen=True)
+class QuotaRows:
+    """The rows that plan by supplier quota, and each row's open tasks with the model each resolves to."""
+
+    member_ids: set[int]
+    # Per row: its open tasks and their bases; a row without open tasks has its profile's default alone.
+    choices: dict[int, list[tuple[Any, Optional[QuotaBasis]]]]
+    bases: dict[int, QuotaBasis]
+    work: list[Any]
+    task_bases: dict[int, QuotaBasis]
+
+
 @dataclass
 class _Instance:
     starts_at: datetime
@@ -429,30 +441,46 @@ class QuotaPlanner:
         return _hours(Decimal(str(max(total, 0.0))))
 
     # ------------------------------------------------------------------ plan
-    async def plan(self, iteration: Iteration, members: list[TeamMember]) -> QuotaPlan:
+    async def quota_rows(self, iteration: Iteration, members: list[TeamMember]) -> Optional[QuotaRows]:
+        """Which of ``members`` plan by supplier quota, with what was read to say so.
+
+        A row does when each open task on it resolves to a model with a rate, and a row without open
+        tasks when its profile's default does. No row of a closed iteration does (None).
+        """
         from app.services.agent_dispatchability import requesting_dispatch_team
-        from app.services.work_metrics import working_today
 
         if self.team is None:
             self.team = await requesting_dispatch_team(self.db)
-        plan = QuotaPlan()
         if iteration.closed_on is not None:
-            return plan
-        self.language = await resolve_runtime_ui_language(self.db)
+            return None
         bases = await resolve_quota_profiles(self.db, (member.profile_id for member in members), team=self.team)
         work = await self._open_work([member.id for member in members], [iteration.id])
         task_bases = await self._work_bases(work, members, bases)
         by_member = defaultdict(list)
         for row in work:
             by_member[row.assignee_id].append(row)
+        choices = {member.id: [(row, task_bases.get(row.id)) for row in by_member[member.id]]
+                   or [(None, bases.get(member.profile_id))] for member in members}
+        member_ids = {member_id for member_id, found in choices.items()
+                      if all(basis and basis.weight for _, basis in found)}
+        return QuotaRows(member_ids, choices, bases, work, task_bases)
+
+    async def plan(self, iteration: Iteration, members: list[TeamMember]) -> QuotaPlan:
+        from app.services.work_metrics import working_today
+
+        plan = QuotaPlan()
+        quota = await self.quota_rows(iteration, members)
+        if quota is None:
+            return plan
+        self.language = await resolve_runtime_ui_language(self.db)
+        bases, work, task_bases = quota.bases, quota.work, quota.task_bases
         models = defaultdict(dict)
         model_work = defaultdict(list)
         model_actors = defaultdict(set)
         model_bases = {}
         for member in members:
-            assigned = by_member[member.id]
             # Count a member once per model. Never duplicate its tasks across models.
-            choices = [(row, task_bases.get(row.id)) for row in assigned] or [(None, bases.get(member.profile_id))]
+            choices = quota.choices[member.id]
             for row, basis in choices:
                 if not basis:
                     continue
@@ -462,7 +490,7 @@ class QuotaPlanner:
                 model_bases[pair] = basis
                 if row is not None:
                     model_work[pair].append(row)
-            if all(basis and basis.weight for _, basis in choices):
+            if member.id in quota.member_ids:
                 plan.bases[member.profile_id] = choices[0][1]
                 plan.member_ids.add(member.id)
         if not models:

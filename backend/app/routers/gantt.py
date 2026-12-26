@@ -18,7 +18,7 @@ from app.services.scheduler_service import SchedulerService
 from app.services.iteration_service import IterationService, stored_released_hours
 from app.services.task_service import TaskService
 from app.services.calendar_service import CalendarService
-from app.services.calendar_rules import AnnualCalendars
+from app.services.calendar_rules import AnnualCalendars, dates_within
 from sqlalchemy.orm import attributes
 from datetime import date
 
@@ -133,7 +133,6 @@ async def get_gantt_data(
     on one async session. Vacation dates still use O(1) set lookups.
     """
     from app.services.team_service import TeamService
-    from datetime import timedelta
 
     # Initialize services
     iteration_service = IterationService(db)
@@ -203,18 +202,13 @@ async def get_gantt_data(
                 latest_task_end = child.end_date
 
     # Build member_vacations dict: member_id -> list of vacation dates
-    # OPTIMIZED: Use set comprehension instead of while loop
     member_vacations: dict[int, list] = {}
     for member in team_members:
         vacation_dates: set[date] = set()
         for vacation in member.vacations:
-            # Generate date range using set comprehension (O(n) but no loop overhead)
-            days_count = (vacation.end_date - vacation.start_date).days + 1
-            vacation_dates.update(
-                vacation.start_date + timedelta(days=i)
-                for i in range(days_count)
-                if iteration.start_date <= vacation.start_date + timedelta(days=i) <= latest_task_end
-            )
+            # Only the days the chart shows are walked, however far the entered range reaches.
+            vacation_dates.update(dates_within(vacation.start_date, vacation.end_date,
+                                               iteration.start_date, latest_task_end))
         if vacation_dates:
             member_vacations[member.id] = sorted(vacation_dates)
 
@@ -243,6 +237,7 @@ async def get_gantt_data(
         holidays=working_days_info.holidays,
         weekends=working_days_info.weekends,
         member_vacations=member_vacations,
+        row_days=await SchedulerService(db).saved_row_days(iteration, team_members, tasks),
     )
 
 

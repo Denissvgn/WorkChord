@@ -53,6 +53,8 @@ ADMIN_PATHS = (
     "/api/tasks/routing/unassigned", "/api/tasks/{task_id}/model-choice",
     "/api/actor-directory", "/api/operating-teams", "/api/operating-teams/{team_id}",
     "/api/operating-teams/transition",
+    # An iteration's saved and projected schedule, with each row's tasks and occupied days.
+    "/api/iterations/{iteration_id}/gantt", "/api/iterations/{iteration_id}/schedule/preview",
     # Model cards: browse cards, import a batch, and retire a reviewed revision.
     "/api/agent/model-cards", "/api/agent/model-cards/import", "/api/agent/model-cards/{card_key}/retire",
     # Supplier quota: accounts, their windows, allocations and ledger, measurements and capacity.

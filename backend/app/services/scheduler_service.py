@@ -18,11 +18,11 @@ from app.models.task import Task, TaskDependency, TaskStatus
 from app.models.team_member import TeamMember, Vacation
 from app.models.iteration import Iteration
 from app.services.calendar_service import CalendarService
-from app.services.calendar_rules import AnnualCalendars
+from app.services.calendar_rules import AnnualCalendars, dates_within
 from app.services.task_service import TaskService
 from app.services.team_service import TeamService
 from app.services.scheduling_rules_service import SchedulingRulesService
-from app.schemas.gantt import AssigneeIdleDays, IdleGap, KeptDatesTask, SchedulingDecision, ScheduleResult, UnscheduledTask, WaitingOnTask, WorkloadIssue
+from app.schemas.gantt import AssigneeIdleDays, IdleGap, KeptDatesTask, RowDays, SchedulingDecision, ScheduleResult, UnscheduledTask, WaitingOnTask, WorkloadIssue
 
 
 class MissingCalendarYear(PlanningConflict):
@@ -292,6 +292,21 @@ class MemberSchedule:
     def is_productive_day(self, day: date) -> bool:
         """A working day on which this row can do work (not a weekend, holiday, absence or zero-capacity date)."""
         return self._is_projectable_working_day(day) and self._day_capacity(day, True) > 0
+
+    def saved_days(self, first_day: date, last_day: date, *, started: bool) -> list[date]:
+        """The days a task with these dates holds on this row.
+
+        Work that has started holds every working day of its dates without an absence. Planned work
+        holds those of them on which the row can work. Absences are read from the first day of the
+        iteration on, so an earlier one takes no day from either.
+        """
+        holds = self._is_projectable_working_day if started else self.is_productive_day
+        held, day = [], first_day
+        while day <= last_day:
+            if holds(day):
+                held.append(day)
+            day += timedelta(days=1)
+        return held
 
     def find_free_slot_before(
         self, earliest_start: date, last_day: date, effort_days: int, required_hours: float | None = None,
@@ -993,6 +1008,8 @@ class SchedulerService:
                 decisions.append(SchedulingDecision(task_id=item.task_id, task_title=item.task_title,
                     decision_type="unavailable", reason=item.message))
 
+        row_days = self._row_days(member_schedules, all_tasks)
+
         return ScheduleResult(
             success=True,
             planning_revision=planning_revision,
@@ -1004,6 +1021,7 @@ class SchedulerService:
             unscheduled=unscheduled,
             kept_dates=kept_items,
             idle_days=idle_days,
+            row_days=row_days,
             quota_utilization=quota_utilization,
         )
 
@@ -1223,34 +1241,25 @@ class SchedulerService:
             calendar = coverage.primary
             self._member_day_hours[member.id] = calendar.nominal_day_hours
             working_dates = self.calendar_service.get_working_dates(coverage, iteration.start_date, iteration.end_date)
-            vacation_dates = set()
-            for start, end in await shared_capacity.absence_ranges(member):
-                current = max(start, iteration.start_date)
-                last = end
-                while current <= last:
-                    vacation_dates.add(current)
-                    current += timedelta(days=1)
+            vacation_dates = self._calculation_absence_dates(await shared_capacity.absence_ranges(member), iteration)
 
             # Calculate capacity
             capacity = await self.team_service.calculate_capacity(member.id)
             # A quota row is laid out at its pace (availability ignored); its capacity is the supplier
             # quota, reported per model, so it takes no part in the day-based workload balance.
             quota_row = member.id in quota_members
-            percent = 100 if quota_row else member.availability_percent
+            own_factor, dated_factors = self._row_factors(member, dated, quota_row)
 
             schedule = MemberSchedule(
                 member_id=member.id,
                 member_name=member.name,
                 nominal_day_hours=calendar.nominal_day_hours,
-                productivity_factor=percent / 100 * (1 - member.operational_utilization / 100) * member.professionalism_coefficient,
+                productivity_factor=own_factor,
                 annual_calendars=coverage,
                 capacity_days=capacity.adjusted_days if capacity and not quota_row else 0,
                 working_dates=working_dates.copy(),
                 vacation_dates=vacation_dates,
-                dated_factors={
-                    day: percent / 100 * (1 - member.operational_utilization / 100) * member.professionalism_coefficient
-                    for day, percent in dated.adjusted_days(member)
-                },
+                dated_factors=dated_factors,
             )
 
             # Log available dates after excluding vacations
@@ -1260,6 +1269,128 @@ class SchedulerService:
             schedules[member.id] = schedule
 
         return schedules
+
+    @staticmethod
+    def _row_factors(member: TeamMember, dated, quota_row: bool) -> tuple[float, dict[date, float]]:
+        """A row's productive factor on a date without a dated adjustment, and on each date with one.
+
+        A row that plans by supplier quota works at 100 % where no adjustment sets the percentage.
+        """
+        def factor(percent: float) -> float:
+            return percent / 100 * (1 - member.operational_utilization / 100) * member.professionalism_coefficient
+
+        return (factor(100 if quota_row else member.availability_percent),
+                {day: factor(percent) for day, percent in dated.adjusted_days(member)})
+
+    @staticmethod
+    def _calculation_absence_dates(ranges, iteration: Iteration) -> set[date]:
+        """A row's absent dates, as a schedule calculation places work by them.
+
+        Every date of every range from the start of the iteration on, whatever years the row's
+        calendars cover: a calculation also reads the first of these dates without asking a calendar.
+        A range that ends on the last date there is raises OverflowError.
+        """
+        dates = set()
+        for start, end in ranges:
+            current = max(start, iteration.start_date)
+            while current <= end:
+                dates.add(current)
+                current += timedelta(days=1)
+        return dates
+
+    @staticmethod
+    def _saved_plan_absence_dates(ranges, iteration: Iteration, coverage: AnnualCalendars) -> set[date]:
+        """A row's absent dates from the start of its iteration on, in the years its calendars span.
+
+        Only for reading a saved plan, which asks a date's calendar before it asks whether the row is
+        absent: the years before the first calendar and after the last are left out, so a range that
+        reaches far is not walked to its end. A calculation takes ``_calculation_absence_dates``.
+        """
+        if not coverage.by_year:
+            return set()
+        first = max(iteration.start_date, date(min(coverage.by_year), 1, 1))
+        last = date(max(coverage.by_year), 12, 31)
+        return {day for start, end in ranges for day in dates_within(start, end, first, last)}
+
+    async def saved_row_days(
+        self, iteration: Iteration, members: Sequence[TeamMember], tasks: Sequence[Task],
+    ) -> list[RowDays]:
+        """Every row's tasks and the working days their saved dates hold, by the capacity the rows have now.
+
+        ``tasks`` are the iteration's loaded task tree: its roots, or any list that reaches every task.
+        """
+        from app.services.capacity_adjustments import load_dated_availability
+        from app.services.capacity_service import CapacityService
+        from app.services.quota_planning import QuotaPlanner
+        from app.services.work_metrics import effective_work_flags
+
+        task_map, pending = {}, list(tasks)
+        while pending:
+            task = pending.pop()
+            if task.id not in task_map:
+                task_map[task.id] = task
+                pending.extend(task.children)
+        all_tasks = list(task_map.values())
+        self._work_flags = {task.id: effective_work_flags(task, by_id=task_map) for task in all_tasks}
+        rules = await CapacityService(self.db).coverage_and_absences(members)
+        dated = await load_dated_availability(self.db, [member.id for member in members])
+        # Only a row at 0 % needs the quota question: above 0 % a row can work on the same days either way.
+        idle = [member for member in members if member.availability_percent <= 0]
+        quota = await QuotaPlanner(self.db).quota_rows(iteration, idle) if idle else None
+        quota_members = quota.member_ids if quota else set()
+        schedules = {}
+        for member in members:
+            coverage, absences = rules[member.id]
+            own_factor, dated_factors = self._row_factors(member, dated, member.id in quota_members)
+            schedules[member.id] = MemberSchedule(
+                member_id=member.id, member_name=member.name, capacity_days=0,
+                annual_calendars=coverage,
+                vacation_dates=self._saved_plan_absence_dates(absences, iteration, coverage),
+                productivity_factor=own_factor, dated_factors=dated_factors,
+            )
+        return self._row_days(schedules, all_tasks)
+
+    def _counts_in_effort(self, task: Task) -> bool:
+        """Whether a row's planned effort hours include the task: current leaf work that is not deferred."""
+        from app.services.work_metrics import CURRENT_EFFORT_EXCLUDED_STATUSES
+
+        return not (task.children or task.is_summary or task.canceled_at
+                    or task.status in CURRENT_EFFORT_EXCLUDED_STATUSES
+                    or self._effective_flags(task)["effective_is_deferred"])
+
+    def _row_days(self, schedules: dict[int, MemberSchedule], tasks: Sequence[Task]) -> list[RowDays]:
+        """Count each row's tasks and the distinct working days their dates hold.
+
+        The tasks are those whose effort the row's planned hours add up. A task without both dates, or a
+        blocked one, holds no day: the scheduler places other work on a blocked task's dates. A day two
+        tasks hold counts once.
+        """
+        from app.models.task import TaskStatus
+
+        counted: dict[int, set[int]] = {member_id: set() for member_id in schedules}
+        days: dict[int, set[date]] = {member_id: set() for member_id in schedules}
+        holders: set[int] = set()
+        unknown: set[int] = set()
+        for task in tasks:
+            schedule = schedules.get(task.assignee_id)
+            if schedule is None or not self._counts_in_effort(task):
+                continue
+            counted[task.assignee_id].add(task.id)
+            if task.blocked_reason or task.start_date is None or task.end_date is None:
+                continue
+            try:
+                held = schedule.saved_days(task.start_date, task.end_date,
+                                           started=task.status != TaskStatus.PLANNED.value)
+            except MissingCalendarYear:
+                unknown.add(task.assignee_id)
+                continue
+            if held:
+                holders.add(task.id)
+                days[task.assignee_id].update(held)
+        return [RowDays(member_id=member_id, task_count=len(counted[member_id]),
+                        occupied_days=None if member_id in unknown else len(days[member_id]),
+                        tasks_without_days=None if member_id in unknown else len(counted[member_id] - holders))
+                for member_id in sorted(schedules)]
 
     def _topological_sort(self, tasks: list[Task]) -> list[Task]:
         """Sort tasks respecting dependencies."""
