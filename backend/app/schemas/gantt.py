@@ -180,7 +180,8 @@ class RowDays(BaseModel):
     member_id: int
     # The tasks whose effort makes up the row's planned hours.
     task_count: int
-    # Distinct working days the row's tasks hold; None when a date falls in a year without a calendar.
+    # Distinct working days the row's tasks hold; None when the dates of a counted task that is not blocked
+    # reach a year without a calendar.
     occupied_days: int | None
     # How many of those tasks hold no day, such as blocked work or work without dates; None with occupied_days.
     tasks_without_days: int | None
@@ -217,7 +218,8 @@ class ScheduleResult(BaseModel):
     kept_dates: list[KeptDatesTask] = Field(default_factory=list, exclude_if=lambda rows: not rows)
     # Each assignee's remaining idle working days before its last work, with the task that follows them.
     idle_days: list[AssigneeIdleDays] = Field(default_factory=list, exclude_if=lambda rows: not rows)
-    # Every row's tasks and the working days this calculation reserves for them; omitted when nothing was calculated.
+    # Every row's tasks and the working days their dates hold after this calculation; omitted when nothing was
+    # calculated.
     row_days: list[RowDays] = Field(default_factory=list, exclude_if=lambda rows: not rows)
     # Planned utilization per supplier model, for agent rows that plan by supplier quota.
     quota_utilization: list[QuotaUtilization] = Field(default_factory=list, exclude_if=lambda rows: not rows)
