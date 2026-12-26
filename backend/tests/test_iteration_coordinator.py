@@ -9452,9 +9452,10 @@ async def test_changed_roster_or_team_status_reads_both_answers_again(apply, mon
 
 def _contact(key):
     def apply(views, capacity_rows):
-        later = (datetime.fromisoformat(_member(views, "worker")["last_seen_at"]) + timedelta(seconds=1)).isoformat()
+        # Another time that is still fresh: a time ahead of the clock would hold the role instead.
+        moved = (datetime.fromisoformat(_member(views, "worker")["last_seen_at"]) - timedelta(seconds=1)).isoformat()
         for row in (_member(views, "worker"), _actor(views, "worker")):
-            row[key] = 1 if key == "age_seconds" else later
+            row[key] = 1 if key == "age_seconds" else moved
     return apply
 
 
@@ -9462,6 +9463,9 @@ def _contact(key):
 async def test_contact_time_alone_keeps_the_answers(key, monkeypatch):
     base, head = await both_ways(lambda: held_workspace(3, eligible=False), monkeypatch,
                                  change=_change_at_task(30, _contact(key)))
+    assert head["outcomes"] == base["outcomes"] and head["outcomes"][0]["reason"] == "refresh_assessment"
+    # Every task got as far as its assessment, so each of them needed both answers.
+    assert sum("routing-assessment" in target for _, target in head["requests"][0]) == 3
     assert head["run"].capacity_reads() == Counter({15: 1, 16: 1, 17: 1})
     assert head["run"].sent(_PLAN_PATH, "selection") == 1
 
