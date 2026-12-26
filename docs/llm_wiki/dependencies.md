@@ -1551,6 +1551,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_agent_model_catalog_api](modules/test_agent_model_catalog_api.md) | 2 | 21 |
 | [test_agent_team_runtime_identity](modules/test_agent_team_runtime_identity.md) | 2 | 11 |
 | [test_agent_team_setup_stored_contract](modules/test_agent_team_setup_stored_contract.md) | 2 | 9 |
+| [test_client_address_forwarding](modules/test_client_address_forwarding.md) | 2 | 2 |
 | [test_delivery_dependencies](modules/test_delivery_dependencies.md) | 2 | 14 |
 | [test_delivery_merge_prerequisites](modules/test_delivery_merge_prerequisites.md) | 2 | 30 |
 | [test_delivery_prerequisite_tools](modules/test_delivery_prerequisite_tools.md) | 2 | 25 |
@@ -1776,7 +1777,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_agent_write_route_authority](modules/test_agent_write_route_authority.md) | 1 | 8 |
 | [test_annual_calendar_work_control](modules/test_annual_calendar_work_control.md) | 1 | 26 |
 | [test_authority_migrations](modules/test_authority_migrations.md) | 1 | 2 |
-| [test_client_address_forwarding](modules/test_client_address_forwarding.md) | 1 | 2 |
 | [test_execution_planning_window](modules/test_execution_planning_window.md) | 1 | 23 |
 | [test_execution_usage](modules/test_execution_usage.md) | 1 | 11 |
 | [test_held_acceptance](modules/test_held_acceptance.md) | 1 | 19 |
@@ -2169,6 +2169,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_project_review_policy](modules/test_project_review_policy.md) | 0 | 4 |
 | [test_project_working_timezone](modules/test_project_working_timezone.md) | 0 | 13 |
 | [test_projectless_agent_writes](modules/test_projectless_agent_writes.md) | 0 | 10 |
+| [test_proxy_query_logs](modules/test_proxy_query_logs.md) | 0 | 1 |
 | [test_public_origin](modules/test_public_origin.md) | 0 | 2 |
 | [test_publish_over_existing_commitment](modules/test_publish_over_existing_commitment.md) | 0 | 15 |
 | [test_quota_coverage](modules/test_quota_coverage.md) | 0 | 16 |
