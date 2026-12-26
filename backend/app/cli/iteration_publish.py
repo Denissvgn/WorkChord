@@ -992,6 +992,20 @@ def _publish_candidate(args, provider, workchord, root, binding, fence, payload,
     raise Hold("Durable worker submission is verified; run coordinator readback to verify current canonical task state")
 
 
+def require_frozen_candidate(args) -> None:
+    """Hold unless the checkout is the clean, exact candidate on the current authorized target."""
+    target = (args.target_repository, args.target_branch, args.remote)
+    if not all(target) or not re.fullmatch(r"[\w.-]+/[\w.-]+", args.target_repository):
+        raise Hold("Supply the authorized target repository, branch and remote together")
+    _check_remote(args.repository_root, args.remote, args.target_repository)
+    _git(args.repository_root, "check-ref-format", "refs/heads/" + args.target_branch)
+    if (_git(args.repository_root, "rev-parse", "HEAD") != args.head
+            or _git(args.repository_root, "status", "--porcelain", "--untracked-files=all")):
+        raise Hold("Freeze the clean exact candidate before qualification")
+    if GitHubCli(repository_root=args.repository_root).current_base(*target[:2]) != args.base:
+        raise Hold("Authorized target moved; refresh the base before qualification")
+
+
 def _add_publication_arguments(command, *, required=True):
     command.add_argument("--repository-root", type=Path, default=Path.cwd())
     command.add_argument("--authorization", type=Path, required=required)
@@ -1003,12 +1017,13 @@ def _add_publication_arguments(command, *, required=True):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    from app.cli import iteration_delivery, iteration_dispatch, iteration_limits, iteration_release, iteration_supervisor, iteration_watch, subscription_sources
+    from app.cli import iteration_advisory, iteration_delivery, iteration_dispatch, iteration_limits, iteration_release, iteration_supervisor, iteration_watch, subscription_sources
 
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     from app.cli import iteration_coordinator
     iteration_coordinator.add_arguments(commands)
+    iteration_advisory.add_arguments(commands)
     iteration_dispatch.add_arguments(commands)
     iteration_delivery.add_arguments(commands)
     iteration_release.add_arguments(commands)
@@ -1024,6 +1039,9 @@ def build_parser() -> argparse.ArgumentParser:
         command.add_argument("--authorize-publication", action="store_true", help="Explicitly authorize the scoped Git push and PR creation")
     from app.cli.iteration_hooks import add_hook_arguments
     add_hook_arguments(commands)
+    # The hook runner's own files are part of every hook receipt, so its gate and this option stay outside them.
+    commands.choices["run-hooks"].add_argument("--advisory", type=Path, help="Advisory journal of this candidate, for the "
+                                               "hooks that a profile names in require_advisory")
     contract = commands.add_parser("ci-contract", help="Print the candidate PR policy digest and required jobs")
     contract.add_argument("--repository-root", type=Path, default=Path.cwd())
     contract.add_argument("--base", required=True)
@@ -1031,6 +1049,7 @@ def build_parser() -> argparse.ArgumentParser:
     contract.add_argument("--target-repository", help="Check the authorized GitHub target before allocating runners")
     contract.add_argument("--target-branch", help="Authorized branch in --target-repository")
     contract.add_argument("--remote", help="Configured remote for the authorized target")
+    contract.add_argument("--advisory", type=Path, help="Hold unless this advisory journal lets the qualification start")
     export = commands.add_parser("ci-export", help="Verify local job runs and write the retained qualification")
     export.add_argument("--repository-root", type=Path, default=Path.cwd())
     export.add_argument("--bundle", type=Path, required=True)
@@ -1091,29 +1110,29 @@ def main(argv: list[str] | None = None, *, doctor_http_get=None) -> int:
         if args.command == "dispatch":
             from app.cli.iteration_dispatch import dispatch
             return dispatch(args)
+        if args.command == "advisory":
+            from app.cli.iteration_advisory import advisory
+            return advisory(args)
         if args.command == "run-hooks":
+            from app.cli.iteration_advisory import check_hook_gate
             from app.cli.iteration_hooks import run_hooks
+            check_hook_gate(args)
             return run_hooks(args)
         if args.command in ("api", "wait", "reviewer-check"):
             from app.cli import iteration_watch
             return getattr(iteration_watch, args.command.replace("-", "_"))(args)
         if args.command == "ci-contract":
-            target = (args.target_repository, args.target_branch, args.remote)
-            if any(target):
-                if not all(target) or not re.fullmatch(r"[\w.-]+/[\w.-]+", args.target_repository):
-                    raise Hold("Supply the authorized target repository, branch and remote together")
-                _check_remote(args.repository_root, args.remote, args.target_repository)
-                _git(args.repository_root, "check-ref-format", "refs/heads/" + args.target_branch)
-                if (_git(args.repository_root, "rev-parse", "HEAD") != args.head
-                        or _git(args.repository_root, "status", "--porcelain", "--untracked-files=all")):
-                    raise Hold("Freeze the clean exact candidate before qualification")
-                if GitHubCli(repository_root=args.repository_root).current_base(*target[:2]) != args.base:
-                    raise Hold("Authorized target moved; refresh the base before qualification")
+            if any((args.target_repository, args.target_branch, args.remote)):
+                require_frozen_candidate(args)
             contract, jobs = project_ci_jobs(args.repository_root, args.head, args.base)
             aggregates = aggregate_components(jobs)
-            print(json.dumps({"ci_contract_sha256": contract, "required_ci_checks": list(jobs),
-                              "component_jobs": [name for name in jobs if name not in aggregates],
-                              "derived_checks": aggregates}))
+            result = {"ci_contract_sha256": contract, "required_ci_checks": list(jobs),
+                      "component_jobs": [name for name in jobs if name not in aggregates],
+                      "derived_checks": aggregates}
+            if args.advisory:
+                from app.cli.iteration_advisory import check_contract_gate
+                result["advisory"] = check_contract_gate(args, contract, list(jobs))
+            print(json.dumps(result))
             return 0
         if args.command == "ci-export":
             bundle = args.bundle.resolve()

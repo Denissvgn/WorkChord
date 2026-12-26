@@ -58,11 +58,13 @@ def names_host(text):
 
 
 def is_portable(journal):
-    """A task journal, or the journal of a release whose plan names its hooks by reference."""
+    """A task journal, a file of an advisory, or the journal of a release whose plan names its hooks by reference."""
+    from app.cli.iteration_advisory import MARK
     from app.cli.iteration_release import portable
 
     try:
-        return "submission_payload" in journal or "supervisor" in journal or portable(journal["plan"])
+        return ("submission_payload" in journal or "supervisor" in journal or journal.get("kind") == MARK
+                or portable(journal["plan"]))
     except (KeyError, TypeError, AttributeError):
         return False
 
@@ -91,7 +93,7 @@ def saved_host_names(root):
 
 
 TESTS = Path(__file__).resolve().parents[1]
-WRITING = re.compile(r"\biteration_(?:publish|supervisor|release|delivery|review)\b|workchord-iteration")
+WRITING = re.compile(r"\biteration_(?:advisory|publish|supervisor|release|delivery|review)\b|workchord-iteration")
 PATHS_IN_PROFILES = "writes no task or release journal, and its fixtures put paths into profiles without quoting them"
 # Test modules that name a writer but keep plain directories, each with the reason. A portable journal is an error there.
 LEFT_OUT = {name: PATHS_IN_PROFILES for name in (
