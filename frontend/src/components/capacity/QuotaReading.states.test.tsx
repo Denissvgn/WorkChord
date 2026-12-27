@@ -96,6 +96,10 @@ const WAITS = {
         en: 'Dispatch to this agent is on hold until {end}. This limit holds no other agent.',
         ru: 'Отправка работы этому агенту приостановлена до {end}. Других агентов этот лимит не удерживает.',
     },
+    sessionEnded: {
+        en: 'Dispatch to this agent is on hold until a new report from it or an admin’s entry is recorded. Other agents are not held by this.',
+        ru: 'Отправка работы этому агенту приостановлена, пока не будет записан его новый отчёт или показание, введённое администратором. Других агентов это не удерживает.',
+    },
     restricted: { en: 'Ask someone with planning access about the quota.', ru: 'Спросите о квоте того, у кого есть доступ к планированию.' },
     unknown: {
         en: 'WorkChord sent no evidence about this reading. Do not treat it as current.',
@@ -115,6 +119,7 @@ const STATE = {
     unavailable: { en: 'No usable reading', ru: 'Нет пригодного показания' },
     exhausted: { en: 'Quota used up', ru: 'Квота исчерпана' },
     paused: { en: 'Session limit running', ru: 'Действует лимит сессии' },
+    sessionEnded: { en: 'Session limit ended, no new report', ru: 'Лимит сессии закончился, нового отчёта нет' },
     none: { en: 'No supplier limit', ru: 'Без лимита поставщика' },
     restricted: { en: 'Quota evidence hidden from you', ru: 'Сведения о квоте вам недоступны' },
     unknown: { en: 'Reading not known', ru: 'Показание неизвестно' },
@@ -265,6 +270,16 @@ const ROWS: Row[] = [
         ...both(lang => ({
             full: [`${STATE.paused[lang]} · ${M[lang]}`, SEEN[lang], L.limitEnds[lang], L.resets[lang], WAITS.session[lang], NEXT.session[lang], CMD],
             line: `${STATE.paused[lang]} · ${AGO[lang]} · ${L.limitEnds[lang]}${L.validNeeded[lang]}`,
+        })),
+    },
+    {
+        // The figures and times stay those of the saved reading. Only the clock has ended the limit.
+        row: '19a session limit that has ended', observation: reading({ state: 'reset', reason: 'session_limited', expires_at: null,
+            next_action: 'report_reading' }),
+        ...both(lang => ({
+            full: [`${STATE.sessionEnded[lang]} · ${M[lang]}`, SEEN[lang], L.resets[lang], WAITS.sessionEnded[lang], NEXT.report[lang],
+                CMD, OPEN_LINK[lang]],
+            line: `${STATE.sessionEnded[lang]} · ${AGO[lang]} · ${L.resets[lang]}`,
         })),
     },
     {

@@ -68,7 +68,7 @@ export const quotaAdminEnglish = {
             reset: 'Not read since the reset', unavailable: 'No usable reading', exhausted: 'Quota used up',
             paused: 'Session limit running', not_applicable: 'No supplier limit',
             restricted: 'Quota evidence hidden from you', unknown: 'Reading not known',
-            ended: 'Validity ended, not confirmed',
+            ended: 'Validity ended, not confirmed', sessionEnded: 'Session limit ended, no new report',
         },
         confidence: {
             measured: 'percent of the window, measured by the agent', person: 'percent of the window, entered by a person',
@@ -91,6 +91,7 @@ export const quotaAdminEnglish = {
             costLimit: 'The cost total or the agent’s share has no room for new work. Dispatch of new work is on hold.',
             paused: 'Dispatch to this agent is on hold until {{at}}, and then a valid reading is still needed. This limit holds no other agent, and the account’s reading can still be current.',
             pausedBooked: 'Dispatch to this agent is on hold until {{at}}. This limit holds no other agent.',
+            sessionEnded: 'Dispatch to this agent is on hold until a new report from it or an admin’s entry is recorded. Other agents are not held by this.',
             restricted: 'Ask someone with planning access about the quota.',
             unknown: 'WorkChord sent no evidence about this reading. Do not treat it as current.',
             ended: 'The answer ran out while the page was open. WorkChord is asked again; until it answers, do not treat this reading as current.',
