@@ -28,7 +28,7 @@ Checks are reduced to one state: `failed` as soon as any check fails, `pending` 
 
 A renewed claim and a changed usage figure do not end a wait. An edited title does so only when it makes a review or an approval of the task stale.
 
-The result is one line of JSON. A change lists only the fields that differ:
+The result is one line of JSON. A change lists only the fields that differ, and for a quota also its account and model and everything else that the wait compares:
 
 ```json
 {"changed":true,"waited_s":412,"unavailable":[],"events":[{"watch":"iteration:2/task:5","before":{"is_implemented":false},"after":{"is_implemented":true}}]}

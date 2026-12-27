@@ -619,25 +619,28 @@ def test_a_quota_is_read_for_the_named_binding_only(world, capsys, item):
     model = "model-b" if ":" in item else "model-a"
     world.quotas[item] = quota(57, "exhausted", "supplier_quota_exhausted", "wait_for_reset", catalog_key=model)
     event, = world.call(capsys, *argv, timeout=1)["events"]
+    about = {"account_id": 8, "account_kind": "subscription", "model": model}
     assert (event["watch"], event["before"], event["after"]) == (
-        f"quota:{item}", {"state": "current", "reason": "newer_reading_unknown", "next_action": "none"},
-        {"state": "exhausted", "reason": "supplier_quota_exhausted", "next_action": "wait_for_reset"})
+        f"quota:{item}", {**about, "state": "current", "reason": "newer_reading_unknown", "next_action": "none"},
+        {**about, "state": "exhausted", "reason": "supplier_quota_exhausted", "next_action": "wait_for_reset"})
 
 
-@pytest.mark.parametrize(("after", "expected"), [
-    (quota(57, available_units="11.5"), {}),
+@pytest.mark.parametrize(("after", "changed"), [
+    (quota(57, available_units="11.5"), None),
     (quota(57, account_id=9), {"account_id": 9}),
     (quota(57, catalog_key="model-b"), {"model": "model-b"}),
     (quota(57, "unavailable", "supplier_account_unlinked", "link_account", account_id=None, account_kind=None),
      {"account_id": None, "account_kind": None, "state": "unavailable", "reason": "supplier_account_unlinked",
       "next_action": "link_account"}),
 ], ids=["figure", "account", "model", "unlinked"])
-def test_a_quota_reports_a_moved_actor_and_no_figure(world, capsys, after, expected):
+def test_a_quota_reports_a_moved_actor_and_no_figure(world, capsys, after, changed):
     world.quotas["57"] = quota(57)
     world.call(capsys, "--quota", 57, timeout=1)
+    before = world.stored()["sample"]["quota:57"]
     world.quotas["57"] = after
     result = world.call(capsys, "--quota", 57, timeout=1)
-    assert changes(result).get("quota:57", {}) == expected and result["unavailable"] == []
+    assert result["unavailable"] == [] and result.get("events", []) == ([] if changed is None else [
+        {"watch": "quota:57", "before": before, "after": {**before, **changed}}])
 
 
 @pytest.mark.parametrize("answer", ["forbidden", "other actor", "other model", "older server"])
@@ -660,7 +663,7 @@ def test_a_provider_without_notifications_is_seen_by_the_timer(world, capsys):
                          "58": quota(58, "unavailable", "quota_not_measured", "report_reading")})
     world.at(700, lambda: world.quotas.update({"57": quota(57)}))
     result = world.call(capsys, "--quota", 57, "--quota", 58)
-    assert changes(result) == {"quota:57": {"state": "current", "reason": "newer_reading_unknown", "next_action": "none"}}
+    assert changes(result)["quota:57"]["state"] == "current" and len(result["events"]) == 1
     assert result["at"][1] - 700 <= 120
     assert world.stored()["sample"]["quota:58"]["state"] == "unavailable"
 

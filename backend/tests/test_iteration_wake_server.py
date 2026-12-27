@@ -208,6 +208,16 @@ async def _model(factory, key, provider="anthropic"):
         return entry.id
 
 
+def quota_states(result, account=None):
+    """The quota events of a result by watch: state, reason and next action. Each names its account and model as well."""
+    found = {}
+    for watch, after in changes(result).items():
+        assert set(after) == {"account_id", "account_kind", "model", "state", "reason", "next_action"}
+        assert account in (None, after["account_id"]) and after["model"]
+        found[watch] = {key: after[key] for key in ("state", "reason", "next_action")}
+    return found
+
+
 def quotas(*items):
     return [part for item in items for part in ("--quota", item)]
 
@@ -226,7 +236,7 @@ async def test_agents_of_one_account_wake_together_and_others_do_not(
         read_application(world, http, OPERATOR)
 
         async def news():
-            pair = changes(await call(world, capsys, *quotas(first, second), timeout=1))
+            pair = quota_states(await call(world, capsys, *quotas(first, second), timeout=1), account)
             alone = await call(world, capsys, *quotas(third), state=world.folder / "alone.json", timeout=1)
             assert not alone["changed"] and alone["waited_s"] == 1
             return pair
@@ -274,10 +284,10 @@ async def test_a_limit_of_one_agent_or_of_another_model_wakes_only_whom_it_holds
         read_application(world, http, OPERATOR)
         await call(world, capsys, *argv, timeout=1)
         await enter("other-weekly", 100)
-        assert changes(await call(world, capsys, *argv, timeout=1)) == {f"quota:{first}:anthropic.other.high": USED_UP}
+        assert quota_states(await call(world, capsys, *argv, timeout=1)) == {f"quota:{first}:anthropic.other.high": USED_UP}
         clock.set(NOW + H)
         await _report(factory, first, 40, observed=clock.now(), session_limited_until=(NOW + 3 * H).isoformat())
-        assert changes(await call(world, capsys, *argv, timeout=1)) == {f"quota:{first}": PAUSED}
+        assert quota_states(await call(world, capsys, *argv, timeout=1)) == {f"quota:{first}": PAUSED}
 
 
 async def test_an_api_budget_and_local_work_follow_their_own_rules(
@@ -312,7 +322,7 @@ async def test_an_api_budget_and_local_work_follow_their_own_rules(
         read_application(world, http, OPERATOR)
 
         async def news():
-            return changes(await call(world, capsys, *argv, timeout=1))
+            return quota_states(await call(world, capsys, *argv, timeout=1))
 
         assert await news() == {}
         sample = world.stored()["sample"]
@@ -351,10 +361,10 @@ async def test_the_clock_wakes_and_permits_nothing(delivery_store, clock, operat
         await call(world, capsys, *quotas(old, used_up), timeout=1)
         world.now = 24 * 3600 - 50.0
         expired = await call(world, capsys, *quotas(old, used_up))
-        assert changes(expired) == {f"quota:{old}": {
+        assert quota_states(expired) == {f"quota:{old}": {
             "state": "expired", "reason": "quota_reading_expired", "next_action": "report_reading"}}
         world.now = (RESETS - NOW).total_seconds() - 50.0
-        assert changes(await call(world, capsys, *quotas(old, used_up))) == {f"quota:{used_up}": AFTER_RESET}
+        assert quota_states(await call(world, capsys, *quotas(old, used_up))) == {f"quota:{used_up}": AFTER_RESET}
     for actor in (old, used_up):
         assert await _poll_with(factory, actor) == (("refresh_capacity", "worker"), [])
 
@@ -399,7 +409,7 @@ async def test_from_a_used_up_week_to_one_assignment(delivery_store, clock, oper
         clock.set(RESETS - H)
         await call(world, capsys, *quotas(worker, other), timeout=1)
         clock.set(RESETS + H)
-        assert changes(await call(world, capsys, *quotas(worker, other), timeout=1)) == {f"quota:{worker}": AFTER_RESET}
+        assert quota_states(await call(world, capsys, *quotas(worker, other), timeout=1)) == {f"quota:{worker}": AFTER_RESET}
         assert await _poll_with(factory, worker) == (("refresh_capacity", "worker"), [])
 
         # The live meter is read twice in one check, because the week is new.
@@ -410,6 +420,6 @@ async def test_from_a_used_up_week_to_one_assignment(delivery_store, clock, oper
             await asyncio.to_thread(gate.check, report=False)
         assert not (await call(world, capsys, *quotas(worker, other), timeout=1))["changed"]
         await asyncio.to_thread(gate.check, report=True)
-        assert changes(await call(world, capsys, *quotas(worker, other), timeout=1)) == {f"quota:{worker}": CURRENT}
+        assert quota_states(await call(world, capsys, *quotas(worker, other), timeout=1)) == {f"quota:{worker}": CURRENT}
         action, dispatched = await _poll_with(factory, worker)
         assert action == "assigned" and [item["actor_id"] for item in dispatched] == [16]

@@ -305,7 +305,8 @@ def _events(before: dict, after: dict) -> list[dict]:
                     old, new = _delta(was.get(task_id), now.get(task_id))
                     events.append({"watch": f"{name}/task:{task_id}", "before": old, "after": new})
         else:
-            old, new = _delta(was, now)
+            # A quota is named whole: what its state says depends on the account and the model it is about.
+            old, new = (was, now) if name.startswith("quota:") else _delta(was, now)
             events.append({"watch": name, "before": old, "after": new})
     return events
 
