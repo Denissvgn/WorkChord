@@ -1,28 +1,39 @@
-"""Find the saved work of ended attempts and name its one next step.
+"""Resume the saved work of ended attempts, or name its one next step.
 
 WorkChord's recovery list says which tasks lost their attempt. For each of them
 one ordered list decides: the first line that fits names the owner, the action
 and the earliest retry. Every fact is read again in each pass from WorkChord,
 Git and GitHub, so another host reaches the same line. What cannot be read is a
 hold for that task alone.
+
+Only a decision that names exactly this attempt lets the pass requeue it. The
+pass then carries the named assessment to the new task version and asks for the
+execution preview. Each of the three writes is read back from WorkChord, so a
+pass that lost an answer does not repeat it.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from datetime import datetime
+import json
+import os
 import re
 import subprocess
 
 from app.cli import iteration_coordinator as coordination
 from app.cli import iteration_publish as publication
 from app.cli import iteration_release as releases
-from app.cli.iteration_ci import Hold, journal_text
+from app.cli.iteration_ci import Hold, digest, journal_text
 from app.cli.iteration_coordinator import Pause, utcnow
 from app.cli.iteration_supervisor import READBACK_ERRORS
+from app.schemas.agent import MAX_AGENT_TEXT_LENGTH
+from app.schemas.agent_routing import TaskRoutingAssessmentCommand
 
 
 GOOD = "good"
-PM, WORKER, COORDINATOR, OPERATOR, HOST_OWNER = "pm", "worker", "coordinator", "operator", "host owner"
+ACTION = "workchord.recovery.requeue"
+PM, WORKER, REVIEWER, COORDINATOR, OPERATOR, HOST_OWNER = "pm", "worker", "reviewer", "coordinator", "operator", "host owner"
 NOW, NEXT_PASS = "Now", "In the next pass"
 COMMIT_URL = re.compile(r"https://github\.com/([^/\s]+/[^/\s]+)/commit/([0-9a-f]{40})/?", re.IGNORECASE)
 
@@ -39,6 +50,21 @@ class Line:
 # The first line that fits decides. A line without an owner or action takes them from the check that held.
 LINES = (
     Line("list", "unread", "retry_readback", COORDINATOR, NEXT_PASS),
+    # What became of a decision whose task is no longer in the list.
+    Line("item", "used_unread", "retry_readback", COORDINATOR, NEXT_PASS),
+    Line("item", "used_gone", "drop_decision", PM, "Without this decision"),
+    Line("item", "used_changed", "release_attempt", PM, NOW),
+    Line("item", "used_not_before", "wait_start", WORKER, "At that time"),
+    Line("item", "used_prerequisite", "wait_prerequisite", PM, "When the named prerequisites are done"),
+    Line("item", "used_quota", None, None, "After a new reading of the quota"),
+    Line("item", "used_unassessed", "refresh_assessment", PM, "When the task is assessed"),
+    Line("item", "used_preview_refused", None, None, "In the next pass, when the cause is gone"),
+    Line("item", "used_waits", "read_work_decision", WORKER, "When the worker's work decision allows it"),
+    Line("item", "used_ready", "begin_attempt", WORKER, NOW),
+    Line("item", "used_running", "continue_newer_attempt", WORKER, NOW),
+    Line("item", "used_submitted", "review", REVIEWER, NOW),
+    Line("item", "used_accepted", None, None, None),
+    # The entries of the list.
     Line("item", "verification_live", "finish_verification", PM, "When the verification has ended or was canceled"),
     Line("item", "rework", "follow_rework", None, "When the named reasons are gone"),
     Line("item", "resolved_live", "requeue_by_hand", PM, NOW),
@@ -64,6 +90,16 @@ LINES = (
     Line("checks", "quota", None, None, "After a new reading of the quota"),
     Line("checks", "held", None, None, "When the check passes"),
     Line("decision", "not_current", "authorize_recovery", PM, "When the decision is given"),
+    Line("conflict", "not_named", "authorize_recovery", PM, "When the decision is given"),
+    Line("runtime", "no_adapter", "configure_runtime", OPERATOR, NEXT_PASS),
+    Line("right", "no_stage", "authorize_execute", None, NEXT_PASS),
+    Line("right", "no_scope", "restore_recovery_access", OPERATOR, NEXT_PASS),
+    # What WorkChord answered to the requeue, or to one of the two writes after it.
+    Line("answer", "unknown", "retry_readback", COORDINATOR, NEXT_PASS),
+    Line("answer", "changed", "retry_readback", COORDINATOR, NEXT_PASS),
+    Line("answer", "no_access", "check_access", OPERATOR, "When the PM's access is restored"),
+    Line("answer", "refused", "resolve_refusal", PM, "When the cause of the refusal is gone"),
+    Line("answer", "other_record", "reconcile", OPERATOR, "When the records agree"),
 )
 FACTS = tuple(dict.fromkeys(line.fact for line in LINES))
 TABLE = {(line.fact, line.value): line for line in LINES}
@@ -180,6 +216,37 @@ class Checkout:
         return sorted(set(filter(None, result.stdout.split("\0")[1:]))) if result.returncode else []
 
 
+# -- the text that ties a requeue to its decision ------------------------------------------------------
+
+
+_RUNTIME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
+_FIXED = re.compile(r"Continue from commit ([0-9a-f]{40}) of run (\d+) on (?:branch (\S+)|no remote branch)\. "
+                    r"Decision ([0-9a-f]{64}), assessment (\d+), runtime (\S+)\.(?:\n|\Z)")
+CHANGED_STATE = {"task_version_conflict", "agent_state_conflict"}
+
+
+@dataclass(frozen=True)
+class Resumption:
+    """What the first line of a requeue says, when this command wrote it."""
+
+    commit: str
+    run_id: int
+    branch: str | None
+    decision: str
+    assessment_id: int
+    runtime: str
+
+    def line(self):
+        place = f"branch {self.branch}" if self.branch else "no remote branch"
+        return (f"Continue from commit {self.commit} of run {self.run_id} on {place}. Decision {self.decision}, "
+                f"assessment {self.assessment_id}, runtime {self.runtime}.")
+
+
+def resumption(reason) -> Resumption | None:
+    found = _FIXED.match(reason) if isinstance(reason, str) else None
+    return found and Resumption(found[1], int(found[2]), found[3], found[4], int(found[5]), found[6])
+
+
 # -- one task ---------------------------------------------------------------------------------------
 
 
@@ -206,6 +273,7 @@ class SavedWork:
     """One reading of a task that waits with saved work, fact by fact."""
 
     def __init__(self, reader, item, earlier=None):
+        # The second reading, which gets the earlier one, ends with the requeue.
         self.reader, self.setup, self.item, self.earlier = reader, reader.setup, item, earlier
         self.task_id, self.saved = item["task"]["id"], item["task"]["retained_work"]
         # What the row shows, and what a second reading has to find again.
@@ -214,8 +282,8 @@ class SavedWork:
     async def read(self, fact):
         try:
             return await getattr(self, "_" + fact)()
-        except (Hold, *READBACK_ERRORS) as exc:
-            return Finding("unread", f"A read failed ({_reason(exc)})", fact="run")
+        except (Hold, Pause, *READBACK_ERRORS) as exc:
+            return Finding("unread", f"A read failed ({exc if isinstance(exc, Pause) else _reason(exc)})", fact="run")
 
     async def _list(self):
         return FINE
@@ -234,15 +302,8 @@ class SavedWork:
         return FINE
 
     async def _prerequisite(self):
-        holds = self.task["delivery_holds"]
-        if "dependencies" in self.task["agent_readiness"]["blocker_codes"]:
-            waiting = [number for number in self.task["dependencies"] if self.reader.workchord.get(
-                f"tasks/{number}")["status"] not in ("resolved", "closed")]
-            return Finding("open", f"The task waits for task {', '.join(map(str, waiting or self.task['dependencies']))}")
-        if holds:
-            owner = (holds[0].get("hold") or {}).get("next_owner") or PM
-            return Finding("open", f"The task waits for {_edges(holds)} ({holds[0].get('reason') or 'not ready'})", owner=owner)
-        return FINE
+        waits = self.reader.prerequisites(self.task)
+        return Finding("open", waits[0], owner=waits[1]) if waits else FINE
 
     async def _run(self):
         self.run = run = self.reader.workchord.get(f"agent/runs/{self.saved['run_id']}")
@@ -399,39 +460,93 @@ class SavedWork:
             self.selection = await coordination.select(self.reader.writer, utcnow, evidence, saved=self.item["task"],
                                                        selected=self.earlier and self.earlier.selection)
         except Pause as exc:
-            return await self._held(exc)
+            return await self.reader.held(exc, self.task)
         except (KeyError, ValueError, TypeError, ArithmeticError, AttributeError):
             return Finding("unread", "WorkChord's answer to a check has an unexpected form", owner=OPERATOR, action="check_server_data")
         if self.earlier and self.selection != self.earlier.selection:
             return Finding("unread", CORRECTIONS["refresh_selection"], owner=PM, action="refresh_selection")
         return FINE
 
-    async def _held(self, exc):
-        reason, retry_at = str(exc), None
-        text = exc.corrective_action or CORRECTIONS.get(reason) or f"WorkChord's check says {reason}"
-        if "reviewer_profile_mismatch" in exc.codes:
-            text = f"{text} {ORIGINAL_REVIEWER}"
-        if codes := ", ".join(exc.codes):
-            text = f"{text} ({codes})"
-        if isinstance(exc, coordination._ReadPause) or isinstance(exc, coordination._CapacityPause) and reason in READ_REASONS:
-            return Finding("unread", text, owner=exc.owner, action=reason)
-        if reason in QUOTA_REASONS:
-            contact = exc._contact
-            retry_at = await self.reader.quota_end(contact.actor_id) if contact is not None else None
-            return Finding("quota", text, owner=exc.owner, action=reason, retry_at=retry_at,
-                           retry_when="When the limit ends" if retry_at else None)
-        if reason == "outside_iteration":
-            starts = self.reader.workchord.get(f"iterations/{self.setup.scope.iteration}")["start_date"]
-            retry_at = starts if starts > self.reader.today() else None
-        elif reason == "resolve_task_blockers":
-            starts = max(self.task["start_date"] or "", self.task.get("min_start_date") or "")
-            if starts > self.reader.today():
-                retry_at, text = starts, "The task's start date is still ahead."
-        return Finding("held", text, owner=exc.owner, action=reason, retry_at=retry_at)
-
     async def _decision(self):
-        self.proposal = self._propose()
-        return Finding("not_current", "No decision for this attempt was given. The proposal names what it has to say")
+        self.proposal = expected = self._propose()
+        given = self.setup.recovery_decisions.get(self.task_id, [])
+        if not given:
+            return Finding("not_current", "No decision for this attempt was given. The proposal names what it has to say")
+        if len(given) > 1:
+            return Finding("not_current", "Two decisions name this task. Give one")
+        self.packet = packet = given[0]
+        wrong = [name for name, value in expected.items() if name not in ("instance", "runtime", "conflicts")
+                 and (type(packet.get(name)) is not type(value) or packet[name] != value)]
+        wrong += [name for name in ("decided_by", "reason") if not isinstance(packet.get(name), str) or not packet[name].strip()]
+        if packet.get("authorized") is not True:
+            wrong.append("authorized")
+        if not isinstance(packet.get("runtime"), str) or not _RUNTIME.fullmatch(packet["runtime"]):
+            wrong.append("runtime")
+        if not isinstance(packet.get("conflicts"), list) or not all(isinstance(name, str) for name in packet["conflicts"]):
+            wrong.append("conflicts")
+        if wrong:
+            return Finding("not_current", f"The decision is not current. It differs in {', '.join(wrong)}")
+        mark = Resumption(self.commit, self.saved["run_id"], self.branch, digest(packet), packet["assessment_id"], packet["runtime"])
+        self.reason = f"{mark.line()}\n{packet['reason']}"
+        if len(self.reason) > MAX_AGENT_TEXT_LENGTH:
+            return Finding("not_current", f"The decision is not current. Its reason may have {MAX_AGENT_TEXT_LENGTH - len(mark.line()) - 1} "
+                                          "characters")
+        return FINE
+
+    async def _conflict(self):
+        if open_files := sorted(set(self.proposal["conflicts"]) - set(self.packet["conflicts"])):
+            return Finding("not_named", f"The commit conflicts with the target in {', '.join(open_files)}. The decision has to name each "
+                                        "file, because the new attempt settles them")
+        return FINE
+
+    async def _runtime(self):
+        kind = self.packet["runtime"]
+        adapter = self.setup.runtimes.get(kind)
+        if adapter is None:
+            return Finding("no_adapter", f"The host profile has no entry [runtime.{kind}]. Add it, or let the PM name another runtime")
+        if self.earlier is None and kind == self.reader.runtime_of(self.run):
+            resumable = session_resumable(self.setup, adapter, self.run)
+            if resumable is not None:
+                self.reader.sessions[self.task_id] = "resumable" if resumable else "gone"
+        return FINE
+
+    async def _right(self):
+        if owner := self.setup.stage_owner("execute"):
+            return Finding("no_stage", "The execute stage is not authorized in the instance and host profiles", owner=owner)
+        scopes = (await self.reader.writer.session.call("/agent/capabilities"))["scopes"]
+        if missing := sorted({"recovery:write", "planning:write"} - set(scopes)):
+            return Finding("no_scope", f"The PM lacks {' and '.join(missing)}")
+        return FINE
+
+    async def _answer(self):
+        """Requeue the attempt, when both readings agree and this process is still the PM's only writer."""
+        if self.earlier is None:
+            return FINE
+        reader, item = self.reader, self.item
+        if self.seen != self.earlier.seen:
+            return Finding("unread", CORRECTIONS["refresh_selection"], owner=PM, action="refresh_selection", fact="checks")
+        if reader.halted:
+            return Finding("unknown", "An earlier requeue of this pass got an answer for other work, so nothing more is requeued")
+        try:
+            await reader.writer.check(utcnow)
+        except Pause as exc:
+            raise releases.StaleOwner(f"This coordinator is no longer the confirmed writer ({exc}); nothing more is written") from None
+        body = {"actor_id": self.packet["actor_id"], "expected_task_version": item["task"]["version"],
+                "expected_live_assignment_ids": [row["id"] for row in item["live_assignments"]],
+                "expected_running_run_ids": item["running_run_ids"], "expected_claim_generation": item["claim_generation"],
+                "reason": self.reason}
+        key = f"recover-{self.setup.scope.pm}-{self.task_id}-{item['task']['version']}-{digest(self.packet)[:32]}"
+        try:
+            receipt = await reader.writer.session.call(f"/agent/recovery/{self.task_id}/requeue", body, key=key)
+        except Pause as exc:
+            return _refused(exc, "requeue")
+        row = receipt.get("assignment") if isinstance(receipt, dict) else None
+        if not isinstance(row, dict) or (row.get("task_id"), row.get("actor_id"), row.get("queue_class")) != (
+                self.task_id, self.packet["actor_id"], "recovery"):
+            reader.halted = True
+            return Finding("other_record", "WorkChord answered the requeue with another task, actor or class. Have the operator read the "
+                                           "task's timeline")
+        return FINE
 
     def _propose(self):
         """What a decision has to name so that this attempt, and no other, is requeued."""
@@ -445,7 +560,34 @@ class SavedWork:
             "conflicts": self.reader.git.conflicts(self.target, self.commit)}
 
 
-ACTION = "workchord.recovery.requeue"
+def _refused(exc, what, refused=None):
+    """The line for a write that WorkChord refused, or whose answer was lost. The write is not repeated in this pass."""
+    if isinstance(exc, coordination._AccessPause):
+        return Finding("no_access", f"WorkChord refused the {what} for this PM (HTTP 401 or 403)", fact="answer")
+    if exc.refusal is None:
+        return Finding("unknown", f"The answer to the {what} was lost. The next pass reads what WorkChord recorded", fact="answer")
+    status, code = exc.refusal
+    text = f"WorkChord refused the {what} with HTTP {status} ({code or 'no code'})"
+    if refused:
+        return Finding(refused, text, fact="item")
+    if status == 409 and code in CHANGED_STATE:
+        return Finding("changed", f"{text}, because its state had changed. The decision stays usable while its values hold", fact="answer")
+    return Finding("refused", text, fact="answer")
+
+
+def session_resumable(setup, adapter, run):
+    """Whether the runtime can continue the session of the run; None when it takes work from its queue only."""
+    sessions = run.get("harness_sessions")
+    if adapter.get("resume", "queue") != "session" or not sessions:
+        return None
+    query = json.dumps({"kind": sessions[-1]["kind"], "session_id": sessions[-1]["session_id"], "model": run.get("model")})
+    private = releases.PRIVATE_ENVIRONMENT | set(setup.environment.values())
+    try:
+        result = subprocess.run(adapter["argv"], input=query, capture_output=True, text=True, timeout=60,
+                                env={key: value for key, value in os.environ.items() if key not in private})
+        return result.returncode == 0 and json.loads(result.stdout).get("resumable") is True
+    except (OSError, subprocess.SubprocessError, ValueError, AttributeError):
+        return False
 
 
 def _reason(exc):
@@ -471,6 +613,10 @@ class Reader:
         self.provider, _, self.coordinator, self.workchord = clients
         self.git = Checkout(setup.root, setup.remote)
         self._base = None
+        # What the runtime of an ended attempt said of its session, by task.
+        self.sessions = {}
+        # Set after an answer that belongs to other work.
+        self.halted = False
 
     def base(self):
         """The target branch: the one the repository profile names, else the remote's default branch."""
@@ -508,6 +654,49 @@ class Reader:
         except releases.UNEXPECTED:
             # Nobody can tell, so its row says that it cannot be read.
             return True
+
+    async def held(self, exc, task):
+        """The line for a check that did not pass, with its own reason and owner."""
+        reason, retry_at = str(exc), None
+        text = exc.corrective_action or CORRECTIONS.get(reason) or f"WorkChord's check says {reason}"
+        if "reviewer_profile_mismatch" in exc.codes:
+            text = f"{text} {ORIGINAL_REVIEWER}"
+        if codes := ", ".join(exc.codes):
+            text = f"{text} ({codes})"
+        if isinstance(exc, coordination._ReadPause) or isinstance(exc, coordination._CapacityPause) and reason in READ_REASONS:
+            return Finding("unread", text, owner=exc.owner, action=reason)
+        if reason in QUOTA_REASONS:
+            contact = exc._contact
+            retry_at = await self.quota_end(contact.actor_id) if contact is not None else None
+            return Finding("quota", text, owner=exc.owner, action=reason, retry_at=retry_at,
+                           retry_when="When the limit ends" if retry_at else None)
+        if reason == "outside_iteration":
+            starts = self.workchord.get(f"iterations/{self.setup.scope.iteration}")["start_date"]
+            retry_at = starts if starts > self.today() else None
+        elif reason == "resolve_task_blockers":
+            starts = max(task["start_date"] or "", task.get("min_start_date") or "")
+            if starts > self.today():
+                retry_at, text = starts, "The task's start date is still ahead."
+        return Finding("held", text, owner=exc.owner, action=reason, retry_at=retry_at)
+
+    def prerequisites(self, task):
+        """What the task waits for and who acts, or None."""
+        holds = task["delivery_holds"]
+        if "dependencies" in task["agent_readiness"]["blocker_codes"]:
+            waiting = [number for number in task["dependencies"]
+                       if self.workchord.get(f"tasks/{number}")["status"] not in ("resolved", "closed")]
+            return f"The task waits for task {', '.join(map(str, waiting or task['dependencies']))}", PM
+        if holds:
+            owner = (holds[0].get("hold") or {}).get("next_owner") or PM
+            return f"The task waits for {_edges(holds)} ({holds[0].get('reason') or 'not ready'})", owner
+        return None
+
+    def startable(self, task_id):
+        """Whether WorkChord would let the worker begin now. It names the cause to nobody but the worker."""
+        scope = self.setup.scope
+        pages = self.coordinator._pages("agent/pipeline/page", {"stage": "start_ready", "project_id": scope.project,
+                                                                "iteration_id": scope.iteration, "limit": 100}, "pipeline")
+        return any(row["id"] == task_id for page in pages for row in page["items"])
 
     async def quota_end(self, actor_id):
         """When WorkChord expects the limit of this actor to end, if it says so."""
@@ -554,11 +743,207 @@ async def _judge(reader, item):
     if found.value != GOOD:
         return _row(task_id, TABLE["item", found.value], found)
     work = SavedWork(reader, item)
-    line, found = await first_line(work.read)
+    held = await first_line(work.read)
+    if held is None:
+        # Everything is proven and authorized. Read it all once more, and requeue only when nothing differs.
+        item = next((row for row in await reader.items() if (row.get("task") or {}).get("id") == task_id), None)
+        if item is None or _entry(item).value != GOOD:
+            return _row(task_id, TABLE["checks", "unread"], Finding(
+                "unread", CORRECTIONS["refresh_selection"], owner=PM, action="refresh_selection"))
+        work = SavedWork(reader, item, earlier=work)
+        held = await first_line(work.read)
+        if held is None:
+            row = await _outcome(reader, work.packet)
+            return {**row, "target": work.shown["target"], "checkout": work.shown["checkout"],
+                    **({"session": reader.sessions[task_id]} if task_id in reader.sessions else {})}
+    line, found = held
     row = _row(task_id, line, found, work.shown)
     if line.fact == "decision":
         row["proposal"] = work.proposal
     return row
+
+
+# -- a requeued attempt ------------------------------------------------------------------------------------
+
+
+PREVIEWS = 3
+OWN_AUTHORIZATION = "Its publication needs its own authorization"
+
+
+class NewAttempt:
+    """What became of a requeue that a decision asked for, read from the task's history."""
+
+    def __init__(self, reader, packet):
+        self.reader, self.setup, self.packet, self.task_id = reader, reader.setup, packet, packet["task_id"]
+        self.shown = {}
+
+    async def find(self):
+        try:
+            return await self._find()
+        except (Hold, Pause, *READBACK_ERRORS) as exc:
+            return Finding("used_unread", f"What became of the decision cannot be read ({exc if isinstance(exc, Pause) else _reason(exc)})")
+
+    async def _find(self):
+        reader, packet = self.reader, self.packet
+        timeline = reader.coordinator.timeline(self.task_id)
+        self.task = task = reader.workchord.get(f"tasks/{self.task_id}")
+        state = task.get("displayed_state") or task["status"]
+        requeues = [place for place, row in enumerate(timeline) if row["title"] == "agent.recovery_requeued"
+                    and (row["payload"].get("retained_work") or {}).get("run_id") == packet.get("run_id")]
+        if not requeues:
+            return Finding("used_gone", f"No requeue of run {packet.get('run_id')} exists, and the attempt waits no longer. The task is {state}")
+        self.event, self.later = event, _ = timeline[requeues[-1]]["payload"], timeline[requeues[-1] + 1:]
+        self.mark = resumption(event["reason"])
+        rows = reader.coordinator.assignments(self.task_id, "execution")
+        self.assignment = assignment = next(row for row in rows if row["id"] == event["assignment_id"])
+        saved = event["retained_work"]
+        self.shown = {"assignment_id": assignment["id"], "decision": "this" if self.mark and self.mark.decision == digest(packet) else "changed",
+                      "saved": {"run_id": saved["run_id"], "commit": saved["evidence_revision"], "remaining_hours": saved["remaining_hours"],
+                                "branch": self.mark and self.mark.branch}}
+        name = f"Assignment {assignment['id']}"
+        if assignment["state"] == "queued":
+            return await self._queued(name)
+        if assignment["state"] == "accepted":
+            preview = self._preview()
+            self.shown["preview"] = preview["routing_preview_digest"] if preview else "missing"
+            return Finding("used_running", f"{name} continues the saved work. {OWN_AUTHORIZATION}", actor_id=assignment["actor_id"])
+        if assignment["state"] == "fulfilled" and state == "resolved":
+            return Finding("used_submitted", f"{name} was submitted and waits for its review")
+        if assignment["state"] == "fulfilled" and state == "closed" and task.get("is_accepted") is True:
+            return Finding("used_accepted")
+        return Finding("used_gone", f"{name} took up the saved work and is {assignment['state']}. The task is {state}")
+
+    async def _queued(self, name):
+        reader, worker = self.reader, self.assignment["actor_id"]
+        startable = reader.startable(self.task_id)
+        if not startable:
+            if self.task["version"] != self.event["task_version"]:
+                return Finding("used_changed", f"The task changed after the requeue, so {name} cannot begin. After its release the saved "
+                                               "work waits again")
+            starts = self.assignment.get("not_before")
+            if starts and datetime.fromisoformat(starts) > utcnow():
+                return Finding("used_not_before", f"{name} may not begin earlier", actor_id=worker, retry_at=starts)
+            if waits := reader.prerequisites(self.task):
+                return Finding("used_prerequisite", waits[0], owner=waits[1])
+            if held := await self._quota():
+                return held
+        if held := await self._prepare():
+            return held
+        if not startable:
+            return Finding("used_waits", f"{name} waits. Only the worker's own work decision names the cause", actor_id=worker)
+        saved = self.event["retained_work"]
+        return Finding("used_ready", f"{name} continues commit {saved['evidence_revision']} of run {saved['run_id']}. {OWN_AUTHORIZATION}",
+                       actor_id=worker)
+
+    async def _worker(self):
+        """The assigned worker as the roster shows it now, with its default model."""
+        actors = await self.reader.writer.session.call("/agent/actors")
+        actor, = (row for row in actors if row["id"] == self.assignment["actor_id"])
+        binding, = (row for row in actor["eligible_model_bindings"] if row["is_default"])
+        return actor, binding
+
+    async def _quota(self):
+        actor, binding = await self._worker()
+        contact = coordination._RoleContact(actor["id"], None)
+        try:
+            coordination.capacity(await self.reader.writer.session.call(f"/supplier-capacity?actor_id={actor['id']}"), actor, binding,
+                                  WORKER, contact, utcnow())
+        except Pause as exc:
+            found = await self.reader.held(coordination._CapacityPause(str(exc), WORKER, contact), self.task)
+            return Finding("used_quota", found.blocker, owner=found.owner, action=found.action, actor_id=actor["id"],
+                           retry_at=found.retry_at, retry_when=found.retry_when)
+        return None
+
+    def _previews(self):
+        return [row["payload"] for row in self.later if row["title"] == "agent.routing.preview_recorded"
+                and row["payload"].get("purpose") == "execution"]
+
+    def _preview(self, binding_id=None):
+        """The newest good execution preview since the requeue, for the task version of now."""
+        return next((event for event in reversed(self._previews()) if event["task_version"] == self.task["version"]
+                     and _good_preview(event, self.assignment["actor_id"], binding_id)), None)
+
+    def _authorized(self):
+        """Whether the decision covers this assignment, so that the pass may prepare it."""
+        mark, packet = self.mark, self.packet
+        return mark is not None and (mark.run_id, mark.commit, mark.assessment_id, self.assignment["actor_id"]) == tuple(
+            packet.get(name) for name in ("run_id", "commit", "assessment_id", "actor_id"))
+
+    async def _prepare(self):
+        """Carry the named assessment to the version that the requeue made, and ask for the execution preview."""
+        call, authorized = self.reader.writer.session.call, self._authorized()
+        route = f"/agent/planning/tasks/{self.task_id}/routing-assessment"
+        found = await call(route)
+        if found["state"] != "current":
+            earlier = await self._carried() if authorized else None
+            if earlier is None:
+                return Finding("used_unassessed", "The assignment has no assessment for this task version, and the decision covers none")
+            body = {name: earlier[name] for name in TaskRoutingAssessmentCommand.model_fields if name in earlier}
+            body["expected_task_version"] = self.task["version"]
+            try:
+                await call(route, body, key=f"carry-assessment-{earlier['id']}-{self.assignment['id']}")
+            except Pause as exc:
+                return _refused(exc, "assessment", "used_unassessed")
+            found = await call(route)
+        actor, binding = await self._worker()
+        if (known := self._preview(binding["id"])) or not authorized:
+            self.shown["preview"] = known["routing_preview_digest"] if known else "missing"
+            return None
+        if len(asked := self._previews()) < PREVIEWS:
+            return await self._ask_preview(found["assessment"], actor, binding)
+        self.shown["preview"] = "refused"
+        codes = {code for row in asked[-1].get("excluded_candidates", ()) if row["actor_id"] == actor["id"]
+                 for code in row["hard_blocker_codes"]} | set(asked[-1].get("hard_blocker_codes") or ())
+        return Finding("used_preview_refused", f"{PREVIEWS} execution previews did not name the worker as eligible "
+                                               f"({', '.join(sorted(codes)) or 'no blocker recorded'}). The PM reads the blockers and asks "
+                                               "for the next preview",
+                       owner=PM, action="review_routing_preview", retry_when="After a good preview")
+
+    async def _carried(self):
+        """The assessment that the decision names, when nothing but the requeue changed the task since."""
+        if self.task["version"] != self.event["task_version"]:
+            return None
+        history = await self.reader.writer.session.call(f"/agent/planning/tasks/{self.task_id}/routing-assessments?limit=100")
+        return next((row for row in history["items"] if row["id"] == self.packet["assessment_id"]
+                     and row["task_version"] == self.event["task_version"] - 1), None)
+
+    async def _ask_preview(self, assessment, actor, binding):
+        call, reviewer = self.reader.writer.session.call, self.packet["reviewer_profile_id"]
+        team = await call("/agent/team-setup/status")
+        try:
+            answer = await call(f"/agent/tasks/{self.task_id}/routing-preview", {
+                "expected_task_version": self.task["version"], "assessment_id": assessment["id"], "purpose": "execution",
+                "reviewer_profile_id": reviewer, "focus_actor_id": actor["id"], "focus_model_binding_id": binding["id"]})
+        except Pause as exc:
+            found = _refused(exc, "execution preview", "used_preview_refused")
+            return found if found.fact == "answer" else replace(found, owner=PM, action="review_routing_preview")
+        try:
+            coordination._check_routing_preview(answer, self.task_id, "execution", assessment, team, {"profile_id": reviewer}, WORKER,
+                                                (actor, binding, None), utcnow())
+        except Pause as exc:
+            self.shown["preview"] = "refused"
+            found = await self.reader.held(exc, self.task)
+            return Finding("used_preview_refused", found.blocker, owner=found.owner, action=found.action)
+        self.shown["preview"] = answer["preview_digest"]
+        return None
+
+
+def _good_preview(event, actor_id, binding_id):
+    """Whether a recorded preview proves that this worker was eligible with its default model.
+
+    WorkChord records a bounded list of the excluded and counts them all, and it records no count when it excluded
+    nobody. A list that is shorter than the count proves nothing for a worker that it does not name.
+    """
+    excluded = event.get("excluded_candidates") or []
+    listed = any(row["actor_id"] == actor_id and binding_id in (None, row.get("model_binding_id")) for row in excluded)
+    whole = event.get("excluded_candidate_count", 0) == len(excluded)
+    return not event.get("hard_blocker_codes") and (event.get("recommended_actor_id") == actor_id or whole and not listed)
+
+
+async def _outcome(reader, packet):
+    attempt = NewAttempt(reader, packet)
+    found = await attempt.find()
+    return _row(attempt.task_id, TABLE[found.fact or "item", found.value], found, attempt.shown)
 
 
 async def survey(setup, writer, clients):
@@ -572,14 +957,29 @@ async def survey(setup, writer, clients):
     except (Pause, *releases.UNEXPECTED) as exc:
         found = Finding("unread", f"The recovery list cannot be read ({exc if isinstance(exc, Pause) else type(exc).__name__})")
         return {"retained": [_row(None, TABLE["list", "unread"], found)]}
-    rows = []
-    for item in items:
+    rows, waiting = [], {_task_id(item) for item in items}
+    used = [given[0] for task_id, given in sorted(setup.recovery_decisions.items()) if task_id not in waiting]
+    for judge, subject in (*((_judge, item) for item in items), *((_outcome, packet) for packet in used)):
         try:
-            row = await _judge(reader, item)
+            row = await judge(reader, subject)
+        except releases.StaleOwner as exc:
+            step = releases.next_step(exc)
+            row = {"task_id": _task_id(subject), "next_owner": {"role": step["owner"], "actor_id": None}, "next_action": step["action"],
+                   "blocker": step["blocker"], "retry_at": None, "retry_when": NEXT_PASS}
+        except Pause as exc:
+            row = _row(_task_id(subject), TABLE["run", "unread"], Finding("unread", f"A read failed ({exc})"))
         except releases.UNEXPECTED as exc:
-            row = _row((item.get("task") or {}).get("id"), TABLE["item", "other_code"], Finding(
+            row = _row(_task_id(subject), TABLE["item", "other_code"], Finding(
                 "other_code", f"WorkChord's answer about this task has an unexpected form ({type(exc).__name__})"))
         if row["next_owner"] and row["next_owner"]["role"] == PM and row["next_owner"]["actor_id"] is None:
             row["next_owner"]["actor_id"] = setup.scope.pm
         rows.append(row)
     return {"retained": rows}
+
+
+def _task_id(subject):
+    """The task of an entry or of a decision, however damaged it is."""
+    if not isinstance(subject, dict):
+        return None
+    task = subject.get("task", subject)
+    return task.get("id", task.get("task_id")) if isinstance(task, dict) else None

@@ -57,26 +57,23 @@ def test_each_set_of_recovery_codes_has_one_meaning():
 
 
 def test_each_combination_of_facts_has_one_line():
-    values = {fact: [recovery.GOOD] for fact in recovery.FACTS}
-    for line in recovery.LINES:
-        values[line.fact].append(line.value)
-    assert len(recovery.TABLE) == len(recovery.LINES)
-    reached = set()
-    for combination in product(*values.values()):
-        facts = dict(zip(values, combination))
+    """The first fact that is not good decides. The later ones are not read, so each combination of them is covered."""
+    assert len(recovery.TABLE) == len(recovery.LINES) and all(line.value != recovery.GOOD for line in recovery.LINES)
+    values, met = {fact: [line.value for line in recovery.LINES if line.fact == fact] for fact in recovery.FACTS}, []
 
-        async def read(fact, facts=facts):
-            return recovery.Finding(facts[fact])
+    def reader(place=None, value=None):
+        async def read(fact):
+            number = recovery.FACTS.index(fact)
+            assert place is None or number <= place, "A fact behind the deciding one was read"
+            return recovery.Finding(value if number == place else recovery.GOOD)
+        return read
 
-        found = settle(recovery.first_line(read))
-        first = next((fact for fact in recovery.FACTS if facts[fact] != recovery.GOOD), None)
-        if first is None:
-            assert found is None
-            continue
-        line, _ = found
-        assert (line.fact, line.value) == (first, facts[first])
-        reached.add(line)
-    assert reached == set(recovery.LINES)
+    for place, fact in enumerate(recovery.FACTS):
+        for value in values[fact]:
+            line, found = settle(recovery.first_line(reader(place, value)))
+            assert (line.fact, line.value, found.value) == (fact, value, value)
+            met.append(line)
+    assert met == list(recovery.LINES) and settle(recovery.first_line(reader())) is None
 
 
 # -- entries without saved work ------------------------------------------------------------------------

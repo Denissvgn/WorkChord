@@ -368,6 +368,20 @@ class SavedWorld:
         assert code == (2 if result["action"] == "hold" or any(row.get("next_action") for row in everything) else 0), result
         return code, result, {row["task_id"]: row for row in rows}
 
+    def decide(self, task_id=41, name="decision", **changes):
+        """The PM's file: the proposal of a pass with the approval, and what a test changes in it."""
+        packet = {**self.step(task_id)["proposal"], "authorized": True, "decided_by": "the PM", "reason": "Finish the saved work", **changes}
+        return self.file(name, {key: value for key, value in packet.items() if value is not ...})
+
+    def file(self, name, packet):
+        path = self.host.home / f"{name}.json"
+        path.write_text(packet if isinstance(packet, str) else json.dumps(packet, ensure_ascii=False), encoding="utf-8")
+        return "--decision", path
+
+    def kinds(self):
+        """The recovery writes of the last pass, in order."""
+        return [path.rsplit("/", 1)[1] for path, _, _ in self.writes]
+
     def step(self, task_id=41, *extra):
         _, _, rows = self.run(*extra)
         return rows[task_id]
