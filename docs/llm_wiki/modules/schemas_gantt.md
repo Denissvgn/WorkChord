@@ -95,7 +95,7 @@ flowchart LR
 |-------|------|------|----------------|-------------|
 | [GanttAssignee](../entities/GanttAssignee.md) | Pydantic model | 14 | `BaseModel` | Assignee info for Gantt task. |
 | [GanttMilestone](../entities/GanttMilestone.md) | Pydantic model | 24 | `BaseModel` | Milestone info for Gantt task editing. |
-| [GanttTask](../entities/schemas_gantt_GanttTask.md) | Class | 33 | `TaskMetricSignals` | Task representation for Gantt chart. |
+| [GanttTask](../entities/schemas_gantt_GanttTask.md) | Pydantic model | 33 | `TaskMetricSignals` | Task representation for Gantt chart. |
 | [SchedulingDecision](../entities/schemas_gantt_SchedulingDecision.md) | Pydantic model | 73 | `BaseModel` | Explanation for a scheduling decision. |
 | [UnscheduledReason](../entities/schemas_gantt_UnscheduledReason.md) | Type alias | 82 | `Literal['no_assignee', 'assignee_not_in_iteration', 'no_estimate', 'no_capacity', 'prerequisites_pending', 'predecessor_unscheduled', 'predecessor_postponed', 'deferred', 'blocked', 'not_placed']` | — |
 | [DateRule](../entities/schemas_gantt_DateRule.md) | Type alias | 96 | `Literal['dates_incomplete', 'dates_inverted', 'outside_iteration', 'before_min_start_date']` | — |

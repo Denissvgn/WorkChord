@@ -1,6 +1,6 @@
 # InUseDetail
 
-**Location:** `frontend/src/components/settings/QualificationKeysPanel.tsx:28`
+**Location:** `frontend/src/components/settings/QualificationKeysPanel.tsx:29`
 **Kind:** Interface
 **Bases:** —
 **Module:** [QualificationKeysPanel](../modules/QualificationKeysPanel.md)

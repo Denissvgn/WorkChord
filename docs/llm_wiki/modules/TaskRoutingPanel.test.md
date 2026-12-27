@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/components/agent/TaskRoutingPanel.test.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../i18n/i18n` | `i18n` | — | compiler-dependent |
+| `../../test/fixtures/agentReasonRefusals.json` | `fixture` | — | compiler-dependent |
 | `../../test/fixtures/modelAwareRouting` | `modelAwareRoutingPreview`, `modelAwareRoutingRoster` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../../types/agent` | `AgentActorRosterItem`, `AgentCapabilities`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRoutingPreviewResponse`, `AgentTaskAssignment`, `TaskRoutingAssessment`, `TaskRoutingAssessmentState` | Declaration | erased |

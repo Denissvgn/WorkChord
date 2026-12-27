@@ -153,17 +153,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_reviewer_feasibility | service.db.info.get | 1308 | `service.db.info.get('authority')` |
-| get_reviewer_feasibility | service.db.info.get | 1309 | `service.db.info.get('agent_request_key')` |
-| get_reviewer_feasibility | refuse_person_without_agent_key | 1310 | `refuse_person_without_agent_key(authority)` |
+| get_reviewer_feasibility | service.db.info.get | 1312 | `service.db.info.get('authority')` |
+| get_reviewer_feasibility | service.db.info.get | 1313 | `service.db.info.get('agent_request_key')` |
+| get_reviewer_feasibility | refuse_person_without_agent_key | 1314 | `refuse_person_without_agent_key(authority)` |
 | refuse_person_without_agent_key | AuthorityError | 49 | `AuthorityError('agent_key_required', 'This request needs an agent key; signing in does not provide one.')` |
-| get_reviewer_feasibility | HTTPException (backend/app/routers/agent…y:get_reviewer_feasibility) | 1311 | `HTTPException(status_code=401, detail='A PM agent credential is required')` |
-| get_reviewer_feasibility | service.db.get | 1312 | `service.db.get(AgentActor, authority.actor_id)` |
-| get_reviewer_feasibility | service.reviewer_feasibility | 1314 | `service.reviewer_feasibility(task_id, actor, data)` |
-| get_reviewer_feasibility | _handle_agent_error | 1316 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 652 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 654 | `isinstance(exc, AgentTeamSetupPermissionError)` |
-| _handle_agent_error | exc.detail | 656 | `exc.detail(data not statically known)` |
+| get_reviewer_feasibility | HTTPException (backend/app/routers/agent…y:get_reviewer_feasibility) | 1315 | `HTTPException(status_code=401, detail='A PM agent credential is required')` |
+| get_reviewer_feasibility | service.db.get | 1316 | `service.db.get(AgentActor, authority.actor_id)` |
+| get_reviewer_feasibility | service.reviewer_feasibility | 1318 | `service.reviewer_feasibility(task_id, actor, data)` |
+| get_reviewer_feasibility | _handle_agent_error | 1320 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 653 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 655 | `isinstance(exc, AgentTeamSetupPermissionError)` |
+| _handle_agent_error | exc.detail | 657 | `exc.detail(data not statically known)` |
 
 ### Boundary effects
 
@@ -173,14 +173,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_reviewer_feasibility` | `service.db.info.get` | 1308 |
-| unresolved_call | `get_reviewer_feasibility` | `service.db.info.get` | 1309 |
-| external_call | `get_reviewer_feasibility` | `HTTPException` | 1311 |
-| unresolved_call | `get_reviewer_feasibility` | `service.db.get` | 1312 |
-| unresolved_call | `get_reviewer_feasibility` | `service.reviewer_feasibility` | 1314 |
-| external_call | `_handle_agent_error` | `isinstance` | 652 |
-| external_call | `_handle_agent_error` | `isinstance` | 654 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 656 |
+| unresolved_call | `get_reviewer_feasibility` | `service.db.info.get` | 1312 |
+| unresolved_call | `get_reviewer_feasibility` | `service.db.info.get` | 1313 |
+| external_call | `get_reviewer_feasibility` | `HTTPException` | 1315 |
+| unresolved_call | `get_reviewer_feasibility` | `service.db.get` | 1316 |
+| unresolved_call | `get_reviewer_feasibility` | `service.reviewer_feasibility` | 1318 |
+| external_call | `_handle_agent_error` | `isinstance` | 653 |
+| external_call | `_handle_agent_error` | `isinstance` | 655 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 657 |
 | step_limit | `get_reviewer_feasibility` | `first 12 steps` | 0 |
 
 ## Behavior

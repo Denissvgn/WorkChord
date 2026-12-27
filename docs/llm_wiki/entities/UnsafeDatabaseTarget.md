@@ -1,6 +1,6 @@
 # UnsafeDatabaseTarget
 
-**Location:** `backend/tests/support/database.py:27`
+**Location:** `backend/tests/support/database.py:40`
 **Kind:** Class
 **Bases:** `RuntimeError`
 **Module:** [support_database](../modules/support_database.md)

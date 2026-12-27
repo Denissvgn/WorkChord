@@ -11,7 +11,7 @@ _Auto-generated from `frontend/src/utils/modelRouting.test.ts`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../types/agent` | `TaskDifficultyAxes` | Declaration | erased |
-| `./modelRouting` | `createAgentCommandMetadata`, `deriveDifficultyBand`, `minimumReviewMode`, `reviewModeMeets`, `toAgentAuditRationale` | — | compiler-dependent |
+| `./modelRouting` | `createAgentCommandMetadata`, `deriveDifficultyBand`, `minimumReviewMode`, `reviewModeMeets`, `toAgentAuditRationale`, `createBodyReasonCommandMetadata` | — | compiler-dependent |
 | `vitest` | `describe`, `expect`, `it` | — | compiler-dependent |
 
 ## Module Signals

@@ -152,17 +152,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_agent_model_catalog_entry | service.get_catalog | 322 | `service.get_catalog(actor, ...)` |
-| get_agent_model_catalog_entry | catalog_key.strip().lower | 322 | `catalog_key.strip().lower(data not statically known)` |
-| get_agent_model_catalog_entry | catalog_key.strip | 322 | `catalog_key.strip(data not statically known)` |
-| get_agent_model_catalog_entry | _handle_model_error | 324 | `_handle_model_error(exc)` |
-| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 200 | `isinstance(exc, AgentModelConflictError)` |
-| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 201 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_model_error | exc.detail (backend/app/routers/agent…log.py:_handle_model_error) | 203 | `exc.detail(data not statically known)` |
-| _handle_model_error | is_plain_lookup_error | 205 | `is_plain_lookup_error(exc)` |
+| get_agent_model_catalog_entry | service.get_catalog | 327 | `service.get_catalog(actor, ...)` |
+| get_agent_model_catalog_entry | catalog_key.strip().lower | 327 | `catalog_key.strip().lower(data not statically known)` |
+| get_agent_model_catalog_entry | catalog_key.strip | 327 | `catalog_key.strip(data not statically known)` |
+| get_agent_model_catalog_entry | _handle_model_error | 329 | `_handle_model_error(exc)` |
+| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 205 | `isinstance(exc, AgentModelConflictError)` |
+| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 206 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_model_error | exc.detail (backend/app/routers/agent…log.py:_handle_model_error) | 208 | `exc.detail(data not statically known)` |
+| _handle_model_error | is_plain_lookup_error | 210 | `is_plain_lookup_error(exc)` |
 | is_plain_lookup_error | isinstance (backend/app/utils/not_found.py:is_plain_lookup_error) | 22 | `isinstance(exc, LookupError)` |
 | is_plain_lookup_error | isinstance (backend/app/utils/not_found.py:is_plain_lookup_error) | 22 | `isinstance(exc, NotFoundError)` |
-| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 206 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
+| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 211 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
 
 ### Boundary effects
 
@@ -172,14 +172,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_agent_model_catalog_entry` | `service.get_catalog` | 322 |
-| unresolved_call | `get_agent_model_catalog_entry` | `catalog_key.strip().lower` | 322 |
-| unresolved_call | `get_agent_model_catalog_entry` | `catalog_key.strip` | 322 |
-| external_call | `_handle_model_error` | `isinstance` | 200 |
-| external_call | `_handle_model_error` | `HTTPException` | 201 |
-| unresolved_call | `_handle_model_error` | `exc.detail` | 203 |
-| external_call | `is_plain_lookup_error` | `isinstance` | 22 |
+| unresolved_call | `get_agent_model_catalog_entry` | `service.get_catalog` | 327 |
+| unresolved_call | `get_agent_model_catalog_entry` | `catalog_key.strip().lower` | 327 |
+| unresolved_call | `get_agent_model_catalog_entry` | `catalog_key.strip` | 327 |
+| external_call | `_handle_model_error` | `isinstance` | 205 |
 | external_call | `_handle_model_error` | `HTTPException` | 206 |
+| unresolved_call | `_handle_model_error` | `exc.detail` | 208 |
+| external_call | `is_plain_lookup_error` | `isinstance` | 22 |
+| external_call | `_handle_model_error` | `HTTPException` | 211 |
 | step_limit | `get_agent_model_catalog_entry` | `first 12 steps` | 0 |
 
 ## Behavior

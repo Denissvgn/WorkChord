@@ -40,99 +40,29 @@ A team stored under earlier role rules stays readable and replaceable.
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/config.py"]
-    n1["backend/app/database.py"]
-    n2["backend/app/main.py"]
-    n3["backend/app/models/agent.py"]
-    n4["backend/app/schemas/agent_planning.py"]
-    n5["backend/app/schemas/agent_team_setup.py"]
-    n6["backend/app/services/agent_team_setup_service.py"]
-    n7["backend/app/services/identity_service.py"]
-    n8["backend/tests/test_agent_team_runtime_identity.py"]
-    n9["backend/tests/test_agent_team_runtime_identity_settle.py"]
-    n10["backend/tests/test_agent_team_setup.py"]
-    n11["backend/tests/test_agent_team_setup_stored_contract.py"]
+    n0["backend"]
+    n1["backend/tests/test_agent_team_setup_stored_contract.py"]
+    n0 --> n1
     n1 --> n0
-    n2 --> n0
-    n2 --> n1
-    n2 --> n5
-    n3 --> n1
-    n4 --> n5
-    n6 --> n0
-    n6 --> n3
-    n6 --> n4
-    n6 --> n5
-    n6 --> n7
-    n7 --> n0
-    n8 --> n1
-    n8 --> n2
-    n8 --> n3
-    n8 --> n5
-    n8 --> n6
-    n8 --> n10
-    n8 --> n11
-    n9 --> n0
-    n9 --> n2
-    n9 --> n3
-    n9 --> n4
-    n9 --> n5
-    n9 --> n6
-    n9 --> n7
-    n9 --> n8
-    n9 --> n10
-    n9 --> n11
-    n10 --> n0
-    n10 --> n1
-    n10 --> n2
-    n10 --> n3
-    n10 --> n4
-    n10 --> n5
-    n10 --> n6
-    n10 --> n7
-    n11 --> n0
-    n11 --> n1
-    n11 --> n2
-    n11 --> n3
-    n11 --> n4
-    n11 --> n5
-    n11 --> n6
-    n11 --> n7
-    n11 --> n10
-    click n0 "../modules/config.md"
-    click n1 "../modules/app_database.md"
-    click n2 "../modules/app_main.md"
-    click n3 "../modules/models_agent.md"
-    click n4 "../modules/schemas_agent_planning.md"
-    click n5 "../modules/agent_team_setup.md"
-    click n6 "../modules/agent_team_setup_service.md"
-    click n7 "../modules/identity_service.md"
-    click n8 "../modules/test_agent_team_runtime_identity.md"
-    click n9 "../modules/test_agent_team_runtime_identity_settle.md"
-    click n10 "../modules/test_agent_team_setup.md"
-    click n11 "../modules/test_agent_team_setup_stored_contract.md"
+    click n1 "../modules/test_agent_team_setup_stored_contract.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [test_agent_team_runtime_identity](../modules/test_agent_team_runtime_identity.md) |
-| Inbound | [test_agent_team_runtime_identity_settle](../modules/test_agent_team_runtime_identity_settle.md) |
-| Outbound | [config](../modules/config.md) |
-| Outbound | [app_database](../modules/app_database.md) |
-| Outbound | [app_main](../modules/app_main.md) |
-| Outbound | [models_agent](../modules/models_agent.md) |
-| Outbound | [schemas_agent_planning](../modules/schemas_agent_planning.md) |
-| Outbound | [agent_team_setup](../modules/agent_team_setup.md) |
-| Outbound | [agent_team_setup_service](../modules/agent_team_setup_service.md) |
-| Outbound | [identity_service](../modules/identity_service.md) |
-| Outbound | [test_agent_team_setup](../modules/test_agent_team_setup.md) |
+| Inbound | `backend` (5) |
+| Outbound | `backend` (9) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | python | 4 | 1 |
+
+> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

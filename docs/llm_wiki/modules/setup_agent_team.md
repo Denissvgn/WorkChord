@@ -12,6 +12,7 @@ Validate, plan, apply, and inspect a WorkChord agent-team master.
 |--------|---------|
 | `__future__` | `annotations` |
 | `argparse` | `argparse` |
+| `base64` | `base64` |
 | `json` | `json` |
 | `os` | `os` |
 | `pathlib` | `Path` |
@@ -29,6 +30,7 @@ Validate, plan, apply, and inspect a WorkChord agent-team master.
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
+| `reason_headers` | `(reason: str) -> dict[str, str]` | — | The headers that carry ``reason``: printable ASCII as it is, any other text encoded, with no character changed. |
 | `normalize_base_url` | `(value: str) -> str` | — | — |
 | `normalize_api_prefix` | `(value: str) -> str` | — | — |
 | `endpoint` | `(base_url: str, api_prefix: str, operation: str) -> str` | — | — |

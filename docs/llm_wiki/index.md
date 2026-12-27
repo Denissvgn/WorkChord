@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2707 | [Open section](#entities) |
-| Modules | 1745 | [Open section](#modules) |
+| Entities | 2714 | [Open section](#entities) |
+| Modules | 1756 | [Open section](#modules) |
 | Workflows | 430 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 806 | [Open section](#entry-point-flows) |
@@ -122,6 +122,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AgentProtocol](entities/AgentProtocol.md)
 - [AgentQuotaMode](entities/AgentQuotaMode.md)
 - [AgentQuotaRepair](entities/AgentQuotaRepair.md)
+- [AgentReasonProblem](entities/AgentReasonProblem.md)
 - [AgentRecoveryItem](entities/AgentRecoveryItem.md)
 - [AgentRecoveryListResponse](entities/AgentRecoveryListResponse.md)
 - [AgentRecoveryRelease](entities/AgentRecoveryRelease.md)
@@ -591,6 +592,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [EmailSettingsResponse](entities/EmailSettingsResponse.md)
 - [EmailSettingsService](entities/EmailSettingsService.md)
 - [EmailValidationErrors](entities/EmailValidationErrors.md)
+- [EncodedAgentRationale](entities/EncodedAgentRationale.md)
 - [Entry](entities/Entry.md)
 - [ErrorDetail](entities/ErrorDetail.md)
 - [ErrorResponse](entities/ErrorResponse.md)
@@ -795,6 +797,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [KanbanCardProps](entities/KanbanCardProps.md)
 - [KanbanColumnProps](entities/KanbanColumnProps.md)
 - [KanbanStoppedLaneProps](entities/KanbanStoppedLaneProps.md)
+- [Keyed](entities/Keyed.md)
 - [KeylessReader](entities/KeylessReader.md)
 - [KnownDeliveryDiscrepancy](entities/KnownDeliveryDiscrepancy.md)
 - [LLMCallResult](entities/LLMCallResult.md)
@@ -826,7 +829,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [LinkStoppedError](entities/LinkStoppedError.md)
 - [LinkedPull](entities/LinkedPull.md)
 - [ListedDelivery](entities/ListedDelivery.md)
-- [Listener](entities/Listener.md)
 - [LiveOwnership](entities/LiveOwnership.md)
 - [LiveStatus](entities/LiveStatus.md)
 - [LoadedRelease](entities/LoadedRelease.md)
@@ -980,6 +982,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [OperatingTeamService](entities/OperatingTeamService.md)
 - [Operation](entities/Operation.md)
 - [OperationBuilder](entities/OperationBuilder.md)
+- [OptionalEncodedAgentRationale](entities/OptionalEncodedAgentRationale.md)
 - [OutboundDeliveryAttemptError](entities/OutboundDeliveryAttemptError.md)
 - [OutboundDeliveryChannel](entities/OutboundDeliveryChannel.md)
 - [OutboundWebhookDeliveryListParams](entities/OutboundWebhookDeliveryListParams.md)
@@ -1188,6 +1191,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [QuotaReviewService](entities/QuotaReviewService.md)
 - [QuotaRows](entities/QuotaRows.md)
 - [RateLimitWindow](entities/RateLimitWindow.md)
+- [Reached](entities/Reached.md)
 - [ReactivationRequirement](entities/ReactivationRequirement.md)
 - [ReactivationRequirementKind](entities/ReactivationRequirementKind.md)
 - [ReactivationRequirementResponse](entities/ReactivationRequirementResponse.md)
@@ -1248,6 +1252,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ReplacementOriginal](entities/ReplacementOriginal.md)
 - [ReplacementReviewPolicy](entities/ReplacementReviewPolicy.md)
 - [ReplacementTask](entities/ReplacementTask.md)
+- [Replay](entities/Replay.md)
 - [ReplicaMembershipObservation](entities/ReplicaMembershipObservation.md)
 - [Repository](entities/Repository.md)
 - [RepositoryCase](entities/RepositoryCase.md)
@@ -2397,6 +2402,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [team_member_TeamMemberProfileSkill](entities/team_member_TeamMemberProfileSkill.md)
 - [team_member_Vacation](entities/team_member_Vacation.md)
 - [team_transition_TeamTransition](entities/team_transition_TeamTransition.md)
+- [test_agent_rationale_scripts_Listener](entities/test_agent_rationale_scripts_Listener.md)
 - [test_agent_routing_wave6_qualification_Candidate](entities/test_agent_routing_wave6_qualification_Candidate.md)
 - [test_early_signal_WorkflowStep](entities/test_early_signal_WorkflowStep.md)
 - [test_iteration_delivery_Authority](entities/test_iteration_delivery_Authority.md)
@@ -2411,6 +2417,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [test_live_attempt_updates_Attempt](entities/test_live_attempt_updates_Attempt.md)
 - [test_llm_service_FakeProvider](entities/test_llm_service_FakeProvider.md)
 - [test_model_command_audit_Stop](entities/test_model_command_audit_Stop.md)
+- [test_proxy_query_logs_Listener](entities/test_proxy_query_logs_Listener.md)
 - [test_team_revision_headers_World](entities/test_team_revision_headers_World.md)
 - [test_team_revision_headers_Write](entities/test_team_revision_headers_Write.md)
 - [timeEntryService_TimeEntry](entities/timeEntryService_TimeEntry.md)
@@ -2860,6 +2867,7 @@ Retained history; these declarations are absent from the selected source invento
 - [AssigneeSelect](modules/AssigneeSelect.md) - `frontend/src/components/tasks/AssigneeSelect.tsx`
 - [AtRiskTaskReasons](modules/AtRiskTaskReasons.md) - `frontend/src/components/tasks/AtRiskTaskReasons.tsx`
 - [AuditedChangeDialog](modules/AuditedChangeDialog.md) - `frontend/src/components/team/AuditedChangeDialog.tsx`
+- [AuditedChangeDialog.test](modules/AuditedChangeDialog.test.md) - `frontend/src/components/team/AuditedChangeDialog.test.tsx`
 - [BacklogPanel](modules/BacklogPanel.md) - `frontend/src/components/tasks/BacklogPanel.tsx`
 - [BareLayout](modules/BareLayout.md) - `frontend/src/components/layout/BareLayout.tsx`
 - [BareLayout.test](modules/BareLayout.test.md) - `frontend/src/components/layout/BareLayout.test.tsx`
@@ -3306,8 +3314,11 @@ Retained history; these declarations are absent from the selected source invento
 - [agentAccess](modules/agentAccess.md) - `frontend/src/utils/agentAccess.ts`
 - [agentDispatch](modules/agentDispatch.md) - `frontend/src/features/agentDispatch.ts`
 - [agentDispatch.test](modules/agentDispatch.test.md) - `frontend/src/features/agentDispatch.test.ts`
+- [agentReason](modules/agentReason.md) - /** * The reason of an agent command: what its header carries, how it travels, and which typed texts the page refuses. * * A header value travels as Latin-1. A reason of printable ASCII goes in `X-Agent-Rationale` as it is. Any other reason * goes in `X-Agent-Rationale-Base64`, as base64url of its UTF-8 bytes without padding, with an empty * `X-Agent-Rationale` beside it, so that a server without the second header refuses instead of storing the encoded text. */
+- [agentReason.test](modules/agentReason.test.md) - `frontend/src/utils/agentReason.test.ts`
 - [agentService](modules/agentService.md) - `frontend/src/services/agentService.ts`
 - [agentService.contract.test](modules/agentService.contract.test.md) - `frontend/src/services/agentService.contract.test.ts`
+- [agentService.reason.test](modules/agentService.reason.test.md) - `frontend/src/services/agentService.reason.test.ts`
 - [agentService.refusal.test](modules/agentService.refusal.test.md) - `frontend/src/services/agentService.refusal.test.ts`
 - [agentService.test](modules/agentService.test.md) - `frontend/src/services/agentService.test.ts`
 - [agentTeamSetup.ru](modules/agentTeamSetup.ru.md) - `frontend/src/i18n/agentTeamSetup.ru.ts`
@@ -3325,6 +3336,7 @@ Retained history; these declarations are absent from the selected source invento
 - [agent_planning_service](modules/agent_planning_service.md) - Safe PM setup commands for authenticated agent actors.
 - [agent_preflight](modules/agent_preflight.md) - Fail-closed local diagnostic for the autonomous PostgreSQL start gate.
 - [agent_profile_catalog_service](modules/agent_profile_catalog_service.md) - Code-owned capability catalog, profile presets, and explainable agent routes.
+- [agent_rationale](modules/agent_rationale.md) - The reason of an agent command, in any language.
 - [agent_readiness](modules/agent_readiness.md) - Deterministic task readiness evaluation for agent handoff.
 - [agent_routing](modules/agent_routing.md) - Provider-neutral model-routing boundary contracts.
 - [agent_routing_observability](modules/agent_routing_observability.md) - Bounded operational evidence for model-aware routing.
@@ -3352,6 +3364,7 @@ Retained history; these declarations are absent from the selected source invento
 - [apiContract.test](modules/apiContract.test.md) - `frontend/src/test/apiContract.test.ts`
 - [apiError](modules/apiError.md) - `frontend/src/utils/apiError.ts`
 - [apiError.personProfile.test](modules/apiError.personProfile.test.md) - `frontend/src/utils/apiError.personProfile.test.ts`
+- [apiError.reason.test](modules/apiError.reason.test.md) - `frontend/src/utils/apiError.reason.test.ts`
 - [apiError.routing.test](modules/apiError.routing.test.md) - `frontend/src/utils/apiError.routing.test.ts`
 - [app_authority](modules/app_authority.md) - Principal-bound authorization shared by transport adapters and ORM commands.
 - [app_database](modules/app_database.md) - `backend/app/database.py`
@@ -4033,6 +4046,9 @@ Retained history; these declarations are absent from the selected source invento
 - [test_agent_person_profile_links](modules/test_agent_person_profile_links.md) - An agent actor is never newly linked to a person's profile; a link it already has is kept and reported.
 - [test_agent_project_access_notice](modules/test_agent_project_access_notice.md) - An agent key without a project role is told why it sees nothing; one with a role sees no notice.
 - [test_agent_project_role_grants](modules/test_agent_project_role_grants.md) - An agent key changes project roles only for other principals and only within its own role on the project.
+- [test_agent_rationale](modules/test_agent_rationale.md) - A command reason in any language reaches the server in ``X-Agent-Rationale-Base64`` and is stored as typed.
+- [test_agent_rationale_replay](modules/test_agent_rationale_replay.md) - Requests without the encoded reason header are answered and stored as they were before that header existed.
+- [test_agent_rationale_scripts](modules/test_agent_rationale_scripts.md) - The two operator scripts that send ``--rationale`` carry it whole, whatever its letters.
 - [test_agent_route_permission_matrix](modules/test_agent_route_permission_matrix.md) - Every agent route answers each kind of caller as decided in the table below.
 - [test_agent_routing_contract](modules/test_agent_routing_contract.md) - Focused contract tests for model-aware routing vocabulary and compatibility.
 - [test_agent_routing_data](modules/test_agent_routing_data.md) - Focused model and schema coverage for MAR-DATA-001 and MAR-DATA-002.
@@ -4235,6 +4251,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_project_working_timezone](modules/test_project_working_timezone.md) - Declared project working zones survive transport and drive local work dates.
 - [test_projectless_agent_writes](modules/test_projectless_agent_writes.md) - Agent writes to project-less tables: the registered scope or command grant opens them, nothing else does.
 - [test_proxy_query_logs](modules/test_proxy_query_logs.md) - No log of a bundled proxy holds the query string of a request.
+- [test_proxy_reason_headers](modules/test_proxy_reason_headers.md) - The bundled proxies take the header line of the longest reason.
 - [test_public_origin](modules/test_public_origin.md) - Client-facing links use the configured external origin.
 - [test_publish_over_existing_commitment](modules/test_publish_over_existing_commitment.md) - Publishing a schedule over saved commitments that already exceed a shared person's capacity.
 - [test_query_boundaries](modules/test_query_boundaries.md) - DBM-PERF-001 bounded graph and aggregate-summary tests.
@@ -4408,6 +4425,7 @@ Retained history; these declarations are absent from the selected source invento
 - [useAdminView](modules/useAdminView.md) - `frontend/src/hooks/useAdminView.ts`
 - [useAdminView.test](modules/useAdminView.test.md) - `frontend/src/hooks/useAdminView.test.tsx`
 - [useAgentAccess](modules/useAgentAccess.md) - `frontend/src/hooks/useAgentAccess.ts`
+- [useAgentReasonRefusal](modules/useAgentReasonRefusal.md) - `frontend/src/hooks/useAgentReasonRefusal.ts`
 - [useAgentRowFacts](modules/useAgentRowFacts.md) - `frontend/src/components/tasks/useAgentRowFacts.ts`
 - [useAgentTeamReadiness](modules/useAgentTeamReadiness.md) - `frontend/src/features/agentTeamSetup/useAgentTeamReadiness.ts`
 - [useAnalyticsScope](modules/useAnalyticsScope.md) - `frontend/src/components/analytics/useAnalyticsScope.ts`

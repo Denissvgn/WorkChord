@@ -163,38 +163,38 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | parse_args | 270 | `parse_args(data not statically known)` |
-| parse_args | argparse.ArgumentParser | 205 | `argparse.ArgumentParser(description='Operate the digest-bound agent-team setup API without handling runtime credentials.')` |
-| parse_args | parser.add_argument | 211 | `parser.add_argument('--base-url', default=os.getenv(...))` |
-| parse_args | os.getenv | 213 | `os.getenv('WORKCHORD_BASE_URL', 'http://localhost:8001')` |
-| parse_args | parser.add_argument | 215 | `parser.add_argument('--api-prefix', default=os.getenv(...))` |
-| parse_args | os.getenv | 217 | `os.getenv('WORKCHORD_API_PREFIX', '/api')` |
-| parse_args | parser.add_argument | 219 | `parser.add_argument('--admin-key', default=os.getenv(...), help='Defaults to WORKCHORD_ADMIN_API_KEY and is never printed.')` |
-| parse_args | os.getenv | 221 | `os.getenv('WORKCHORD_ADMIN_API_KEY', '')` |
-| parse_args | parser.add_argument | 224 | `parser.add_argument('--timeout', type=float, default=15.0)` |
-| parse_args | parser.add_subparsers | 225 | `parser.add_subparsers(dest='command', required=True)` |
-| parse_args | commands.add_parser | 227 | `commands.add_parser('validate')` |
+| main | parse_args | 283 | `parse_args(data not statically known)` |
+| parse_args | argparse.ArgumentParser | 218 | `argparse.ArgumentParser(description='Operate the digest-bound agent-team setup API without handling runtime credentials.')` |
+| parse_args | parser.add_argument | 224 | `parser.add_argument('--base-url', default=os.getenv(...))` |
+| parse_args | os.getenv | 226 | `os.getenv('WORKCHORD_BASE_URL', 'http://localhost:8001')` |
+| parse_args | parser.add_argument | 228 | `parser.add_argument('--api-prefix', default=os.getenv(...))` |
+| parse_args | os.getenv | 230 | `os.getenv('WORKCHORD_API_PREFIX', '/api')` |
+| parse_args | parser.add_argument | 232 | `parser.add_argument('--admin-key', default=os.getenv(...), help='Defaults to WORKCHORD_ADMIN_API_KEY and is never printed.')` |
+| parse_args | os.getenv | 234 | `os.getenv('WORKCHORD_ADMIN_API_KEY', '')` |
+| parse_args | parser.add_argument | 237 | `parser.add_argument('--timeout', type=float, default=15.0)` |
+| parse_args | parser.add_subparsers | 238 | `parser.add_subparsers(dest='command', required=True)` |
+| parse_args | commands.add_parser | 240 | `commands.add_parser('validate')` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| output | `sys.stdout.write` | `main` | 273 |
-| environment_read | `os.getenv` | `parse_args` | 213 |
-| environment_read | `os.getenv` | `parse_args` | 217 |
-| environment_read | `os.getenv` | `parse_args` | 221 |
+| output | `sys.stdout.write` | `main` | 286 |
+| environment_read | `os.getenv` | `parse_args` | 226 |
+| environment_read | `os.getenv` | `parse_args` | 230 |
+| environment_read | `os.getenv` | `parse_args` | 234 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `parse_args` | `argparse.ArgumentParser` | 205 |
-| unresolved_call | `parse_args` | `parser.add_argument` | 211 |
-| unresolved_call | `parse_args` | `parser.add_argument` | 215 |
-| unresolved_call | `parse_args` | `parser.add_argument` | 219 |
+| external_call | `parse_args` | `argparse.ArgumentParser` | 218 |
 | unresolved_call | `parse_args` | `parser.add_argument` | 224 |
-| unresolved_call | `parse_args` | `parser.add_subparsers` | 225 |
-| unresolved_call | `parse_args` | `commands.add_parser` | 227 |
+| unresolved_call | `parse_args` | `parser.add_argument` | 228 |
+| unresolved_call | `parse_args` | `parser.add_argument` | 232 |
+| unresolved_call | `parse_args` | `parser.add_argument` | 237 |
+| unresolved_call | `parse_args` | `parser.add_subparsers` | 238 |
+| unresolved_call | `parse_args` | `commands.add_parser` | 240 |
 | step_limit | `main` | `first 12 steps` | 0 |
 
 ## Behavior

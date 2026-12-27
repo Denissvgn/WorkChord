@@ -22,6 +22,7 @@ Disposable protocol peer: each invocation uses a new process and connection.
 | `sqlalchemy` | `event` |
 | `sqlalchemy.ext.asyncio` | `async_sessionmaker`, `create_async_engine` |
 | `sys` | `sys` |
+| `tests.support.database` | `server_sqlite_connect_args` |
 
 ## Local dependency map
 
@@ -32,21 +33,24 @@ flowchart LR
     n1["backend/app/schemas/agent.py"]
     n2["backend/app/services/agent_service.py"]
     n3["backend/app/services/agent_work_service.py"]
-    n4["backend/tests/support/runtime_peer.py"]
+    n4["backend/tests/support/database.py"]
+    n5["backend/tests/support/runtime_peer.py"]
     n2 --> n0
     n2 --> n1
     n3 --> n0
     n3 --> n1
     n3 --> n2
-    n4 --> n0
-    n4 --> n1
-    n4 --> n2
-    n4 --> n3
+    n5 --> n0
+    n5 --> n1
+    n5 --> n2
+    n5 --> n3
+    n5 --> n4
     click n0 "../modules/commands.md"
     click n1 "../modules/schemas_agent.md"
     click n2 "../modules/agent_service.md"
     click n3 "../modules/agent_work_service.md"
-    click n4 "../modules/runtime_peer.md"
+    click n4 "../modules/support_database.md"
+    click n5 "../modules/runtime_peer.md"
 ```
 
 ### Internal neighbors
@@ -57,6 +61,7 @@ flowchart LR
 | Outbound | [schemas_agent](../modules/schemas_agent.md) |
 | Outbound | [agent_service](../modules/agent_service.md) |
 | Outbound | [agent_work_service](../modules/agent_work_service.md) |
+| Outbound | [support_database](../modules/support_database.md) |
 
 ### External packages
 

@@ -32,6 +32,7 @@ Agent-authenticated PM setup and schedule-control commands.
 | `app.services.import_review_service` | `ImportFileInvalid` |
 | `app.services.task_service` | `TaskVersionConflictError` |
 | `app.services.triage_service` | `TriageConflictError` |
+| `app.utils.agent_rationale` | `EncodedAgentRationale` |
 | `app.utils.not_found` | `is_plain_lookup_error` |
 | `app.utils.source_link_policy` | `SourceLinkRefused` |
 | `fastapi` | `APIRouter`, `Depends`, `File`, `Header`, `HTTPException`, `Query`, `UploadFile`, `status` |
@@ -57,7 +58,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (6) |
-| Outbound | `backend` (24) |
+| Outbound | `backend` (25) |
 
 ### External packages
 
@@ -65,7 +66,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 30 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 31 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -73,7 +74,7 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `get_agent_planning_service` | *(async)* `(db: Annotated[AsyncSession, Depends(get_db, scope='function')]) -> AgentPlanningService` | — | Return the request-scoped PM setup command adapter. |
 | `get_agent_routing_service` | *(async)* `(db: Annotated[AsyncSession, Depends(get_db, scope='function')]) -> AgentRoutingService` | — | Return the request-scoped model-aware routing service. |
-| `get_agent_planning_command_context` | *(async)* `(idempotency_key: Annotated[str, Header(alias='Idempotency-Key')], rationale: Annotated[str, Header(alias='X-Agent-Rationale')], correlation_id: Annotated[str, Header(alias='X-Correlation-ID')]) -> AgentPlanningCommandContext` | — | Validate required durable-audit headers for one PM command. |
+| `get_agent_planning_command_context` | *(async)* `(idempotency_key: Annotated[str, Header(alias='Idempotency-Key')], rationale: Annotated[str, Header(alias='X-Agent-Rationale')], correlation_id: Annotated[str, Header(alias='X-Correlation-ID')], encoded_rationale: EncodedAgentRationale) -> AgentPlanningCommandContext` | — | Validate required durable-audit headers for one PM command. |
 | `_handle_agent_error` | `(exc: Exception) -> NoReturn` | — | Map safe command-domain errors to stable HTTP status codes. |
 | `get_iteration_plan_readiness` | *(async)* `(iteration_id: int, actor: Annotated[AgentActor, Depends(get_agent_actor)], db: Annotated[AsyncSession, Depends(get_db, scope='function')])` | `@router.get('/agent/planning/iterations/{iteration_id}/readiness', response_model=IterationPlanningReadinessSummary)` | Read the six plan checkpoints people see, with one state each. |
 | `dry_run_iteration_import` | *(async)* `(file: Annotated[UploadFile, File(...)], actor: Annotated[AgentActor, Depends(get_agent_actor)], db: Annotated[AsyncSession, Depends(get_db, scope='function')], iteration_id: int \| None = None)` | `@router.post('/agent/planning/iterations/import/dry-run', response_model=ImportDryRunResponse, dependencies=[Depends(require_agent_scopes('planning:write'))])`, `@router.post('/agent/planning/iterations/{iteration_id}/import/dry-run', response_model=ImportDryRunResponse, dependencies=[Depends(require_agent_scopes('planning:write'))])` | Return the exact changes a JSON plan import would make; nothing is written. |

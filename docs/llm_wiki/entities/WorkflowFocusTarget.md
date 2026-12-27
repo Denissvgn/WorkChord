@@ -1,6 +1,6 @@
 # WorkflowFocusTarget
 
-**Location:** `frontend/src/components/team/AgentManifestWorkflow.tsx:189`
+**Location:** `frontend/src/components/team/AgentManifestWorkflow.tsx:190`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [AgentManifestWorkflow](../modules/AgentManifestWorkflow.md)

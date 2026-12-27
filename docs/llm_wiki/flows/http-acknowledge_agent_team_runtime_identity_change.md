@@ -88,9 +88,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 7; effect analysis evaluated: 5, partial: 1, unavailable: 1. Counts include steps omitted from the displayed trace.
+Source steps: 7; effect analysis evaluated: 4, partial: 2, unavailable: 1. Counts include steps omitted from the displayed trace.
 
-Collector observations for 6 source steps with known totals: observed: 45, emitted: 38, omitted: 7. Unavailable totals are excluded.
+Collector observations for 6 source steps with known totals: observed: 46, emitted: 38, omitted: 8. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -98,7 +98,7 @@ Collector observations for 6 source steps with known totals: observed: 45, emitt
 
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
-| `acknowledge_agent_team_runtime_identity_change` | `available` | `evaluated` | `available` | `10` | `10` | `0` |
+| `acknowledge_agent_team_runtime_identity_change` | `available` | `partial` | `available` | `11` | `10` | `1` |
 | `AgentPlanningCommandContext` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `service.acknowledge_runtime_identity_change` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `_handle_team_setup_error` | `available` | `evaluated` | `available` | `7` | `7` | `0` |
@@ -125,7 +125,7 @@ flowchart LR
     s10["10. error.get"]
     s11["11. (…).get"]
     s12["12. error.get"]
-    s1 -->|"AgentPlanningCommandContext(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)"| s2
+    s1 -->|"AgentPlanningCommandContext(idempotency_key=idempotency_key, rationale=..., correlation_id=correlation_id)"| s2
     s1 -. "service.acknowledge_runtime_identity_change(actor, actor_key, data, command=command)" .-> s3
     s1 -->|"_handle_team_setup_error(exc)"| s4
     s4 -. "isinstance (backend/app/routers/agent…y:_handle_team_setup_error)(exc, ValidationError)" .-> s5
@@ -163,11 +163,11 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| acknowledge_agent_team_runtime_identity_change | AgentPlanningCommandContext | 1171 | `AgentPlanningCommandContext(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
-| acknowledge_agent_team_runtime_identity_change | service.acknowledge_runtime_identity_change | 1176 | `service.acknowledge_runtime_identity_change(actor, actor_key, data, command=command)` |
-| acknowledge_agent_team_runtime_identity_change | _handle_team_setup_error | 1180 | `_handle_team_setup_error(exc)` |
-| _handle_team_setup_error | isinstance (backend/app/routers/agent…y:_handle_team_setup_error) | 709 | `isinstance(exc, ValidationError)` |
-| _handle_team_setup_error | validation_error_item | 710 | `validation_error_item(error)` |
+| acknowledge_agent_team_runtime_identity_change | AgentPlanningCommandContext | 1175 | `AgentPlanningCommandContext(idempotency_key=idempotency_key, rationale=..., correlation_id=correlation_id)` |
+| acknowledge_agent_team_runtime_identity_change | service.acknowledge_runtime_identity_change | 1180 | `service.acknowledge_runtime_identity_change(actor, actor_key, data, command=command)` |
+| acknowledge_agent_team_runtime_identity_change | _handle_team_setup_error | 1184 | `_handle_team_setup_error(exc)` |
+| _handle_team_setup_error | isinstance (backend/app/routers/agent…y:_handle_team_setup_error) | 710 | `isinstance(exc, ValidationError)` |
+| _handle_team_setup_error | validation_error_item | 711 | `validation_error_item(error)` |
 | validation_error_item | error.get | 149 | `error.get('type', 'value_error')` |
 | validation_error_item | list | 150 | `list(error.get(...))` |
 | validation_error_item | error.get | 150 | `error.get('loc', (...))` |
@@ -183,8 +183,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `acknowledge_agent_team_runtime_identity_change` | `service.acknowledge_runtime_identity_change` | 1176 |
-| external_call | `_handle_team_setup_error` | `isinstance` | 709 |
+| unresolved_call | `acknowledge_agent_team_runtime_identity_change` | `service.acknowledge_runtime_identity_change` | 1180 |
+| external_call | `_handle_team_setup_error` | `isinstance` | 710 |
 | unresolved_call | `validation_error_item` | `error.get` | 149 |
 | unresolved_call | `validation_error_item` | `error.get` | 150 |
 | unresolved_call | `validation_error_item` | `error.get` | 151 |

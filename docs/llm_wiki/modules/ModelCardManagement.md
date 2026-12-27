@@ -15,6 +15,7 @@ _Auto-generated from `frontend/src/components/team/ModelCardManagement.tsx`._
 | `../../hooks/useAdminAccess` | `useAdminAccess` | — | compiler-dependent |
 | `../../hooks/useAdminView` | `useAgentAdminSession` | — | compiler-dependent |
 | `../../hooks/useAgentAccess` | `useAgentAccess` | — | compiler-dependent |
+| `../../hooks/useAgentReasonRefusal` | `useAgentReasonRefusal` | — | compiler-dependent |
 | `../../services/agentService` | `agentService` | — | compiler-dependent |
 | `../../types/agent` | `ModelCard`, `ModelCardImportItem`, `ModelCardImportReport` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage`, `getApiErrorStatus` | — | compiler-dependent |
@@ -59,7 +60,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (16) |
+| Outbound | `frontend` (17) |
 
 ### External packages
 
@@ -67,13 +68,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Preview](../entities/ModelCardManagement_Preview.md) | Interface | 46 | — | — |
+| [Preview](../entities/ModelCardManagement_Preview.md) | Interface | 47 | — | — |
 
 ## Functions
 

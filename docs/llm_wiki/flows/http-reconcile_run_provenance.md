@@ -135,7 +135,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 116; effect analysis evaluated: 92, partial: 3, unavailable: 21. Counts include steps omitted from the displayed trace.
 
-Collector observations for 95 source steps with known totals: observed: 504, emitted: 494, omitted: 10. Unavailable totals are excluded.
+Collector observations for 95 source steps with known totals: observed: 505, emitted: 494, omitted: 11. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -143,7 +143,7 @@ Collector observations for 95 source steps with known totals: observed: 504, emi
 
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
-| `reconcile_run_provenance` | `available` | `partial` | `available` | `11` | `10` | `1` |
+| `reconcile_run_provenance` | `available` | `partial` | `available` | `12` | `10` | `2` |
 | `reconcile_execution_request` | `available` | `partial` | `available` | `10` | `9` | `1` |
 | `require_operator` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `require_workspace_admin_authority` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
@@ -215,7 +215,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| reconcile_run_provenance | reconcile_execution_request | 160 | `reconcile_execution_request(db, actor, run_id, apply=apply, expected_evidence_digest=expected_evidence_digest, archived_acknowledgement=archived_acknowledgement, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
+| reconcile_run_provenance | reconcile_execution_request | 162 | `reconcile_execution_request(db, actor, run_id, apply=apply, expected_evidence_digest=expected_evidence_digest, archived_acknowledgement=archived_acknowledgement, idempotency_key=idempotency_key, rationale=..., correlation_id=correlation_id)` |
 | reconcile_execution_request | require_operator | 479 | `require_operator(db)` |
 | require_operator | require_workspace_admin_authority | 165 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
 | require_workspace_admin_authority | is_workspace_admin | 125 | `is_workspace_admin(authority, write=write)` |

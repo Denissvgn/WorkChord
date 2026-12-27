@@ -31,7 +31,8 @@ flowchart LR
     n6["backend/tests/database/test_github_closure_concurrency.py"]
     n7["backend/tests/database/test_postgresql_concurrency.py"]
     n8["backend/tests/migrations/test_postgresql_migrations.py"]
-    n9["scripts/ci/installed_wheel_postgresql_qualification.py"]
+    n9["backend/tests/support/database.py"]
+    n10["scripts/ci/installed_wheel_postgresql_qualification.py"]
     n0 --> n2
     n1 --> n0
     n1 --> n2
@@ -55,9 +56,11 @@ flowchart LR
     n8 --> n2
     n8 --> n4
     n9 --> n0
-    n9 --> n1
     n9 --> n2
-    n9 --> n4
+    n10 --> n0
+    n10 --> n1
+    n10 --> n2
+    n10 --> n4
     click n0 "../modules/config.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/database_config.md"
@@ -67,7 +70,8 @@ flowchart LR
     click n6 "../modules/test_github_closure_concurrency.md"
     click n7 "../modules/test_postgresql_concurrency.md"
     click n8 "../modules/test_postgresql_migrations.md"
-    click n9 "../modules/installed_wheel_postgresql_qualification.md"
+    click n9 "../modules/support_database.md"
+    click n10 "../modules/installed_wheel_postgresql_qualification.md"
 ```
 
 ### Internal neighbors
@@ -82,6 +86,7 @@ flowchart LR
 | Inbound | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) |
 | Inbound | [test_postgresql_concurrency](../modules/test_postgresql_concurrency.md) |
 | Inbound | [test_postgresql_migrations](../modules/test_postgresql_migrations.md) |
+| Inbound | [support_database](../modules/support_database.md) |
 | Inbound | [installed_wheel_postgresql_qualification](../modules/installed_wheel_postgresql_qualification.md) |
 
 ### External packages

@@ -39,6 +39,7 @@ Shared isolated SQLite and PostgreSQL lifecycle fixtures.
 | `subprocess` | `subprocess` |
 | `sys` | `sys` |
 | `tests.support` | `FailureInjector`, `FrozenClock`, `LegacySQLiteFactory`, `MappedModelFactory`, `PostgresTestDatabase`, `PostgresTestDatabaseManager` |
+| `tests.support.database` | `server_sqlite_connect_args` |
 | `tests.support.host_names` | `searched_journals`, `tmp_path` |
 | `typing` | `Any` |
 
@@ -59,7 +60,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (12) |
+| Outbound | `backend` (13) |
 
 ### External packages
 
@@ -67,7 +68,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 2 |
 
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

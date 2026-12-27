@@ -18,59 +18,59 @@ sequenceDiagram
     participant p4 as write_batch
     participant p5 as _summarize
     participant p6 as _read_document_data
-    participant p7 as _card
-    participant p8 as _decimal_text
-    participant p9 as _provider
-    participant p10 as _tokens_from
-    participant p11 as _max_output
-    participant p12 as _benchmarks
-    participant p13 as import_request
+    participant p7 as import_request
+    participant p8 as _card
+    participant p9 as _decimal_text
+    participant p10 as _provider
+    participant p11 as _tokens_from
+    participant p12 as _max_output
+    participant p13 as _benchmarks
     participant p14 as ConvertError
-    participant p15 as _knowledge_cutoff
-    participant p16 as _modalities
-    participant p17 as _split_items
-    participant p18 as argparse.ArgumentParser
-    participant p19 as parser.add_subparsers
-    participant p20 as commands.add_parser
-    participant p21 as convert.add_argument
-    participant p22 as imports.add_argument
-    participant p23 as parser.parse_args
-    participant p24 as args.explorer.read_text
+    participant p15 as reason_headers
+    participant p16 as _knowledge_cutoff
+    participant p17 as _modalities
+    participant p18 as _split_items
+    participant p19 as argparse.ArgumentParser
+    participant p20 as parser.add_subparsers
+    participant p21 as commands.add_parser
+    participant p22 as convert.add_argument
+    participant p23 as imports.add_argument
+    participant p24 as parser.parse_args
     p0->>p1: convert_document
     p0->>p2: load_batch
     p0->>p3: run_import
     p0->>p4: write_batch
     p0->>p5: _summarize
     p1->>p6: _read_document_data
-    p1->>p7: _card
-    p7->>p8: _decimal_text
-    p7->>p9: _provider
-    p7->>p10: _tokens_from
-    p7->>p11: _max_output
-    p7->>p12: _benchmarks
-    p3->>p13: import_request
+    p3->>p7: import_request
+    p1->>p8: _card
+    p8->>p9: _decimal_text
+    p8->>p10: _provider
+    p8->>p11: _tokens_from
+    p8->>p12: _max_output
+    p8->>p13: _benchmarks
     p1->>p14: ConvertError
-    p7->>p15: _knowledge_cutoff
-    p7->>p16: _modalities
-    p12->>p17: _split_items
-    p0-->>p18: argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p0-->>p19: parser.add_subparsers(dest='command', required=True)
-    p0-->>p20: commands.add_parser('convert', help='write the card batch from the explorer document')
-    p0-->>p21: convert.add_argument('--explorer', type=Path, required=True, help='path to the explorer HTML document')
-    p0-->>p21: convert.add_argument('--out', type=Path, default=DEFAULT_CARDS, help='batch file to write')
-    p0-->>p20: commands.add_parser('import', help='dry run, then optionally apply, a card batch')
-    p0-->>p22: imports.add_argument('--cards', type=Path, default=DEFAULT_CARDS, help='batch file to load')
-    p0-->>p22: imports.add_argument('--base-url', required=True, help='API origin, for example http://127.0.0.1:8000')
-    p0-->>p22: imports.add_argument('--apply', action='store_true', help='run the real import after a clean dry run')
-    p0-->>p22: imports.add_argument('--rationale', default='Load the model cards from the routing explorer.')
-    p0-->>p22: imports.add_argument('--correlation-id', default='model-cards-explorer-import')
-    p0-->>p23: parser.parse_args(argv)
-    p0-->>p24: args.explorer.read_text(encoding='utf-8')
+    p7->>p15: reason_headers
+    p8->>p16: _knowledge_cutoff
+    p8->>p17: _modalities
+    p13->>p18: _split_items
+    p0-->>p19: argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p0-->>p20: parser.add_subparsers(dest='command', required=True)
+    p0-->>p21: commands.add_parser('convert', help='write the card batch from the explorer document')
+    p0-->>p22: convert.add_argument('--explorer', type=Path, required=True, help='path to the explorer HTML document')
+    p0-->>p22: convert.add_argument('--out', type=Path, default=DEFAULT_CARDS, help='batch file to write')
+    p0-->>p21: commands.add_parser('import', help='dry run, then optionally apply, a card batch')
+    p0-->>p23: imports.add_argument('--cards', type=Path, default=DEFAULT_CARDS, help='batch file to load')
+    p0-->>p23: imports.add_argument('--base-url', required=True, help='API origin, for example http://127.0.0.1:8000')
+    p0-->>p23: imports.add_argument('--apply', action='store_true', help='run the real import after a clean dry run')
+    p0-->>p23: imports.add_argument('--rationale', default='Load the model cards from the routing explorer.')
+    p0-->>p23: imports.add_argument('--correlation-id', default='model-cards-explorer-import')
+    p0-->>p24: parser.parse_args(argv)
 ```
 
-> Call sequence diagram shows 30 of 157 interactions; 127 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 163 interactions; 133 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 52 (51 omitted); unresolved 12 of 74 (62 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 54 (53 omitted); unresolved 11 of 77 (66 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -84,7 +84,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `scripts/model_cards/explorer_cards.py:_card` | 24 | [scripts/model_cards/explorer_cards.py](../modules/explorer_cards.md) | internal | 4 |
 | `scripts/model_cards/explorer_cards.py:_card` | 24 | - | unresolved | 7 |
 | `scripts/model_cards/explorer_cards.py:_card` | 24 | - | external | 4 |
-> Omission summary shows 8 of 41 groups; 33 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 44 groups; 36 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -95,9 +95,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 32; effect analysis evaluated: 23, partial: 1, unavailable: 8. Counts include steps omitted from the displayed trace.
+Source steps: 33; effect analysis evaluated: 24, partial: 1, unavailable: 8. Counts include steps omitted from the displayed trace.
 
-Collector observations for 24 source steps with known totals: observed: 139, emitted: 135, omitted: 4. Unavailable totals are excluded.
+Collector observations for 25 source steps with known totals: observed: 142, emitted: 138, omitted: 4. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -192,46 +192,46 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | argparse.ArgumentParser | 541 | `argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)` |
-| main | parser.add_subparsers | 542 | `parser.add_subparsers(dest='command', required=True)` |
-| main | commands.add_parser | 544 | `commands.add_parser('convert', help='write the card batch from the explorer document')` |
-| main | convert.add_argument | 545 | `convert.add_argument('--explorer', type=Path, required=True, help='path to the explorer HTML document')` |
-| main | convert.add_argument | 546 | `convert.add_argument('--out', type=Path, default=DEFAULT_CARDS, help='batch file to write')` |
-| main | commands.add_parser | 548 | `commands.add_parser('import', help='dry run, then optionally apply, a card batch')` |
-| main | imports.add_argument | 549 | `imports.add_argument('--cards', type=Path, default=DEFAULT_CARDS, help='batch file to load')` |
-| main | imports.add_argument | 550 | `imports.add_argument('--base-url', required=True, help='API origin, for example http://127.0.0.1:8000')` |
-| main | imports.add_argument | 551 | `imports.add_argument('--apply', action='store_true', help='run the real import after a clean dry run')` |
-| main | imports.add_argument | 552 | `imports.add_argument('--rationale', default='Load the model cards from the routing explorer.')` |
-| main | imports.add_argument | 553 | `imports.add_argument('--correlation-id', default='model-cards-explorer-import')` |
+| main | argparse.ArgumentParser | 554 | `argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)` |
+| main | parser.add_subparsers | 555 | `parser.add_subparsers(dest='command', required=True)` |
+| main | commands.add_parser | 557 | `commands.add_parser('convert', help='write the card batch from the explorer document')` |
+| main | convert.add_argument | 558 | `convert.add_argument('--explorer', type=Path, required=True, help='path to the explorer HTML document')` |
+| main | convert.add_argument | 559 | `convert.add_argument('--out', type=Path, default=DEFAULT_CARDS, help='batch file to write')` |
+| main | commands.add_parser | 561 | `commands.add_parser('import', help='dry run, then optionally apply, a card batch')` |
+| main | imports.add_argument | 562 | `imports.add_argument('--cards', type=Path, default=DEFAULT_CARDS, help='batch file to load')` |
+| main | imports.add_argument | 563 | `imports.add_argument('--base-url', required=True, help='API origin, for example http://127.0.0.1:8000')` |
+| main | imports.add_argument | 564 | `imports.add_argument('--apply', action='store_true', help='run the real import after a clean dry run')` |
+| main | imports.add_argument | 565 | `imports.add_argument('--rationale', default='Load the model cards from the routing explorer.')` |
+| main | imports.add_argument | 566 | `imports.add_argument('--correlation-id', default='model-cards-explorer-import')` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| filesystem_read | `args.explorer.read_text` | `main` | 557 |
-| output | `print` | `main` | 559 |
-| output | `print` | `main` | 561 |
-| environment_read | `os.environ.get` | `main` | 564 |
-| output | `print` | `main` | 566 |
-| output | `print` | `main` | 571 |
-| output | `print` | `main` | 573 |
+| filesystem_read | `args.explorer.read_text` | `main` | 570 |
+| output | `print` | `main` | 572 |
 | output | `print` | `main` | 574 |
+| environment_read | `os.environ.get` | `main` | 577 |
+| output | `print` | `main` | 579 |
+| output | `print` | `main` | 584 |
+| output | `print` | `main` | 586 |
+| output | `print` | `main` | 587 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `main` | `argparse.ArgumentParser` | 541 |
-| unresolved_call | `main` | `parser.add_subparsers` | 542 |
-| unresolved_call | `main` | `commands.add_parser` | 544 |
-| unresolved_call | `main` | `convert.add_argument` | 545 |
-| unresolved_call | `main` | `convert.add_argument` | 546 |
-| unresolved_call | `main` | `commands.add_parser` | 548 |
-| unresolved_call | `main` | `imports.add_argument` | 549 |
-| unresolved_call | `main` | `imports.add_argument` | 550 |
-| unresolved_call | `main` | `imports.add_argument` | 551 |
-| unresolved_call | `main` | `imports.add_argument` | 552 |
-| unresolved_call | `main` | `imports.add_argument` | 553 |
+| external_call | `main` | `argparse.ArgumentParser` | 554 |
+| unresolved_call | `main` | `parser.add_subparsers` | 555 |
+| unresolved_call | `main` | `commands.add_parser` | 557 |
+| unresolved_call | `main` | `convert.add_argument` | 558 |
+| unresolved_call | `main` | `convert.add_argument` | 559 |
+| unresolved_call | `main` | `commands.add_parser` | 561 |
+| unresolved_call | `main` | `imports.add_argument` | 562 |
+| unresolved_call | `main` | `imports.add_argument` | 563 |
+| unresolved_call | `main` | `imports.add_argument` | 564 |
+| unresolved_call | `main` | `imports.add_argument` | 565 |
+| unresolved_call | `main` | `imports.add_argument` | 566 |
 | step_limit | `main` | `first 12 steps` | 0 |
 
 ## Behavior

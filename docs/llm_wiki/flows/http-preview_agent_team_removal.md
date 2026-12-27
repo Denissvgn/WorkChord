@@ -161,12 +161,12 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| preview_agent_team_removal | service.preview_removal | 1024 | `service.preview_removal(topology_key)` |
-| preview_agent_team_removal | HTTPException (backend/app/routers/agent…preview_agent_team_removal) | 1026 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(...))` |
-| preview_agent_team_removal | str (backend/app/routers/agent…preview_agent_team_removal) | 1026 | `str(exc)` |
-| preview_agent_team_removal | _handle_team_setup_error | 1028 | `_handle_team_setup_error(exc)` |
-| _handle_team_setup_error | isinstance (backend/app/routers/agent…y:_handle_team_setup_error) | 709 | `isinstance(exc, ValidationError)` |
-| _handle_team_setup_error | validation_error_item | 710 | `validation_error_item(error)` |
+| preview_agent_team_removal | service.preview_removal | 1027 | `service.preview_removal(topology_key)` |
+| preview_agent_team_removal | HTTPException (backend/app/routers/agent…preview_agent_team_removal) | 1029 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(...))` |
+| preview_agent_team_removal | str (backend/app/routers/agent…preview_agent_team_removal) | 1029 | `str(exc)` |
+| preview_agent_team_removal | _handle_team_setup_error | 1031 | `_handle_team_setup_error(exc)` |
+| _handle_team_setup_error | isinstance (backend/app/routers/agent…y:_handle_team_setup_error) | 710 | `isinstance(exc, ValidationError)` |
+| _handle_team_setup_error | validation_error_item | 711 | `validation_error_item(error)` |
 | validation_error_item | error.get | 149 | `error.get('type', 'value_error')` |
 | validation_error_item | list | 150 | `list(error.get(...))` |
 | validation_error_item | error.get | 150 | `error.get('loc', (...))` |
@@ -181,9 +181,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `preview_agent_team_removal` | `service.preview_removal` | 1024 |
-| external_call | `preview_agent_team_removal` | `HTTPException` | 1026 |
-| external_call | `_handle_team_setup_error` | `isinstance` | 709 |
+| unresolved_call | `preview_agent_team_removal` | `service.preview_removal` | 1027 |
+| external_call | `preview_agent_team_removal` | `HTTPException` | 1029 |
+| external_call | `_handle_team_setup_error` | `isinstance` | 710 |
 | unresolved_call | `validation_error_item` | `error.get` | 149 |
 | unresolved_call | `validation_error_item` | `error.get` | 150 |
 | unresolved_call | `validation_error_item` | `error.get` | 151 |

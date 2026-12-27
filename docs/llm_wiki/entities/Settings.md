@@ -210,10 +210,10 @@ flowchart LR
     n4["Settings.validate_release_security_boundaries (backend/app/config.py)"]
     n5["Settings.validate_signed_in_renewal_caps (backend/app/config.py)"]
     n6["settings (backend/tests/database/test_database_configuration.py)"]
-    n7["test_the_step_up_lifetime_is_bounded (backend/tests/test_admin_step_up.py)"]
-    n8["test_the_lifetime_is_short_by_construction (backend/tests/test_agent_admin_session.py)"]
-    n9["_settings (backend/tests/test_agent_routing_rollout.py)"]
-    n10["test_public_skill_bundles_require_the_trusted_checksum (backend/tests/test_client_contract.py)"]
+    n7["server_sqlite_connect_args (backend/tests/support/database.py)"]
+    n8["test_the_step_up_lifetime_is_bounded (backend/tests/test_admin_step_up.py)"]
+    n9["test_the_lifetime_is_short_by_construction (backend/tests/test_agent_admin_session.py)"]
+    n10["_settings (backend/tests/test_agent_routing_rollout.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -230,10 +230,10 @@ flowchart LR
     click n4 "../modules/config.md"
     click n5 "../modules/config.md"
     click n6 "../modules/test_database_configuration.md"
-    click n7 "../modules/test_admin_step_up.md"
-    click n8 "../modules/test_agent_admin_session.md"
-    click n9 "../modules/test_agent_routing_rollout.md"
-    click n10 "../modules/test_client_contract.md"
+    click n7 "../modules/support_database.md"
+    click n8 "../modules/test_admin_step_up.md"
+    click n9 "../modules/test_agent_admin_session.md"
+    click n10 "../modules/test_agent_routing_rollout.md"
 ```
 
 ### Summary
@@ -259,10 +259,10 @@ flowchart LR
 | `Settings.validate_signed_in_renewal_caps` | type_reference | [config](../modules/config.md) | — |
 | `settings` | call | [test_database_configuration](../modules/test_database_configuration.md) | 1 |
 | `settings` | type_reference | [test_database_configuration](../modules/test_database_configuration.md) | — |
+| `server_sqlite_connect_args` | call | [support_database](../modules/support_database.md) | 1 |
 | `test_the_step_up_lifetime_is_bounded` | call | [test_admin_step_up](../modules/test_admin_step_up.md) | 2 |
 | `test_the_lifetime_is_short_by_construction` | call | [test_agent_admin_session](../modules/test_agent_admin_session.md) | 2 |
 | `_settings` | call | [test_agent_routing_rollout](../modules/test_agent_routing_rollout.md) | 1 |
 | `_settings` | type_reference | [test_agent_routing_rollout](../modules/test_agent_routing_rollout.md) | — |
-| `test_public_skill_bundles_require_the_trusted_checksum` | call | [test_client_contract](../modules/test_client_contract.md) | 2 |
 
-> References: showing 12 of 16 logical references; 4 omitted by the 12-row generated summary limit.
+> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.

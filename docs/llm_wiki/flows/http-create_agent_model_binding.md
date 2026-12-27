@@ -151,17 +151,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_agent_model_binding | service.create_binding | 481 | `service.create_binding(actor, data, command=command)` |
-| create_agent_model_binding | _handle_model_error | 483 | `_handle_model_error(exc)` |
-| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 200 | `isinstance(exc, AgentModelConflictError)` |
-| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 201 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_model_error | exc.detail (backend/app/routers/agent…log.py:_handle_model_error) | 203 | `exc.detail(data not statically known)` |
-| _handle_model_error | is_plain_lookup_error | 205 | `is_plain_lookup_error(exc)` |
+| create_agent_model_binding | service.create_binding | 486 | `service.create_binding(actor, data, command=command)` |
+| create_agent_model_binding | _handle_model_error | 488 | `_handle_model_error(exc)` |
+| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 205 | `isinstance(exc, AgentModelConflictError)` |
+| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 206 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_model_error | exc.detail (backend/app/routers/agent…log.py:_handle_model_error) | 208 | `exc.detail(data not statically known)` |
+| _handle_model_error | is_plain_lookup_error | 210 | `is_plain_lookup_error(exc)` |
 | is_plain_lookup_error | isinstance (backend/app/utils/not_found.py:is_plain_lookup_error) | 22 | `isinstance(exc, LookupError)` |
 | is_plain_lookup_error | isinstance (backend/app/utils/not_found.py:is_plain_lookup_error) | 22 | `isinstance(exc, NotFoundError)` |
-| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 206 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
-| _handle_model_error | str (backend/app/routers/agent…log.py:_handle_model_error) | 210 | `str(exc)` |
-| _handle_model_error | _handle_agent_error | 213 | `_handle_agent_error(exc)` |
+| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 211 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
+| _handle_model_error | str (backend/app/routers/agent…log.py:_handle_model_error) | 215 | `str(exc)` |
+| _handle_model_error | _handle_agent_error | 218 | `_handle_agent_error(exc)` |
 
 ### Boundary effects
 
@@ -171,12 +171,12 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `create_agent_model_binding` | `service.create_binding` | 481 |
-| external_call | `_handle_model_error` | `isinstance` | 200 |
-| external_call | `_handle_model_error` | `HTTPException` | 201 |
-| unresolved_call | `_handle_model_error` | `exc.detail` | 203 |
-| external_call | `is_plain_lookup_error` | `isinstance` | 22 |
+| unresolved_call | `create_agent_model_binding` | `service.create_binding` | 486 |
+| external_call | `_handle_model_error` | `isinstance` | 205 |
 | external_call | `_handle_model_error` | `HTTPException` | 206 |
+| unresolved_call | `_handle_model_error` | `exc.detail` | 208 |
+| external_call | `is_plain_lookup_error` | `isinstance` | 22 |
+| external_call | `_handle_model_error` | `HTTPException` | 211 |
 | step_limit | `create_agent_model_binding` | `first 12 steps` | 0 |
 
 ## Behavior

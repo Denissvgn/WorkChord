@@ -110,4 +110,4 @@ flowchart LR
 | `get_agent_routing_service` | call | [routers_agent_planning](../modules/routers_agent_planning.md) | 1 |
 | `get_agent_routing_service` | type_reference | [routers_agent_planning](../modules/routers_agent_planning.md) | — |
 
-> References: showing 12 of 59 logical references; 47 omitted by the 12-row generated summary limit.
+> References: showing 12 of 60 logical references; 48 omitted by the 12-row generated summary limit.
