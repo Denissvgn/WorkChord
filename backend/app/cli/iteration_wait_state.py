@@ -56,7 +56,7 @@ class WaitState:
     def __init__(self, path: Path, watches: list[str], *, instance: str | None, repository: str | None):
         stored = _stored_state(path)
         known = stored.get("identity", {})
-        # A watch is compared only with the same resource. A call without such a watch says nothing about it.
+        # A watch is compared only with the same resource. A call that names no instance or repository keeps the known one.
         same = {"workchord": instance in (None, known.get("instance")),
                 "github": repository in (None, known.get("repository")), None: True}
         records = stored.get("watches") or _older_records(stored.get("pauses", {}))
@@ -135,8 +135,10 @@ class WaitState:
                 until if pause and pause["refused"] else max(tick, until))
 
     def paused(self) -> dict:
+        """The cooldowns of the services that this call watches. One of another service only stays in the file."""
+        watched = {service_of(watch) for watch in self.records}
         return {service: {"recheck_at": pause["until"], "needs_review": self._stopped(service)}
-                for service, pause in self.pauses.items()}
+                for service, pause in self.pauses.items() if service in watched}
 
     def _trouble(self) -> dict[str, str]:
         """The watches that have used up their reads, each with what that means."""

@@ -71,7 +71,7 @@ Watch a prerequisite itself when the next step needs its merge. The waiting task
 
 ### Reads that fail
 
-A watch that cannot be read is listed under `unavailable` and is not treated as a change. Do not act on its last value. If a first call can read nothing at all, it stops with `HOLD` and status 2 and counts nothing. A first read that the service refuses for its rate is counted instead, and the wait goes on.
+A watch that cannot be read is listed under `unavailable` and is not treated as a change. Do not act on its last value. If a call can read nothing at its start and the state file knows none of its watches yet, it stops with `HOLD` and status 2 and counts nothing. A read that the service refuses for its rate is counted instead, and the wait goes on.
 
 The fourth failed read in a row of one watch ends the wait with `needs_owner`. A successful read of the same watch starts the count again. Times are Unix seconds.
 

@@ -399,7 +399,7 @@ def test_a_named_cooldown_holds_across_calls_and_sets(world, capsys, case):
     else:
         world.call(capsys, "--pr", 7, "--task", 5, timeout=60)
     if case == "left":
-        world.call(capsys, "--task", 5, timeout=30)
+        assert "paused" not in world.call(capsys, "--task", 5, timeout=30)
     assert world.now == (90 if case == "left" else 60)
     extra = ["--pr", 8] if case == "added" else []
     world.call(capsys, "--pr", 7, *extra, "--task", 5, timeout=65)
