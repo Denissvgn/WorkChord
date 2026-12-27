@@ -184,9 +184,16 @@ not count again for this agent by itself. `workchord-iteration dispatch` and
 `coordinate` hold new work for it until one of these is recorded:
 
 - **A new reading of the same agent.** `quota-check --report` sends it, also when the
-  weekly figure has not changed. A runtime that is read through `quota-capture`
-  has to send a new status event first. Without `--report` the check sends nothing
-  and holds.
+  weekly figure has not changed. Without `--report` the check sends nothing and
+  holds. A runtime that is read through `quota-capture` has to send a new status
+  event first, and the check has to run at most ten minutes after it.
+  `quota-capture` refuses a native event of Claude Code or Antigravity when its
+  figures and reset times equal those of one of the last two events that it kept
+  (`Duplicate supplier observation`). After a five-hour limit the figures of the short
+  window normally differ, so the first event is accepted. If the check comes too late
+  for it, later events with the same figures are refused, and the agent stays on hold
+  until an event with other figures is captured and reported, or an admin enters the
+  usage.
 - **An admin's entry** under **Team → Quotas**, for an agent whose runtime cannot be
   read. It has to be observed at or after the end of the limit, and entered once
   that end has passed. It counts for a window that applies to a model with an
@@ -351,7 +358,7 @@ or `not_applicable` observation. The dispatcher's lane shows the hold as its
 
 | Hold | Who acts | Next step |
 | --- | --- | --- |
-| `supplier_reading_required` | worker | Record a reading of this agent with `quota-check --report`. If the runtime cannot be read, an admin enters the observed usage under **Team → Quotas**. |
+| `supplier_reading_required` | worker | Record a reading of this agent with `quota-check --report`. If the runtime cannot be read, an admin enters the observed usage under **Team → Quotas**. The same helps when `quota-capture` refuses the events as `Duplicate supplier observation` because no figure has changed, see [After a session limit](#after-a-session-limit). |
 | `supplier_session_limited` | worker | Wait until the session limit ends. For an agent with a subscription, then record a reading of this agent. |
 | `supplier_quota_exhausted` | PM | Wait until the observation's `expires_at`, or plan the work on another supplier. If the live weekly figure is lower, record it: that ends the hold, unless the supplier reset the week early. |
 | `supplier_cost_limit_reached`, `agent_cost_allocation_reached`, `agent_cost_allocation_missing` | PM | Ask an admin to review the total or the allocation. |
