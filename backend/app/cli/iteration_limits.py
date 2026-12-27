@@ -13,10 +13,21 @@ import os
 from pathlib import Path
 import subprocess
 from threading import Timer
-from typing import Callable
+from typing import Callable, Iterable, Iterator
 
 from app.cli.iteration_ci import Hold, load_json, write_json_atomic
-from app.services.supplier_quota_service import POSSIBLE_SESSION_WINDOW, SUPERSEDED_REASONS, reading_effect
+from app.services.supplier_quota_service import (
+    CLOCK_SKEW,
+    NEWER_READING_RECORDED,
+    POSSIBLE_SESSION_WINDOW,
+    SUPERSEDED_REASONS,
+    reading_effect,
+)
+
+# The server can still finish a request that this command gave up. A report without an entry waits this long.
+LATE_ARRIVAL = timedelta(minutes=10)
+# The server's answer to a reading taken before the actor's present assignment. It never records that one.
+BEFORE_ASSIGNMENT = "supplier_measurement_before_assignment"
 
 
 def now_utc() -> datetime:
@@ -209,6 +220,35 @@ def _matches(rows: dict, reading: Sample) -> bool:
     )
 
 
+def read_ledger(page: Callable[[str], dict], since: datetime) -> Iterator[dict]:
+    """The ledger, newest first. A page that was read is given whole, and the next one is read only while
+    it can hold an entry made since then."""
+    current = page("limit=100")
+    yield from current["items"]
+    while current.get("has_more") and instant(current["items"][-1]["created_at"]) >= since:
+        current = page(f"limit=200&before_id={current['next_before_id']}")
+        yield from current["items"]
+
+
+def _check_records(saved: dict) -> None:
+    """Hold when the journal's own records of reports without an entry cannot be read."""
+    try:
+        aside = saved.get("set_aside", [])
+        looks = [saved["missing"]] if "missing" in saved else []
+        for item in aside:
+            for time in (item["report"]["observed_at"], item["missing_since"], item["set_aside_at"]):
+                instant(time)
+        for item in looks:
+            instant(item["since"])
+        sound = isinstance(aside, list) and all(
+            isinstance(item["reasons"], list) and all(isinstance(reason, str) for reason in item["reasons"])
+            for item in (*aside, *looks))
+    except (Hold, KeyError, TypeError, ValueError, AttributeError):
+        sound = False
+    if not sound:
+        raise Hold("Invalid record of a missing quota report in the journal (missing or set_aside)")
+
+
 @dataclass
 class SubscriptionGate:
     """Callbacks use the authenticated actor. Keep one protected journal per actor and account."""
@@ -220,12 +260,16 @@ class SubscriptionGate:
     measure: Callable[[dict], dict]
     read: Callable[[], dict] = read_codex
     clock: Callable[[], datetime] = now_utc
-    ledger: Callable[[], list[dict]] | None = None
+    ledger: Callable[[], Iterable[dict]] | None = None
     harness: str = "codex"
     readings: Path | None = None
     instance: str = ""
     # The last reading beside the recorded one, kept for the operator when the check holds.
     comparison: dict | None = field(default=None, init=False)
+    # The ledger has no entry of the pending report from before this time.
+    since: datetime | None = field(default=None, init=False)
+    # The reports set aside so far. Each later journal keeps them.
+    set_aside: list = field(default_factory=list, init=False)
 
     def check(self, *, report: bool, boundary: bool = False, buckets: dict[str, str] | None = None) -> dict:
         """A changed input invalidates prior decisions even after successful reconciliation."""
@@ -244,6 +288,8 @@ class SubscriptionGate:
         saved = load_json(self.state) if self.state.exists() else {}
         if saved and saved.get("binding") != binding:
             raise Hold("Different quota journal owner")
+        _check_records(saved)
+        self.set_aside = saved.get("set_aside", [])
         if saved.get("wake_at") and not boundary and instant(saved["wake_at"]) > self.clock():
             raise Hold(f"Supplier paused until {saved['wake_at']}")
         info = self.resolve()
@@ -263,35 +309,35 @@ class SubscriptionGate:
             raise Hold("Check coverage of supplier limits")
         pending = saved.get("pending")
         if pending:
-            if pending.get("harness") != self.harness or {w["key"] for w in pending["windows"]} != set(rows):
+            if pending.get("harness") != self.harness:
                 raise Hold("Pending subscription profile changed")
             if any(k not in {"windows", "observed_at", "session_limited_until", "harness"} for k in pending):
                 raise Hold("Invalid pending quota report")
             # The last POST may have landed. Never invent a replacement time for a retry.
             observed = instant(pending["observed_at"])
-            stamps = [instant(row["observed_at"]) for row in rows.values() if row.get("observed_at")]
             if not report:
                 raise Hold("Reconcile pending supplier measurement")
             captured_stop = pending.get("session_limited_until")
             preserves_stop = not active_stop or (captured_stop and instant(captured_stop) >= active_stop)
-            if (not stamps or max(stamps) < observed) and preserves_stop:
-                if any(instant(w["resets_at"]) <= self.clock() for w in pending["windows"]):
-                    raise Hold("Pending measurement expired before confirmation")
-                self._send(pending)
+            earlier = saved.get("missing", {}).get("reasons", ())
+            reasons = {*earlier, *self._not_sent_again(pending, observed, rows)}
+            if not reasons and preserves_stop:
+                if self._send(pending, final=BEFORE_ASSIGNMENT) == BEFORE_ASSIGNMENT:
+                    reasons.add(BEFORE_ASSIGNMENT)
                 rows = _account(self.capacity(), self.actor, self.account)
-            entries = self.ledger() if self.ledger else []
+            found = self._entries(pending, observed)
             for window in pending["windows"]:
-                found = [entry["details"] for entry in entries if self._confirmed(entry, observed, window)]
-                if not found:
-                    raise Hold("Unconfirmed actor measurement. Reconcile the supplier ledger")
-                if found[0].get("superseded"):
-                    self._not_counted(found[0].get("superseded_reason"))
+                details = found.get(window["key"])
+                if details is None:
+                    self._no_entry(saved, observed, sorted(reasons))
+                elif details.get("superseded"):
+                    self._not_counted(details.get("superseded_reason"))
             session = pending.get("session_limited_until")
             if session and instant(session) > self.clock():
                 hold = self.resolve().get("session_limited_until")
                 if not hold or instant(hold) < instant(session):
                     raise Hold("Unconfirmed session hold")
-            write_json_atomic(self.state, {"binding": binding})
+            self._save({"binding": binding})
             raise Hold("Measurement reconciled. Refresh the work decision")
 
         if self.readings is not None:
@@ -329,7 +375,7 @@ class SubscriptionGate:
             if active_stop:
                 # A boundary report must not erase a short limit that still applies.
                 payload["session_limited_until"] = max(active_stop, reading.short_stop or active_stop).isoformat()
-            write_json_atomic(self.state, {"binding": binding, "pending": payload})
+            self._save({"binding": binding, "pending": payload})
             self._send(payload)
             current = self.capacity()
             rows = _account(current, self.actor, self.account)
@@ -345,7 +391,7 @@ class SubscriptionGate:
                   "refresh_decision": changed, "rollover": rollover,
                   "wake_at": max(deadlines).isoformat() if deadlines else None}
         if report:
-            write_json_atomic(self.state, result)
+            self._save(result)
         if deadlines:
             raise Hold(f"Supplier limit reached. Recheck at {result['wake_at']}")
         for row in rows.values():
@@ -358,6 +404,57 @@ class SubscriptionGate:
             raise Hold(f"WorkChord hands out no work before {seen.get('expires_at')}: {seen.get('reason')}")
         return {**result, "windows": rows}
 
+    def _save(self, journal):
+        write_json_atomic(self.state, {**journal, **({"set_aside": self.set_aside} if self.set_aside else {})})
+
+    def _not_sent_again(self, pending, observed, rows) -> set[str]:
+        """Why this report is over for the command, whether or not it arrived."""
+        reasons = set()
+        if {w["key"] for w in pending["windows"]} != set(rows):
+            reasons.add("windows_changed")
+        if any(instant(w["resets_at"]) <= self.clock() for w in pending["windows"]):
+            reasons.add("window_ended")
+        for row in rows.values():
+            if row.get("observed_at") and instant(row["observed_at"]) >= observed:
+                # The time of an unobserved reset is no reading.
+                reasons.add("window_ended" if row.get("source") == "window_reset" else NEWER_READING_RECORDED)
+        return reasons
+
+    def _entries(self, pending, observed) -> dict[str, dict]:
+        """What the ledger says about this report, by window."""
+        # The server refuses a reading that is further ahead of its clock.
+        self.since = observed - CLOCK_SKEW
+        found = {}
+        for entry in self.ledger() if self.ledger else ():
+            for window in pending["windows"]:
+                if window["key"] not in found and self._confirmed(entry, observed, window):
+                    found[window["key"]] = entry["details"]
+            if len(found) == len(pending["windows"]):
+                break
+        return found
+
+    def _no_entry(self, saved, observed, reasons):
+        """Set a report without an entry aside, once it is not sent again and had time to arrive."""
+        if not reasons or not self.ledger:
+            raise Hold("Unconfirmed actor measurement. Reconcile the supplier ledger")
+        now, why = self.clock(), ", ".join(reasons)
+        missing = saved.get("missing")
+        if not missing:
+            missing = {"since": now.isoformat(), "reasons": reasons}
+            self._save({"binding": saved["binding"], "pending": saved["pending"], "missing": missing})
+        due = instant(missing["since"]) + LATE_ARRIVAL
+        if now < due:
+            raise Hold("Unconfirmed actor measurement. WorkChord has no entry of the report from "
+                       f"{observed.isoformat()}, which is not sent again ({why}). A check with --report at "
+                       f"{due.isoformat()} or later sets it aside if there is still no entry")
+        # One write: the journal holds the report either as pending or in the list.
+        self.set_aside = [*self.set_aside, {"report": saved["pending"], "reasons": reasons,
+                                            "missing_since": missing["since"], "set_aside_at": now.isoformat()}]
+        self._save({"binding": saved["binding"]})
+        raise Hold(f"The report from {observed.isoformat()} is set aside: WorkChord has no entry of it ({why}). The "
+                   "journal keeps it. Run the check with --report again for a new reading (a capture file needs a new "
+                   "status event first)")
+
     def _confirmed(self, entry, observed, window):
         details = entry.get("details") or {}
         return (entry.get("actor_id") == self.actor and entry.get("account_id") == self.account
@@ -367,8 +464,11 @@ class SubscriptionGate:
                 and Decimal(details["used_percent"]) == Decimal(window["used_percent"])
                 and instant(details["resets_at"]) == instant(window["resets_at"]))
 
-    def _send(self, payload):
+    def _send(self, payload, final=None):
+        """Send the report. The refusal named as final is returned; every other one holds."""
         receipt = self.measure(payload)
+        if final and receipt.get("actor_id") == self.actor and receipt.get("reason") == final:
+            return final
         if receipt.get("actor_id") != self.actor or not receipt.get("quota_recorded"):
             if receipt.get("actor_id") == self.actor and receipt.get("reason") in SUPERSEDED_REASONS:
                 self._not_counted(receipt["reason"])
@@ -376,7 +476,7 @@ class SubscriptionGate:
 
     def _not_counted(self, reason):
         """The server kept the reading only for the record. Nothing is pending any more: the next check reads again."""
-        write_json_atomic(self.state, {"binding": load_json(self.state)["binding"]})
+        self._save({"binding": load_json(self.state)["binding"]})
         raise Hold(f"WorkChord kept the reading only for the record ({reason}). Take a new reading")
 
 
@@ -491,8 +591,11 @@ def quota_check(args) -> int:
             return {**pm.get(f"/supplier-accounts/resolve?actor_id={args.actor_id}"),
                     "harness": current["harness"]}
 
+        def ledger_page(query):
+            return pm.get(f"/supplier-accounts/{args.account_id}/ledger?{query}")
+
         gate = SubscriptionGate(args.actor_id, args.account_id, args.state, capacity, resolve, measure,
-                                ledger=lambda: pm.get(f"/supplier-accounts/{args.account_id}/ledger?limit=100")["items"],
+                                ledger=lambda: read_ledger(ledger_page, gate.since),
                                 harness=harness, readings=args.readings, instance=origin.rstrip("/"))
         try:
             result = gate.check(report=args.report, boundary=args.boundary)
