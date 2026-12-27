@@ -161,9 +161,10 @@ def classify(codes, handoff, saved) -> str:
         return "resolved_live"
     if codes == {WAITING} and saved:
         return GOOD
-    if codes & ENDED and WAITING not in codes:
-        return "ended"
-    return "not_sealed" if codes <= RELEASED else "other_code"
+    if WAITING in codes:
+        return "other_code"
+    # WorkChord gives this signal only when no assignment, run or claim is left, so nothing can be released any more.
+    return "not_sealed" if "pending_recovery_signal" in codes else "ended" if codes & ENDED else "other_code"
 
 
 # -- Git --------------------------------------------------------------------------------------------
@@ -599,7 +600,7 @@ def _named(pull):
 
 
 def _edges(holds):
-    return ", ".join(f"{hold.get('kind') or 'task'} {hold.get('target_id')}" for hold in holds)
+    return ", ".join(f"{hold['kind']} {hold.get('target_id') or 'that the operator may not see'}" for hold in holds)
 
 
 # -- one pass ---------------------------------------------------------------------------------------
@@ -650,7 +651,8 @@ class Reader:
 
     def _ours(self, item):
         try:
-            return self.setup.scope.contains(item["task"])
+            # A canceled task can stay in the list, but nobody has to do anything for it.
+            return self.setup.scope.contains(item["task"]) and not item["task"].get("canceled_at")
         except releases.UNEXPECTED:
             # Nobody can tell, so its row says that it cannot be read.
             return True
@@ -681,7 +683,8 @@ class Reader:
 
     def prerequisites(self, task):
         """What the task waits for and who acts, or None."""
-        holds = task["delivery_holds"]
+        # A single task's own answer never lists its delivery holds.
+        holds = [edge for edge in self.workchord.get(f"tasks/{task['id']}/delivery-dependencies") if edge["ready"] is not True]
         if "dependencies" in task["agent_readiness"]["blocker_codes"]:
             waiting = [number for number in task["dependencies"]
                        if self.workchord.get(f"tasks/{number}")["status"] not in ("resolved", "closed")]
@@ -693,10 +696,28 @@ class Reader:
 
     def startable(self, task_id):
         """Whether WorkChord would let the worker begin now. It names the cause to nobody but the worker."""
-        scope = self.setup.scope
-        pages = self.coordinator._pages("agent/pipeline/page", {"stage": "start_ready", "project_id": scope.project,
-                                                                "iteration_id": scope.iteration, "limit": 100}, "pipeline")
-        return any(row["id"] == task_id for page in pages for row in page["items"])
+        scope, cursor = self.setup.scope, None
+        while True:
+            page = self.workchord.get("agent/pipeline/page", params={
+                "stage": "start_ready", "project_id": scope.project, "iteration_id": scope.iteration, "limit": 100,
+                **({"cursor": cursor} if cursor else {})})
+            if any(row["id"] == task_id for row in page["items"]):
+                return True
+            if page["next_cursor"] in (None, cursor):
+                return False
+            cursor = page["next_cursor"]
+
+    async def assignment(self, number, task_id):
+        """An execution assignment as the PM may read it, with its earliest start."""
+        cursor = None
+        while True:
+            page = await self.writer.session.call(f"/agent/assignments/page?task_id={task_id}&purpose=execution"
+                                                  + (f"&cursor={cursor}" if cursor else ""))
+            if found := next((row for row in page["items"] if row["id"] == number), None):
+                return found
+            if not page["has_more"] or page["next_cursor"] in (None, cursor):
+                raise ValueError("The assignment is not in the task's list")
+            cursor = page["next_cursor"]
 
     async def quota_end(self, actor_id):
         """When WorkChord expects the limit of this actor to end, if it says so."""
@@ -720,7 +741,7 @@ ENTRY_TEXTS = {
     "verification_live": "A verification of this task lives. It has to end or be canceled before the attempt can be recovered",
     "resolved_live": "The task is implemented, but a run or an assignment of it lives",
     "ended": "The attempt has ended or was sealed, and nobody released it. No saved work is proven before the release",
-    "not_sealed": "The attempt was released or ended without a sealed output, so no saved commit is proven",
+    "not_sealed": "The task has no live owner and no sealed output, so no saved commit is proven",
     "other_code": "The recovery list names a state that this command does not know",
 }
 
@@ -794,8 +815,7 @@ class NewAttempt:
             return Finding("used_gone", f"No requeue of run {packet.get('run_id')} exists, and the attempt waits no longer. The task is {state}")
         self.event, self.later = event, _ = timeline[requeues[-1]]["payload"], timeline[requeues[-1] + 1:]
         self.mark = resumption(event["reason"])
-        rows = reader.coordinator.assignments(self.task_id, "execution")
-        self.assignment = assignment = next(row for row in rows if row["id"] == event["assignment_id"])
+        self.assignment = assignment = await reader.assignment(event["assignment_id"], self.task_id)
         saved = event["retained_work"]
         self.shown = {"assignment_id": assignment["id"], "decision": "this" if self.mark and self.mark.decision == digest(packet) else "changed",
                       "saved": {"run_id": saved["run_id"], "commit": saved["evidence_revision"], "remaining_hours": saved["remaining_hours"],
@@ -804,7 +824,7 @@ class NewAttempt:
         if assignment["state"] == "queued":
             return await self._queued(name)
         if assignment["state"] == "accepted":
-            preview = self._preview()
+            preview = self._preview(any_version=True)
             self.shown["preview"] = preview["routing_preview_digest"] if preview else "missing"
             return Finding("used_running", f"{name} continues the saved work. {OWN_AUTHORIZATION}", actor_id=assignment["actor_id"])
         if assignment["state"] == "fulfilled" and state == "resolved":
@@ -858,9 +878,9 @@ class NewAttempt:
         return [row["payload"] for row in self.later if row["title"] == "agent.routing.preview_recorded"
                 and row["payload"].get("purpose") == "execution"]
 
-    def _preview(self, binding_id=None):
-        """The newest good execution preview since the requeue, for the task version of now."""
-        return next((event for event in reversed(self._previews()) if event["task_version"] == self.task["version"]
+    def _preview(self, binding_id=None, any_version=False):
+        """The newest good execution preview since the requeue. Before the begin it has to be for the task version of now."""
+        return next((event for event in reversed(self._previews()) if (any_version or event["task_version"] == self.task["version"])
                      and _good_preview(event, self.assignment["actor_id"], binding_id)), None)
 
     def _authorized(self):

@@ -50,6 +50,8 @@ class SavedWorld:
         # Every request of a pass, and what a test does before one is answered.
         self.asked, self.writes, self.hooks = [], [], []
         self.pulls, self.unreadable = [], set()
+        # The delivery prerequisites of a task. WorkChord answers them at a path of their own.
+        self.edges = {}
         # What no output, journal or reason may name.
         self.private = [str(fleet.root)]
         self.numbers = iter(range(100, 10_000))
@@ -202,17 +204,16 @@ class SavedWorld:
         if parts[0] == "tasks" and int(parts[1]) in self.tasks:
             if parts[2:] == ["timeline", "page"]:
                 return self.page(params, list(reversed(self.events[int(parts[1])])), task_id=int(parts[1]))
+            if parts[2:] == ["delivery-dependencies"]:
+                return httpx.Response(200, json=self.edges.get(int(parts[1]), []))
             return httpx.Response(200, json=self.tasks[int(parts[1])])
         if parts[:2] == ["agent", "runs"] and int(parts[2]) in self.runs:
             return httpx.Response(200, json=self.runs[int(parts[2])])
         if path == "/iterations/9":
             return httpx.Response(200, json=self.iteration)
-        if path == "/agent/assignments/page" and int(params["task_id"]) in self.tasks:
-            rows = [row for row in self.assignments.values() if row["task_id"] == int(params["task_id"])
-                    and row["purpose"] == params["purpose"]]
-            return self.page(params, rows)
         if path == "/agent/pipeline/page":
-            return self.page(params, [{"id": task} for task, stage in self.stages.items() if stage == params["stage"]])
+            return httpx.Response(200, json={"stage": params["stage"], "next_cursor": None, "items": [
+                {"id": task} for task, stage in self.stages.items() if stage == params["stage"]]})
         return None
 
     @staticmethod
@@ -240,6 +241,9 @@ class SavedWorld:
             return httpx.Response(200, json=view)
         if path == "/supplier-capacity":
             return httpx.Response(200, json={"agents": [self.capacity[int(params["actor_id"])]]})
+        if path == "/agent/assignments/page":
+            return self.page(params, [row for row in self.assignments.values() if row["task_id"] == int(params["task_id"])
+                                      and row["purpose"] == params["purpose"]])
         if path == "/projects/9":
             return httpx.Response(200, json=self.project)
         if path == "/agent/recovery":

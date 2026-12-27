@@ -16,6 +16,7 @@ import subprocess
 from types import SimpleNamespace
 
 import httpx
+from sqlalchemy import select
 import yaml
 
 from app.cli import iteration_publish, iteration_supervisor
@@ -25,9 +26,13 @@ from app.cli.iteration_delivery import deliver, runner_version
 from app.cli.iteration_recovery import Resumption
 from app.main import app
 from app.models.agent import AgentTaskAssignment, TaskEvent
+from app.models.external_link import ExternalLink
+from app.models.team_member import TeamMember, TeamMemberProfileSkill
+from app.services.github_status_service import GitHubStatusService
 from app.services.pm_harness_service import SESSION_PREFIX
 from app.utils.time import utc_now
 from tests.support.host_names import toml
+from tests.support.merge import record_verified_merge
 from tests.test_agent_routing_wave6_qualification import _assessment_command
 from tests.test_iteration_coordinator import acknowledge_runtimes, routed_task_workspace
 from tests.test_iteration_release import REPO, commit, git
@@ -46,7 +51,7 @@ class GitHub(iteration_publish.GitHubCli):
         super().__init__(self._command, repository_root=root)
         self.bare, self.pulls, self.pushes = bare, [], []
         # What happens to the next push, and how many reads still show a pull request as it was before one.
-        self.lose_push, self.late_reads, self.before = None, 0, {}
+        self.lose_push, self.lose_create, self.late_reads, self.before = None, False, 0, {}
 
     def ref(self, name):
         found = subprocess.run(["git", "rev-parse", "--verify", "-q", f"refs/heads/{name}"], cwd=self.bare, capture_output=True, text=True)
@@ -81,7 +86,11 @@ class GitHub(iteration_publish.GitHubCli):
                 pulls = [self.before[pull["number"]] for pull in pulls]
             return json.dumps(pulls)
         if words[:2] == ["pr", "create"]:
-            return self.open(value["--head"], number=70 + len(self.pulls))["url"]
+            pull = self.open(value["--head"], number=70 + len(self.pulls))
+            if self.lose_create:
+                self.lose_create = False
+                raise subprocess.TimeoutExpired(words, 60)
+            return pull["url"]
         if words[:2] == ["pr", "view"]:
             return json.dumps(next(pull for pull in self.pulls if pull["number"] == int(words[2])))
         path = words[-1].removeprefix(f"repos/{REPO}/")
@@ -235,7 +244,8 @@ operator_secret_ref = "operator"
                         **self.capacity.get(row["actor_id"], {})})
             body = json.dumps(answer).encode()
         if response.is_success and f"/planning/iterations/{self.iteration}/readiness" in path:
-            body = json.dumps({**json.loads(body), "checkpoints_done": 6, "risk_count": 0, "supplier_quota_issues": [], **self.plan}).encode()
+            body = json.dumps({
+                **json.loads(body), "checkpoints_done": 6, "risk_count": 0, "supplier_quota_issues": [], "has_schedule": True, "inverted_dependencies": [], **self.plan}).encode()
         return httpx.Response(response.status_code, content=body, headers={"content-type": response.headers.get("content-type", "")})
 
     def lose(self, name, *, committed, method="POST"):
@@ -280,6 +290,8 @@ operator_secret_ref = "operator"
         """A step of the PM at another desk, which takes the writer session like every PM that writes."""
         identifier, credential = self.desk
         token = new_key(SESSION_PREFIX)
+        writer = await self.client.get("/api/agent/me/pm-harnesses", headers={"X-Agent-API-Key": credential})
+        self.generation = writer.json()["generation"]
         taken = await self.client.post(f"/api/agent/me/pm-harnesses/{identifier}/activate", headers={"X-Agent-API-Key": credential},
                                        json={"expected_generation": self.generation, "credential": token})
         assert taken.is_success, taken.text
@@ -304,6 +316,10 @@ operator_secret_ref = "operator"
     async def assignments(self, purpose="execution"):
         return (await self.call("admin", "GET", f"/agent/assignments/page?task_id={self.task_id}&purpose={purpose}"))["items"]
 
+    async def reason(self, number):
+        async with self.factory() as db:
+            return (await db.get(AgentTaskAssignment, number)).reason
+
     async def entry(self):
         return next(iter((await self.by_hand("GET", "/agent/recovery"))["items"]), None)
 
@@ -320,12 +336,13 @@ operator_secret_ref = "operator"
 
     async def begin(self, role="worker", kind=KIND, session=None):
         work = await self.call(role, "GET", "/agent/me/work")
-        assert work["state"] == "start_assigned", work
+        assert work["state"] == "start_assigned", (work["state"], [
+            item["blocker_codes"] for item in (work.get("next"), *work.get("blocked_assigned", [])) if item])
         body = {"assignment_id": work["next"]["assignment"]["id"], "queue_revision": work["queue_revision"], "model": self.model(role),
                 "tool_name": kind}
         begun = await self.call(role, "POST", "/agent/me/work/begin", body)
         if session:
-            await self.call(role, "POST", f"/agent/me/runs/{begun['run']['id']}/harness-session", {"kind": kind, "session_id": session})
+            await self.call(role, "POST", f"/agent/me/runs/{begun['run']['id']}/harness-sessions", {"kind": kind, "session_id": session})
         return begun
 
     @staticmethod
@@ -367,6 +384,80 @@ operator_secret_ref = "operator"
         await self.assess()
         return begun["run"]["id"], head
 
+    async def replace_worker(self):
+        """The PM plans the task for the second worker: its row in the iteration, its model and its skill."""
+        second, task = self.actors["second"], await self.task()
+        member, = await self.add(TeamMember(iteration_id=self.iteration, profile_id=second.profile_id, name="Second worker", position="Worker"))
+        await self.add(TeamMemberProfileSkill(profile_id=second.profile_id, skill_key="code", skill_name="Code", level=3))
+        route = {**task["brief"]["routing"], "first_rung": {"catalog_key": self.specs.second.default_model_binding_key}}
+        await self.by_hand("PATCH", f"/agent/planning/tasks/{self.task_id}", {
+            "expected_version": task["version"], "assignee_id": member, "brief": {**task["brief"], "routing": route}})
+        # A changed skill has to be confirmed by the runtimes again.
+        self.team.sink.keys[self.specs.pm.actor_key] = self.keys["pm session"]
+        await acknowledge_runtimes(self.client, self.team, self.specs.worker, self.specs.second, self.specs.reviewer)
+
+    def show_commits(self, *commits):
+        """Let WorkChord's own GitHub reads see the pull request with these commits, the last one as its head."""
+        listing = [{"sha": head, "commit": {"author": {"email": "worker@example.test"}, "message": "Update"}} for head in commits]
+
+        def respond(request):
+            return httpx.Response(200, json=listing if request.url.path.endswith("/commits") else {
+                "head": {"sha": commits[-1]}, "commits": len(commits)})
+
+        async def github(cls, session):
+            return GitHubStatusService(session, transport=httpx.MockTransport(respond))
+        self.monkeypatch.setattr(GitHubStatusService, "from_runtime", classmethod(github))
+
+    async def submit(self, begun, head, number=7, role="worker"):
+        criteria = begun["task"]["brief"]["acceptance_criteria"]
+        return await self.call(role, "POST", "/agent/me/work/submit", {
+            **self.fence(begun), "observed_model": self.model(role), "summary": "The guide is ready", "evidence": {"checks": "passed"},
+            "criterion_progress": [{"criterion_id": row["id"], "criterion_revision": row["revision"], "state": "completed",
+                                    "evidence": "Repeated"} for row in criteria],
+            "commit_url": f"{URL}/commit/{head}", "commit_urls": [f"{URL}/commit/{head}"], "pr_url": f"{URL}/pull/{number}"})
+
+    async def ask_review(self):
+        """The PM's own step after a submission: assessment, verification preview, assignment."""
+        assessment = await self.assess()
+        reviewer = self.actors["reviewer"]
+        await self.by_hand("POST", f"/agent/tasks/{self.task_id}/routing-preview", {
+            "expected_task_version": assessment["task_version"], "assessment_id": assessment["id"], "purpose": "verification",
+            "reviewer_profile_id": reviewer.profile_id})
+        return await self.assign("verification")
+
+    async def judge(self, verdict="pass", *, status=None, **body):
+        """The reviewer's verdict on the queued review."""
+        item, = (await self.call("reviewer", "GET", "/agent/me/reviews"))["items"]
+        candidate = (item["assignment"]["review_selection"] or {}).get("candidate") or {}
+        return await self.call("reviewer", "POST", "/agent/me/reviews/verdict", {
+            "assignment_id": item["assignment"]["id"], "expected_task_version": item["task"]["version"], "verdict": verdict,
+            "observed_model": self.model("reviewer"), "evidence": {"checks": "repeated"}, "reason": "Read and repeated",
+            **({"reviewed_candidate_digest": candidate["digest"]} if candidate else {}), **body}, status=status)
+
+    async def close(self, approval):
+        """The provider confirms the merge, and the reviewer closes the task from its approval."""
+        async with self.factory() as db:
+            await record_verified_merge(db, self.task_id)
+            for link in await db.scalars(select(ExternalLink).where(ExternalLink.entity_id == self.task_id, ExternalLink.status == "merged")):
+                link.metadata_json = {**link.metadata_json, "merge_commit_sha": link.github_merge_observation["merge_commit_sha"]}
+            await db.commit()
+        return await self.call("reviewer", "POST", "/agent/me/reviews/merge-close", {
+            "assignment_id": approval["assignment_id"], "approval_id": approval["id"]})
+
+    async def change(self, model, number, **facts):
+        """Change stored facts that no person can change by a request of one step."""
+        async with self.factory() as db:
+            row = await db.get(model, number)
+            for name, value in facts.items():
+                setattr(row, name, value)
+            await db.commit()
+
+    async def add(self, *rows):
+        async with self.factory() as db:
+            db.add_all(rows)
+            await db.commit()
+            return [getattr(row, "id", None) for row in rows]
+
     async def begin_recovery(self, commit, branch, *, run=1, reason=None, queue_class="recovery", event=True, assignment=None, **saved):
         """A begun attempt whose assignment WorkChord records as a recovery of saved work."""
         await self.assign()
@@ -397,7 +488,8 @@ operator_secret_ref = "operator"
         code = await asyncio.to_thread(deliver, args, provider=self.github)
         out = self.capsys.readouterr().out
         result = json.loads(out)
-        self.generation = result.get("generation", self.generation)
+        # A person can have taken the writer session while the pass ran.
+        self.generation = max(result.get("generation", 0), self.generation)
         assert not any(secret in out for secret in ("wcpm-", *self.keys.values())), out
         row = next((row for row in result.get("retained", ()) if row["task_id"] in (self.task_id, None)), None)
         assert row is not None or self.quiet, result

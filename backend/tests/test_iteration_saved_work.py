@@ -51,7 +51,15 @@ def test_each_set_of_recovery_codes_has_one_meaning():
             seen.add(value)
             assert (value == "verification_live") is (recovery.REVIEWED in codes)
             assert (value == recovery.GOOD) is (codes == {recovery.WAITING} and bool(saved) and not handoff)
+            before = codes & {recovery.REVIEWED, recovery.RESOLVED, recovery.WAITING} or handoff
+            # Nothing is left to release when WorkChord gives this signal, whatever other codes come with it.
+            assert (value == "not_sealed") is ("pending_recovery_signal" in codes and not before)
+            assert (value == "ended") is (bool(codes & recovery.ENDED) and "pending_recovery_signal" not in codes and not before)
     assert seen == {recovery.GOOD, "verification_live", "rework", "resolved_live", "ended", "not_sealed", "other_code"}
+    # What WorkChord gives for an attempt that was released without a seal, and for one that its worker ended.
+    for codes in ({"active_execution_inconsistent", "pending_recovery_signal", "released_without_owner"},
+                  {"active_execution_inconsistent", "pending_recovery_signal"}):
+        assert recovery.classify(codes, None, None) == "not_sealed"
     assert recovery.classify({"a_new_code"}, None, None) == "other_code"
     assert recovery.classify({"a_new_code", *recovery.RELEASED}, None, None) == "other_code"
 
@@ -381,8 +389,9 @@ def test_an_open_prerequisite_is_named(world):
     world.tasks[41].update(dependencies=[1, 3], agent_readiness={"start_ready": False, "blocker_codes": ["labels", "dependencies"]})
     row = world.step()
     assert said(row) == ("wait_prerequisite", "pm") and row["blocker"] == "The task waits for task 3" and row["retry_at"] is None
-    world.tasks[41].update(agent_readiness={"start_ready": False, "blocker_codes": ["labels"]}, delivery_holds=[
-        {"kind": "task", "target_id": 1, "reason": "provider_merge_not_confirmed", "hold": {"next_owner": "reviewer"}}])
+    world.tasks[41].update(agent_readiness={"start_ready": False, "blocker_codes": ["labels"]})
+    world.edges[41] = [{"kind": "task", "target_id": 3, "ready": True}, {
+        "kind": "task", "target_id": 1, "ready": False, "reason": "provider_merge_not_confirmed", "hold": {"next_owner": "reviewer"}}]
     row = world.step()
     assert said(row) == ("wait_prerequisite", "reviewer") and "task 1 (provider_merge_not_confirmed)" in row["blocker"]
 

@@ -165,12 +165,14 @@ async def test_a_recovery_without_its_history_holds_before_the_push(world, facts
     assert (journal["supervisor"]["recheck"]["action"] == "retry_readback") is (owner == "worker")
 
 
-@pytest.mark.parametrize("name", ["push", "submit"])
+@pytest.mark.parametrize("name", ["push", "pull request", "submit"])
 async def test_a_lost_answer_repeats_nothing(world, name):
     tree, saved = world.branch("work")
     begun = await world.begin_recovery(saved, None)
     if name == "push":
         world.github.lose_push = "answer"
+    elif name == "pull request":
+        world.github.lose_create = True
     else:
         world.lose("submit", committed=True)
     held, _ = await world.publish_run(begun, tree)
@@ -185,13 +187,28 @@ async def test_a_lost_answer_repeats_nothing(world, name):
         await world.task())["version"]
 
 
-async def test_the_claim_of_the_ended_attempt_opens_nothing(world):
+async def test_a_lost_answer_to_the_begin_is_the_same_run(world):
+    await world.save()
+    await world.step(*await world.decide())
+    begun = await world.begin()
+    # The worker did not see the answer and asks for its work again.
+    work = await world.call("worker", "GET", "/agent/me/work")
+    assert work["state"] == "resume" and work["next"]["run"]["id"] == begun["run"]["id"]
+    assert len(await world.history("agent.work_began")) == 2
+
+
+@pytest.mark.parametrize("actor", ["worker", "second"])
+async def test_the_claim_of_the_ended_attempt_opens_nothing(world, actor):
     run, saved = await world.save()
     files = world.packets(world.begun, world.tree)
     old = json.loads((files / "submission.json").read_text())
-    decision = await world.decide()
-    await world.step(*decision)
-    begun = await world.begin()
+    if actor == "second":
+        await world.replace_worker()
+        await world.estimate(run, saved)
+        await world.assess()
+    row = await world.step(*await world.decide())
+    assert row["next_action"] == "begin_attempt", row
+    begun = await world.begin(actor)
     before = await world.task()
     # The ended attempt comes back with its claim, by itself and through its journal.
     fence = {key: value for key, value in old["fence"].items() if key != "task_id"}
