@@ -2,12 +2,16 @@
 
 ``api`` makes one bounded GET with a profile credential and prints a compact
 selection. ``wait`` blocks until a watched task, iteration, pull request,
-process or file changes, then prints only what changed. Neither command
-changes WorkChord, Git or GitHub.
+supplier quota, process or file changes, then prints only what changed. It
+also ends for a watch that needs its owner. Neither command changes WorkChord,
+Git or GitHub, and what ``wait`` prints is a reason to read again, never a
+decision.
 """
 
 from __future__ import annotations
 
+from contextlib import ExitStack
+from datetime import datetime
 import json
 import os
 from pathlib import Path
@@ -15,16 +19,20 @@ import re
 import subprocess
 import time
 from typing import Any
+from urllib.parse import urlencode
 
-from app.cli.iteration_ci import Hold, load_json, write_json_atomic
+from app.cli.iteration_ci import Hold
 from app.cli.iteration_profiles import ProfileError, _get_json, _read
-from app.cli.iteration_throttle import ReadThrottle, cooldown, github_throttle
+from app.cli.iteration_throttle import github_throttle
+from app.cli.iteration_wait_state import WaitState, service_of
 
 
 TASK_FIELDS = ("status", "displayed_state", "is_implemented", "is_accepted", "agent_working", "blocked_reason")
 PR_FIELDS = "state,isDraft,headRefOid,reviewDecision,statusCheckRollup"
 PASSING = {"SUCCESS", "NEUTRAL", "SKIPPED"}
 MAX_INTERVAL = 120.0
+LOCAL_INTERVAL = 1.0
+READ_ERRORS = (ProfileError, OSError, subprocess.SubprocessError, KeyError, TypeError, ValueError, AttributeError)
 AGENT_HEADER, ADMIN_HEADER = "X-Agent-API-Key", "X-Admin-API-Key"
 
 
@@ -53,9 +61,13 @@ def add_arguments(commands) -> None:
     wait.add_argument("--iteration", type=int, action="append", default=[], help="Iteration ID (repeatable)")
     wait.add_argument("--pr", type=int, action="append", default=[], help="Pull request number (repeatable)")
     wait.add_argument("--repository", help="owner/name for --pr")
+    wait.add_argument("--quota", action="append", default=[], metavar="ACTOR[:MODEL]",
+                      help="Recorded supplier quota of an actor, for its default model or the named catalog key (repeatable)")
     wait.add_argument("--pid", type=int, action="append", default=[], help="Process ID (repeatable)")
     wait.add_argument("--file", type=Path, action="append", default=[],
                       help="Result file whose appearance or rewrite ends the wait (repeatable)")
+    wait.add_argument("--retry", action="append", default=[], metavar="WATCH",
+                      help="Read a watch again that was stopped, for example pr:7 (repeatable). Add it to one call only")
     wait.add_argument("--timeout", type=float, default=1500, help="Seconds to wait before reporting no change")
     wait.add_argument("--interval", type=float, default=30, help="First polling interval in seconds; it backs off")
 
@@ -96,7 +108,7 @@ def _text(value: Any) -> str:
 
 
 def _emit(value: Any) -> None:
-    print(json.dumps(value, separators=(",", ":"), ensure_ascii=False, sort_keys=True))
+    print(json.dumps(value, separators=(",", ":"), ensure_ascii=False, sort_keys=True), flush=True)
 
 
 def reviewer_check(args, *, http_get=_get_json):
@@ -153,18 +165,40 @@ def api(args, *, http_get=_get_json) -> int:
     return 0
 
 
-def _task(row: dict) -> dict:
-    return {field: row.get(field) for field in TASK_FIELDS}
+def _task(row: dict, now: float) -> dict:
+    evidence = row.get("delivery_evidence") or {}
+    review, merge = evidence.get("review"), evidence.get("merge")
+    gates, claim_end = row.get("owner_approval_wait"), row.get("claim_expires_at")
+    return {
+        **{field: row.get(field) for field in TASK_FIELDS},
+        "approval": gates and {"missing": gates["total"], "tasks": [gate["task_id"] for gate in gates["gates"]]},
+        # The claim has a value of its own. Its code here would report the same change a second time.
+        "blockers": sorted(set((row.get("agent_readiness") or {}).get("blocker_codes") or ()) - {"claim"}),
+        "awaiting_merge": bool(row.get("accepted_awaiting_merge")),
+        "review": review and {"state": review["state"], "assignment_id": review.get("assignment_id")},
+        "merge": merge and merge["state"],
+        "claim": claim_end and ("live" if datetime.fromisoformat(claim_end).timestamp() > now else "lapsed"),
+    }
 
 
-def _task_tree(rows: list) -> dict:
+def _task_tree(rows: list, now: float) -> dict:
     """Flatten an iteration's root tasks and every nested child into one map by task ID."""
     tasks, pending = {}, list(rows)
     while pending:
         row = pending.pop()
-        tasks[str(row["id"])] = _task(row)
+        tasks[str(row["id"])] = _task(row, now)
         pending.extend(row.get("children") or [])
     return tasks
+
+
+def _quota(data: dict, actor: int, model: str | None) -> dict:
+    """What WorkChord has recorded for one actor and model, without amounts. WorkChord judges it, not this host."""
+    row, = data["agents"]
+    if row["actor_id"] != actor or model and row["catalog_key"] != model:
+        raise ValueError("The answer is about another actor or model")
+    seen = row["observation"]
+    return {"account_id": row["account_id"], "account_kind": row["account_kind"], "model": row["catalog_key"],
+            **{field: seen[field] for field in ("state", "reason", "next_action")}}
 
 
 def _checks(rollup: Any) -> str:
@@ -213,14 +247,24 @@ def _file(path: Path) -> dict | None:
     return {"size": info.st_size, "mtime_ns": info.st_mtime_ns}
 
 
-def _watches(args, read, run, env, pid_alive) -> dict:
+def _quota_watch(item: str, read):
+    actor, _, model = item.partition(":")
+    if not re.fullmatch(r"[1-9][0-9]{0,9}", actor) or item.endswith(":"):
+        raise Hold("Write --quota as ACTOR or ACTOR:MODEL")
+    path = "/supplier-capacity?" + urlencode({"actor_id": actor, **({"catalog_key": model} if model else {})})
+    return lambda: _quota(read(path), int(actor), model or None)
+
+
+def _watches(args, read, run, env, pid_alive, wall) -> dict:
     """Map each watch name to a function returning its current comparable value."""
     watches = {}
     for task_id in args.task:
-        watches[f"task:{task_id}"] = lambda task_id=task_id: _task(read(f"/tasks/{task_id}"))
+        watches[f"task:{task_id}"] = lambda task_id=task_id: _task(read(f"/tasks/{task_id}"), wall())
     for iteration_id in args.iteration:
         watches[f"iteration:{iteration_id}"] = lambda iteration_id=iteration_id: _task_tree(
-            read(f"/iterations/{iteration_id}/tasks"))
+            read(f"/iterations/{iteration_id}/tasks"), wall())
+    for item in args.quota:
+        watches[f"quota:{item}"] = _quota_watch(item, read)
     for number in args.pr:
         watches[f"pr:{number}"] = lambda number=number: _pull_request(number, args.repository, run, env)
     for pid in args.pid:
@@ -237,6 +281,18 @@ def _delta(before: Any, after: Any) -> tuple[Any, Any]:
     return before, after
 
 
+def _add_new_fields(sample: dict, current: dict) -> None:
+    """Take over the task fields that a baseline of an older version lacks. That is no change of the task."""
+    for name in set(sample) & set(current):
+        was, now = sample[name], current[name]
+        if name.startswith("task:"):
+            was, now = {name: was}, {name: now}
+        elif not name.startswith("iteration:"):
+            continue
+        for task in set(was) & set(now):
+            was[task].update({field: value for field, value in now[task].items() if field not in was[task]})
+
+
 def _events(before: dict, after: dict) -> list[dict]:
     events = []
     for name, now in after.items():
@@ -249,86 +305,146 @@ def _events(before: dict, after: dict) -> list[dict]:
                     old, new = _delta(was.get(task_id), now.get(task_id))
                     events.append({"watch": f"{name}/task:{task_id}", "before": old, "after": new})
         else:
-            old, new = _delta(was, now)
+            # A quota is named whole: what its state says depends on the account and the model it is about.
+            old, new = (was, now) if name.startswith("quota:") else _delta(was, now)
             events.append({"watch": name, "before": old, "after": new})
     return events
 
 
-def wait(args, *, http_get=_get_json, run=subprocess.run, clock=time.monotonic, sleep=time.sleep,
-         pid_alive=_pid_alive, wall=time.time) -> int:
-    if not (args.task or args.iteration or args.pr or args.pid or args.file):
-        raise Hold("Name at least one task, iteration, pull request, process or file to watch")
+def _check_request(args) -> None:
+    if not (args.task or args.iteration or args.quota or args.pr or args.pid or args.file):
+        raise Hold("Name at least one task, iteration, quota, pull request, process or file to watch")
     if args.pr and not re.fullmatch(r"[\w.-]+/[\w.-]+", args.repository or ""):
         raise Hold("Supply --repository owner/name with --pr")
     if not 0 < args.timeout <= 86400 or args.interval < 1:
         raise Hold("Use a timeout of at most one day and an interval of at least one second")
+    if (args.task or args.iteration or args.quota) and args.instance_profile is None:
+        raise Hold("Supply --instance-profile to watch a task, an iteration or a quota")
+
+
+def _only_wait(path: Path):
+    """The lock of a state file. It ends with the process that holds it."""
+    from app.cli.iteration_publish import _journal_lock
+
+    lock = _journal_lock(path)
+    try:
+        lock.__enter__()
+    except Hold:
+        raise Hold("Another wait uses this state file, or its lock file cannot be used. Nothing was read") from None
+    return lock
+
+
+def wait(args, *, http_get=_get_json, run=subprocess.run, clock=time.monotonic, sleep=time.sleep,
+         pid_alive=_pid_alive, wall=time.time) -> int:
+    _check_request(args)
     read, origin, secret_names = None, None, set()
-    if args.task or args.iteration:
-        if args.instance_profile is None:
-            raise Hold("Supply --instance-profile to watch a task or iteration")
+    if args.task or args.iteration or args.quota:
         read, origin, secret_names = _reader(args, http_get)
     env = {name: value for name, value in os.environ.items() if name not in secret_names}
-    watches = _watches(args, read, run, env, pid_alive)
+    watches = _watches(args, read, run, env, pid_alive, wall)
+    if unknown := sorted(set(args.retry) - set(watches)):
+        raise Hold(f"--retry names a watch that this call does not watch: {', '.join(unknown)}")
+    with ExitStack() as resources:
+        resources.push(_only_wait(args.state))
+        state = WaitState(args.state, list(watches), instance=origin, repository=args.repository if args.pr else None)
+        for name in args.retry:
+            state.retry(name)
+        return _WaitLoop(watches, state, clock, sleep, wall).run(args.timeout, args.interval)
 
-    # The same watch names on another instance or repository are different resources.
-    identity = {"watches": sorted(watches), "instance": origin, "repository": args.repository if args.pr else None}
-    baseline, pauses = {}, {}
-    if args.state.exists():
-        stored = load_json(args.state)
-        if (set(stored) - {"identity", "sample", "pauses"} or not isinstance(stored.get("identity"), dict)
-                or not isinstance(stored.get("pauses", {}), dict)
-                or not isinstance(stored.get("sample"), dict)):
-            raise Hold("--state names a file that is not a wait baseline")  # Never overwrite another file.
-        if stored["identity"] == identity:
-            baseline = stored["sample"]
-            pauses = stored.get("pauses", {})
-    persisted = dict(pauses)
-    started, delay = clock(), args.interval
-    while True:
-        current, unavailable = {}, []
-        for name, sample in watches.items():
-            service = "github" if name.startswith("pr:") else "workchord" if name.startswith(("task:", "iteration:")) else None
-            previous = pauses.get(service, {})
-            if previous and (previous["attempts"] > 3 or previous["until"] > wall()):
-                unavailable.append(name)
+
+class _WaitLoop:
+    """One call: read what is due, end for news or at the timeout, otherwise sleep until something is due.
+
+    The timer and the timeout follow the monotonic clock. A cooldown follows the wall clock, because it
+    outlives the process.
+    """
+
+    def __init__(self, watches: dict, state: WaitState, clock, sleep, wall):
+        self.watches, self.state = watches, state
+        self.clock, self.sleep, self.wall = clock, sleep, wall
+        self.on_host = [name for name in watches if service_of(name) is None]
+        self.unread: set[str] = set()
+
+    def run(self, timeout: float, interval: float) -> int:
+        started, delay = self.clock(), interval
+        self.end = started + timeout
+        self.tick = started
+        # Asked before the first read. A time that this read itself brings with HTTP 503 does not count.
+        known, due = self.state.may_begin_unread(self.wall()), set(self.watches)
+        while True:
+            current = self._read_due(due)
+            if not (known or current or self.state.has_refusal()):
+                if self.state.gave_reads_back:
+                    self.state.save()  # Otherwise the next call would find the watch stopped again.
+                raise Hold("Nothing watched could be read; check the profile, credential and host access")
+            known = True
+            if self.clock() >= self.tick:
+                self.tick, delay = self.clock() + delay, min(delay * 1.5, MAX_INTERVAL)
+            events = self._find_changes(current)
+            if events or self.state.owner_is_due() or self.clock() >= self.end:
+                self._print_result(events, current, round(self.clock() - started))
+                return 0
+            due = self._sleep_until_due()
+
+    def _read_due(self, due: set[str]) -> dict:
+        """Read the due watches. One that keeps failing comes last: its refusal would hold back the others."""
+        current, began = {}, self.wall()
+        for name in sorted((name for name in self.watches if name in due), key=self.state.failed_reads):
+            if self.state.resting(name, self.wall()):
+                self.unread.add(name)
                 continue
             try:
-                current[name] = sample()
-                counts = dict(previous.get("counts", {}))
-                if counts.pop(name, None) is not None:
-                    if counts:
-                        pauses[service] = {**previous, "attempts": max(counts.values()), "counts": counts}
-                    else:
-                        pauses.pop(service, None)
-            except ReadThrottle as exc:
-                if service is None:
-                    raise
-                # A service cooldown gates all siblings, but only a successful read of the
-                # same resource resets that resource's retry budget.
-                counts = dict(previous.get("counts", {}))
-                retry = cooldown({"attempts": counts.get(name, 0)}, exc, wall())
-                counts[name] = retry["attempts"]
-                pauses[service] = {**retry, "counts": counts, "attempts": max(counts.values())}
-                unavailable.append(name)
-            except (ProfileError, OSError, subprocess.SubprocessError, KeyError, TypeError, ValueError, AttributeError):
-                unavailable.append(name)  # Keep the baseline; an unreadable watch is not a change.
-        if not current and not baseline and not pauses:
-            raise Hold("Nothing watched could be read; check the profile, credential and host access")
-        events = _events(baseline, current)
-        if events or pauses != persisted or any(name not in baseline for name in current):
-            baseline = {**baseline, **current}
-            state = {"identity": identity, "sample": baseline}
-            if pauses:
-                state["pauses"] = pauses
-            write_json_atomic(args.state, state)
-            persisted = dict(pauses)
-        waited = clock() - started
-        if events or waited >= args.timeout or (not current and pauses):
-            result = {"changed": bool(events), "waited_s": round(waited), "unavailable": unavailable}
-            if pauses:
-                result["paused"] = {k: {"recheck_at": v["until"], "needs_review": v["attempts"] > 3}
-                                    for k, v in pauses.items()}
-            _emit({**result, "events": events} if events else {**result, "watching": sorted(watches)})
-            return 0
-        sleep(min(delay, args.timeout - waited))
-        delay = min(delay * 1.5, MAX_INTERVAL)
+                current[name] = self.watches[name]()
+            except READ_ERRORS as exc:
+                self.state.failed(name, exc, self.wall())
+                self.unread.add(name)
+            else:
+                self.state.succeeded(name, self.wall())
+                self.unread.discard(name)
+        self.state.drop_ended_pauses({service_of(name) for name in due}, began)
+        return current
+
+    def _find_changes(self, current: dict) -> list[dict]:
+        """The changes. Everything else is saved now, a change only after it was printed."""
+        sample = self.state.sample
+        _add_new_fields(sample, current)
+        for name, value in current.items():
+            sample.setdefault(name, value)
+        self.state.schedule(self.wall() + self.tick - self.clock())
+        self.state.save()
+        return _events(sample, current)
+
+    def _print_result(self, events: list[dict], current: dict, waited: int) -> None:
+        result = {"changed": bool(events), "waited_s": waited, "unavailable": [
+            name for name in self.watches if name in self.unread]}
+        if paused := self.state.paused():
+            result["paused"] = paused
+        if needs_owner := self.state.needs_owner():
+            result["needs_owner"] = needs_owner
+        _emit({**result, "events": events} if events else {**result, "watching": sorted(self.watches)})
+        self.state.reported(current, self.wall())
+        self.state.save()
+
+    def _due_now(self) -> set[str]:
+        """All watches at the timer and at the end, and those of a service whose cooldown after a refusal has ended."""
+        if self.clock() >= min(self.tick, self.end):
+            return set(self.watches)
+        ended = {service for service, until in self.state.resumes().items() if until <= self.wall()}
+        return {name for name in self.watches if service_of(name) in ended}
+
+    def _sleep_until_due(self) -> set[str]:
+        """Sleep, and look at the processes and files of this host every second."""
+        while not (due := self._due_now()):
+            left = min(self.tick - self.clock(), self.end - self.clock(),
+                       *(until - self.wall() for until in self.state.resumes().values()))
+            # Real clocks run on while this is worked out, so nothing may be left of a very short time.
+            self.sleep(max(0.0, min(LOCAL_INTERVAL, left) if self.on_host else left))
+            if changed := {name for name in self.on_host if self._differs(name)}:
+                return changed | self._due_now()
+        return due
+
+    def _differs(self, name: str) -> bool:
+        try:
+            return name in self.state.sample and self.watches[name]() != self.state.sample[name]
+        except READ_ERRORS:
+            return False  # The next read at the timer counts the failure.

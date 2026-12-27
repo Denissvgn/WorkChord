@@ -66,10 +66,10 @@ const NEXT = {
 };
 const WAITS = {
     open: {
-        en: 'No work is held. WorkChord cannot know whether the provider shows more use since this reading. Compare the live figure before dispatch.',
-        ru: 'Работа не удерживается. WorkChord не может знать, не показывает ли поставщик уже больший расход. Перед отправкой сравните с текущим значением.',
+        en: 'This reading holds no work. WorkChord cannot know whether the provider shows more use since this reading. Compare the live figure before dispatch.',
+        ru: 'Это показание не удерживает работу. WorkChord не может знать, не показывает ли поставщик уже больший расход. Перед отправкой сравните с текущим значением.',
     },
-    booked: { en: 'No work is held. No provider reading is needed.', ru: 'Работа не удерживается. Показание поставщика не требуется.' },
+    booked: { en: 'This reading holds no work. No provider reading is needed.', ru: 'Это показание не удерживает работу. Показание поставщика не требуется.' },
     newReading: { en: 'Dispatch of new work is on hold until a new reading.', ru: 'Отправка новой работы приостановлена до нового показания.' },
     held: { en: 'Dispatch of new work is on hold.', ru: 'Отправка новой работы приостановлена.' },
     usedUp: {
@@ -89,12 +89,16 @@ const WAITS = {
         ru: 'В общем лимите расходов или в доле агента не осталось места для новой работы. Отправка новой работы приостановлена.',
     },
     session: {
-        en: 'Dispatch to this agent is on hold until {end}, and then a valid reading is still needed. This limit holds no other agent, and the account’s reading can still be current.',
-        ru: 'Отправка работы этому агенту приостановлена до {end}, и после этого всё ещё нужно действующее показание. Других агентов этот лимит не удерживает, и показание аккаунта может по-прежнему действовать.',
+        en: 'Dispatch to this agent is on hold until {end}, and then a new report from it or an admin’s entry is still needed. This limit holds no other agent, and the account’s reading can still be current.',
+        ru: 'Отправка работы этому агенту приостановлена до {end}, и после этого всё ещё нужен его новый отчёт или показание, введённое администратором. Других агентов этот лимит не удерживает, и показание аккаунта может по-прежнему действовать.',
     },
     sessionBooked: {
         en: 'Dispatch to this agent is on hold until {end}. This limit holds no other agent.',
         ru: 'Отправка работы этому агенту приостановлена до {end}. Других агентов этот лимит не удерживает.',
+    },
+    sessionEnded: {
+        en: 'Dispatch to this agent is on hold until a new reading from it or an admin’s entry is recorded. Other agents are not held by this.',
+        ru: 'Отправка работы этому агенту приостановлена, пока не будет записано его новое показание или показание, введённое администратором. Других агентов это не удерживает.',
     },
     restricted: { en: 'Ask someone with planning access about the quota.', ru: 'Спросите о квоте того, у кого есть доступ к планированию.' },
     unknown: {
@@ -115,6 +119,7 @@ const STATE = {
     unavailable: { en: 'No usable reading', ru: 'Нет пригодного показания' },
     exhausted: { en: 'Quota used up', ru: 'Квота исчерпана' },
     paused: { en: 'Session limit running', ru: 'Действует лимит сессии' },
+    sessionEnded: { en: 'Session limit ended, no new reading', ru: 'Лимит сессии закончился, нового показания нет' },
     none: { en: 'No supplier limit', ru: 'Без лимита поставщика' },
     restricted: { en: 'Quota evidence hidden from you', ru: 'Сведения о квоте вам недоступны' },
     unknown: { en: 'Reading not known', ru: 'Показание неизвестно' },
@@ -134,6 +139,9 @@ const L = {
     total: { en: 'Cost total resets {reset}', ru: 'Сумма расходов обнулится {reset}' },
     newNeeded: { en: ', then a new reading is needed', ru: ', затем нужно новое показание' },
     validNeeded: { en: ', then a valid reading is needed', ru: ', затем нужно действующее показание' },
+    reportNeeded: {
+        en: ', then a new report from the agent or an admin’s entry is needed', ru: ', затем нужен новый отчёт агента или показание администратора',
+    },
     needed: { en: 'A new reading is needed', ru: 'Нужно новое показание' },
     onHold: { en: 'Work on hold', ru: 'Работа приостановлена' },
 };
@@ -264,7 +272,17 @@ const ROWS: Row[] = [
             next_action: 'wait_for_session' }),
         ...both(lang => ({
             full: [`${STATE.paused[lang]} · ${M[lang]}`, SEEN[lang], L.limitEnds[lang], L.resets[lang], WAITS.session[lang], NEXT.session[lang], CMD],
-            line: `${STATE.paused[lang]} · ${AGO[lang]} · ${L.limitEnds[lang]}${L.validNeeded[lang]}`,
+            line: `${STATE.paused[lang]} · ${AGO[lang]} · ${L.limitEnds[lang]}${L.reportNeeded[lang]}`,
+        })),
+    },
+    {
+        // The figures and times stay those of the saved reading. Only the clock has ended the limit.
+        row: '19a session limit that has ended', observation: reading({ state: 'reset', reason: 'session_limited', expires_at: null,
+            next_action: 'report_reading' }),
+        ...both(lang => ({
+            full: [`${STATE.sessionEnded[lang]} · ${M[lang]}`, SEEN[lang], L.resets[lang], WAITS.sessionEnded[lang], NEXT.report[lang],
+                CMD, OPEN_LINK[lang]],
+            line: `${STATE.sessionEnded[lang]} · ${AGO[lang]} · ${L.resets[lang]}`,
         })),
     },
     {

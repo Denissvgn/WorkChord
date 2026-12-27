@@ -24,6 +24,7 @@ const RULES: Readonly<Partial<Record<string, ReadingRule>>> = {
     'current/': 'validity',
     'expired/quota_reading_expired': 'validity',
     'reset/quota_window_reset': 'noEnd',
+    'reset/session_limited': 'noEnd',
     'unavailable/quota_not_measured': 'noEnd',
     'unavailable/supplier_account_disabled': 'noEnd',
     'unavailable/supplier_account_not_set': 'noEnd',

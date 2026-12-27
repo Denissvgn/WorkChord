@@ -365,7 +365,9 @@ class SubscriptionGate:
                                               instant(row["observed_at"]) >= reading.observed
                                               for row in rows.values()):
             raise Hold("Waiting for a new attempt boundary measurement")
-        changed = boundary or rollover or bool(reading.short_stop) or not _matches(rows, reading)
+        # After a reset or a session limit WorkChord waits for a report, also when the figure stayed the same.
+        awaited = (current.get("observation") or {}).get("state") == "reset"
+        changed = boundary or rollover or bool(reading.short_stop) or awaited or not _matches(rows, reading)
         if changed:
             if not report:
                 raise Hold("Refresh usage before dispatch")

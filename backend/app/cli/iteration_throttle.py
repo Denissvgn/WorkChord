@@ -10,11 +10,14 @@ from app.cli.iteration_profiles import ProfileError
 
 
 class ReadThrottle(ProfileError):
-    """Only delay data leaves the adapter. Never persist headers or response bodies."""
+    """Only delay data leaves the adapter. Never persist headers or response bodies.
 
-    def __init__(self, until: float | None = None):
+    ``refused`` is False when the service named a time without refusing the rate, as with HTTP 503.
+    """
+
+    def __init__(self, until: float | None = None, *, refused: bool = True):
         super().__init__("Temporarily rate limited")
-        self.until = until
+        self.until, self.refused = until, refused
 
 
 def retry_deadline(headers, now: float) -> float | None:

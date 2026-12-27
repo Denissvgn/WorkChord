@@ -20693,7 +20693,7 @@
     },
     "/api/agent/supplier-quota/measurements": {
       "post": {
-        "description": "Record the weekly windows the agent's harness shows (percent used, reset time) and any session limit.\n\nThe saved assignment of the authenticated agent selects the account.\nAn unassigned agent gets a reason and guidance without changing any account.\nA session limit is informational only and is cleared by the next\nmeasurement that does not report one.",
+        "description": "Record the weekly windows the agent's harness shows (percent used, reset time) and any session limit.\n\nThe saved assignment of the authenticated agent selects the account.\nAn unassigned agent gets a reason and guidance without changing any account.\nA session limit holds automatic work of this agent on that account and refuses no\nstart by hand. One that was already over at observed_at counts as none. While a\nlimit runs, a newer measurement without one clears it. After its end, a newer\nmeasurement without one clears it only when at least one of its windows counts.",
         "operationId": "record_supplier_quota_measurement_api_agent_supplier_quota_measurements_post",
         "parameters": [
           {

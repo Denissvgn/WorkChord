@@ -68,7 +68,7 @@ export const quotaAdminEnglish = {
             reset: 'Not read since the reset', unavailable: 'No usable reading', exhausted: 'Quota used up',
             paused: 'Session limit running', not_applicable: 'No supplier limit',
             restricted: 'Quota evidence hidden from you', unknown: 'Reading not known',
-            ended: 'Validity ended, not confirmed',
+            ended: 'Validity ended, not confirmed', sessionEnded: 'Session limit ended, no new reading',
         },
         confidence: {
             measured: 'percent of the window, measured by the agent', person: 'percent of the window, entered by a person',
@@ -81,16 +81,17 @@ export const quotaAdminEnglish = {
         assumedReset: 'Next reset, assumed',
         totalResets: 'Cost total resets',
         waits: {
-            current: 'No work is held. WorkChord cannot know whether the provider shows more use since this reading. Compare the live figure before dispatch.',
-            booked: 'No work is held. No provider reading is needed.',
+            current: 'This reading holds no work. WorkChord cannot know whether the provider shows more use since this reading. Compare the live figure before dispatch.',
+            booked: 'This reading holds no work. No provider reading is needed.',
             newReading: 'Dispatch of new work is on hold until a new reading.',
             work: 'Dispatch of new work is on hold.',
             untilReset: 'Dispatch of new work is on hold until the window resets, {{at}}. Then a new reading is needed.',
             untilOldReset: 'Dispatch of new work is on hold until {{at}}: the window reset early, and the hold of the old window stays. No reading ends it sooner. Then a valid reading is needed.',
             reserved: 'Estimates of running work take the rest. Dispatch of new work is on hold until a new reading leaves room.',
             costLimit: 'The cost total or the agent’s share has no room for new work. Dispatch of new work is on hold.',
-            paused: 'Dispatch to this agent is on hold until {{at}}, and then a valid reading is still needed. This limit holds no other agent, and the account’s reading can still be current.',
+            paused: 'Dispatch to this agent is on hold until {{at}}, and then a new report from it or an admin’s entry is still needed. This limit holds no other agent, and the account’s reading can still be current.',
             pausedBooked: 'Dispatch to this agent is on hold until {{at}}. This limit holds no other agent.',
+            sessionEnded: 'Dispatch to this agent is on hold until a new reading from it or an admin’s entry is recorded. Other agents are not held by this.',
             restricted: 'Ask someone with planning access about the quota.',
             unknown: 'WorkChord sent no evidence about this reading. Do not treat it as current.',
             ended: 'The answer ran out while the page was open. WorkChord is asked again; until it answers, do not treat this reading as current.',
@@ -98,6 +99,7 @@ export const quotaAdminEnglish = {
         /** The end of the one-line form. */
         line: {
             thenNewReading: ', then a new reading is needed', thenValidReading: ', then a valid reading is needed',
+            thenReportOrEntry: ', then a new report from the agent or an admin’s entry is needed',
             newReading: 'A new reading is needed', onHold: 'Work on hold',
         },
         reason: {

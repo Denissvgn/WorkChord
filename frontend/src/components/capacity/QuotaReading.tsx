@@ -46,7 +46,10 @@ export const QuotaReading = ({ observation, receivedAt, subject, accountId, comp
 
     const state = observation?.state ?? 'unknown';
     const booked = observation?.confidence === 'booked';
-    const kind = !observation ? 'unknown' : ended ? 'ended' : state === 'current' && booked ? 'booked' : state;
+    // The window has not reset here. The agent's own session limit is over, and no new reading of it or entry of an admin has followed.
+    const sessionEnded = state === 'reset' && observation?.reason === 'session_limited';
+    const kind = !observation ? 'unknown' : ended ? 'ended' : sessionEnded ? 'sessionEnded'
+        : state === 'current' && booked ? 'booked' : state;
     const holds = kind !== 'current' && kind !== 'booked' && kind !== 'not_applicable';
     const stateClass = holds ? 'text-feedback-warning-foreground' : 'text-content-primary';
 
@@ -60,7 +63,8 @@ export const QuotaReading = ({ observation, receivedAt, subject, accountId, comp
     const holdEnd = !ended && (rule === 'usedUp' || rule === 'earlierHold' || rule === 'session') ? expires : null;
     // Work does not go on by itself when these holds end, except booked cost after a session limit.
     const after = rule === 'usedUp' ? 'thenNewReading'
-        : rule === 'earlierHold' || (rule === 'session' && !booked) ? 'thenValidReading' : null;
+        : rule === 'earlierHold' ? 'thenValidReading'
+            : rule === 'session' && !booked ? 'thenReportOrEntry' : null;
     const end = expires && rule === 'validity' ? { label: text(`end.${state}`), at: expires }
         : holdEnd && rule === 'session' ? { label: text('end.paused'), at: holdEnd } : null;
     // A used-up window is held until its reset, which the hold's own words name.

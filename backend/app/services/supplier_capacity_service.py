@@ -367,6 +367,10 @@ class SupplierCapacityService:
             found = self._observe_allocation(account, actor, found)
         until = self.quota.session_limit(actor, now)
         if until is None:
+            if account.kind == "subscription" and found["state"] == "current" and actor.session_limited_until is not None:
+                # Only the clock has ended the pause. No reading that answers for this agent has followed.
+                return {**found, "state": "reset", "reason": "session_limited", "expires_at": None,
+                        "next_action": "report_reading"}
             return found
         return worst_observation([found, {**found, "state": "paused", "reason": "session_limited",
                                           "expires_at": until, "next_action": "wait_for_session"}])

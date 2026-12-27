@@ -473,7 +473,7 @@ def _unexpected(path, exc):
                        "have the operator inspect it"}
 
 
-def _release(setup, path, plan, decisions, host, clients):
+def _run_release(setup, path, plan, decisions, host, clients):
     _, provider, _, workchord = clients
     with publication._journal_lock(path):
         journal = load_json(path) if path.exists() else releases.new_journal(plan)
@@ -630,7 +630,7 @@ def _pass(setup, host, clients):
     for path, release_id in sorted(known.items(), key=lambda row: (row[1], row[0])):
         plan = setup.plan if setup.plan is not None and setup.plan["release_id"] == release_id else None
         try:
-            results.append(_release(setup, path, plan, setup.decisions.get(release_id), host, clients))
+            results.append(_run_release(setup, path, plan, setup.decisions.get(release_id), host, clients))
         except (Hold, *READBACK_ERRORS) as exc:
             results.append({"journal": path.name, "release_id": release_id, **_held(setup, exc)})
         except SHAPE_ERRORS as exc:
