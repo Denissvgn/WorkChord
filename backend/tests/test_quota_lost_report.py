@@ -7,6 +7,7 @@ requests: see ``tests/support/quota_world.py``.
 from datetime import timedelta
 
 import pytest
+from sqlalchemy import event
 
 from app.models.supplier_quota import SupplierQuotaLedgerEntry
 from tests.support.quota_world import DAY, HOUR, MINUTE, NO_ANSWER, START, STEP, TEN, WEEK, World, clock_time
@@ -28,13 +29,19 @@ WAITS = {"30 minutes": 30 * MINUTE, "1 day": DAY, "8 days": 8 * DAY, "30 days": 
 @pytest.fixture
 async def world(delivery_store, clock, tmp_path, monkeypatch):  # noqa: F811
     factory, scenario, _ = delivery_store
-    monkeypatch.setattr(SupplierQuotaLedgerEntry.__table__.c.created_at.default, "arg", lambda context: clock.now())
+
+    def stamp(_mapper, _connection, entry):
+        # The default of the column is compiled once for all tests, so another clock cannot take its place.
+        entry.created_at = clock.now()
+
+    event.listen(SupplierQuotaLedgerEntry, "before_insert", stamp)
     await _store(factory, scenario)
     made = World(factory, scenario, clock, tmp_path, monkeypatch)
     try:
         yield made
         await made.check_books()
     finally:
+        event.remove(SupplierQuotaLedgerEntry, "before_insert", stamp)
         for child in made.children:
             child.close()
 
