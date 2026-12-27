@@ -347,25 +347,36 @@ async def test_an_api_budget_and_local_work_follow_their_own_rules(
 
 
 async def test_the_clock_wakes_and_permits_nothing(delivery_store, clock, operator_key, world, capsys):  # noqa: F811
-    """Past the age of a reading and past the reset of a used-up week. Each time a new reading is what is missing."""
+    """Past a session limit, the age of a reading and the reset of a used-up week. Each time a new reading is missing."""
     factory, scenario, _ = delivery_store
     await _store(factory, scenario)
     old, used_up = scenario.actors
+    limited, = await _more_agents(factory, "limited")
     await _subscription_account(factory, [old])
     await _subscription_account(factory, [used_up], name="Used-up login")
+    await _subscription_account(factory, [limited], name="Login with a session limit")
     await _report(factory, old, 40, observed=NOW, resets=RESETS + timedelta(days=3))
     await _report(factory, used_up, 100, observed=NOW)
+    await _report(factory, limited, 40, observed=NOW, resets=RESETS + timedelta(days=3),
+                  session_limited_until=(NOW + 2 * H).isoformat())
     world.on_read = lambda name: clock.set(NOW + timedelta(seconds=world.now))
+    argv = quotas(old, used_up, limited)
     async with _client() as http:
         read_application(world, http, OPERATOR)
-        await call(world, capsys, *quotas(old, used_up), timeout=1)
-        world.now = 24 * 3600 - 50.0
-        expired = await call(world, capsys, *quotas(old, used_up))
-        assert quota_states(expired) == {f"quota:{old}": {
-            "state": "expired", "reason": "quota_reading_expired", "next_action": "report_reading"}}
-        world.now = (RESETS - NOW).total_seconds() - 50.0
-        assert quota_states(await call(world, capsys, *quotas(old, used_up))) == {f"quota:{used_up}": AFTER_RESET}
-    for actor in (old, used_up):
+
+        async def news_after(moment):
+            """What the wait reports when only the clock moves past this time."""
+            world.now = (moment - NOW).total_seconds() - 50.0
+            return quota_states(await call(world, capsys, *argv))
+
+        await call(world, capsys, *argv, timeout=1)
+        assert await news_after(NOW + 2 * H) == {f"quota:{limited}": {
+            "state": "reset", "reason": "session_limited", "next_action": "report_reading"}}
+        assert await _poll_with(factory, limited) == (("refresh_capacity", "worker"), [])
+        expired = {"state": "expired", "reason": "quota_reading_expired", "next_action": "report_reading"}
+        assert await news_after(NOW + 24 * H) == {f"quota:{actor}": expired for actor in (old, limited)}
+        assert await news_after(RESETS) == {f"quota:{used_up}": AFTER_RESET}
+    for actor in (old, used_up, limited):
         assert await _poll_with(factory, actor) == (("refresh_capacity", "worker"), [])
 
 

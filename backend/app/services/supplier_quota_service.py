@@ -968,6 +968,8 @@ class SupplierQuotaService:
         observed_at = as_utc(data.observed_at or now)
         if observed_at > now + CLOCK_SKEW:
             raise SupplierQuotaError("supplier_measurement_in_future", "observed_at is in the future.", 422)
+        # An entry can be stamped a little ahead of the clock. A limit that still runs is not over for that.
+        limited = await self._lock_ended_session_limits(account_id, min(observed_at, now))
         account = await lock_supplier_account(self.db, account_id)
         window = await self._window(account, data.window_key)
         used = data.used if data.used is not None else window.quota_limit - data.remaining
@@ -1004,11 +1006,34 @@ class SupplierQuotaService:
         state.revision += 1
         self._entry(account, "person_entry", drift, state=state, used_after=state.used, reason=data.reason,
                     details=record)
+        await self._clear_session_limits(limited, window)
         # The observation replaces the estimates of runs that ended before it; runs still in flight count again.
         from app.services.supplier_run_service import SupplierRunService
         await SupplierRunService(self.db, self).after_measurement(account, None, observed_at, None, agent=False)
         await self.db.flush()
         return await self.account_view(account)
+
+    async def _lock_ended_session_limits(self, account_id: int, ended_by: datetime) -> list[int]:
+        """Lock the account's agents whose session limit was over by then, before the account as every path does."""
+        ended = (AgentActor.supplier_account_id == account_id, AgentActor.session_limited_until <= ended_by)
+        with internal_authority(self.db):
+            candidates = (await self.db.scalars(select(AgentActor.id).where(*ended))).all()
+        # The rows are read again under the lock: a report or a move that came first is kept.
+        return [actor.id for actor in (await lock_actors(self.db, candidates)).values()
+                if actor.supplier_account_id == account_id and actor.session_limited_until is not None
+                and as_utc(actor.session_limited_until) <= ended_by]
+
+    async def _clear_session_limits(self, actor_ids: list[int], window: SupplierQuotaWindow) -> None:
+        """A person's reading answers for the agents that can use a model of its window."""
+        if actor_ids and window.applies_to:
+            with internal_authority(self.db):
+                actor_ids = (await self.db.scalars(
+                    select(AgentModelBinding.actor_id).distinct()
+                    .join(AgentModelCatalogEntry, AgentModelCatalogEntry.id == AgentModelBinding.model_catalog_id)
+                    .where(AgentModelBinding.actor_id.in_(actor_ids), AgentModelBinding.enabled.is_(True),
+                           AgentModelCatalogEntry.key.in_(window.applies_to)))).all()
+        for actor_id in actor_ids:
+            await self._set_actor(actor_id, session_limited_until=None)
 
     @atomic_command
     async def record_correction(self, account_id: int, data: SupplierCorrectionCreate) -> dict[str, Any]:
