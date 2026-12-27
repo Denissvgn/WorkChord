@@ -386,12 +386,15 @@ operator_secret_ref = "operator"
         await self.assess(**levels)
         return begun["run"]["id"], head
 
-    async def replace_worker(self):
+    async def replace_worker(self, reviewer=None):
         """The PM plans the task for the second worker: its row in the iteration, its model and its skill."""
         second, task = self.actors["second"], await self.task()
         member, = await self.add(TeamMember(iteration_id=self.iteration, profile_id=second.profile_id, name="Second worker", position="Worker"))
         await self.grant_skill("second", 3)
         route = {**task["brief"]["routing"], "first_rung": {"catalog_key": self.specs.second.default_model_binding_key}}
+        if reviewer:
+            route["reviewer"] = {**route["reviewer"], "catalog_key": getattr(self.specs, reviewer).default_model_binding_key,
+                                 "profile_id": self.actors[reviewer].profile_id}
         await self.by_hand("PATCH", f"/agent/planning/tasks/{self.task_id}", {
             "expected_version": task["version"], "assignee_id": member, "brief": {**task["brief"], "routing": route}})
         await self.confirm_runtimes()

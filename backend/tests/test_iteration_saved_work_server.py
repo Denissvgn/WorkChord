@@ -371,13 +371,16 @@ async def test_a_change_of_the_work_ends_the_estimate(world, change):
     ("away", "reconnect_runtime"), ("skill", "check_independent_reviewer"), ("contributor", "check_routing_independence"),
     ("other reviewer", "check_routing_independence")])
 async def test_a_reviewer_who_cannot_review_holds(world, case, action):
+    if case == "skill":
+        await world.grant_skill("worker", 3)
+        await world.confirm_runtimes()
     run, head = await world.save()
     reviewer = world.actors["reviewer"]
     if case == "away":
         await world.change(AgentActor, reviewer.id, last_seen_at=utc_now() - timedelta(days=2))
     elif case == "skill":
         await world.estimate(run, head)
-        await world.assess(**{SKILL: 5})
+        await world.assess(**{SKILL: 3})
     elif case == "contributor":
         provenance = (await world.call("admin", "GET", f"/agent/runs/{run}"))["execution_provenance"]
         await world.change(AgentRun, run, execution_provenance={**provenance, "terminal_profile_id": reviewer.profile_id})
@@ -387,10 +390,6 @@ async def test_a_reviewer_who_cannot_review_holds(world, case, action):
         await world.estimate(run, head)
         await world.assess()
     row = await world.step()
-    if case == "skill" and row["next_action"] in ("check_executor_skills", "check_pair_capabilities"):
-        # The same level is missing for the worker too.
-        assert row["next_owner"]["role"] in ("worker", "pm") and row["retry_at"] is None
-        return
     assert said(row) == (action, "verifier") and row["retry_at"] is None and row["blocker"], row
     assert ("keeps the reviewer profile of the first assignment" in row["blocker"]) is (case == "other reviewer")
 
@@ -570,6 +569,15 @@ async def test_another_worker_needs_a_new_plan_and_a_new_decision(world):
         history = await prospective_review_history(db, task, found)
     assert {row["actor_id"] for row in history.contributors} == {world.actors["worker"].id, second.id}
     assert (await world.call("admin", "GET", f"/agent/runs/{run}"))["actor_id"] == world.actors["worker"].id
+
+
+async def test_the_first_author_does_not_review_the_work_of_the_second(world):
+    run, head = await world.save()
+    await world.replace_worker(reviewer="worker")
+    await world.estimate(run, head)
+    await world.assess()
+    row = await world.step()
+    assert row["next_owner"]["role"] == "verifier" and row["retry_when"] == "When the check passes" and "proposal" not in row, row
 
 
 async def test_lost_permissions_stop_the_next_write(world):

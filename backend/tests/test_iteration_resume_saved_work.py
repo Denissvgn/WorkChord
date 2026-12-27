@@ -575,19 +575,75 @@ def test_a_decision_for_work_that_waits_no_longer_is_dropped(world, status, chan
 @pytest.mark.parametrize("worker,taken", [(WORKER, False), (18, True)])
 @pytest.mark.parametrize("numbers", [(41, 42, 43), (43, 41, 42)], ids=["hold last", "hold first"])
 def test_one_hold_stops_no_other_task(world, numbers, worker, taken):
+    # A delivery and a release that wait for their next decision.
+    world.host.task_journal()
+    world.host.run("--plan", world.fleet.plan, *world.host.decision("cut"))
     world.add_worker(18)
     for number in numbers:
         world.save(number)
     world.tasks[42]["routing_check"]["assignee_profile_id"] = worker + 10
     world.tasks[43]["blocked_reason"] = "Waiting"
-    world.host.task_journal()
+    waiting, world.entries = world.entries, {}
     _, alone, _ = world.run()
+    world.entries = waiting
+    assert alone["deliveries"] and alone["releases"] and alone["retained"] == []
     decisions = (*world.decide(41), *world.decide(42, name="second"))
     _, result, rows = world.run(*decisions)
     assert said(rows[43]) == ("resolve_task_blockers", "pm") and said(rows[41]) == ("begin_attempt", "worker")
     assert said(rows[42]) == (("begin_attempt", "worker") if taken else ("finish_current_work", "worker"))
     assert len(world.assignments) == (2 if taken else 1)
     assert result["deliveries"] == alone["deliveries"] and result["releases"] == alone["releases"]
+
+
+def seal_of(world, number):
+    return world.runs[1000 + number]["execution_provenance"]["interruption_checkpoint"]
+
+
+# One hold of each kind, on a task that has a worker of its own.
+HOLDS = {
+    "draft": lambda w, n: (w.save(n, worker=18), w.tasks[n]["retained_work"].update(kind="draft")),
+    "old estimate": lambda w, n: w.save(n, worker=18, estimate_state="review_required"),
+    "long commit": lambda w, n: w.save(n, worker=18, commit="a" * 64),
+    "missing commit": lambda w, n: w.save(n, worker=18, commit="a" * 40),
+    "other seal": lambda w, n: w.save(n, worker=18, seal=[f"https://github.com/example/project/commit/{'b' * 40}"]),
+    "changes": lambda w, n: (w.save(n, worker=18), (w.tree / "left.txt").write_text("left")),
+    "newer commit": lambda w, n: (w.save(n, worker=18), commit(w.tree, "later.txt")),
+    "on the target": lambda w, n: w.save(n, worker=18, commit=git(w.root, "rev-parse", "origin/main")),
+    "closed pull request": lambda w, n: w.pull(n, f"work-{n}", w.save(n, worker=18), state="CLOSED", link=n),
+    "merged pull request": lambda w, n: w.pull(n, f"work-{n}", w.save(n, worker=18), state="MERGED", link=n),
+    "blocked": lambda w, n: (w.save(n, worker=18), w.tasks[n].update(blocked_reason="Waiting")),
+    "prerequisite": lambda w, n: (w.save(n, worker=18), w.edges.update({n: [
+        {"kind": "task", "target_id": 1, "ready": False, "reason": "provider_merge_not_confirmed", "hold": None}]})),
+    "other run": lambda w, n: (w.save(n, worker=18), seal_of(w, n).update(claim_generation=2)),
+    "approval": lambda w, n: (w.save(n, worker=18), w.tasks[n].update(waiting_on=["owner"])),
+    "assessment": lambda w, n: (w.save(n, worker=18), w.edit(n)),
+    "reviewer": lambda w, n: (w.save(n, worker=18), w.tasks[n].update(feasibility_codes=["required_skill_missing"])),
+    "start date": lambda w, n: (w.save(n, worker=18), w.tasks[n].update(min_start_date="2099-01-01")),
+    "quota": lambda w, n: (w.save(n, worker=18), w.capacity[18].update(observation={"state": "paused", "expires_at": "2099-01-02T00:00:00Z"})),
+    "verification": lambda w, n: (w.save(n, worker=18), w.list_entry(n, ["live_verification_assignment_present"])),
+    "not released": lambda w, n: (w.save(n, worker=18), w.list_entry(n, ["claim_missing_expired_or_unauthorized"])),
+    "not sealed": lambda w, n: (w.save(n, worker=18), w.list_entry(n, ["active_execution_inconsistent", "pending_recovery_signal"])),
+    "unknown code": lambda w, n: (w.save(n, worker=18), w.list_entry(n, ["a_new_code"])),
+}
+
+
+@pytest.mark.parametrize("hold", HOLDS)
+def test_each_hold_leaves_the_other_task_alone(world, hold):
+    world.add_worker(18)
+    world.save(41)
+    # The held task is listed before the decided one, then after it.
+    HOLDS[hold](world, 43)
+    first = world.entries.pop(41)
+    world.entries[41] = first
+    row = world.step(43)
+    assert row["next_action"] not in (None, "authorize_recovery", "begin_attempt")
+    decision = world.decide(41)
+    lose(world, "/requeue", committed=False)
+    _, _, rows = world.run(*decision)
+    assert said(rows[41]) == ("retry_readback", "coordinator") and rows[43] == row
+    world.entries[43] = world.entries.pop(43)
+    _, _, rows = world.run(*decision)
+    assert said(rows[41]) == ("begin_attempt", "worker") and rows[43] == row and len(world.assignments) == 1
 
 
 async def test_planned_work_goes_on_when_the_team_is_free():
