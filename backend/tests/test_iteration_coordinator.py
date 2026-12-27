@@ -1,17 +1,21 @@
 """Exercise the PM generation fence and independent role clients against disposable queues."""
 
 import asyncio
+from collections import Counter
 from contextlib import AsyncExitStack
 from copy import deepcopy
 from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
+from functools import partial
 import json
+import re
 
 import httpx
 import pytest
 from sqlalchemy import select
 
 from app.agent_contract import WORK_DELIVERY_LINKS_FEATURE
+from app.cli import iteration_coordinator
 from app.cli.iteration_coordinator import Connection, Pause, Scope, Writer, activate, coordinate, host, tick
 from app.cli.iteration_profiles import REVIEWER_ROLE_FEATURES, WORKER_ROLE_FEATURES
 from app.cli.iteration_publish import build_parser
@@ -23,10 +27,12 @@ from app.models.iteration import Iteration
 from app.models.task import Task
 from app.models.operating_teams import OperatingTeam, OperatingTeamMember
 from app.schemas.agent_team_setup import AgentTeamRuntimeAcknowledgement, AgentTeamRuntimeHandoff
+from app.schemas.supplier_quota import SupplierAccountCreate, SupplierActorLink
 from app.schemas.task_brief import BriefCriterion, TaskBrief
 from app.schemas.task_routing import RoutingReviewer, RoutingRung, TaskRouting
 from app.services.agent_routing_policy import ROUTING_POLICY_VERSION
 from app.services.agent_team_setup_service import AgentTeamTopologyMember
+from app.services.supplier_quota_service import SupplierQuotaService
 from app.services.task_brief_service import TaskBriefService
 from tests.test_agent_team_setup import example_payload
 from tests.test_agent_team_setup_qualification import default_candidate
@@ -4678,8 +4684,12 @@ async def test_scans_role_holds_for_eligible_work_but_stops_on_access_failure(is
         else:
             receipt = await tick(writer)
             assert (receipt["action"], receipt["task"]) == ("assigned", later["id"])
-    assert task_reads == (["/api/tasks/29", "/api/tasks/30"] if access_denied
-                          else ["/api/tasks/29", "/api/tasks/30", "/api/tasks/31"] * 2)
+    expected_reads = {
+        "server_access": ["29", "30"],
+        # The first pass carries the capacity of the task before, so the confirmation is the first to be denied.
+        "capacity_access": ["29", "30", "29", "30"],
+    }.get(issue, ["29", "30", "31"] * 2)
+    assert task_reads == [f"/api/tasks/{number}" for number in expected_reads]
     assert [command["task_id"] for command in dispatched] == ([] if access_denied else [later["id"]])
 
 
@@ -9142,3 +9152,1417 @@ def test_role_queue_reports_only_known_blockers(purpose, role):
         runtime.check(item, purpose)
     assert denied.value.owner == role
     assert denied.value.codes == ["assignment_task_version_stale"]
+
+
+# -- answers carried from task to task within one selection pass ------------------------------------------------
+
+_PLAN_PATH = "/agent/planning/iterations/9/readiness"
+_TEAM_PATH = "/agent/team-setup/status"
+_ROSTER_PATH = "/agent/actors"
+_HARNESS_PATH = "/agent/me/pm-harnesses"
+
+
+def held_workspace(held, *, eligible=True):
+    """`held` tasks that wait for their assessment, before one eligible task, all in one plan revision."""
+    scope, views, capacity_rows, dispatched, respond = workspace()
+    last = views["/tasks/31"]
+    last["iteration_revision"] = 1
+    for number in range(31 - held if eligible else 32 - held, 31):
+        add_earlier_leaf(views, number)
+        views[f"/agent/planning/tasks/{number}/routing-assessment"]["state"] = "stale"
+    if not eligible:
+        views["/agent/planning/tasks/31/routing-assessment"]["state"] = "stale"
+    return scope, views, capacity_rows, dispatched, respond
+
+
+def add_peer(views, capacity_rows, role):
+    """A second registered actor of a role, with its own team row and its own capacity answer."""
+    actors, members = views[_ROSTER_PATH], views[_TEAM_PATH]["members"]
+    actor = next(row for row in actors if row["role"] == role)
+    member = next(row for row in members if row["role"] == role)
+    peer = deepcopy(actor)
+    peer.update(id=actor["id"] + 10, profile_id=actor["profile_id"] + 10)
+    peer["eligible_model_bindings"][0].update(id=peer["id"] + 30, model_catalog_id=peer["id"])
+    actors.append(peer)
+    members.append(dict(deepcopy(member), actor_id=peer["id"], profile_key=f"peer-{role}"))
+    capacity_rows[peer["id"]] = dict(deepcopy(capacity_rows[actor["id"]]), actor_id=peer["id"],
+                                     catalog_entry_id=peer["id"])
+    return peer
+
+
+def seen_at(views, capacity_rows, at):
+    """Give two workspaces the same contact and reading times, so that their holds compare."""
+    for row in views[_TEAM_PATH]["members"]:
+        row["last_seen_at"] = at
+    for row in capacity_rows.values():
+        for window in row["windows"]:
+            window["observed_at"] = at
+
+
+def outcome_of(hold):
+    return dict(reason=str(hold), owner=hold.owner, task=hold.task, contact=hold.contact, codes=hold.codes,
+                action=hold.corrective_action, roles=hold.role_details, summary=hold.routing_summary,
+                prior=hold.prior_team_details, queue=hold.queue_holds)
+
+
+class Polls:
+    """One writer against the mock service. Records each request with the pass that sent it."""
+
+    def __init__(self, scope, respond, monkeypatch, *, change=None, clock=None):
+        self.scope, self.respond, self.change = scope, respond, change
+        self.clock = clock or (lambda: datetime.now(timezone.utc))
+        self.requests, self.passes, self.keys, self.phase = [], [], [], "dispatch"
+        original = iteration_coordinator.select
+
+        async def select(writer, now, evidence, *, selected=None):
+            self.phase = "selection" if selected is None else "confirmation"
+            try:
+                return await original(writer, now, evidence, selected=selected)
+            finally:
+                self.phase = "dispatch"
+
+        monkeypatch.setattr(iteration_coordinator, "select", select)
+
+    async def serve(self, request):
+        path = request.url.path.removeprefix("/api")
+        query = request.url.query.decode()
+        self.requests.append((request.method, f"{path}?{query}" if query else path))
+        self.passes.append(self.phase)
+        if path == "/agent/assignments":
+            self.keys.append(request.headers["Idempotency-Key"])
+        reply = self.change(self, path, request) if self.change else None
+        return reply if reply is not None else self.respond(request)
+
+    async def __aenter__(self):
+        from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+        self.http = httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(self.serve))
+        self.writer = await activate(self.scope, Connection(self.http, INSTALLATION_PREFIX + "c" * 64), 0)
+        return self
+
+    async def __aexit__(self, *unused):
+        await self.http.aclose()
+
+    async def poll(self):
+        self.requests.clear()
+        self.passes.clear()
+        try:
+            return await tick(self.writer, clock=self.clock)
+        except Pause as hold:
+            return outcome_of(hold)
+
+    def sent(self, path, phase=None):
+        return sum(target.split("?")[0] == path and (phase is None or sent_in == phase)
+                   for (_, target), sent_in in zip(self.requests, self.passes))
+
+    def capacity_reads(self, phase="selection"):
+        return Counter(int(target.rsplit("=", 1)[1]) for (_, target), sent_in in zip(self.requests, self.passes)
+                       if target.startswith("/supplier-capacity?") and sent_in == phase)
+
+
+def without_carrying(monkeypatch):
+    """The read behaviour in which every task reads for itself: the reference for holds and writes."""
+    from app.cli.iteration_reads import PassAnswers
+
+    monkeypatch.setattr(iteration_coordinator, "PassAnswers", lambda carry, tally=None: PassAnswers(False, tally))
+
+
+async def both_ways(build, monkeypatch, *, change=None, clock=None, polls=1):
+    """Run the same polls without and with carrying, and return what each sent and reported."""
+    results, at = [], datetime.now(timezone.utc).isoformat()
+    for carrying in (False, True):
+        with monkeypatch.context() as patch:
+            if not carrying:
+                without_carrying(patch)
+            scope, views, capacity_rows, dispatched, respond = build()
+            seen_at(views, capacity_rows, at)
+            service = change(views, capacity_rows) if change else None
+            async with Polls(scope, respond, patch, change=service, clock=clock() if clock else None) as run:
+                outcomes, requests, passes = [], [], []
+                for _ in range(polls):
+                    outcomes.append(await run.poll())
+                    requests.append(list(run.requests))
+                    passes.append(list(run.passes))
+            results.append(dict(outcomes=outcomes, requests=requests, passes=passes, keys=list(run.keys),
+                                commands=list(dispatched), run=run))
+    return results
+
+
+def paths(requests):
+    return Counter(target.split("?")[0] for _, target in requests)
+
+
+@pytest.mark.parametrize("kinds", [
+    pytest.param(None, id="five-actors"),
+    pytest.param(("codex", "claude-code", "pi"), id="small-mixed"),
+    pytest.param(("future-runtime",) * 3, id="new-runtime"),
+])
+async def test_held_tasks_share_plan_and_capacity_answers(kinds, monkeypatch):
+    def build(eligible):
+        def make():
+            scope, views, capacity_rows, dispatched, respond = held_workspace(4, eligible=eligible)
+            if kinds is None:
+                add_peer(views, capacity_rows, "worker")
+                add_peer(views, capacity_rows, "verifier")
+            else:
+                for row, kind in zip(views[_TEAM_PATH]["members"], (kinds[2], kinds[0], kinds[1])):
+                    row["kind"] = kind
+                views[_HARNESS_PATH]["installations"][0]["kind"] = kinds[2]
+            return scope, views, capacity_rows, dispatched, respond
+        return make
+
+    # Nothing eligible: the plan is read once instead of four times, each actor's capacity once instead of four.
+    base, head = await both_ways(build(False), monkeypatch)
+    assert base["outcomes"] == head["outcomes"] and head["outcomes"][0]["reason"] == "refresh_assessment"
+    assert (len(base["requests"][0]), len(head["requests"][0])) == (45, 33)
+    saved = paths(base["requests"][0]) - paths(head["requests"][0])
+    assert saved == Counter({_PLAN_PATH: 3, "/supplier-capacity": 9})
+    assert not paths(head["requests"][0]) - paths(base["requests"][0])
+
+    # The same tasks before an eligible one: the confirmation reads everything, and the same command is sent.
+    base, head = await both_ways(build(True), monkeypatch)
+    assert (len(base["requests"][0]), len(head["requests"][0])) == (117, 101)
+    assert base["outcomes"] == head["outcomes"] and head["outcomes"][0]["action"] == "assigned"
+    assert base["commands"] == head["commands"] and len(head["commands"]) == 1
+    assert base["keys"] == head["keys"]
+
+
+@pytest.mark.parametrize("held, eligible, resolved", [
+    pytest.param(0, True, False, id="assigns-without-held-tasks"),
+    pytest.param(1, False, False, id="one-held-task"),
+    pytest.param(3, True, True, id="selects-a-review-first"),
+])
+async def test_poll_of_one_task_sends_every_read(held, eligible, resolved, monkeypatch):
+    def build():
+        scope, views, capacity_rows, dispatched, respond = held_workspace(held, eligible=eligible)
+        if resolved:
+            views["/tasks/31"]["status"] = "resolved"
+            preview = views["/agent/tasks/31/routing-preview"]
+            preview.update(purpose="verification")
+            preview["eligible_candidates"][0].update(actor_id=17, profile_id=27, model_binding_id=47)
+        return scope, views, capacity_rows, dispatched, respond
+
+    base, head = await both_ways(build, monkeypatch)
+    assert head["requests"] == base["requests"] and head["outcomes"] == base["outcomes"]
+    assert base["requests"][0]
+
+
+async def test_each_actor_is_read_once_and_judged_on_its_own_answer(monkeypatch):
+    def build():
+        scope, views, capacity_rows, dispatched, respond = held_workspace(3, eligible=False)
+        peer = add_peer(views, capacity_rows, "worker")
+        views["/tasks/29"]["routing_check"]["assignee_profile_id"] = peer["profile_id"]
+        return scope, views, capacity_rows, dispatched, respond
+
+    base, head = await both_ways(build, monkeypatch)
+    assert head["outcomes"] == base["outcomes"]
+    assert head["run"].capacity_reads() == Counter({15: 1, 16: 1, 17: 1, 26: 1})
+    assert base["run"].capacity_reads() == Counter({15: 3, 17: 3, 16: 2, 26: 1})
+
+
+async def test_exhausted_actor_alone_holds_on_a_shared_account(monkeypatch):
+    def build():
+        scope, views, capacity_rows, dispatched, respond = held_workspace(3, eligible=False)
+        peer = add_peer(views, capacity_rows, "worker")
+        views["/tasks/30"]["routing_check"]["assignee_profile_id"] = peer["profile_id"]
+        # Same account and model as the first worker, with nothing left.
+        capacity_rows[peer["id"]].update(account_id=3, catalog_key="worker", available_units="0")
+        return scope, views, capacity_rows, dispatched, respond
+
+    base, head = await both_ways(build, monkeypatch)
+    assert head["outcomes"] == base["outcomes"]
+    hold = head["outcomes"][0]
+    assert (hold["reason"], hold["owner"], hold["task"]) == ("check_capacity_units", "worker", 30)
+    assert head["run"].capacity_reads()[26] == 1 and head["run"].capacity_reads()[16] == 1
+
+
+@pytest.mark.parametrize("field, value", [
+    ("id", 99), ("revision", 2), ("model_catalog_id", 99),
+])
+def test_capacity_identity_names_the_binding(field, value):
+    from app.cli.iteration_reads import capacity_identity
+
+    binding = dict(id=46, revision=1, model_catalog_id=16)
+    assert capacity_identity(binding) != capacity_identity(dict(binding, **{field: value}))
+
+
+def _change_at_task(number, apply, *, phase="selection"):
+    """Change the mock service once, when the task `number` is read in `phase`."""
+    def factory(views, capacity_rows):
+        done = []
+
+        def change(run, path, request):
+            if path == f"/tasks/{number}" and run.phase == phase and not done:
+                done.append(True)
+                apply(views, capacity_rows)
+        return change
+    return factory
+
+
+def _member(views, role):
+    return next(row for row in views[_TEAM_PATH]["members"] if row["role"] == role)
+
+
+def _actor(views, role):
+    return next(row for row in views[_ROSTER_PATH] if row["role"] == role)
+
+
+def _peer_change(**changes):
+    def apply(views, capacity_rows):
+        views[_ROSTER_PATH][-1].update(changes)
+    return apply
+
+
+def _topology(views, capacity_rows):
+    views[_TEAM_PATH]["topology_revision"] = 3
+    for actor in views[_ROSTER_PATH]:
+        actor["topology_revision"] = 3
+
+
+_ROSTER_AND_TEAM_CHANGES = [
+    pytest.param(_peer_change(enabled=False), id="enabled"),
+    pytest.param(_peer_change(lifecycle_state="disabled"), id="lifecycle"),
+    pytest.param(_peer_change(scopes=["tasks:read"]), id="scopes"),
+    pytest.param(_peer_change(project_access=False), id="project-access"),
+    pytest.param(lambda views, rows: views[_ROSTER_PATH][-1]["eligible_model_bindings"][0].update(revision=2),
+                 id="binding-revision"),
+    pytest.param(lambda views, rows: views[_ROSTER_PATH][-1]["eligible_model_bindings"][0].update(
+        model_catalog={"revision": 2}), id="catalog-revision"),
+    pytest.param(_peer_change(queue_revision=2), id="queue-revision"),
+    pytest.param(lambda views, rows: views[_TEAM_PATH]["members"][-1].update(running_runs=1), id="running-work"),
+    pytest.param(_topology, id="topology-revision"),
+    pytest.param(lambda views, rows: views[_TEAM_PATH]["members"][-1].update(acknowledgement_state="stale"),
+                 id="acknowledgement"),
+    pytest.param(lambda views, rows: _member(views, "worker").update(handoff={"runtime_instance_id": "replaced"}),
+                 id="runtime-instance"),
+]
+
+
+@pytest.mark.parametrize("apply", _ROSTER_AND_TEAM_CHANGES)
+async def test_changed_roster_or_team_status_reads_both_answers_again(apply, monkeypatch):
+    def build():
+        scope, views, capacity_rows, dispatched, respond = held_workspace(3, eligible=False)
+        add_peer(views, capacity_rows, "worker")
+        return scope, views, capacity_rows, dispatched, respond
+
+    base, head = await both_ways(build, monkeypatch, change=_change_at_task(30, apply))
+    assert head["outcomes"] == base["outcomes"]
+    run = head["run"]
+    assert run.capacity_reads() == Counter({15: 2, 16: 2, 17: 2})
+    assert run.sent(_PLAN_PATH, "selection") == 2
+
+
+def _contact(key):
+    def apply(views, capacity_rows):
+        # Another time that is still fresh: a time ahead of the clock would hold the role instead.
+        moved = (datetime.fromisoformat(_member(views, "worker")["last_seen_at"]) - timedelta(seconds=1)).isoformat()
+        for row in (_member(views, "worker"), _actor(views, "worker")):
+            row[key] = 1 if key == "age_seconds" else moved
+    return apply
+
+
+@pytest.mark.parametrize("key", ["last_seen_at", "last_contact", "updated_at", "age_seconds"])
+async def test_contact_time_alone_keeps_the_answers(key, monkeypatch):
+    base, head = await both_ways(lambda: held_workspace(3, eligible=False), monkeypatch,
+                                 change=_change_at_task(30, _contact(key)))
+    assert head["outcomes"] == base["outcomes"] and head["outcomes"][0]["reason"] == "refresh_assessment"
+    # Every task got as far as its assessment, so each of them needed both answers.
+    assert sum("routing-assessment" in target for _, target in head["requests"][0]) == 3
+    assert head["run"].capacity_reads() == Counter({15: 1, 16: 1, 17: 1})
+    assert head["run"].sent(_PLAN_PATH, "selection") == 1
+
+
+async def test_task_without_an_iteration_revision_reads_the_plan_for_itself(monkeypatch):
+    def build():
+        scope, views, capacity_rows, dispatched, respond = held_workspace(3, eligible=False)
+        for number in (29, 30, 31):
+            del views[f"/tasks/{number}"]["iteration_revision"]
+        return scope, views, capacity_rows, dispatched, respond
+
+    base, head = await both_ways(build, monkeypatch)
+    assert head["outcomes"] == base["outcomes"]
+    assert head["run"].sent(_PLAN_PATH, "selection") == 3
+    assert head["run"].capacity_reads() == Counter({15: 1, 16: 1, 17: 1})
+
+
+def _read_by_the_second_task(apply, *, holds=None):
+    """The second task reads a changed roster and team status, and the third reads the old ones again.
+
+    `holds` makes the second task hold on its own before it uses capacity or plan.
+    """
+    def factory(views, capacity_rows):
+        if holds:
+            holds(views)
+        before = {}
+
+        def change(run, path, request):
+            if path == "/tasks/30" and not before:
+                before.update({key: deepcopy(views[key]) for key in (_TEAM_PATH, _ROSTER_PATH)})
+                apply(views, capacity_rows)
+            elif path == "/tasks/31":
+                views.update(before)
+        return change
+    return factory
+
+
+def _holds_on_its_model_alias(views, number):
+    """The task asks for a model alias that no binding of the worker carries."""
+    views[f"/tasks/{number}"]["brief"]["routing"]["first_rung"]["configured_model_alias"] = "another-alias"
+
+
+def _holds_on_its_model(views):
+    """The second task holds after the roster and the team status, before capacity and plan."""
+    _holds_on_its_model_alias(views, 30)
+
+
+def _holds_on_its_routing_check(views):
+    """A routing hold reads the team status and the roster for itself."""
+    views["/tasks/30"]["routing_check"].update(consistent=False, issues=[
+        {"severity": "conflict", "code": "first_rung_not_assignee_model", "field": "first_rung"}])
+
+
+def _team_not_ready(views, capacity_rows):
+    """A task that reads this team status holds before it reads the roster."""
+    views[_TEAM_PATH]["runtime_ready"] = False
+    _member(views, "worker").update(runtime_ready=False, acknowledgement_state="stale",
+                                    blocker_codes=["runtime_acknowledgement_stale"])
+
+
+async def _returned(apply, holds, monkeypatch):
+    def build():
+        scope, views, capacity_rows, dispatched, respond = held_workspace(3, eligible=False)
+        add_peer(views, capacity_rows, "worker")
+        return scope, views, capacity_rows, dispatched, respond
+
+    base, head = await both_ways(build, monkeypatch, change=_read_by_the_second_task(apply, holds=holds))
+    assert head["outcomes"] == base["outcomes"] and not head["commands"]
+    return head["run"]
+
+
+@pytest.mark.parametrize("holds", [None, _holds_on_its_model], ids=["uses-the-answers", "holds-first"])
+@pytest.mark.parametrize("apply", _ROSTER_AND_TEAM_CHANGES)
+async def test_change_that_a_task_read_and_that_returned_leaves_nothing_carried(apply, holds, monkeypatch):
+    run = await _returned(apply, holds, monkeypatch)
+    # Every task that needs the two answers reads them: all three, or the first and the last.
+    reads = 2 if holds else 3
+    assert run.capacity_reads() == Counter({15: reads, 16: reads, 17: reads})
+    assert run.sent(_PLAN_PATH, "selection") == reads
+
+
+@pytest.mark.parametrize("apply, holds", [
+    pytest.param(_peer_change(queue_revision=2), _holds_on_its_routing_check, id="roster-of-a-routing-hold"),
+    pytest.param(lambda views, rows: views[_TEAM_PATH]["members"][-1].update(running_runs=1),
+                 _holds_on_its_routing_check, id="team-status-of-a-routing-hold"),
+    pytest.param(_peer_change(running_runs=1), _holds_on_its_model, id="running-work-in-the-roster"),
+    pytest.param(_team_not_ready, None, id="team-status-before-the-roster"),
+])
+async def test_every_read_of_the_roster_or_team_status_counts(apply, holds, monkeypatch):
+    run = await _returned(apply, holds, monkeypatch)
+    assert run.capacity_reads() == Counter({15: 2, 16: 2, 17: 2})
+    assert run.sent(_PLAN_PATH, "selection") == 2
+
+
+def _revised_plan(**changes):
+    def apply(views, capacity_rows):
+        views[_PLAN_PATH]["closure"]["revision"] = 2
+        for task in views["/iterations/9/tasks"]:
+            task["iteration_revision"] = 2
+        for key, value in changes.items():
+            if key == "closed_on":
+                views[_PLAN_PATH]["closure"]["closed_on"] = value
+            else:
+                views[_PLAN_PATH][key] = value
+    return apply
+
+
+@pytest.mark.parametrize("changes, reason", [
+    pytest.param({}, "refresh_assessment", id="still-favourable"),
+    pytest.param({"risk_count": 1}, "review_plan", id="risk"),
+    pytest.param({"checkpoints_done": 5}, "review_plan", id="checkpoint"),
+    pytest.param({"supplier_quota_issues": [{"code": "supplier_quota_unknown", "account_id": 3}]},
+                 "review_plan_quota", id="quota-finding"),
+    pytest.param({"closed_on": "2026-01-01"}, "review_plan", id="closed"),
+])
+async def test_moved_iteration_revision_reads_the_plan_at_the_next_task(changes, reason, monkeypatch):
+    base, head = await both_ways(lambda: held_workspace(3, eligible=False), monkeypatch,
+                                 change=_change_at_task(30, _revised_plan(**changes)))
+    assert head["outcomes"] == base["outcomes"]
+    assert head["outcomes"][0]["reason"] == reason
+    assert head["run"].sent(_PLAN_PATH, "selection") == 2
+    assert head["run"].capacity_reads() == Counter({15: 1, 16: 1, 17: 1})
+
+
+@pytest.mark.sqlite
+@pytest.mark.parametrize("kinds", [
+    pytest.param(("effort", "brief", "dependency"), id="task-edits"),
+    pytest.param(("approval", "model target"), id="approval-and-model-target"),
+    pytest.param(("capacity row", "vacation", "calendar", "project target"), id="capacity-and-dates"),
+])
+async def test_plan_changes_of_the_service_move_the_revision_a_task_reports(
+    kinds, db_session, db_session_factory, team_member_factory, task_factory, tmp_path, monkeypatch,
+):
+    """Each plan change made through the service's own routes, between the two tasks of one selection pass."""
+    team, routed, project, iteration = await routed_task_workspace(
+        db_session, db_session_factory, team_member_factory, task_factory, tmp_path, monkeypatch)
+    controller = team.manifest.controller
+    worker, verifier = team.manifest.workers[0], team.manifest.verifiers[0]
+    pm = team.actors[controller.actor_key]
+    spare = await team_member_factory(iteration=iteration)
+    aside, prerequisite = [await task_factory(iteration=iteration, project_id=project.id, is_deferred=True)
+                           for _ in range(2)]
+    # Two tasks that wait for their assessment. The routed task stays out, so no poll assigns anything.
+    routed.is_deferred = True
+    for _ in range(2):
+        waiting = await task_factory(iteration=iteration, project_id=project.id, priority=1, status="planned",
+                                     tags=json.dumps(["agent", "cap:code"]), effort_days=1)
+        waiting.assignee_id, waiting.parent_id = routed.assignee_id, routed.parent_id
+        waiting.start_date = waiting.end_date = routed.start_date
+        await TaskBriefService(db_session).apply_brief(waiting, TaskBrief(
+            goal="Update guide", scope="Check instructions", verification="Repeat the example",
+            acceptance_criteria=[BriefCriterion(id="example", text="The example is reproducible")],
+            routing=TaskRouting(first_rung=RoutingRung(catalog_key=worker.default_model_binding_key),
+                                reviewer=RoutingReviewer(catalog_key=verifier.default_model_binding_key,
+                                                         profile_id=team.actors[verifier.actor_key].profile_id))),
+            enforce=False)
+    # A model target needs an account that serves the model.
+    quota = SupplierQuotaService(db_session)
+    account = await quota.create_account(SupplierAccountCreate(
+        name="Disposable subscription", provider="qualification-provider", harness="lab-runtime", kind="subscription"))
+    await quota.link_actor(account["id"], team.actors[worker.actor_key].id, SupplierActorLink())
+    await db_session.commit()
+    today, model = routed.start_date, worker.default_model_binding_key
+    ids = dict(iteration=iteration.id, project=project.id, aside=aside.id, prerequisite=prerequisite.id,
+               spare=spare.id, calendar=iteration.calendar_id)
+    service = httpx.ASGITransport(app=app)
+
+    async with httpx.AsyncClient(base_url="http://localhost:8001", transport=service) as operator_client:
+        async def read(path):
+            response = await operator_client.get(f"/api{path}", headers=ADMIN)
+            assert response.is_success, response.text
+            return response.json()
+
+        async def change(method, path, body):
+            response = await operator_client.request(method, f"/api{path}", json=body, headers=ADMIN)
+            assert response.is_success, (path, response.text)
+
+        async def on_aside(method, suffix, body, **revisions):
+            current = await read(f"/tasks/{ids['aside']}")
+            await change(method, f"/tasks/{ids['aside']}{suffix}",
+                         {**body, **{name: current[field] for name, field in revisions.items()}})
+
+        changes = {
+            "effort": partial(on_aside, "PUT", "", {"effort_hours": 3}, expected_version="version"),
+            "brief": partial(on_aside, "PUT", "", {"brief": {
+                "goal": "Another goal", "scope": "Check instructions", "verification": "Repeat the example",
+                "acceptance_criteria": [{"id": "example", "text": "The example is reproducible"}]}},
+                expected_version="version"),
+            "dependency": partial(on_aside, "POST", "/dependencies", {"depends_on_id": ids["prerequisite"]},
+                                  expected_version="version"),
+            "approval": partial(on_aside, "POST", "/approvals", {"approver_name": "Owner", "reason": "Approved"},
+                                brief_revision="brief_revision", artifact_revision="artifact_revision"),
+            "capacity row": partial(change, "POST", f"/iterations/{ids['iteration']}/team",
+                                    {"name": "Helper", "position": "Writer"}),
+            "vacation": partial(change, "POST", f"/team-members/{ids['spare']}/vacations",
+                                {"start_date": str(today), "end_date": str(today)}),
+            "calendar": partial(change, "PUT", f"/calendars/{ids['calendar']}", {"name": "Changed", "holidays": []}),
+            "project target": partial(change, "PUT", f"/projects/{ids['project']}",
+                                      {"target_date": str(today + timedelta(days=30))}),
+            "model target": partial(change, "PUT", f"/iterations/{ids['iteration']}/model-targets/{model}",
+                                    {"target_utilization_percent": 40}),
+        }
+        pending, seen = [], []
+
+        async def serve(request):
+            path = request.url.path
+            found = re.fullmatch(r"/api/tasks/(\d+)", path)
+            if found and len(seen) == 1 and pending:
+                await pending.pop()()
+            response = await service.handle_async_request(request)
+            await response.aread()
+            if found:
+                seen.append(response.json())
+            if path == "/api/agent/planning/iterations/%d/readiness" % ids["iteration"]:
+                plan = response.json()
+                plans.append(plan["closure"]["revision"])
+                plan.update(checkpoints_done=6, risk_count=0, supplier_quota_issues=[], has_schedule=True,
+                            inverted_dependencies=[])
+                return httpx.Response(200, json=plan)
+            if path == "/api/supplier-capacity":
+                forecast = response.json()
+                row, = forecast["agents"]
+                row.update(account_id=3, account_kind="subscription", status="available", available_units="14",
+                           observation={"state": "current"}, windows=[dict(
+                               stale=False, remaining="14", reset_pending=False,
+                               observed_at=datetime.now(timezone.utc).isoformat())])
+                return httpx.Response(200, json=forecast)
+            return response
+
+        plans, moved_versions = [], {}
+        async with httpx.AsyncClient(base_url="http://localhost:8001",
+                                     transport=httpx.MockTransport(serve)) as client:
+            await acknowledge_runtimes(client, team, worker, verifier)
+            installation, credential = await attach_installation(
+                client, pm, team.sink.keys[controller.actor_key], controller.default_model_binding_key, tmp_path,
+                "host")
+            writer = await activate(Scope(project.id, iteration.id, pm.id, installation),
+                                    Connection(client, credential), 0)
+
+            async def poll():
+                seen.clear()
+                plans.clear()
+                with pytest.raises(Pause) as held:
+                    await tick(writer)
+                return str(held.value)
+
+            assert await poll() == "refresh_assessment" and len(plans) == 1
+            for kind in kinds:
+                apply = changes[kind]
+                versions = {task["id"]: task["version"] for task in await read(f"/iterations/{ids['iteration']}/tasks")
+                            for task in [task, *task["children"]]}
+                pending[:] = [apply]
+                reason = await poll()
+                first, second = seen
+                assert not pending and second["iteration_revision"] > first["iteration_revision"], kind
+                moved_versions[kind] = second["version"] != versions[second["id"]]
+                # A task whose own version moved is held before it needs the plan, with or without carried answers.
+                assert len(plans) == (1 if moved_versions[kind] else 2), (kind, reason)
+                if not moved_versions[kind]:
+                    assert plans[1] == second["iteration_revision"], kind
+
+    # These leave the tasks' versions, so the second task reads the plan again.
+    assert not any(moved_versions.get(kind) for kind in ("effort", "brief", "dependency", "approval")), moved_versions
+
+
+def _capacity(role_id, **changes):
+    def apply(views, capacity_rows):
+        capacity_rows[role_id].update(deepcopy(changes))
+    return apply
+
+
+def _plan(**changes):
+    def apply(views, capacity_rows):
+        views[_PLAN_PATH].update(deepcopy(changes))
+    return apply
+
+
+_QUOTA_FINDING = {"supplier_quota_issues": [{"code": "supplier_quota_drift", "account_id": 3}]}
+# Changes that move neither the iteration revision nor the roster or team status.
+_UNSEEN_CHANGES = [
+    pytest.param(_capacity(16, available_units="0"), "check_capacity_units", id="quota-reading"),
+    pytest.param(_capacity(16, observation={"state": "paused"}), "wait_session_limit", id="session-limit"),
+    pytest.param(_capacity(17, observation={"state": "exhausted"}), "wait_quota_hold", id="dispatch-hold"),
+    pytest.param(_capacity(16, status="unavailable"), "check_capacity_availability", id="account-disabled"),
+    pytest.param(_capacity(16, account_id=None), "check_capacity_account", id="account-link"),
+    pytest.param(_capacity(16, account_kind="api", observation={"state": "unknown"}), "check_capacity_units",
+                 id="cost-allocation"),
+    pytest.param(_plan(**_QUOTA_FINDING), "review_plan_quota", id="account-limit-or-model-weight"),
+    pytest.param(_plan(risk_count=1), "review_plan", id="other-iteration-or-new-day"),
+]
+
+
+@pytest.mark.parametrize("apply, reason", _UNSEEN_CHANGES)
+async def test_unseen_change_is_held_by_the_confirmation_pass(apply, reason, monkeypatch):
+    """A later task may use the carried answer. The confirmation reads it again and nothing is assigned."""
+    at = datetime.now(timezone.utc).isoformat()
+    with monkeypatch.context() as patch:
+        without_carrying(patch)
+        scope, views, capacity_rows, dispatched, respond = held_workspace(2)
+        seen_at(views, capacity_rows, at)
+        apply(views, capacity_rows)
+        async with Polls(scope, respond, patch) as reference:
+            expected = await reference.poll()
+    assert expected["reason"] == reason and not dispatched
+
+    scope, views, capacity_rows, dispatched, respond = held_workspace(2)
+    seen_at(views, capacity_rows, at)
+    change = _change_at_task(30, apply)(views, capacity_rows)
+    async with Polls(scope, respond, monkeypatch, change=change) as run:
+        held = await run.poll()
+    assert held == expected and not dispatched
+    assert ("POST", "/agent/assignments") not in run.requests
+    assert run.sent("/tasks/29", "confirmation") == 1
+
+
+@pytest.mark.parametrize("apply, reason", _UNSEEN_CHANGES)
+async def test_unseen_change_waits_for_the_next_poll_when_nothing_is_eligible(apply, reason, monkeypatch):
+    scope, views, capacity_rows, dispatched, respond = held_workspace(3, eligible=False)
+    change = _change_at_task(30, apply)(views, capacity_rows)
+    async with Polls(scope, respond, monkeypatch, change=change) as run:
+        first = await run.poll()
+        written = [method for method, path in run.requests if method != "GET"]
+        second = await run.poll()
+    assert first["reason"] == "refresh_assessment" and written == [] and not dispatched
+    assert second["reason"] == reason
+
+
+def _revoke_work_scope(views, capacity_rows):
+    _actor(views, "worker")["scopes"].remove("work:execute")
+
+
+def _revoke_grant(views, capacity_rows):
+    _actor(views, "worker")["project_access"] = False
+
+
+def _leave_team(views, capacity_rows):
+    views[_TEAM_PATH]["members"].remove(_member(views, "worker"))
+
+
+def _stale_acknowledgement(views, capacity_rows):
+    _member(views, "worker").update(runtime_ready=False, acknowledgement_state="stale",
+                                    blocker_codes=["runtime_acknowledgement_stale"])
+
+
+@pytest.mark.parametrize("apply, reason", [
+    pytest.param(_revoke_work_scope, "check_role_access", id="scope"),
+    pytest.param(_revoke_grant, "check_role_access", id="grant"),
+    pytest.param(_leave_team, "check_team_membership", id="team"),
+    pytest.param(_stale_acknowledgement, "reconnect_runtime", id="acknowledgement"),
+])
+async def test_withdrawn_role_holds_at_the_next_task(apply, reason, monkeypatch):
+    base, head = await both_ways(lambda: held_workspace(2), monkeypatch, change=_change_at_task(30, apply))
+    assert head["outcomes"] == base["outcomes"]
+    hold = head["outcomes"][0]
+    assert (hold["reason"], hold["task"]) == (reason, 30)
+    assert not head["commands"] and not base["commands"]
+
+
+@pytest.mark.parametrize("apply", [
+    pytest.param(lambda views, rows: _actor(views, "pm")["scopes"].remove("planning:read"), id="scope"),
+    pytest.param(lambda views, rows: _actor(views, "pm").update(project_access=False), id="grant"),
+])
+async def test_withdrawn_pm_access_holds_at_the_next_task(apply, monkeypatch):
+    base, head = await both_ways(lambda: held_workspace(2), monkeypatch, change=_change_at_task(30, apply))
+    assert head["outcomes"] == base["outcomes"]
+    hold = head["outcomes"][0]
+    assert (hold["reason"], hold["task"], hold["owner"]) == ("check_role_access", 30, "pm")
+    assert not head["commands"]
+
+
+def _refuse_after_first_task(route):
+    """403 on one route from the moment the second task is read, and from then on."""
+    def factory(views, capacity_rows):
+        refused = []
+
+        def change(run, path, request):
+            if path == "/tasks/30":
+                refused.append(True)
+            if path == route and refused:
+                return httpx.Response(403, json={"detail": "private service detail"})
+        return change
+    return factory
+
+
+@pytest.mark.parametrize("route", ["/supplier-capacity", _PLAN_PATH])
+async def test_refused_read_holds_no_later_than_the_confirmation(route, monkeypatch):
+    scope, views, capacity_rows, dispatched, respond = held_workspace(2)
+    async with Polls(scope, respond, monkeypatch, change=_refuse_after_first_task(route)(views, capacity_rows)) as run:
+        held = await run.poll()
+    assert held["reason"] == "check_access" and not dispatched
+    assert ("POST", "/agent/assignments") not in run.requests
+    assert run.sent(route, "selection") == (3 if route == "/supplier-capacity" else 1)
+
+    scope, views, capacity_rows, dispatched, respond = held_workspace(3, eligible=False)
+    async with Polls(scope, respond, monkeypatch, change=_refuse_after_first_task(route)(views, capacity_rows)) as run:
+        first = await run.poll()
+        written = [method for method, path in run.requests if method != "GET"]
+        second = await run.poll()
+    assert first["reason"] == "refresh_assessment" and written == [] and not dispatched
+    # The refusal is still in place: the next poll reads for itself.
+    assert second["reason"] == "check_access"
+
+
+@pytest.mark.parametrize("route", ["/supplier-capacity", _PLAN_PATH])
+@pytest.mark.parametrize("failure", ["timeout", "server_error", "not_json", "wrong_shape", "another_record"])
+async def test_failed_read_is_never_carried(route, failure, monkeypatch):
+    def broken(views, capacity_rows):
+        failed = []
+
+        def change(run, path, request):
+            if path != route or failed:
+                return None
+            failed.append(True)
+            if failure == "timeout":
+                raise httpx.ReadTimeout("private service detail", request=request)
+            if failure == "server_error":
+                return httpx.Response(503, json={"detail": "private service detail"})
+            if failure == "not_json":
+                return httpx.Response(200, text="private service detail")
+            if failure == "wrong_shape":
+                return httpx.Response(200, json=["private service detail"])
+            if path == _PLAN_PATH:
+                return httpx.Response(200, json=dict(views[_PLAN_PATH], iteration_id=10))
+            return httpx.Response(200, json={"agents": [capacity_rows[16]]})
+        return change
+
+    base, head = await both_ways(lambda: held_workspace(2), monkeypatch, change=broken, polls=2)
+    assert head["outcomes"] == base["outcomes"]
+    assert head["outcomes"][0]["reason"] != "assigned" and head["outcomes"][1]["action"] == "assigned"
+    assert head["requests"][0] == base["requests"][0]
+    assert any(target.split("?")[0] == route for _, target in head["requests"][1])
+
+
+@pytest.mark.parametrize("route", ["/supplier-capacity", _PLAN_PATH, _TEAM_PATH])
+async def test_rate_limited_read_holds_without_another_request(route, monkeypatch):
+    def limited(views, capacity_rows):
+        def change(run, path, request):
+            if path == route:
+                return httpx.Response(429, json={"detail": "private service detail"}, headers={"Retry-After": "60"})
+        return change
+
+    base, head = await both_ways(lambda: held_workspace(2), monkeypatch, change=limited)
+    assert head["outcomes"] == base["outcomes"]
+    assert head["outcomes"][0]["reason"] == "reconcile_server_state"
+    assert head["requests"] == base["requests"] and not head["commands"]
+
+
+@pytest.mark.parametrize("expiry", ["reset", "age"])
+@pytest.mark.parametrize("refreshed", [False, True], ids=["old-reading", "new-reading"])
+async def test_carried_capacity_that_expired_is_read_again(expiry, refreshed, monkeypatch):
+    """Between two tasks the worker's window ends. Only the fresh answer decides."""
+    from app.services.supplier_quota_service import STALE_AFTER
+
+    later = [False]
+
+    def clock():
+        return lambda: datetime.now(timezone.utc) + timedelta(seconds=30 if later[0] else 0)
+
+    def change(views, capacity_rows):
+        later[0], start = False, datetime.now(timezone.utc)
+        window = capacity_rows[16]["windows"][0]
+        if expiry == "reset":
+            window.update(observed_at=start.isoformat(), resets_at=(start + timedelta(seconds=10)).isoformat())
+        else:
+            window.update(observed_at=(start - STALE_AFTER + timedelta(seconds=10)).isoformat())
+
+        def apply(views, capacity_rows):
+            later[0] = True
+            if refreshed:
+                capacity_rows[16]["windows"] = [dict(stale=False, remaining="14", reset_pending=False,
+                                                     observed_at=start.isoformat())]
+
+        return _change_at_task(31, apply)(views, capacity_rows)
+
+    base, head = await both_ways(lambda: held_workspace(1), monkeypatch, change=change, clock=clock)
+    assert head["outcomes"] == base["outcomes"]
+    hold_or_result = head["outcomes"][0]
+    if refreshed:
+        assert hold_or_result["action"] == "assigned" and len(head["commands"]) == 1
+    else:
+        assert (hold_or_result["reason"], hold_or_result["owner"], hold_or_result["task"]) == (
+            "refresh_capacity", "worker", 31)
+        assert not head["commands"]
+    # One more read for that actor at the later task, none for the others.
+    assert head["run"].capacity_reads() == Counter({15: 1, 16: 2, 17: 1})
+
+
+async def test_no_answer_outlives_its_writer_or_process(tmp_path, monkeypatch, capsys):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, capacity_rows, dispatched, respond = held_workspace(3, eligible=False)
+    async with Polls(scope, respond, monkeypatch) as run:
+        first = await run.poll()
+        sent = list(run.requests)
+        views[_HARNESS_PATH].update(generation=2)
+        run.writer = Writer(scope, Connection(run.http, "replacement-session"), 2, run.writer.expiry)
+        assert await run.poll() == first
+        assert run.requests == sent
+
+    client_class = httpx.AsyncClient
+    seen = []
+
+    def trace(request):
+        seen.append((request.method, request.url.path, request.url.query))
+        return respond(request)
+
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: client_class(transport=httpx.MockTransport(trace), **kw))
+    runs = []
+    for _ in range(2):
+        views[_HARNESS_PATH].update(active_installation_id=None, generation=0)
+        args = coordinator_args(tmp_path, monkeypatch, scope, INSTALLATION_PREFIX + "c" * 64)
+        args.once = True
+        files = {path: path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()}
+        seen.clear()
+        assert await host(args) == 2
+        runs.append(list(seen))
+        assert {path: path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()} == files
+    assert runs[0] == runs[1]
+
+
+async def test_writers_of_two_projects_read_only_for_themselves(monkeypatch):
+    def second_workspace():
+        scope, views, capacity_rows, dispatched, respond = held_workspace(3, eligible=False)
+        views["/iterations/10"] = dict(views.pop("/iterations/9"), id=10, project_id=5)
+        views["/projects/5"] = dict(views.pop("/projects/4"), id=5)
+        views["/iterations/10/tasks"] = views.pop("/iterations/9/tasks")
+        for task in views["/iterations/10/tasks"]:
+            task.update(project_id=5, iteration_id=10)
+        views["/agent/planning/iterations/10/readiness"] = dict(views.pop(_PLAN_PATH), iteration_id=10)
+        return Scope(5, 10, scope.pm, scope.installation), views, capacity_rows, dispatched, respond
+
+    refused = []
+
+    def refuse(run, path, request):
+        if refused and path == "/supplier-capacity":
+            return httpx.Response(403, json={"detail": "private service detail"})
+
+    first_scope, *_, first_respond = held_workspace(3, eligible=False)
+    second_scope, *_, second_respond = second_workspace()
+    async with Polls(first_scope, first_respond, monkeypatch) as first:
+        async with Polls(second_scope, second_respond, monkeypatch, change=refuse) as second:
+            alone = [await first.poll(), list(first.requests)]
+            for run, scope in ((second, second_scope), (first, first_scope)):
+                assert (await run.poll())["reason"] == "refresh_assessment"
+                # Each writer's own first pass reads everything, whatever the other has just read.
+                assert len(run.requests) == len(alone[1])
+                assert run.sent("/supplier-capacity") == 3
+                assert run.sent(f"/iterations/{scope.iteration}") == 1
+            refused.append(True)
+            held, judged = await asyncio.gather(second.poll(), first.poll())
+    assert held["reason"] == "check_access" and judged == alone[0]
+    assert all("/9" not in target and "/4" not in target for _, target in second.requests)
+    assert all("/10" not in target and "/5" not in target for _, target in first.requests)
+
+
+async def test_two_polls_of_one_writer_share_nothing_and_a_handover_stops_both(monkeypatch):
+    scope, views, capacity_rows, dispatched, respond = held_workspace(2)
+    async with Polls(scope, respond, monkeypatch) as alone:
+        await alone.poll()
+    expected = Counter(target for _, target in alone.requests)
+
+    for handed_over in (False, True):
+        scope, views, capacity_rows, dispatched, respond = held_workspace(2)
+        arrived, both = [], asyncio.Event()
+
+        class Gate(Polls):
+            async def serve(self, request):
+                if request.url.path == "/api/supplier-capacity" and not both.is_set():
+                    arrived.append(True)
+                    if len(arrived) == 2:
+                        if handed_over:
+                            views[_HARNESS_PATH].update(generation=2)
+                        both.set()
+                    await asyncio.wait_for(both.wait(), 5)
+                return await super().serve(request)
+
+        async with Gate(scope, respond, monkeypatch) as run:
+            run.requests.clear()
+            results = await asyncio.gather(tick(run.writer), tick(run.writer), return_exceptions=True)
+        if handed_over:
+            assert [str(result) for result in results] == ["writer_changed"] * 2
+            assert not dispatched and ("POST", "/agent/assignments") not in run.requests
+        else:
+            assert [result["action"] for result in results] == ["assigned"] * 2
+            # Both send their own reads, and the one command under one key is one assignment.
+            assert Counter(target for _, target in run.requests) == expected + expected
+            assert len(set(run.keys)) == 1 and dispatched[0] == dispatched[1]
+
+
+async def test_confirmation_and_the_write_send_every_read(monkeypatch):
+    scope, views, capacity_rows, dispatched, respond = held_workspace(1)
+    async with Polls(scope, respond, monkeypatch) as run:
+        assert (await run.poll())["action"] == "assigned"
+    start = run.passes.index("confirmation")
+
+    def task_reads(number):
+        return [
+            f"/tasks/{number}", _TEAM_PATH, "/agent/actors?include_disabled=true", _HARNESS_PATH,
+            "/supplier-capacity?actor_id=15", "/supplier-capacity?actor_id=16", "/supplier-capacity?actor_id=17",
+            _PLAN_PATH, f"/tasks/{number}/approvals", f"/agent/planning/tasks/{number}/routing-assessment",
+        ]
+
+    feasibility = next(target for _, target in run.requests[start:] if "reviewer-feasibility" in target)
+    expected = [
+        _HARNESS_PATH, "/agent/capabilities", "/iterations/9", "/projects/4", "/iterations/9/tasks",
+        *task_reads(30), *task_reads(31), feasibility, "/agent/tasks/31/routing-preview",
+        _HARNESS_PATH, "/agent/assignments", _HARNESS_PATH,
+    ]
+    assert [target for _, target in run.requests[start:]] == expected
+    assert [(method, target) for method, target in run.requests[start:] if method != "GET"] == [
+        ("POST", "/agent/tasks/31/routing-preview"), ("POST", "/agent/assignments")]
+
+
+def _version_moves(views, capacity_rows):
+    views["/tasks/31"]["version"] = 6
+
+
+def _approval_waits(views, capacity_rows):
+    views["/tasks/31/approvals"]["waiting_on"] = [12]
+
+
+def _reviewer_ineligible(views, capacity_rows):
+    views["/agent/tasks/31/reviewer-feasibility"].update(
+        status="blocked", observed_skill_levels={"python": 2}, blocker_codes=["required_skill_level_insufficient"])
+
+
+def _assessment_changes(views, capacity_rows):
+    views["/agent/planning/tasks/31/routing-assessment"]["assessment"]["id"] = 9
+    views["/agent/tasks/31/reviewer-feasibility"].update(assessment_id=9)
+    views["/agent/tasks/31/reviewer-feasibility"]["revisions"]["assessment"] = "9"
+    views["/agent/tasks/31/routing-preview"]["assessment_id"] = 9
+
+
+@pytest.mark.parametrize("apply, reason", [
+    pytest.param(_version_moves, "refresh_task", id="version"),
+    pytest.param(_approval_waits, "await_owner_approval", id="approval"),
+    pytest.param(_reviewer_ineligible, "check_independent_reviewer", id="reviewer"),
+    pytest.param(_assessment_changes, "refresh_selection", id="assessment"),
+])
+async def test_change_before_the_confirmation_is_not_written(apply, reason, monkeypatch):
+    change = _change_at_task(31, apply, phase="confirmation")
+    base, head = await both_ways(lambda: held_workspace(0), monkeypatch, change=change)
+    assert head["outcomes"] == base["outcomes"] and head["outcomes"][0]["reason"] == reason
+    assert not head["commands"] and ("POST", "/agent/assignments") not in head["requests"][0]
+
+    # Behind a held task, whose answers the first pass carried, the poll reports what it would without them.
+    base, head = await both_ways(lambda: held_workspace(1), monkeypatch, change=change)
+    assert head["outcomes"] == base["outcomes"] and "assignment" not in head["outcomes"][0]
+    assert not head["commands"] and ("POST", "/agent/assignments") not in head["requests"][0]
+
+
+def _change_after(number, read, apply, *, undo=None):
+    """Change the mock service once, after the task `number` has made its `read` in the selection pass.
+
+    `read` is a path, and None stands for the task itself. The reply to that read shows the old state. `undo`
+    restores it when the next task is read.
+    """
+    def factory(views, capacity_rows):
+        task, due, done = [None], [], []
+
+        def change(run, path, request):
+            if done:
+                if undo and path == f"/tasks/{number + 1}":
+                    undo(views, capacity_rows)
+                return
+            if run.phase != "selection":
+                return
+            if due:
+                done.append(apply(views, capacity_rows))
+                return
+            if path.startswith("/tasks/") and path.count("/") == 2:
+                task[0] = int(path.rsplit("/", 1)[1])
+            if task[0] == number and path == (read or f"/tasks/{number}"):
+                due.append(True)
+        return change
+    return factory
+
+
+_OWN_READS = pytest.mark.parametrize("read", [None, _TEAM_PATH, _ROSTER_PATH], ids=["task", "team-status", "roster"])
+
+
+def _posted(result):
+    return [requests for requests in result["requests"] if ("POST", "/agent/assignments") in requests]
+
+
+@_OWN_READS
+async def test_plan_edit_behind_a_tasks_own_read_costs_the_eligible_task_one_poll(read, monkeypatch):
+    base, head = await both_ways(lambda: held_workspace(1), monkeypatch,
+                                 change=_change_after(31, read, _revised_plan()), polls=2)
+    assert base["outcomes"][0]["action"] == "assigned"
+    assert head["outcomes"][0]["reason"] == "refresh_selection"
+    assert len(_posted(head)) == 1 and head["outcomes"][1]["action"] == "assigned"
+    assert head["commands"] == base["commands"][:1] and head["keys"] == base["keys"][:1]
+
+
+@_OWN_READS
+async def test_bad_plan_behind_a_tasks_own_read_is_reported_by_the_confirmation(read, monkeypatch):
+    base, head = await both_ways(lambda: held_workspace(1), monkeypatch,
+                                 change=_change_after(31, read, _revised_plan(risk_count=1)))
+    assert not base["commands"] and not head["commands"] and not _posted(head)
+    # The base holds at the task whose read the change followed, the confirmation at the first task it looks at.
+    assert [(result["outcomes"][0]["reason"], result["outcomes"][0]["task"]) for result in (base, head)] == [
+        ("review_plan", 31), ("review_plan", 30)]
+
+
+@_OWN_READS
+async def test_bad_plan_behind_a_held_task_is_reported_by_a_later_task(read, monkeypatch):
+    base, head = await both_ways(lambda: held_workspace(2), monkeypatch,
+                                 change=_change_after(30, read, _revised_plan(risk_count=1)))
+    assert not base["commands"] and not head["commands"] and not _posted(head)
+    assert [(result["outcomes"][0]["reason"], result["outcomes"][0]["task"]) for result in (base, head)] == [
+        ("review_plan", 30), ("review_plan", 31)]
+    assert head["run"].sent(_PLAN_PATH, "selection") == 2 and not head["run"].sent(_PLAN_PATH, "confirmation")
+
+
+@_OWN_READS
+async def test_bad_plan_behind_the_last_held_task_waits_for_the_next_poll(read, monkeypatch):
+    base, head = await both_ways(lambda: held_workspace(3, eligible=False), monkeypatch,
+                                 change=_change_after(31, read, _revised_plan(risk_count=1)), polls=2)
+    assert [outcome["reason"] for outcome in base["outcomes"]] == ["review_plan"] * 2
+    assert [outcome["reason"] for outcome in head["outcomes"]] == ["refresh_assessment", "review_plan"]
+    assert all(method == "GET" for requests in head["requests"] for method, _ in requests)
+
+
+def _disabled(role):
+    def apply(views, capacity_rows):
+        actor = _actor(views, role)
+        actor["enabled"] = False
+        capacity_rows[actor["id"]]["status"] = "unavailable"
+    return apply
+
+
+def _second_model(views, role):
+    """Give the actor of a role a second model, which is not its default."""
+    bindings = _actor(views, role)["eligible_model_bindings"]
+    bindings.append(dict(bindings[0], id=99, model_catalog_key="other", model_catalog_id=99, is_default=False))
+    _member(views, role)["binding_revisions"]["other"] = 1
+
+
+def _default_moves(role):
+    """The actor's default moves to its second model, which is then the one that capacity answers for."""
+    def apply(views, capacity_rows):
+        actor = _actor(views, role)
+        if len(actor["eligible_model_bindings"]) == 1:
+            _second_model(views, role)
+        first, second = actor["eligible_model_bindings"]
+        first["is_default"], second["is_default"] = False, True
+        capacity_rows[actor["id"]].update(catalog_key="other", catalog_entry_id=99)
+    return apply
+
+
+_CHANGES_OF_AN_ACTOR = [
+    pytest.param(role, change(role), of_capacity, of_member, id=f"{role}-{name}")
+    for role in ("pm", "worker", "verifier")
+    for name, change, of_capacity, of_member in (
+        ("disabled", _disabled, "check_capacity_availability", "check_role_access"),
+        ("default-model", _default_moves, "check_capacity_source", "verify_binding"),
+    )
+]
+
+
+def _held_by(result, poll=0):
+    hold = result["outcomes"][poll]
+    return hold["reason"], hold["owner"], hold["task"]
+
+
+@pytest.mark.parametrize("number", [31, 30], ids=["behind-its-own-read", "behind-a-held-tasks-read"])
+@pytest.mark.parametrize("role, apply, of_capacity, of_member", _CHANGES_OF_AN_ACTOR)
+async def test_eligible_task_is_not_assigned_with_an_actor_that_a_change_made_unfit(
+    role, apply, of_capacity, of_member, number, monkeypatch,
+):
+    base, head = await both_ways(lambda: held_workspace(2), monkeypatch,
+                                 change=_change_after(number, _ROSTER_PATH, apply))
+    assert not base["commands"] and not head["commands"] and not _posted(head)
+    assert _held_by(base) == (of_capacity, role, number)
+    # Behind its own read, the confirmation is the first to read the roster again. Behind a held task, the
+    # eligible task reads it itself.
+    assert _held_by(head)[:2] == (of_member, role)
+    assert head["run"].sent(_ROSTER_PATH, "confirmation") == (3 if number == 31 else 0)
+
+
+@pytest.mark.parametrize("role, apply, of_capacity, of_member", _CHANGES_OF_AN_ACTOR)
+async def test_actor_change_behind_a_held_tasks_roster_read_is_reported_by_a_later_task(
+    role, apply, of_capacity, of_member, monkeypatch,
+):
+    base, head = await both_ways(lambda: held_workspace(3, eligible=False), monkeypatch,
+                                 change=_change_after(30, _ROSTER_PATH, apply))
+    assert _held_by(base) == (of_capacity, role, 30)
+    assert _held_by(head) == (of_member, role, 31)
+    assert not base["commands"] and not head["commands"]
+
+
+@pytest.mark.parametrize("role, apply, of_capacity, of_member", _CHANGES_OF_AN_ACTOR)
+async def test_actor_change_behind_the_last_roster_read_waits_for_the_next_poll(
+    role, apply, of_capacity, of_member, monkeypatch,
+):
+    base, head = await both_ways(lambda: held_workspace(3, eligible=False), monkeypatch,
+                                 change=_change_after(31, _ROSTER_PATH, apply), polls=2)
+    assert _held_by(base)[:2] == (of_capacity, role)
+    assert [outcome["reason"] for outcome in head["outcomes"]] == ["refresh_assessment", of_member]
+    assert head["outcomes"][1]["owner"] == role
+    assert all(method == "GET" for requests in head["requests"] for method, _ in requests)
+
+
+def _assert_assigned_one_poll_earlier(base, head, role):
+    """The base holds the whole poll on the capacity of the second task and assigns in its next poll."""
+    assert _held_by(base)[1:] == (role, 30)
+    assert base["outcomes"][1]["action"] == head["outcomes"][0]["action"] == "assigned"
+    assert head["outcomes"][0]["task"] == 31
+    assert head["commands"][0] == base["commands"][0] and head["keys"][0] == base["keys"][0]
+
+    # The confirmation pass began after the change and sent every read itself, then came the one write.
+    def held_task(number):
+        return [f"/tasks/{number}", _TEAM_PATH, "/agent/actors?include_disabled=true", _HARNESS_PATH]
+
+    requests = [(target, phase) for (_, target), phase in zip(head["requests"][0], head["passes"][0])]
+    confirmation = [target for target, phase in requests if phase == "confirmation"]
+    feasibility = next(target for target in confirmation if "reviewer-feasibility" in target)
+    assert confirmation == [
+        _HARNESS_PATH, "/agent/capabilities", "/iterations/9", "/projects/4", "/iterations/9/tasks",
+        *held_task(29), *held_task(30), *held_task(31),
+        "/supplier-capacity?actor_id=15", "/supplier-capacity?actor_id=16", "/supplier-capacity?actor_id=17",
+        _PLAN_PATH, "/tasks/31/approvals", "/agent/planning/tasks/31/routing-assessment", feasibility,
+        "/agent/tasks/31/routing-preview",
+    ]
+    assert [target for target, phase in requests if phase == "dispatch"] == [
+        _HARNESS_PATH, "/agent/assignments", _HARNESS_PATH]
+
+
+@pytest.mark.parametrize("role", ["worker", "verifier"])
+async def test_change_of_an_actor_that_the_eligible_task_does_not_plan_does_not_delay_it(role, monkeypatch):
+    def build():
+        scope, views, capacity_rows, dispatched, respond = held_workspace(2)
+        peer = add_peer(views, capacity_rows, role)
+        for number in (29, 30):
+            if role == "worker":
+                views[f"/tasks/{number}"]["routing_check"]["assignee_profile_id"] = peer["profile_id"]
+            else:
+                views[f"/tasks/{number}"]["brief"]["routing"]["reviewer"]["profile_id"] = peer["profile_id"]
+        return scope, views, capacity_rows, dispatched, respond
+
+    def peer_disabled(views, capacity_rows):
+        peer = views[_ROSTER_PATH][-1]
+        peer["enabled"] = False
+        capacity_rows[peer["id"]]["status"] = "unavailable"
+
+    base, head = await both_ways(build, monkeypatch, change=_change_after(30, _ROSTER_PATH, peer_disabled), polls=2)
+    assert base["outcomes"][0]["reason"] == "check_capacity_availability"
+    _assert_assigned_one_poll_earlier(base, head, role)
+
+
+@pytest.mark.parametrize("role", ["worker", "verifier"])
+async def test_change_that_gives_the_eligible_task_its_model_does_not_delay_it(role, monkeypatch):
+    """The actor's default is the model that the held tasks plan, and then the one that the last task plans."""
+    def build():
+        scope, views, capacity_rows, dispatched, respond = held_workspace(2)
+        _second_model(views, role)
+        choice = "first_rung" if role == "worker" else "reviewer"
+        views["/tasks/31"]["brief"]["routing"][choice]["catalog_key"] = "other"
+        binding = "executor_binding_id" if role == "worker" else "reviewer_binding_id"
+        views["/agent/tasks/31/reviewer-feasibility"][binding] = 99
+        if role == "worker":
+            views["/agent/tasks/31/routing-preview"]["eligible_candidates"][0]["model_binding_id"] = 99
+        return scope, views, capacity_rows, dispatched, respond
+
+    base, head = await both_ways(build, monkeypatch,
+                                 change=_change_after(30, _ROSTER_PATH, _default_moves(role)), polls=2)
+    assert base["outcomes"][0]["reason"] == "check_capacity_source"
+    _assert_assigned_one_poll_earlier(base, head, role)
+
+
+def _second_reviewer_disabled(views, capacity_rows):
+    views[_ROSTER_PATH][-1]["enabled"] = False
+    capacity_rows[views[_ROSTER_PATH][-1]["id"]]["status"] = "unavailable"
+
+
+@pytest.mark.parametrize("apply, first_of_base, reported", [
+    pytest.param(_second_reviewer_disabled, ("check_capacity_availability", "verifier", 31),
+                 ("verify_binding", "worker", 29), id="the-hold-that-ranks-first"),
+    pytest.param(_revised_plan(risk_count=1), ("review_plan", "pm", 31), ("review_plan", "pm", 30),
+                 id="a-plan-hold-that-stops-at-once"),
+])
+async def test_confirmation_reports_the_hold_that_the_next_poll_of_the_base_reports(
+    apply, first_of_base, reported, monkeypatch,
+):
+    """An earlier task holds for a reason of its own, while the change arrives behind the last task's roster read."""
+    def build():
+        scope, views, capacity_rows, dispatched, respond = held_workspace(2)
+        peer = add_peer(views, capacity_rows, "verifier")
+        _holds_on_its_model_alias(views, 29)
+        for number in (30, 31):
+            views[f"/tasks/{number}"]["brief"]["routing"]["reviewer"]["profile_id"] = peer["profile_id"]
+        views["/agent/tasks/31/reviewer-feasibility"].update(
+            reviewer_profile_id=peer["profile_id"], reviewer_actor_id=peer["id"],
+            reviewer_binding_id=peer["eligible_model_bindings"][0]["id"])
+        views["/agent/tasks/31/routing-preview"]["reviewer_profile_id"] = peer["profile_id"]
+        return scope, views, capacity_rows, dispatched, respond
+
+    base, head = await both_ways(build, monkeypatch, change=_change_after(31, _ROSTER_PATH, apply), polls=2)
+    assert (_held_by(base), _held_by(base, 1), _held_by(head)) == (first_of_base, reported, reported)
+    assert head["outcomes"][0] == base["outcomes"][1]
+    assert not head["commands"] and not _posted(head)
+
+
+async def test_change_that_ends_before_a_read_would_show_it_is_not_seen(monkeypatch):
+    """The worker's units run out and return between two reads of them. Only the confirmation is relied on."""
+    change = _change_after(30, _ROSTER_PATH, _capacity(16, available_units="0"),
+                           undo=_capacity(16, available_units="14"))
+    base, head = await both_ways(lambda: held_workspace(2), monkeypatch, change=change)
+    assert (base["outcomes"][0]["reason"], base["outcomes"][0]["task"]) == ("check_capacity_units", 30)
+    assert head["outcomes"][0]["action"] == "assigned" and len(head["commands"]) == 1
+    # The assignment rests on a pass that read all four answers for the task it names.
+    assert head["run"].capacity_reads("confirmation") == Counter({15: 3, 16: 3, 17: 3})
+    assert head["run"].sent(_PLAN_PATH, "confirmation") == 3
+
+
+# -- the read tally ----------------------------------------------------------------------------------------------
+
+_TALLY_FIELDS = {"read", "pass", "sent", "reused", "failed", "throttled", "ms"}
+
+
+def _tally_names():
+    from app.cli.iteration_reads import READ_NAMES
+
+    return {name for name, _ in READ_NAMES} | {"other"}
+
+
+async def _hosted(tmp_path, monkeypatch, capsys, scope, serve, *, report=True, origin="https://service.test"):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    client_class = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: client_class(transport=httpx.MockTransport(serve), **kw))
+    args = coordinator_args(tmp_path, monkeypatch, scope, INSTALLATION_PREFIX + "c" * 64, origin=origin)
+    args.once, args.report_reads = True, report
+    capsys.readouterr()
+    code = await host(args)
+    captured = capsys.readouterr()
+    return code, captured.out + captured.err
+
+
+async def test_tally_matches_what_the_service_received(tmp_path, monkeypatch, capsys):
+    sent_by = {}
+    for carrying in (False, True):
+        with monkeypatch.context() as patch:
+            if not carrying:
+                without_carrying(patch)
+            scope, views, capacity_rows, dispatched, respond = held_workspace(4)
+            received, phase = Counter(), ["activation"]
+            original = iteration_coordinator.select
+
+            async def select(writer, clock, evidence, *, selected=None, original=original, phase=phase):
+                phase[0] = "selection" if selected is None else "confirmation"
+                try:
+                    return await original(writer, clock, evidence, selected=selected)
+                finally:
+                    phase[0] = "dispatch"
+
+            patch.setattr(iteration_coordinator, "select", select)
+
+            def serve(request, respond=respond, received=received, phase=phase):
+                path = request.url.path.removeprefix("/api")
+                if phase[0] != "activation" and path != "/agent/assignments":
+                    received[re.sub(r"/\d+", "/{id}", path), phase[0]] += 1
+                return respond(request)
+
+            code, output = await _hosted(tmp_path, patch, capsys, scope, serve)
+            assert code == 0
+            sent_by[carrying] = received, json.loads(output)["reads"]
+
+    from app.cli.iteration_reads import read_name
+
+    for carrying, (received, rows) in sent_by.items():
+        assert all(set(row) == _TALLY_FIELDS for row in rows)
+        counted = Counter({(row["read"], row["pass"]): row["sent"] for row in rows})
+        expected = Counter()
+        for (route, phase), count in received.items():
+            expected[read_name(route.replace("{id}", "7"), None), phase] += count
+        assert counted == expected and not any(row["failed"] or row["throttled"] for row in rows)
+    off = Counter({(row["read"], row["pass"]): row["sent"] for row in sent_by[False][1]})
+    on = sent_by[True][1]
+    reused = Counter({(row["read"], row["pass"]): row["reused"] for row in on if row["reused"]})
+    assert reused == off - Counter({(row["read"], row["pass"]): row["sent"] for row in on})
+    assert reused == Counter({("supplier_capacity", "selection"): 12, ("planning_readiness", "selection"): 4})
+    assert not any(row["reused"] for row in sent_by[False][1])
+
+
+async def test_tally_starts_again_with_each_poll_and_separates_throttled_reads(monkeypatch):
+    from app.cli.iteration_reads import ReadTally
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, capacity_rows, dispatched, respond = held_workspace(2, eligible=False)
+    reply = [None]
+
+    def serve(request):
+        if reply[0] and request.url.path == "/api/supplier-capacity":
+            return reply[0]
+        return respond(request)
+
+    tally = ReadTally()
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(serve)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64, tally), 0)
+
+        async def poll():
+            tally.new_poll()
+            with pytest.raises(Pause):
+                await tick(writer)
+            return {(row["read"], row["pass"]): row for row in tally.rows()}
+
+        first, second = await poll(), await poll()
+        reply[0] = httpx.Response(429, json={})
+        limited = await poll()
+        reply[0] = httpx.Response(503, json={})
+        failed = await poll()
+
+    key = "supplier_capacity", "selection"
+    assert {k: v["sent"] for k, v in first.items()} == {k: v["sent"] for k, v in second.items()}
+    assert ("capabilities", "selection") in first and first["capabilities", "selection"]["sent"] == 1
+    assert (limited[key]["sent"], limited[key]["throttled"], limited[key]["failed"]) == (1, 1, 0)
+    assert (failed[key]["sent"], failed[key]["throttled"], failed[key]["failed"]) == (1, 0, 1)
+
+
+async def test_read_report_names_reads_and_numbers_only(tmp_path, monkeypatch, capsys):
+    """Secrets, server texts, the origin and task titles reach no printed line."""
+    marks = {"detail": "MARK-server-detail", "host": "mark-origin.test", "title": "MARK-task-title"}
+    printed, secrets_seen = [], set()
+    names = _tally_names()
+    for case in ("assigned", "held", "failed", "throttled"):
+        scope, views, capacity_rows, dispatched, respond = held_workspace(2, eligible=case != "held")
+        for task in views["/iterations/9/tasks"]:
+            task["title"] = marks["title"]
+
+        def serve(request, respond=respond, case=case):
+            secrets_seen.add(request.headers["X-Agent-API-Key"])
+            if case in ("failed", "throttled") and request.url.path == "/api/supplier-capacity":
+                return httpx.Response(503 if case == "failed" else 429, json={"detail": marks["detail"]})
+            return respond(request)
+
+        with monkeypatch.context() as patch:
+            code, output = await _hosted(tmp_path, patch, capsys, scope, serve, origin=f"https://{marks['host']}")
+        assert code == (0 if case == "assigned" else 2), output
+        printed.append(output)
+        line = json.loads(output)
+        assert line["reads"]
+        for row in line["reads"]:
+            assert set(row) == _TALLY_FIELDS
+            assert row["read"] in names and row["pass"] in ("selection", "confirmation", "dispatch")
+            assert all(type(row[field]) is int for field in _TALLY_FIELDS - {"read", "pass"})
+        assert any(row["throttled" if case == "throttled" else "failed"] for row in line["reads"]) is (
+            case in ("failed", "throttled"))
+    assert len(secrets_seen) == 5
+    assert all(value not in "".join(printed) for value in (*marks.values(), *secrets_seen))
+
+
+async def test_single_run_ends_without_the_assignment_when_the_plan_moved(tmp_path, monkeypatch, capsys):
+    scope, views, capacity_rows, dispatched, respond = held_workspace(1)
+    seen = []
+
+    def serve(request):
+        path = request.url.path.removeprefix("/api")
+        # The edit arrives after the eligible task's own read, so the selection still holds the earlier plan.
+        if path == _TEAM_PATH and "/tasks/31" in seen:
+            _revised_plan()(views, capacity_rows)
+        seen.append(path)
+        return respond(request)
+
+    code, output = await _hosted(tmp_path, monkeypatch, capsys, scope, serve, report=False)
+    assert (code, json.loads(output)["reason"]) == (2, "refresh_selection") and not dispatched
+
+
+def test_route_without_a_name_is_reported_as_other():
+    from app.cli.iteration_reads import ReadTally
+
+    tally, route = ReadTally(), "/agent/marked-route/7?marked=value"
+    with tally.request(route, None):
+        pass
+    tally.reused(route)
+    row, = tally.rows()
+    assert (row["read"], row["sent"], row["reused"]) == ("other", 1, 1)
+    assert "marked" not in json.dumps(row)
+
+
+async def test_line_without_the_flag_has_no_reads(tmp_path, monkeypatch, capsys):
+    scope, views, capacity_rows, dispatched, respond = held_workspace(2)
+    code, output = await _hosted(tmp_path, monkeypatch, capsys, scope, respond, report=False)
+    files = sorted(path.name for path in tmp_path.rglob("*") if path.is_file())
+    assert code == 0 and set(json.loads(output)) == {
+        "action", "task", "version", "assignment", "actor", "purpose", "project", "iteration", "pm", "host",
+        "generation", "at",
+    }
+    assert files == ["host.toml"]
+
+
+def test_coordinate_accepts_the_report_flag():
+    args = build_parser().parse_args(["coordinate", "--instance-profile", "p", "--expected-generation", "0"])
+    assert args.report_reads is False
+    args = build_parser().parse_args([
+        "coordinate", "--instance-profile", "p", "--expected-generation", "0", "--report-reads"])
+    assert args.report_reads is True
