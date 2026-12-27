@@ -63,7 +63,8 @@ export const QuotaReading = ({ observation, receivedAt, subject, accountId, comp
     const holdEnd = !ended && (rule === 'usedUp' || rule === 'earlierHold' || rule === 'session') ? expires : null;
     // Work does not go on by itself when these holds end, except booked cost after a session limit.
     const after = rule === 'usedUp' ? 'thenNewReading'
-        : rule === 'earlierHold' || (rule === 'session' && !booked) ? 'thenValidReading' : null;
+        : rule === 'earlierHold' ? 'thenValidReading'
+            : rule === 'session' && !booked ? 'thenReportOrEntry' : null;
     const end = expires && rule === 'validity' ? { label: text(`end.${state}`), at: expires }
         : holdEnd && rule === 'session' ? { label: text('end.paused'), at: holdEnd } : null;
     // A used-up window is held until its reset, which the hold's own words name.

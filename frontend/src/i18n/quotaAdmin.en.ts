@@ -89,7 +89,7 @@ export const quotaAdminEnglish = {
             untilOldReset: 'Dispatch of new work is on hold until {{at}}: the window reset early, and the hold of the old window stays. No reading ends it sooner. Then a valid reading is needed.',
             reserved: 'Estimates of running work take the rest. Dispatch of new work is on hold until a new reading leaves room.',
             costLimit: 'The cost total or the agent’s share has no room for new work. Dispatch of new work is on hold.',
-            paused: 'Dispatch to this agent is on hold until {{at}}, and then a valid reading is still needed. This limit holds no other agent, and the account’s reading can still be current.',
+            paused: 'Dispatch to this agent is on hold until {{at}}, and then a new report from it or an admin’s entry is still needed. This limit holds no other agent, and the account’s reading can still be current.',
             pausedBooked: 'Dispatch to this agent is on hold until {{at}}. This limit holds no other agent.',
             sessionEnded: 'Dispatch to this agent is on hold until a new report from it or an admin’s entry is recorded. Other agents are not held by this.',
             restricted: 'Ask someone with planning access about the quota.',
@@ -99,6 +99,7 @@ export const quotaAdminEnglish = {
         /** The end of the one-line form. */
         line: {
             thenNewReading: ', then a new reading is needed', thenValidReading: ', then a valid reading is needed',
+            thenReportOrEntry: ', then a new report from the agent or an admin’s entry is needed',
             newReading: 'A new reading is needed', onHold: 'Work on hold',
         },
         reason: {

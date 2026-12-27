@@ -89,8 +89,8 @@ const WAITS = {
         ru: 'В общем лимите расходов или в доле агента не осталось места для новой работы. Отправка новой работы приостановлена.',
     },
     session: {
-        en: 'Dispatch to this agent is on hold until {end}, and then a valid reading is still needed. This limit holds no other agent, and the account’s reading can still be current.',
-        ru: 'Отправка работы этому агенту приостановлена до {end}, и после этого всё ещё нужно действующее показание. Других агентов этот лимит не удерживает, и показание аккаунта может по-прежнему действовать.',
+        en: 'Dispatch to this agent is on hold until {end}, and then a new report from it or an admin’s entry is still needed. This limit holds no other agent, and the account’s reading can still be current.',
+        ru: 'Отправка работы этому агенту приостановлена до {end}, и после этого всё ещё нужен его новый отчёт или показание, введённое администратором. Других агентов этот лимит не удерживает, и показание аккаунта может по-прежнему действовать.',
     },
     sessionBooked: {
         en: 'Dispatch to this agent is on hold until {end}. This limit holds no other agent.',
@@ -139,6 +139,9 @@ const L = {
     total: { en: 'Cost total resets {reset}', ru: 'Сумма расходов обнулится {reset}' },
     newNeeded: { en: ', then a new reading is needed', ru: ', затем нужно новое показание' },
     validNeeded: { en: ', then a valid reading is needed', ru: ', затем нужно действующее показание' },
+    reportNeeded: {
+        en: ', then a new report from the agent or an admin’s entry is needed', ru: ', затем нужен новый отчёт агента или показание администратора',
+    },
     needed: { en: 'A new reading is needed', ru: 'Нужно новое показание' },
     onHold: { en: 'Work on hold', ru: 'Работа приостановлена' },
 };
@@ -269,7 +272,7 @@ const ROWS: Row[] = [
             next_action: 'wait_for_session' }),
         ...both(lang => ({
             full: [`${STATE.paused[lang]} · ${M[lang]}`, SEEN[lang], L.limitEnds[lang], L.resets[lang], WAITS.session[lang], NEXT.session[lang], CMD],
-            line: `${STATE.paused[lang]} · ${AGO[lang]} · ${L.limitEnds[lang]}${L.validNeeded[lang]}`,
+            line: `${STATE.paused[lang]} · ${AGO[lang]} · ${L.limitEnds[lang]}${L.reportNeeded[lang]}`,
         })),
     },
     {
