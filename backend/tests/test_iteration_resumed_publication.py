@@ -91,10 +91,10 @@ async def test_other_assignments_are_published_as_before(world, facts):
 
 @pytest.mark.parametrize("case,text", [
     ("ahead", "Remote branch"), ("other line", "Remote branch"), ("unknown", "Remote branch"), ("ready", "required draft state"),
-    ("not resumed", "Remote branch"), ("another branch", "continues branch work"), ("new branch", "continues branch work")])
+    ("not resumed", "Remote branch"), ("no branch named", "Remote branch"), ("another branch", "continues branch work"), ("new branch", "continues branch work")])
 async def test_any_other_remote_head_holds_before_the_push(world, case, text):
     tree, saved = world.branch("work", "one.md")
-    target, facts = tree, {}
+    target, facts, named = tree, {}, "work"
     world.publish("work")
     if case == "ahead":
         later = commit(tree, "later.md", "later\n")
@@ -112,6 +112,10 @@ async def test_any_other_remote_head_holds_before_the_push(world, case, text):
         git(fresh, "push", "-q", "origin", "work")
     elif case == "not resumed":
         facts, _ = {"queue_class": "normal", "event": False}, merge_target(world, tree)
+    elif case in ("ready", "no branch named"):
+        # The branch could be moved forward, but its pull request is no draft, or the requeue knew of no such branch.
+        named = "work" if case == "ready" else None
+        merge_target(world, tree)
     elif case in ("another branch", "new branch"):
         target, _ = world.branch("stacked", "mine.md", start=saved)
         if case == "another branch":
@@ -119,7 +123,7 @@ async def test_any_other_remote_head_holds_before_the_push(world, case, text):
     draft = world.github.open("work")
     draft["isDraft"] = case != "ready"
     heads = {name: world.github.ref(name) for name in ("work", "stacked")}
-    begun = await world.begin_recovery(saved, "work", **facts)
+    begun = await world.begin_recovery(saved, named, **facts)
     held, journal = await world.publish_run(begun, target)
     assert text in str(held), held
     assert left(world) == (0, [7]) and {name: world.github.ref(name) for name in heads} == heads
@@ -144,6 +148,8 @@ async def test_an_interrupted_push_is_finished_once(world, lost):
     assert SUBMITTED not in str(held)
     if lost == "late":
         assert journal["supervisor"]["recheck"]["action"] == "reconcile_publication"
+        # What GitHub showed of the time before the push is not kept as the pull request of this candidate.
+        assert journal["pr"] is None and "create_pr" not in journal["supervisor"]["operations"]
     held, journal = await world.publish_run(begun, tree, resume=True)
     assert SUBMITTED in str(held), held
     assert left(world) == (2 if lost == "request" else 1, [7]) and world.github.ref("work") == candidate

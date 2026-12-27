@@ -331,7 +331,8 @@ def test_a_replaced_writer_sends_nothing(world):
     (lambda w: commit(w.tree, "later.txt"), "settle_branch", "pm"),
     (lambda w: w.actor(17).update(queue_revision=9), "refresh_selection", "pm"),
     (lambda w: w.pulls[0].update(headRefOid=w.other), "reconcile_pull_request", "pm"),
-], ids=["priority", "branch", "reviewer queue", "draft"])
+    (lambda w: w.move_target(), "refresh_selection", "pm"),
+], ids=["priority", "branch", "reviewer queue", "draft", "target"])
 def test_a_change_between_the_two_readings_stops_the_requeue(world, change, action, owner):
     head = world.save()
     world.publish("work-41")
@@ -493,6 +494,26 @@ def test_an_assignment_that_waits_names_what_it_waits_for(world):
     world.capacity[WORKER] = known
     row = world.step(41, *decision)
     assert said(row) == ("read_work_decision", "worker") and row["retry_at"] is None and row["retry_when"] != "Now"
+
+
+def test_an_unreadable_history_is_read_again_in_the_next_pass(world):
+    decision, _ = requeued(world)
+    world.hooks.append(lambda request, path: httpx.Response(503, json={}) if path.endswith("/timeline/page") else None)
+    row = world.step(41, *decision)
+    assert said(row) == ("retry_readback", "coordinator") and "What became of the decision" in row["blocker"] and world.writes == []
+    world.hooks.clear()
+    assert said(world.step(41, *decision)) == ("begin_attempt", "worker")
+
+
+def test_only_the_named_assessment_is_carried(world):
+    world.save()
+    decision = world.decide()
+    lose(world, "/requeue", committed=True)
+    world.step(41, *decision)
+    named = world.assessments[41][0]
+    world.assessments[41].insert(0, {**named, "id": 1, "task_version": 3, "required_skill_levels": {"python": 1}})
+    assert said(world.step(41, *decision)) == ("begin_attempt", "worker")
+    assert world.assessments[41][0]["task_version"] == 6 and world.assessments[41][0]["required_skill_levels"] == named["required_skill_levels"]
 
 
 def test_what_became_of_a_used_decision(world):

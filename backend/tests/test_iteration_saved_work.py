@@ -381,7 +381,8 @@ def test_the_repository_profile_names_the_target(world):
 def test_a_blocked_task_holds(world):
     world.save()
     world.tasks[41]["blocked_reason"] = "Waiting for a decision"
-    assert said(world.step()) == ("resolve_task_blockers", "pm")
+    row = world.step()
+    assert said(row) == ("resolve_task_blockers", "pm") and row["retry_when"] == "When the task is no longer blocked"
 
 
 def test_an_open_prerequisite_is_named(world):
