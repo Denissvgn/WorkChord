@@ -165,6 +165,17 @@ async def test_a_report_without_a_limit_or_a_window_ends_a_limit_that_still_runs
     assert await _seen(factory, first) == CURRENT
 
 
+async def test_a_late_report_sets_no_limit_that_a_newer_one_did_not_show(delivery_store, clock):  # noqa: F811
+    factory, scenario, _ = delivery_store
+    first, *_ = await _limited(factory, scenario, clock)
+    clock.set(NOW + H)
+    await _report_without_window(factory, first, clock)  # Ends the limit. The next one shows none either.
+    clock.set(NOW + 2 * H)
+    await _report_without_window(factory, first, clock)
+    await _report(factory, first, 41, observed=NOW + H + SECOND, session_limited_until=(NOW + 5 * H).isoformat())
+    assert await _seen(factory, first) == CURRENT
+
+
 async def test_a_limit_is_over_only_when_agent_and_server_clock_have_passed_it(delivery_store, clock):  # noqa: F811
     factory, scenario, _ = delivery_store
     first, *_ = await _limited(factory, scenario, clock)
