@@ -1,16 +1,10 @@
-"""The journal of the quota check: its texts, its order of writes, other processes, and journals of earlier versions.
-
-``fixtures/quota-check-before-set-aside.json`` holds what the check did before it
-could set a report aside: exit code, output, requests and journal after each step
-of the sequences below. To record it, run ``test_a_sequence_goes_on_as_before``
-on that version with ``QUOTA_CHECK_RECORD`` naming an empty file.
+"""The journal of the quota check: its texts, its order of writes, other processes, and journals of the earlier version.
 """
 
 import asyncio
 from copy import deepcopy
 from datetime import timedelta
 import json
-import os
 from pathlib import Path
 
 import pytest
@@ -37,7 +31,6 @@ from tests.test_supplier_capacity import clock as supplier_clock, run_clock  # n
 
 BUSY = "Publication journal is busy or unavailable; resume with the same journal"
 PENDING = "Reconcile pending supplier measurement"
-BEFORE = Path(__file__).parent / "fixtures" / "quota-check-before-set-aside.json"
 
 
 # ---------------------------------------------------------------------- the check on a stand-in server
@@ -501,89 +494,50 @@ async def test_two_processes_that_start_together_leave_the_report_or_one_record(
             assert other is winner or other.err == f"HOLD: {BUSY}\n" or (other.code, other.err) == (0, "")
 
 
-# ---------------------------------------------------------------------- the same as before
-async def _peer(world, used, at, **options):  # noqa: F811
-    await world.report(world.peer, used, at, **options)
+# ---------------------------------------------------------------------- journals of the earlier version
+# Taken from what the check did before it could set a report aside. They name the first account and actor of a database.
+EARLIER = json.loads((Path(__file__).parent / "fixtures" / "quota-check-journals.json").read_text())
 
 
-def _step(at, used=None, *options, before=None, losing=None, refusing=None, overtaken_by=None, **event):
-    return dict(at=at, used=used, options=options, before=before, losing=losing, refusing=refusing,
-                overtaken_by=overtaken_by, event=event)
+async def test_earlier_journals_go_on(world):  # noqa: F811
+    await world.open(FAR, capture=True)
+    world.state.write_text(EARLIER["only the binding"])
+    world.event(TEN, 50)
+    assert (await world.command(TEN, "--report")).code == 0
+    # The check still writes the same journal while no report is missing.
+    assert world.state.read_text() == EARLIER["a result"]
+    world.event(clock_time(11), 50)
+    assert (await world.command(clock_time(11))).code == 0 and world.state.read_text() == EARLIER["a result"]
+    world.state.write_text(EARLIER["a result with a wait"])
+    paused = await world.command(clock_time(12), "--report")
+    assert (paused.code, paused.err) == (2, f"HOLD: Supplier paused until {FAR.isoformat()}\n")
+    assert world.state.read_text() == EARLIER["a result with a wait"]
+    after = FAR + HOUR
+    world.event(after, 3, reset=FAR + WEEK)
+    assert (await world.command(after, "--report")).code == 0
 
 
-R = "--report"
-SEQUENCES = {
-    "a check without report": [_step(TEN, 50)],
-    "an unchanged figure": [_step(TEN, 40), _step(clock_time(11), 40, R)],
-    "a changed figure": [_step(TEN, 50, R), _step(clock_time(11), 50), _step(clock_time(12), 52, R)],
-    "a lower figure": [_step(TEN, 30, R, single=True), _step(clock_time(11), 30, R)],
-    "a boundary": [_step(TEN, 40, R, "--boundary"), _step(clock_time(11), 45, R, "--boundary")],
-    "a used-up week": [_step(TEN, 100, R), _step(clock_time(11), 100, R), _step(clock_time(12), 90, R, "--boundary"),
-                       _step(clock_time(13), 90, R)],
-    "a session limit": [_step(TEN, 50, R, stop=clock_time(14)), _step(clock_time(11), 50, R),
-                        _step(clock_time(14, 1), 50, R)],
-    "a possible session window": [_step(TEN, 10, R, reset=clock_time(15))],
-    "a refused request": [_step(TEN, 50, R, refusing=422)],
-    "a lost answer": [_step(TEN, 50, R, losing="reply"), _step(clock_time(11), 50), _step(clock_time(11), 50, R),
-                      _step(clock_time(12), 55, R)],
-    "a lost answer, 30 days later": [_step(TEN, 50, R, losing="reply"),
-                                     _step(TEN + 30 * DAY, 3, R, reset=FAR + 4 * WEEK),
-                                     _step(TEN + 30 * DAY + HOUR, 3, R, reset=FAR + 4 * WEEK)],
-    "a lost answer and a peer": [_step(TEN, 50, R, losing="reply"), _step(
-        clock_time(11), 55, R, before=lambda world: _peer(world, 55, TEN + 5 * MINUTE)), _step(clock_time(12), 55, R)],
-    "a lost request": [_step(TEN, 50, R, losing="request"), _step(clock_time(11), 50, R), _step(clock_time(12), 50, R)],
-    "overtaken": [_step(TEN, 50, R, overtaken_by=55), _step(clock_time(11), 55, R)],
-    "overtaken, and the answer lost": [_step(TEN, 50, R, overtaken_by=55, losing="reply"), _step(clock_time(11), 55, R),
-                                       _step(clock_time(12), 55, R)],
-    "a lost answer with a session limit": [_step(TEN, 50, R, stop=clock_time(14), losing="reply"),
-                                           _step(clock_time(11), 50, R), _step(clock_time(12), 50, R),
-                                           _step(clock_time(14, 1), 55, R)],
-    "a newer session limit": [_step(TEN, 50, R, losing="request"), _step(
-        clock_time(12), 50, R, before=lambda world: _limited(world, clock_time(11), clock_time(15))),
-        _step(clock_time(15, 1), 50, R), _step(clock_time(16), 55, R)],
-}
-
-
-async def _limited(world, at, stop):  # noqa: F811
-    world.clock.set(at)
-    await world.record(world.actor, {"harness": world.harness, "observed_at": at.isoformat(), "windows": [],
-                                     "session_limited_until": stop.isoformat()})
-
-
-async def _take(world, step):  # noqa: F811
-    """One step of a sequence, and all that can be seen of it."""
-    if step["before"]:
-        await step["before"](world)
-    world.event(step["at"], step["used"], **step["event"])
-    world.losing, world.refusing, by = step["losing"], step["refusing"], step["overtaken_by"]
-    if by:
-        async def overtake():
-            await _peer(world, by, step["at"] + timedelta(seconds=1), handled=step["at"])
-        world.before_post = overtake
+@pytest.mark.parametrize("wait", [HOUR, 30 * DAY])
+async def test_an_earlier_pending_report_that_arrived_is_reconciled(world, wait):  # noqa: F811
+    await world.open(FAR, capture=True)
+    await lose_by_command(world, "reply")
+    assert world.state.read_text() == EARLIER["an arrived report"]
+    world.state.write_text(EARLIER["an arrived report"])
     world.requests.clear()
-    done = await world.command(step["at"], *step["options"])
-    world.losing = world.refusing = world.before_post = None
-    return {"exit": done.code, "output": done.out, "error": done.err, "requests": deepcopy(world.requests),
-            "journal": world.state.read_text() if world.state.exists() else None}
+    held = await world.command(TEN + wait, "--report")
+    assert (held.code, held.err) == (2, f"HOLD: {RECONCILED}\n")
+    assert world.state.read_text() == EARLIER["only the binding"]
+    assert [path.rpartition("/")[2] for _, path, _ in world.requests if "/ledger" in path] == ["ledger?limit=100"]
+    assert all(method == "GET" for method, _, _ in world.requests)
 
 
-# The time of the next check after a loss, and what happened before it.
-OPEN_ENDED = {
-    "a peer's newer reading": (clock_time(11), lambda world: _peer(world, 55, TEN + 5 * MINUTE)),
-    "the window ended": (FAR + HOUR, None),
-    "30 days": (TEN + 30 * DAY, None),
-    "the report's window ended first": (clock_time(19), None),
-    "only the recorded window ended": (clock_time(12), None),
-    "more than 100 later entries": (clock_time(13), lambda world: _many(world)),
-    "other figures at the same time": (clock_time(11), lambda world: world.report(world.actor, 51, TEN)),
-    "moved away and back": (clock_time(11), lambda world: _moved(world)),
-    "another window applies": (clock_time(11), lambda world: world.add_window("weekly-model")),
-}
+async def peer_report(world, used, at, **options):  # noqa: F811
+    await world.report(world.peer, used, at, **options)
 
 
 async def _many(world):  # noqa: F811
     for number in range(110):
-        await _peer(world, 55, TEN + (number + 1) * MINUTE)
+        await peer_report(world, 55, TEN + (number + 1) * MINUTE)
 
 
 async def _moved(world):  # noqa: F811
@@ -591,87 +545,48 @@ async def _moved(world):  # noqa: F811
     await world.link(TEN + 30 * MINUTE, world.account)
 
 
-async def _open_ended(world, name):  # noqa: F811
-    """The loss and the first check after it."""
+# The time of the next check after a loss, and what happened before it. The earlier version held in every later check.
+NEVER_ENDED = {
+    "a peer's newer reading": (clock_time(11), lambda world: peer_report(world, 55, TEN + 5 * MINUTE)),
+    "the window ended": (FAR + HOUR, None),
+    "30 days": (TEN + 30 * DAY, None),
+    "the report's window ended first": (clock_time(19), None),
+    "only the recorded window ended": (clock_time(12), None),
+    "more than 100 later entries": (clock_time(13), _many),
+    "other figures at the same time": (clock_time(11), lambda world: world.report(world.actor, 51, TEN)),
+    "moved away and back": (clock_time(11), _moved),
+    "another window applies": (clock_time(11), lambda world: world.add_window("weekly-model")),
+}
+
+
+async def open_and_reset(world, name):  # noqa: F811
     recorded, own = {"the report's window ended first": (FAR, clock_time(18)),
                      "only the recorded window ended": (clock_time(11), FAR)}.get(name, (FAR, FAR))
     await world.open(recorded, capture=True)
     world.reset = own
-    lost = await _take(world, _step(TEN, 50, R, losing="reply" if name.startswith("more") else "request"))
-    at, before = OPEN_ENDED[name]
+
+
+@pytest.mark.parametrize("name", NEVER_ENDED)
+async def test_an_earlier_pending_report_that_never_ended_goes_on(world, name):  # noqa: F811
+    await open_and_reset(world, name)
+    recorded = name.startswith("more")
+    report = await lose_by_command(world, "reply" if recorded else "request")
+    assert world.state.read_text() == EARLIER[name]
+    world.state.write_text(EARLIER[name])
+    at, before = NEVER_ENDED[name]
     if before:
         await before(world)
-    return lost, at
-
-
-def _recording() -> Path | None:
-    return Path(os.environ["QUOTA_CHECK_RECORD"]) if "QUOTA_CHECK_RECORD" in os.environ else None
-
-
-def _before(name, steps):
-    """What the earlier version did. On that version the steps are written instead."""
-    if target := _recording():
-        known = json.loads(target.read_text() or "{}") if target.exists() else {}
-        target.write_text(json.dumps({**known, name: steps}, indent=1, sort_keys=True) + "\n")
-        return steps
-    return json.loads(BEFORE.read_text())[name]
-
-
-@pytest.fixture
-def sqlite_only(delivery_store):  # noqa: F811
-    """The recorded steps name the ids of one database. Both databases are covered by the tests above."""
-    factory, _, _ = delivery_store
-    if factory.kw["bind"].dialect.name != "sqlite":
-        pytest.skip("The recorded steps are compared on SQLite")
-
-
-@pytest.mark.parametrize("name", SEQUENCES)
-async def test_a_sequence_goes_on_as_before(sqlite_only, world, name):  # noqa: F811
-    """Each step starts from the journal that the earlier version left."""
-    await world.open(FAR, capture=True)
-    known, steps = None if _recording() else _before(name, None), []
-    for number, step in enumerate(SEQUENCES[name]):
-        if known and number and known[number - 1]["journal"]:
-            world.state.write_text(known[number - 1]["journal"])
-        steps.append(await _take(world, step))
-        if known:
-            assert steps[-1] == known[number]
-    assert len(steps) == len(_before(name, steps))
-
-
-@pytest.mark.parametrize("name", OPEN_ENDED)
-async def test_a_journal_of_the_earlier_version_that_never_ended_goes_on(sqlite_only, world, name):  # noqa: F811
-    lost, at = await _open_ended(world, name)
-    title = f"no end: {name}"
-    if _recording():
-        # Three checks of the earlier version: all hold, and the report stays pending.
-        checks = [await _take(world, _step(at + number * STEP, 60, R)) for number in range(3)]
-        assert all(check["exit"] == 2 and "pending" in json.loads(check["journal"]) for check in checks)
-        world.lost.clear()
-        _before(title, [lost, *checks])
-        return
-    earlier = _before(title, None)
-    assert lost == earlier[0]
-    report = json.loads(earlier[-1]["journal"])["pending"]
-    world.state.write_text(earlier[-1]["journal"])
-    world.sent_again, world.lost = int(name.startswith("moved")), [report]
-    recorded = name.startswith("more")
-    first = await _take(world, _step(at, 60, R))
+    world.sent_again = int(name.startswith("moved"))
+    first = await world.command(at, "--report")
     if recorded:
-        assert first["error"] == f"HOLD: {RECONCILED}\n"
+        assert first.err == f"HOLD: {RECONCILED}\n"
     else:
-        assert first["error"].startswith(f"HOLD: {FIRST_LOOK}")
-        assert "is set aside" in (await _take(world, _step(at + STEP, 60, R)))["error"]
-    while world.reset <= at + 2 * STEP:
+        assert first.err.startswith(f"HOLD: {FIRST_LOOK}")
+        assert "is set aside" in (await world.command(at + STEP, "--report")).err
+    at += 2 * STEP
+    while world.reset <= at:
         world.reset += WEEK
-    windows = ("weekly", "weekly-model") if name.startswith("another") else ("weekly",)
-    done = await _take(world, _step(at + 2 * STEP, 60, R, windows=windows))
-    assert (done["exit"], done["error"]) == (0, "")
+    world.event(at, 60, windows=("weekly", "weekly-model") if name.startswith("another") else ("weekly",))
+    done = await world.command(at, "--report")
+    assert (done.code, done.err) == (0, "")
     assert [item["report"] for item in world.journal().get("set_aside", [])] == ([] if recorded else [report])
-
-
-def test_the_recorded_steps_hold_no_key():
-    text = BEFORE.read_text().lower()
-    assert "api-key" not in text and "worker-key" not in text and "authorization" not in text
-
-

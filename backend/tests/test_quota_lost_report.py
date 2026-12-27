@@ -110,8 +110,10 @@ async def test_the_journal_between_the_looks_and_the_fresh_reading(world):
     *((case, peer, ends) for case in ("30 minutes", "1 day") for peer in (False, True) for ends in (False, True)),
     *((case, peer, True) for case in ("8 days", "30 days") for peer in (False, True))])
 async def test_a_lost_answer_is_reconciled_at_once(world, case, peer, ends):
-    report, _, runs = await next_runs(world, case, peer=peer, ends=ends, how="reply", count=2)
-    assert runs[0] == RECONCILED and used(runs[1]) == (3 if ends else 55 if peer else 50)
+    report, first, (reconciled,) = await next_runs(world, case, peer=peer, ends=ends, how="reply", count=1)
+    assert reconciled == RECONCILED and set(world.journal()) == {"binding"} and world.sent == [report]
+    assert world.ledger_reads == ["limit=100"]
+    assert used(await world.run(first + STEP)) == (3 if ends else 55 if peer else 50)
     assert await world.entries(report) == [("weekly", "counted")]
     assert not {"missing", "set_aside"} & set(world.journal())
 
@@ -119,8 +121,9 @@ async def test_a_lost_answer_is_reconciled_at_once(world, case, peer, ends):
 @pytest.mark.parametrize("case", ["30 minutes", "1 day"])
 async def test_a_report_that_can_still_count_is_sent_again(world, case):
     world.sent_again = 1
-    report, _, runs = await next_runs(world, case, how="request", count=2)
-    assert runs[0] == RECONCILED and used(runs[1]) == 50
+    report, first, (reconciled,) = await next_runs(world, case, how="request", count=1)
+    assert reconciled == RECONCILED and set(world.journal()) == {"binding"} and world.ledger_reads == ["limit=100"]
+    assert used(await world.run(first + STEP)) == 50
     assert world.sent[:2] == [report, report] and await world.entries(report) == [("weekly", "counted")]
     # A day later the recorded reading is stale, so that the second run sends a fresh one.
     assert [sent["observed_at"] for sent in world.sent[2:]] == [(TEN + DAY + STEP).isoformat()] * (case == "1 day")
