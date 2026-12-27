@@ -254,7 +254,7 @@ async def test_reassigned_tasks_preview_and_apply_without_capacity_refusal(db_se
                              expected_planning_revision=preview.input_planning_revision))
     assert result.success and not result.capacity_issues
     assert set(result.model_dump()) == {"success", "planning_revision", "capacity_issues", "decisions",
-                                        "workload_balanced", "workload_issues", "unscheduled"}
+                                        "workload_balanced", "workload_issues", "unscheduled", "row_days"}
     saved = [await db_session.get(Task, task_id) for task_id in task_ids]
     assert_dependency_dates(saved, edges)
     assert_serial_rows(saved)
