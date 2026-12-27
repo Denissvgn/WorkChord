@@ -1208,23 +1208,25 @@ describe('schedule and review inside Plan', () => {
         await user.click(await screen.findByRole('button', { name: 'Calculate schedule' }));
         const apply = await screen.findByRole('button', { name: 'Apply schedule' });
         expect(apply).toBeEnabled();
-        const issues = screen.getByRole('region', { name: 'Capacity needs attention' });
-        expect(issues).toHaveTextContent('Quota drift.');
-        expect(issues).toHaveTextContent('Quota unknown.');
-        expect(issues).toHaveTextContent('Sam Rivera’s saved commitments already exceed productive capacity');
-        expect(within(issues).queryByRole('textbox', { name: 'Rebaseline reason' })).not.toBeInTheDocument();
+        const notes = screen.getByRole('region', { name: 'Notes that do not stop Apply' });
+        expect(notes).toHaveTextContent('Quota drift.');
+        expect(notes).toHaveTextContent('Quota unknown.');
+        expect(notes).toHaveTextContent('Sam Rivera’s saved commitments already exceed productive capacity');
+        expect(screen.queryByRole('region', { name: 'Capacity needs attention' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('textbox', { name: 'Rebaseline reason' })).not.toBeInTheDocument();
         expect(screen.queryByText(/Apply is unavailable/)).not.toBeInTheDocument();
         await user.click(apply);
         expect(services.gantt.schedule).toHaveBeenCalledWith(1, 7, 19);
         await waitFor(() => expect(stateText('schedule')).toBe('Done'));
     });
 
-    const needsReason = 'Apply is unavailable while this schedule adds to saved commitments. A rebaseline reason of at least 8 characters in the field below lets this iteration’s committed tasks take their new dates; the apply can still be refused while other work holds those days.';
+    const needsReason = 'Apply is unavailable while this schedule adds to saved commitments. Write a rebaseline reason of at least 8 characters in the field below, then calculate the schedule again.';
 
     it('offers a rebaseline reason under a saved-commitment overflow and sends it with the apply', async () => {
         const { preview } = scheduleWorkspace();
-        services.gantt.previewSchedule.mockResolvedValue({ ...preview, schedule_result: { ...preview.schedule_result,
-            capacity_issues: [commitmentIssue('committed_capacity_exceeded')] } });
+        const overflow = { ...preview, schedule_result: { ...preview.schedule_result,
+            capacity_issues: [commitmentIssue('committed_capacity_exceeded')] } };
+        services.gantt.previewSchedule.mockImplementation(async (_id, _changes, _revision, rebaseline) => rebaseline ? preview : overflow);
         const { user } = renderPlan();
         await user.click(await screen.findByRole('button', { name: 'Calculate schedule' }));
         const issues = await screen.findByRole('region', { name: 'Capacity needs attention' });
@@ -1240,11 +1242,13 @@ describe('schedule and review inside Plan', () => {
         expect(apply).toBeDisabled();
         await user.clear(field);
         await user.type(field, 'Customer moved the launch');
-        // Without a reason the button is no longer wrapped, so it is drawn anew.
-        const enabled = screen.getByRole('button', { name: 'Apply schedule' });
-        expect(enabled).toBeEnabled();
+        // The reason alone unlocks nothing: the server has not judged the plan with it yet.
+        expect(apply).toBeDisabled();
+        expect(apply).toHaveAccessibleDescription('This reason has not been checked yet. Calculate the schedule to check it before applying.');
+        await user.click(screen.getByRole('button', { name: 'Calculate schedule' }));
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Apply schedule' })).toBeEnabled());
         expect(screen.queryByText(needsReason)).not.toBeInTheDocument();
-        await user.click(enabled);
+        await user.click(screen.getByRole('button', { name: 'Apply schedule' }));
         expect(services.gantt.schedule).toHaveBeenCalledWith(1, 7, 19, 'Customer moved the launch');
         await waitFor(() => expect(stateText('schedule')).toBe('Done'));
     });
@@ -1259,7 +1263,7 @@ describe('schedule and review inside Plan', () => {
             await user.click(await screen.findByRole('button', { name: 'Рассчитать расписание' }));
             const apply = await screen.findByRole('button', { name: 'Применить расписание' });
             expect(apply).toBeDisabled();
-            expect(apply).toHaveAccessibleDescription('Применить нельзя, пока это расписание увеличивает сохранённые обязательства. Причина пересмотра базового плана не короче 8 символов в поле ниже позволяет зафиксированным задачам этой итерации получить новые даты; применение всё равно могут отклонить, если эти дни занимает другая работа.');
+            expect(apply).toHaveAccessibleDescription('Применить нельзя, пока это расписание увеличивает сохранённые обязательства. Напишите в поле ниже причину пересмотра базового плана не короче 8 символов и рассчитайте расписание заново.');
         } finally {
             await changeAppLanguage('en');
         }
@@ -1290,21 +1294,32 @@ describe('schedule and review inside Plan', () => {
         try {
             const { user } = renderPlan();
             await user.click(await screen.findByRole('button', { name: 'Рассчитать расписание' }));
-            await user.click(await screen.findByRole('button', { name: 'Применить расписание' }));
+            const first = await screen.findByRole('button', { name: 'Применить расписание' });
+            // The read of the plan that follows the refusal stays open until the test lets it go.
+            let release!: () => void;
+            services.gantt.getChart.mockImplementationOnce(() => new Promise(resolve => {
+                release = () => resolve({ iteration: { ...ITERATION, revision: 7 }, tasks: [], schedule_result: null });
+            }));
+            await user.click(first);
             const issues = await screen.findByRole('region', { name: 'Мощность требует внимания' });
             expect(issues).toHaveTextContent('или укажите причину пересмотра базового плана в поле ниже, чтобы зафиксированные задачи этой итерации получили новые даты; применение всё равно могут отклонить, если эти дни занимает другая работа.');
             const field = within(issues).getByRole('textbox', { name: 'Причина пересмотра базового плана' });
             expect(field).toHaveAccessibleDescription(/Напишите не меньше 8 символов/);
+            expect(field).toBeDisabled();
+            expect(field).toHaveValue('');
+            await act(async () => release());
             await waitFor(() => expect(field).toBeEnabled());
             await user.type(field, 'Заказчик перенёс запуск');
-            services.gantt.previewSchedule.mockResolvedValue({ ...preview, schedule_result: { ...preview.schedule_result,
-                capacity_issues: [commitmentIssue('committed_capacity_exceeded')] } });
+            expect(field).toHaveValue('Заказчик перенёс запуск');
+            const overflow = { ...preview, schedule_result: { ...preview.schedule_result,
+                capacity_issues: [commitmentIssue('committed_capacity_exceeded')] } };
+            services.gantt.previewSchedule.mockImplementation(async (_id, _changes, _revision, rebaseline) => rebaseline ? preview : overflow);
             await user.click(screen.getByRole('button', { name: 'Рассчитать расписание' }));
-            const apply = await screen.findByRole('button', { name: 'Применить расписание' });
+            await waitFor(() => expect(screen.getByRole('button', { name: 'Применить расписание' })).toBeEnabled());
             expect(screen.getByRole('textbox', { name: 'Причина пересмотра базового плана' })).toHaveValue('Заказчик перенёс запуск');
-            expect(apply).toBeEnabled();
-            await user.click(apply);
-            expect(services.gantt.schedule).toHaveBeenLastCalledWith(1, 7, 19, 'Заказчик перенёс запуск');
+            expect(services.gantt.previewSchedule).toHaveBeenLastCalledWith(1, [], 7, { reason: 'Заказчик перенёс запуск', expectedPlanningRevision: 19 });
+            await user.click(screen.getByRole('button', { name: 'Применить расписание' }));
+            expect(services.gantt.schedule).toHaveBeenNthCalledWith(2, 1, 7, 19, 'Заказчик перенёс запуск');
         } finally {
             await changeAppLanguage('en');
         }
@@ -1636,7 +1651,7 @@ describe('schedule and review inside Plan', () => {
     });
 
     it('refreshes an outdated revision after a preview conflict so Calculate can be retried', async () => {
-        scheduleWorkspace();
+        const { preview } = scheduleWorkspace();
         const { user } = renderPlan();
         const calculate = await screen.findByRole('button', { name: 'Calculate schedule' });
         services.gantt.getChart.mockResolvedValue({ iteration: { ...ITERATION, revision: 8 }, tasks: [] });
@@ -1644,6 +1659,8 @@ describe('schedule and review inside Plan', () => {
         await user.click(calculate);
         expect(await screen.findByRole('alert')).toHaveTextContent('Iteration changed. Calculate again.');
         await waitFor(() => expect(calculate).toBeEnabled());
+        // The server answers for the revision it was asked about.
+        services.gantt.previewSchedule.mockResolvedValue({ ...preview, input_revision: 8 });
         await user.click(calculate);
         expect(services.gantt.previewSchedule).toHaveBeenNthCalledWith(1, 1, [], 7);
         expect(services.gantt.previewSchedule).toHaveBeenNthCalledWith(2, 1, [], 8);

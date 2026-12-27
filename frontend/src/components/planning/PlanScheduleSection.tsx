@@ -1,34 +1,49 @@
 import { ButtonLink } from '../common/ButtonLink';
-import { Fragment, useState, useSyncExternalStore } from 'react';
+import { Fragment, useId, useState, useSyncExternalStore } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../common/Button';
 import { Textarea } from '../common/Textarea';
 import { DisabledControl } from '../common/DisabledControl';
+import { DisabledReason } from '../common/DisabledReason';
 import { useReadOnly } from '../../features/identity/useReadOnly';
 import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
 import { ganttService } from '../../services/ganttService';
 import { usePlanScheduleWorkloads } from '../../features/planningMasters/usePlanScheduleWorkloads';
 import { withPlanReturn } from '../../features/planningMasters/planningReturn';
 import { useScopeLink } from '../../features/scope/useScopeLink';
-import type { GanttResponse, GanttTask, IdleGap, RowDays, SchedulePreviewResponse } from '../../types/gantt';
+import type { GanttResponse, GanttTask, IdleGap, RowDays } from '../../types/gantt';
 import { unscheduledReasonText } from '../gantt/unscheduledReason';
 import { scheduleLeaves } from '../../features/planningMasters/scheduleEvidence';
-import { blockingCapacityIssues } from '../../features/planningMasters/scheduleCapacityIssues';
+import { ADVISORY_CAPACITY_ISSUE_CODES, blockingCapacityIssues } from '../../features/planningMasters/scheduleCapacityIssues';
+import { listsOverflow, reasonToSend, scheduleApplyState, type ScheduleApplyState, type ScheduleCalculation } from '../../features/planningMasters/scheduleApply';
 import type { Iteration } from '../../types/iteration';
 import type { Task } from '../../types/task';
 import type { TeamMember } from '../../types/team';
 import { formatDate } from '../../utils/formatDate';
 import { formatDecimal } from '../../utils/workNumbers';
-import { getApiCapacityIssues, getApiErrorMessage, getApiErrorStatus } from '../../utils/apiError';
+import { getApiCapacityIssues, getApiErrorMessage, getApiErrorStatus, normalizeApiError } from '../../utils/apiError';
 import { CapacityIssueList } from './CapacityIssueList';
 import type { CapacityIssue } from '../../types/gantt';
 
-/** Saved commitments a schedule adds to: a rebaseline reason lets the committed tasks take their new dates. */
-const COMMITTED_OVERFLOW = 'committed_capacity_exceeded';
-/** The server's shortest rebaseline reason, counted without surrounding spaces. */
-const REBASELINE_REASON_MIN_LENGTH = 8;
+/** The server's refusals of a calculation or an apply that another change made stale. */
+const PLAN_MOVED_CODES: ReadonlySet<string> = new Set(['iteration_version_conflict', 'planning_version_conflict']);
+const planMoved = (cause: unknown): boolean => (
+    getApiErrorStatus(cause) === 409 && PLAN_MOVED_CODES.has(normalizeApiError(cause, '').code ?? '')
+);
+
+/** The sentence under a disabled Apply; a state that is not listed needs none. */
+const APPLY_SENTENCES: Partial<Record<ScheduleApplyState, string>> = {
+    planUnread: 'planSchedule.applyPlanUnread',
+    planChanged: 'planSchedule.applyPlanChanged',
+    blocked: 'planSchedule.applyBlocked',
+    reasonForbidden: 'planSchedule.reasonCheckForbidden',
+    reasonRemoved: 'planSchedule.applyReasonRemoved',
+    reasonUnchecked: 'planSchedule.applyReasonUnchecked',
+    needsReason: 'planSchedule.applyNeedsRebaselineReason',
+    stillBlocked: 'planSchedule.applyStillBlocked',
+};
 
 type ListedTask = Pick<Task, 'id' | 'start_date' | 'end_date' | 'is_deferred' | 'effective_is_deferred'> & { children?: ListedTask[] };
 
@@ -86,7 +101,9 @@ export const PlanScheduleSection = ({ iteration, members, gantt, tasks: iteratio
         notify => client.getQueryCache().subscribe(notify),
         () => client.getQueryState<GanttResponse>(chartKey),
     );
-    const [preview, setPreview] = useState<SchedulePreviewResponse | null>(null);
+    const [calculation, setCalculation] = useState<ScheduleCalculation | null>(null);
+    const preview = calculation?.preview ?? null;
+    const applySentenceId = useId();
     const [pending, setPending] = useState<'calculate' | 'apply' | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [refusedIssues, setRefusedIssues] = useState<CapacityIssue[]>([]);
@@ -96,36 +113,63 @@ export const PlanScheduleSection = ({ iteration, members, gantt, tasks: iteratio
     const [rebaselineReason, setRebaselineReason] = useState('');
     const refresh = () => Promise.all(['gantt', 'tasks', 'team', 'iterations', 'planning-navigation-summary', 'workload',
         'plan-schedule-workloads', 'projectSummary', 'projects'].map(key => client.invalidateQueries({ queryKey: [key] })));
-    const reason = rebaselineReason.trim();
-    const reasonValid = reason.length >= REBASELINE_REASON_MIN_LENGTH;
-    // Offered while the preview or a refused apply says the schedule adds to saved commitments.
-    const reasonOffered = [...(preview?.schedule_result?.capacity_issues ?? []), ...refusedIssues].some(issue => issue.code === COMMITTED_OVERFLOW);
+    // Offered while the plan, calculated without a reason, or a refused apply says it adds to saved commitments.
+    const reasonOffered = Boolean(calculation?.offered) || listsOverflow(refusedIssues);
+    /**
+     * Calculates without a reason. Where that answer adds to saved commitments and the typed reason qualifies, it
+     * asks again with the reason and the same revisions, and shows that answer.
+     */
     const calculate = async () => {
-        setPending('calculate'); setError(null); setRefusedIssues([]); setPreview(null); setApplied(false); setClosedIteration(null);
+        setPending('calculate'); setError(null); setRefusedIssues([]); setCalculation(null); setApplied(false); setClosedIteration(null);
         try {
-            setPreview(await ganttService.previewSchedule(iteration.id, [], gantt?.iteration.revision ?? iteration.revision));
+            // A plan marked changed is read first; the revision then comes from that read, not from this render.
+            if (client.getQueryState(chartKey)?.isInvalidated) await client.refetchQueries({ queryKey: chartKey, exact: true });
+            const revision = client.getQueryData<GanttResponse>(chartKey)?.iteration.revision ?? iteration.revision;
+            const base = await ganttService.previewSchedule(iteration.id, [], revision);
+            const offered = listsOverflow(base.schedule_result?.capacity_issues);
+            const reason = reasonToSend(rebaselineReason, offered);
+            if (reason === null) {
+                setCalculation({ preview: base, reason, offered });
+                return;
+            }
+            try {
+                const checked = await ganttService.previewSchedule(iteration.id, [], base.input_revision,
+                    { reason, expectedPlanningRevision: base.input_planning_revision });
+                setCalculation({ preview: checked, reason, offered });
+            } catch (cause) {
+                // The answer without the reason stays, so the field stays and can be edited.
+                const status = getApiErrorStatus(cause);
+                const forbidden = status === 403 && normalizeApiError(cause, '').code === 'permission_denied';
+                setCalculation({ preview: base, reason: null, offered, forbidden });
+                const failed = t('planSchedule.reasonCheckFailed');
+                setError(forbidden ? t('planSchedule.reasonCheckForbidden')
+                    : status === 403 ? getApiErrorMessage(cause, failed) : failed);
+                if (status === 409) await refresh();
+            }
         } catch (cause) {
-            setError(getApiErrorMessage(cause, t('planSchedule.calculateFailed')));
+            setError(planMoved(cause) ? t('planSchedule.planMoved') : getApiErrorMessage(cause, t('planSchedule.calculateFailed')));
             if (getApiErrorStatus(cause) === 409) await refresh();
         }
         finally { setPending(null); }
     };
     const apply = async () => {
-        if (!preview) return;
+        if (!calculation) return;
+        const { preview: answer, reason } = calculation;
         setPending('apply'); setError(null); setRefusedIssues([]);
         try {
-            // The reason goes only with a saved-commitment overflow the person was asked to give it for.
-            const result = await ganttService.schedule(iteration.id, preview.input_revision, preview.input_planning_revision,
-                ...(reasonOffered && reasonValid ? [reason] : []));
+            // Exactly what the shown answer was asked with.
+            const result = await ganttService.schedule(iteration.id, answer.input_revision, answer.input_planning_revision,
+                ...(reason ? [reason] : []));
             if (!result.success) throw new Error(t('planSchedule.applyFailed'));
-            setApplied(true); setPreview(null); setRebaselineReason('');
+            setApplied(true); setCalculation(null); setRebaselineReason('');
             await refresh();
         } catch (cause) {
             // A refusal that names capacity issues is worded from them below; the server's sentence is English.
             const issues = getApiCapacityIssues(cause);
-            setError(issues.length ? t('planSchedule.applyRefusedCapacity') : getApiErrorMessage(cause, t('planSchedule.applyFailed')));
+            setError(issues.length ? t('planSchedule.applyRefusedCapacity')
+                : planMoved(cause) ? t('planSchedule.planMoved') : getApiErrorMessage(cause, t('planSchedule.applyFailed')));
             setRefusedIssues(issues);
-            setPreview(null);
+            setCalculation(null);
             await refresh();
         } finally { setPending(null); }
     };
@@ -166,38 +210,54 @@ export const PlanScheduleSection = ({ iteration, members, gantt, tasks: iteratio
         return t(`planSchedule.idleReasons.${gap.reason}`, { defaultValue: gap.message });
     };
     const showResult = preview !== null || done || Boolean(result);
-    // Applying a preview that lists a blocking issue is refused by the server; say so instead of offering it. A valid
-    // rebaseline reason lifts only the saved-commitment overflow: the server still refuses every other blocking issue.
-    const blocking = blockingCapacityIssues(preview?.schedule_result?.capacity_issues)
-        .filter(issue => !(issue.code === COMMITTED_OVERFLOW && reasonValid));
-    const blockedReason = blocking.length === 0 ? null
-        : blocking.every(issue => issue.code === COMMITTED_OVERFLOW) ? t('planSchedule.applyNeedsRebaselineReason')
-            : t('planSchedule.applyBlocked');
+    const applyState = calculation && scheduleApplyState({
+        calculation, typed: rebaselineReason,
+        revision: gantt?.iteration.revision ?? iteration.revision,
+        planMarkedChanged: Boolean(chart?.isInvalidated), planReading: chart?.fetchStatus === 'fetching',
+        readOnly: readOnly.readOnly, pending: pending !== null,
+    });
+    const applySentence = applyState === 'readOnly' ? readOnly.reason
+        : applyState && APPLY_SENTENCES[applyState] ? t(APPLY_SENTENCES[applyState]) : null;
+    const reasonAsked = calculation?.reason != null && calculation.reason === reasonToSend(rebaselineReason, calculation.offered);
+    const shownIssues = refusedIssues.length ? refusedIssues : (preview?.schedule_result?.capacity_issues ?? []);
+    const advisoryIssues = shownIssues.filter(issue => ADVISORY_CAPACITY_ISSUE_CODES.has(issue.code));
+    // Once the reason has been asked about, its field leaves the finding, which then no longer advises to give one.
+    const fieldBelowFindings = calculation !== null && (calculation.reason !== null || Boolean(calculation.forbidden));
+    // Closing a finished iteration changes shared capacity: the shown result is out of date until calculated again.
+    const iterationClosed = (name: string) => { setClosedIteration(name); setRefusedIssues([]); setCalculation(null); setError(null); };
     const reasonField = <Textarea label={t('planSchedule.rebaselineReason')} help={t('planSchedule.rebaselineReasonHelp')}
         value={rebaselineReason} onChange={event => setRebaselineReason(event.target.value)}
         disabled={pending !== null || Boolean(readOnly.reason)} />;
     return <div className="space-y-4">
         <p className="text-sm text-content-secondary">{t('planSchedule.datesAreCalculated')}</p>
-        <div className="flex flex-wrap items-center gap-2">
-            {/* Calculating sends the iteration to the scheduler, a request a read-only session may not make; Apply follows it. */}
-            <DisabledControl reason={readOnly.reason} disabled={pending !== null}>
-                {props => (
-                    <Button {...props} variant={!preview && !done ? 'primary' : 'secondary'} isLoading={pending === 'calculate'} onClick={() => void calculate()}>
-                        {t('planSchedule.calculate')}
-                    </Button>
-                )}
-            </DisabledControl>
-            {preview && <DisabledControl reason={blockedReason} showReason
-                disabled={pending !== null || preview.schedule_result?.success === false}>
-                {props => <Button {...props} variant="primary" isLoading={pending === 'apply'} onClick={() => void apply()}>{t('planSchedule.apply')}</Button>}
-            </DisabledControl>}
-            <ButtonLink  to={scopeLink(withPlanReturn('/gantt', 'schedule'))} variant="secondary">{t('planSchedule.openGantt')}</ButtonLink>
+        <div>
+            <div className="flex flex-wrap items-center gap-2">
+                {/* Calculating sends the iteration to the scheduler, a request a read-only session may not make; Apply follows it. */}
+                <DisabledControl reason={readOnly.reason} disabled={pending !== null}>
+                    {props => (
+                        <Button {...props} variant={!preview && !done ? 'primary' : 'secondary'} isLoading={pending === 'calculate'} onClick={() => void calculate()}>
+                            {t('planSchedule.calculate')}
+                        </Button>
+                    )}
+                </DisabledControl>
+                {preview && <Button variant="primary" isLoading={pending === 'apply'} disabled={applyState !== 'available'}
+                    title={applySentence ?? undefined} aria-describedby={applySentence ? applySentenceId : undefined}
+                    onClick={() => void apply()}>{t('planSchedule.apply')}</Button>}
+                <ButtonLink  to={scopeLink(withPlanReturn('/gantt', 'schedule'))} variant="secondary">{t('planSchedule.openGantt')}</ButtonLink>
+            </div>
+            {/* Both regions stay on the page, so that a screen reader says what appears in them. */}
+            <div role="status" id={applySentenceId}><DisabledReason reason={applySentence} className="mt-1" /></div>
+            <div role="status" className="text-sm text-content-secondary">
+                {pending === 'calculate' && <p>{t('planSchedule.calculating')}</p>}
+                {reasonAsked && <p>{t('planSchedule.reasonChecked')}</p>}
+            </div>
         </div>
         {error && <p role="alert" className="text-sm text-feedback-danger-foreground">{error}</p>}
-        {/* Closing a finished iteration changes shared capacity: the shown result is out of date until calculated again. */}
-        <CapacityIssueList issues={refusedIssues.length ? refusedIssues : (preview?.schedule_result?.capacity_issues ?? [])}
-            onIterationClosed={name => { setClosedIteration(name); setRefusedIssues([]); setPreview(null); setError(null); }}
-            readOnlyReason={readOnly.reason} rebaselineField={reasonOffered ? reasonField : undefined} />
+        <CapacityIssueList issues={blockingCapacityIssues(shownIssues)} onIterationClosed={iterationClosed}
+            readOnlyReason={readOnly.reason} rebaselineField={reasonOffered && !fieldBelowFindings ? reasonField : undefined} />
+        <CapacityIssueList issues={advisoryIssues} title={t('planSchedule.capacityNotes')} onIterationClosed={iterationClosed}
+            readOnlyReason={readOnly.reason} />
+        {reasonOffered && fieldBelowFindings && reasonField}
         {closedIteration && <p role="status" className="text-sm text-content-secondary">{t('planSchedule.closedFinished', { name: closedIteration })}</p>}
         {applied && <p role="status" className="text-sm text-content-secondary">{t('planSchedule.applied')}</p>}
         {showResult && <>
