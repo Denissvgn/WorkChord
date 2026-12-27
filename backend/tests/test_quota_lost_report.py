@@ -114,7 +114,9 @@ async def test_a_report_that_can_still_count_is_sent_again(world, case):
     world.sent_again = 1
     report, _, runs = await next_runs(world, case, how="request", count=2)
     assert runs[0] == RECONCILED and used(runs[1]) == 50
-    assert world.sent == [report, report] and await world.entries(report) == [("weekly", "counted")]
+    assert world.sent[:2] == [report, report] and await world.entries(report) == [("weekly", "counted")]
+    # A day later the recorded reading is stale, so that the second run sends a fresh one.
+    assert [sent["observed_at"] for sent in world.sent[2:]] == [(TEN + DAY + STEP).isoformat()] * (case == "1 day")
 
 
 @pytest.mark.parametrize("recorded", [40, None])

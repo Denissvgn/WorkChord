@@ -1,0 +1,4284 @@
+{
+ "a boundary": [
+  {
+   "error": "",
+   "exit": 0,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n  \"refresh_decision\": true,\n  \"rollover\": false,\n  \"wake_at\": null\n}\n",
+   "output": "{\"binding\": {\"account\": 1, \"actor\": 1, \"harness\": \"claude-code\", \"instance\": \"http://127.0.0.1:8001\"}, \"comparison\": {\"synchronized\": true, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T10:00:00+00:00\", \"remaining\": \"60.000000\", \"resets_at\": \"2026-12-13T09:00:00+00:00\", \"used\": \"40.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T09:00:00Z\", \"remaining\": \"60.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"40.000000\"}, \"state\": \"synchronized\"}]}, \"observed_at\": \"2026-12-07T10:00:00+00:00\", \"refresh_decision\": true, \"rollover\": false, \"wake_at\": null, \"windows\": {\"weekly\": {\"applies_to\": [], \"estimated\": \"0.000000\", \"key\": \"weekly\", \"limit\": \"100.000000\", \"observed_at\": \"2026-12-07T10:00:00Z\", \"remaining\": \"60.000000\", \"remaining_percent\": \"60.000000\", \"reserved\": \"0.000000\", \"reset_pending\": false, \"resets_at\": \"2026-12-13T09:00:00Z\", \"source\": \"measured\", \"stale\": false, \"used\": \"40.000000\"}}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "40.000000"
+       }
+      ]
+     }
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "",
+   "exit": 0,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"observed_at\": \"2026-12-07T11:00:00+00:00\",\n  \"refresh_decision\": true,\n  \"rollover\": false,\n  \"wake_at\": null\n}\n",
+   "output": "{\"binding\": {\"account\": 1, \"actor\": 1, \"harness\": \"claude-code\", \"instance\": \"http://127.0.0.1:8001\"}, \"comparison\": {\"synchronized\": false, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T11:00:00+00:00\", \"remaining\": \"55.000000\", \"resets_at\": \"2026-12-13T09:00:00+00:00\", \"used\": \"45.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T10:00:00Z\", \"remaining\": \"60.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"40.000000\"}, \"state\": \"unsynchronized\"}]}, \"observed_at\": \"2026-12-07T11:00:00+00:00\", \"refresh_decision\": true, \"rollover\": false, \"wake_at\": null, \"windows\": {\"weekly\": {\"applies_to\": [], \"estimated\": \"0.000000\", \"key\": \"weekly\", \"limit\": \"100.000000\", \"observed_at\": \"2026-12-07T11:00:00Z\", \"remaining\": \"55.000000\", \"remaining_percent\": \"55.000000\", \"reserved\": \"0.000000\", \"reset_pending\": false, \"resets_at\": \"2026-12-13T09:00:00Z\", \"source\": \"measured\", \"stale\": false, \"used\": \"45.000000\"}}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T11:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "45.000000"
+       }
+      ]
+     }
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  }
+ ],
+ "a changed figure": [
+  {
+   "error": "",
+   "exit": 0,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n  \"refresh_decision\": true,\n  \"rollover\": false,\n  \"wake_at\": null\n}\n",
+   "output": "{\"binding\": {\"account\": 1, \"actor\": 1, \"harness\": \"claude-code\", \"instance\": \"http://127.0.0.1:8001\"}, \"comparison\": {\"synchronized\": false, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T10:00:00+00:00\", \"remaining\": \"50.000000\", \"resets_at\": \"2026-12-13T09:00:00+00:00\", \"used\": \"50.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T09:00:00Z\", \"remaining\": \"60.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"40.000000\"}, \"state\": \"unsynchronized\"}]}, \"observed_at\": \"2026-12-07T10:00:00+00:00\", \"refresh_decision\": true, \"rollover\": false, \"wake_at\": null, \"windows\": {\"weekly\": {\"applies_to\": [], \"estimated\": \"0.000000\", \"key\": \"weekly\", \"limit\": \"100.000000\", \"observed_at\": \"2026-12-07T10:00:00Z\", \"remaining\": \"50.000000\", \"remaining_percent\": \"50.000000\", \"reserved\": \"0.000000\", \"reset_pending\": false, \"resets_at\": \"2026-12-13T09:00:00Z\", \"source\": \"measured\", \"stale\": false, \"used\": \"50.000000\"}}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "",
+   "exit": 0,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n  \"refresh_decision\": true,\n  \"rollover\": false,\n  \"wake_at\": null\n}\n",
+   "output": "{\"binding\": {\"account\": 1, \"actor\": 1, \"harness\": \"claude-code\", \"instance\": \"http://127.0.0.1:8001\"}, \"comparison\": {\"synchronized\": true, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T11:00:00+00:00\", \"remaining\": \"50.000000\", \"resets_at\": \"2026-12-13T09:00:00+00:00\", \"used\": \"50.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T10:00:00Z\", \"remaining\": \"50.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"50.000000\"}, \"state\": \"synchronized\"}]}, \"observed_at\": \"2026-12-07T11:00:00+00:00\", \"refresh_decision\": false, \"rollover\": false, \"wake_at\": null, \"windows\": {\"weekly\": {\"applies_to\": [], \"estimated\": \"0.000000\", \"key\": \"weekly\", \"limit\": \"100.000000\", \"observed_at\": \"2026-12-07T10:00:00Z\", \"remaining\": \"50.000000\", \"remaining_percent\": \"50.000000\", \"reserved\": \"0.000000\", \"reset_pending\": false, \"resets_at\": \"2026-12-13T09:00:00Z\", \"source\": \"measured\", \"stale\": false, \"used\": \"50.000000\"}}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "",
+   "exit": 0,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"observed_at\": \"2026-12-07T12:00:00+00:00\",\n  \"refresh_decision\": true,\n  \"rollover\": false,\n  \"wake_at\": null\n}\n",
+   "output": "{\"binding\": {\"account\": 1, \"actor\": 1, \"harness\": \"claude-code\", \"instance\": \"http://127.0.0.1:8001\"}, \"comparison\": {\"synchronized\": false, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T12:00:00+00:00\", \"remaining\": \"48.000000\", \"resets_at\": \"2026-12-13T09:00:00+00:00\", \"used\": \"52.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T10:00:00Z\", \"remaining\": \"50.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"50.000000\"}, \"state\": \"unsynchronized\"}]}, \"observed_at\": \"2026-12-07T12:00:00+00:00\", \"refresh_decision\": true, \"rollover\": false, \"wake_at\": null, \"windows\": {\"weekly\": {\"applies_to\": [], \"estimated\": \"0.000000\", \"key\": \"weekly\", \"limit\": \"100.000000\", \"observed_at\": \"2026-12-07T12:00:00Z\", \"remaining\": \"48.000000\", \"remaining_percent\": \"48.000000\", \"reserved\": \"0.000000\", \"reset_pending\": false, \"resets_at\": \"2026-12-13T09:00:00Z\", \"source\": \"measured\", \"stale\": false, \"used\": \"52.000000\"}}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T12:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "52.000000"
+       }
+      ]
+     }
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  }
+ ],
+ "a check without report": [
+  {
+   "error": "HOLD: Refresh usage before dispatch\n",
+   "exit": 2,
+   "journal": null,
+   "output": "{\"comparison\": {\"synchronized\": false, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T10:00:00+00:00\", \"remaining\": \"50.000000\", \"resets_at\": \"2026-12-13T09:00:00+00:00\", \"used\": \"50.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T09:00:00Z\", \"remaining\": \"60.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"40.000000\"}, \"state\": \"unsynchronized\"}]}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  }
+ ],
+ "a lost answer": [
+  {
+   "error": "HOLD: I/O failed; check access and resume the same journal to reconcile\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Reconcile pending supplier measurement\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Measurement reconciled. Refresh the work decision\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "",
+   "exit": 0,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"observed_at\": \"2026-12-07T12:00:00+00:00\",\n  \"refresh_decision\": true,\n  \"rollover\": false,\n  \"wake_at\": null\n}\n",
+   "output": "{\"binding\": {\"account\": 1, \"actor\": 1, \"harness\": \"claude-code\", \"instance\": \"http://127.0.0.1:8001\"}, \"comparison\": {\"synchronized\": false, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T12:00:00+00:00\", \"remaining\": \"45.000000\", \"resets_at\": \"2026-12-13T09:00:00+00:00\", \"used\": \"55.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T10:00:00Z\", \"remaining\": \"50.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"50.000000\"}, \"state\": \"unsynchronized\"}]}, \"observed_at\": \"2026-12-07T12:00:00+00:00\", \"refresh_decision\": true, \"rollover\": false, \"wake_at\": null, \"windows\": {\"weekly\": {\"applies_to\": [], \"estimated\": \"0.000000\", \"key\": \"weekly\", \"limit\": \"100.000000\", \"observed_at\": \"2026-12-07T12:00:00Z\", \"remaining\": \"45.000000\", \"remaining_percent\": \"45.000000\", \"reserved\": \"0.000000\", \"reset_pending\": false, \"resets_at\": \"2026-12-13T09:00:00Z\", \"source\": \"measured\", \"stale\": false, \"used\": \"55.000000\"}}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T12:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "55.000000"
+       }
+      ]
+     }
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  }
+ ],
+ "a lost answer and a peer": [
+  {
+   "error": "HOLD: I/O failed; check access and resume the same journal to reconcile\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Measurement reconciled. Refresh the work decision\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "",
+   "exit": 0,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"observed_at\": \"2026-12-07T12:00:00+00:00\",\n  \"refresh_decision\": false,\n  \"rollover\": false,\n  \"wake_at\": null\n}\n",
+   "output": "{\"binding\": {\"account\": 1, \"actor\": 1, \"harness\": \"claude-code\", \"instance\": \"http://127.0.0.1:8001\"}, \"comparison\": {\"synchronized\": true, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T12:00:00+00:00\", \"remaining\": \"45.000000\", \"resets_at\": \"2026-12-13T09:00:00+00:00\", \"used\": \"55.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T10:05:00Z\", \"remaining\": \"45.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"55.000000\"}, \"state\": \"synchronized\"}]}, \"observed_at\": \"2026-12-07T12:00:00+00:00\", \"refresh_decision\": false, \"rollover\": false, \"wake_at\": null, \"windows\": {\"weekly\": {\"applies_to\": [], \"estimated\": \"0.000000\", \"key\": \"weekly\", \"limit\": \"100.000000\", \"observed_at\": \"2026-12-07T10:05:00Z\", \"remaining\": \"45.000000\", \"remaining_percent\": \"45.000000\", \"reserved\": \"0.000000\", \"reset_pending\": false, \"resets_at\": \"2026-12-13T09:00:00Z\", \"source\": \"measured\", \"stale\": false, \"used\": \"55.000000\"}}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  }
+ ],
+ "a lost answer with a session limit": [
+  {
+   "error": "HOLD: I/O failed; check access and resume the same journal to reconcile\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"session_limited_until\": \"2026-12-07T14:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "session_limited_until": "2026-12-07T14:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Measurement reconciled. Refresh the work decision\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Session paused until 2026-12-07T14:00:00+00:00\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "",
+   "exit": 0,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"observed_at\": \"2026-12-07T14:01:00+00:00\",\n  \"refresh_decision\": true,\n  \"rollover\": false,\n  \"wake_at\": null\n}\n",
+   "output": "{\"binding\": {\"account\": 1, \"actor\": 1, \"harness\": \"claude-code\", \"instance\": \"http://127.0.0.1:8001\"}, \"comparison\": {\"synchronized\": false, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T14:01:00+00:00\", \"remaining\": \"45.000000\", \"resets_at\": \"2026-12-13T09:00:00+00:00\", \"used\": \"55.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T10:00:00Z\", \"remaining\": \"50.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"50.000000\"}, \"state\": \"unsynchronized\"}]}, \"observed_at\": \"2026-12-07T14:01:00+00:00\", \"refresh_decision\": true, \"rollover\": false, \"wake_at\": null, \"windows\": {\"weekly\": {\"applies_to\": [], \"estimated\": \"0.000000\", \"key\": \"weekly\", \"limit\": \"100.000000\", \"observed_at\": \"2026-12-07T14:01:00Z\", \"remaining\": \"45.000000\", \"remaining_percent\": \"45.000000\", \"reserved\": \"0.000000\", \"reset_pending\": false, \"resets_at\": \"2026-12-13T09:00:00Z\", \"source\": \"measured\", \"stale\": false, \"used\": \"55.000000\"}}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T14:01:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "55.000000"
+       }
+      ]
+     }
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  }
+ ],
+ "a lost answer, 30 days later": [
+  {
+   "error": "HOLD: I/O failed; check access and resume the same journal to reconcile\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Measurement reconciled. Refresh the work decision\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "",
+   "exit": 0,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"observed_at\": \"2027-01-06T11:00:00+00:00\",\n  \"refresh_decision\": true,\n  \"rollover\": true,\n  \"wake_at\": null\n}\n",
+   "output": "{\"binding\": {\"account\": 1, \"actor\": 1, \"harness\": \"claude-code\", \"instance\": \"http://127.0.0.1:8001\"}, \"comparison\": {\"synchronized\": false, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2027-01-06T11:00:00+00:00\", \"remaining\": \"97.000000\", \"resets_at\": \"2027-01-10T09:00:00+00:00\", \"used\": \"3.000000\"}, \"recorded\": {\"observed_at\": null, \"remaining\": \"100.000000\", \"resets_at\": \"2027-01-10T09:00:00Z\", \"used\": \"0\"}, \"state\": \"unavailable\"}]}, \"observed_at\": \"2027-01-06T11:00:00+00:00\", \"refresh_decision\": true, \"rollover\": true, \"wake_at\": null, \"windows\": {\"weekly\": {\"applies_to\": [], \"estimated\": \"0.000000\", \"key\": \"weekly\", \"limit\": \"100.000000\", \"observed_at\": \"2027-01-06T11:00:00Z\", \"remaining\": \"97.000000\", \"remaining_percent\": \"97.000000\", \"reserved\": \"0.000000\", \"reset_pending\": false, \"resets_at\": \"2027-01-10T09:00:00Z\", \"source\": \"measured\", \"stale\": false, \"used\": \"3.000000\"}}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2027-01-06T11:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2027-01-10T09:00:00+00:00",
+        "used_percent": "3.000000"
+       }
+      ]
+     }
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  }
+ ],
+ "a lost request": [
+  {
+   "error": "HOLD: I/O failed; check access and resume the same journal to reconcile\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Measurement reconciled. Refresh the work decision\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "",
+   "exit": 0,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"observed_at\": \"2026-12-07T12:00:00+00:00\",\n  \"refresh_decision\": false,\n  \"rollover\": false,\n  \"wake_at\": null\n}\n",
+   "output": "{\"binding\": {\"account\": 1, \"actor\": 1, \"harness\": \"claude-code\", \"instance\": \"http://127.0.0.1:8001\"}, \"comparison\": {\"synchronized\": true, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T12:00:00+00:00\", \"remaining\": \"50.000000\", \"resets_at\": \"2026-12-13T09:00:00+00:00\", \"used\": \"50.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T10:00:00Z\", \"remaining\": \"50.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"50.000000\"}, \"state\": \"synchronized\"}]}, \"observed_at\": \"2026-12-07T12:00:00+00:00\", \"refresh_decision\": false, \"rollover\": false, \"wake_at\": null, \"windows\": {\"weekly\": {\"applies_to\": [], \"estimated\": \"0.000000\", \"key\": \"weekly\", \"limit\": \"100.000000\", \"observed_at\": \"2026-12-07T10:00:00Z\", \"remaining\": \"50.000000\", \"remaining_percent\": \"50.000000\", \"reserved\": \"0.000000\", \"reset_pending\": false, \"resets_at\": \"2026-12-13T09:00:00Z\", \"source\": \"measured\", \"stale\": false, \"used\": \"50.000000\"}}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  }
+ ],
+ "a lower figure": [
+  {
+   "error": "HOLD: Confirm the new window or the lower usage with a second fresh status event\n",
+   "exit": 2,
+   "journal": null,
+   "output": "{\"comparison\": {\"synchronized\": false, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T10:00:00+00:00\", \"remaining\": \"70.000000\", \"resets_at\": \"2026-12-13T09:00:00+00:00\", \"used\": \"30.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T09:00:00Z\", \"remaining\": \"60.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"40.000000\"}, \"state\": \"unsynchronized\"}]}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "",
+   "exit": 0,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"observed_at\": \"2026-12-07T11:00:00+00:00\",\n  \"refresh_decision\": true,\n  \"rollover\": false,\n  \"wake_at\": null\n}\n",
+   "output": "{\"binding\": {\"account\": 1, \"actor\": 1, \"harness\": \"claude-code\", \"instance\": \"http://127.0.0.1:8001\"}, \"comparison\": {\"synchronized\": false, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T11:00:00+00:00\", \"remaining\": \"70.000000\", \"resets_at\": \"2026-12-13T09:00:00+00:00\", \"used\": \"30.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T09:00:00Z\", \"remaining\": \"60.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"40.000000\"}, \"state\": \"unsynchronized\"}]}, \"observed_at\": \"2026-12-07T11:00:00+00:00\", \"refresh_decision\": true, \"rollover\": false, \"wake_at\": null, \"windows\": {\"weekly\": {\"applies_to\": [], \"estimated\": \"0.000000\", \"key\": \"weekly\", \"limit\": \"100.000000\", \"observed_at\": \"2026-12-07T11:00:00Z\", \"remaining\": \"70.000000\", \"remaining_percent\": \"70.000000\", \"reserved\": \"0.000000\", \"reset_pending\": false, \"resets_at\": \"2026-12-13T09:00:00Z\", \"source\": \"measured\", \"stale\": false, \"used\": \"30.000000\"}}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T11:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "30.000000"
+       }
+      ]
+     }
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  }
+ ],
+ "a newer session limit": [
+  {
+   "error": "HOLD: I/O failed; check access and resume the same journal to reconcile\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Unconfirmed actor measurement. Reconcile the supplier ledger\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Measurement reconciled. Refresh the work decision\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "",
+   "exit": 0,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"observed_at\": \"2026-12-07T16:00:00+00:00\",\n  \"refresh_decision\": true,\n  \"rollover\": false,\n  \"wake_at\": null\n}\n",
+   "output": "{\"binding\": {\"account\": 1, \"actor\": 1, \"harness\": \"claude-code\", \"instance\": \"http://127.0.0.1:8001\"}, \"comparison\": {\"synchronized\": false, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T16:00:00+00:00\", \"remaining\": \"45.000000\", \"resets_at\": \"2026-12-13T09:00:00+00:00\", \"used\": \"55.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T10:00:00Z\", \"remaining\": \"50.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"50.000000\"}, \"state\": \"unsynchronized\"}]}, \"observed_at\": \"2026-12-07T16:00:00+00:00\", \"refresh_decision\": true, \"rollover\": false, \"wake_at\": null, \"windows\": {\"weekly\": {\"applies_to\": [], \"estimated\": \"0.000000\", \"key\": \"weekly\", \"limit\": \"100.000000\", \"observed_at\": \"2026-12-07T16:00:00Z\", \"remaining\": \"45.000000\", \"remaining_percent\": \"45.000000\", \"reserved\": \"0.000000\", \"reset_pending\": false, \"resets_at\": \"2026-12-13T09:00:00Z\", \"source\": \"measured\", \"stale\": false, \"used\": \"55.000000\"}}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T16:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "55.000000"
+       }
+      ]
+     }
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  }
+ ],
+ "a possible session window": [
+  {
+   "error": "HOLD: WorkChord would not count this reading of weekly (possible_session_window). It shows less use than recorded, and its reset 2026-12-07T15:00:00+00:00 is not the recorded 2026-12-13T09:00:00Z but close enough for a session window. Check that it is the weekly window. If it is, check again after its reset, or have an admin record the usage with the correct resets_at\n",
+   "exit": 2,
+   "journal": null,
+   "output": "{\"comparison\": {\"synchronized\": false, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T10:00:00+00:00\", \"remaining\": \"90.000000\", \"resets_at\": \"2026-12-07T15:00:00+00:00\", \"used\": \"10.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T09:00:00Z\", \"remaining\": \"60.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"40.000000\"}, \"state\": \"superseded\"}]}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  }
+ ],
+ "a refused request": [
+  {
+   "error": "HOLD: I/O failed; check access and resume the same journal to reconcile\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ]
+   ]
+  }
+ ],
+ "a session limit": [
+  {
+   "error": "HOLD: Supplier limit reached. Recheck at 2026-12-07T14:00:00+00:00\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n  \"refresh_decision\": true,\n  \"rollover\": false,\n  \"wake_at\": \"2026-12-07T14:00:00+00:00\"\n}\n",
+   "output": "{\"comparison\": {\"synchronized\": false, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T10:00:00+00:00\", \"remaining\": \"50.000000\", \"resets_at\": \"2026-12-13T09:00:00+00:00\", \"used\": \"50.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T09:00:00Z\", \"remaining\": \"60.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"40.000000\"}, \"state\": \"unsynchronized\"}]}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "session_limited_until": "2026-12-07T14:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Supplier paused until 2026-12-07T14:00:00+00:00\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n  \"refresh_decision\": true,\n  \"rollover\": false,\n  \"wake_at\": \"2026-12-07T14:00:00+00:00\"\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "",
+   "exit": 0,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"observed_at\": \"2026-12-07T14:01:00+00:00\",\n  \"refresh_decision\": false,\n  \"rollover\": false,\n  \"wake_at\": null\n}\n",
+   "output": "{\"binding\": {\"account\": 1, \"actor\": 1, \"harness\": \"claude-code\", \"instance\": \"http://127.0.0.1:8001\"}, \"comparison\": {\"synchronized\": true, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T14:01:00+00:00\", \"remaining\": \"50.000000\", \"resets_at\": \"2026-12-13T09:00:00+00:00\", \"used\": \"50.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T10:00:00Z\", \"remaining\": \"50.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"50.000000\"}, \"state\": \"synchronized\"}]}, \"observed_at\": \"2026-12-07T14:01:00+00:00\", \"refresh_decision\": false, \"rollover\": false, \"wake_at\": null, \"windows\": {\"weekly\": {\"applies_to\": [], \"estimated\": \"0.000000\", \"key\": \"weekly\", \"limit\": \"100.000000\", \"observed_at\": \"2026-12-07T10:00:00Z\", \"remaining\": \"50.000000\", \"remaining_percent\": \"50.000000\", \"reserved\": \"0.000000\", \"reset_pending\": false, \"resets_at\": \"2026-12-13T09:00:00Z\", \"source\": \"measured\", \"stale\": false, \"used\": \"50.000000\"}}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  }
+ ],
+ "a used-up week": [
+  {
+   "error": "HOLD: Supplier limit reached. Recheck at 2026-12-13T09:00:00+00:00\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n  \"refresh_decision\": true,\n  \"rollover\": false,\n  \"wake_at\": \"2026-12-13T09:00:00+00:00\"\n}\n",
+   "output": "{\"comparison\": {\"synchronized\": false, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T10:00:00+00:00\", \"remaining\": \"0.000000\", \"resets_at\": \"2026-12-13T09:00:00+00:00\", \"used\": \"100.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T09:00:00Z\", \"remaining\": \"60.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"40.000000\"}, \"state\": \"unsynchronized\"}]}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "100.000000"
+       }
+      ]
+     }
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Supplier paused until 2026-12-13T09:00:00+00:00\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n  \"refresh_decision\": true,\n  \"rollover\": false,\n  \"wake_at\": \"2026-12-13T09:00:00+00:00\"\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "",
+   "exit": 0,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"observed_at\": \"2026-12-07T12:00:00+00:00\",\n  \"refresh_decision\": true,\n  \"rollover\": false,\n  \"wake_at\": null\n}\n",
+   "output": "{\"binding\": {\"account\": 1, \"actor\": 1, \"harness\": \"claude-code\", \"instance\": \"http://127.0.0.1:8001\"}, \"comparison\": {\"synchronized\": false, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T12:00:00+00:00\", \"remaining\": \"10.000000\", \"resets_at\": \"2026-12-13T09:00:00+00:00\", \"used\": \"90.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T10:00:00Z\", \"remaining\": \"0.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"100.000000\"}, \"state\": \"unsynchronized\"}]}, \"observed_at\": \"2026-12-07T12:00:00+00:00\", \"refresh_decision\": true, \"rollover\": false, \"wake_at\": null, \"windows\": {\"weekly\": {\"applies_to\": [], \"estimated\": \"0.000000\", \"key\": \"weekly\", \"limit\": \"100.000000\", \"observed_at\": \"2026-12-07T12:00:00Z\", \"remaining\": \"10.000000\", \"remaining_percent\": \"10.000000\", \"reserved\": \"0.000000\", \"reset_pending\": false, \"resets_at\": \"2026-12-13T09:00:00Z\", \"source\": \"measured\", \"stale\": false, \"used\": \"90.000000\"}}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T12:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "90.000000"
+       }
+      ]
+     }
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "",
+   "exit": 0,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"observed_at\": \"2026-12-07T13:00:00+00:00\",\n  \"refresh_decision\": false,\n  \"rollover\": false,\n  \"wake_at\": null\n}\n",
+   "output": "{\"binding\": {\"account\": 1, \"actor\": 1, \"harness\": \"claude-code\", \"instance\": \"http://127.0.0.1:8001\"}, \"comparison\": {\"synchronized\": true, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T13:00:00+00:00\", \"remaining\": \"10.000000\", \"resets_at\": \"2026-12-13T09:00:00+00:00\", \"used\": \"90.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T12:00:00Z\", \"remaining\": \"10.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"90.000000\"}, \"state\": \"synchronized\"}]}, \"observed_at\": \"2026-12-07T13:00:00+00:00\", \"refresh_decision\": false, \"rollover\": false, \"wake_at\": null, \"windows\": {\"weekly\": {\"applies_to\": [], \"estimated\": \"0.000000\", \"key\": \"weekly\", \"limit\": \"100.000000\", \"observed_at\": \"2026-12-07T12:00:00Z\", \"remaining\": \"10.000000\", \"remaining_percent\": \"10.000000\", \"reserved\": \"0.000000\", \"reset_pending\": false, \"resets_at\": \"2026-12-13T09:00:00Z\", \"source\": \"measured\", \"stale\": false, \"used\": \"90.000000\"}}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  }
+ ],
+ "an unchanged figure": [
+  {
+   "error": "",
+   "exit": 0,
+   "journal": null,
+   "output": "{\"binding\": {\"account\": 1, \"actor\": 1, \"harness\": \"claude-code\", \"instance\": \"http://127.0.0.1:8001\"}, \"comparison\": {\"synchronized\": true, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T10:00:00+00:00\", \"remaining\": \"60.000000\", \"resets_at\": \"2026-12-13T09:00:00+00:00\", \"used\": \"40.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T09:00:00Z\", \"remaining\": \"60.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"40.000000\"}, \"state\": \"synchronized\"}]}, \"observed_at\": \"2026-12-07T10:00:00+00:00\", \"refresh_decision\": false, \"rollover\": false, \"wake_at\": null, \"windows\": {\"weekly\": {\"applies_to\": [], \"estimated\": \"0.000000\", \"key\": \"weekly\", \"limit\": \"100.000000\", \"observed_at\": \"2026-12-07T09:00:00Z\", \"remaining\": \"60.000000\", \"remaining_percent\": \"60.000000\", \"reserved\": \"0.000000\", \"reset_pending\": false, \"resets_at\": \"2026-12-13T09:00:00Z\", \"source\": \"measured\", \"stale\": false, \"used\": \"40.000000\"}}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "",
+   "exit": 0,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"observed_at\": \"2026-12-07T11:00:00+00:00\",\n  \"refresh_decision\": false,\n  \"rollover\": false,\n  \"wake_at\": null\n}\n",
+   "output": "{\"binding\": {\"account\": 1, \"actor\": 1, \"harness\": \"claude-code\", \"instance\": \"http://127.0.0.1:8001\"}, \"comparison\": {\"synchronized\": true, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T11:00:00+00:00\", \"remaining\": \"60.000000\", \"resets_at\": \"2026-12-13T09:00:00+00:00\", \"used\": \"40.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T09:00:00Z\", \"remaining\": \"60.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"40.000000\"}, \"state\": \"synchronized\"}]}, \"observed_at\": \"2026-12-07T11:00:00+00:00\", \"refresh_decision\": false, \"rollover\": false, \"wake_at\": null, \"windows\": {\"weekly\": {\"applies_to\": [], \"estimated\": \"0.000000\", \"key\": \"weekly\", \"limit\": \"100.000000\", \"observed_at\": \"2026-12-07T09:00:00Z\", \"remaining\": \"60.000000\", \"remaining_percent\": \"60.000000\", \"reserved\": \"0.000000\", \"reset_pending\": false, \"resets_at\": \"2026-12-13T09:00:00Z\", \"source\": \"measured\", \"stale\": false, \"used\": \"40.000000\"}}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  }
+ ],
+ "no end: 30 days": [
+  {
+   "error": "HOLD: I/O failed; check access and resume the same journal to reconcile\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Unconfirmed actor measurement. Reconcile the supplier ledger\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Unconfirmed actor measurement. Reconcile the supplier ledger\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Unconfirmed actor measurement. Reconcile the supplier ledger\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  }
+ ],
+ "no end: a peer's newer reading": [
+  {
+   "error": "HOLD: I/O failed; check access and resume the same journal to reconcile\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Unconfirmed actor measurement. Reconcile the supplier ledger\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Unconfirmed actor measurement. Reconcile the supplier ledger\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Unconfirmed actor measurement. Reconcile the supplier ledger\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  }
+ ],
+ "no end: another window applies": [
+  {
+   "error": "HOLD: I/O failed; check access and resume the same journal to reconcile\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Pending subscription profile changed\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Pending subscription profile changed\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Pending subscription profile changed\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  }
+ ],
+ "no end: more than 100 later entries": [
+  {
+   "error": "HOLD: I/O failed; check access and resume the same journal to reconcile\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Unconfirmed actor measurement. Reconcile the supplier ledger\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Unconfirmed actor measurement. Reconcile the supplier ledger\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Unconfirmed actor measurement. Reconcile the supplier ledger\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  }
+ ],
+ "no end: moved away and back": [
+  {
+   "error": "HOLD: I/O failed; check access and resume the same journal to reconcile\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Measurement refused\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Measurement refused\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Measurement refused\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ]
+   ]
+  }
+ ],
+ "no end: only the recorded window ended": [
+  {
+   "error": "HOLD: I/O failed; check access and resume the same journal to reconcile\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Unconfirmed actor measurement. Reconcile the supplier ledger\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Unconfirmed actor measurement. Reconcile the supplier ledger\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Unconfirmed actor measurement. Reconcile the supplier ledger\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  }
+ ],
+ "no end: other figures at the same time": [
+  {
+   "error": "HOLD: I/O failed; check access and resume the same journal to reconcile\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Unconfirmed actor measurement. Reconcile the supplier ledger\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Unconfirmed actor measurement. Reconcile the supplier ledger\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Unconfirmed actor measurement. Reconcile the supplier ledger\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  }
+ ],
+ "no end: the report's window ended first": [
+  {
+   "error": "HOLD: I/O failed; check access and resume the same journal to reconcile\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-07T18:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-07T18:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Pending measurement expired before confirmation\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-07T18:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Pending measurement expired before confirmation\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-07T18:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Pending measurement expired before confirmation\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-07T18:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  }
+ ],
+ "no end: the window ended": [
+  {
+   "error": "HOLD: I/O failed; check access and resume the same journal to reconcile\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Unconfirmed actor measurement. Reconcile the supplier ledger\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Unconfirmed actor measurement. Reconcile the supplier ledger\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: Unconfirmed actor measurement. Reconcile the supplier ledger\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  }
+ ],
+ "overtaken": [
+  {
+   "error": "HOLD: WorkChord kept the reading only for the record (newer_reading_recorded). Take a new reading\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  }\n}\n",
+   "output": "{\"comparison\": {\"synchronized\": false, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T10:00:00+00:00\", \"remaining\": \"50.000000\", \"resets_at\": \"2026-12-13T09:00:00+00:00\", \"used\": \"50.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T09:00:00Z\", \"remaining\": \"60.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"40.000000\"}, \"state\": \"unsynchronized\"}]}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "error": "",
+   "exit": 0,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"observed_at\": \"2026-12-07T11:00:00+00:00\",\n  \"refresh_decision\": false,\n  \"rollover\": false,\n  \"wake_at\": null\n}\n",
+   "output": "{\"binding\": {\"account\": 1, \"actor\": 1, \"harness\": \"claude-code\", \"instance\": \"http://127.0.0.1:8001\"}, \"comparison\": {\"synchronized\": true, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T11:00:00+00:00\", \"remaining\": \"45.000000\", \"resets_at\": \"2026-12-13T09:00:00+00:00\", \"used\": \"55.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T10:00:01Z\", \"remaining\": \"45.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"55.000000\"}, \"state\": \"synchronized\"}]}, \"observed_at\": \"2026-12-07T11:00:00+00:00\", \"refresh_decision\": false, \"rollover\": false, \"wake_at\": null, \"windows\": {\"weekly\": {\"applies_to\": [], \"estimated\": \"0.000000\", \"key\": \"weekly\", \"limit\": \"100.000000\", \"observed_at\": \"2026-12-07T10:00:01Z\", \"remaining\": \"45.000000\", \"remaining_percent\": \"45.000000\", \"reserved\": \"0.000000\", \"reset_pending\": false, \"resets_at\": \"2026-12-13T09:00:00Z\", \"source\": \"measured\", \"stale\": false, \"used\": \"55.000000\"}}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  }
+ ],
+ "overtaken, and the answer lost": [
+  {
+   "error": "HOLD: I/O failed; check access and resume the same journal to reconcile\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"pending\": {\n    \"harness\": \"claude-code\",\n    \"observed_at\": \"2026-12-07T10:00:00+00:00\",\n    \"windows\": [\n      {\n        \"key\": \"weekly\",\n        \"resets_at\": \"2026-12-13T09:00:00+00:00\",\n        \"used_percent\": \"50.000000\"\n      }\n    ]\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "POST",
+     "/api/agent/supplier-quota/measurements",
+     {
+      "harness": "claude-code",
+      "observed_at": "2026-12-07T10:00:00+00:00",
+      "windows": [
+       {
+        "key": "weekly",
+        "resets_at": "2026-12-13T09:00:00+00:00",
+        "used_percent": "50.000000"
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "error": "HOLD: WorkChord kept the reading only for the record (newer_reading_recorded). Take a new reading\n",
+   "exit": 2,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  }\n}\n",
+   "output": "",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1/ledger?limit=100",
+     null
+    ]
+   ]
+  },
+  {
+   "error": "",
+   "exit": 0,
+   "journal": "{\n  \"binding\": {\n    \"account\": 1,\n    \"actor\": 1,\n    \"harness\": \"claude-code\",\n    \"instance\": \"http://127.0.0.1:8001\"\n  },\n  \"observed_at\": \"2026-12-07T12:00:00+00:00\",\n  \"refresh_decision\": false,\n  \"rollover\": false,\n  \"wake_at\": null\n}\n",
+   "output": "{\"binding\": {\"account\": 1, \"actor\": 1, \"harness\": \"claude-code\", \"instance\": \"http://127.0.0.1:8001\"}, \"comparison\": {\"synchronized\": true, \"windows\": [{\"key\": \"weekly\", \"observed\": {\"observed_at\": \"2026-12-07T12:00:00+00:00\", \"remaining\": \"45.000000\", \"resets_at\": \"2026-12-13T09:00:00+00:00\", \"used\": \"55.000000\"}, \"recorded\": {\"observed_at\": \"2026-12-07T10:00:01Z\", \"remaining\": \"45.000000\", \"resets_at\": \"2026-12-13T09:00:00Z\", \"used\": \"55.000000\"}, \"state\": \"synchronized\"}]}, \"observed_at\": \"2026-12-07T12:00:00+00:00\", \"refresh_decision\": false, \"rollover\": false, \"wake_at\": null, \"windows\": {\"weekly\": {\"applies_to\": [], \"estimated\": \"0.000000\", \"key\": \"weekly\", \"limit\": \"100.000000\", \"observed_at\": \"2026-12-07T10:00:01Z\", \"remaining\": \"45.000000\", \"remaining_percent\": \"45.000000\", \"reserved\": \"0.000000\", \"reset_pending\": false, \"resets_at\": \"2026-12-13T09:00:00Z\", \"source\": \"measured\", \"stale\": false, \"used\": \"55.000000\"}}}\n",
+   "requests": [
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/agent/capabilities",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-accounts/resolve?actor_id=1",
+     null
+    ],
+    [
+     "GET",
+     "/api/supplier-capacity?actor_id=1",
+     null
+    ]
+   ]
+  }
+ ]
+}

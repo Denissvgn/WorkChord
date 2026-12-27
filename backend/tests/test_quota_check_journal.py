@@ -477,7 +477,7 @@ async def test_a_second_process_waits_for_the_first(world, moment):  # noqa: F81
         assert ("is set aside" if moment == "second look" else FIRST_LOOK) in first.err
 
 
-async def test_two_processes_that_start_together_leave_one_record(world):  # noqa: F811
+async def test_two_processes_that_start_together_leave_the_report_or_one_record(world):  # noqa: F811
     await world.open(FAR, capture=True)
     report = await lose_by_command(world, "request")
     await world.report(world.peer, 55, TEN + 5 * MINUTE)
@@ -489,12 +489,16 @@ async def test_two_processes_that_start_together_leave_one_record(world):  # noq
     for _ in range(20):
         world.state.write_bytes(due)
         both = await asyncio.gather(child.command(at, "--report"), world.command(at, "--report"))
+        if [done.err for done in both] == [f"HOLD: {BUSY}\n"] * 2:
+            # Two processes that take the lock at the same moment can both be refused it. The next check goes on.
+            assert world.state.read_bytes() == due
+            both = [await world.command(at, "--report")]
         journal = world.journal()
         assert [item["report"] for item in journal["set_aside"]] == [report] and "pending" not in journal
         winner, = [done for done in both if "is set aside" in done.err]
-        loser, = [done for done in both if done is not winner]
-        # It held while the other one worked, or it came after it and took the fresh reading.
-        assert loser.err == f"HOLD: {BUSY}\n" or (loser.code, loser.err) == (0, "")
+        for other in both:
+            # It held while the first one worked, or it came after it and took the fresh reading.
+            assert other is winner or other.err == f"HOLD: {BUSY}\n" or (other.code, other.err) == (0, "")
 
 
 # ---------------------------------------------------------------------- the same as before
