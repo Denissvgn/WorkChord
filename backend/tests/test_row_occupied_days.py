@@ -763,3 +763,31 @@ async def test_the_days_the_scheduler_reserves_are_the_days_counted_from_the_tas
     assert max(task.end_date for task in run["tasks"]) > iteration.end_date
     assert date(2026, 1, 8) in reserved[second.id] | reserved[lent.id]
     assert len(reserved[lent.id]) >= 3
+
+
+async def test_a_preview_with_a_rebaseline_reason_gives_the_days_its_apply_and_the_chart_give(
+        session_on_each_database):
+    db = session_on_each_database
+    iteration, (member,), _ = await make_plan(db, 1, [], [])
+    monday = date(2026, 1, 5)
+    committed = add_work(db, member, "Committed", 8, start_date=monday, end_date=monday,
+                         baseline_start_date=monday, baseline_end_date=monday, baseline_revision=1)
+    add_work(db, member, "More urgent", 16, priority=1)
+    await db.commit()
+    reason = {"rebaseline_reason": "Customer moved the launch"}
+
+    async with plan_api(db) as api:
+        preview = await read(api, "POST", f"/api/iterations/{iteration.id}/schedule/preview",
+                             json={"changes": [], **reason})
+        applied = await read(api, "POST", f"/api/iterations/{iteration.id}/schedule", json={
+            "expected_revision": preview["input_revision"],
+            "expected_planning_revision": preview["input_planning_revision"], **reason})
+        chart = await saved(api, iteration.id)
+
+    # The urgent work takes Monday and Tuesday, the committed task moves to Wednesday: three days for two tasks.
+    expected = {member.id: (2, 3, 0)}
+    assert by_row(preview["schedule_result"]["row_days"]) == expected
+    assert by_row(applied["row_days"]) == expected
+    assert by_row(chart["row_days"]) == expected
+    await db.refresh(committed)
+    assert (committed.baseline_revision, committed.baseline_start_date) == (2, date(2026, 1, 7))
