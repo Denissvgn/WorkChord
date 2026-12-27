@@ -66,10 +66,10 @@ const NEXT = {
 };
 const WAITS = {
     open: {
-        en: 'No work is held. WorkChord cannot know whether the provider shows more use since this reading. Compare the live figure before dispatch.',
-        ru: 'Работа не удерживается. WorkChord не может знать, не показывает ли поставщик уже больший расход. Перед отправкой сравните с текущим значением.',
+        en: 'This reading holds no work. WorkChord cannot know whether the provider shows more use since this reading. Compare the live figure before dispatch.',
+        ru: 'Это показание не удерживает работу. WorkChord не может знать, не показывает ли поставщик уже больший расход. Перед отправкой сравните с текущим значением.',
     },
-    booked: { en: 'No work is held. No provider reading is needed.', ru: 'Работа не удерживается. Показание поставщика не требуется.' },
+    booked: { en: 'This reading holds no work. No provider reading is needed.', ru: 'Это показание не удерживает работу. Показание поставщика не требуется.' },
     newReading: { en: 'Dispatch of new work is on hold until a new reading.', ru: 'Отправка новой работы приостановлена до нового показания.' },
     held: { en: 'Dispatch of new work is on hold.', ru: 'Отправка новой работы приостановлена.' },
     usedUp: {
@@ -97,8 +97,8 @@ const WAITS = {
         ru: 'Отправка работы этому агенту приостановлена до {end}. Других агентов этот лимит не удерживает.',
     },
     sessionEnded: {
-        en: 'Dispatch to this agent is on hold until a new report from it or an admin’s entry is recorded. Other agents are not held by this.',
-        ru: 'Отправка работы этому агенту приостановлена, пока не будет записан его новый отчёт или показание, введённое администратором. Других агентов это не удерживает.',
+        en: 'Dispatch to this agent is on hold until a new reading from it or an admin’s entry is recorded. Other agents are not held by this.',
+        ru: 'Отправка работы этому агенту приостановлена, пока не будет записано его новое показание или показание, введённое администратором. Других агентов это не удерживает.',
     },
     restricted: { en: 'Ask someone with planning access about the quota.', ru: 'Спросите о квоте того, у кого есть доступ к планированию.' },
     unknown: {
@@ -119,7 +119,7 @@ const STATE = {
     unavailable: { en: 'No usable reading', ru: 'Нет пригодного показания' },
     exhausted: { en: 'Quota used up', ru: 'Квота исчерпана' },
     paused: { en: 'Session limit running', ru: 'Действует лимит сессии' },
-    sessionEnded: { en: 'Session limit ended, no new report', ru: 'Лимит сессии закончился, нового отчёта нет' },
+    sessionEnded: { en: 'Session limit ended, no new reading', ru: 'Лимит сессии закончился, нового показания нет' },
     none: { en: 'No supplier limit', ru: 'Без лимита поставщика' },
     restricted: { en: 'Quota evidence hidden from you', ru: 'Сведения о квоте вам недоступны' },
     unknown: { en: 'Reading not known', ru: 'Показание неизвестно' },
