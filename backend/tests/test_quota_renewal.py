@@ -382,15 +382,15 @@ async def test_an_event_from_before_the_renewed_time_is_refused(world, team):
     assert (await check(world, at(10, 14))).sent == [(at(10, 13).isoformat(), 56.0)]
 
 
-def present_file(host, name):
-    """A capture file as the present version wrote it, for the actor and account of this run."""
+def earlier_file(host, name):
+    """A capture file that an earlier version wrote, for the actor and account of this run."""
     binding = {"account": host.account, "actor": host.actor, "harness": host.harness, "instance": ORIGIN}
     host.path.write_text(json.dumps({"binding": binding, **FILES[name]}, indent=2, sort_keys=True) + "\n")
 
 
 async def test_a_file_with_one_reading_goes_on_working(world, team):
     host = await team(50)
-    present_file(host, "claude-code, one reading")
+    earlier_file(host, "claude-code, one reading")
     before = host.file()
     assert host.send(status(50, spent=2000), at(10, 20)) == DUPLICATE
     assert len(host.file()["answers"]) == 1
@@ -403,7 +403,7 @@ async def test_a_file_with_one_reading_goes_on_working(world, team):
 
 async def test_a_file_with_two_readings_goes_on_working(world, team):
     host = await team(60)
-    present_file(host, "claude-code, two readings")
+    earlier_file(host, "claude-code, two readings")
     before = host.content()
     assert (await check(world, at(10, 7))).sent == [(at(10, 6).isoformat(), 56.0)]
     assert host.content() == before
@@ -417,7 +417,7 @@ async def test_a_file_with_two_readings_goes_on_working(world, team):
 ], ids=["one reading", "two readings"])
 async def test_an_antigravity_file_goes_on_working(world, team, name, old, weekly, first):
     host = await team(60, "antigravity")
-    present_file(host, name)
+    earlier_file(host, name)
     before = host.file()
     repeat = old or usage_report(weekly, first)
     assert host.send(repeat, at(10, 20)) == DUPLICATE
