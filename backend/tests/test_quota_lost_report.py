@@ -96,6 +96,21 @@ async def test_a_lost_request_ends_in_a_fresh_reading(world, case, peer, ends):
     assert [sent["observed_at"] for sent in world.sent[1:]] == [(first + 2 * STEP).isoformat()] * ends
 
 
+@pytest.mark.parametrize("figure", [50, 0])
+@pytest.mark.parametrize("case", WAITS)
+async def test_the_unchanged_figure_of_a_new_window_is_reported_once(world, case, figure):
+    """50 is the figure of the lost report, 0 is what WorkChord assumes after a reset that nobody has read."""
+    report, first, runs = await next_runs(world, case, ends=True, how="request", count=2)
+    set_aside(world, runs, report, [ENDED], first)
+    assert (await world.capacity())["observation"]["state"] == "reset"
+    third = first + 2 * STEP
+    world.reset, world.used = world.reset + ((third - world.reset) // WEEK + 1) * WEEK, figure
+    assert used(await world.run(third)) == figure
+    assert (await world.capacity())["observation"]["state"] == "current"
+    assert used(await world.run(third + STEP)) == figure
+    assert [sent["observed_at"] for sent in world.sent] == [report["observed_at"], third.isoformat()]
+
+
 async def test_the_journal_between_the_looks_and_the_fresh_reading(world):
     await world.open(FAR)
     report = await world.lose("request")
