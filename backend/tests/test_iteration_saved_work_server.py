@@ -311,7 +311,8 @@ async def test_a_missing_skill_is_named_and_asked_again(world):
     await world.grant_skill("worker", 1)
     await world.confirm_runtimes()
     row = await world.step(*decision)
-    assert said(row) == ("review_routing_preview", "worker") and "(required_skill_level_insufficient)" in row["blocker"] and row["preview"] == "refused", row
+    assert said(row) == ("review_routing_preview", "worker") and "(required_skill_level_insufficient)" in row["blocker"], row
+    assert row["preview"] == "refused"
     await world.grant_skill("worker", 3)
     await world.confirm_runtimes()
     assert said(await world.step(*decision)) == ("begin_attempt", "worker") and world.sent() == ["routing-preview"]

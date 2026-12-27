@@ -22,7 +22,6 @@ import re
 import subprocess
 
 from app.cli import iteration_coordinator as coordination
-from app.cli import iteration_publish as publication
 from app.cli import iteration_release as releases
 from app.cli.iteration_ci import Hold, digest, journal_text
 from app.cli.iteration_coordinator import Pause, utcnow
@@ -163,8 +162,10 @@ def classify(codes, handoff, saved) -> str:
         return GOOD
     if WAITING in codes:
         return "other_code"
-    # WorkChord gives this signal only when no assignment, run or claim is left, so nothing can be released any more.
-    return "not_sealed" if "pending_recovery_signal" in codes else "ended" if codes & ENDED else "other_code"
+    if "pending_recovery_signal" in codes:
+        # WorkChord gives this signal only when no assignment, run or claim is left, so nothing can be released any more.
+        return "not_sealed"
+    return "ended" if codes & ENDED else "other_code"
 
 
 # -- Git --------------------------------------------------------------------------------------------
@@ -286,7 +287,7 @@ class SavedWork:
         except releases.StaleOwner:
             raise
         except (Hold, Pause, *READBACK_ERRORS) as exc:
-            return Finding("unread", f"A read failed ({exc if isinstance(exc, Pause) else _reason(exc)})", fact="run")
+            return Finding("unread", f"A read failed ({exc if isinstance(exc, Pause) else journal_text(exc)})", fact="run")
 
     async def _list(self):
         return FINE
@@ -360,7 +361,7 @@ class SavedWork:
             if branches and not self.ends:
                 return self._newer(", ".join(sorted(branches)))
         except (Hold, OSError, subprocess.SubprocessError, ValueError) as exc:
-            return Finding("git_failed", f"This host's repository cannot be read ({_reason(exc)})")
+            return Finding("git_failed", f"This host's repository cannot be read ({journal_text(exc)})")
         self._read_branches(git)
         if ahead := [name for name, head in self.heads.items() if head != commit and self._contains(commit, head)]:
             return self._newer(", ".join(ahead))
@@ -376,7 +377,7 @@ class SavedWork:
             self.base = self.reader.base()
             self.target = self.reader.provider.current_base(self.setup.repository, self.base)
         except (Hold, *READBACK_ERRORS) as exc:
-            self.target_unread = _reason(exc)
+            self.target_unread = journal_text(exc)
             return
         if not git.has(self.target):
             git.fetch(self.base)
@@ -408,7 +409,7 @@ class SavedWork:
             for pull in linked:
                 self.pulls.setdefault(pull["number"], (pull, False))
         except (Hold, *READBACK_ERRORS) as exc:
-            self.remote_unread = _reason(exc)
+            self.remote_unread = journal_text(exc)
 
     def _contains(self, older, newer):
         """Whether one commit is in the history of another; None when nobody here or at GitHub can tell."""
@@ -591,10 +592,6 @@ def session_resumable(setup, adapter, run):
         return result.returncode == 0 and json.loads(result.stdout).get("resumable") is True
     except (OSError, subprocess.SubprocessError, ValueError, AttributeError):
         return False
-
-
-def _reason(exc):
-    return journal_text(exc)
 
 
 def _named(pull):
@@ -804,7 +801,7 @@ class NewAttempt:
         try:
             return await self._find()
         except (Hold, Pause, *READBACK_ERRORS) as exc:
-            return Finding("used_unread", f"What became of the decision cannot be read ({exc if isinstance(exc, Pause) else _reason(exc)})")
+            return Finding("used_unread", f"What became of the decision cannot be read ({exc if isinstance(exc, Pause) else journal_text(exc)})")
 
     async def _find(self):
         reader, packet = self.reader, self.packet

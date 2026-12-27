@@ -247,7 +247,8 @@ operator_secret_ref = "operator"
             body = json.dumps(answer).encode()
         if response.is_success and f"/planning/iterations/{self.iteration}/readiness" in path:
             body = json.dumps({
-                **json.loads(body), "checkpoints_done": 6, "risk_count": 0, "supplier_quota_issues": [], "has_schedule": True, "inverted_dependencies": [], **self.plan}).encode()
+                **json.loads(body), "checkpoints_done": 6, "risk_count": 0, "supplier_quota_issues": [], "has_schedule": True,
+                "inverted_dependencies": [], **self.plan}).encode()
         return httpx.Response(response.status_code, content=body, headers={"content-type": response.headers.get("content-type", "")})
 
     def lose(self, name, *, committed, method="POST"):
