@@ -8,10 +8,13 @@ import os
 from pathlib import Path
 import re
 import tempfile
-from typing import Iterator
+from typing import Any, Iterator
 from uuid import uuid4
 
 from sqlalchemy.engine import URL, make_url
+
+from app.config import Settings
+from app.database_config import parse_database_configuration
 
 
 TEST_DATABASE_PREFIX = "workchord_test_"
@@ -22,6 +25,16 @@ TEST_RUNTIME_ROLE_PATTERN = re.compile(
 )
 DEFAULT_POSTGRES_HOSTS = frozenset({"127.0.0.1", "localhost", "::1", "postgres"})
 ADMIN_DATABASES = frozenset({"postgres", "template1"})
+
+
+def server_sqlite_connect_args(database_url: str) -> dict[str, Any]:
+    """The driver options that the server gives a SQLite database, its lock wait among them.
+
+    A test engine with other options would give up on a locked database sooner than the server does.
+    """
+
+    settings = Settings(database_url=database_url, deployment_environment="test")
+    return dict(parse_database_configuration(settings).connect_args)
 
 
 class UnsafeDatabaseTarget(RuntimeError):
