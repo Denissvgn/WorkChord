@@ -513,6 +513,9 @@ def _with(part, name, value):
 def test_an_event_that_does_not_say_enough_renews_nothing(feed, packet):
     renewed_once(feed)
     feed.refuses(DUPLICATE, packet, at(10, 22))
+    if packet.get("session_id") == "one":
+        # Nor is it noted as the first event of another session.
+        feed.refuses(DUPLICATE, {**packet, "session_id": "two"}, at(10, 22))
 
 
 def test_a_lower_api_time_renews_nothing(feed):
@@ -600,10 +603,11 @@ def test_other_figures_of_a_session_with_a_lower_api_time_are_accepted(feed):
     assert feed.renewed_at() is None
 
 
-def test_portable_events_with_equal_figures_still_confirm(feed):
-    feed.harness = "pi"
+@pytest.mark.parametrize("harness", ["pi", "antigravity", "claude-code"])
+def test_portable_events_with_equal_figures_still_confirm(feed, harness):
+    feed.harness = harness
     for minute in (0, 1):
-        packet = {"harness": "pi", "observed_at": at(10, minute).isoformat(), "windows": [
+        packet = {"harness": harness, "observed_at": at(10, minute).isoformat(), "windows": [
             {"key": "weekly", "used_percent": "20.25", "resets_at": WEEK_END.isoformat()}]}
         assert feed.send(packet, at(10, minute), "--portable") == ""
     assert feed.read(at(10, 2))[1] is True
