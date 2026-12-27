@@ -512,9 +512,10 @@ def _live_worker(workchord, journal, *, renewal_allowed=True):
     ownership = _live_fence(workchord, journal, pending_renewal=pending_renewal)
     if state["task_basis"] is None:
         try:
-            workchord.validate_live_brief(record["task_id"], record["assignment_id"],
-                                          record["submission_payload"]["criterion_progress"],
-                                          observe_task_version=journal.observe_task_version)
+            context = workchord.validate_live_brief(record["task_id"], record["assignment_id"],
+                                                    record["submission_payload"]["criterion_progress"],
+                                                    observe_task_version=journal.observe_task_version)
+            _note_saved_work(journal, context)
         finally:
             # The context read can move past the fence even if brief validation fails.
             journal.require_live_version(ownership.version)
@@ -656,6 +657,60 @@ def _attach_published_branch(provider, journal, root):
     raise SupervisorNextAction(step.action, step.blocker, if_action_fails=step.if_action_fails)
 
 
+def _note_saved_work(journal, context):
+    """Keep which saved work a recovery assignment continues, when `deliver` requeued it for that work."""
+    from app.cli.iteration_recovery import resumption
+
+    record, state = journal.record, journal.state
+    if (context.get("assignment") or {}).get("queue_class") != "recovery" or "resumed_from" in state:
+        return
+    event = next((item["payload"] for item in context.get("timeline", []) if item["title"] == "agent.recovery_requeued"
+                  and item["payload"].get("assignment_id") == record["assignment_id"]), None)
+    if event is None:
+        raise PublicationConflict("WorkChord names no requeue for this recovery assignment; coordinator must reconcile before publication")
+    saved, mark = event.get("retained_work"), resumption(event.get("reason"))
+    if saved and mark:
+        state["resumed_from"] = {"run_id": saved["run_id"], "commit": saved["evidence_revision"], "branch": mark.branch}
+
+
+def _in_history(root, older, newer):
+    """Whether this repository shows one commit in the history of another."""
+    return subprocess.run(["git", "merge-base", "--is-ancestor", older, newer], cwd=root, capture_output=True, timeout=15).returncode == 0
+
+
+def _confirm_saved_work(journal, root):
+    """Hold a candidate that does not continue the saved commit on the branch of the ended attempt."""
+    resumed, record = journal.state.get("resumed_from"), journal.record
+    if resumed is None:
+        return
+    commit, branch, way_out = resumed["commit"], resumed["branch"], (
+        "or end this run, and the PM requeues the task by hand for a fresh start")
+    if branch and branch != record["branch"]:
+        raise PublicationConflict(f"This attempt continues branch {branch}. Publish from it, {way_out}")
+    if not _in_history(root, commit, commit):
+        raise PublicationConflict(f"This repository does not have the saved commit {commit}. Fetch it before publication")
+    if not _in_history(root, commit, record["head"]):
+        raise PublicationConflict(f"The candidate does not contain commit {commit}, the saved work of run {resumed['run_id']}. "
+                                  f"Merge that commit into the candidate, {way_out}")
+
+
+def _earlier_head(workchord, provider, journal, root):
+    """The remote head that a resumed attempt may move forward: the saved commit, or one before it, on its own branch."""
+    record, state = journal.record, journal.state
+    if "resumed_from" not in state:
+        try:
+            _note_saved_work(journal, workchord.get(
+                f"/agent/tasks/{record['task_id']}/context?assignment_id={record['assignment_id']}"))
+        except Hold:
+            # The caller reports what it met first.
+            return None
+    resumed = state.get("resumed_from")
+    if resumed is None or resumed["branch"] != record["branch"]:
+        return None
+    head = provider.remote_head(root, record)
+    return head if head is not None and _in_history(root, head, resumed["commit"]) else None
+
+
 def _publish_candidate(workchord, provider, journal, root, prerequisites=None):
     record, state = journal.record, journal.state
     repository, branch, base = (record[key] for key in ("repository", "branch", "base"))
@@ -668,34 +723,55 @@ def _publish_candidate(workchord, provider, journal, root, prerequisites=None):
         return
     if provider.current_base(repository, base) != record["base_head"]:
         raise PublicationConflict("Remote base moved; refresh candidate qualification and publication authority")
-    provider.verify_branch(root, record, published=False)
+    earlier = None
+    try:
+        provider.verify_branch(root, record, published=False)
+    except Hold as exc:
+        if (earlier := _earlier_head(workchord, provider, journal, root)) is None:
+            if "resumed_from" not in state:
+                raise
+            _confirm_saved_work(journal, root)
+            raise repeated(PublicationConflict, exc) from exc
+        provider.verify_branch(root, record, published=False, earlier=earlier)
     pr = provider.find_pull_request(repository, branch)
     remote_head = provider.remote_head(root, record)
     if remote_head not in {None, record["head"]}:
-        raise PublicationConflict("Remote branch points to a different candidate")
+        earlier = earlier or _earlier_head(workchord, provider, journal, root)
+        if remote_head != earlier:
+            raise PublicationConflict("Remote branch points to a different candidate")
     if pr is not None:
-        _validate_publication_pr(pr, record)
+        # GitHub keeps the old base of a pull request until its next push, so that base is checked after the push.
+        _validate_publication_pr(pr, record if remote_head != earlier or earlier is None else {
+            **record, "head": earlier, "base_head": pr.get("baseRefOid")})
         if remote_head is None:
             raise PublicationConflict("Provider reports a PR without its authorized remote branch")
     elif record["pr"] is not None:
         raise PublicationConflict("Journaled PR is missing; coordinator must reconcile its identity")
 
     push = journal.operation("push", {"ref": f"refs/heads/{branch}"})
-    if remote_head is None:
+    if remote_head != record["head"]:
         if push["receipt"] is not None or "create_pr" in state["operations"]:
-            raise PublicationConflict("Previously published branch is absent; coordinator must reconcile")
+            raise PublicationConflict(f"Previously published branch is {'absent' if remote_head is None else 'behind its candidate'}; "
+                                      "coordinator must reconcile")
         journal.check_dispatch("push", push)
         _confirm_prerequisite_merges(prerequisites, provider, record)
         ownership = _live_worker(workchord, journal)
+        _confirm_saved_work(journal, root)
         record["stage"] = "pushing"
         journal.dispatch("push", push, lambda _: provider.push(record["remote"], branch, root, record["head"]),
                          check_fence=lambda: _require_dispatch_window(state, ownership.deadline.remaining, True))
     if provider.remote_head(root, record) != record["head"]:
         raise Hold("Provider has not confirmed the authorized branch revision")
+    if pr is not None and earlier is not None:
+        pr = provider.find_pull_request(repository, branch)
+        if pr is None:
+            raise PublicationConflict("The pull request of the continued branch is missing; coordinator must reconcile")
+        _validate_publication_pr(pr, record)
     journal.receipt("push", push, {"head": record["head"], "ref": push["intent"]["ref"]})
     if pr is None and (create := state["operations"].get("create_pr")) is not None:
         journal.check_dispatch("create_pr", create)
     _live_worker(workchord, journal)
+    _confirm_saved_work(journal, root)
     _attach_published_branch(provider, journal, root)
 
     create = journal.operation("create_pr", {"branch": branch, "base": base, "head": record["head"]})
@@ -1430,6 +1506,8 @@ def _status(journal, *, live=None):
               "last_receipt": state["last_receipt"], "operations": operations, "observed_fulfillment": observed,
               "canonical_readback": ({key: canonical.get(key) for key in ("version", "status", "observed_at")}
                                      if isinstance(canonical, dict) else None)}
+    if resumed := (live.record if live else record)["supervisor"].get("resumed_from"):
+        result["resumed_from"] = resumed
     for name in ("if_effect_absent", "if_effect_present", "if_action_fails"):
         if condition := getattr(step, name):
             result[name] = {"next_owner": condition.owner, "next_action": condition.action, "blocker": condition.blocker}

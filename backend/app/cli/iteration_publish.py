@@ -114,7 +114,8 @@ class GitHubCli:
             self._run(["git", "push", "--set-upstream", "--no-follow-tags", "--recurse-submodules=no",
                        "--", remote, f"{branch}:refs/heads/{branch}"], cwd=repository_root)
 
-    def verify_branch(self, root: Path, record: dict, *, published: bool) -> None:
+    def verify_branch(self, root: Path, record: dict, *, published: bool, earlier: str | None = None) -> None:
+        """Check the local candidate and its remote branch, which may still end at the named earlier commit."""
         branch, remote = record["branch"], record["remote"]
         _check_remote(root, remote, record["repository"])
         _check_upstream(root, remote, branch, required=published)
@@ -123,7 +124,7 @@ class GitHubCli:
         if published and _git(root, "rev-parse", "--verify", "@{upstream}^{commit}") != record["head"]:
             raise Hold("Same-name upstream does not resolve to the authorized candidate")
         remote_head = self.remote_head(root, record)
-        if remote_head != record["head"] and (published or remote_head is not None):
+        if remote_head != record["head"] and (published or remote_head not in (None, earlier)):
             raise Hold("Remote branch is missing or points to a different candidate head")
 
     def remote_head(self, root: Path, record: dict) -> str | None:
@@ -373,7 +374,8 @@ class WorkChordClient:
             raise Hold("Worker run differs from the active fenced assignment")
 
     def validate_live_brief(self, task_id: int, assignment_id: int, progress: list[dict[str, Any]], *,
-                            observe_task_version: Callable[[int | str | None, int | None], None] | None = None) -> None:
+                            observe_task_version: Callable[[int | str | None, int | None], None] | None = None) -> dict:
+        """Check the criteria against the assigned context, and return that context."""
         context = self.get(f"/agent/tasks/{task_id}/context?assignment_id={assignment_id}")
         task = context.get("task") or {}
         if observe_task_version is not None:
@@ -388,6 +390,7 @@ class WorkChordClient:
             raise Hold("Submission criteria or revisions differ from the live WorkChord brief")
         if any(item.get("state") != "completed" or not str(item.get("evidence", "")).strip() for item in progress):
             raise Hold("Every live acceptance criterion needs completed state and durable evidence")
+        return context
 
     def validate_live_destination(self, task_id: int, assignment_id: int, project_id: int, iteration_id: int) -> None:
         context = self.get(f"/agent/tasks/{task_id}/context?assignment_id={assignment_id}")

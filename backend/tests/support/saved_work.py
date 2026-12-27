@@ -260,7 +260,7 @@ class SavedWorld:
         if parts[-1] == "reviewer-feasibility":
             return self.judge_reviewer(task, params)
         if parts[-1] == "routing-assessments":
-            return httpx.Response(200, json={"items": self.assessments[task_id]})
+            return httpx.Response(200, json={"task_id": task_id, "assessments": self.assessments[task_id]})
         if parts[-1] == "routing-assessment" and body is None:
             newest = self.assessments[task_id][0]
             current = newest["task_version"] == task["version"]

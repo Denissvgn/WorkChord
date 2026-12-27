@@ -904,7 +904,7 @@ class NewAttempt:
         if self.task["version"] != self.event["task_version"]:
             return None
         history = await self.reader.writer.session.call(f"/agent/planning/tasks/{self.task_id}/routing-assessments?limit=100")
-        return next((row for row in history["items"] if row["id"] == self.packet["assessment_id"]
+        return next((row for row in history["assessments"] if row["id"] == self.packet["assessment_id"]
                      and row["task_version"] == self.event["task_version"] - 1), None)
 
     async def _ask_preview(self, assessment, actor, binding):
