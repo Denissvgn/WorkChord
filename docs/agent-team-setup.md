@@ -662,6 +662,55 @@ digests, blocker codes, and non-secret references.
 For external model startup, exact assigned execution, fenced recovery, review
 and usage evidence, follow the [external runtime guide](external-agent-runtime.md).
 
+## Send a reason in any language
+
+Many agent commands, among them team, model, planning and recovery commands,
+take their reason in `X-Agent-Rationale`. A header value travels as Latin-1, so
+send it like this:
+
+- A reason of printable ASCII goes in `X-Agent-Rationale`, as it is.
+- Send any other reason as `X-Agent-Rationale-Base64`: the base64url form
+  (RFC 4648 section 5), without padding, of the reason's UTF-8 bytes. Send
+  `X-Agent-Rationale` with an empty value beside it.
+
+```bash
+REASON=$(python3 -c 'import base64, sys; print(base64.urlsafe_b64encode(sys.argv[1].encode()).rstrip(b"=").decode())' \
+  "Проверено вручную")
+curl ... -H "X-Agent-Rationale;" -H "X-Agent-Rationale-Base64: $REASON" ...
+```
+
+`curl` sends a header with an empty value when its name ends in a semicolon, as
+above; `-H "X-Agent-Rationale: "` sends no header at all.
+
+The server applies the same rules to the decoded text as to a plain value: 1 to
+2000 characters (Unicode code points), no control character from U+0000 to
+U+001F and no U+007F, and no space at either end. In addition it refuses:
+
+- `agent_rationale_malformed`: the value is not unpadded base64url of valid
+  UTF-8, the header is sent twice, `X-Agent-Rationale` beside it is not empty,
+  or, on the two reconciliation routes where `X-Agent-Rationale` is optional,
+  it is missing.
+- `agent_rationale_unprintable`: the text holds a C1 control, a line or
+  paragraph separator, or a bidirectional embedding, override or isolate
+  control.
+
+A request without `X-Agent-Rationale-Base64` is read as before: whatever
+`X-Agent-Rationale` holds is the reason, even if it looks encoded. Letters
+outside ASCII that are sent there as raw UTF-8 bytes are read as Latin-1, so
+such a reason is stored as other characters or refused. A server older than this header refuses the empty reason and stores
+nothing.
+
+The scripts `scripts/api_keys/setup_agent_team.py` and
+`scripts/model_cards/explorer_cards.py` choose the header for `--rationale`
+themselves and change no character of it.
+
+A reason of 2000 characters can take about 10 700 bytes in the header. The
+nginx configurations shipped with WorkChord take header lines of up to 16 KB.
+A proxy of your own needs room for such a line too: nginx takes 8 KB unless you
+set `large_client_header_buffers 4 16k;`. A proxy with a smaller limit answers a
+long reason with its own error, and the page can only say that the request
+failed.
+
 ## Check admin screens as an agent (read-only)
 
 An agent that has to look at admin screens, for example to check a settings

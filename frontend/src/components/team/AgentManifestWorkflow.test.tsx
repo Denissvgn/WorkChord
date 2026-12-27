@@ -1140,9 +1140,10 @@ describe('AgentManifestWorkflow authority and readiness', () => {
             },
             blocker_codes: [],
         });
-        agentServiceMock.planAgentTeamMaster.mockRejectedValue(
-            new Error('Plan could not be created'),
-        );
+        let refusePlan: ((error: Error) => void) | undefined;
+        agentServiceMock.planAgentTeamMaster.mockReturnValue(new Promise((_, reject) => {
+            refusePlan = reject;
+        }));
 
         renderWithProviders(<AgentManifestWorkflow />);
 
@@ -1159,6 +1160,13 @@ describe('AgentManifestWorkflow authority and readiness', () => {
             name: i18n.t('agentTeamSetup.reviewChanges'),
         });
         await user.click(dryRun);
+        // A browser takes focus from a control that is disabled while its request is out. The answer
+        // waits for that, so the page has to give the focus back, however fast the computer is.
+        expect(dryRun).toBeDisabled();
+        await waitFor(() => expect(document.body).toHaveFocus());
+        await act(async () => {
+            refusePlan?.(new Error('Plan could not be created'));
+        });
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
             'Plan could not be created',
@@ -1166,7 +1174,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
         expect(screen.getByRole('button', {
             name: i18n.t('agentTeamSetup.reviewChanges'),
         })).toBe(dryRun);
-        expect(dryRun).toHaveFocus();
+        await waitFor(() => expect(dryRun).toHaveFocus());
     });
 
     it('keeps status retry mounted and focuses the recovered workflow', async () => {
@@ -1340,6 +1348,35 @@ describe('AgentManifestWorkflow guided start', () => {
         await waitFor(() => expect(agentServiceMock.applyAgentTeamActions).toHaveBeenCalledWith(
             expect.objectContaining({ topology_key: 'default-agent-team' }), expect.objectContaining({ plan_digest: 'c'.repeat(64) }),
             ['update-a', 'update-b'], expect.objectContaining({ rationale: 'Roll out the reviewed workers' })));
+    });
+
+    it.each([
+        ['a reason of 2001 characters', 'я'.repeat(2_001), 'tooLong'],
+        ['a bidirectional control', 'Order \u202ereversed', 'bidiControl'],
+    ] as const)('refuses %s before anything is applied', async (_name, text, problem) => {
+        const user = userEvent.setup();
+        agentServiceMock.validateAgentTeamMaster.mockResolvedValue({ schema_version: 'agent-team-validation-v1', valid: true, manifest_digest: 'b'.repeat(64),
+            normalized_manifest: template, blocker_codes: [] });
+        agentServiceMock.planAgentTeamMaster.mockResolvedValue({ schema_version: 'agent-team-reconciliation-plan-v1', topology_key: 'default-agent-team',
+            expected_topology_revision: 4, manifest_digest: 'b'.repeat(64), plan_digest: 'c'.repeat(64), blocker_codes: [],
+            actions: [{ action_id: 'update-a', action_digest: 'd'.repeat(64), reconciliation_class: 'safe_update', operation: 'update_member', actor_key: 'backend-worker',
+                target_actor_id: 9, expected_object_revision: 2, expected_actor_revision: 4, before: null, after: null, preconditions: {}, blocker_code: null,
+                requires_explicit_confirmation: false, authority_change: false }] });
+        renderWithProviders(<AgentManifestWorkflow />);
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.start.template') }));
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.reviewChanges') }));
+        const field = await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.rationale') });
+        await user.click(field);
+        await user.paste(text);
+
+        const sentence = i18n.t(`agentTeamSetup.reasonRefused.${problem}`, { limit: 2000 });
+        expect(screen.getByText(sentence)).toBeVisible();
+        expect(field).toHaveAccessibleDescription(expect.stringContaining(sentence));
+        expect(field).toHaveAttribute('aria-invalid', 'true');
+        for (const button of screen.getAllByRole('button', { name: /^Apply/ })) expect(button).toBeDisabled();
+        await user.type(field, '{Enter}');
+        expect(agentServiceMock.applyAgentTeamActions).not.toHaveBeenCalled();
+        expect(agentServiceMock.applyAgentTeamAction).not.toHaveBeenCalled();
     });
 
     const planWith = (operations: Array<[string, string, string]>) => ({

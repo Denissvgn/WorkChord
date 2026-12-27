@@ -2,19 +2,22 @@
 
 import asyncio
 from contextlib import asynccontextmanager
+from contextvars import ContextVar
 from datetime import timedelta
 import json
 from types import SimpleNamespace
 
 import httpx
 import pytest
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, event, func, select, update
+from sqlalchemy.util import await_only
 
 from app.authority import Authority
 from app.commands import command_transaction
 from app.config import get_settings
 from app.main import app
 from app.models.agent import AgentIdempotencyRecord, AgentRun, AgentTaskAssignment, TaskEvent
+from app.models.capacity import PlanningState
 from app.models.delivery_dependency import DeliveryDependency
 from app.models.external_link import ExternalLink
 from app.models.github import GitHubStatusAutomationRule
@@ -49,6 +52,11 @@ REPO = "https://github.com/example/project"
 PULL = f"{REPO}/pull/39"
 OLD, NEW, NEWER, OTHER = "a" * 40, "b" * 40, "c" * 40, "d" * 40
 SCOPE_CHANGED = "scope changed"
+OPERATOR_KEY = "operator-key-of-this-test-module"
+OTHER_BRIEF = TaskBrief(goal="Write other notes", scope="More", verification="Read them",
+                        acceptance_criteria=[BriefCriterion(id="other", text="Other notes exist")])
+# Which of two racing requests the running code belongs to.
+RACER = ContextVar("racer", default=None)
 
 
 class Attempt:
@@ -110,6 +118,22 @@ class Attempt:
     async def deliver(self, pull, action="synchronize"):
         async with self.factory() as session:
             return await _deliver_webhook(session, f"delivery-{self.minute}", _delivery_payload(action, pull))
+
+    async def recorded_changes(self, delivery_id):
+        """How often one GitHub delivery changed the task."""
+        async with self.factory() as session:
+            payloads = await session.scalars(select(TaskEvent.payload).where(
+                TaskEvent.task_id == self.task_id, TaskEvent.event_type == "task_context_changed"))
+            return sum(json.loads(payload)["details"].get("delivery_id") == delivery_id for payload in payloads)
+
+    async def saved(self, key):
+        """The brief's goal, the assignment's state and how many receipts the command key has."""
+        async with self.factory() as session:
+            task = await session.get(Task, self.task_id)
+            assignment = await session.get(AgentTaskAssignment, self.receipt["assignment"]["id"])
+            receipts = await session.scalar(select(func.count()).select_from(AgentIdempotencyRecord)
+                                            .where(AgentIdempotencyRecord.idempotency_key == key))
+            return (task.brief or {}).get("goal"), assignment.state, receipts
 
     async def update(self, head, action="synchronize", **values):
         """GitHub reports the linked pull request; WorkChord records it."""
@@ -265,9 +289,7 @@ async def change_priority(work, session):
 
 async def change_brief(work, session):
     task = await TaskService(session).get_by_id(work.task_id)
-    await TaskBriefService(session).apply_brief(task, TaskBrief(
-        goal="Write other notes", scope="More", verification="Read them",
-        acceptance_criteria=[BriefCriterion(id="other", text="Other notes exist")]), enforce=False)
+    await TaskBriefService(session).apply_brief(task, OTHER_BRIEF, enforce=False)
 
 
 async def create_link(work, session):
@@ -903,41 +925,151 @@ async def test_a_queued_assignment_and_a_review_keep_the_exact_version(attempt):
 @databases
 @pytest.mark.parametrize("command", ["renew", "submit"])
 @pytest.mark.parametrize("rival", ["update", "two_updates", "brief"])
-async def test_concurrent_changes_have_one_result(attempt, command, rival):
+async def test_concurrent_changes_have_one_result(attempt, command, rival, monkeypatch):
+    monkeypatch.setenv("WORKCHORD_ADMIN_API_KEY", OPERATOR_KEY)
     async with attempt() as work:
-        first = await work.state()
         # Record the submitted head first, so an update that wins the race leaves the submission current.
         await work.update(NEW)
+        before = await work.state()
 
-        async def change():
-            async with work.server() as session:
-                await change_brief(work, session)
-
-        rivals = [work.deliver(work.pull(NEW), "edited")]
+        pull = work.pull(NEW)
+        delivery = f"delivery-{work.minute}"
+        rivals = [work.deliver(pull, "edited")]
         if rival == "two_updates":
-            rivals.append(work.deliver(work.pull(NEW), "edited"))
+            # The same delivery again, as GitHub sends one that it repeats.
+            rivals.append(work.deliver(pull, "edited"))
         elif rival == "brief":
-            rivals.append(change())
-        path = RENEW if command == "renew" else SUBMIT
-        payload = work.body() if command == "renew" else work.submission(NEW)
-        response, *others = await asyncio.gather(
-            _post(work, path[1], payload, command), *rivals, return_exceptions=True)
-        for other in others:
-            assert not isinstance(other, BaseException) or rival == "brief", other
-        after = await work.state()
-        run_status = dict(after.runs)[work.receipt["run"]["id"]]
-        if response.status_code == 200:
-            assert run_status == ("running" if command == "renew" else "succeeded")
-            assert response.json()["task"]["version"] <= after.version
-            assert (after.expiry is None) == (command == "submit")
+            rivals.append(_put_brief(work, before.version))
+        path, payload = _worker_command(work, command)
+        results = await asyncio.gather(_post(work, path, payload, command), *rivals, return_exceptions=True)
+        for result in results:
+            assert not isinstance(result, BaseException), result
+        if rival == "two_updates":
+            assert sorted(str(result.ignored_reason) for result in results[1:]) == ["None", "duplicate_delivery"]
+        assert await work.recorded_changes(delivery) == 1
+        brief = results[2] if rival == "brief" else None
+        await _assert_one_result(work, command, payload, results[0], brief, before, deliveries=1)
+
+
+@databases
+@pytest.mark.parametrize("planning", ["planning_row", "new_database"])
+@pytest.mark.parametrize("command", ["renew", "submit"])
+@pytest.mark.parametrize("first", ["brief", "command"])
+async def test_the_brief_route_and_a_worker_command_in_either_order(attempt, first, command, planning, monkeypatch):
+    """The second request asks for the planning lock while the first one holds it and has not locked the task.
+
+    Neither may hold a task row while it waits, or the two deadlock on PostgreSQL.
+    """
+    monkeypatch.setenv("WORKCHORD_ADMIN_API_KEY", OPERATOR_KEY)
+    async with attempt() as work:
+        await work.update(NEW)
+        before = await work.state()
+        if planning == "new_database":
+            async with work.factory() as session:
+                await session.execute(delete(PlanningState))
+                await session.commit()
+        path, payload = _worker_command(work, command)
+        requests = {"brief": lambda: _put_brief(work, before.version),
+                    "command": lambda: _post(work, path, payload, command)}
+        second = next(name for name in requests if name != first)
+
+        answers = await _first_then_second(work, {name: requests[name] for name in (first, second)})
+
+        for answer in answers.values():
+            assert not isinstance(answer, BaseException), answer
+        # The request that had the lock first is the one applied.
+        assert answers[first].status_code == 200, answers[first].text
+        await _assert_one_result(work, command, payload, answers["command"], answers["brief"], before, deliveries=0)
+
+
+async def _first_then_second(work, requests):
+    """Send two requests so that the first has the planning lock when the second one asks for it."""
+    first, second = requests
+    holds, asks = asyncio.Event(), asyncio.Event()
+    engine = work.factory.kw["bind"].sync_engine
+    one_writer = engine.dialect.name == "sqlite"
+
+    def before_execute(connection, cursor, statement, parameters, context, executemany):
+        # SQLite has one write lock, so there any write already asks for it: the brief route first
+        # notes the use of the operator key, in a commit of its own.
+        writes = not statement.startswith(("SELECT", "PRAGMA"))
+        if RACER.get() == second and ("planning_state" in statement or one_writer and writes):
+            asks.set()
+
+    def after_execute(connection, cursor, statement, parameters, context, executemany):
+        if RACER.get() == first and statement.startswith("UPDATE planning_state") and not holds.is_set():
+            holds.set()
+            # The limit only ends a test in which the second request never gets as far as the lock.
+            await_only(asyncio.wait_for(asks.wait(), 30))
+
+    async def send(name):
+        RACER.set(name)
+        if name == second:
+            await asyncio.wait_for(holds.wait(), 30)
+        return await requests[name]()
+
+    event.listen(engine, "before_cursor_execute", before_execute)
+    event.listen(engine, "after_cursor_execute", after_execute)
+    try:
+        answers = await asyncio.gather(send(first), send(second), return_exceptions=True)
+    finally:
+        event.remove(engine, "before_cursor_execute", before_execute)
+        event.remove(engine, "after_cursor_execute", after_execute)
+    return dict(zip(requests, answers))
+
+
+async def _assert_one_result(work, command, payload, answer, brief, before, *, deliveries):
+    """One of the worker command and the brief change is applied; the other is refused and leaves nothing."""
+    path = (RENEW if command == "renew" else SUBMIT)[1]
+    after = await work.state()
+    saved = await work.saved(f"race-{command}")
+    goal, assignment, receipts = saved
+    run = dict(after.runs)[work.receipt["run"]["id"]]
+    # One version for each delivery and one for the change that was applied.
+    assert after.version == before.version + deliveries + 1
+    if brief is not None and brief.status_code == 200:
+        assert answer.status_code == 409, answer.text
+        assert answer.json()["detail"]["code"] == "agent_state_conflict"
+        assert SCOPE_CHANGED in answer.json()["detail"]["message"]
+        assert (goal, receipts) == (OTHER_BRIEF.goal, 0)
+        assert (after.status, run, assignment, after.expiry) == ("active", "running", "accepted", before.expiry)
+    else:
+        assert answer.status_code == 200, answer.text
+        if brief is not None:
+            assert brief.status_code == 409, brief.text
+            assert brief.json()["detail"]["code"] == "task_version_conflict"
+        assert (goal, receipts) == (None, 1)
+        if command == "submit":
+            assert (after.status, run, assignment, after.expiry) == ("resolved", "succeeded", "fulfilled", None)
         else:
-            # Only the changed brief can refuse the worker, and then nothing of its command remains.
-            assert rival == "brief" and response.status_code == 409, response.text
-            assert SCOPE_CHANGED in response.text
-            assert run_status == "running" and after.status == "active" and after.expiry == first.expiry
+            assert (after.status, run, assignment) == ("active", "running", "accepted")
+            assert after.expiry > before.expiry
+    # The same command again changes nothing more, whichever way the race went.
+    again = await _post(work, path, payload, command)
+    assert again.status_code == answer.status_code, again.text
+    assert vars(await work.state()) == vars(after)
+    assert await work.saved(f"race-{command}") == saved
+
+
+def _worker_command(work, command):
+    if command == "renew":
+        return RENEW[1], work.body()
+    return SUBMIT[1], work.submission(NEW)
+
+
+def _client():
+    return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost:8001")
+
+
+async def _put_brief(work, version):
+    """An operator changes the brief through the route that people use."""
+    async with _client() as client:
+        return await client.put(f"/api/tasks/{work.task_id}/brief", headers={"X-Admin-API-Key": OPERATOR_KEY},
+                                json={"expected_version": version,
+                                      "brief": OTHER_BRIEF.model_dump(mode="json", exclude_unset=True)})
 
 
 async def _post(work, path, payload, key):
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost:8001") as client:
+    async with _client() as client:
         return await client.post(path, json=payload,
                                  headers={"X-Agent-API-Key": work.scope.wk, "Idempotency-Key": f"race-{key}"})

@@ -56,6 +56,7 @@ import { Select } from '../../components/common/Select';
 import { UnsavedLeaveGuard } from '../common/UnsavedLeaveGuard';
 import { navigateWithoutLeaveGuards } from '../common/leaveGuardBypass';
 import { QueryErrorState, QueryLoadingState } from '../../components/feedback/QueryState';
+import { useAgentReasonRefusal } from '../../hooks/useAgentReasonRefusal';
 /**
  * Why a dry run was refused before planning. A draft for another topology cannot be
  * fixed by refreshing, only by naming the team; a revision change is fixed by reading
@@ -398,7 +399,8 @@ const AgentManifestEditor = ({
     const [planConflict, setPlanConflict] = useState<PlanConflict | null>(null);
     // The reason is the person's own words; nothing is prefilled.
     const [rationale, setRationale] = useState('');
-    const rationaleReady = rationale.trim().length >= 8;
+    const rationaleRefusal = useAgentReasonRefusal(rationale);
+    const rationaleReady = rationale.trim().length >= 8 && !rationaleRefusal;
     const [editorIssues, setEditorIssues] = useState<EditorIssue[]>([]);
     const editorRef = useRef<HTMLTextAreaElement>(null);
     const toast = useToast();
@@ -1245,10 +1247,12 @@ const AgentManifestEditor = ({
                                             className="input"
                                             value={rationale}
                                             disabled={busy}
-                                            aria-describedby="agent-team-rationale-hint"
+                                            aria-describedby={rationaleRefusal ? 'agent-team-rationale-error agent-team-rationale-hint' : 'agent-team-rationale-hint'}
+                                            aria-invalid={Boolean(rationaleRefusal)}
                                             placeholder={t('agentTeamSetup.rationalePlaceholder')}
                                             onChange={event => setRationale(event.target.value)}
                                         />
+                                        {rationaleRefusal && <p id="agent-team-rationale-error" className="field-error" role="alert">{rationaleRefusal}</p>}
                                         <div id="agent-team-rationale-hint" className="field-hint">{t('agentTeamSetup.rationaleHint')}</div>
                                     </div>
                                 )}

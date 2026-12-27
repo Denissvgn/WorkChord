@@ -16,6 +16,7 @@ import { useRefocusAfterRefusal } from '../../features/agentTeamSetup/useRefocus
 import { assertAgentTeamMasterSecretFree } from '../../features/agentTeamSetup/manifest';
 import { TEAM_TARGETS_KEY, teamStartingPointsKey, teamStatusKey } from '../../features/agentTeamSetup/teamQueries';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
+import { generatedAgentReason } from '../../utils/agentReason';
 import { createAgentCommandMetadata } from '../../utils/modelRouting';
 import { normalizeApiError } from '../../utils/apiError';
 import { Button } from '../common/Button';
@@ -393,7 +394,7 @@ export const ConnectAgentSteps = ({
         refocus.remember();
         inFlight.current = true; setBusy(true); setIssues([]);
         // One idempotency key per candidate, so a retry recovers the first receipt instead of creating a second agent.
-        command.current ??= createAgentCommandMetadata(`Connect ${candidate.member.display_name} with model ${candidate.member.default_model_binding_key}.`);
+        command.current ??= createAgentCommandMetadata(generatedAgentReason(`Connect ${candidate.member.display_name} with model ${candidate.member.default_model_binding_key}.`));
         // A settled refusal: the server keeps and replays it for this idempotency key, so the change is reviewed again.
         const reviewAgain = (next: ConnectIssue[]) => { setCandidate(null); command.current = null; setUncertain(false); showIssues(next); };
         try {
@@ -448,7 +449,7 @@ export const ConnectAgentSteps = ({
         inFlight.current = true; setBusy(true); setModelError(null); setSavedModelKey(null);
         try {
             assertAgentTeamMasterSecretFree(draft);
-            const result = await agentService.createModelCatalogEntry(draft, createAgentCommandMetadata(`Add model ${draft.key} to connect an agent.`));
+            const result = await agentService.createModelCatalogEntry(draft, createAgentCommandMetadata(generatedAgentReason(`Add model ${draft.key} to connect an agent.`)));
             await catalog.refetch(); chooseModel(result.result.key); setSavedModelKey(result.result.key); setAdding(false); setDraft(emptyModel);
         } catch (error) { setModelError(modelErrorKind(error)); }
         finally { inFlight.current = false; setBusy(false); }

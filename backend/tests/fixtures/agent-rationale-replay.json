@@ -1,0 +1,745 @@
+{
+ "accepted": {
+  "optional header: C1 byte inside": {
+   "body": "{\"detail\":{\"code\":\"agent_model_not_found\",\"message\":\"Run not found\"}}",
+   "status": 404,
+   "stored": []
+  },
+  "optional header: ascii": {
+   "body": "{\"detail\":{\"code\":\"agent_model_not_found\",\"message\":\"Run not found\"}}",
+   "status": 404,
+   "stored": []
+  },
+  "optional header: latin-1": {
+   "body": "{\"detail\":{\"code\":\"agent_model_not_found\",\"message\":\"Run not found\"}}",
+   "status": 404,
+   "stored": []
+  },
+  "optional header: looks like an encoded word": {
+   "body": "{\"detail\":{\"code\":\"agent_model_not_found\",\"message\":\"Run not found\"}}",
+   "status": 404,
+   "stored": []
+  },
+  "optional header: looks like base64url": {
+   "body": "{\"detail\":{\"code\":\"agent_model_not_found\",\"message\":\"Run not found\"}}",
+   "status": 404,
+   "stored": []
+  },
+  "optional header: percent escapes": {
+   "body": "{\"detail\":{\"code\":\"agent_model_not_found\",\"message\":\"Run not found\"}}",
+   "status": 404,
+   "stored": []
+  },
+  "optional header: starts like the command reason prefix": {
+   "body": "{\"detail\":{\"code\":\"agent_model_not_found\",\"message\":\"Run not found\"}}",
+   "status": 404,
+   "stored": []
+  },
+  "planning dependency: C1 byte inside": {
+   "body": "{\"operation\":\"routing_qualification_key.declare\",\"actor_id\":3,\"target_type\":\"routing_qualification_key\",\"target_id\":7,\"idempotency_key\":\"replay-25\",\"rationale\":\"ab\",\"correlation_id\":\"replay-25\",\"authoritative_revision\":1,\"invalidated_assignment_ids\":[],\"audit_event_ids\":[10],\"result\":{\"id\":7,\"key\":\"replay-24\",\"label\":\"Replayed key\",\"description\":null,\"state\":\"active\",\"revision\":1,\"created_at\":\"<time>\",\"updated_at\":\"<time>\",\"retired_at\":null}}",
+   "status": 201,
+   "stored": [
+    {
+     "actor": [
+      "agent",
+      3
+     ],
+     "event": "agent.routing_qualification_key_changed",
+     "payload": "{\"action\":\"declare\",\"authoritative_revision\":1,\"description\":null,\"key\":\"replay-24\",\"label\":\"Replayed key\",\"operation\":\"routing_qualification_key.declare\",\"rationale\":\"a\\u0085b\",\"state\":\"active\",\"target_type\":\"routing_qualification_key\"}"
+    },
+    {
+     "audit": "routing_qualification_keys:edit",
+     "reason": "ab"
+    },
+    {
+     "audit": "routing_qualification_key_revisions:edit",
+     "reason": "ab"
+    },
+    {
+     "audit": "task_events:edit",
+     "reason": "ab"
+    },
+    {
+     "audit": "agent_idempotency_records:edit",
+     "reason": "ab"
+    }
+   ]
+  },
+  "planning dependency: ascii": {
+   "body": "{\"operation\":\"routing_qualification_key.declare\",\"actor_id\":3,\"target_type\":\"routing_qualification_key\",\"target_id\":1,\"idempotency_key\":\"replay-1\",\"rationale\":\"Checked by hand before the change\",\"correlation_id\":\"replay-1\",\"authoritative_revision\":1,\"invalidated_assignment_ids\":[],\"audit_event_ids\":[4],\"result\":{\"id\":1,\"key\":\"replay-0\",\"label\":\"Replayed key\",\"description\":null,\"state\":\"active\",\"revision\":1,\"created_at\":\"<time>\",\"updated_at\":\"<time>\",\"retired_at\":null}}",
+   "status": 201,
+   "stored": [
+    {
+     "actor": [
+      "agent",
+      3
+     ],
+     "event": "agent.routing_qualification_key_changed",
+     "payload": "{\"action\":\"declare\",\"authoritative_revision\":1,\"description\":null,\"key\":\"replay-0\",\"label\":\"Replayed key\",\"operation\":\"routing_qualification_key.declare\",\"rationale\":\"Checked by hand before the change\",\"state\":\"active\",\"target_type\":\"routing_qualification_key\"}"
+    },
+    {
+     "audit": "routing_qualification_keys:edit",
+     "reason": "Checked by hand before the change"
+    },
+    {
+     "audit": "routing_qualification_key_revisions:edit",
+     "reason": "Checked by hand before the change"
+    },
+    {
+     "audit": "task_events:edit",
+     "reason": "Checked by hand before the change"
+    },
+    {
+     "audit": "agent_idempotency_records:edit",
+     "reason": "Checked by hand before the change"
+    }
+   ]
+  },
+  "planning dependency: latin-1": {
+   "body": "{\"operation\":\"routing_qualification_key.declare\",\"actor_id\":3,\"target_type\":\"routing_qualification_key\",\"target_id\":2,\"idempotency_key\":\"replay-5\",\"rationale\":\"Décidé après contrôle «ok»\",\"correlation_id\":\"replay-5\",\"authoritative_revision\":1,\"invalidated_assignment_ids\":[],\"audit_event_ids\":[5],\"result\":{\"id\":2,\"key\":\"replay-4\",\"label\":\"Replayed key\",\"description\":null,\"state\":\"active\",\"revision\":1,\"created_at\":\"<time>\",\"updated_at\":\"<time>\",\"retired_at\":null}}",
+   "status": 201,
+   "stored": [
+    {
+     "actor": [
+      "agent",
+      3
+     ],
+     "event": "agent.routing_qualification_key_changed",
+     "payload": "{\"action\":\"declare\",\"authoritative_revision\":1,\"description\":null,\"key\":\"replay-4\",\"label\":\"Replayed key\",\"operation\":\"routing_qualification_key.declare\",\"rationale\":\"D\\u00e9cid\\u00e9 apr\\u00e8s contr\\u00f4le \\u00abok\\u00bb\",\"state\":\"active\",\"target_type\":\"routing_qualification_key\"}"
+    },
+    {
+     "audit": "routing_qualification_keys:edit",
+     "reason": "Décidé après contrôle «ok»"
+    },
+    {
+     "audit": "routing_qualification_key_revisions:edit",
+     "reason": "Décidé après contrôle «ok»"
+    },
+    {
+     "audit": "task_events:edit",
+     "reason": "Décidé après contrôle «ok»"
+    },
+    {
+     "audit": "agent_idempotency_records:edit",
+     "reason": "Décidé après contrôle «ok»"
+    }
+   ]
+  },
+  "planning dependency: looks like an encoded word": {
+   "body": "{\"operation\":\"routing_qualification_key.declare\",\"actor_id\":3,\"target_type\":\"routing_qualification_key\",\"target_id\":6,\"idempotency_key\":\"replay-21\",\"rationale\":\"=?utf-8?B?0J8=?=\",\"correlation_id\":\"replay-21\",\"authoritative_revision\":1,\"invalidated_assignment_ids\":[],\"audit_event_ids\":[9],\"result\":{\"id\":6,\"key\":\"replay-20\",\"label\":\"Replayed key\",\"description\":null,\"state\":\"active\",\"revision\":1,\"created_at\":\"<time>\",\"updated_at\":\"<time>\",\"retired_at\":null}}",
+   "status": 201,
+   "stored": [
+    {
+     "actor": [
+      "agent",
+      3
+     ],
+     "event": "agent.routing_qualification_key_changed",
+     "payload": "{\"action\":\"declare\",\"authoritative_revision\":1,\"description\":null,\"key\":\"replay-20\",\"label\":\"Replayed key\",\"operation\":\"routing_qualification_key.declare\",\"rationale\":\"=?utf-8?B?0J8=?=\",\"state\":\"active\",\"target_type\":\"routing_qualification_key\"}"
+    },
+    {
+     "audit": "routing_qualification_keys:edit",
+     "reason": "=?utf-8?B?0J8=?="
+    },
+    {
+     "audit": "routing_qualification_key_revisions:edit",
+     "reason": "=?utf-8?B?0J8=?="
+    },
+    {
+     "audit": "task_events:edit",
+     "reason": "=?utf-8?B?0J8=?="
+    },
+    {
+     "audit": "agent_idempotency_records:edit",
+     "reason": "=?utf-8?B?0J8=?="
+    }
+   ]
+  },
+  "planning dependency: looks like base64url": {
+   "body": "{\"operation\":\"routing_qualification_key.declare\",\"actor_id\":3,\"target_type\":\"routing_qualification_key\",\"target_id\":4,\"idempotency_key\":\"replay-13\",\"rationale\":\"0J_RgNC40LzQtdGA\",\"correlation_id\":\"replay-13\",\"authoritative_revision\":1,\"invalidated_assignment_ids\":[],\"audit_event_ids\":[7],\"result\":{\"id\":4,\"key\":\"replay-12\",\"label\":\"Replayed key\",\"description\":null,\"state\":\"active\",\"revision\":1,\"created_at\":\"<time>\",\"updated_at\":\"<time>\",\"retired_at\":null}}",
+   "status": 201,
+   "stored": [
+    {
+     "actor": [
+      "agent",
+      3
+     ],
+     "event": "agent.routing_qualification_key_changed",
+     "payload": "{\"action\":\"declare\",\"authoritative_revision\":1,\"description\":null,\"key\":\"replay-12\",\"label\":\"Replayed key\",\"operation\":\"routing_qualification_key.declare\",\"rationale\":\"0J_RgNC40LzQtdGA\",\"state\":\"active\",\"target_type\":\"routing_qualification_key\"}"
+    },
+    {
+     "audit": "routing_qualification_keys:edit",
+     "reason": "0J_RgNC40LzQtdGA"
+    },
+    {
+     "audit": "routing_qualification_key_revisions:edit",
+     "reason": "0J_RgNC40LzQtdGA"
+    },
+    {
+     "audit": "task_events:edit",
+     "reason": "0J_RgNC40LzQtdGA"
+    },
+    {
+     "audit": "agent_idempotency_records:edit",
+     "reason": "0J_RgNC40LzQtdGA"
+    }
+   ]
+  },
+  "planning dependency: percent escapes": {
+   "body": "{\"operation\":\"routing_qualification_key.declare\",\"actor_id\":3,\"target_type\":\"routing_qualification_key\",\"target_id\":5,\"idempotency_key\":\"replay-17\",\"rationale\":\"%D0%BF\",\"correlation_id\":\"replay-17\",\"authoritative_revision\":1,\"invalidated_assignment_ids\":[],\"audit_event_ids\":[8],\"result\":{\"id\":5,\"key\":\"replay-16\",\"label\":\"Replayed key\",\"description\":null,\"state\":\"active\",\"revision\":1,\"created_at\":\"<time>\",\"updated_at\":\"<time>\",\"retired_at\":null}}",
+   "status": 201,
+   "stored": [
+    {
+     "actor": [
+      "agent",
+      3
+     ],
+     "event": "agent.routing_qualification_key_changed",
+     "payload": "{\"action\":\"declare\",\"authoritative_revision\":1,\"description\":null,\"key\":\"replay-16\",\"label\":\"Replayed key\",\"operation\":\"routing_qualification_key.declare\",\"rationale\":\"%D0%BF\",\"state\":\"active\",\"target_type\":\"routing_qualification_key\"}"
+    },
+    {
+     "audit": "routing_qualification_keys:edit",
+     "reason": "%D0%BF"
+    },
+    {
+     "audit": "routing_qualification_key_revisions:edit",
+     "reason": "%D0%BF"
+    },
+    {
+     "audit": "task_events:edit",
+     "reason": "%D0%BF"
+    },
+    {
+     "audit": "agent_idempotency_records:edit",
+     "reason": "%D0%BF"
+    }
+   ]
+  },
+  "planning dependency: starts like the command reason prefix": {
+   "body": "{\"operation\":\"routing_qualification_key.declare\",\"actor_id\":3,\"target_type\":\"routing_qualification_key\",\"target_id\":3,\"idempotency_key\":\"replay-9\",\"rationale\":\"utf-8''%D0%BF\",\"correlation_id\":\"replay-9\",\"authoritative_revision\":1,\"invalidated_assignment_ids\":[],\"audit_event_ids\":[6],\"result\":{\"id\":3,\"key\":\"replay-8\",\"label\":\"Replayed key\",\"description\":null,\"state\":\"active\",\"revision\":1,\"created_at\":\"<time>\",\"updated_at\":\"<time>\",\"retired_at\":null}}",
+   "status": 201,
+   "stored": [
+    {
+     "actor": [
+      "agent",
+      3
+     ],
+     "event": "agent.routing_qualification_key_changed",
+     "payload": "{\"action\":\"declare\",\"authoritative_revision\":1,\"description\":null,\"key\":\"replay-8\",\"label\":\"Replayed key\",\"operation\":\"routing_qualification_key.declare\",\"rationale\":\"utf-8''%D0%BF\",\"state\":\"active\",\"target_type\":\"routing_qualification_key\"}"
+    },
+    {
+     "audit": "routing_qualification_keys:edit",
+     "reason": "utf-8''%D0%BF"
+    },
+    {
+     "audit": "routing_qualification_key_revisions:edit",
+     "reason": "utf-8''%D0%BF"
+    },
+    {
+     "audit": "task_events:edit",
+     "reason": "utf-8''%D0%BF"
+    },
+    {
+     "audit": "agent_idempotency_records:edit",
+     "reason": "utf-8''%D0%BF"
+    }
+   ]
+  },
+  "service command: C1 byte inside": {
+   "body": "{\"id\":7,\"project_id\":1,\"health\":\"on_track\",\"summary\":\"Replayed update\",\"progress_text\":null,\"risks_text\":null,\"decisions_text\":null,\"next_steps_text\":null,\"created_by_session_id\":null,\"created_by_actor_id\":3,\"evidence_json\":{\"_agent_audit\":{\"rationale\":\"ab\"}},\"correlation_id\":\"replay-27\",\"idempotency_key\":\"replay-27\",\"created_at\":\"<time>\"}",
+   "status": 201,
+   "stored": [
+    {
+     "project_update": "{\"_agent_audit\": {\"rationale\": \"ab\"}}"
+    },
+    {
+     "audit": "project_updates:edit",
+     "reason": null
+    },
+    {
+     "audit": "outbound_webhook_events:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_idempotency_records:edit",
+     "reason": null
+    }
+   ]
+  },
+  "service command: ascii": {
+   "body": "{\"id\":1,\"project_id\":1,\"health\":\"on_track\",\"summary\":\"Replayed update\",\"progress_text\":null,\"risks_text\":null,\"decisions_text\":null,\"next_steps_text\":null,\"created_by_session_id\":null,\"created_by_actor_id\":3,\"evidence_json\":{\"_agent_audit\":{\"rationale\":\"Checked by hand before the change\"}},\"correlation_id\":\"replay-3\",\"idempotency_key\":\"replay-3\",\"created_at\":\"<time>\"}",
+   "status": 201,
+   "stored": [
+    {
+     "project_update": "{\"_agent_audit\": {\"rationale\": \"Checked by hand before the change\"}}"
+    },
+    {
+     "audit": "project_updates:edit",
+     "reason": null
+    },
+    {
+     "audit": "projects:edit",
+     "reason": null
+    },
+    {
+     "audit": "outbound_webhook_events:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_idempotency_records:edit",
+     "reason": null
+    }
+   ]
+  },
+  "service command: latin-1": {
+   "body": "{\"id\":2,\"project_id\":1,\"health\":\"on_track\",\"summary\":\"Replayed update\",\"progress_text\":null,\"risks_text\":null,\"decisions_text\":null,\"next_steps_text\":null,\"created_by_session_id\":null,\"created_by_actor_id\":3,\"evidence_json\":{\"_agent_audit\":{\"rationale\":\"Décidé après contrôle «ok»\"}},\"correlation_id\":\"replay-7\",\"idempotency_key\":\"replay-7\",\"created_at\":\"<time>\"}",
+   "status": 201,
+   "stored": [
+    {
+     "project_update": "{\"_agent_audit\": {\"rationale\": \"Décidé après contrôle «ok»\"}}"
+    },
+    {
+     "audit": "project_updates:edit",
+     "reason": null
+    },
+    {
+     "audit": "outbound_webhook_events:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_idempotency_records:edit",
+     "reason": null
+    }
+   ]
+  },
+  "service command: looks like an encoded word": {
+   "body": "{\"id\":6,\"project_id\":1,\"health\":\"on_track\",\"summary\":\"Replayed update\",\"progress_text\":null,\"risks_text\":null,\"decisions_text\":null,\"next_steps_text\":null,\"created_by_session_id\":null,\"created_by_actor_id\":3,\"evidence_json\":{\"_agent_audit\":{\"rationale\":\"=?utf-8?B?0J8=?=\"}},\"correlation_id\":\"replay-23\",\"idempotency_key\":\"replay-23\",\"created_at\":\"<time>\"}",
+   "status": 201,
+   "stored": [
+    {
+     "project_update": "{\"_agent_audit\": {\"rationale\": \"=?utf-8?B?0J8=?=\"}}"
+    },
+    {
+     "audit": "project_updates:edit",
+     "reason": null
+    },
+    {
+     "audit": "outbound_webhook_events:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_idempotency_records:edit",
+     "reason": null
+    }
+   ]
+  },
+  "service command: looks like base64url": {
+   "body": "{\"id\":4,\"project_id\":1,\"health\":\"on_track\",\"summary\":\"Replayed update\",\"progress_text\":null,\"risks_text\":null,\"decisions_text\":null,\"next_steps_text\":null,\"created_by_session_id\":null,\"created_by_actor_id\":3,\"evidence_json\":{\"_agent_audit\":{\"rationale\":\"0J_RgNC40LzQtdGA\"}},\"correlation_id\":\"replay-15\",\"idempotency_key\":\"replay-15\",\"created_at\":\"<time>\"}",
+   "status": 201,
+   "stored": [
+    {
+     "project_update": "{\"_agent_audit\": {\"rationale\": \"0J_RgNC40LzQtdGA\"}}"
+    },
+    {
+     "audit": "project_updates:edit",
+     "reason": null
+    },
+    {
+     "audit": "outbound_webhook_events:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_idempotency_records:edit",
+     "reason": null
+    }
+   ]
+  },
+  "service command: percent escapes": {
+   "body": "{\"id\":5,\"project_id\":1,\"health\":\"on_track\",\"summary\":\"Replayed update\",\"progress_text\":null,\"risks_text\":null,\"decisions_text\":null,\"next_steps_text\":null,\"created_by_session_id\":null,\"created_by_actor_id\":3,\"evidence_json\":{\"_agent_audit\":{\"rationale\":\"%D0%BF\"}},\"correlation_id\":\"replay-19\",\"idempotency_key\":\"replay-19\",\"created_at\":\"<time>\"}",
+   "status": 201,
+   "stored": [
+    {
+     "project_update": "{\"_agent_audit\": {\"rationale\": \"%D0%BF\"}}"
+    },
+    {
+     "audit": "project_updates:edit",
+     "reason": null
+    },
+    {
+     "audit": "outbound_webhook_events:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_idempotency_records:edit",
+     "reason": null
+    }
+   ]
+  },
+  "service command: starts like the command reason prefix": {
+   "body": "{\"id\":3,\"project_id\":1,\"health\":\"on_track\",\"summary\":\"Replayed update\",\"progress_text\":null,\"risks_text\":null,\"decisions_text\":null,\"next_steps_text\":null,\"created_by_session_id\":null,\"created_by_actor_id\":3,\"evidence_json\":{\"_agent_audit\":{\"rationale\":\"utf-8''%D0%BF\"}},\"correlation_id\":\"replay-11\",\"idempotency_key\":\"replay-11\",\"created_at\":\"<time>\"}",
+   "status": 201,
+   "stored": [
+    {
+     "project_update": "{\"_agent_audit\": {\"rationale\": \"utf-8''%D0%BF\"}}"
+    },
+    {
+     "audit": "project_updates:edit",
+     "reason": null
+    },
+    {
+     "audit": "outbound_webhook_events:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_idempotency_records:edit",
+     "reason": null
+    }
+   ]
+  },
+  "team handler: C1 byte inside": {
+   "body": "{\"schema_version\":\"agent-team-apply-receipt-v1\",\"apply_id\":\"<random>\",\"topology_key\":\"default-agent-team\",\"manifest_digest\":\"<digest>\",\"plan_digest\":\"<digest>\",\"expected_topology_revision\":1,\"resulting_topology_revision\":1,\"status\":\"completed\",\"replayed\":false,\"receipts\":[{\"action_id\":\"no-change-independent-verifier\",\"action_digest\":\"<digest>\",\"reconciliation_class\":\"no_change\",\"operation\":\"no_change\",\"actor_key\":\"independent-verifier\",\"status\":\"no_change\",\"target_actor_id\":4,\"before_revision\":2,\"after_revision\":2,\"blocker_code\":null,\"next_action\":\"No operator action is required\"},{\"action_id\":\"no-change-primary-pm\",\"action_digest\":\"<digest>\",\"reconciliation_class\":\"no_change\",\"operation\":\"no_change\",\"actor_key\":\"primary-pm\",\"status\":\"no_change\",\"target_actor_id\":5,\"before_revision\":2,\"after_revision\":2,\"blocker_code\":null,\"next_action\":\"No operator action is required\"},{\"action_id\":\"no-change-worker\",\"action_digest\":\"<digest>\",\"reconciliation_class\":\"no_change\",\"operation\":\"no_change\",\"actor_key\":\"worker\",\"status\":\"no_change\",\"target_actor_id\":6,\"before_revision\":2,\"after_revision\":2,\"blocker_code\":null,\"next_action\":\"No operator action is required\"}],\"pending_action_ids\":[],\"blocker_codes\":[]}",
+   "status": 200,
+   "stored": [
+    {
+     "apply_run": "completed",
+     "rationale": "ab"
+    },
+    {
+     "audit": "agent_team_apply_runs:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_team_action_receipts:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_team_action_receipts:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_team_action_receipts:edit",
+     "reason": null
+    }
+   ]
+  },
+  "team handler: ascii": {
+   "body": "{\"schema_version\":\"agent-team-apply-receipt-v1\",\"apply_id\":\"<random>\",\"topology_key\":\"default-agent-team\",\"manifest_digest\":\"<digest>\",\"plan_digest\":\"<digest>\",\"expected_topology_revision\":1,\"resulting_topology_revision\":1,\"status\":\"completed\",\"replayed\":false,\"receipts\":[{\"action_id\":\"no-change-independent-verifier\",\"action_digest\":\"<digest>\",\"reconciliation_class\":\"no_change\",\"operation\":\"no_change\",\"actor_key\":\"independent-verifier\",\"status\":\"no_change\",\"target_actor_id\":4,\"before_revision\":2,\"after_revision\":2,\"blocker_code\":null,\"next_action\":\"No operator action is required\"},{\"action_id\":\"no-change-primary-pm\",\"action_digest\":\"<digest>\",\"reconciliation_class\":\"no_change\",\"operation\":\"no_change\",\"actor_key\":\"primary-pm\",\"status\":\"no_change\",\"target_actor_id\":5,\"before_revision\":2,\"after_revision\":2,\"blocker_code\":null,\"next_action\":\"No operator action is required\"},{\"action_id\":\"no-change-worker\",\"action_digest\":\"<digest>\",\"reconciliation_class\":\"no_change\",\"operation\":\"no_change\",\"actor_key\":\"worker\",\"status\":\"no_change\",\"target_actor_id\":6,\"before_revision\":2,\"after_revision\":2,\"blocker_code\":null,\"next_action\":\"No operator action is required\"}],\"pending_action_ids\":[],\"blocker_codes\":[]}",
+   "status": 200,
+   "stored": [
+    {
+     "apply_run": "completed",
+     "rationale": "Checked by hand before the change"
+    },
+    {
+     "audit": "agent_team_apply_runs:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_team_action_receipts:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_team_action_receipts:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_team_action_receipts:edit",
+     "reason": null
+    }
+   ]
+  },
+  "team handler: latin-1": {
+   "body": "{\"schema_version\":\"agent-team-apply-receipt-v1\",\"apply_id\":\"<random>\",\"topology_key\":\"default-agent-team\",\"manifest_digest\":\"<digest>\",\"plan_digest\":\"<digest>\",\"expected_topology_revision\":1,\"resulting_topology_revision\":1,\"status\":\"completed\",\"replayed\":false,\"receipts\":[{\"action_id\":\"no-change-independent-verifier\",\"action_digest\":\"<digest>\",\"reconciliation_class\":\"no_change\",\"operation\":\"no_change\",\"actor_key\":\"independent-verifier\",\"status\":\"no_change\",\"target_actor_id\":4,\"before_revision\":2,\"after_revision\":2,\"blocker_code\":null,\"next_action\":\"No operator action is required\"},{\"action_id\":\"no-change-primary-pm\",\"action_digest\":\"<digest>\",\"reconciliation_class\":\"no_change\",\"operation\":\"no_change\",\"actor_key\":\"primary-pm\",\"status\":\"no_change\",\"target_actor_id\":5,\"before_revision\":2,\"after_revision\":2,\"blocker_code\":null,\"next_action\":\"No operator action is required\"},{\"action_id\":\"no-change-worker\",\"action_digest\":\"<digest>\",\"reconciliation_class\":\"no_change\",\"operation\":\"no_change\",\"actor_key\":\"worker\",\"status\":\"no_change\",\"target_actor_id\":6,\"before_revision\":2,\"after_revision\":2,\"blocker_code\":null,\"next_action\":\"No operator action is required\"}],\"pending_action_ids\":[],\"blocker_codes\":[]}",
+   "status": 200,
+   "stored": [
+    {
+     "apply_run": "completed",
+     "rationale": "Décidé après contrôle «ok»"
+    },
+    {
+     "audit": "agent_team_apply_runs:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_team_action_receipts:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_team_action_receipts:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_team_action_receipts:edit",
+     "reason": null
+    }
+   ]
+  },
+  "team handler: looks like an encoded word": {
+   "body": "{\"schema_version\":\"agent-team-apply-receipt-v1\",\"apply_id\":\"<random>\",\"topology_key\":\"default-agent-team\",\"manifest_digest\":\"<digest>\",\"plan_digest\":\"<digest>\",\"expected_topology_revision\":1,\"resulting_topology_revision\":1,\"status\":\"completed\",\"replayed\":false,\"receipts\":[{\"action_id\":\"no-change-independent-verifier\",\"action_digest\":\"<digest>\",\"reconciliation_class\":\"no_change\",\"operation\":\"no_change\",\"actor_key\":\"independent-verifier\",\"status\":\"no_change\",\"target_actor_id\":4,\"before_revision\":2,\"after_revision\":2,\"blocker_code\":null,\"next_action\":\"No operator action is required\"},{\"action_id\":\"no-change-primary-pm\",\"action_digest\":\"<digest>\",\"reconciliation_class\":\"no_change\",\"operation\":\"no_change\",\"actor_key\":\"primary-pm\",\"status\":\"no_change\",\"target_actor_id\":5,\"before_revision\":2,\"after_revision\":2,\"blocker_code\":null,\"next_action\":\"No operator action is required\"},{\"action_id\":\"no-change-worker\",\"action_digest\":\"<digest>\",\"reconciliation_class\":\"no_change\",\"operation\":\"no_change\",\"actor_key\":\"worker\",\"status\":\"no_change\",\"target_actor_id\":6,\"before_revision\":2,\"after_revision\":2,\"blocker_code\":null,\"next_action\":\"No operator action is required\"}],\"pending_action_ids\":[],\"blocker_codes\":[]}",
+   "status": 200,
+   "stored": [
+    {
+     "apply_run": "completed",
+     "rationale": "=?utf-8?B?0J8=?="
+    },
+    {
+     "audit": "agent_team_apply_runs:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_team_action_receipts:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_team_action_receipts:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_team_action_receipts:edit",
+     "reason": null
+    }
+   ]
+  },
+  "team handler: looks like base64url": {
+   "body": "{\"schema_version\":\"agent-team-apply-receipt-v1\",\"apply_id\":\"<random>\",\"topology_key\":\"default-agent-team\",\"manifest_digest\":\"<digest>\",\"plan_digest\":\"<digest>\",\"expected_topology_revision\":1,\"resulting_topology_revision\":1,\"status\":\"completed\",\"replayed\":false,\"receipts\":[{\"action_id\":\"no-change-independent-verifier\",\"action_digest\":\"<digest>\",\"reconciliation_class\":\"no_change\",\"operation\":\"no_change\",\"actor_key\":\"independent-verifier\",\"status\":\"no_change\",\"target_actor_id\":4,\"before_revision\":2,\"after_revision\":2,\"blocker_code\":null,\"next_action\":\"No operator action is required\"},{\"action_id\":\"no-change-primary-pm\",\"action_digest\":\"<digest>\",\"reconciliation_class\":\"no_change\",\"operation\":\"no_change\",\"actor_key\":\"primary-pm\",\"status\":\"no_change\",\"target_actor_id\":5,\"before_revision\":2,\"after_revision\":2,\"blocker_code\":null,\"next_action\":\"No operator action is required\"},{\"action_id\":\"no-change-worker\",\"action_digest\":\"<digest>\",\"reconciliation_class\":\"no_change\",\"operation\":\"no_change\",\"actor_key\":\"worker\",\"status\":\"no_change\",\"target_actor_id\":6,\"before_revision\":2,\"after_revision\":2,\"blocker_code\":null,\"next_action\":\"No operator action is required\"}],\"pending_action_ids\":[],\"blocker_codes\":[]}",
+   "status": 200,
+   "stored": [
+    {
+     "apply_run": "completed",
+     "rationale": "0J_RgNC40LzQtdGA"
+    },
+    {
+     "audit": "agent_team_apply_runs:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_team_action_receipts:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_team_action_receipts:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_team_action_receipts:edit",
+     "reason": null
+    }
+   ]
+  },
+  "team handler: percent escapes": {
+   "body": "{\"schema_version\":\"agent-team-apply-receipt-v1\",\"apply_id\":\"<random>\",\"topology_key\":\"default-agent-team\",\"manifest_digest\":\"<digest>\",\"plan_digest\":\"<digest>\",\"expected_topology_revision\":1,\"resulting_topology_revision\":1,\"status\":\"completed\",\"replayed\":false,\"receipts\":[{\"action_id\":\"no-change-independent-verifier\",\"action_digest\":\"<digest>\",\"reconciliation_class\":\"no_change\",\"operation\":\"no_change\",\"actor_key\":\"independent-verifier\",\"status\":\"no_change\",\"target_actor_id\":4,\"before_revision\":2,\"after_revision\":2,\"blocker_code\":null,\"next_action\":\"No operator action is required\"},{\"action_id\":\"no-change-primary-pm\",\"action_digest\":\"<digest>\",\"reconciliation_class\":\"no_change\",\"operation\":\"no_change\",\"actor_key\":\"primary-pm\",\"status\":\"no_change\",\"target_actor_id\":5,\"before_revision\":2,\"after_revision\":2,\"blocker_code\":null,\"next_action\":\"No operator action is required\"},{\"action_id\":\"no-change-worker\",\"action_digest\":\"<digest>\",\"reconciliation_class\":\"no_change\",\"operation\":\"no_change\",\"actor_key\":\"worker\",\"status\":\"no_change\",\"target_actor_id\":6,\"before_revision\":2,\"after_revision\":2,\"blocker_code\":null,\"next_action\":\"No operator action is required\"}],\"pending_action_ids\":[],\"blocker_codes\":[]}",
+   "status": 200,
+   "stored": [
+    {
+     "apply_run": "completed",
+     "rationale": "%D0%BF"
+    },
+    {
+     "audit": "agent_team_apply_runs:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_team_action_receipts:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_team_action_receipts:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_team_action_receipts:edit",
+     "reason": null
+    }
+   ]
+  },
+  "team handler: starts like the command reason prefix": {
+   "body": "{\"schema_version\":\"agent-team-apply-receipt-v1\",\"apply_id\":\"<random>\",\"topology_key\":\"default-agent-team\",\"manifest_digest\":\"<digest>\",\"plan_digest\":\"<digest>\",\"expected_topology_revision\":1,\"resulting_topology_revision\":1,\"status\":\"completed\",\"replayed\":false,\"receipts\":[{\"action_id\":\"no-change-independent-verifier\",\"action_digest\":\"<digest>\",\"reconciliation_class\":\"no_change\",\"operation\":\"no_change\",\"actor_key\":\"independent-verifier\",\"status\":\"no_change\",\"target_actor_id\":4,\"before_revision\":2,\"after_revision\":2,\"blocker_code\":null,\"next_action\":\"No operator action is required\"},{\"action_id\":\"no-change-primary-pm\",\"action_digest\":\"<digest>\",\"reconciliation_class\":\"no_change\",\"operation\":\"no_change\",\"actor_key\":\"primary-pm\",\"status\":\"no_change\",\"target_actor_id\":5,\"before_revision\":2,\"after_revision\":2,\"blocker_code\":null,\"next_action\":\"No operator action is required\"},{\"action_id\":\"no-change-worker\",\"action_digest\":\"<digest>\",\"reconciliation_class\":\"no_change\",\"operation\":\"no_change\",\"actor_key\":\"worker\",\"status\":\"no_change\",\"target_actor_id\":6,\"before_revision\":2,\"after_revision\":2,\"blocker_code\":null,\"next_action\":\"No operator action is required\"}],\"pending_action_ids\":[],\"blocker_codes\":[]}",
+   "status": 200,
+   "stored": [
+    {
+     "apply_run": "completed",
+     "rationale": "utf-8''%D0%BF"
+    },
+    {
+     "audit": "agent_team_apply_runs:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_team_action_receipts:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_team_action_receipts:edit",
+     "reason": null
+    },
+    {
+     "audit": "agent_team_action_receipts:edit",
+     "reason": null
+    }
+   ]
+  }
+ },
+ "defects": {
+  "optional header: 2001 characters": {
+   "body": "{\"detail\":\"1 validation error for AgentPlanningCommandContext\\nrationale\\n  String should have at most 2000 characters [type=string_too_long, input_value='aaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaa', input_type=str]\\n    For further information visit https://errors.pydantic.dev/x/v/string_too_long\"}",
+   "status": 422,
+   "stored": []
+  },
+  "optional header: empty": {
+   "body": "{\"detail\":\"1 validation error for AgentPlanningCommandContext\\nrationale\\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\\n    For further information visit https://errors.pydantic.dev/x/v/string_too_short\"}",
+   "status": 422,
+   "stored": []
+  },
+  "optional header: empty reason and a wrong path value": {
+   "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"run_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\"}]}",
+   "status": 422,
+   "stored": []
+  },
+  "optional header: inner tab": {
+   "body": "{\"detail\":\"1 validation error for AgentPlanningCommandContext\\nrationale\\n  Value error, Command metadata must not contain control characters or outer whitespace [type=value_error, input_value='a\\\\tb', input_type=str]\\n    For further information visit https://errors.pydantic.dev/x/v/value_error\"}",
+   "status": 422,
+   "stored": []
+  },
+  "optional header: latin-1 ending in a no-break space": {
+   "body": "{\"detail\":\"1 validation error for AgentPlanningCommandContext\\nrationale\\n  Value error, Command metadata must not contain control characters or outer whitespace [type=value_error, input_value='café\\\\xa0', input_type=str]\\n    For further information visit https://errors.pydantic.dev/x/v/value_error\"}",
+   "status": 422,
+   "stored": []
+  },
+  "optional header: missing": {
+   "body": "{\"detail\":\"1 validation error for AgentPlanningCommandContext\\nrationale\\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\\n    For further information visit https://errors.pydantic.dev/x/v/string_type\"}",
+   "status": 422,
+   "stored": []
+  },
+  "optional header: no command header, wrong path value, no body": {
+   "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"run_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\"}]}",
+   "status": 422,
+   "stored": []
+  },
+  "planning dependency: 2001 characters": {
+   "body": "{\"detail\":\"1 validation error for AgentPlanningCommandContext\\nrationale\\n  String should have at most 2000 characters [type=string_too_long, input_value='aaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaa', input_type=str]\\n    For further information visit https://errors.pydantic.dev/x/v/string_too_long\"}",
+   "status": 400,
+   "stored": []
+  },
+  "planning dependency: empty": {
+   "body": "{\"detail\":\"1 validation error for AgentPlanningCommandContext\\nrationale\\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\\n    For further information visit https://errors.pydantic.dev/x/v/string_too_short\"}",
+   "status": 400,
+   "stored": []
+  },
+  "planning dependency: empty reason and a wrong path value": {
+   "body": "{\"detail\":\"1 validation error for AgentPlanningCommandContext\\nrationale\\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\\n    For further information visit https://errors.pydantic.dev/x/v/string_too_short\"}",
+   "status": 400,
+   "stored": []
+  },
+  "planning dependency: inner tab": {
+   "body": "{\"detail\":\"1 validation error for AgentPlanningCommandContext\\nrationale\\n  Value error, Command metadata must not contain control characters or outer whitespace [type=value_error, input_value='a\\\\tb', input_type=str]\\n    For further information visit https://errors.pydantic.dev/x/v/value_error\"}",
+   "status": 400,
+   "stored": []
+  },
+  "planning dependency: latin-1 ending in a no-break space": {
+   "body": "{\"detail\":\"1 validation error for AgentPlanningCommandContext\\nrationale\\n  Value error, Command metadata must not contain control characters or outer whitespace [type=value_error, input_value='café\\\\xa0', input_type=str]\\n    For further information visit https://errors.pydantic.dev/x/v/value_error\"}",
+   "status": 400,
+   "stored": []
+  },
+  "planning dependency: missing": {
+   "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"header\",\"X-Agent-Rationale\"],\"msg\":\"Field required\"}]}",
+   "status": 422,
+   "stored": []
+  },
+  "planning dependency: no command header, wrong path value, no body": {
+   "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"header\",\"Idempotency-Key\"],\"msg\":\"Field required\"},{\"type\":\"missing\",\"loc\":[\"header\",\"X-Agent-Rationale\"],\"msg\":\"Field required\"},{\"type\":\"missing\",\"loc\":[\"header\",\"X-Correlation-ID\"],\"msg\":\"Field required\"},{\"type\":\"int_parsing\",\"loc\":[\"path\",\"task_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\"},{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\"}]}",
+   "status": 422,
+   "stored": []
+  },
+  "service command: 2001 characters": {
+   "body": "{\"detail\":{\"code\":\"agent_validation_error\",\"message\":\"1 validation error for AgentPlanningCommandContext\\nrationale\\n  String should have at most 2000 characters [type=string_too_long, input_value='aaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaa', input_type=str]\\n    For further information visit https://errors.pydantic.dev/x/v/string_too_long\"}}",
+   "status": 400,
+   "stored": []
+  },
+  "service command: empty": {
+   "body": "{\"detail\":{\"code\":\"agent_validation_error\",\"message\":\"1 validation error for AgentPlanningCommandContext\\nrationale\\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\\n    For further information visit https://errors.pydantic.dev/x/v/string_too_short\"}}",
+   "status": 400,
+   "stored": []
+  },
+  "service command: empty reason and a wrong path value": {
+   "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"task_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\"},{\"type\":\"missing\",\"loc\":[\"body\",\"actor_id\"],\"msg\":\"Field required\"},{\"type\":\"missing\",\"loc\":[\"body\",\"expected_task_version\"],\"msg\":\"Field required\"},{\"type\":\"missing\",\"loc\":[\"body\",\"expected_live_assignment_ids\"],\"msg\":\"Field required\"},{\"type\":\"missing\",\"loc\":[\"body\",\"expected_running_run_ids\"],\"msg\":\"Field required\"},{\"type\":\"missing\",\"loc\":[\"body\",\"expected_claim_generation\"],\"msg\":\"Field required\"},{\"type\":\"missing\",\"loc\":[\"body\",\"reason\"],\"msg\":\"Field required\"},{\"type\":\"extra_forbidden\",\"loc\":[\"body\",\"health\"],\"msg\":\"Extra inputs are not permitted\"},{\"type\":\"extra_forbidden\",\"loc\":[\"body\",\"summary\"],\"msg\":\"Extra inputs are not permitted\"}]}",
+   "status": 422,
+   "stored": []
+  },
+  "service command: inner tab": {
+   "body": "{\"detail\":{\"code\":\"agent_validation_error\",\"message\":\"1 validation error for AgentPlanningCommandContext\\nrationale\\n  Value error, Command metadata must not contain control characters or outer whitespace [type=value_error, input_value='a\\\\tb', input_type=str]\\n    For further information visit https://errors.pydantic.dev/x/v/value_error\"}}",
+   "status": 400,
+   "stored": []
+  },
+  "service command: latin-1 ending in a no-break space": {
+   "body": "{\"detail\":{\"code\":\"agent_validation_error\",\"message\":\"1 validation error for AgentPlanningCommandContext\\nrationale\\n  Value error, Command metadata must not contain control characters or outer whitespace [type=value_error, input_value='café\\\\xa0', input_type=str]\\n    For further information visit https://errors.pydantic.dev/x/v/value_error\"}}",
+   "status": 400,
+   "stored": []
+  },
+  "service command: missing": {
+   "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"header\",\"X-Agent-Rationale\"],\"msg\":\"Field required\"}]}",
+   "status": 422,
+   "stored": []
+  },
+  "service command: no command header, wrong path value, no body": {
+   "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"task_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\"},{\"type\":\"missing\",\"loc\":[\"header\",\"Idempotency-Key\"],\"msg\":\"Field required\"},{\"type\":\"missing\",\"loc\":[\"header\",\"X-Agent-Rationale\"],\"msg\":\"Field required\"},{\"type\":\"missing\",\"loc\":[\"header\",\"X-Correlation-ID\"],\"msg\":\"Field required\"},{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\"}]}",
+   "status": 422,
+   "stored": []
+  },
+  "team handler: 2001 characters": {
+   "body": "{\"detail\":{\"code\":\"agent_validation_error\",\"message\":\"1 validation error for AgentPlanningCommandContext\\nrationale\\n  String should have at most 2000 characters [type=string_too_long, input_value='aaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaa', input_type=str]\\n    For further information visit https://errors.pydantic.dev/x/v/string_too_long\",\"errors\":[{\"type\":\"string_too_long\",\"loc\":[\"header\",\"X-Agent-Rationale\"],\"msg\":\"String should have at most 2000 characters\"}]}}",
+   "status": 400,
+   "stored": []
+  },
+  "team handler: empty": {
+   "body": "{\"detail\":{\"code\":\"agent_validation_error\",\"message\":\"1 validation error for AgentPlanningCommandContext\\nrationale\\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\\n    For further information visit https://errors.pydantic.dev/x/v/string_too_short\",\"errors\":[{\"type\":\"string_too_short\",\"loc\":[\"header\",\"X-Agent-Rationale\"],\"msg\":\"String should have at least 1 character\"}]}}",
+   "status": 400,
+   "stored": []
+  },
+  "team handler: empty reason and a wrong path value": {
+   "body": "{\"detail\":{\"code\":\"agent_validation_error\",\"message\":\"1 validation error for AgentPlanningCommandContext\\nrationale\\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\\n    For further information visit https://errors.pydantic.dev/x/v/string_too_short\",\"errors\":[{\"type\":\"string_too_short\",\"loc\":[\"header\",\"X-Agent-Rationale\"],\"msg\":\"String should have at least 1 character\"}]}}",
+   "status": 400,
+   "stored": []
+  },
+  "team handler: inner tab": {
+   "body": "{\"detail\":{\"code\":\"agent_validation_error\",\"message\":\"1 validation error for AgentPlanningCommandContext\\nrationale\\n  Value error, Command metadata must not contain control characters or outer whitespace [type=value_error, input_value='a\\\\tb', input_type=str]\\n    For further information visit https://errors.pydantic.dev/x/v/value_error\",\"errors\":[{\"type\":\"value_error\",\"loc\":[\"header\",\"X-Agent-Rationale\"],\"msg\":\"Value error, Command metadata must not contain control characters or outer whitespace\",\"code\":\"command_metadata_unsafe\",\"params\":{\"field\":\"rationale\"}}]}}",
+   "status": 400,
+   "stored": []
+  },
+  "team handler: latin-1 ending in a no-break space": {
+   "body": "{\"detail\":{\"code\":\"agent_validation_error\",\"message\":\"1 validation error for AgentPlanningCommandContext\\nrationale\\n  Value error, Command metadata must not contain control characters or outer whitespace [type=value_error, input_value='café\\\\xa0', input_type=str]\\n    For further information visit https://errors.pydantic.dev/x/v/value_error\",\"errors\":[{\"type\":\"value_error\",\"loc\":[\"header\",\"X-Agent-Rationale\"],\"msg\":\"Value error, Command metadata must not contain control characters or outer whitespace\",\"code\":\"command_metadata_unsafe\",\"params\":{\"field\":\"rationale\"}}]}}",
+   "status": 400,
+   "stored": []
+  },
+  "team handler: missing": {
+   "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"header\",\"X-Agent-Rationale\"],\"msg\":\"Field required\"}]}",
+   "status": 422,
+   "stored": []
+  },
+  "team handler: no command header, wrong path value, no body": {
+   "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"header\",\"Idempotency-Key\"],\"msg\":\"Field required\"},{\"type\":\"missing\",\"loc\":[\"header\",\"X-Agent-Rationale\"],\"msg\":\"Field required\"},{\"type\":\"missing\",\"loc\":[\"header\",\"X-Correlation-ID\"],\"msg\":\"Field required\"},{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\"}]}",
+   "status": 422,
+   "stored": []
+  }
+ },
+ "receipt": {
+  "answer": {
+   "body": "{\"operation\":\"routing_qualification_key.declare\",\"actor_id\":3,\"target_type\":\"routing_qualification_key\",\"target_id\":8,\"idempotency_key\":\"replay-57\",\"rationale\":\"Checked by hand before the change\",\"correlation_id\":\"replay-57\",\"authoritative_revision\":1,\"invalidated_assignment_ids\":[],\"audit_event_ids\":[11],\"result\":{\"id\":8,\"key\":\"replay-receipt\",\"label\":\"Replayed key\",\"description\":null,\"state\":\"active\",\"revision\":1,\"created_at\":\"<time>\",\"updated_at\":\"<time>\",\"retired_at\":null}}",
+   "status": 201
+  },
+  "record": {
+   "idempotency_key": "replay-57",
+   "operation": "routing_qualification_key.declare",
+   "request_hash": "96acfc0a009b0188ac42a9042daaa55246e01ae133f9ec4fa2260f0a77153784",
+   "response_payload": "{\"response\": {\"actor_id\": 3, \"audit_event_ids\": [11], \"authoritative_revision\": 1, \"correlation_id\": \"replay-57\", \"idempotency_key\": \"replay-57\", \"invalidated_assignment_ids\": [], \"operation\": \"routing_qualification_key.declare\", \"rationale\": \"Checked by hand before the change\", \"result\": {\"created_at\": \"2026-12-27T13:51:41.079966Z\", \"description\": null, \"id\": 8, \"key\": \"replay-receipt\", \"label\": \"Replayed key\", \"retired_at\": null, \"revision\": 1, \"state\": \"active\", \"updated_at\": \"2026-12-27T13:51:41.079969Z\"}, \"target_id\": 8, \"target_type\": \"routing_qualification_key\"}}",
+   "target_id": 0,
+   "target_type": "routing_qualification_key"
+  },
+  "request": {
+   "body": {
+    "key": "replay-receipt",
+    "label": "Replayed key"
+   },
+   "idempotency_key": "replay-57"
+  }
+ }
+}

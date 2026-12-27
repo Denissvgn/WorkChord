@@ -136,6 +136,36 @@ const responsePayload = (
 };
 
 
+const REASON_CODES = new Set(['agent_rationale_malformed', 'agent_rationale_unprintable']);
+
+/**
+ * Whether a server text is the command rules' refusal of an empty reason. It has no code of its own, so it is told by
+ * three marks together: the model that was validated, the field line `rationale`, and `type=string_too_short` in that
+ * field's own entry. The sentence between them may differ between servers.
+ */
+export const isEmptyReasonText = (text: string): boolean => {
+    const lines = text.split('\n');
+    if (!/ for AgentPlanningCommandContext$/.test(lines[0])) return false;
+    const field = lines.indexOf('rationale');
+    // The first bracket of the entry names its type; a quoted input comes after it.
+    return field >= 0 && /^ [^[]*\[type=string_too_short,/.test(lines[field + 1] ?? '');
+};
+
+/** What the page says for a refusal of the reason of a command, in the words the Team page uses; null for any other. */
+const reasonRefusalMessage = (payload: Pick<NormalizedApiError, 'code' | 'message' | 'details'>): string | null => {
+    if (payload.code && REASON_CODES.has(payload.code)) {
+        return `${i18n.t(`agentTeamSetup.refusals.${payload.code}.label`)}. ${i18n.t(`agentTeamSetup.refusals.${payload.code}.recovery`)}`;
+    }
+    const notReceived = () => i18n.t('agentTeamSetup.requestFailure.reasonNotReceived');
+    if (isEmptyReasonText(payload.message)) return notReceived();
+    // A request validation list: the reason header is named as missing, perhaps beside other fields.
+    const items = Array.isArray(payload.details) ? payload.details.filter(isRecord) : [];
+    const isMissingReason = (item: UnknownRecord) => item.type === 'missing' && fieldPath(item.loc) === 'header.X-Agent-Rationale';
+    if (!items.some(isMissingReason)) return null;
+    const others = formatFieldErrors(fieldErrorsFrom(items.filter(item => !isMissingReason(item))));
+    return others ? `${others}; ${notReceived()}` : notReceived();
+};
+
 const routingInconsistentMessage = (details: unknown) => {
     const check = isRecord(details) && isRecord(details.routing_check) ? details.routing_check : null;
     const issues = Array.isArray(check?.issues) ? check.issues.filter(isRecord) : [];
@@ -150,6 +180,8 @@ export const normalizeApiError = (error: unknown, fallback: string): NormalizedA
     const payload = responsePayload(apiError.response?.data);
 
     if (payload) {
+        const reasonRefusal = reasonRefusalMessage(payload);
+        if (reasonRefusal) return { kind: 'response', status, ...payload, message: reasonRefusal };
         // The server's refusal of a reviewer conflict is English; say it in the app's language and say where to resolve it.
         if (payload.code === 'routing_inconsistent') return { kind: 'response', status, ...payload, message: routingInconsistentMessage(payload.details) };
         // A read-only session's refused change is said in the app's language, naming the agent's admin view when that is the session.

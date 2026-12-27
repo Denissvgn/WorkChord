@@ -1,6 +1,8 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RoutingQualificationKey, RoutingQualificationKeyRegistry } from '../../types/agent';
+import i18n, { changeAppLanguage } from '../../i18n/i18n';
+import fixture from '../../test/fixtures/agentReasonRefusals.json';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { QualificationKeysPanel } from './QualificationKeysPanel';
 
@@ -144,4 +146,55 @@ describe('QualificationKeysPanel', () => {
         expect(keyField).toHaveValue('qualified.schema-review');
         expect(keyField).toBeDisabled();
     });
+    it.each([
+        ['en', 'a reason of 2001 characters', 'я'.repeat(2_001), 'tooLong'],
+        ['ru', 'a reason of 2001 characters', 'я'.repeat(2_001), 'tooLong'],
+        ['en', 'a bidirectional control', 'Order \u202ereversed', 'bidiControl'],
+        ['ru', 'a bidirectional control', 'Order \u202ereversed', 'bidiControl'],
+    ] as const)('refuses in %s %s before anything is sent', async (language, _name, text, problem) => {
+        await changeAppLanguage(language);
+        try {
+            const { user } = renderWithProviders(<QualificationKeysPanel />);
+            await user.click(await screen.findByRole('button', { name: i18n.t('qualificationKeys.retireAction', { key: 'qualified.schema-review' }) }));
+            const dialog = screen.getByRole('dialog');
+            const field = within(dialog).getByRole('textbox');
+            await user.click(field);
+            await user.paste(text);
+
+            expect(within(dialog).getByRole('alert')).toHaveTextContent(i18n.t(`agentTeamSetup.reasonRefused.${problem}`, { limit: 2000 }));
+            await user.type(field, '{Enter}');
+            expect(agentServiceMock.retireQualificationKey).not.toHaveBeenCalled();
+        } finally {
+            await changeAppLanguage('en');
+        }
+    });
+
+    it.each([
+        ['an empty reason', 400, { detail: fixture.emptyReason }, 'agentTeamSetup.requestFailure.reasonNotReceived'],
+        ['a missing reason header', 422, { detail: [{ type: 'missing', loc: ['header', 'X-Agent-Rationale'], msg: 'Field required' }] }, 'agentTeamSetup.requestFailure.reasonNotReceived'],
+        ['a reason it cannot read', 400, { detail: { code: 'agent_rationale_malformed', message: 'Words of the server' } }, 'agentTeamSetup.refusals.agent_rationale_malformed.label'],
+        ['an unusable character', 400, { detail: { code: 'agent_rationale_unprintable', message: 'Words of the server' } }, 'agentTeamSetup.refusals.agent_rationale_unprintable.label'],
+    ])('says what %s means', async (_name, status, data, key) => {
+        agentServiceMock.retireQualificationKey.mockRejectedValue({ response: { status, data } });
+        const { user } = renderWithProviders(<QualificationKeysPanel />);
+        await user.click(await screen.findByRole('button', { name: 'Retire qualified.schema-review' }));
+        const dialog = screen.getByRole('dialog');
+        await user.type(within(dialog).getByLabelText(/^Reason/), 'No longer routed');
+        await user.click(within(dialog).getByRole('button', { name: 'Retire' }));
+
+        await waitFor(() => expect(document.body).toHaveTextContent(i18n.t(key)));
+        expect(document.body).not.toHaveTextContent(/Words of the server|AgentPlanningCommandContext|Field required/);
+    });
+
+    it('keeps the spaces of a reason in the history and breaks a long word', async () => {
+        const reason = `two  spaces and ${'x'.repeat(200)}`;
+        agentServiceMock.getQualificationKey.mockResolvedValue({ ...key(), revisions: [
+            { revision: 1, action: 'declare', state: 'active', label: 'Schema', description: null, reason, actor_type: 'operator', actor_id: null, correlation_id: 'c1', created_at: '2026-11-20T10:00:00Z' },
+        ], usage: { catalog_entries: [], task_ids: [], catalog_entries_omitted: 0, task_ids_omitted: 0 } });
+        const { user } = renderWithProviders(<QualificationKeysPanel />);
+        await user.click(await screen.findByRole('button', { name: 'History of qualified.schema-review' }));
+        const paragraph = await screen.findByText((_content, element) => element?.tagName === 'P' && element.textContent === reason);
+        expect(paragraph).toHaveClass('whitespace-pre-wrap', 'wrap-break-word');
+    });
+
 });
