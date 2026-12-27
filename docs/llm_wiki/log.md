@@ -7172,3 +7172,88 @@ Members, the member drawer and Connect read one shared connection state from `co
 - Pages deprecated: 0
 - Semantic fields preserved: 2
 - Moved entities: none
+
+## 2026-12-25
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.5.0`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:52af4a723c518138d70b73d1e2d3f509264d552d6d47958d0eec23b956b543ef`
+- Pages created: 10
+- Pages updated: 63
+- Pages metadata-only: 3
+- Pages skipped (unchanged): 5449
+- Pages deprecated: 0
+- Semantic fields preserved: 2
+- Moved entities: none
+
+## 2026-12-25
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.5.0`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:c1c8273ee8c893a1114ed50f2eaf685746a34accf44aea32a4d08dda6c2f708c`
+- Pages created: 11
+- Pages updated: 150
+- Pages metadata-only: 2
+- Pages skipped (unchanged): 5372
+- Pages deprecated: 1
+- Semantic fields preserved: 10
+- Moved entities: none
+- Flow pages initialized: 0 (none)
+- Workflow pages created: 3
+- Dependency pages initialized: 0
+- Surface policy updated: no
+- Generated surface pages retired: 1
+
+## 2026-12-25
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.5.0`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:56bd550b8175757f2b8804d3fa609d6bee5f2cb93ff5e6266473d778dd1fb127`
+- Pages created: 4
+- Pages updated: 78
+- Pages metadata-only: 2
+- Pages skipped (unchanged): 5455
+- Pages deprecated: 0
+- Semantic fields preserved: 8
+- Moved entities: none
+
+## 2026-12-26
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.5.0`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:bde4fd3507ed1dc95ebf9a4dcf060971d443b9725420a068c67b8785d3e13200`
+- Pages created: 6
+- Pages updated: 5
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 5534
+- Pages deprecated: 0
+- Semantic fields preserved: 0
+- Moved entities: none
+
+## 2026-12-26
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.5.0`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:e72f0c3a50d6d1d3581bfc30dd535324bd3516cc95fa1632b44cb2bac6519156`
+- Pages created: 1
+- Pages updated: 58
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 5487
+- Pages deprecated: 0
+- Semantic fields preserved: 2
+- Moved entities: none

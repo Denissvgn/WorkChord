@@ -10,7 +10,7 @@ _Auto-generated from `frontend/src/components/agent/RoutingCandidateComparison.t
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
-| `../../i18n/i18n` | `i18n` | — | compiler-dependent |
+| `../../i18n/i18n` | `i18n`, `changeAppLanguage` | — | compiler-dependent |
 | `../../test/fixtures/modelAwareRouting` | `eligibleRoutingCandidate`, `modelAwareRoutingPreview`, `modelAwareRoutingRoster` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `./RoutingCandidateComparison` | `RoutingCandidateComparison` | — | compiler-dependent |

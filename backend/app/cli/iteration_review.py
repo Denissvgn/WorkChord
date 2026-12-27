@@ -317,7 +317,7 @@ def pre_merge_review(submission, review_journal, verification_assignments, timel
     assignments, read with the coordinator's credential.
     """
     candidate = _candidate(submission)
-    state = load_json(review_journal)
+    state = load_json(review_journal, f"the reviewer journal of task {submission['task_id']}")
     approval = state.get("pre_merge_approval")
     packet = state.get("assessment")
     try:

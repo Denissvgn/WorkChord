@@ -1,6 +1,6 @@
 # TemplateFormState
 
-**Location:** `frontend/src/components/settings/TemplateLabelSettings.tsx:40`
+**Location:** `frontend/src/components/settings/TemplateLabelSettings.tsx:41`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TemplateLabelSettings](../modules/TemplateLabelSettings.md)

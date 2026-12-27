@@ -10,6 +10,7 @@ _Auto-generated from `frontend/src/services/teamService.ts`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../types/supplierQuota` | `ProfileSupplierQuota` | Declaration | erased |
 | `../types/team` | `MemberCapacity`, `MemberWorkload`, `TeamMember`, `TeamMemberCreate`, `TeamMemberOption`, `TeamMemberProfile`, `TeamMemberProfileCreate`, `TeamMemberProfileMergePreview`, `TeamMemberProfileMergeResult`, `TeamMemberProfileSkill`, `TeamMemberProfileSkillCreate`, `TeamMemberProfileSkillUpdate`, `TeamMemberProfileUpdate`, `Vacation`, `VacationCreate`, `VacationImportResponse` | Declaration | erased |
 | `./api` | `api` | — | compiler-dependent |
 | `./planningInputService` | `ObservedRevisions` | Specifier | compiler-dependent |
@@ -42,16 +43,16 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (43) |
-| Outbound | `frontend` (3) |
+| Inbound | `frontend` (44) |
+| Outbound | `frontend` (4) |
 
-> All 46 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 48 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ModelCleanupPreview](../entities/teamService_ModelCleanupPreview.md) | Interface | 22 | — | — |
-| [BindingCleanupPreview](../entities/teamService_BindingCleanupPreview.md) | Interface | 31 | — | — |
-| [AgentDeletionPreview](../entities/teamService_AgentDeletionPreview.md) | Interface | 39 | — | — |
-| [TeamCleanupPreview](../entities/teamService_TeamCleanupPreview.md) | Interface | 53 | — | — |
+| [ModelCleanupPreview](../entities/teamService_ModelCleanupPreview.md) | Interface | 23 | — | — |
+| [BindingCleanupPreview](../entities/teamService_BindingCleanupPreview.md) | Interface | 32 | — | — |
+| [AgentDeletionPreview](../entities/teamService_AgentDeletionPreview.md) | Interface | 40 | — | — |
+| [TeamCleanupPreview](../entities/teamService_TeamCleanupPreview.md) | Interface | 54 | — | — |

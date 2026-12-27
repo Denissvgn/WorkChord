@@ -36,6 +36,7 @@ import { useTaskViewSession, type TaskViewSession, type TaskViewSessionUpdate } 
 import { TaskDiscussion } from './TaskDiscussion';
 import { TimeEntriesPanel } from './TimeEntriesPanel';
 import { TaskTimelinePanel } from './TaskTimelinePanel';
+import { formatDecimal, formatEffortDays } from '../../utils/workNumbers';
 
 export type TaskViewPart = 'brief' | 'work' | 'activity';
 export const TASK_PART_PARAM = 'part';
@@ -292,7 +293,7 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
                                 {t('agentDispatch.estimateStale')}
                             </p>
                             {task.retained_work.previous_hours != null && (
-                                <p>{t('agentDispatch.previous', { hours: task.retained_work.previous_hours })}</p>
+                                <p>{t('agentDispatch.previous', { hours: formatDecimal(task.retained_work.previous_hours, i18n.language, 2) })}</p>
                             )}
                             <p>{t(task.retained_work.review_reason === 'basis_changed'
                                 ? 'agentDispatch.basisChanged' : 'agentDispatch.missingEvidence')}</p>
@@ -300,7 +301,7 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
                     ) : task.retained_work.estimate_state === 'never_reviewed' || task.retained_work.remaining_hours == null ? (
                         <p>{t('agentDispatch.needsEstimate')}</p>
                     ) : (
-                        <p>{t('agentDispatch.remaining', { hours: task.retained_work.remaining_hours })}</p>
+                        <p>{t('agentDispatch.remaining', { hours: formatDecimal(task.retained_work.remaining_hours, i18n.language, 2) })}</p>
                     )}
                     {task.retained_work.reviewed_by != null && task.retained_work.reviewed_at && (
                         <p className="text-xs text-content-secondary">
@@ -378,7 +379,7 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
                             </DisabledControl>
                         </div>
                         <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-                            <div><dt className="text-xs text-content-secondary">{t('taskView.effort')}</dt><dd className="font-semibold">{task.effort_days === null ? t('domain.unknownEstimate') : t('units.daysCompact', { count: task.effort_days })}</dd></div>
+                            <div><dt className="text-xs text-content-secondary">{t('taskView.effort')}</dt><dd className="font-semibold">{formatEffortDays(task.effort_days, i18n.language) ?? t('domain.unknownEstimate')}</dd></div>
                             <div><dt className="text-xs text-content-secondary">{t('taskView.priority')}</dt><dd className="font-semibold">{t('taskView.priorityValue', { priority: task.priority })}</dd></div>
                             <div><dt className="text-xs text-content-secondary">{t('taskView.waitsFor')}</dt><dd className="font-semibold">{task.dependencies.length > 0 ? t('taskView.waitsForCount', { count: task.dependencies.length }) : t('common.none')}</dd></div>
                             <div><dt className="text-xs text-content-secondary">{t('taskView.scheduled')}</dt><dd className="font-semibold">{task.start_date && task.end_date ? `${formatDate(task.start_date, i18n.language)} – ${formatDate(task.end_date, i18n.language)}` : t('taskView.notScheduled')}</dd></div>

@@ -29,6 +29,18 @@ const SECRET_VALUE_PATTERNS = [
     /[a-z][a-z0-9+.-]*:\/\/[^/@\s:]+:[^/@\s]+@/i,
 ];
 
+/** A draft the page refuses before it asks the server. `rule` names the sentence the page shows for it. */
+export class ManifestDraftError extends Error {
+    readonly rule: 'manifest_not_object' | 'secret_field_forbidden' | 'secret_value_forbidden';
+    readonly path: string;
+
+    constructor(message: string, rule: ManifestDraftError['rule'], path: string) {
+        super(message);
+        this.rule = rule;
+        this.path = path;
+    }
+}
+
 export const assertAgentTeamMasterSecretFree = (
     value: unknown,
     path = '$',
@@ -42,7 +54,7 @@ export const assertAgentTeamMasterSecretFree = (
     if (value !== null && typeof value === 'object') {
         for (const [key, nested] of Object.entries(value)) {
             if (SECRET_FIELDS.has(key.trim().toLowerCase())) {
-                throw new Error(`Secret-bearing field is not allowed at ${path}.${key}`);
+                throw new ManifestDraftError(`Secret-bearing field is not allowed at ${path}.${key}`, 'secret_field_forbidden', `${path}.${key}`);
             }
             assertAgentTeamMasterSecretFree(nested, `${path}.${key}`);
         }
@@ -52,14 +64,14 @@ export const assertAgentTeamMasterSecretFree = (
         typeof value === 'string'
         && SECRET_VALUE_PATTERNS.some(pattern => pattern.test(value))
     ) {
-        throw new Error(`Credential-shaped value is not allowed at ${path}`);
+        throw new ManifestDraftError(`Credential-shaped value is not allowed at ${path}`, 'secret_value_forbidden', path);
     }
 };
 
 export const parseAgentTeamMasterEditor = (text: string): AgentTeamMaster => {
     const value: unknown = JSON.parse(text);
     if (value === null || Array.isArray(value) || typeof value !== 'object') {
-        throw new Error('The master must be one JSON object.');
+        throw new ManifestDraftError('The master must be one JSON object.', 'manifest_not_object', '$');
     }
     assertAgentTeamMasterSecretFree(value);
     return value as AgentTeamMaster;

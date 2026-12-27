@@ -137,6 +137,29 @@ describe('the identity change remedy asks for a fresh admin confirmation', () =>
         expect(within(await remedy()).getByRole('button', { name: 'Acknowledge the change' })).toBeEnabled();
     });
 
+    it.each([
+        ['en', 'Acknowledge the change', 'agent_team_runtime_identity_change_mismatch', 'The change was not acknowledged.', 'The identities you confirmed are not the ones on record'],
+        ['ru', 'Подтвердить изменение', 'agent_team_runtime_identity_change_mismatch', 'Изменение не подтверждено.', 'Подтверждённые идентификаторы не совпадают с записанными'],
+    ] as const)('words a refused acknowledgement in %s and keeps the server code in a disclosure', async (language, button, code, lead, what) => {
+        await changeAppLanguage(language);
+        try {
+            server.mockImplementation(async (config: InternalAxiosRequestConfig) => config.url === '/agent/team-setup/status'
+                ? respond(config, 200, teamStatus('changed'))
+                : respond(config, 409, { detail: { code, message: 'The named identities are not the change on record' } }));
+            const { user } = renderWithProviders(<IdentityChangeRemedy actorId={9} />, { identity: adminIdentity() });
+
+            await user.click(await screen.findByRole('button', { name: button }));
+
+            const alert = await screen.findByRole('alert');
+            expect(within(alert).getByText(lead)).toBeVisible();
+            expect(within(alert).getByText(what)).toBeVisible();
+            expect(within(alert).getByText(code)).not.toBeVisible();
+            expect(alert).not.toHaveTextContent('The named identities');
+        } finally {
+            await changeAppLanguage('en');
+        }
+    });
+
     it('says in Russian that admin access was not confirmed', async () => {
         await changeAppLanguage('ru');
         try {

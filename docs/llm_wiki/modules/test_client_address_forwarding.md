@@ -50,14 +50,17 @@ flowchart LR
     n1["backend/app/services/session_service.py"]
     n2["backend/tests/test_client_address_forwarding.py"]
     n3["backend/tests/test_lan_gateway_configuration.py"]
+    n4["backend/tests/test_proxy_query_logs.py"]
     n1 --> n0
     n2 --> n0
     n2 --> n1
     n3 --> n2
+    n4 --> n2
     click n0 "../modules/config.md"
     click n1 "../modules/session_service.md"
     click n2 "../modules/test_client_address_forwarding.md"
     click n3 "../modules/test_lan_gateway_configuration.md"
+    click n4 "../modules/test_proxy_query_logs.md"
 ```
 
 ### Internal neighbors
@@ -65,6 +68,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [test_lan_gateway_configuration](../modules/test_lan_gateway_configuration.md) |
+| Inbound | [test_proxy_query_logs](../modules/test_proxy_query_logs.md) |
 | Outbound | [config](../modules/config.md) |
 | Outbound | [session_service](../modules/session_service.md) |
 

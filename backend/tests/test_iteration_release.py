@@ -19,6 +19,7 @@ from app.cli import iteration_publish, iteration_release
 from app.cli.iteration_ci import Hold, digest
 from app.cli.iteration_release import AwaitingDecision, LocalGit, ReleaseWorkChord, notes_sha256, release
 from app.schemas.release import ReleaseUpdateRequest
+from tests.support.unusable_input import STATES, shown, unusable
 
 
 REPO = "acme/delivery"
@@ -100,6 +101,10 @@ class Provider:
         return git(self.bare, "rev-parse", f"refs/heads/{base}")
 
     def target_contains(self, repository, revision, target):
+        for name in (revision, target):
+            # GitHub refuses to compare a commit it does not have.
+            if subprocess.run(["git", "cat-file", "-e", f"{name}^{{commit}}"], cwd=self.bare, capture_output=True).returncode:
+                raise Hold("gh api failed; check host access and reconcile the journal before retrying")
         return subprocess.run(["git", "merge-base", "--is-ancestor", revision, target], cwd=self.bare).returncode == 0
 
     def commit_checks(self, repository, commit):
@@ -125,6 +130,9 @@ class Provider:
         self.created["release"] += 1
         self.releases[tag] = {"id": 5, "url": f"https://github.com/{REPO}/releases/tag/{tag}", "tag": tag, "name": name,
                               "draft": False, "prerelease": False, "body_sha256": notes_sha256(notes)}
+        if "release" in self.lose_response:
+            self.lose_response.discard("release")
+            raise Hold("response lost")
 
     def changed_files(self, repository, base, head):
         return set(git(self.bare, "diff", "--name-only", f"{base}...{head}").splitlines())
@@ -423,6 +431,26 @@ def test_deployment_authorized_release_ships_only_after_acceptance(world):
     assert (world.root / "hook-runs.log").read_text().split() == ["deploy", "acceptance"]
 
 
+def test_relative_journal_path_deploys_once_and_resumes_after_a_failed_record(world, monkeypatch):
+    monkeypatch.chdir(world.root)
+    world.journal = Path("coordinator") / "release.json"
+    world.server.features = ["release-deployments-v1"]
+    world.server.fail_deployment_posts = 1
+    with pytest.raises(AwaitingDecision):
+        world.run(plan=world.plan())
+    with pytest.raises(AwaitingDecision):
+        world.run(world.decision("cut"))
+    docs = world.land_docs()
+    with pytest.raises(Hold, match="refused with HTTP 503"):
+        world.run(*[world.decision(stage, commit=docs) for stage in ("docs", "tag", "provider_release")],
+                  world.decision("deployment", commit=docs, attempt=1))
+    hooks = world.state()["operations"]["deployment-1"]["hooks"]
+    assert hooks["deploy"]["evidence"] == "coordinator/release.json.evidence/deployment-1-deploy.json"
+    world.run()
+    assert world.server.releases[10]["status"] == "shipped"
+    assert (world.root / "hook-runs.log").read_text().split() == ["deploy", "acceptance"]
+
+
 def test_failed_deployment_is_not_shipped_and_retries_only_after_a_new_decision(world):
     flag = world.root / "deploy-fails"
     flag.write_text("")
@@ -445,6 +473,7 @@ def test_failed_deployment_is_not_shipped_and_retries_only_after_a_new_decision(
     # Recovery alone does not redeploy: the failed attempt needs a new decision.
     with pytest.raises(Hold, match="attempt 2"):
         world.run()
+    assert (world.state()["next"]["owner"], world.state()["next"]["action"]) == ("release approver", "authorize_deployment")
     with pytest.raises(Hold, match="Record a deployment decision for attempt 2"):
         world.run(world.decision("deployment", commit=docs, attempt=3))
     world.run(world.decision("deployment", commit=docs, attempt=2))
@@ -454,6 +483,276 @@ def test_failed_deployment_is_not_shipped_and_retries_only_after_a_new_decision(
     assert journal["stages"]["deployment"]["receipt"]["maintenance_window"]["state"] == "in_progress"
     assert world.server.releases[10]["status"] == "shipped" and len(world.server.puts) == 1
     assert (world.root / "hook-runs.log").read_text().split() == ["deploy", "acceptance"]
+
+
+def simple(world, deploy=None):
+    """Cut and tag a release without docs and a provider release."""
+    plan = json.loads(world.plan().read_text())
+    if deploy:
+        plan["deployment"]["hooks"]["deploy"]["argv"][2] = deploy
+    del plan["protected_docs"], plan["provider_release"]
+    path = world.root / "coordinator" / "plan.json"
+    path.write_text(json.dumps(plan))
+    for arguments in ((), (world.decision, "cut"), (world.decision, "tag")):
+        with pytest.raises(AwaitingDecision):
+            world.run(*([arguments[0](arguments[1], **({"commit": world.merges[2]} if arguments[1] == "tag" else {}))] if arguments else []),
+                      plan=None if arguments else path)
+    return world.merges[2]
+
+
+class Command:
+    """`workchord-iteration release` as an operator runs it, with the fixture server behind its own HTTP client."""
+
+    def __init__(self, world, monkeypatch, capsys):
+        self.world, self.capsys, self.requests, self.saved = world, capsys, [], None
+        monkeypatch.setenv("WORKCHORD_BASE_URL", "http://wc.test")
+        monkeypatch.setenv("WORKCHORD_ADMIN_API_KEY", ADMIN)
+        real = httpx.Client
+        monkeypatch.setattr(httpx, "Client", lambda **kwargs: real(**{**kwargs, "transport": httpx.MockTransport(self.answer)}))
+
+    def answer(self, request):
+        if not self.requests:
+            self.saved = self.world.journal.exists() and self.world.state()
+        self.requests.append((request.method, request.url.path))
+        return self.world.server.handler(request)
+
+    def __call__(self, *arguments):
+        self.requests.clear()
+        code = iteration_publish.main(["release", "--journal", str(self.world.journal), *map(str, arguments)])
+        return code, self.capsys.readouterr().err
+
+    def left(self):
+        """What a call left beside its inputs. The lock file is no record of a release."""
+        directory = self.world.journal.parent
+        return sorted(path.name for path in directory.glob("release*")) if directory.exists() else []
+
+
+@pytest.fixture
+def command(world, monkeypatch, capsys):
+    return Command(world, monkeypatch, capsys)
+
+
+def unfit_decision(**changes):
+    def arguments(world, monkeypatch):
+        plan = world.plan()
+        sha256 = digest(iteration_release.validate_plan(json.loads(plan.read_text())))
+        path = world.root / "decision.json"
+        path.write_text(json.dumps({"authorized": True, "stage": "cut", "release_id": 10, "plan_sha256": sha256,
+                                    "decided_by": "release owner", "reason": "Approve", **changes}))
+        return "--plan", plan, "--decision", path
+    return arguments
+
+
+def written(name, text):
+    def arguments(world, monkeypatch):
+        path = world.root / "input.json"
+        path.write_text(text)
+        return ("--plan", path) if name == "plan" else ("--plan", world.plan(), "--decision", path)
+    return arguments
+
+
+def without(name):
+    def arguments(world, monkeypatch):
+        monkeypatch.delenv(name)
+        return "--plan", world.plan()
+    return arguments
+
+
+@pytest.mark.parametrize("arguments,reason", [
+    (lambda w, m: (), "Supply --plan"),
+    (lambda w, m: ("--plan", w.root / "missing.json"), "Cannot read JSON input"),
+    (written("plan", "{"), "Cannot read JSON input"),
+    (written("plan", "[]"), "Expected a JSON object"),
+    (lambda w, m: ("--plan", w.plan(tag="a b")), "Release plan is incomplete"),
+    (without("WORKCHORD_BASE_URL"), "Set WORKCHORD_BASE_URL"),
+    (without("WORKCHORD_ADMIN_API_KEY"), "Set WORKCHORD_BASE_URL and WORKCHORD_ADMIN_API_KEY"),
+    (lambda w, m: ("--plan", w.plan(instance="http://typo.test")), "endpoint differs"),
+    (lambda w, m: ("--plan", w.plan(), "--decision", w.root / "missing.json"), "Cannot read JSON input"),
+    (written("decision", "{"), "Cannot read JSON input"),
+    (written("decision", "[]"), "Expected a JSON object"),
+    (written("decision", "{}"), "A decision must authorize"),
+    (unfit_decision(plan_sha256="0" * 64), "A decision must authorize"),
+    (unfit_decision(release_id=11), "A decision must authorize"),
+    (unfit_decision(stage="cleanup"), "A decision must authorize"),
+    (unfit_decision(commit="1" * 40), "others name none"),
+])
+def test_argv_first_call_that_is_refused_before_the_server_is_asked_leaves_nothing(world, command, monkeypatch, arguments, reason):
+    with monkeypatch.context() as patch:
+        code, error = command(*arguments(world, patch))
+    assert code == 2 and reason in error, error
+    assert set(command.left()) <= {"release.json.lock"} and command.requests == []
+    assert world.server.puts == [] and world.provider.created == Counter()
+    # The corrected call starts the release as if nothing had happened.
+    plan = world.plan()
+    code, error = command("--plan", plan)
+    assert code == 2 and "Stopped before cut" in error
+    assert world.state()["plan_sha256"] == digest(iteration_release.validate_plan(json.loads(plan.read_text())))
+
+
+@pytest.mark.parametrize("state", STATES)
+def test_unusable_input_of_an_argv_release_is_shown_with_its_path(world, command, capsys, state):
+    for option in ("--plan", "--decision"):
+        with unusable(world.root / option / "input.json", state) as path:
+            code, error = command(*(("--plan", path) if option == "--plan" else ("--plan", world.plan(), "--decision", path)))
+        assert (code, error) == (2, f"HOLD: {shown(path, state)}\n") and set(command.left()) <= {"release.json.lock"}
+    with unusable(world.root / "journal.json", state) as path:
+        capsys.readouterr()
+        assert iteration_publish.main(["release-status", "--journal", str(path)]) == 2
+        assert capsys.readouterr().err == f"HOLD: {shown(path, state)}\n"
+
+
+def expired(world):
+    world.server.handler = lambda request: httpx.Response(401, json={})
+
+
+@pytest.mark.parametrize("overrides,change,decided,reason", [
+    ({}, expired, True, "auth/me refused with HTTP 401"),
+    ({"project_id": 8}, None, True, "release identity differs"),
+    ({"release_id": 11}, None, True, "releases/11 refused with HTTP 404"),
+    ({}, lambda world: world.server.releases[10].update(status="canceled"), True, "release is canceled"),
+    ({"repository": "acme/other"}, None, True, "did not observe on the release target"),
+    ({}, None, False, "Stopped before cut"),
+])
+def test_argv_first_call_binds_its_plan_before_the_server_is_asked(world, command, overrides, change, decided, reason):
+    plan = world.plan(**overrides)
+    sha256 = digest(iteration_release.validate_plan(json.loads(plan.read_text())))
+    decision = world.root / "cut.json"
+    decision.write_text(json.dumps({"authorized": True, "stage": "cut", "release_id": overrides.get("release_id", 10),
+                                    "plan_sha256": sha256, "decided_by": "release owner", "reason": "Approve"}))
+    if change:
+        change(world)
+    code, error = command("--plan", plan, *(("--decision", decision) if decided else ()))
+    assert code == 2 and reason in error, error
+    # The server's first request already found the journal with the plan and its decision.
+    assert command.requests[0] == ("GET", "/api/auth/me") and command.saved
+    assert command.saved["plan_sha256"] == sha256 and len(command.saved["decisions"]) == decided
+    assert (command.saved["next"], command.saved["server"], command.saved["stages"]) == (None, None, {})
+    assert world.state()["plan_sha256"] == sha256 and world.server.puts == [] and world.provider.created == Counter()
+    kept = world.journal.read_bytes()
+    code, error = command("--plan", world.plan(version="1.2.1"))
+    assert code == 2 and "different release plan" in error and world.journal.read_bytes() == kept and command.requests == []
+
+
+def test_argv_release_that_had_an_effect_is_not_started_again(world, command):
+    simple(world)
+    assert world.provider.created == Counter(tag=1)
+    kept = world.journal.read_bytes()
+    plan = world.root / "coordinator" / "plan.json"
+    changed = {**json.loads(plan.read_text()), "tag": "1.2.0-final"}
+    for arguments, reason in (({**changed}, "different release plan"), ({**changed, "instance": "http://typo.test"}, "different release plan")):
+        plan.write_text(json.dumps(arguments))
+        code, error = command("--plan", plan)
+        assert code == 2 and reason in error and world.journal.read_bytes() == kept
+    # A later call that is refused before the server is asked leaves the journal as it was.
+    unfit = world.root / "unfit.json"
+    unfit.write_text("{}")
+    code, error = command("--decision", unfit)
+    assert code == 2 and "A decision must authorize" in error and world.journal.read_bytes() == kept
+    assert command.requests == [] and world.provider.created == Counter(tag=1)
+
+
+def test_argv_release_reads_its_tasks_and_release_only_at_the_cut_and_the_ship(world):
+    commit = simple(world)
+    world.server.tasks[1].update(status="active", displayed_state="active", is_accepted=False)
+    world.server.releases[10]["status"] = "canceled"
+    with pytest.raises(Hold, match="is canceled; it cannot be marked shipped"):
+        world.run(world.decision("deployment", commit=commit, attempt=1))
+    assert (world.root / "hook-runs.log").read_text().split() == ["deploy", "acceptance"]
+    world.server.releases[10].update(status="shipped", shipped_at="2026-12-01T16:30:00Z")
+    with pytest.raises(Hold, match="shipped by another operation; reconcile it by hand"):
+        world.run()
+    world.server.releases[10]["status"] = "building"
+    assert world.run() == 0 and len(world.server.puts) == 1
+
+
+def test_argv_release_shipped_at_its_tag_is_shipped_again_after_a_change(world):
+    plan = json.loads(world.plan(ship_at="tag").read_text())
+    del plan["protected_docs"], plan["provider_release"]
+    path = world.root / "coordinator" / "plan.json"
+    path.write_text(json.dumps(plan))
+    for arguments in ((), ("cut", {}), ("tag", {"commit": world.merges[2]}), None):
+        with pytest.raises(AwaitingDecision):
+            world.run(*([world.decision(arguments[0], **arguments[1])] if arguments else []), plan=path if arguments == () else None)
+    world.server.releases[10]["status"] = "building"
+    with pytest.raises(AwaitingDecision):
+        world.run()
+    assert len(world.server.puts) == 2 and world.server.releases[10]["status"] == "shipped"
+
+
+def test_argv_reopened_task_before_the_cut_is_unfinished_work(world):
+    """Only a supervised host looks for an earlier acceptance in the journals beside the release."""
+    world.server.tasks[1].update(status="active", displayed_state="active", is_accepted=False)
+    path = world.root / "coordinator" / "task-1.json"
+    with pytest.raises(AwaitingDecision):
+        world.run(plan=world.plan())
+    record = json.loads(path.read_text())
+    record.update(instance="http://wc.test/api", project_id=9)
+    record["supervisor"]["operations"]["acceptance"] = {"receipt": {"operation": "acceptance"}}
+    path.write_text(json.dumps(record))
+    with pytest.raises(Hold, match="Required task 1 is not accepted and closed"):
+        world.run(world.decision("cut"))
+
+
+def test_argv_release_does_not_read_its_journal_back_while_it_runs(world):
+    plan = json.loads(world.plan().read_text())
+    script = plan["deployment"]["hooks"]["deploy"]["argv"][2]
+    commit = simple(world, deploy=script + f"open({str(world.journal)!r}, 'w').close()\n")
+    assert world.run(world.decision("deployment", commit=commit, attempt=1)) == 0
+
+
+def test_argv_release_names_an_unreadable_task_journal_with_its_path(world):
+    with pytest.raises(AwaitingDecision):
+        world.run(plan=world.plan())
+    path = world.root / "coordinator" / "task-1.json"
+    path.write_text("{")
+    with pytest.raises(Hold):
+        world.run(world.decision("cut"))
+    assert str(path) in world.state()["next"]["blocker"]
+
+
+def test_argv_hook_that_fails_keeps_its_evidence_as_it_was_written(world):
+    plan = json.loads(world.plan().read_text())
+    script = plan["deployment"]["hooks"]["deploy"]["argv"][2]
+    commit = simple(world, deploy=script.replace("'accepted': True", "'note': 'ghp_' + 'A' * 36") + "sys.exit(4)\n")
+    with pytest.raises(Hold, match="failed at the deploy hook"):
+        world.run(world.decision("deployment", commit=commit, attempt=1))
+    evidence, = world.root.rglob("deployment-1-deploy.json")
+    assert "ghp_" in evidence.read_text()
+
+
+def test_argv_release_checks_the_operator_credential_also_when_it_is_finished(world):
+    commit = simple(world)
+    assert world.run(world.decision("deployment", commit=commit, attempt=1)) == 0
+    real = world.client.get
+    world.client.get = lambda path, params=None: {"principal": None} if path == "auth/me" else real(path, params)
+    with pytest.raises(Hold, match="operator credential"):
+        world.run()
+
+
+def test_argv_lost_record_and_another_decision_start_another_attempt(world):
+    world.server.features = ["release-deployments-v1"]
+    commit = simple(world)
+    world.server.fail_deployment_posts = 1
+    with pytest.raises(Hold):
+        world.run(world.decision("deployment", commit=commit, attempt=1))
+    assert world.run(world.decision("deployment", commit=commit, attempt=2)) == 0
+    assert (world.root / "hook-runs.log").read_text().split() == ["deploy", "acceptance"] * 2
+
+
+@pytest.mark.parametrize("status", ["canceled", "building"])
+def test_finished_release_is_not_read_or_shipped_again(world, status):
+    plan = world.plan(protected_docs=None, provider_release=None)
+    body = {key: value for key, value in json.loads(plan.read_text()).items() if value is not None}
+    plan.write_text(json.dumps(body))
+    commit = world.merges[2]
+    for arguments in ({"plan": plan}, {"decision": ("cut", {})}, {"decision": ("tag", {"commit": commit})}):
+        with pytest.raises(AwaitingDecision):
+            world.run(*([world.decision(arguments["decision"][0], **arguments["decision"][1])] if "decision" in arguments else []),
+                      plan=arguments.get("plan"))
+    assert world.run(world.decision("deployment", commit=commit, attempt=1)) == 0
+    world.server.releases[10]["status"] = status
+    assert world.run() == 0 and len(world.server.puts) == 1 and world.server.releases[10]["status"] == status
+    assert world.state()["next"] is None
 
 
 def test_failed_acceptance_leaves_the_release_unshipped(world):
@@ -497,6 +796,7 @@ def test_plan_validation_rejects_unsupported_shapes(world):
                     "cleanup": {"repository_root": "/srv/repo", "remote": "origin"}},
                    {"tasks": [{"task_id": 1, "resources": [{"kind": "worktree", "path": "relative"}]}],
                     "cleanup": {"repository_root": "/srv/repo"}},
+                   {"tasks": [{"task_id": 1, "journal": "task-1.json"}]},
                    {"closeout_tasks": [1]}):
         with pytest.raises(Hold):
             iteration_release.validate_plan({**base, **change})
@@ -584,13 +884,22 @@ def test_cleanup_removes_only_recorded_owned_and_merged_resources_on_replay(worl
     assert {row["result"] for row in world.state()["cleanup_runs"][1]["results"]
             if row["kind"] == "remote_branch" and row["name"] in {"task-a", "task-b", "task-d"}} == {"absent"}
 
+    # This command reads each task once, however many resources it has.
+    reads, real = [], world.client.get
+    world.client.get = lambda path, params=None: (reads.append(path), real(path, params))[1]
+    with pytest.raises(Hold, match="active resources"):
+        world.run(git_adapter=adapter)
+    assert sorted(path for path in reads if path.startswith("tasks/")) == ["tasks/1", "tasks/2", "tasks/4", "tasks/5"]
+    world.client.get = real
+
     # A reopened task makes its resources active again.
     (trees / "b" / "scratch.txt").unlink()
     world.server.tasks[2]["status"] = "active"
     with pytest.raises(Hold, match="active resources"):
         world.run(git_adapter=adapter)
     assert inventory(world, trees) == first
-    world.server.tasks[2]["status"] = "closed"
+    # This command goes by the status alone.
+    world.server.tasks[2].update(status="closed", is_accepted=False)
     world.run(git_adapter=adapter)
     final = inventory(world, trees)
     assert set(first["local"]) - set(final["local"]) == {f"refs/heads/task-b {world.heads[2]}"}
@@ -601,14 +910,15 @@ def test_cleanup_removes_only_recorded_owned_and_merged_resources_on_replay(worl
     assert f"worktree {(trees / 'other').resolve()}" in final["worktrees"]
     assert world.state()["stages"]["cleanup"]["state"] == "complete"
     world.run(git_adapter=adapter)
-    assert inventory(world, trees) == final and len(world.state()["cleanup_runs"]) == 4
+    assert inventory(world, trees) == final and len(world.state()["cleanup_runs"]) == 5
 
 
 def test_cli_entry_point_reports_boundary_and_status(world, monkeypatch, capsys):
     monkeypatch.setattr(iteration_release, "_clients", lambda plan, closers: (world.client, world.provider, None))
     plan = world.plan()
     assert iteration_publish.main(["release", "--journal", str(world.journal), "--plan", str(plan)]) == 2
-    assert "HOLD: Stopped before cut" in capsys.readouterr().err
+    shown = capsys.readouterr()
+    assert "HOLD: Stopped before cut" in shown.err and json.loads(shown.out)["next"]["action"] == "authorize_cut"
     cut = world.decision("cut")
     assert iteration_publish.main(["release", "--journal", str(world.journal), "--decision", str(cut)]) == 2
     capsys.readouterr()

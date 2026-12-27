@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Label, LabelGroup } from '../../types/label';
 import { renderWithProviders } from '../../test/renderWithProviders';
@@ -159,6 +159,53 @@ describe('TemplateLabelSettings hardening', () => {
         expect(nameField).toHaveValue('Workflow draft');
     });
 
+    const seededDescription = 'Readiness category only; exact routing requires one or more explicit profile skills: backend-go, backend-python, backend-rust, frontend-react, mcp-agent-api.';
+    const shownInRussian = 'Только категория готовности: для точной маршрутизации у профиля нужно явно указать хотя бы один из навыков: backend-go, backend-python, backend-rust, frontend-react, mcp-agent-api.';
+
+    it.each([
+        ['as it was shown', (value: string) => value, seededDescription],
+        ['with one character changed', (value: string) => value.slice(0, -1), shownInRussian.slice(0, -1)],
+    ])('reads an untouched capability description in Russian, and saves it %s', async (_name, change, stored) => {
+        await ensureLanguageResources('ru');
+        await act(async () => { await i18n.changeLanguage('ru'); });
+        try {
+            const capability = labelFixture({ id: 103, slug: 'cap:code', name: 'Code', seed_key: 'label_cap_code', description: seededDescription });
+            labelServiceMock.getGroups.mockResolvedValue([groupFixture({ labels: [capability] })]);
+            labelServiceMock.updateLabel.mockResolvedValue(capability);
+            const { user } = renderWithProviders(<TemplateLabelSettings />);
+            await user.click(await screen.findByRole('tab', { name: i18n.t('surfaces.templateLabels.labels') }));
+            await user.click(await screen.findByRole('button', { name: i18n.t('surfaces.templateLabels.rowActions', { name: 'Код' }) }));
+            await user.click(screen.getByRole('menuitem', { name: i18n.t('surfaces.templateLabels.editLabel') }));
+
+            const description = screen.getByRole('textbox', { name: i18n.t('surfaces.templateLabels.description') });
+            expect(description).toHaveValue(shownInRussian);
+            fireEvent.change(description, { target: { value: change(shownInRussian) } });
+            await user.click(screen.getByRole('button', { name: i18n.t('surfaces.templateLabels.saveLabel') }));
+
+            await waitFor(() => expect(labelServiceMock.updateLabel).toHaveBeenCalledWith(103, expect.objectContaining({ description: stored, name: 'Code' })));
+        } finally {
+            await act(async () => { await i18n.changeLanguage('en'); });
+        }
+    });
+
+    it('keeps an edited capability description word for word in the dialog', async () => {
+        await ensureLanguageResources('ru');
+        await act(async () => { await i18n.changeLanguage('ru'); });
+        try {
+            const edited = seededDescription.slice(0, -1);
+            const capability = labelFixture({ id: 103, slug: 'cap:code', name: 'Code', seed_key: 'label_cap_code', description: edited });
+            labelServiceMock.getGroups.mockResolvedValue([groupFixture({ labels: [capability] })]);
+            const { user } = renderWithProviders(<TemplateLabelSettings />);
+            await user.click(await screen.findByRole('tab', { name: i18n.t('surfaces.templateLabels.labels') }));
+            await user.click(await screen.findByRole('button', { name: i18n.t('surfaces.templateLabels.rowActions', { name: 'Код' }) }));
+            await user.click(screen.getByRole('menuitem', { name: i18n.t('surfaces.templateLabels.editLabel') }));
+
+            expect(screen.getByRole('textbox', { name: i18n.t('surfaces.templateLabels.description') })).toHaveValue(edited);
+        } finally {
+            await act(async () => { await i18n.changeLanguage('en'); });
+        }
+    });
+
     it('keeps an unrelated label draft when another label is archived', async () => {
         const { user } = renderWithProviders(<TemplateLabelSettings />);
         await openLabels();
@@ -266,7 +313,7 @@ describe('TemplateLabelSettings hardening', () => {
         expect(await screen.findByRole('dialog', { name: 'Edit template' })).toBeInTheDocument();
     });
 
-    describe.each([['en', '2d', '0.5d'], ['ru', '2д', '0.5д']])('template card effort in %s', (language, whole, fraction) => {
+    describe.each([['en', '2d', '0.5d'], ['ru', '2 д.', '0,5 д.']])('template card effort in %s', (language, whole, fraction) => {
         const withEffort = (id: number, name: string, days: number) => ({ id, name, description: null, template_type: 'task', is_active: true, sort_order: id,
             seed_key: null, default_priority: null, default_effort_days: days, default_labels: [], default_description: null, default_checklist: [], default_payload: {},
             created_at: '2026-07-01T10:00:00Z', updated_at: '2026-07-01T10:00:00Z' });
@@ -282,7 +329,7 @@ describe('TemplateLabelSettings hardening', () => {
             renderWithProviders(<TemplateLabelSettings />);
             expect(await screen.findByText(whole)).toBeInTheDocument();
             expect(screen.getByText(fraction)).toBeInTheDocument();
-            expect(screen.queryByText(language === 'ru' ? /^\d+(\.\d+)?d$/ : /^\d+(\.\d+)?д$/)).not.toBeInTheDocument();
+            expect(screen.queryByText(language === 'ru' ? /^\d+([.,]\d+)?d$/ : /^\d+([.,]\d+)? ?д\.?$/)).not.toBeInTheDocument();
             const { container } = renderWithProviders(<><EffortValue effort={2} /><EffortValue effort={0.5} /></>);
             expect(container.textContent).toBe(whole + fraction);
         });
@@ -317,5 +364,17 @@ describe('TemplateLabelSettings hardening', () => {
         expect(within(dialog).getByText('= 1.5 days at 8 hours per day')).toBeInTheDocument();
         await user.click(within(dialog).getByRole('button', { name: 'Save template' }));
         await waitFor(() => expect(templateServiceMock.update).toHaveBeenCalledWith(9, expect.objectContaining({ default_effort_days: 1.5 })));
+    });
+
+    it('keeps the quarter day of two typed hours in the hint', async () => {
+        templateServiceMock.getAll.mockResolvedValue([{ id: 9, name: 'Bug report', description: null, template_type: 'task', is_active: true, sort_order: 10,
+            seed_key: null, default_priority: null, default_effort_days: 2.5, default_labels: [], default_description: null, default_checklist: [], default_payload: {},
+            created_at: '2026-07-01T10:00:00Z', updated_at: '2026-07-01T10:00:00Z' }]);
+        const { user } = renderWithProviders(<TemplateLabelSettings />);
+        await user.click(await screen.findByRole('button', { name: 'Edit template: Bug report' }));
+        const hours = within(await screen.findByRole('dialog', { name: 'Edit template' })).getByRole('spinbutton', { name: 'Effort (hours)' });
+        await user.clear(hours);
+        await user.type(hours, '2');
+        expect(screen.getByText('= 0.25 days at 8 hours per day')).toBeInTheDocument();
     });
 });

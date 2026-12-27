@@ -9,6 +9,9 @@ import gc
 import json
 import os
 os.environ.setdefault("WORKCHORD_AUTH_MODE", "trusted_local")
+# The suites drive a mocked GitHub without a token, which a server allows only when it is told to.
+# test_github_reads_configuration.py covers a server that is not.
+os.environ.setdefault("GITHUB_ANONYMOUS_READS", "true")
 from pathlib import Path
 import shutil
 import socket
@@ -50,6 +53,7 @@ from tests.support import (
     PostgresTestDatabase,
     PostgresTestDatabaseManager,
 )
+from tests.support.host_names import searched_journals, tmp_path  # noqa: F401 - fixtures for every test
 
 
 # The mapped application keeps over half a million long-lived objects, and the

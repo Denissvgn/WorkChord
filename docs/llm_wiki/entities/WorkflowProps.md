@@ -1,6 +1,6 @@
 # WorkflowProps
 
-**Location:** `frontend/src/components/team/AgentManifestWorkflow.tsx:253`
+**Location:** `frontend/src/components/team/AgentManifestWorkflow.tsx:254`
 **Kind:** Interface
 **Bases:** —
 **Module:** [AgentManifestWorkflow](../modules/AgentManifestWorkflow.md)

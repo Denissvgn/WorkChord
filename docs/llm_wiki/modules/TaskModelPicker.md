@@ -17,6 +17,7 @@ _Auto-generated from `frontend/src/components/team/TaskModelPicker.tsx`._
 | `../../types/task` | `ModelTask`, `TaskModelOption`, `TaskModelOptions`, `TaskRouting` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorStatus` | — | compiler-dependent |
 | `../../utils/protectedQueries` | `protectedQueryRetry` | — | compiler-dependent |
+| `../capacity/QuotaReading` | `QuotaReading` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/Select` | `Select` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryEmptyState`, `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
@@ -55,8 +56,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (2) |
-| Outbound | `frontend` (13) |
+| Inbound | `frontend` (3) |
+| Outbound | `frontend` (14) |
 
 ### External packages
 
@@ -64,7 +65,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

@@ -19,6 +19,8 @@ _Auto-generated from `frontend/src/components/team/ModelCardsView.tsx`._
 | `../../types/agent` | `AgentActorRosterItem`, `AgentModelBinding`, `ModelCard`, `ModelCardPricing` | Declaration | erased |
 | `../../utils/formatDate` | `formatDate` | — | compiler-dependent |
 | `../../utils/protectedQueries` | `protectedQueryRetry` | — | compiler-dependent |
+| `../../utils/workNumbers` | `formatDecimal` | — | compiler-dependent |
+| `../capacity/QuotaReading` | `QuotaReading` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/Checkbox` | `Checkbox` | — | compiler-dependent |
 | `../common/Input` | `Input` | — | compiler-dependent |
@@ -63,7 +65,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (4) |
-| Outbound | `frontend` (17) |
+| Outbound | `frontend` (19) |
 
 ### External packages
 
@@ -71,13 +73,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ModelCardChoice](../entities/ModelCardChoice.md) | Interface | 37 | — | The model and agent a person picked in the view. |
+| [ModelCardChoice](../entities/ModelCardChoice.md) | Interface | 39 | — | The model and agent a person picked in the view. |
 
 ## Functions
 

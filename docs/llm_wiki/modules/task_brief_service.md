@@ -22,10 +22,10 @@ Formal review on a project with the different-publisher policy requires the assi
 | `app.models.autonomy` | `AgentWorkPackage` |
 | `app.models.task` | `Task` |
 | `app.models.task_brief` | `TaskBriefRevision`, `TaskProgressRecord`, `TaskReviewRecord` |
-| `app.refusal_next_steps` | `ReviewRefused` |
+| `app.refusal_next_steps` | `ReviewRefused`, `next_step_for` |
 | `app.schemas.task_brief` | `ClosedAcceptanceWrite`, `TaskBrief`, `OwnerAcceptanceWrite`, `ProgressWrite`, `TaskReviewWrite`, `BriefCriterion` |
 | `app.schemas.task_routing` | `DEFAULT_FAILED_RUN_LIMIT`, `TaskRouting` |
-| `app.services` | `merge_approval_service`, `merge_approval_service` |
+| `app.services` | `owner_acceptance`, `merge_approval_service`, `merge_approval_service` |
 | `app.services.accepted_prerequisites` | `require_closed_prerequisites` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
 | `app.services.delivery_merge_gate` | `require_merged_delivery`, `identified_submission`, `merge_hold` |
@@ -33,10 +33,11 @@ Formal review on a project with the different-publisher policy requires the assi
 | `app.services.operating_teams` | `clear_planned_choice` |
 | `app.services.review_provenance` | `different_publisher_required`, `different_publisher_required`, `different_publisher_required` |
 | `app.services.snapshot_service` | `SnapshotService` |
-| `app.services.task_replacement_service` | `require_acceptable`, `require_acceptable` |
+| `app.services.task_replacement_service` | `require_acceptable`, `require_acceptable`, `require_acceptable` |
 | `app.services.task_review_projection` | `acting_reviewer_contributed` |
 | `app.services.task_routing_service` | `resolve_routing`, `enforce_routing`, `enforce_routing`, `check_routing`, `resolve_routing`, `stored_routing_invalid_check`, `convert_text_routing` |
 | `app.services.task_service` | `TaskService` |
+| `app.services.work_metrics` | `effective_work_flags` |
 | `app.utils.not_found` | `NotFoundError` |
 | `app.utils.time` | `utc_now` |
 | `copy` | `copy` |
@@ -63,8 +64,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (46) |
-| Outbound | `backend` (23) |
+| Inbound | `backend` (47) |
+| Outbound | `backend` (25) |
 
 ### External packages
 
@@ -72,13 +73,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 63 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 66 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskBriefService](../entities/TaskBriefService.md) | 250 | — | — |
+| [TaskBriefService](../entities/TaskBriefService.md) | 255 | — | — |
 
 ## Functions
 

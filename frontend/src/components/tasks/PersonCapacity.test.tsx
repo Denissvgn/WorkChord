@@ -2,6 +2,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { PersonCapacity } from './PersonCapacity';
+import { changeAppLanguage } from '../../i18n/i18n';
 import { memberIdentity } from '../../test/identityFixtures';
 
 const api = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn(), post: vi.fn() }));
@@ -166,4 +167,20 @@ it.each([
     }
     // The reading part stays open either way.
     expect(screen.getByLabelText('From')).toBeEnabled();
+});
+
+it('writes hours with a decimal comma in Russian, and keeps an unknown value unknown', async () => {
+    await changeAppLanguage('ru');
+    try {
+        api.get.mockImplementation(async (path: string) => ({ data: path === '/calendars' ? []
+            : path.endsWith('/availability') ? { version: 1, calendar_id: 1, calendar_selection_required: false, allocation_calendar_conflicts: [], absences: [] }
+            : { allocations: [], timezone: 'UTC', days: [{ date: '2026-12-01', available_hours: 16 / 3, allocated_hours: 6.5,
+                productive_hours: null, private_busy_hours: 0, committed_effort_hours: 0, overallocated_hours: 7 / 6 }] } }));
+        const view = renderWithProviders(<PersonCapacity profileId={42} />);
+        await view.user.click(screen.getByRole('group').querySelector('summary')!);
+        const cells = (await screen.findByRole('row', { name: /2026-12-01/ })).querySelectorAll('td');
+        expect([...cells].map(cell => cell.textContent)).toEqual(['2026-12-01', '5,33', '6,5Перегрузка: 1,17 ч', '—', '0']);
+    } finally {
+        await changeAppLanguage('en');
+    }
 });

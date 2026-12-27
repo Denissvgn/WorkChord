@@ -144,6 +144,7 @@ export const SETTINGS_FIELD_LABEL_KEYS: Readonly<Record<SettingsSectionId, reado
         'settings.clearRuntimeToken',
         'settings.replaceWebhookSecret',
         'settings.clearWebhookSecret',
+        'githubReads.allowAnonymous',
         'settings.unmatchedPrTriage',
         'settingsGithubAutomation.title',
         'settingsGithubAutomation.discardDraftTitle',

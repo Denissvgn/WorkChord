@@ -1,6 +1,6 @@
 # QuotaPlanner
 
-**Location:** `backend/app/services/quota_planning.py:223`
+**Location:** `backend/app/services/quota_planning.py:238`
 **Kind:** Class
 **Bases:** —
 **Module:** [quota_planning](../modules/quota_planning.md)
@@ -34,7 +34,7 @@ _Auto-generated from `QuotaPlanner` in `backend/app/services/quota_planning.py`.
 | `_issue` | `(code: str, item: dict[str, Any], access: str, **extra: Any) -> dict[str, Any]` | — | — |
 | `_observed` | `(account: SupplierAccount, window: SupplierQuotaWindow) -> dict[str, Any]` | — | — |
 | `_shared_issue` | `(iteration, account, window, instance, by_iteration, iterations, total, access, authority) -> dict[str, Any]` | — | — |
-| `_drift` | `(task_bases: dict[int, QuotaBasis], account_windows: dict[int, dict[str, _Window]], work: list[Any], access: str) -> list[dict[str, Any]]` | — | Work dated inside each window's current instance, in planned order, against what the window has left. |
+| `_drift` | `(task_bases: dict[int, QuotaBasis], account_windows: dict[int, dict[str, _Window]], work: list[Any], access: str, starts: Mapping[int, Optional[date]]) -> list[dict[str, Any]]` | — | Work starting inside each window's current instance, in order of ``starts``, against what it has left. |
 
 ## Relationships
 

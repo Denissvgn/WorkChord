@@ -35,7 +35,7 @@ export const OnTrackSummary = ({ summary }: { summary: IterationSummary }) => {
     const left = capacityLeft(summary);
     const remaining = summary.remaining_effort_days ?? 0;
     const scale = Math.max(remaining, left ?? 0, 0.0001);
-    const effort = (value: number | null) => formatEffortDays(value, locale) ?? t('common.unknown');
+    const effort = (value: number | null) => formatEffortDays(value, locale, 1) ?? t('common.unknown');
     const scope = { iteration_id: summary.id };
     const tone = verdict === 'late' ? 'text-feedback-danger-foreground' : verdict === 'atRisk' || verdict === 'noSchedule' || verdict === 'postponedOnly' ? 'text-feedback-warning-foreground' : 'text-feedback-success-foreground';
     return (

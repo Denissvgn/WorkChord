@@ -27,40 +27,44 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/tasks/TaskReassign.tsx"]
-    n1["frontend/src/components/team/modelCardsModel.ts"]
-    n2["frontend/src/components/team/ModelCardsView.test.tsx"]
-    n3["frontend/src/components/team/ModelCardsView.tsx"]
-    n4["frontend/src/components/team/TaskModelPicker.tsx"]
-    n5["frontend/src/types/agent.ts"]
-    n6["frontend/src/types/task.ts"]
-    n0 --> n1
-    n0 --> n3
-    n0 --> n6
-    n1 --> n5
-    n1 --> n6
-    n2 --> n1
-    n2 --> n3
-    n2 --> n5
-    n3 --> n1
-    n3 --> n5
-    n4 --> n1
-    n4 --> n3
+    n0["frontend/src/components/capacity/CapacityTable.tsx"]
+    n1["frontend/src/components/tasks/TaskReassign.tsx"]
+    n2["frontend/src/components/team/modelCardsModel.ts"]
+    n3["frontend/src/components/team/ModelCardsView.test.tsx"]
+    n4["frontend/src/components/team/ModelCardsView.tsx"]
+    n5["frontend/src/components/team/TaskModelPicker.tsx"]
+    n6["frontend/src/types/agent.ts"]
+    n7["frontend/src/types/task.ts"]
+    n0 --> n2
+    n1 --> n2
+    n1 --> n4
+    n1 --> n7
+    n2 --> n6
+    n2 --> n7
+    n3 --> n2
+    n3 --> n4
+    n3 --> n6
+    n4 --> n2
     n4 --> n6
-    n5 --> n6
-    click n0 "../modules/TaskReassign.md"
-    click n1 "../modules/modelCardsModel.md"
-    click n2 "../modules/ModelCardsView.test.md"
-    click n3 "../modules/ModelCardsView.md"
-    click n4 "../modules/TaskModelPicker.md"
-    click n5 "../modules/types_agent.md"
-    click n6 "../modules/types_task.md"
+    n5 --> n2
+    n5 --> n4
+    n5 --> n7
+    n6 --> n7
+    click n0 "../modules/CapacityTable.md"
+    click n1 "../modules/TaskReassign.md"
+    click n2 "../modules/modelCardsModel.md"
+    click n3 "../modules/ModelCardsView.test.md"
+    click n4 "../modules/ModelCardsView.md"
+    click n5 "../modules/TaskModelPicker.md"
+    click n6 "../modules/types_agent.md"
+    click n7 "../modules/types_task.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [CapacityTable](../modules/CapacityTable.md) |
 | Inbound | [TaskReassign](../modules/TaskReassign.md) |
 | Inbound | [ModelCardsView.test](../modules/ModelCardsView.test.md) |
 | Inbound | [ModelCardsView](../modules/ModelCardsView.md) |

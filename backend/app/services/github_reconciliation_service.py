@@ -21,7 +21,7 @@ from app.models.task import Task
 from app.models.task_brief import TaskProgressRecord, TaskReviewRecord
 from app.query_limits import MAX_BOUNDED_LIST_ITEMS
 from app.services.external_link_service import ExternalLinkService, ExternalLinkValidationError, current_link_observation
-from app.services.github_status_service import GitHubStatusService, parse_github_time
+from app.services.github_status_service import GitHubStatusService, github_reads_refusal, parse_github_time
 from app.services.task_replacement_service import relation_for
 from app.sql_semantics import json_text_field
 from app.utils.github_links import (
@@ -272,6 +272,7 @@ class GitHubReconciliationService:
             AgentTaskAssignment.task_id == task.id, AgentTaskAssignment.purpose == "verification")
             .order_by(AgentTaskAssignment.id).limit(MAX_BOUNDED_LIST_ITEMS))).all()
         links = await self._pull_links(task.id)
+        reads_off = await github_reads_refusal(self.db)
         relation = await relation_for(self.db, task.id)
         replaced = relation is not None and relation.original_task_id == task.id
         successor = None
@@ -279,9 +280,9 @@ class GitHubReconciliationService:
             replacement = await self.db.get(Task, relation.replacement_task_id)
             if replacement is not None:
                 successor = {"task_id": replacement.id, "status": replacement.status,
-                             "pull_requests": [self._pull(replacement, link, [], [], False, False, None)
+                             "pull_requests": [self._pull(replacement, link, [], [], False, False, None, reads_off=reads_off)
                                                for link in await self._pull_links(replacement.id)]}
-        pulls = [self._pull(task, link, runs, reviews, accepted, replaced, relation, len(links), candidate) for link in links]
+        pulls = [self._pull(task, link, runs, reviews, accepted, replaced, relation, len(links), candidate, reads_off) for link in links]
         from app.services import merge_approval_service as approvals
         from app.services.delivery_merge_gate import merge_hold
         hold = await merge_hold(self.db, task) if task.status == "resolved" else None
@@ -319,7 +320,7 @@ class GitHubReconciliationService:
             })
         return rows
 
-    def _pull(self, task, link, runs, reviews, accepted, replaced, relation, link_count=1, candidate=None):
+    def _pull(self, task, link, runs, reviews, accepted, replaced, relation, link_count=1, candidate=None, reads_off=None):
         status, meta = current_link_observation(link)
         state = pull_state(status)
         submissions = self._submissions(link, runs, reviews, link_count == 1, candidate)
@@ -343,7 +344,7 @@ class GitHubReconciliationService:
             differences.append("closed_without_merge")
         if replaced:
             differences.append("task_replaced")
-        owner, action = self._next(state, meta, checks_state, submitted, head_differs, accepted, replaced, relation, reviews)
+        owner, action = self._next(state, meta, checks_state, submitted, head_differs, accepted, replaced, relation, reviews, reads_off)
         observed = meta.get("observed_at") or meta.get("status_refreshed_at") or meta.get("webhook_received_at")
         return {
             "link_id": link.id, "url": link.url, "title": link.title, "state": state,
@@ -364,15 +365,17 @@ class GitHubReconciliationService:
         }
 
     @staticmethod
-    def _next(state, meta, checks_state, submitted, head_differs, accepted, replaced, relation, reviews):
+    def _next(state, meta, checks_state, submitted, head_differs, accepted, replaced, relation, reviews, reads_off=None):
         if replaced:
             return "pm", f"Continue on replacement task {relation.replacement_task_id}; this task is withdrawn."
         if accepted:
             return "none", "Accepted by the independent reviewer; nothing further."
+        # Where a catch-up would be refused, the cause takes the place of that advice.
+        reads_off = reads_off and reads_off.explanation
         if state == "unobserved":
-            return "pm", "Run catch-up to read the pull request from GitHub."
+            return "pm", reads_off or "Run catch-up to read the pull request from GitHub."
         if meta.get("status_refresh_error"):
-            return "pm", "GitHub could not be read; retry catch-up or check the GitHub token."
+            return "pm", reads_off or "GitHub could not be read; retry catch-up or check the GitHub token."
         if state == "closed_unmerged":
             return "pm", "Closed without merging; reopen the pull request or replace the task."
         if head_differs:
@@ -380,7 +383,7 @@ class GitHubReconciliationService:
         if state == "draft":
             return "worker", "Mark the pull request ready for review."
         if state != "merged" and meta.get("head_sha") and checks_state is None:
-            return "pm", "Checks are not observed for the current head; run catch-up."
+            return "pm", reads_off or "Checks are not observed for the current head; run catch-up."
         if state != "merged" and checks_state == "failure":
             return "worker", "Fix the failing checks on the current head."
         pending = bool(reviews) and reviews[-1].state in {"queued", "accepted"}

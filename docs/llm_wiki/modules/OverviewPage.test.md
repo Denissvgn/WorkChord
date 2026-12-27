@@ -13,7 +13,7 @@ _Auto-generated from `frontend/src/pages/OverviewPage.test.tsx`._
 | `../components/layout/CommandMenu` | `CommandMenu` | — | compiler-dependent |
 | `../features/firstRun/getStartedVisibility` | `useGetStartedVisibility` | — | compiler-dependent |
 | `../features/scope/scopeStore` | `useScopeStore` | — | compiler-dependent |
-| `../i18n/i18n` | `i18n` | — | compiler-dependent |
+| `../i18n/i18n` | `i18n`, `changeAppLanguage` | — | compiler-dependent |
 | `../test/adminAccessMock` | `adminAccess`, `keylessReader` | — | compiler-dependent |
 | `../test/identityFixtures` | `memberIdentity` | — | compiler-dependent |
 | `../test/pageChrome` | `expectPageChrome` | — | compiler-dependent |

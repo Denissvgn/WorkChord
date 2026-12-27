@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, screen, waitFor } from '@testing-library/react';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { TaskForm } from './TaskForm';
+import { changeAppLanguage } from '../../i18n/i18n';
 import { emptyTaskBrief } from './taskEditorContract';
 import type { WorkTemplate } from '../../types/template';
 import type { Task } from '../../types/task';
@@ -9,6 +10,9 @@ import { deliveryEvidence } from '../../test/fixtures/deliveryEvidence';
 
 const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 vi.mock('../../services/api', () => ({ default: api }));
+// The panels of a saved task read their own records, which the tests of the form's fields leave out.
+vi.mock('./TaskWorkPanel', () => ({ TaskWorkPanel: () => null }));
+vi.mock('./TaskApprovalsPanel', () => ({ TaskApprovalsPanel: () => null }));
 
 describe('task template application', () => {
     beforeEach(() => {
@@ -79,6 +83,20 @@ describe('task template application', () => {
         await user.click(screen.getByRole('button', { name: 'Create task' }));
         await waitFor(() => expect(api.post).toHaveBeenCalled());
         expect(JSON.parse(JSON.stringify(api.post.mock.calls[0][1]))).not.toHaveProperty('priority');
+    });
+
+    it('writes the fraction of a working day with a decimal comma in Russian', async () => {
+        configure(template());
+        await changeAppLanguage('ru');
+        try {
+            const task = { id: 5, iteration_id: null, project_id: 1, title: 'Estimate check', status: 'planned', priority: 2, version: 1, effort_days: null, effort_hours: 10,
+                nominal_day_hours: 7.5, dependencies: [], children: [], tags: [], external_links: [], request_count: 0, sort_order: 0,
+                agent_readiness: { is_ready: false, blockers: [], warnings: [], criteria: [] } } as unknown as Task;
+            renderWithProviders(<TaskForm initialData={task} iterationId={null} parentProjectId={1} onSuccess={vi.fn()} onCancel={vi.fn()} />);
+            expect(await screen.findByText('= 1,33 дн. по 7,5 ч. в день')).toBeInTheDocument();
+        } finally {
+            await changeAppLanguage('en');
+        }
     });
 
     it('edits effort in hours and saves the hours value', async () => {

@@ -196,7 +196,7 @@ flowchart LR
 |---|---|---:|---|
 | get_supplier_account | SupplierQuotaService.get_account | 148 | `SupplierQuotaService(db).get_account(account_id, access=_access(...))` |
 | SupplierQuotaService.get_account | internal_authority | 534 | `internal_authority(self.db)` |
-| internal_authority | db.info.get | 185 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get | 197 | `db.info.get('authority_internal', False)` |
 | SupplierQuotaService.get_account | SupplierQuotaService.account_view | 535 | `self.account_view(..., access=access)` |
 | SupplierQuotaService.account_view | as_utc | 449 | `as_utc(...)` |
 | as_utc | value.replace | 24 | `value.replace(tzinfo=UTC)` |
@@ -216,7 +216,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `internal_authority` | `db.info.get` | 185 |
+| unresolved_call | `internal_authority` | `db.info.get` | 197 |
 | unresolved_call | `as_utc` | `value.replace` | 24 |
 | unresolved_call | `as_utc` | `value.astimezone` | 25 |
 | external_call | `utc_now` | `datetime.now` | 13 |

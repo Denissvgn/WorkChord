@@ -210,7 +210,7 @@ flowchart LR
 | lock_pm_team | select (backend/app/services/pm_o…p_service.py:lock_pm_team) | 57 | `select(AgentTeamTopologyMember.topology_id)` |
 | lock_pm_team | db.get_bind | 59 | `db.get_bind(data not statically known)` |
 | lock_pm_team | lock_planning | 63 | `lock_planning(db, observe_only=True)` |
-| lock_planning | current_command | 82 | `current_command(db)` |
+| lock_planning | current_command | 84 | `current_command(db)` |
 
 ### Boundary effects
 

@@ -27,40 +27,49 @@ flowchart LR
     n1["backend/app/models/__init__.py"]
     n2["backend/app/models/autonomy.py"]
     n3["backend/app/services/autonomy_work_package_service.py"]
-    n4["backend/app/services/snapshot_service.py"]
-    n5["backend/app/services/supplier_limit_service.py"]
-    n6["backend/app/services/task_brief_service.py"]
-    n7["backend/app/utils/time.py"]
-    n8["backend/tests/autonomy/test_autonomy_migrations.py"]
-    n9["backend/tests/autonomy/test_work_package_service.py"]
+    n4["backend/app/services/owner_acceptance.py"]
+    n5["backend/app/services/snapshot_service.py"]
+    n6["backend/app/services/supplier_limit_service.py"]
+    n7["backend/app/services/task_brief_service.py"]
+    n8["backend/app/utils/time.py"]
+    n9["backend/tests/autonomy/test_autonomy_migrations.py"]
+    n10["backend/tests/autonomy/test_work_package_service.py"]
+    n11["backend/tests/test_owner_accepts_own_work.py"]
     n1 --> n2
     n2 --> n0
-    n2 --> n7
+    n2 --> n8
     n3 --> n2
-    n3 --> n7
+    n3 --> n8
     n4 --> n2
-    n4 --> n6
-    n4 --> n7
     n5 --> n2
     n5 --> n7
+    n5 --> n8
     n6 --> n2
-    n6 --> n4
-    n6 --> n7
-    n8 --> n2
-    n9 --> n0
-    n9 --> n1
+    n6 --> n8
+    n7 --> n2
+    n7 --> n4
+    n7 --> n5
+    n7 --> n8
     n9 --> n2
-    n9 --> n3
+    n10 --> n0
+    n10 --> n1
+    n10 --> n2
+    n10 --> n3
+    n11 --> n2
+    n11 --> n7
+    n11 --> n8
     click n0 "../modules/app_database.md"
     click n1 "../modules/models___init__.md"
     click n2 "../modules/models_autonomy.md"
     click n3 "../modules/autonomy_work_package_service.md"
-    click n4 "../modules/snapshot_service.md"
-    click n5 "../modules/supplier_limit_service.md"
-    click n6 "../modules/task_brief_service.md"
-    click n7 "../modules/time.md"
-    click n8 "../modules/test_autonomy_migrations.md"
-    click n9 "../modules/test_work_package_service.md"
+    click n4 "../modules/owner_acceptance.md"
+    click n5 "../modules/snapshot_service.md"
+    click n6 "../modules/supplier_limit_service.md"
+    click n7 "../modules/task_brief_service.md"
+    click n8 "../modules/time.md"
+    click n9 "../modules/test_autonomy_migrations.md"
+    click n10 "../modules/test_work_package_service.md"
+    click n11 "../modules/test_owner_accepts_own_work.md"
 ```
 
 ### Internal neighbors
@@ -69,11 +78,13 @@ flowchart LR
 |---|---|
 | Inbound | [models___init__](../modules/models___init__.md) |
 | Inbound | [autonomy_work_package_service](../modules/autonomy_work_package_service.md) |
+| Inbound | [owner_acceptance](../modules/owner_acceptance.md) |
 | Inbound | [snapshot_service](../modules/snapshot_service.md) |
 | Inbound | [supplier_limit_service](../modules/supplier_limit_service.md) |
 | Inbound | [task_brief_service](../modules/task_brief_service.md) |
 | Inbound | [test_autonomy_migrations](../modules/test_autonomy_migrations.md) |
 | Inbound | [test_work_package_service](../modules/test_work_package_service.md) |
+| Inbound | [test_owner_accepts_own_work](../modules/test_owner_accepts_own_work.md) |
 | Outbound | [app_database](../modules/app_database.md) |
 | Outbound | [time](../modules/time.md) |
 

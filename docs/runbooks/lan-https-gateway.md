@@ -219,7 +219,11 @@ string, and sign-in requests carry state and one-time codes there. Error detail
 for sign-in paths is therefore reduced: a refused client or an unreachable
 upstream is not described in the error log. Read the access log instead; its
 `status` and `upstream_status` fields show a refusal (`403`) or an upstream
-failure (`502`), and its `path` never includes the query.
+failure (`502`), and its `path` never includes the query string.
+
+The error log is not free of query strings in every case. A critical message
+raised while nginx handles a request, such as for a full disk, still quotes the
+request line. Check an error-log line for `request:` before you pass it on.
 
 ## Client checks
 

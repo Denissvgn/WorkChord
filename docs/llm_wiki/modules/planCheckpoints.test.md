@@ -10,8 +10,11 @@ _Auto-generated from `frontend/src/features/planningMasters/planCheckpoints.test
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../i18n/i18n` | `i18n`, `changeAppLanguage` | — | compiler-dependent |
 | `../../types/iteration` | `IterationPlanningReadinessSummary` | Declaration | erased |
+| `./masters` | `PlanReadiness` | Declaration | erased |
 | `./planCheckpoints` | `planCheckpointSections` | — | compiler-dependent |
+| `./planEvidence` | `checkpointEvidence` | — | compiler-dependent |
 | `./planningReturn` | `PLANNING_STEP_IDS` | — | compiler-dependent |
 | `vitest` | `describe`, `expect`, `it` | — | compiler-dependent |
 
@@ -19,7 +22,7 @@ _Auto-generated from `frontend/src/features/planningMasters/planCheckpoints.test
 
 | Signal | Values |
 |--------|--------|
-| Module calls | `describe` |
+| Module calls | `describe`, `describe` |
 
 ## Local dependency map
 
@@ -28,27 +31,43 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/features/planningMasters/planCheckpoints.test.ts"]
-    n1["frontend/src/features/planningMasters/planCheckpoints.ts"]
-    n2["frontend/src/features/planningMasters/planningReturn.ts"]
-    n3["frontend/src/types/iteration.ts"]
-    n0 --> n1
-    n0 --> n2
-    n0 --> n3
+    n0["frontend/src/features/planningMasters/masters.ts"]
+    n1["frontend/src/features/planningMasters/planCheckpoints.test.ts"]
+    n2["frontend/src/features/planningMasters/planCheckpoints.ts"]
+    n3["frontend/src/features/planningMasters/planEvidence.ts"]
+    n4["frontend/src/features/planningMasters/planningReturn.ts"]
+    n5["frontend/src/i18n/i18n.ts"]
+    n6["frontend/src/types/iteration.ts"]
+    n0 --> n4
+    n1 --> n0
     n1 --> n2
     n1 --> n3
-    click n0 "../modules/planCheckpoints.test.md"
-    click n1 "../modules/planCheckpoints.md"
-    click n2 "../modules/planningReturn.md"
-    click n3 "../modules/types_iteration.md"
+    n1 --> n4
+    n1 --> n5
+    n1 --> n6
+    n2 --> n4
+    n2 --> n6
+    n3 --> n0
+    n3 --> n4
+    n3 --> n6
+    click n0 "../modules/planningMasters_masters.md"
+    click n1 "../modules/planCheckpoints.test.md"
+    click n2 "../modules/planCheckpoints.md"
+    click n3 "../modules/planEvidence.md"
+    click n4 "../modules/planningReturn.md"
+    click n5 "../modules/i18n.md"
+    click n6 "../modules/types_iteration.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Outbound | [planningMasters_masters](../modules/planningMasters_masters.md) |
 | Outbound | [planCheckpoints](../modules/planCheckpoints.md) |
+| Outbound | [planEvidence](../modules/planEvidence.md) |
 | Outbound | [planningReturn](../modules/planningReturn.md) |
+| Outbound | [i18n](../modules/i18n.md) |
 | Outbound | [types_iteration](../modules/types_iteration.md) |
 
 ### External packages

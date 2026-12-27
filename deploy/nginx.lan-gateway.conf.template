@@ -16,7 +16,9 @@
 # The access log records the path without its query string: sign-in requests
 # carry state and one-time codes in the query. nginx cannot leave the query out
 # of an error message, which quotes the whole request line (for example when the
-# upstream is down), so the error log keeps only critical messages.
+# upstream is down), so the error log keeps only critical messages. A critical
+# message raised while a request is handled, such as for a full disk, still
+# quotes it.
 #
 # No per-client rate limit: behind a desktop Docker engine every client
 # arrives from one engine address, so a per-address limit would cap the whole

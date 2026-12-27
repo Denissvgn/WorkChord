@@ -100,4 +100,4 @@ flowchart LR
 | `review_evidence` | import | [services_review_evidence](../modules/services_review_evidence.md) | — |
 | `task_domain_service` | import | [task_domain_service](../modules/task_domain_service.md) | — |
 
-> References: showing 12 of 71 logical references; 59 omitted by the 12-row generated summary limit.
+> References: showing 12 of 74 logical references; 62 omitted by the 12-row generated summary limit.

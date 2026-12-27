@@ -54,7 +54,7 @@ export const TaskEvidenceHistory = ({ task }: { task: Task }) => {
     const currentMissing = task.brief?.acceptance_criteria.filter(criterion => !records.some(record =>
         record.brief_revision === task.brief_revision && record.artifact_revision === task.artifact_revision
         && record.payload.criteria.some(item => item.criterion_id === criterion.id && item.criterion_revision === criterion.revision)));
-    return <section className="space-y-2 text-sm" aria-label={t('domain.evidenceHistory')}>
+    return <section className="space-y-2 break-words text-sm" aria-label={t('domain.evidenceHistory')}>
         <h4 className="font-medium text-content-primary">{t('domain.evidenceHistory')}</h4>
         {briefs.isError && <QueryErrorState error={briefs.error} fallback={t('domain.evidenceSnapshotUnknown')} onRetry={() => void briefs.refetch()} />}
         {records.length === 0 && <p>{t('domain.evidenceUnknown')}</p>}

@@ -264,8 +264,12 @@ absence of one is a failed qualification input, not a zero value.
 
 The production gateway emits one JSON record to stdout for every accepted HTTP
 attempt, using a generated request/correlation ID, method, URI path without the
-query string, gateway/upstream status, timings, and response bytes. Its exact
-`/health` route reaches backend liveness through production TLS and routing.
+query string, gateway/upstream status, timings, and response bytes. The servers
+that only redirect plain HTTP, or drop a request that names no served host, write
+no such record. Each of their lines is plain text with the client address,
+method, path, status, bytes, user agent and forwarded-for header, without the
+query string and the referrer. The gateway's exact `/health` route reaches
+backend liveness through production TLS and routing.
 The deployment monitor must call that public URL every 30 seconds and record
 DNS, connect, TLS, timeout, and HTTP outcomes, including failures that cannot
 reach Nginx. Alert and qualification thresholds come directly from

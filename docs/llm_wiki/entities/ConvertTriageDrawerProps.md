@@ -1,6 +1,6 @@
 # ConvertTriageDrawerProps
 
-**Location:** `frontend/src/components/triage/ConvertTriageDrawer.tsx:38`
+**Location:** `frontend/src/components/triage/ConvertTriageDrawer.tsx:39`
 **Kind:** Interface
 **Bases:** —
 **Module:** [ConvertTriageDrawer](../modules/ConvertTriageDrawer.md)

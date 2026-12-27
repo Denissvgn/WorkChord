@@ -26,10 +26,27 @@ _Auto-generated from `TaskActionAvailability` in `frontend/src/types/task.ts`._
 ## Relationships
 
 <!-- Auto-generated relationship summary. Do not edit by hand. -->
-*No generated relationships detected.*
+```mermaid
+flowchart LR
+    n0["TaskActionAvailability (frontend/src/types/task.ts)"]
+    n1["TaskOwnerAcceptance (frontend/src/components/tasks/TaskOwnerAcceptance.tsx)"]
+    n2["frontend/src/components/tasks/TaskOwnWork.test.tsx"]
+    n1 --> n0
+    n2 --> n0
+    click n0 "../modules/types_task.md"
+    click n1 "../modules/TaskOwnerAcceptance.md"
+    click n2 "../modules/TaskOwnWork.test.md"
+```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
 | [types_task](../modules/types_task.md) | 0 | `action`, `allowed`, `blockers`, `holds_for_merge`, `merge_hold` |
+
+### References
+
+| Reference | Kind | Source | Call sites |
+|---|---|---|---:|
+| `TaskOwnerAcceptance` | type_reference | [TaskOwnerAcceptance](../modules/TaskOwnerAcceptance.md) | — |
+| `TaskOwnWork.test` | import | [TaskOwnWork.test](../modules/TaskOwnWork.test.md) | — |

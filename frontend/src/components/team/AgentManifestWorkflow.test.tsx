@@ -235,7 +235,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
         })).toBeEnabled());
     });
 
-    it('explains runtime blockers with localized recovery labels and secondary codes', async () => {
+    it('explains runtime blockers with localized recovery labels and keeps their codes in a disclosure', async () => {
         useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: false }));
         const codes = ['actor_not_active', 'role_package_not_acknowledged', 'runtime_unobserved', 'stored_contract_outdated'];
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, blocker_codes: codes });
@@ -245,11 +245,48 @@ describe('AgentManifestWorkflow authority and readiness', () => {
         for (const code of codes) {
             expect(within(context).getByText(i18n.t(`agentTeamSetup.codes.${code}.recovery`)))
                 .toBeVisible();
-            expect(within(context).getByText(code).tagName).toBe('SMALL');
+            expect(within(context).queryByText(code)).not.toBeInTheDocument();
+            expect(within(diagnostics).getByText(code)).not.toBeVisible();
+        }
+        await userEvent.setup().click(within(diagnostics).getByText(i18n.t('agentTeamSetup.serverCodes')));
+        for (const code of codes) expect(within(diagnostics).getByText(code)).toBeVisible();
+        expect(summaryNameViolations(diagnostics)).toEqual([]);
+    });
+
+    it('says in Russian that the runtime has not been seen, without its code in that text', async () => {
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: false }));
+        agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, blocker_codes: ['runtime_stale', 'a_code_from_a_newer_server'] });
+        await ensureLanguageResources('ru');
+        await act(async () => { await i18n.changeLanguage('ru'); });
+        try {
+            renderWithProviders(<AgentManifestWorkflow />);
+            const diagnostics = await openDiagnostics();
+            const list = await within(diagnostics).findByRole('list', { name: i18n.t('agentTeamSetup.blockersLabel') });
+            const [stale, newer] = within(list).getAllByRole('listitem');
+            expect(stale.textContent).toBe('Рантайм давно не выходил на связьПереподключите рантайм, чтобы обновить его состояние.');
+            expect(newer.textContent).toBe('Сервер сообщил код, который эта страница не может объяснить'
+                + 'Повторите проверку. Если сообщение останется, передайте код сервера, указанный ниже, тому, кто обслуживает сервер.');
+            // The diagnosis and the way back stay: the next step, the refresh and both codes to quote.
+            expect(within(diagnostics).getByText(i18n.t('agentTeamSetup.statusScopes.runtime.actions.blocked'))).toBeVisible();
+            expect(within(diagnostics).getByRole('button', { name: i18n.t('actions.refresh') })).toBeEnabled();
+            await userEvent.setup().click(within(diagnostics).getByText('Коды сервера'));
+            expect(within(diagnostics).getByText('runtime_stale')).toBeVisible();
+            expect(within(diagnostics).getByText('a_code_from_a_newer_server')).toBeVisible();
+        } finally {
+            await act(async () => { await i18n.changeLanguage('en'); });
         }
     });
 
-    it('shows validation codes as translated text with a recovery line and the raw code, and falls back for an unknown code', async () => {
+    it('offers no code disclosure when a blocked team comes without codes, and keeps the next step', async () => {
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: false }));
+        agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, blocker_codes: [] });
+        renderWithProviders(<AgentManifestWorkflow />);
+        const diagnostics = await openDiagnostics();
+        expect(await within(diagnostics).findByText(i18n.t('agentTeamSetup.statusScopes.runtime.actions.blocked'))).toBeVisible();
+        expect(within(diagnostics).queryByText(/^Server codes?$/)).not.toBeInTheDocument();
+    });
+
+    it('shows validation codes as translated text with a recovery line, and keeps every code in a disclosure', async () => {
         const user = userEvent.setup();
         useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true });
@@ -265,9 +302,16 @@ describe('AgentManifestWorkflow authority and readiness', () => {
         const list = await screen.findByTestId('validation-codes');
         expect(within(list).getByText(i18n.t('agentTeamSetup.codes.role_package_missing.label'))).toBeVisible();
         expect(within(list).getByText(i18n.t('agentTeamSetup.codes.role_package_missing.recovery'))).toBeVisible();
-        expect(within(list).getByText('role_package_missing')).toBeVisible();
         expect(within(list).getByText(i18n.t('agentTeamSetup.unknownCode.label'))).toBeVisible();
-        expect(within(list).getByText('a_code_from_a_newer_server')).toBeVisible();
+        expect(within(list).getByText(i18n.t('agentTeamSetup.unknownCode.recovery'))).toBeVisible();
+        const alert = list.parentElement!;
+        for (const code of ['role_package_missing', 'a_code_from_a_newer_server']) {
+            expect(within(list).queryByText(code)).not.toBeInTheDocument();
+            expect(within(alert).getByText(code)).not.toBeVisible();
+        }
+        await user.click(within(alert).getByText(i18n.t('agentTeamSetup.serverCodes')));
+        expect(within(alert).getByText('role_package_missing')).toBeVisible();
+        expect(within(alert).getByText('a_code_from_a_newer_server')).toBeVisible();
         expect(agentServiceMock.planAgentTeamMaster).not.toHaveBeenCalled();
     });
 
@@ -661,14 +705,17 @@ describe('AgentManifestWorkflow authority and readiness', () => {
             expect(issues).toHaveTextContent('Two members share the same value of credential_ref. Each member needs its own.');
         });
 
-        it('shows the server text for an error type and a code the page does not know', async () => {
+        it('says in general words what it does not know, and keeps the code and the server text in a disclosure', async () => {
             try {
                 const issues = await validateWith([
                     { type: 'brand_new_type', loc: ['body', 'manifest', 'topology_key'], msg: 'The server words this one' },
                     { type: 'value_error', loc: ['body', 'manifest'], msg: 'Value error, A rule from a newer server', code: 'rule_from_a_newer_server', params: {} },
                 ], 'ru');
-                expect(issues).toHaveTextContent('The server words this one');
-                expect(issues).toHaveTextContent('Value error, A rule from a newer server');
+                expect(within(issues).getByText('Сервер отклонил значение topology_key. Проверьте его и повторите.')).toBeVisible();
+                expect(within(issues).getByText('Сервер отклонил запрос из-за правила, которого эта страница не знает. Проверьте введённое и повторите.')).toBeVisible();
+                expect(within(issues).getByText('rule_from_a_newer_server')).not.toBeVisible();
+                expect(within(issues).getByText('The server words this one')).not.toBeVisible();
+                expect(within(issues).getByText('Value error, A rule from a newer server')).not.toBeVisible();
             } finally {
                 await act(async () => { await i18n.changeLanguage('en'); });
             }
@@ -731,7 +778,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
         }
     });
 
-    it('shows a plan action blocker as translated text with a recovery line and the raw code', async () => {
+    it('shows a plan action blocker as translated text with a recovery line, and keeps its code in a disclosure', async () => {
         const user = userEvent.setup();
         useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true });
@@ -757,7 +804,12 @@ describe('AgentManifestWorkflow authority and readiness', () => {
         const code = await screen.findByTestId('plan-action-code');
         expect(within(code).getByText(i18n.t('agentTeamSetup.codes.stable_identity_drift.label'))).toBeVisible();
         expect(within(code).getByText(i18n.t('agentTeamSetup.codes.stable_identity_drift.recovery'))).toBeVisible();
-        expect(within(code).getByText('stable_identity_drift').tagName).toBe('SMALL');
+        expect(within(code).getByText('stable_identity_drift')).not.toBeVisible();
+        // Each blocked action names its own disclosure, so that two on one plan can be told apart.
+        expect(within(code).getByText(i18n.t('agentTeamSetup.connect.serverCode'))).toHaveAttribute('aria-label',
+            `${i18n.t('agentTeamSetup.connect.serverCode')}: ${within(code.closest('section')!).getByRole('heading', { level: 4 }).textContent}`);
+        await user.click(within(code).getByText(i18n.t('agentTeamSetup.connect.serverCode')));
+        expect(within(code).getByText('stable_identity_drift')).toBeVisible();
     });
 
     it('says a PM member\'s work:execute is never kept and how to remove it', async () => {
@@ -1536,7 +1588,8 @@ describe('removing a team with an unreadable manifest', () => {
         expect(dialog.getByText('2', { selector: 'dd' })).toBeVisible();
         const confirm = dialog.getByRole('button', { name: i18n.t('agentTeamSetup.removal.confirm') });
         await user.click(confirm);
-        expect(await dialog.findByText('The team changed.')).toBeVisible();
+        expect(await dialog.findByText('The team or the work its agents hold changed')).toBeVisible();
+        expect(dialog.getByText('agent_team_removal_stale')).not.toBeVisible();
         expect(confirm).toBeDisabled();
         await user.click(dialog.getByRole('button', { name: i18n.t('queryFeedback.retry') }));
         expect(await dialog.findByText('3', { selector: 'dd' })).toBeVisible();

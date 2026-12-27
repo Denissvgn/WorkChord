@@ -7,6 +7,7 @@ import { planStepHref, withPlanReturn } from './planningReturn';
 import type { PlanningStepId } from './planningReturn';
 import { PLANNING_ITERATION_PARAM, planningIssueTasksHref } from './planningTaskIssues';
 import type { PlanningTaskIssue } from './planningTaskIssues';
+import { formatDecimal } from '../../utils/workNumbers';
 
 type EvidenceItem = {
     label: string;
@@ -97,7 +98,7 @@ export const checkpointEvidence = (
                 : []),
             {
                 label: t('plan.master.totalCapacity'),
-                value: known ? t('units.hoursCompact', { count: readiness.teamCapacity }) : t('plan.master.unknown'),
+                value: known ? t('units.hoursCompact', { count: formatDecimal(readiness.teamCapacity, language, 2) ?? '' }) : t('plan.master.unknown'),
             },
             {
                 label: t('plan.master.missingAllocation'),

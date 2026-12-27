@@ -239,19 +239,19 @@ flowchart LR
 | _open_db_session | _session_factory | 197 | `_session_factory(data not statically known)` |
 | _open_db_session | hasattr (backend/app/mcp_server.py:_open_db_session) | 198 | `hasattr(session_context, '__aenter__')` |
 | _agent_context | command_transaction | 322 | `command_transaction(db, mode=...)` |
-| command_transaction | current_command | 120 | `current_command(db)` |
+| command_transaction | current_command | 122 | `current_command(db)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
 | environment_read | `os.getenv` | `_current_agent_key` | 216 |
-| mutation | `db.info.pop` | `command_transaction` | 148 |
-| mutation | `db.info.pop` | `command_transaction` | 167 |
-| mutation | `db.info.pop` | `command_transaction` | 168 |
+| mutation | `db.info.pop` | `command_transaction` | 150 |
 | mutation | `db.info.pop` | `command_transaction` | 169 |
 | mutation | `db.info.pop` | `command_transaction` | 170 |
+| mutation | `db.info.pop` | `command_transaction` | 171 |
 | mutation | `db.info.pop` | `command_transaction` | 172 |
+| mutation | `db.info.pop` | `command_transaction` | 174 |
 
 ### Static analysis gaps
 

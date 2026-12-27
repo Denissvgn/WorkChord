@@ -226,7 +226,9 @@ changed. This applies to first attempts and rework, over REST and MCP:
   With a GitHub webhook this happens by itself. Without one, the PM or a person
   with edit rights runs the task's GitHub catch-up (`agent_run_github_catch_up`);
   a worker cannot start it. Then submit again in the same attempt. No requeue is
-  needed.
+  needed. Where the server is not set up to read GitHub, the catch-up is refused
+  as `github_reads_not_configured`; see
+  [Let the server read GitHub](local-development.md#let-the-server-read-github).
 - The server compares with the head it has recorded. It cannot see a push that
   nobody has recorded yet, so always submit your last push. Without an update
   since you began, the submission is not compared with a recorded head at all.

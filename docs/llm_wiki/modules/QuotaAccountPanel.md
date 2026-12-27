@@ -10,10 +10,10 @@ _Auto-generated from `frontend/src/components/team/QuotaAccountPanel.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../features/quotaReading` | `refreshQuotaReadings` | — | compiler-dependent |
 | `../../services/supplierQuotaService` | `supplierQuotaService` | — | compiler-dependent |
 | `../../types/supplierQuota` | `SupplierAccount` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
-| `../../utils/formatDate` | `formatDateTime` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/Input` | `Input` | — | compiler-dependent |
 | `../common/Modal` | `Modal` | — | compiler-dependent |
@@ -25,7 +25,7 @@ _Auto-generated from `frontend/src/components/team/QuotaAccountPanel.tsx`._
 | `./QuotaLedger` | `QuotaLedger` | — | compiler-dependent |
 | `./QuotaModelWeights` | `QuotaModelWeights` | — | compiler-dependent |
 | `./QuotaWindowRow` | `QuotaWindowRow` | — | compiler-dependent |
-| `./quotaAdminModel` | `parseAmount`, `sessionLimited` | — | compiler-dependent |
+| `./quotaAdminModel` | `formatReadingTime`, `parseAmount`, `sessionLimited` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQueryClient` | — | compiler-dependent |
 | `react` | `FormEvent` | Specifier | compiler-dependent |
 | `react` | `useState` | — | compiler-dependent |
@@ -57,7 +57,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (1) |
+| Inbound | `frontend` (2) |
 | Outbound | `frontend` (16) |
 
 ### External packages
@@ -66,7 +66,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 3 | 0 |
 
-> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

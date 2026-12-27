@@ -16,7 +16,7 @@ import { planningIssueTasksHref, taskMatchesPlanningIssue } from '../../features
 import { useScopeLink } from '../../features/scope/useScopeLink';
 import type { Task, TaskBulkOperationRequest, TaskBulkOperationResponse } from '../../types/task';
 import type { MemberWorkload, TeamMember } from '../../types/team';
-import { formatDecimal } from '../../utils/workNumbers';
+import { effortDayCount, formatDecimal } from '../../utils/workNumbers';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { resultsNeedingRouting, routingChangeItems, routingNeedsResolution, type RoutingChangeItem } from '../../utils/routingCheck';
 import { RoutingResultsList } from '../tasks/RoutingCheckNotice';
@@ -251,6 +251,7 @@ const EffortRow = ({ task, disabled, readOnlyReason, onSaved }: { task: Task; di
     const [pending, setPending] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const hours = Number(value);
+    const days = effortDayCount(hours / (task.nominal_day_hours ?? 8), i18n.language);
     const save = async () => {
         setPending(true); setError(null);
         try {
@@ -267,7 +268,7 @@ const EffortRow = ({ task, disabled, readOnlyReason, onSaved }: { task: Task; di
             {props => <input {...props} id={`plan-effort-${task.id}`} className="input w-28" type="number" min="0.01" step="any" required value={value} onChange={event => setValue(event.target.value)}
                 aria-describedby={[props['aria-describedby'], `plan-days-${task.id}`].filter(Boolean).join(' ')} />}
         </DisabledControl>
-            <p id={`plan-days-${task.id}`} className="text-xs text-content-secondary">{t('planWork.days', { count: hours / (task.nominal_day_hours ?? 8), days: formatDecimal(hours / (task.nominal_day_hours ?? 8), i18n.language), hours: task.nominal_day_hours ?? 8 })}</p></div>
+            <p id={`plan-days-${task.id}`} className="text-xs text-content-secondary">{t('planWork.days', { count: days?.count ?? 0, days: days?.text ?? '', hours: formatDecimal(task.nominal_day_hours ?? 8, i18n.language, 2) })}</p></div>
         <DisabledControl reason={readOnlyReason} disabled={disabled || pending || !Number.isFinite(hours) || hours <= 0}>
             {props => <Button {...props} type="submit" variant="secondary">{t('actions.save')}</Button>}
         </DisabledControl>

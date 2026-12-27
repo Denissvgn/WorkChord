@@ -61,9 +61,9 @@ sequenceDiagram
     participant p23 as QuotaPlanner._issue
     participant p24 as QuotaPlanner._allocation_units
     participant p25 as QuotaPlanner._shared
-    participant p26 as QuotaPlanner._drift
-    participant p27 as IterationService.get_by_id
-    participant p28 as IterationService
+    participant p26 as IterationService.get_by_id
+    participant p27 as IterationService
+    participant p28 as internal_authority
     participant p29 as isinstance
     participant p30 as (…).all (backend/app/services/quot…delTargetService._listing)
     p0->>p1: IterationModelTargetService.list
@@ -91,16 +91,16 @@ sequenceDiagram
     p11->>p23: QuotaPlanner._issue
     p11->>p24: QuotaPlanner._allocation_units
     p11->>p25: QuotaPlanner._shared
-    p11->>p26: QuotaPlanner._drift
-    p5->>p27: IterationService.get_by_id
-    p5->>p28: IterationService
+    p5->>p26: IterationService.get_by_id
+    p5->>p27: IterationService
+    p6->>p28: internal_authority
     p3-->>p29: isinstance(exc, LookupError)
     p6-->>p30: (…).all (backend/app/services/quot…delTargetService._listing)
 ```
 
-> Call sequence diagram shows 30 of 385 interactions; 355 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 363 interactions; 333 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 110 (109 omitted); unresolved 1 of 157 (156 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 106 (105 omitted); unresolved 1 of 147 (146 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -114,7 +114,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/authority.py:require_project` | 15 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
 | `backend/app/services/quota_planning.py:IterationModelTargetService._plan` | 24 | - | external | 1 |
 | `backend/app/services/team_service.py:TeamService.get_by_iteration` | 26 | - | unresolved | 9 |
-> Omission summary shows 8 of 89 groups; 81 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 84 groups; 76 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -127,9 +127,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 119; effect analysis evaluated: 104, partial: 4, unavailable: 11. Counts include steps omitted from the displayed trace.
+Source steps: 111; effect analysis evaluated: 97, partial: 3, unavailable: 11. Counts include steps omitted from the displayed trace.
 
-Collector observations for 108 source steps with known totals: observed: 558, emitted: 542, omitted: 16. Unavailable totals are excluded.
+Collector observations for 100 source steps with known totals: observed: 520, emitted: 504, omitted: 16. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -203,8 +203,8 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | list_iteration_model_targets | IterationModelTargetService.list | 273 | `IterationModelTargetService(db).list(iteration_id)` |
-| IterationModelTargetService.list | IterationModelTargetService._iteration | 767 | `self._iteration(iteration_id, 'read')` |
-| IterationModelTargetService._iteration | IterationService.get_by_id | 754 | `IterationService(self.db).get_by_id(iteration_id, refresh=True)` |
+| IterationModelTargetService.list | IterationModelTargetService._iteration | 785 | `self._iteration(iteration_id, 'read')` |
+| IterationModelTargetService._iteration | IterationService.get_by_id | 772 | `IterationService(self.db).get_by_id(iteration_id, refresh=True)` |
 | IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 361 | `self.db.execute(...)` |
 | IterationService.get_by_id | select(…).options(…).where(…).execution_options | 362 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
 | IterationService.get_by_id | select(…).options(…).where (backend/app/services/iter…terationService.get_by_id) | 362 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |

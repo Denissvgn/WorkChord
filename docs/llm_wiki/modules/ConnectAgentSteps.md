@@ -38,6 +38,7 @@ After an apply the page shows `ConnectionSteps` for the new member: install the 
 | `./ConnectionSteps` | `ConnectionSteps` | — | compiler-dependent |
 | `./PMProjectOwnership` | `PMProjectOwnership` | — | compiler-dependent |
 | `./ProfileSetupKey` | `ProfileSetupKey` | — | compiler-dependent |
+| `./ServerCodes` | `ServerCodes` | — | compiler-dependent |
 | `./TeamRecordLink` | `TeamRecordLink` | — | compiler-dependent |
 | `./directoryModel` | `actorIdentityLabel`, `catalogModelName`, `MODEL_EFFORT_LEVELS`, `REASONING_TIERS`, `reasoningTierLabel` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery`, `useQueryClient` | — | compiler-dependent |
@@ -50,8 +51,8 @@ After an apply the page shows `ConnectionSteps` for the new member: install the 
 | Signal | Values |
 |--------|--------|
 | Exports | `ConnectActorSelection`, `ConnectAgentSteps`, `ConnectOrigin` |
-| Constants | `emptyModel`, `tierOptions`, `tierLabels`, `P`, `MODEL_ERROR_MESSAGES`, `PREREQUISITES_URL`, `DELIVERY_UNCONFIRMED`, `DELIVERY_WARNING_CODE`, `PACKAGE_ISSUES` |
-| Module calls | `PACKAGE_ISSUES = Map` |
+| Constants | `emptyModel`, `tierOptions`, `tierLabels`, `P`, `MODEL_ERROR_MESSAGES`, `PREREQUISITES_URL`, `PAGE_CODES`, `DELIVERY_UNCONFIRMED`, `DELIVERY_WARNING_CODE`, `PACKAGE_ISSUES` |
+| Module calls | `PAGE_CODES = Set`, `PACKAGE_ISSUES = Map` |
 
 ## Local dependency map
 
@@ -74,7 +75,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (27) |
+| Outbound | `frontend` (28) |
 
 ### External packages
 
@@ -82,17 +83,17 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 29 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 30 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ConnectAgentStepsProps](../entities/ConnectAgentStepsProps.md) | Interface | 100 | `ConnectActorSelection` | — |
-| [Candidate](../entities/ConnectAgentSteps_Candidate.md) | Type alias | 37 | `ReturnType<typeof buildConnectedMember> & { plan?: AgentTeamPlan; additionalPM?: boolean; existingActorId?: number }` | A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. |
-| [ModelErrorKind](../entities/ModelErrorKind.md) | Type alias | 60 | `'refused' \| 'input' \| 'unavailable'` | — |
-| [ConnectOrigin](../entities/ConnectOrigin.md) | Type alias | 92 | `{ project?: string \| null; iteration?: string \| null }` | Where Connect was opened from, shown apart from the team it would change. |
-| [ConnectActorSelection](../entities/ConnectActorSelection.md) | Type alias | 98 | `{ selectedActor?: string \| null; onSelectActor?: (actorKey: string \| null, options?: { replace?: boolean }) => void }` | Which waiting actor a handoff is open for. A host that keeps it in the address passes `selectedActor` (the actor key) and |
+| [ConnectAgentStepsProps](../entities/ConnectAgentStepsProps.md) | Interface | 103 | `ConnectActorSelection` | — |
+| [Candidate](../entities/ConnectAgentSteps_Candidate.md) | Type alias | 38 | `ReturnType<typeof buildConnectedMember> & { plan?: AgentTeamPlan; additionalPM?: boolean; existingActorId?: number }` | A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. |
+| [ModelErrorKind](../entities/ModelErrorKind.md) | Type alias | 61 | `'refused' \| 'input' \| 'unavailable'` | — |
+| [ConnectOrigin](../entities/ConnectOrigin.md) | Type alias | 95 | `{ project?: string \| null; iteration?: string \| null }` | Where Connect was opened from, shown apart from the team it would change. |
+| [ConnectActorSelection](../entities/ConnectActorSelection.md) | Type alias | 101 | `{ selectedActor?: string \| null; onSelectActor?: (actorKey: string \| null, options?: { replace?: boolean }) => void }` | Which waiting actor a handoff is open for. A host that keeps it in the address passes `selectedActor` (the actor key) and |
 
 ## Functions
 

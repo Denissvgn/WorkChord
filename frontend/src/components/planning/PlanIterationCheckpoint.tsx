@@ -93,7 +93,7 @@ export const PlanIterationCheckpoint = ({ iteration, closure, done, calendarOuts
             )}
             {closure?.closed_on && <p role="status">{t(closure.released_hours === null
                 ? 'plan.page.closedUnknownHours' : 'plan.page.closedReleasedHours', {
-                date: formatDate(closure.closed_on, i18n.language), hours: closure.released_hours,
+                date: formatDate(closure.closed_on, i18n.language), hours: formatDecimal(closure.released_hours, i18n.language, 2),
             })}</p>}
             {closure?.closed_on && Boolean(releasedRows.length) && <>
                 <ul aria-label={t('plan.page.releasedByRow')} className="text-sm">

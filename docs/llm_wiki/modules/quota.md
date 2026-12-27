@@ -19,77 +19,21 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/capacity/CapacitySection.tsx"]
-    n1["frontend/src/components/capacity/CapacityTable.tsx"]
-    n2["frontend/src/components/capacity/QuotaCapacity.test.tsx"]
-    n3["frontend/src/components/capacity/quotaPlanning.ts"]
-    n4["frontend/src/components/capacity/QuotaTargetEditor.tsx"]
-    n5["frontend/src/components/capacity/QuotaUtilizationPanel.tsx"]
-    n6["frontend/src/components/capacity/TeamList.tsx"]
-    n7["frontend/src/components/team/quotaAdminModel.ts"]
-    n8["frontend/src/services/iterationService.ts"]
-    n9["frontend/src/types/iteration.ts"]
-    n10["frontend/src/types/quota.ts"]
-    n11["frontend/src/types/supplierQuota.ts"]
-    n0 --> n3
-    n0 --> n5
-    n0 --> n6
-    n0 --> n9
-    n0 --> n10
-    n1 --> n3
-    n1 --> n4
-    n1 --> n7
-    n1 --> n10
-    n2 --> n0
-    n2 --> n3
-    n2 --> n6
-    n2 --> n9
-    n2 --> n10
-    n3 --> n10
-    n4 --> n3
-    n4 --> n7
-    n4 --> n8
-    n4 --> n10
-    n5 --> n3
-    n5 --> n7
-    n5 --> n10
-    n6 --> n1
-    n6 --> n10
-    n7 --> n10
-    n7 --> n11
-    n8 --> n9
-    n8 --> n10
-    n9 --> n10
-    n11 --> n10
-    click n0 "../modules/CapacitySection.md"
-    click n1 "../modules/CapacityTable.md"
-    click n2 "../modules/QuotaCapacity.test.md"
-    click n3 "../modules/quotaPlanning.md"
-    click n4 "../modules/QuotaTargetEditor.md"
-    click n5 "../modules/QuotaUtilizationPanel.md"
-    click n6 "../modules/TeamList.md"
-    click n7 "../modules/quotaAdminModel.md"
-    click n8 "../modules/iterationService.md"
-    click n9 "../modules/types_iteration.md"
-    click n10 "../modules/quota.md"
-    click n11 "../modules/supplierQuota.md"
+    n0["frontend"]
+    n1["frontend/src/types/quota.ts"]
+    n0 --> n1
+    click n1 "../modules/quota.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [CapacitySection](../modules/CapacitySection.md) |
-| Inbound | [CapacityTable](../modules/CapacityTable.md) |
-| Inbound | [QuotaCapacity.test](../modules/QuotaCapacity.test.md) |
-| Inbound | [quotaPlanning](../modules/quotaPlanning.md) |
-| Inbound | [QuotaTargetEditor](../modules/QuotaTargetEditor.md) |
-| Inbound | [QuotaUtilizationPanel](../modules/QuotaUtilizationPanel.md) |
-| Inbound | [TeamList](../modules/TeamList.md) |
-| Inbound | [quotaAdminModel](../modules/quotaAdminModel.md) |
-| Inbound | [iterationService](../modules/iterationService.md) |
-| Inbound | [types_iteration](../modules/types_iteration.md) |
-| Inbound | [supplierQuota](../modules/supplierQuota.md) |
+| Inbound | `frontend` (13) |
+
+> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

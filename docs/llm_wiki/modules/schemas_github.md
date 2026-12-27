@@ -30,6 +30,7 @@ flowchart LR
     n7["backend/app/utils/github_links.py"]
     n8["backend/tests/database/test_github_closure_concurrency.py"]
     n9["backend/tests/test_github_reconciliation.py"]
+    n10["backend/tests/test_own_work_history.py"]
     n0 --> n2
     n0 --> n4
     n1 --> n4
@@ -51,6 +52,8 @@ flowchart LR
     n9 --> n5
     n9 --> n6
     n9 --> n7
+    n10 --> n4
+    n10 --> n5
     click n0 "../modules/mcp_agent_tools.md"
     click n1 "../modules/routers_github.md"
     click n2 "../modules/routers_task_domain.md"
@@ -61,6 +64,7 @@ flowchart LR
     click n7 "../modules/github_links.md"
     click n8 "../modules/test_github_closure_concurrency.md"
     click n9 "../modules/test_github_reconciliation.md"
+    click n10 "../modules/test_own_work_history.md"
 ```
 
 ### Internal neighbors
@@ -75,6 +79,7 @@ flowchart LR
 | Inbound | [github_webhook_service](../modules/github_webhook_service.md) |
 | Inbound | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) |
 | Inbound | [test_github_reconciliation](../modules/test_github_reconciliation.md) |
+| Inbound | [test_own_work_history](../modules/test_own_work_history.md) |
 | Outbound | [github_links](../modules/github_links.md) |
 
 ### External packages

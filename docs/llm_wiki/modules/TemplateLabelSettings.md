@@ -18,6 +18,7 @@ _Auto-generated from `frontend/src/components/settings/TemplateLabelSettings.tsx
 | `../../types/label` | `Label`, `LabelCreate`, `LabelGroup`, `LabelGroupCreate`, `LabelGroupUpdate`, `LabelUpdate` | Declaration | erased |
 | `../../types/template` | `TemplateType`, `WorkTemplate`, `WorkTemplateCreate`, `WorkTemplateUpdate` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
+| `../../utils/workNumbers` | `effortDayCount`, `formatEffortDays` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/Input` | `Input`, `RequiredIndicator` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryEmptyState`, `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
@@ -59,7 +60,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (16) |
+| Outbound | `frontend` (17) |
 
 ### External packages
 
@@ -67,17 +68,17 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TemplateFormState](../entities/TemplateFormState.md) | Interface | 40 | — | — |
-| [LabelGroupFormState](../entities/LabelGroupFormState.md) | Interface | 55 | — | — |
-| [LabelFormState](../entities/LabelFormState.md) | Interface | 64 | — | — |
-| [TemplateRowProps](../entities/TemplateRowProps.md) | Interface | 226 | — | — |
-| [ManagementSection](../entities/ManagementSection.md) | Type alias | 39 | `'templates' \| 'labels'` | — |
+| [TemplateFormState](../entities/TemplateFormState.md) | Interface | 41 | — | — |
+| [LabelGroupFormState](../entities/LabelGroupFormState.md) | Interface | 56 | — | — |
+| [LabelFormState](../entities/LabelFormState.md) | Interface | 65 | — | — |
+| [TemplateRowProps](../entities/TemplateRowProps.md) | Interface | 227 | — | — |
+| [ManagementSection](../entities/ManagementSection.md) | Type alias | 40 | `'templates' \| 'labels'` | — |
 
 ## Functions
 

@@ -165,18 +165,30 @@ def require_operator(db):
     return require_workspace_admin_authority(db.info.get("authority"), write=False)
 
 
-def require_owner_override(db):
-    """Only a signed-in workspace owner or operator may set aside publisher independence.
+def may_override_as_owner(authority) -> bool:
+    """Whether the caller is a signed-in workspace owner or operator.
 
     An operator API key, an agent, a trusted-local browser and a paired observer are
     not attributable to one accountable person, so none of them qualifies.
     """
+    return (authority is not None and authority.kind == "human" and authority.principal_id is not None
+            and not authority.read_only and authority.workspace_role in {"owner", "operator"})
+
+
+def require_owner_override(db):
+    """Only a signed-in workspace owner or operator may accept work as an owner override."""
     authority = db.info.get("authority")
-    if (authority is None or authority.kind != "human" or authority.principal_id is None
-            or authority.read_only or authority.workspace_role not in {"owner", "operator"}):
+    if not may_override_as_owner(authority):
         raise AuthorityError("owner_acceptance_required",
             "Only a signed-in workspace owner or operator can accept work as an owner override.")
     return authority
+
+
+def command_accepts_own_work(session, authority, task) -> bool:
+    """Whether the running command granted this owner the acceptance of exactly this work of their own."""
+    command = session.info.get("command")
+    return (command is not None and may_override_as_owner(authority)
+            and (task.id, task.brief_revision, task.artifact_revision) in command.own_work_acceptances)
 
 
 @contextmanager
@@ -744,7 +756,8 @@ def authorize_domain_writes(session, _flush_context, _instances):
                 if authority.kind == "agent" and authority.actor_role != "verifier":
                     raise AuthorityError("independent_review_required", "Execution cannot accept its own work.")
                 if obj.executed_by_principal_id is not None and obj.executed_by_principal_id == authority.principal_id:
-                    if not authority.operator or not authority.review_override or not authority.reason:
+                    own_work = command_accepts_own_work(session, authority, obj)
+                    if not own_work and (not authority.operator or not authority.review_override or not authority.reason):
                         raise AuthorityError("independent_review_required", "Use another reviewer or an explicit accountable operator override.")
             command = session.info.get("command")
             if (history.has_changes() and not rollup and command is not None

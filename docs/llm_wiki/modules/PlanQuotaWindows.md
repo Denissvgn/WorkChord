@@ -33,42 +33,48 @@ _Auto-generated from `frontend/src/components/capacity/PlanQuotaWindows.tsx`._
 ```mermaid
 flowchart LR
     n0["frontend/src/components/capacity/PlanQuotaWindows.tsx"]
-    n1["frontend/src/components/capacity/QuotaUtilizationPanel.tsx"]
-    n2["frontend/src/components/common/Button.tsx"]
-    n3["frontend/src/components/feedback/QueryState.tsx"]
-    n4["frontend/src/components/team/QuotaAdministration.test.tsx"]
-    n5["frontend/src/components/team/quotaAdminModel.ts"]
-    n6["frontend/src/components/team/QuotaWindowRow.tsx"]
-    n7["frontend/src/services/supplierQuotaService.ts"]
-    n8["frontend/src/utils/protectedQueries.ts"]
-    n0 --> n2
+    n1["frontend/src/components/capacity/QuotaReading.test.tsx"]
+    n2["frontend/src/components/capacity/QuotaUtilizationPanel.tsx"]
+    n3["frontend/src/components/common/Button.tsx"]
+    n4["frontend/src/components/feedback/QueryState.tsx"]
+    n5["frontend/src/components/team/QuotaAdministration.test.tsx"]
+    n6["frontend/src/components/team/quotaAdminModel.ts"]
+    n7["frontend/src/components/team/QuotaWindowRow.tsx"]
+    n8["frontend/src/services/supplierQuotaService.ts"]
+    n9["frontend/src/utils/protectedQueries.ts"]
     n0 --> n3
-    n0 --> n5
+    n0 --> n4
     n0 --> n6
     n0 --> n7
     n0 --> n8
+    n0 --> n9
     n1 --> n0
     n1 --> n2
-    n1 --> n5
-    n3 --> n2
-    n4 --> n0
-    n4 --> n5
-    n6 --> n5
+    n1 --> n6
+    n2 --> n0
+    n2 --> n3
+    n2 --> n6
+    n4 --> n3
+    n5 --> n0
+    n5 --> n6
+    n7 --> n6
     click n0 "../modules/PlanQuotaWindows.md"
-    click n1 "../modules/QuotaUtilizationPanel.md"
-    click n2 "../modules/Button.md"
-    click n3 "../modules/QueryState.md"
-    click n4 "../modules/QuotaAdministration.test.md"
-    click n5 "../modules/quotaAdminModel.md"
-    click n6 "../modules/QuotaWindowRow.md"
-    click n7 "../modules/supplierQuotaService.md"
-    click n8 "../modules/protectedQueries.md"
+    click n1 "../modules/QuotaReading.test.md"
+    click n2 "../modules/QuotaUtilizationPanel.md"
+    click n3 "../modules/Button.md"
+    click n4 "../modules/QueryState.md"
+    click n5 "../modules/QuotaAdministration.test.md"
+    click n6 "../modules/quotaAdminModel.md"
+    click n7 "../modules/QuotaWindowRow.md"
+    click n8 "../modules/supplierQuotaService.md"
+    click n9 "../modules/protectedQueries.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [QuotaReading.test](../modules/QuotaReading.test.md) |
 | Inbound | [QuotaUtilizationPanel](../modules/QuotaUtilizationPanel.md) |
 | Inbound | [QuotaAdministration.test](../modules/QuotaAdministration.test.md) |
 | Outbound | [Button](../modules/Button.md) |

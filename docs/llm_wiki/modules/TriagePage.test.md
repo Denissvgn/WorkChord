@@ -13,7 +13,7 @@ _Auto-generated from `frontend/src/pages/TriagePage.test.tsx`._
 | `../components/tasks/TaskForm` | `TaskForm` | — | compiler-dependent |
 | `../components/triage/ConvertTriageDrawer` | `ConvertTriageDrawer` | — | compiler-dependent |
 | `../components/triage/TriageActionModal` | `TriageActionModal` | — | compiler-dependent |
-| `../i18n/i18n` | `changeAppLanguage` | — | compiler-dependent |
+| `../i18n/i18n` | `i18n`, `changeAppLanguage` | — | compiler-dependent |
 | `../test/identityFixtures` | `memberIdentity` | — | compiler-dependent |
 | `../test/pageChrome` | `expectPageChrome` | — | compiler-dependent |
 | `../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |

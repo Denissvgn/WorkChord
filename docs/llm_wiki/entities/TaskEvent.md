@@ -102,4 +102,4 @@ flowchart LR
 | `AgentService._task_event_from_idempotency` | type_reference | [agent_service](../modules/agent_service.md) | — |
 | `AgentService._task_event_matches` | type_reference | [agent_service](../modules/agent_service.md) | — |
 
-> References: showing 12 of 127 logical references; 115 omitted by the 12-row generated summary limit.
+> References: showing 12 of 130 logical references; 118 omitted by the 12-row generated summary limit.

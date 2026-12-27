@@ -21,6 +21,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskTimelinePanel.tsx`._
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `../../utils/formatDate` | `formatDateTime` | — | compiler-dependent |
 | `../../utils/safeUrl` | `safeExternalHref` | — | compiler-dependent |
+| `../../utils/workNumbers` | `formatDecimal` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
 | `../requestSources/RequestSourceLinksPanel` | `RequestSourceLinksPanel` | — | compiler-dependent |
 | `@tanstack/react-query` | `useInfiniteQuery`, `useMutation`, `useQuery`, `useQueryClient` | — | compiler-dependent |
@@ -59,7 +60,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (3) |
-| Outbound | `frontend` (11) |
+| Outbound | `frontend` (12) |
 
 ### External packages
 
@@ -67,13 +68,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TaskTimelinePanelProps](../entities/TaskTimelinePanelProps.md) | Interface | 20 | — | — |
+| [TaskTimelinePanelProps](../entities/TaskTimelinePanelProps.md) | Interface | 21 | — | — |
 
 ## Functions
 

@@ -1,6 +1,6 @@
 # BindingCleanupPreview
 
-**Location:** `frontend/src/services/teamService.ts:31`
+**Location:** `frontend/src/services/teamService.ts:32`
 **Kind:** Interface
 **Bases:** —
 **Module:** [teamService](../modules/teamService.md)

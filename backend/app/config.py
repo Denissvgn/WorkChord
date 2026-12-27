@@ -64,6 +64,8 @@ class Settings(BaseSettings):
     # GitHub integration (optional)
     github_api_url: str = "https://api.github.com"
     github_token: str = ""
+    # Read public repositories without a token. Off, a server without a token never contacts GitHub.
+    github_anonymous_reads: bool = False
     github_request_timeout_seconds: float = 10.0
     github_webhook_secret: str = ""
     github_webhook_create_triage_for_unmatched: bool = False
@@ -184,6 +186,12 @@ class Settings(BaseSettings):
         if isinstance(value, str) and value.strip().lower() in {"release", "prod", "production"}:
             return False
         return value
+
+    @field_validator("github_token")
+    @classmethod
+    def strip_github_token(cls, value: str) -> str:
+        """A token of spaces or line breaks only is no token, for every place that asks whether there is one."""
+        return value.strip()
 
     @field_validator("cors_origins")
     @classmethod

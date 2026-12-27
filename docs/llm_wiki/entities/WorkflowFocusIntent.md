@@ -1,6 +1,6 @@
 # WorkflowFocusIntent
 
-**Location:** `frontend/src/components/team/AgentManifestWorkflow.tsx:200`
+**Location:** `frontend/src/components/team/AgentManifestWorkflow.tsx:201`
 **Kind:** Interface
 **Bases:** —
 **Module:** [AgentManifestWorkflow](../modules/AgentManifestWorkflow.md)

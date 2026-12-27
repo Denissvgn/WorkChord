@@ -205,7 +205,7 @@ flowchart LR
 | binding_cleanup | AgentActor.enabled.is_ | 22 | `AgentActor.enabled.is_(False)` |
 | binding_cleanup | AgentModelBinding.archived_at.is_ | 23 | `AgentModelBinding.archived_at.is_(None)` |
 | binding_cleanup | lock_planning | 28 | `lock_planning(db, observe_only=True)` |
-| lock_planning | current_command | 82 | `current_command(db)` |
+| lock_planning | current_command | 84 | `current_command(db)` |
 
 ### Boundary effects
 

@@ -1,6 +1,6 @@
 # GanttBarInputChanges
 
-**Location:** `frontend/src/components/gantt/GanttBarInputs.tsx:10`
+**Location:** `frontend/src/components/gantt/GanttBarInputs.tsx:11`
 **Kind:** Interface
 **Bases:** —
 **Module:** [GanttBarInputs](../modules/GanttBarInputs.md)

@@ -194,7 +194,7 @@ flowchart LR
 |---|---|---:|---|
 | list_supplier_accounts | SupplierQuotaService.list_accounts | 103 | `SupplierQuotaService(db).list_accounts(access=_access(...))` |
 | SupplierQuotaService.list_accounts | internal_authority | 529 | `internal_authority(self.db)` |
-| internal_authority | db.info.get | 185 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get | 197 | `db.info.get('authority_internal', False)` |
 | SupplierQuotaService.list_accounts | (…).all (backend/app/services/supp…uotaService.list_accounts) | 530 | `(await self.db.scalars(select(SupplierAccount).order_by(SupplierAccount.key))).all(data not statically known)` |
 | SupplierQuotaService.list_accounts | self.db.scalars (backend/app/services/supp…uotaService.list_accounts) | 530 | `self.db.scalars(...)` |
 | SupplierQuotaService.list_accounts | select(…).order_by | 530 | `select(SupplierAccount).order_by(SupplierAccount.key)` |
@@ -214,7 +214,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `internal_authority` | `db.info.get` | 185 |
+| unresolved_call | `internal_authority` | `db.info.get` | 197 |
 | unresolved_call | `SupplierQuotaService.list_accounts` | `(await self.db.scalars(select(SupplierAccount).order_by(SupplierAccount.key))).all` | 530 |
 | unresolved_call | `SupplierQuotaService.list_accounts` | `self.db.scalars` | 530 |
 | unresolved_call | `SupplierQuotaService.list_accounts` | `select(SupplierAccount).order_by` | 530 |

@@ -23,7 +23,7 @@ _Auto-generated from `frontend/src/components/planning/PlanBlockersSection.tsx`.
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `../../utils/routingCheck` | `RoutingChangeItem` | Specifier | compiler-dependent |
 | `../../utils/routingCheck` | `resultsNeedingRouting`, `routingChangeItems`, `routingNeedsResolution` | — | compiler-dependent |
-| `../../utils/workNumbers` | `formatDecimal` | — | compiler-dependent |
+| `../../utils/workNumbers` | `effortDayCount`, `formatDecimal` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |

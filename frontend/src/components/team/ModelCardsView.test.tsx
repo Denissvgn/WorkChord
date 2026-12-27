@@ -56,6 +56,13 @@ describe('the model cards view', () => {
         expect(screen.getByText('Showing 4 of 4 cards')).toBeVisible();
     });
 
+    it('writes the hours of a model’s capacity with a decimal comma in Russian', async () => {
+        await changeAppLanguage('ru');
+        renderWithProviders(<ModelCardsView />);
+        const large = await screen.findByRole('listitem', { name: 'Alpha Large' });
+        expect(await within(large).findByText('Доступно 12,5 ч (осталось 40% квоты)')).toBeInTheDocument();
+    });
+
     it('filters by provider, domain, modality and price', async () => {
         const { user } = renderWithProviders(<ModelCardsView />);
         await screen.findByRole('listitem', { name: 'Alpha Large' });

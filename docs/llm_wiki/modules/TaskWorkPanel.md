@@ -32,10 +32,11 @@ Commit and uncommit commands retain original source and selected-target aggregat
 | `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
 | `./AcceptedCriteria` | `AcceptedCriteria` | — | compiler-dependent |
 | `./RefusalNextStepNote` | `RefusalNextStepNote` | — | compiler-dependent |
+| `./TaskApprovalsPanel` | `ClosingAction` | Specifier | compiler-dependent |
 | `./TaskApprovalsPanel` | `TaskApprovalsPanel` | — | compiler-dependent |
 | `./TaskEvidenceHistory` | `TaskEvidenceHistory` | — | compiler-dependent |
 | `./TaskHeldAcceptance` | `TaskHeldAcceptance` | — | compiler-dependent |
-| `./TaskOwnerAcceptance` | `TaskOwnerAcceptance`, `VERIFIED_PUBLISHER_CODE` | — | compiler-dependent |
+| `./TaskOwnerAcceptance` | `OWN_WORK_STEP`, `TaskOwnerAcceptance`, `VERIFIED_PUBLISHER_CODE` | — | compiler-dependent |
 | `./TaskPostponeForm` | `TaskPostponeForm` | — | compiler-dependent |
 | `./TaskPostponementPanel` | `TaskPostponementPanel` | — | compiler-dependent |
 | `./TaskRecordAcceptance` | `TaskRecordAcceptance` | — | compiler-dependent |
@@ -47,7 +48,7 @@ Commit and uncommit commands retain original source and selected-target aggregat
 | `./useDraftDismissal` | `useActiveMount` | — | compiler-dependent |
 | `./useTaskReviewer` | `reviewerOf`, `useTaskReviewer` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQuery` | — | compiler-dependent |
-| `react` | `useEffect`, `useId`, `useState` | — | compiler-dependent |
+| `react` | `useEffect`, `useId`, `useRef`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 | `react-router-dom` | `Link` | — | compiler-dependent |
 
@@ -78,7 +79,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (8) |
+| Inbound | `frontend` (9) |
 | Outbound | `frontend` (35) |
 
 ### External packages
@@ -87,7 +88,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 43 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 44 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

@@ -10,6 +10,7 @@ import type {
 } from '../../types/agent';
 import { formatRoutingCode } from '../../utils/modelRouting';
 import { reasoningTierLabel } from '../team/directoryModel';
+import { formatDecimal } from '../../utils/workNumbers';
 
 const routingCandidateKey = (
     candidate: Pick<AgentRoutingCandidate, 'actor_id' | 'model_binding_id'>,
@@ -58,7 +59,7 @@ export const RoutingCandidateComparison = ({
     bindings,
     bindingsReceivedAt = 0,
 }: RoutingCandidateComparisonProps) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
 
     return (
         <div className="space-y-4">
@@ -134,13 +135,13 @@ export const RoutingCandidateComparison = ({
                                         <dl className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
                                             <div><dt className="text-content-tertiary">{t('taskRouting.modelEnvelope')}</dt><dd className="text-content-primary">{reasoningTierLabel(candidate.reasoning_tier, band => t(`modelAdministration.reasoningTierNames.${band}`))} / {t(`modelAdministration.effort_${candidate.effort}`)} / {candidate.context_tier}</dd></div>
                                             <div><dt className="text-content-tertiary">{t('taskRouting.costLatency')}</dt><dd className="text-content-primary">{candidate.cost_tier}{candidate.local_first ? ` (${t('modelAdministration.localFirst')})` : ''} / {candidate.latency_tier}</dd></div>
-                                            <div><dt className="text-content-tertiary">{t('taskRouting.availableCapacity')}</dt><dd className="text-content-primary tnum">{candidate.available_capacity_days}</dd></div>
-                                            <div><dt className="text-content-tertiary">{t('taskRouting.committedEffort')}</dt><dd className="text-content-primary tnum">{candidate.committed_effort_days}</dd></div>
+                                            <div><dt className="text-content-tertiary">{t('taskRouting.availableCapacity')}</dt><dd className="text-content-primary tnum">{formatDecimal(candidate.available_capacity_days, i18n.language, 2)}</dd></div>
+                                            <div><dt className="text-content-tertiary">{t('taskRouting.committedEffort')}</dt><dd className="text-content-primary tnum">{formatDecimal(candidate.committed_effort_days, i18n.language, 2)}</dd></div>
                                             <div><dt className="text-content-tertiary">{t('taskRouting.queue')}</dt><dd className="text-content-primary tnum">{candidate.queued_assignments} / {candidate.accepted_assignments}</dd></div>
                                             <div><dt className="text-content-tertiary">{t('taskRouting.runningRuns')}</dt><dd className="text-content-primary tnum">{candidate.running_runs}</dd></div>
                                             <div><dt className="text-content-tertiary">{t('taskRouting.workload')}</dt><dd className="text-content-primary tnum">{Math.round(candidate.workload_ratio * 100)}%</dd></div>
                                             <div><dt className="text-content-tertiary">{t('taskRouting.vacationConflict')}</dt><dd className="text-content-primary">{t('common.no')}</dd></div>
-                                            <div><dt className="text-content-tertiary">{t('taskRouting.scheduleDelay')}</dt><dd className="text-content-primary tnum">{candidate.schedule_delay_days}</dd></div>
+                                            <div><dt className="text-content-tertiary">{t('taskRouting.scheduleDelay')}</dt><dd className="text-content-primary tnum">{formatDecimal(candidate.schedule_delay_days, i18n.language, 2)}</dd></div>
                                             <div><dt className="text-content-tertiary">{t('taskRouting.bindingRevision')}</dt><dd className="text-content-primary tnum">{candidate.model_binding_revision}</dd></div>
                                             <div><dt className="text-content-tertiary">{t('taskRouting.confidence')}</dt><dd className="text-content-primary tnum">{Math.round(candidate.confidence * 100)}%</dd></div>
                                         </dl>
@@ -258,11 +259,11 @@ export const RoutingCandidateComparison = ({
                                     </div>
                                     <div>
                                         <dt className="text-content-tertiary">{t('taskRouting.availableCapacity')}</dt>
-                                        <dd className="text-content-primary tnum">{exclusion.available_capacity_days ?? t('common.unknown')}</dd>
+                                        <dd className="text-content-primary tnum">{formatDecimal(exclusion.available_capacity_days, i18n.language, 2) ?? t('common.unknown')}</dd>
                                     </div>
                                     <div>
                                         <dt className="text-content-tertiary">{t('taskRouting.committedEffort')}</dt>
-                                        <dd className="text-content-primary tnum">{exclusion.committed_effort_days ?? t('common.unknown')}</dd>
+                                        <dd className="text-content-primary tnum">{formatDecimal(exclusion.committed_effort_days, i18n.language, 2) ?? t('common.unknown')}</dd>
                                     </div>
                                     <div>
                                         <dt className="text-content-tertiary">{t('taskRouting.queue')}</dt>
@@ -296,7 +297,7 @@ export const RoutingCandidateComparison = ({
                                     </div>
                                     <div>
                                         <dt className="text-content-tertiary">{t('taskRouting.scheduleDelay')}</dt>
-                                        <dd className="text-content-primary tnum">{exclusion.schedule_delay_days ?? t('common.unknown')}</dd>
+                                        <dd className="text-content-primary tnum">{formatDecimal(exclusion.schedule_delay_days, i18n.language, 2) ?? t('common.unknown')}</dd>
                                     </div>
                                 </dl>
                                 <p className="mt-3 text-sm text-content-secondary">{exclusion.rationale}</p>

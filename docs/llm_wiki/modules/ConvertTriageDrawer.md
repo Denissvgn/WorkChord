@@ -19,6 +19,7 @@ _Auto-generated from `frontend/src/components/triage/ConvertTriageDrawer.tsx`._
 | `../../types/team` | `TeamMember` | Declaration | erased |
 | `../../types/triage` | `TriageConvertToTaskRequest`, `TriageItem`, `TriageTaskDraftResponse` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
+| `../../utils/workNumbers` | `effortDayCount`, `formatDecimal` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/CollapsibleSection` | `CollapsibleSection` | — | compiler-dependent |
 | `../common/Input` | `Input`, `RequiredIndicator` | — | compiler-dependent |
@@ -67,7 +68,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (24) |
+| Outbound | `frontend` (25) |
 
 ### External packages
 
@@ -75,13 +76,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 26 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 27 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ConvertTriageDrawerProps](../entities/ConvertTriageDrawerProps.md) | Interface | 38 | — | — |
+| [ConvertTriageDrawerProps](../entities/ConvertTriageDrawerProps.md) | Interface | 39 | — | — |
 
 ## Functions
 

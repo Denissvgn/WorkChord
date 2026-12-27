@@ -1,7 +1,10 @@
-# The access log records the path without its query string, and the error log
-# keeps only critical messages: nginx quotes the whole request line, query
-# included, in an error message (for example when the upstream is down), and
-# sign-in requests carry state and one-time codes in the query.
+# Sign-in requests carry state and one-time codes in the query string. The
+# access logs record the path without it. Every server block sets a log of its
+# own: a block without one uses the default log of the image, which writes the
+# whole request line. The error log keeps only critical messages, because nginx
+# quotes the whole request line, query included, in an error message (for
+# example when the upstream is down). A critical message raised while a request
+# is handled, such as for a full disk, still quotes it.
 error_log /dev/stderr crit;
 
 log_format workchord_attempt escape=json
@@ -9,6 +12,13 @@ log_format workchord_attempt escape=json
     '"method":"$request_method","path":"$uri","status":$status,'
     '"upstream_status":"$upstream_status","request_seconds":$request_time,'
     '"upstream_seconds":"$upstream_response_time","bytes":$body_bytes_sent}';
+
+# For the servers that only redirect or drop a request: the line of the image's
+# default log, without the query string and without the referrer (the address of
+# a page, which can carry a code). It is not an attempt record.
+log_format workchord_unserved
+    '$remote_addr - - [$time_local] "$request_method $uri $server_protocol" '
+    '$status $body_bytes_sent "-" "$http_user_agent" "$http_x_forwarded_for"';
 
 # This proxy is the first hop, so every location replaces a client-sent
 # X-Forwarded-For with the address it received the request from: a client
@@ -33,18 +43,21 @@ upstream workchord_backend {
 server {
     listen 80 default_server;
     server_name _;
+    access_log /dev/stdout workchord_unserved;
     return 444;
 }
 
 server {
     listen 80;
     server_name ${WORKCHORD_SERVER_NAME};
+    access_log /dev/stdout workchord_unserved;
     return 308 https://${WORKCHORD_SERVER_NAME}$request_uri;
 }
 
 server {
     listen 443 ssl default_server;
     server_name _;
+    access_log /dev/stdout workchord_unserved;
 
     ssl_certificate /etc/workchord/tls/fullchain.pem;
     ssl_certificate_key /etc/workchord/tls/privkey.pem;

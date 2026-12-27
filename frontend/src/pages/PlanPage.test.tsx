@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { changeAppLanguage } from '../i18n/i18n';
+import i18n, { changeAppLanguage } from '../i18n/i18n';
 import { LegacyRedirect } from '../navigation/LegacyRedirect';
 import { expectPageChrome } from '../test/pageChrome';
 import { renderWithProviders } from '../test/renderWithProviders';
@@ -826,6 +826,40 @@ describe('work and blockers inside Plan', () => {
                 await user.type(input, String(hours));
                 expect(screen.getByText(hints[index])).toBeVisible();
             }
+        } finally {
+            await changeAppLanguage('en');
+        }
+    });
+
+    it.each([
+        // A day of 7.5 h: the fraction and the day length both take the comma.
+        { day: 7.5, typed: '8', hint: '1,07 дня при 7,5 ч/день' },
+        // Two hours are the quarter day the saved task will show.
+        { day: 8, typed: '2', hint: '0,25 дня при 8 ч/день' },
+        // 1.00375 days is written as 1, so the word agrees with 1.
+        { day: 8, typed: '8.03', hint: '1 день при 8 ч/день' },
+        { day: 8, typed: '0.02', hint: '<0,01 дня при 8 ч/день' },
+    ])('writes the inline effort hint $hint in Russian and saves the typed hours', async ({ day, typed, hint }) => {
+        await changeAppLanguage('ru');
+        try {
+            workWorkspace([plannedTask(1, { effort_days: null, effort_hours: null, nominal_day_hours: day })]);
+            const { user } = renderPlan(BLOCKERS_ENTRY);
+            await user.type(await screen.findByRole('spinbutton', { name: /Work item 1/ }), typed);
+            expect(screen.getByText(hint)).toBeVisible();
+            await user.click(screen.getByRole('button', { name: i18n.t('actions.save') }));
+            await waitFor(() => expect(services.tasks.update).toHaveBeenCalledWith(1, expect.objectContaining({ effort_hours: Number(typed) })));
+        } finally {
+            await changeAppLanguage('en');
+        }
+    });
+
+    it('writes the hours a closed iteration released with a decimal comma in Russian', async () => {
+        await changeAppLanguage('ru');
+        try {
+            services.iterations.getPlanningReadiness.mockResolvedValue({ ...FIXTURES.sixOfSix,
+                closure: { revision: 5, can_manage: true, blocking_tasks: {}, closed_on: '2026-08-05', released_hours: 37 / 3 } });
+            renderPlan('/plan?step=iteration&project=1&iteration=1');
+            expect(await screen.findByText(/освобождено часов: 12,33\./)).toBeInTheDocument();
         } finally {
             await changeAppLanguage('en');
         }

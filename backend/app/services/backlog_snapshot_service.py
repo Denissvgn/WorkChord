@@ -136,7 +136,7 @@ class BacklogSnapshotService:
             await self.db.flush()
             from app.services.task_brief_service import TaskBriefService
             await TaskBriefService(self.db).restore_brief(task, row)
-            await service.record_task_event(task.id, "backlog_snapshot_restored", {"snapshot_id": snapshot_id, "reason": reason, "version": task.version})
+            await service.record_task_event(task.id, "backlog_snapshot_restored", {"snapshot_id": snapshot_id, "reason": reason, "status": task.status, "version": task.version})
         await self.db.flush()
         for row, parent_id in rows:
             task = await self.db.get(Task, row["id"])

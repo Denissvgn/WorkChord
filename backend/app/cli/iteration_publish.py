@@ -19,7 +19,7 @@ from urllib.parse import quote
 import httpx
 
 from app.cli.iteration_ci import (
-    write_json_atomic as _write_atomic, Hold, aggregate_components, collect_qualification, digest, load_json as _load, project_ci_contract, project_ci_jobs, validate_ci_receipt, verify_qualification,
+    write_json_atomic as _write_atomic, Hold, aggregate_components, collect_qualification, digest, journal_text, load_json as _load, project_ci_contract, project_ci_jobs, repeated, validate_ci_receipt, verify_qualification,
 )
 from app.cli.iteration_profiles import add_doctor_arguments, main as profiles_main
 from app.schemas.agent import AgentWorkSubmit
@@ -406,7 +406,10 @@ class CoordinatorReadbackClient:
 
     def verification_assignments(self, task_id: int) -> list[dict[str, Any]]:
         """Every verification assignment the server recorded for this task."""
-        pages = self._pages("agent/assignments/page", {"task_id": task_id, "purpose": "verification"}, "assignment")
+        return self.assignments(task_id, "verification")
+
+    def assignments(self, task_id: int, purpose: str) -> list[dict[str, Any]]:
+        pages = self._pages("agent/assignments/page", {"task_id": task_id, "purpose": purpose}, "assignment")
         return [row for page in pages for row in page["items"]]
 
     def _pages(self, path, params, subject):
@@ -461,19 +464,25 @@ def _coordinator_readback(journal, client, resources, *, record=None, read_only=
         _observe_task_version(record, record["task_id"], previous.get("version"))
     _observe_task_version(record, task.get("id"), task.get("version"))
     try:
+        if supervisor is not None and task.get("status") == "closed":
+            from app.cli.iteration_supervisor import record_acceptance
+            record_acceptance(record, _accepted_observation(record, task))
+            if not read_only:
+                _write_atomic(journal, record)
+            return 0
         events = _coordinator_revision_events(record, task, lambda: client.timeline(record["task_id"]))
         if events and client.task(record["task_id"])["version"] != task["version"]:
             raise Hold("Task advanced during coordinator timeline readback; retry readback")
     except Hold as exc:
-        reason = f"Coordinator must reconcile rework or stale state: {exc}"
+        hold = repeated(Hold, exc, before="Coordinator must reconcile rework or stale state: ")
         record["stage"] = STALE
         version = task.get("version") if task.get("id") == record["task_id"] else None
         record["coordinator_readback"] = {"required": True, "status": task.get("status"), "version": version}
         if supervisor is not None:
-            supervisor.update(next_owner={"role": "coordinator", "actor_id": None}, blocked=reason)
+            supervisor.update(next_owner={"role": "coordinator", "actor_id": None}, blocked=hold.journal_text)
         if not read_only:
             _write_atomic(journal, record)
-        raise Hold(reason) from exc
+        raise hold from exc
     record["stage"] = VERIFIED
     record["coordinator_readback"] = {"required": False, "observed_at": datetime.now(timezone.utc).isoformat(),
                                       "status": "resolved", "version": task["version"],
@@ -598,7 +607,22 @@ def _provider_revision_events(record, task, timeline):
     return events
 
 
-def _matches_submitted_evidence(record, task):
+def _accepted_observation(record, task):
+    """Confirm that the closed task is the reviewer's acceptance of this exact merged candidate."""
+    if (not _matches_submitted_evidence(record, task, status="closed") or task.get("is_accepted") is not True
+            or not task.get("accepted_at")):
+        raise Hold("The closed task is not an acceptance of the submitted candidate")
+    facts = [row.get("metadata_json") or {} for row in task["external_links"] if row["url"] == record["pr"]["url"]]
+    if (len(facts) != 1 or facts[0].get("merged") is not True or facts[0].get("head_sha") != record["head"]
+            or facts[0].get("base_ref") != record["base"]
+            or (facts[0].get("repo_full_name") or "").casefold() != record["repository"].casefold()
+            or not re.fullmatch("[0-9a-f]{40}", facts[0].get("merge_commit_sha") or "")):
+        raise Hold("The accepted task does not record this candidate's merge")
+    return {"task_version": task["version"], "accepted_at": task["accepted_at"], "head": record["head"],
+            "merge_head": facts[0]["merge_commit_sha"], **{key: task[key] for key in ("brief_revision", "artifact_revision")}}
+
+
+def _matches_submitted_evidence(record, task, *, status="resolved"):
     """Compare a canonical task observation with this journal's submission."""
     if not record.get("submission_readback"):
         return False
@@ -616,7 +640,7 @@ def _matches_submitted_evidence(record, task):
     version = task.get("version")
     return (
         all(task.get(key) == submitted_task.get(key) == value for key, value in identities.items())
-        and task.get("status") == "resolved" and task.get("displayed_state") in (None, "resolved")
+        and task.get("status") == status and task.get("displayed_state") in (None, status)
         and task.get("claimed_by") is None and task.get("claim_expires_at") is None
         and all(task.get(key) == submitted_task.get(key) for key in (
             "title", "description", "owner_profile_id", "parent_id", "milestone_id", "dependencies"))
@@ -676,7 +700,8 @@ def _git(repo: Path, *args: str) -> str:
     try:
         return subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, text=True, timeout=15).stdout.strip()
     except (OSError, subprocess.SubprocessError) as exc:
-        raise Hold(f"Git inspection failed: {exc}") from exc
+        raise Hold(f"Git inspection failed: {exc}", journal_text=f"Git inspection failed ({journal_text(exc)}); check the "
+                   "checkout on the host that ran the command") from exc
 
 
 def _check_remote(root: Path, remote: str, repository: str) -> None:
@@ -967,6 +992,20 @@ def _publish_candidate(args, provider, workchord, root, binding, fence, payload,
     raise Hold("Durable worker submission is verified; run coordinator readback to verify current canonical task state")
 
 
+def require_frozen_candidate(args) -> None:
+    """Hold unless the checkout is the clean, exact candidate on the current authorized target."""
+    target = (args.target_repository, args.target_branch, args.remote)
+    if not all(target) or not re.fullmatch(r"[\w.-]+/[\w.-]+", args.target_repository):
+        raise Hold("Supply the authorized target repository, branch and remote together")
+    _check_remote(args.repository_root, args.remote, args.target_repository)
+    _git(args.repository_root, "check-ref-format", "refs/heads/" + args.target_branch)
+    if (_git(args.repository_root, "rev-parse", "HEAD") != args.head
+            or _git(args.repository_root, "status", "--porcelain", "--untracked-files=all")):
+        raise Hold("Freeze the clean exact candidate before qualification")
+    if GitHubCli(repository_root=args.repository_root).current_base(*target[:2]) != args.base:
+        raise Hold("Authorized target moved; refresh the base before qualification")
+
+
 def _add_publication_arguments(command, *, required=True):
     command.add_argument("--repository-root", type=Path, default=Path.cwd())
     command.add_argument("--authorization", type=Path, required=required)
@@ -978,13 +1017,15 @@ def _add_publication_arguments(command, *, required=True):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    from app.cli import iteration_dispatch, iteration_limits, iteration_release, iteration_supervisor, iteration_watch, subscription_sources
+    from app.cli import iteration_advisory, iteration_delivery, iteration_dispatch, iteration_limits, iteration_release, iteration_supervisor, iteration_watch, subscription_sources
 
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     from app.cli import iteration_coordinator
     iteration_coordinator.add_arguments(commands)
+    iteration_advisory.add_arguments(commands)
     iteration_dispatch.add_arguments(commands)
+    iteration_delivery.add_arguments(commands)
     iteration_release.add_arguments(commands)
     iteration_supervisor.add_arguments(commands)
     iteration_watch.add_arguments(commands)
@@ -998,6 +1039,9 @@ def build_parser() -> argparse.ArgumentParser:
         command.add_argument("--authorize-publication", action="store_true", help="Explicitly authorize the scoped Git push and PR creation")
     from app.cli.iteration_hooks import add_hook_arguments
     add_hook_arguments(commands)
+    # The hook runner's own files are part of every hook receipt, so its gate and this option stay outside them.
+    commands.choices["run-hooks"].add_argument("--advisory", type=Path, help="Advisory journal of this candidate, for the "
+                                               "hooks that a profile names in require_advisory")
     contract = commands.add_parser("ci-contract", help="Print the candidate PR policy digest and required jobs")
     contract.add_argument("--repository-root", type=Path, default=Path.cwd())
     contract.add_argument("--base", required=True)
@@ -1005,6 +1049,7 @@ def build_parser() -> argparse.ArgumentParser:
     contract.add_argument("--target-repository", help="Check the authorized GitHub target before allocating runners")
     contract.add_argument("--target-branch", help="Authorized branch in --target-repository")
     contract.add_argument("--remote", help="Configured remote for the authorized target")
+    contract.add_argument("--advisory", type=Path, help="Hold unless this advisory journal lets the qualification start")
     export = commands.add_parser("ci-export", help="Verify local job runs and write the retained qualification")
     export.add_argument("--repository-root", type=Path, default=Path.cwd())
     export.add_argument("--bundle", type=Path, required=True)
@@ -1053,6 +1098,9 @@ def main(argv: list[str] | None = None, *, doctor_http_get=None) -> int:
         if args.command == "coordinate":
             from app.cli.iteration_coordinator import coordinate
             return coordinate(args)
+        if args.command == "deliver":
+            from app.cli.iteration_delivery import deliver
+            return deliver(args)
         if args.command == "quota-capture":
             from app.cli.subscription_sources import capture
             return capture(args)
@@ -1062,29 +1110,29 @@ def main(argv: list[str] | None = None, *, doctor_http_get=None) -> int:
         if args.command == "dispatch":
             from app.cli.iteration_dispatch import dispatch
             return dispatch(args)
+        if args.command == "advisory":
+            from app.cli.iteration_advisory import advisory
+            return advisory(args)
         if args.command == "run-hooks":
+            from app.cli.iteration_advisory import check_hook_gate
             from app.cli.iteration_hooks import run_hooks
+            check_hook_gate(args)
             return run_hooks(args)
         if args.command in ("api", "wait", "reviewer-check"):
             from app.cli import iteration_watch
             return getattr(iteration_watch, args.command.replace("-", "_"))(args)
         if args.command == "ci-contract":
-            target = (args.target_repository, args.target_branch, args.remote)
-            if any(target):
-                if not all(target) or not re.fullmatch(r"[\w.-]+/[\w.-]+", args.target_repository):
-                    raise Hold("Supply the authorized target repository, branch and remote together")
-                _check_remote(args.repository_root, args.remote, args.target_repository)
-                _git(args.repository_root, "check-ref-format", "refs/heads/" + args.target_branch)
-                if (_git(args.repository_root, "rev-parse", "HEAD") != args.head
-                        or _git(args.repository_root, "status", "--porcelain", "--untracked-files=all")):
-                    raise Hold("Freeze the clean exact candidate before qualification")
-                if GitHubCli(repository_root=args.repository_root).current_base(*target[:2]) != args.base:
-                    raise Hold("Authorized target moved; refresh the base before qualification")
+            if any((args.target_repository, args.target_branch, args.remote)):
+                require_frozen_candidate(args)
             contract, jobs = project_ci_jobs(args.repository_root, args.head, args.base)
             aggregates = aggregate_components(jobs)
-            print(json.dumps({"ci_contract_sha256": contract, "required_ci_checks": list(jobs),
-                              "component_jobs": [name for name in jobs if name not in aggregates],
-                              "derived_checks": aggregates}))
+            result = {"ci_contract_sha256": contract, "required_ci_checks": list(jobs),
+                      "component_jobs": [name for name in jobs if name not in aggregates],
+                      "derived_checks": aggregates}
+            if args.advisory:
+                from app.cli.iteration_advisory import check_contract_gate
+                result["advisory"] = check_contract_gate(args, contract, list(jobs))
+            print(json.dumps(result))
             return 0
         if args.command == "ci-export":
             bundle = args.bundle.resolve()

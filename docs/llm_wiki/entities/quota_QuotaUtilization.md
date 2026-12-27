@@ -61,10 +61,10 @@ flowchart LR
     n7["effectAtTarget (frontend/src/components/capacity/quotaPlanning.ts)"]
     n8["quotaByMember (frontend/src/components/capacity/quotaPlanning.ts)"]
     n9["quotaKey (frontend/src/components/capacity/quotaPlanning.ts)"]
-    n10["QuotaTargetEditor (frontend/src/components/capacity/QuotaTargetEditor.tsx)"]
-    n11["QuotaUtilizationPanel (frontend/src/components/capacity/QuotaUtilizationPanel.tsx)"]
-    n12["frontend/src/components/capacity/TeamList.tsx"]
-    n13["frontend/src/types/iteration.ts"]
+    n10["frontend/src/components/capacity/QuotaReading.test.tsx"]
+    n11["QuotaTargetEditor (frontend/src/components/capacity/QuotaTargetEditor.tsx)"]
+    n12["QuotaUtilizationPanel (frontend/src/components/capacity/QuotaUtilizationPanel.tsx)"]
+    n13["frontend/src/components/capacity/TeamList.tsx"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -88,10 +88,10 @@ flowchart LR
     click n7 "../modules/quotaPlanning.md"
     click n8 "../modules/quotaPlanning.md"
     click n9 "../modules/quotaPlanning.md"
-    click n10 "../modules/QuotaTargetEditor.md"
-    click n11 "../modules/QuotaUtilizationPanel.md"
-    click n12 "../modules/TeamList.md"
-    click n13 "../modules/types_iteration.md"
+    click n10 "../modules/QuotaReading.test.md"
+    click n11 "../modules/QuotaTargetEditor.md"
+    click n12 "../modules/QuotaUtilizationPanel.md"
+    click n13 "../modules/TeamList.md"
 ```
 
 ### Summary
@@ -118,7 +118,9 @@ flowchart LR
 | `effectAtTarget` | type_reference | [quotaPlanning](../modules/quotaPlanning.md) | — |
 | `quotaByMember` | type_reference | [quotaPlanning](../modules/quotaPlanning.md) | — |
 | `quotaKey` | type_reference | [quotaPlanning](../modules/quotaPlanning.md) | — |
+| `QuotaReading.test` | import | [QuotaReading.test](../modules/QuotaReading.test.md) | — |
 | `QuotaTargetEditor` | type_reference | [QuotaTargetEditor](../modules/QuotaTargetEditor.md) | — |
 | `QuotaUtilizationPanel` | type_reference | [QuotaUtilizationPanel](../modules/QuotaUtilizationPanel.md) | — |
 | `TeamList` | import | [TeamList](../modules/TeamList.md) | — |
-| `iteration` | import | [types_iteration](../modules/types_iteration.md) | — |
+
+> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.

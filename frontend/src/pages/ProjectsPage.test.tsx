@@ -311,6 +311,14 @@ describe('ProjectsPage', () => {
         expect(screen.queryByText('Loading project summary…')).not.toBeInTheDocument();
     });
 
+    it('writes the effort sums of a project with one decimal', async () => {
+        projectServiceMock.getPortfolioSummaries.mockResolvedValue([{ project_id: project.id, total_tasks: 4, completed_tasks: 1,
+            total_effort_days: 4.25, remaining_effort_days: 2.75, blocked_tasks: 0, overdue_tasks: 0, target_date_risk: 'on_track' }]);
+        renderPage('/projects');
+        expect(await screen.findByText('2.8d')).toBeVisible();
+        expect(screen.getByText('/ 4.3d')).toBeVisible();
+    });
+
     it('keeps the project table usable when portfolio signals are unavailable', async () => {
         projectServiceMock.getPortfolioSummaries.mockRejectedValue(new Error('summary service offline'));
 

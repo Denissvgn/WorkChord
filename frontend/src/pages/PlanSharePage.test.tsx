@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../test/renderWithProviders';
 import PlanSharePage from './PlanSharePage';
+import { changeAppLanguage } from '../i18n/i18n';
 
 const planShareServiceMock = vi.hoisted(() => ({
     getByPublicId: vi.fn(),
@@ -57,6 +58,27 @@ describe('PlanSharePage', () => {
                 },
             },
         });
+    });
+
+    it.each([
+        { language: 'en', effort: '0.5d' },
+        { language: 'ru', effort: '0,5 д.' },
+    ])('writes a half day in $language', async ({ language, effort }) => {
+        await changeAppLanguage(language);
+        try {
+            const share = await planShareServiceMock.getByPublicId();
+            share.snapshot_data.tasks[0].effort_days = 0.5;
+            planShareServiceMock.getByPublicId.mockResolvedValue(share);
+            renderWithProviders(
+                <Routes>
+                    <Route path="/plan/share/:publicId" element={<PlanSharePage />} />
+                </Routes>,
+                { initialEntries: ['/plan/share/shared-token'] },
+            );
+            expect(await screen.findByRole('cell', { name: effort })).toBeInTheDocument();
+        } finally {
+            await changeAppLanguage('en');
+        }
     });
 
     it('renders a token-scoped snapshot as read-only plan content', async () => {

@@ -178,7 +178,8 @@ const TeamMemberCard = ({
     onDelete: () => void,
     onEdit: (m: TeamMember) => void,
 }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const hours = (value: number) => formatDecimal(value, i18n.language, 2) ?? '0';
     const [showCapacity, setShowCapacity] = useState(false);
     // Fetch workload data individually for now (ideal: batch or included in list response)
     const { data: workload, error: workloadError, refetch: refetchWorkload } = useQuery<MemberWorkload>({
@@ -295,12 +296,12 @@ const TeamMemberCard = ({
                 {capacity && (
                     <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-3 lg:grid-cols-6">
                         {[
-                            [t('teamCapacity.workingDays'), String(capacity.working_days)],
-                            [t('teamCapacity.vacationDays'), String(capacity.vacation_days)],
-                            [t('teamCapacity.availableDays'), String(capacity.available_days)],
-                            [t('teamCapacity.effectiveDays'), String(capacity.effective_days)],
-                            [t('teamCapacity.adjustedDays'), String(capacity.adjusted_days)],
-                            [t('teamCapacity.capacityHours'), String(capacity.hours)],
+                            [t('teamCapacity.workingDays'), hours(capacity.working_days)],
+                            [t('teamCapacity.vacationDays'), hours(capacity.vacation_days)],
+                            [t('teamCapacity.availableDays'), hours(capacity.available_days)],
+                            [t('teamCapacity.effectiveDays'), hours(capacity.effective_days)],
+                            [t('teamCapacity.adjustedDays'), hours(capacity.adjusted_days)],
+                            [t('teamCapacity.capacityHours'), hours(capacity.hours)],
                         ].map(([label, value]) => (
                             <div key={label} className="rounded-md border border-border bg-surface-muted p-2">
                                 <p className="text-xs text-content-secondary">{label}</p>

@@ -5,8 +5,9 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { Activity, Bot, CircleDot, GitBranch, History, Link as LinkIcon, Plus, RefreshCw, Trash2, X } from 'lucide-react';
 import { taskService } from '../../services/taskService';
 import type { ExternalLink, Task } from '../../types/task';
-import { getApiErrorMessage } from '../../utils/apiError';
+import { getApiErrorMessage, isGitHubReadsOff } from '../../utils/apiError';
 import { QueryErrorState } from '../feedback/QueryState';
+import { GitHubReadsOffNote } from './GitHubReadsOffNote';
 import { safeExternalHref } from '../../utils/safeUrl';
 import clsx from 'clsx';
 import { RequestSourceLinksPanel } from '../requestSources/RequestSourceLinksPanel';
@@ -15,6 +16,7 @@ import { useProjectEditAccess } from '../../features/identity/useProjectEditAcce
 import { useReadOnly } from '../../features/identity/useReadOnly';
 
 import { Button } from '../../components/common/Button';
+import { formatDecimal } from '../../utils/workNumbers';
 const t = i18n.t.bind(i18n);
 
 interface TaskTimelinePanelProps {
@@ -54,7 +56,7 @@ const itemLabels: Record<string, string> = {
 // The first readable sentence an agent event carries, in the order agents are told to write them.
 const eventText = (payload: Record<string, unknown>, eventType?: string): string | null => {
     if (eventType === 'agent.retained_estimate' && typeof payload.remaining_hours === 'number' && typeof payload.run_id === 'number') {
-        return t('agentDispatch.estimateEvent', { hours: payload.remaining_hours, run: payload.run_id });
+        return t('agentDispatch.estimateEvent', { hours: formatDecimal(payload.remaining_hours, i18n.language, 2), run: payload.run_id });
     }
     // An owner override's or a recorded acceptance's reason is its explanation; other events' reasons are not shown here.
     const fields = eventType === 'owner_acceptance_override' || eventType === 'closed_acceptance_recorded' ? ['reason'] : ['summary', 'blocker', 'message', 'completed', 'next_step'];
@@ -205,7 +207,8 @@ export const TaskTimelinePanel = ({ task }: TaskTimelinePanelProps) => {
             invalidateLinks();
         },
         onError: (error: unknown) => {
-            setLinkError(getApiErrorMessage(error, t('surfaces.taskTimeline.failedToRefreshGitHub')));
+            // Reads that are not configured are explained below the field, not reported as a failure.
+            setLinkError(isGitHubReadsOff(error) ? null : getApiErrorMessage(error, t('surfaces.taskTimeline.failedToRefreshGitHub')));
         },
     });
 
@@ -340,6 +343,7 @@ export const TaskTimelinePanel = ({ task }: TaskTimelinePanelProps) => {
                         </Button>
                     </div>}
 
+                    {isGitHubReadsOff(refreshGitHubLinkMutation.error) && <div className="mb-3"><GitHubReadsOffNote error={refreshGitHubLinkMutation.error} /></div>}
                     {linkError && (
                         <div role="alert" className="mb-3 flex items-start justify-between gap-2 rounded-md border border-feedback-danger-border bg-feedback-danger-muted px-3 py-2 text-xs text-feedback-danger-foreground">
                             <span>{linkError}</span>

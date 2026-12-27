@@ -30,20 +30,16 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 flowchart LR
     n0["frontend/src/components/team/QuotaAccountAgents.tsx"]
     n1["frontend/src/components/team/QuotaAccountPanel.tsx"]
-    n2["frontend/src/components/team/QuotaWindowRow.tsx"]
-    n3["frontend/src/components/ui/Pill.tsx"]
-    n4["frontend/src/components/ui/tone.ts"]
-    n0 --> n3
+    n2["frontend/src/components/ui/Pill.tsx"]
+    n3["frontend/src/components/ui/tone.ts"]
+    n0 --> n2
     n1 --> n0
     n1 --> n2
-    n1 --> n3
     n2 --> n3
-    n3 --> n4
     click n0 "../modules/QuotaAccountAgents.md"
     click n1 "../modules/QuotaAccountPanel.md"
-    click n2 "../modules/QuotaWindowRow.md"
-    click n3 "../modules/Pill.md"
-    click n4 "../modules/tone.md"
+    click n2 "../modules/Pill.md"
+    click n3 "../modules/tone.md"
 ```
 
 ### Internal neighbors
@@ -52,7 +48,6 @@ flowchart LR
 |---|---|
 | Inbound | [QuotaAccountAgents](../modules/QuotaAccountAgents.md) |
 | Inbound | [QuotaAccountPanel](../modules/QuotaAccountPanel.md) |
-| Inbound | [QuotaWindowRow](../modules/QuotaWindowRow.md) |
 | Outbound | [tone](../modules/tone.md) |
 
 ### External packages

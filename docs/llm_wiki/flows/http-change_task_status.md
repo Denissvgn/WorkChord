@@ -23,6 +23,7 @@
 - [merge_approval_service](../modules/merge_approval_service.md)
 - [models_identity](../modules/models_identity.md)
 - [not_found](../modules/not_found.md)
+- [owner_acceptance](../modules/owner_acceptance.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [review_provenance](../modules/review_provenance.md)
 - [schemas_task](../modules/schemas_task.md)
@@ -32,7 +33,6 @@
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_merge_approval](../modules/task_merge_approval.md)
 - [task_replacement_service](../modules/task_replacement_service.md)
-- [task_review_projection](../modules/task_review_projection.md)
 - [tasks](../modules/tasks.md)
 - [time](../modules/time.md)
 
@@ -106,9 +106,9 @@ sequenceDiagram
     p0-->>p30: service.get_by_id(task_id)
 ```
 
-> Call sequence diagram shows 30 of 380 interactions; 350 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 381 interactions; 351 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 85 (84 omitted); unresolved 1 of 153 (152 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 84 (83 omitted); unresolved 1 of 151 (150 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -135,9 +135,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 143; effect analysis evaluated: 110, partial: 1, unavailable: 32. Counts include steps omitted from the displayed trace.
+Source steps: 147; effect analysis evaluated: 111, partial: 3, unavailable: 33. Counts include steps omitted from the displayed trace.
 
-Collector observations for 111 source steps with known totals: observed: 547, emitted: 521, omitted: 26. Unavailable totals are excluded.
+Collector observations for 114 source steps with known totals: observed: 563, emitted: 535, omitted: 28. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -218,10 +218,10 @@ flowchart LR
 | _close_as_review | ', '.join (backend/app/routers/tasks.py:_close_as_review) | 937 | `', '.join(missing)` |
 | _close_as_review | HTTPException (backend/app/routers/tasks.py:_close_as_review) | 938 | `HTTPException(status_code=422, detail=[...])` |
 | _close_as_review | TaskBriefService.review | 940 | `TaskBriefService(db).review(task_id, TaskReviewWrite(...))` |
-| TaskBriefService.review | TaskBriefService.review_or_hold | 600 | `self.review_or_hold(task_id, data, hold_on_merge=False)` |
-| TaskBriefService.review_or_hold | TaskBriefService._locked | 638 | `self._locked(task_id, data.expected_version)` |
-| TaskBriefService._locked | self.tasks._lock_task_scope | 437 | `self.tasks._lock_task_scope(task_id)` |
-| TaskBriefService._locked | self.tasks.get_by_id | 438 | `self.tasks.get_by_id(task_id)` |
+| TaskBriefService.review | TaskBriefService.review_or_hold | 664 | `self.review_or_hold(task_id, data, hold_on_merge=False)` |
+| TaskBriefService.review_or_hold | TaskBriefService._locked | 702 | `self._locked(task_id, data.expected_version)` |
+| TaskBriefService._locked | self.tasks._lock_task_scope | 442 | `self.tasks._lock_task_scope(task_id)` |
+| TaskBriefService._locked | self.tasks.get_by_id | 443 | `self.tasks.get_by_id(task_id)` |
 
 ### Boundary effects
 
@@ -236,8 +236,8 @@ flowchart LR
 | external_call | `_close_as_review` | `getattr` | 934 |
 | unresolved_call | `_close_as_review` | `', '.join` | 937 |
 | external_call | `_close_as_review` | `HTTPException` | 938 |
-| unresolved_call | `TaskBriefService._locked` | `self.tasks._lock_task_scope` | 437 |
-| unresolved_call | `TaskBriefService._locked` | `self.tasks.get_by_id` | 438 |
+| unresolved_call | `TaskBriefService._locked` | `self.tasks._lock_task_scope` | 442 |
+| unresolved_call | `TaskBriefService._locked` | `self.tasks.get_by_id` | 443 |
 | step_limit | `change_task_status` | `first 12 steps` | 0 |
 | truncated_flow | `change_task_status` | `depth limit` | 0 |
 

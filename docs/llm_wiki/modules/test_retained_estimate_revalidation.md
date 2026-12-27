@@ -43,6 +43,7 @@ An unrelated profile edit preserves reviewed effort, never dispatch authority.
 flowchart LR
     n0["backend"]
     n1["backend/tests/test_retained_estimate_revalidation.py"]
+    n0 --> n1
     n1 --> n0
     click n1 "../modules/test_retained_estimate_revalidation.md"
 ```
@@ -53,6 +54,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
+| Inbound | `backend` (1) |
 | Outbound | `backend` (20) |
 
 ### External packages
@@ -61,7 +63,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 1 |
 
-> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

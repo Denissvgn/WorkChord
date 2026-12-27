@@ -7,7 +7,7 @@ import { renderWithProviders } from '../test/renderWithProviders';
 import { memberIdentity } from '../test/identityFixtures';
 import TriagePage from './TriagePage';
 import { sourceLinkHref } from '../utils/safeUrl';
-import { changeAppLanguage } from '../i18n/i18n';
+import i18n, { changeAppLanguage } from '../i18n/i18n';
 import { TaskForm } from '../components/tasks/TaskForm';
 import { TriageActionModal } from '../components/triage/TriageActionModal';
 import { ConvertTriageDrawer } from '../components/triage/ConvertTriageDrawer';
@@ -301,6 +301,17 @@ describe('request conversion shares task creation sections', () => {
         await convert.user.click(within(drawer).getByRole('button', { name: 'More' }));
         for (const name of detailNames) expect(within(drawer).getByLabelText(name)).toBeInTheDocument();
         for (const name of ['Project', 'Waits for', 'Labels']) expect(within(drawer).getByText(name, { exact: true })).toBeInTheDocument();
+    });
+    it('explains the typed effort in the interface language, with the fraction of a working day', async () => {
+        await changeAppLanguage('ru');
+        try {
+            const { user } = renderWithProviders(<ConvertTriageDrawer item={item} projects={[project]} iterations={[{ ...iteration, nominal_day_hours: 7.5 }]} selectedIterationId={2}
+                isSubmitting={false} onSubmit={vi.fn()} onClose={vi.fn()} />);
+            await user.type(screen.getByLabelText(i18n.t('surfaces.taskForm.effortHours')), '10');
+            expect(screen.getByText('= 1,33 дн. по 7,5 ч. в день')).toBeInTheDocument();
+        } finally {
+            await changeAppLanguage('en');
+        }
     });
     it('preserves conversion payloads, effort hours, structured brief and backlog destination', async () => {
         const onSubmit = vi.fn();

@@ -10,18 +10,24 @@ _Auto-generated from `frontend/src/components/capacity/CapacityTable.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../services/teamService` | `teamService` | — | compiler-dependent |
 | `../../types/quota` | `QuotaUtilization` | Declaration | erased |
 | `../../types/team` | `MemberWorkload`, `TeamMember` | Declaration | erased |
+| `../../utils/apiError` | `getApiErrorStatus` | — | compiler-dependent |
 | `../../utils/formatDate` | `formatDate` | — | compiler-dependent |
+| `../../utils/protectedQueries` | `protectedQueryRetry` | — | compiler-dependent |
 | `../../utils/workNumbers` | `formatDecimal` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
-| `../feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
+| `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
 | `../team/TeamRecordLink` | `TeamRecordLink` | — | compiler-dependent |
+| `../team/modelCardsModel` | `localIsoDate` | — | compiler-dependent |
 | `../team/quotaAdminModel` | `quotaModelName` | — | compiler-dependent |
 | `../ui/OverflowMenu` | `OverflowMenu` | — | compiler-dependent |
+| `./QuotaReading` | `QuotaReading` | — | compiler-dependent |
 | `./QuotaTargetEditor` | `QuotaTargetEditor` | — | compiler-dependent |
 | `./quotaPlanning` | `currentEffect`, `quotaKey`, `quotaNumber` | — | compiler-dependent |
-| `@tanstack/react-query` | `UseQueryResult` | Declaration | erased |
+| `@tanstack/react-query` | `UseQueryResult` | Specifier | compiler-dependent |
+| `@tanstack/react-query` | `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `lucide-react` | `Bot`, `User` | — | compiler-dependent |
 | `react` | `Fragment` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
@@ -31,6 +37,7 @@ _Auto-generated from `frontend/src/components/capacity/CapacityTable.tsx`._
 | Signal | Values |
 |--------|--------|
 | Exports | `CapacityTable` |
+| Constants | `AGENT_READING_MS` |
 
 ## Local dependency map
 
@@ -52,8 +59,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (1) |
-| Outbound | `frontend` (11) |
+| Inbound | `frontend` (2) |
+| Outbound | `frontend` (16) |
 
 ### External packages
 
@@ -61,7 +68,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

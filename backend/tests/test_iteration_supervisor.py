@@ -7,6 +7,7 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 import json
+import shlex
 import shutil
 import signal
 from pathlib import Path
@@ -18,6 +19,8 @@ import pytest
 
 from app.cli import iteration_publish, iteration_supervisor
 from app.main import app
+from tests.support.host_names import REVIEWS
+from tests.support.unusable_input import STATES, saved, shown, unusable
 from tests.support.preloaded_cli import InterpreterCli, PreloadedCli
 from tests.test_agent_discovery_report import NOW, begin_as_worker, frozen_working_day
 from tests.test_delivery_scenarios import delivery_store
@@ -1466,6 +1469,83 @@ async def test_authorized_merge_live_status_checks_readiness_before_dispatch(run
     assert driver.provider.counts == Counter(push=1, create_pull_request=1, merge=1)
 
 
+@pytest.mark.parametrize("state,beside", [*((state, False) for state in STATES), ("missing", True), ("not JSON", True), ("not an object", True)])
+async def test_unusable_submission_packet_is_saved_by_its_purpose(runner, tmp_path, state, beside):
+    driver, args, _, _ = runner
+    code, _, error = await driver.cli(_run_arguments(args), kill_after="submit")
+    assert code == -signal.SIGKILL, error
+    # Only a file beside the journal is named: it moves to another host together with the journal.
+    with unusable((args.journal.parent if beside else tmp_path / REVIEWS) / "protected packet.json", state) as path:
+        code, _, error = await driver.cli(["resume", *_arguments(args), "--submission", str(path)])
+    assert code == 2 and error == f"HOLD: {shown(path, state)}\n", error
+    supervisor = json.loads(args.journal.read_text())["supervisor"]
+    called = f"the submission packet {path.name}" if beside else "the submission packet"
+    assert supervisor["blocked"] == saved(called, state)
+    assert supervisor["next_owner"]["role"] == "worker" and "recheck" not in supervisor
+    for status in await _statuses(driver, args):
+        assert status["next_action"] == "confirm_submit"
+
+
+@pytest.mark.parametrize("state", STATES)
+async def test_unusable_merge_authorization_is_saved_by_its_purpose(runner, tmp_path, state):
+    driver, args, _, _ = runner
+    await driver.cli(_run_arguments(args))
+    code, _, error = await driver.cli(["coordinator-readback", "--journal", str(args.journal)])
+    assert code == 0, error
+    with unusable(tmp_path / REVIEWS / "scope.json", state) as path:
+        code, _, error = await driver.cli(["resume", *_arguments(args), "--merge-authorization", str(path), "--authorize-merge"])
+    assert code == 2 and error == f"HOLD: {shown(path, state)}\n", error
+    supervisor = json.loads(args.journal.read_text())["supervisor"]
+    assert supervisor["blocked"] == supervisor["recheck"]["blocker"] == saved("the merge authorization", state)
+    assert supervisor["next_owner"]["role"] == "coordinator" and supervisor["recheck"]["action"] == "reconcile"
+
+
+async def test_reviewer_journal_beside_the_journal_is_named_by_resume_and_by_a_live_status(runner, tmp_path):
+    driver, args, begun, _ = runner
+    await driver.cli(_run_arguments(args))
+    await driver.cli(["coordinator-readback", "--journal", str(args.journal)])
+    driver.provider.hosted_checks_ready = False
+    await driver.cli(["resume", *_arguments(args), *_authorize_merge(driver, args, tmp_path)])
+    record = json.loads(args.journal.read_text())
+    record["supervisor"]["merge_authorization"]["reviewer_id"] = 3
+    record["supervisor"]["merge_review_journal"] = "review.json"
+    args.journal.write_text(json.dumps(record))
+    expected = saved(f"the reviewer journal of task {begun['task']['id']} review.json", "missing")
+    code, output, error = await driver.cli([*_status_arguments(args), "--live"])
+    assert code == 0 and json.loads(output)["blocker"] == expected, error
+    code, _, error = await driver.cli(["resume", *_arguments(args)])
+    assert code == 2 and str(tmp_path / "review.json") in error, error
+    assert json.loads(args.journal.read_text())["supervisor"]["blocked"] == expected
+
+
+async def test_unusable_qualification_is_saved_by_its_purpose(runner, tmp_path):
+    driver, args, _, _ = runner
+    code, _, error = await driver.cli(_run_arguments(args), kill_before="push")
+    assert code == -signal.SIGKILL, error
+    receipt = tmp_path / "trusted/acme/demo/disposable-run/receipt.json"
+    kept = receipt.read_bytes()
+    receipt.write_text("{")
+    code, _, error = await driver.cli(["resume", *_arguments(args)])
+    assert code == 2 and f"Cannot read JSON input {receipt}" in error, error
+    state = json.loads(args.journal.read_text())["supervisor"]
+    assert state["blocked"] == state["recheck"]["blocker"] == (
+        "Cannot read the qualification receipt (JSONDecodeError)")
+    # Its directory may not be searched: that is no hold, but the journal says which file it was.
+    receipt.write_bytes(kept)
+    receipt.parent.chmod(0)
+    try:
+        code, _, error = await driver.cli(["resume", *_arguments(args)])
+    finally:
+        receipt.parent.chmod(0o755)
+    assert code == 2 and "I/O failed" in error, error
+    state = json.loads(args.journal.read_text())["supervisor"]
+    assert state["blocked"] == "Read unavailable (PermissionError EACCES for the qualification receipt); retry reconciliation"
+    assert state["recheck"]["action"] == "retry_readback"
+    receipt.write_bytes(kept)
+    code, _, error = await driver.cli(["resume", *_arguments(args)])
+    assert code == 2 and "separate coordinator readback" in error
+
+
 @pytest.mark.parametrize("saved_response", [False, True], ids=["exhausted", "saved-response"])
 async def test_submit_confirmation_status_names_next_owner(runner, tmp_path, saved_response):
     from sqlalchemy import select
@@ -1943,6 +2023,24 @@ async def test_competing_fulfillment_cannot_confirm_journaled_submit(runner, tmp
         assert event.idempotency_key == key and json.loads(event.payload)["evidence"] == competing_evidence
 
 
+def test_failed_attachment_is_remembered_for_its_own_checkout_only(tmp_path):
+    from types import SimpleNamespace
+
+    def step(recheck, root):
+        journal = SimpleNamespace(state={"recheck": recheck}, record={"actor_id": 16})
+        found = iteration_supervisor._attachment_step(journal, root)
+        return found.recheck, found.if_action_fails.blocker
+
+    here, failed = tmp_path / "checkout", {"action": "attach_published_branch", "blocker": "no upstream"}
+    # The journal names the checkout by a digest; an earlier journal holds its path.
+    for name in (iteration_supervisor.digest(str(here)), str(here)):
+        for root in (here, None):
+            assert step({**failed, "checkout": name}, root) == (True, "Last attachment attempt failed: no upstream")
+        assert step({**failed, "checkout": name}, tmp_path / "other")[0] is False
+    for recheck in (None, failed):
+        assert step(recheck, None) == (False, "Coordinator must resolve the checkout attachment failure")
+
+
 @pytest.mark.parametrize("github_adapter", [False, True])
 async def test_merge_holds_without_exact_target_at_dispatch(runner, tmp_path, github_adapter):
     driver, args, _, _ = runner
@@ -2025,7 +2123,7 @@ case "$2" in
 esac
 """)
     ssh.chmod(0o700)
-    monkeypatch.setenv("GIT_SSH_COMMAND", f'"{ssh}"')
+    monkeypatch.setenv("GIT_SSH_COMMAND", shlex.quote(str(ssh)))
     monkeypatch.setenv("GIT_SSH_VARIANT", "simple")
     monkeypatch.setenv("GIT_ALLOW_PROTOCOL", "ssh")
     monkeypatch.setenv("FIXTURE_BARE", str(bare))

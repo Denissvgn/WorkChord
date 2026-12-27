@@ -10,8 +10,8 @@ export interface ManifestCodeText {
 
 /**
  * Plain-language text for a code the team-setup validation, plan, apply or status can return:
- * what it means and how to recover. A code without text gets a generic line; the caller shows
- * the raw code beside it either way.
+ * what it means and how to recover. A code without text gets a generic line; the caller keeps
+ * the raw code in a disclosure either way.
  */
 export function useManifestCodeText(): (code: string) => ManifestCodeText {
     const { t, i18n } = useTranslation();

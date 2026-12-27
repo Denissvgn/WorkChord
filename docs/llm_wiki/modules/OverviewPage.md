@@ -41,7 +41,7 @@ Overview combines the selected scope’s task counts, planning signals and curre
 | `../utils/apiError` | `getApiErrorStatus` | — | compiler-dependent |
 | `../utils/formatDate` | `formatDate` | — | compiler-dependent |
 | `../utils/taskState` | `stateOf` | — | compiler-dependent |
-| `../utils/workNumbers` | `formatDecimal` | — | compiler-dependent |
+| `../utils/workNumbers` | `formatEffortDays` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQueries`, `useQuery` | — | compiler-dependent |
 | `lucide-react` | `LucideIcon` | Declaration | erased |
 | `lucide-react` | `AlertTriangle`, `ArrowRight`, `Bot`, `CheckCircle2`, `Clock`, `ClipboardCheck`, `HelpCircle`, `ListTodo`, `Plus`, `RefreshCw`, `Target`, `User`, `UserPlus` | — | compiler-dependent |

@@ -1,6 +1,6 @@
 # AgentDeletionPreview
 
-**Location:** `frontend/src/services/teamService.ts:39`
+**Location:** `frontend/src/services/teamService.ts:40`
 **Kind:** Interface
 **Bases:** —
 **Module:** [teamService](../modules/teamService.md)

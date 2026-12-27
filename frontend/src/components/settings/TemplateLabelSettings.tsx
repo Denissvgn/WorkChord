@@ -29,6 +29,7 @@ import { useSettingsReadOnly } from './sharedUnlock';
 import type { MutationFeedbackMeta } from '../../features/mutationFeedback';
 
 import { Select } from '../../components/common/Select';
+import { effortDayCount, formatEffortDays } from '../../utils/workNumbers';
 const arrayMove = <T,>(items: T[], from: number, to: number) => {
     const next = [...items];
     const [moved] = next.splice(from, 1);
@@ -69,6 +70,8 @@ interface LabelFormState {
     color: string;
     is_active: boolean;
     sort_order: number;
+    /** The description as the dialog first showed it, and as the server holds it. */
+    seededDescription?: { shown: string; stored: string };
 }
 
 const templateTypes: { value: TemplateType; labelKey: string }[] = [
@@ -190,7 +193,9 @@ const labelToForm = (label: Label): LabelFormState => ({
     slug: label.slug,
     name: label.name,
     group_id: String(label.group_id),
-    description: label.description ?? '',
+    // An untouched default description is read in the reader's language; saving it unchanged keeps the stored text.
+    description: labelDisplay(label).description ?? '',
+    seededDescription: { shown: labelDisplay(label).description ?? '', stored: label.description ?? '' },
     color: label.color,
     is_active: label.is_active,
     sort_order: label.sort_order,
@@ -209,7 +214,8 @@ const formToLabelPayload = (form: LabelFormState): LabelCreate => ({
     slug: form.slug.trim(),
     name: form.name.trim(),
     group_id: Number(form.group_id),
-    description: optionalText(form.description),
+    description: optionalText(form.seededDescription && form.description === form.seededDescription.shown
+        ? form.seededDescription.stored : form.description),
     color: form.color,
     is_active: form.is_active,
     sort_order: form.sort_order,
@@ -237,7 +243,7 @@ interface TemplateRowProps {
 
 /** One template: an "Active" switch with its label, Edit (View when read-only), and a menu that moves it up or down. */
 const TemplateRow = ({ isBusy, readOnly, template, isFirst, isLast, onEdit, onToggleActive, onMove }: TemplateRowProps) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const display = templateDisplay(template);
     const headingId = `work-template-${template.id}-heading`;
     const switchId = `work-template-${template.id}-active`;
@@ -260,7 +266,7 @@ const TemplateRow = ({ isBusy, readOnly, template, isFirst, isLast, onEdit, onTo
                     )}
                     <div className="mt-2 flex flex-wrap gap-2 text-xs text-content-secondary">
                         {template.default_priority != null && <span>P{template.default_priority}</span>}
-                        {template.default_effort_days != null && <span>{t('units.daysCompact', { count: template.default_effort_days })}</span>}
+                        {template.default_effort_days != null && <span>{formatEffortDays(template.default_effort_days, i18n.language)}</span>}
                         {template.default_labels.map(label => (
                             <span key={label} className="rounded-full bg-surface-muted px-2 py-0.5 text-content-secondary">{label}</span>
                         ))}
@@ -784,7 +790,7 @@ export const TemplateLabelSettings = () => {
                                             onChange={event => updateTemplateForm('default_effort_hours', event.target.value)}
                                         />
                                         <p className="mt-1 text-sm text-content-secondary">{t('surfaces.taskForm.effortDaysHint', {
-                                            days: templateForm.state.default_effort_hours === '' ? 'n' : (Number(templateForm.state.default_effort_hours) / TEMPLATE_DAY_HOURS).toLocaleString(i18n.language, { maximumFractionDigits: 1 }),
+                                            days: effortDayCount(templateForm.state.default_effort_hours === '' ? null : Number(templateForm.state.default_effort_hours) / TEMPLATE_DAY_HOURS, i18n.language)?.text ?? 'n',
                                             hours: TEMPLATE_DAY_HOURS,
                                         })}</p>
                                     </div>

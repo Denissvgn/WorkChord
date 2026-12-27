@@ -29,9 +29,12 @@ _Auto-generated from `ScheduleDecisionExplanation` in `frontend/src/types/gantt.
 flowchart LR
     n0["ScheduleDecisionExplanation (frontend/src/types/gantt.ts)"]
     n1["frontend/src/components/gantt/ScheduleExplanationDetails.tsx"]
+    n2["frontend/src/components/tasks/effortDisplay.test.tsx"]
     n1 --> n0
+    n2 --> n0
     click n0 "../modules/types_gantt.md"
     click n1 "../modules/ScheduleExplanationDetails.md"
+    click n2 "../modules/effortDisplay.test.md"
 ```
 
 ### Summary
@@ -45,3 +48,4 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `ScheduleExplanationDetails` | import | [ScheduleExplanationDetails](../modules/ScheduleExplanationDetails.md) | — |
+| `effortDisplay.test` | import | [effortDisplay.test](../modules/effortDisplay.test.md) | — |

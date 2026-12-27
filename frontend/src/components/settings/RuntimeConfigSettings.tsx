@@ -47,6 +47,7 @@ interface GitHubForm {
     webhook_secret: string;
     clear_webhook_secret: boolean;
     webhook_create_triage_for_unmatched: boolean;
+    anonymous_reads?: boolean;
 }
 
 interface WebIntakeForm {
@@ -149,6 +150,13 @@ const SecretState = ({ configured, source }: { configured: boolean; source?: Run
         </div>
     );
 };
+
+const GITHUB_READS_HELP = {
+    token: 'githubReads.helpToken',
+    anonymous: 'githubReads.helpAnonymous',
+    off: 'githubReads.helpOff',
+    demo: 'githubReads.helpDemo',
+} as const;
 
 const fieldSource = (settings: { field_sources: Record<string, RuntimeSettingSource> }, field: string) => (
     settings.field_sources?.[field]
@@ -327,6 +335,7 @@ export const RuntimeConfigSettings = ({ parts = ALL_PARTS }: { parts?: readonly 
         webhook_secret: '',
         clear_webhook_secret: false,
         webhook_create_triage_for_unmatched: settings.github.webhook_create_triage_for_unmatched,
+        anonymous_reads: settings.github.anonymous_reads,
     };
     const effectiveWebIntakeForm: WebIntakeForm = webIntakeForm ?? {
         token: '',
@@ -348,6 +357,7 @@ export const RuntimeConfigSettings = ({ parts = ALL_PARTS }: { parts?: readonly 
         effectiveGithubForm.api_url.trim() !== settings.github.api_url.trim()
         || hasNumberChanged(effectiveGithubForm.request_timeout_seconds, settings.github.request_timeout_seconds)
         || effectiveGithubForm.webhook_create_triage_for_unmatched !== settings.github.webhook_create_triage_for_unmatched
+        || effectiveGithubForm.anonymous_reads !== settings.github.anonymous_reads
         || Boolean(effectiveGithubForm.token.trim())
         || effectiveGithubForm.clear_token
         || Boolean(effectiveGithubForm.webhook_secret.trim())
@@ -485,6 +495,8 @@ export const RuntimeConfigSettings = ({ parts = ALL_PARTS }: { parts?: readonly 
             clear_token: effectiveGithubForm.clear_token,
             clear_webhook_secret: effectiveGithubForm.clear_webhook_secret,
         };
+        // Sent only when changed, so saving another field never replaces a value from the environment.
+        if (effectiveGithubForm.anonymous_reads !== settings.github.anonymous_reads) payload.anonymous_reads = effectiveGithubForm.anonymous_reads;
         if (effectiveGithubForm.token.trim()) payload.token = effectiveGithubForm.token.trim();
         if (effectiveGithubForm.webhook_secret.trim()) payload.webhook_secret = effectiveGithubForm.webhook_secret.trim();
         githubMutation.mutate(payload);
@@ -756,6 +768,18 @@ export const RuntimeConfigSettings = ({ parts = ALL_PARTS }: { parts?: readonly 
                                 clearFieldError('github.token', 'github');
                             }}
                         />
+                        {effectiveGithubForm.anonymous_reads !== undefined && <div>
+                            <div className="mb-1 flex justify-end"><SourceBadge source={fieldSource(settings.github, 'anonymous_reads')} /></div>
+                            <Checkbox
+                                aria-describedby={settings.github.reads ? 'runtime-github-anonymous-help' : undefined}
+                                checked={effectiveGithubForm.anonymous_reads}
+                                label={t('githubReads.allowAnonymous')}
+                                onChange={checked => setGithubForm({ ...effectiveGithubForm, anonymous_reads: checked })}
+                            />
+                            {/* Only the server knows what a read does there. Without its answer the page says nothing about it. */}
+                            {settings.github.reads && <p id="runtime-github-anonymous-help" className="mt-1 text-sm text-content-secondary">
+                                {t(GITHUB_READS_HELP[settings.github.reads])}</p>}
+                        </div>}
                         <SecretState configured={settings.github.has_webhook_secret} source={fieldSource(settings.github, 'webhook_secret')} />
                         <Input
                             disabled={effectiveGithubForm.clear_webhook_secret}

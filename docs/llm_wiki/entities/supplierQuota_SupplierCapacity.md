@@ -15,6 +15,7 @@ _Auto-generated from `SupplierCapacity` in `frontend/src/types/supplierQuota.ts`
 |------|------|----------|---------|-------------|
 | `status` | `'available' \| 'learning' \| 'unknown'` | Yes | — | — |
 | `reason` | `string \| null` | No | — | — |
+| `actor_id` | `number \| null` | No | — | — |
 | `account_id` | `number \| null` | No | — | — |
 | `quota_unit` | `'percent' \| 'cost' \| null` | No | — | — |
 | `currency` | `string \| null` | No | — | — |
@@ -50,7 +51,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [supplierQuota](../modules/supplierQuota.md) | 0 | `account_id`, `available_hours`, `available_units`, `catalog_key`, `configured_model_alias`, `currency`, `effort`, `observation`, `quota_unit`, `reason`, `status`, `target_utilization_percent` |
+| [supplierQuota](../modules/supplierQuota.md) | 0 | `account_id`, `actor_id`, `available_hours`, `available_units`, `catalog_key`, `configured_model_alias`, `currency`, `effort`, `observation`, `quota_unit`, `reason`, `status` |
 
 ### References
 

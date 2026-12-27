@@ -16,6 +16,7 @@ import { NextStepEmptyState } from '../../features/firstRun/NextStepEmptyState';
 import { firstRunPlanHref } from '../../features/firstRun/firstRunSteps';
 import { useScopeLink } from '../../features/scope/useScopeLink';
 import type { usePipelineBoard } from './usePipelineBoard';
+import { formatEffortDays } from '../../utils/workNumbers';
 
 /** Stages that wait on a planning decision rather than on an agent. */
 const HUMAN_GATED_STAGES: ReadonlySet<string> = new Set(['needs_definition', 'ready_to_assign', 'recovery_required']);
@@ -34,7 +35,7 @@ export function PipelineView({ query, onOpenTask, hasActiveFilters = false, onCl
     onClearFilters?: () => void;
 }) {
     const scopeLink = useScopeLink();
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [, setParams] = useSearchParams();
     const { page, canRead, isPending, isError, isFetching, error, refresh } = query;
     const columns = PIPELINE_COLUMNS.map(id => ({
@@ -133,9 +134,8 @@ export function PipelineView({ query, onOpenTask, hasActiveFilters = false, onCl
                             const reasons = hold?.reason_codes.length
                                 ? hold.reason_codes.map(code => t(`agentPipeline.reworkReasons.${code}`, { defaultValue: code })).join(' · ')
                                 : task.agent_readiness?.blockers?.join(' · ') || activeStage.description;
-                            const effort = task.effort_days === null || task.effort_days === undefined
-                                ? t('agentPipeline.estimateUnknown')
-                                : t('agentPipeline.effort', { days: t('units.daysCompact', { count: task.effort_days }) });
+                            const days = formatEffortDays(task.effort_days, i18n.language);
+                            const effort = days === null ? t('agentPipeline.estimateUnknown') : t('agentPipeline.effort', { days });
                             return (
                                 <li key={task.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
                                     <div className="min-w-0 flex-1 space-y-1">

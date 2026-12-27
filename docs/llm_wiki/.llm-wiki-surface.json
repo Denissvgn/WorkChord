@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2631,
+      "entities": 2646,
       "flows": 805,
       "guides": 0,
       "index": 1,
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1685,
-      "workflows": 423
+      "modules": 1699,
+      "workflows": 425
     },
     "dependency_architecture": 2,
-    "total": 5563
+    "total": 5594
   },
   "dependency_pages": {
     "count": 2,
@@ -1517,43 +1517,43 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "info.get"
             },
             {
               "kind": "external_call",
-              "line": 84,
+              "line": 86,
               "step": "lock_planning",
               "target": "RuntimeError"
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing"
             },
@@ -1865,43 +1865,43 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "info.get"
             },
             {
               "kind": "external_call",
-              "line": 84,
+              "line": 86,
               "step": "lock_planning",
               "target": "RuntimeError"
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing"
             },
@@ -2061,13 +2061,13 @@
             },
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
@@ -3357,13 +3357,13 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 437,
+              "line": 442,
               "step": "TaskBriefService._locked",
               "target": "self.tasks._lock_task_scope"
             },
             {
               "kind": "unresolved_call",
-              "line": 438,
+              "line": 443,
               "step": "TaskBriefService._locked",
               "target": "self.tasks.get_by_id"
             },
@@ -3400,7 +3400,7 @@
             "backend/app/services/task_replacement_service.py",
             "backend/app/services/review_provenance.py",
             "backend/app/commands.py",
-            "backend/app/services/task_review_projection.py",
+            "backend/app/services/owner_acceptance.py",
             "backend/app/services/delivery_dependency_service.py",
             "backend/app/services/accepted_prerequisites.py",
             "backend/app/autonomy/canonical.py",
@@ -3417,7 +3417,7 @@
             "backend/app/services/iteration_service.py",
             "backend/app/schemas/task.py"
           ],
-          "step_count": 381,
+          "step_count": 382,
           "truncated": true
         }
       },
@@ -3762,7 +3762,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -4198,43 +4198,43 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "info.get"
             },
             {
               "kind": "external_call",
-              "line": 84,
+              "line": 86,
               "step": "lock_planning",
               "target": "RuntimeError"
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing"
             },
@@ -4986,23 +4986,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 148,
-              "step": "command_transaction",
-              "step_index": 2,
-              "target": "db.info.pop"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 167,
-              "step": "command_transaction",
-              "step_index": 2,
-              "target": "db.info.pop"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 168,
+              "line": 150,
               "step": "command_transaction",
               "step_index": 2,
               "target": "db.info.pop"
@@ -5026,7 +5010,23 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
+              "line": 171,
+              "step": "command_transaction",
+              "step_index": 2,
+              "target": "db.info.pop"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
               "line": 172,
+              "step": "command_transaction",
+              "step_index": 2,
+              "target": "db.info.pop"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 174,
               "step": "command_transaction",
               "step_index": 2,
               "target": "db.info.pop"
@@ -5051,43 +5051,43 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "info.get"
             },
             {
               "kind": "external_call",
-              "line": 123,
+              "line": 125,
               "step": "command_transaction",
               "target": "RuntimeError"
             },
             {
               "kind": "external_call",
-              "line": 135,
+              "line": 137,
               "step": "command_transaction",
               "target": "RuntimeError"
             },
             {
               "kind": "unresolved_call",
-              "line": 136,
+              "line": 138,
               "step": "command_transaction",
               "target": "db.flush"
             },
             {
               "kind": "unresolved_call",
-              "line": 137,
+              "line": 139,
               "step": "command_transaction",
               "target": "db.info.get"
             },
@@ -9378,43 +9378,43 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "info.get"
             },
             {
               "kind": "external_call",
-              "line": 84,
+              "line": 86,
               "step": "lock_planning",
               "target": "RuntimeError"
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing"
             },
@@ -10441,7 +10441,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -11285,13 +11285,13 @@
             },
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
@@ -12285,7 +12285,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -12337,7 +12337,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -12411,7 +12411,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -13769,7 +13769,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -14459,7 +14459,7 @@
             "backend/app/services/capacity_adjustments.py",
             "backend/app/utils/not_found.py"
           ],
-          "step_count": 386,
+          "step_count": 364,
           "truncated": true
         }
       },
@@ -14602,7 +14602,7 @@
             "backend/app/services/quota_review.py",
             "backend/app/utils/not_found.py"
           ],
-          "step_count": 1181,
+          "step_count": 1159,
           "truncated": true
         }
       },
@@ -15471,13 +15471,13 @@
             },
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
@@ -16766,7 +16766,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -18578,7 +18578,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -18667,7 +18667,7 @@
             "backend/app/services/language_service.py",
             "backend/app/services/system_settings_service.py",
             "backend/app/services/task_brief_service.py",
-            "backend/app/models/identity.py",
+            "backend/app/services/owner_acceptance.py",
             "backend/app/refusal_next_steps.py",
             "backend/app/services/delivery_merge_gate.py",
             "backend/app/autonomy/canonical.py",
@@ -18696,7 +18696,7 @@
             "backend/app/utils/url_policy.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 1506,
+          "step_count": 1524,
           "truncated": true
         }
       },
@@ -19467,7 +19467,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -19810,13 +19810,13 @@
             },
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
@@ -20506,7 +20506,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -21068,7 +21068,7 @@
             "backend/app/services/capacity_adjustments.py",
             "backend/app/utils/not_found.py"
           ],
-          "step_count": 386,
+          "step_count": 364,
           "truncated": true
         }
       },
@@ -22466,13 +22466,13 @@
             },
             {
               "kind": "external_call",
-              "line": 497,
+              "line": 528,
               "step": "_fill",
               "target": "deepcopy"
             },
             {
               "kind": "unresolved_call",
-              "line": 499,
+              "line": 530,
               "step": "_fill",
               "target": "value.replace"
             },
@@ -22721,7 +22721,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -22818,7 +22818,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -22890,7 +22890,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -22978,7 +22978,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -23663,7 +23663,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -24920,7 +24920,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -25120,9 +25120,14 @@
             "backend/app/utils/not_found.py",
             "backend/app/services/snapshot_service.py",
             "backend/app/services/review_provenance.py",
+            "backend/app/services/task_replacement_service.py",
             "backend/app/refusal_next_steps.py",
-            "backend/app/services/task_service.py",
+            "backend/app/services/owner_acceptance.py",
             "backend/app/services/work_metrics.py",
+            "backend/app/services/task_review_projection.py",
+            "backend/app/services/identity_service.py",
+            "backend/app/models/task_acceptance.py",
+            "backend/app/services/task_service.py",
             "backend/app/utils/time.py",
             "backend/app/schemas/task.py",
             "backend/app/services/agent_readiness.py",
@@ -25130,7 +25135,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 211,
+          "step_count": 246,
           "truncated": true
         }
       },
@@ -25891,43 +25896,43 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "info.get"
             },
             {
               "kind": "external_call",
-              "line": 84,
+              "line": 86,
               "step": "lock_planning",
               "target": "RuntimeError"
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing"
             },
@@ -26583,43 +26588,43 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "info.get"
             },
             {
               "kind": "external_call",
-              "line": 84,
+              "line": 86,
               "step": "lock_planning",
               "target": "RuntimeError"
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 92,
+              "line": 94,
               "step": "lock_planning",
               "target": "insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing"
             },
@@ -27248,7 +27253,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -28208,7 +28213,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 390,
+          "step_count": 391,
           "truncated": true
         }
       },
@@ -28878,7 +28883,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -30559,19 +30564,19 @@
             },
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "info.get"
             }
@@ -32057,13 +32062,13 @@
             },
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
@@ -32117,7 +32122,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
@@ -32256,31 +32261,31 @@
             },
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 113,
+              "line": 115,
               "step": "commit_or_flush",
               "target": "db.flush"
             },
             {
               "kind": "unresolved_call",
-              "line": 115,
+              "line": 117,
               "step": "commit_or_flush",
               "target": "db.commit"
             },
@@ -32672,19 +32677,19 @@
             },
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "info.get"
             },
@@ -33851,9 +33856,9 @@
             "backend/app/services/task_postponement_service.py",
             "backend/app/services/task_brief_service.py",
             "backend/app/services/identity_service.py",
-            "backend/app/maintenance.py",
             "backend/app/models/identity.py",
             "backend/app/sql_semantics.py",
+            "backend/app/services/owner_acceptance.py",
             "backend/app/refusal_next_steps.py",
             "backend/app/services/delivery_merge_gate.py",
             "backend/app/autonomy/canonical.py",
@@ -33886,7 +33891,7 @@
             "backend/app/utils/url_policy.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 2427,
+          "step_count": 2446,
           "truncated": true
         }
       },
@@ -34000,13 +34005,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 390,
+              "line": 393,
               "step": "brief_history_page",
               "target": "db.get"
             },
             {
               "kind": "external_call",
-              "line": 392,
+              "line": 395,
               "step": "brief_history_page",
               "target": "HTTPException"
             },
@@ -34067,31 +34072,31 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 185,
+              "line": 197,
               "step": "internal_authority",
               "target": "db.info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 59,
+              "line": 60,
               "step": "domain_capabilities",
               "target": "db.scalar"
             },
             {
               "kind": "unresolved_call",
-              "line": 59,
+              "line": 60,
               "step": "domain_capabilities",
               "target": "select(Task.id).where(Task.domain_backfill_version < 1).limit"
             },
             {
               "kind": "unresolved_call",
-              "line": 59,
+              "line": 60,
               "step": "domain_capabilities",
               "target": "select(Task.id).where"
             },
             {
               "kind": "external_call",
-              "line": 59,
+              "line": 60,
               "step": "domain_capabilities",
               "target": "select"
             }
@@ -35088,13 +35093,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 390,
+              "line": 393,
               "step": "brief_history_page",
               "target": "db.get"
             },
             {
               "kind": "external_call",
-              "line": 392,
+              "line": 395,
               "step": "brief_history_page",
               "target": "HTTPException"
             },
@@ -36022,19 +36027,19 @@
             },
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "info.get"
             },
@@ -43950,7 +43955,7 @@
             "backend/app/services/plan_checkpoints.py",
             "backend/app/services/quota_review.py"
           ],
-          "step_count": 1600,
+          "step_count": 1578,
           "truncated": true
         }
       },
@@ -45411,7 +45416,7 @@
             "backend/app/services/task_root_blocker_service.py",
             "backend/app/services/language_service.py",
             "backend/app/services/system_settings_service.py",
-            "backend/app/sql_semantics.py",
+            "backend/app/services/owner_acceptance.py",
             "backend/app/services/delivery_merge_gate.py",
             "backend/app/autonomy/canonical.py",
             "backend/app/services/task_postponement_service.py",
@@ -45419,6 +45424,7 @@
             "backend/app/services/execution_planning_window.py",
             "backend/app/services/retained_planning_output.py",
             "backend/app/services/execution_reconciliation.py",
+            "backend/app/sql_semantics.py",
             "backend/app/services/model_identity.py",
             "backend/app/services/planning_window_reconciliation.py",
             "backend/app/services/agent_team_setup_service.py",
@@ -45436,7 +45442,7 @@
             "backend/app/utils/url_policy.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 1869,
+          "step_count": 1814,
           "truncated": true
         }
       },
@@ -54400,23 +54406,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 148,
-              "step": "command_transaction",
-              "step_index": 11,
-              "target": "db.info.pop"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 167,
-              "step": "command_transaction",
-              "step_index": 11,
-              "target": "db.info.pop"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 168,
+              "line": 150,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -54440,7 +54430,23 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
+              "line": 171,
+              "step": "command_transaction",
+              "step_index": 11,
+              "target": "db.info.pop"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
               "line": 172,
+              "step": "command_transaction",
+              "step_index": 11,
+              "target": "db.info.pop"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 174,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -54531,23 +54537,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 148,
-              "step": "command_transaction",
-              "step_index": 11,
-              "target": "db.info.pop"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 167,
-              "step": "command_transaction",
-              "step_index": 11,
-              "target": "db.info.pop"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 168,
+              "line": 150,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -54571,7 +54561,23 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
+              "line": 171,
+              "step": "command_transaction",
+              "step_index": 11,
+              "target": "db.info.pop"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
               "line": 172,
+              "step": "command_transaction",
+              "step_index": 11,
+              "target": "db.info.pop"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 174,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -54662,23 +54668,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 148,
-              "step": "command_transaction",
-              "step_index": 11,
-              "target": "db.info.pop"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 167,
-              "step": "command_transaction",
-              "step_index": 11,
-              "target": "db.info.pop"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 168,
+              "line": 150,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -54702,7 +54692,23 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
+              "line": 171,
+              "step": "command_transaction",
+              "step_index": 11,
+              "target": "db.info.pop"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
               "line": 172,
+              "step": "command_transaction",
+              "step_index": 11,
+              "target": "db.info.pop"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 174,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -65328,23 +65334,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 148,
-              "step": "command_transaction",
-              "step_index": 9,
-              "target": "db.info.pop"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 167,
-              "step": "command_transaction",
-              "step_index": 9,
-              "target": "db.info.pop"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 168,
+              "line": 150,
               "step": "command_transaction",
               "step_index": 9,
               "target": "db.info.pop"
@@ -65368,7 +65358,23 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
+              "line": 171,
+              "step": "command_transaction",
+              "step_index": 9,
+              "target": "db.info.pop"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
               "line": 172,
+              "step": "command_transaction",
+              "step_index": 9,
+              "target": "db.info.pop"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 174,
               "step": "command_transaction",
               "step_index": 9,
               "target": "db.info.pop"
@@ -65413,13 +65419,13 @@
             },
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 108,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 107,
+              "line": 109,
               "step": "current_command",
               "target": "isinstance"
             },
@@ -68058,6 +68064,7 @@
         "entities/CloseoutDecision.md",
         "entities/CloseoutEvidenceError.md",
         "entities/CloseRefused.md",
+        "entities/ClosingAction.md",
         "entities/CodedRefusal.md",
         "entities/CodedRefusalResponse.md",
         "entities/CodeText.md",
@@ -68190,6 +68197,7 @@
         "entities/DemoSink.md",
         "entities/DemoWorkspaceRefusal.md",
         "entities/Dependency.md",
+        "entities/Desk.md",
         "entities/Destination.md",
         "entities/DestinationCounterSource.md",
         "entities/DestinationCounterValues.md",
@@ -68205,6 +68213,7 @@
         "entities/DifficultyBand.md",
         "entities/DifficultyScore.md",
         "entities/Digest.md",
+        "entities/Directive.md",
         "entities/DirectoryConnection.md",
         "entities/DirectoryKind.md",
         "entities/directoryModel_DirectoryActor.md",
@@ -68246,6 +68255,7 @@
         "entities/EditTarget.md",
         "entities/EffectiveCapacityDay.md",
         "entities/EffectiveTeam.md",
+        "entities/EffortDigits.md",
         "entities/EffortModifierCard_Props.md",
         "entities/EffortModifierSchema.md",
         "entities/email_settings_service_EmailSettings.md",
@@ -68316,6 +68326,7 @@
         "entities/FormErrors.md",
         "entities/FormMode.md",
         "entities/FormProps.md",
+        "entities/frontend_src_components_capacity_QuotaReading_Props.md",
         "entities/FrontendLabelService.md",
         "entities/FrontendOutsideReads.md",
         "entities/FrontendSavedViewService.md",
@@ -68477,6 +68488,7 @@
         "entities/LabelSelectorProps.md",
         "entities/LabelService.md",
         "entities/LaneReport.md",
+        "entities/Lang.md",
         "entities/Language.md",
         "entities/language_service_AILanguageMode.md",
         "entities/language_service_LanguageCode.md",
@@ -68492,6 +68504,7 @@
         "entities/LinkProfileError.md",
         "entities/LinkStoppedError.md",
         "entities/ListedDelivery.md",
+        "entities/Listener.md",
         "entities/LiveOwnership.md",
         "entities/LiveStatus.md",
         "entities/LLMCallResult.md",
@@ -68766,6 +68779,7 @@
         "entities/PeriodCommitments.md",
         "entities/PersistedState.md",
         "entities/PersistedTaskRoutingAssessmentFields.md",
+        "entities/Person.md",
         "entities/PersonCapacityDay.md",
         "entities/PickerItem.md",
         "entities/PillTone.md",
@@ -68842,6 +68856,7 @@
         "entities/Principal.md",
         "entities/PrincipalProfileLink.md",
         "entities/PrincipalRecoveryRequest.md",
+        "entities/Probe.md",
         "entities/ProfileAbsence.md",
         "entities/ProfileAvailability.md",
         "entities/ProfileChoice.md",
@@ -68855,6 +68870,7 @@
         "entities/ProfileMergeService.md",
         "entities/ProfileMethod.md",
         "entities/ProfileReadPause.md",
+        "entities/ProfileSupplierQuota.md",
         "entities/ProgramDecision.md",
         "entities/ProgressWrite.md",
         "entities/ProjectAccessNotice.md",
@@ -68897,6 +68913,7 @@
         "entities/ProviderMutationReceipt.md",
         "entities/ProviderSessionDouble.md",
         "entities/ProviderSourceCollector.md",
+        "entities/Proxy.md",
         "entities/PublicationAuthorizationRequired.md",
         "entities/PublicationConflict.md",
         "entities/PublicTrustAnchor.md",
@@ -68934,6 +68951,7 @@
         "entities/QuotaModelIdentity.md",
         "entities/QuotaPlan.md",
         "entities/QuotaPlanner.md",
+        "entities/QuotaReading.states.test_Row.md",
         "entities/QuotaReviewDecision.md",
         "entities/QuotaReviewService.md",
         "entities/RateLimitWindow.md",
@@ -68942,6 +68960,7 @@
         "entities/ReactivationRequirementResponse.md",
         "entities/ReactivationService.md",
         "entities/Readiness.md",
+        "entities/ReadingRule.md",
         "entities/ReadMethod.md",
         "entities/ReadOnlyState.md",
         "entities/ReadPause.md",
@@ -69112,6 +69131,7 @@
         "entities/RowLoad.md",
         "entities/RowTarget.md",
         "entities/Rule.md",
+        "entities/Run.md",
         "entities/run_Attempt.md",
         "entities/RunCancelled.md",
         "entities/RunCheckpoint.md",
@@ -70225,6 +70245,7 @@
         "entities/Window.md",
         "entities/WindowKey.md",
         "entities/WindowPreset.md",
+        "entities/Words.md",
         "entities/WorkChordClient.md",
         "entities/WorkChordException.md",
         "entities/WorkChordReadUnavailable.md",
@@ -71430,6 +71451,7 @@
         "modules/discussionService.md",
         "modules/DocumentMetadata.md",
         "modules/DraftDismissalDialog.md",
+        "modules/effortDisplay.test.md",
         "modules/EffortModifierCard.md",
         "modules/EffortModifierCard.test.md",
         "modules/ElevationComplete.md",
@@ -71474,6 +71496,8 @@
         "modules/formatDate.md",
         "modules/formatsAndWording.test.md",
         "modules/formControlLabels.test.md",
+        "modules/frontend_src_components_capacity_QuotaReading.md",
+        "modules/frontend_src_features_quotaReading.md",
         "modules/FullscreenWorkspace.md",
         "modules/GanttBarInputs.md",
         "modules/GanttChart.md",
@@ -71730,6 +71754,8 @@
         "modules/overviewSignals.test.md",
         "modules/OverviewTaskReturnBar.md",
         "modules/overviewTaskThread.md",
+        "modules/owner_acceptance.md",
+        "modules/ownWork.ru.md",
         "modules/pageChrome.md",
         "modules/pageChrome.test.md",
         "modules/PagedTaskBrowser.md",
@@ -71876,6 +71902,8 @@
         "modules/QuotaLedger.md",
         "modules/QuotaModelWeights.md",
         "modules/quotaPlanning.md",
+        "modules/QuotaReading.states.test.md",
+        "modules/QuotaReading.test.md",
         "modules/QuotaReviewPanel.md",
         "modules/QuotaReviewPanel.test.md",
         "modules/QuotaTargetEditor.md",
@@ -72061,6 +72089,7 @@
         "modules/serve_disposable_api.md",
         "modules/serve_disposable_oidc.md",
         "modules/server_features.md",
+        "modules/ServerCodes.md",
         "modules/service_worksets.md",
         "modules/services_delivery_evidence.md",
         "modules/services_network_access.md",
@@ -72211,6 +72240,7 @@
         "modules/TaskModelPicker.test.md",
         "modules/TaskOwnerAcceptance.md",
         "modules/TaskOwnerAcceptance.test.md",
+        "modules/TaskOwnWork.test.md",
         "modules/TaskPostponeForm.md",
         "modules/TaskPostponement.test.md",
         "modules/TaskPostponementPanel.md",
@@ -72463,6 +72493,8 @@
         "modules/test_observability.md",
         "modules/test_observer_sessions.md",
         "modules/test_operating_teams.md",
+        "modules/test_own_work_history.md",
+        "modules/test_owner_accepts_own_work.md",
         "modules/test_owner_override_acceptance.md",
         "modules/test_person_assignment_reads.md",
         "modules/test_person_merge_approval_migration.md",
@@ -72505,10 +72537,12 @@
         "modules/test_project_routing_conflict_mode_migration.md",
         "modules/test_project_working_timezone.md",
         "modules/test_projectless_agent_writes.md",
+        "modules/test_proxy_query_logs.md",
         "modules/test_public_origin.md",
         "modules/test_publish_over_existing_commitment.md",
         "modules/test_query_boundaries.md",
         "modules/test_quota_coverage.md",
+        "modules/test_quota_drift_projection.md",
         "modules/test_quota_observation.md",
         "modules/test_quota_planning.md",
         "modules/test_readiness_detail.md",
@@ -72759,6 +72793,7 @@
         "modules/workMetrics.md",
         "modules/WorkMetricsLine.md",
         "modules/workNumbers.md",
+        "modules/workNumbers.test.md",
         "modules/workQueryFreshness.md",
         "modules/workQueryFreshness.test.md",
         "modules/WorkRefreshStatus.md",
@@ -73127,9 +73162,10 @@
         "workflows/SupplierRunService_sweep.md",
         "workflows/task_review_queue.md",
         "workflows/TaskApprovalService__record.md",
-        "workflows/TaskBriefService__owner_accept.md",
         "workflows/TaskBriefService__record_closed_acceptance.md",
+        "workflows/TaskBriefService__require_finished_leaf.md",
         "workflows/TaskBriefService_apply_brief.md",
+        "workflows/TaskBriefService_owner_acceptance_ground.md",
         "workflows/TaskBriefService_record_review.md",
         "workflows/TaskBriefService_require_review.md",
         "workflows/TaskBriefService_review_or_hold.md",
@@ -73142,6 +73178,7 @@
         "workflows/TaskDetailService_lookup.md",
         "workflows/TaskDetailService_my_work.md",
         "workflows/TaskDomainService__hold_for_merge.md",
+        "workflows/TaskDomainService__offer_owner_acceptance.md",
         "workflows/TaskDomainService_allowed_actions.md",
         "workflows/TaskDomainService_command.md",
         "workflows/TaskImportService_bulk_update_tasks_from_text.md",
@@ -75791,6 +75828,7 @@
         "modules/routers_agent_planning.md",
         "modules/schemas_agent_planning.md",
         "modules/test_mutation_versions.md",
+        "modules/test_quota_drift_projection.md",
         "modules/test_unscheduled_tasks.md"
       ],
       "role": "semantic",
@@ -76868,7 +76906,7 @@
         "modules/autonomy_work_package_service.md",
         "modules/models___init__.md",
         "modules/models_autonomy.md",
-        "modules/snapshot_service.md"
+        "modules/owner_acceptance.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/autonomy.py",
@@ -77830,6 +77868,7 @@
         "modules/routers_task_domain.md",
         "modules/task_service.md",
         "modules/test_allocation_recovery.md",
+        "modules/test_own_work_history.md",
         "modules/test_task_discussion.md",
         "modules/test_task_domain.md",
         "modules/test_task_domain_integrity.md"
@@ -79167,6 +79206,19 @@
       "role": "semantic",
       "source_path": "backend/app/services/merge_approval_service.py",
       "title": "_CloseRefused"
+    },
+    {
+      "canonical_path": "entities/ClosingAction.md",
+      "id": "ClosingAction",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ClosingAction",
+      "outgoing_internal_links": [
+        "modules/TaskApprovalsPanel.md",
+        "modules/TaskWorkPanel.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/TaskApprovalsPanel.tsx",
+      "title": "ClosingAction"
     },
     {
       "canonical_path": "entities/CodedRefusal.md",
@@ -80897,6 +80949,18 @@
       "title": "Dependency"
     },
     {
+      "canonical_path": "entities/Desk.md",
+      "id": "Desk",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Desk",
+      "outgoing_internal_links": [
+        "modules/test_own_work_history.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_own_work_history.py",
+      "title": "Desk"
+    },
+    {
       "canonical_path": "entities/Destination.md",
       "id": "Destination",
       "kind": "entities",
@@ -81091,6 +81155,18 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/pm.py",
       "title": "Digest"
+    },
+    {
+      "canonical_path": "entities/Directive.md",
+      "id": "Directive",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Directive",
+      "outgoing_internal_links": [
+        "modules/test_proxy_query_logs.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_proxy_query_logs.py",
+      "title": "Directive"
     },
     {
       "canonical_path": "entities/DirectoryConnection.md",
@@ -81598,6 +81674,18 @@
       "role": "semantic",
       "source_path": "backend/app/services/operating_teams.py",
       "title": "EffectiveTeam"
+    },
+    {
+      "canonical_path": "entities/EffortDigits.md",
+      "id": "EffortDigits",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/EffortDigits",
+      "outgoing_internal_links": [
+        "modules/workNumbers.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/utils/workNumbers.ts",
+      "title": "EffortDigits"
     },
     {
       "canonical_path": "entities/EffortModifierCard_Props.md",
@@ -82527,6 +82615,18 @@
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/GuardedTaskDrawer.tsx",
       "title": "FormProps"
+    },
+    {
+      "canonical_path": "entities/frontend_src_components_capacity_QuotaReading_Props.md",
+      "id": "frontend_src_components_capacity_QuotaReading_Props",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/frontend_src_components_capacity_QuotaReading_Props",
+      "outgoing_internal_links": [
+        "modules/frontend_src_components_capacity_QuotaReading.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/capacity/QuotaReading.tsx",
+      "title": "Props"
     },
     {
       "canonical_path": "entities/FrontendLabelService.md",
@@ -84621,6 +84721,18 @@
       "title": "LaneReport"
     },
     {
+      "canonical_path": "entities/Lang.md",
+      "id": "Lang",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Lang",
+      "outgoing_internal_links": [
+        "modules/QuotaReading.states.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/capacity/QuotaReading.states.test.tsx",
+      "title": "Lang"
+    },
+    {
       "canonical_path": "entities/Language.md",
       "id": "Language",
       "kind": "entities",
@@ -84811,6 +84923,18 @@
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/useTaskDeliveryFacts.ts",
       "title": "ListedDelivery"
+    },
+    {
+      "canonical_path": "entities/Listener.md",
+      "id": "Listener",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Listener",
+      "outgoing_internal_links": [
+        "modules/test_proxy_query_logs.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_proxy_query_logs.py",
+      "title": "Listener"
     },
     {
       "canonical_path": "entities/LiveOwnership.md",
@@ -85718,7 +85842,8 @@
       "mcp_uri": "llm-wiki://entities/MissingCalendarYear",
       "outgoing_internal_links": [
         "modules/commands.md",
-        "modules/scheduler_service.md"
+        "modules/scheduler_service.md",
+        "modules/test_quota_drift_projection.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/services/scheduler_service.py",
@@ -87191,12 +87316,12 @@
         "modules/github_reconciliation_service.md",
         "modules/models___init__.md",
         "modules/models_task_brief.md",
+        "modules/owner_acceptance.md",
         "modules/routers_task_domain.md",
         "modules/task_acceptance.md",
         "modules/task_brief_service.md",
         "modules/task_recovery_service.md",
-        "modules/task_review_projection.md",
-        "modules/test_acceptance_attribution.md"
+        "modules/task_review_projection.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/task_brief.py",
@@ -88736,6 +88861,19 @@
       "title": "PersistedTaskRoutingAssessmentFields"
     },
     {
+      "canonical_path": "entities/Person.md",
+      "id": "Person",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Person",
+      "outgoing_internal_links": [
+        "modules/test_own_work_history.md",
+        "modules/test_owner_accepts_own_work.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_owner_accepts_own_work.py",
+      "title": "Person"
+    },
+    {
       "canonical_path": "entities/PersonCapacityDay.md",
       "id": "PersonCapacityDay",
       "kind": "entities",
@@ -89192,6 +89330,7 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/PlanReadiness",
       "outgoing_internal_links": [
+        "modules/planCheckpoints.test.md",
         "modules/planEvidence.md",
         "modules/planningMasters_masters.md",
         "modules/planningMasters_masters.test.md",
@@ -89805,6 +89944,18 @@
       "title": "PrincipalRecoveryRequest"
     },
     {
+      "canonical_path": "entities/Probe.md",
+      "id": "Probe",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Probe",
+      "outgoing_internal_links": [
+        "modules/test_proxy_query_logs.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_proxy_query_logs.py",
+      "title": "Probe"
+    },
+    {
       "canonical_path": "entities/ProfileAbsence.md",
       "id": "ProfileAbsence",
       "kind": "entities",
@@ -89984,6 +90135,20 @@
       "role": "semantic",
       "source_path": "backend/app/cli/iteration_coordinator.py",
       "title": "_ProfileReadPause"
+    },
+    {
+      "canonical_path": "entities/ProfileSupplierQuota.md",
+      "id": "ProfileSupplierQuota",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ProfileSupplierQuota",
+      "outgoing_internal_links": [
+        "modules/PersonCapacity.md",
+        "modules/supplierQuota.md",
+        "modules/teamService.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/supplierQuota.ts",
+      "title": "ProfileSupplierQuota"
     },
     {
       "canonical_path": "entities/ProgramDecision.md",
@@ -90567,6 +90732,18 @@
       "title": "ProviderSourceCollector"
     },
     {
+      "canonical_path": "entities/Proxy.md",
+      "id": "Proxy",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Proxy",
+      "outgoing_internal_links": [
+        "modules/test_proxy_query_logs.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_proxy_query_logs.py",
+      "title": "Proxy"
+    },
+    {
       "canonical_path": "entities/PublicationAuthorizationRequired.md",
       "id": "PublicationAuthorizationRequired",
       "kind": "entities",
@@ -90875,10 +91052,10 @@
         "modules/quota.md",
         "modules/QuotaCapacity.test.md",
         "modules/quotaPlanning.md",
+        "modules/QuotaReading.test.md",
         "modules/QuotaTargetEditor.md",
         "modules/QuotaUtilizationPanel.md",
-        "modules/TeamList.md",
-        "modules/types_iteration.md"
+        "modules/TeamList.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/types/quota.ts",
@@ -90893,6 +91070,7 @@
         "modules/CapacitySection.md",
         "modules/quota.md",
         "modules/QuotaCapacity.test.md",
+        "modules/QuotaReading.test.md",
         "modules/QuotaUtilizationPanel.md",
         "modules/types_iteration.md"
       ],
@@ -91045,6 +91223,18 @@
       "title": "QuotaPlanner"
     },
     {
+      "canonical_path": "entities/QuotaReading.states.test_Row.md",
+      "id": "QuotaReading.states.test_Row",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/QuotaReading.states.test_Row",
+      "outgoing_internal_links": [
+        "modules/QuotaReading.states.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/capacity/QuotaReading.states.test.tsx",
+      "title": "Row"
+    },
+    {
       "canonical_path": "entities/QuotaReviewDecision.md",
       "id": "QuotaReviewDecision",
       "kind": "entities",
@@ -91053,6 +91243,7 @@
         "modules/iterations.md",
         "modules/quota_review.md",
         "modules/schemas_iteration.md",
+        "modules/test_quota_drift_projection.md",
         "modules/test_quota_planning.md",
         "modules/test_retained_estimate_revalidation.md"
       ],
@@ -91068,6 +91259,7 @@
       "outgoing_internal_links": [
         "modules/iterations.md",
         "modules/quota_review.md",
+        "modules/test_quota_drift_projection.md",
         "modules/test_quota_planning.md",
         "modules/test_retained_estimate_revalidation.md"
       ],
@@ -91150,6 +91342,18 @@
       "role": "semantic",
       "source_path": "frontend/src/pages/PlanPage.tsx",
       "title": "Readiness"
+    },
+    {
+      "canonical_path": "entities/ReadingRule.md",
+      "id": "ReadingRule",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ReadingRule",
+      "outgoing_internal_links": [
+        "modules/frontend_src_features_quotaReading.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/features/quotaReading.ts",
+      "title": "ReadingRule"
     },
     {
       "canonical_path": "entities/ReadMethod.md",
@@ -93387,6 +93591,18 @@
       "title": "Rule"
     },
     {
+      "canonical_path": "entities/Run.md",
+      "id": "Run",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Run",
+      "outgoing_internal_links": [
+        "modules/test_proxy_query_logs.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_proxy_query_logs.py",
+      "title": "Run"
+    },
+    {
       "canonical_path": "entities/run_Attempt.md",
       "id": "run_Attempt",
       "kind": "entities",
@@ -95129,7 +95345,8 @@
         "modules/schemas___init__.md",
         "modules/schemas_github.md",
         "modules/test_github_closure_concurrency.md",
-        "modules/test_github_reconciliation.md"
+        "modules/test_github_reconciliation.md",
+        "modules/test_own_work_history.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/github.py",
@@ -96575,7 +96792,8 @@
       "mcp_uri": "llm-wiki://entities/schemas_supplier_quota_SupplierQuotaIssue",
       "outgoing_internal_links": [
         "modules/schemas_iteration.md",
-        "modules/schemas_supplier_quota.md"
+        "modules/schemas_supplier_quota.md",
+        "modules/test_quota_drift_projection.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/supplier_quota.py",
@@ -99682,6 +99900,7 @@
         "modules/models_supplier_quota.md",
         "modules/quota_planning.md",
         "modules/supplier_limit_service.md",
+        "modules/test_quota_drift_projection.md",
         "modules/test_quota_planning.md",
         "modules/test_supplier_cost_limits.md"
       ],
@@ -99855,6 +100074,12 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/supplierQuota_QuotaObservation",
       "outgoing_internal_links": [
+        "modules/frontend_src_components_capacity_QuotaReading.md",
+        "modules/frontend_src_features_quotaReading.md",
+        "modules/PlanPage.test.md",
+        "modules/QuotaAdministration.test.md",
+        "modules/QuotaReading.states.test.md",
+        "modules/QuotaReading.test.md",
         "modules/supplierQuota.md"
       ],
       "role": "semantic",
@@ -99876,8 +100101,7 @@
         "modules/quotaAdminModel.md",
         "modules/QuotaCostLimits.md",
         "modules/quotaCoverageModel.md",
-        "modules/QuotaLedger.md",
-        "modules/QuotaModelWeights.md",
+        "modules/QuotaReading.test.md",
         "modules/supplierQuota.md"
       ],
       "role": "semantic",
@@ -100066,8 +100290,8 @@
         "modules/supplier_quota_service.md",
         "modules/supplier_run_service.md",
         "modules/test_projectless_agent_writes.md",
-        "modules/test_quota_observation.md",
-        "modules/test_retained_estimate_revalidation.md"
+        "modules/test_quota_drift_projection.md",
+        "modules/test_quota_observation.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/supplier_quota.py",
@@ -101160,6 +101384,7 @@
         "modules/delivery_observation.md",
         "modules/installed_wheel_postgresql_qualification.md",
         "modules/models___init__.md",
+        "modules/owner_acceptance.md",
         "modules/recovery.md",
         "modules/task_recovery_service.md",
         "modules/test_delivery_metrics.md",
@@ -102014,14 +102239,14 @@
         "modules/mcp_agent_tools.md",
         "modules/models___init__.md",
         "modules/models_task_brief.md",
+        "modules/owner_acceptance.md",
         "modules/review_provenance.md",
         "modules/routers_task_domain.md",
         "modules/services_delivery_evidence.md",
         "modules/task_acceptance.md",
         "modules/task_brief_service.md",
         "modules/task_recovery_service.md",
-        "modules/test_acceptance_attribution.md",
-        "modules/test_criterion_evidence_contract.md"
+        "modules/test_acceptance_attribution.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/task_brief.py",
@@ -102106,9 +102331,9 @@
         "modules/test_current_workload_transport.md",
         "modules/test_github_reconciliation.md",
         "modules/test_iteration_closure.md",
+        "modules/test_own_work_history.md",
         "modules/test_replacement_carried_provenance.md",
         "modules/test_task_replacement.md",
-        "modules/test_task_supersession.md",
         "modules/test_task_supersession_migration.md"
       ],
       "role": "semantic",
@@ -104558,11 +104783,11 @@
         "modules/directoryModel.test.md",
         "modules/ModelBindings.md",
         "modules/modelCardsModel.md",
-        "modules/ModelCardsView.md",
         "modules/ModelCardsView.test.md",
+        "modules/QuotaReading.test.md",
+        "modules/RoutingCandidateComparison.md",
         "modules/TaskReassign.capability.test.md",
         "modules/TaskRoutingPanel.test.md",
-        "modules/TeamProfileManager.test.md",
         "modules/types_agent.md"
       ],
       "role": "semantic",
@@ -105777,6 +106002,7 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/types_gantt_ScheduleDecisionExplanation",
       "outgoing_internal_links": [
+        "modules/effortDisplay.test.md",
         "modules/ScheduleExplanationDetails.md",
         "modules/types_gantt.md"
       ],
@@ -106574,6 +106800,7 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/types_project_ProjectSummary",
       "outgoing_internal_links": [
+        "modules/effortDisplay.test.md",
         "modules/projectService.md",
         "modules/types_project.md",
         "modules/workMetrics.md"
@@ -107161,6 +107388,8 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/types_task_TaskActionAvailability",
       "outgoing_internal_links": [
+        "modules/TaskOwnerAcceptance.md",
+        "modules/TaskOwnWork.test.md",
         "modules/types_task.md"
       ],
       "role": "semantic",
@@ -107777,12 +108006,12 @@
         "modules/PlanQuickAddCapacity.md",
         "modules/PlanQuickAddCapacity.test.md",
         "modules/QuotaCapacity.test.md",
+        "modules/QuotaReading.test.md",
         "modules/TeamForm.md",
         "modules/TeamForm.test.md",
         "modules/TeamList.md",
         "modules/TeamList.test.md",
-        "modules/types_team.md",
-        "modules/VacationManager.md"
+        "modules/types_team.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/types/team.ts",
@@ -109092,6 +109321,18 @@
       "title": "WindowPreset"
     },
     {
+      "canonical_path": "entities/Words.md",
+      "id": "Words",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Words",
+      "outgoing_internal_links": [
+        "modules/QuotaReading.states.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/capacity/QuotaReading.states.test.tsx",
+      "title": "Words"
+    },
+    {
       "canonical_path": "entities/WorkChordClient.md",
       "id": "WorkChordClient",
       "kind": "entities",
@@ -109470,11 +109711,11 @@
         "modules/ConnectedReadersPanel.test.md",
         "modules/DeliveryDependencies.test.md",
         "modules/GetStartedFlow.test.md",
-        "modules/GetStartedPanel.test.md",
         "modules/GitHubReconciliationPanel.test.md",
         "modules/identityService.md",
         "modules/StoppedWork.test.md",
         "modules/TaskOwnerAcceptance.test.md",
+        "modules/TaskOwnWork.test.md",
         "modules/TaskPostponement.test.md",
         "modules/TaskRecordAcceptance.test.md",
         "modules/TaskRefusalNextSteps.test.md"
@@ -112138,6 +112379,7 @@
         "modules/agentService.contract.test.md",
         "modules/apiContract.md",
         "modules/apiContract.test.md",
+        "modules/QuotaReading.test.md",
         "modules/supplierQuotaService.contract.test.md",
         "modules/teamService.contract.test.md"
       ],
@@ -113580,6 +113822,7 @@
       "outgoing_internal_links": [
         "modules/AcceptedCriteria.md",
         "modules/closedAcceptance.md",
+        "modules/TaskOwnerAcceptance.md",
         "modules/TaskReadView.md",
         "modules/TaskWorkPanel.md",
         "modules/types_task.md"
@@ -114934,6 +115177,18 @@
       "title": "DraftDismissalDialog Module"
     },
     {
+      "canonical_path": "modules/effortDisplay.test.md",
+      "id": "effortDisplay.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/effortDisplay.test",
+      "outgoing_internal_links": [
+        "modules/effortDisplay.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/effortDisplay.test.tsx",
+      "title": "effortDisplay.test Module"
+    },
+    {
       "canonical_path": "modules/EffortModifierCard.md",
       "id": "EffortModifierCard",
       "kind": "modules",
@@ -115606,6 +115861,38 @@
       "title": "formControlLabels.test Module"
     },
     {
+      "canonical_path": "modules/frontend_src_components_capacity_QuotaReading.md",
+      "id": "frontend_src_components_capacity_QuotaReading",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/frontend_src_components_capacity_QuotaReading",
+      "outgoing_internal_links": [
+        "entities/frontend_src_components_capacity_QuotaReading_Props.md",
+        "modules/frontend_src_components_capacity_QuotaReading.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/capacity/QuotaReading.tsx",
+      "title": "QuotaReading Module"
+    },
+    {
+      "canonical_path": "modules/frontend_src_features_quotaReading.md",
+      "id": "frontend_src_features_quotaReading",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/frontend_src_features_quotaReading",
+      "outgoing_internal_links": [
+        "entities/ReadingRule.md",
+        "modules/AgentQuotaCoveragePanel.md",
+        "modules/frontend_src_components_capacity_QuotaReading.md",
+        "modules/frontend_src_features_quotaReading.md",
+        "modules/QuotaAccountPanel.md",
+        "modules/quotaAdminModel.md",
+        "modules/QuotaReading.test.md",
+        "modules/supplierQuota.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/features/quotaReading.ts",
+      "title": "quotaReading Module"
+    },
+    {
       "canonical_path": "modules/FullscreenWorkspace.md",
       "id": "FullscreenWorkspace",
       "kind": "modules",
@@ -115629,12 +115916,14 @@
         "entities/GanttBarInputChanges.md",
         "entities/GanttBarInputsProps.md",
         "modules/Button.md",
+        "modules/effortDisplay.test.md",
         "modules/GanttBarInputs.md",
         "modules/GanttChart.md",
         "modules/QueryState.md",
         "modules/Select.md",
         "modules/teamService.md",
-        "modules/types_gantt.md"
+        "modules/types_gantt.md",
+        "modules/workNumbers.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/gantt/GanttBarInputs.tsx",
@@ -118298,6 +118587,7 @@
       "mcp_uri": "llm-wiki://modules/modelAwareRouting",
       "outgoing_internal_links": [
         "modules/modelAwareRouting.md",
+        "modules/QuotaReading.test.md",
         "modules/RoutingCandidateComparison.test.md",
         "modules/TaskRoutingPanel.test.md",
         "modules/TeamPage.transport.test.md",
@@ -118362,6 +118652,7 @@
       "outgoing_internal_links": [
         "entities/CardAgent.md",
         "entities/ModelCardFilters.md",
+        "modules/CapacityTable.md",
         "modules/modelCardsModel.md",
         "modules/ModelCardsView.md",
         "modules/ModelCardsView.test.md",
@@ -118568,10 +118859,12 @@
         "modules/autonomy_work_package_service.md",
         "modules/models___init__.md",
         "modules/models_autonomy.md",
+        "modules/owner_acceptance.md",
         "modules/snapshot_service.md",
         "modules/supplier_limit_service.md",
         "modules/task_brief_service.md",
         "modules/test_autonomy_migrations.md",
+        "modules/test_owner_accepts_own_work.md",
         "modules/test_work_package_service.md",
         "modules/time.md"
       ],
@@ -119993,6 +120286,31 @@
       "title": "overviewTaskThread Module"
     },
     {
+      "canonical_path": "modules/owner_acceptance.md",
+      "id": "owner_acceptance",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/owner_acceptance",
+      "outgoing_internal_links": [
+        "modules/owner_acceptance.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/owner_acceptance.py",
+      "title": "owner_acceptance Module"
+    },
+    {
+      "canonical_path": "modules/ownWork.ru.md",
+      "id": "ownWork.ru",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/ownWork.ru",
+      "outgoing_internal_links": [
+        "modules/ownWork.ru.md",
+        "modules/resources.ru.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/ownWork.ru.ts",
+      "title": "ownWork.ru Module"
+    },
+    {
       "canonical_path": "modules/pageChrome.md",
       "id": "pageChrome",
       "kind": "modules",
@@ -120173,6 +120491,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/PersonCapacity.test",
       "outgoing_internal_links": [
+        "modules/i18n.md",
         "modules/identityFixtures.md",
         "modules/PersonCapacity.md",
         "modules/PersonCapacity.test.md",
@@ -120191,7 +120510,6 @@
         "modules/Pill.md",
         "modules/QuotaAccountAgents.md",
         "modules/QuotaAccountPanel.md",
-        "modules/QuotaWindowRow.md",
         "modules/tone.md"
       ],
       "role": "semantic",
@@ -120397,8 +120715,11 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/planCheckpoints.test",
       "outgoing_internal_links": [
+        "modules/i18n.md",
         "modules/planCheckpoints.md",
         "modules/planCheckpoints.test.md",
+        "modules/planEvidence.md",
+        "modules/planningMasters_masters.md",
         "modules/planningReturn.md",
         "modules/types_iteration.md"
       ],
@@ -120415,12 +120736,14 @@
         "entities/EvidenceItem.md",
         "entities/OwnerLink.md",
         "modules/formatDate.md",
+        "modules/planCheckpoints.test.md",
         "modules/planEvidence.md",
         "modules/planningMasters_masters.md",
         "modules/planningReturn.md",
         "modules/planningTaskIssues.md",
         "modules/PlanPage.md",
-        "modules/types_iteration.md"
+        "modules/types_iteration.md",
+        "modules/workNumbers.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/features/planningMasters/planEvidence.ts",
@@ -120667,6 +120990,7 @@
         "entities/PlanningRecoveryAction.md",
         "entities/PlanningRecoveryKind.md",
         "entities/PlanReadiness.md",
+        "modules/planCheckpoints.test.md",
         "modules/planEvidence.md",
         "modules/planningMasters_masters.md",
         "modules/planningMasters_masters.test.md",
@@ -120928,6 +121252,7 @@
         "modules/QueryState.md",
         "modules/QuotaAdministration.test.md",
         "modules/quotaAdminModel.md",
+        "modules/QuotaReading.test.md",
         "modules/QuotaUtilizationPanel.md",
         "modules/QuotaWindowRow.md",
         "modules/supplierQuotaService.md"
@@ -121017,18 +121342,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/PlanSharePage",
       "outgoing_internal_links": [
-        "modules/Button.md",
-        "modules/ButtonLink.md",
-        "modules/copyText.md",
-        "modules/formatDate.md",
-        "modules/index.md",
-        "modules/planningLinks.test.md",
-        "modules/PlanSharePage.md",
-        "modules/PlanSharePage.test.md",
-        "modules/planShareService.md",
-        "modules/QueryState.md",
-        "modules/toast.md",
-        "modules/useScopeLink.md"
+        "modules/PlanSharePage.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/pages/PlanSharePage.tsx",
@@ -121040,6 +121354,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/PlanSharePage.test",
       "outgoing_internal_links": [
+        "modules/i18n.md",
         "modules/PlanSharePage.md",
         "modules/PlanSharePage.test.md",
         "modules/renderWithProviders.md"
@@ -122045,18 +122360,7 @@
         "entities/SupplierQuotaIssueParams.md",
         "entities/SupplierQuotaMessageKey.md",
         "entities/SupplierQuotaPercentBase.md",
-        "modules/CapacitySection.md",
-        "modules/CapacityTable.md",
-        "modules/iterationService.md",
-        "modules/quota.md",
-        "modules/quotaAdminModel.md",
-        "modules/QuotaCapacity.test.md",
-        "modules/quotaPlanning.md",
-        "modules/QuotaTargetEditor.md",
-        "modules/QuotaUtilizationPanel.md",
-        "modules/supplierQuota.md",
-        "modules/TeamList.md",
-        "modules/types_iteration.md"
+        "modules/quota.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/types/quota.ts",
@@ -122143,6 +122447,7 @@
       "mcp_uri": "llm-wiki://modules/quotaAdmin.en",
       "outgoing_internal_links": [
         "modules/quotaAdmin.en.md",
+        "modules/QuotaReading.test.md",
         "modules/resources.en.md"
       ],
       "role": "semantic",
@@ -122156,6 +122461,7 @@
       "mcp_uri": "llm-wiki://modules/quotaAdmin.ru",
       "outgoing_internal_links": [
         "modules/quotaAdmin.ru.md",
+        "modules/QuotaReading.test.md",
         "modules/resources.ru.md"
       ],
       "role": "semantic",
@@ -122296,8 +122602,10 @@
         "modules/QuotaAccountPanel.md",
         "modules/quotaAdminModel.md",
         "modules/QuotaLedger.md",
+        "modules/QuotaReading.test.md",
         "modules/supplierQuota.md",
-        "modules/supplierQuotaService.md"
+        "modules/supplierQuotaService.md",
+        "modules/workNumbers.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/team/QuotaLedger.tsx",
@@ -122309,18 +122617,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/QuotaModelWeights",
       "outgoing_internal_links": [
-        "modules/apiError.md",
-        "modules/Button.md",
-        "modules/Input.md",
-        "modules/protectedQueries.md",
-        "modules/QueryState.md",
-        "modules/QuotaAccountPanel.md",
-        "modules/quotaAdminModel.md",
-        "modules/QuotaModelWeights.md",
-        "modules/supplierQuota.md",
-        "modules/supplierQuotaService.md",
-        "modules/TeamRecordLink.md",
-        "modules/toast.md"
+        "modules/QuotaModelWeights.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/team/QuotaModelWeights.tsx",
@@ -122345,6 +122642,39 @@
       "role": "semantic",
       "source_path": "frontend/src/components/capacity/quotaPlanning.ts",
       "title": "quotaPlanning Module"
+    },
+    {
+      "canonical_path": "modules/QuotaReading.states.test.md",
+      "id": "QuotaReading.states.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/QuotaReading.states.test",
+      "outgoing_internal_links": [
+        "entities/Lang.md",
+        "entities/QuotaReading.states.test_Row.md",
+        "entities/Words.md",
+        "modules/frontend_src_components_capacity_QuotaReading.md",
+        "modules/i18n.md",
+        "modules/identityFixtures.md",
+        "modules/quotaAdminModel.md",
+        "modules/QuotaReading.states.test.md",
+        "modules/renderWithProviders.md",
+        "modules/supplierQuota.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/capacity/QuotaReading.states.test.tsx",
+      "title": "QuotaReading.states.test Module"
+    },
+    {
+      "canonical_path": "modules/QuotaReading.test.md",
+      "id": "QuotaReading.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/QuotaReading.test",
+      "outgoing_internal_links": [
+        "modules/QuotaReading.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/capacity/QuotaReading.test.tsx",
+      "title": "QuotaReading.test Module"
     },
     {
       "canonical_path": "modules/QuotaReviewPanel.md",
@@ -122416,10 +122746,12 @@
         "modules/Button.md",
         "modules/CapacitySection.md",
         "modules/formatDate.md",
+        "modules/frontend_src_components_capacity_QuotaReading.md",
         "modules/PlanQuotaWindows.md",
         "modules/quota.md",
         "modules/quotaAdminModel.md",
         "modules/quotaPlanning.md",
+        "modules/QuotaReading.test.md",
         "modules/QuotaUtilizationPanel.md",
         "modules/useScopeLink.md",
         "modules/workNumbers.md"
@@ -122434,8 +122766,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/QuotaWindowRow",
       "outgoing_internal_links": [
-        "modules/formatDate.md",
-        "modules/Pill.md",
+        "modules/frontend_src_components_capacity_QuotaReading.md",
         "modules/PlanQuotaWindows.md",
         "modules/QuotaAccountPanel.md",
         "modules/quotaAdminModel.md",
@@ -122529,6 +122860,7 @@
       "outgoing_internal_links": [
         "modules/RefusalNextStepNote.md",
         "modules/RefusalNextStepNote.test.md",
+        "modules/TaskOwnerAcceptance.md",
         "modules/TaskRecordProvenance.md",
         "modules/TaskRoutingPanel.md",
         "modules/TaskWorkPanel.md",
@@ -123481,11 +123813,14 @@
       "outgoing_internal_links": [
         "entities/RoutingCandidateComparisonProps.md",
         "modules/directoryModel.md",
+        "modules/frontend_src_components_capacity_QuotaReading.md",
         "modules/modelRouting.md",
+        "modules/QuotaReading.test.md",
         "modules/RoutingCandidateComparison.md",
         "modules/RoutingCandidateComparison.test.md",
         "modules/TaskRoutingPanel.md",
-        "modules/types_agent.md"
+        "modules/types_agent.md",
+        "modules/workNumbers.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/agent/RoutingCandidateComparison.tsx",
@@ -124014,11 +124349,13 @@
       "outgoing_internal_links": [
         "entities/ScheduleExplanationDetailsProps.md",
         "modules/Button.md",
+        "modules/effortDisplay.test.md",
         "modules/formatDate.md",
         "modules/GanttPage.md",
         "modules/i18n.md",
         "modules/ScheduleExplanationDetails.md",
-        "modules/types_gantt.md"
+        "modules/types_gantt.md",
+        "modules/workNumbers.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/gantt/ScheduleExplanationDetails.tsx",
@@ -124609,7 +124946,8 @@
         "modules/schemas___init__.md",
         "modules/schemas_github.md",
         "modules/test_github_closure_concurrency.md",
-        "modules/test_github_reconciliation.md"
+        "modules/test_github_reconciliation.md",
+        "modules/test_own_work_history.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/github.py",
@@ -126005,6 +126343,20 @@
       "title": "server_features Module"
     },
     {
+      "canonical_path": "modules/ServerCodes.md",
+      "id": "ServerCodes",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/ServerCodes",
+      "outgoing_internal_links": [
+        "modules/AgentManifestWorkflow.md",
+        "modules/ConnectAgentSteps.md",
+        "modules/ServerCodes.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/ServerCodes.tsx",
+      "title": "ServerCodes Module"
+    },
+    {
       "canonical_path": "modules/service_worksets.md",
       "id": "service_worksets",
       "kind": "modules",
@@ -127123,6 +127475,7 @@
       "mcp_uri": "llm-wiki://modules/supplierQuota",
       "outgoing_internal_links": [
         "entities/AgentQuotaMode.md",
+        "entities/ProfileSupplierQuota.md",
         "entities/SupplierAccountKind.md",
         "entities/SupplierAllocation.md",
         "entities/SupplierLedgerEntry.md",
@@ -127785,6 +128138,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/TaskApprovalsPanel",
       "outgoing_internal_links": [
+        "entities/ClosingAction.md",
         "modules/TaskApprovalsPanel.md"
       ],
       "role": "semantic",
@@ -127814,17 +128168,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/TaskAssigneeDisplay",
       "outgoing_internal_links": [
-        "modules/agentDispatch.md",
-        "modules/GanttChart.md",
-        "modules/KanbanCard.md",
-        "modules/PipelineView.md",
-        "modules/TaskAssigneeDisplay.md",
-        "modules/TaskReadView.md",
-        "modules/TeamRecordLink.md",
-        "modules/types_gantt.md",
-        "modules/types_task.md",
-        "modules/useTaskAssigneeDisplay.md",
-        "modules/useTaskDeliveryFacts.md"
+        "modules/TaskAssigneeDisplay.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/TaskAssigneeDisplay.tsx",
@@ -128329,6 +128673,7 @@
       "mcp_uri": "llm-wiki://modules/TaskForm.test",
       "outgoing_internal_links": [
         "modules/deliveryEvidence.md",
+        "modules/i18n.md",
         "modules/renderWithProviders.md",
         "modules/taskEditorContract.md",
         "modules/TaskForm.md",
@@ -128473,9 +128818,11 @@
       "outgoing_internal_links": [
         "modules/apiError.md",
         "modules/Button.md",
+        "modules/closedAcceptance.md",
         "modules/identityContext.md",
         "modules/Input.md",
         "modules/mutationFeedback.md",
+        "modules/RefusalNextStepNote.md",
         "modules/TaskOwnerAcceptance.md",
         "modules/taskService.md",
         "modules/TaskWorkPanel.md",
@@ -128505,6 +128852,25 @@
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/TaskOwnerAcceptance.test.tsx",
       "title": "TaskOwnerAcceptance.test Module"
+    },
+    {
+      "canonical_path": "modules/TaskOwnWork.test.md",
+      "id": "TaskOwnWork.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/TaskOwnWork.test",
+      "outgoing_internal_links": [
+        "modules/i18n.md",
+        "modules/identityContext.md",
+        "modules/identityService.md",
+        "modules/renderWithProviders.md",
+        "modules/taskEditorContract.md",
+        "modules/TaskOwnWork.test.md",
+        "modules/TaskWorkPanel.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/TaskOwnWork.test.tsx",
+      "title": "TaskOwnWork.test Module"
     },
     {
       "canonical_path": "modules/TaskPostponeForm.md",
@@ -128920,7 +129286,8 @@
         "modules/TaskRow.md",
         "modules/taskRowParts.md",
         "modules/taskStateChip.md",
-        "modules/TemplateLabelSettings.test.md"
+        "modules/TemplateLabelSettings.test.md",
+        "modules/workNumbers.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/taskRowParts.tsx",
@@ -129218,6 +129585,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/TaskTimelinePanel.test",
       "outgoing_internal_links": [
+        "modules/i18n.md",
         "modules/identityFixtures.md",
         "modules/renderWithProviders.md",
         "modules/TaskTimelinePanel.md",
@@ -131050,7 +131418,8 @@
         "modules/config.md",
         "modules/session_service.md",
         "modules/test_client_address_forwarding.md",
-        "modules/test_lan_gateway_configuration.md"
+        "modules/test_lan_gateway_configuration.md",
+        "modules/test_proxy_query_logs.md"
       ],
       "role": "semantic",
       "source_path": "backend/tests/test_client_address_forwarding.py",
@@ -132370,6 +132739,32 @@
       "title": "test_operating_teams Module"
     },
     {
+      "canonical_path": "modules/test_own_work_history.md",
+      "id": "test_own_work_history",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_own_work_history",
+      "outgoing_internal_links": [
+        "entities/Desk.md",
+        "modules/test_own_work_history.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_own_work_history.py",
+      "title": "test_own_work_history Module"
+    },
+    {
+      "canonical_path": "modules/test_owner_accepts_own_work.md",
+      "id": "test_owner_accepts_own_work",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_owner_accepts_own_work",
+      "outgoing_internal_links": [
+        "entities/Person.md",
+        "modules/test_owner_accepts_own_work.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_owner_accepts_own_work.py",
+      "title": "test_owner_accepts_own_work Module"
+    },
+    {
       "canonical_path": "modules/test_owner_override_acceptance.md",
       "id": "test_owner_override_acceptance",
       "kind": "modules",
@@ -133002,6 +133397,24 @@
       "title": "test_projectless_agent_writes Module"
     },
     {
+      "canonical_path": "modules/test_proxy_query_logs.md",
+      "id": "test_proxy_query_logs",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_proxy_query_logs",
+      "outgoing_internal_links": [
+        "entities/Directive.md",
+        "entities/Listener.md",
+        "entities/Probe.md",
+        "entities/Proxy.md",
+        "entities/Run.md",
+        "modules/test_client_address_forwarding.md",
+        "modules/test_proxy_query_logs.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_proxy_query_logs.py",
+      "title": "test_proxy_query_logs Module"
+    },
+    {
       "canonical_path": "modules/test_public_origin.md",
       "id": "test_public_origin",
       "kind": "modules",
@@ -133058,6 +133471,18 @@
       "role": "semantic",
       "source_path": "backend/tests/test_quota_coverage.py",
       "title": "test_quota_coverage Module"
+    },
+    {
+      "canonical_path": "modules/test_quota_drift_projection.md",
+      "id": "test_quota_drift_projection",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_quota_drift_projection",
+      "outgoing_internal_links": [
+        "modules/test_quota_drift_projection.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_quota_drift_projection.py",
+      "title": "test_quota_drift_projection Module"
     },
     {
       "canonical_path": "modules/test_quota_observation.md",
@@ -137286,11 +137711,25 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/workNumbers",
       "outgoing_internal_links": [
+        "entities/EffortDigits.md",
         "modules/workNumbers.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/utils/workNumbers.ts",
       "title": "workNumbers Module"
+    },
+    {
+      "canonical_path": "modules/workNumbers.test.md",
+      "id": "workNumbers.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/workNumbers.test",
+      "outgoing_internal_links": [
+        "modules/workNumbers.md",
+        "modules/workNumbers.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/utils/workNumbers.test.ts",
+      "title": "workNumbers.test Module"
     },
     {
       "canonical_path": "modules/workQueryFreshness.md",
@@ -137410,6 +137849,7 @@
       "outgoing_internal_links": [
         "modules/IdentityProvider.md",
         "modules/planningNavigationInvalidation.md",
+        "modules/QuotaReading.test.md",
         "modules/useLiveWindow.test.md",
         "modules/workQueryFreshness.md",
         "modules/workspaceQueryPolicy.md",
@@ -143365,21 +143805,6 @@
       "title": "TaskApprovalService__record"
     },
     {
-      "canonical_path": "workflows/TaskBriefService__owner_accept.md",
-      "id": "TaskBriefService__owner_accept",
-      "kind": "workflows",
-      "mcp_uri": "llm-wiki://workflows/TaskBriefService__owner_accept",
-      "outgoing_internal_links": [
-        "modules/commands.md",
-        "modules/refusal_next_steps.md",
-        "modules/review_provenance.md",
-        "modules/task_brief_service.md"
-      ],
-      "role": "mixed",
-      "source_path": "backend/app/services/task_brief_service.py",
-      "title": "TaskBriefService__owner_accept"
-    },
-    {
       "canonical_path": "workflows/TaskBriefService__record_closed_acceptance.md",
       "id": "TaskBriefService__record_closed_acceptance",
       "kind": "workflows",
@@ -143400,6 +143825,22 @@
       "title": "TaskBriefService__record_closed_acceptance"
     },
     {
+      "canonical_path": "workflows/TaskBriefService__require_finished_leaf.md",
+      "id": "TaskBriefService__require_finished_leaf",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/TaskBriefService__require_finished_leaf",
+      "outgoing_internal_links": [
+        "modules/owner_acceptance.md",
+        "modules/refusal_next_steps.md",
+        "modules/services_work_metrics.md",
+        "modules/task_brief_service.md",
+        "modules/task_replacement_service.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/task_brief_service.py",
+      "title": "TaskBriefService__require_finished_leaf"
+    },
+    {
       "canonical_path": "workflows/TaskBriefService_apply_brief.md",
       "id": "TaskBriefService_apply_brief",
       "kind": "workflows",
@@ -143414,6 +143855,22 @@
       "role": "mixed",
       "source_path": "backend/app/services/task_brief_service.py",
       "title": "TaskBriefService_apply_brief"
+    },
+    {
+      "canonical_path": "workflows/TaskBriefService_owner_acceptance_ground.md",
+      "id": "TaskBriefService_owner_acceptance_ground",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/TaskBriefService_owner_acceptance_ground",
+      "outgoing_internal_links": [
+        "modules/app_authority.md",
+        "modules/commands.md",
+        "modules/owner_acceptance.md",
+        "modules/review_provenance.md",
+        "modules/task_brief_service.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/task_brief_service.py",
+      "title": "TaskBriefService_owner_acceptance_ground"
     },
     {
       "canonical_path": "workflows/TaskBriefService_record_review.md",
@@ -143442,11 +143899,11 @@
         "modules/commands.md",
         "modules/delivery_dependency_service.md",
         "modules/delivery_merge_gate.md",
+        "modules/owner_acceptance.md",
         "modules/refusal_next_steps.md",
         "modules/review_provenance.md",
         "modules/task_brief_service.md",
-        "modules/task_replacement_service.md",
-        "modules/task_review_projection.md"
+        "modules/task_replacement_service.md"
       ],
       "role": "mixed",
       "source_path": "backend/app/services/task_brief_service.py",
@@ -143612,6 +144069,23 @@
       "role": "mixed",
       "source_path": "backend/app/services/task_domain_service.py",
       "title": "TaskDomainService__hold_for_merge"
+    },
+    {
+      "canonical_path": "workflows/TaskDomainService__offer_owner_acceptance.md",
+      "id": "TaskDomainService__offer_owner_acceptance",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/TaskDomainService__offer_owner_acceptance",
+      "outgoing_internal_links": [
+        "modules/app_authority.md",
+        "modules/owner_acceptance.md",
+        "modules/refusal_next_steps.md",
+        "modules/review_provenance.md",
+        "modules/task_brief_service.md",
+        "modules/task_domain_service.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/task_domain_service.py",
+      "title": "TaskDomainService__offer_owner_acceptance"
     },
     {
       "canonical_path": "workflows/TaskDomainService_allowed_actions.md",
@@ -145234,6 +145708,7 @@
         "modules/merge_approval_service.md",
         "modules/models_identity.md",
         "modules/not_found.md",
+        "modules/owner_acceptance.md",
         "modules/refusal_next_steps.md",
         "modules/review_provenance.md",
         "modules/schemas_task.md",
@@ -145243,7 +145718,6 @@
         "modules/task_brief_service.md",
         "modules/task_merge_approval.md",
         "modules/task_replacement_service.md",
-        "modules/task_review_projection.md",
         "modules/tasks.md",
         "modules/time.md"
       ],
@@ -148687,8 +149161,8 @@
         "modules/manual_provenance_service.md",
         "modules/model_identity.md",
         "modules/models_delivery_dependency.md",
-        "modules/models_identity.md",
         "modules/not_found.md",
+        "modules/owner_acceptance.md",
         "modules/planning_window_reconciliation.md",
         "modules/pm_ownership_service.md",
         "modules/quota_coverage.md",
@@ -150180,7 +150654,9 @@
         "modules/commands.md",
         "modules/external_link_service.md",
         "modules/github_links.md",
+        "modules/identity_service.md",
         "modules/not_found.md",
+        "modules/owner_acceptance.md",
         "modules/refusal_next_steps.md",
         "modules/review_provenance.md",
         "modules/routers_task_domain.md",
@@ -150188,7 +150664,10 @@
         "modules/schemas_task.md",
         "modules/services_work_metrics.md",
         "modules/snapshot_service.md",
+        "modules/task_acceptance.md",
         "modules/task_brief_service.md",
+        "modules/task_replacement_service.md",
+        "modules/task_review_projection.md",
         "modules/task_service.md",
         "modules/time.md"
       ],
@@ -151968,7 +152447,6 @@
         "modules/agent_team_setup_service.md",
         "modules/agent_work_service.md",
         "modules/app_authority.md",
-        "modules/app_maintenance.md",
         "modules/autonomy_canonical.md",
         "modules/commands.md",
         "modules/config.md",
@@ -151988,6 +152466,7 @@
         "modules/models_delivery_dependency.md",
         "modules/models_identity.md",
         "modules/not_found.md",
+        "modules/owner_acceptance.md",
         "modules/planning_window_reconciliation.md",
         "modules/pm_harness_service.md",
         "modules/pm_ownership_service.md",
@@ -155737,6 +156216,7 @@
         "modules/models_identity.md",
         "modules/models_outbound_webhook.md",
         "modules/not_found.md",
+        "modules/owner_acceptance.md",
         "modules/planning_window_reconciliation.md",
         "modules/pm_harness_service.md",
         "modules/pm_ownership_service.md",
@@ -163301,6 +163781,7 @@
         "modules/discussionService.md",
         "modules/DocumentMetadata.md",
         "modules/DraftDismissalDialog.md",
+        "modules/effortDisplay.test.md",
         "modules/EffortModifierCard.md",
         "modules/EffortModifierCard.test.md",
         "modules/ElevationComplete.md",
@@ -163345,6 +163826,8 @@
         "modules/formatDate.md",
         "modules/formatsAndWording.test.md",
         "modules/formControlLabels.test.md",
+        "modules/frontend_src_components_capacity_QuotaReading.md",
+        "modules/frontend_src_features_quotaReading.md",
         "modules/FullscreenWorkspace.md",
         "modules/GanttBarInputs.md",
         "modules/GanttChart.md",
@@ -163601,6 +164084,8 @@
         "modules/overviewSignals.test.md",
         "modules/OverviewTaskReturnBar.md",
         "modules/overviewTaskThread.md",
+        "modules/owner_acceptance.md",
+        "modules/ownWork.ru.md",
         "modules/pageChrome.md",
         "modules/pageChrome.test.md",
         "modules/PagedTaskBrowser.md",
@@ -163747,6 +164232,8 @@
         "modules/QuotaLedger.md",
         "modules/QuotaModelWeights.md",
         "modules/quotaPlanning.md",
+        "modules/QuotaReading.states.test.md",
+        "modules/QuotaReading.test.md",
         "modules/QuotaReviewPanel.md",
         "modules/QuotaReviewPanel.test.md",
         "modules/QuotaTargetEditor.md",
@@ -163932,6 +164419,7 @@
         "modules/serve_disposable_api.md",
         "modules/serve_disposable_oidc.md",
         "modules/server_features.md",
+        "modules/ServerCodes.md",
         "modules/service_worksets.md",
         "modules/services_delivery_evidence.md",
         "modules/services_network_access.md",
@@ -164082,6 +164570,7 @@
         "modules/TaskModelPicker.test.md",
         "modules/TaskOwnerAcceptance.md",
         "modules/TaskOwnerAcceptance.test.md",
+        "modules/TaskOwnWork.test.md",
         "modules/TaskPostponeForm.md",
         "modules/TaskPostponement.test.md",
         "modules/TaskPostponementPanel.md",
@@ -164334,6 +164823,8 @@
         "modules/test_observability.md",
         "modules/test_observer_sessions.md",
         "modules/test_operating_teams.md",
+        "modules/test_own_work_history.md",
+        "modules/test_owner_accepts_own_work.md",
         "modules/test_owner_override_acceptance.md",
         "modules/test_person_assignment_reads.md",
         "modules/test_person_merge_approval_migration.md",
@@ -164376,10 +164867,12 @@
         "modules/test_project_routing_conflict_mode_migration.md",
         "modules/test_project_working_timezone.md",
         "modules/test_projectless_agent_writes.md",
+        "modules/test_proxy_query_logs.md",
         "modules/test_public_origin.md",
         "modules/test_publish_over_existing_commitment.md",
         "modules/test_query_boundaries.md",
         "modules/test_quota_coverage.md",
+        "modules/test_quota_drift_projection.md",
         "modules/test_quota_observation.md",
         "modules/test_quota_planning.md",
         "modules/test_readiness_detail.md",
@@ -164630,6 +165123,7 @@
         "modules/workMetrics.md",
         "modules/WorkMetricsLine.md",
         "modules/workNumbers.md",
+        "modules/workNumbers.test.md",
         "modules/workQueryFreshness.md",
         "modules/workQueryFreshness.test.md",
         "modules/WorkRefreshStatus.md",
@@ -164997,6 +165491,7 @@
         "modules/discussionService.md",
         "modules/DocumentMetadata.md",
         "modules/DraftDismissalDialog.md",
+        "modules/effortDisplay.test.md",
         "modules/EffortModifierCard.md",
         "modules/EffortModifierCard.test.md",
         "modules/ElevationComplete.md",
@@ -165041,6 +165536,8 @@
         "modules/formatDate.md",
         "modules/formatsAndWording.test.md",
         "modules/formControlLabels.test.md",
+        "modules/frontend_src_components_capacity_QuotaReading.md",
+        "modules/frontend_src_features_quotaReading.md",
         "modules/FullscreenWorkspace.md",
         "modules/GanttBarInputs.md",
         "modules/GanttChart.md",
@@ -165297,6 +165794,8 @@
         "modules/overviewSignals.test.md",
         "modules/OverviewTaskReturnBar.md",
         "modules/overviewTaskThread.md",
+        "modules/owner_acceptance.md",
+        "modules/ownWork.ru.md",
         "modules/pageChrome.md",
         "modules/pageChrome.test.md",
         "modules/PagedTaskBrowser.md",
@@ -165443,6 +165942,8 @@
         "modules/QuotaLedger.md",
         "modules/QuotaModelWeights.md",
         "modules/quotaPlanning.md",
+        "modules/QuotaReading.states.test.md",
+        "modules/QuotaReading.test.md",
         "modules/QuotaReviewPanel.md",
         "modules/QuotaReviewPanel.test.md",
         "modules/QuotaTargetEditor.md",
@@ -165628,6 +166129,7 @@
         "modules/serve_disposable_api.md",
         "modules/serve_disposable_oidc.md",
         "modules/server_features.md",
+        "modules/ServerCodes.md",
         "modules/service_worksets.md",
         "modules/services_delivery_evidence.md",
         "modules/services_network_access.md",
@@ -165778,6 +166280,7 @@
         "modules/TaskModelPicker.test.md",
         "modules/TaskOwnerAcceptance.md",
         "modules/TaskOwnerAcceptance.test.md",
+        "modules/TaskOwnWork.test.md",
         "modules/TaskPostponeForm.md",
         "modules/TaskPostponement.test.md",
         "modules/TaskPostponementPanel.md",
@@ -166030,6 +166533,8 @@
         "modules/test_observability.md",
         "modules/test_observer_sessions.md",
         "modules/test_operating_teams.md",
+        "modules/test_own_work_history.md",
+        "modules/test_owner_accepts_own_work.md",
         "modules/test_owner_override_acceptance.md",
         "modules/test_person_assignment_reads.md",
         "modules/test_person_merge_approval_migration.md",
@@ -166072,10 +166577,12 @@
         "modules/test_project_routing_conflict_mode_migration.md",
         "modules/test_project_working_timezone.md",
         "modules/test_projectless_agent_writes.md",
+        "modules/test_proxy_query_logs.md",
         "modules/test_public_origin.md",
         "modules/test_publish_over_existing_commitment.md",
         "modules/test_query_boundaries.md",
         "modules/test_quota_coverage.md",
+        "modules/test_quota_drift_projection.md",
         "modules/test_quota_observation.md",
         "modules/test_quota_planning.md",
         "modules/test_readiness_detail.md",
@@ -166326,6 +166833,7 @@
         "modules/workMetrics.md",
         "modules/WorkMetricsLine.md",
         "modules/workNumbers.md",
+        "modules/workNumbers.test.md",
         "modules/workQueryFreshness.md",
         "modules/workQueryFreshness.test.md",
         "modules/WorkRefreshStatus.md",
@@ -166345,5 +166853,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:50e009d7136bd9dae2d3e8799d35c5c01b2d4b1ca49a879f2a3e26004e8b8727"
+  "source_hash": "sha256:6c49c131f11c2e8b22b8566c2e40674d926fcf73f7ab16b91a79dec7ff9326f1"
 }

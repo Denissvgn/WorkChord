@@ -260,20 +260,20 @@ flowchart LR
 | execute | <dynamic> | 28 | `<dynamic>(data not statically known)` |
 | execute | async_sessionmaker | 28 | `async_sessionmaker(engine, expire_on_commit=False)` |
 | execute | command_transaction | 29 | `command_transaction(db)` |
-| command_transaction | current_command | 120 | `current_command(db)` |
-| current_command | getattr (backend/app/commands.py:current_command) | 106 | `getattr(db, 'info', None)` |
-| current_command | isinstance (backend/app/commands.py:current_command) | 107 | `isinstance(info, dict)` |
+| command_transaction | current_command | 122 | `current_command(db)` |
+| current_command | getattr (backend/app/commands.py:current_command) | 108 | `getattr(db, 'info', None)` |
+| current_command | isinstance (backend/app/commands.py:current_command) | 109 | `isinstance(info, dict)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.info.pop` | `command_transaction` | 148 |
-| mutation | `db.info.pop` | `command_transaction` | 167 |
-| mutation | `db.info.pop` | `command_transaction` | 168 |
+| mutation | `db.info.pop` | `command_transaction` | 150 |
 | mutation | `db.info.pop` | `command_transaction` | 169 |
 | mutation | `db.info.pop` | `command_transaction` | 170 |
+| mutation | `db.info.pop` | `command_transaction` | 171 |
 | mutation | `db.info.pop` | `command_transaction` | 172 |
+| mutation | `db.info.pop` | `command_transaction` | 174 |
 
 ### Static analysis gaps
 
@@ -285,8 +285,8 @@ flowchart LR
 | external_call | `execute` | `create_async_engine` | 22 |
 | unresolved_call | `execute` | `<dynamic>` | 28 |
 | external_call | `execute` | `async_sessionmaker` | 28 |
-| external_call | `current_command` | `getattr` | 106 |
-| external_call | `current_command` | `isinstance` | 107 |
+| external_call | `current_command` | `getattr` | 108 |
+| external_call | `current_command` | `isinstance` | 109 |
 | step_limit | `__main__` | `first 12 steps` | 0 |
 | truncated_flow | `__main__` | `depth limit` | 0 |
 

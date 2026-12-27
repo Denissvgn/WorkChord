@@ -65,6 +65,35 @@ describe('read-first task view', () => {
         expect(screen.getByText('Sam Ortiz')).toBeInTheDocument();
     });
 
+    it.each([
+        { language: 'en', effort: '0.5d', hours: '2.5 h left' },
+        { language: 'ru', effort: '0,5 д.', hours: 'Осталось 2,5 ч.' },
+    ])('writes a half day and retained hours in $language', async ({ language, effort, hours }) => {
+        await changeAppLanguage(language);
+        try {
+            const view = renderView({ task: { ...task, effort_days: 0.5, retained_work: { run_id: 17, kind: 'local_commit', estimate_state: 'current',
+                reviewed_by: 3, reviewed_at: '2026-10-28T15:15:00Z', remaining_hours: 2.5 } } });
+            expect(screen.getByText(i18n.t('taskView.effort'), { selector: 'dt' }).nextElementSibling?.textContent?.replace(/\s/g, ' ')).toBe(effort);
+            expect(screen.getByText(hours, { exact: false })).toBeInTheDocument();
+            view.unmount();
+            renderView({ task: { ...task, effort_days: null } });
+            expect(screen.getByText(i18n.t('taskView.effort'), { selector: 'dt' }).nextElementSibling).toHaveTextContent(i18n.t('domain.unknownEstimate'));
+        } finally {
+            await changeAppLanguage('en');
+        }
+    });
+
+    it('writes an excluded estimate with a decimal comma in Russian', async () => {
+        await changeAppLanguage('ru');
+        try {
+            renderView({ task: { ...task, retained_work: { run_id: 17, kind: 'draft', estimate_state: 'review_required',
+                review_reason: 'basis_changed', previous_hours: 4 / 3, reviewed_by: 3, reviewed_at: '2026-10-28T15:15:00Z' } } });
+            expect(screen.getByText('Прежняя оценка 1,33 ч исключена из плана.')).toBeInTheDocument();
+        } finally {
+            await changeAppLanguage('en');
+        }
+    });
+
     it('identifies who reviewed the remaining effort and when', () => {
         renderView({ task: { ...task, retained_work: { run_id: 17, kind: 'local_commit', estimate_state: 'current',
             reviewed_by: 3, reviewed_at: '2026-10-28T15:15:00Z', remaining_hours: 2.5 } } });

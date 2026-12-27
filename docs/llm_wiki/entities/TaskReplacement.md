@@ -57,9 +57,9 @@ flowchart LR
     n8["test_authenticated_workload_reads (backend/tests/test_current_workload_transport.py)"]
     n9["test_a_replaced_task_points_at_its_successor_and_its_own_pull_request (backend/tests/test_github_reconciliation.py)"]
     n10["test_manager_closes_once_and_releases_only_remaining_shared_hours (backend/tests/test_iteration_closure.py)"]
-    n11["_linked_chain (backend/tests/test_replacement_carried_provenance.py)"]
-    n12["backend/tests/test_task_replacement.py"]
-    n13["test_a_supersession_chain_beyond_the_bound_reads_as_not_delivered_and_warns (backend/tests/test_task_supersession.py)"]
+    n11["test_a_chain_of_replacements_that_does_not_end_is_refused (backend/tests/test_own_work_history.py)"]
+    n12["_linked_chain (backend/tests/test_replacement_carried_provenance.py)"]
+    n13["backend/tests/test_task_replacement.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -84,9 +84,9 @@ flowchart LR
     click n8 "../modules/test_current_workload_transport.md"
     click n9 "../modules/test_github_reconciliation.md"
     click n10 "../modules/test_iteration_closure.md"
-    click n11 "../modules/test_replacement_carried_provenance.md"
-    click n12 "../modules/test_task_replacement.md"
-    click n13 "../modules/test_task_supersession.md"
+    click n11 "../modules/test_own_work_history.md"
+    click n12 "../modules/test_replacement_carried_provenance.md"
+    click n13 "../modules/test_task_replacement.md"
 ```
 
 ### Summary
@@ -114,8 +114,8 @@ flowchart LR
 | `test_authenticated_workload_reads` | call | [test_current_workload_transport](../modules/test_current_workload_transport.md) | 1 |
 | `test_a_replaced_task_points_at_its_successor_and_its_own_pull_request` | call | [test_github_reconciliation](../modules/test_github_reconciliation.md) | 1 |
 | `test_manager_closes_once_and_releases_only_remaining_shared_hours` | call | [test_iteration_closure](../modules/test_iteration_closure.md) | 1 |
+| `test_a_chain_of_replacements_that_does_not_end_is_refused` | call | [test_own_work_history](../modules/test_own_work_history.md) | 1 |
 | `_linked_chain` | call | [test_replacement_carried_provenance](../modules/test_replacement_carried_provenance.md) | 1 |
 | `test_task_replacement` | import | [test_task_replacement](../modules/test_task_replacement.md) | — |
-| `test_a_supersession_chain_beyond_the_bound_reads_as_not_delivered_and_warns` | call | [test_task_supersession](../modules/test_task_supersession.md) | 1 |
 
-> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.
+> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.

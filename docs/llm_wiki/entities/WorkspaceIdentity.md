@@ -48,11 +48,11 @@ flowchart LR
     n5["frontend/src/components/tasks/GitHubReconciliationPanel.test.tsx"]
     n6["frontend/src/components/tasks/StoppedWork.test.tsx"]
     n7["frontend/src/components/tasks/TaskOwnerAcceptance.test.tsx"]
-    n8["frontend/src/components/tasks/TaskPostponement.test.tsx"]
-    n9["frontend/src/components/tasks/TaskRecordAcceptance.test.tsx"]
-    n10["frontend/src/components/tasks/TaskRefusalNextSteps.test.tsx"]
-    n11["frontend/src/features/firstRun/GetStartedFlow.test.tsx"]
-    n12["frontend/src/features/firstRun/GetStartedPanel.test.tsx"]
+    n8["frontend/src/components/tasks/TaskOwnWork.test.tsx"]
+    n9["frontend/src/components/tasks/TaskPostponement.test.tsx"]
+    n10["frontend/src/components/tasks/TaskRecordAcceptance.test.tsx"]
+    n11["frontend/src/components/tasks/TaskRefusalNextSteps.test.tsx"]
+    n12["frontend/src/features/firstRun/GetStartedFlow.test.tsx"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -73,11 +73,11 @@ flowchart LR
     click n5 "../modules/GitHubReconciliationPanel.test.md"
     click n6 "../modules/StoppedWork.test.md"
     click n7 "../modules/TaskOwnerAcceptance.test.md"
-    click n8 "../modules/TaskPostponement.test.md"
-    click n9 "../modules/TaskRecordAcceptance.test.md"
-    click n10 "../modules/TaskRefusalNextSteps.test.md"
-    click n11 "../modules/GetStartedFlow.test.md"
-    click n12 "../modules/GetStartedPanel.test.md"
+    click n8 "../modules/TaskOwnWork.test.md"
+    click n9 "../modules/TaskPostponement.test.md"
+    click n10 "../modules/TaskRecordAcceptance.test.md"
+    click n11 "../modules/TaskRefusalNextSteps.test.md"
+    click n12 "../modules/GetStartedFlow.test.md"
 ```
 
 ### Summary
@@ -97,10 +97,10 @@ flowchart LR
 | `GitHubReconciliationPanel.test` | import | [GitHubReconciliationPanel.test](../modules/GitHubReconciliationPanel.test.md) | — |
 | `StoppedWork.test` | import | [StoppedWork.test](../modules/StoppedWork.test.md) | — |
 | `TaskOwnerAcceptance.test` | import | [TaskOwnerAcceptance.test](../modules/TaskOwnerAcceptance.test.md) | — |
+| `TaskOwnWork.test` | import | [TaskOwnWork.test](../modules/TaskOwnWork.test.md) | — |
 | `TaskPostponement.test` | import | [TaskPostponement.test](../modules/TaskPostponement.test.md) | — |
 | `TaskRecordAcceptance.test` | import | [TaskRecordAcceptance.test](../modules/TaskRecordAcceptance.test.md) | — |
 | `TaskRefusalNextSteps.test` | import | [TaskRefusalNextSteps.test](../modules/TaskRefusalNextSteps.test.md) | — |
 | `GetStartedFlow.test` | import | [GetStartedFlow.test](../modules/GetStartedFlow.test.md) | — |
-| `GetStartedPanel.test` | import | [GetStartedPanel.test](../modules/GetStartedPanel.test.md) | — |
 
-> References: showing 12 of 31 logical references; 19 omitted by the 12-row generated summary limit.
+> References: showing 12 of 32 logical references; 20 omitted by the 12-row generated summary limit.

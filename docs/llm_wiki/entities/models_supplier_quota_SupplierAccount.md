@@ -113,4 +113,4 @@ flowchart LR
 | `SupplierCapacityService._model_windows` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
 | `SupplierCapacityService._observe_allocation` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
 
-> References: showing 12 of 79 logical references; 67 omitted by the 12-row generated summary limit.
+> References: showing 12 of 82 logical references; 70 omitted by the 12-row generated summary limit.

@@ -191,10 +191,10 @@ const ProjectSummaryCells = ({
             </td>
             <td className="px-3 py-3 text-center">
                 <span className="font-medium text-content-primary">
-                    {formatEffortDays(summary.remaining_effort_days, i18n.language) ?? t('common.unknown')}
+                    {formatEffortDays(summary.remaining_effort_days, i18n.language, 1) ?? t('common.unknown')}
                 </span>
                 <span className="ml-1 text-xs text-content-secondary">
-                    / {formatEffortDays(summary.total_effort_days, i18n.language) ?? t('common.unknown')}
+                    / {formatEffortDays(summary.total_effort_days, i18n.language, 1) ?? t('common.unknown')}
                 </span>
             </td>
             <td className="px-3 py-3">

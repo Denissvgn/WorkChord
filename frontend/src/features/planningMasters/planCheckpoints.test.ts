@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { IterationPlanningReadinessSummary } from '../../types/iteration';
 import { planCheckpointSections } from './planCheckpoints';
+import { checkpointEvidence } from './planEvidence';
+import type { PlanReadiness } from './masters';
+import i18n, { changeAppLanguage } from '../../i18n/i18n';
 import { PLANNING_STEP_IDS } from './planningReturn';
 
 const summary = (ids: readonly string[]): IterationPlanningReadinessSummary => ({
@@ -30,5 +33,21 @@ describe('plan checkpoint sections', () => {
     it('returns the six states exactly as the server reported them', () => {
         const sections = planCheckpointSections(summary(PLANNING_STEP_IDS), { hasIteration: true });
         expect(sections?.map(section => section.state)).toEqual(Array(6).fill('done'));
+    });
+});
+
+describe('plan capacity evidence', () => {
+    it.each([
+        ['en', '57.67h'],
+        ['ru', '57,67 ч'],
+    ])('writes a fraction of an hour in %s without a long row of digits', async (language, hours) => {
+        await changeAppLanguage(language);
+        try {
+            const readiness = { hasCurrentIteration: true, teamMemberCount: 1, teamCapacity: 173 / 3, teamMembersNoCap: 0 } as PlanReadiness;
+            const rows = checkpointEvidence('team', readiness, i18n.t, language, 1);
+            expect(rows.find(row => row.label === i18n.t('plan.master.totalCapacity'))?.value).toBe(hours);
+        } finally {
+            await changeAppLanguage('en');
+        }
     });
 });

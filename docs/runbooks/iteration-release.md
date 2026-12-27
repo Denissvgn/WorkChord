@@ -2,6 +2,8 @@
 
 `workchord-iteration release` takes a WorkChord release from its accepted tasks to a shipped release. Each stage runs only after a recorded decision authorizes it. The runner stops at the first stage without one and continues from there when the next decision is recorded. Every task must already be merged and accepted, as described in [Reviewing and accepting a delivered pull request](iteration-review.md).
 
+To resume deliveries on another host, or to check the backup, the deployed build and its acceptance against the target itself, use [`workchord-iteration deliver`](iteration-deliver.md). It runs the same stages and decisions, and refuses plans with `argv` hooks.
+
 Run the command in the coordinator's process with `WORKCHORD_BASE_URL`, `WORKCHORD_ADMIN_API_KEY` and an authenticated `gh`. Keep the release journal, plan and decisions in a coordinator-owned directory outside any checkout.
 
 ## Stages
@@ -79,10 +81,12 @@ workchord-iteration release-status --journal "$journal"
 
 The command exits with status 2 when it stops at an unauthorized stage or holds, and prints the next owner and action. `release-status` reads the journal without network access. A decision for a completed stage is refused.
 
+The journal records the next owner and action for the cause of the latest stop. After a failed deployment attempt, that is the release approver. A call that is refused before it asks WorkChord creates no journal and changes none: the plan is unusable or names another instance, `WORKCHORD_BASE_URL` or `WORKCHORD_ADMIN_API_KEY` is not set, or a decision cannot be read or does not fit the plan. After such a first call, correct the plan or the decision and start again. The journal is written before the first request to WorkChord. It is bound to its plan from then on, and a changed plan is refused. Once a release is deployed and shipped, the command no longer reads the WorkChord release, so a later change of its status neither holds it nor ships it again. Only its cleanup can still run.
+
 ## Holds and recovery
 
 - **Final CI fails or is pending on the target.** The cut holds. Fix the target and resume. The cut reads the new target head.
-- **A task is not closed and accepted, or its merge is missing from the target.** The cut holds until WorkChord and the provider agree.
+- **A task under `tasks` is not closed and accepted, or its merge is missing from the target.** The cut holds until WorkChord and the provider agree.
 - **A provider command does not confirm.** Resume. The runner reads the tag or release back before it issues the command again, and issues it at most twice.
 - **A deployment hook fails, times out or is interrupted.** The attempt fails and the release stays unshipped. Record a deployment decision for the next attempt number to run the hooks again.
 

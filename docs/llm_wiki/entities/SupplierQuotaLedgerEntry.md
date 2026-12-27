@@ -50,8 +50,8 @@ flowchart LR
     n8["SupplierRunService.after_measurement (backend/app/services/supplier_run_service.py)"]
     n9["_change (backend/tests/test_projectless_agent_writes.py)"]
     n10["store (backend/tests/test_projectless_agent_writes.py)"]
-    n11["backend/tests/test_quota_observation.py"]
-    n12["backend/tests/test_retained_estimate_revalidation.py"]
+    n11["test_repeated_previews_write_nothing_and_keep_the_operators_decision (backend/tests/test_quota_drift_projection.py)"]
+    n12["backend/tests/test_quota_observation.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -75,8 +75,8 @@ flowchart LR
     click n8 "../modules/supplier_run_service.md"
     click n9 "../modules/test_projectless_agent_writes.md"
     click n10 "../modules/test_projectless_agent_writes.md"
-    click n11 "../modules/test_quota_observation.md"
-    click n12 "../modules/test_retained_estimate_revalidation.md"
+    click n11 "../modules/test_quota_drift_projection.md"
+    click n12 "../modules/test_quota_observation.md"
 ```
 
 ### Summary
@@ -105,7 +105,7 @@ flowchart LR
 | `SupplierRunService.after_measurement` | type_reference | [supplier_run_service](../modules/supplier_run_service.md) | — |
 | `_change` | call | [test_projectless_agent_writes](../modules/test_projectless_agent_writes.md) | 1 |
 | `store` | call | [test_projectless_agent_writes](../modules/test_projectless_agent_writes.md) | 1 |
+| `test_repeated_previews_write_nothing_and_keep_the_operators_decision` | call | [test_quota_drift_projection](../modules/test_quota_drift_projection.md) | 1 |
 | `test_quota_observation` | import | [test_quota_observation](../modules/test_quota_observation.md) | — |
-| `test_retained_estimate_revalidation` | import | [test_retained_estimate_revalidation](../modules/test_retained_estimate_revalidation.md) | — |
 
-> References: showing 12 of 16 logical references; 4 omitted by the 12-row generated summary limit.
+> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.

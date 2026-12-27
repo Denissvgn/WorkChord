@@ -3,8 +3,8 @@ import { resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { changeAppLanguage } from './i18n';
 import {
-    githubRuleBaselines, labelBaselines, labelDisplay, labelGroupBaselines, labelGroupDisplay, retiredSavedViewDescriptions, savedViewBaselines,
-    savedViewDisplay, templateBaselines, templateDisplay,
+    githubRuleBaselines, labelBaselines, labelDescriptionBaselines, labelDisplay, labelGroupBaselines, labelGroupDisplay, retiredSavedViewDescriptions,
+    savedViewBaselines, savedViewDisplay, templateBaselines, templateDisplay,
 } from './seedDisplay';
 import { englishResources } from './resources.en';
 import { russianResources } from './resources.ru';
@@ -52,6 +52,14 @@ const seedStrings = (group: unknown, path = 'seedDisplay'): Array<[string, strin
     return [];
 };
 const russianSeedStrings = () => seedStrings(russianResources.translation.seedDisplay);
+
+// A capability description names skill keys, which are typed on a profile as they are written.
+const flaggedLatinWords = (strings: Array<[string, string]>) => {
+    const skillKeys = Object.values(backendCapabilityDescriptions()).flatMap(skillKeysIn);
+    return strings.flatMap(([path, text]) => latinWordsIn(
+        /\.label_cap_[a-z]+\.description$/.test(path) ? skillKeys.reduce((rest, key) => rest.replace(key, ''), text) : text,
+    ).map(word => `${path}: ${word}`));
+};
 
 // A label carries only the brief group (id, key, name, colour, active); the full group record is not on it.
 const embeddedGroup = (key: string, name: string): LabelGroupBrief => ({ id: 1, key, name, color: '#2563eb', is_active: true });
@@ -152,9 +160,7 @@ describe('seeded task template text', () => {
     });
 
     it('uses no Latin words in Russian seed text outside the allow-list and placeholders', () => {
-        const flagged = russianSeedStrings().flatMap(([path, text]) => latinWordsIn(text).map(word => `${path}: ${word}`));
-
-        expect(flagged).toEqual([]);
+        expect(flaggedLatinWords(russianSeedStrings())).toEqual([]);
     });
 
     it('flags a Latin word in Russian seed text', () => {
@@ -167,9 +173,7 @@ describe('seeded task template text', () => {
         const changed = structuredClone(russianResources.translation.seedDisplay) as { labelGroups: Record<string, { description: string }> };
         changed.labelGroups.group_area.description = 'Метки product или инженерной области.';
 
-        const flagged = seedStrings(changed).flatMap(([path, text]) => latinWordsIn(text).map(word => `${path}: ${word}`));
-
-        expect(flagged).toEqual(['seedDisplay.labelGroups.group_area.description: product']);
+        expect(flaggedLatinWords(seedStrings(changed))).toEqual(['seedDisplay.labelGroups.group_area.description: product']);
     });
 
     it('shows the Russian name, description and checklist for a seeded template', async () => {
@@ -260,6 +264,21 @@ const backendGithubRuleSeeds = () => {
             reason_template: chunk.includes('reason_template=DEFAULT_REASON_TEMPLATE') ? reason : field(chunk, 'reason_template'),
         }));
 };
+
+// The whole table must consist of `"cap:x": "text",` lines; anything left over fails the test.
+const backendCapabilityDescriptions = () => {
+    const table = backendTable(
+        readFileSync(resolve(process.cwd(), '../backend/app/services/label_service.py'), 'utf8'),
+        'CAPABILITY_LABEL_DESCRIPTIONS = {', '\n}\n');
+    const descriptions: Record<string, string> = {};
+    const unread = table.slice(table.indexOf('{') + 1).replace(/^ {4}"(cap:[a-z0-9_-]+)": "([^"\\]*)",$/gm, (_line, slug: string, text: string) => {
+        descriptions[`label_${slug.replace(':', '_')}`] = text;
+        return '';
+    });
+    expect(unread.trim()).toBe('');
+    return descriptions;
+};
+const skillKeysIn = (description: string) => description.slice(description.lastIndexOf(': ') + 2).replace(/\.$/, '').split(', ');
 
 // The bundle keys use underscores where the API writes a hyphen in a seed key.
 const bundleKey = (seedKey: string) => seedKey.replace(/-/g, '_');
@@ -399,5 +418,61 @@ describe('seeded GitHub rule text', () => {
             expect(entry?.description, baseline.seedKey).toBeTruthy();
             expect(entry?.reason_template, baseline.seedKey).toBeTruthy();
         }
+    });
+});
+
+describe('seeded capability description', () => {
+    afterEach(async () => {
+        await changeAppLanguage('en');
+    });
+
+    type Texts = Record<string, { name: string; description?: string }>;
+    const bundles = () => [['en', english.labels as Texts], ['ru', russian.labels as Texts]] as const;
+    const label = (seed_key: string | null, description: string | null, name = 'Ours') => ({ seed_key, name, description });
+
+    it('keeps a baseline for every description the server seeds, equal to it', () => {
+        expect(Object.keys(backendCapabilityDescriptions()).length).toBeGreaterThan(3);
+        expect(labelDescriptionBaselines).toEqual(backendCapabilityDescriptions());
+    });
+
+    it('has English text equal to the seed and Russian text that names the same skills', () => {
+        for (const [key, seed] of Object.entries(backendCapabilityDescriptions())) {
+            expect((english.labels as Texts)[key].description, key).toBe(seed);
+            const translated = (russian.labels as Texts)[key]?.description ?? '';
+            expect(translated, key).toMatch(/[А-Яа-яЁё]/);
+            expect(skillKeysIn(translated), key).toEqual(skillKeysIn(seed));
+        }
+    });
+
+    it.each(['en', 'ru'] as const)('shows an untouched default in the reader\'s language in %s', async language => {
+        await changeAppLanguage(language);
+        const texts = Object.fromEntries(bundles())[language];
+
+        for (const [key, seed] of Object.entries(backendCapabilityDescriptions())) {
+            expect(labelDisplay(label(key, seed)).description, key).toBe(texts[key].description);
+        }
+    });
+
+    it.each(['en', 'ru'] as const)('keeps every other description word for word in %s', async language => {
+        await changeAppLanguage(language);
+
+        for (const [key, seed] of Object.entries(backendCapabilityDescriptions())) {
+            const other = Object.entries(backendCapabilityDescriptions()).find(([candidate]) => candidate !== key)![1];
+            // One character less, more or different; a default that a later version words otherwise; another label's default.
+            for (const text of [seed.slice(0, -1), `${seed} `, seed.toLowerCase(), `${seed} It now says more.`, 'Our own words.', other, '']) {
+                expect(labelDisplay(label(key, text)).description, `${key}: ${text}`).toBe(text);
+            }
+            expect(labelDisplay(label(key, null)).description).toBeNull();
+            for (const seedKey of [null, 'label_cap_review', 'label_bug']) {
+                expect(labelDisplay(label(seedKey, seed)).description, `${seedKey}: ${key}`).toBe(seed);
+            }
+        }
+    });
+
+    it('never translates a name that a person chose', async () => {
+        await changeAppLanguage('ru');
+
+        expect(labelDisplay(label('label_cap_code', backendCapabilityDescriptions().label_cap_code, 'Our code')).name).toBe('Our code');
+        expect(labelDisplay(label(null, null, 'Code')).name).toBe('Code');
     });
 });

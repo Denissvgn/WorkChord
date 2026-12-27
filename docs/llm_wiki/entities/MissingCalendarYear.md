@@ -30,13 +30,16 @@ flowchart LR
     n1["PlanningConflict (backend/app/commands.py)"]
     n2["MemberSchedule._is_projectable_working_day (backend/app/services/scheduler_service.py)"]
     n3["SchedulerService.schedule_iteration (backend/app/services/scheduler_service.py)"]
+    n4["backend/tests/test_quota_drift_projection.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
+    n4 --> n0
     click n0 "../modules/scheduler_service.md"
     click n1 "../modules/commands.md"
     click n2 "../modules/scheduler_service.md"
     click n3 "../modules/scheduler_service.md"
+    click n4 "../modules/test_quota_drift_projection.md"
 ```
 
 ### Summary
@@ -57,3 +60,4 @@ flowchart LR
 |---|---|---|---:|
 | `MemberSchedule._is_projectable_working_day` | call | [scheduler_service](../modules/scheduler_service.md) | 1 |
 | `SchedulerService.schedule_iteration` | call | [scheduler_service](../modules/scheduler_service.md) | 1 |
+| `test_quota_drift_projection` | import | [test_quota_drift_projection](../modules/test_quota_drift_projection.md) | — |

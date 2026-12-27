@@ -1,4 +1,5 @@
 import axios from 'axios';
+import type { RuleItem } from './manifestLocations';
 import type { AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus, AgentTeamRole, AgentTeamSkillPackage, AgentTeamStartingPoints, AgentTeamStatus } from '../../types/agent';
 import { assertAgentTeamMasterSecretFree } from './manifest';
 
@@ -407,6 +408,10 @@ export interface ConnectIssue {
     member?: string;
     memberKey?: string;
     skillPackage?: Pick<AgentTeamSkillPackage, 'name' | 'version'>;
+    /** The refused request, kept so that the page can say what happened in the reader's language. */
+    error?: unknown;
+    /** The one broken rule this issue is about, when the server listed them. */
+    item?: RuleItem;
 }
 
 /** The server's codes for an unavailable or mismatched credential folder, with or without the validation prefix. */

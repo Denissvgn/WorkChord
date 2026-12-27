@@ -33,6 +33,7 @@ import {
 import { TeamRecordLink } from './TeamRecordLink';
 import { actorName, modelName } from './directoryModel';
 import { REPO_BLOB_URL } from '../../features/agentTeamSetup/connectAgent';
+import { formatDecimal } from '../../utils/workNumbers';
 
 /** The model and agent a person picked in the view. */
 export interface ModelCardChoice {
@@ -45,14 +46,14 @@ export interface ModelCardChoice {
 export const MAX_COMPARED_CARDS = 4;
 
 const Capacity = ({ agent, receivedAt }: { agent: CardAgent; receivedAt: number }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { status, hours, percent } = capacityFigures(agent.capacity);
     const reading = <QuotaReading observation={agent.capacity?.observation} receivedAt={receivedAt}
         subject={[agent.actor?.display_name, agent.binding.model_catalog_key].filter(Boolean).join(' · ')} compact />;
     if (status === 'available' && hours !== null) {
         return <><span>{percent !== null
-            ? t('modelCards.capacityHoursPercent', { hours: Math.round(hours * 10) / 10, percent: Math.round(percent) })
-            : t('modelCards.capacityHours', { hours: Math.round(hours * 10) / 10 })}</span>{reading}</>;
+            ? t('modelCards.capacityHoursPercent', { hours: formatDecimal(hours, i18n.language), percent: Math.round(percent) })
+            : t('modelCards.capacityHours', { hours: formatDecimal(hours, i18n.language) })}</span>{reading}</>;
     }
     return <><span className="text-content-secondary">{t(status === 'learning' ? 'modelCards.capacityLearning' : 'modelCards.capacityUnknown')}</span>{reading}</>;
 };

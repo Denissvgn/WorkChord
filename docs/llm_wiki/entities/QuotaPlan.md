@@ -1,6 +1,6 @@
 # QuotaPlan
 
-**Location:** `backend/app/services/quota_planning.py:141`
+**Location:** `backend/app/services/quota_planning.py:144`
 **Kind:** Class
 **Bases:** —
 **Module:** [quota_planning](../modules/quota_planning.md)
@@ -20,11 +20,13 @@ The quota view of one iteration: which rows plan by quota, per-model utilization
 | `member_ids` | `set[int]` | `field(default_factory=set)` | — |
 | `utilization` | `list[dict[str, Any]]` | `field(default_factory=list)` | — |
 | `issues` | `list[dict[str, Any]]` | `field(default_factory=list)` | — |
+| `drift_on` | `Optional[Callable[[Mapping[int, Optional[date]]], list[dict[str, Any]]]]` | `field(default=None, repr=False)` | — |
 
 ## Methods
 
 | Method | Signature | Decorators | Description |
 |--------|-----------|------------|-------------|
+| `issues_on` | `(issues: list[dict[str, Any]], starts: Mapping[int, Optional[date]]) -> list[dict[str, Any]]` | — | ``issues`` with the drift of the dates a schedule run proposes: each task's start, None when it has none. |
 | `profile_ids` | `() -> set[int]` | `@property` | — |
 
 ## Relationships
@@ -46,7 +48,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [quota_planning](../modules/quota_planning.md) | 1 | `bases`, `issues`, `member_ids`, `review_weights`, `utilization` |
+| [quota_planning](../modules/quota_planning.md) | 2 | `bases`, `drift_on`, `issues`, `member_ids`, `review_weights`, `utilization` |
 
 ### References
 

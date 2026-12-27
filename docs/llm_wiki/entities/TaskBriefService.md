@@ -1,6 +1,6 @@
 # TaskBriefService
 
-**Location:** `backend/app/services/task_brief_service.py:250`
+**Location:** `backend/app/services/task_brief_service.py:255`
 **Kind:** Class
 **Bases:** —
 **Module:** [task_brief_service](../modules/task_brief_service.md)
@@ -28,9 +28,12 @@ _Auto-generated from `TaskBriefService` in `backend/app/services/task_brief_serv
 | `routing_conversion` | *(async)* `(task_id, data)` | — | Preview or apply moving routing that a brief carries as text into its structured routing. |
 | `_locked` | *(async)* `(task_id, version)` | — | — |
 | `write_progress` | *(async)* `(task_id: int, data: ProgressWrite, *, fenced_submission = False, candidate = None)` | `@atomic_command` | — |
-| `require_review` | *(async)* `(task: Task, *, accepting: bool, merge_gate: bool = True, defer_prerequisites: bool = False)` | — | One independence and evidence boundary for human and assigned-agent review. |
+| `require_review` | *(async)* `(task: Task, *, accepting: bool, merge_gate: bool = True, defer_prerequisites: bool = False, probe: str \| None = None)` | — | One independence and evidence boundary for human and assigned-agent review. |
 | `record_review` | *(async)* `(task, *, reviewed_task_version, verdict, reason, evidence = '')` | — | — |
-| `owner_accept` | *(async)* `(task_id: int, data: OwnerAcceptanceWrite)` | — | Accept one resolved task as an owner override of publisher independence. |
+| `_acting_contributed` | *(async)* `(task) -> bool` | — | — |
+| `_require_finished_leaf` | *(async)* `(task)` | — | Refuse an owner's acceptance of work that is not ready for one, with a step that works in its state. |
+| `owner_acceptance_ground` | *(async)* `(task) -> str` | — | Why the caller may accept this task as owner, or the refusal with the step that works for them. |
+| `owner_accept` | *(async)* `(task_id: int, data: OwnerAcceptanceWrite)` | — | Accept one resolved task as an owner override of review independence. |
 | `_owner_accept` | *(async)* `(task_id, data, reason)` | `@atomic_command` | — |
 | `review` | *(async)* `(task_id: int, data: TaskReviewWrite)` | — | Accept or reject resolved work; an accept waits on no merge hold here and is refused by one. |
 | `held_acceptance_approver` | `() -> tuple[str, str \| None]` | — | Who records accepted, awaiting merge: the independent reviewer, or an operator with a recorded reason. |
@@ -88,7 +91,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [task_brief_service](../modules/task_brief_service.md) | 21 | — |
+| [task_brief_service](../modules/task_brief_service.md) | 24 | — |
 
 ### References
 
@@ -107,4 +110,4 @@ flowchart LR
 | `review_task` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
 | `write_task_brief` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
 
-> References: showing 12 of 67 logical references; 55 omitted by the 12-row generated summary limit.
+> References: showing 12 of 69 logical references; 57 omitted by the 12-row generated summary limit.
