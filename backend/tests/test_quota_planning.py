@@ -39,6 +39,7 @@ from app.services.iteration_service import IterationService
 from app.services.language_service import supplier_quota_issue_params, supplier_quota_issue_text
 from app.services.plan_checkpoints import plan_checkpoints
 from app.services.scheduler_service import SchedulerService
+from app.services.task_service import TaskService
 from app.services.team_service import TeamService
 from tests.support.authority import as_authority, http_authority_override  # noqa: F401
 
@@ -260,6 +261,24 @@ async def test_quota_rows_ignore_availability_and_the_shared_profile_day_rule(fa
         assert (opus.start_date, opus.end_date) == (date(2026, 12, 7), date(2026, 12, 15))
         assert opus.baseline_start_date == date(2026, 12, 7)
         assert {item.catalog_key for item in result.quota_utilization} == {key for key, _, _ in MODELS.values()}
+
+
+async def test_agents_on_one_account_each_hold_their_own_days(factory):
+    """The shared limit is the account's; occupied days are each row's and are read for each row alone."""
+    async with factory() as db:
+        iteration, account, rows, _ = await _a2(db, opus_percent=0)
+        result = await SchedulerService(db).schedule_iteration(iteration.id)
+        loaded = await IterationService(db).get_by_id(iteration.id, refresh=True)
+        members = list(await TeamService(db).get_by_iteration(iteration.id))
+        tree = await TaskService(db).get_by_iteration(iteration.id)
+        saved = await SchedulerService(db).saved_row_days(loaded, members, tree)
+
+    # 40, 30 and 20 hours at 6.4 hours a day. All three rows start on the same Monday; no day is merged or shared.
+    expected = {rows["opus"].id: (1, 7, 0), rows["sonnet"].id: (1, 5, 0), rows["haiku"].id: (1, 4, 0)}
+    for figures in (result.row_days, saved):
+        assert {row.member_id: (row.task_count, row.occupied_days, row.tasks_without_days)
+                for row in figures} == expected
+    assert sorted(item.planned_hours for item in result.quota_utilization) == [20, 30, 40]
 
 
 async def test_two_iterations_that_together_exceed_the_supplier_quota_are_both_told(factory):

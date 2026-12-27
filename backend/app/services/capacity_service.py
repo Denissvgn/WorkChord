@@ -1,11 +1,11 @@
 """Profile-owned availability and permission-safe date capacity projections."""
 
 from datetime import date, timedelta
-from collections import defaultdict
+from collections import defaultdict, namedtuple
 from dataclasses import dataclass
 from types import SimpleNamespace
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, or_, select, update
 from sqlalchemy.orm import selectinload
 
 from app.authority import AuthorityError, internal_authority
@@ -16,6 +16,16 @@ from app.models.iteration import Iteration
 from app.models.team_member import TeamMember, TeamMemberProfile, Vacation
 from app.services.calendar_rules import AnnualCalendars, YearRules, rule_signature as calendar_signature
 from app.services.calendar_service import CalendarService
+
+
+AbsenceRange = namedtuple("AbsenceRange", "start_date end_date")
+
+
+def _row_coverage(member, setting, calendar):
+    """A profile owner's selection is authoritative; otherwise the rules of the row's iteration apply."""
+    if setting and setting.calendar_id:
+        return AnnualCalendars(calendar, setting.additional_calendars)
+    return AnnualCalendars.for_iteration(member.iteration)
 
 
 def day_hours(calendar, day):
@@ -179,12 +189,31 @@ class CapacityService:
         return (await self.coverage_for(member)).primary
 
     async def coverage_for(self, member):
-        """A profile owner's selection is authoritative; otherwise use this iteration's rules."""
+        """The annual calendar rules of one row."""
         with internal_authority(self.db):
             setting = await self.db.get(ProfileAvailability, member.profile_id) if member.profile_id else None
-            if setting and setting.calendar_id:
-                return AnnualCalendars(await self.db.get(Calendar, setting.calendar_id), setting.additional_calendars)
-        return AnnualCalendars.for_iteration(member.iteration)
+            calendar = await self.db.get(Calendar, setting.calendar_id) if setting and setting.calendar_id else None
+        return _row_coverage(member, setting, calendar)
+
+    async def coverage_and_absences(self, members):
+        """``coverage_for`` and ``absence_ranges`` of many rows, in reads whose number does not grow with the rows."""
+        profile_ids = sorted({member.profile_id for member in members if member.profile_id})
+        settings, calendars = {}, {}
+        with internal_authority(self.db):
+            if profile_ids:
+                settings = {row.profile_id: row for row in await self.db.scalars(
+                    select(ProfileAvailability).where(ProfileAvailability.profile_id.in_(profile_ids)))}
+            calendar_ids = sorted({row.calendar_id for row in settings.values() if row.calendar_id})
+            if calendar_ids:
+                calendars = {row.id: row for row in await self.db.scalars(
+                    select(Calendar).where(Calendar.id.in_(calendar_ids)))}
+        absences = await self._absences_by_row(members)
+        result = {}
+        for member in members:
+            setting = settings.get(member.profile_id)
+            calendar = calendars.get(setting.calendar_id) if setting else None
+            result[member.id] = _row_coverage(member, setting, calendar), absences[member.id]
+        return result
 
     async def calendar_status(self, member):
         with internal_authority(self.db):
@@ -211,17 +240,32 @@ class CapacityService:
 
     async def absence_ranges(self, member):
         """Never return these private ranges to a transport; expose only capacity totals."""
+        return (await self._absences_by_row([member]))[member.id]
+
+    async def _absences_by_row(self, members):
+        """Each row's absences, private as ``absence_ranges`` states.
+
+        A row with a profile has the profile's recorded absences, and the time off on any row of that
+        profile that no recorded absence already covers. A row without a profile has its own time off.
+        """
+        profile_ids = sorted({member.profile_id for member in members if member.profile_id})
+        own_row_ids = [member.id for member in members if not member.profile_id]
+        by_profile, by_row = defaultdict(list), defaultdict(list)
         with internal_authority(self.db):
-            ranges = []
-            if member.profile_id:
-                ranges = list((await self.db.execute(select(ProfileAbsence.start_date, ProfileAbsence.end_date)
-                    .where(ProfileAbsence.profile_id == member.profile_id, ProfileAbsence.deleted.is_(False)))).all())
-                legacy = select(Vacation.start_date, Vacation.end_date).join(TeamMember, TeamMember.id == Vacation.team_member_id)
-                legacy = legacy.where(TeamMember.profile_id == member.profile_id)
-            else:
-                legacy = select(Vacation.start_date, Vacation.end_date).where(Vacation.team_member_id == member.id)
-            ranges.extend((await self.db.execute(legacy.where(Vacation.profile_absence_id.is_(None)))).all())
-            return ranges
+            if profile_ids:
+                for profile_id, start, end in await self.db.execute(
+                        select(ProfileAbsence.profile_id, ProfileAbsence.start_date, ProfileAbsence.end_date)
+                        .where(ProfileAbsence.profile_id.in_(profile_ids), ProfileAbsence.deleted.is_(False))):
+                    by_profile[profile_id].append(AbsenceRange(start, end))
+            for profile_id, row_id, start, end in await self.db.execute(
+                    select(TeamMember.profile_id, Vacation.team_member_id, Vacation.start_date, Vacation.end_date)
+                    .join(TeamMember, TeamMember.id == Vacation.team_member_id)
+                    .where(or_(TeamMember.profile_id.in_(profile_ids), Vacation.team_member_id.in_(own_row_ids)),
+                           Vacation.profile_absence_id.is_(None))):
+                owner = by_profile[profile_id] if profile_id in profile_ids else by_row[row_id]
+                owner.append(AbsenceRange(start, end))
+        return {member.id: list(by_profile[member.profile_id] if member.profile_id else by_row[member.id])
+                for member in members}
 
     async def invalidate_profile(self, profile_id, *, annual_selection=None, annual_only=False):
         """Update private derived revisions without exposing or rewriting their planning content."""
