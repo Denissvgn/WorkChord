@@ -75,11 +75,17 @@ and full status events out of files and command arguments.
 - **Claude Code** can send its existing [status line input](https://code.claude.com/docs/en/statusline)
   to `quota-capture` with `--harness claude-code`. Only the seven-day meter and
   an exhausted five-hour window are used. Missing subscription data stops the check.
+  Pass the whole input: `quota-capture` reads `session_id`,
+  `cost.total_api_duration_ms` and `context_window.current_usage` to tell a new
+  answer from a repeated display.
 - **Antigravity** can supply a structured [usage report](https://antigravity.google/docs/cli/commands/usage/)
   from its own flow. Use `--harness antigravity` and map the applicable group
   with `--window gemini-weekly=weekly`, for example. Use a separate binding for
   a group with an independent allocation. Never combine unrelated percentages
-  or infer the reset of one group from another.
+  or infer the reset of one group from another. Pass each report as the command
+  printed it. A report identical to one that the capture remembers renews
+  nothing. That two runs of the command always print different reports has not
+  been observed.
 - **Other subscriptions** can pipe the existing WorkChord measurement format
   with `--portable` and the registered harness name. Include the original
   `observed_at`, real weekly windows with `key`, `used_percent` and `resets_at`,
@@ -87,11 +93,13 @@ and full status events out of files and command arguments.
   additional source key to an existing applicable window with `--window`.
 
 For example, the following commands consume a live Claude Code status event on
-standard input and compare the latest reading with WorkChord. For native
-events the trusted runtime supplies the original timestamp, including the
-time zone, as `EVENT_TIME`. Keep that timestamp on redelivery. Never use the
-time of a retry. The reference
-names resolve to agent credentials in the instance profile.
+standard input and compare the latest reading with WorkChord. A native event
+does not tell `quota-capture` when it was produced. Pass that time (for Claude
+Code, when it ran the status line command), with the time zone, as
+`EVENT_TIME`. Keep that time on redelivery and never use the time of a retry.
+The time says when the event was produced. The figures can be older, for
+example by the length of a long answer. The reference names resolve to agent
+credentials in the instance profile.
 
 ```sh
 workchord-iteration quota-capture --instance-profile "$INSTANCE" --actor-id "$ACTOR" --account-id "$ACCOUNT" \
@@ -129,6 +137,29 @@ account.
 To wait until WorkChord records another quota state, watch the actor with
 `workchord-iteration wait --quota`. See
 [Waiting for a change and reading state](runbooks/iteration-wait-and-read.md#waiting).
+
+#### A new event with the same figures
+
+A native event with the figures of the latest reading can renew the time of
+that reading. It never counts as the second, confirming reading. It renews only
+when it is newer than the reading and:
+
+- for Claude Code, comes from a session that the capture already knows, has more
+  API time than the events noted for that session, and has token counts of the
+  last answer that none of them had. These counts are those of the main
+  conversation, so answers of subagents do not change them.
+- for Antigravity, is another report than the ones noted before.
+
+The first event that the capture notes for a Claude Code session, or for an
+Antigravity capture file, renews nothing: with the figures of the latest reading
+it is refused as `Duplicate supplier observation`. An event with the figures of
+the reading before the latest is refused as well.
+
+To know an event again, the capture file remembers up to 16 events and refuses
+one that it remembers. For Claude Code it keeps hashes of the session
+identifier, of the token counts and of the figures, and the API time. For
+Antigravity it keeps hashes of the report and of the figures. It keeps no
+session or conversation identifier.
 
 ### What a recorded reading allows
 
@@ -187,13 +218,12 @@ not count again for this agent by itself. `workchord-iteration dispatch` and
   weekly figure has not changed. Without `--report` the check sends nothing and
   holds. A runtime that is read through `quota-capture` has to send a new status
   event first, and the check has to run at most ten minutes after it.
-  `quota-capture` refuses a native event of Claude Code or Antigravity when its
-  figures and reset times equal those of one of the last two events that it kept
-  (`Duplicate supplier observation`). After a five-hour limit the figures of the short
-  window normally differ, so the first event is accepted. If the check comes too late
-  for it, later events with the same figures are refused, and the agent stays on hold
-  until an event with other figures is captured and reported, or an admin enters the
-  usage.
+  After a five-hour limit the figures of the short window normally differ, so the
+  first event is accepted. If the check comes too late for it, the agent stays on
+  hold until a later event [renews the reading](#a-new-event-with-the-same-figures)
+  or shows other figures and is reported, or until an admin enters the usage. A
+  Claude Code host that does not pass the fields named there, or that sends only
+  one event for each session, cannot renew a reading.
 - **An admin's entry** under **Team → Quotas**, for an agent whose runtime cannot be
   read. It has to be observed at or after the end of the limit, and entered once
   that end has passed. It counts for a window that applies to a model with an
@@ -358,7 +388,7 @@ or `not_applicable` observation. The dispatcher's lane shows the hold as its
 
 | Hold | Who acts | Next step |
 | --- | --- | --- |
-| `supplier_reading_required` | worker | Record a reading of this agent with `quota-check --report`. If the runtime cannot be read, an admin enters the observed usage under **Team → Quotas**. The same helps when `quota-capture` refuses the events as `Duplicate supplier observation` because no figure has changed, see [After a session limit](#after-a-session-limit). |
+| `supplier_reading_required` | worker | Record a reading of this agent with `quota-check --report`. If the runtime cannot be read, an admin enters the observed usage under **Team → Quotas**. The same helps when `quota-capture` keeps refusing the events as `Duplicate supplier observation`, see [After a session limit](#after-a-session-limit). |
 | `supplier_session_limited` | worker | Wait until the session limit ends. For an agent with a subscription, then record a reading of this agent. |
 | `supplier_quota_exhausted` | PM | Wait until the observation's `expires_at`, or plan the work on another supplier. If the live weekly figure is lower, record it: that ends the hold, unless the supplier reset the week early. |
 | `supplier_cost_limit_reached`, `agent_cost_allocation_reached`, `agent_cost_allocation_missing` | PM | Ask an admin to review the total or the allocation. |
