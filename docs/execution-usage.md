@@ -145,10 +145,11 @@ It holds no amounts.
 | `current` | The reading is at most 24 hours old and its window has not reset. The reason `newer_reading_unknown` is a reminder that the provider can already show more use. | Compare the live figure with `quota-check` before dispatch. |
 | `not_applicable` | Approved free local work, or a local model. No supplier limit applies. | Nothing. |
 | `expired` | The reading is older than 24 hours. | Record a new reading. |
-| `reset` | The window reset and nobody has read it since. The full window shown is an assumption. | Record a new reading. |
+| `reset`, reason `quota_window_reset` | The window reset and nobody has read it since. The full window shown is an assumption. | Record a new reading. |
+| `reset`, reason `session_limited` | The agent's own session limit has ended by the clock, and no reading that answers for this agent has followed. The figure and the times are those of the account's saved reading. | Have the agent report, or enter the usage as an admin. See [After a session limit](#after-a-session-limit). |
 | `unavailable` | No reading was ever recorded, or the agent has no usable supplier account, window, model binding, local approval or cost allocation. `reason` names which. | Record a reading, or correct the source under **Team → Quotas**. |
 | `exhausted` | The window, the cost total or the agent's allocation is used up. With `quota_reserved_by_open_work` the estimates of running work take the rest. | For a used-up window, wait until `expires_at`, then record a new reading. For a cost total or an allocation, review the cost limit. With `quota_reserved_by_open_work`, record a new reading: there `expires_at` is only the end of the reading's validity, and waiting for it does not end the hold. |
-| `paused` | The agent's own session limit still runs, until `expires_at`. | Wait, then record a new reading. |
+| `paused` | The agent's own session limit still runs, until `expires_at`. | Wait, then record a new reading of this agent, or enter one as an admin. |
 | `restricted` | You may read this plan, but not supplier quota. | Ask a planning reader. |
 
 Only `current` and `not_applicable` allow a start. When several windows apply
@@ -173,7 +174,37 @@ there without **Refresh**.
 
 A row of the plan's quota utilization belongs to an account and a model. It
 does not show the session limit of one agent: while the limit runs, the agent's
-capacity says `paused` and the plan row can still say `current`.
+capacity says `paused`, and after its end it can say `reset`. The plan row can
+still say `current` all that time.
+
+### After a session limit
+
+A session limit belongs to one agent. When it ends, the older weekly reading does
+not count again for this agent by itself. `workchord-iteration dispatch` and
+`coordinate` hold new work for it until one of these is recorded:
+
+- **A new report of the same agent.** `quota-check --report` sends it, also when the
+  weekly figure has not changed. A runtime that is read through `quota-capture`
+  has to send a new status event first. Without `--report` the check holds with
+  `Refresh usage before dispatch`. A report that names no session limit also ends a
+  limit that still runs.
+- **An admin's entry** under **Team → Quotas**, for an agent whose runtime cannot be
+  read. It has to be observed at or after the end of the limit, and entered once
+  that end has passed. It counts for a window that applies to a model with an
+  enabled binding of the agent. One entry can free several agents of the account.
+
+A reading that another agent of the account records does not free the agent. Other
+agents are not held by its limit. API accounts and approved free local work need no
+reading after a session limit. If the week is used up as well, or the weekly reading
+is more than a day old, the agent shows `exhausted` or `expired` instead of `reset`,
+and what is said there applies.
+
+**What this changes for a team with session limits:** automatic work used to go on
+at the end of the limit while the weekly reading was still valid. Now it waits for
+the report or the entry, so let the agent's host run
+`quota-check --report` when the limit has ended. Starting work by hand stays
+possible: WorkChord itself refuses no assignment, claim or start because of a
+session limit.
 
 ### What the quota drift counts
 
@@ -241,8 +272,8 @@ or `not_applicable` observation. The dispatcher's lane shows the hold as its
 
 | Hold | Who acts | Next step |
 | --- | --- | --- |
-| `supplier_reading_required` | worker | Record a reading with `quota-check --report`. If the runtime cannot be read, an admin enters the observed usage under **Team → Quotas**. |
-| `supplier_session_limited` | worker | Wait until the session limit ends, then record a reading. |
+| `supplier_reading_required` | worker | Record a reading of this agent with `quota-check --report`. If the runtime cannot be read, an admin enters the observed usage under **Team → Quotas**. |
+| `supplier_session_limited` | worker | Wait until the session limit ends, then record a reading of this agent. |
 | `supplier_quota_exhausted` | PM | Wait until the observation's `expires_at`, or plan the work on another supplier. If the live weekly figure is lower, record it: that ends the hold, unless the supplier reset the week early. |
 | `supplier_cost_limit_reached`, `agent_cost_allocation_reached`, `agent_cost_allocation_missing` | PM | Ask an admin to review the total or the allocation. |
 | `supplier_source_unavailable` | operator | Link the agent to its supplier account, or approve free local work, in Quotas. |
