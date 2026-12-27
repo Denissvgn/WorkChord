@@ -115,22 +115,27 @@ async def test_a_repeated_notification_wakes_at_most_once_for_each_call_and_assi
     assert ends == [11, 12, 13] and not world.dispatched
 
 
-async def test_a_late_or_reordered_notification_decides_nothing(world, capsys):
-    """The files tell of a passed review and of an older submission. WorkChord shows other things, and they count."""
-    first, second = world.folder / "review.json", world.folder / "submission.json"
-    world.tasks[31].update(status="planned")
-    add_approval_gate(world)
-    argv = ["--task", 31, "--file", first, "--file", second]
+def reject_the_review(world):
+    """The task is back with its worker, as WorkChord shows it after a rejection."""
+    world.tasks[31].update(status="active", agent_working=True)
+
+
+@pytest.mark.parametrize(("change", "expected"), [
+    (reject_the_review, "waiting"), (add_approval_gate, ("await_owner_approval", "owner"))], ids=["rejected", "gate"])
+async def test_a_late_or_reordered_notification_decides_nothing(world, capsys, change, expected):
+    """One file tells late of a passed review, then another one of the older submission. WorkChord shows what counts."""
+    change(world)
+    argv = ["--task", 31, "--file", world.folder / "review.json", "--file", world.folder / "submission.json"]
     async with client(world) as http:
         writer = await activate(world.scope, Connection(http, CREDENTIAL), 0)
-        without = await poll(writer)
-        for second_of_day, name, text in ((40, "review.json", "verdict-pass"), (80, "submission.json", "older-submission")):
-            world.at(second_of_day, lambda name=name, text=text: world.write(name, text))
+        assert await poll(writer) == expected  # Without any file.
+        for at, name, text in ((40, "review.json", "verdict-pass"), (80, "submission.json", "older-submission")):
+            world.at(at, lambda name=name, text=text: world.write(name, text))
             result = world.call(capsys, *argv)
             event, = result["events"]
             assert event["watch"] == f"file:{world.folder / name}" and set(event["after"]) == {"size", "mtime_ns"}
             assert text not in str(result) and text not in world.state.read_text()
-            assert await poll(writer) == without == ("await_owner_approval", "owner")
+            assert await poll(writer) == expected
     assert not world.dispatched
 
 

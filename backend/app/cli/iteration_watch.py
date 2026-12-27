@@ -361,7 +361,7 @@ class _WaitLoop:
     def __init__(self, watches: dict, state: WaitState, clock, sleep, wall):
         self.watches, self.state = watches, state
         self.clock, self.sleep, self.wall = clock, sleep, wall
-        self.local = [name for name in watches if service_of(name) is None]
+        self.on_host = [name for name in watches if service_of(name) is None]
         self.unread: set[str] = set()
 
     def run(self, timeout: float, interval: float) -> int:
@@ -434,8 +434,8 @@ class _WaitLoop:
             left = min(self.tick - self.clock(), self.end - self.clock(),
                        *(until - self.wall() for until in self.state.resumes().values()))
             # Real clocks run on while this is worked out, so nothing may be left of a very short time.
-            self.sleep(max(0.0, min(LOCAL_INTERVAL, left) if self.local else left))
-            if changed := {name for name in self.local if self._differs(name)}:
+            self.sleep(max(0.0, min(LOCAL_INTERVAL, left) if self.on_host else left))
+            if changed := {name for name in self.on_host if self._differs(name)}:
                 return changed | self._due_now()
         return due
 
