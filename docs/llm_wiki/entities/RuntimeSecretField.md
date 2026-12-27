@@ -1,6 +1,6 @@
 # RuntimeSecretField
 
-**Location:** `backend/app/schemas/system_settings.py:19`
+**Location:** `backend/app/schemas/system_settings.py:21`
 **Kind:** Pydantic model
 **Bases:** `RuntimeSettingField`
 **Module:** [schemas_system_settings](../modules/schemas_system_settings.md)

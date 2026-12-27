@@ -51,6 +51,8 @@ _Auto-generated from `SupplierQuotaService` in `backend/app/services/supplier_qu
 | `_limits_changed` | *(async)* `(account: SupplierAccount) -> None` | — | — |
 | `update_window` | *(async)* `(account_id: int, key: str, data: SupplierWindowUpdate) -> dict[str, Any]` | `@atomic_command` | — |
 | `record_observation` | *(async)* `(account_id: int, data: SupplierObservationCreate) -> dict[str, Any]` | `@atomic_command` | A person's observation of a window: it sets the state like a measurement does. |
+| `_lock_ended_session_limits` | *(async)* `(account_id: int, ended_by: datetime) -> list[int]` | — | Lock the account's agents whose session limit was over by then, before the account as every path does. |
+| `_clear_session_limits` | *(async)* `(actor_ids: list[int], window: SupplierQuotaWindow) -> None` | — | A person's reading answers for the agents that can use a model of its window. |
 | `record_correction` | *(async)* `(account_id: int, data: SupplierCorrectionCreate) -> dict[str, Any]` | `@atomic_command` | — |
 | `_actor` | *(async)* `(actor_id: int, *, fresh: bool = False) -> AgentActor` | — | — |
 | `link_actor` | *(async)* `(account_id: int, actor_id: int, data: SupplierActorLink) -> dict[str, Any]` | `@atomic_command` | — |
@@ -107,7 +109,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [supplier_quota_service](../modules/supplier_quota_service.md) | 40 | — |
+| [supplier_quota_service](../modules/supplier_quota_service.md) | 42 | — |
 
 ### References
 
@@ -126,4 +128,4 @@ flowchart LR
 | `record_supplier_observation` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
 | `record_supplier_quota_measurement` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
 
-> References: showing 12 of 62 logical references; 50 omitted by the 12-row generated summary limit.
+> References: showing 12 of 75 logical references; 63 omitted by the 12-row generated summary limit.

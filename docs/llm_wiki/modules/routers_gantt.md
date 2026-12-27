@@ -17,15 +17,15 @@ Gantt API router.
 | `app.schemas.gantt` | `GanttResponse`, `GanttTask`, `GanttAssignee`, `GanttMilestone`, `ScheduleResult`, `SchedulePreviewRequest`, `SchedulePreviewResponse`, `WorkloadIssue`, `SchedulingDecision`, `ScheduleApplyRequest` |
 | `app.schemas.iteration` | `IterationProjectSummary`, `IterationResponse` |
 | `app.services.accepted_prerequisites` | `annotate` |
-| `app.services.calendar_rules` | `AnnualCalendars` |
+| `app.services.calendar_rules` | `AnnualCalendars`, `dates_within` |
 | `app.services.calendar_service` | `CalendarService` |
 | `app.services.dependency_order` | `inverted_saved_dependencies` |
 | `app.services.iteration_service` | `IterationService`, `stored_released_hours` |
-| `app.services.scheduler_service` | `SchedulerService` |
+| `app.services.scheduler_service` | `RebaselineReasonTooShort`, `SchedulerService` |
 | `app.services.task_service` | `TaskService`, `TaskVersionConflictError` |
 | `app.services.team_service` | `TeamService` |
 | `app.services.work_metrics` | `task_signals` |
-| `datetime` | `date`, `timedelta` |
+| `datetime` | `date` |
 | `fastapi` | `APIRouter`, `Depends`, `HTTPException`, `status` |
 | `json` | `json` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
@@ -50,7 +50,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (5) |
+| Inbound | `backend` (6) |
 | Outbound | `backend` (15) |
 
 ### External packages
@@ -59,7 +59,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

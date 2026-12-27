@@ -42,6 +42,7 @@ same outcome, and "today" is the iteration's working date in its project's timez
 flowchart LR
     n0["backend"]
     n1["backend/tests/test_publish_over_existing_commitment.py"]
+    n0 --> n1
     n1 --> n0
     click n1 "../modules/test_publish_over_existing_commitment.md"
 ```
@@ -52,6 +53,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
+| Inbound | `backend` (1) |
 | Outbound | `backend` (15) |
 
 ### External packages
@@ -60,7 +62,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

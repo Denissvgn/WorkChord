@@ -33,7 +33,7 @@ _Auto-generated from `frontend/src/components/team/ConnectAgentSteps.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `service`, `teams`, `current`, `status`, `model` |
-| Module calls | `mock`, `mock`, `mock`, `service = mocked`, `teams = mocked`, `beforeEach`, `afterEach`, `describe` |
+| Module calls | `mock`, `mock`, `mock`, `service = mocked`, `teams = mocked`, `beforeEach`, `afterEach`, `describe`, `describe` |
 
 ## Local dependency map
 

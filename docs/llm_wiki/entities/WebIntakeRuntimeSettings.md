@@ -1,6 +1,6 @@
 # WebIntakeRuntimeSettings
 
-**Location:** `frontend/src/types/systemSettings.ts:59`
+**Location:** `frontend/src/types/systemSettings.ts:64`
 **Kind:** Interface
 **Bases:** —
 **Module:** [systemSettings](../modules/systemSettings.md)

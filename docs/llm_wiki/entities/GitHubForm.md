@@ -20,6 +20,7 @@ _Auto-generated from `GitHubForm` in `frontend/src/components/settings/RuntimeCo
 | `webhook_secret` | `string` | Yes | — | — |
 | `clear_webhook_secret` | `boolean` | Yes | — | — |
 | `webhook_create_triage_for_unmatched` | `boolean` | Yes | — | — |
+| `anonymous_reads` | `boolean` | No | — | — |
 
 ## Methods
 
@@ -34,4 +35,4 @@ _Auto-generated from `GitHubForm` in `frontend/src/components/settings/RuntimeCo
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [RuntimeConfigSettings](../modules/RuntimeConfigSettings.md) | 0 | `api_url`, `clear_token`, `clear_webhook_secret`, `request_timeout_seconds`, `token`, `webhook_create_triage_for_unmatched`, `webhook_secret` |
+| [RuntimeConfigSettings](../modules/RuntimeConfigSettings.md) | 0 | `anonymous_reads`, `api_url`, `clear_token`, `clear_webhook_secret`, `request_timeout_seconds`, `token`, `webhook_create_triage_for_unmatched`, `webhook_secret` |

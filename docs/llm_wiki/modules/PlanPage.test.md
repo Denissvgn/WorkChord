@@ -17,7 +17,7 @@ _Auto-generated from `frontend/src/pages/PlanPage.test.tsx`._
 | `../test/identityFixtures` | `memberIdentity` | — | compiler-dependent |
 | `../test/pageChrome` | `expectPageChrome` | — | compiler-dependent |
 | `../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
-| `../types/gantt` | `GanttTask`, `SchedulePreviewResponse` | Declaration | erased |
+| `../types/gantt` | `GanttTask`, `RowDays`, `SchedulePreviewResponse` | Declaration | erased |
 | `../types/iteration` | `IterationPlanningReadinessSummary`, `PlanCheckpoint` | Declaration | erased |
 | `../types/quota` | `QuotaUtilization` | Declaration | erased |
 | `../types/supplierQuota` | `QuotaObservation` | Declaration | erased |

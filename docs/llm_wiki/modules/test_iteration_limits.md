@@ -26,27 +26,54 @@ flowchart LR
     n0["backend/app/cli/iteration_ci.py"]
     n1["backend/app/cli/iteration_limits.py"]
     n2["backend/app/cli/iteration_throttle.py"]
-    n3["backend/tests/test_iteration_limits.py"]
-    n4["backend/tests/test_quota_observation.py"]
+    n3["backend/tests/support/quota_world.py"]
+    n4["backend/tests/test_iteration_limits.py"]
+    n5["backend/tests/test_iteration_wake_server.py"]
+    n6["backend/tests/test_quota_check_journal.py"]
+    n7["backend/tests/test_quota_observation.py"]
+    n8["backend/tests/test_session_limit_end.py"]
     n1 --> n0
     n3 --> n0
     n3 --> n1
-    n3 --> n2
+    n3 --> n4
     n4 --> n0
     n4 --> n1
-    n4 --> n3
+    n4 --> n2
+    n5 --> n0
+    n5 --> n4
+    n5 --> n7
+    n6 --> n0
+    n6 --> n1
+    n6 --> n3
+    n6 --> n4
+    n6 --> n7
+    n7 --> n0
+    n7 --> n1
+    n7 --> n4
+    n8 --> n0
+    n8 --> n4
+    n8 --> n5
+    n8 --> n7
     click n0 "../modules/iteration_ci.md"
     click n1 "../modules/iteration_limits.md"
     click n2 "../modules/iteration_throttle.md"
-    click n3 "../modules/test_iteration_limits.md"
-    click n4 "../modules/test_quota_observation.md"
+    click n3 "../modules/quota_world.md"
+    click n4 "../modules/test_iteration_limits.md"
+    click n5 "../modules/test_iteration_wake_server.md"
+    click n6 "../modules/test_quota_check_journal.md"
+    click n7 "../modules/test_quota_observation.md"
+    click n8 "../modules/test_session_limit_end.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [quota_world](../modules/quota_world.md) |
+| Inbound | [test_iteration_wake_server](../modules/test_iteration_wake_server.md) |
+| Inbound | [test_quota_check_journal](../modules/test_quota_check_journal.md) |
 | Inbound | [test_quota_observation](../modules/test_quota_observation.md) |
+| Inbound | [test_session_limit_end](../modules/test_session_limit_end.md) |
 | Outbound | [iteration_ci](../modules/iteration_ci.md) |
 | Outbound | [iteration_limits](../modules/iteration_limits.md) |
 | Outbound | [iteration_throttle](../modules/iteration_throttle.md) |

@@ -198,11 +198,11 @@ flowchart LR
 | normalize_language | str(…).strip (backend/app/services/lang…ice.py:normalize_language) | 35 | `str(value or '').strip(data not statically known)` |
 | normalize_language | str (backend/app/services/lang…ice.py:normalize_language) | 35 | `str(...)` |
 | resolve_runtime_ui_language | RuntimeSettingsService.get_app_settings | 416 | `RuntimeSettingsService(db).get_app_settings(data not statically known)` |
-| RuntimeSettingsService.get_app_settings | RuntimeSettingsService.resolve | 337 | `self.resolve('app.ui_language')` |
-| RuntimeSettingsService.resolve | RuntimeSettingsService._definition | 284 | `self._definition(key)` |
-| RuntimeSettingsService._definition | SETTING_DEFINITIONS.get | 154 | `SETTING_DEFINITIONS.get(key)` |
-| RuntimeSettingsService._definition | RuntimeSettingsError | 156 | `RuntimeSettingsError(...)` |
-| RuntimeSettingsService.resolve | RuntimeSettingsService._row | 285 | `self._row(key)` |
+| RuntimeSettingsService.get_app_settings | RuntimeSettingsService.resolve | 355 | `self.resolve('app.ui_language')` |
+| RuntimeSettingsService.resolve | RuntimeSettingsService._definition | 302 | `self._definition(key)` |
+| RuntimeSettingsService._definition | SETTING_DEFINITIONS.get | 172 | `SETTING_DEFINITIONS.get(key)` |
+| RuntimeSettingsService._definition | RuntimeSettingsError | 174 | `RuntimeSettingsError(...)` |
+| RuntimeSettingsService.resolve | RuntimeSettingsService._row | 303 | `self._row(key)` |
 
 ### Boundary effects
 
@@ -214,7 +214,7 @@ flowchart LR
 |---|---|---|---:|
 | unresolved_call | `normalize_language` | `str(value or '').strip().lower` | 35 |
 | unresolved_call | `normalize_language` | `str(value or '').strip` | 35 |
-| unresolved_call | `RuntimeSettingsService._definition` | `SETTING_DEFINITIONS.get` | 154 |
+| unresolved_call | `RuntimeSettingsService._definition` | `SETTING_DEFINITIONS.get` | 172 |
 | step_limit | `receive_github_webhook` | `first 12 steps` | 0 |
 | truncated_flow | `receive_github_webhook` | `depth limit` | 0 |
 

@@ -1,6 +1,6 @@
 # RuntimeSettingSource
 
-**Location:** `backend/app/services/system_settings_service.py:33`
+**Location:** `backend/app/services/system_settings_service.py:34`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [system_settings_service](../modules/system_settings_service.md)

@@ -1,6 +1,6 @@
 # AgentTeamRemovalPreview
 
-**Location:** `backend/app/schemas/agent_team_setup.py:1103`
+**Location:** `backend/app/schemas/agent_team_setup.py:1102`
 **Kind:** Pydantic model
 **Bases:** `AgentTeamSetupTarget`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)

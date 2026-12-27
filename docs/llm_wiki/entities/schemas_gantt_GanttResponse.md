@@ -1,6 +1,6 @@
 # GanttResponse
 
-**Location:** `backend/app/schemas/gantt.py:213`
+**Location:** `backend/app/schemas/gantt.py:228`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_gantt](../modules/schemas_gantt.md)
@@ -20,6 +20,7 @@ Full Gantt chart response.
 | `holidays` | `list[date]` | `holidays` | No | No | `[]` | — | — | — |
 | `weekends` | `list[date]` | `weekends` | No | No | `[]` | — | — | — |
 | `member_vacations` | `dict[int, list[date]]` | `member_vacations` | No | No | `{}` | — | — | — |
+| `row_days` | `list[RowDays]` | `row_days` | No | No | factory: `list` | — | — | — |
 | `schedule_result` | `Optional[ScheduleResult]` | `schedule_result` | No | Yes | `None` | — | — | — |
 
 ## Methods
@@ -47,7 +48,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_gantt](../modules/schemas_gantt.md) | 0 | `holidays`, `inverted_dependencies`, `iteration`, `member_vacations`, `overdue_task_ids`, `schedule_result`, `tasks`, `weekends` |
+| [schemas_gantt](../modules/schemas_gantt.md) | 0 | `holidays`, `inverted_dependencies`, `iteration`, `member_vacations`, `overdue_task_ids`, `row_days`, `schedule_result`, `tasks`, `weekends` |
 
 ### Structure
 

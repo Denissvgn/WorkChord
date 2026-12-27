@@ -33,7 +33,7 @@ _Auto-generated from `frontend/src/components/settings/RuntimeConfigSettings.tsx
 | Signal | Values |
 |--------|--------|
 | Exports | `RuntimeConfigPart`, `RuntimeConfigSettings` |
-| Constants | `ALL_PARTS`, `FORM_PARTS`, `DEFAULT_LLM_ENDPOINTS`, `sourceClass` |
+| Constants | `ALL_PARTS`, `FORM_PARTS`, `DEFAULT_LLM_ENDPOINTS`, `sourceClass`, `GITHUB_READS_HELP` |
 
 ## Local dependency map
 
@@ -73,10 +73,10 @@ flowchart LR
 | [LLMForm](../entities/LLMForm.md) | Interface | 28 | — | — |
 | [AppForm](../entities/AppForm.md) | Interface | 38 | — | — |
 | [GitHubForm](../entities/GitHubForm.md) | Interface | 42 | — | — |
-| [WebIntakeForm](../entities/WebIntakeForm.md) | Interface | 52 | — | — |
-| [RuntimeSection](../entities/RuntimeSection.md) | Type alias | 58 | `'llm' \| 'github' \| 'webIntake'` | — |
-| [RuntimeConfigPart](../entities/RuntimeConfigPart.md) | Type alias | 61 | `'aiLanguage' \| 'llm' \| 'github' \| 'webIntake' \| 'restart'` | The parts of the saved server configuration that one Settings section shows. |
-| [RuntimeErrors](../entities/RuntimeErrors.md) | Type alias | 65 | `Record<string, string>` | — |
+| [WebIntakeForm](../entities/WebIntakeForm.md) | Interface | 53 | — | — |
+| [RuntimeSection](../entities/RuntimeSection.md) | Type alias | 59 | `'llm' \| 'github' \| 'webIntake'` | — |
+| [RuntimeConfigPart](../entities/RuntimeConfigPart.md) | Type alias | 62 | `'aiLanguage' \| 'llm' \| 'github' \| 'webIntake' \| 'restart'` | The parts of the saved server configuration that one Settings section shows. |
+| [RuntimeErrors](../entities/RuntimeErrors.md) | Type alias | 66 | `Record<string, string>` | — |
 
 ## Functions
 

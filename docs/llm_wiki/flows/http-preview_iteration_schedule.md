@@ -98,7 +98,7 @@ sequenceDiagram
     p22->>p27: DeliveryDependencyService.graph
     p25->>p28: _add_context_change
     p0-->>p29: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
-    p0-->>p30: service.schedule_iteration(iteration_id, commit=False, expected_planning_revision=data.expected_planning_revision, check_publish=True)
+    p0-->>p30: service.schedule_iteration(…)
 ```
 
 > Call sequence diagram shows 30 of 515 interactions; 485 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
@@ -208,9 +208,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| preview_iteration_schedule | IterationService | 73 | `IterationService(db)` |
-| preview_iteration_schedule | TaskService | 74 | `TaskService(db)` |
-| preview_iteration_schedule | IterationService.get_by_id | 75 | `iteration_service.get_by_id(iteration_id)` |
+| preview_iteration_schedule | IterationService | 75 | `IterationService(db)` |
+| preview_iteration_schedule | TaskService | 76 | `TaskService(db)` |
+| preview_iteration_schedule | IterationService.get_by_id | 77 | `iteration_service.get_by_id(iteration_id)` |
 | IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 361 | `self.db.execute(...)` |
 | IterationService.get_by_id | select(…).options(…).where(…).execution_options | 362 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
 | IterationService.get_by_id | select(…).options(…).where | 362 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
@@ -224,7 +224,7 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `gantt_tasks.append` | `preview_iteration_schedule` | 103 |
+| mutation | `gantt_tasks.append` | `preview_iteration_schedule` | 105 |
 
 ### Static analysis gaps
 

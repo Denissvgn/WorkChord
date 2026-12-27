@@ -41,6 +41,8 @@ flowchart LR
     n9["test_single_year_apply_protects_accepted_work_even_with_personal_annuals (backend/tests/test_annual_calendar_coverage.py)"]
     n10["test_postgres_dispatch_serializes_with_supplemental_policy_replacement (backend/tests/test_annual_calendar_work_control.py)"]
     n11["backend/tests/test_planning_input_context.py"]
+    n12["test_an_absence_from_before_a_rows_own_calendar_year_still_orders_its_work (backend/tests/test_row_occupied_days.py)"]
+    n13["test_the_read_for_all_rows_gives_what_each_row_is_given_alone (backend/tests/test_row_occupied_days.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -52,6 +54,8 @@ flowchart LR
     n9 --> n0
     n10 --> n0
     n11 --> n0
+    n12 --> n0
+    n13 --> n0
     click n0 "../modules/models_capacity.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
@@ -64,6 +68,8 @@ flowchart LR
     click n9 "../modules/test_annual_calendar_coverage.md"
     click n10 "../modules/test_annual_calendar_work_control.md"
     click n11 "../modules/test_planning_input_context.md"
+    click n12 "../modules/test_row_occupied_days.md"
+    click n13 "../modules/test_row_occupied_days.md"
 ```
 
 ### Summary
@@ -92,3 +98,5 @@ flowchart LR
 | `test_single_year_apply_protects_accepted_work_even_with_personal_annuals` | call | [test_annual_calendar_coverage](../modules/test_annual_calendar_coverage.md) | 1 |
 | `test_postgres_dispatch_serializes_with_supplemental_policy_replacement` | call | [test_annual_calendar_work_control](../modules/test_annual_calendar_work_control.md) | 1 |
 | `test_planning_input_context` | import | [test_planning_input_context](../modules/test_planning_input_context.md) | — |
+| `test_an_absence_from_before_a_rows_own_calendar_year_still_orders_its_work` | call | [test_row_occupied_days](../modules/test_row_occupied_days.md) | 1 |
+| `test_the_read_for_all_rows_gives_what_each_row_is_given_alone` | call | [test_row_occupied_days](../modules/test_row_occupied_days.md) | 2 |

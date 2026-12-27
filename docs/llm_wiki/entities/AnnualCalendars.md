@@ -44,7 +44,7 @@ flowchart LR
     n7["reserve_iteration_annuals (backend/app/services/calendar_rules.py)"]
     n8["CalendarService.calculate_working_days (backend/app/services/calendar_service.py)"]
     n9["CalendarService.get_working_dates (backend/app/services/calendar_service.py)"]
-    n10["CapacityService._projection (backend/app/services/capacity_service.py)"]
+    n10["_row_coverage (backend/app/services/capacity_service.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -89,6 +89,6 @@ flowchart LR
 | `CalendarService.calculate_working_days` | type_reference | [calendar_service](../modules/calendar_service.md) | — |
 | `CalendarService.get_working_dates` | call | [calendar_service](../modules/calendar_service.md) | 1 |
 | `CalendarService.get_working_dates` | type_reference | [calendar_service](../modules/calendar_service.md) | — |
-| `CapacityService._projection` | call | [capacity_service](../modules/capacity_service.md) | 1 |
+| `_row_coverage` | call | [capacity_service](../modules/capacity_service.md) | 1 |
 
-> References: showing 12 of 20 logical references; 8 omitted by the 12-row generated summary limit.
+> References: showing 12 of 21 logical references; 9 omitted by the 12-row generated summary limit.

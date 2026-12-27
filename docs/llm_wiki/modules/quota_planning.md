@@ -105,7 +105,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (9) |
+| Inbound | `backend` (10) |
 | Outbound | `backend` (21) |
 
 ### External packages
@@ -114,7 +114,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 28 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 29 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -122,10 +122,11 @@ flowchart LR
 |-------|------|-------|-------------|
 | [QuotaBasis](../entities/QuotaBasis.md) | 130 | — | The account and model of an exact actor, or an unambiguous default. |
 | [QuotaPlan](../entities/QuotaPlan.md) | 144 | — | The quota view of one iteration: which rows plan by quota, per-model utilization and the issues. |
-| [_Instance](../entities/Instance.md) | 223 | — | — |
-| [_Window](../entities/Window.md) | 231 | — | — |
-| [QuotaPlanner](../entities/QuotaPlanner.md) | 238 | — | — |
-| [IterationModelTargetService](../entities/IterationModelTargetService.md) | 763 | — | Read and set an iteration's target per supplier model (its share of the account's projected quota). |
+| [QuotaRows](../entities/QuotaRows.md) | 223 | — | The rows that plan by supplier quota, and each row's open tasks with the model each resolves to. |
+| [_Instance](../entities/Instance.md) | 235 | — | — |
+| [_Window](../entities/Window.md) | 243 | — | — |
+| [QuotaPlanner](../entities/QuotaPlanner.md) | 250 | — | — |
+| [IterationModelTargetService](../entities/IterationModelTargetService.md) | 791 | — | Read and set an iteration's target per supplier model (its share of the account's projected quota). |
 
 ## Functions
 

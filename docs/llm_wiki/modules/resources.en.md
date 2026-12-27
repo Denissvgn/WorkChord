@@ -16,6 +16,7 @@ _Auto-generated from `frontend/src/i18n/resources.en.ts`._
 | `./landing.en` | `landingEnglish` | — | compiler-dependent |
 | `./operatingTeams.en` | `operatingTeamsEnglish` | — | compiler-dependent |
 | `./pagination` | `paginationEN` | — | compiler-dependent |
+| `./planDays.en` | `planDaysEnglish` | — | compiler-dependent |
 | `./planSchedule` | `planScheduleEnglish` | — | compiler-dependent |
 | `./planWork` | `planWorkEnglish` | — | compiler-dependent |
 | `./planningInputMessages` | `planningInputEnglish` | — | compiler-dependent |
@@ -28,7 +29,7 @@ _Auto-generated from `frontend/src/i18n/resources.en.ts`._
 | Signal | Values |
 |--------|--------|
 | Exports | `englishResources` |
-| Constants | `englishResources` |
+| Constants | `restoreAccess`, `signInAgain`, `waitForHeldWork`, `checkTheTeam`, `readTheReason`, `checkTheIdentities`, `englishResources` |
 
 ## Local dependency map
 
@@ -49,6 +50,6 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (12) |
-| Outbound | `frontend` (12) |
+| Outbound | `frontend` (13) |
 
-> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

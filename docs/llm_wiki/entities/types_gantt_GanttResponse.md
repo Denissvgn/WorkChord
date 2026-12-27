@@ -21,6 +21,7 @@ _Auto-generated from `GanttResponse` in `frontend/src/types/gantt.ts`._
 | `weekends` | `string[]` | Yes | — | — |
 | `member_vacations` | `Record<number, string[]>` | Yes | — | — |
 | `schedule_result` | `ScheduleResult \| null` | No | — | — |
+| `row_days` | `RowDays[]` | No | — | — |
 
 ## Methods
 
@@ -60,7 +61,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_gantt](../modules/types_gantt.md) | 0 | `holidays`, `inverted_dependencies`, `iteration`, `member_vacations`, `overdue_task_ids`, `schedule_result`, `tasks`, `weekends` |
+| [types_gantt](../modules/types_gantt.md) | 0 | `holidays`, `inverted_dependencies`, `iteration`, `member_vacations`, `overdue_task_ids`, `row_days`, `schedule_result`, `tasks`, `weekends` |
 
 ### References
 

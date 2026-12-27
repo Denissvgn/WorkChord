@@ -36,81 +36,29 @@ Dispatch uses the current target branch commit by default. For an approved stack
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/cli/iteration_ci.py"]
+    n0["backend"]
     n1["backend/app/cli/iteration_dispatch.py"]
-    n2["backend/app/cli/iteration_profiles.py"]
-    n3["backend/app/cli/iteration_publish.py"]
-    n4["backend/app/cli/iteration_supervisor.py"]
-    n5["backend/app/schemas/agent.py"]
-    n6["backend/app/services/work_metrics.py"]
-    n7["backend/tests/test_iteration_dispatch.py"]
-    n8["backend/tests/test_quota_observation.py"]
-    n9["backend/tests/test_quota_planning.py"]
-    n10["backend/tests/test_start_on_accepted_prerequisite.py"]
-    n11["backend/tests/test_supplier_cost_limits.py"]
+    n0 --> n1
     n1 --> n0
-    n1 --> n2
-    n1 --> n3
-    n1 --> n5
-    n1 --> n6
-    n3 --> n0
-    n3 --> n1
-    n3 --> n2
-    n3 --> n4
-    n3 --> n5
-    n4 --> n0
-    n4 --> n1
-    n4 --> n3
-    n7 --> n0
-    n7 --> n1
-    n7 --> n3
-    n8 --> n0
-    n8 --> n1
-    n8 --> n6
-    n8 --> n9
-    n9 --> n1
-    n9 --> n6
-    n10 --> n0
-    n10 --> n1
-    n10 --> n5
-    n11 --> n1
-    n11 --> n6
-    click n0 "../modules/iteration_ci.md"
     click n1 "../modules/iteration_dispatch.md"
-    click n2 "../modules/iteration_profiles.md"
-    click n3 "../modules/iteration_publish.md"
-    click n4 "../modules/iteration_supervisor.md"
-    click n5 "../modules/schemas_agent.md"
-    click n6 "../modules/services_work_metrics.md"
-    click n7 "../modules/test_iteration_dispatch.md"
-    click n8 "../modules/test_quota_observation.md"
-    click n9 "../modules/test_quota_planning.md"
-    click n10 "../modules/test_start_on_accepted_prerequisite.md"
-    click n11 "../modules/test_supplier_cost_limits.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [iteration_publish](../modules/iteration_publish.md) |
-| Inbound | [iteration_supervisor](../modules/iteration_supervisor.md) |
-| Inbound | [test_iteration_dispatch](../modules/test_iteration_dispatch.md) |
-| Inbound | [test_quota_observation](../modules/test_quota_observation.md) |
-| Inbound | [test_quota_planning](../modules/test_quota_planning.md) |
-| Inbound | [test_start_on_accepted_prerequisite](../modules/test_start_on_accepted_prerequisite.md) |
-| Inbound | [test_supplier_cost_limits](../modules/test_supplier_cost_limits.md) |
-| Outbound | [iteration_ci](../modules/iteration_ci.md) |
-| Outbound | [iteration_profiles](../modules/iteration_profiles.md) |
-| Outbound | [iteration_publish](../modules/iteration_publish.md) |
-| Outbound | [schemas_agent](../modules/schemas_agent.md) |
-| Outbound | [services_work_metrics](../modules/services_work_metrics.md) |
+| Inbound | `backend` (8) |
+| Outbound | `backend` (5) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | python | 1 | 0 |
+
+> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

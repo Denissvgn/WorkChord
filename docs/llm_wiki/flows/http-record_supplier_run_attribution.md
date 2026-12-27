@@ -92,9 +92,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| record_supplier_run_attribution | SupplierRunService(…).record_attribution | 300 | `SupplierRunService(db).record_attribution(account_id, run_id, data)` |
-| record_supplier_run_attribution | SupplierRunService | 300 | `SupplierRunService(db)` |
-| record_supplier_run_attribution | _refuse | 302 | `_refuse(exc)` |
+| record_supplier_run_attribution | SupplierRunService(…).record_attribution | 302 | `SupplierRunService(db).record_attribution(account_id, run_id, data)` |
+| record_supplier_run_attribution | SupplierRunService | 302 | `SupplierRunService(db)` |
+| record_supplier_run_attribution | _refuse | 304 | `_refuse(exc)` |
 | _refuse | isinstance | 53 | `isinstance(exc, SupplierQuotaError)` |
 | _refuse | HTTPException | 54 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
 | _refuse | exc.detail | 54 | `exc.detail(data not statically known)` |
@@ -110,7 +110,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `record_supplier_run_attribution` | `SupplierRunService(db).record_attribution` | 300 |
+| unresolved_call | `record_supplier_run_attribution` | `SupplierRunService(db).record_attribution` | 302 |
 | external_call | `_refuse` | `isinstance` | 53 |
 | external_call | `_refuse` | `HTTPException` | 54 |
 | unresolved_call | `_refuse` | `exc.detail` | 54 |

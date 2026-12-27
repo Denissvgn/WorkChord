@@ -115,10 +115,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| remove_supplier_allocation | SupplierLimitService(…).remove_allocation | 243 | `SupplierLimitService(db).remove_allocation(account_id, actor_id, SupplierAllocationSet(...))` |
-| remove_supplier_allocation | SupplierLimitService | 243 | `SupplierLimitService(db)` |
-| remove_supplier_allocation | SupplierAllocationSet | 244 | `SupplierAllocationSet(amount=0, reason=reason, expected_revision=expected_revision)` |
-| remove_supplier_allocation | _refuse | 246 | `_refuse(exc)` |
+| remove_supplier_allocation | SupplierLimitService(…).remove_allocation | 245 | `SupplierLimitService(db).remove_allocation(account_id, actor_id, SupplierAllocationSet(...))` |
+| remove_supplier_allocation | SupplierLimitService | 245 | `SupplierLimitService(db)` |
+| remove_supplier_allocation | SupplierAllocationSet | 246 | `SupplierAllocationSet(amount=0, reason=reason, expected_revision=expected_revision)` |
+| remove_supplier_allocation | _refuse | 248 | `_refuse(exc)` |
 | _refuse | isinstance | 53 | `isinstance(exc, SupplierQuotaError)` |
 | _refuse | HTTPException | 54 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
 | _refuse | exc.detail | 54 | `exc.detail(data not statically known)` |
@@ -134,7 +134,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `remove_supplier_allocation` | `SupplierLimitService(db).remove_allocation` | 243 |
+| unresolved_call | `remove_supplier_allocation` | `SupplierLimitService(db).remove_allocation` | 245 |
 | external_call | `_refuse` | `isinstance` | 53 |
 | external_call | `_refuse` | `HTTPException` | 54 |
 | unresolved_call | `_refuse` | `exc.detail` | 54 |

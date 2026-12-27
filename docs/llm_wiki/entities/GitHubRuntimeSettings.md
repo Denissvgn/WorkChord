@@ -16,6 +16,8 @@ _Auto-generated from `GitHubRuntimeSettings` in `frontend/src/types/systemSettin
 | `api_url` | `string` | Yes | — | — |
 | `request_timeout_seconds` | `number` | Yes | — | — |
 | `webhook_create_triage_for_unmatched` | `boolean` | Yes | — | — |
+| `anonymous_reads` | `boolean` | No | — | — |
+| `reads` | `'token' \| 'anonymous' \| 'off' \| 'demo' \| null` | No | — | — |
 | `has_token` | `boolean` | Yes | — | — |
 | `has_webhook_secret` | `boolean` | Yes | — | — |
 | `field_sources` | `Record<string, RuntimeSettingSource>` | Yes | — | — |
@@ -40,7 +42,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [systemSettings](../modules/systemSettings.md) | 0 | `api_url`, `field_sources`, `has_token`, `has_webhook_secret`, `request_timeout_seconds`, `webhook_create_triage_for_unmatched` |
+| [systemSettings](../modules/systemSettings.md) | 0 | `anonymous_reads`, `api_url`, `field_sources`, `has_token`, `has_webhook_secret`, `reads`, `request_timeout_seconds`, `webhook_create_triage_for_unmatched` |
 
 ### References
 

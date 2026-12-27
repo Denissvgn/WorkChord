@@ -1,6 +1,6 @@
 # RuntimeSettingsError
 
-**Location:** `backend/app/services/system_settings_service.py:38`
+**Location:** `backend/app/services/system_settings_service.py:39`
 **Kind:** Class
 **Bases:** `ValueError`
 **Module:** [system_settings_service](../modules/system_settings_service.md)
@@ -36,6 +36,7 @@ flowchart LR
     n11["RuntimeSettingsService.has_secret (backend/app/services/system_settings_service.py)"]
     n12["RuntimeSettingsService.set_secret (backend/app/services/system_settings_service.py)"]
     n13["RuntimeSettingsService.set_value (backend/app/services/system_settings_service.py)"]
+    n14["backend/tests/test_github_reads_configuration.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -49,6 +50,7 @@ flowchart LR
     n11 --> n0
     n12 --> n0
     n13 --> n0
+    n14 --> n0
     click n0 "../modules/system_settings_service.md"
     click n2 "../modules/system_settings_service.md"
     click n3 "../modules/routers_email_settings.md"
@@ -62,6 +64,7 @@ flowchart LR
     click n11 "../modules/system_settings_service.md"
     click n12 "../modules/system_settings_service.md"
     click n13 "../modules/system_settings_service.md"
+    click n14 "../modules/test_github_reads_configuration.md"
 ```
 
 ### Summary
@@ -92,3 +95,4 @@ flowchart LR
 | `RuntimeSettingsService.has_secret` | call | [system_settings_service](../modules/system_settings_service.md) | 1 |
 | `RuntimeSettingsService.set_secret` | call | [system_settings_service](../modules/system_settings_service.md) | 2 |
 | `RuntimeSettingsService.set_value` | call | [system_settings_service](../modules/system_settings_service.md) | 1 |
+| `test_github_reads_configuration` | import | [test_github_reads_configuration](../modules/test_github_reads_configuration.md) | — |

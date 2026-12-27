@@ -47,4 +47,4 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `_recover_submission` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 2 |
+| `_recover_submission` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 1 |

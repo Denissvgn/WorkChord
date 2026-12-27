@@ -27,32 +27,37 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/tasks/AcceptedCriteria.tsx"]
-    n1["frontend/src/components/tasks/closedAcceptance.ts"]
-    n2["frontend/src/components/tasks/TaskReadView.tsx"]
-    n3["frontend/src/components/tasks/TaskWorkPanel.tsx"]
-    n4["frontend/src/types/task.ts"]
+    n0["frontend/src/components/tasks/AcceptedCriteria.test.tsx"]
+    n1["frontend/src/components/tasks/AcceptedCriteria.tsx"]
+    n2["frontend/src/components/tasks/closedAcceptance.ts"]
+    n3["frontend/src/components/tasks/TaskReadView.tsx"]
+    n4["frontend/src/components/tasks/TaskWorkPanel.tsx"]
+    n5["frontend/src/types/task.ts"]
     n0 --> n1
-    n0 --> n4
-    n1 --> n4
-    n2 --> n0
-    n2 --> n1
-    n2 --> n3
-    n2 --> n4
-    n3 --> n0
+    n0 --> n5
+    n1 --> n2
+    n1 --> n5
+    n2 --> n5
     n3 --> n1
+    n3 --> n2
     n3 --> n4
-    click n0 "../modules/AcceptedCriteria.md"
-    click n1 "../modules/closedAcceptance.md"
-    click n2 "../modules/TaskReadView.md"
-    click n3 "../modules/TaskWorkPanel.md"
-    click n4 "../modules/types_task.md"
+    n3 --> n5
+    n4 --> n1
+    n4 --> n2
+    n4 --> n5
+    click n0 "../modules/AcceptedCriteria.test.md"
+    click n1 "../modules/AcceptedCriteria.md"
+    click n2 "../modules/closedAcceptance.md"
+    click n3 "../modules/TaskReadView.md"
+    click n4 "../modules/TaskWorkPanel.md"
+    click n5 "../modules/types_task.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [AcceptedCriteria.test](../modules/AcceptedCriteria.test.md) |
 | Inbound | [TaskReadView](../modules/TaskReadView.md) |
 | Inbound | [TaskWorkPanel](../modules/TaskWorkPanel.md) |
 | Outbound | [closedAcceptance](../modules/closedAcceptance.md) |

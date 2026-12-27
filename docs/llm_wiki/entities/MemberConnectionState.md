@@ -1,6 +1,6 @@
 # MemberConnectionState
 
-**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:91`
+**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:92`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [connectAgent](../modules/connectAgent.md)

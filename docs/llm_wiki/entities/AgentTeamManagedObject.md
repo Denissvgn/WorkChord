@@ -1,6 +1,6 @@
 # AgentTeamManagedObject
 
-**Location:** `backend/app/models/agent.py:624`
+**Location:** `backend/app/models/agent.py:625`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)

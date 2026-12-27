@@ -1,6 +1,6 @@
 # SystemSettings
 
-**Location:** `frontend/src/types/systemSettings.ts:77`
+**Location:** `frontend/src/types/systemSettings.ts:82`
 **Kind:** Interface
 **Bases:** —
 **Module:** [systemSettings](../modules/systemSettings.md)

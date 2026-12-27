@@ -92,9 +92,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_supplier_account | SupplierQuotaService(…).create_account | 126 | `SupplierQuotaService(db).create_account(data)` |
-| create_supplier_account | SupplierQuotaService | 126 | `SupplierQuotaService(db)` |
-| create_supplier_account | _refuse | 128 | `_refuse(exc)` |
+| create_supplier_account | SupplierQuotaService(…).create_account | 128 | `SupplierQuotaService(db).create_account(data)` |
+| create_supplier_account | SupplierQuotaService | 128 | `SupplierQuotaService(db)` |
+| create_supplier_account | _refuse | 130 | `_refuse(exc)` |
 | _refuse | isinstance | 53 | `isinstance(exc, SupplierQuotaError)` |
 | _refuse | HTTPException | 54 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
 | _refuse | exc.detail | 54 | `exc.detail(data not statically known)` |
@@ -110,7 +110,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `create_supplier_account` | `SupplierQuotaService(db).create_account` | 126 |
+| unresolved_call | `create_supplier_account` | `SupplierQuotaService(db).create_account` | 128 |
 | external_call | `_refuse` | `isinstance` | 53 |
 | external_call | `_refuse` | `HTTPException` | 54 |
 | unresolved_call | `_refuse` | `exc.detail` | 54 |

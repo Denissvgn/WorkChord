@@ -24,10 +24,12 @@ The Advanced manifest workflow: edit, validate, dry-run plan and apply a team ma
 | `../../features/agentTeamSetup/manifestCodes` | `useManifestCodeText` | — | compiler-dependent |
 | `../../features/agentTeamSetup/manifestLocations` | `EditorIssue` | Declaration | erased |
 | `../../features/agentTeamSetup/manifestLocations` | `addManifestSection`, `fieldIssues`, `lineForExactPath`, `lineRange`, `pathIssue`, `syntaxIssue` | — | compiler-dependent |
+| `../../features/agentTeamSetup/requestFailure` | `useRequestFailure` | — | compiler-dependent |
 | `../../features/agentTeamSetup/statusScopes` | `RuntimeReadinessState`, `SessionAuthorityState`, `TopologyConfigurationState` | Specifier | compiler-dependent |
 | `../../features/agentTeamSetup/statusScopes` | `deriveAgentTeamStatusScopes` | — | compiler-dependent |
 | `../../features/agentTeamSetup/teamQueries` | `TEAM_TARGETS_KEY`, `teamLabel`, `teamStartingPointsKey` | — | compiler-dependent |
 | `../../features/agentTeamSetup/useAgentTeamReadiness` | `useAgentTeamReadiness` | — | compiler-dependent |
+| `../../features/agentTeamSetup/useRefocusAfterRefusal` | `useRefocusAfterRefusal` | — | compiler-dependent |
 | `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../hooks/useAdminAccess` | `useAdminAccess` | — | compiler-dependent |
 | `../../services/agentService` | `agentService` | — | compiler-dependent |
@@ -40,6 +42,7 @@ The Advanced manifest workflow: edit, validate, dry-run plan and apply a team ma
 | `../common/leaveGuardBypass` | `navigateWithoutLeaveGuards` | — | compiler-dependent |
 | `./AgentTeamRemovalDialog` | `AgentTeamRemovalDialog` | — | compiler-dependent |
 | `./PMProjectOwnership` | `PMProjectOwnership` | — | compiler-dependent |
+| `./RequestFailureText` | `RequestErrorState`, `RequestFailureText` | — | compiler-dependent |
 | `./RuntimeIdentity` | `RuntimeIdentity` | — | compiler-dependent |
 | `./ServerCodes` | `ServerCodes` | — | compiler-dependent |
 | `./TeamManifestForm` | `TeamManifestForm` | — | compiler-dependent |
@@ -76,8 +79,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (3) |
-| Outbound | `frontend` (31) |
+| Inbound | `frontend` (5) |
+| Outbound | `frontend` (34) |
 
 ### External packages
 
@@ -85,15 +88,15 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 34 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 39 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [WorkflowFocusIntent](../entities/WorkflowFocusIntent.md) | Interface | 201 | — | — |
-| [WorkflowProps](../entities/WorkflowProps.md) | Interface | 254 | — | — |
-| [PlanConflict](../entities/PlanConflict.md) | Type alias | 74 | <pre><code>&#124; &#123; kind&#58; &#39;identity&#39;&#59; editor&#58; string&#59; draftKey&#58; string&#59; teamKey&#58; string &#124; null &#125;&#10;    &#124; &#123; kind&#58; &#39;revision&#39;&#59; editor&#58; string&#59; expected&#58; number &#124; null&#59; current&#58; number &#124; null &#125;</code></pre> | Why a dry run was refused before planning. A draft for another topology cannot be |
-| [StatusTone](../entities/StatusTone.md) | Type alias | 121 | `'done' \| 'warn' \| 'blocked' \| 'opt' \| 'accent'` | — |
-| [AgentTeamActionReceiptStatus](../entities/AgentTeamActionReceiptStatus.md) | Type alias | 198 | `AgentTeamApplyResponse['receipts'][number]['status']` | — |
-| [WorkflowFocusTarget](../entities/WorkflowFocusTarget.md) | Type alias | 199 | `'plan' \| 'receipt'` | — |
+| [WorkflowFocusIntent](../entities/WorkflowFocusIntent.md) | Interface | 191 | — | — |
+| [WorkflowProps](../entities/WorkflowProps.md) | Interface | 244 | — | — |
+| [PlanConflict](../entities/PlanConflict.md) | Type alias | 64 | <pre><code>&#124; &#123; kind&#58; &#39;identity&#39;&#59; editor&#58; string&#59; draftKey&#58; string&#59; teamKey&#58; string &#124; null &#125;&#10;    &#124; &#123; kind&#58; &#39;revision&#39;&#59; editor&#58; string&#59; expected&#58; number &#124; null&#59; current&#58; number &#124; null &#125;</code></pre> | Why a dry run was refused before planning. A draft for another topology cannot be |
+| [StatusTone](../entities/StatusTone.md) | Type alias | 111 | `'done' \| 'warn' \| 'blocked' \| 'opt' \| 'accent'` | — |
+| [AgentTeamActionReceiptStatus](../entities/AgentTeamActionReceiptStatus.md) | Type alias | 188 | `AgentTeamApplyResponse['receipts'][number]['status']` | — |
+| [WorkflowFocusTarget](../entities/WorkflowFocusTarget.md) | Type alias | 189 | `'plan' \| 'receipt'` | — |

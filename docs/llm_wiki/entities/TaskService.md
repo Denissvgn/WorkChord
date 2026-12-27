@@ -149,4 +149,4 @@ flowchart LR
 | `write_task_brief` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `_import_task` | type_reference | [export](../modules/export.md) | — |
 
-> References: showing 12 of 221 logical references; 209 omitted by the 12-row generated summary limit.
+> References: showing 12 of 224 logical references; 212 omitted by the 12-row generated summary limit.

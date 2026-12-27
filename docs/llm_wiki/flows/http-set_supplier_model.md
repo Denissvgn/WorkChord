@@ -107,9 +107,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| set_supplier_model | SupplierCapacityService(…).set_model | 314 | `SupplierCapacityService(db).set_model(account_id, catalog_key, data)` |
-| set_supplier_model | SupplierCapacityService | 314 | `SupplierCapacityService(db)` |
-| set_supplier_model | _refuse | 316 | `_refuse(exc)` |
+| set_supplier_model | SupplierCapacityService(…).set_model | 316 | `SupplierCapacityService(db).set_model(account_id, catalog_key, data)` |
+| set_supplier_model | SupplierCapacityService | 316 | `SupplierCapacityService(db)` |
+| set_supplier_model | _refuse | 318 | `_refuse(exc)` |
 | _refuse | isinstance | 53 | `isinstance(exc, SupplierQuotaError)` |
 | _refuse | HTTPException | 54 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
 | _refuse | exc.detail | 54 | `exc.detail(data not statically known)` |
@@ -125,7 +125,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `set_supplier_model` | `SupplierCapacityService(db).set_model` | 314 |
+| unresolved_call | `set_supplier_model` | `SupplierCapacityService(db).set_model` | 316 |
 | external_call | `_refuse` | `isinstance` | 53 |
 | external_call | `_refuse` | `HTTPException` | 54 |
 | unresolved_call | `_refuse` | `exc.detail` | 54 |

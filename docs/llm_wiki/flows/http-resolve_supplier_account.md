@@ -175,7 +175,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| resolve_supplier_account | _access | 114 | `_access(request)` |
+| resolve_supplier_account | _access | 116 | `_access(request)` |
 | _access | read_access | 67 | `read_access(getattr(...))` |
 | read_access | authority.scopes.intersection | 283 | `authority.scopes.intersection({...})` |
 | read_access | AuthorityError | 286 | `AuthorityError('agent_scope_required', 'Reading supplier accounts needs planning:read or team:read.')` |
@@ -183,7 +183,7 @@ flowchart LR
 | read_access | authority.allows | 292 | `authority.allows(project_id, 'read')` |
 | read_access | AuthorityError | 295 | `AuthorityError(data not statically known)` |
 | _access | getattr | 67 | `getattr(request.state, 'authority', None)` |
-| resolve_supplier_account | SupplierQuotaService.resolve | 116 | `SupplierQuotaService(db).resolve(actor_id=actor_id, catalog_key=catalog_key)` |
+| resolve_supplier_account | SupplierQuotaService.resolve | 118 | `SupplierQuotaService(db).resolve(actor_id=actor_id, catalog_key=catalog_key)` |
 | SupplierQuotaService.resolve | SupplierQuotaError | 568 | `SupplierQuotaError('supplier_resolution_target', 'Name exactly one actor or catalog key.', 422)` |
 | SupplierQuotaService.resolve | internal_authority | 569 | `internal_authority(self.db)` |
 

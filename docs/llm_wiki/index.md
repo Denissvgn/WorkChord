@@ -6,11 +6,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2646 | [Open section](#entities) |
-| Modules | 1699 | [Open section](#modules) |
-| Workflows | 425 | [Open section](#workflows) |
+| Entities | 2707 | [Open section](#entities) |
+| Modules | 1745 | [Open section](#modules) |
+| Workflows | 430 | [Open section](#workflows) |
 | Guides | 0 | No pages |
-| Entry-point flows | 805 | [Open section](#entry-point-flows) |
+| Entry-point flows | 806 | [Open section](#entry-point-flows) |
 | Infrastructure | 15 | [Open section](#infrastructure) |
 | HTTP API contracts | 0 | No pages |
 | Dependency architecture | 2 | [Open section](#dependency-architecture) |
@@ -46,6 +46,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AdminUnlockPath](entities/AdminUnlockPath.md)
 - [AdminUnlockReason](entities/AdminUnlockReason.md)
 - [AdminUnlockState](entities/AdminUnlockState.md)
+- [AdvisoryAnswer](entities/AdvisoryAnswer.md)
+- [AdvisoryAssessment](entities/AdvisoryAssessment.md)
+- [AdvisoryFinding](entities/AdvisoryFinding.md)
+- [AdvisoryHold](entities/AdvisoryHold.md)
+- [AdvisoryReviewer](entities/AdvisoryReviewer.md)
 - [AgeParts](entities/AgeParts.md)
 - [AgentActorCreate](entities/AgentActorCreate.md)
 - [AgentActorCreatedResponse](entities/AgentActorCreatedResponse.md)
@@ -256,6 +261,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ApplicationAcceptance](entities/ApplicationAcceptance.md)
 - [ApplicationSnapshot](entities/ApplicationSnapshot.md)
 - [AptPreparation](entities/AptPreparation.md)
+- [ArgvRelease](entities/ArgvRelease.md)
 - [AssessmentDraft](entities/AssessmentDraft.md)
 - [AssignedWorker](entities/AssignedWorker.md)
 - [AssigneeModels](entities/AssigneeModels.md)
@@ -280,7 +286,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AuditedChange](entities/AuditedChange.md)
 - [AuditedOperation](entities/AuditedOperation.md)
 - [AuditedScope](entities/AuditedScope.md)
-- [Authority](entities/Authority.md)
 - [AuthorityClient](entities/AuthorityClient.md)
 - [AuthorityError](entities/AuthorityError.md)
 - [AutonomousDagContract](entities/AutonomousDagContract.md)
@@ -304,6 +309,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [BindingCleanupAgent](entities/BindingCleanupAgent.md)
 - [BindingForm](entities/BindingForm.md)
 - [BindingQuotaCoverage](entities/BindingQuotaCoverage.md)
+- [Blocked](entities/Blocked.md)
 - [BlockedServerAcceptance](entities/BlockedServerAcceptance.md)
 - [BoardCardContext](entities/BoardCardContext.md)
 - [BoardTaskUpdate](entities/BoardTaskUpdate.md)
@@ -388,6 +394,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [CheckboxProps](entities/CheckboxProps.md)
 - [CheckedInSet](entities/CheckedInSet.md)
 - [CheckoutAttachmentFailed](entities/CheckoutAttachmentFailed.md)
+- [Child](entities/Child.md)
 - [CircularDependencyException](entities/CircularDependencyException.md)
 - [ClassificationPanelProps](entities/ClassificationPanelProps.md)
 - [Clock](entities/Clock.md)
@@ -400,12 +407,12 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [CodeText](entities/CodeText.md)
 - [CodedRefusal](entities/CodedRefusal.md)
 - [CodedRefusalResponse](entities/CodedRefusalResponse.md)
+- [Codex](entities/Codex.md)
 - [CollapsibleSectionProps](entities/CollapsibleSectionProps.md)
 - [CollectionLimitExceededError](entities/CollectionLimitExceededError.md)
 - [CollectorBinding](entities/CollectorBinding.md)
 - [ColumnId](entities/ColumnId.md)
 - [ColumnTask](entities/ColumnTask.md)
-- [Command](entities/Command.md)
 - [CommandAction](entities/CommandAction.md)
 - [CommandAudit](entities/CommandAudit.md)
 - [CommandGroup](entities/CommandGroup.md)
@@ -456,10 +463,12 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [CorrelatedProviderAction](entities/CorrelatedProviderAction.md)
 - [CostPosition](entities/CostPosition.md)
 - [CostTier](entities/CostTier.md)
+- [Course](entities/Course.md)
 - [Coverage](entities/Coverage.md)
 - [CreateForm](entities/CreateForm.md)
 - [CreateTriageDrawerProps](entities/CreateTriageDrawerProps.md)
 - [CredentialDeliveryError](entities/CredentialDeliveryError.md)
+- [CriterionReference](entities/CriterionReference.md)
 - [Currency](entities/Currency.md)
 - [CurrentTaskReviewResponse](entities/CurrentTaskReviewResponse.md)
 - [CurrentTopologyMember](entities/CurrentTopologyMember.md)
@@ -491,9 +500,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DateRange](entities/DateRange.md)
 - [DatedAvailability](entities/DatedAvailability.md)
 - [DatedIteration](entities/DatedIteration.md)
+- [DecisionNeeded](entities/DecisionNeeded.md)
 - [DeclaredHarnessSessions](entities/DeclaredHarnessSessions.md)
 - [DefinitionField](entities/DefinitionField.md)
 - [DefinitionReason](entities/DefinitionReason.md)
+- [Delivery](entities/Delivery.md)
 - [DeliveryChecks](entities/DeliveryChecks.md)
 - [DeliveryDatabase](entities/DeliveryDatabase.md)
 - [DeliveryDependency](entities/DeliveryDependency.md)
@@ -561,6 +572,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DuplicateActionDefaults](entities/DuplicateActionDefaults.md)
 - [DuplicateSuggestionGroupProps](entities/DuplicateSuggestionGroupProps.md)
 - [DuplicateSuggestionsPanelProps](entities/DuplicateSuggestionsPanelProps.md)
+- [EarlierFinding](entities/EarlierFinding.md)
 - [EarlierTeam](entities/EarlierTeam.md)
 - [EditTarget](entities/EditTarget.md)
 - [EditableEffortModifier](entities/EditableEffortModifier.md)
@@ -630,7 +642,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [FirstRunStepId](entities/FirstRunStepId.md)
 - [Fixture](entities/Fixture.md)
 - [FixtureDriver](entities/FixtureDriver.md)
+- [Fleet](entities/Fleet.md)
 - [FocusTarget](entities/FocusTarget.md)
+- [ForeignOwner](entities/ForeignOwner.md)
 - [FormBase](entities/FormBase.md)
 - [FormErrors](entities/FormErrors.md)
 - [FormMode](entities/FormMode.md)
@@ -665,6 +679,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [GitHubLinkError](entities/GitHubLinkError.md)
 - [GitHubPullChecks](entities/GitHubPullChecks.md)
 - [GitHubPullReview](entities/GitHubPullReview.md)
+- [GitHubReads](entities/GitHubReads.md)
+- [GitHubReadsDisabled](entities/GitHubReadsDisabled.md)
 - [GitHubReconciliation](entities/GitHubReconciliation.md)
 - [GitHubReconciliationResponse](entities/GitHubReconciliationResponse.md)
 - [GitHubReconciliationService](entities/GitHubReconciliationService.md)
@@ -698,10 +714,12 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [HierarchyRepairRequest](entities/HierarchyRepairRequest.md)
 - [HierarchyRepairService](entities/HierarchyRepairService.md)
 - [HierarchyScopeError](entities/HierarchyScopeError.md)
+- [History](entities/History.md)
 - [Hold](entities/Hold.md)
 - [HolidayImportRequest](entities/HolidayImportRequest.md)
 - [HookRun](entities/HookRun.md)
-- [Host](entities/Host.md)
+- [HookRunning](entities/HookRunning.md)
+- [Hooks](entities/Hooks.md)
 - [HumanWorkReference](entities/HumanWorkReference.md)
 - [HumanWorkResponse](entities/HumanWorkResponse.md)
 - [IdentityBannerState](entities/IdentityBannerState.md)
@@ -797,7 +815,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [LabelService](entities/LabelService.md)
 - [LaneReport](entities/LaneReport.md)
 - [Lang](entities/Lang.md)
-- [Language](entities/Language.md)
 - [LanguageResolution](entities/LanguageResolution.md)
 - [LatencyTier](entities/LatencyTier.md)
 - [LeaseDeadline](entities/LeaseDeadline.md)
@@ -819,10 +836,12 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [LocalProfileChoice](entities/LocalProfileChoice.md)
 - [Locate](entities/Locate.md)
 - [LockedAcceptanceObject](entities/LockedAcceptanceObject.md)
+- [Lookups](entities/Lookups.md)
 - [MCPAgentKeyMiddleware](entities/MCPAgentKeyMiddleware.md)
 - [MCPAuthError](entities/MCPAuthError.md)
 - [MCPExactPathAlias](entities/MCPExactPathAlias.md)
 - [MCPHostValidationMiddleware](entities/MCPHostValidationMiddleware.md)
+- [Machine](entities/Machine.md)
 - [MaintenanceModeError](entities/MaintenanceModeError.md)
 - [MaintenanceOwnerAcknowledgement](entities/MaintenanceOwnerAcknowledgement.md)
 - [MaintenanceWindow](entities/MaintenanceWindow.md)
@@ -836,6 +855,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [MalformedCommandReason](entities/MalformedCommandReason.md)
 - [ManagementSection](entities/ManagementSection.md)
 - [ManifestCodeText](entities/ManifestCodeText.md)
+- [ManifestDraftError](entities/ManifestDraftError.md)
 - [ManifestError](entities/ManifestError.md)
 - [ManifestRuleError](entities/ManifestRuleError.md)
 - [ManualProvenanceExecutorRecord](entities/ManualProvenanceExecutorRecord.md)
@@ -868,6 +888,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [MilestoneFormState](entities/MilestoneFormState.md)
 - [MinimumCases](entities/MinimumCases.md)
 - [MissingCalendarYear](entities/MissingCalendarYear.md)
+- [MissingEvidence](entities/MissingEvidence.md)
 - [MissingMutationRevision](entities/MissingMutationRevision.md)
 - [MobilePanel](entities/MobilePanel.md)
 - [ModalProps](entities/ModalProps.md)
@@ -934,6 +955,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [NetworkAccessModel](entities/NetworkAccessModel.md)
 - [NextAction](entities/NextAction.md)
 - [NextStep](entities/NextStep.md)
+- [NoAnswer](entities/NoAnswer.md)
 - [NormalizedApiError](entities/NormalizedApiError.md)
 - [NotFoundError](entities/NotFoundError.md)
 - [NotFoundException](entities/NotFoundException.md)
@@ -947,6 +969,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ObservedPlanningInput](entities/ObservedPlanningInput.md)
 - [ObservedProfile](entities/ObservedProfile.md)
 - [ObservedRevisions](entities/ObservedRevisions.md)
+- [Odd](entities/Odd.md)
 - [Omission](entities/Omission.md)
 - [OpenBaoTransitClient](entities/OpenBaoTransitClient.md)
 - [OperatingTeamChange](entities/OperatingTeamChange.md)
@@ -1004,6 +1027,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ParsedTask](entities/ParsedTask.md)
 - [ParsedTeamMember](entities/ParsedTeamMember.md)
 - [PartialWorkScope](entities/PartialWorkScope.md)
+- [PassAnswers](entities/PassAnswers.md)
 - [PathRules](entities/PathRules.md)
 - [Pause](entities/Pause.md)
 - [PendingTaskWrite](entities/PendingTaskWrite.md)
@@ -1047,6 +1071,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [PlanningWorkbenchFact](entities/PlanningWorkbenchFact.md)
 - [PlanningWorkbenchFrameProps](entities/PlanningWorkbenchFrameProps.md)
 - [PollEvidence](entities/PollEvidence.md)
+- [Polls](entities/Polls.md)
 - [PortfolioFilters](entities/PortfolioFilters.md)
 - [PortfolioView](entities/PortfolioView.md)
 - [Positive](entities/Positive.md)
@@ -1161,6 +1186,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [QuotaReading.states.test_Row](entities/QuotaReading.states.test_Row.md)
 - [QuotaReviewDecision](entities/QuotaReviewDecision.md)
 - [QuotaReviewService](entities/QuotaReviewService.md)
+- [QuotaRows](entities/QuotaRows.md)
 - [RateLimitWindow](entities/RateLimitWindow.md)
 - [ReactivationRequirement](entities/ReactivationRequirement.md)
 - [ReactivationRequirementKind](entities/ReactivationRequirementKind.md)
@@ -1169,12 +1195,14 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ReadMethod](entities/ReadMethod.md)
 - [ReadOnlyState](entities/ReadOnlyState.md)
 - [ReadPause](entities/ReadPause.md)
+- [ReadTally](entities/ReadTally.md)
 - [ReadThrottle](entities/ReadThrottle.md)
 - [Readiness](entities/Readiness.md)
 - [ReadingRule](entities/ReadingRule.md)
 - [ReadyTopology](entities/ReadyTopology.md)
 - [Reason](entities/Reason.md)
 - [ReasonCodeRule](entities/ReasonCodeRule.md)
+- [RebaselineReasonTooShort](entities/RebaselineReasonTooShort.md)
 - [RecommendationContext](entities/RecommendationContext.md)
 - [ReconciliationClass](entities/ReconciliationClass.md)
 - [RecordRefused](entities/RecordRefused.md)
@@ -1224,6 +1252,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [Repository](entities/Repository.md)
 - [RepositoryCase](entities/RepositoryCase.md)
 - [Request](entities/Request.md)
+- [RequestErrorStateProps](entities/RequestErrorStateProps.md)
+- [RequestFailure](entities/RequestFailure.md)
+- [RequestPlan](entities/RequestPlan.md)
 - [RequestSourceConflictError](entities/RequestSourceConflictError.md)
 - [RequestSourceLinkCreateRequest](entities/RequestSourceLinkCreateRequest.md)
 - [RequestSourceLinkResponse](entities/RequestSourceLinkResponse.md)
@@ -1256,6 +1287,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ReviewState](entities/ReviewState.md)
 - [ReviewTestEvidence](entities/ReviewTestEvidence.md)
 - [ReviewerFeasibilityPanel_Props](entities/ReviewerFeasibilityPanel_Props.md)
+- [Revision](entities/Revision.md)
 - [RevisionContextPlace](entities/RevisionContextPlace.md)
 - [RevocationObservation](entities/RevocationObservation.md)
 - [RevocationResolver](entities/RevocationResolver.md)
@@ -1327,6 +1359,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [RowLoad](entities/RowLoad.md)
 - [RowTarget](entities/RowTarget.md)
 - [Rule](entities/Rule.md)
+- [RuleItem](entities/RuleItem.md)
 - [Run](entities/Run.md)
 - [RunCancelled](entities/RunCancelled.md)
 - [RunCheckpoint](entities/RunCheckpoint.md)
@@ -1429,7 +1462,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [SettingsRowIdentity](entities/SettingsRowIdentity.md)
 - [SettingsSection](entities/SettingsSection.md)
 - [SettingsSectionId](entities/SettingsSectionId.md)
+- [Setup](entities/Setup.md)
 - [SetupReturn](entities/SetupReturn.md)
+- [SetupTexts](entities/SetupTexts.md)
 - [Sha256](entities/Sha256.md)
 - [SharedStateProps](entities/SharedStateProps.md)
 - [SharedUnlock](entities/SharedUnlock.md)
@@ -1474,6 +1509,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [SourceLinkRefused](entities/SourceLinkRefused.md)
 - [SourceState](entities/SourceState.md)
 - [SqlStateFailure](entities/SqlStateFailure.md)
+- [StaleOwner](entities/StaleOwner.md)
+- [Stand](entities/Stand.md)
 - [StaticSelectionTests](entities/StaticSelectionTests.md)
 - [StatusAmendmentLedger](entities/StatusAmendmentLedger.md)
 - [StatusChangeControlProps](entities/StatusChangeControlProps.md)
@@ -1485,7 +1522,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [Step](entities/Step.md)
 - [StepUpKind](entities/StepUpKind.md)
 - [StepUpRequest](entities/StepUpRequest.md)
-- [Stop](entities/Stop.md)
 - [StopMode](entities/StopMode.md)
 - [StopRequest](entities/StopRequest.md)
 - [StoppedState](entities/StoppedState.md)
@@ -1551,9 +1587,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [SystemSettings](entities/SystemSettings.md)
 - [SystemSettingsResponse](entities/SystemSettingsResponse.md)
 - [Tab](entities/Tab.md)
+- [Target](entities/Target.md)
 - [TargetBranch](entities/TargetBranch.md)
 - [TargetFormErrors](entities/TargetFormErrors.md)
 - [TargetFormState](entities/TargetFormState.md)
+- [TargetedCheck](entities/TargetedCheck.md)
 - [TaskAction](entities/TaskAction.md)
 - [TaskActionBlocker](entities/TaskActionBlocker.md)
 - [TaskActionRequest](entities/TaskActionRequest.md)
@@ -1640,6 +1678,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [TaskReactivateRequest](entities/TaskReactivateRequest.md)
 - [TaskReactivationRequirement](entities/TaskReactivationRequirement.md)
 - [TaskReadinessStage](entities/TaskReadinessStage.md)
+- [TaskReopened](entities/TaskReopened.md)
 - [TaskReorder](entities/TaskReorder.md)
 - [TaskReplacement](entities/TaskReplacement.md)
 - [TaskReplacementCreate](entities/TaskReplacementCreate.md)
@@ -1717,6 +1756,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [TeamRead](entities/TeamRead.md)
 - [TeamRecord](entities/TeamRecord.md)
 - [TeamRecordLinkProps](entities/TeamRecordLinkProps.md)
+- [TeamRequestAdvice.test_Language](entities/TeamRequestAdvice.test_Language.md)
 - [TeamService](entities/TeamService.md)
 - [TeamStatusIndex](entities/TeamStatusIndex.md)
 - [TeamTab](entities/TeamTab.md)
@@ -1728,7 +1768,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [TemplateService](entities/TemplateService.md)
 - [TestExecution](entities/TestExecution.md)
 - [TestSelection](entities/TestSelection.md)
-- [Text](entities/Text.md)
 - [TextareaProps](entities/TextareaProps.md)
 - [Theme](entities/Theme.md)
 - [ThemeState](entities/ThemeState.md)
@@ -1816,6 +1855,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [VisibleHealthState](entities/VisibleHealthState.md)
 - [VisibleLeaf](entities/VisibleLeaf.md)
 - [VocabularyEntry](entities/VocabularyEntry.md)
+- [WaitLoop](entities/WaitLoop.md)
+- [WaitState](entities/WaitState.md)
 - [WaitingPlan](entities/WaitingPlan.md)
 - [WaitingSources](entities/WaitingSources.md)
 - [WaitingStep](entities/WaitingStep.md)
@@ -1837,7 +1878,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [Window](entities/Window.md)
 - [WindowKey](entities/WindowKey.md)
 - [WindowPreset](entities/WindowPreset.md)
+- [Wire](entities/Wire.md)
 - [Words](entities/Words.md)
+- [WorkChord](entities/WorkChord.md)
 - [WorkChordClient](entities/WorkChordClient.md)
 - [WorkChordException](entities/WorkChordException.md)
 - [WorkChordReadUnavailable](entities/WorkChordReadUnavailable.md)
@@ -1872,6 +1915,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [WriteMethod](entities/WriteMethod.md)
 - [WritePause](entities/WritePause.md)
 - [Writer](entities/Writer.md)
+- [Written](entities/Written.md)
 - [YearRules](entities/YearRules.md)
 - [agentService.contract.test_Case](entities/agentService.contract.test_Case.md)
 - [agentService.contract.test_Method](entities/agentService.contract.test_Method.md)
@@ -1917,12 +1961,14 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [agent_team_setup_AgentTeamStartingPoints](entities/agent_team_setup_AgentTeamStartingPoints.md)
 - [agent_team_setup_AgentTeamWaitingRemovalPreview](entities/agent_team_setup_AgentTeamWaitingRemovalPreview.md)
 - [android_qualification_NoRedirect](entities/android_qualification_NoRedirect.md)
+- [app_authority_Authority](entities/app_authority_Authority.md)
 - [deliveryLabels.test_Label](entities/deliveryLabels.test_Label.md)
 - [deliveryMetrics_DeliveryQueueItem](entities/deliveryMetrics_DeliveryQueueItem.md)
 - [deliveryMetrics_DurationSamples](entities/deliveryMetrics_DurationSamples.md)
 - [delivery_metrics_DeliveryQueueItem](entities/delivery_metrics_DeliveryQueueItem.md)
 - [delivery_metrics_DurationSamples](entities/delivery_metrics_DurationSamples.md)
 - [destinationEmptyStates.test_Case](entities/destinationEmptyStates.test_Case.md)
+- [destinationEmptyStates.test_Language](entities/destinationEmptyStates.test_Language.md)
 - [destinations.test_Vocabulary](entities/destinations.test_Vocabulary.md)
 - [directoryModel_DirectoryActor](entities/directoryModel_DirectoryActor.md)
 - [directoryModel_ReasoningTier](entities/directoryModel_ReasoningTier.md)
@@ -1936,9 +1982,13 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [frontend_src_components_capacity_QuotaReading_Props](entities/frontend_src_components_capacity_QuotaReading_Props.md)
 - [helpContexts.test_Localized](entities/helpContexts.test_Localized.md)
 - [iterationImportMapping_JsonObject](entities/iterationImportMapping_JsonObject.md)
+- [iteration_advisory_Text](entities/iteration_advisory_Text.md)
+- [iteration_ci_jobs_Command](entities/iteration_ci_jobs_Command.md)
 - [iteration_coordinator_Scope](entities/iteration_coordinator_Scope.md)
 - [iteration_publish_Provider](entities/iteration_publish_Provider.md)
 - [iteration_queue_Attempt](entities/iteration_queue_Attempt.md)
+- [iteration_release_Host](entities/iteration_release_Host.md)
+- [iteration_release_Stop](entities/iteration_release_Stop.md)
 - [json_array_contains_text](entities/json_array_contains_text.md)
 - [json_array_has_text](entities/json_array_has_text.md)
 - [language_service_AILanguageMode](entities/language_service_AILanguageMode.md)
@@ -2026,6 +2076,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [quota_IterationModelTargetUpdate](entities/quota_IterationModelTargetUpdate.md)
 - [quota_QuotaUtilization](entities/quota_QuotaUtilization.md)
 - [quota_SupplierQuotaIssue](entities/quota_SupplierQuotaIssue.md)
+- [quota_world_World](entities/quota_world_World.md)
 - [requestSource_RequestSource](entities/requestSource_RequestSource.md)
 - [requestSource_RequestSourceCreate](entities/requestSource_RequestSourceCreate.md)
 - [requestSource_RequestSourceLink](entities/requestSource_RequestSourceLink.md)
@@ -2089,6 +2140,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [schemas_gantt_IdleGap](entities/schemas_gantt_IdleGap.md)
 - [schemas_gantt_IdleReason](entities/schemas_gantt_IdleReason.md)
 - [schemas_gantt_KeptDatesTask](entities/schemas_gantt_KeptDatesTask.md)
+- [schemas_gantt_RowDays](entities/schemas_gantt_RowDays.md)
 - [schemas_gantt_SchedulePreviewResponse](entities/schemas_gantt_SchedulePreviewResponse.md)
 - [schemas_gantt_ScheduleResult](entities/schemas_gantt_ScheduleResult.md)
 - [schemas_gantt_SchedulingDecision](entities/schemas_gantt_SchedulingDecision.md)
@@ -2135,6 +2187,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [schemas_model_card_ModelCardImportReport](entities/schemas_model_card_ModelCardImportReport.md)
 - [schemas_model_card_ModelCardImportRequest](entities/schemas_model_card_ModelCardImportRequest.md)
 - [schemas_model_card_ModelCardRetire](entities/schemas_model_card_ModelCardRetire.md)
+- [schemas_model_card_Text](entities/schemas_model_card_Text.md)
 - [schemas_network_access_NetworkAccess](entities/schemas_network_access_NetworkAccess.md)
 - [schemas_network_access_NetworkAccessPlatformSteps](entities/schemas_network_access_NetworkAccessPlatformSteps.md)
 - [schemas_operating_teams_ActorDirectory](entities/schemas_operating_teams_ActorDirectory.md)
@@ -2346,13 +2399,18 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [team_transition_TeamTransition](entities/team_transition_TeamTransition.md)
 - [test_agent_routing_wave6_qualification_Candidate](entities/test_agent_routing_wave6_qualification_Candidate.md)
 - [test_early_signal_WorkflowStep](entities/test_early_signal_WorkflowStep.md)
+- [test_iteration_delivery_Authority](entities/test_iteration_delivery_Authority.md)
+- [test_iteration_dispatch_Host](entities/test_iteration_dispatch_Host.md)
 - [test_iteration_limits_Server](entities/test_iteration_limits_Server.md)
 - [test_iteration_publish_FakeProvider](entities/test_iteration_publish_FakeProvider.md)
+- [test_iteration_release_Command](entities/test_iteration_release_Command.md)
 - [test_iteration_release_Provider](entities/test_iteration_release_Provider.md)
 - [test_iteration_release_Server](entities/test_iteration_release_Server.md)
 - [test_iteration_release_World](entities/test_iteration_release_World.md)
+- [test_iteration_release_target_Killed](entities/test_iteration_release_target_Killed.md)
 - [test_live_attempt_updates_Attempt](entities/test_live_attempt_updates_Attempt.md)
 - [test_llm_service_FakeProvider](entities/test_llm_service_FakeProvider.md)
+- [test_model_command_audit_Stop](entities/test_model_command_audit_Stop.md)
 - [test_team_revision_headers_World](entities/test_team_revision_headers_World.md)
 - [test_team_revision_headers_Write](entities/test_team_revision_headers_Write.md)
 - [timeEntryService_TimeEntry](entities/timeEntryService_TimeEntry.md)
@@ -2455,6 +2513,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [types_gantt_IdleReason](entities/types_gantt_IdleReason.md)
 - [types_gantt_InvertedDependency](entities/types_gantt_InvertedDependency.md)
 - [types_gantt_KeptDatesTask](entities/types_gantt_KeptDatesTask.md)
+- [types_gantt_RowDays](entities/types_gantt_RowDays.md)
 - [types_gantt_ScheduleDecisionExplanation](entities/types_gantt_ScheduleDecisionExplanation.md)
 - [types_gantt_SchedulePreviewResponse](entities/types_gantt_SchedulePreviewResponse.md)
 - [types_gantt_ScheduleResult](entities/types_gantt_ScheduleResult.md)
@@ -2629,6 +2688,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [types_triage_TriageTaskDraftRequest](entities/types_triage_TriageTaskDraftRequest.md)
 - [types_triage_TriageTaskDraftResponse](entities/types_triage_TriageTaskDraftResponse.md)
 - [user_session_UserSession](entities/user_session_UserSession.md)
+- [wait_world_Killed](entities/wait_world_Killed.md)
+- [wait_world_World](entities/wait_world_World.md)
 - [workflowVocabulary.test_Localized](entities/workflowVocabulary.test_Localized.md)
 - [workflowVocabulary.test_Vocabulary](entities/workflowVocabulary.test_Vocabulary.md)
 - [workflowVocabulary.test_WorkflowStep](entities/workflowVocabulary.test_WorkflowStep.md)
@@ -2741,6 +2802,7 @@ Retained history; these declarations are absent from the selected source invento
 - [20261212_0070_task_model_choice](modules/20261212_0070_task_model_choice.md) - Preserve an exact planning choice independently of dispatch.
 - [20261215_0071_session_observation](modules/20261215_0071_session_observation.md) - Order session limit reports per actor, independently of shared account usage.
 - [AcceptedCriteria](modules/AcceptedCriteria.md) - `frontend/src/components/tasks/AcceptedCriteria.tsx`
+- [AcceptedCriteria.test](modules/AcceptedCriteria.test.md) - `frontend/src/components/tasks/AcceptedCriteria.test.tsx`
 - [AccessKeysSummary](modules/AccessKeysSummary.md) - `frontend/src/components/settings/AccessKeysSummary.tsx`
 - [AccountMenu](modules/AccountMenu.md) - `frontend/src/features/identity/AccountMenu.tsx`
 - [AccountMenu.test](modules/AccountMenu.test.md) - `frontend/src/features/identity/AccountMenu.test.tsx`
@@ -2765,6 +2827,7 @@ Retained history; these declarations are absent from the selected source invento
 - [AgentAdminSessionBanner](modules/AgentAdminSessionBanner.md) - `frontend/src/components/admin/AgentAdminSessionBanner.tsx`
 - [AgentDeletionDialog](modules/AgentDeletionDialog.md) - `frontend/src/components/team/AgentDeletionDialog.tsx`
 - [AgentManifestWorkflow](modules/AgentManifestWorkflow.md) - `frontend/src/components/team/AgentManifestWorkflow.tsx`
+- [AgentManifestWorkflow.failures.test](modules/AgentManifestWorkflow.failures.test.md) - `frontend/src/components/team/AgentManifestWorkflow.failures.test.tsx`
 - [AgentManifestWorkflow.test](modules/AgentManifestWorkflow.test.md) - `frontend/src/components/team/AgentManifestWorkflow.test.tsx`
 - [AgentModelAdministration](modules/AgentModelAdministration.md) - `frontend/src/components/team/AgentModelAdministration.tsx`
 - [AgentModelAdministration.test](modules/AgentModelAdministration.test.md) - `frontend/src/components/team/AgentModelAdministration.test.tsx`
@@ -2864,6 +2927,7 @@ Retained history; these declarations are absent from the selected source invento
 - [GetStartedFlow.test](modules/GetStartedFlow.test.md) - `frontend/src/features/firstRun/GetStartedFlow.test.tsx`
 - [GetStartedPanel](modules/GetStartedPanel.md) - `frontend/src/features/firstRun/GetStartedPanel.tsx`
 - [GetStartedPanel.test](modules/GetStartedPanel.test.md) - `frontend/src/features/firstRun/GetStartedPanel.test.tsx`
+- [GitHubReadsOffNote](modules/GitHubReadsOffNote.md) - `frontend/src/components/tasks/GitHubReadsOffNote.tsx`
 - [GitHubReconciliationPanel](modules/GitHubReconciliationPanel.md) - `frontend/src/components/tasks/GitHubReconciliationPanel.tsx`
 - [GitHubReconciliationPanel.test](modules/GitHubReconciliationPanel.test.md) - `frontend/src/components/tasks/GitHubReconciliationPanel.test.tsx`
 - [GitHubSettingsPanel](modules/GitHubSettingsPanel.md) - `frontend/src/components/settings/GitHubSettingsPanel.tsx`
@@ -3039,6 +3103,7 @@ Retained history; these declarations are absent from the selected source invento
 - [ReleaseDeploymentHistory](modules/ReleaseDeploymentHistory.md) - `frontend/src/components/releases/ReleaseDeploymentHistory.tsx`
 - [ReleaseForm](modules/ReleaseForm.md) - `frontend/src/components/releases/ReleaseForm.tsx`
 - [ReleaseMoveForm](modules/ReleaseMoveForm.md) - `frontend/src/components/releases/ReleaseMoveForm.tsx`
+- [RequestFailureText](modules/RequestFailureText.md) - `frontend/src/components/team/RequestFailureText.tsx`
 - [RequestSourceLinksPanel](modules/RequestSourceLinksPanel.md) - `frontend/src/components/requestSources/RequestSourceLinksPanel.tsx`
 - [RequestSourceLinksPanel.test](modules/RequestSourceLinksPanel.test.md) - `frontend/src/components/requestSources/RequestSourceLinksPanel.test.tsx`
 - [ReviewerFeasibilityPanel](modules/ReviewerFeasibilityPanel.md) - `frontend/src/components/agent/ReviewerFeasibilityPanel.tsx`
@@ -3180,6 +3245,8 @@ Retained history; these declarations are absent from the selected source invento
 - [TeamProfileManager](modules/TeamProfileManager.md) - `frontend/src/components/team/TeamProfileManager.tsx`
 - [TeamProfileManager.test](modules/TeamProfileManager.test.md) - `frontend/src/components/team/TeamProfileManager.test.tsx`
 - [TeamRecordLink](modules/TeamRecordLink.md) - `frontend/src/components/team/TeamRecordLink.tsx`
+- [TeamRequestAdvice.test](modules/TeamRequestAdvice.test.md) - /** * What the Team page advises after a refused or failed request has to work for whoever reads it: in a trusted-local * workspace and with managed sign-in, without dropping what was typed, and without saying how a change ended when * the page does not know. */
+- [TeamRequestRefusals.test](modules/TeamRequestRefusals.test.md) - `frontend/src/components/team/TeamRequestRefusals.test.tsx`
 - [TeamReview](modules/TeamReview.md) - `frontend/src/components/team/TeamReview.tsx`
 - [TemplateLabelSettings](modules/TemplateLabelSettings.md) - `frontend/src/components/settings/TemplateLabelSettings.tsx`
 - [TemplateLabelSettings.test](modules/TemplateLabelSettings.test.md) - `frontend/src/components/settings/TemplateLabelSettings.test.tsx`
@@ -3235,6 +3302,7 @@ Retained history; these declarations are absent from the selected source invento
 - [admin_elevation](modules/admin_elevation.md) - Short admin elevation for sensitive writes, and local admin confirmation.
 - [admin_key_usage](modules/admin_key_usage.md) - Record when the static admin key is used and what kind of client used it.
 - [admin_read](modules/admin_read.md) - The admin-read agent scope: admin reads with an agent's own key, redacted, never writes.
+- [advisory](modules/advisory.md) - A small frozen candidate and a WorkChord stand-in for the advisory commands.
 - [agentAccess](modules/agentAccess.md) - `frontend/src/utils/agentAccess.ts`
 - [agentDispatch](modules/agentDispatch.md) - `frontend/src/features/agentDispatch.ts`
 - [agentDispatch.test](modules/agentDispatch.test.md) - `frontend/src/features/agentDispatch.test.ts`
@@ -3290,6 +3358,7 @@ Retained history; these declarations are absent from the selected source invento
 - [app_main](modules/app_main.md) - `backend/app/main.py`
 - [app_maintenance](modules/app_maintenance.md) - Fail-closed maintenance/validation authority shared by REST, MCP, and workers.
 - [app_project_access](modules/app_project_access.md) - Tell an agent without a project role why it sees nothing, and say which agents have none.
+- [app_reads](modules/app_reads.md) - Let a scripted ``wait`` read the real application of a test, from the thread the command runs in.
 - [apt_runtime](modules/apt_runtime.md) - Prepare job-local APT sources for bounded signed package installation.
 - [assigneeDisplay.test](modules/assigneeDisplay.test.md) - `frontend/src/components/tasks/assigneeDisplay.test.tsx`
 - [assignee_recommendation_service](modules/assignee_recommendation_service.md) - Explainable assignee recommendations from team capability profiles.
@@ -3381,6 +3450,7 @@ Retained history; these declarations are absent from the selected source invento
 - [delivery_metrics](modules/delivery_metrics.md) - Delivery duration samples and queues with explicit observation coverage.
 - [delivery_metrics_service](modules/delivery_metrics_service.md) - Event-based scoped delivery metrics; status dates never supply missing instants.
 - [delivery_observation](modules/delivery_observation.md) - Immutable workflow observations with scope captured at the event boundary.
+- [delivery_target](modules/delivery_target.md) - A disposable deployment target and its four hooks, driven through one state file.
 - [demo_mode](modules/demo_mode.md) - The demo workspace: a throwaway server whose admin credential is published on purpose.
 - [demo_workspace](modules/demo_workspace.md) - Seed a throwaway demo workspace so every admin state can be rendered.
 - [dependency_order](modules/dependency_order.md) - Saved dependency order: dependents whose persisted dates start before their prerequisite ends.
@@ -3437,6 +3507,8 @@ Retained history; these declarations are absent from the selected source invento
 - [generate_mobile_contract_fixtures](modules/generate_mobile_contract_fixtures.md) - Export deterministic mobile examples through the backend's canonical schemas.
 - [generate_workchord_keys](modules/generate_workchord_keys.md) - Generate local secrets consumed by WorkChord.
 - [getStartedVisibility](modules/getStartedVisibility.md) - `frontend/src/features/firstRun/getStartedVisibility.ts`
+- [githubReads.ru](modules/githubReads.ru.md) - `frontend/src/i18n/githubReads.ru.ts`
+- [githubReadsRefusal](modules/githubReadsRefusal.md) - `frontend/src/test/githubReadsRefusal.ts`
 - [githubService](modules/githubService.md) - `frontend/src/services/githubService.ts`
 - [github_links](modules/github_links.md) - Parse GitHub URLs that trace delivery work: pull requests, issues, branches, commits and tags.
 - [github_reconciliation_service](modules/github_reconciliation_service.md) - Reconcile what a task submitted with what GitHub currently shows for its pull requests.
@@ -3449,6 +3521,7 @@ Retained history; these declarations are absent from the selected source invento
 - [helpContexts](modules/helpContexts.md) - `frontend/src/navigation/helpContexts.ts`
 - [helpContexts.test](modules/helpContexts.test.md) - `frontend/src/navigation/helpContexts.test.ts`
 - [hierarchy_repair_service](modules/hierarchy_repair_service.md) - Operator-scoped, bounded hierarchy diagnosis and version-checked deterministic repair.
+- [host_names](modules/host_names.md) - Give the directories of a test host names that are hard to cut out of a text, and look for them in what is saved.
 - [http_authority](modules/http_authority.md) - Fail-closed HTTP identity resolution and explicit public capability boundaries.
 - [i18n](modules/i18n.md) - `frontend/src/i18n/i18n.ts`
 - [i18n.test](modules/i18n.test.md) - `frontend/src/i18n/i18n.test.ts`
@@ -3470,11 +3543,13 @@ Retained history; these declarations are absent from the selected source invento
 - [iterationService](modules/iterationService.md) - `frontend/src/services/iterationService.ts`
 - [iterationStore](modules/iterationStore.md) - `frontend/src/store/iterationStore.ts`
 - [iterationStore.test](modules/iterationStore.test.md) - `frontend/src/store/iterationStore.test.ts`
+- [iteration_advisory](modules/iteration_advisory.md) - Put an independent reviewer's advisory between a frozen candidate and its expensive qualification.
 - [iteration_ci](modules/iteration_ci.md) - Read the candidate's PR policy and a project-issued CI qualification export.
 - [iteration_ci_jobs](modules/iteration_ci_jobs.md) - Local equivalents of supported GitHub Actions steps, derived from committed jobs.
 - [iteration_cli_child](modules/iteration_cli_child.md) - Disposable pipe adapters for the installed iteration CLI subprocess.
 - [iteration_coordinator](modules/iteration_coordinator.md) - One independently hosted PM writer using WorkChord's server-side generation fence.
 - [iteration_date_move](modules/iteration_date_move.md) - Preview a proposed iteration period against each person's shared capacity.
+- [iteration_delivery](modules/iteration_delivery.md) - Resume deliveries from publication to a verified deployment, on whichever host is configured.
 - [iteration_dispatch](modules/iteration_dispatch.md) - Reconcile assigned WorkChord queues into local, fenced host handoffs.
 - [iteration_hook_process](modules/iteration_hook_process.md) - Supervise one local process group while the scheduling CLI holds its stdin open.
 - [iteration_hooks](modules/iteration_hooks.md) - Run repeatable repository hooks on a credential-free POSIX qualification host.
@@ -3482,11 +3557,13 @@ Retained history; these declarations are absent from the selected source invento
 - [iteration_profiles](modules/iteration_profiles.md) - Discover portable repository, host, and authenticated WorkChord profiles.
 - [iteration_publish](modules/iteration_publish.md) - Publish one authorized GitHub candidate and submit it to WorkChord.
 - [iteration_queue](modules/iteration_queue.md) - Role-local adapters for self-polling runtimes. Only WorkChord connects the queues.
+- [iteration_reads](modules/iteration_reads.md) - What one coordinator selection pass carries from task to task, and what one poll read.
 - [iteration_release](modules/iteration_release.md) - Close out a release through separately authorized stages.
 - [iteration_review](modules/iteration_review.md) - Reconcile an independent review of a journaled GitHub submission.
 - [iteration_service](modules/iteration_service.md) - Iteration service with business logic.
 - [iteration_supervisor](modules/iteration_supervisor.md) - Resume an authorized candidate using host-independent operation receipts.
 - [iteration_throttle](modules/iteration_throttle.md) - Bounded read backoff, scoped to one service in a watch journal.
+- [iteration_wait_state](modules/iteration_wait_state.md) - What one ``wait`` remembers between reads and between calls.
 - [iteration_watch](modules/iteration_watch.md) - Read WorkChord state and wait for it to change.
 - [iterations](modules/iterations.md) - Iteration API router.
 - [labelService](modules/labelService.md) - `frontend/src/services/labelService.ts`
@@ -3603,6 +3680,8 @@ Retained history; these declarations are absent from the selected source invento
 - [plan.ru](modules/plan.ru.md) - `frontend/src/i18n/plan.ru.ts`
 - [planCheckpoints](modules/planCheckpoints.md) - `frontend/src/features/planningMasters/planCheckpoints.ts`
 - [planCheckpoints.test](modules/planCheckpoints.test.md) - `frontend/src/features/planningMasters/planCheckpoints.test.ts`
+- [planDays.en](modules/planDays.en.md) - /** What each row of Plan's schedule table holds of the calendar. Counts are labelled, so no noun has to agree with a number. */
+- [planDays.ru](modules/planDays.ru.md) - `frontend/src/i18n/planDays.ru.ts`
 - [planEvidence](modules/planEvidence.md) - `frontend/src/features/planningMasters/planEvidence.ts`
 - [planProgress.test](modules/planProgress.test.md) - `frontend/src/features/planningMasters/planProgress.test.ts`
 - [planProgressPlacement.test](modules/planProgressPlacement.test.md) - `frontend/src/components/layout/planProgressPlacement.test.tsx`
@@ -3661,9 +3740,11 @@ Retained history; these declarations are absent from the selected source invento
 - [quotaAdminModel](modules/quotaAdminModel.md) - `frontend/src/components/team/quotaAdminModel.ts`
 - [quotaCoverageModel](modules/quotaCoverageModel.md) - `frontend/src/components/team/quotaCoverageModel.ts`
 - [quotaPlanning](modules/quotaPlanning.md) - `frontend/src/components/capacity/quotaPlanning.ts`
+- [quota_check_child](modules/quota_check_child.md) - The quota check in a process of its own. The parent answers its requests over a pipe.
 - [quota_coverage](modules/quota_coverage.md) - One reviewed quota decision for registration, planning, dispatch and run start.
 - [quota_planning](modules/quota_planning.md) - Planning agent work by supplier quota instead of days of availability.
 - [quota_review](modules/quota_review.md) - One operator disposition for a specific task and unchanged weekly drift.
+- [quota_world](modules/quota_world.md) - A subscription of two agents on the real quota service, with the quota check of one of them.
 - [record_release_deployment](modules/record_release_deployment.md) - Record a verified self-hosted deployment on its WorkChord release.
 - [recovery](modules/recovery.md) - Transactional application recovery points and explicit schedule commitments.
 - [refusal_next_steps](modules/refusal_next_steps.md) - The legal next step for every verification and review refusal, kept in one place.
@@ -3672,6 +3753,8 @@ Retained history; these declarations are absent from the selected source invento
 - [release_service](modules/release_service.md) - Release service for project-scoped shipping records.
 - [renderWithProviders](modules/renderWithProviders.md) - `frontend/src/test/renderWithProviders.tsx`
 - [renderWithProviders.test](modules/renderWithProviders.test.md) - `frontend/src/test/renderWithProviders.test.tsx`
+- [requestFailure](modules/requestFailure.md) - `frontend/src/features/agentTeamSetup/requestFailure.ts`
+- [requestFailure.test](modules/requestFailure.test.md) - `frontend/src/features/agentTeamSetup/requestFailure.test.ts`
 - [requestSource](modules/requestSource.md) - `frontend/src/types/requestSource.ts`
 - [requestSourceService](modules/requestSourceService.md) - `frontend/src/services/requestSourceService.ts`
 - [request_source_service](modules/request_source_service.md) - Helpers for request source traceability.
@@ -3969,6 +4052,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_agent_team_catalog](modules/test_agent_team_catalog.md) - Team setup shares deployed bundle identities and integrity failures.
 - [test_agent_team_contract_scripts](modules/test_agent_team_contract_scripts.md) - The agent-team schema scripts render their schema on demand and need an output path.
 - [test_agent_team_manifest_codes](modules/test_agent_team_manifest_codes.md) - The codes the team-setup workflow can show are listed, so none ships untranslated.
+- [test_agent_team_refusal_codes](modules/test_agent_team_refusal_codes.md) - Every code a Team page request can be refused with is listed, so none ships without words on the page.
 - [test_agent_team_removal](modules/test_agent_team_removal.md) - Removing a damaged team uses its recorded members and held work.
 - [test_agent_team_runtime_identity](modules/test_agent_team_runtime_identity.md) - The onboarding handoff names a runtime instance and the acknowledgement must return it.
 - [test_agent_team_runtime_identity_settle](modules/test_agent_team_runtime_identity_settle.md) - A changed runtime identity settles on an operator's acknowledgement, and a refused instance is not contact.
@@ -4037,6 +4121,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_frontend_outside_reads](modules/test_frontend_outside_reads.md) - Fail early when a frontend test reads a repository file outside frontend/ that CI does not carry.
 - [test_gantt_iteration_project](modules/test_gantt_iteration_project.md) - The Gantt projection names the project that owns its iteration, over REST and MCP.
 - [test_github_closure_concurrency](modules/test_github_closure_concurrency.md) - Concurrent webhook and catch-up observations record each closure and resolution once.
+- [test_github_reads_configuration](modules/test_github_reads_configuration.md) - A server reads GitHub only when it is set up to; a demo never does, whatever it is given.
 - [test_github_reconciliation](modules/test_github_reconciliation.md) - A task's submitted commit is reconciled with its linked pull request as GitHub shows it now.
 - [test_github_release_publication](modules/test_github_release_publication.md) - A published GitHub release ships the one eligible WorkChord release its tag names, once.
 - [test_harness_session_metadata](modules/test_harness_session_metadata.md) - A worker may declare the harness session that ran it; the shape is checked, the value is not verified.
@@ -4045,19 +4130,29 @@ Retained history; these declarations are absent from the selected source invento
 - [test_identity_lifecycle](modules/test_identity_lifecycle.md) - OIDC, native bearer, revocation, ownership and real MCP transport contracts.
 - [test_initial_schema](modules/test_initial_schema.md) - The packaged initial schema and fail-closed development reset boundary.
 - [test_intake_source_link](modules/test_intake_source_link.md) - Source links on intakes and tasks follow one policy.
+- [test_iteration_advisory](modules/test_iteration_advisory.md) - An independent reviewer's advisory between a frozen candidate and its expensive qualification.
+- [test_iteration_advisory_server](modules/test_iteration_advisory_server.md) - The advisory commands on WorkChord's own routes, and the formal review that follows them.
 - [test_iteration_closure](modules/test_iteration_closure.md) - Closing terminal work releases its reservations from the iteration's working date.
 - [test_iteration_coordinator](modules/test_iteration_coordinator.md) - Exercise the PM generation fence and independent role clients against disposable queues.
 - [test_iteration_date_move](modules/test_iteration_date_move.md) - A proposed iteration period is checked against each person's bookings elsewhere and saves nothing.
+- [test_iteration_delivery](modules/test_iteration_delivery.md) - Exercise one coordinator pass from a clean checkout, on two hosts, against a disposable target.
+- [test_iteration_delivery_argv](modules/test_iteration_delivery_argv.md) - Keep releases with argv hooks out of a supervised pass, and show that their own command can finish them afterwards.
+- [test_iteration_delivery_releases](modules/test_iteration_delivery_releases.md) - Exercise which accepted work counts as deployed, over several releases, tasks and passes of one host.
 - [test_iteration_dispatch](modules/test_iteration_dispatch.md) - Dispatch reconciliation through disposable WorkChord queues, host slots and provider refs.
 - [test_iteration_dispatch_merge_prerequisites](modules/test_iteration_dispatch_merge_prerequisites.md) - Portable dispatch under an iteration that requires verified prerequisite merges.
 - [test_iteration_hooks](modules/test_iteration_hooks.md) - Drive committed repository hooks through the installed CLI and local Git provider.
+- [test_iteration_journal_texts](modules/test_iteration_journal_texts.md) - Check the text a journal keeps of a hold or an outside failure, and that no other text of an exception is saved.
 - [test_iteration_limits](modules/test_iteration_limits.md) - Observe supplier transitions independently of network, account and calendar.
 - [test_iteration_profiles](modules/test_iteration_profiles.md) - `backend/tests/test_iteration_profiles.py`
 - [test_iteration_publish](modules/test_iteration_publish.md) - Crash recovery and exact-candidate guards for local publication.
 - [test_iteration_release](modules/test_iteration_release.md) - Exercise release closeout stages against fixture releases, real Git and a fixture WorkChord.
+- [test_iteration_release_target](modules/test_iteration_release_target.md) - Exercise deployments that read their target back, on a disposable target with real hook processes.
 - [test_iteration_review](modules/test_iteration_review.md) - Exercise reviewer reconciliation through the CLI and a disposable WorkChord app.
 - [test_iteration_supervisor](modules/test_iteration_supervisor.md) - Process-loss coverage against a disposable WorkChord and provider.
 - [test_iteration_supervisor_prerequisites](modules/test_iteration_supervisor_prerequisites.md) - Supervised publication rechecks the verified prerequisite merges its lane started from.
+- [test_iteration_wake](modules/test_iteration_wake.md) - What ends a wait, what a restart keeps, and how refused and unreachable reads are paced and reported.
+- [test_iteration_wake_decisions](modules/test_iteration_wake_decisions.md) - A wake-up is a reason to read again. What the coordinator then does follows from WorkChord alone.
+- [test_iteration_wake_server](modules/test_iteration_wake_server.md) - What a wait sees of reviews, approvals, dependencies and quota on the real application, on both databases.
 - [test_iteration_watch](modules/test_iteration_watch.md) - Compact WorkChord reads and blocking waits through scripted server, provider and host state.
 - [test_lan_gateway_configuration](modules/test_lan_gateway_configuration.md) - Contracts for the optional private-network HTTPS gateway.
 - [test_lane_report](modules/test_lane_report.md) - The lane report warns early and never needs a complete test report.
@@ -4143,12 +4238,15 @@ Retained history; these declarations are absent from the selected source invento
 - [test_public_origin](modules/test_public_origin.md) - Client-facing links use the configured external origin.
 - [test_publish_over_existing_commitment](modules/test_publish_over_existing_commitment.md) - Publishing a schedule over saved commitments that already exceed a shared person's capacity.
 - [test_query_boundaries](modules/test_query_boundaries.md) - DBM-PERF-001 bounded graph and aggregate-summary tests.
+- [test_quota_check_journal](modules/test_quota_check_journal.md) - The journal of the quota check: its texts, its order of writes, other processes, and journals of the earlier version.
 - [test_quota_coverage](modules/test_quota_coverage.md) - Reviewed quota coverage and source stability across activation, dispatch and settlement.
 - [test_quota_drift_projection](modules/test_quota_drift_projection.md) - Quota drift follows the dates a schedule run proposes, and every read of one plan names the same tasks at risk.
+- [test_quota_lost_report](modules/test_quota_lost_report.md) - What becomes of a quota report whose request or answer was lost, on the real quota service.
 - [test_quota_observation](modules/test_quota_observation.md) - What recorded quota evidence allows: newer readings, expiry, resets, misbound evidence, sharing and access.
 - [test_quota_planning](modules/test_quota_planning.md) - Agent rows plan by supplier quota and a target per model; people, hybrid and other rows plan by days.
 - [test_readiness_detail](modules/test_readiness_detail.md) - Managed readiness stays status-only unless the readiness-detail token matches.
 - [test_readiness_stage](modules/test_readiness_stage.md) - Readiness names the stage of work that is past planning, and keeps the start rules for planned work.
+- [test_rebaseline_reason_preview](modules/test_rebaseline_reason_preview.md) - A schedule preview that carries a rebaseline reason names the commitment findings the apply would give.
 - [test_record_release_deployment](modules/test_record_release_deployment.md) - The self-hosted acceptance flow records only safe facts of an accepted deployment on its release.
 - [test_refusal_next_steps](modules/test_refusal_next_steps.md) - Every verification and review refusal names the legal next step, over REST, MCP and the task page.
 - [test_rehearsal_ownership](modules/test_rehearsal_ownership.md) - Isolation cannot adopt operator paths, names, architectures or unrelated resources.
@@ -4176,6 +4274,8 @@ Retained history; these declarations are absent from the selected source invento
 - [test_routing_preview_team_scope](modules/test_routing_preview_team_scope.md) - A team-bound PM's routing preview carries only its own team's operational rows.
 - [test_routing_qualification_keys](modules/test_routing_qualification_keys.md) - The deployment's governed qualification key registry and the keys catalog entries hold.
 - [test_routing_qualification_keys_migration](modules/test_routing_qualification_keys_migration.md) - The qualification key upgrade keeps a populated catalog and never drops declared keys silently.
+- [test_row_occupied_days](modules/test_row_occupied_days.md) - Each capacity row's tasks and the whole working days they hold, projected and saved.
+- [test_row_occupied_days_quota](modules/test_row_occupied_days_quota.md) - Occupied days of rows at 0 %, in every combination of capacity, by hours and by supplier quota.
 - [test_run_backend_checks](modules/test_run_backend_checks.md) - Exercise the local backend runner without installing dependencies.
 - [test_run_detail_execution_provenance](modules/test_run_detail_execution_provenance.md) - Run detail returns the stored execution provenance through REST and MCP alike.
 - [test_run_harness_session_migration](modules/test_run_harness_session_migration.md) - Run harness sessions migrate onto existing runs: begin-time sessions stay first and later ones are indexed.
@@ -4200,6 +4300,8 @@ Retained history; these declarations are absent from the selected source invento
 - [test_select_backend_tests](modules/test_select_backend_tests.md) - Backend test selection falls back to the full suite on any doubt.
 - [test_server_acceptance](modules/test_server_acceptance.md) - Self-hosted server acceptance contract and adapter tests.
 - [test_server_features](modules/test_server_features.md) - The public feature list names only features this server has.
+- [test_session_limit_dispatch](modules/test_session_limit_dispatch.md) - A dispatcher starts nothing for an agent whose session limit has only been ended by the clock.
+- [test_session_limit_end](modules/test_session_limit_end.md) - After an agent's session limit, automatic work waits for a new reading of this agent or an admin's entry.
 - [test_settings_read_access](modules/test_settings_read_access.md) - People without the admin key read settings and the pipeline; changes keep the key.
 - [test_shadow_review_independence](modules/test_shadow_review_independence.md) - Compatibility dispatch keeps the execution profile that independent review needs.
 - [test_shared_member_revisions](modules/test_shared_member_revisions.md) - Shared-input scopes and destructive writes retain initial aggregate guards.
@@ -4209,6 +4311,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_start_on_accepted_prerequisite](modules/test_start_on_accepted_prerequisite.md) - Work may start on a prerequisite that is accepted and only waits for its merge.
 - [test_strict_caller_matrix](modules/test_strict_caller_matrix.md) - Operator caller observations are enforced in both dialects and sampled explicitly.
 - [test_strict_delivery_evidence](modules/test_strict_delivery_evidence.md) - Delivery identity follows the current authenticated submission.
+- [test_subscription_course](modules/test_subscription_course.md) - A subscription from a used-up week to a confirmed new one, for each runtime, through the two quota commands.
 - [test_subscription_learning](modules/test_subscription_learning.md) - Bounds and evidence requirements for learning a subscription consumption rate.
 - [test_subscription_sources](modules/test_subscription_sources.md) - Meter events from different subscription profiles must stay isolated.
 - [test_supervised_shadow_rework](modules/test_supervised_shadow_rework.md) - A prior supervised worker resumes the exact strict handback on its original publisher.
@@ -4296,6 +4399,7 @@ Retained history; these declarations are absent from the selected source invento
 - [types_template](modules/types_template.md) - `frontend/src/types/template.ts`
 - [types_triage](modules/types_triage.md) - `frontend/src/types/triage.ts`
 - [unscheduledReason](modules/unscheduledReason.md) - `frontend/src/components/gantt/unscheduledReason.ts`
+- [unusable_input](modules/unusable_input.md) - Put a file into every state in which a command cannot read a JSON object from it.
 - [upgrade](modules/upgrade.md) - Operational database upgrade command.
 - [upgrade_service](modules/upgrade_service.md) - Database upgrade and schema-version helpers.
 - [url_policy](modules/url_policy.md) - Centralized outbound URL and host validation.
@@ -4330,6 +4434,8 @@ Retained history; these declarations are absent from the selected source invento
 - [useProjectEditAccess](modules/useProjectEditAccess.md) - `frontend/src/features/identity/useProjectEditAccess.ts`
 - [useReadOnly](modules/useReadOnly.md) - `frontend/src/features/identity/useReadOnly.ts`
 - [useReadOnly.test](modules/useReadOnly.test.md) - `frontend/src/features/identity/useReadOnly.test.tsx`
+- [useRefocusAfterRefusal](modules/useRefocusAfterRefusal.md) - `frontend/src/features/agentTeamSetup/useRefocusAfterRefusal.ts`
+- [useRefocusAfterRefusal.test](modules/useRefocusAfterRefusal.test.md) - `frontend/src/features/agentTeamSetup/useRefocusAfterRefusal.test.tsx`
 - [useReviewerFeasibility](modules/useReviewerFeasibility.md) - `frontend/src/components/agent/useReviewerFeasibility.ts`
 - [useSavedViewManager](modules/useSavedViewManager.md) - `frontend/src/components/tasks/useSavedViewManager.tsx`
 - [useScopeLink](modules/useScopeLink.md) - `frontend/src/features/scope/useScopeLink.ts`
@@ -4353,6 +4459,7 @@ Retained history; these declarations are absent from the selected source invento
 - [visibleWork.test](modules/visibleWork.test.md) - `frontend/src/utils/visibleWork.test.ts`
 - [vite.config](modules/vite.config.md) - `frontend/vite.config.ts`
 - [vitest.config](modules/vitest.config.md) - `frontend/vitest.config.ts`
+- [wait_world](modules/wait_world.md) - One simulated host for ``wait``: a clock that only sleeping moves, scripted services, and a record of every read.
 - [waitingWork.ru](modules/waitingWork.ru.md) - `frontend/src/i18n/waitingWork.ru.ts`
 - [web_intake_service](modules/web_intake_service.md) - Controlled external web intake service.
 - [wiki_lock_root_preflight](modules/wiki_lock_root_preflight.md) - Refuse wiki writer runs whose storage and governance locks would leave this repository.
@@ -4559,7 +4666,9 @@ Retained history; these declarations are absent from the selected source invento
 - [RuntimeObservationService_cleanup](workflows/RuntimeObservationService_cleanup.md) - entry: `runtime_observation_service.RuntimeObservationService.cleanup`
 - [RuntimeObservationService_record](workflows/RuntimeObservationService_record.md) - entry: `runtime_observation_service.RuntimeObservationService.record`
 - [SchedulerService___init__](workflows/SchedulerService___init__.md) - entry: `scheduler_service.SchedulerService.__init__`
+- [SchedulerService_saved_row_days](workflows/SchedulerService_saved_row_days.md) - entry: `scheduler_service.SchedulerService.saved_row_days`
 - [SchedulerService_schedule_iteration](workflows/SchedulerService_schedule_iteration.md) - entry: `scheduler_service.SchedulerService.schedule_iteration`
+- [Setup_owns](workflows/Setup_owns.md) - entry: `iteration_delivery.Setup.owns`
 - [SnapshotService_build_snapshot_data](workflows/SnapshotService_build_snapshot_data.md) - entry: `snapshot_service.SnapshotService.build_snapshot_data`
 - [SnapshotService_create_snapshot](workflows/SnapshotService_create_snapshot.md) - entry: `snapshot_service.SnapshotService.create_snapshot`
 - [SnapshotService_restore](workflows/SnapshotService_restore.md) - entry: `snapshot_service.SnapshotService.restore`
@@ -4651,6 +4760,7 @@ Retained history; these declarations are absent from the selected source invento
 - [agent_deletion](workflows/agent_deletion.md) - entry: `agent_deletion.agent_deletion`
 - [aggregate_metrics](workflows/aggregate_metrics.md) - entry: `work_metrics.aggregate_metrics`
 - [apply_team_cleanup](workflows/apply_team_cleanup.md) - entry: `team_cleanup.apply_team_cleanup`
+- [ask_question](workflows/ask_question.md) - entry: `iteration_advisory._ask_question`
 - [assert_postgresql_contract](workflows/assert_postgresql_contract.md) - entry: `transfer._assert_postgresql_contract`
 - [attest_retained_output](workflows/attest_retained_output.md) - entry: `retained_planning_output.attest_retained_output`
 - [auto_schedule_blockers](workflows/auto_schedule_blockers.md) - entry: `task_status_service.auto_schedule_blockers`
@@ -4676,9 +4786,11 @@ Retained history; these declarations are absent from the selected source invento
 - [convert_triage_item_to_backlog](workflows/convert_triage_item_to_backlog.md) - entry: `triage.convert_triage_item_to_backlog`
 - [convert_triage_to_backlog](workflows/convert_triage_to_backlog.md) - entry: `mcp_agent_tools.convert_triage_to_backlog`
 - [convert_triage_to_task](workflows/convert_triage_to_task.md) - entry: `mcp_agent_tools.convert_triage_to_task`
+- [coordinator_readback](workflows/coordinator_readback.md) - entry: `iteration_publish._coordinator_readback`
 - [create_request_source_link](workflows/create_request_source_link.md) - entry: `mcp_agent_tools.create_request_source_link`
 - [create_session](workflows/create_session.md) - entry: `session_service._create_session`
 - [create_task_github_link](workflows/create_task_github_link.md) - entry: `mcp_agent_tools.create_task_github_link`
+- [deliver](workflows/deliver.md) - entry: `iteration_delivery.deliver`
 - [delivery_evidence](workflows/delivery_evidence.md) - entry: `delivery_evidence.delivery_evidence`
 - [dispatch](workflows/dispatch.md) - entry: `iteration_dispatch.dispatch`
 - [dry_run_iteration_import](workflows/dry_run_iteration_import.md) - entry: `agent_planning.dry_run_iteration_import`
@@ -4756,7 +4868,6 @@ Retained history; these declarations are absent from the selected source invento
 - [recover_principal](workflows/recover_principal.md) - entry: `identity.recover_principal`
 - [refuse_agent_session_writes](workflows/refuse_agent_session_writes.md) - entry: `http_authority.refuse_agent_session_writes`
 - [refuse_removing_transfer_row](workflows/refuse_removing_transfer_row.md) - entry: `capacity_transfers.refuse_removing_transfer_row`
-- [release](workflows/release.md) - entry: `iteration_release.release`
 - [release_execution](workflows/release_execution.md) - entry: `task_domain_service.release_execution`
 - [releases_capacity](workflows/releases_capacity.md) - entry: `review_workload._releases_capacity`
 - [repair_sequences](workflows/repair_sequences.md) - entry: `transfer._repair_sequences`
@@ -4778,6 +4889,7 @@ Retained history; these declarations are absent from the selected source invento
 - [rotate_session](workflows/rotate_session.md) - entry: `session_service.rotate_session`
 - [run_hooks](workflows/run_hooks.md) - entry: `iteration_hooks.run_hooks`
 - [run_post_migration_repairs](workflows/run_post_migration_repairs.md) - entry: `upgrade_service.run_post_migration_repairs`
+- [run_release](workflows/run_release.md) - entry: `iteration_delivery._run_release`
 - [run_server_acceptance](workflows/run_server_acceptance.md) - entry: `server_acceptance.run_server_acceptance`
 - [seed_delivery](workflows/seed_delivery.md) - entry: `demo_workspace._seed_delivery`
 - [seed_operating_team](workflows/seed_operating_team.md) - entry: `demo_workspace._seed_operating_team`
@@ -4794,10 +4906,10 @@ Retained history; these declarations are absent from the selected source invento
 - [task_review_queue](workflows/task_review_queue.md) - entry: `task_domain.task_review_queue`
 - [update_task](workflows/update_task.md) - entry: `mcp_agent_tools.update_task`
 - [verify_action_lease](workflows/verify_action_lease.md) - entry: `leases.verify_action_lease`
-- [wait](workflows/wait.md) - entry: `iteration_watch.wait`
 - [worker_flow](workflows/worker_flow.md) - entry: `worker._run`
 - [worker_submission_receipt](workflows/worker_submission_receipt.md) - entry: `review_provenance.worker_submission_receipt`
 - [workspace_member](workflows/workspace_member.md) - entry: `identity.workspace_member`
+- [write_answer](workflows/write_answer.md) - entry: `iteration_advisory._write_answer`
 - [write_new_iteration_import](workflows/write_new_iteration_import.md) - entry: `export.write_new_iteration_import`
 
 <a id="entry-point-flows"></a>
@@ -5562,6 +5674,7 @@ Retained history; these declarations are absent from the selected source invento
 - [process-create_agent_actor](flows/process-create_agent_actor.md) - entry: `main`
 - [process-cutover](flows/process-cutover.md) - entry: `main`
 - [process-database_migration](flows/process-database_migration.md) - entry: `main`
+- [process-delivery_target](flows/process-delivery_target.md) - entry: `main`
 - [process-demo_workspace](flows/process-demo_workspace.md) - entry: `main`
 - [process-explorer_cards](flows/process-explorer_cards.md) - entry: `main`
 - [process-export_acceptance_artifacts](flows/process-export_acceptance_artifacts.md) - entry: `main`

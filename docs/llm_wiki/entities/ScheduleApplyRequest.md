@@ -1,6 +1,6 @@
 # ScheduleApplyRequest
 
-**Location:** `backend/app/schemas/gantt.py:226`
+**Location:** `backend/app/schemas/gantt.py:243`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_gantt](../modules/schemas_gantt.md)

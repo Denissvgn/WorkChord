@@ -1,6 +1,6 @@
 # ConnectTeamLocation
 
-**Location:** `frontend/src/components/team/TeamConnect.tsx:19`
+**Location:** `frontend/src/components/team/TeamConnect.tsx:20`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TeamConnect](../modules/TeamConnect.md)

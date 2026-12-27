@@ -1,6 +1,6 @@
 # CommitmentRate
 
-**Location:** `backend/app/services/capacity_service.py:46`
+**Location:** `backend/app/services/capacity_service.py:56`
 **Kind:** Class
 **Bases:** —
 **Module:** [capacity_service](../modules/capacity_service.md)

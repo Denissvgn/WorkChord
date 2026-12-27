@@ -143,7 +143,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 259; effect analysis evaluated: 191, partial: 4, unavailable: 64. Counts include steps omitted from the displayed trace.
 
-Collector observations for 195 source steps with known totals: observed: 878, emitted: 837, omitted: 41. Unavailable totals are excluded.
+Collector observations for 195 source steps with known totals: observed: 877, emitted: 836, omitted: 41. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -221,7 +221,7 @@ flowchart LR
 | agent_get_team_setup_status | _tool_call | 538 | `_tool_call((...), ...)` |
 | _tool_call | enforce_mcp_access | 454 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
-| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| get_settings | Settings | 574 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |
 | scope_requirement_is_mutating | isinstance (backend/app/maintenance.p…e_requirement_is_mutating) | 100 | `isinstance(required_scope, str)` |
 | scope_requirement_is_mutating | tuple (backend/app/maintenance.p…e_requirement_is_mutating) | 100 | `tuple(required_scope)` |

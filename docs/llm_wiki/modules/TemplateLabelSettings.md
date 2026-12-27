@@ -77,7 +77,7 @@ flowchart LR
 | [TemplateFormState](../entities/TemplateFormState.md) | Interface | 41 | — | — |
 | [LabelGroupFormState](../entities/LabelGroupFormState.md) | Interface | 56 | — | — |
 | [LabelFormState](../entities/LabelFormState.md) | Interface | 65 | — | — |
-| [TemplateRowProps](../entities/TemplateRowProps.md) | Interface | 227 | — | — |
+| [TemplateRowProps](../entities/TemplateRowProps.md) | Interface | 232 | — | — |
 | [ManagementSection](../entities/ManagementSection.md) | Type alias | 40 | `'templates' \| 'labels'` | — |
 
 ## Functions

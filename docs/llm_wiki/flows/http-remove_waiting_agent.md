@@ -163,13 +163,13 @@ flowchart LR
 | remove_waiting_agent | _handle_team_setup_error | 1066 | `_handle_team_setup_error(exc)` |
 | _handle_team_setup_error | isinstance (backend/app/routers/agent…y:_handle_team_setup_error) | 709 | `isinstance(exc, ValidationError)` |
 | _handle_team_setup_error | validation_error_item | 710 | `validation_error_item(error)` |
-| validation_error_item | error.get | 150 | `error.get('type', 'value_error')` |
-| validation_error_item | list | 151 | `list(error.get(...))` |
-| validation_error_item | error.get | 151 | `error.get('loc', (...))` |
-| validation_error_item | error.get | 152 | `error.get('msg', 'Request validation failed')` |
-| validation_error_item | (…).get | 154 | `(error.get('ctx') or {}).get('error')` |
-| validation_error_item | error.get | 154 | `error.get('ctx')` |
-| validation_error_item | getattr (backend/app/schemas/agent…p.py:validation_error_item) | 155 | `getattr(cause, 'code', None)` |
+| validation_error_item | error.get | 149 | `error.get('type', 'value_error')` |
+| validation_error_item | list | 150 | `list(error.get(...))` |
+| validation_error_item | error.get | 150 | `error.get('loc', (...))` |
+| validation_error_item | error.get | 151 | `error.get('msg', 'Request validation failed')` |
+| validation_error_item | (…).get | 153 | `(error.get('ctx') or {}).get('error')` |
+| validation_error_item | error.get | 153 | `error.get('ctx')` |
+| validation_error_item | getattr (backend/app/schemas/agent…p.py:validation_error_item) | 154 | `getattr(cause, 'code', None)` |
 
 ### Boundary effects
 
@@ -181,12 +181,12 @@ flowchart LR
 |---|---|---|---:|
 | unresolved_call | `remove_waiting_agent` | `service.remove_waiting_member` | 1064 |
 | external_call | `_handle_team_setup_error` | `isinstance` | 709 |
+| unresolved_call | `validation_error_item` | `error.get` | 149 |
 | unresolved_call | `validation_error_item` | `error.get` | 150 |
 | unresolved_call | `validation_error_item` | `error.get` | 151 |
-| unresolved_call | `validation_error_item` | `error.get` | 152 |
-| unresolved_call | `validation_error_item` | `(error.get('ctx') or {}).get` | 154 |
-| unresolved_call | `validation_error_item` | `error.get` | 154 |
-| external_call | `validation_error_item` | `getattr` | 155 |
+| unresolved_call | `validation_error_item` | `(error.get('ctx') or {}).get` | 153 |
+| unresolved_call | `validation_error_item` | `error.get` | 153 |
+| external_call | `validation_error_item` | `getattr` | 154 |
 | step_limit | `remove_waiting_agent` | `first 12 steps` | 0 |
 
 ## Behavior

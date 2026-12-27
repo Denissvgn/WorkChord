@@ -192,7 +192,7 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | get_agent_connect_hint | get_settings | 81 | `get_settings(data not statically known)` |
-| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| get_settings | Settings | 574 | `Settings(data not statically known)` |
 | get_agent_connect_hint | settings.api_prefix.rstrip | 82 | `settings.api_prefix.rstrip('/')` |
 | get_agent_connect_hint | AgentConnectResponse | 83 | `AgentConnectResponse(auth_mode=settings.workchord_auth_mode, api_prefix=..., capabilities_path=..., mcp_http_path=..., skill_discovery_path='/.well-known/workchord-agent-skills.json', network_access=build_network_access(...), credential=AgentConnectCredential(...), roles=_roles(...), provisioning=PROVISIONING, admin_read=AgentConnectAdminRead(...))` |
 | get_agent_connect_hint | build_network_access | 89 | `build_network_access(data not statically known)` |

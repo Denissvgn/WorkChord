@@ -1,6 +1,6 @@
 # PlanConflict
 
-**Location:** `frontend/src/components/team/AgentManifestWorkflow.tsx:74`
+**Location:** `frontend/src/components/team/AgentManifestWorkflow.tsx:64`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [AgentManifestWorkflow](../modules/AgentManifestWorkflow.md)

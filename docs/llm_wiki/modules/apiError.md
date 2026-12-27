@@ -19,7 +19,7 @@ _Auto-generated from `frontend/src/utils/apiError.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `ApiErrorKind`, `ApiFieldError`, `NormalizedApiError`, `getApiCapacityIssues`, `getApiErrorMessage`, `getApiErrorStatus`, `getApiFieldErrors`, `getApiNextStep`, `normalizeApiError` |
+| Exports | `ApiErrorKind`, `ApiFieldError`, `NormalizedApiError`, `getApiCapacityIssues`, `getApiErrorMessage`, `getApiErrorStatus`, `getApiFieldErrors`, `getApiNextStep`, `isGitHubReadsOff`, `normalizeApiError` |
 
 ## Local dependency map
 
@@ -41,10 +41,10 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (116) |
+| Inbound | `frontend` (112) |
 | Outbound | `frontend` (4) |
 
-> All 120 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 116 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -63,6 +63,7 @@ flowchart LR
 | `normalizeApiError` | `(error: unknown, fallback: string) -> NormalizedApiError` | — | — |
 | `getApiErrorMessage` | `(error: unknown, fallback: string)` | — | — |
 | `getApiNextStep` | `(error: unknown) -> RefusalNextStep \| null` | — | The next step a refusal names, from its structured envelope; null when it names none. |
+| `isGitHubReadsOff` | `(error: unknown)` | — | Whether a read was refused before any request because the server is not set up to read GitHub. |
 | `getApiCapacityIssues` | `(error: unknown) -> CapacityIssue[]` | — | The capacity issues a refused schedule names, from its structured envelope; empty when it names none. |
 | `getApiErrorStatus` | `(error: unknown)` | — | — |
 | `getApiFieldErrors` | `(error: unknown, fallback: string)` | — | — |

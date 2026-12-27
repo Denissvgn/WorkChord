@@ -194,7 +194,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_supplier_account | SupplierQuotaService.get_account | 148 | `SupplierQuotaService(db).get_account(account_id, access=_access(...))` |
+| get_supplier_account | SupplierQuotaService.get_account | 150 | `SupplierQuotaService(db).get_account(account_id, access=_access(...))` |
 | SupplierQuotaService.get_account | internal_authority | 534 | `internal_authority(self.db)` |
 | internal_authority | db.info.get | 197 | `db.info.get('authority_internal', False)` |
 | SupplierQuotaService.get_account | SupplierQuotaService.account_view | 535 | `self.account_view(..., access=access)` |

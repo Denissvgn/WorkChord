@@ -115,10 +115,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| link_supplier_actor | SupplierQuotaService(…).link_actor | 196 | `SupplierQuotaService(db).link_actor(account_id, actor_id, ...)` |
-| link_supplier_actor | SupplierQuotaService | 196 | `SupplierQuotaService(db)` |
-| link_supplier_actor | SupplierActorLink | 196 | `SupplierActorLink(data not statically known)` |
-| link_supplier_actor | _refuse | 198 | `_refuse(exc)` |
+| link_supplier_actor | SupplierQuotaService(…).link_actor | 198 | `SupplierQuotaService(db).link_actor(account_id, actor_id, ...)` |
+| link_supplier_actor | SupplierQuotaService | 198 | `SupplierQuotaService(db)` |
+| link_supplier_actor | SupplierActorLink | 198 | `SupplierActorLink(data not statically known)` |
+| link_supplier_actor | _refuse | 200 | `_refuse(exc)` |
 | _refuse | isinstance | 53 | `isinstance(exc, SupplierQuotaError)` |
 | _refuse | HTTPException | 54 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
 | _refuse | exc.detail | 54 | `exc.detail(data not statically known)` |
@@ -134,7 +134,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `link_supplier_actor` | `SupplierQuotaService(db).link_actor` | 196 |
+| unresolved_call | `link_supplier_actor` | `SupplierQuotaService(db).link_actor` | 198 |
 | external_call | `_refuse` | `isinstance` | 53 |
 | external_call | `_refuse` | `HTTPException` | 54 |
 | unresolved_call | `_refuse` | `exc.detail` | 54 |

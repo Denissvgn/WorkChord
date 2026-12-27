@@ -21,51 +21,56 @@ Release schemas.
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/mcp_agent_tools.py"]
-    n1["backend/app/routers/projects.py"]
-    n2["backend/app/schemas/__init__.py"]
-    n3["backend/app/schemas/release.py"]
-    n4["backend/app/schemas/work_metrics.py"]
-    n5["backend/app/services/release_deployment_service.py"]
-    n6["backend/app/services/release_service.py"]
-    n7["backend/tests/test_iteration_release.py"]
-    n8["backend/tests/test_release_deployments.py"]
-    n9["backend/tests/test_release_move_archive.py"]
-    n10["backend/tests/test_server_features.py"]
-    n0 --> n3
-    n0 --> n5
-    n0 --> n6
-    n1 --> n3
-    n1 --> n5
+    n0["backend/app/cli/iteration_release.py"]
+    n1["backend/app/mcp_agent_tools.py"]
+    n2["backend/app/routers/projects.py"]
+    n3["backend/app/schemas/__init__.py"]
+    n4["backend/app/schemas/release.py"]
+    n5["backend/app/schemas/work_metrics.py"]
+    n6["backend/app/services/release_deployment_service.py"]
+    n7["backend/app/services/release_service.py"]
+    n8["backend/tests/test_iteration_release.py"]
+    n9["backend/tests/test_release_deployments.py"]
+    n10["backend/tests/test_release_move_archive.py"]
+    n11["backend/tests/test_server_features.py"]
+    n0 --> n4
+    n1 --> n4
     n1 --> n6
-    n2 --> n3
+    n1 --> n7
+    n2 --> n4
+    n2 --> n6
+    n2 --> n7
     n3 --> n4
-    n5 --> n3
-    n6 --> n3
-    n7 --> n3
+    n4 --> n5
+    n6 --> n4
+    n7 --> n4
     n8 --> n0
-    n8 --> n3
-    n9 --> n0
-    n9 --> n3
-    n9 --> n6
-    n10 --> n3
-    click n0 "../modules/mcp_agent_tools.md"
-    click n1 "../modules/projects.md"
-    click n2 "../modules/schemas___init__.md"
-    click n3 "../modules/schemas_release.md"
-    click n4 "../modules/schemas_work_metrics.md"
-    click n5 "../modules/release_deployment_service.md"
-    click n6 "../modules/release_service.md"
-    click n7 "../modules/test_iteration_release.md"
-    click n8 "../modules/test_release_deployments.md"
-    click n9 "../modules/test_release_move_archive.md"
-    click n10 "../modules/test_server_features.md"
+    n8 --> n4
+    n9 --> n1
+    n9 --> n4
+    n10 --> n1
+    n10 --> n4
+    n10 --> n7
+    n11 --> n4
+    click n0 "../modules/iteration_release.md"
+    click n1 "../modules/mcp_agent_tools.md"
+    click n2 "../modules/projects.md"
+    click n3 "../modules/schemas___init__.md"
+    click n4 "../modules/schemas_release.md"
+    click n5 "../modules/schemas_work_metrics.md"
+    click n6 "../modules/release_deployment_service.md"
+    click n7 "../modules/release_service.md"
+    click n8 "../modules/test_iteration_release.md"
+    click n9 "../modules/test_release_deployments.md"
+    click n10 "../modules/test_release_move_archive.md"
+    click n11 "../modules/test_server_features.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [iteration_release](../modules/iteration_release.md) |
 | Inbound | [mcp_agent_tools](../modules/mcp_agent_tools.md) |
 | Inbound | [projects](../modules/projects.md) |
 | Inbound | [schemas___init__](../modules/schemas___init__.md) |

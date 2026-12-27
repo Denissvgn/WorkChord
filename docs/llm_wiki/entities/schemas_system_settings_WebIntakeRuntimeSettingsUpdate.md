@@ -1,6 +1,6 @@
 # WebIntakeRuntimeSettingsUpdate
 
-**Location:** `backend/app/schemas/system_settings.py:82`
+**Location:** `backend/app/schemas/system_settings.py:89`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_system_settings](../modules/schemas_system_settings.md)

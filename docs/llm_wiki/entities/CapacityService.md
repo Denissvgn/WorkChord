@@ -1,6 +1,6 @@
 # CapacityService
 
-**Location:** `backend/app/services/capacity_service.py:135`
+**Location:** `backend/app/services/capacity_service.py:145`
 **Kind:** Class
 **Bases:** —
 **Module:** [capacity_service](../modules/capacity_service.md)
@@ -22,9 +22,11 @@ Owns person availability commands and date-bounded cross-project capacity projec
 | `require_visible` | *(async)* `(profile_id)` | — | — |
 | `refuse_merged` | *(async)* `(profile_id)` | — | A merged profile's availability lives on the profile that replaced it; refuse edits here. |
 | `calendar_for` | *(async)* `(member)` | — | Use durable rules; retain a flagged local fallback until conflicts are reconciled. |
-| `coverage_for` | *(async)* `(member)` | — | A profile owner's selection is authoritative; otherwise use this iteration's rules. |
+| `coverage_for` | *(async)* `(member)` | — | The annual calendar rules of one row. |
+| `coverage_and_absences` | *(async)* `(members)` | — | ``coverage_for`` and ``absence_ranges`` of many rows, in reads whose number does not grow with the rows. |
 | `calendar_status` | *(async)* `(member)` | — | — |
 | `absence_ranges` | *(async)* `(member)` | — | Never return these private ranges to a transport; expose only capacity totals. |
+| `_absences_by_row` | *(async)* `(members)` | — | Each row's absences, private as ``absence_ranges`` states. |
 | `invalidate_profile` | *(async)* `(profile_id, *, annual_selection = None, annual_only = False)` | — | Update private derived revisions without exposing or rewriting their planning content. |
 | `detail` | *(async)* `(profile_id)` | — | — |
 | `set_calendar` | *(async)* `(profile_id, calendar_id, expected_version, additional_calendar_ids = None)` | `@atomic_command` | — |
@@ -88,7 +90,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [capacity_service](../modules/capacity_service.md) | 21 | — |
+| [capacity_service](../modules/capacity_service.md) | 23 | — |
 
 ### References
 
@@ -107,4 +109,4 @@ flowchart LR
 | `IterationDateMoveService._row_hours` | call | [iteration_date_move](../modules/iteration_date_move.md) | 1 |
 | `IterationDateMoveService.preview` | call | [iteration_date_move](../modules/iteration_date_move.md) | 1 |
 
-> References: showing 12 of 50 logical references; 38 omitted by the 12-row generated summary limit.
+> References: showing 12 of 53 logical references; 41 omitted by the 12-row generated summary limit.

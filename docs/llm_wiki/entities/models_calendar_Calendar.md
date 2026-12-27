@@ -105,4 +105,4 @@ flowchart LR
 | `CalendarService.create` | call | [calendar_service](../modules/calendar_service.md) | 1 |
 | `CalendarService.create` | type_reference | [calendar_service](../modules/calendar_service.md) | — |
 
-> References: showing 12 of 72 logical references; 60 omitted by the 12-row generated summary limit.
+> References: showing 12 of 75 logical references; 63 omitted by the 12-row generated summary limit.

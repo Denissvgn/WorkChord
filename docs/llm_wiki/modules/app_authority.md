@@ -62,7 +62,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (190) |
+| Inbound | `backend` (192) |
 | Inbound | `scripts` (1) |
 | Outbound | `backend` (9) |
 
@@ -72,14 +72,14 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 198 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 200 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [AuthorityError](../entities/AuthorityError.md) | 27 | `RuntimeError` | — |
-| [Authority](../entities/Authority.md) | 53 | — | — |
+| [Authority](../entities/app_authority_Authority.md) | 53 | — | — |
 | [ProjectlessWrite](../entities/ProjectlessWrite.md) | 235 | — | Which agent, short of an operator, may write a table that belongs to no project. |
 
 ## Functions

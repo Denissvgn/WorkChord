@@ -27,18 +27,19 @@ A mutable pull request behind a mock transport; records every request.
 ```mermaid
 flowchart LR
     n0["FakeGitHub (backend/tests/test_github_reconciliation.py)"]
-    n1["test_retargeted_pull_uses_its_own_observations (backend/tests/database/test_github_closure_concurrency.py)"]
-    n2["backend/tests/test_delivery_evidence.py"]
-    n3["backend/tests/test_delivery_merge_gate.py"]
-    n4["backend/tests/test_delivery_prerequisite_tools.py"]
-    n5["github (backend/tests/test_github_reconciliation.py)"]
-    n6["backend/tests/test_iteration_coordinator.py"]
-    n7["test_a_failed_read_or_a_moved_pull_request_is_not_an_update (backend/tests/test_live_attempt_updates.py)"]
-    n8["test_a_missing_head_is_read_and_the_same_attempt_goes_on (backend/tests/test_live_attempt_updates.py)"]
-    n9["test_a_refresh_by_a_person_records_what_the_server_read (backend/tests/test_live_attempt_updates.py)"]
-    n10["test_a_stale_read_in_a_refresh_changes_nothing (backend/tests/test_live_attempt_updates.py)"]
-    n11["test_one_failed_read_in_a_refresh_stops_the_attempt (backend/tests/test_live_attempt_updates.py)"]
-    n12["test_two_pull_requests_updated_in_one_read (backend/tests/test_live_attempt_updates.py)"]
+    n1["Wire (backend/tests/test_github_reads_configuration.py)"]
+    n2["test_retargeted_pull_uses_its_own_observations (backend/tests/database/test_github_closure_concurrency.py)"]
+    n3["backend/tests/test_delivery_evidence.py"]
+    n4["backend/tests/test_delivery_merge_gate.py"]
+    n5["backend/tests/test_delivery_prerequisite_tools.py"]
+    n6["backend/tests/test_github_reads_configuration.py"]
+    n7["github (backend/tests/test_github_reconciliation.py)"]
+    n8["backend/tests/test_iteration_coordinator.py"]
+    n9["test_a_failed_read_or_a_moved_pull_request_is_not_an_update (backend/tests/test_live_attempt_updates.py)"]
+    n10["test_a_missing_head_is_read_and_the_same_attempt_goes_on (backend/tests/test_live_attempt_updates.py)"]
+    n11["test_a_refresh_by_a_person_records_what_the_server_read (backend/tests/test_live_attempt_updates.py)"]
+    n12["test_a_stale_read_in_a_refresh_changes_nothing (backend/tests/test_live_attempt_updates.py)"]
+    n13["test_one_failed_read_in_a_refresh_stops_the_attempt (backend/tests/test_live_attempt_updates.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -51,19 +52,21 @@ flowchart LR
     n10 --> n0
     n11 --> n0
     n12 --> n0
+    n13 --> n0
     click n0 "../modules/test_github_reconciliation.md"
-    click n1 "../modules/test_github_closure_concurrency.md"
-    click n2 "../modules/test_delivery_evidence.md"
-    click n3 "../modules/test_delivery_merge_gate.md"
-    click n4 "../modules/test_delivery_prerequisite_tools.md"
-    click n5 "../modules/test_github_reconciliation.md"
-    click n6 "../modules/test_iteration_coordinator.md"
-    click n7 "../modules/test_live_attempt_updates.md"
-    click n8 "../modules/test_live_attempt_updates.md"
+    click n1 "../modules/test_github_reads_configuration.md"
+    click n2 "../modules/test_github_closure_concurrency.md"
+    click n3 "../modules/test_delivery_evidence.md"
+    click n4 "../modules/test_delivery_merge_gate.md"
+    click n5 "../modules/test_delivery_prerequisite_tools.md"
+    click n6 "../modules/test_github_reads_configuration.md"
+    click n7 "../modules/test_github_reconciliation.md"
+    click n8 "../modules/test_iteration_coordinator.md"
     click n9 "../modules/test_live_attempt_updates.md"
     click n10 "../modules/test_live_attempt_updates.md"
     click n11 "../modules/test_live_attempt_updates.md"
     click n12 "../modules/test_live_attempt_updates.md"
+    click n13 "../modules/test_live_attempt_updates.md"
 ```
 
 ### Summary
@@ -71,6 +74,12 @@ flowchart LR
 | Module | Methods | Attributes |
 |---|---:|---|
 | [test_github_reconciliation](../modules/test_github_reconciliation.md) | 3 | — |
+
+### Structure
+
+| Kind | Entity | Module |
+|---|---|---|
+| Subclass | `Wire` | [test_github_reads_configuration](../modules/test_github_reads_configuration.md) |
 
 ### References
 
@@ -80,6 +89,7 @@ flowchart LR
 | `test_delivery_evidence` | import | [test_delivery_evidence](../modules/test_delivery_evidence.md) | — |
 | `test_delivery_merge_gate` | import | [test_delivery_merge_gate](../modules/test_delivery_merge_gate.md) | — |
 | `test_delivery_prerequisite_tools` | import | [test_delivery_prerequisite_tools](../modules/test_delivery_prerequisite_tools.md) | — |
+| `test_github_reads_configuration` | import | [test_github_reads_configuration](../modules/test_github_reads_configuration.md) | — |
 | `github` | call | [test_github_reconciliation](../modules/test_github_reconciliation.md) | 1 |
 | `test_iteration_coordinator` | import | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | — |
 | `test_a_failed_read_or_a_moved_pull_request_is_not_an_update` | call | [test_live_attempt_updates](../modules/test_live_attempt_updates.md) | 1 |
@@ -87,6 +97,5 @@ flowchart LR
 | `test_a_refresh_by_a_person_records_what_the_server_read` | call | [test_live_attempt_updates](../modules/test_live_attempt_updates.md) | 1 |
 | `test_a_stale_read_in_a_refresh_changes_nothing` | call | [test_live_attempt_updates](../modules/test_live_attempt_updates.md) | 1 |
 | `test_one_failed_read_in_a_refresh_stops_the_attempt` | call | [test_live_attempt_updates](../modules/test_live_attempt_updates.md) | 1 |
-| `test_two_pull_requests_updated_in_one_read` | call | [test_live_attempt_updates](../modules/test_live_attempt_updates.md) | 1 |
 
-> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.
+> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.

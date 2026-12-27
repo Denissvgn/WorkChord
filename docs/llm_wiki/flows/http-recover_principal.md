@@ -203,7 +203,7 @@ flowchart LR
 | recover_principal | db.info.get (backend/app/routers/identity.py:recover_principal) | 703 | `db.info.get('authority')` |
 | recover_principal | require_identity_writes | 704 | `require_identity_writes(data not statically known)` |
 | require_identity_writes | get_settings | 35 | `get_settings(data not statically known)` |
-| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| get_settings | Settings | 574 | `Settings(data not statically known)` |
 
 ### Boundary effects
 

@@ -35,6 +35,7 @@ Plan readiness names agent capacity rows that no agent can be dispatched for, fr
 flowchart LR
     n0["backend"]
     n1["backend/tests/test_agent_dispatchability.py"]
+    n0 --> n1
     n1 --> n0
     click n1 "../modules/test_agent_dispatchability.md"
 ```
@@ -45,9 +46,10 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
+| Inbound | `backend` (1) |
 | Outbound | `backend` (14) |
 
-> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

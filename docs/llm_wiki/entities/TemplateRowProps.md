@@ -1,6 +1,6 @@
 # TemplateRowProps
 
-**Location:** `frontend/src/components/settings/TemplateLabelSettings.tsx:227`
+**Location:** `frontend/src/components/settings/TemplateLabelSettings.tsx:232`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TemplateLabelSettings](../modules/TemplateLabelSettings.md)

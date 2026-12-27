@@ -92,9 +92,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| update_supplier_window | SupplierQuotaService(…).update_window | 167 | `SupplierQuotaService(db).update_window(account_id, window_key, data)` |
-| update_supplier_window | SupplierQuotaService | 167 | `SupplierQuotaService(db)` |
-| update_supplier_window | _refuse | 169 | `_refuse(exc)` |
+| update_supplier_window | SupplierQuotaService(…).update_window | 169 | `SupplierQuotaService(db).update_window(account_id, window_key, data)` |
+| update_supplier_window | SupplierQuotaService | 169 | `SupplierQuotaService(db)` |
+| update_supplier_window | _refuse | 171 | `_refuse(exc)` |
 | _refuse | isinstance | 53 | `isinstance(exc, SupplierQuotaError)` |
 | _refuse | HTTPException | 54 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
 | _refuse | exc.detail | 54 | `exc.detail(data not statically known)` |
@@ -110,7 +110,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `update_supplier_window` | `SupplierQuotaService(db).update_window` | 167 |
+| unresolved_call | `update_supplier_window` | `SupplierQuotaService(db).update_window` | 169 |
 | external_call | `_refuse` | `isinstance` | 53 |
 | external_call | `_refuse` | `HTTPException` | 54 |
 | unresolved_call | `_refuse` | `exc.detail` | 54 |

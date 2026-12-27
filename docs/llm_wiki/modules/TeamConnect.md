@@ -18,11 +18,12 @@ _Auto-generated from `frontend/src/components/team/TeamConnect.tsx`._
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/Input` | `Input` | — | compiler-dependent |
 | `../common/Select` | `Select` | — | compiler-dependent |
-| `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
+| `../feedback/QueryState` | `QueryLoadingState` | — | compiler-dependent |
 | `../tasks/DraftDismissalDialog` | `DraftDismissalDialog` | — | compiler-dependent |
 | `../tasks/useDraftDismissal` | `useDraftDismissal` | — | compiler-dependent |
 | `./ConnectAgentSteps` | `ConnectOrigin` | Specifier | compiler-dependent |
 | `./ConnectAgentSteps` | `ConnectAgentSteps` | — | compiler-dependent |
+| `./RequestFailureText` | `RequestErrorState` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQueryClient` | — | compiler-dependent |
 | `react` | `useCallback`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
@@ -54,8 +55,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (2) |
-| Outbound | `frontend` (12) |
+| Inbound | `frontend` (3) |
+| Outbound | `frontend` (13) |
 
 ### External packages
 
@@ -63,13 +64,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 3 | 0 |
 
-> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ConnectTeamLocation](../entities/ConnectTeamLocation.md) | Interface | 19 | — | — |
+| [ConnectTeamLocation](../entities/ConnectTeamLocation.md) | Interface | 20 | — | — |
 
 ## Functions
 

@@ -9,13 +9,19 @@
 
 The operation needs a corrected input or coordinator reconciliation.
 
+The message is for the person at this host. A journal that another host
+may continue keeps ``journal_text`` instead. The two differ when the
+message names a path of this host or repeats a text from outside.
+
 ## Attributes
 
 *No annotated attributes found.*
 
 ## Methods
 
-*No declared methods.*
+| Method | Signature | Decorators | Description |
+|--------|-----------|------------|-------------|
+| `__init__` | `(message: str, *, journal_text: str \| None = None)` | — | — |
 
 ## Relationships
 
@@ -24,18 +30,18 @@ The operation needs a corrected input or coordinator reconciliation.
 flowchart LR
     n0["Hold (backend/app/cli/iteration_ci_jobs.py)"]
     n1["RuntimeError"]
-    n2["_completed_run (backend/app/cli/iteration_ci.py)"]
-    n3["_member (backend/app/cli/iteration_ci.py)"]
-    n4["_verify_file (backend/app/cli/iteration_ci.py)"]
-    n5["_verify_native_result (backend/app/cli/iteration_ci.py)"]
-    n6["_workflow_checks (backend/app/cli/iteration_ci.py)"]
-    n7["committed_source_digest (backend/app/cli/iteration_ci.py)"]
-    n8["load_json (backend/app/cli/iteration_ci.py)"]
-    n9["project_ci_jobs (backend/app/cli/iteration_ci.py)"]
-    n10["validate_ci_receipt (backend/app/cli/iteration_ci.py)"]
-    n11["verify_job_evidence (backend/app/cli/iteration_ci.py)"]
-    n12["verify_qualification (backend/app/cli/iteration_ci.py)"]
-    n13["_disposable_output (backend/app/cli/iteration_ci_jobs.py)"]
+    n2["_ask_question (backend/app/cli/iteration_advisory.py)"]
+    n3["_coordinator (backend/app/cli/iteration_advisory.py)"]
+    n4["_outside (backend/app/cli/iteration_advisory.py)"]
+    n5["_proceed_without (backend/app/cli/iteration_advisory.py)"]
+    n6["_read_part (backend/app/cli/iteration_advisory.py)"]
+    n7["_completed_run (backend/app/cli/iteration_ci.py)"]
+    n8["_member (backend/app/cli/iteration_ci.py)"]
+    n9["_verify_file (backend/app/cli/iteration_ci.py)"]
+    n10["_verify_native_result (backend/app/cli/iteration_ci.py)"]
+    n11["_workflow_checks (backend/app/cli/iteration_ci.py)"]
+    n12["committed_source_digest (backend/app/cli/iteration_ci.py)"]
+    n13["load_json (backend/app/cli/iteration_ci.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -50,25 +56,25 @@ flowchart LR
     n12 --> n0
     n13 --> n0
     click n0 "../modules/iteration_ci_jobs.md"
-    click n2 "../modules/iteration_ci.md"
-    click n3 "../modules/iteration_ci.md"
-    click n4 "../modules/iteration_ci.md"
-    click n5 "../modules/iteration_ci.md"
-    click n6 "../modules/iteration_ci.md"
+    click n2 "../modules/iteration_advisory.md"
+    click n3 "../modules/iteration_advisory.md"
+    click n4 "../modules/iteration_advisory.md"
+    click n5 "../modules/iteration_advisory.md"
+    click n6 "../modules/iteration_advisory.md"
     click n7 "../modules/iteration_ci.md"
     click n8 "../modules/iteration_ci.md"
     click n9 "../modules/iteration_ci.md"
     click n10 "../modules/iteration_ci.md"
     click n11 "../modules/iteration_ci.md"
     click n12 "../modules/iteration_ci.md"
-    click n13 "../modules/iteration_ci_jobs.md"
+    click n13 "../modules/iteration_ci.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [iteration_ci_jobs](../modules/iteration_ci_jobs.md) | 0 | — |
+| [iteration_ci_jobs](../modules/iteration_ci_jobs.md) | 1 | — |
 
 ### Structure
 
@@ -80,6 +86,11 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `_ask_question` | call | [iteration_advisory](../modules/iteration_advisory.md) | 1 |
+| `_coordinator` | call | [iteration_advisory](../modules/iteration_advisory.md) | 1 |
+| `_outside` | call | [iteration_advisory](../modules/iteration_advisory.md) | 1 |
+| `_proceed_without` | call | [iteration_advisory](../modules/iteration_advisory.md) | 1 |
+| `_read_part` | call | [iteration_advisory](../modules/iteration_advisory.md) | 1 |
 | `_completed_run` | call | [iteration_ci](../modules/iteration_ci.md) | 2 |
 | `_member` | call | [iteration_ci](../modules/iteration_ci.md) | 1 |
 | `_verify_file` | call | [iteration_ci](../modules/iteration_ci.md) | 1 |
@@ -87,10 +98,5 @@ flowchart LR
 | `_workflow_checks` | call | [iteration_ci](../modules/iteration_ci.md) | 8 |
 | `committed_source_digest` | call | [iteration_ci](../modules/iteration_ci.md) | 4 |
 | `load_json` | call | [iteration_ci](../modules/iteration_ci.md) | 2 |
-| `project_ci_jobs` | call | [iteration_ci](../modules/iteration_ci.md) | 2 |
-| `validate_ci_receipt` | call | [iteration_ci](../modules/iteration_ci.md) | 4 |
-| `verify_job_evidence` | call | [iteration_ci](../modules/iteration_ci.md) | 14 |
-| `verify_qualification` | call | [iteration_ci](../modules/iteration_ci.md) | 5 |
-| `_disposable_output` | call | [iteration_ci_jobs](../modules/iteration_ci_jobs.md) | 2 |
 
-> References: showing 12 of 192 logical references; 180 omitted by the 12-row generated summary limit.
+> References: showing 12 of 223 logical references; 211 omitted by the 12-row generated summary limit.

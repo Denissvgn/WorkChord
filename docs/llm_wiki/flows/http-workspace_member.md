@@ -209,7 +209,7 @@ flowchart LR
 | workspace_member | db.info.get (backend/app/routers/identity.py:workspace_member) | 462 | `db.info.get('authority')` |
 | workspace_member | require_identity_writes | 463 | `require_identity_writes(data not statically known)` |
 | require_identity_writes | get_settings | 35 | `get_settings(data not statically known)` |
-| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| get_settings | Settings | 574 | `Settings(data not statically known)` |
 
 ### Boundary effects
 

@@ -1,6 +1,6 @@
 # AgentRuntime
 
-**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:6`
+**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:7`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [connectAgent](../modules/connectAgent.md)

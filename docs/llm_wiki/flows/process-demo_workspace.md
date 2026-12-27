@@ -2,7 +2,7 @@
 
 **Entry point:** `main` (`process`)
 **Source:** [demo_workspace](../modules/demo_workspace.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_profile_catalog_service](../modules/agent_profile_catalog_service.md), [agent_service](../modules/agent_service.md), and 44 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_profile_catalog_service](../modules/agent_profile_catalog_service.md), [agent_service](../modules/agent_service.md), and 45 more
 
 **Complete modules touched:**
 
@@ -26,6 +26,7 @@
 - [external_link_service](../modules/external_link_service.md)
 - [github_links](../modules/github_links.md)
 - [github_reconciliation_service](../modules/github_reconciliation_service.md)
+- [github_status_service](../modules/github_status_service.md)
 - [identity_service](../modules/identity_service.md)
 - [merge_approval_service](../modules/merge_approval_service.md)
 - [models_agent](../modules/models_agent.md)
@@ -158,9 +159,9 @@ sequenceDiagram
     p1-->>p30: parser.add_argument('command', choices=[...])
 ```
 
-> Call sequence diagram shows 30 of 1253 interactions; 1223 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1256 interactions; 1226 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 282 (281 omitted); unresolved 1 of 546 (545 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 282 (281 omitted); unresolved 1 of 547 (546 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -174,7 +175,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/demo_mode.py:has_demo_marker` | 16 | - | unresolved | 2 |
 | `backend/app/demo_mode.py:has_demo_marker` | 16 | - | external | 1 |
 | `backend/app/cli/demo_workspace.py:database_state` | 15 | - | unresolved | 5 |
-> Omission summary shows 8 of 248 groups; 240 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 250 groups; 242 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -187,9 +188,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 426; effect analysis evaluated: 266, partial: 17, unavailable: 143. Counts include steps omitted from the displayed trace.
+Source steps: 428; effect analysis evaluated: 268, partial: 17, unavailable: 143. Counts include steps omitted from the displayed trace.
 
-Collector observations for 283 source steps with known totals: observed: 1672, emitted: 1520, omitted: 152. Unavailable totals are excluded.
+Collector observations for 285 source steps with known totals: observed: 1678, emitted: 1526, omitted: 152. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -280,7 +281,7 @@ flowchart LR
 | _main | parser.add_argument | 519 | `parser.add_argument('command', choices=[...])` |
 | _main | parser.parse_args | 520 | `parser.parse_args(argv)` |
 | _main | get_settings | 524 | `get_settings(data not statically known)` |
-| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| get_settings | Settings | 574 | `Settings(data not statically known)` |
 | _main | print | 526 | `print('Refused: set WORKCHORD_DEMO_MODE=true to seed a demo workspace.', file=sys.stderr)` |
 | _main | async_session_maker | 529 | `async_session_maker(data not statically known)` |
 

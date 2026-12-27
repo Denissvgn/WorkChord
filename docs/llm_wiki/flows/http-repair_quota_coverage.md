@@ -92,9 +92,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| repair_quota_coverage | QuotaCoverageService(…).repair | 140 | `QuotaCoverageService(db).repair(actor_id, data)` |
-| repair_quota_coverage | QuotaCoverageService | 140 | `QuotaCoverageService(db)` |
-| repair_quota_coverage | _refuse | 142 | `_refuse(exc)` |
+| repair_quota_coverage | QuotaCoverageService(…).repair | 142 | `QuotaCoverageService(db).repair(actor_id, data)` |
+| repair_quota_coverage | QuotaCoverageService | 142 | `QuotaCoverageService(db)` |
+| repair_quota_coverage | _refuse | 144 | `_refuse(exc)` |
 | _refuse | isinstance | 53 | `isinstance(exc, SupplierQuotaError)` |
 | _refuse | HTTPException | 54 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
 | _refuse | exc.detail | 54 | `exc.detail(data not statically known)` |
@@ -110,7 +110,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `repair_quota_coverage` | `QuotaCoverageService(db).repair` | 140 |
+| unresolved_call | `repair_quota_coverage` | `QuotaCoverageService(db).repair` | 142 |
 | external_call | `_refuse` | `isinstance` | 53 |
 | external_call | `_refuse` | `HTTPException` | 54 |
 | unresolved_call | `_refuse` | `exc.detail` | 54 |

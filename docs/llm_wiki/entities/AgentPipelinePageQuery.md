@@ -66,6 +66,7 @@ flowchart LR
     n6["task_matches_pipeline_filters (backend/app/services/pipeline_filters.py)"]
     n7["PipelineReadService._cursor_position (backend/app/services/pipeline_read_service.py)"]
     n8["PipelineReadService.page (backend/app/services/pipeline_read_service.py)"]
+    n9["backend/tests/test_github_reads_configuration.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -74,6 +75,7 @@ flowchart LR
     n6 --> n0
     n7 --> n0
     n8 --> n0
+    n9 --> n0
     click n0 "../modules/schemas_agent.md"
     click n2 "../modules/mcp_agent_tools.md"
     click n3 "../modules/mcp_server.md"
@@ -82,6 +84,7 @@ flowchart LR
     click n6 "../modules/pipeline_filters.md"
     click n7 "../modules/pipeline_read_service.md"
     click n8 "../modules/pipeline_read_service.md"
+    click n9 "../modules/test_github_reads_configuration.md"
 ```
 
 ### Summary
@@ -108,3 +111,4 @@ flowchart LR
 | `task_matches_pipeline_filters` | type_reference | [pipeline_filters](../modules/pipeline_filters.md) | — |
 | `PipelineReadService._cursor_position` | type_reference | [pipeline_read_service](../modules/pipeline_read_service.md) | — |
 | `PipelineReadService.page` | type_reference | [pipeline_read_service](../modules/pipeline_read_service.md) | — |
+| `test_github_reads_configuration` | import | [test_github_reads_configuration](../modules/test_github_reads_configuration.md) | — |

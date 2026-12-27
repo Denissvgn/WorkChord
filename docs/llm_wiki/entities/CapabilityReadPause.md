@@ -1,6 +1,6 @@
 # _CapabilityReadPause
 
-**Location:** `backend/app/cli/iteration_coordinator.py:345`
+**Location:** `backend/app/cli/iteration_coordinator.py:347`
 **Kind:** Class
 **Bases:** `Pause`
 **Module:** [iteration_coordinator](../modules/iteration_coordinator.md)

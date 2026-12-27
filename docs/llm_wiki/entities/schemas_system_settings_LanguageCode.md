@@ -1,6 +1,6 @@
 # LanguageCode
 
-**Location:** `backend/app/schemas/system_settings.py:9`
+**Location:** `backend/app/schemas/system_settings.py:11`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [schemas_system_settings](../modules/schemas_system_settings.md)

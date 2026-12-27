@@ -36,7 +36,8 @@ flowchart LR
     n2["backend/app/cli/iteration_profiles.py"]
     n3["backend/app/cli/iteration_publish.py"]
     n4["backend/app/cli/subscription_sources.py"]
-    n5["backend/tests/test_subscription_sources.py"]
+    n5["backend/tests/test_subscription_course.py"]
+    n6["backend/tests/test_subscription_sources.py"]
     n1 --> n0
     n1 --> n2
     n1 --> n3
@@ -49,16 +50,20 @@ flowchart LR
     n4 --> n1
     n4 --> n2
     n4 --> n3
-    n5 --> n0
     n5 --> n1
     n5 --> n3
     n5 --> n4
+    n6 --> n0
+    n6 --> n1
+    n6 --> n3
+    n6 --> n4
     click n0 "../modules/iteration_ci.md"
     click n1 "../modules/iteration_limits.md"
     click n2 "../modules/iteration_profiles.md"
     click n3 "../modules/iteration_publish.md"
     click n4 "../modules/subscription_sources.md"
-    click n5 "../modules/test_subscription_sources.md"
+    click n5 "../modules/test_subscription_course.md"
+    click n6 "../modules/test_subscription_sources.md"
 ```
 
 ### Internal neighbors
@@ -67,6 +72,7 @@ flowchart LR
 |---|---|
 | Inbound | [iteration_limits](../modules/iteration_limits.md) |
 | Inbound | [iteration_publish](../modules/iteration_publish.md) |
+| Inbound | [test_subscription_course](../modules/test_subscription_course.md) |
 | Inbound | [test_subscription_sources](../modules/test_subscription_sources.md) |
 | Outbound | [iteration_ci](../modules/iteration_ci.md) |
 | Outbound | [iteration_limits](../modules/iteration_limits.md) |

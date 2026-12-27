@@ -38,10 +38,10 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (15) |
+| Inbound | `backend` (16) |
 | Outbound | `backend` (4) |
 
-> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -55,6 +55,7 @@ flowchart LR
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `rule_signature` | `(calendar: Calendar) -> tuple` | — | — |
+| `dates_within` | `(start: date, end: date, first: date, last: date)` | — | The dates of ``start`` through ``end`` that also lie in ``first`` through ``last``. |
 | `task_uses_years` | `(task, years) -> bool` | — | — |
 | `issued_coordinates` | `(issued)` | — | — |
 | `reserve_iteration_annuals` | *(async)* `(db, iteration_id, data, tasks)` | — | A selection edits planning rules only. Refuse replacing a rule an issued task might still use. |

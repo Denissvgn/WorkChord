@@ -1,6 +1,6 @@
 # _WritePause
 
-**Location:** `backend/app/cli/iteration_coordinator.py:335`
+**Location:** `backend/app/cli/iteration_coordinator.py:337`
 **Kind:** Class
 **Bases:** `Pause`
 **Module:** [iteration_coordinator](../modules/iteration_coordinator.md)
@@ -26,7 +26,7 @@ _Auto-generated from `_WritePause` in `backend/app/cli/iteration_coordinator.py`
 flowchart LR
     n0["_WritePause (backend/app/cli/iteration_coordinator.py)"]
     n1["Pause (backend/app/cli/iteration_coordinator.py)"]
-    n2["Connection.call (backend/app/cli/iteration_coordinator.py)"]
+    n2["Connection._exchange (backend/app/cli/iteration_coordinator.py)"]
     n0 --> n1
     n2 --> n0
     click n0 "../modules/iteration_coordinator.md"
@@ -50,4 +50,4 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `Connection.call` | call | [iteration_coordinator](../modules/iteration_coordinator.md) | 3 |
+| `Connection._exchange` | call | [iteration_coordinator](../modules/iteration_coordinator.md) | 3 |

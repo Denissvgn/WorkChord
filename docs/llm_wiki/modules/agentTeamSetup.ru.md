@@ -10,8 +10,8 @@ _Auto-generated from `frontend/src/i18n/agentTeamSetup.ru.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `agentTeamSetupRussian` |
-| Constants | `agentTeamSetupRussian` |
+| Exports | `agentTeamSetupRussian`, `capabilityLabelsRussian` |
+| Constants | `restoreAccess`, `signInAgain`, `waitForHeldWork`, `checkTheTeam`, `readTheReason`, `checkTheIdentities`, `agentTeamSetupRussian`, `capabilityLabelsRussian` |
 
 ## Local dependency map
 

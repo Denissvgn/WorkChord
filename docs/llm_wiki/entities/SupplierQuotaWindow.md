@@ -44,7 +44,7 @@ flowchart LR
     n10["next_instance (backend/app/services/supplier_quota_service.py)"]
     n11["observe_window (backend/app/services/supplier_quota_service.py)"]
     n12["SupplierQuotaService._apply_measured_window (backend/app/services/supplier_quota_service.py)"]
-    n13["SupplierQuotaService._close (backend/app/services/supplier_quota_service.py)"]
+    n13["SupplierQuotaService._clear_session_limits (backend/app/services/supplier_quota_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -101,6 +101,6 @@ flowchart LR
 | `next_instance` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
 | `observe_window` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
 | `SupplierQuotaService._apply_measured_window` | call | [supplier_quota_service](../modules/supplier_quota_service.md) | 1 |
-| `SupplierQuotaService._close` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
+| `SupplierQuotaService._clear_session_limits` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
 
-> References: showing 12 of 36 logical references; 24 omitted by the 12-row generated summary limit.
+> References: showing 12 of 41 logical references; 29 omitted by the 12-row generated summary limit.

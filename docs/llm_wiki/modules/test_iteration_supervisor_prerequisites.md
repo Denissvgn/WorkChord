@@ -17,7 +17,7 @@ Supervised publication rechecks the verified prerequisite merges its lane starte
 | `tests.test_agent_discovery_report` | `frozen_working_day` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
 | `tests.test_iteration_publish` | `qualification_store` |
-| `tests.test_iteration_supervisor` | `_run_arguments`, `_statuses`, `runner` |
+| `tests.test_iteration_supervisor` | `_arguments`, `_run_arguments`, `_status_arguments`, `_statuses`, `runner` |
 
 ## Local dependency map
 
@@ -73,5 +73,6 @@ flowchart LR
 | `decision` | `(runner, monkeypatch)` | `@pytest.fixture` | Serve a controlled prerequisite decision for the published task's route read only. |
 | `test_unchanged_prerequisites_allow_publication` | *(async)* `(runner, decision)` | — | — |
 | `test_changed_prerequisite_holds_publication_with_owner` | *(async)* `(runner, decision, effects, change)` | `@pytest.mark.parametrize('effects', [0, 1, 2])`, `@pytest.mark.parametrize('change', ['rework', 'different_merge', 'wrong_branch'])` | — |
+| `test_failed_read_of_the_prerequisites_keeps_its_whole_route` | *(async)* `(runner, decision)` | — | — |
 | `test_base_without_the_verified_merge_holds_publication` | *(async)* `(runner, decision)` | — | — |
 | `test_malformed_prerequisite_merges_refuse_the_run` | *(async)* `(runner, decision)` | — | — |

@@ -1,6 +1,6 @@
 # AgentTeamSetupModel
 
-**Location:** `backend/app/schemas/agent_team_setup.py:255`
+**Location:** `backend/app/schemas/agent_team_setup.py:254`
 **Kind:** Pydantic model
 **Bases:** `StrictContractModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
