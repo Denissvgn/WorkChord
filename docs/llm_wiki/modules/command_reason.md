@@ -27,15 +27,18 @@ flowchart LR
     n0["backend/app/cli/iteration_release.py"]
     n1["backend/app/http_authority.py"]
     n2["backend/app/utils/command_reason.py"]
-    n3["backend/tests/test_command_reason_header.py"]
+    n3["backend/tests/test_agent_rationale.py"]
+    n4["backend/tests/test_command_reason_header.py"]
     n0 --> n2
     n1 --> n2
-    n3 --> n0
     n3 --> n2
+    n4 --> n0
+    n4 --> n2
     click n0 "../modules/iteration_release.md"
     click n1 "../modules/http_authority.md"
     click n2 "../modules/command_reason.md"
-    click n3 "../modules/test_command_reason_header.md"
+    click n3 "../modules/test_agent_rationale.md"
+    click n4 "../modules/test_command_reason_header.md"
 ```
 
 ### Internal neighbors
@@ -44,6 +47,7 @@ flowchart LR
 |---|---|
 | Inbound | [iteration_release](../modules/iteration_release.md) |
 | Inbound | [http_authority](../modules/http_authority.md) |
+| Inbound | [test_agent_rationale](../modules/test_agent_rationale.md) |
 | Inbound | [test_command_reason_header](../modules/test_command_reason_header.md) |
 
 ## Classes

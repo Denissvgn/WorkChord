@@ -23,7 +23,7 @@ sequenceDiagram
     p0->>p1: _handle_agent_error
     p1->>p2: is_plain_lookup_error
     p1-->>p3: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentPermissionError)
-    p0-->>p4: service.create_assignment(actor, data, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)
+    p0-->>p4: service.create_assignment(actor, data, idempotency_key=idempotency_key, rationale=..., correlation_id=correlation_id)
     p1-->>p3: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupPermissionError)
     p1-->>p5: exc.detail
     p1-->>p6: getattr(exc, 'code', 'agent_permission_denied')
@@ -74,13 +74,13 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 3; effect analysis evaluated: 2, partial: 1, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 3 source steps with known totals: observed: 27, emitted: 20, omitted: 7. Unavailable totals are excluded.
+Collector observations for 3 source steps with known totals: observed: 28, emitted: 21, omitted: 7. Unavailable totals are excluded.
 
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
 
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
-| `create_agent_assignment` | `available` | `evaluated` | `available` | `7` | `7` | `0` |
+| `create_agent_assignment` | `available` | `evaluated` | `available` | `8` | `8` | `0` |
 | `service.create_assignment` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `_handle_agent_error` | `available` | `partial` | `available` | `17` | `10` | `7` |
 | `isinstance (backend/app/routers/agent.py:_handle_agent_error)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -107,7 +107,7 @@ flowchart LR
     s10["10. HTTPException"]
     s11["11. isinstance (backend/app/routers/agent.py:_handle_agent_error)"]
     s12["12. HTTPException"]
-    s1 -. "service.create_assignment(actor, data, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)" .-> s2
+    s1 -. "service.create_assignment(actor, data, idempotency_key=idempotency_key, rationale=..., correlation_id=correlation_id)" .-> s2
     s1 -->|"_handle_agent_error(exc, structured=True)"| s3
     s3 -. "isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentPermissionError)" .-> s4
     s3 -. "isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupPermissionError)" .-> s5
@@ -126,7 +126,7 @@ flowchart LR
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `create_agent_assignment` | `data: ModelAwareAgentTaskAssignmentCreate \| AgentTaskAssignmentCreate`, `actor: Annotated[AgentActor, Depends(get_agent_actor)]`, `service: Annotated[AgentWorkService, Depends(get_agent_work_service)]`, `idempotency_key: Annotated[str, Header(alias='Idempotency-Key')]`, `rationale: Annotated[str, Header(alias='X-Agent-Rationale')]`, `correlation_id: Annotated[str, Header(alias='X-Correlation-ID')]` | - | - | `...` |
+| `create_agent_assignment` | `data: ModelAwareAgentTaskAssignmentCreate \| AgentTaskAssignmentCreate`, `actor: Annotated[AgentActor, Depends(get_agent_actor)]`, `service: Annotated[AgentWorkService, Depends(get_agent_work_service)]`, `idempotency_key: Annotated[str, Header(alias='Idempotency-Key')]`, `rationale: Annotated[str, Header(alias='X-Agent-Rationale')]`, `correlation_id: Annotated[str, Header(alias='X-Correlation-ID')]`, `encoded_rationale: EncodedAgentRationale` | - | - | `...` |
 | `service.create_assignment` | - | - | - | - |
 | `_handle_agent_error` | `exc: Exception`, `structured: bool` | `AgentPermissionError`, `AgentTeamSetupPermissionError`, `status`, `AgentRoutingConflictError`, `status`, `AgentTeamSetupConflictError`, `status`, `TaskVersionConflictError` | - | - |
 | `isinstance (backend/app/routers/agent.py:_handle_agent_error)` | - | - | - | - |
@@ -143,17 +143,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_agent_assignment | service.create_assignment | 1353 | `service.create_assignment(actor, data, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
-| create_agent_assignment | _handle_agent_error | 1361 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 652 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 654 | `isinstance(exc, AgentTeamSetupPermissionError)` |
-| _handle_agent_error | exc.detail | 656 | `exc.detail(data not statically known)` |
-| _handle_agent_error | getattr | 658 | `getattr(exc, 'code', 'agent_permission_denied')` |
-| _handle_agent_error | str | 658 | `str(exc)` |
-| _handle_agent_error | str | 660 | `str(exc)` |
-| _handle_agent_error | HTTPException | 661 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 662 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException | 663 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| create_agent_assignment | service.create_assignment | 1358 | `service.create_assignment(actor, data, idempotency_key=idempotency_key, rationale=..., correlation_id=correlation_id)` |
+| create_agent_assignment | _handle_agent_error | 1366 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 653 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 655 | `isinstance(exc, AgentTeamSetupPermissionError)` |
+| _handle_agent_error | exc.detail | 657 | `exc.detail(data not statically known)` |
+| _handle_agent_error | getattr | 659 | `getattr(exc, 'code', 'agent_permission_denied')` |
+| _handle_agent_error | str | 659 | `str(exc)` |
+| _handle_agent_error | str | 661 | `str(exc)` |
+| _handle_agent_error | HTTPException | 662 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 663 | `isinstance(exc, AgentRoutingConflictError)` |
+| _handle_agent_error | HTTPException | 664 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
 
 ### Boundary effects
 
@@ -163,14 +163,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `create_agent_assignment` | `service.create_assignment` | 1353 |
-| external_call | `_handle_agent_error` | `isinstance` | 652 |
-| external_call | `_handle_agent_error` | `isinstance` | 654 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 656 |
-| external_call | `_handle_agent_error` | `getattr` | 658 |
-| external_call | `_handle_agent_error` | `HTTPException` | 661 |
-| external_call | `_handle_agent_error` | `isinstance` | 662 |
-| external_call | `_handle_agent_error` | `HTTPException` | 663 |
+| unresolved_call | `create_agent_assignment` | `service.create_assignment` | 1358 |
+| external_call | `_handle_agent_error` | `isinstance` | 653 |
+| external_call | `_handle_agent_error` | `isinstance` | 655 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 657 |
+| external_call | `_handle_agent_error` | `getattr` | 659 |
+| external_call | `_handle_agent_error` | `HTTPException` | 662 |
+| external_call | `_handle_agent_error` | `isinstance` | 663 |
+| external_call | `_handle_agent_error` | `HTTPException` | 664 |
 | step_limit | `create_agent_assignment` | `first 12 steps` | 0 |
 
 ## Behavior

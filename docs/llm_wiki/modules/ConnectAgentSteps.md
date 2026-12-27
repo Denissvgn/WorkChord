@@ -24,6 +24,7 @@ After an apply the page shows `ConnectionSteps` for the new member: install the 
 | `../../services/agentService` | `agentService` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
 | `../../types/agent` | `AgentModelCatalogCreate`, `AgentModelCatalogEntry`, `AgentTeamMemberSpec`, `AgentTeamPlan`, `AgentTeamRole`, `ModelEffort` | Declaration | erased |
+| `../../utils/agentReason` | `generatedAgentReason` | — | compiler-dependent |
 | `../../utils/apiError` | `normalizeApiError` | — | compiler-dependent |
 | `../../utils/formatDate` | `formatDateTime` | — | compiler-dependent |
 | `../../utils/modelRouting` | `createAgentCommandMetadata` | — | compiler-dependent |
@@ -80,7 +81,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (32) |
+| Outbound | `frontend` (33) |
 
 ### External packages
 
@@ -88,17 +89,17 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 34 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 35 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ConnectAgentStepsProps](../entities/ConnectAgentStepsProps.md) | Interface | 104 | `ConnectActorSelection` | — |
-| [Candidate](../entities/ConnectAgentSteps_Candidate.md) | Type alias | 42 | `ReturnType<typeof buildConnectedMember> & { plan?: AgentTeamPlan; additionalPM?: boolean; existingActorId?: number }` | A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. |
-| [ModelErrorKind](../entities/ModelErrorKind.md) | Type alias | 65 | `'refused' \| 'input' \| 'unavailable'` | — |
-| [ConnectOrigin](../entities/ConnectOrigin.md) | Type alias | 96 | `{ project?: string \| null; iteration?: string \| null }` | Where Connect was opened from, shown apart from the team it would change. |
-| [ConnectActorSelection](../entities/ConnectActorSelection.md) | Type alias | 102 | `{ selectedActor?: string \| null; onSelectActor?: (actorKey: string \| null, options?: { replace?: boolean }) => void }` | Which waiting actor a handoff is open for. A host that keeps it in the address passes `selectedActor` (the actor key) and |
+| [ConnectAgentStepsProps](../entities/ConnectAgentStepsProps.md) | Interface | 105 | `ConnectActorSelection` | — |
+| [Candidate](../entities/ConnectAgentSteps_Candidate.md) | Type alias | 43 | `ReturnType<typeof buildConnectedMember> & { plan?: AgentTeamPlan; additionalPM?: boolean; existingActorId?: number }` | A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. |
+| [ModelErrorKind](../entities/ModelErrorKind.md) | Type alias | 66 | `'refused' \| 'input' \| 'unavailable'` | — |
+| [ConnectOrigin](../entities/ConnectOrigin.md) | Type alias | 97 | `{ project?: string \| null; iteration?: string \| null }` | Where Connect was opened from, shown apart from the team it would change. |
+| [ConnectActorSelection](../entities/ConnectActorSelection.md) | Type alias | 103 | `{ selectedActor?: string \| null; onSelectActor?: (actorKey: string \| null, options?: { replace?: boolean }) => void }` | Which waiting actor a handoff is open for. A host that keeps it in the address passes `selectedActor` (the actor key) and |
 
 ## Functions
 

@@ -195,7 +195,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_task_replacement (backend/app/routers/agent_planning.py) | get_task_replacement (backend/app/mcp_agent_tools.py) | 434 | `mcp_agent_tools.get_task_replacement(db, actor, task_id)` |
+| get_task_replacement (backend/app/routers/agent_planning.py) | get_task_replacement (backend/app/mcp_agent_tools.py) | 436 | `mcp_agent_tools.get_task_replacement(db, actor, task_id)` |
 | get_task_replacement (backend/app/mcp_agent_tools.py) | require_scope | 1285 | `require_scope(actor, 'planning:read')` |
 | require_scope | actor_has_scope | 215 | `actor_has_scope(actor, scope)` |
 | actor_has_scope | actor_scopes | 154 | `actor_scopes(actor)` |

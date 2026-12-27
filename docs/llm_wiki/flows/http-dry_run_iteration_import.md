@@ -200,17 +200,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| dry_run_iteration_import | require_scope | 173 | `require_scope(actor, 'planning:write')` |
+| dry_run_iteration_import | require_scope | 175 | `require_scope(actor, 'planning:write')` |
 | require_scope | actor_has_scope | 215 | `actor_has_scope(actor, scope)` |
 | actor_has_scope | actor_scopes | 154 | `actor_scopes(actor)` |
 | actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 146 | `json.loads(actor.scopes)` |
 | actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 149 | `isinstance(scopes, list)` |
 | require_scope | AgentPermissionError | 216 | `AgentPermissionError(...)` |
-| dry_run_iteration_import | _handle_agent_error | 175 | `_handle_agent_error(exc)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent…ng.py:_handle_agent_error) | 112 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | HTTPException (backend/app/routers/agent…ng.py:_handle_agent_error) | 113 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))` |
-| _handle_agent_error | str (backend/app/routers/agent…ng.py:_handle_agent_error) | 113 | `str(exc)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent…ng.py:_handle_agent_error) | 114 | `isinstance(exc, AgentRoutingConflictError)` |
+| dry_run_iteration_import | _handle_agent_error | 177 | `_handle_agent_error(exc)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent…ng.py:_handle_agent_error) | 114 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | HTTPException (backend/app/routers/agent…ng.py:_handle_agent_error) | 115 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))` |
+| _handle_agent_error | str (backend/app/routers/agent…ng.py:_handle_agent_error) | 115 | `str(exc)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent…ng.py:_handle_agent_error) | 116 | `isinstance(exc, AgentRoutingConflictError)` |
 
 ### Boundary effects
 
@@ -222,9 +222,9 @@ flowchart LR
 |---|---|---|---:|
 | external_call | `actor_scopes` | `json.loads` | 146 |
 | external_call | `actor_scopes` | `isinstance` | 149 |
-| external_call | `_handle_agent_error` | `isinstance` | 112 |
-| external_call | `_handle_agent_error` | `HTTPException` | 113 |
 | external_call | `_handle_agent_error` | `isinstance` | 114 |
+| external_call | `_handle_agent_error` | `HTTPException` | 115 |
+| external_call | `_handle_agent_error` | `isinstance` | 116 |
 | step_limit | `dry_run_iteration_import` | `first 12 steps` | 0 |
 | truncated_flow | `dry_run_iteration_import` | `depth limit` | 0 |
 

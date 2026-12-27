@@ -11,7 +11,7 @@ _Auto-generated from `frontend/src/components/team/IdentityChangeRemedy.test.tsx
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../features/identity/StepUpPrompt` | `StepUpPrompt` | — | compiler-dependent |
-| `../../i18n/i18n` | `changeAppLanguage` | — | compiler-dependent |
+| `../../i18n/i18n` | `i18n`, `changeAppLanguage` | — | compiler-dependent |
 | `../../services/api` | `api`, `setSessionIntegrity` | — | compiler-dependent |
 | `../../services/stepUp` | `settleStepUp` | — | compiler-dependent |
 | `../../test/identityFixtures` | `adminIdentity`, `confirmedLocalIdentity` | — | compiler-dependent |

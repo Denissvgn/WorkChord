@@ -150,17 +150,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| start_agent_run | service.start_run | 2176 | `service.start_run(actor, data, idempotency_key)` |
-| start_agent_run | _handle_agent_error | 2178 | `_handle_agent_error(exc)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 652 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 654 | `isinstance(exc, AgentTeamSetupPermissionError)` |
-| _handle_agent_error | exc.detail | 656 | `exc.detail(data not statically known)` |
-| _handle_agent_error | getattr | 658 | `getattr(exc, 'code', 'agent_permission_denied')` |
-| _handle_agent_error | str | 658 | `str(exc)` |
-| _handle_agent_error | str | 660 | `str(exc)` |
-| _handle_agent_error | HTTPException | 661 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 662 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException | 663 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| start_agent_run | service.start_run | 2190 | `service.start_run(actor, data, idempotency_key)` |
+| start_agent_run | _handle_agent_error | 2192 | `_handle_agent_error(exc)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 653 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 655 | `isinstance(exc, AgentTeamSetupPermissionError)` |
+| _handle_agent_error | exc.detail | 657 | `exc.detail(data not statically known)` |
+| _handle_agent_error | getattr | 659 | `getattr(exc, 'code', 'agent_permission_denied')` |
+| _handle_agent_error | str | 659 | `str(exc)` |
+| _handle_agent_error | str | 661 | `str(exc)` |
+| _handle_agent_error | HTTPException | 662 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 663 | `isinstance(exc, AgentRoutingConflictError)` |
+| _handle_agent_error | HTTPException | 664 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
 
 ### Boundary effects
 
@@ -170,14 +170,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `start_agent_run` | `service.start_run` | 2176 |
-| external_call | `_handle_agent_error` | `isinstance` | 652 |
-| external_call | `_handle_agent_error` | `isinstance` | 654 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 656 |
-| external_call | `_handle_agent_error` | `getattr` | 658 |
-| external_call | `_handle_agent_error` | `HTTPException` | 661 |
-| external_call | `_handle_agent_error` | `isinstance` | 662 |
-| external_call | `_handle_agent_error` | `HTTPException` | 663 |
+| unresolved_call | `start_agent_run` | `service.start_run` | 2190 |
+| external_call | `_handle_agent_error` | `isinstance` | 653 |
+| external_call | `_handle_agent_error` | `isinstance` | 655 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 657 |
+| external_call | `_handle_agent_error` | `getattr` | 659 |
+| external_call | `_handle_agent_error` | `HTTPException` | 662 |
+| external_call | `_handle_agent_error` | `isinstance` | 663 |
+| external_call | `_handle_agent_error` | `HTTPException` | 664 |
 | step_limit | `start_agent_run` | `first 12 steps` | 0 |
 
 ## Behavior

@@ -115,4 +115,4 @@ flowchart LR
 | `TaskBriefService.apply_brief` | type_reference | [task_brief_service](../modules/task_brief_service.md) | — |
 | `task_model_choice` | import | [services_task_model_choice](../modules/services_task_model_choice.md) | — |
 
-> References: showing 12 of 45 logical references; 33 omitted by the 12-row generated summary limit.
+> References: showing 12 of 44 logical references; 32 omitted by the 12-row generated summary limit.

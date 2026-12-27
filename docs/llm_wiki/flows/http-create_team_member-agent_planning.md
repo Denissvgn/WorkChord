@@ -142,17 +142,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_team_member | service.create_team_member | 588 | `service.create_team_member(iteration_id, actor, data, command=command)` |
-| create_team_member | _handle_agent_error | 595 | `_handle_agent_error(exc)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent…ing.py:_handle_agent_error) | 112 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | HTTPException | 113 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))` |
-| _handle_agent_error | str | 113 | `str(exc)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent…ing.py:_handle_agent_error) | 114 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException | 115 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_agent_error | exc.detail | 115 | `exc.detail(data not statically known)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent…ing.py:_handle_agent_error) | 116 | `isinstance(exc, TaskVersionConflictError)` |
+| create_team_member | service.create_team_member | 590 | `service.create_team_member(iteration_id, actor, data, command=command)` |
+| create_team_member | _handle_agent_error | 597 | `_handle_agent_error(exc)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent…ing.py:_handle_agent_error) | 114 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | HTTPException | 115 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))` |
+| _handle_agent_error | str | 115 | `str(exc)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent…ing.py:_handle_agent_error) | 116 | `isinstance(exc, AgentRoutingConflictError)` |
 | _handle_agent_error | HTTPException | 117 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
 | _handle_agent_error | exc.detail | 117 | `exc.detail(data not statically known)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent…ing.py:_handle_agent_error) | 118 | `isinstance(exc, TaskVersionConflictError)` |
+| _handle_agent_error | HTTPException | 119 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_agent_error | exc.detail | 119 | `exc.detail(data not statically known)` |
 
 ### Boundary effects
 
@@ -162,15 +162,15 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `create_team_member` | `service.create_team_member` | 588 |
-| external_call | `_handle_agent_error` | `isinstance` | 112 |
-| external_call | `_handle_agent_error` | `HTTPException` | 113 |
+| unresolved_call | `create_team_member` | `service.create_team_member` | 590 |
 | external_call | `_handle_agent_error` | `isinstance` | 114 |
 | external_call | `_handle_agent_error` | `HTTPException` | 115 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 115 |
 | external_call | `_handle_agent_error` | `isinstance` | 116 |
 | external_call | `_handle_agent_error` | `HTTPException` | 117 |
 | unresolved_call | `_handle_agent_error` | `exc.detail` | 117 |
+| external_call | `_handle_agent_error` | `isinstance` | 118 |
+| external_call | `_handle_agent_error` | `HTTPException` | 119 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 119 |
 | step_limit | `create_team_member` | `first 12 steps` | 0 |
 
 ## Behavior

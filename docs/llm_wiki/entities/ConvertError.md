@@ -1,6 +1,6 @@
 # ConvertError
 
-**Location:** `scripts/model_cards/explorer_cards.py:225`
+**Location:** `scripts/model_cards/explorer_cards.py:226`
 **Kind:** Class
 **Bases:** `ValueError`
 **Module:** [explorer_cards](../modules/explorer_cards.md)

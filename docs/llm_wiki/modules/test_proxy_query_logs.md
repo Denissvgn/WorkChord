@@ -48,15 +48,20 @@ A new configuration fails the reading check until it is listed in
 flowchart LR
     n0["backend/tests/test_client_address_forwarding.py"]
     n1["backend/tests/test_proxy_query_logs.py"]
+    n2["backend/tests/test_proxy_reason_headers.py"]
     n1 --> n0
+    n2 --> n0
+    n2 --> n1
     click n0 "../modules/test_client_address_forwarding.md"
     click n1 "../modules/test_proxy_query_logs.md"
+    click n2 "../modules/test_proxy_reason_headers.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [test_proxy_reason_headers](../modules/test_proxy_reason_headers.md) |
 | Outbound | [test_client_address_forwarding](../modules/test_client_address_forwarding.md) |
 
 ### External packages
@@ -71,7 +76,7 @@ flowchart LR
 |-------|------|-------|-------------|
 | [Proxy](../entities/Proxy.md) | 53 | — | — |
 | [Directive](../entities/Directive.md) | 135 | — | — |
-| [Listener](../entities/Listener.md) | 471 | — | — |
+| [Listener](../entities/test_proxy_query_logs_Listener.md) | 471 | — | — |
 | [Probe](../entities/Probe.md) | 483 | — | — |
 | [Run](../entities/Run.md) | 687 | — | — |
 

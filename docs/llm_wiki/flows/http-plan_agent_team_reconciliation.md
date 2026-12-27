@@ -159,10 +159,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| plan_agent_team_reconciliation | service.plan | 875 | `service.plan(actor, data)` |
-| plan_agent_team_reconciliation | _handle_team_setup_error | 877 | `_handle_team_setup_error(exc)` |
-| _handle_team_setup_error | isinstance (backend/app/routers/agent…y:_handle_team_setup_error) | 709 | `isinstance(exc, ValidationError)` |
-| _handle_team_setup_error | validation_error_item | 710 | `validation_error_item(error)` |
+| plan_agent_team_reconciliation | service.plan | 876 | `service.plan(actor, data)` |
+| plan_agent_team_reconciliation | _handle_team_setup_error | 878 | `_handle_team_setup_error(exc)` |
+| _handle_team_setup_error | isinstance (backend/app/routers/agent…y:_handle_team_setup_error) | 710 | `isinstance(exc, ValidationError)` |
+| _handle_team_setup_error | validation_error_item | 711 | `validation_error_item(error)` |
 | validation_error_item | error.get | 149 | `error.get('type', 'value_error')` |
 | validation_error_item | list | 150 | `list(error.get(...))` |
 | validation_error_item | error.get | 150 | `error.get('loc', (...))` |
@@ -179,8 +179,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `plan_agent_team_reconciliation` | `service.plan` | 875 |
-| external_call | `_handle_team_setup_error` | `isinstance` | 709 |
+| unresolved_call | `plan_agent_team_reconciliation` | `service.plan` | 876 |
+| external_call | `_handle_team_setup_error` | `isinstance` | 710 |
 | unresolved_call | `validation_error_item` | `error.get` | 149 |
 | unresolved_call | `validation_error_item` | `error.get` | 150 |
 | unresolved_call | `validation_error_item` | `error.get` | 151 |

@@ -10,6 +10,7 @@ _Auto-generated from `frontend/src/components/settings/QualificationKeysPanel.ts
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../hooks/useAgentReasonRefusal` | `useAgentReasonRefusal` | — | compiler-dependent |
 | `../../services/agentService` | `agentService` | — | compiler-dependent |
 | `../../types/agent` | `RoutingQualificationKey` | Declaration | erased |
 | `../../utils/apiError` | `normalizeApiError` | — | compiler-dependent |
@@ -57,7 +58,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (13) |
+| Outbound | `frontend` (14) |
 
 ### External packages
 
@@ -65,14 +66,14 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [InUseDetail](../entities/InUseDetail.md) | Interface | 28 | — | — |
-| [Dialog](../entities/QualificationKeysPanel_Dialog.md) | Type alias | 22 | <pre><code>&#124; &#123; kind&#58; &#39;declare&#39;&#59; key&#58; string&#59; label&#58; string&#59; description&#58; string&#59; locked&#58; boolean &#125;&#10;    &#124; &#123; kind&#58; &#39;revise&#39;&#59; entry&#58; RoutingQualificationKey&#59; label&#58; string&#59; description&#58; string &#125;&#10;    &#124; &#123; kind&#58; &#39;retire&#39;&#59; entry&#58; RoutingQualificationKey &#125;&#10;    &#124; &#123; kind&#58; &#39;history&#39;&#59; entry&#58; RoutingQualificationKey &#125;</code></pre> | — |
+| [InUseDetail](../entities/InUseDetail.md) | Interface | 29 | — | — |
+| [Dialog](../entities/QualificationKeysPanel_Dialog.md) | Type alias | 23 | <pre><code>&#124; &#123; kind&#58; &#39;declare&#39;&#59; key&#58; string&#59; label&#58; string&#59; description&#58; string&#59; locked&#58; boolean &#125;&#10;    &#124; &#123; kind&#58; &#39;revise&#39;&#59; entry&#58; RoutingQualificationKey&#59; label&#58; string&#59; description&#58; string &#125;&#10;    &#124; &#123; kind&#58; &#39;retire&#39;&#59; entry&#58; RoutingQualificationKey &#125;&#10;    &#124; &#123; kind&#58; &#39;history&#39;&#59; entry&#58; RoutingQualificationKey &#125;</code></pre> | — |
 
 ## Functions
 

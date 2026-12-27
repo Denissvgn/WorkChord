@@ -102,9 +102,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 11; effect analysis evaluated: 8, partial: 1, unavailable: 2. Counts include steps omitted from the displayed trace.
+Source steps: 11; effect analysis evaluated: 7, partial: 2, unavailable: 2. Counts include steps omitted from the displayed trace.
 
-Collector observations for 9 source steps with known totals: observed: 53, emitted: 46, omitted: 7. Unavailable totals are excluded.
+Collector observations for 9 source steps with known totals: observed: 54, emitted: 46, omitted: 8. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -112,7 +112,7 @@ Collector observations for 9 source steps with known totals: observed: 53, emitt
 
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
-| `apply_agent_team_connection` | `available` | `evaluated` | `available` | `11` | `11` | `0` |
+| `apply_agent_team_connection` | `available` | `partial` | `available` | `12` | `11` | `1` |
 | `AgentPlanningCommandContext` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `service.apply_connection` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `external_server_url` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
@@ -139,7 +139,7 @@ flowchart LR
     s10["10. str(…).rstrip"]
     s11["11. str (backend/app/utils/public_…gin.py:external_server_url)"]
     s12["12. _handle_team_setup_error"]
-    s1 -->|"AgentPlanningCommandContext(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)"| s2
+    s1 -->|"AgentPlanningCommandContext(idempotency_key=idempotency_key, rationale=..., correlation_id=correlation_id)"| s2
     s1 -. "service.apply_connection(actor, data, command=command, server_url=external_server_url(...))" .-> s3
     s1 -->|"external_server_url(request)"| s4
     s4 -->|"configured_public_origin(data not statically known)"| s5
@@ -180,9 +180,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| apply_agent_team_connection | AgentPlanningCommandContext | 946 | `AgentPlanningCommandContext(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
-| apply_agent_team_connection | service.apply_connection | 951 | `service.apply_connection(actor, data, command=command, server_url=external_server_url(...))` |
-| apply_agent_team_connection | external_server_url | 951 | `external_server_url(request)` |
+| apply_agent_team_connection | AgentPlanningCommandContext | 949 | `AgentPlanningCommandContext(idempotency_key=idempotency_key, rationale=..., correlation_id=correlation_id)` |
+| apply_agent_team_connection | service.apply_connection | 954 | `service.apply_connection(actor, data, command=command, server_url=external_server_url(...))` |
+| apply_agent_team_connection | external_server_url | 954 | `external_server_url(request)` |
 | external_server_url | configured_public_origin | 35 | `configured_public_origin(data not statically known)` |
 | configured_public_origin | (…).strip | 13 | `(get_settings().public_base_url or '').strip(data not statically known)` |
 | configured_public_origin | get_settings | 13 | `get_settings(data not statically known)` |
@@ -190,7 +190,7 @@ flowchart LR
 | configured_public_origin | urlsplit | 17 | `urlsplit(raw)` |
 | external_server_url | str(…).rstrip | 35 | `str(request.base_url).rstrip('/')` |
 | external_server_url | str (backend/app/utils/public_…gin.py:external_server_url) | 35 | `str(request.base_url)` |
-| apply_agent_team_connection | _handle_team_setup_error | 953 | `_handle_team_setup_error(exc)` |
+| apply_agent_team_connection | _handle_team_setup_error | 956 | `_handle_team_setup_error(exc)` |
 
 ### Boundary effects
 
@@ -200,7 +200,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `apply_agent_team_connection` | `service.apply_connection` | 951 |
+| unresolved_call | `apply_agent_team_connection` | `service.apply_connection` | 954 |
 | unresolved_call | `configured_public_origin` | `(get_settings().public_base_url or '').strip` | 13 |
 | external_call | `configured_public_origin` | `urlsplit` | 17 |
 | unresolved_call | `external_server_url` | `str(request.base_url).rstrip` | 35 |

@@ -13,10 +13,11 @@ _Auto-generated from `frontend/src/components/team/AgentModelAdministration.test
 | `../../features/identity/adminState` | `isAdminIdentity` | — | compiler-dependent |
 | `../../features/identity/identityContext` | `useIdentity` | — | compiler-dependent |
 | `../../features/identity/identityService` | `identityService` | — | compiler-dependent |
-| `../../i18n/i18n` | `changeAppLanguage` | — | compiler-dependent |
+| `../../i18n/i18n` | `i18n`, `changeAppLanguage` | — | compiler-dependent |
 | `../../pages/TeamPage` | `TeamPage` | — | compiler-dependent |
 | `../../test/adminAccessMock` | `adminAccess` | — | compiler-dependent |
 | `../../test/adminSession` | `setTestIdentity`, `testAdminIdentity` | — | compiler-dependent |
+| `../../test/fixtures/agentReasonRefusals.json` | `fixture` | — | compiler-dependent |
 | `../../test/identityFixtures` | `confirmedLocalIdentity`, `localIdentity` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `createTestQueryClient`, `renderWithProviders` | — | compiler-dependent |
 | `../../types/agent` | `AgentActor`, `AgentActorRosterItem`, `AgentCapabilities`, `AgentModelBinding`, `AgentModelCatalogEntry` | Declaration | erased |

@@ -1,6 +1,6 @@
 # Dialog
 
-**Location:** `frontend/src/components/settings/QualificationKeysPanel.tsx:22`
+**Location:** `frontend/src/components/settings/QualificationKeysPanel.tsx:23`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [QualificationKeysPanel](../modules/QualificationKeysPanel.md)

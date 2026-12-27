@@ -160,11 +160,11 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| acknowledge_agent_team_runtime | HTTPException (backend/app/routers/agent…owledge_agent_team_runtime) | 1199 | `HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Missing X-Agent-API-Key header')` |
-| acknowledge_agent_team_runtime | service.acknowledge_runtime | 1204 | `service.acknowledge_runtime(api_key, data)` |
-| acknowledge_agent_team_runtime | _handle_team_setup_error | 1206 | `_handle_team_setup_error(exc)` |
-| _handle_team_setup_error | isinstance (backend/app/routers/agent…y:_handle_team_setup_error) | 709 | `isinstance(exc, ValidationError)` |
-| _handle_team_setup_error | validation_error_item | 710 | `validation_error_item(error)` |
+| acknowledge_agent_team_runtime | HTTPException (backend/app/routers/agent…owledge_agent_team_runtime) | 1203 | `HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Missing X-Agent-API-Key header')` |
+| acknowledge_agent_team_runtime | service.acknowledge_runtime | 1208 | `service.acknowledge_runtime(api_key, data)` |
+| acknowledge_agent_team_runtime | _handle_team_setup_error | 1210 | `_handle_team_setup_error(exc)` |
+| _handle_team_setup_error | isinstance (backend/app/routers/agent…y:_handle_team_setup_error) | 710 | `isinstance(exc, ValidationError)` |
+| _handle_team_setup_error | validation_error_item | 711 | `validation_error_item(error)` |
 | validation_error_item | error.get | 149 | `error.get('type', 'value_error')` |
 | validation_error_item | list | 150 | `list(error.get(...))` |
 | validation_error_item | error.get | 150 | `error.get('loc', (...))` |
@@ -180,9 +180,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `acknowledge_agent_team_runtime` | `HTTPException` | 1199 |
-| unresolved_call | `acknowledge_agent_team_runtime` | `service.acknowledge_runtime` | 1204 |
-| external_call | `_handle_team_setup_error` | `isinstance` | 709 |
+| external_call | `acknowledge_agent_team_runtime` | `HTTPException` | 1203 |
+| unresolved_call | `acknowledge_agent_team_runtime` | `service.acknowledge_runtime` | 1208 |
+| external_call | `_handle_team_setup_error` | `isinstance` | 710 |
 | unresolved_call | `validation_error_item` | `error.get` | 149 |
 | unresolved_call | `validation_error_item` | `error.get` | 150 |
 | unresolved_call | `validation_error_item` | `error.get` | 151 |

@@ -116,4 +116,4 @@ flowchart LR
 | `AgentRoutingService.list_assessments` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 | `review_evidence` | import | [services_review_evidence](../modules/services_review_evidence.md) | — |
 
-> References: showing 12 of 21 logical references; 9 omitted by the 12-row generated summary limit.
+> References: showing 12 of 22 logical references; 10 omitted by the 12-row generated summary limit.

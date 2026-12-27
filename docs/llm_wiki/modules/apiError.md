@@ -19,7 +19,9 @@ _Auto-generated from `frontend/src/utils/apiError.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `ApiErrorKind`, `ApiFieldError`, `NormalizedApiError`, `getApiCapacityIssues`, `getApiErrorMessage`, `getApiErrorStatus`, `getApiFieldErrors`, `getApiNextStep`, `isGitHubReadsOff`, `normalizeApiError` |
+| Exports | `ApiErrorKind`, `ApiFieldError`, `NormalizedApiError`, `getApiCapacityIssues`, `getApiErrorMessage`, `getApiErrorStatus`, `getApiFieldErrors`, `getApiNextStep`, `isEmptyReasonText`, `isGitHubReadsOff`, `normalizeApiError` |
+| Constants | `REASON_CODES` |
+| Module calls | `REASON_CODES = Set` |
 
 ## Local dependency map
 
@@ -41,10 +43,10 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (112) |
+| Inbound | `frontend` (113) |
 | Outbound | `frontend` (4) |
 
-> All 116 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 117 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -60,6 +62,7 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
+| `isEmptyReasonText` | `(text: string) -> boolean` | — | Whether a server text is the command rules' refusal of an empty reason. It has no code of its own, so it is told by |
 | `normalizeApiError` | `(error: unknown, fallback: string) -> NormalizedApiError` | — | — |
 | `getApiErrorMessage` | `(error: unknown, fallback: string)` | — | — |
 | `getApiNextStep` | `(error: unknown) -> RefusalNextStep \| null` | — | The next step a refusal names, from its structured envelope; null when it names none. |

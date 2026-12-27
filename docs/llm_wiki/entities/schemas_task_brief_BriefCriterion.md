@@ -54,7 +54,7 @@ flowchart LR
     n10["test_independent_queues (backend/tests/test_iteration_coordinator.py)"]
     n11["test_plan_changes_of_the_service_move_the_revision_a_task_reports (backend/tests/test_iteration_coordinator.py)"]
     n12["submitted_delivery (backend/tests/test_iteration_review.py)"]
-    n13["change_brief (backend/tests/test_live_attempt_updates.py)"]
+    n13["test_criterion_progress_is_submitted_after_an_update (backend/tests/test_live_attempt_updates.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -110,6 +110,6 @@ flowchart LR
 | `test_independent_queues` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
 | `test_plan_changes_of_the_service_move_the_revision_a_task_reports` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
 | `submitted_delivery` | call | [test_iteration_review](../modules/test_iteration_review.md) | 1 |
-| `change_brief` | call | [test_live_attempt_updates](../modules/test_live_attempt_updates.md) | 1 |
+| `test_criterion_progress_is_submitted_after_an_update` | call | [test_live_attempt_updates](../modules/test_live_attempt_updates.md) | 1 |
 
-> References: showing 12 of 29 logical references; 17 omitted by the 12-row generated summary limit.
+> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.

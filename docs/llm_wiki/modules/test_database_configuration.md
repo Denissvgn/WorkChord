@@ -79,3 +79,5 @@ flowchart LR
 | `test_pool_settings_are_exposed_as_restart_required` | `() -> None` | — | — |
 | `test_sync_sqlite_engine_select_one_smoke` | `() -> None` | — | — |
 | `test_async_sqlite_engine_select_one_smoke` | *(async)* `() -> None` | `@pytest.mark.sqlite`, `@pytest.mark.asyncio` | — |
+| `configured_lock_wait` | `(monkeypatch: pytest.MonkeyPatch) -> int` | `@pytest.fixture` | A wait that is neither the server's default nor the driver's. |
+| `test_the_shared_sqlite_engine_waits_for_a_lock_as_long_as_the_server_is_configured_to` | *(async)* `(configured_lock_wait: int, sqlite_engine) -> None` | `@pytest.mark.sqlite`, `@pytest.mark.asyncio` | — |
