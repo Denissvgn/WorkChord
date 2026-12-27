@@ -88,8 +88,10 @@ async def record_supplier_quota_measurement(
 
     The saved assignment of the authenticated agent selects the account.
     An unassigned agent gets a reason and guidance without changing any account.
-    A session limit is informational only and is cleared by the next
-    measurement that does not report one.
+    A session limit holds automatic work for this agent and refuses no start by hand.
+    One that was already over at observed_at counts as none. While a limit runs, a
+    newer measurement without one clears it. After its end, a newer measurement
+    without one clears it only when at least one of its windows counts.
     """
     try:
         return await SupplierQuotaService(db).record_measurement(actor, data)

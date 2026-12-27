@@ -1,23 +1,26 @@
-"""After an agent's session limit, automatic work waits for a new report of this agent or an admin's entry."""
+"""After an agent's session limit, automatic work waits for a new reading of this agent or an admin's entry."""
 
 import asyncio
-from datetime import timedelta
+from datetime import datetime, timedelta
 from decimal import Decimal
 
 import pytest
 from sqlalchemy import select, update
 
+from app import mcp_server
 from app.cli.iteration_ci import Hold
 from app.models.agent import AgentActor, AgentModelBinding, AgentModelCatalogEntry
 from app.models.supplier_quota import SupplierQuotaWindow, SupplierQuotaWindowState
 from app.schemas.supplier_quota import SupplierObservationCreate, SupplierQuotaMeasurement
 from app.services import supplier_quota_service
 from app.services.supplier_quota_service import SupplierQuotaService
+from app.utils.time import as_utc
 from tests.test_iteration_limits import snapshot
 from tests.test_iteration_wake_server import _model, _poll_with
+from tests.test_mcp_quota_card_tools import call as call_tool
 from tests.test_quota_observation import (  # noqa: F401
-    H, NOW, RESETS, SECOND, _agent_capacity, _allowed, _enter, _gate, _report, _seen, _store,
-    _subscription_account, clock, delivery_store, run_clock, supplier_clock,
+    H, NOW, RESETS, SECOND, _agent_capacity, _allowed, _client, _enter, _gate, _measurement, _report, _seen, _store,
+    _subscription_account, _worker, clock, delivery_store, run_clock, supplier_clock,
 )
 from tests.test_supplier_cost_limits import _allocate, _api_account
 
@@ -76,6 +79,106 @@ async def test_a_report_of_the_agent_itself_frees_it(delivery_store, clock):  # 
     clock.set(again + H)
     await _report(factory, first, 42, observed=clock.now())
     assert await _seen(factory, first) == CURRENT
+
+
+@pytest.mark.parametrize("named", [timedelta(0), -H], ids=["the end", "a time before the end"])
+@pytest.mark.parametrize("route", ["REST", "MCP"])
+async def test_a_reading_that_still_names_an_ended_limit_frees_the_agent(delivery_store, clock, route, named):  # noqa: F811
+    factory, scenario, _ = delivery_store
+    first, *_ = await _limited(factory, scenario, clock)
+
+    async def send(**extra):
+        body = _measurement("40", observed=clock.now(), **extra)
+        if route == "REST":
+            async with _client() as http:
+                answer = await http.post("/api/agent/supplier-quota/measurements", headers=_worker(scenario), json=body)
+            assert answer.status_code == 200, answer.text
+            return answer.json()
+        mcp_server.set_mcp_session_factory(factory)
+        try:
+            return await call_tool("agent_report_supplier_quota", scenario.actor_keys[0], payload=body)
+        finally:
+            mcp_server.reset_mcp_session_factory()
+
+    clock.set(END)
+    assert await _seen(factory, first) == AWAITED
+    receipt = await send(session_limited_until=(END + named).isoformat())
+    assert (receipt["quota_recorded"], receipt["session_limited_until"]) == (True, None)
+    assert await _seen(factory, first) == CURRENT
+    # A time still ahead is a new limit.
+    clock.set(END + SECOND)
+    receipt = await send(session_limited_until=(END + H).isoformat())
+    assert receipt["quota_recorded"] and receipt["session_limited_until"] is not None
+    observation = (await _agent_capacity(factory, first))["observation"]
+    assert (observation["state"], as_utc(datetime.fromisoformat(observation["expires_at"]))) == ("paused", END + H)
+
+
+async def _report_without_window(factory, actor, clock, **extra):  # noqa: F811
+    async with factory() as db:
+        return await SupplierQuotaService(db).record_measurement(await db.get(AgentActor, actor), SupplierQuotaMeasurement(
+            windows=[], observed_at=clock.now(), harness="claude-code", **extra))
+
+
+@pytest.mark.parametrize("report", ["no window", "no window, the ended time", "a newer reading is recorded", "a session window"])
+async def test_a_report_without_a_counted_window_does_not_free_the_agent(delivery_store, clock, report):  # noqa: F811
+    factory, scenario, _ = delivery_store
+    first, second, *_ = await _limited(factory, scenario, clock)
+    clock.set(END + H)
+    if report.startswith("no window"):
+        receipt = await _report_without_window(factory, first, clock, **(
+            {"session_limited_until": END} if "ended time" in report else {}))
+        reason = None
+    elif report == "a newer reading is recorded":
+        await _report(factory, second, 41, observed=clock.now())
+        receipt = await _report(factory, first, 40, observed=clock.now() - SECOND)
+        reason = "newer_reading_recorded"
+    else:
+        receipt = await _report(factory, first, 10, observed=clock.now(), resets=clock.now() + 5 * H)
+        reason = "possible_session_window"
+    assert (receipt["quota_recorded"], receipt["reason"]) == (False, reason)
+    assert await _seen(factory, first) == AWAITED and await _seen(factory, second) == CURRENT
+    # It also leaves no trace that would hide a reading: one that was observed a little earlier and arrives now counts.
+    clock.set(END + H + SECOND)
+    observed = clock.now() - SECOND if report.startswith("no window") else clock.now()
+    receipt = await _report(factory, first, 41, observed=observed)
+    assert receipt["quota_recorded"] and await _seen(factory, first) == CURRENT
+
+
+async def test_a_report_without_a_window_can_still_set_a_new_limit(delivery_store, clock):  # noqa: F811
+    factory, scenario, _ = delivery_store
+    first, *_ = await _limited(factory, scenario, clock)
+    clock.set(END + SECOND)
+    assert not (await _report_without_window(factory, first, clock, session_limited_until=END + H))["quota_recorded"]
+    observation = (await _agent_capacity(factory, first))["observation"]
+    assert (observation["state"], as_utc(datetime.fromisoformat(observation["expires_at"]))) == ("paused", END + H)
+
+
+@pytest.mark.parametrize("extra", [{}, {"session_limited_until": NOW + H - SECOND}], ids=["no limit", "a time that is over"])
+async def test_a_report_without_a_limit_or_a_window_ends_a_limit_that_still_runs(delivery_store, clock, extra):  # noqa: F811
+    factory, scenario, _ = delivery_store
+    first, *_ = await _limited(factory, scenario, clock)
+    clock.set(NOW + H)
+    assert (await _seen(factory, first))[0] == "paused"
+    assert not (await _report_without_window(factory, first, clock, **extra))["quota_recorded"]
+    assert await _seen(factory, first) == CURRENT
+    clock.set(END)
+    assert await _seen(factory, first) == CURRENT
+
+
+async def test_a_limit_is_over_only_when_agent_and_server_clock_have_passed_it(delivery_store, clock):  # noqa: F811
+    factory, scenario, _ = delivery_store
+    first, *_ = await _limited(factory, scenario, clock)
+    # Two minutes before the end by the clock of WorkChord. The clock of the agent is four minutes ahead.
+    clock.set(END - timedelta(minutes=2))
+    await _report(factory, first, 41, observed=END + timedelta(minutes=2), session_limited_until=END.isoformat())
+    assert (await _seen(factory, first))[0] == "paused"
+    clock.set(END + timedelta(minutes=2))
+    assert await _seen(factory, first) == AWAITED
+    # A report from before the end of a limit that arrives after it: the limit was not over when the agent looked.
+    again = END + H
+    clock.set(again + SECOND)
+    await _report(factory, first, 42, observed=again - SECOND, session_limited_until=again.isoformat())
+    assert await _seen(factory, first) == AWAITED
 
 
 async def test_an_entry_of_an_admin_frees_the_agent_for_good(delivery_store, clock):  # noqa: F811

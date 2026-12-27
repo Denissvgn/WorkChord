@@ -685,10 +685,15 @@ class SupplierQuotaService:
         # Multiple actors can share a meter. Only this actor's newer observation can change
         # its session stop, including when a response was lost and a report is replayed.
         last_session = actor.session_limit_observed_at
+        limit = data.session_limited_until
+        if limit is not None and as_utc(limit) <= min(observed_at, now):
+            limit = None  # It was over when the agent looked, so the agent reports no limit.
+        # A limit that has ended waits for a reading. A report without a counted window is none.
+        waits = (limit is None and not recorded and actor.session_limited_until is not None
+                 and self.session_limit(actor) is None)
         if (reason not in {"supplier_account_changed", "supplier_measurement_before_assignment"}
-                and (last_session is None or observed_at > as_utc(last_session))):
-            await self._set_actor(actor.id, session_limited_until=data.session_limited_until,
-                                  session_limit_observed_at=observed_at)
+                and (last_session is None or observed_at > as_utc(last_session)) and not waits):
+            await self._set_actor(actor.id, session_limited_until=limit, session_limit_observed_at=observed_at)
         view = None
         if account is not None:
             with internal_authority(self.db):
