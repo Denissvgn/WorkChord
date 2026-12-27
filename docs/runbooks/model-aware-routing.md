@@ -89,7 +89,8 @@ a fresh verification assignment with no receipt:
    step 3. The server verifies that preview on the enforced-mode create. Supply
    the normal `Idempotency-Key`, `X-Agent-Rationale` and `X-Correlation-ID`
    headers, or the MCP `idempotency_key`, `rationale` and `correlation_id`
-   arguments.
+   arguments. A REST reason that is not printable ASCII is
+   [sent encoded](../agent-team-setup.md#send-a-reason-in-any-language).
 5. Re-read the new assignment. Its `review_selection` should carry the new
    reviewer and candidate, and no `review_evidence` key.
 

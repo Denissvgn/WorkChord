@@ -16,6 +16,7 @@ import { Modal } from '../common/Modal';
 import { Textarea } from '../common/Textarea';
 import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
 import { useToast } from '../feedback/toast';
+import { useAgentReasonRefusal } from '../../hooks/useAgentReasonRefusal';
 
 const REGISTRY_QUERY_KEY = 'routing-qualification-keys';
 
@@ -58,6 +59,7 @@ export const QualificationKeysPanel = () => {
     const [showRetired, setShowRetired] = useState(false);
     const [dialog, setDialog] = useState<Dialog | null>(null);
     const [reason, setReason] = useState('');
+    const reasonRefusal = useAgentReasonRefusal(reason);
     const [dialogError, setDialogError] = useState<string | null>(null);
 
     // feedback-policy: query loading,error,retry,empty
@@ -134,7 +136,7 @@ export const QualificationKeysPanel = () => {
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
-        if (!dialog || !reason.trim() || pending) return;
+        if (!dialog || !reason.trim() || reasonRefusal || pending) return;
         setDialogError(null);
         if (dialog.kind === 'declare') declareMutation.mutate(dialog);
         if (dialog.kind === 'revise') reviseMutation.mutate(dialog);
@@ -155,6 +157,7 @@ export const QualificationKeysPanel = () => {
             placeholder={t('qualificationKeys.reasonPlaceholder')}
             disabled={pending}
             required
+            error={reasonRefusal}
         />
     );
     const dialogActions = (submitLabel: string) => (
@@ -162,7 +165,7 @@ export const QualificationKeysPanel = () => {
             {dialogError && <p className="text-sm text-feedback-danger-foreground" role="alert">{dialogError}</p>}
             <div className="flex justify-end gap-2">
                 <Button type="button" variant="ghost" onClick={() => setDialog(null)} disabled={pending}>{t('actions.cancel')}</Button>
-                <Button type="submit" isLoading={pending} disabled={pending || !reason.trim()}>{submitLabel}</Button>
+                <Button type="submit" isLoading={pending} disabled={pending || !reason.trim() || Boolean(reasonRefusal)}>{submitLabel}</Button>
             </div>
         </>
     );
@@ -267,7 +270,7 @@ export const QualificationKeysPanel = () => {
                                                 <p className="font-semibold text-content-primary">
                                                     {t('qualificationKeys.revision')} {revision.revision} · {t(`qualificationKeys.action_${revision.action}`)}
                                                 </p>
-                                                <p className="text-content-secondary">{revision.reason}</p>
+                                                <p className="whitespace-pre-wrap wrap-break-word text-content-secondary">{revision.reason}</p>
                                                 <p className="text-xs text-content-tertiary">{revision.label} · {formatDateTime(revision.created_at)}</p>
                                             </li>
                                         ))}

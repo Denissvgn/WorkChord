@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
+from app.utils.agent_rationale import OptionalEncodedAgentRationale
 from app.utils.not_found import is_plain_lookup_error
 from app.models.agent import AgentActor
 from app.authority import CATALOG_WRITE_SCOPE, AuthorityError
@@ -153,13 +154,15 @@ async def reconcile_run_provenance(
     idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
     rationale: Annotated[str | None, Header(alias="X-Agent-Rationale")] = None,
     correlation_id: Annotated[str | None, Header(alias="X-Correlation-ID")] = None,
+    encoded_rationale: OptionalEncodedAgentRationale = None,
 ):
     """Preview historical evidence or atomically apply that preview as a workspace operator."""
     from app.services.execution_reconciliation import reconcile_execution_request
     try:
         return await reconcile_execution_request(db, actor, run_id, apply=apply,
             expected_evidence_digest=expected_evidence_digest, archived_acknowledgement=archived_acknowledgement,
-            idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)
+            idempotency_key=idempotency_key, rationale=rationale if encoded_rationale is None else encoded_rationale,
+            correlation_id=correlation_id)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except (AgentModelConflictError, LookupError) as exc:
@@ -181,13 +184,15 @@ async def reconcile_task_planning_window(
     idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
     rationale: Annotated[str | None, Header(alias="X-Agent-Rationale")] = None,
     correlation_id: Annotated[str | None, Header(alias="X-Correlation-ID")] = None,
+    encoded_rationale: OptionalEncodedAgentRationale = None,
 ):
     """Inspect or reconcile one task after an independently proved planning cutoff extension."""
     from app.services.planning_window_reconciliation import reconcile_window
     try:
         return await reconcile_window(db, actor, task_id, planning_receipt_id, apply=apply,
             planning_actor_id=planning_actor_id,planning_command_key=planning_command_key,
-            expected_evidence_digest=expected_evidence_digest, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)
+            expected_evidence_digest=expected_evidence_digest, idempotency_key=idempotency_key,
+            rationale=rationale if encoded_rationale is None else encoded_rationale, correlation_id=correlation_id)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except (AgentModelConflictError, LookupError) as exc:

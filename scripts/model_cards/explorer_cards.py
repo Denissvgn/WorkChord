@@ -17,6 +17,7 @@ not edited.
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -481,13 +482,25 @@ def load_batch(path: Path) -> list[dict[str, Any]]:
 Sender = Callable[[str, str, dict[str, str], dict[str, Any]], tuple[int, Any]]
 
 
+def reason_headers(reason: str) -> dict[str, str]:
+    """The headers that carry ``reason``: printable ASCII as it is, any other text encoded, with no character changed.
+
+    The encoded form is the base64url of the UTF-8 bytes, without padding, with an empty X-Agent-Rationale beside it.
+    Bytes of a command-line argument that are not UTF-8 are sent as they are, and the server refuses them.
+    """
+    if all(" " <= character <= "~" for character in reason):
+        return {"X-Agent-Rationale": reason}
+    encoded = base64.urlsafe_b64encode(reason.encode("utf-8", "surrogateescape")).rstrip(b"=").decode("ascii")
+    return {"X-Agent-Rationale": "", "X-Agent-Rationale-Base64": encoded}
+
+
 def import_request(cards: list[dict[str, Any]], *, dry_run: bool, rationale: str, correlation_id: str,
                    api_key: str) -> tuple[dict[str, str], dict[str, Any]]:
     digest = hashlib.sha256(json.dumps(cards, sort_keys=True).encode()).hexdigest()[:16]
     headers = {
         "X-Agent-API-Key": api_key,
         "Idempotency-Key": f"model-cards-import-{'dry' if dry_run else 'apply'}-{digest}",
-        "X-Agent-Rationale": rationale,
+        **reason_headers(rationale),
         "X-Correlation-ID": correlation_id,
     }
     return headers, {"dry_run": dry_run, "cards": cards}

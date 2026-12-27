@@ -321,6 +321,7 @@ async def test_reconciliation_uses_operator_and_archived_catalog(
             ]
             audit = (await observed.scalars(select(CommandAudit).where(CommandAudit.action == ACTION))).one()
             assert audit.principal_id == operator_id and audit.details["response"] == receipt
+            assert audit.reason == headers["X-Agent-Rationale"]
             event = (await observed.scalars(select(TaskEvent).where(TaskEvent.event_type == ACTION))).one()
             assert (
                 event.id == receipt["event_id"] and json.loads(event.payload)["principal_id"] == operator_id

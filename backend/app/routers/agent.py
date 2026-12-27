@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, R
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.utils.agent_rationale import EncodedAgentRationale
 from app.utils.not_found import NotFoundError, is_plain_lookup_error
 from app.refusal_next_steps import ReviewRefused
 from app.agent_contract import agent_contract_features
@@ -892,12 +893,13 @@ async def apply_agent_team_reconciliation(
     idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
     rationale: Annotated[str, Header(alias="X-Agent-Rationale")],
     correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+    encoded_rationale: EncodedAgentRationale,
 ):
     """Apply only the exact approved action IDs from the current plan."""
     try:
         command = AgentPlanningCommandContext(
             idempotency_key=idempotency_key,
-            rationale=rationale,
+            rationale=rationale if encoded_rationale is None else encoded_rationale,
             correlation_id=correlation_id,
         )
         result = await service.apply(actor, data, command=command)
@@ -940,12 +942,13 @@ async def apply_agent_team_connection(
     idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
     rationale: Annotated[str, Header(alias="X-Agent-Rationale")],
     correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+    encoded_rationale: EncodedAgentRationale,
 ):
     """Apply the one reviewed connection."""
     try:
         command = AgentPlanningCommandContext(
             idempotency_key=idempotency_key,
-            rationale=rationale,
+            rationale=rationale if encoded_rationale is None else encoded_rationale,
             correlation_id=correlation_id,
         )
         result = await service.apply_connection(actor, data, command=command, server_url=external_server_url(request))
@@ -1165,12 +1168,13 @@ async def acknowledge_agent_team_runtime_identity_change(
     idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
     rationale: Annotated[str, Header(alias="X-Agent-Rationale")],
     correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+    encoded_rationale: EncodedAgentRationale,
 ):
     """Settle a member's changed runtime identity: an operator names the member and both identities."""
     try:
         command = AgentPlanningCommandContext(
             idempotency_key=idempotency_key,
-            rationale=rationale,
+            rationale=rationale if encoded_rationale is None else encoded_rationale,
             correlation_id=correlation_id,
         )
         result = await service.acknowledge_runtime_identity_change(
@@ -1347,6 +1351,7 @@ async def create_agent_assignment(
     idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
     rationale: Annotated[str, Header(alias="X-Agent-Rationale")],
     correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+    encoded_rationale: EncodedAgentRationale,
 ):
     """Dispatch one task to an exact actor using PM assignment scope."""
     try:
@@ -1354,7 +1359,7 @@ async def create_agent_assignment(
             actor,
             data,
             idempotency_key=idempotency_key,
-            rationale=rationale,
+            rationale=rationale if encoded_rationale is None else encoded_rationale,
             correlation_id=correlation_id,
         )
     except Exception as exc:
@@ -1445,6 +1450,7 @@ async def update_agent_assignment(
     idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
     rationale: Annotated[str, Header(alias="X-Agent-Rationale")],
     correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+    encoded_rationale: EncodedAgentRationale,
 ):
     """Reassign, reorder, or cancel queued work using PM assignment scope."""
     try:
@@ -1453,7 +1459,7 @@ async def update_agent_assignment(
             actor,
             data,
             idempotency_key=idempotency_key,
-            rationale=rationale,
+            rationale=rationale if encoded_rationale is None else encoded_rationale,
             correlation_id=correlation_id,
         )
     except Exception as exc:
@@ -1787,6 +1793,7 @@ async def submit_my_agent_review_verdict(
     idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
     rationale: Annotated[str, Header(alias="X-Agent-Rationale")],
     correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+    encoded_rationale: EncodedAgentRationale,
 ):
     """Apply an independent pass/reject verdict and optional rework handoff."""
     try:
@@ -1794,7 +1801,7 @@ async def submit_my_agent_review_verdict(
             actor,
             data,
             idempotency_key=idempotency_key,
-            rationale=rationale,
+            rationale=rationale if encoded_rationale is None else encoded_rationale,
             correlation_id=correlation_id,
         )
     except Exception as exc:
@@ -1826,11 +1833,13 @@ async def close_my_review_after_merge(
     idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
     rationale: Annotated[str, Header(alias="X-Agent-Rationale")],
     correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+    encoded_rationale: EncodedAgentRationale,
 ):
     """Close the task from this reviewer's pending approval once its delivery merge is verified."""
     try:
         return await service.close_after_merge(
-            actor, data, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id,
+            actor, data, idempotency_key=idempotency_key,
+            rationale=rationale if encoded_rationale is None else encoded_rationale, correlation_id=correlation_id,
         )
     except Exception as exc:
         _handle_agent_error(exc, structured=True)
@@ -1863,6 +1872,7 @@ async def requeue_agent_recovery_task(
     idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
     rationale: Annotated[str, Header(alias="X-Agent-Rationale")],
     correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+    encoded_rationale: EncodedAgentRationale,
 ):
     """Reconcile stale execution ownership and dispatch ordered recovery work."""
     try:
@@ -1871,7 +1881,7 @@ async def requeue_agent_recovery_task(
             task_id,
             data,
             idempotency_key=idempotency_key,
-            rationale=rationale,
+            rationale=rationale if encoded_rationale is None else encoded_rationale,
             correlation_id=correlation_id,
         )
     except Exception as exc:
@@ -1891,6 +1901,7 @@ async def estimate_agent_retained_work_task(
     idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
     rationale: Annotated[str, Header(alias="X-Agent-Rationale")],
     correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+    encoded_rationale: EncodedAgentRationale,
 ):
     """Review remaining delivery effort against an exact released run."""
     try:
@@ -1899,7 +1910,7 @@ async def estimate_agent_retained_work_task(
             task_id,
             data,
             idempotency_key=idempotency_key,
-            rationale=rationale,
+            rationale=rationale if encoded_rationale is None else encoded_rationale,
             correlation_id=correlation_id,
         )
     except Exception as exc:
@@ -1919,6 +1930,7 @@ async def release_agent_recovery_task(
     idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
     rationale: Annotated[str, Header(alias="X-Agent-Rationale")],
     correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+    encoded_rationale: EncodedAgentRationale,
 ):
     """End stale execution ownership and leave the task active and unowned."""
     try:
@@ -1927,7 +1939,7 @@ async def release_agent_recovery_task(
             task_id,
             data,
             idempotency_key=idempotency_key,
-            rationale=rationale,
+            rationale=rationale if encoded_rationale is None else encoded_rationale,
             correlation_id=correlation_id,
         )
     except Exception as exc:
@@ -1947,6 +1959,7 @@ async def drain_agent_actor(
     idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
     rationale: Annotated[str, Header(alias="X-Agent-Rationale")],
     correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+    encoded_rationale: EncodedAgentRationale,
 ):
     """Cancel one team actor's queued assignments and release its stale runs and claims."""
     try:
@@ -1955,7 +1968,7 @@ async def drain_agent_actor(
             actor_id,
             data,
             idempotency_key=idempotency_key,
-            rationale=rationale,
+            rationale=rationale if encoded_rationale is None else encoded_rationale,
             correlation_id=correlation_id,
         )
     except Exception as exc:
@@ -1976,6 +1989,7 @@ async def create_agent_project_update(
     idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
     rationale: Annotated[str, Header(alias="X-Agent-Rationale")],
     correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+    encoded_rationale: EncodedAgentRationale,
 ):
     """Append an evidence-backed project update with agent attribution."""
     try:
@@ -1984,7 +1998,7 @@ async def create_agent_project_update(
             project_id,
             data,
             idempotency_key=idempotency_key,
-            rationale=rationale,
+            rationale=rationale if encoded_rationale is None else encoded_rationale,
             correlation_id=correlation_id,
         )
     except Exception as exc:

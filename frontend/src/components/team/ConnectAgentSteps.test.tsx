@@ -1782,4 +1782,54 @@ describe('Connect agent steps, a refused request', () => {
             const alert = await screen.findByRole('alert');
             expect(within(alert).getByText(text(line))).toBeVisible();
         });
+    const reasonItem = (type: string) => ({ type, loc: ['header', 'X-Agent-Rationale'], msg: 'Said in English' });
+    const reasonRefusals = [
+        { name: 'an empty reason', error: () => coded('agent_validation_error', { errors: [reasonItem('string_too_short')] }, 400), line: 'requestFailure.reasonNotReceived' },
+        { name: 'a missing reason header', error: () => answered(422, { detail: [reasonItem('missing')] }), line: 'requestFailure.reasonNotReceived' },
+        { name: 'a reason it cannot read', error: () => coded('agent_rationale_malformed', {}, 400), line: 'refusals.agent_rationale_malformed.label' },
+        { name: 'an unusable character', error: () => coded('agent_rationale_unprintable', {}, 400), line: 'refusals.agent_rationale_unprintable.label' },
+    ] as const;
+
+    it.each((['en', 'ru'] as const).flatMap(language => reasonRefusals.map(refusal => ({ language, ...refusal }))))(
+        'says in $language what $name means for a connection', async ({ language, error, line }) => {
+            // The answer is chosen in English; the page words the refusal in the language in use.
+            service.applyAgentTeamConnection.mockImplementation(async () => {
+                await inLanguage(language);
+                throw error();
+            });
+            await toConnect();
+
+            const alert = await screen.findByRole('alert');
+            expect(await within(alert).findByText(text(line))).toBeVisible();
+            expect(primaryText(alert)).not.toMatch(/Said in English|Latin|латин|Add this field|Добавьте|X-Agent/);
+        });
+
+    it('sends a member name whole in the sentence it writes, without its bidirectional controls', async () => {
+        // A registered agent keeps the name the directory holds.
+        const name = 'Садовник \u202eАнна\u202c';
+        service.getAgentTeamStartingPoints.mockResolvedValue({ template: current, current, existing_actors_only: true });
+        service.getActorRoster.mockResolvedValue([{ id: 501, enabled: true, role: 'worker', name: 'registered-worker',
+            display_name: name, profile_id: 17,
+            eligible_model_bindings: [{ selectable: true, model_catalog_key: 'catalog-model' }] } as AgentActorRosterItem]);
+        teams.getProfiles.mockResolvedValue([{ id: 17, seed_key: 'registered-profile', display_name: 'Engineer',
+            automation_enabled: true, profile_kind: 'agent', assignment_modes: ['execution'] } as TeamMemberProfile]);
+        service.planAgentTeamConnection.mockImplementation(async (request: AgentTeamConnectRequest) => {
+            const plan = planForConnection(request);
+            Object.assign(plan.actions[0], { operation: 'adopt_member', target_actor_id: 501, preconditions: { registered_actor_id: 501 } });
+            return plan;
+        });
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await view.user.selectOptions(await screen.findByRole('combobox', { name: 'Registered agent' }), '501');
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.selectOptions(screen.getByRole('combobox', { name: 'Which model will it use?' }), 'catalog-model');
+        await view.user.click(screen.getByRole('button', { name: 'Review change' }));
+        await view.user.click(await screen.findByRole('button', { name: 'Continue to connect' }));
+        await view.user.click(screen.getByRole('button', { name: 'Connect agent' }));
+
+        await waitFor(() => expect(service.applyAgentTeamConnection).toHaveBeenCalledTimes(1));
+        const [connection, , , metadata] = service.applyAgentTeamConnection.mock.calls[0];
+        expect(connection.member.display_name).toBe(name);
+        expect(metadata.rationale).toBe(`Connect Садовник Анна with model ${connection.member.default_model_binding_key}.`);
+    });
 });
