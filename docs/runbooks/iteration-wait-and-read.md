@@ -59,7 +59,7 @@ A watched file only says that it changed. The result never repeats what is in it
 
 Keep `--state` in the host state directory and reuse the same path. The file holds the last reported value of each watch and how its reads went. It holds no credentials and no quota amounts.
 
-- A change that happens between two calls is returned by the next call at once. A change is saved after it was printed, so after a wait that is killed in between, the next call reports it once more.
+- A change that happens between two calls is returned by the next call at once, if that watch can be read then. A change is saved after it was printed, so after a wait that is killed in between, the next call reports it once more.
 - You can add and remove watches. The others keep their values. A removed watch is forgotten, and adding it again starts a new baseline.
 - Values of another WorkChord instance, or of another `--pr` repository, are never compared.
 - One wait at a time uses a state file. A second one stops with `HOLD` and status 2, and so does a path that holds anything else than a wait baseline.

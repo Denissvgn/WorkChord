@@ -185,9 +185,9 @@ not count again for this agent by itself. `workchord-iteration dispatch` and
 
 - **A new report of the same agent.** `quota-check --report` sends it, also when the
   weekly figure has not changed. A runtime that is read through `quota-capture`
-  has to send a new status event first. Without `--report` the check holds with
-  `Refresh usage before dispatch`. A report that names no session limit also ends a
-  limit that still runs.
+  has to send a new status event first. Without `--report` the check sends nothing
+  and holds. A report that names no session limit also ends a limit that still
+  runs.
 - **An admin's entry** under **Team → Quotas**, for an agent whose runtime cannot be
   read. It has to be observed at or after the end of the limit, and entered once
   that end has passed. It counts for a window that applies to a model with an
