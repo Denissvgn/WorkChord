@@ -220,6 +220,67 @@ These cases cannot be told apart from a genuine weekly reading:
 - A reading from another login than the one the agent is linked to. Check the
   login before you report.
 
+### After a lost report
+
+`quota-check --report` writes a report to its journal, the `--state` file, before
+it sends it. If the request or its answer is lost, the report stays there as
+`pending`. A check without `--report` then changes nothing and holds. A check with
+`--report` settles the pending report before it takes a new reading:
+
+| What it finds | What it does | What it says |
+| --- | --- | --- |
+| WorkChord recorded the report. | Clears it. | `Measurement reconciled` |
+| WorkChord kept it for the record, without counting it. | Clears it. | `WorkChord kept the reading only for the record` |
+| No entry. No reading as new is recorded, and the windows are the same and still open. | Sends the same report again, with its original time. | One of the first two texts. If the server does not answer or refuses it, except for the last reason below: `I/O failed` or `Measurement refused`. |
+| As before, but the agent has reported a later session limit since. | Sends nothing until that limit ends, or until a window of the report ends first. | `Unconfirmed actor measurement. Reconcile the supplier ledger` |
+| No entry, and the report is not sent again for one of the reasons below. | Notes the time. A check ten minutes later or more looks again and sets the report aside if there is still no entry. | First the reasons and the time from which a check sets it aside, then that it is set aside. |
+| WorkChord recorded the report, but does not show its session limit. | Holds until that limit ends, then clears the report. | `Unconfirmed session hold` |
+| The ledger or the capacity cannot be read. | Changes nothing. | `WorkChord read failed` |
+
+All of these hold. Once the report is cleared or set aside, run the check again. It
+takes a new reading by the usual rules. A capture file needs a new status event
+for that.
+
+A refusal ends when the operator corrects the access, the account or the server.
+Otherwise each check tries again until a window of the report ends. That takes at
+most seven days and one minute.
+
+A report is not sent again for these reasons:
+
+- `newer_reading_recorded`: a reading that is as new or newer is recorded, for
+  example one of another agent on the same subscription.
+- `window_ended`: a window of the report has ended, or the one recorded in
+  WorkChord.
+- `windows_changed`: other windows apply to the agent's model now.
+- `supplier_measurement_before_assignment`: the agent was linked to the account
+  again after the reading.
+
+The journal keeps each report that was set aside under `set_aside`: the `report`
+itself, the `reasons`, `missing_since` for the first look without an entry and
+`set_aside_at` for the last one. It says only that WorkChord had written no entry
+of the report by `set_aside_at`. If the server finishes the request later, the
+report still gets its one entry in the ledger, unless the server refuses it. It then
+counts for each window without a newer reading, until a newer one is recorded.
+A database that was restored from a backup can hide an entry, and a server clock
+that was set back by more than five minutes can hide one behind the first 100
+entries. The ten minutes are those of the host's clock.
+
+These holds need a person:
+
+- **The agent belongs to another account now.** The check says `Supplier binding
+  unavailable`, or `A linked subscription with a known harness is required` when
+  the old account is disabled, for example after a merge. An admin can turn the
+  account on again and link the agent back. If the change is permanent, check the
+  new account with a new `--state` file, and with a new capture file if you use one.
+  The old journal does not work for another account (`Different quota journal
+  owner`). Keep it, because it still holds the report.
+- **The journal cannot be read, or belongs to another agent, account, harness or
+  instance.** The check changes nothing in it. Check the path first.
+- **The built-in Codex reading and a second window.** The check says `Check
+  coverage of supplier limits` whenever another window applies to the model, with
+  or without a pending report. An admin changes the models of that window, or the
+  host supplies a portable event with `--readings`.
+
 ### When dispatch waits for a reading
 
 `workchord-iteration dispatch` and `coordinate` start work only on a `current`
