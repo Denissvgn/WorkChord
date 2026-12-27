@@ -11725,6 +11725,17 @@
               }
             ],
             "title": "Expected Revision"
+          },
+          "rebaseline_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rebaseline Reason"
           }
         },
         "title": "SchedulePreviewRequest",
