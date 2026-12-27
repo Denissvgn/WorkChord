@@ -76,7 +76,7 @@ A change can also arrive while the poll is looking at a task: after that task ha
 
 When a window ends after the selection pass, the confirmation pass decides with the capacity it reads itself. There is one exception: if the selected task, still in the same version, is held in the confirmation pass before it has read its capacity again, and an ended window of the selection pass belongs to it, the poll reports `refresh_capacity` instead of that hold, unless that hold ends the poll at once. This check also exists without reuse, but a reused answer can be older. Nothing is written then.
 
-A capacity or plan hold, or a hold on a worker, reviewer or PM, that is found while the poll looks at a task names that task and, as its owner, the role that has to act. It gives the last contact known for that role when available. The task can differ from the one during which the change arrived. `refresh_selection` names no task and no contact, and its owner is the PM. A hold found outside a task, for example when the PM's own access is checked at the start of a pass, names no task or the last one the poll looked at.
+A capacity or plan hold, or a hold on a worker, reviewer or PM, that is found while the poll looks at a task names that task. This can be another task than the one during which the change arrived. `refresh_selection` names no task. A hold found outside a task, for example when the PM's own access is checked at the start of a pass, names no task or the last one the poll looked at.
 
 ## Count the reads
 
