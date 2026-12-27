@@ -73,7 +73,8 @@ class GitHubCli:
             raise Hold(f"{argv[0]} {argv[1]} failed; check host access and reconcile the journal before retrying") from exc
         return result.stdout.strip()
 
-    def find_pull_request(self, repository: str, branch: str) -> dict[str, Any] | None:
+    def pull_requests(self, repository: str, branch: str) -> list[dict[str, Any]]:
+        """Every pull request of a branch, in any state."""
         output = self._run(["gh", "pr", "list", "--repo", f"github.com/{repository}", "--head", branch, "--state", "all", "--json", "number,url,headRefName,headRefOid,headRepository,headRepositoryOwner,isCrossRepository,isDraft,baseRefName,baseRefOid,state"])
         try:
             rows = json.loads(output)
@@ -81,6 +82,10 @@ class GitHubCli:
             raise Hold("GitHub PR lookup returned no usable response; reconcile before creation") from exc
         if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
             raise Hold("GitHub PR lookup returned an invalid list")
+        return rows
+
+    def find_pull_request(self, repository: str, branch: str) -> dict[str, Any] | None:
+        rows = self.pull_requests(repository, branch)
         if len(rows) > 1:
             raise Hold("More than one pull request exists for this candidate branch")
         return rows[0] if rows else None
@@ -136,6 +141,12 @@ class GitHubCli:
         if not default or default == f"refs/heads/{branch}":
             raise Hold("Cannot publish to a default branch or a remote with unknown default branch")
         return refs_by_name.get(f"refs/heads/{branch}")
+
+    def default_branch(self, root: Path, remote: str) -> str:
+        first = self._run(["git", "ls-remote", "--symref", remote, "HEAD"], cwd=root).split("\t")[0]
+        if not first.startswith("ref: refs/heads/"):
+            raise Hold("The remote names no default branch")
+        return first.removeprefix("ref: refs/heads/")
 
     def published_branch_attached(self, root: Path, record: dict) -> bool:
         branch, remote = record["branch"], record["remote"]

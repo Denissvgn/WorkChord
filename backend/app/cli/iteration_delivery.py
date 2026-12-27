@@ -22,6 +22,7 @@ import subprocess
 import httpx
 
 from app.cli import iteration_publish as publication
+from app.cli import iteration_recovery as recovery
 from app.cli import iteration_release as releases
 from app.cli.iteration_ci import Hold, load_json, naming_files_beside
 from app.cli.iteration_coordinator import (
@@ -72,6 +73,7 @@ class Setup:
         self.releases: dict[int, Path] = {}
         self.decisions: dict[int, list[Path]] = {}
         self.instance, self.host, self.plan = {}, {}, None
+        self.repository_profile: dict = {}
         self.hooks: dict[str, Path] = {}
         self.scope = self.repository = self.directory = self.remote = None
 
@@ -98,7 +100,7 @@ class Setup:
         except ProfileError:
             self.check("profiles", HOST_OWNER, False, "supply a readable instance profile and host profile")
             return
-        self.instance, self.host = profiles["instance"], profiles["host"]
+        self.instance, self.host, self.repository_profile = (profiles[name] for name in ("instance", "host", "repository"))
         text = b"".join(path.read_bytes() for path in paths)
         self.check("profile secrets", PROFILE_OWNER, not releases.PROTECTED_TEXT.search(text),
                    "remove the credential from the profile and name its environment variable in secret_refs")
@@ -622,6 +624,21 @@ def _settle(setup, entry, history, workchord):
         entry["blocker"] = reason
 
 
+def _recover(setup, writer, clients, deliveries):
+    """What waits in the recovery list, one row for each task. An old journal of such a task names the same next step."""
+    async def survey():
+        async with httpx.AsyncClient(base_url=setup.origin, trust_env=False, timeout=20) as client:
+            session = Connection(client, writer.session.credential)
+            return await recovery.survey(setup, replace(writer, session=session), clients)
+
+    found = asyncio.run(survey())
+    steps = {row["task_id"]: row for row in found.get("retained", ()) if row["next_action"]}
+    for entry in deliveries:
+        if entry.get("next_action") and (step := steps.get(entry.get("task_id"))):
+            entry.update({key: step[key] for key in ("next_owner", "next_action", "blocker", "retry_at", "retry_when")})
+    return found
+
+
 def _pass(setup, host, clients):
     deliveries = [_delivery(setup, path, host, clients) for path in setup.journals]
     results = []
@@ -685,8 +702,9 @@ def deliver(args, *, provider=None):
                    coordinator, workchord)
         with naming_files_beside(setup.directory, setup.releases.values()):
             deliveries, results = _pass(setup, host, clients)
-    waiting = any(entry.get("next_action") for entry in (*deliveries, *results))
-    _emit(setup, {"action": "waiting" if waiting else "complete", "deliveries": deliveries, "releases": results,
+            found = _recover(setup, writer, clients, deliveries)
+    waiting = any(entry.get("next_action") for entry in (*deliveries, *results, *found.get("retained", ())))
+    _emit(setup, {"action": "waiting" if waiting else "complete", "deliveries": deliveries, "releases": results, **found,
                   "project": setup.scope.project, "iteration": setup.scope.iteration, "pm": setup.scope.pm,
                   "host": setup.scope.installation, "generation": writer.generation, "at": utcnow().isoformat()})
     return 2 if waiting else 0

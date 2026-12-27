@@ -272,6 +272,8 @@ class Pause(Exception):
         self.queue_holds = []
         self.request_stage = None
         self.assignment_receipt = None
+        # The status and code of a request that WorkChord refused.
+        self.refusal = None
 
     def _set_contact(self, contact):
         self._contact = contact if isinstance(contact, _RoleContact) else None
@@ -506,6 +508,15 @@ class Scope:
         return task["project_id"] == self.project and task["iteration_id"] == self.iteration
 
 
+def _refusal_code(response):
+    """The code of a refusal, or None. No other part of the answer is kept."""
+    try:
+        code = response.json()["detail"]["code"]
+    except (ValueError, KeyError, TypeError):
+        return None
+    return code if isinstance(code, str) and re.fullmatch("[a-z0-9_]{1,80}", code) else None
+
+
 @dataclass(frozen=True)
 class Connection:
     """Owned by one role. Never pass a connection or response headers to a different role."""
@@ -541,7 +552,10 @@ class Connection:
             raise _AccessPause()
         if body is None and not response.is_success:
             raise _ReadPause("reconcile_server_state", "pm", response.status_code)
-        require(response.is_success, "reconcile_server_state")
+        if not response.is_success:
+            hold = Pause("reconcile_server_state")
+            hold.refusal = response.status_code, _refusal_code(response)
+            raise hold
         try:
             return response.json()
         except ValueError:
@@ -1345,6 +1359,13 @@ def _eligible(task, scope, today):
     )
 
 
+def _resumable(task, scope, today):
+    """Whether saved work of an ended attempt may go to a new one, by its state and dates alone."""
+    return bool(scope.contains(task) and task["status"] == "active" and task.get("retained_work") and not _unavailable(task)
+                and not task["children"] and not task["is_composite"] and task["start_date"]
+                and max(task["start_date"], task.get("min_start_date") or "") <= today)
+
+
 def _matches_ids(data, **expected):
     return all(positive(value) and positive(data.get(key)) and data[key] == value for key, value in expected.items())
 
@@ -1901,14 +1922,15 @@ class _Selection:
     # Each pass validates its own time-sensitive evidence independently of the operation identity.
     runtimes: dict[str, tuple[datetime, _RoleContact | None]] = field(compare=False, repr=False)
     capacity_windows: dict[str, tuple[tuple[_Validity, ...], _RoleContact | None]] = field(compare=False, repr=False)
-    preview: _Validity = field(compare=False, repr=False)
+    # Saved work has no preview before its new assignment exists.
+    preview: _Validity | None = field(compare=False, repr=False)
 
     def check_validity(self, scope, now):
         _check_capacity_windows(self.capacity_windows, now, self.command["task_id"])
         try:
             for role, (seen, contact) in self.runtimes.items():
                 _require_fresh_runtime(scope, role, seen, now, contact)
-            require(self.preview.includes(now), "refresh_routing_preview")
+            require(self.preview is None or self.preview.includes(now), "refresh_routing_preview")
         except Pause as hold:
             hold.task = self.command["task_id"]
             raise
@@ -1980,8 +2002,10 @@ def _label_reads(writer, name):
         tally.phase = name
 
 
-async def select(writer, clock, evidence, *, selected=None):
+async def select(writer, clock, evidence, *, selected=None, saved=None):
     """Authorize a single operation from current WorkChord evidence, never from a heartbeat.
+
+    `saved` is a task whose ended attempt left saved work. Then only this task is judged, for a new attempt.
 
     The first pass of a poll may hand plan and capacity answers from one task to the next. The pass that
     confirms a selection, which gets it as `selected`, sends every read itself. It uses the quota windows of
@@ -2057,20 +2081,24 @@ async def select(writer, clock, evidence, *, selected=None):
     require(project["id"] == scope.project and project["status"] == "active", "check_project")
     today = clock().astimezone(ZoneInfo(project["timezone"])).date().isoformat()
     require(iteration["start_date"] <= today <= iteration["end_date"], "outside_iteration")
-    tasks = await call(f"/iterations/{scope.iteration}/tasks")
+    startable = _eligible if saved is None else _resumable
+    leaves = [saved] if saved is not None else sorted(
+        _leaves(await call(f"/iterations/{scope.iteration}/tasks"), scope, today),
+        key=lambda t: (t["status"] != "resolved", t["priority"], t["id"]))
     # A missing input on one leaf must not permanently starve other eligible work.
     holds = []
     prior_team_blockers = {}
-    for picked in sorted(_leaves(tasks, scope, today), key=lambda t: (t["status"] != "resolved", t["priority"], t["id"])):
+    for picked in leaves:
         evidence.task = picked["id"] if positive(picked["id"]) else None
         capacity_windows, team_blockers = {}, {}
         task_read = False
         try:
-            require(_eligible(picked, scope, today), "resolve_task_blockers")
+            require(startable(picked, scope, today), "resolve_task_blockers")
             task = await call(f"/tasks/{picked['id']}")
             task_read = True
             return await _candidate(writer, clock, evidence, pm, today, picked, task, project,
-                                    capacity_windows, team_blockers, features=features, answers=answers)
+                                    capacity_windows, team_blockers, features=features, answers=answers,
+                                    startable=startable)
         except Pause as exc:
             exc.task = picked["id"]
             reason = str(exc)
@@ -2110,12 +2138,12 @@ async def select(writer, clock, evidence, *, selected=None):
 
 
 async def _candidate(writer, clock, evidence, pm, today, picked, task, project, capacity_windows, team_blockers,
-                     *, features, answers):
+                     *, features, answers, startable=_eligible):
     scope = writer.scope
     call = answers.watching(writer.session.call)
     tid = picked["id"]
     require(scope.contains(task) and task["id"] == tid and task["version"] == picked["version"]
-            and _eligible(task, scope, today), "refresh_task")
+            and startable(task, scope, today), "refresh_task")
     check = task.get("routing_check")
     brief = task.get("brief")
     route = brief.get("routing") if isinstance(brief, dict) else None
@@ -2203,9 +2231,9 @@ async def _candidate(writer, clock, evidence, pm, today, picked, task, project, 
         raise max(incomplete, key=_hold_priority)
     require(len({role[0]["profile_id"] for role in roles.values()}) == 3,
             "independent_review_required", "verifier", roles["verifier"][2])
-    # The host intentionally serializes its team across runtime adapters.
-    require(not any(a[k] for a in actors for k in ("running_runs", "queued_assignments", "accepted_assignments")),
-            "finish_current_work")
+    # The host intentionally serializes its team across runtime adapters. Saved work needs only its own roles to be free.
+    require(startable is _resumable or not any(
+        a[k] for a in actors for k in ("running_runs", "queued_assignments", "accepted_assignments")), "finish_current_work")
     capacity_accounts = {}
     for role, (actor, binding, contact) in roles.items():
         path = f"/supplier-capacity?actor_id={actor['id']}"
@@ -2250,16 +2278,19 @@ async def _candidate(writer, clock, evidence, pm, today, picked, task, project, 
                       reviewer_profile_id=verifier["profile_id"], reviewer_binding_id=reviewer["id"])
         reply = await call(f"/agent/tasks/{tid}/reviewer-feasibility?" + urlencode(params))
         fingerprint = _reviewer_fingerprint(reply, tid, params, roles, team["topology_revision"], project)
-    try:
-        preview = await call(f"/agent/tasks/{tid}/routing-preview", dict(
-            expected_task_version=task["version"], assessment_id=basis["id"], purpose=purpose,
-            reviewer_profile_id=verifier["profile_id"], focus_actor_id=actor["id"],
-            focus_model_binding_id=binding["id"]))
-    except _WritePause as exc:
-        exc.request_stage = "routing_preview"
-        exc.corrective_action = "Have the operator reconcile the outcome of the routing preview request before restarting."
-        raise
-    preview_validity = _check_routing_preview(preview, tid, purpose, basis, team, verifier, role, roles[role], clock())
+    preview_validity = None
+    # WorkChord gives no execution preview for saved work until its new assignment is queued.
+    if startable is not _resumable:
+        try:
+            preview = await call(f"/agent/tasks/{tid}/routing-preview", dict(
+                expected_task_version=task["version"], assessment_id=basis["id"], purpose=purpose,
+                reviewer_profile_id=verifier["profile_id"], focus_actor_id=actor["id"],
+                focus_model_binding_id=binding["id"]))
+        except _WritePause as exc:
+            exc.request_stage = "routing_preview"
+            exc.corrective_action = "Have the operator reconcile the outcome of the routing preview request before restarting."
+            raise
+        preview_validity = _check_routing_preview(preview, tid, purpose, basis, team, verifier, role, roles[role], clock())
     command = dict(task_id=tid, actor_id=actor["id"], purpose=purpose,
                    expected_task_version=task["version"], reviewer_profile_id=verifier["profile_id"])
     if not review:
