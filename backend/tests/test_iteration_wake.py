@@ -504,6 +504,16 @@ def test_new_watches_that_cannot_be_read_hold_without_a_cooldown_of_their_servic
     assert world.seconds("task:6") == [round(world.now)] * 2
 
 
+def test_a_wait_on_another_instance_forgets_the_cooldown_of_the_one_before(world, capsys):
+    """A file is for one instance. The cooldown of GitHub belongs to this host and stays."""
+    world.fail.update({"task:5": lambda at: ReadThrottle(EPOCH + 500), "pr:7": lambda at: ReadThrottle(EPOCH + 500)})
+    world.call(capsys, "--task", 5, "--pr", 7, timeout=1)
+    world.fail.clear()
+    world.connect("http://127.0.0.1:8001")
+    assert world.call(capsys, "--task", 5, "--pr", 7, timeout=1)["unavailable"] == ["pr:7"]
+    assert [*world.stored()["pauses"]] == ["github"]
+
+
 def test_a_retry_is_kept_when_its_first_read_does_not_reach_the_service(world, capsys):
     world.fail["task:5"] = refused
     while not owner_notices(world.call(capsys, "--task", 5)):

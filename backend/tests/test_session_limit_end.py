@@ -11,7 +11,9 @@ from app import mcp_server
 from app.cli.iteration_ci import Hold
 from app.models.agent import AgentActor, AgentModelBinding, AgentModelCatalogEntry
 from app.models.supplier_quota import SupplierQuotaWindow, SupplierQuotaWindowState
-from app.schemas.supplier_quota import SupplierObservationCreate, SupplierQuotaMeasurement
+from app.schemas.supplier_quota import (
+    SupplierAccountMerge, SupplierActorLink, SupplierObservationCreate, SupplierQuotaMeasurement,
+)
 from app.services import supplier_quota_service
 from app.services.supplier_quota_service import SupplierQuotaService
 from app.utils.time import as_utc
@@ -174,6 +176,35 @@ async def test_a_late_report_sets_no_limit_that_a_newer_one_did_not_show(deliver
     await _report_without_window(factory, first, clock)
     await _report(factory, first, 41, observed=NOW + H + SECOND, session_limited_until=(NOW + 5 * H).isoformat())
     assert await _seen(factory, first) == CURRENT
+
+
+async def test_a_reading_from_before_the_end_that_shows_no_limit_counts_when_it_arrives_late(delivery_store, clock):  # noqa: F811
+    factory, scenario, _ = delivery_store
+    first, *_ = await _limited(factory, scenario, clock)
+    clock.set(END + SECOND)
+    assert await _seen(factory, first) == AWAITED
+    await _report(factory, first, 41, observed=END - SECOND)
+    assert await _seen(factory, first) == CURRENT
+
+
+@pytest.mark.parametrize("act", ["another account", "merge", "unlink and link", "confirm the same account"])
+async def test_a_person_who_changes_the_account_ends_the_hold(delivery_store, clock, act):  # noqa: F811
+    factory, scenario, _ = delivery_store
+    first, _, account, _ = await _limited(factory, scenario, clock)
+    other = await _subscription_account(factory, [], name="Another login")
+    clock.set(END + SECOND)
+    await _enter(factory, other, 30, clock.now(), RESETS)
+    assert await _seen(factory, first) == AWAITED
+    async with factory() as db:
+        service = SupplierQuotaService(db)
+        if act == "merge":
+            await service.merge_accounts(other, SupplierAccountMerge(source_account_id=account))
+        else:
+            if act == "unlink and link":
+                await service.unlink_actor(account, first, SupplierActorLink())
+            await service.link_actor(other if act == "another account" else account, first, SupplierActorLink())
+    # Confirming the link that exists is no change.
+    assert await _seen(factory, first) == (AWAITED if act == "confirm the same account" else CURRENT)
 
 
 async def test_a_limit_is_over_only_when_agent_and_server_clock_have_passed_it(delivery_store, clock):  # noqa: F811
