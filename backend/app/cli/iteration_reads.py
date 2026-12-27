@@ -1,8 +1,9 @@
 """What one coordinator selection pass carries from task to task, and what one poll read.
 
 WorkChord sends a coordinator nothing, so it learns of a change only from the answer to a later
-request. A carried answer can therefore only propose a task: the confirmation pass reads everything
-again before an assignment is posted.
+request. A carried answer can therefore propose a task but never support an assignment: before one is
+posted, the confirmation pass sends every read itself. A carried answer can still hold a poll, when a quota
+window in it ends after a task has taken it over.
 """
 
 from contextlib import contextmanager
@@ -61,7 +62,11 @@ class PassAnswers:
         return watched
 
     async def answer(self, path, identity, read, judge, *, current=lambda reply: True):
-        """Judge the held reply for this identity, or send the read. Only a reply just read can end the poll."""
+        """Judge the held reply for this identity, or send the read.
+
+        A held reply that does not fit or pass at this moment is dropped, and the read is sent. One that passes is
+        not read again for this task. If a quota window in it ends later, the caller's expiry checks can hold on it.
+        """
         key = path, identity
         if key in self._held:
             held = self._held.pop(key)

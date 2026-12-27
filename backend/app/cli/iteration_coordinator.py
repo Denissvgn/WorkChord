@@ -1984,7 +1984,8 @@ async def select(writer, clock, evidence, *, selected=None):
     """Authorize a single operation from current WorkChord evidence, never from a heartbeat.
 
     The first pass of a poll may hand plan and capacity answers from one task to the next. The pass that
-    confirms a selection, which gets it as `selected`, reads everything itself.
+    confirms a selection, which gets it as `selected`, sends every read itself. It uses the quota windows of
+    `selected` only to report a hold, never to pass a task.
     """
     _label_reads(writer, "selection" if selected is None else "confirmation")
     answers = PassAnswers(selected is None, getattr(writer.session, "tally", None))
@@ -2217,7 +2218,7 @@ async def _candidate(writer, clock, evidence, pm, today, picked, task, project, 
             raise _CapacityPause(str(exc), role, contact) from None
         except (KeyError, ValueError, ArithmeticError, AttributeError, TypeError, RecursionError):
             raise _CapacityPause("check_capacity_source", role, contact) from None
-    # A plan answer serves a task only while that task reports the iteration revision the answer names.
+    # A plan answer of an earlier task serves this one only if this task reports the iteration revision it names.
     plan = await answers.answer(
         f"/agent/planning/iterations/{scope.iteration}/readiness", None,
         partial(_read_planning_readiness, call, scope.iteration, pm_contact), lambda reply: reply,
