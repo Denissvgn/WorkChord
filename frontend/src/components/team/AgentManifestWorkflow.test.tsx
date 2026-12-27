@@ -1140,9 +1140,10 @@ describe('AgentManifestWorkflow authority and readiness', () => {
             },
             blocker_codes: [],
         });
-        agentServiceMock.planAgentTeamMaster.mockRejectedValue(
-            new Error('Plan could not be created'),
-        );
+        let refusePlan: ((error: Error) => void) | undefined;
+        agentServiceMock.planAgentTeamMaster.mockReturnValue(new Promise((_, reject) => {
+            refusePlan = reject;
+        }));
 
         renderWithProviders(<AgentManifestWorkflow />);
 
@@ -1159,6 +1160,13 @@ describe('AgentManifestWorkflow authority and readiness', () => {
             name: i18n.t('agentTeamSetup.reviewChanges'),
         });
         await user.click(dryRun);
+        // A browser takes focus from a control that is disabled while its request is out. The answer
+        // waits for that, so the page has to give the focus back, however fast the computer is.
+        expect(dryRun).toBeDisabled();
+        await waitFor(() => expect(document.body).toHaveFocus());
+        await act(async () => {
+            refusePlan?.(new Error('Plan could not be created'));
+        });
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
             'Plan could not be created',
@@ -1166,7 +1174,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
         expect(screen.getByRole('button', {
             name: i18n.t('agentTeamSetup.reviewChanges'),
         })).toBe(dryRun);
-        expect(dryRun).toHaveFocus();
+        await waitFor(() => expect(dryRun).toHaveFocus());
     });
 
     it('keeps status retry mounted and focuses the recovered workflow', async () => {
