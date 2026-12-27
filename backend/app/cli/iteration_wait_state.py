@@ -70,11 +70,17 @@ class WaitState:
         # GitHub limits the login of this host, whatever the repository is.
         self.pauses = {service: {"until": pause["until"], "refused": pause.get("refused", True)}
                        for service, pause in stored.get("pauses", {}).items() if service == "github" or same[service]}
+        self.gave_reads_back = False
         self._written: str | None = None
 
-    def has_history(self) -> bool:
-        """Whether an earlier call read these watches or counted a failed read of them."""
-        return bool(self.sample) or any(record.get("failed_reads") for record in self.records.values())
+    def may_begin_unread(self, now: float) -> bool:
+        """Whether a call goes on that can read nothing at its start.
+
+        It does when an earlier call read one of these watches or counted a failed read of it. It also does
+        while a cooldown holds one of them back, because then nobody has tried to read that watch.
+        """
+        return bool(self.sample) or any(
+            record.get("failed_reads") or self.resting(watch, now) for watch, record in self.records.items())
 
     def has_refusal(self) -> bool:
         return any(record.get("reason") == "rate_limited" for record in self.records.values())
@@ -103,6 +109,7 @@ class WaitState:
 
     def retry(self, watch: str) -> None:
         """Give one watch its reads back. A cooldown of its service stays."""
+        self.gave_reads_back |= self.failed_reads(watch) > 0
         self.records[watch] = self._times(watch, "read_at", "changed_at")
 
     def _times(self, watch: str, *names: str) -> dict:
@@ -127,7 +134,10 @@ class WaitState:
         return any(service_of(watch) == service and record.get("stopped") for watch, record in self.records.items())
 
     def schedule(self, tick: float) -> None:
-        """Note when each watch can be read next, for whoever reads the file. A new call does not wait for it."""
+        """Note when each watch is read next, for whoever reads the file.
+
+        A new call does not go by this note. It reads at once whatever is neither stopped nor in a cooldown.
+        """
         for watch, record in self.records.items():
             pause = self.pauses.get(service_of(watch))
             until = pause["until"] if pause else 0

@@ -369,10 +369,13 @@ class _WaitLoop:
         started, delay = self.clock(), interval
         self.end = started + timeout
         self.tick = started
-        known, due = self.state.has_history(), set(self.watches)
+        # Asked before the first read. A time that this read itself brings with HTTP 503 does not count.
+        known, due = self.state.may_begin_unread(self.wall()), set(self.watches)
         while True:
             current = self._read_due(due)
             if not (known or current or self.state.has_refusal()):
+                if self.state.gave_reads_back:
+                    self.state.save()  # Otherwise the next call would find the watch stopped again.
                 raise Hold("Nothing watched could be read; check the profile, credential and host access")
             known = True
             if self.clock() >= self.tick:

@@ -1,5 +1,7 @@
 """What ends a wait, what a restart keeps, and how refused and unreachable reads are paced and reported."""
 
+import asyncio
+from contextlib import suppress
 from datetime import datetime, timezone
 import json
 import os
@@ -8,10 +10,11 @@ import signal
 import subprocess
 import sys
 
+import httpx
 import pytest
 
 from app.cli import iteration_publish as cli
-from app.cli import iteration_wait_state, iteration_watch
+from app.cli import iteration_profiles, iteration_wait_state, iteration_watch
 from app.cli.iteration_ci import Hold
 from app.cli.iteration_profiles import ProfileError
 from app.cli.iteration_throttle import ReadThrottle
@@ -31,6 +34,24 @@ def world(tmp_path, monkeypatch):
 
 def owner_notices(result):
     return {row["watch"]: row for row in result.get("needs_owner", [])}
+
+
+async def _post_async():
+    async with httpx.AsyncClient() as client:
+        await client.post("http://127.0.0.1:1/api/x")
+
+
+@pytest.mark.parametrize("write", [
+    lambda: httpx.post("http://127.0.0.1:1/api/x"), lambda: asyncio.run(_post_async()),
+    lambda: iteration_profiles.build_opener(), lambda: subprocess.run(["true"])], ids=["httpx", "async httpx", "urllib", "program"])
+def test_this_host_notices_a_write_whose_failure_is_swallowed(world, capsys, monkeypatch, write):
+    def swallow(value):
+        with suppress(BaseException):
+            write()
+        print(json.dumps(value))
+    monkeypatch.setattr(iteration_watch, "_emit", swallow)
+    with pytest.raises(AssertionError):
+        world.call(capsys, "--task", 5, timeout=1)
 
 
 # ---------------------------------------------------------------- what ends a wait
@@ -402,6 +423,109 @@ def test_a_named_cooldown_holds_across_calls_and_sets(world, capsys, case):
     assert world.seconds("pr:7") == [0, 120] and world.seconds("pr:8") == ([120] if extra else [])
     # The refusal at 120 is the second one, or the first of a new watch.
     assert world.stored()["watches"]["pr:7"]["failed_reads"] == (1 if case == "left" else 2)
+
+
+@pytest.mark.parametrize(("refused_first", "later", "case"), [
+    (["--pr", 7], ["--pr", 8], "named time"),
+    (["--task", 5], ["--task", 6], "named time"),
+    (["--task", 5], ["--task", 6], "503 after a good read"),
+    (["--pr", 7, "--pr", 8], ["--pr", 7, "--pr", 8], "all left and came back"),
+    (["--pr", 7], ["--pr", 7], "other repository"),
+    (["--pr", 7], ["--pr", 7], "stopped and retried"),
+], ids=["pull request", "task", "503", "all left", "repository", "retried"])
+def test_new_watches_in_a_running_cooldown_wait_for_its_end(world, capsys, refused_first, later, case):
+    """No watch of the later calls has a value or a counted failure. The cooldown comes from an earlier call."""
+    world.tasks[6] = task(6)
+    names = [f"{option[2:]}:{number}" for option, number in zip(later[::2], later[1::2], strict=True)]
+    bad, service = f"{refused_first[0][2:]}:{refused_first[1]}", "github" if refused_first[0] == "--pr" else "workchord"
+    options = {"repository": "example/other"} if case == "other repository" else {}
+    if case == "503 after a good read":
+        world.call(capsys, *refused_first, timeout=10)
+    if case == "stopped and retried":
+        world.fail[bad] = gh_refused
+        while not owner_notices(world.call(capsys, *refused_first)):
+            assert world.now < 2000
+    else:
+        world.fail[bad] = lambda at: ReadThrottle(EPOCH + 1000, refused=case != "503 after a good read")
+        world.call(capsys, *refused_first, timeout=1)
+    if case == "all left and came back":
+        assert "paused" not in world.call(capsys, "--task", 5, timeout=20)
+    until = world.stored()["pauses"][service]["until"] - EPOCH
+    world.fail.clear()
+    world.reads.clear()
+
+    begun, extra = world.now, ["--retry", "pr:7"] if case == "stopped and retried" else []
+    for turn in range(5):
+        assert world.call(capsys, *later, *extra, timeout=50, **options) == {
+            "changed": False, "waited_s": 50, "at": (begun + turn * 50, begun + turn * 50 + 50), "unavailable": names,
+            "watching": names, "paused": {service: {"recheck_at": EPOCH + until, "needs_review": False}}}
+    assert not world.reads
+
+    begun = world.now
+    result = world.call(capsys, *later, **options)
+    # After a refusal the read comes when the cooldown ends, after a 503 at the next time of the timer.
+    at = until if case != "503 after a good read" else begun + min(
+        second for second in (30, 75, 142.5, 243.75, 363.75, 483.75, 603.75, 723.75, 843.75) if begun + second >= until)
+    assert [world.reads[name][0] for name in names] == [at] * len(names)
+    # The first value is the baseline and no news. The next change is.
+    assert result == {"changed": False, "waited_s": 1500, "at": (begun, begun + 1500), "unavailable": [], "watching": names}
+    world.tasks[6] = task(6, "active")
+    world.pulls.update({7: {"state": "MERGED"}, 8: {"state": "MERGED"}})
+    assert [*changes(world.call(capsys, *later, timeout=1, **options))] == names
+
+
+def test_a_call_that_ends_when_the_cooldown_does_reads_new_watches_then(world, capsys):
+    world.tasks[6] = task(6)
+    world.call(capsys, "--task", 5, timeout=1)
+    world.fail["task:5"] = lambda at: ReadThrottle(EPOCH + 60, refused=False)
+    world.call(capsys, "--task", 5, timeout=1)
+    began = world.now
+    # The timer comes at 30 and 75 seconds, the end of this call between them.
+    assert world.call(capsys, "--task", 6, timeout=70)["unavailable"] == [] and world.seconds("task:6") == [began + 70]
+
+
+@pytest.mark.parametrize("cooldown", ["none", "over", "of the other service"])
+def test_new_watches_that_cannot_be_read_hold_without_a_cooldown_of_their_service(world, capsys, cooldown):
+    world.tasks[6] = task(6)
+    if cooldown != "none":
+        world.fail["pr:7" if cooldown == "of the other service" else "task:5"] = lambda at: ReadThrottle(EPOCH + 500)
+    argv = ["--task", 5, "--pr", 7]
+    world.call(capsys, *argv, timeout=1)
+    if cooldown == "over":
+        # The new watch was named while the cooldown ran, but it was never read.
+        world.call(capsys, "--task", 6, "--pr", 7, timeout=1)
+        world.advance(500)
+    before, world.fail["task:6"], world.reads = world.state.read_bytes(), unreachable, {}
+    for _ in range(2):
+        now = world.now
+        with pytest.raises(Hold, match="Nothing watched could be read"):
+            world.call(capsys, "--task", 6)
+        assert world.now == now and world.state.read_bytes() == before
+    assert world.seconds("task:6") == [round(world.now)] * 2
+
+
+def test_a_retry_is_kept_when_its_first_read_does_not_reach_the_service(world, capsys):
+    world.fail["task:5"] = refused
+    while not owner_notices(world.call(capsys, "--task", 5)):
+        assert world.now < 2000
+    assert world.stored()["watches"]["task:5"]["stopped"] and world.stored()["sample"] == {}
+    world.advance(world.stored()["pauses"]["workchord"]["until"] - EPOCH)
+    world.fail["task:5"], world.reads = unreachable, {}
+    with pytest.raises(Hold, match="Nothing watched could be read"):
+        world.call(capsys, "--task", 5, "--retry", "task:5")
+    held = world.stored()
+    assert (held["sample"], held["watches"]) == ({}, {"task:5": {"failed_reads": 1, "reason": "unreachable", "stopped": False}})
+    world.fail.clear()
+    result = world.call(capsys, "--task", 5, timeout=10)
+    assert (result["changed"], result["unavailable"], len(world.reads["task:5"])) == (False, [], 3)
+    assert world.stored()["sample"]["task:5"]["status"] == "planned" and "needs_owner" not in result
+
+
+def test_a_retry_that_gives_nothing_back_leaves_no_file(world, capsys):
+    world.fail["task:5"] = unreachable
+    with pytest.raises(Hold, match="Nothing watched could be read"):
+        world.call(capsys, "--task", 5, "--retry", "task:5")
+    assert not world.state.exists()
 
 
 def test_the_owner_gives_one_watch_its_reads_back(world, capsys):

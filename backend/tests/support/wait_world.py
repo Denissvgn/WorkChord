@@ -5,6 +5,7 @@ import os
 import subprocess
 from types import SimpleNamespace
 
+import httpx
 import pytest
 
 from app.cli import iteration_publish as cli
@@ -51,8 +52,12 @@ class World:
         folder.mkdir(exist_ok=True)
         monkeypatch.setenv("WC_FIXTURE_READER", KEY)
         # Whatever a wait does goes through this host. It starts no program and opens no connection of its own.
-        monkeypatch.setattr(subprocess, "Popen", lambda *args, **options: pytest.fail(f"started {args}"))
-        monkeypatch.setattr("app.cli.iteration_profiles.build_opener", lambda *args: pytest.fail("opened a connection"))
+        self.outside = []
+        monkeypatch.setattr(subprocess, "Popen", lambda *args, **options: self._refuse(f"started {args}"))
+        monkeypatch.setattr("app.cli.iteration_profiles.build_opener", lambda *args: self._refuse("opened a connection"))
+        # The transports of httpx that use the network. A test that calls the application in this process uses another one.
+        monkeypatch.setattr(httpx.HTTPTransport, "handle_request", lambda _, request: self._refuse(f"sent {request}"))
+        monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", lambda _, request: self._refuse(f"sent {request}"))
         self.folder, self.now, self.wall_shift = folder, 0.0, 0
         self.reads, self.fail, self.sleeps, self.plan = {}, {}, [], []
         self.tasks, self.pulls, self.quotas, self.iterations = {}, {}, {}, {}
@@ -65,6 +70,11 @@ class World:
         self.origin = origin
         self.profile.write_text(f'base_url = "{origin}"\nsecret_refs = {{ reader = "WC_FIXTURE_READER" }}\n'
                                 '[dispatch]\nreader_secret_ref = "reader"\n')
+
+    def _refuse(self, what):
+        """Fail, and remember it for the end of the call, in case the command swallows the failure."""
+        self.outside.append(what)
+        pytest.fail(what)
 
     def clock(self):
         return self.now
@@ -140,6 +150,7 @@ class World:
             code = iteration_watch.wait(args, http_get=self.get, run=self.run, clock=self.clock, sleep=self.sleep,
                                         pid_alive=self.alive.__contains__, wall=self.wall)
         finally:
+            assert not self.outside
             output = capsys.readouterr().out
             for text in (output, path.read_text() if path.exists() else ""):
                 assert not any(secret in text for secret in (KEY, "available_units", "12.5", "observed_at", "too many requests"))
