@@ -107,8 +107,8 @@ class AgentActor(Base):
     supplier_account_assignment_source: Mapped[Optional[str]] = mapped_column(String(12), nullable=True)
     # Observations from before an assignment must stay out of the new account.
     supplier_account_assigned_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime(), nullable=True)
-    # The harness reported a session limit until this time. Until then it holds automatic work for the agent. For an
-    # agent with a subscription it does so afterwards too, until the field is cleared. It refuses no start by hand.
+    # The harness reported a session limit until this time. Until then it holds automatic work of the agent on its
+    # supplier account. On a subscription it does so afterwards too, until the field is cleared. It refuses no start.
     session_limited_until: Mapped[Optional[datetime]] = mapped_column(UTCDateTime(), nullable=True)
     session_limit_observed_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime(), nullable=True)
 
