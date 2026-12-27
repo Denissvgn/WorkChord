@@ -117,6 +117,19 @@ Repeated display events without fresh meter evidence do not confirm a reset.
 Wait for the next genuine event if data is missing or stale. After a
 change, check the plan, assignment and reviewer again before dispatch.
 
+After a check with `--report` has found the week used up, further checks hold
+until the recheck time that it named, also when the provider already shows less
+use. To record such a lower figure earlier, use `--boundary --report`. The same
+rules for agreeing readings apply then.
+
+The commands cannot see which login a runtime uses. A reading from another
+login than the linked one, also from Codex, counts as one of the linked
+account.
+
+To wait until WorkChord records another quota state, watch the actor with
+`workchord-iteration wait --quota`. See
+[Waiting for a change and reading state](runbooks/iteration-wait-and-read.md#waiting).
+
 ### What a recorded reading allows
 
 WorkChord knows only the readings it was given. Every read that shows capacity
