@@ -111,6 +111,13 @@ class Attempt:
         async with self.factory() as session:
             return await _deliver_webhook(session, f"delivery-{self.minute}", _delivery_payload(action, pull))
 
+    async def recorded_changes(self, delivery_id):
+        """How often one GitHub delivery changed the task."""
+        async with self.factory() as session:
+            payloads = await session.scalars(select(TaskEvent.payload).where(
+                TaskEvent.task_id == self.task_id, TaskEvent.event_type == "task_context_changed"))
+            return sum(json.loads(payload)["details"].get("delivery_id") == delivery_id for payload in payloads)
+
     async def update(self, head, action="synchronize", **values):
         """GitHub reports the linked pull request; WorkChord records it."""
         result = await self.deliver(self.pull(head, **values), action)
@@ -913,9 +920,12 @@ async def test_concurrent_changes_have_one_result(attempt, command, rival):
             async with work.server() as session:
                 await change_brief(work, session)
 
-        rivals = [work.deliver(work.pull(NEW), "edited")]
+        pull = work.pull(NEW)
+        delivery = f"delivery-{work.minute}"
+        rivals = [work.deliver(pull, "edited")]
         if rival == "two_updates":
-            rivals.append(work.deliver(work.pull(NEW), "edited"))
+            # The same delivery again, as GitHub sends one that it repeats.
+            rivals.append(work.deliver(pull, "edited"))
         elif rival == "brief":
             rivals.append(change())
         path = RENEW if command == "renew" else SUBMIT
@@ -924,6 +934,10 @@ async def test_concurrent_changes_have_one_result(attempt, command, rival):
             _post(work, path[1], payload, command), *rivals, return_exceptions=True)
         for other in others:
             assert not isinstance(other, BaseException) or rival == "brief", other
+        if rival == "two_updates":
+            assert sorted(str(other.ignored_reason) for other in others) == ["None", "duplicate_delivery"]
+        if not isinstance(others[0], BaseException):
+            assert await work.recorded_changes(delivery) == 1
         after = await work.state()
         run_status = dict(after.runs)[work.receipt["run"]["id"]]
         if response.status_code == 200:
