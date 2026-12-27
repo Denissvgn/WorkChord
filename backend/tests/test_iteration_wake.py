@@ -490,10 +490,12 @@ def test_a_long_named_time_is_waited_out_by_the_whole_service(world, capsys):
 
 
 def test_a_cooldown_that_ends_during_a_slow_read_is_followed_at_once(world, capsys):
-    world.fail["pr:7"] = lambda at: gh_refused(at) if at < 60 else None
-    world.on_read = lambda name: world.advance(65) if name == "task:5" and world.now == 30 else None
-    world.call(capsys, "--task", 5, "--pr", 7, timeout=100)
-    assert world.seconds("pr:7")[:2] == [0, 65]
+    world.tasks[6] = task(6)
+    world.fail.update({"pr:7": lambda at: ReadThrottle(EPOCH + 120) if at < 120 else None, "task:6": unreachable})
+    # At 75 the pull request still rests. The read of the other watch, which failed more often, then lasts until 125.
+    world.on_read = lambda name: world.advance(125) if name == "task:6" and world.now == 75 else None
+    world.call(capsys, "--task", 5, "--task", 6, "--pr", 7, timeout=180)
+    assert world.seconds("pr:7")[:2] == [0, 125]
 
 
 def test_a_clock_that_runs_on_while_the_sleep_is_worked_out_gives_no_negative_sleep(world, capsys):
