@@ -15,7 +15,8 @@ import { createTestQueryClient, renderWithProviders } from '../../test/renderWit
 import { ToastProvider } from '../feedback/ToastProvider';
 import { AgentModelAdministration } from './AgentModelAdministration';
 import TeamPage from '../../pages/TeamPage';
-import { changeAppLanguage } from '../../i18n/i18n';
+import i18n, { changeAppLanguage } from '../../i18n/i18n';
+import fixture from '../../test/fixtures/agentReasonRefusals.json';
 import { setTestIdentity, testAdminIdentity } from '../../test/adminSession';
 import { confirmedLocalIdentity, localIdentity } from '../../test/identityFixtures';
 import { identityService } from '../../features/identity/identityService';
@@ -1024,4 +1025,33 @@ describe('AgentModelAdministration', () => {
         expect(await screen.findByRole('heading', { name: 'Model catalog' })).toBeVisible();
         expect(screen.queryByRole('button', { name: /^Edit / })).not.toBeInTheDocument();
     });
+    const reasonAnswers = [
+        ['an empty reason', 400, { detail: fixture.emptyReason }, 'agentTeamSetup.requestFailure.reasonNotReceived'],
+        ['a missing reason header', 422, { detail: [{ type: 'missing', loc: ['header', 'X-Agent-Rationale'], msg: 'Field required' }] }, 'agentTeamSetup.requestFailure.reasonNotReceived'],
+        ['a reason it cannot read', 400, { detail: { code: 'agent_rationale_malformed', message: 'Words of the server' } }, 'agentTeamSetup.refusals.agent_rationale_malformed.label'],
+        ['an unusable character', 400, { detail: { code: 'agent_rationale_unprintable', message: 'Words of the server' } }, 'agentTeamSetup.refusals.agent_rationale_unprintable.label'],
+    ] as const;
+
+    it.each((['catalog', 'binding'] as const).flatMap(scope => reasonAnswers.map(answer => [scope, ...answer] as const)))(
+        'says for a refused %s change what %s means', async (scope, _name, status, data, key) => {
+            const refusal = { response: { status, data } };
+            agentServiceMock.updateModelCatalogEntry.mockRejectedValue(refusal);
+            agentServiceMock.updateModelBinding.mockRejectedValue(refusal);
+            const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+            await screen.findByRole('heading', { name: 'Model catalog' });
+
+            await user.click(screen.getByRole('button', { name: scope === 'catalog' ? /Edit model catalog entry Balanced Code/i : /Edit binding/i }));
+            const drawer = screen.getByRole('dialog', { name: scope === 'catalog' ? /Edit catalog entry/i : /Edit model binding/i });
+            const input = scope === 'catalog' ? within(drawer).getByRole('textbox', { name: /provider/i }) : within(drawer).getByLabelText('Tools');
+            await user.clear(input);
+            await user.type(input, 'changed');
+            await user.click(within(drawer).getByRole('button', { name: 'Save' }));
+            const dialog = screen.getByRole('dialog', { name: scope === 'catalog' ? 'Save changes to this model catalog entry?' : 'Save changes to this actor model binding?' });
+            await user.type(within(dialog).getByLabelText('Change rationale'), 'Fixture reason');
+            await user.click(within(dialog).getByRole('button', { name: scope === 'catalog' ? 'Save entry' : 'Save binding' }));
+
+            await waitFor(() => expect(document.body).toHaveTextContent(i18n.t(key)));
+            expect(document.body).not.toHaveTextContent(/Words of the server|AgentPlanningCommandContext|Field required/);
+        });
+
 });

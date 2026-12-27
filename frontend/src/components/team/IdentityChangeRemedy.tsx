@@ -9,6 +9,7 @@ import { useRequestFailure } from '../../features/agentTeamSetup/requestFailure'
 import { useRefocusAfterRefusal } from '../../features/agentTeamSetup/useRefocusAfterRefusal';
 import { Button } from '../common/Button';
 import { RequestFailureText } from './RequestFailureText';
+import { toAgentAuditRationale } from '../../utils/modelRouting';
 
 const P = 'agentTeamSetup.runtimeIdentity.remedy';
 
@@ -43,7 +44,7 @@ export const IdentityChangeRemedy = ({ actorId }: { actorId: number }) => {
             agentService.acknowledgeRuntimeIdentityChange(
                 actorKey,
                 { topologyKey: status.data?.topology_key ?? null, previousInstanceId: previous, acknowledgedInstanceId: acknowledged },
-                { idempotencyKey: commandId('identity-change'), rationale: t(`${P}.rationale`), correlationId: commandId('agent-team-ui') },
+                { idempotencyKey: commandId('identity-change'), rationale: toAgentAuditRationale(t(`${P}.rationale`)), correlationId: commandId('agent-team-ui') },
             ),
         onSuccess: () => setSettled(true),
         onError: () => refocus.refuse(),

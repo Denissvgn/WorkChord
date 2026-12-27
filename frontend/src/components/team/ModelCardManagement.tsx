@@ -18,6 +18,7 @@ import { Modal } from '../common/Modal';
 import { Textarea } from '../common/Textarea';
 import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
 import { ModelCardsView } from './ModelCardsView';
+import { useAgentReasonRefusal } from '../../hooks/useAgentReasonRefusal';
 
 const cardKey = (item: ModelCardImportItem) => typeof item.key === 'string' ? item.key.trim().toLowerCase() : '';
 
@@ -73,6 +74,7 @@ const ModelCardImport = ({ onClose }: { onClose: () => void }) => {
     const client = useQueryClient();
     const [source, setSource] = useState('');
     const [reason, setReason] = useState('');
+    const reasonRefusal = useAgentReasonRefusal(reason);
     const [inputError, setInputError] = useState<string | null>(null);
     const [reading, setReading] = useState(false);
     const [preview, setPreview] = useState<Preview | null>(null);
@@ -152,10 +154,10 @@ const ModelCardImport = ({ onClose }: { onClose: () => void }) => {
         {preview && preview.accepted.length > 0 && !apply.isSuccess && !apply.isError && (
             <form className="space-y-2" onSubmit={event => {
                 event.preventDefault();
-                if (reason.trim() && !busy) apply.mutate(preview);
+                if (reason.trim() && !reasonRefusal && !busy) apply.mutate(preview);
             }}>
-                <Input label={t('modelCardManagement.reason')} value={reason} onChange={event => setReason(event.target.value)} disabled={busy} required />
-                <Button type="submit" disabled={busy || !reason.trim()} isLoading={apply.isPending}>
+                <Input label={t('modelCardManagement.reason')} value={reason} onChange={event => setReason(event.target.value)} disabled={busy} required error={reasonRefusal} />
+                <Button type="submit" disabled={busy || !reason.trim() || Boolean(reasonRefusal)} isLoading={apply.isPending}>
                     {t('modelCardManagement.apply', { count: preview.accepted.length })}
                 </Button>
             </form>
@@ -184,6 +186,7 @@ export const ModelCardManagement = ({ cardKey }: { cardKey?: string | null }) =>
     const [importOpen, setImportOpen] = useState(false);
     const [target, setTarget] = useState<ModelCard | null>(null);
     const [reason, setReason] = useState('');
+    const reasonRefusal = useAgentReasonRefusal(reason);
     const [retired, setRetired] = useState<string | null>(null);
 
     // feedback-policy: query loading,error,retry,empty - an empty scope set allows browsing and hides writes.
@@ -237,15 +240,15 @@ export const ModelCardManagement = ({ cardKey }: { cardKey?: string | null }) =>
             onClose={() => setTarget(null)} closeDisabled={retire.isPending}>
             <form className="space-y-3" onSubmit={event => {
                 event.preventDefault();
-                if (target && canWrite && reason.trim() && !retire.isPending && !retire.isError) retire.mutate(target);
+                if (target && canWrite && reason.trim() && !reasonRefusal && !retire.isPending && !retire.isError) retire.mutate(target);
             }}>
                 <p>{t('modelCardManagement.retireWarning')}</p>
-                <Input label={t('modelCardManagement.reason')} value={reason} onChange={event => setReason(event.target.value)} disabled={retire.isPending} required />
+                <Input label={t('modelCardManagement.reason')} value={reason} onChange={event => setReason(event.target.value)} disabled={retire.isPending} required error={reasonRefusal} />
                 {retire.isError && <p role="alert">{getApiErrorMessage(retire.error, t('modelCardManagement.retireFailed'))}{' '}
                     {t('modelCardManagement.reviewRetirementAgain')}</p>}
                 <div className="flex flex-wrap justify-end gap-2">
                     <Button type="button" variant="secondary" onClick={() => setTarget(null)} disabled={retire.isPending}>{t('actions.cancel')}</Button>
-                    <Button type="submit" variant="danger" disabled={!canWrite || !reason.trim() || retire.isError} isLoading={retire.isPending}>
+                    <Button type="submit" variant="danger" disabled={!canWrite || !reason.trim() || Boolean(reasonRefusal) || retire.isError} isLoading={retire.isPending}>
                         {t('modelCardManagement.retire')}
                     </Button>
                 </div>

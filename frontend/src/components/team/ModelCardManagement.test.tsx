@@ -1,5 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import i18n from '../../i18n/i18n';
+import fixture from '../../test/fixtures/agentReasonRefusals.json';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { adminIdentity, memberIdentity } from '../../test/identityFixtures';
 import { clearAgentApiKey, setAgentApiKey } from '../../utils/agentAccess';
@@ -138,4 +140,63 @@ describe('model card management', () => {
         expect(screen.queryByRole('button', { name: 'Import model cards' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Retire Existing' })).not.toBeInTheDocument();
     });
+});
+
+describe('the reason of a card change', () => {
+    const answers = [
+        ['an empty reason', 400, { detail: fixture.emptyReason }, 'agentTeamSetup.requestFailure.reasonNotReceived'],
+        ['a missing reason header', 422, { detail: [{ type: 'missing', loc: ['header', 'X-Agent-Rationale'], msg: 'Field required' }] }, 'agentTeamSetup.requestFailure.reasonNotReceived'],
+        ['a reason it cannot read', 400, { detail: { code: 'agent_rationale_malformed', message: 'Words of the server' } }, 'agentTeamSetup.refusals.agent_rationale_malformed.label'],
+        ['an unusable character', 400, { detail: { code: 'agent_rationale_unprintable', message: 'Words of the server' } }, 'agentTeamSetup.refusals.agent_rationale_unprintable.label'],
+    ] as const;
+    const preview = { ...review, updated: [], refused: [] };
+    const toApply = async () => {
+        service.importModelCards.mockResolvedValueOnce(preview);
+        const view = renderWithProviders(<ModelCardManagement />);
+        await view.user.click(await screen.findByRole('button', { name: 'Import model cards' }));
+        await view.user.click(await screen.findByLabelText('Model cards JSON'));
+        await view.user.paste(JSON.stringify(additions[0]));
+        await view.user.click(screen.getByRole('button', { name: 'Preview import' }));
+        await screen.findByText('new will be added');
+        return view;
+    };
+    const toRetire = async () => {
+        const view = renderWithProviders(<ModelCardManagement />);
+        await view.user.click(await screen.findByRole('button', { name: 'Retire Existing' }));
+        return view;
+    };
+    const forms = [
+        ['the import', toApply, /Apply .* reviewed change/],
+        ['the retirement', toRetire, /Retire card/],
+    ] as const;
+
+    it.each(forms.flatMap(form => [
+        [...form, 'a reason of 2001 characters', 'я'.repeat(2_001), /over the limit of 2000 characters/] as const,
+        [...form, 'a bidirectional control', 'Order \u202ereversed', /changes the direction of text/] as const,
+    ]))('of %s refuses before anything is sent: %s', async (_form, open, commit, _name, text, sentence) => {
+        const { user } = await open();
+        const sent = service.importModelCards.mock.calls.length;
+        const field = screen.getByLabelText('Audit reason');
+        await user.click(field);
+        await user.paste(text);
+
+        expect(screen.getByRole('alert')).toHaveTextContent(sentence);
+        expect(screen.getByRole('button', { name: commit })).toBeDisabled();
+        await user.type(field, '{Enter}');
+        expect(service.importModelCards).toHaveBeenCalledTimes(sent);
+        expect(service.retireModelCard).not.toHaveBeenCalled();
+    });
+
+    it.each(forms.flatMap(form => answers.map(answer => [...form, ...answer] as const)))(
+        'of %s says what %s means', async (_form, open, commit, _name, status, data, key) => {
+            const refusal = { response: { status, data } };
+            const { user } = await open();
+            service.importModelCards.mockRejectedValue(refusal);
+            service.retireModelCard.mockRejectedValue(refusal);
+            await user.type(screen.getByLabelText('Audit reason'), 'Fixture reason');
+            await user.click(screen.getByRole('button', { name: commit }));
+
+            await waitFor(() => expect(document.body).toHaveTextContent(i18n.t(key)));
+            expect(document.body).not.toHaveTextContent(/Words of the server|AgentPlanningCommandContext|Field required/);
+        });
 });

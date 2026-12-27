@@ -5,6 +5,7 @@ import { Checkbox } from '../common/Checkbox';
 import { Input } from '../common/Input';
 import { Modal } from '../common/Modal';
 import type { AuditedChange, AuditedOperation, AuditedScope } from './auditedChange';
+import { useAgentReasonRefusal } from '../../hooks/useAgentReasonRefusal';
 
 const TITLE_KEYS: Record<AuditedScope, Record<AuditedOperation, string>> = {
     catalog: {
@@ -54,7 +55,8 @@ export const AuditedChangeDialog = ({
     onConfirm: () => void;
 }) => {
     const { t } = useTranslation();
-    const ready = rationale.trim().length > 0;
+    const refusal = useAgentReasonRefusal(rationale);
+    const ready = rationale.trim().length > 0 && !refusal;
     const submit = (event: FormEvent) => {
         event.preventDefault();
         if (ready && !busy) onConfirm();
@@ -106,6 +108,7 @@ export const AuditedChangeDialog = ({
                         placeholder={t('modelAdministration.auditRationalePlaceholder')}
                         disabled={busy}
                         required
+                        error={refusal}
                     />
                     <div className="flex justify-end gap-2">
                         <Button type="button" variant="ghost" onClick={onCancel}>{t('actions.cancel')}</Button>

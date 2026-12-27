@@ -171,14 +171,26 @@ describe.each(['en', 'ru'] as const)('advice that names what can be done, in %s'
         expect(text).toContain(t('requestFailure.unknownOutcome'));
     });
 
-    it('says why a reason written in other than Latin letters did not arrive, and what works', () => {
-        // What the server answers when the browser has dropped every letter of the reason from its header.
-        const text = said(answered(400, { detail: {
-            code: 'agent_validation_error', message: 'rationale: String should have at least 1 character',
-            errors: [{ type: 'string_too_short', loc: ['header', 'X-Agent-Rationale'], msg: 'String should have at least 1 character' }],
-        } }), true);
-        expect(text).toMatch(language === 'en' ? /write it in Latin letters and repeat the action/ : /напишите её латиницей и повторите действие/);
-        expect(text).not.toMatch(/X-Agent-Rationale/);
+    // What the team routes answer for a reason they did not get, or could not use.
+    const reasonItem = (type: string) => ({ type, loc: ['header', 'X-Agent-Rationale'], msg: 'Words of the server' });
+    const structured = (code: string) => answered(400, { detail: { code, message: 'Words of the server' } });
+
+    it.each([
+        ['an empty reason', answered(400, { detail: { code: 'agent_validation_error', message: 'Words of the server', errors: [reasonItem('string_too_short')] } })],
+        ['a missing reason header', answered(422, { detail: [reasonItem('missing')] })],
+    ])('says of %s that the server received none, and asks for nothing the page cannot do', (_name, error) => {
+        const failure = describeRequestFailure(i18n.t.bind(i18n), i18n, error, true);
+        expect(failure.lines).toEqual([t('requestFailure.reasonNotReceived')]);
+        expect(failure.lines[0]).toMatch(language === 'en' ? /may be older than this page/ : /сервер старее этой страницы/);
+        expect(failure.lines[0]).not.toMatch(/Latin|латин|X-Agent|Add this field|Добавьте/i);
+        expect(failure.messages).toEqual([]);
+    });
+
+    it.each(['agent_rationale_malformed', 'agent_rationale_unprintable'])('words %s and keeps the server text out of the sentences', code => {
+        const failure = describeRequestFailure(i18n.t.bind(i18n), i18n, structured(code), true);
+        expect(failure.lines).toEqual([t(`refusals.${code}.label`), t(`refusals.${code}.recovery`)]);
+        expect(failure.codes).toEqual([code]);
+        expect(failure.messages).toEqual([]);
     });
 
     it('does not tell a person to repeat an acknowledgement just because the status was read again', () => {

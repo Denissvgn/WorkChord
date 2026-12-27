@@ -56,10 +56,11 @@ import type {
     TaskRoutingAssessmentState,
     TaskTimelineResponse,
 } from '../types/agent';
+import { agentReasonHeaders } from '../utils/agentReason';
 
 const commandHeaders = (metadata: AgentCommandMetadata) => ({
     'Idempotency-Key': metadata.idempotencyKey,
-    'X-Agent-Rationale': metadata.rationale,
+    ...agentReasonHeaders(metadata.rationale),
     'X-Correlation-ID': metadata.correlationId,
 });
 

@@ -7,7 +7,7 @@ import api, { setSessionIntegrity } from '../../services/api';
 import { settleStepUp } from '../../services/stepUp';
 import { StepUpPrompt } from '../../features/identity/StepUpPrompt';
 import { adminIdentity, confirmedLocalIdentity } from '../../test/identityFixtures';
-import { changeAppLanguage } from '../../i18n/i18n';
+import i18n, { changeAppLanguage } from '../../i18n/i18n';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { IdentityChangeRemedy } from './IdentityChangeRemedy';
 
@@ -159,6 +159,59 @@ describe('the identity change remedy asks for a fresh admin confirmation', () =>
             await changeAppLanguage('en');
         }
     });
+
+    it.each([
+        ['ru', 'Подтвердить изменение'],
+        ['en', 'Acknowledge the change'],
+    ] as const)('sends the sentence of the %s interface as the reason, whole', async (language, button) => {
+        await changeAppLanguage(language);
+        try {
+            serve({ confirmed: () => true });
+            const { user } = renderWithProviders(<IdentityChangeRemedy actorId={9} />, { identity: adminIdentity() });
+            await user.click(await screen.findByRole('button', { name: button }));
+            await waitFor(() => expect(settleRequests()).toHaveLength(1));
+
+            const sentence = i18n.t('agentTeamSetup.runtimeIdentity.remedy.rationale');
+            const { headers } = settleRequests()[0];
+            if (language === 'en') {
+                expect(headers.get('X-Agent-Rationale')).toBe(sentence);
+                expect(headers.has('X-Agent-Rationale-Base64')).toBe(false);
+            } else {
+                expect(sentence).toMatch(/[а-яё]/i);
+                expect(headers.get('X-Agent-Rationale')).toBe('');
+                const value = String(headers.get('X-Agent-Rationale-Base64')).replace(/-/g, '+').replace(/_/g, '/');
+                expect(new TextDecoder().decode(Uint8Array.from(atob(value), c => c.charCodeAt(0)))).toBe(sentence);
+            }
+        } finally {
+            await changeAppLanguage('en');
+        }
+    });
+
+    const reasonItem = (type: string) => ({ type, loc: ['header', 'X-Agent-Rationale'], msg: 'Words of the server' });
+    const answers: Array<[string, number, unknown, string]> = [
+        ['an empty reason', 400, { detail: { code: 'agent_validation_error', message: 'Words of the server', errors: [reasonItem('string_too_short')] } }, 'requestFailure.reasonNotReceived'],
+        ['a missing reason header', 422, { detail: [reasonItem('missing')] }, 'requestFailure.reasonNotReceived'],
+        ['a reason it cannot read', 400, { detail: { code: 'agent_rationale_malformed', message: 'Words of the server' } }, 'refusals.agent_rationale_malformed.label'],
+        ['an unusable character', 400, { detail: { code: 'agent_rationale_unprintable', message: 'Words of the server' } }, 'refusals.agent_rationale_unprintable.label'],
+    ];
+
+    it.each((['en', 'ru'] as const).flatMap(language => answers.map(answer => [language, ...answer] as const)))(
+        'says in %s what %s means', async (language, _name, status, data, key) => {
+            await changeAppLanguage(language);
+            try {
+                server.mockImplementation(async (config: InternalAxiosRequestConfig) => config.url === '/agent/team-setup/status'
+                    ? respond(config, 200, teamStatus('changed'))
+                    : respond(config, status, data));
+                const { user } = renderWithProviders(<IdentityChangeRemedy actorId={9} />, { identity: adminIdentity() });
+                await user.click(await screen.findByRole('button', { name: language === 'en' ? 'Acknowledge the change' : 'Подтвердить изменение' }));
+
+                const alert = await screen.findByRole('alert');
+                expect(within(alert).getByText(i18n.t(`agentTeamSetup.${key}`))).toBeVisible();
+                expect(alert).not.toHaveTextContent(/Words of the server|Latin|латин|Add this field|Добавьте/);
+            } finally {
+                await changeAppLanguage('en');
+            }
+        });
 
     it('says in Russian that admin access was not confirmed', async () => {
         await changeAppLanguage('ru');

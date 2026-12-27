@@ -33,7 +33,7 @@ import { getApiNextStep, normalizeApiError } from '../../utils/apiError';
 import { formatDateTime } from '../../utils/formatDate';
 import {
     ASSESSMENT_REASON_CODES,
-    createAgentCommandMetadata,
+    createBodyReasonCommandMetadata,
     deriveDifficultyBand,
     formatRoutingCode,
     minimumReviewMode,
@@ -317,7 +317,7 @@ export const TaskRoutingPanel = ({ task, onAssigned }: TaskRoutingPanelProps) =>
             agentService.createTaskRoutingAssessment(
                 task.id,
                 command,
-                createAgentCommandMetadata(command.rationale),
+                createBodyReasonCommandMetadata(command.rationale),
             )
         ),
         onSuccess: receipt => {
@@ -402,7 +402,7 @@ export const TaskRoutingPanel = ({ task, onAssigned }: TaskRoutingPanelProps) =>
                     throw error;
                 }
             }
-            const metadata = createAgentCommandMetadata(dispatchReason);
+            const metadata = createBodyReasonCommandMetadata(dispatchReason);
             if (task.status === 'active' && preview.purpose === 'execution') {
                 const pendingSelections = (pendingAssignmentsQuery.data ?? [])
                     .filter(isPendingExecutionSelection);

@@ -16,6 +16,7 @@ import {
     modelAwareRoutingPreview,
     modelAwareRoutingRoster,
 } from '../../test/fixtures/modelAwareRouting';
+import fixture from '../../test/fixtures/agentReasonRefusals.json';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { TaskRoutingPanel } from './TaskRoutingPanel';
 
@@ -1156,4 +1157,86 @@ describe('TaskRoutingPanel routing gates', () => {
         expect(agentServiceMock.getTaskRoutingAssessment.mock.calls.length).toBeGreaterThan(1);
         expect(agentServiceMock.getActorRoster.mock.calls.length).toBeGreaterThan(1);
     });
+    const longTexts = [
+        ['2001 code points', 'б'.repeat(2_001)],
+        ['8000 code points', 'r'.repeat(8_000)],
+        ['a bidirectional control', 'Order \u202ereversed\u202c here'],
+    ] as const;
+
+    it.each(longTexts)('sends a dispatch reason of %s whole in the body and points to it in the header', async (_name, text) => {
+        agentServiceMock.previewTaskRouting.mockResolvedValue(previewFixture());
+        const { user } = renderWithProviders(<TaskRoutingPanel task={taskFixture} />);
+        await generatePreview(user);
+        await user.click(await screen.findByRole('radio'));
+        const reason = screen.getByRole('textbox', { name: i18n.t('taskRouting.dispatchReason') });
+        await user.click(reason);
+        await user.paste(text);
+        await user.click(screen.getByRole('checkbox', { name: i18n.t('taskRouting.confirmSelection') }));
+        await user.click(screen.getByRole('button', { name: i18n.t('taskRouting.dispatch') }));
+
+        await waitFor(() => expect(agentServiceMock.createAssignment).toHaveBeenCalledOnce());
+        expect(agentServiceMock.createAssignment.mock.calls[0][0].reason).toBe(text);
+        expect(agentServiceMock.createAssignment.mock.calls[0][1].rationale).toBe('See command payload rationale.');
+    });
+
+    const staleAssessment = () => agentServiceMock.getTaskRoutingAssessment.mockResolvedValue({
+        ...currentAssessmentState, state: 'stale',
+        assessment: { ...currentAssessment, task_version: taskFixture.version - 1, is_current: false },
+    });
+    const saveAssessment = async (text: string) => {
+        staleAssessment();
+        const { user } = renderPanel();
+        const rationale = await screen.findByRole('textbox', { name: i18n.t('taskRouting.rationale') });
+        await user.clear(rationale);
+        await user.paste(text);
+        await user.click(screen.getByRole('button', { name: i18n.t('taskRouting.saveAssessment') }));
+        await waitFor(() => expect(agentServiceMock.createTaskRoutingAssessment).toHaveBeenCalledOnce());
+        return agentServiceMock.createTaskRoutingAssessment.mock.calls[0];
+    };
+
+    it.each(longTexts)('sends an assessment rationale of %s whole in the body and points to it in the header', async (_name, text) => {
+        agentServiceMock.createTaskRoutingAssessment.mockResolvedValue(currentAssessmentState);
+        const [, body, metadata] = await saveAssessment(text);
+        expect(body.rationale).toBe(text);
+        expect(metadata.rationale).toBe('See command payload rationale.');
+    });
+
+    it('puts typed line breaks in one space each in the header and leaves them in the body', async () => {
+        agentServiceMock.createTaskRoutingAssessment.mockResolvedValue(currentAssessmentState);
+        const [, body, metadata] = await saveAssessment('Первая строка\nвторая\tстрока');
+        expect(body.rationale).toBe('Первая строка\nвторая\tстрока');
+        expect(metadata.rationale).toBe('Первая строка вторая строка');
+    });
+
+    const reasonAnswers = [
+        ['an empty reason', 400, { detail: fixture.emptyReason }, 'agentTeamSetup.requestFailure.reasonNotReceived'],
+        ['a missing reason header', 422, { detail: [{ type: 'missing', loc: ['header', 'X-Agent-Rationale'], msg: 'Field required' }] }, 'agentTeamSetup.requestFailure.reasonNotReceived'],
+        ['a reason it cannot read', 400, { detail: { code: 'agent_rationale_malformed', message: 'Words of the server' } }, 'agentTeamSetup.refusals.agent_rationale_malformed.label'],
+        ['an unusable character', 400, { detail: { code: 'agent_rationale_unprintable', message: 'Words of the server' } }, 'agentTeamSetup.refusals.agent_rationale_unprintable.label'],
+    ] as const;
+
+    it.each(reasonAnswers)('says for a refused assessment what %s means', async (_name, status, data, key) => {
+        agentServiceMock.createTaskRoutingAssessment.mockRejectedValue({ response: { status, data } });
+        await saveAssessment('Fixture reason');
+        await waitFor(() => expect(document.body).toHaveTextContent(i18n.t(key)));
+        expect(document.body).not.toHaveTextContent(/Words of the server|AgentPlanningCommandContext|Field required/);
+    });
+
+    it.each(reasonAnswers)('says for a refused dispatch what %s means', async (_name, status, data, key) => {
+        agentServiceMock.previewTaskRouting.mockResolvedValue(previewFixture());
+        // A service command answers its refusal beside a code.
+        const detail = 'detail' in data && typeof data.detail === 'string'
+            ? { code: 'agent_validation_error', message: data.detail } : data.detail;
+        agentServiceMock.createAssignment.mockRejectedValue({ response: { status, data: { detail } } });
+        const { user } = renderWithProviders(<TaskRoutingPanel task={taskFixture} />);
+        await generatePreview(user);
+        await user.click(await screen.findByRole('radio'));
+        await user.type(screen.getByRole('textbox', { name: i18n.t('taskRouting.dispatchReason') }), 'Fixture reason');
+        await user.click(screen.getByRole('checkbox', { name: i18n.t('taskRouting.confirmSelection') }));
+        await user.click(screen.getByRole('button', { name: i18n.t('taskRouting.dispatch') }));
+
+        await waitFor(() => expect(document.body).toHaveTextContent(i18n.t(key)));
+        expect(document.body).not.toHaveTextContent(/Words of the server|AgentPlanningCommandContext|Field required/);
+    });
+
 });

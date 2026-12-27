@@ -4,6 +4,7 @@ import type {
     TaskDifficultyBand,
     TaskReviewMode,
 } from '../types/agent';
+import { agentReasonProblem, agentReasonText } from './agentReason';
 
 export const MODEL_AWARE_ROUTING_FEATURE = 'model-aware-routing-v1';
 
@@ -51,7 +52,6 @@ const REVIEW_ORDER: Record<TaskReviewMode, number> = {
     'specialist-independent': 3,
 };
 
-const AGENT_AUDIT_RATIONALE_MAX_LENGTH = 2_000;
 const AGENT_AUDIT_RATIONALE_FALLBACK = 'See command payload rationale.';
 
 export const deriveDifficultyBand = (
@@ -114,18 +114,10 @@ const randomId = () => {
     return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 };
 
-export const toAgentAuditRationale = (rationale: string) => {
-    const controlSafe = Array.from(rationale, character => {
-        const codePoint = character.codePointAt(0) ?? 0;
-        return codePoint < 32 || codePoint === 127 ? ' ' : character;
-    }).join('');
-    const singleLine = controlSafe.replace(/\s+/g, ' ').trim();
-    const bounded = Array.from(singleLine)
-        .slice(0, AGENT_AUDIT_RATIONALE_MAX_LENGTH)
-        .join('')
-        .trim();
-    return bounded || AGENT_AUDIT_RATIONALE_FALLBACK;
-};
+/** The header text for a typed reason: whole, as typed, on one line; a text with nothing left points to the body. */
+export const toAgentAuditRationale = (rationale: string) => (
+    agentReasonText(rationale) || AGENT_AUDIT_RATIONALE_FALLBACK
+);
 
 export const createAgentCommandMetadata = (rationale: string): AgentCommandMetadata => {
     const commandId = randomId();
@@ -135,3 +127,11 @@ export const createAgentCommandMetadata = (rationale: string): AgentCommandMetad
         correlationId: `ui-${commandId}`,
     };
 };
+
+/**
+ * For a reason that the request body carries too (routing assessment and dispatch), where the body takes longer texts:
+ * a text the header cannot carry is not refused, the header points to the body.
+ */
+export const createBodyReasonCommandMetadata = (rationale: string): AgentCommandMetadata => (
+    createAgentCommandMetadata(agentReasonProblem(rationale) ? '' : rationale)
+);
