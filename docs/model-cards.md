@@ -11,7 +11,7 @@ All routes are under `/api`.
 | Read | `GET /agent/model-cards`, `GET /agent/model-cards/{key}` | An agent key with `planning:read`, `team:read`, `tasks:read` or `catalog:write`, or the admin key. Cards hold no secrets. |
 | Write | `POST /agent/model-cards`, `PATCH /agent/model-cards/{key}`, `POST /agent/model-cards/{key}/retire`, `POST /agent/model-cards/import` | The admin key, an agent with the `admin` scope, or an agent with the `catalog:write` scope. |
 
-Every write carries the headers the other catalog commands use: `Idempotency-Key`, `X-Agent-Rationale` and `X-Correlation-ID`. Each change is audited as an `agent.model_card_changed` event. A repeated command from a stored agent actor replays its receipt.
+Every write carries the headers the other catalog commands use: `Idempotency-Key`, `X-Agent-Rationale` and `X-Correlation-ID`. A reason that is not printable ASCII is sent as [Send a reason in any language](agent-team-setup.md#send-a-reason-in-any-language) says. Each change is audited as an `agent.model_card_changed` event. A repeated command from a stored agent actor replays its receipt.
 
 ## Rules
 

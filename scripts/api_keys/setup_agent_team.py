@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 from pathlib import Path
@@ -11,6 +12,18 @@ import secrets
 import sys
 from typing import Any
 from urllib import error, parse, request
+
+
+def reason_headers(reason: str) -> dict[str, str]:
+    """The headers that carry ``reason``: printable ASCII as it is, any other text encoded, with no character changed.
+
+    The encoded form is the base64url of the UTF-8 bytes, without padding, with an empty X-Agent-Rationale beside it.
+    Bytes of a command-line argument that are not UTF-8 are sent as they are, and the server refuses them.
+    """
+    if all(" " <= character <= "~" for character in reason):
+        return {"X-Agent-Rationale": reason}
+    encoded = base64.urlsafe_b64encode(reason.encode("utf-8", "surrogateescape")).rstrip(b"=").decode("ascii")
+    return {"X-Agent-Rationale": "", "X-Agent-Rationale-Base64": encoded}
 
 
 def normalize_base_url(value: str) -> str:
@@ -169,7 +182,7 @@ def run_apply(args: argparse.Namespace) -> dict[str, Any]:
         timeout=args.timeout,
         headers={
             "Idempotency-Key": args.idempotency_key,
-            "X-Agent-Rationale": args.rationale,
+            **reason_headers(args.rationale),
             "X-Correlation-ID": args.correlation_id,
         },
     )
