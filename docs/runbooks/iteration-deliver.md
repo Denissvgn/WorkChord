@@ -1,6 +1,6 @@
 # Resuming deliveries through deployment
 
-`workchord-iteration deliver` continues recorded deliveries after a restart, from publication to a verified deployment. One pass reads the delivery and release journals in the host's `deliveries` directory, compares them with WorkChord, Git and the deployment target, and takes the coordinator steps that a recorded decision already authorizes. For a step that is not its own, it names the owner and the action. An accepted and closed task that has an operation journal on the host stays outstanding until its work is deployed.
+`workchord-iteration deliver` continues recorded deliveries after a restart, from publication to a verified deployment. One pass reads the delivery and release journals in the host's `deliveries` directory, compares them with WorkChord, Git and the deployment target, and takes the coordinator steps that a recorded decision already authorizes. For a step that is not its own, it names the owner and the action. It also shows the tasks whose attempt ended with [saved work](#resume-saved-work), and requeues one when the PM has decided so. An accepted and closed task that has an operation journal on the host stays outstanding until its work is deployed.
 
 The command runs without the desktop app, terminal or client that started the work. It launches no agent and uses no worker or reviewer credential. It adds no permission: a merge and each release stage still need their own recorded authorization.
 
@@ -73,7 +73,7 @@ workchord-iteration deliver --instance-profile "$instance" --host-profile "$host
 
 A missing prerequisite stops the whole pass before its first write, and the output names it with its owner. Problems on the host are listed together. WorkChord is asked only when the host has none. With everything in place, the pass activates the host's PM installation, which is its first write, and prints the new `generation` for the next pass. Add `--handover` with the generation you observed to replace a writer that is still active, including this host's own earlier pass.
 
-The command prints one JSON object. Exit 0 means that nothing is outstanding for the journals on this host. Exit 2 means that a prerequisite is missing, that the activation did not succeed, or that `next_owner` has to act:
+The command prints one JSON object. Exit 0 means that nothing is outstanding for the journals on this host and that no task of the iteration waits in the recovery list. Exit 2 means that a prerequisite is missing, that the activation did not succeed, or that `next_owner` has to act:
 
 | `next_action` | What it means |
 | --- | --- |
@@ -89,7 +89,7 @@ The command prints one JSON object. Exit 0 means that nothing is outstanding for
 | `authorize_<stage>` | The release approver has to record a decision for that stage. After a failed attempt, `blocker` names the number of the next one |
 | `reconcile`, `retry_readback` and any other action | The states disagree, or a read failed. `blocker` says what to check |
 
-Owner and action describe what stopped this pass, not an earlier one.
+Owner and action describe what stopped this pass, not an earlier one. When the run of a journal still holds its claim, the entry for a new attempt has `retry_at` with the end of that claim. [Resume saved work](#resume-saved-work) lists the actions of entries under `retained`.
 
 The task's state in WorkChord decides before a journal does. A journal of an earlier attempt can stay in the directory. While the task is implemented or accepted, the pass asks for no new attempt. It shows such a journal as `superseded`, or as `withdrawn` for a canceled task. A postponed task, or one that was closed without an acceptance, waits for the PM.
 
@@ -98,6 +98,113 @@ Every pass reads the task of each journal again, also after its acceptance and d
 While the claim is live, the same worker actor can resume its journal with `workchord-iteration resume`, also on another host and without its original session. Another actor cannot use that claim. If the runner reports that the provider cannot enforce the authorized target revision, merge the pull request by hand. The next pass confirms the merge.
 
 A `session` adapter is a program of your own that reads `{"kind", "session_id", "model"}` as JSON on its input and prints `{"resumable": true}` or `{"resumable": false}`. If it fails, takes longer than a minute or prints something else, the session counts as gone.
+
+## Resume saved work
+
+An attempt can end while its work is saved in a commit. Each pass also reads the recovery list of the project and iteration in the instance profile, and prints one entry for each task there under `retained`. With a decision of the PM, the pass requeues the task for the planned worker, gives the new assignment its routing assessment and execution preview, and names the worker as the next owner. It does not start the worker and does not publish. Publication needs its own authorization, as in the first attempt.
+
+This needs more than a delivery does:
+
+- The PM needs the scopes `recovery:read`, `recovery:write` and `planning:write`. Without `recovery:read`, the output has `recovery` with `state: not_read` in place of `retained`, and deliveries go on. Without `planning:write`, no pass starts.
+- `execute` has to be in the same three lists of stages as `deploy`.
+- The checkout has to contain the saved commit. The host profile needs a `[runtime.<kind>]` entry for the runtime of the new attempt.
+
+A task in the recovery list keeps the exit code at 2 until somebody has cleared it, also when this host has no journal for it. That covers each such task of the iteration, not only the ones that this host worked on.
+
+### Prepare the attempt
+
+1. When the worker stops, it commits its work and seals the attempt with a checkpoint that says `retained`. The seal lists the commit, or no commit.
+2. The PM releases the ended attempt with `POST /api/agent/recovery/{task_id}/release`.
+3. The PM records the remaining hours for the saved commit with `POST /api/agent/recovery/{task_id}/estimate`, kind `local_commit` and the 40-digit commit.
+4. The PM records a routing assessment for the current task version.
+5. Run a pass. Its entry says `authorize_recovery` and prints a `proposal`.
+
+### Decide
+
+Save the `proposal` in a file and add `authorized`, `decided_by` and `reason`. Give the file with `--decision`, which can be repeated.
+
+```json
+{
+  "authorized": true,
+  "decided_by": "the PM",
+  "reason": "Finish the saved work",
+  "action": "workchord.recovery.requeue",
+  "instance": "https://work.example.org",
+  "project_id": 4,
+  "task_id": 41,
+  "task_version": 15,
+  "run_id": 204,
+  "commit": "0123456789abcdef0123456789abcdef01234567",
+  "assessment_id": 123,
+  "actor_id": 18,
+  "model": "example.worker.high",
+  "reviewer_profile_id": 48,
+  "runtime": "codex",
+  "checkout": "clean",
+  "conflicts": []
+}
+```
+
+- `runtime` is the kind that the new attempt is meant for. The PM can name another one than the ended attempt had. Fill it in when the ended run names none.
+- `checkout` is `clean` when a worktree of this repository is on the commit and has no changes. It is `not_seen` when no worktree here is on the commit. Then nobody has looked for changes that were not committed. A pass does not see changes on another host.
+- `conflicts` lists the files in which the saved commit conflicts with the target. The new attempt settles them. The target is `base_branch` of the repository profile, or the default branch of the remote if the profile names none.
+- `reason` is stored in WorkChord as written, behind one line that names the commit, the run and the branch.
+
+A file that cannot be read, or that names another instance or project, stops the pass before its first write. When another value has changed since, the entry says `authorize_recovery` again and names it. A used decision can stay in the command: the pass finds the requeue that it made, does not repeat it, and shows how far the new attempt is.
+
+### What a pass does with a decision
+
+A pass reads everything about the task twice. If both readings agree and the host is still the PM's writer, it sends the requeue. Then it records the assessment that the decision names for the new task version, with unchanged values, and asks for one execution preview. The carried assessment names the delivering PM as its assessor. Each requeue in a pass costs these three writes and two full readings of its task. An entry without a decision costs one reading.
+
+If an answer is lost, run the pass again with the same file. It reads what WorkChord recorded and sends only what is missing. This also works on another host that has the decision, its own profiles and the commit. The pass asks for a preview at most three times. After that, the PM reads the blockers and asks for one by hand.
+
+If WorkChord refuses the requeue because the task's state changed, the decision stays usable and the next pass sends it again. A refusal with `agent_state_conflict` can have a cause that no entry names. If it comes back in each pass, the PM reads the task in WorkChord and removes the file from the command.
+
+### Publish the new attempt
+
+The worker begins its assignment and publishes with `workchord-iteration run`. The journal records `resumed_from` with the run, the commit and the branch.
+
+- The candidate has to contain the saved commit. Merge a newer target into it. A new start, a squash or a rebase holds before the push.
+- If the ended attempt had pushed a branch, publish from that branch. `run` moves it forward from the saved commit, or from an earlier commit of it, and keeps its open draft. It does not force the push. Another remote head holds.
+- To start fresh instead, end the run and let the PM requeue the task by hand. Then `run` checks neither the commit nor the branch of the ended attempt.
+
+These checks belong to `run`. A worker that pushes or submits in another way, and `workchord-iteration publish`, are not checked.
+
+### Entries that wait
+
+The entry names the owner and the reason. `retry_when` says when the next pass can give another answer. `retry_at` has a time only when one is known.
+
+| `next_action` | Who clears it, and how |
+| --- | --- |
+| `authorize_recovery` | The PM records the decision, or a new one with the values of the `proposal` |
+| `begin_attempt` | The worker of the new assignment begins |
+| `release_attempt` | The PM releases the attempt. No saved work is proven before that. If only an assignment is named, it can no longer begin, and after its release the saved work waits again |
+| `requeue_by_hand` | The PM requeues the task in WorkChord. `blocker` says why the saved commit cannot be continued with `run`: the task has no live owner and no sealed output, the estimate names no commit, or the commit is already delivered. Delivered work is submitted by the new attempt without `run` |
+| `review_saved_work` | The PM records the estimate again, for a commit that the seal lists |
+| `refresh_assessment` | The PM assesses the current task version |
+| `review_routing_preview` | The named owner removes the blockers. The next pass asks again. After three previews the PM asks for the next one by hand |
+| `restore_checkout` | The host owner makes the repository readable |
+| `restore_commit` | The host owner fetches the commit from the worker's checkout, or runs the pass on the host that has it |
+| `settle_changes` | The PM has the changes in the named worktree discarded, or saved on another branch |
+| `settle_branch` | The PM has the newer commits moved to another branch, or requeues the task by hand to go on from them |
+| `reconcile_pull_request` | The PM leaves one open draft whose head is the saved commit or an earlier one of it. Or the PM unlinks the pull request and the branch from the task, has the local branch renamed, and tells the worker the new name |
+| `wait_prerequisite` | The owner of the named prerequisite finishes it |
+| `wait_start` | Nobody. The assignment can begin at `retry_at` |
+| `read_work_decision` | The worker reads its own work decision, which names the cause |
+| `resolve_task_blockers` | The PM removes the block, or the start date is still ahead |
+| `configure_runtime` | The operator adds the runtime to the host profile, or the PM names another one in a new decision |
+| `authorize_execute` | The named profile owner adds the `execute` stage |
+| `restore_recovery_access` | The operator restores the named scopes of the PM |
+| `resolve_refusal` | The PM removes the cause that the status and code name |
+| `finish_verification` | The PM lets the verification end, or cancels it |
+| `follow_rework` | The named owner clears the reasons that hold the rejected work |
+| `drop_decision` | The PM removes the file from the command. The task waits for no recovery |
+| `continue_newer_attempt`, `review` | The new attempt runs, or waits for its review |
+| `reconcile_and_resume` | Another host took over the writer session during the pass, and nothing was sent for this task. Continue there, or run a pass with the new generation |
+| `retry_readback`, `check_access`, `reconcile` | A read failed or an answer was lost, the PM lost its access, or records disagree. `blocker` says which |
+| any other action | A check that `coordinate` makes before it gives out work did not pass. See [Run an independent iteration coordinator](iteration-coordinator.md) |
+
+The checks ask whether the PM, the planned worker and the reviewer are available. Other work of the team does not hold a recovery. The reviewer is not reserved. A recovery keeps the reviewer profile of the first assignment.
 
 ## When a task counts as deployed
 

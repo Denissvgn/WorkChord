@@ -16,10 +16,9 @@ from app.models.operating_teams import OperatingTeam, OperatingTeamMember
 from app.models.project import Project
 from app.models.task import Task, TaskDependency
 from app.models.task_brief import TaskReviewRecord
-from app.models.team_member import TeamMemberProfileSkill
 from app.services.review_provenance import prospective_review_history
 from app.utils.time import utc_now
-from tests.support.live_saved_work import KIND, REPO, URL, live_world
+from tests.support.live_saved_work import KIND, REPO, SKILL, URL, live_world
 from tests.support.saved_work import said
 from tests.test_iteration_publish import qualification_store  # noqa: F401
 from tests.test_iteration_release import git
@@ -177,7 +176,7 @@ async def test_two_hosts_make_one_requeue(world, moment):
     world.stops.append(take_over)
     row = await world.step(*decision)
     if moment == "before the check":
-        assert "writer_changed" in row["blocker"] and world.sent() == []
+        assert "no longer the confirmed writer (writer_changed)" in row["blocker"] and world.sent() == []
     else:
         assert said(row) == ("resolve_refusal", "pm") and "HTTP 409 (pm_harness_writer_changed)" in row["blocker"] and world.sent() == ["requeue"]
     assert len(await world.assignments()) == 1
@@ -228,12 +227,11 @@ async def test_an_unstarted_assignment_that_is_released_waits_again(world):
 
 
 async def test_an_assignment_that_stays_startable_is_assessed_by_the_pm(world):
-    # The iteration ends today at first and gets the rest of its calendar year later.
-    today = utc_now().date()
-    last = today.replace(month=12, day=31)
-    if today == last:
-        pytest.skip("The calendar has no day after today to add")
-    await world.change(Iteration, world.iteration, end_date=today)
+    # The iteration ends one day before its calendar year at first.
+    last = utc_now().date().replace(month=12, day=31)
+    if (last - utc_now().date()).days < 2:
+        pytest.skip("The iteration of this test is over in the last two days of a year")
+    await world.change(Iteration, world.iteration, end_date=last - timedelta(days=1))
     await world.save()
     decision = await world.decide()
     world.lose("requeue", committed=True)
@@ -303,19 +301,19 @@ async def test_a_preview_that_stays_refused_is_asked_for_three_times(world):
 
 
 async def test_a_missing_skill_is_named_and_asked_again(world):
-    await world.save()
+    for role in ("worker", "reviewer"):
+        await world.grant_skill(role, 3)
+    await world.confirm_runtimes()
+    await world.save(**{SKILL: 3})
     decision = await world.decide()
     world.lose("routing-assessment", committed=False)
     await world.step(*decision)
-    async with world.factory() as db:
-        skill, = (await db.scalars(select(TeamMemberProfileSkill).where(
-            TeamMemberProfileSkill.profile_id == world.actors["worker"].profile_id, TeamMemberProfileSkill.skill_key == "code"))).all()
-        level, skill.level = skill.level, 1
-        await db.commit()
-        row = await world.step(*decision)
-        assert said(row) == ("review_routing_preview", "pm") and "required_skill" in row["blocker"] and row["preview"] == "refused"
-        skill.level = level
-        await db.commit()
+    await world.grant_skill("worker", 1)
+    await world.confirm_runtimes()
+    row = await world.step(*decision)
+    assert said(row) == ("review_routing_preview", "worker") and "(required_skill_level_insufficient)" in row["blocker"] and row["preview"] == "refused", row
+    await world.grant_skill("worker", 3)
+    await world.confirm_runtimes()
     assert said(await world.step(*decision)) == ("begin_attempt", "worker") and world.sent() == ["routing-preview"]
 
 
@@ -379,7 +377,7 @@ async def test_a_reviewer_who_cannot_review_holds(world, case, action):
         await world.change(AgentActor, reviewer.id, last_seen_at=utc_now() - timedelta(days=2))
     elif case == "skill":
         await world.estimate(run, head)
-        await world.assess(**{"backend-python": 5})
+        await world.assess(**{SKILL: 5})
     elif case == "contributor":
         provenance = (await world.call("admin", "GET", f"/agent/runs/{run}"))["execution_provenance"]
         await world.change(AgentRun, run, execution_provenance={**provenance, "terminal_profile_id": reviewer.profile_id})

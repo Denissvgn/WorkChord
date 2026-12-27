@@ -9,9 +9,12 @@ import pytest
 
 from app.cli import iteration_recovery as recovery
 from app.cli.iteration_ci import digest, load_json
+from app.cli.iteration_coordinator import Connection, Pause, activate, tick
+from app.services.pm_harness_service import INSTALLATION_PREFIX
 from app.utils.time import utc_now
 from tests.support.host_names import toml
 from tests.support.saved_work import RUNTIME, WORKER, SavedWorld, refusal, said
+from tests.test_iteration_coordinator import workspace
 from tests.test_iteration_delivery import fleet  # noqa: F401
 from tests.test_iteration_release import commit, git
 
@@ -319,7 +322,8 @@ def test_a_replaced_writer_sends_nothing(world):
 
     world.hooks.append(replace)
     row = world.step(41, *decision)
-    assert "writer_changed" in row["blocker"] and row["next_owner"]["role"] == "coordinator" and world.writes == []
+    assert "no longer the confirmed writer (writer_changed)" in row["blocker"] and row["next_owner"]["role"] == "coordinator"
+    assert row["retry_when"] == "In the next pass" and world.writes == []
 
 
 @pytest.mark.parametrize("change,action,owner", [
@@ -584,6 +588,24 @@ def test_one_hold_stops_no_other_task(world, numbers, worker, taken):
     assert said(rows[42]) == (("begin_attempt", "worker") if taken else ("finish_current_work", "worker"))
     assert len(world.assignments) == (2 if taken else 1)
     assert result["deliveries"] == alone["deliveries"] and result["releases"] == alone["releases"]
+
+
+async def test_planned_work_goes_on_when_the_team_is_free():
+    """The coordinator that gives out planned work leaves saved work alone and waits for the resumed attempt."""
+    scope, views, _, dispatched, respond = workspace()
+    planned = views["/tasks/31"]
+    saved = dict(planned, id=41, status="active", priority=0, retained_work={"run_id": 7})
+    views["/iterations/9/tasks"] = [saved, planned]
+    worker = views["/agent/actors"][1]
+    worker["queued_assignments"] = 1
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(respond)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        with pytest.raises(Pause, match="^finish_current_work$"):
+            await tick(writer)
+        assert dispatched == []
+        worker["queued_assignments"] = 0
+        assert (await tick(writer))["task"] == 31
+    assert [command["task_id"] for command in dispatched] == [31]
 
 
 def test_a_live_claim_names_the_end_of_its_lease(world):

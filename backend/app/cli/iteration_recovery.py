@@ -283,6 +283,8 @@ class SavedWork:
     async def read(self, fact):
         try:
             return await getattr(self, "_" + fact)()
+        except releases.StaleOwner:
+            raise
         except (Hold, Pause, *READBACK_ERRORS) as exc:
             return Finding("unread", f"A read failed ({exc if isinstance(exc, Pause) else _reason(exc)})", fact="run")
 

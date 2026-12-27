@@ -16,7 +16,7 @@ import subprocess
 from types import SimpleNamespace
 
 import httpx
-from sqlalchemy import select
+from sqlalchemy import delete, select
 import yaml
 
 from app.cli import iteration_publish, iteration_supervisor
@@ -33,6 +33,7 @@ from app.services.pm_harness_service import SESSION_PREFIX
 from app.utils.time import utc_now
 from tests.support.host_names import toml
 from tests.support.merge import record_verified_merge
+from tests.support.saved_work import repository_state, unwritten
 from tests.test_agent_routing_wave6_qualification import _assessment_command
 from tests.test_iteration_coordinator import acknowledge_runtimes, routed_task_workspace
 from tests.test_iteration_release import REPO, commit, git
@@ -42,6 +43,7 @@ from tests.test_pm_harnesses_and_ownership import ADMIN, attach_installation, ne
 ORIGIN = "http://localhost:8001"
 URL = f"https://github.com/{REPO}"
 KIND = "desk"
+SKILL = "backend-python"
 
 
 class GitHub(iteration_publish.GitHubCli):
@@ -373,7 +375,7 @@ operator_secret_ref = "operator"
         return (await self.by_hand("POST", f"/agent/planning/tasks/{self.task_id}/routing-assessment",
                                    command.model_dump(mode="json")))["assessment"]
 
-    async def save(self, *files, kind=KIND, session=None, listed=True):
+    async def save(self, *files, kind=KIND, session=None, listed=True, **levels):
         """An attempt that was sealed, released, estimated and assessed; its run and its commit."""
         await self.assign()
         self.begun = begun = await self.begin(kind=kind, session=session)
@@ -381,18 +383,30 @@ operator_secret_ref = "operator"
         await self.seal(begun, [head] if listed else [])
         await self.release()
         await self.estimate(begun["run"]["id"], head)
-        await self.assess()
+        await self.assess(**levels)
         return begun["run"]["id"], head
 
     async def replace_worker(self):
         """The PM plans the task for the second worker: its row in the iteration, its model and its skill."""
         second, task = self.actors["second"], await self.task()
         member, = await self.add(TeamMember(iteration_id=self.iteration, profile_id=second.profile_id, name="Second worker", position="Worker"))
-        await self.add(TeamMemberProfileSkill(profile_id=second.profile_id, skill_key="code", skill_name="Code", level=3))
+        await self.grant_skill("second", 3)
         route = {**task["brief"]["routing"], "first_rung": {"catalog_key": self.specs.second.default_model_binding_key}}
         await self.by_hand("PATCH", f"/agent/planning/tasks/{self.task_id}", {
             "expected_version": task["version"], "assignee_id": member, "brief": {**task["brief"], "routing": route}})
-        # A changed skill has to be confirmed by the runtimes again.
+        await self.confirm_runtimes()
+
+    async def grant_skill(self, role, level):
+        """Set the level of a member of the team in one skill. Each runtime has to confirm a changed profile."""
+        profile = self.actors[role].profile_id
+        async with self.factory() as db:
+            await db.execute(delete(TeamMemberProfileSkill).where(TeamMemberProfileSkill.profile_id == profile,
+                                                                  TeamMemberProfileSkill.skill_key == SKILL))
+            db.add(TeamMemberProfileSkill(profile_id=profile, skill_key=SKILL, skill_name=SKILL, level=level))
+            await db.commit()
+
+    async def confirm_runtimes(self):
+        await self.by_hand("GET", "/agent/recovery")
         self.team.sink.keys[self.specs.pm.actor_key] = self.keys["pm session"]
         await acknowledge_runtimes(self.client, self.team, self.specs.worker, self.specs.second, self.specs.reviewer)
 
@@ -485,7 +499,10 @@ operator_secret_ref = "operator"
         args = iteration_publish.build_parser().parse_args([
             "deliver", "--instance-profile", str(home / "instance.toml"), "--host-profile", str(home / "host.toml"), "--repository-root",
             str(self.checkout), "--expected-generation", str(self.generation), "--handover", *map(str, extra)])
+        before, pushes = repository_state(self.checkout), len(self.github.pushes)
         code = await asyncio.to_thread(deliver, args, provider=self.github)
+        assert unwritten([(method, path.removeprefix("/api")) for method, path in self.requests]) == []
+        assert repository_state(self.checkout) == before and len(self.github.pushes) == pushes
         out = self.capsys.readouterr().out
         result = json.loads(out)
         # A person can have taken the writer session while the pass ran.
@@ -545,6 +562,13 @@ operator_secret_ref = "operator"
         for name, packet in packets.items():
             (files / f"{name}.json").write_text(json.dumps(packet))
         return files
+
+    def status(self, journal, tree):
+        """What `status` says about a saved journal."""
+        self.capsys.readouterr()
+        args = iteration_publish.build_parser().parse_args(["status", "--journal", str(journal), "--repository-root", str(tree)])
+        iteration_supervisor.status(args)
+        return json.loads(self.capsys.readouterr().out)
 
     async def publish_run(self, begun, tree, *, resume=False, journal=None):
         """`run` or `resume` for a begun attempt; the hold that ended it, and its journal."""

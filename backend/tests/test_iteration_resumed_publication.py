@@ -193,7 +193,7 @@ async def test_a_lost_answer_to_the_begin_is_the_same_run(world):
     begun = await world.begin()
     # The worker did not see the answer and asks for its work again.
     work = await world.call("worker", "GET", "/agent/me/work")
-    assert work["state"] == "resume" and work["next"]["run"]["id"] == begun["run"]["id"]
+    assert work["state"] == "resume" and work["current"]["run"]["id"] == begun["run"]["id"]
     assert len(await world.history("agent.work_began")) == 2
 
 
@@ -215,9 +215,14 @@ async def test_the_claim_of_the_ended_attempt_opens_nothing(world, actor):
     await world.call("worker", "POST", "/agent/me/work/renew", fence, status=409)
     await world.call("worker", "POST", "/agent/me/work/submit", {**fence, "summary": "Late", "evidence": {"checks": "none"},
                                                                  "observed_model": world.model("worker")}, status=409)
+    path = world.root / f"run-{world.begun['run']['id']}" / "journal.json"
     held, journal = await world.publish_run(world.begun, world.tree)
-    assert "fence changed" in str(held) and journal["supervisor"]["next_owner"]["role"] == "pm" and left(world) == (0, [])
-    assert journal["supervisor"]["fence"]["state"] == "lost"
+    assert world.status(path, world.tree)["next_action"] == "recover_fence", held
+    held, journal = await world.publish_run(world.begun, world.tree, resume=True)
+    assert world.status(path, world.tree)["next_action"] == "recover_fence", held
+    state = journal["supervisor"]
+    assert state["next_owner"]["role"] == "pm", (held, state)
+    assert left(world) == (0, []) and state["fence"]["state"] == "lost"
     after = await world.task()
     assert (after["version"], after["claimed_by"]["id"]) == (before["version"], before["claimed_by"]["id"])
     assert (await world.call("admin", "GET", f"/agent/runs/{begun['run']['id']}"))["status"] == "running" and run != begun["run"]["id"]

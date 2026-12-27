@@ -7,6 +7,8 @@ task version, an assessment belongs to one version, and a repeated key gets the 
 from copy import deepcopy
 from datetime import timedelta
 import json
+import os
+import re
 import subprocess
 
 import httpx
@@ -24,6 +26,23 @@ PM, WORKER, REVIEWER = 15, 16, 17
 HOURS = 1.25
 SCOPES = ["assignments:write", "planning:read", "planning:write", "recovery:read", "recovery:write"]
 RUNTIME = "desk"
+
+
+# The only requests with which a pass may change something for a task in the recovery list.
+WRITES = re.compile(r"/agent/(me/pm-harnesses/[^/]+/activate|recovery/\d+/requeue|planning/tasks/\d+/routing-assessment|"
+                    r"tasks/\d+/routing-preview)")
+
+
+def unwritten(asked):
+    """The agent requests of a pass that are neither a read nor one of its known writes."""
+    return [(method, path) for method, path in asked if method != "GET" and path.startswith("/agent/") and not WRITES.fullmatch(path)]
+
+
+def repository_state(root):
+    """Each reference, worktree and uncommitted change of a repository."""
+    trees = [line.removeprefix("worktree ") for line in git(root, "worktree", "list", "--porcelain").splitlines() if line.startswith("worktree ")]
+    return git(root, "for-each-ref"), {tree: (git(tree, "rev-parse", "HEAD"), git(tree, "--no-optional-locks", "status", "--porcelain"))
+                                       for tree in trees if os.path.isdir(tree)}
 
 
 def refusal(status, code):
@@ -359,7 +378,9 @@ class SavedWorld:
         self.asked.clear()
         self.fleet.monkeypatch.setenv("PM_INSTALLATION", INSTALLATIONS[host.installation])
         self.fleet.capsys.readouterr()
+        before = None if self.hooks else repository_state(host.checkout)
         code = deliver(host.args(*extra), provider=self.provider)
+        assert unwritten(self.asked) == [] and (before is None or repository_state(host.checkout) == before)
         out = self.fleet.capsys.readouterr().out
         assert not any(secret in out for secret in ("wcpm-", ADMIN, SECRET, *self.private)), out
         result = json.loads(out)
