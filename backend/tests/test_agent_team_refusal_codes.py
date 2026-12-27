@@ -23,6 +23,7 @@ MODULES = (
     "maintenance",
     "query_limits",
     "main",
+    "utils.agent_rationale",
 )
 CODED_REFUSALS = {"AgentTeamSetupConflictError", "AgentTeamSetupPermissionError", "AuthorityError",
                   "PlanningConflict", "_refuse"}

@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import mcp_agent_tools
 from app.database import get_db
+from app.utils.agent_rationale import EncodedAgentRationale
 from app.utils.not_found import is_plain_lookup_error
 from app.models.agent import AgentActor
 from app.routers.agent import get_agent_actor, require_agent_scopes
@@ -92,12 +93,13 @@ async def get_agent_planning_command_context(
     idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
     rationale: Annotated[str, Header(alias="X-Agent-Rationale")],
     correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+    encoded_rationale: EncodedAgentRationale,
 ) -> AgentPlanningCommandContext:
     """Validate required durable-audit headers for one PM command."""
     try:
         return AgentPlanningCommandContext(
             idempotency_key=idempotency_key,
-            rationale=rationale,
+            rationale=rationale if encoded_rationale is None else encoded_rationale,
             correlation_id=correlation_id,
         )
     except ValueError as exc:

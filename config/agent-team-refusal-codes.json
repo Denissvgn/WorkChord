@@ -3,6 +3,8 @@
     "account_disabled",
     "agent_permission_denied",
     "agent_profile_is_person",
+    "agent_rationale_malformed",
+    "agent_rationale_unprintable",
     "agent_resource_not_found",
     "agent_state_conflict",
     "agent_team_action_stale",
