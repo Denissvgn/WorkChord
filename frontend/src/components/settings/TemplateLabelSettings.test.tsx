@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Label, LabelGroup } from '../../types/label';
 import { renderWithProviders } from '../../test/renderWithProviders';
@@ -157,6 +157,53 @@ describe('TemplateLabelSettings hardening', () => {
 
         await waitFor(() => expect(nameField).toBeEnabled());
         expect(nameField).toHaveValue('Workflow draft');
+    });
+
+    const seededDescription = 'Readiness category only; exact routing requires one or more explicit profile skills: backend-go, backend-python, backend-rust, frontend-react, mcp-agent-api.';
+    const shownInRussian = 'Только категория готовности: для точной маршрутизации у профиля нужно явно указать хотя бы один из навыков: backend-go, backend-python, backend-rust, frontend-react, mcp-agent-api.';
+
+    it.each([
+        ['as it was shown', (value: string) => value, seededDescription],
+        ['with one character changed', (value: string) => value.slice(0, -1), shownInRussian.slice(0, -1)],
+    ])('reads an untouched capability description in Russian, and saves it %s', async (_name, change, stored) => {
+        await ensureLanguageResources('ru');
+        await act(async () => { await i18n.changeLanguage('ru'); });
+        try {
+            const capability = labelFixture({ id: 103, slug: 'cap:code', name: 'Code', seed_key: 'label_cap_code', description: seededDescription });
+            labelServiceMock.getGroups.mockResolvedValue([groupFixture({ labels: [capability] })]);
+            labelServiceMock.updateLabel.mockResolvedValue(capability);
+            const { user } = renderWithProviders(<TemplateLabelSettings />);
+            await user.click(await screen.findByRole('tab', { name: i18n.t('surfaces.templateLabels.labels') }));
+            await user.click(await screen.findByRole('button', { name: i18n.t('surfaces.templateLabels.rowActions', { name: 'Код' }) }));
+            await user.click(screen.getByRole('menuitem', { name: i18n.t('surfaces.templateLabels.editLabel') }));
+
+            const description = screen.getByRole('textbox', { name: i18n.t('surfaces.templateLabels.description') });
+            expect(description).toHaveValue(shownInRussian);
+            fireEvent.change(description, { target: { value: change(shownInRussian) } });
+            await user.click(screen.getByRole('button', { name: i18n.t('surfaces.templateLabels.saveLabel') }));
+
+            await waitFor(() => expect(labelServiceMock.updateLabel).toHaveBeenCalledWith(103, expect.objectContaining({ description: stored, name: 'Code' })));
+        } finally {
+            await act(async () => { await i18n.changeLanguage('en'); });
+        }
+    });
+
+    it('keeps an edited capability description word for word in the dialog', async () => {
+        await ensureLanguageResources('ru');
+        await act(async () => { await i18n.changeLanguage('ru'); });
+        try {
+            const edited = seededDescription.slice(0, -1);
+            const capability = labelFixture({ id: 103, slug: 'cap:code', name: 'Code', seed_key: 'label_cap_code', description: edited });
+            labelServiceMock.getGroups.mockResolvedValue([groupFixture({ labels: [capability] })]);
+            const { user } = renderWithProviders(<TemplateLabelSettings />);
+            await user.click(await screen.findByRole('tab', { name: i18n.t('surfaces.templateLabels.labels') }));
+            await user.click(await screen.findByRole('button', { name: i18n.t('surfaces.templateLabels.rowActions', { name: 'Код' }) }));
+            await user.click(screen.getByRole('menuitem', { name: i18n.t('surfaces.templateLabels.editLabel') }));
+
+            expect(screen.getByRole('textbox', { name: i18n.t('surfaces.templateLabels.description') })).toHaveValue(edited);
+        } finally {
+            await act(async () => { await i18n.changeLanguage('en'); });
+        }
     });
 
     it('keeps an unrelated label draft when another label is archived', async () => {

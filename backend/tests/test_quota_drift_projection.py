@@ -587,6 +587,37 @@ async def test_a_new_commitment_reports_the_drift_of_its_new_dates(factory):  # 
         assert {(task.baseline_revision, task.baseline_start_date) for task in committed} == {(2, NEXT_MONDAY)}
 
 
+@pytest.mark.parametrize("hours, code", [(4, None), (60, "supplier_quota_overcommitted")])
+async def test_a_rebaseline_reason_commits_quota_work_again_and_removes_no_quota_finding(factory, hours, code):  # noqa: F811
+    async with factory() as db:
+        account = await _subscription(db, "team-subscription", used="33")
+        iteration = await _plan(db)
+        lane = await _lane(db, iteration, "opus", account, weight="5")
+        db.add_all([_dated(lane, "Committed", hours, NEXT_MONDAY, priority=5, baseline_revision=1,
+                           baseline_start_date=MONDAY, baseline_end_date=MONDAY),
+                    _dated(lane, "New", 8, MONDAY, priority=1)])
+        await db.commit()
+        iteration_id = iteration.id
+    async with _http(factory) as client:
+        path, body = f"/api/iterations/{iteration_id}/schedule", {"rebaseline_reason": "Moved behind the new work"}
+        plain = await _json(client.post(f"{path}/preview", json={}))
+        preview = await _json(client.post(f"{path}/preview", json=body))
+        apply = await client.post(path, json=body)
+    assert preview == plain
+    issues = preview["schedule_result"]["capacity_issues"]
+    async with factory() as db:
+        committed = await db.scalar(select(Task).where(Task.title == "Committed"))
+    if code is None:
+        assert issues == [] and apply.status_code == 200, apply.text
+        assert (committed.baseline_revision, committed.baseline_start_date) == (2, MONDAY + timedelta(days=1))
+    else:
+        detail = apply.json()["detail"]
+        assert (apply.status_code, detail["code"]) == (409, code)
+        assert {issue["code"] for issue in detail["capacity_issues"]} == {code}
+        assert detail["capacity_issues"] == [issue for issue in issues if issue["code"] == code]
+        assert (committed.baseline_revision, committed.baseline_start_date) == (1, MONDAY)
+
+
 async def test_a_caller_without_amounts_gets_the_projected_drift_masked(factory):  # noqa: F811
     async with factory() as db:
         account = await _api(db, "monthly", limit=100, used=90)

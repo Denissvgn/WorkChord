@@ -188,13 +188,14 @@ describe('Connect agent steps', () => {
         expect(await screen.findByText(/No team is configured yet/)).toBeVisible();
     });
 
-    it('keeps the code of a failed read in a disclosure, with the reason and the retry in view', async () => {
+    it('keeps the code and the server reason of a failed read in a disclosure, with the retry in view', async () => {
         service.getAgentTeamStatus.mockRejectedValue(new AxiosError('Unavailable', '503', undefined, undefined, {
             status: 503, data: { detail: { code: 'team_status_busy', message: 'The team is being changed' } },
         } as never));
         const view = renderWithProviders(<ConnectAgentSteps />);
         const alert = await screen.findByRole('alert');
-        expect(alert).toHaveTextContent('Server reason: The team is being changed');
+        expect(within(alert).getByText(i18n.t('agentTeamSetup.requestFailure.unknownCode'))).toBeVisible();
+        expect(within(alert).getByText('Server reason: The team is being changed')).not.toBeVisible();
         expect(within(alert).getByText('team_status_busy (503)')).not.toBeVisible();
         expect(within(alert).getByRole('button', { name: i18n.t('agentTeamSetup.connect.retryLoading') })).toBeVisible();
         await view.user.click(within(alert).getByText('Server code'));
@@ -207,7 +208,8 @@ describe('Connect agent steps', () => {
         } as never));
         renderWithProviders(<ConnectAgentSteps />);
         const alert = await screen.findByRole('alert');
-        expect(alert).toHaveTextContent('The team is being changed');
+        expect(within(alert).getByText(i18n.t('agentTeamSetup.requestFailure.unavailable'))).toBeVisible();
+        expect(within(alert).getByText('Server reason: The team is being changed')).not.toBeVisible();
         expect(within(alert).queryByText('Server code')).not.toBeInTheDocument();
         expect(within(alert).getByRole('button', { name: i18n.t('agentTeamSetup.connect.retryLoading') })).toBeVisible();
     });
@@ -763,7 +765,7 @@ describe('Connect agent steps', () => {
         await waitFor(() => expect((screen.getByText(/^Checked at .*: still waiting\./, { selector: '[role="status"][data-check-seq]' })).getAttribute('data-check-seq')).toBe('2'));
     });
 
-    it('shows the server reason and code when the team cannot be loaded', async () => {
+    it('words a known refusal of the team read and quotes its code', async () => {
         service.getAgentTeamStatus.mockRejectedValue(new AxiosError('Conflict', 'ERR_BAD_REQUEST', undefined, undefined, {
             status: 409, statusText: 'Conflict', headers: {}, config: {} as never,
             data: { detail: { code: 'agent_team_skill_catalog_unavailable', message: 'The skill catalog is not available' } },
@@ -771,8 +773,9 @@ describe('Connect agent steps', () => {
         renderWithProviders(<ConnectAgentSteps />);
         const alert = await screen.findByRole('alert');
         expect(alert).toHaveTextContent('Could not load the team.');
-        expect(alert).toHaveTextContent('Server reason: The skill catalog is not available');
-        expect(alert).toHaveTextContent('agent_team_skill_catalog_unavailable (409)');
+        expect(alert).toHaveTextContent('The server cannot read its role packages');
+        expect(alert).not.toHaveTextContent('The skill catalog is not available');
+        expect(within(alert).getByText('agent_team_skill_catalog_unavailable (409)')).not.toBeVisible();
     });
 
     it('reports a refused read as a load failure, not a locked state, for an owner signed in as a person', async () => {
@@ -1617,4 +1620,166 @@ describe('Connect agent steps', () => {
             .toContain('adapters/antigravity/workchord-agent-roles/skills');
         expect(runtimeSnippet('antigravity', current.server_url, 'member.json')).toContain('<workspace>/.agents/skills');
     });
+});
+
+/** What a browser does with the focus of a control it disables: it goes to the page body. */
+const dropFocus = () => {
+    const spot = document.body.appendChild(document.createElement('button'));
+    spot.focus();
+    spot.remove();
+};
+/** The text a person reads without opening a disclosure. */
+const primaryText = (element: HTMLElement) => {
+    const copy = element.cloneNode(true) as HTMLElement;
+    copy.querySelectorAll('details').forEach(details => details.remove());
+    return copy.textContent ?? '';
+};
+
+describe('Connect agent steps, a refused request', () => {
+    afterEach(async () => { await act(async () => { await i18n.changeLanguage('en'); }); });
+
+    const text = (key: string, options?: Record<string, unknown>) => i18n.t(`agentTeamSetup.${key}`, options ?? {}) as string;
+    const answered = (code: number, data: unknown) => new AxiosError('Refused', 'ERR_BAD_REQUEST', undefined, undefined, { status: code, data } as never);
+    const coded = (code: string, extra: Record<string, unknown> = {}, statusCode = 409) => answered(statusCode, { detail: { code, message: 'Said in English', ...extra } });
+    const proxyPage = () => answered(502, '<html><body>Bad Gateway</body></html>');
+    const noAnswer = () => new AxiosError('Network Error', 'ERR_NETWORK', undefined, {});
+
+    const inLanguage = async (language: 'en' | 'ru') => {
+        await ensureLanguageResources('ru');
+        await act(async () => { await i18n.changeLanguage(language); });
+    };
+    const fillAnswers = async () => {
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await screen.findByRole('radio', { name: text('connect.roles.worker.name') });
+        await view.user.click(screen.getByRole('button', { name: text('connect.continue') }));
+        await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
+        await view.user.click(screen.getByRole('button', { name: text('connect.continue') }));
+        await view.user.selectOptions(screen.getByRole('combobox'), 'catalog-model');
+        return view;
+    };
+    const review = () => screen.getByRole('button', { name: text('connect.review') });
+
+    const refusals = [
+        { name: 'a known code', error: () => coded('agent_team_member_has_live_work'), lines: ['refusals.agent_team_member_has_live_work.label', 'refusals.agent_team_member_has_live_work.recovery'], code: 'agent_team_member_has_live_work' },
+        { name: 'a code the page does not know', error: () => coded('agent_team_newer_revision_conflict'), lines: ['requestFailure.unknownCode'], code: 'agent_team_newer_revision_conflict' },
+        { name: 'a proxy error page', error: proxyPage, lines: ['requestFailure.unavailable'], code: null },
+        { name: 'no answer', error: noAnswer, lines: ['requestFailure.noAnswer'], code: null },
+        { name: 'a server without codes', error: () => answered(409, { detail: 'Said in English' }), lines: ['requestFailure.refused'], code: null },
+    ] as const;
+
+    it.each((['en', 'ru'] as const).flatMap(language => refusals.map(refusal => ({ language, ...refusal }))))(
+        'says in $language what happened to a review refused with $name, and keeps the answers and focus',
+        async ({ language, error, lines, code }) => {
+            await inLanguage(language);
+            service.planAgentTeamConnection.mockImplementation(async () => { dropFocus(); throw error(); });
+            const view = await fillAnswers();
+
+            await view.user.click(review());
+
+            const alert = await screen.findByRole('alert');
+            for (const line of lines) expect(within(alert).getByText(text(line))).toBeVisible();
+            expect(primaryText(alert)).not.toContain('Said in English');
+            if (code) {
+                expect(primaryText(alert)).not.toContain(code);
+                expect(within(alert).getByText(code)).not.toBeVisible();
+            }
+            // The refusal moved the page to Review; sent again from there, it leaves focus on the button that sent it.
+            await view.user.click(review());
+            await waitFor(() => expect(service.planAgentTeamConnection).toHaveBeenCalledTimes(2));
+            await waitFor(() => expect(review()).toHaveFocus());
+            await view.user.click(screen.getByRole('button', { name: text('connect.back') }));
+            expect(screen.getByRole('combobox')).toHaveValue('catalog-model');
+            await view.user.click(screen.getByRole('button', { name: text('connect.back') }));
+            expect(screen.getByRole('radio', { name: 'Codex' })).toBeChecked();
+        });
+
+    it.each(['en', 'ru'] as const)('words each rule a refused connection names, in %s', async language => {
+        await inLanguage(language);
+        service.planAgentTeamConnection.mockRejectedValue(coded('agent_team_connect_manifest_conflict', {
+            errors: [{ type: 'value_error', loc: ['manifest'], msg: 'Value error, English', code: 'too_many_members', params: { maximum: 100 } }],
+        }));
+        const view = await fillAnswers();
+
+        await view.user.click(review());
+
+        const alert = await screen.findByRole('alert');
+        expect(within(alert).getByText(text('refusals.agent_team_connect_manifest_conflict.label'))).toBeVisible();
+        expect(within(alert).getByText(text('schemaErrors.rules.too_many_members', { maximum: 100 }))).toBeVisible();
+        expect(primaryText(alert)).not.toMatch(/too_many_members|English/);
+    });
+
+    it.each([
+        ['a 422', () => answered(422, { detail: [{ type: 'value_error', loc: ['body', 'team_display_name'], msg: 'Value error, English', code: 'team_name_invalid', params: { maximum: 255 } }] })],
+        ['a 400', () => coded('agent_validation_error', { errors: [{ type: 'value_error', loc: [], msg: 'English', code: 'team_name_invalid', params: { maximum: 255 } }] }, 400)],
+    ])('words a rule that %s names and keeps its code in a disclosure', async (_name, error) => {
+        service.planAgentTeamConnection.mockRejectedValue(error());
+        const view = await fillAnswers();
+
+        await view.user.click(review());
+
+        const alert = await screen.findByRole('alert');
+        expect(within(alert).getByText(text('schemaErrors.rules.team_name_invalid', { maximum: 255 }))).toBeVisible();
+        expect(primaryText(alert)).not.toMatch(/team_name_invalid|agent_validation_error|English/);
+        expect(within(alert).getByText('team_name_invalid')).not.toBeVisible();
+    });
+
+    it.each(['en', 'ru'] as const)('says what each blocker of a returned plan means, in %s', async language => {
+        await inLanguage(language);
+        service.planAgentTeamConnection.mockImplementation(async request => ({ ...planForConnection(request), blocker_codes: ['member_has_live_work'] }));
+        const view = await fillAnswers();
+
+        await view.user.click(review());
+
+        const alert = await screen.findByRole('alert');
+        expect(within(alert).getByText(text('codes.member_has_live_work.label'))).toBeVisible();
+        expect(within(alert).getByText('member_has_live_work')).not.toBeVisible();
+    });
+
+    it.each([
+        ['create_action_unavailable', () => service.planAgentTeamConnection.mockImplementation(async request => ({ ...planForConnection(request), actions: [] })), 'connect.issues.other'],
+        ['role_unavailable', () => service.getAgentTeamStartingPoints
+            .mockResolvedValueOnce({ current: structuredClone(current), template: structuredClone(current) })
+            .mockResolvedValue({ current: structuredClone(current), template: { ...structuredClone(current), workers: [] } }), 'connect.issues.role'],
+    ])('keeps its own name %s out of the server codes', async (name, arrange, sentence) => {
+        arrange();
+        const view = await fillAnswers();
+
+        await view.user.click(review());
+
+        await waitFor(() => expect(screen.getAllByRole('alert').map(alert => alert.textContent).join(' ')).toContain(text(sentence)));
+        expect(screen.queryByText(name)).not.toBeInTheDocument();
+        expect(screen.queryByText(text('connect.serverCode'))).not.toBeInTheDocument();
+    });
+
+    it('words a refused connection and keeps the answers', async () => {
+        service.applyAgentTeamConnection.mockRejectedValue(coded('agent_team_actor_revision_conflict'));
+        const view = await toConnect();
+
+        const step = await screen.findByRole('region', { name: '4. Review' });
+        const alert = within(step).getByRole('alert');
+        expect(within(alert).getByText(text('refusals.agent_team_actor_revision_conflict.label'))).toBeVisible();
+        expect(primaryText(alert)).not.toContain('agent_team_actor_revision_conflict');
+        await view.user.click(screen.getByRole('button', { name: text('connect.back') }));
+        expect(screen.getByRole('combobox')).toHaveValue('catalog-model');
+    });
+
+    it.each([['no answer', noAnswer], ['a proxy error page', proxyPage]] as const)('says the outcome is unknown after %s and keeps focus on the retry', async (_name, error) => {
+        service.applyAgentTeamConnection.mockImplementation(async () => { dropFocus(); throw error(); });
+
+        await toConnect();
+
+        const alert = await screen.findByRole('alert');
+        expect(within(alert).getByText(text('connect.issues.applyUnconfirmed'))).toBeVisible();
+        await waitFor(() => expect(screen.getByRole('button', { name: text('connect.retry') })).toHaveFocus());
+    });
+
+    it.each([['no answer', noAnswer, 'requestFailure.noAnswer'], ['a proxy error page', proxyPage, 'requestFailure.unavailable']] as const)(
+        'says that the team could not be read after %s', async (_name, error, line) => {
+            service.getAgentTeamStatus.mockRejectedValue(error());
+
+            renderWithProviders(<ConnectAgentSteps />);
+
+            const alert = await screen.findByRole('alert');
+            expect(within(alert).getByText(text(line))).toBeVisible();
+        });
 });

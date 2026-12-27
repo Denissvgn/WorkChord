@@ -127,9 +127,8 @@ class ManifestRuleError(ValueError):
 
     The 422 body keeps the usual ``type``, ``loc`` and ``msg`` of the item and adds ``code`` and ``params`` beside them;
     ``msg`` stays the English sentence for every other client. A team setup 400 lists the same items in
-    ``detail.errors``. Every code raised is listed once: in config/agent-team-schema-error-codes.json when the setup
-    page words it, otherwise in config/agent-team-request-error-codes.json.
-    backend/tests/test_agent_team_manifest_codes.py keeps the lists equal to the codes raised.
+    ``detail.errors``. Every code raised is listed in config/agent-team-schema-error-codes.json, and the setup page
+    words each one. backend/tests/test_agent_team_manifest_codes.py keeps the list equal to the codes raised.
 
     Parameters carry ids, counts, field names, paths, kinds and limits, never a value a user typed.
     """

@@ -2815,9 +2815,8 @@ _OTHER_RULE_CODES = {"agent_team_topology_identity_mismatch", "command_metadata_
 
 
 def test_every_listed_rule_code_has_an_invalid_request() -> None:
-    listed: set[str] = set()
-    for name in ("agent-team-schema-error-codes.json", "agent-team-request-error-codes.json"):
-        listed |= set(json.loads((REPOSITORY_ROOT / "config" / name).read_text(encoding="utf-8"))["codes"])
+    listed_path = REPOSITORY_ROOT / "config" / "agent-team-schema-error-codes.json"
+    listed = set(json.loads(listed_path.read_text(encoding="utf-8"))["codes"])
 
     assert {rule[0] for rule in (*MEMBER_RULES, *MANIFEST_RULES, *REQUEST_RULES)} | _OTHER_RULE_CODES == listed
 

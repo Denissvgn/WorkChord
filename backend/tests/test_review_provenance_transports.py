@@ -6,7 +6,7 @@ import json
 
 import httpx
 import pytest
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.config import get_settings
 from app.models.agent import AgentActor, AgentIdempotencyRecord, AgentModelCatalogEntry, AgentRun, AgentTaskAssignment, TaskEvent
@@ -14,6 +14,7 @@ from app.models.iteration import Iteration
 from app.models.project import Project
 from app.models.task import Task
 from app.models.task_brief import TaskProgressRecord, TaskReviewRecord
+from app.models.task_merge_approval import TaskMergeApproval
 from app.schemas.task_brief import BriefCriterion, TaskBrief
 from app.schemas.task_routing import RoutingRung, TaskRouting
 from app.services.github_status_service import GitHubStatusService
@@ -72,7 +73,10 @@ async def test_strict_recovery_and_provider_review(db_session, db_session_factor
     pulls = {"head": {"sha": head_sha}, "commits": 2}
     commits = [{"sha": sha, "commit": {"author": {"email": "bot@example.test"}, "message": "Update"}}
                for sha in (first_sha, head_sha)]
+    reads = []
+
     def response(request):
+        reads.append(request.url.path)
         return httpx.Response(200, json=commits if request.url.path.endswith("/commits") else pulls)
     async def github(cls, session):
         return GitHubStatusService(session, transport=httpx.MockTransport(response))
@@ -169,9 +173,30 @@ async def test_strict_recovery_and_provider_review(db_session, db_session_factor
         async with db_session_factory() as session:
             await record_verified_merge(session, task.id)
             await session.commit()
-        accepted = await call("agent_submit_review_verdict", "/api/agent/me/reviews/verdict", reviewer_key,
-                              payload=verdict, receipt="accepted-current")
-        assert accepted["task"]["status"] == "closed"
+        submit_verdict = "agent_submit_review_verdict", "/api/agent/me/reviews/verdict", reviewer_key
+
+        async def recorded():
+            async with db_session_factory() as audit:
+                current = await audit.get(Task, task.id)
+                return (current.status, current.version, (await audit.get(AgentTaskAssignment, assignment["id"])).state,
+                        *[await audit.scalar(select(func.count()).select_from(model))
+                          for model in (TaskEvent, TaskReviewRecord, TaskMergeApproval, AgentIdempotencyRecord)])
+
+        # Where GitHub is not read, the pass is refused with that cause and leaves nothing behind.
+        before = await recorded()
+        reads.clear()
+        monkeypatch.setenv("GITHUB_ANONYMOUS_READS", "false")
+        get_settings.cache_clear()
+        await call(*submit_verdict, payload=verdict, receipt="accepted-current", error="github_reads_not_configured")
+        assert reads == [] and await recorded() == before
+        monkeypatch.setenv("GITHUB_ANONYMOUS_READS", "true")
+        get_settings.cache_clear()
+        accepted = await call(*submit_verdict, payload=verdict, receipt="accepted-current")
+        assert accepted["task"]["status"] == "closed" and reads
+        # The same command sent again gets its recorded answer, even after reads were turned off.
+        monkeypatch.setenv("GITHUB_ANONYMOUS_READS", "false")
+        get_settings.cache_clear()
+        assert await call(*submit_verdict, payload=verdict, receipt="accepted-current") == accepted
 
 
 @databases

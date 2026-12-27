@@ -705,14 +705,17 @@ describe('AgentManifestWorkflow authority and readiness', () => {
             expect(issues).toHaveTextContent('Two members share the same value of credential_ref. Each member needs its own.');
         });
 
-        it('shows the server text for an error type and a code the page does not know', async () => {
+        it('says in general words what it does not know, and keeps the code and the server text in a disclosure', async () => {
             try {
                 const issues = await validateWith([
                     { type: 'brand_new_type', loc: ['body', 'manifest', 'topology_key'], msg: 'The server words this one' },
                     { type: 'value_error', loc: ['body', 'manifest'], msg: 'Value error, A rule from a newer server', code: 'rule_from_a_newer_server', params: {} },
                 ], 'ru');
-                expect(issues).toHaveTextContent('The server words this one');
-                expect(issues).toHaveTextContent('Value error, A rule from a newer server');
+                expect(within(issues).getByText('Сервер отклонил значение topology_key. Проверьте его и повторите.')).toBeVisible();
+                expect(within(issues).getByText('Сервер отклонил запрос из-за правила, которого эта страница не знает. Проверьте введённое и повторите.')).toBeVisible();
+                expect(within(issues).getByText('rule_from_a_newer_server')).not.toBeVisible();
+                expect(within(issues).getByText('The server words this one')).not.toBeVisible();
+                expect(within(issues).getByText('Value error, A rule from a newer server')).not.toBeVisible();
             } finally {
                 await act(async () => { await i18n.changeLanguage('en'); });
             }
@@ -1585,7 +1588,8 @@ describe('removing a team with an unreadable manifest', () => {
         expect(dialog.getByText('2', { selector: 'dd' })).toBeVisible();
         const confirm = dialog.getByRole('button', { name: i18n.t('agentTeamSetup.removal.confirm') });
         await user.click(confirm);
-        expect(await dialog.findByText('The team changed.')).toBeVisible();
+        expect(await dialog.findByText('The team or the work its agents hold changed')).toBeVisible();
+        expect(dialog.getByText('agent_team_removal_stale')).not.toBeVisible();
         expect(confirm).toBeDisabled();
         await user.click(dialog.getByRole('button', { name: i18n.t('queryFeedback.retry') }));
         expect(await dialog.findByText('3', { selector: 'dd' })).toBeVisible();

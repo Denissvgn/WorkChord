@@ -105,7 +105,7 @@ def demo_environment(data_dir: Path, backend_port: int, frontend_port: int, skil
         "WORKCHORD_AUTH_MODE": "trusted_local",
         "WORKCHORD_AGENT_SKILL_ARTIFACTS_DIR": str(skills_dir),
         "AGENT_TEAM_CREDENTIAL_SINK_DIR": str(data_dir / CREDENTIALS_DIRECTORY),
-        # The seed holds a placeholder pull request; GitHub catch-up must not reach a real host or send a token.
+        # Demo mode refuses every read of GitHub by itself; no token or real address is handed on either.
         "GITHUB_API_URL": DEMO_GITHUB_API_URL,
         "GITHUB_TOKEN": "",
         "CORS_ORIGINS": f'["http://localhost:{frontend_port}","http://{DEMO_HOST}:{frontend_port}"]',

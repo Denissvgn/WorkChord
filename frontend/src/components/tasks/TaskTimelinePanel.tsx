@@ -5,8 +5,9 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { Activity, Bot, CircleDot, GitBranch, History, Link as LinkIcon, Plus, RefreshCw, Trash2, X } from 'lucide-react';
 import { taskService } from '../../services/taskService';
 import type { ExternalLink, Task } from '../../types/task';
-import { getApiErrorMessage } from '../../utils/apiError';
+import { getApiErrorMessage, isGitHubReadsOff } from '../../utils/apiError';
 import { QueryErrorState } from '../feedback/QueryState';
+import { GitHubReadsOffNote } from './GitHubReadsOffNote';
 import { safeExternalHref } from '../../utils/safeUrl';
 import clsx from 'clsx';
 import { RequestSourceLinksPanel } from '../requestSources/RequestSourceLinksPanel';
@@ -206,7 +207,8 @@ export const TaskTimelinePanel = ({ task }: TaskTimelinePanelProps) => {
             invalidateLinks();
         },
         onError: (error: unknown) => {
-            setLinkError(getApiErrorMessage(error, t('surfaces.taskTimeline.failedToRefreshGitHub')));
+            // Reads that are not configured are explained below the field, not reported as a failure.
+            setLinkError(isGitHubReadsOff(error) ? null : getApiErrorMessage(error, t('surfaces.taskTimeline.failedToRefreshGitHub')));
         },
     });
 
@@ -341,6 +343,7 @@ export const TaskTimelinePanel = ({ task }: TaskTimelinePanelProps) => {
                         </Button>
                     </div>}
 
+                    {isGitHubReadsOff(refreshGitHubLinkMutation.error) && <div className="mb-3"><GitHubReadsOffNote error={refreshGitHubLinkMutation.error} /></div>}
                     {linkError && (
                         <div role="alert" className="mb-3 flex items-start justify-between gap-2 rounded-md border border-feedback-danger-border bg-feedback-danger-muted px-3 py-2 text-xs text-feedback-danger-foreground">
                             <span>{linkError}</span>

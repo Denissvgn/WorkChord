@@ -113,9 +113,10 @@ or production server anywhere for this.
 - A task that is Implemented, with a brief and recorded evidence, whose pull
   request is still open. An independent verifier's approval is waiting for the
   merge, so the task detail shows the merge hold and a pending approval that is
-  not stale. The pull request is a recorded observation only: the demo never
-  calls GitHub, and its GitHub API address points at a name that does not
-  resolve, so catch-up cannot reach GitHub in the demo.
+  not stale. The pull request is a recorded observation only: a server in demo
+  mode never calls GitHub. Refresh and catch-up are refused before any request and
+  say that this is a demo, and the recorded status stays. An agent reviewer's
+  pass, which needs a read, is refused in the same way.
 - Two open triage items that need details: one without a project, and one without
   a priority and a label. Filter the triage list by needs details to find them.
 - One agent team with a member in each connection state: connected, acknowledged
@@ -133,6 +134,10 @@ or production server anywhere for this.
   mode is off.
 - A server in demo mode does not start on a database without the demo marker, and
   never in a production deployment.
+- A server in demo mode never reads GitHub, also when it was started by hand and
+  inherits a GitHub token, another GitHub address or
+  `GITHUB_ANONYMOUS_READS=true`, and also when somebody changes the GitHub
+  settings in the demo.
 
 The start command sets the database, the key and demo mode itself and drops any
 `WORKCHORD_*`, `DATABASE_*`, `OIDC_*`, `SMTP_*`, `SETTINGS_*` and `AGENT_*`

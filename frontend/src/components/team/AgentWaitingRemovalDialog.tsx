@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { agentService } from '../../services/agentService';
-import { getApiErrorMessage } from '../../utils/apiError';
 import type { AgentTeamMemberSpec } from '../../types/agent';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { Button } from '../common/Button';
-import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
+import { QueryLoadingState } from '../feedback/QueryState';
+import { RequestErrorState } from './RequestFailureText';
 import { AgentTeamRemovalDialog } from './AgentTeamRemovalDialog';
 import { TeamRecordLink } from './TeamRecordLink';
 
@@ -49,7 +49,7 @@ export function AgentWaitingRemovalDialog({ teamKey, teamName, actor, onClose, o
         open
         title={t(`${P}.removeTitle`, { name: actor.display_name, team: teamName })}
         description={error
-            ? <QueryErrorState error={error} message={getApiErrorMessage(error, t(`${P}.removeFailed`))} onRetry={retry} />
+            ? <RequestErrorState error={error} lead={removal.error ? t(`${P}.removeFailed`) : undefined} write={Boolean(removal.error)} onRetry={retry} />
             : !plan || preview.isFetching ? <QueryLoadingState /> : (
                 <div className="space-y-3">
                     <p>{t(`${P}.removal.${plan.blocker ?? 'ready'}`)}</p>

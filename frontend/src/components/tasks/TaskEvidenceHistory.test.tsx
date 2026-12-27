@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import type { Task } from '../../types/task';
 import { TaskEvidenceHistory } from './TaskEvidenceHistory';
@@ -161,3 +161,23 @@ it('renders the shared legacy closure as unknown evidence', async () => {
     renderWithProviders(<TaskEvidenceHistory task={fixture.task as Task} />);
     expect(await screen.findByText(/result.*revision 2.*Evidence is unknown/i)).toBeInTheDocument();
 });
+
+// The test environment has no layout: the class states the intent, and the browser journey measures the result.
+it.each([['en', 'Criterion evidence history'], ['ru', 'История подтверждений критериев']])(
+    'lets a long word break in every list of the history (%s)', async (language, name) => {
+        const word = 'Konfigurationsparameterueberpruefungsergebnisdokumentationxy';
+        await changeAppLanguage(language);
+        history.mockResolvedValue({ items: [{ id: 9, task_version: 2, brief_revision: 1, artifact_revision: 1, principal_id: null,
+            created_at: '2026-01-01T00:00:00Z', payload: { criteria: [
+                { criterion_id: 'recorded', criterion_revision: 1, state: 'completed', evidence: word },
+            ], artifacts: [] } }], has_more: false, next_after_id: null });
+        renderWithProviders(<TaskEvidenceHistory task={{ id: 49, version: 2, brief_revision: 1, artifact_revision: 1, brief: { acceptance_criteria: [
+            { id: 'recorded', revision: 1, text: `Recorded ${word}` }, { id: 'unrecorded', revision: 1, text: `Unrecorded ${word}` },
+        ] } } as Task} />);
+        const region = await screen.findByRole('region', { name });
+        // In the record, in its list of omitted criteria, and in the list of current criteria without progress.
+        expect(within(region).getByText(word)).toBeInTheDocument();
+        expect(within(region).getByText(`Recorded ${word}`)).toBeInTheDocument();
+        expect(within(region).getAllByText(`Unrecorded ${word}`)).toHaveLength(2);
+        expect(region).toHaveClass('break-words');
+    });

@@ -3,6 +3,7 @@ import { act, screen, waitFor } from '@testing-library/react';
 import type { FormEvent } from 'react';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import type { Task } from '../../types/task';
+import { githubReadsRefusal } from '../../test/githubReadsRefusal';
 import { TaskTimelinePanel } from './TaskTimelinePanel';
 import { changeAppLanguage } from '../../i18n/i18n';
 import { memberIdentity } from '../../test/identityFixtures';
@@ -103,6 +104,23 @@ describe('TaskTimelinePanel', () => {
         } finally {
             await changeAppLanguage('en');
         }
+    });
+
+    it('explains a refresh that GitHub reads are not configured for, without reporting a failure', async () => {
+        taskServiceMock.getExternalLinks.mockResolvedValue([{ id: 3, entity_type: 'task', entity_id: 42, provider: 'github',
+            url: 'https://github.com/example/project/pull/3', title: 'Pull request', status: 'open',
+            metadata_json: { github_type: 'pull_request' }, is_legacy: false }]);
+        taskServiceMock.refreshGitHubExternalLink.mockRejectedValueOnce(githubReadsRefusal('not_configured'))
+            .mockRejectedValueOnce(new Error('offline'));
+        const { user } = renderWithProviders(<TaskTimelinePanel task={task} />);
+        await user.click(await screen.findByRole('button', { name: /^Refresh/ }));
+        expect(await screen.findByText('This server is not configured to read GitHub, so GitHub was not contacted.')).toBeInTheDocument();
+        expect(screen.getByTestId('refusal-next-step')).toHaveTextContent('saves a GitHub token in Settings');
+        expect(screen.queryByRole('alert')).toBeNull();
+        // A real failure still reads as one.
+        await user.click(screen.getByRole('button', { name: /^Refresh/ }));
+        expect(await screen.findByRole('alert')).toBeInTheDocument();
+        expect(screen.queryByText('This server is not configured to read GitHub, so GitHub was not contacted.')).toBeNull();
     });
 
     it('hides cached private links when a later read fails', async () => {

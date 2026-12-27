@@ -105,6 +105,7 @@ NOT_PASSED: dict[str, Omission] = {
             "LLM_MAX_OUTPUT_TOKENS",
             "GITHUB_API_URL",
             "GITHUB_TOKEN",
+            "GITHUB_ANONYMOUS_READS",
             "GITHUB_REQUEST_TIMEOUT_SECONDS",
             "GITHUB_WEBHOOK_SECRET",
             "GITHUB_WEBHOOK_CREATE_TRIAGE_FOR_UNMATCHED",

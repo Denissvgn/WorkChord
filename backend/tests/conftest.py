@@ -9,6 +9,9 @@ import gc
 import json
 import os
 os.environ.setdefault("WORKCHORD_AUTH_MODE", "trusted_local")
+# The suites drive a mocked GitHub without a token, which a server allows only when it is told to.
+# test_github_reads_configuration.py covers a server that is not.
+os.environ.setdefault("GITHUB_ANONYMOUS_READS", "true")
 from pathlib import Path
 import shutil
 import socket
