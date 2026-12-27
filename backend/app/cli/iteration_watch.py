@@ -433,7 +433,8 @@ class _WaitLoop:
         while not (due := self._due_now()):
             left = min(self.tick - self.clock(), self.end - self.clock(),
                        *(until - self.wall() for until in self.state.resumes().values()))
-            self.sleep(min(LOCAL_INTERVAL, left) if self.local else left)
+            # Real clocks run on while this is worked out, so nothing may be left of a very short time.
+            self.sleep(max(0.0, min(LOCAL_INTERVAL, left) if self.local else left))
             if changed := {name for name in self.local if self._differs(name)}:
                 return changed | self._due_now()
         return due

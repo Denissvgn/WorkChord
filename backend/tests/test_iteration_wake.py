@@ -496,6 +496,22 @@ def test_a_cooldown_that_ends_during_a_slow_read_is_followed_at_once(world, caps
     assert world.seconds("pr:7")[:2] == [0, 65]
 
 
+def test_a_clock_that_runs_on_while_the_sleep_is_worked_out_gives_no_negative_sleep(world, capsys):
+    def look():
+        """Each look at a clock takes more than half a second here, so that a short rest is over before it begins."""
+        world.now += 0.6
+        return world.now
+
+    def sleep(seconds):
+        assert seconds >= 0
+        slept.append(seconds)
+        world.advance(world.now + seconds)
+    slept = []
+    world.clock, world.wall, world.sleep = look, lambda: EPOCH + look(), sleep
+    result = world.call(capsys, "--file", world.folder / "never-written.json", "--interval", 1, timeout=30)
+    assert not result["changed"] and min(slept) == 0
+
+
 def test_a_file_that_cannot_be_looked_at_is_unavailable_and_no_change(world, capsys, monkeypatch):
     report = world.folder / "result.json"
     world.write("result.json")
