@@ -53,6 +53,7 @@ from tests.support import (
     PostgresTestDatabase,
     PostgresTestDatabaseManager,
 )
+from tests.support.database import server_sqlite_connect_args
 from tests.support.host_names import searched_journals, tmp_path  # noqa: F401 - fixtures for every test
 
 
@@ -187,7 +188,7 @@ def sqlite_schema_template(tmp_path_factory: pytest.TempPathFactory) -> Path:
 @pytest_asyncio.fixture
 async def sqlite_engine(sqlite_database_url: str, sqlite_schema_template: Path) -> AsyncIterator[AsyncEngine]:
     shutil.copyfile(sqlite_schema_template, make_url(sqlite_database_url).database)
-    engine = create_async_engine(sqlite_database_url)
+    engine = create_async_engine(sqlite_database_url, connect_args=server_sqlite_connect_args(sqlite_database_url))
 
     @event.listens_for(engine.sync_engine, "connect")
     def enable_foreign_keys(dbapi_connection: Any, _connection_record: Any) -> None:
