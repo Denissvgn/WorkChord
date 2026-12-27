@@ -7,7 +7,7 @@ import pytest
 
 from app.cli.iteration_coordinator import Connection, Pause, activate, host, tick
 from app.services.pm_harness_service import INSTALLATION_PREFIX
-from tests.support.wait_world import KEY, World, changes, quota
+from tests.support.wait_world import World, changes, quota
 from tests.test_iteration_coordinator import coordinator_args, workspace
 
 
@@ -17,9 +17,7 @@ CREDENTIAL = INSTALLATION_PREFIX + "c" * 64
 @pytest.fixture
 def world(tmp_path, monkeypatch):
     """A wait on the same task, iteration and quota that the coordinator reads."""
-    monkeypatch.setenv("WC_FIXTURE_READER", KEY)
-    (tmp_path / "wait").mkdir()
-    world = World(tmp_path / "wait")
+    world = World(tmp_path / "wait", monkeypatch)
     world.scope, world.views, world.capacity, world.dispatched, world.respond = workspace()
     world.tasks[31], world.iterations[9] = world.views["/tasks/31"], world.views["/iterations/9/tasks"]
     world.quotas["16"] = quota(16)

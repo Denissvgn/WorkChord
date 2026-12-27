@@ -5,6 +5,8 @@ import os
 import subprocess
 from types import SimpleNamespace
 
+import pytest
+
 from app.cli import iteration_publish as cli
 from app.cli import iteration_watch
 from app.cli.iteration_profiles import ProfileError
@@ -45,7 +47,12 @@ def quota(actor, state="current", reason="newer_reading_unknown", action="none",
 class World:
     """Tasks, pull requests and quotas by watch name. ``fail`` maps a watch name to what a read raises at a second."""
 
-    def __init__(self, folder):
+    def __init__(self, folder, monkeypatch):
+        folder.mkdir(exist_ok=True)
+        monkeypatch.setenv("WC_FIXTURE_READER", KEY)
+        # Whatever a wait does goes through this host. It starts no program and opens no connection of its own.
+        monkeypatch.setattr(subprocess, "Popen", lambda *args, **options: pytest.fail(f"started {args}"))
+        monkeypatch.setattr("app.cli.iteration_profiles.build_opener", lambda *args: pytest.fail("opened a connection"))
         self.folder, self.now, self.wall_shift = folder, 0.0, 0
         self.reads, self.fail, self.sleeps, self.plan = {}, {}, [], []
         self.tasks, self.pulls, self.quotas, self.iterations = {}, {}, {}, {}

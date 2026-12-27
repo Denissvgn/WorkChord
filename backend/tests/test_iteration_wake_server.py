@@ -11,27 +11,26 @@ from sqlalchemy import select, update
 
 from app.cli.iteration_ci import Hold
 from app.cli.iteration_coordinator import Connection, Pause, activate, tick
-from app.models.agent import AgentActor, AgentModelBinding, AgentModelCatalogEntry, AgentTaskAssignment
+from app.models.agent import AgentActor, AgentModelBinding, AgentModelCatalogEntry
 from app.models.supplier_quota import SupplierQuotaWindow
 from app.models.task import Task, TaskDependency
 from app.schemas.supplier_quota import (
-    SupplierActorLink, SupplierAllocationSet, SupplierObservationCreate, SupplierQuotaMeasurement, SupplierWindowUpdate,
+    SupplierAllocationSet, SupplierObservationCreate, SupplierQuotaMeasurement, SupplierWindowUpdate,
 )
 from app.services.pm_harness_service import INSTALLATION_PREFIX
 from app.services.supplier_limit_service import SupplierLimitService
 from app.services.supplier_quota_service import SupplierQuotaService
-from app.services.task_service import TaskService
 from tests.support.app_reads import call, read_application
-from tests.support.wait_world import KEY, World, changes
+from tests.support.wait_world import World, changes
 from tests.test_delivery_evidence import (  # noqa: F401
-    PM_KEY, SHA_A, command, db_session_factory, delivery_store, github, managed_store, pull, submission_body, team, webhook,
+    PM_KEY, SHA_A, command, delivery_store, github, managed_store, pull, submission_body, team, webhook,
 )
 from tests.test_iteration_coordinator import workspace
 from tests.test_iteration_limits import snapshot
 from tests.test_managed_authority import client as session_client
 from tests.test_quota_observation import (  # noqa: F401
     CATALOG_KEY, H, NOW, OPERATOR, RESETS, SECOND, _agent_capacity, _gate, _report, _store, _subscription_account, clock,
-    http_authority_override, operator_key, run_clock, supplier_clock,
+    operator_key, run_clock, supplier_clock,
 )
 from tests.test_schedule_follows_actual_dates import _begin_next, _client
 from tests.test_supplier_cost_limits import _api_account
@@ -40,9 +39,7 @@ from tests.test_task_approvals import PM_KEY as APPROVAL_PM_KEY, _approval, gate
 
 @pytest.fixture
 def world(tmp_path, monkeypatch):
-    monkeypatch.setenv("WC_FIXTURE_READER", KEY)
-    (tmp_path / "wait").mkdir()
-    return World(tmp_path / "wait")
+    return World(tmp_path / "wait", monkeypatch)
 
 
 def seen_task(result, iteration_id, task_id):

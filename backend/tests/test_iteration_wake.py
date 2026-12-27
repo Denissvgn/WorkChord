@@ -16,7 +16,7 @@ from app.cli.iteration_ci import Hold
 from app.cli.iteration_profiles import ProfileError
 from app.cli.iteration_throttle import ReadThrottle
 from tests.support.wait_world import (
-    EPOCH, KEY, Killed, World, changes, gh_refused, quota, refused, task, unreachable,
+    EPOCH, Killed, World, changes, gh_refused, quota, refused, task, unreachable,
 )
 
 FIRST_READS = [0, 30, 75, 142, 244, 364]
@@ -24,11 +24,7 @@ FIRST_READS = [0, 30, 75, 142, 244, 364]
 
 @pytest.fixture
 def world(tmp_path, monkeypatch):
-    monkeypatch.setenv("WC_FIXTURE_READER", KEY)
-    # Whatever a wait does goes through the scripted services. It starts nothing else and opens no connection.
-    monkeypatch.setattr(subprocess, "Popen", lambda *args, **options: pytest.fail(f"started {args}"))
-    monkeypatch.setattr("app.cli.iteration_profiles.build_opener", lambda *args: pytest.fail("opened a connection"))
-    world = World(tmp_path)
+    world = World(tmp_path, monkeypatch)
     world.tasks[5] = task(5)
     return world
 
@@ -663,6 +659,7 @@ def test_a_quota_needs_an_actor(world, capsys, item):
 
 def test_one_day_with_refusals_beside_a_read_every_thirty_minutes(world, capsys, record_property):
     moments = [3000, 9100, 15777, 22222, 30001, 38000, 41000, 50000, 56789, 63333, 71000, 80001]
+    # A poll that assigns work sends 37 requests. Each is taken to last 50 ms, for the wait and for the schedule alike.
     refusal, day, pass_seconds = (40000, 43600), 86400, 37 * 0.05
     world.fail["pr:7"] = lambda at: gh_refused(at) if refusal[0] <= at < refusal[1] else None
     seen = {}
@@ -685,7 +682,10 @@ def test_one_day_with_refusals_beside_a_read_every_thirty_minutes(world, capsys,
     assert max(seen.values()) <= 120 and max(schedule.values()) <= 1800
     table = {"passes_every_30_minutes": passes, "single_reads": {name: len(reads) for name, reads in world.reads.items()},
              "seconds_to_wake_up": {index: round(seconds) for index, seconds in sorted(seen.items())},
-             "schedule_seconds": schedule, "poll_after_wake_up_seconds": pass_seconds,
+             "seconds_to_the_end_of_the_poll": {
+                 index: round(seconds + pass_seconds, 1) for index, seconds in sorted(seen.items())},
+             "schedule_seconds": schedule, "schedule_seconds_to_the_end_of_the_pass": {
+                 index: round(seconds + pass_seconds, 1) for index, seconds in schedule.items()},
              "mean_and_longest": [round(sum(seen.values()) / 12), round(max(seen.values()))],
              "schedule_mean_and_longest": [round(sum(schedule.values()) / 12), max(schedule.values())]}
     record_property("wake_up_table", json.dumps(table))
