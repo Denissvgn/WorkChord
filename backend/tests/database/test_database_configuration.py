@@ -335,3 +335,23 @@ async def test_async_sqlite_engine_select_one_smoke() -> None:
             assert (await connection.execute(text("SELECT 1"))).scalar_one() == 1
     finally:
         await engine.dispose()
+
+
+@pytest.fixture
+def configured_lock_wait(monkeypatch: pytest.MonkeyPatch) -> int:
+    """A wait that is neither the server's default nor the driver's."""
+
+    monkeypatch.setenv("DATABASE_CONNECT_TIMEOUT_SECONDS", "37")
+    return 37
+
+
+@pytest.mark.sqlite
+@pytest.mark.asyncio
+async def test_the_shared_sqlite_engine_waits_for_a_lock_as_long_as_the_server_is_configured_to(
+    configured_lock_wait: int,
+    sqlite_engine,
+) -> None:
+    async with sqlite_engine.connect() as connection:
+        milliseconds = (await connection.exec_driver_sql("PRAGMA busy_timeout")).scalar_one()
+
+    assert milliseconds == configured_lock_wait * 1000

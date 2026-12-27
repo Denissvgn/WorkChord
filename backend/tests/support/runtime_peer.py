@@ -16,10 +16,13 @@ from app.schemas.agent import (
 )
 from app.services.agent_service import AgentService
 from app.services.agent_work_service import AgentWorkService
+from tests.support.database import server_sqlite_connect_args
 
 
 async def execute(packet):
-    engine = create_async_engine(packet["database_url"])
+    url = packet["database_url"]
+    engine = create_async_engine(
+        url, connect_args=server_sqlite_connect_args(url) if url.startswith("sqlite") else {})
     if engine.dialect.name == "sqlite":
         @event.listens_for(engine.sync_engine, "connect")
         def enforce_foreign_keys(connection, _record):
