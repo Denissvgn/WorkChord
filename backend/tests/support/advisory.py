@@ -169,7 +169,7 @@ class Delivery:
         git(self.root, "switch", "--no-track", "-qc", "feature", "trunk")
         self.head = commit(self.root, "candidate", {"src/watch": "new"})
         self.journal, self.packet = self.state / "41.advisory.json", self.state / "packet.json"
-        self.origin = ORIGIN
+        self.origin, self.corrections = ORIGIN, 0
         from app.cli import iteration_publish
 
         monkeypatch.setattr(iteration_publish.GitHubCli, "current_base", lambda _client, repository, branch: self.target)
@@ -257,8 +257,9 @@ class Delivery:
         return json.loads(self.journal.read_text())
 
     def correct(self):
-        """A new candidate commit on the same base."""
-        self.head = commit(self.root, "corrected", {"src/watch": f"after {self.head}"})
+        """A new candidate commit on the same base, also when the same head is corrected twice within one second."""
+        self.corrections += 1
+        self.head = commit(self.root, "corrected", {"src/watch": f"correction {self.corrections} after {self.head}"})
         return self.head
 
     def return_to(self, head):
