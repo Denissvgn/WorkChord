@@ -1,6 +1,6 @@
 # AgentTeamTopology
 
-**Location:** `backend/app/models/agent.py:372`
+**Location:** `backend/app/models/agent.py:373`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)

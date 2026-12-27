@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_get_task_detail` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_readiness](../modules/agent_readiness.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), and 47 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_readiness](../modules/agent_readiness.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), and 48 more
 
 **Complete modules touched:**
 
@@ -43,6 +43,7 @@
 - [services_operating_teams](../modules/services_operating_teams.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
+- [system_settings_service](../modules/system_settings_service.md)
 - [task_acceptance](../modules/task_acceptance.md)
 - [task_approval_service](../modules/task_approval_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
@@ -128,9 +129,9 @@ sequenceDiagram
     p2-->>p30: detail.model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 1421 interactions; 1391 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1427 interactions; 1397 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 320 (319 omitted); unresolved 1 of 688 (687 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 320 (319 omitted); unresolved 1 of 689 (688 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -144,7 +145,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 414 groups; 406 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 418 groups; 410 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -157,9 +158,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 414; effect analysis evaluated: 327, partial: 5, unavailable: 82. Counts include steps omitted from the displayed trace.
+Source steps: 419; effect analysis evaluated: 332, partial: 5, unavailable: 82. Counts include steps omitted from the displayed trace.
 
-Collector observations for 332 source steps with known totals: observed: 1603, emitted: 1563, omitted: 40. Unavailable totals are excluded.
+Collector observations for 337 source steps with known totals: observed: 1620, emitted: 1580, omitted: 40. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -237,7 +238,7 @@ flowchart LR
 | agent_get_task_detail | _tool_call | 1519 | `_tool_call('tasks:read', ...)` |
 | _tool_call | enforce_mcp_access | 454 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
-| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| get_settings | Settings | 574 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |
 | scope_requirement_is_mutating | isinstance (backend/app/maintenance.p…e_requirement_is_mutating) | 100 | `isinstance(required_scope, str)` |
 | scope_requirement_is_mutating | tuple (backend/app/maintenance.p…e_requirement_is_mutating) | 100 | `tuple(required_scope)` |

@@ -135,9 +135,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 158; effect analysis evaluated: 123, partial: 6, unavailable: 29. Counts include steps omitted from the displayed trace.
+Source steps: 158; effect analysis evaluated: 122, partial: 7, unavailable: 29. Counts include steps omitted from the displayed trace.
 
-Collector observations for 129 source steps with known totals: observed: 628, emitted: 614, omitted: 14. Unavailable totals are excluded.
+Collector observations for 129 source steps with known totals: observed: 629, emitted: 614, omitted: 15. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -215,7 +215,7 @@ flowchart LR
 | system_get_admin_model_catalog | _admin_read_call | 3221 | `_admin_read_call((...), ...)` |
 | _admin_read_call | enforce_mcp_access | 438 | `enforce_mcp_access(None)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
-| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| get_settings | Settings | 574 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |
 | scope_requirement_is_mutating | isinstance (backend/app/maintenance.p…e_requirement_is_mutating) | 100 | `isinstance(required_scope, str)` |
 | scope_requirement_is_mutating | tuple | 100 | `tuple(required_scope)` |

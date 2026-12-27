@@ -66,7 +66,7 @@ flowchart LR
     n9["SupplierRunService.expected_charge (backend/app/services/supplier_run_service.py)"]
     n10["SupplierRunService.record_attribution (backend/app/services/supplier_run_service.py)"]
     n11["TaskModelChoiceService.options (backend/app/services/task_model_choice.py)"]
-    n12["_agent_capacity (backend/tests/test_quota_observation.py)"]
+    n12["World.capacity (backend/tests/support/quota_world.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -91,7 +91,7 @@ flowchart LR
     click n9 "../modules/supplier_run_service.md"
     click n10 "../modules/supplier_run_service.md"
     click n11 "../modules/services_task_model_choice.md"
-    click n12 "../modules/test_quota_observation.md"
+    click n12 "../modules/quota_world.md"
 ```
 
 ### Summary
@@ -115,6 +115,6 @@ flowchart LR
 | `SupplierRunService.expected_charge` | call | [supplier_run_service](../modules/supplier_run_service.md) | 1 |
 | `SupplierRunService.record_attribution` | call | [supplier_run_service](../modules/supplier_run_service.md) | 1 |
 | `TaskModelChoiceService.options` | call | [services_task_model_choice](../modules/services_task_model_choice.md) | 1 |
-| `_agent_capacity` | call | [test_quota_observation](../modules/test_quota_observation.md) | 1 |
+| `World.capacity` | call | [quota_world](../modules/quota_world.md) | 1 |
 
-> References: showing 12 of 23 logical references; 11 omitted by the 12-row generated summary limit.
+> References: showing 12 of 24 logical references; 12 omitted by the 12-row generated summary limit.

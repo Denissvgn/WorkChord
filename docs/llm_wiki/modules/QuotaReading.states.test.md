@@ -82,4 +82,4 @@ flowchart LR
 |-------|------|------|----------------|-------------|
 | [Words](../entities/Words.md) | Interface | 29 | — | — |
 | [Row](../entities/QuotaReading.states.test_Row.md) | Interface | 30 | — | — |
-| [Lang](../entities/Lang.md) | Type alias | 125 | `'en' \| 'ru'` | — |
+| [Lang](../entities/Lang.md) | Type alias | 130 | `'en' \| 'ru'` | — |

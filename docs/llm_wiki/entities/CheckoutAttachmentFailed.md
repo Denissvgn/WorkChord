@@ -24,11 +24,8 @@ The checkout still needs its authorized upstream attached.
 flowchart LR
     n0["CheckoutAttachmentFailed (backend/app/cli/iteration_supervisor.py)"]
     n1["Hold"]
-    n2["_attach_published_branch (backend/app/cli/iteration_supervisor.py)"]
     n0 --> n1
-    n2 --> n0
     click n0 "../modules/iteration_supervisor.md"
-    click n2 "../modules/iteration_supervisor.md"
 ```
 
 ### Summary
@@ -42,9 +39,3 @@ flowchart LR
 | Kind | Entity | Module |
 |---|---|---|
 | Base | `Hold` | — |
-
-### References
-
-| Reference | Kind | Source | Call sites |
-|---|---|---|---:|
-| `_attach_published_branch` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 1 |

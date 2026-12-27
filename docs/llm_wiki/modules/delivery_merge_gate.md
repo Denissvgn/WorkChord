@@ -35,6 +35,7 @@ whose delivery needs no pull request is unaffected.
 | `app.refusal_next_steps` | `ReviewRefused`, `AUTHORITY_ANY`, `_step` |
 | `app.services.external_link_service` | `current_link_observation` |
 | `app.services.github_reconciliation_service` | `GitHubReconciliationService`, `pull_state` |
+| `app.services.github_status_service` | `github_reads_refusal` |
 | `app.utils.github_links` | `commit_url_sha`, `full_commit_sha`, `pull_request_key` |
 | `json` | `json` |
 | `sqlalchemy` | `func`, `select` |
@@ -58,8 +59,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (18) |
-| Outbound | `backend` (8) |
+| Inbound | `backend` (19) |
+| Outbound | `backend` (9) |
 
 ### External packages
 
@@ -67,13 +68,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 27 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [DeliveryMergePending](../entities/DeliveryMergePending.md) | 62 | `PlanningConflict` | Acceptance refused because the delivery pull request is not verified as merged. |
+| [DeliveryMergePending](../entities/DeliveryMergePending.md) | 72 | `PlanningConflict` | Acceptance refused because the delivery pull request is not verified as merged. |
 
 ## Functions
 
@@ -88,5 +89,6 @@ flowchart LR
 | `identified_submission` | *(async)* `(db, task) -> tuple[Optional[str], Optional[str]]` | — | ``current_submission`` for recording an approval: refused when it names a pull request but no single commit. |
 | `_hold` | `(task_id, reason, key, url = None, *, message_key = None, **facts)` | — | — |
 | `merge_hold` | *(async)* `(db, task) -> Optional[dict[str, Any]]` | — | The reason this task cannot be accepted yet, or None when its delivery merge is verified or not required. |
+| `_without_refused_catch_up` | *(async)* `(db, hold: dict[str, Any]) -> dict[str, Any]` | — | The same hold, naming the cause instead of a catch-up where this server does not read GitHub. |
 | `evaluate_delivery` | `(task_id: int, key: str, sha: Optional[str], links, targets: set[str]) -> Optional[dict[str, Any]]` | — | The hold of one submitted pull request against the task's pull request links, without reading anything. |
 | `require_merged_delivery` | *(async)* `(db, task) -> None` | — | Refuse acceptance while the task's delivery pull request is not verified as merged. |

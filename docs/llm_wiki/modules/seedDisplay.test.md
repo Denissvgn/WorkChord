@@ -16,7 +16,7 @@ _Auto-generated from `frontend/src/i18n/seedDisplay.test.ts`._
 | `./i18n` | `changeAppLanguage` | — | compiler-dependent |
 | `./resources.en` | `englishResources` | — | compiler-dependent |
 | `./resources.ru` | `russianResources` | — | compiler-dependent |
-| `./seedDisplay` | `githubRuleBaselines`, `labelBaselines`, `labelDisplay`, `labelGroupBaselines`, `labelGroupDisplay`, `retiredSavedViewDescriptions`, `savedViewBaselines`, `savedViewDisplay`, `templateBaselines`, `templateDisplay` | — | compiler-dependent |
+| `./seedDisplay` | `githubRuleBaselines`, `labelBaselines`, `labelDescriptionBaselines`, `labelDisplay`, `labelGroupBaselines`, `labelGroupDisplay`, `retiredSavedViewDescriptions`, `savedViewBaselines`, `savedViewDisplay`, `templateBaselines`, `templateDisplay` | — | compiler-dependent |
 | `node:fs` | `readFileSync` | — | compiler-dependent |
 | `node:path` | `resolve` | — | compiler-dependent |
 | `vitest` | `afterEach`, `describe`, `expect`, `it` | — | compiler-dependent |
@@ -26,7 +26,7 @@ _Auto-generated from `frontend/src/i18n/seedDisplay.test.ts`._
 | Signal | Values |
 |--------|--------|
 | Constants | `LATIN_WORD_ALLOW_LIST`, `english`, `russian` |
-| Module calls | `LATIN_WORD_ALLOW_LIST = Set`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe` |
+| Module calls | `LATIN_WORD_ALLOW_LIST = Set`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe` |
 
 ## Local dependency map
 

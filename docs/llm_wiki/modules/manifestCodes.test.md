@@ -20,8 +20,8 @@ _Auto-generated from `frontend/src/features/agentTeamSetup/manifestCodes.test.ts
 
 | Signal | Values |
 |--------|--------|
-| Constants | `backendCodes`, `catalogues`, `schemaErrorCodes` |
-| Module calls | `describe`, `describe` |
+| Constants | `backendCodes`, `catalogues`, `schemaErrorCodes`, `refusalCodes`, `languages` |
+| Module calls | `describe`, `describe`, `describe` |
 
 ## Local dependency map
 
@@ -57,3 +57,4 @@ flowchart LR
 |-------|------|------|----------------|-------------|
 | [CodeText](../entities/CodeText.md) | Type alias | 9 | `{ label?: unknown; recovery?: unknown }` | — |
 | [Catalogue](../entities/Catalogue.md) | Type alias | 10 | `Record<string, CodeText>` | — |
+| [SetupTexts](../entities/SetupTexts.md) | Type alias | 84 | `{ codes: Catalogue; refusals: Catalogue; requestFailure: Record<string, string>; schemaErrors: { rules: Record<string, string> } }` | — |

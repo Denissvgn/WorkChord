@@ -2,7 +2,7 @@
 
 **Entry point:** `review_task` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [agent_readiness](../modules/agent_readiness.md), [commands](../modules/commands.md), [delivery_merge_gate](../modules/delivery_merge_gate.md), and 14 more
+**Modules touched:** [agent_readiness](../modules/agent_readiness.md), [commands](../modules/commands.md), [delivery_merge_gate](../modules/delivery_merge_gate.md), and 16 more
 
 **Complete modules touched:**
 
@@ -13,6 +13,7 @@
 - [external_link_service](../modules/external_link_service.md)
 - [github_links](../modules/github_links.md)
 - [github_reconciliation_service](../modules/github_reconciliation_service.md)
+- [github_status_service](../modules/github_status_service.md)
 - [merge_approval](../modules/merge_approval.md)
 - [merge_approval_service](../modules/merge_approval_service.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
@@ -20,6 +21,7 @@
 - [schemas_external_link](../modules/schemas_external_link.md)
 - [schemas_task](../modules/schemas_task.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
+- [system_settings_service](../modules/system_settings_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_service](../modules/task_service.md)
 - [time](../modules/time.md)
@@ -55,11 +57,11 @@ sequenceDiagram
     participant p21 as evaluate_delivery
     participant p22 as project_target_branches
     participant p23 as _identified
-    participant p24 as _add_criterion
-    participant p25 as brief_definition_blockers
-    participant p26 as current_link_observation
-    participant p27 as ExternalLinkService.iter_task_pull_links
-    participant p28 as submission_identity
+    participant p24 as _without_refused_catch_up
+    participant p25 as _add_criterion
+    participant p26 as brief_definition_blockers
+    participant p27 as current_link_observation
+    participant p28 as github_reads_refusal
     participant p29 as HTTPException (backend/app/routers/task_domain.py:review_task)
     participant p30 as TaskBriefService(…).review_or_hold
     p0->>p1: TaskService.task_to_response
@@ -85,18 +87,18 @@ sequenceDiagram
     p7->>p21: evaluate_delivery
     p7->>p22: project_target_branches
     p6->>p23: _identified
-    p10->>p24: _add_criterion
-    p10->>p25: brief_definition_blockers
-    p13->>p26: current_link_observation
-    p16->>p27: ExternalLinkService.iter_task_pull_links
-    p18->>p28: submission_identity
+    p7->>p24: _without_refused_catch_up
+    p10->>p25: _add_criterion
+    p10->>p26: brief_definition_blockers
+    p13->>p27: current_link_observation
+    p24->>p28: github_reads_refusal
     p0-->>p29: HTTPException (backend/app/routers/task_domain.py:review_task)(404, detail='Task not found or inaccessible')
     p0-->>p30: TaskBriefService(…).review_or_hold(task_id, data)
 ```
 
-> Call sequence diagram shows 30 of 299 interactions; 269 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 312 interactions; 282 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 88 (87 omitted); unresolved 1 of 120 (119 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 88 (87 omitted); unresolved 1 of 124 (123 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -110,7 +112,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_service.py:TaskService.task_to_response` | 19 | - | unresolved | 11 |
 | `backend/app/services/task_service.py:TaskService.task_to_response` | 19 | - | external | 7 |
 | `backend/app/services/work_metrics.py:working_today` | 29 | - | unresolved | 2 |
-> Omission summary shows 8 of 93 groups; 85 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 100 groups; 92 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -123,9 +125,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 92; effect analysis evaluated: 81, partial: 0, unavailable: 11. Counts include steps omitted from the displayed trace.
+Source steps: 101; effect analysis evaluated: 89, partial: 0, unavailable: 12. Counts include steps omitted from the displayed trace.
 
-Collector observations for 81 source steps with known totals: observed: 443, emitted: 443, omitted: 0. Unavailable totals are excluded.
+Collector observations for 89 source steps with known totals: observed: 475, emitted: 475, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.

@@ -16,6 +16,7 @@ Exercise strict review, interruption and return through the registered worker an
 | `app.models.project` | `Project` |
 | `app.models.task` | `Task` |
 | `app.models.task_brief` | `TaskProgressRecord`, `TaskReviewRecord` |
+| `app.models.task_merge_approval` | `TaskMergeApproval` |
 | `app.schemas.task_brief` | `BriefCriterion`, `TaskBrief` |
 | `app.schemas.task_routing` | `RoutingRung`, `TaskRouting` |
 | `app.services.github_status_service` | `GitHubStatusService` |
@@ -27,7 +28,7 @@ Exercise strict review, interruption and return through the registered worker an
 | `httpx` | `httpx` |
 | `json` | `json` |
 | `pytest` | `pytest` |
-| `sqlalchemy` | `select` |
+| `sqlalchemy` | `func`, `select` |
 | `tests.support.merge` | `record_verified_merge` |
 | `tests.test_agent_team_setup_qualification` | `provision_ready_topology`, `routing_base` |
 | `tests.test_team_pm_dispatch` | `db_session_factory` |
@@ -51,8 +52,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (20) |
-| Outbound | `backend` (16) |
+| Inbound | `backend` (21) |
+| Outbound | `backend` (17) |
 
 ### External packages
 
@@ -60,7 +61,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 36 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 38 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

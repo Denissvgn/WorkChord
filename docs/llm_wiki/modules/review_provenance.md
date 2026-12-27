@@ -34,7 +34,7 @@ An evidence-backed verdict rechecks the packet against the current submission an
 | `app.services.agent_team_setup_service` | `AgentTeamSetupService` |
 | `app.services.execution_planning_window` | `assignment_matches`, `candidate_version` |
 | `app.services.external_link_service` | `ExternalLinkService`, `current_link_observation` |
-| `app.services.github_status_service` | `GitHubStatusService` |
+| `app.services.github_status_service` | `GitHubReadsDisabled`, `GitHubStatusService` |
 | `app.services.manual_provenance_service` | `recorded_provenances`, `submitted_candidate`, `remedy`, `remedy` |
 | `app.services.model_identity` | `matches_runtime_model` |
 | `app.services.pm_ownership_service` | `assignment_pm_at_issue` |

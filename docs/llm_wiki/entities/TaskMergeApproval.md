@@ -119,4 +119,4 @@ flowchart LR
 | `_identified` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
 | `approval_event` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
 
-> References: showing 12 of 33 logical references; 21 omitted by the 12-row generated summary limit.
+> References: showing 12 of 35 logical references; 23 omitted by the 12-row generated summary limit.

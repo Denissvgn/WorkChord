@@ -1,6 +1,6 @@
 # RuntimeConfigPart
 
-**Location:** `frontend/src/components/settings/RuntimeConfigSettings.tsx:61`
+**Location:** `frontend/src/components/settings/RuntimeConfigSettings.tsx:62`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [RuntimeConfigSettings](../modules/RuntimeConfigSettings.md)

@@ -1,6 +1,6 @@
 # _PMCapabilityContractPause
 
-**Location:** `backend/app/cli/iteration_coordinator.py:365`
+**Location:** `backend/app/cli/iteration_coordinator.py:367`
 **Kind:** Class
 **Bases:** `_RoutingContractPause`
 **Module:** [iteration_coordinator](../modules/iteration_coordinator.md)

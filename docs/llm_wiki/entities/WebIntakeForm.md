@@ -1,6 +1,6 @@
 # WebIntakeForm
 
-**Location:** `frontend/src/components/settings/RuntimeConfigSettings.tsx:52`
+**Location:** `frontend/src/components/settings/RuntimeConfigSettings.tsx:53`
 **Kind:** Interface
 **Bases:** —
 **Module:** [RuntimeConfigSettings](../modules/RuntimeConfigSettings.md)

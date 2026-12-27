@@ -18,27 +18,27 @@ Applying dates that change accepted work is guarded regardless of how the iterat
 
 | Source | Symbols |
 |--------|---------|
-| `app.authority` | `internal_authority` |
+| `app.authority` | `AuthorityError`, `internal_authority` |
 | `app.commands` | `atomic_command`, `command_transaction`, `commit_or_flush`, `lock_iterations`, `lock_planning`, `PlanningConflict`, `current_command` |
 | `app.models.agent` | `AgentTaskAssignment` |
 | `app.models.iteration` | `Iteration` |
 | `app.models.project` | `Project` |
 | `app.models.recovery` | `TaskScheduleBaseline` |
-| `app.models.task` | `Task`, `TaskDependency`, `TaskStatus`, `TaskStatus`, `TaskStatus`, `TaskStatus`, `TaskStatus` |
+| `app.models.task` | `Task`, `TaskDependency`, `TaskStatus`, `TaskStatus`, `TaskStatus`, `TaskStatus`, `TaskStatus`, `TaskStatus` |
 | `app.models.team_member` | `TeamMember`, `Vacation` |
-| `app.schemas.gantt` | `AssigneeIdleDays`, `IdleGap`, `KeptDatesTask`, `SchedulingDecision`, `ScheduleResult`, `UnscheduledTask`, `WaitingOnTask`, `WorkloadIssue` |
+| `app.schemas.gantt` | `AssigneeIdleDays`, `IdleGap`, `KeptDatesTask`, `RowDays`, `SchedulingDecision`, `ScheduleResult`, `UnscheduledTask`, `WaitingOnTask`, `WorkloadIssue` |
 | `app.services.agent_work_service` | `AgentWorkService` |
-| `app.services.calendar_rules` | `AnnualCalendars` |
+| `app.services.calendar_rules` | `AnnualCalendars`, `dates_within` |
 | `app.services.calendar_service` | `CalendarService` |
-| `app.services.capacity_adjustments` | `load_dated_availability` |
-| `app.services.capacity_service` | `CapacityService`, `CapacityService` |
+| `app.services.capacity_adjustments` | `load_dated_availability`, `load_dated_availability` |
+| `app.services.capacity_service` | `CapacityService`, `CapacityService`, `CapacityService` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
 | `app.services.iteration_service` | `IterationService`, `IterationService` |
-| `app.services.quota_planning` | `blocking` |
+| `app.services.quota_planning` | `blocking`, `QuotaPlanner` |
 | `app.services.scheduling_rules_service` | `SchedulingRulesService` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.team_service` | `TeamService` |
-| `app.services.work_metrics` | `effective_work_flags`, `effective_work_flags`, `postponed_work_under`, `working_today`, `effective_work_flags` |
+| `app.services.work_metrics` | `effective_work_flags`, `effective_work_flags`, `CURRENT_EFFORT_EXCLUDED_STATUSES`, `effective_work_flags`, `postponed_work_under`, `working_today`, `effective_work_flags` |
 | `collections` | `defaultdict` |
 | `dataclasses` | `dataclass`, `field` |
 | `datetime` | `date`, `timedelta` |
@@ -68,7 +68,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (21) |
+| Inbound | `backend` (23) |
 | Outbound | `backend` (21) |
 
 ### External packages
@@ -77,19 +77,20 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 41 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 43 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [MissingCalendarYear](../entities/MissingCalendarYear.md) | Class | 28 | `PlanningConflict` | The forecast reached a date in a year without a working calendar; the iteration itself may not. |
-| [ChangeType](../entities/ChangeType.md) | Enum | 45 | `Enum` | Types of changes that trigger incremental rescheduling. |
-| [TaskChange](../entities/TaskChange.md) | Class | 59 | — | Represents a change to a task for incremental rescheduling. |
-| [RescheduleResult](../entities/RescheduleResult.md) | Class | 70 | — | Result of an incremental reschedule operation. |
-| [MemberSchedule](../entities/MemberSchedule.md) | Class | 80 | — | Optimized schedule tracking with O(D) slot finding using sliding window. |
-| [SchedulerService](../entities/SchedulerService.md) | Class | 400 | — | Service for automatic task scheduling. |
-| [IncrementalScheduler](../entities/IncrementalScheduler.md) | Class | 1817 | — | Handles incremental rescheduling when a single task changes. |
+| [MissingCalendarYear](../entities/MissingCalendarYear.md) | Class | 29 | `PlanningConflict` | The forecast reached a date in a year without a working calendar; the iteration itself may not. |
+| [RebaselineReasonTooShort](../entities/RebaselineReasonTooShort.md) | Class | 46 | `ValueError` | A rebaseline was asked for without saying why. |
+| [ChangeType](../entities/ChangeType.md) | Enum | 56 | `Enum` | Types of changes that trigger incremental rescheduling. |
+| [TaskChange](../entities/TaskChange.md) | Class | 70 | — | Represents a change to a task for incremental rescheduling. |
+| [RescheduleResult](../entities/RescheduleResult.md) | Class | 81 | — | Result of an incremental reschedule operation. |
+| [MemberSchedule](../entities/MemberSchedule.md) | Class | 91 | — | Optimized schedule tracking with O(D) slot finding using sliding window. |
+| [SchedulerService](../entities/SchedulerService.md) | Class | 426 | — | Service for automatic task scheduling. |
+| [IncrementalScheduler](../entities/IncrementalScheduler.md) | Class | 1964 | — | Handles incremental rescheduling when a single task changes. |
 
 ## Functions
 

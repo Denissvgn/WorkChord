@@ -66,7 +66,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (1) |
+| Inbound | `backend` (2) |
 | Outbound | `backend` (21) |
 
 ### External packages
@@ -75,14 +75,14 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [DispatchFixtureProvider](../entities/DispatchFixtureProvider.md) | 50 | — | — |
-| [Host](../entities/Host.md) | 144 | — | — |
+| [Host](../entities/test_iteration_dispatch_Host.md) | 144 | — | — |
 
 ## Functions
 

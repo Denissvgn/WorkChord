@@ -92,9 +92,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| set_supplier_allocation | SupplierLimitService(…).set_allocation | 231 | `SupplierLimitService(db).set_allocation(account_id, actor_id, data)` |
-| set_supplier_allocation | SupplierLimitService | 231 | `SupplierLimitService(db)` |
-| set_supplier_allocation | _refuse | 233 | `_refuse(exc)` |
+| set_supplier_allocation | SupplierLimitService(…).set_allocation | 233 | `SupplierLimitService(db).set_allocation(account_id, actor_id, data)` |
+| set_supplier_allocation | SupplierLimitService | 233 | `SupplierLimitService(db)` |
+| set_supplier_allocation | _refuse | 235 | `_refuse(exc)` |
 | _refuse | isinstance | 53 | `isinstance(exc, SupplierQuotaError)` |
 | _refuse | HTTPException | 54 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
 | _refuse | exc.detail | 54 | `exc.detail(data not statically known)` |
@@ -110,7 +110,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `set_supplier_allocation` | `SupplierLimitService(db).set_allocation` | 231 |
+| unresolved_call | `set_supplier_allocation` | `SupplierLimitService(db).set_allocation` | 233 |
 | external_call | `_refuse` | `isinstance` | 53 |
 | external_call | `_refuse` | `HTTPException` | 54 |
 | unresolved_call | `_refuse` | `exc.detail` | 54 |

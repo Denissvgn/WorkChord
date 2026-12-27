@@ -20,6 +20,7 @@ _Auto-generated from `LabelFormState` in `frontend/src/components/settings/Templ
 | `color` | `string` | Yes | — | — |
 | `is_active` | `boolean` | Yes | — | — |
 | `sort_order` | `number` | Yes | — | — |
+| `seededDescription` | `{ shown: string; stored: string }` | No | — | — |
 
 ## Methods
 
@@ -34,4 +35,4 @@ _Auto-generated from `LabelFormState` in `frontend/src/components/settings/Templ
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [TemplateLabelSettings](../modules/TemplateLabelSettings.md) | 0 | `color`, `description`, `group_id`, `is_active`, `name`, `slug`, `sort_order` |
+| [TemplateLabelSettings](../modules/TemplateLabelSettings.md) | 0 | `color`, `description`, `group_id`, `is_active`, `name`, `seededDescription`, `slug`, `sort_order` |

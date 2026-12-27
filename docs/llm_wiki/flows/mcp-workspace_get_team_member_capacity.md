@@ -67,12 +67,12 @@ sequenceDiagram
     participant p20 as begin_pm_command
     participant p21 as observe_pm_harness
     participant p22 as with_next_step
-    participant p23 as require_scope
-    participant p24 as lock_planning
-    participant p25 as AgentService.authenticate
-    participant p26 as require_quota_report_scope
-    participant p27 as lock_pm_team
-    participant p28 as AnnualCalendars.for_iteration
+    participant p23 as CapacityService._absences_by_row
+    participant p24 as require_scope
+    participant p25 as lock_planning
+    participant p26 as AgentService.authenticate
+    participant p27 as require_quota_report_scope
+    participant p28 as lock_pm_team
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -97,19 +97,19 @@ sequenceDiagram
     p5->>p20: begin_pm_command
     p5->>p21: observe_pm_harness
     p9->>p22: with_next_step
-    p16->>p23: require_scope
-    p20->>p24: lock_planning
-    p14->>p25: AgentService.authenticate
-    p16->>p26: require_quota_report_scope
-    p20->>p27: lock_pm_team
-    p11->>p28: AnnualCalendars.for_iteration
+    p18->>p23: CapacityService._absences_by_row
+    p16->>p24: require_scope
+    p20->>p25: lock_planning
+    p14->>p26: AgentService.authenticate
+    p16->>p27: require_quota_report_scope
+    p20->>p28: lock_pm_team
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 574 interactions; 544 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 581 interactions; 551 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 140 (139 omitted); unresolved 1 of 252 (251 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 143 (142 omitted); unresolved 1 of 254 (253 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -123,7 +123,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 195 groups; 187 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 196 groups; 188 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -136,9 +136,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 183; effect analysis evaluated: 144, partial: 2, unavailable: 37. Counts include steps omitted from the displayed trace.
+Source steps: 185; effect analysis evaluated: 146, partial: 2, unavailable: 37. Counts include steps omitted from the displayed trace.
 
-Collector observations for 146 source steps with known totals: observed: 612, emitted: 594, omitted: 18. Unavailable totals are excluded.
+Collector observations for 148 source steps with known totals: observed: 614, emitted: 596, omitted: 18. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -216,7 +216,7 @@ flowchart LR
 | workspace_get_team_member_capacity | _tool_call | 2485 | `_tool_call((...), ...)` |
 | _tool_call | enforce_mcp_access | 454 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
-| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| get_settings | Settings | 574 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |
 | scope_requirement_is_mutating | isinstance (backend/app/maintenance.p…e_requirement_is_mutating) | 100 | `isinstance(required_scope, str)` |
 | scope_requirement_is_mutating | tuple | 100 | `tuple(required_scope)` |

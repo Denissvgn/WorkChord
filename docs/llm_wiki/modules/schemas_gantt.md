@@ -95,7 +95,7 @@ flowchart LR
 |-------|------|------|----------------|-------------|
 | [GanttAssignee](../entities/GanttAssignee.md) | Pydantic model | 14 | `BaseModel` | Assignee info for Gantt task. |
 | [GanttMilestone](../entities/GanttMilestone.md) | Pydantic model | 24 | `BaseModel` | Milestone info for Gantt task editing. |
-| [GanttTask](../entities/schemas_gantt_GanttTask.md) | Pydantic model | 33 | `TaskMetricSignals` | Task representation for Gantt chart. |
+| [GanttTask](../entities/schemas_gantt_GanttTask.md) | Class | 33 | `TaskMetricSignals` | Task representation for Gantt chart. |
 | [SchedulingDecision](../entities/schemas_gantt_SchedulingDecision.md) | Pydantic model | 73 | `BaseModel` | Explanation for a scheduling decision. |
 | [UnscheduledReason](../entities/schemas_gantt_UnscheduledReason.md) | Type alias | 82 | `Literal['no_assignee', 'assignee_not_in_iteration', 'no_estimate', 'no_capacity', 'prerequisites_pending', 'predecessor_unscheduled', 'predecessor_postponed', 'deferred', 'blocked', 'not_placed']` | — |
 | [DateRule](../entities/schemas_gantt_DateRule.md) | Type alias | 96 | `Literal['dates_incomplete', 'dates_inverted', 'outside_iteration', 'before_min_start_date']` | — |
@@ -105,13 +105,14 @@ flowchart LR
 | [IdleReason](../entities/schemas_gantt_IdleReason.md) | Type alias | 146 | `Literal['waits_for_prerequisite', 'earliest_start', 'fixed_dates', 'uninterrupted_slot']` | — |
 | [IdleGap](../entities/schemas_gantt_IdleGap.md) | Pydantic model | 154 | `BaseModel` | Working days an assignee is left idle before the task that follows them on the row. |
 | [AssigneeIdleDays](../entities/schemas_gantt_AssigneeIdleDays.md) | Pydantic model | 170 | `BaseModel` | An assignee's working days left idle inside the scheduled span, before the row's last work. |
-| [WorkloadIssue](../entities/schemas_gantt_WorkloadIssue.md) | Pydantic model | 178 | `BaseModel` | Workload issue for a team member. |
-| [AssignmentSelectionRefresh](../entities/AssignmentSelectionRefresh.md) | Pydantic model | 185 | `BaseModel` | — |
-| [ScheduleResult](../entities/schemas_gantt_ScheduleResult.md) | Pydantic model | 194 | `BaseModel` | Result of scheduling operation. |
-| [GanttResponse](../entities/schemas_gantt_GanttResponse.md) | Pydantic model | 213 | `BaseModel` | Full Gantt chart response. |
-| [ScheduleApplyRequest](../entities/ScheduleApplyRequest.md) | Pydantic model | 226 | `BaseModel` | — |
-| [SchedulePreviewRequest](../entities/SchedulePreviewRequest.md) | Pydantic model | 232 | `BaseModel` | Sandbox edits to dry-run through the real scheduler. |
-| [SchedulePreviewResponse](../entities/schemas_gantt_SchedulePreviewResponse.md) | Pydantic model | 243 | `BaseModel` | Projected Gantt state after applying changes and rescheduling. |
+| [RowDays](../entities/schemas_gantt_RowDays.md) | Pydantic model | 178 | `BaseModel` | One capacity row's work counted in tasks and in whole working days, never converted to or from hours. |
+| [WorkloadIssue](../entities/schemas_gantt_WorkloadIssue.md) | Pydantic model | 190 | `BaseModel` | Workload issue for a team member. |
+| [AssignmentSelectionRefresh](../entities/AssignmentSelectionRefresh.md) | Pydantic model | 197 | `BaseModel` | — |
+| [ScheduleResult](../entities/schemas_gantt_ScheduleResult.md) | Pydantic model | 206 | `BaseModel` | Result of scheduling operation. |
+| [GanttResponse](../entities/schemas_gantt_GanttResponse.md) | Pydantic model | 228 | `BaseModel` | Full Gantt chart response. |
+| [ScheduleApplyRequest](../entities/ScheduleApplyRequest.md) | Pydantic model | 243 | `BaseModel` | — |
+| [SchedulePreviewRequest](../entities/SchedulePreviewRequest.md) | Pydantic model | 249 | `BaseModel` | Sandbox edits to dry-run through the real scheduler. |
+| [SchedulePreviewResponse](../entities/schemas_gantt_SchedulePreviewResponse.md) | Pydantic model | 262 | `BaseModel` | Projected Gantt state after applying changes and rescheduling. |
 
 ## Functions
 

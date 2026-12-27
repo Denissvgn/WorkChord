@@ -11,9 +11,10 @@ _Auto-generated from `frontend/src/i18n/resources.ru.ts`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `./adminView` | `adminViewRussian` | — | compiler-dependent |
-| `./agentTeamSetup.ru` | `agentTeamSetupRussian` | — | compiler-dependent |
+| `./agentTeamSetup.ru` | `agentTeamSetupRussian`, `capabilityLabelsRussian` | — | compiler-dependent |
 | `./emptyStates` | `emptyStatesRussian` | — | compiler-dependent |
 | `./firstRun` | `firstRunRussian` | — | compiler-dependent |
+| `./githubReads.ru` | `githubReadsNextStepsRussian`, `githubReadsRussian` | — | compiler-dependent |
 | `./landing.ru` | `landingRussian` | — | compiler-dependent |
 | `./literals.ru` | `literalsRussian` | — | compiler-dependent |
 | `./modelSelection.ru` | `modelSelectionRussian` | — | compiler-dependent |
@@ -21,6 +22,7 @@ _Auto-generated from `frontend/src/i18n/resources.ru.ts`._
 | `./ownWork.ru` | `ownWorkNextStepsRussian`, `ownWorkRussian` | — | compiler-dependent |
 | `./pagination` | `paginationRU` | — | compiler-dependent |
 | `./plan.ru` | `planRussian` | — | compiler-dependent |
+| `./planDays.ru` | `planDaysRussian` | — | compiler-dependent |
 | `./planSchedule` | `planScheduleRussian` | — | compiler-dependent |
 | `./planWork` | `planWorkRussian` | — | compiler-dependent |
 | `./planningInputMessages` | `planningInputRussian` | — | compiler-dependent |
@@ -56,6 +58,6 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (10) |
-| Outbound | `frontend` (19) |
+| Outbound | `frontend` (21) |
 
-> All 29 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 31 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

@@ -30,10 +30,13 @@ flowchart LR
     n0["SupplierLedgerPage (backend/app/schemas/supplier_quota.py)"]
     n1["BaseModel"]
     n2["list_supplier_ledger (backend/app/routers/supplier_accounts.py)"]
+    n3["backend/tests/support/quota_world.py"]
     n0 --> n1
     n2 --> n0
+    n3 --> n0
     click n0 "../modules/schemas_supplier_quota.md"
     click n2 "../modules/supplier_accounts.md"
+    click n3 "../modules/quota_world.md"
 ```
 
 ### Summary
@@ -53,3 +56,4 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `list_supplier_ledger` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
+| `quota_world` | import | [quota_world](../modules/quota_world.md) | — |

@@ -1,6 +1,6 @@
 # AppRuntimeSettingsUpdate
 
-**Location:** `backend/app/schemas/system_settings.py:99`
+**Location:** `backend/app/schemas/system_settings.py:106`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_system_settings](../modules/schemas_system_settings.md)

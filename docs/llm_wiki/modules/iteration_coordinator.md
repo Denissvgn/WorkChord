@@ -12,6 +12,7 @@ One independently hosted PM writer using WorkChord's server-side generation fenc
 |--------|---------|
 | `__future__` | `annotations` |
 | `app.cli.iteration_profiles` | `REVIEWER_ROLE_FEATURES`, `WORKER_ROLE_FEATURES`, `_read`, `_service_origin` |
+| `app.cli.iteration_reads` | `PassAnswers`, `ReadTally`, `capacity_identity` |
 | `app.cli.reviewer_preflight` | `REVISIONS`, `check_reviewer` |
 | `app.project_access` | `NO_PROJECT_MEMBERSHIP` |
 | `app.schemas.agent_team_setup` | `AGENT_TEAM_HANDOFF_SCHEMA_VERSION`, `FEATURE_PATTERN`, `ROLE_ASSIGNMENT_MODE`, `ensure_agent_team_secret_free` |
@@ -24,6 +25,7 @@ One independently hosted PM writer using WorkChord's server-side generation fenc
 | `dataclasses` | `dataclass`, `field`, `replace` |
 | `datetime` | `datetime`, `timedelta`, `timezone` |
 | `decimal` | `Decimal` |
+| `functools` | `partial` |
 | `httpx` | `httpx` |
 | `json` | `json` |
 | `os` | `os` |
@@ -38,69 +40,21 @@ One independently hosted PM writer using WorkChord's server-side generation fenc
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/cli/iteration_coordinator.py"]
-    n1["backend/app/cli/iteration_profiles.py"]
-    n2["backend/app/cli/iteration_publish.py"]
-    n3["backend/app/cli/iteration_queue.py"]
-    n4["backend/app/cli/reviewer_preflight.py"]
-    n5["backend/app/project_access.py"]
-    n6["backend/app/schemas/agent_team_setup.py"]
-    n7["backend/app/services/agent_routing_policy.py"]
-    n8["backend/app/services/agent_routing_rollout.py"]
-    n9["backend/app/services/pm_harness_service.py"]
-    n10["backend/app/services/supplier_quota_service.py"]
-    n11["backend/tests/test_iteration_coordinator.py"]
+    n0["backend"]
+    n1["backend/app/cli/iteration_coordinator.py"]
     n0 --> n1
-    n0 --> n4
-    n0 --> n5
-    n0 --> n6
-    n0 --> n7
-    n0 --> n8
-    n0 --> n9
-    n0 --> n10
-    n2 --> n0
-    n2 --> n1
-    n3 --> n0
-    n3 --> n2
-    n3 --> n5
-    n11 --> n0
-    n11 --> n1
-    n11 --> n2
-    n11 --> n3
-    n11 --> n4
-    n11 --> n6
-    n11 --> n7
-    n11 --> n9
-    n11 --> n10
-    click n0 "../modules/iteration_coordinator.md"
-    click n1 "../modules/iteration_profiles.md"
-    click n2 "../modules/iteration_publish.md"
-    click n3 "../modules/iteration_queue.md"
-    click n4 "../modules/reviewer_preflight.md"
-    click n5 "../modules/app_project_access.md"
-    click n6 "../modules/agent_team_setup.md"
-    click n7 "../modules/agent_routing_policy.md"
-    click n8 "../modules/agent_routing_rollout.md"
-    click n9 "../modules/pm_harness_service.md"
-    click n10 "../modules/supplier_quota_service.md"
-    click n11 "../modules/test_iteration_coordinator.md"
+    n1 --> n0
+    click n1 "../modules/iteration_coordinator.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [iteration_publish](../modules/iteration_publish.md) |
-| Inbound | [iteration_queue](../modules/iteration_queue.md) |
-| Inbound | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) |
-| Outbound | [iteration_profiles](../modules/iteration_profiles.md) |
-| Outbound | [reviewer_preflight](../modules/reviewer_preflight.md) |
-| Outbound | [app_project_access](../modules/app_project_access.md) |
-| Outbound | [agent_team_setup](../modules/agent_team_setup.md) |
-| Outbound | [agent_routing_policy](../modules/agent_routing_policy.md) |
-| Outbound | [agent_routing_rollout](../modules/agent_routing_rollout.md) |
-| Outbound | [pm_harness_service](../modules/pm_harness_service.md) |
-| Outbound | [supplier_quota_service](../modules/supplier_quota_service.md) |
+| Inbound | `backend` (8) |
+| Outbound | `backend` (9) |
 
 ### External packages
 
@@ -108,30 +62,32 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
+> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [_RoleContact](../entities/RoleContact.md) | 228 | — | The current diagnostic timestamp for a matched actor. |
-| [_Validity](../entities/Validity.md) | 241 | — | — |
-| [Pause](../entities/Pause.md) | 251 | `Exception` | Only locally defined, credential-free diagnostics may cross the host boundary. |
-| [_AccessPause](../entities/AccessPause.md) | 321 | `Pause` | — |
-| [_ReadPause](../entities/ReadPause.md) | 329 | `Pause` | — |
-| [_WritePause](../entities/WritePause.md) | 335 | `Pause` | — |
-| [_ServerDataPause](../entities/ServerDataPause.md) | 340 | `Pause` | — |
-| [_CapabilityReadPause](../entities/CapabilityReadPause.md) | 345 | `Pause` | — |
-| [_RoutingContractPause](../entities/RoutingContractPause.md) | 359 | `Pause` | — |
-| [_PMCapabilityContractPause](../entities/PMCapabilityContractPause.md) | 365 | `_RoutingContractPause` | The authenticated PM contract is incompatible with the current session. |
-| [_QueueCapabilityPause](../entities/QueueCapabilityPause.md) | 369 | `Pause` | — |
-| [_QueueCause](../entities/QueueCause.md) | 381 | — | — |
-| [_ProfileReadPause](../entities/ProfileReadPause.md) | 393 | `Pause` | — |
-| [_CapacityPause](../entities/CapacityPause.md) | 404 | `Pause` | Stop selection for this poll when capacity is blocked or cannot be verified. |
-| [_PlanQuotaReadPause](../entities/PlanQuotaReadPause.md) | 443 | `_CapacityPause` | — |
-| [Scope](../entities/iteration_coordinator_Scope.md) | 491 | — | — |
-| [Connection](../entities/Connection.md) | 508 | — | Owned by one role. Never pass a connection or response headers to a different role. |
-| [Writer](../entities/Writer.md) | 544 | — | — |
-| [_PollEvidence](../entities/PollEvidence.md) | 1595 | — | Diagnostic evidence shared across selection, confirmation and dispatch in one poll. |
-| [_Selection](../entities/Selection.md) | 1884 | — | — |
+| [_RoleContact](../entities/RoleContact.md) | 230 | — | The current diagnostic timestamp for a matched actor. |
+| [_Validity](../entities/Validity.md) | 243 | — | — |
+| [Pause](../entities/Pause.md) | 253 | `Exception` | Only locally defined, credential-free diagnostics may cross the host boundary. |
+| [_AccessPause](../entities/AccessPause.md) | 323 | `Pause` | — |
+| [_ReadPause](../entities/ReadPause.md) | 331 | `Pause` | — |
+| [_WritePause](../entities/WritePause.md) | 337 | `Pause` | — |
+| [_ServerDataPause](../entities/ServerDataPause.md) | 342 | `Pause` | — |
+| [_CapabilityReadPause](../entities/CapabilityReadPause.md) | 347 | `Pause` | — |
+| [_RoutingContractPause](../entities/RoutingContractPause.md) | 361 | `Pause` | — |
+| [_PMCapabilityContractPause](../entities/PMCapabilityContractPause.md) | 367 | `_RoutingContractPause` | The authenticated PM contract is incompatible with the current session. |
+| [_QueueCapabilityPause](../entities/QueueCapabilityPause.md) | 371 | `Pause` | — |
+| [_QueueCause](../entities/QueueCause.md) | 383 | — | — |
+| [_ProfileReadPause](../entities/ProfileReadPause.md) | 395 | `Pause` | — |
+| [_CapacityPause](../entities/CapacityPause.md) | 406 | `Pause` | Stop selection for this poll when capacity is blocked or cannot be verified. |
+| [_PlanQuotaReadPause](../entities/PlanQuotaReadPause.md) | 445 | `_CapacityPause` | — |
+| [Scope](../entities/iteration_coordinator_Scope.md) | 493 | — | — |
+| [Connection](../entities/Connection.md) | 510 | — | Owned by one role. Never pass a connection or response headers to a different role. |
+| [Writer](../entities/Writer.md) | 554 | — | — |
+| [_PollEvidence](../entities/PollEvidence.md) | 1609 | — | Diagnostic evidence shared across selection, confirmation and dispatch in one poll. |
+| [_Selection](../entities/Selection.md) | 1898 | — | — |
 
 ## Functions
 
@@ -144,7 +100,7 @@ flowchart LR
 | `instant` | `(value)` | — | — |
 | `_read_pm_capabilities` | *(async)* `(connection, *, contact = None)` | — | — |
 | `_validate_pm_capabilities` | `(caps, pm_id, *, evidence = None)` | — | — |
-| `activate` | *(async)* `(scope, installation, expected, *, handover = False)` | — | Consume only an explicitly observed generation. Never chase a competing writer. |
+| `activate` | *(async)* `(scope, installation, expected, *, handover = False, require_open = True)` | — | Consume only an explicitly observed generation. Never chase a competing writer. |
 | `_diagnostic_contact` | `(row, now)` | — | — |
 | `_latest_diagnostic_contact` | `(*contacts)` | — | — |
 | `_missing_actor_contact` | *(async)* `(call, team, actors, role, profile_id, evidence, now, *, pm_id)` | — | — |
@@ -191,8 +147,9 @@ flowchart LR
 | `_expired_capacity_holds` | `(capacity_windows, now, task_id)` | — | — |
 | `_check_capacity_windows` | `(capacity_windows, now, task_id, *, interruption = None, pm_contact = None)` | — | — |
 | `_corroborate_team_blockers` | *(async)* `(call, pm_id, clock, evidence, prior_blockers, *, verified_pm_contact)` | — | — |
+| `_label_reads` | `(writer, name)` | — | — |
 | `select` | *(async)* `(writer, clock, evidence, *, selected = None)` | — | Authorize a single operation from current WorkChord evidence, never from a heartbeat. |
-| `_candidate` | *(async)* `(writer, clock, evidence, pm, today, picked, task, project, capacity_windows, team_blockers, *, features)` | — | — |
+| `_candidate` | *(async)* `(writer, clock, evidence, pm, today, picked, task, project, capacity_windows, team_blockers, *, features, answers)` | — | — |
 | `utcnow` | `()` | — | — |
 | `tick` | *(async)* `(writer, *, clock = utcnow)` | — | — |
 | `add_arguments` | `(commands)` | — | — |

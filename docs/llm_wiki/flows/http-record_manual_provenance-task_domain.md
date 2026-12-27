@@ -90,7 +90,7 @@ sequenceDiagram
     p1-->>p30: self.db.scalar (backend/app/services/manu…lProvenanceService.record)(...)
 ```
 
-> Call sequence diagram shows 30 of 378 interactions; 348 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 379 interactions; 349 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
 > Captured boundary calls: external 1 of 95 (94 omitted); unresolved 1 of 163 (162 omitted). These counts cover the captured static trace.
 
@@ -119,9 +119,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 121; effect analysis evaluated: 76, partial: 1, unavailable: 44. Counts include steps omitted from the displayed trace.
+Source steps: 122; effect analysis evaluated: 77, partial: 1, unavailable: 44. Counts include steps omitted from the displayed trace.
 
-Collector observations for 77 source steps with known totals: observed: 506, emitted: 501, omitted: 5. Unavailable totals are excluded.
+Collector observations for 78 source steps with known totals: observed: 511, emitted: 506, omitted: 5. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

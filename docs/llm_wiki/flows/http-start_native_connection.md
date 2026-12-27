@@ -157,7 +157,7 @@ flowchart LR
 | start_native_connection | get_client_ip | 108 | `get_client_ip(request)` |
 | get_client_ip | ip_network | 106 | `ip_network(network, strict=False)` |
 | get_client_ip | get_settings | 106 | `get_settings(data not statically known)` |
-| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| get_settings | Settings | 574 | `Settings(data not statically known)` |
 | get_client_ip | _parse_address | 111 | `_parse_address(direct_ip)` |
 | _parse_address | ip_address | 64 | `ip_address(value.strip(...))` |
 | _parse_address | value.strip | 64 | `value.strip(data not statically known)` |

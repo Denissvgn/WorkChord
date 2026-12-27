@@ -39,18 +39,18 @@ Small GitHub adapter using the host's authenticated gh installation.
 ```mermaid
 flowchart LR
     n0["GitHubCli (backend/app/cli/iteration_publish.py)"]
-    n1["dispatch (backend/app/cli/iteration_dispatch.py)"]
-    n2["_publish (backend/app/cli/iteration_publish.py)"]
-    n3["main (backend/app/cli/iteration_publish.py)"]
-    n4["ReleaseGitHub.__init__ (backend/app/cli/iteration_release.py)"]
-    n5["_observation (backend/app/cli/iteration_review.py)"]
-    n6["execute (backend/app/cli/iteration_supervisor.py)"]
-    n7["status (backend/app/cli/iteration_supervisor.py)"]
-    n8["test_actual_git_push_uses_authorized_named_remote_across_restarts (backend/tests/test_iteration_publish.py)"]
-    n9["test_github_cli_missing_pr_readback_is_actionable (backend/tests/test_iteration_publish.py)"]
-    n10["test_github_cli_uses_supported_pr_shape_and_exact_draft_argv (backend/tests/test_iteration_publish.py)"]
-    n11["test_github_current_base_uses_exact_remote_ref_lookup (backend/tests/test_iteration_publish.py)"]
-    n12["test_invalid_github_lookup_cannot_be_treated_as_no_pr (backend/tests/test_iteration_publish.py)"]
+    n1["deliver (backend/app/cli/iteration_delivery.py)"]
+    n2["dispatch (backend/app/cli/iteration_dispatch.py)"]
+    n3["_publish (backend/app/cli/iteration_publish.py)"]
+    n4["require_frozen_candidate (backend/app/cli/iteration_publish.py)"]
+    n5["ReleaseGitHub.__init__ (backend/app/cli/iteration_release.py)"]
+    n6["_observation (backend/app/cli/iteration_review.py)"]
+    n7["execute (backend/app/cli/iteration_supervisor.py)"]
+    n8["status (backend/app/cli/iteration_supervisor.py)"]
+    n9["test_actual_git_push_uses_authorized_named_remote_across_restarts (backend/tests/test_iteration_publish.py)"]
+    n10["test_github_cli_missing_pr_readback_is_actionable (backend/tests/test_iteration_publish.py)"]
+    n11["test_github_cli_uses_supported_pr_shape_and_exact_draft_argv (backend/tests/test_iteration_publish.py)"]
+    n12["test_github_current_base_uses_exact_remote_ref_lookup (backend/tests/test_iteration_publish.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -64,14 +64,14 @@ flowchart LR
     n11 --> n0
     n12 --> n0
     click n0 "../modules/iteration_publish.md"
-    click n1 "../modules/iteration_dispatch.md"
-    click n2 "../modules/iteration_publish.md"
+    click n1 "../modules/iteration_delivery.md"
+    click n2 "../modules/iteration_dispatch.md"
     click n3 "../modules/iteration_publish.md"
-    click n4 "../modules/iteration_release.md"
-    click n5 "../modules/iteration_review.md"
-    click n6 "../modules/iteration_supervisor.md"
+    click n4 "../modules/iteration_publish.md"
+    click n5 "../modules/iteration_release.md"
+    click n6 "../modules/iteration_review.md"
     click n7 "../modules/iteration_supervisor.md"
-    click n8 "../modules/test_iteration_publish.md"
+    click n8 "../modules/iteration_supervisor.md"
     click n9 "../modules/test_iteration_publish.md"
     click n10 "../modules/test_iteration_publish.md"
     click n11 "../modules/test_iteration_publish.md"
@@ -88,9 +88,10 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `deliver` | call | [iteration_delivery](../modules/iteration_delivery.md) | 1 |
 | `dispatch` | call | [iteration_dispatch](../modules/iteration_dispatch.md) | 1 |
 | `_publish` | call | [iteration_publish](../modules/iteration_publish.md) | 1 |
-| `main` | call | [iteration_publish](../modules/iteration_publish.md) | 1 |
+| `require_frozen_candidate` | call | [iteration_publish](../modules/iteration_publish.md) | 1 |
 | `ReleaseGitHub.__init__` | call | [iteration_release](../modules/iteration_release.md) | 1 |
 | `_observation` | call | [iteration_review](../modules/iteration_review.md) | 1 |
 | `execute` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 1 |
@@ -99,6 +100,5 @@ flowchart LR
 | `test_github_cli_missing_pr_readback_is_actionable` | call | [test_iteration_publish](../modules/test_iteration_publish.md) | 1 |
 | `test_github_cli_uses_supported_pr_shape_and_exact_draft_argv` | call | [test_iteration_publish](../modules/test_iteration_publish.md) | 1 |
 | `test_github_current_base_uses_exact_remote_ref_lookup` | call | [test_iteration_publish](../modules/test_iteration_publish.md) | 1 |
-| `test_invalid_github_lookup_cannot_be_treated_as_no_pr` | call | [test_iteration_publish](../modules/test_iteration_publish.md) | 1 |
 
-> References: showing 12 of 16 logical references; 4 omitted by the 12-row generated summary limit.
+> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.

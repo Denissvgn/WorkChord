@@ -1,6 +1,6 @@
 # ExplainScheduleDetailLevel
 
-**Location:** `frontend/src/types/gantt.ts:234`
+**Location:** `frontend/src/types/gantt.ts:248`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [types_gantt](../modules/types_gantt.md)

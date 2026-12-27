@@ -1,6 +1,6 @@
 # RestartRequiredSetting
 
-**Location:** `frontend/src/types/systemSettings.ts:72`
+**Location:** `frontend/src/types/systemSettings.ts:77`
 **Kind:** Interface
 **Bases:** —
 **Module:** [systemSettings](../modules/systemSettings.md)

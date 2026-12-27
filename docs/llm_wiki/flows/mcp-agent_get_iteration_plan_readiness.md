@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_get_iteration_plan_readiness` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_definition_gaps](../modules/agent_definition_gaps.md), [agent_dispatchability](../modules/agent_dispatchability.md), and 48 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_definition_gaps](../modules/agent_definition_gaps.md), [agent_dispatchability](../modules/agent_dispatchability.md), and 45 more
 
 **Complete modules touched:**
 
@@ -35,16 +35,13 @@
 - [pm_harness_service](../modules/pm_harness_service.md)
 - [pm_ownership_service](../modules/pm_ownership_service.md)
 - [query_limits](../modules/query_limits.md)
-- [quota_coverage](../modules/quota_coverage.md)
 - [quota_planning](../modules/quota_planning.md)
 - [quota_review](../modules/quota_review.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
-- [retained_work](../modules/retained_work.md)
 - [schemas_iteration](../modules/schemas_iteration.md)
 - [schemas_task](../modules/schemas_task.md)
 - [schemas_task_approval](../modules/schemas_task_approval.md)
 - [schemas_team](../modules/schemas_team.md)
-- [services_operating_teams](../modules/services_operating_teams.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
 - [supplier_capacity_service](../modules/supplier_capacity_service.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
@@ -128,9 +125,9 @@ sequenceDiagram
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 1577 interactions; 1547 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1537 interactions; 1507 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 466 (465 omitted); unresolved 1 of 707 (706 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 457 (456 omitted); unresolved 1 of 685 (684 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -144,7 +141,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 398 groups; 390 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 384 groups; 376 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -157,9 +154,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 405; effect analysis evaluated: 335, partial: 8, unavailable: 62. Counts include steps omitted from the displayed trace.
+Source steps: 396; effect analysis evaluated: 327, partial: 8, unavailable: 61. Counts include steps omitted from the displayed trace.
 
-Collector observations for 343 source steps with known totals: observed: 1741, emitted: 1683, omitted: 58. Unavailable totals are excluded.
+Collector observations for 335 source steps with known totals: observed: 1671, emitted: 1617, omitted: 54. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -237,7 +234,7 @@ flowchart LR
 | agent_get_iteration_plan_readiness | _tool_call | 2437 | `_tool_call((...), ...)` |
 | _tool_call | enforce_mcp_access | 454 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
-| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| get_settings | Settings | 574 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |
 | scope_requirement_is_mutating | isinstance (backend/app/maintenance.p…e_requirement_is_mutating) | 100 | `isinstance(required_scope, str)` |
 | scope_requirement_is_mutating | tuple (backend/app/maintenance.p…e_requirement_is_mutating) | 100 | `tuple(required_scope)` |

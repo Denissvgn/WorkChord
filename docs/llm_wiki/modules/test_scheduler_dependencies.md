@@ -29,92 +29,29 @@ Dependency-ready scheduling across capacity rows and configured passes.
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/models/calendar.py"]
-    n1["backend/app/models/iteration.py"]
-    n2["backend/app/models/task.py"]
-    n3["backend/app/models/team_member.py"]
-    n4["backend/app/routers/gantt.py"]
-    n5["backend/app/schemas/gantt.py"]
-    n6["backend/app/services/scheduler_service.py"]
-    n7["backend/app/services/work_metrics.py"]
-    n8["backend/tests/test_schedule_preview_allocation.py"]
-    n9["backend/tests/test_schedule_working_date.py"]
-    n10["backend/tests/test_scheduler_dependencies.py"]
-    n11["backend/tests/test_scheduler_free_days.py"]
+    n0["backend"]
+    n1["backend/tests/test_scheduler_dependencies.py"]
     n0 --> n1
     n1 --> n0
-    n1 --> n2
-    n1 --> n3
-    n2 --> n1
-    n2 --> n3
-    n3 --> n1
-    n3 --> n2
-    n4 --> n2
-    n4 --> n5
-    n4 --> n6
-    n4 --> n7
-    n6 --> n1
-    n6 --> n2
-    n6 --> n3
-    n6 --> n5
-    n6 --> n7
-    n7 --> n0
-    n7 --> n1
-    n7 --> n2
-    n8 --> n2
-    n8 --> n7
-    n8 --> n10
-    n9 --> n2
-    n9 --> n6
-    n9 --> n7
-    n9 --> n10
-    n10 --> n0
-    n10 --> n1
-    n10 --> n2
-    n10 --> n3
-    n10 --> n4
-    n10 --> n5
-    n10 --> n6
-    n10 --> n7
-    n11 --> n2
-    n11 --> n6
-    n11 --> n7
-    n11 --> n10
-    click n0 "../modules/models_calendar.md"
-    click n1 "../modules/models_iteration.md"
-    click n2 "../modules/models_task.md"
-    click n3 "../modules/team_member.md"
-    click n4 "../modules/routers_gantt.md"
-    click n5 "../modules/schemas_gantt.md"
-    click n6 "../modules/scheduler_service.md"
-    click n7 "../modules/services_work_metrics.md"
-    click n8 "../modules/test_schedule_preview_allocation.md"
-    click n9 "../modules/test_schedule_working_date.md"
-    click n10 "../modules/test_scheduler_dependencies.md"
-    click n11 "../modules/test_scheduler_free_days.md"
+    click n1 "../modules/test_scheduler_dependencies.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [test_schedule_preview_allocation](../modules/test_schedule_preview_allocation.md) |
-| Inbound | [test_schedule_working_date](../modules/test_schedule_working_date.md) |
-| Inbound | [test_scheduler_free_days](../modules/test_scheduler_free_days.md) |
-| Outbound | [models_calendar](../modules/models_calendar.md) |
-| Outbound | [models_iteration](../modules/models_iteration.md) |
-| Outbound | [models_task](../modules/models_task.md) |
-| Outbound | [team_member](../modules/team_member.md) |
-| Outbound | [routers_gantt](../modules/routers_gantt.md) |
-| Outbound | [schemas_gantt](../modules/schemas_gantt.md) |
-| Outbound | [scheduler_service](../modules/scheduler_service.md) |
-| Outbound | [services_work_metrics](../modules/services_work_metrics.md) |
+| Inbound | `backend` (4) |
+| Outbound | `backend` (8) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | python | 1 | 1 |
+
+> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

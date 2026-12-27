@@ -2,7 +2,7 @@
 
 **Entry point:** `task_reviews` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_readiness](../modules/agent_readiness.md), [agent_work_service](../modules/agent_work_service.md), and 36 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_readiness](../modules/agent_readiness.md), [agent_work_service](../modules/agent_work_service.md), and 37 more
 
 **Complete modules touched:**
 
@@ -32,6 +32,7 @@
 - [services_delivery_evidence](../modules/services_delivery_evidence.md)
 - [services_operating_teams](../modules/services_operating_teams.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
+- [system_settings_service](../modules/system_settings_service.md)
 - [task_acceptance](../modules/task_acceptance.md)
 - [task_approval_service](../modules/task_approval_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
@@ -116,9 +117,9 @@ sequenceDiagram
     p0-->>p30: (…).all (backend/app/routers/task_domain.py:task_reviews)
 ```
 
-> Call sequence diagram shows 30 of 1177 interactions; 1147 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1190 interactions; 1160 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 285 (284 omitted); unresolved 1 of 593 (592 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 285 (284 omitted); unresolved 1 of 597 (596 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -132,7 +133,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/config.py:get_settings` | 30 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/authority.py:require_project` | 28 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
 | `backend/app/services/task_service.py:TaskService.load_owner_names` | 36 | [backend/app/authority.py](../modules/app_authority.md) | internal | 3 |
-> Omission summary shows 8 of 320 groups; 312 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 327 groups; 319 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -145,9 +146,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 300; effect analysis evaluated: 244, partial: 3, unavailable: 53. Counts include steps omitted from the displayed trace.
+Source steps: 309; effect analysis evaluated: 252, partial: 3, unavailable: 54. Counts include steps omitted from the displayed trace.
 
-Collector observations for 247 source steps with known totals: observed: 1262, emitted: 1240, omitted: 22. Unavailable totals are excluded.
+Collector observations for 255 source steps with known totals: observed: 1293, emitted: 1271, omitted: 22. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

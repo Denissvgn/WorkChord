@@ -126,7 +126,7 @@ flowchart LR
 | domain_capabilities | select(…).where | 60 | `select(Task.id).where(...)` |
 | domain_capabilities | select | 60 | `select(Task.id)` |
 | domain_capabilities | get_settings | 64 | `get_settings(data not statically known)` |
-| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| get_settings | Settings | 574 | `Settings(data not statically known)` |
 | domain_capabilities | get_settings | 65 | `get_settings(data not statically known)` |
 
 ### Boundary effects

@@ -78,7 +78,7 @@ flowchart LR
 |---|---|---|---:|
 | `_check_expiry` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 1 |
 | `_live_fence` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 7 |
-| `_renew` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 3 |
+| `_renew` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 2 |
 | `_require_dispatch_window` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 2 |
 | `_require_renewal_authority` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 1 |
 | `_worker` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 1 |

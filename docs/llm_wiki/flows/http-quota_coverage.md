@@ -200,7 +200,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| quota_coverage | QuotaCoverageService.report | 134 | `QuotaCoverageService(db).report(data not statically known)` |
+| quota_coverage | QuotaCoverageService.report | 136 | `QuotaCoverageService(db).report(data not statically known)` |
 | QuotaCoverageService.report | self.db.info.get | 174 | `self.db.info.get('authority')` |
 | QuotaCoverageService.report | require_workspace_admin_authority | 175 | `require_workspace_admin_authority(authority, write=False)` |
 | require_workspace_admin_authority | is_workspace_admin | 125 | `is_workspace_admin(authority, write=write)` |

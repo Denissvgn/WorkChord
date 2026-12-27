@@ -28,32 +28,35 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 ```mermaid
 flowchart LR
     n0["frontend/src/components/agent/TaskRoutingPanel.tsx"]
-    n1["frontend/src/components/tasks/RefusalNextStepNote.test.tsx"]
-    n2["frontend/src/components/tasks/RefusalNextStepNote.tsx"]
-    n3["frontend/src/components/tasks/TaskOwnerAcceptance.tsx"]
-    n4["frontend/src/components/tasks/TaskRecordProvenance.tsx"]
-    n5["frontend/src/components/tasks/TaskWorkPanel.tsx"]
-    n6["frontend/src/types/task.ts"]
-    n0 --> n2
-    n0 --> n6
-    n1 --> n2
-    n1 --> n6
-    n2 --> n6
-    n3 --> n2
-    n3 --> n6
-    n4 --> n2
-    n4 --> n6
-    n5 --> n2
+    n1["frontend/src/components/tasks/GitHubReadsOffNote.tsx"]
+    n2["frontend/src/components/tasks/RefusalNextStepNote.test.tsx"]
+    n3["frontend/src/components/tasks/RefusalNextStepNote.tsx"]
+    n4["frontend/src/components/tasks/TaskOwnerAcceptance.tsx"]
+    n5["frontend/src/components/tasks/TaskRecordProvenance.tsx"]
+    n6["frontend/src/components/tasks/TaskWorkPanel.tsx"]
+    n7["frontend/src/types/task.ts"]
+    n0 --> n3
+    n0 --> n7
+    n1 --> n3
+    n2 --> n3
+    n2 --> n7
+    n3 --> n7
+    n4 --> n3
+    n4 --> n7
     n5 --> n3
-    n5 --> n4
-    n5 --> n6
+    n5 --> n7
+    n6 --> n3
+    n6 --> n4
+    n6 --> n5
+    n6 --> n7
     click n0 "../modules/TaskRoutingPanel.md"
-    click n1 "../modules/RefusalNextStepNote.test.md"
-    click n2 "../modules/RefusalNextStepNote.md"
-    click n3 "../modules/TaskOwnerAcceptance.md"
-    click n4 "../modules/TaskRecordProvenance.md"
-    click n5 "../modules/TaskWorkPanel.md"
-    click n6 "../modules/types_task.md"
+    click n1 "../modules/GitHubReadsOffNote.md"
+    click n2 "../modules/RefusalNextStepNote.test.md"
+    click n3 "../modules/RefusalNextStepNote.md"
+    click n4 "../modules/TaskOwnerAcceptance.md"
+    click n5 "../modules/TaskRecordProvenance.md"
+    click n6 "../modules/TaskWorkPanel.md"
+    click n7 "../modules/types_task.md"
 ```
 
 ### Internal neighbors
@@ -61,6 +64,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [TaskRoutingPanel](../modules/TaskRoutingPanel.md) |
+| Inbound | [GitHubReadsOffNote](../modules/GitHubReadsOffNote.md) |
 | Inbound | [RefusalNextStepNote.test](../modules/RefusalNextStepNote.test.md) |
 | Inbound | [TaskOwnerAcceptance](../modules/TaskOwnerAcceptance.md) |
 | Inbound | [TaskRecordProvenance](../modules/TaskRecordProvenance.md) |

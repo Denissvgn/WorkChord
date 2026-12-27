@@ -17,7 +17,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskEvidenceHistory.test.tsx
 | `../../types/task` | `Task` | Declaration | erased |
 | `./TaskEvidenceHistory` | `TaskEvidenceHistory` | — | compiler-dependent |
 | `./TaskReviewHistory` | `TaskReviewHistory` | — | compiler-dependent |
-| `@testing-library/react` | `screen` | — | compiler-dependent |
+| `@testing-library/react` | `screen`, `within` | — | compiler-dependent |
 | `vitest` | `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
 
 ## Module Signals
@@ -25,7 +25,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskEvidenceHistory.test.tsx
 | Signal | Values |
 |--------|--------|
 | Constants | `history`, `briefs`, `reviews` |
-| Module calls | `history = hoisted`, `briefs = hoisted`, `reviews = hoisted`, `mock`, `describe`, `it`, `it` |
+| Module calls | `history = hoisted`, `briefs = hoisted`, `reviews = hoisted`, `mock`, `describe`, `it`, `it`, `it.each([['en', 'Criterion evidence history'], ['ru', 'История подтверждений критериев']])` |
 
 ## Local dependency map
 

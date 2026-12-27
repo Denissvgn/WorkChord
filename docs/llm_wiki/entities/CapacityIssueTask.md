@@ -1,6 +1,6 @@
 # CapacityIssueTask
 
-**Location:** `frontend/src/types/gantt.ts:167`
+**Location:** `frontend/src/types/gantt.ts:169`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_gantt](../modules/types_gantt.md)

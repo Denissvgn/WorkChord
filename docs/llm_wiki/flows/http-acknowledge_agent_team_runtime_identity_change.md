@@ -168,12 +168,12 @@ flowchart LR
 | acknowledge_agent_team_runtime_identity_change | _handle_team_setup_error | 1180 | `_handle_team_setup_error(exc)` |
 | _handle_team_setup_error | isinstance (backend/app/routers/agent…y:_handle_team_setup_error) | 709 | `isinstance(exc, ValidationError)` |
 | _handle_team_setup_error | validation_error_item | 710 | `validation_error_item(error)` |
-| validation_error_item | error.get | 150 | `error.get('type', 'value_error')` |
-| validation_error_item | list | 151 | `list(error.get(...))` |
-| validation_error_item | error.get | 151 | `error.get('loc', (...))` |
-| validation_error_item | error.get | 152 | `error.get('msg', 'Request validation failed')` |
-| validation_error_item | (…).get | 154 | `(error.get('ctx') or {}).get('error')` |
-| validation_error_item | error.get | 154 | `error.get('ctx')` |
+| validation_error_item | error.get | 149 | `error.get('type', 'value_error')` |
+| validation_error_item | list | 150 | `list(error.get(...))` |
+| validation_error_item | error.get | 150 | `error.get('loc', (...))` |
+| validation_error_item | error.get | 151 | `error.get('msg', 'Request validation failed')` |
+| validation_error_item | (…).get | 153 | `(error.get('ctx') or {}).get('error')` |
+| validation_error_item | error.get | 153 | `error.get('ctx')` |
 
 ### Boundary effects
 
@@ -185,11 +185,11 @@ flowchart LR
 |---|---|---|---:|
 | unresolved_call | `acknowledge_agent_team_runtime_identity_change` | `service.acknowledge_runtime_identity_change` | 1176 |
 | external_call | `_handle_team_setup_error` | `isinstance` | 709 |
+| unresolved_call | `validation_error_item` | `error.get` | 149 |
 | unresolved_call | `validation_error_item` | `error.get` | 150 |
 | unresolved_call | `validation_error_item` | `error.get` | 151 |
-| unresolved_call | `validation_error_item` | `error.get` | 152 |
-| unresolved_call | `validation_error_item` | `(error.get('ctx') or {}).get` | 154 |
-| unresolved_call | `validation_error_item` | `error.get` | 154 |
+| unresolved_call | `validation_error_item` | `(error.get('ctx') or {}).get` | 153 |
+| unresolved_call | `validation_error_item` | `error.get` | 153 |
 | step_limit | `acknowledge_agent_team_runtime_identity_change` | `first 12 steps` | 0 |
 
 ## Behavior

@@ -10,17 +10,19 @@ _Auto-generated from `frontend/src/components/team/AgentTeams.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../features/agentTeamSetup/requestFailure` | `useRequestFailure` | — | compiler-dependent |
 | `../../features/agentTeamSetup/teamQueries` | `TEAM_TARGETS_KEY`, `teamLabel`, `useTeamTargets` | — | compiler-dependent |
+| `../../features/agentTeamSetup/useRefocusAfterRefusal` | `useRefocusAfterRefusal` | — | compiler-dependent |
 | `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../hooks/useAdminAccess` | `useAdminAccess` | — | compiler-dependent |
 | `../../services/agentService` | `agentService` | — | compiler-dependent |
 | `../../types/agent` | `AgentTeamSetupTarget` | Declaration | erased |
-| `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `../admin/AdminLockedSurface` | `AdminLockedSurface` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/Input` | `Input` | — | compiler-dependent |
-| `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
+| `../feedback/QueryState` | `QueryLoadingState` | — | compiler-dependent |
 | `./AgentManifestWorkflow` | `AgentManifestWorkflow` | — | compiler-dependent |
+| `./RequestFailureText` | `RequestErrorState`, `RequestFailureText` | — | compiler-dependent |
 | `./TeamRecordLink` | `TeamRecordLink` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQueryClient` | — | compiler-dependent |
 | `react` | `useState` | — | compiler-dependent |
@@ -53,8 +55,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (1) |
-| Outbound | `frontend` (12) |
+| Inbound | `frontend` (3) |
+| Outbound | `frontend` (14) |
 
 ### External packages
 
@@ -62,7 +64,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 3 | 0 |
 
-> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

@@ -78,11 +78,11 @@ flowchart LR
 | [LLMRuntimeSettings](../entities/LLMRuntimeSettings.md) | Interface | 18 | — | — |
 | [LLMRuntimeSettingsUpdate](../entities/systemSettings_LLMRuntimeSettingsUpdate.md) | Interface | 28 | — | — |
 | [GitHubRuntimeSettings](../entities/GitHubRuntimeSettings.md) | Interface | 39 | — | — |
-| [GitHubRuntimeSettingsUpdate](../entities/systemSettings_GitHubRuntimeSettingsUpdate.md) | Interface | 48 | — | — |
-| [WebIntakeRuntimeSettings](../entities/WebIntakeRuntimeSettings.md) | Interface | 59 | — | — |
-| [WebIntakeRuntimeSettingsUpdate](../entities/systemSettings_WebIntakeRuntimeSettingsUpdate.md) | Interface | 65 | — | — |
-| [RestartRequiredSetting](../entities/systemSettings_RestartRequiredSetting.md) | Interface | 72 | — | — |
-| [SystemSettings](../entities/SystemSettings.md) | Interface | 77 | — | — |
+| [GitHubRuntimeSettingsUpdate](../entities/systemSettings_GitHubRuntimeSettingsUpdate.md) | Interface | 52 | — | — |
+| [WebIntakeRuntimeSettings](../entities/WebIntakeRuntimeSettings.md) | Interface | 64 | — | — |
+| [WebIntakeRuntimeSettingsUpdate](../entities/systemSettings_WebIntakeRuntimeSettingsUpdate.md) | Interface | 70 | — | — |
+| [RestartRequiredSetting](../entities/systemSettings_RestartRequiredSetting.md) | Interface | 77 | — | — |
+| [SystemSettings](../entities/SystemSettings.md) | Interface | 82 | — | — |
 | [RuntimeSettingSource](../entities/systemSettings_RuntimeSettingSource.md) | Type alias | 1 | `'runtime' \| 'environment' \| 'default'` | — |
 | [LLMProvider](../entities/systemSettings_LLMProvider.md) | Type alias | 2 | `'openai' \| 'openrouter' \| 'nvidia' \| 'custom'` | — |
 | [LanguageCode](../entities/systemSettings_LanguageCode.md) | Type alias | 3 | `'en' \| 'ru'` | — |

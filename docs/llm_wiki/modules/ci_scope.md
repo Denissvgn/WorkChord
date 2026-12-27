@@ -21,22 +21,27 @@ Documentation scope shared by the CI job and the installed publisher.
 ```mermaid
 flowchart LR
     n0["backend/app/ci_scope.py"]
-    n1["backend/app/cli/iteration_ci.py"]
-    n2["scripts/ci/check_postgresql_documentation.py"]
-    n3["scripts/ci/classify_change_scope.py"]
+    n1["backend/app/cli/iteration_advisory.py"]
+    n2["backend/app/cli/iteration_ci.py"]
+    n3["scripts/ci/check_postgresql_documentation.py"]
+    n4["scripts/ci/classify_change_scope.py"]
     n1 --> n0
+    n1 --> n2
     n2 --> n0
     n3 --> n0
+    n4 --> n0
     click n0 "../modules/ci_scope.md"
-    click n1 "../modules/iteration_ci.md"
-    click n2 "../modules/check_postgresql_documentation.md"
-    click n3 "../modules/classify_change_scope.md"
+    click n1 "../modules/iteration_advisory.md"
+    click n2 "../modules/iteration_ci.md"
+    click n3 "../modules/check_postgresql_documentation.md"
+    click n4 "../modules/classify_change_scope.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [iteration_advisory](../modules/iteration_advisory.md) |
 | Inbound | [iteration_ci](../modules/iteration_ci.md) |
 | Inbound | [check_postgresql_documentation](../modules/check_postgresql_documentation.md) |
 | Inbound | [classify_change_scope](../modules/classify_change_scope.md) |

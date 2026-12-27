@@ -15,10 +15,11 @@ Task-page panel that lists each linked pull request against the submitted commit
 | `../../services/taskService` | `taskService` | — | compiler-dependent |
 | `../../types/github` | `GitHubPullReconciliation`, `GitHubReconciliation` | Declaration | erased |
 | `../../types/task` | `Task` | Declaration | erased |
-| `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
+| `../../utils/apiError` | `getApiErrorMessage`, `isGitHubReadsOff` | — | compiler-dependent |
 | `../../utils/formatDate` | `formatDateTime` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
+| `./GitHubReadsOffNote` | `GitHubReadsOffNote` | — | compiler-dependent |
 | `./taskViewSession` | `TaskViewSession`, `TaskViewSessionUpdate` | Declaration | erased |
 | `@tanstack/react-query` | `useMutation`, `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `react` | `useId` | — | compiler-dependent |
@@ -52,7 +53,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (10) |
+| Outbound | `frontend` (11) |
 
 ### External packages
 
@@ -60,7 +61,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 3 | 0 |
 
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

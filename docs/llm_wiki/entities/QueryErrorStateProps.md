@@ -13,6 +13,7 @@ _Auto-generated from `QueryErrorStateProps` in `frontend/src/components/feedback
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
+| `children` | `ReactNode` | No | — | — |
 | `error` | `unknown` | No | — | — |
 | `fallback` | `string` | No | — | — |
 | `headingLevel` | `2 \| 3` | No | — | — |
@@ -47,7 +48,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [QueryState](../modules/QueryState.md) | 0 | `error`, `fallback`, `headingLevel`, `isRetrying`, `keepRetryFocus`, `message`, `onRetry`, `retryButtonRef`, `retryLabel`, `title` |
+| [QueryState](../modules/QueryState.md) | 0 | `children`, `error`, `fallback`, `headingLevel`, `isRetrying`, `keepRetryFocus`, `message`, `onRetry`, `retryButtonRef`, `retryLabel`, `title` |
 
 ### Structure
 

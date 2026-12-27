@@ -184,16 +184,16 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | get_availability | CapacityService.detail | 35 | `CapacityService(db).detail(profile_id)` |
-| CapacityService.detail | CapacityService.require_owner | 270 | `self.require_owner(profile_id, write=False)` |
-| CapacityService.require_owner | self.db.info.get (backend/app/services/capa…acityService.require_owner) | 149 | `self.db.info.get('authority')` |
-| CapacityService.require_owner | get_settings | 151 | `get_settings(data not statically known)` |
-| get_settings | Settings | 566 | `Settings(data not statically known)` |
-| CapacityService.require_owner | AuthorityError | 152 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
-| CapacityService.require_owner | AuthorityError | 156 | `AuthorityError('profile_owner_required', 'Only this person or an operator can manage their availability.')` |
-| CapacityService.detail | CapacityService.require_visible | 271 | `self.require_visible(profile_id)` |
-| CapacityService.require_visible | self.db.info.get (backend/app/services/capa…ityService.require_visible) | 159 | `self.db.info.get('authority')` |
-| CapacityService.require_visible | self.db.scalar | 161 | `self.db.scalar(...)` |
-| CapacityService.require_visible | select(…).where(…).limit (backend/app/services/capa…Service.require_visible, 1) | 161 | `select(TeamMember.id).where(TeamMember.profile_id == profile_id).limit(1)` |
+| CapacityService.detail | CapacityService.require_owner | 314 | `self.require_owner(profile_id, write=False)` |
+| CapacityService.require_owner | self.db.info.get (backend/app/services/capa…acityService.require_owner) | 159 | `self.db.info.get('authority')` |
+| CapacityService.require_owner | get_settings | 161 | `get_settings(data not statically known)` |
+| get_settings | Settings | 574 | `Settings(data not statically known)` |
+| CapacityService.require_owner | AuthorityError | 162 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
+| CapacityService.require_owner | AuthorityError | 166 | `AuthorityError('profile_owner_required', 'Only this person or an operator can manage their availability.')` |
+| CapacityService.detail | CapacityService.require_visible | 315 | `self.require_visible(profile_id)` |
+| CapacityService.require_visible | self.db.info.get (backend/app/services/capa…ityService.require_visible) | 169 | `self.db.info.get('authority')` |
+| CapacityService.require_visible | self.db.scalar | 171 | `self.db.scalar(...)` |
+| CapacityService.require_visible | select(…).where(…).limit (backend/app/services/capa…Service.require_visible, 1) | 171 | `select(TeamMember.id).where(TeamMember.profile_id == profile_id).limit(1)` |
 
 ### Boundary effects
 
@@ -203,10 +203,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `CapacityService.require_owner` | `self.db.info.get` | 149 |
-| unresolved_call | `CapacityService.require_visible` | `self.db.info.get` | 159 |
-| unresolved_call | `CapacityService.require_visible` | `self.db.scalar` | 161 |
-| unresolved_call | `CapacityService.require_visible` | `select(TeamMember.id).where(TeamMember.profile_id == profile_id).limit` | 161 |
+| unresolved_call | `CapacityService.require_owner` | `self.db.info.get` | 159 |
+| unresolved_call | `CapacityService.require_visible` | `self.db.info.get` | 169 |
+| unresolved_call | `CapacityService.require_visible` | `self.db.scalar` | 171 |
+| unresolved_call | `CapacityService.require_visible` | `select(TeamMember.id).where(TeamMember.profile_id == profile_id).limit` | 171 |
 | step_limit | `get_availability` | `first 12 steps` | 0 |
 
 ## Behavior

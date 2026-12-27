@@ -1,6 +1,6 @@
 # Pause
 
-**Location:** `backend/app/cli/iteration_coordinator.py:251`
+**Location:** `backend/app/cli/iteration_coordinator.py:253`
 **Kind:** Class
 **Bases:** `Exception`
 **Module:** [iteration_coordinator](../modules/iteration_coordinator.md)
@@ -136,4 +136,4 @@ flowchart LR
 | `_validate_pm_capabilities` | call | [iteration_coordinator](../modules/iteration_coordinator.md) | 1 |
 | `member` | call | [iteration_coordinator](../modules/iteration_coordinator.md) | 6 |
 
-> References: showing 12 of 16 logical references; 4 omitted by the 12-row generated summary limit.
+> References: showing 12 of 20 logical references; 8 omitted by the 12-row generated summary limit.

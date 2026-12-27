@@ -13,14 +13,17 @@ For supervised publication, coordinator readback requires the resolved task to m
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
-| `app.cli` | `iteration_dispatch`, `iteration_limits`, `iteration_release`, `iteration_supervisor`, `iteration_watch`, `subscription_sources`, `iteration_coordinator`, `iteration_supervisor`, `iteration_watch`, `iteration_release` |
-| `app.cli.iteration_ci` | `write_json_atomic`, `Hold`, `aggregate_components`, `collect_qualification`, `digest`, `load_json`, `project_ci_contract`, `project_ci_jobs`, `validate_ci_receipt`, `verify_qualification` |
+| `app.cli` | `iteration_advisory`, `iteration_delivery`, `iteration_dispatch`, `iteration_limits`, `iteration_release`, `iteration_supervisor`, `iteration_watch`, `subscription_sources`, `iteration_coordinator`, `iteration_supervisor`, `iteration_watch`, `iteration_release` |
+| `app.cli.iteration_advisory` | `advisory`, `check_hook_gate`, `check_contract_gate` |
+| `app.cli.iteration_ci` | `write_json_atomic`, `Hold`, `aggregate_components`, `collect_qualification`, `digest`, `journal_text`, `load_json`, `project_ci_contract`, `project_ci_jobs`, `repeated`, `validate_ci_receipt`, `verify_qualification` |
 | `app.cli.iteration_coordinator` | `coordinate` |
+| `app.cli.iteration_delivery` | `deliver` |
 | `app.cli.iteration_dispatch` | `dispatch` |
 | `app.cli.iteration_hooks` | `add_hook_arguments`, `run_hooks` |
 | `app.cli.iteration_limits` | `quota_check` |
 | `app.cli.iteration_profiles` | `add_doctor_arguments`, `main` |
 | `app.cli.iteration_review` | `renew_verification`, `review_status`, `review` |
+| `app.cli.iteration_supervisor` | `record_acceptance` |
 | `app.cli.iteration_throttle` | `ReadThrottle` |
 | `app.cli.subscription_sources` | `capture` |
 | `app.schemas.agent` | `AgentWorkSubmit` |
@@ -58,8 +61,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (20) |
-| Outbound | `backend` (14) |
+| Inbound | `backend` (33) |
+| Outbound | `backend` (16) |
 
 ### External packages
 
@@ -67,7 +70,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 28 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 40 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -93,7 +96,8 @@ flowchart LR
 | `_link_evidence` | `(row, observed_ids)` | — | — |
 | `_observed_link_ids` | `(event)` | — | — |
 | `_provider_revision_events` | `(record, task, timeline)` | — | Attribute each version to observations of submitted links that include the current PR. |
-| `_matches_submitted_evidence` | `(record, task)` | — | Compare a canonical task observation with this journal's submission. |
+| `_accepted_observation` | `(record, task)` | — | Confirm that the closed task is the reviewer's acceptance of this exact merged candidate. |
+| `_matches_submitted_evidence` | `(record, task, *, status = 'resolved')` | — | Compare a canonical task observation with this journal's submission. |
 | `_verified_observation` | `(record)` | — | — |
 | `validate_provider_candidate` | `(pr: dict[str, Any], record: dict[str, Any]) -> None` | — | — |
 | `_validate_provider_candidate` | `(pr: dict[str, Any], record: dict[str, Any], *, mode: str) -> None` | — | — |
@@ -110,6 +114,7 @@ flowchart LR
 | `_validated_submission` | `(payload)` | — | — |
 | `_submission_payload` | `(record)` | — | — |
 | `_publish_candidate` | `(args, provider, workchord, root, binding, fence, payload, check_actor)` | — | — |
+| `require_frozen_candidate` | `(args) -> None` | — | Hold unless the checkout is the clean, exact candidate on the current authorized target. |
 | `_add_publication_arguments` | `(command, *, required = True)` | — | — |
 | `build_parser` | `() -> argparse.ArgumentParser` | — | — |
 | `main` | `(argv: list[str] \| None = None, *, doctor_http_get = None) -> int` | — | — |

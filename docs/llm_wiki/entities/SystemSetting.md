@@ -100,4 +100,4 @@ flowchart LR
 | `RuntimeSettingsService.set_value` | call | [system_settings_service](../modules/system_settings_service.md) | 1 |
 | `RuntimeSettingsService.set_value` | type_reference | [system_settings_service](../modules/system_settings_service.md) | — |
 
-> References: showing 12 of 19 logical references; 7 omitted by the 12-row generated summary limit.
+> References: showing 12 of 20 logical references; 8 omitted by the 12-row generated summary limit.

@@ -10,13 +10,15 @@ _Auto-generated from `frontend/src/components/team/PMProjectOwnership.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../features/agentTeamSetup/requestFailure` | `useRequestFailure` | — | compiler-dependent |
+| `../../features/agentTeamSetup/useRefocusAfterRefusal` | `useRefocusAfterRefusal` | — | compiler-dependent |
 | `../../services/agentService` | `agentService` | — | compiler-dependent |
 | `../../services/projectService` | `projectService` | — | compiler-dependent |
 | `../../types/agent` | `AgentTeamStatus` | Declaration | erased |
-| `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/Select` | `Select` | — | compiler-dependent |
-| `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
+| `../feedback/QueryState` | `QueryLoadingState` | — | compiler-dependent |
+| `./RequestFailureText` | `RequestErrorState`, `RequestFailureText` | — | compiler-dependent |
 | `./directoryModel` | `actorIdentityLabel` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `react` | `useState` | — | compiler-dependent |
@@ -36,77 +38,29 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/common/Button.tsx"]
-    n1["frontend/src/components/common/Select.tsx"]
-    n2["frontend/src/components/feedback/QueryState.tsx"]
-    n3["frontend/src/components/team/AgentManifestWorkflow.tsx"]
-    n4["frontend/src/components/team/ConnectAgentSteps.tsx"]
-    n5["frontend/src/components/team/directoryModel.ts"]
-    n6["frontend/src/components/team/PMProjectOwnership.tsx"]
-    n7["frontend/src/services/agentService.ts"]
-    n8["frontend/src/services/projectService.ts"]
-    n9["frontend/src/types/agent.ts"]
-    n10["frontend/src/utils/apiError.ts"]
-    n2 --> n0
-    n2 --> n10
-    n3 --> n0
-    n3 --> n1
-    n3 --> n2
-    n3 --> n6
-    n3 --> n7
-    n3 --> n9
-    n3 --> n10
-    n4 --> n0
-    n4 --> n1
-    n4 --> n3
-    n4 --> n5
-    n4 --> n6
-    n4 --> n7
-    n4 --> n9
-    n4 --> n10
-    n5 --> n9
-    n6 --> n0
-    n6 --> n1
-    n6 --> n2
-    n6 --> n5
-    n6 --> n7
-    n6 --> n8
-    n6 --> n9
-    n6 --> n10
-    n7 --> n9
-    click n0 "../modules/Button.md"
-    click n1 "../modules/Select.md"
-    click n2 "../modules/QueryState.md"
-    click n3 "../modules/AgentManifestWorkflow.md"
-    click n4 "../modules/ConnectAgentSteps.md"
-    click n5 "../modules/directoryModel.md"
-    click n6 "../modules/PMProjectOwnership.md"
-    click n7 "../modules/agentService.md"
-    click n8 "../modules/projectService.md"
-    click n9 "../modules/types_agent.md"
-    click n10 "../modules/apiError.md"
+    n0["frontend"]
+    n1["frontend/src/components/team/PMProjectOwnership.tsx"]
+    n0 --> n1
+    n1 --> n0
+    click n1 "../modules/PMProjectOwnership.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [AgentManifestWorkflow](../modules/AgentManifestWorkflow.md) |
-| Inbound | [ConnectAgentSteps](../modules/ConnectAgentSteps.md) |
-| Outbound | [Button](../modules/Button.md) |
-| Outbound | [Select](../modules/Select.md) |
-| Outbound | [QueryState](../modules/QueryState.md) |
-| Outbound | [directoryModel](../modules/directoryModel.md) |
-| Outbound | [agentService](../modules/agentService.md) |
-| Outbound | [projectService](../modules/projectService.md) |
-| Outbound | [types_agent](../modules/types_agent.md) |
-| Outbound | [apiError](../modules/apiError.md) |
+| Inbound | `frontend` (4) |
+| Outbound | `frontend` (10) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | typescript | 3 | 0 |
+
+> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

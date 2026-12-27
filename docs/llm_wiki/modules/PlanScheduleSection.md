@@ -17,7 +17,7 @@ _Auto-generated from `frontend/src/components/planning/PlanScheduleSection.tsx`.
 | `../../features/planningMasters/usePlanScheduleWorkloads` | `usePlanScheduleWorkloads` | — | compiler-dependent |
 | `../../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
 | `../../services/ganttService` | `ganttService` | — | compiler-dependent |
-| `../../types/gantt` | `GanttResponse`, `GanttTask`, `IdleGap`, `SchedulePreviewResponse`, `CapacityIssue` | Declaration | erased |
+| `../../types/gantt` | `GanttResponse`, `GanttTask`, `IdleGap`, `RowDays`, `SchedulePreviewResponse`, `CapacityIssue` | Declaration | erased |
 | `../../types/iteration` | `Iteration` | Declaration | erased |
 | `../../types/task` | `Task` | Declaration | erased |
 | `../../types/team` | `TeamMember` | Declaration | erased |
@@ -32,7 +32,7 @@ _Auto-generated from `frontend/src/components/planning/PlanScheduleSection.tsx`.
 | `../gantt/unscheduledReason` | `unscheduledReasonText` | — | compiler-dependent |
 | `./CapacityIssueList` | `CapacityIssueList` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQueryClient` | — | compiler-dependent |
-| `react` | `useState` | — | compiler-dependent |
+| `react` | `Fragment`, `useState`, `useSyncExternalStore` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 | `react-router-dom` | `Link` | — | compiler-dependent |
 

@@ -114,9 +114,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 110; effect analysis evaluated: 97, partial: 4, unavailable: 9. Counts include steps omitted from the displayed trace.
+Source steps: 110; effect analysis evaluated: 96, partial: 5, unavailable: 9. Counts include steps omitted from the displayed trace.
 
-Collector observations for 101 source steps with known totals: observed: 545, emitted: 539, omitted: 6. Unavailable totals are excluded.
+Collector observations for 101 source steps with known totals: observed: 546, emitted: 539, omitted: 7. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -201,15 +201,15 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| read_supplier_capacity | read_access | 334 | `read_access(getattr(...), worker_ok=True)` |
+| read_supplier_capacity | read_access | 336 | `read_access(getattr(...), worker_ok=True)` |
 | read_access | authority.scopes.intersection | 283 | `authority.scopes.intersection({...})` |
 | read_access | AuthorityError | 286 | `AuthorityError('agent_scope_required', 'Reading supplier accounts needs planning:read or team:read.')` |
 | read_access | any (backend/app/services/supp…ta_service.py:read_access) | 292 | `any(...)` |
 | read_access | authority.allows | 292 | `authority.allows(project_id, 'read')` |
 | read_access | AuthorityError | 295 | `AuthorityError(data not statically known)` |
-| read_supplier_capacity | getattr | 334 | `getattr(request.state, 'authority', None)` |
-| read_supplier_capacity | SupplierCapacityService.read | 336 | `SupplierCapacityService(db).read(account_id=account_id, catalog_key=catalog_key, actor_id=actor_id, access=access, viewer_id=...)` |
-| SupplierCapacityService.read | as_utc | 625 | `as_utc(utc_now(...))` |
+| read_supplier_capacity | getattr | 336 | `getattr(request.state, 'authority', None)` |
+| read_supplier_capacity | SupplierCapacityService.read | 338 | `SupplierCapacityService(db).read(account_id=account_id, catalog_key=catalog_key, actor_id=actor_id, access=access, viewer_id=...)` |
+| SupplierCapacityService.read | as_utc | 629 | `as_utc(utc_now(...))` |
 | as_utc | value.replace | 24 | `value.replace(tzinfo=UTC)` |
 | as_utc | value.astimezone | 25 | `value.astimezone(UTC)` |
 
@@ -217,9 +217,9 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `models.append` | `SupplierCapacityService.read` | 653 |
-| mutation | `pairs.update` | `SupplierCapacityService.read` | 680 |
-| mutation | `models.append` | `SupplierCapacityService.read` | 692 |
+| mutation | `models.append` | `SupplierCapacityService.read` | 657 |
+| mutation | `pairs.update` | `SupplierCapacityService.read` | 684 |
+| mutation | `models.append` | `SupplierCapacityService.read` | 696 |
 
 ### Static analysis gaps
 
@@ -228,7 +228,7 @@ flowchart LR
 | unresolved_call | `read_access` | `authority.scopes.intersection` | 283 |
 | external_call | `read_access` | `any` | 292 |
 | unresolved_call | `read_access` | `authority.allows` | 292 |
-| external_call | `read_supplier_capacity` | `getattr` | 334 |
+| external_call | `read_supplier_capacity` | `getattr` | 336 |
 | unresolved_call | `as_utc` | `value.replace` | 24 |
 | unresolved_call | `as_utc` | `value.astimezone` | 25 |
 | step_limit | `read_supplier_capacity` | `first 12 steps` | 0 |

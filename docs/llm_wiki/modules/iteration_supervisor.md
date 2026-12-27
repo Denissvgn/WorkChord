@@ -14,7 +14,8 @@ The supervisor tracks the highest observed version of the journaled task. If the
 |--------|---------|
 | `__future__` | `annotations` |
 | `app.cli` | `iteration_publish` |
-| `app.cli.iteration_ci` | `Hold`, `digest`, `load_json`, `verify_qualification` |
+| `app.cli.iteration_advisory` | `MARK` |
+| `app.cli.iteration_ci` | `Hold`, `digest`, `journal_text`, `load_json`, `naming_files_beside`, `repeated`, `verify_qualification` |
 | `app.cli.iteration_dispatch` | `_merge_decision` |
 | `app.cli.iteration_review` | `pre_merge_review` |
 | `contextlib` | `ExitStack` |
@@ -34,62 +35,29 @@ The supervisor tracks the highest observed version of the journaled task. If the
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/cli/iteration_ci.py"]
-    n1["backend/app/cli/iteration_dispatch.py"]
-    n2["backend/app/cli/iteration_publish.py"]
-    n3["backend/app/cli/iteration_review.py"]
-    n4["backend/app/cli/iteration_supervisor.py"]
-    n5["backend/tests/support/iteration_cli_child.py"]
-    n6["backend/tests/test_iteration_review.py"]
-    n7["backend/tests/test_iteration_supervisor.py"]
+    n0["backend"]
+    n1["backend/app/cli/iteration_supervisor.py"]
+    n0 --> n1
     n1 --> n0
-    n1 --> n2
-    n2 --> n0
-    n2 --> n1
-    n2 --> n3
-    n2 --> n4
-    n3 --> n0
-    n3 --> n2
-    n4 --> n0
-    n4 --> n1
-    n4 --> n2
-    n4 --> n3
-    n5 --> n0
-    n5 --> n2
-    n5 --> n4
-    n6 --> n2
-    n6 --> n3
-    n6 --> n4
-    n7 --> n2
-    n7 --> n4
-    click n0 "../modules/iteration_ci.md"
-    click n1 "../modules/iteration_dispatch.md"
-    click n2 "../modules/iteration_publish.md"
-    click n3 "../modules/iteration_review.md"
-    click n4 "../modules/iteration_supervisor.md"
-    click n5 "../modules/iteration_cli_child.md"
-    click n6 "../modules/test_iteration_review.md"
-    click n7 "../modules/test_iteration_supervisor.md"
+    click n1 "../modules/iteration_supervisor.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [iteration_publish](../modules/iteration_publish.md) |
-| Inbound | [iteration_cli_child](../modules/iteration_cli_child.md) |
-| Inbound | [test_iteration_review](../modules/test_iteration_review.md) |
-| Inbound | [test_iteration_supervisor](../modules/test_iteration_supervisor.md) |
-| Outbound | [iteration_ci](../modules/iteration_ci.md) |
-| Outbound | [iteration_dispatch](../modules/iteration_dispatch.md) |
-| Outbound | [iteration_publish](../modules/iteration_publish.md) |
-| Outbound | [iteration_review](../modules/iteration_review.md) |
+| Inbound | `backend` (9) |
+| Outbound | `backend` (5) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | python | 1 | 0 |
+
+> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -103,11 +71,11 @@ flowchart LR
 | [CheckoutAttachmentFailed](../entities/CheckoutAttachmentFailed.md) | 62 | `Hold` | The checkout still needs its authorized upstream attached. |
 | [NextStep](../entities/NextStep.md) | 79 | — | — |
 | [Intervention](../entities/Intervention.md) | 89 | `Hold` | — |
-| [LeaseDeadline](../entities/LeaseDeadline.md) | 119 | — | — |
-| [ServerSample](../entities/ServerSample.md) | 131 | — | — |
-| [LiveOwnership](../entities/LiveOwnership.md) | 142 | — | — |
-| [Journal](../entities/Journal.md) | 150 | — | — |
-| [LiveStatus](../entities/LiveStatus.md) | 1280 | — | — |
+| [LeaseDeadline](../entities/LeaseDeadline.md) | 124 | — | — |
+| [ServerSample](../entities/ServerSample.md) | 136 | — | — |
+| [LiveOwnership](../entities/LiveOwnership.md) | 147 | — | — |
+| [Journal](../entities/Journal.md) | 155 | — | — |
+| [LiveStatus](../entities/LiveStatus.md) | 1354 | — | — |
 
 ## Functions
 
@@ -117,7 +85,7 @@ flowchart LR
 | `_date` | `(value: str) -> datetime` | — | — |
 | `_owner` | `(role: str, actor_id: int \| None = None) -> dict` | — | — |
 | `_retry_read_step` | `(record, blocker)` | — | — |
-| `_hold_step` | `(record, exc)` | — | — |
+| `_hold_step` | `(record, exc)` | — | Who acts next, with the reason as the journal keeps it. |
 | `_claim` | `(workchord, journal)` | — | — |
 | `_worker_rows` | `(workchord, journal)` | — | — |
 | `_task_basis` | `(task)` | — | — |
@@ -141,11 +109,13 @@ flowchart LR
 | `_publish_candidate` | `(workchord, provider, journal, root, prerequisites = None)` | — | — |
 | `_validate_publication_pr` | `(pr, record)` | — | — |
 | `_check_pr` | `(provider, record)` | — | — |
-| `_merge` | `(provider, journal, coordinator, resources, *, authorization = None, authorize = False)` | — | — |
+| `acceptance_receipt` | `(state)` | — | — |
+| `record_acceptance` | `(record, observation)` | — | Keep the delivery discoverable after its task closed: a coordinator still has to release and deploy it. |
+| `_merge` | `(provider, journal, coordinator, resources, *, authorization = None, authorize = False, confirm_owner = None)` | — | — |
 | `_independent_review` | `(supplied, record, authorization, coordinator)` | — | Bind a merge to an independent review: a reviewer journal or a retained review text. |
 | `_review_journal_path` | `(supplied, authorization)` | — | — |
 | `_journal_review` | `(record, path, coordinator)` | — | — |
-| `_revalidate_review` | `(record, state, approval, coordinator)` | — | Hold a resumed merge whose reviewer journal no longer stands. |
+| `_revalidate_review` | `(record, state, approval, coordinator, directory)` | — | Hold a resumed merge whose reviewer journal no longer stands. |
 | `_record_merge` | `(provider, journal, pr)` | — | — |
 | `_prepare` | `(args)` | — | — |
 | `_authorized_prerequisite_merges` | `(merges)` | — | Keep the verified prerequisite merges a dispatched lane started from. |
@@ -156,6 +126,7 @@ flowchart LR
 | `_advance_worker` | `(journal, provider, root, workchord, resources, packet = None)` | — | — |
 | `_remember_hold` | `(journal, exc, root)` | — | — |
 | `execute` | `(args, *, provider = None, workchord = None, coordinator = None)` | — | — |
+| `coordinate_delivery` | `(path, root, *, provider, coordinator, claim, confirm_merge)` | — | Take the coordinator's recorded step of one delivery and return its status. |
 | `_attachment_step` | `(journal, root = None)` | — | — |
 | `_recorded_step` | `(journal)` | — | — |
 | `_recorded_fence_step` | `(journal)` | — | — |

@@ -48,23 +48,29 @@ Request to append a task event.
 flowchart LR
     n0["TaskEventCreate (backend/app/schemas/agent.py)"]
     n1["BaseModel"]
-    n2["append_task_event (backend/app/mcp_agent_tools.py)"]
-    n3["append_task_event (backend/app/routers/agent.py)"]
-    n4["AgentService._task_event_matches (backend/app/services/agent_service.py)"]
-    n5["AgentService.append_task_event (backend/app/services/agent_service.py)"]
-    n6["_require_original_private_fence (backend/app/services/retained_planning_output.py)"]
+    n2["_require_event (backend/app/cli/iteration_advisory.py)"]
+    n3["append_task_event (backend/app/mcp_agent_tools.py)"]
+    n4["append_task_event (backend/app/routers/agent.py)"]
+    n5["AgentService._task_event_matches (backend/app/services/agent_service.py)"]
+    n6["AgentService.append_task_event (backend/app/services/agent_service.py)"]
+    n7["_require_original_private_fence (backend/app/services/retained_planning_output.py)"]
+    n8["backend/tests/support/advisory.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
     n5 --> n0
     n6 --> n0
+    n7 --> n0
+    n8 --> n0
     click n0 "../modules/schemas_agent.md"
-    click n2 "../modules/mcp_agent_tools.md"
-    click n3 "../modules/routers_agent.md"
-    click n4 "../modules/agent_service.md"
+    click n2 "../modules/iteration_advisory.md"
+    click n3 "../modules/mcp_agent_tools.md"
+    click n4 "../modules/routers_agent.md"
     click n5 "../modules/agent_service.md"
-    click n6 "../modules/retained_planning_output.md"
+    click n6 "../modules/agent_service.md"
+    click n7 "../modules/retained_planning_output.md"
+    click n8 "../modules/advisory.md"
 ```
 
 ### Summary
@@ -83,8 +89,10 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `_require_event` | call | [iteration_advisory](../modules/iteration_advisory.md) | 1 |
 | `append_task_event` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `append_task_event` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 | `AgentService._task_event_matches` | type_reference | [agent_service](../modules/agent_service.md) | — |
 | `AgentService.append_task_event` | type_reference | [agent_service](../modules/agent_service.md) | — |
 | `_require_original_private_fence` | call | [retained_planning_output](../modules/retained_planning_output.md) | 1 |
+| `advisory` | import | [advisory](../modules/advisory.md) | — |

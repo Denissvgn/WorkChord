@@ -14,6 +14,7 @@ Application settings.
 | Method | Scope | Fields | Mode | Options |
 |--------|-------|--------|------|---------|
 | `normalize_debug_flag` | field | debug | before | — |
+| `strip_github_token` | field | github_token | after | — |
 | `require_explicit_cors_origins` | field | cors_origins | after | — |
 | `normalize_skill_bundle_trust_pin` | field | agent_skill_bundle_trusted_checksums_sha256 | before | — |
 | `validate_agent_team_credential_sink_ref` | field | agent_team_credential_sink_ref | after | — |
@@ -85,6 +86,7 @@ Application settings.
 | `ai_language_mode` | `Literal['auto', 'en', 'ru']` | `ai_language_mode` | No | No | `'auto'` | — | — | — |
 | `github_api_url` | `str` | `github_api_url` | No | No | `'https://api.github.com'` | — | — | — |
 | `github_token` | `str` | `github_token` | No | No | `''` | — | — | — |
+| `github_anonymous_reads` | `bool` | `github_anonymous_reads` | No | No | `False` | — | — | — |
 | `github_request_timeout_seconds` | `float` | `github_request_timeout_seconds` | No | No | `10.0` | — | — | — |
 | `github_webhook_secret` | `str` | `github_webhook_secret` | No | No | `''` | — | — | — |
 | `github_webhook_create_triage_for_unmatched` | `bool` | `github_webhook_create_triage_for_unmatched` | No | No | `False` | — | — | — |
@@ -161,6 +163,7 @@ Application settings.
 | Method | Signature | Decorators | Description |
 |--------|-----------|------------|-------------|
 | `normalize_debug_flag` | `(value: Any) -> Any` | `@field_validator('debug', mode='before')`, `@classmethod` | — |
+| `strip_github_token` | `(value: str) -> str` | `@field_validator('github_token')`, `@classmethod` | A token of spaces or line breaks only is no token, for every place that asks whether there is one. |
 | `require_explicit_cors_origins` | `(value: list[str]) -> list[str]` | `@field_validator('cors_origins')`, `@classmethod` | Credentialed browser sessions require an explicit origin allowlist. |
 | `normalize_skill_bundle_trust_pin` | `(value: Any) -> Any` | `@field_validator('agent_skill_bundle_trusted_checksums_sha256', mode='before')`, `@classmethod` | — |
 | `validate_agent_team_credential_sink_ref` | `(value: str) -> str` | `@field_validator('agent_team_credential_sink_ref')`, `@classmethod` | — |
@@ -237,7 +240,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [config](../modules/config.md) | 34 | `agent_bootstrap_api_key`, `agent_last_seen_interval_seconds`, `agent_observation_hourly_limit`, `agent_observation_retention_days`, `agent_skill_bundle_max_artifact_bytes`, `agent_skill_bundle_max_artifacts`, `agent_skill_bundle_max_file_bytes`, `agent_skill_bundle_max_metadata_bytes`, `agent_skill_bundle_max_total_bytes`, `agent_skill_bundle_trusted_checksums_sha256`, `agent_skill_bundles_public`, `agent_team_credential_sink_dir` |
+| [config](../modules/config.md) | 35 | `agent_bootstrap_api_key`, `agent_last_seen_interval_seconds`, `agent_observation_hourly_limit`, `agent_observation_retention_days`, `agent_skill_bundle_max_artifact_bytes`, `agent_skill_bundle_max_artifacts`, `agent_skill_bundle_max_file_bytes`, `agent_skill_bundle_max_metadata_bytes`, `agent_skill_bundle_max_total_bytes`, `agent_skill_bundle_trusted_checksums_sha256`, `agent_skill_bundles_public`, `agent_team_credential_sink_dir` |
 
 ### Structure
 
@@ -262,4 +265,4 @@ flowchart LR
 | `_settings` | type_reference | [test_agent_routing_rollout](../modules/test_agent_routing_rollout.md) | — |
 | `test_public_skill_bundles_require_the_trusted_checksum` | call | [test_client_contract](../modules/test_client_contract.md) | 2 |
 
-> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.
+> References: showing 12 of 16 logical references; 4 omitted by the 12-row generated summary limit.

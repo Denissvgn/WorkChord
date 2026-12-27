@@ -1,6 +1,6 @@
 # LLMRuntimeSettingsUpdate
 
-**Location:** `backend/app/schemas/system_settings.py:37`
+**Location:** `backend/app/schemas/system_settings.py:39`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_system_settings](../modules/schemas_system_settings.md)
