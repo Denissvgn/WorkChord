@@ -261,10 +261,15 @@ async def test_more_api_time_without_another_answer_renews_nothing_after_a_limit
     assert host.send(status(50, 100, ends=at(11)), at(10)) == ""
     assert (await check(world, at(10))).held == LIMIT
     # The runtime leaves the ended window out and shows the weekly figure from before the limit.
-    assert host.send(status(50, None), at(11, 1)) == ""
+    host.refuses(DUPLICATE, status(50, None), at(11, 1))
     helper = status(50, None, spent=1400, tokens=1000)
     host.refuses(DUPLICATE, helper, at(11, 12))
     assert (await check(world, at(11, 13))).held == STALE_READING
+    assert await observation(world) == ("reset", "session_limited")
+    # The same after an answer: more API time with the token counts of that answer renews nothing.
+    assert host.send(status(50, 2, spent=2000, ends=AFTER_LIMIT), at(11, 14)) == ""
+    host.refuses(DUPLICATE, status(50, 2, spent=2400, tokens=2000, ends=AFTER_LIMIT), at(11, 25))
+    assert (await check(world, at(11, 26))).held == STALE_READING
     assert await observation(world) == ("reset", "session_limited")
 
 
@@ -555,11 +560,11 @@ def test_a_passed_session_stop_is_not_renewed(feed):
     feed.refuses("Stale or inconsistent provider reset time", status(50, 100, ends=at(11)), at(11, 1))
 
 
-def test_the_display_at_the_end_of_a_window_is_taken_as_new_figures(feed):
+def test_the_display_at_the_end_of_a_window_is_not_a_new_reading(feed):
     assert feed.send(status(50, 100, ends=at(11)), at(10, 59)) == ""
-    assert feed.send(status(50, None), at(11, 1)) == ""
-    assert (feed.kept(), feed.renewed_at()) == (samples((at(10, 59), 50), (at(11, 1), 50)), None)
+    feed.refuses(DUPLICATE, status(50, None), at(11, 1))
     feed.refuses(DUPLICATE, status(50, None), at(11, 12))
+    assert (feed.kept(), feed.renewed_at()) == (samples((at(10, 59), 50)), None)
 
 
 def test_a_report_that_was_passed_before_renews_nothing(feed):

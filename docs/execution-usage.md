@@ -85,12 +85,23 @@ and full status events out of files and command arguments.
   or infer the reset of one group from another. Pass each report as the command
   printed it. A report identical to one that the capture remembers renews
   nothing. That two runs of the command always print different reports has not
-  been observed.
+  been observed. A newer report that the capture does not remember counts as a
+  new reading when its five-hour bucket differs from that of both kept readings,
+  also with an unchanged weekly figure; a bucket that still shows a passed reset
+  refuses the report. After a session limit such a report can free the agent.
+  Whether the command reads the figures again, and what it prints for a
+  five-hour window that has ended, has not been observed. Run the command after
+  the limit and never pass a stored report with a new time.
 - **Other subscriptions** can pipe the existing WorkChord measurement format
   with `--portable` and the registered harness name. Include the original
   `observed_at`, real weekly windows with `key`, `used_percent` and `resets_at`,
   and `session_limited_until` only for an actual session stop. Map each
   additional source key to an existing applicable window with `--window`.
+  Every event that is later than the latest reading and at most ten minutes old
+  counts as a new reading, also with the same figures: it can free an agent
+  after a session limit and confirm a lower figure. Set `observed_at` to when
+  the figures were read, and never give old figures a new time, for example at
+  the end of a window.
 
 For example, the following commands consume a live Claude Code status event on
 standard input and compare the latest reading with WorkChord. A native event
@@ -145,10 +156,10 @@ that reading. It never counts as the second, confirming reading. It renews only
 when it is newer than the reading and:
 
 - for Claude Code, comes from a session that the capture already knows, has more
-  API time than the events noted for that session, and has token counts of the
-  last answer that none of them had. These counts are those of the main
+  API time than the remembered events of that session, and has token counts of
+  the last answer that none of them had. These counts are those of the main
   conversation, so answers of subagents do not change them.
-- for Antigravity, is another report than the ones noted before.
+- for Antigravity, is another report than the ones that the capture remembers.
 
 The first event that the capture notes for a Claude Code session, or for an
 Antigravity capture file, renews nothing: with the figures of the latest reading
@@ -160,6 +171,22 @@ one that it remembers. For Claude Code it keeps hashes of the session
 identifier, of the token counts and of the figures, and the API time. For
 Antigravity it keeps hashes of the report and of the figures. It keeps no
 session or conversation identifier.
+
+Claude Code leaves a window out of its status line input once the window has
+ended, and runs the status line by itself at that moment. This was read in
+version 2.1.326 and has not been observed. A newer Claude Code event without a
+five-hour window that shows no new answer is judged by its seven-day figure and
+reset alone. If they are those of one of the two kept readings, it is refused as
+`Duplicate supplier observation`: it does not free an agent after a session
+limit and does not confirm a lower figure. An event without the fields named
+above never shows a new answer.
+
+The capture can compare an event only with those that it remembers. Pass every
+run of the status line command, also while a limit lasts. The display at the end
+of a limit can still count as new, and free the agent with a figure from before
+the limit, when the event of the last answer was not passed or was refused, when
+the capture file is new, or when several idle sessions show different seven-day
+figures.
 
 ### What a recorded reading allows
 
@@ -218,12 +245,15 @@ not count again for this agent by itself. `workchord-iteration dispatch` and
   weekly figure has not changed. Without `--report` the check sends nothing and
   holds. A runtime that is read through `quota-capture` has to send a new status
   event first, and the check has to run at most ten minutes after it.
-  After a five-hour limit the figures of the short window normally differ, so the
-  first event is accepted. If the check comes too late for it, the agent stays on
-  hold until a later event [renews the reading](#a-new-event-with-the-same-figures)
-  or shows other figures and is reported, or until an admin enters the usage. A
-  Claude Code host that does not pass the fields named there, or that sends only
-  one event for each session, cannot renew a reading.
+  With Claude Code the display at the end of the limit normally does not count
+  (see [the rule](#a-new-event-with-the-same-figures)). The first answer after it
+  normally brings a new five-hour window, so its event is accepted. If that event
+  is refused, or the check comes too late for it, the agent stays on hold until a
+  later event [renews the reading](#a-new-event-with-the-same-figures) or shows
+  other figures (for Claude Code, a five-hour window that is only left out counts
+  as such only with a new answer) and is reported, or until an admin enters the
+  usage. A Claude Code host that does not pass the fields named there, or that
+  sends only one event for each session, cannot renew a reading.
 - **An admin's entry** under **Team → Quotas**, for an agent whose runtime cannot be
   read. It has to be observed at or after the end of the limit, and entered once
   that end has passed. It counts for a window that applies to a model with an
@@ -257,9 +287,12 @@ and what is said there applies.
 **What this changes for a team with session limits:** automatic work used to go on
 at the end of the limit while the weekly reading was still valid. Now it waits for
 a new reading or the entry, so let the agent's host run
-`quota-check --report` when the limit has ended. Starting work by hand stays
-possible: WorkChord itself refuses no assignment, claim or start because of a
-session limit.
+`quota-check --report` when the limit has ended and, for a runtime read through
+`quota-capture`, that runtime has given a new reading. Claude Code normally gives
+one with its first answer after the end, for example to a message that a person
+sends. A check before that normally holds. Starting work by hand stays possible:
+WorkChord itself refuses no assignment, claim or start because of a session
+limit.
 
 ### What the quota drift counts
 

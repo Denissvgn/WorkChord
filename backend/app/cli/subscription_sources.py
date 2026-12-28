@@ -255,6 +255,17 @@ def capture(args):
             raise Hold("Duplicate supplier observation")
         if previous and newest >= reading.observed:
             raise Hold("A newer or duplicate observation already exists")
+        # Claude Code leaves a window out once it has ended and then runs the status line again by itself.
+        # Without a newer answer such an event says nothing new about the week, so a week that a kept
+        # reading already has makes it a repeat.
+        left_out = args.harness == "claude-code" and not args.portable and event["rate_limits"].get("five_hour") is None
+        weeks = [sample["windows"] for sample in (old["samples"] if old else [])]
+        if left_out and reading.payload()["windows"] in weeks:
+            earlier = [item for item in answers if mark and item[0] == mark[0]]
+            if not (earlier and _newer_answer(args.harness, mark, earlier)):
+                if mark and not earlier:
+                    write_json_atomic(args.readings, {**old, **notes})  # The next answer of the session can count.
+                raise Hold("Duplicate supplier observation")
         write_json_atomic(args.readings, {"binding": binding, "mapping": mapping,
                                          "samples": previous + [reading.payload()],
                                          "fingerprints": history[-1:] + [fingerprint], **notes})
