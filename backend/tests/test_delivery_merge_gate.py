@@ -594,5 +594,6 @@ async def test_too_many_links_name_their_own_remedy(db_session, task_factory, ac
     await db_session.flush()
     hold = await merge_hold(db_session, task)
     assert (hold["reason"], hold["next_step"]["remedy"]) == ("too_many_links", "too_many_links")
+    assert "reads" not in hold["next_step"]
     assert hold["message"] == ("The task links more pull requests than WorkChord can evaluate. The work stays"
                                " Implemented; remove pull request links that are not part of this delivery.")

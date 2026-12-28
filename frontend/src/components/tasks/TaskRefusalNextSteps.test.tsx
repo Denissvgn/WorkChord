@@ -293,7 +293,7 @@ describe('why a review is refused, in the person\'s language', () => {
         const message = "Prerequisites must be closed before this work can be accepted: task 5 'X' (resolved). Close task 5 first.";
         await show('en', actionsOf({ allowed: false, blockers: [{ code: 'prerequisites_not_closed', message }] }));
         await waitFor(() => expect(count('A prerequisite task is still open. It has to be closed first. The technical details name the task, if you may see it.')).toBe(2));
-        expect(technicalDetails()[0]).toHaveTextContent(message);
+        expect(technicalDetails()[0]).toHaveTextContent(`prerequisites_not_closed${message}`);
     });
 
     it('says in other words that the person did the work themselves', async () => {

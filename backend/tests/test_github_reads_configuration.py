@@ -554,6 +554,7 @@ async def test_a_hold_names_why_no_read_is_advised(
     server(environment)
     hold = await merge_hold(db_session, task)
     remedy = "closed_unmerged" if status == "closed" else status
+    assert (hold["reason"], hold["next_step"]["kind"]) == (remedy, "wait_for_delivery_merge")
     assert (hold["next_step"]["remedy"], hold["next_step"]["reads"], hold["next_step"]["commands"]) == (remedy, reads, {})
     assert hold["message"] == message
 

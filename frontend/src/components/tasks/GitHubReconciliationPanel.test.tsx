@@ -287,6 +287,7 @@ describe('a read of GitHub that failed, and what to do about it', () => {
         await showing({ next_action_code: 'something_new', next_action: 'Server sentence.' });
         expect(nextLine()).toContain(language === 'ru' ? 'Для следующего шага на этой странице нет текста.' : 'Server sentence.');
         expect(outsideDetails().includes('Server sentence.')).toBe(language === 'en');
+        expect(detailsText().includes('something_newServer sentence.')).toBe(language === 'ru');
     });
 
     const checksError = { state: 'unknown', total: null, sha: 'aaaaaaa1111111', error: 'raw-checks', error_code: 'forbidden' };
