@@ -678,6 +678,28 @@ describe('Tasks header and toolbar', () => {
         expect(screen.getByText('Modified view')).toBeInTheDocument();
     });
 
+    it('drops a deleted view from the link and resets the filters it had set', async () => {
+        savedViewServiceMock.delete.mockResolvedValue(undefined);
+        const { user } = renderWithProviders(<><TasksPage /><LocationProbe /></>, { initialEntries: ['/tasks?view=12'] });
+        const chips = await screen.findByRole('list', { name: 'Active filters' });
+        await waitFor(() => expect(within(chips).getByText('Status: Planned')).toBeInTheDocument());
+
+        await user.click(screen.getByRole('button', { name: 'Ana planned' }));
+        await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
+        savedViewServiceMock.getAll.mockResolvedValue([]);
+        const dialog = await screen.findByRole('dialog', { name: 'Delete' });
+        await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
+
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Delete' })).not.toBeInTheDocument());
+        expect(savedViewServiceMock.delete.mock.calls[0]?.[0]).toBe(12);
+        expect(await screen.findByRole('heading', { level: 1, name: 'All tasks' })).toBeInTheDocument();
+        await waitFor(() => expect(taskTitles()).toHaveLength(TASKS.length));
+        expect(screen.queryByRole('list', { name: 'Active filters' })).not.toBeInTheDocument();
+        expect(screen.getByTestId('location-search')).toHaveTextContent(/^$/);
+        expect(screen.getByText('Saved view deleted')).toHaveAttribute('role', 'status');
+        expect(screen.queryByText('Modified view')).not.toBeInTheDocument();
+    });
+
     it('clears the search as well as the filters when the empty list offers Clear filters', async () => {
         const { user } = renderWithProviders(<><TasksPage /><LocationProbe /></>, { initialEntries: ['/tasks?view=12&q=login'] });
         expect(await screen.findByRole('heading', { level: 1, name: 'Ana planned' })).toBeInTheDocument();
