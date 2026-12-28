@@ -1,7 +1,13 @@
 """Local measurements retain limits and cannot become formal certification."""
+import sys
+from pathlib import Path
 import pytest
-from scripts.load.local_baseline import summarize
-from scripts.load.common import QualificationInputError
+
+# CI puts only backend/ on the path, and the order of collection must not decide what imports.
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+
+from scripts.load.local_baseline import summarize  # noqa: E402
+from scripts.load.common import QualificationInputError  # noqa: E402
 
 
 def declaration():

@@ -87,6 +87,8 @@ def exit_status(returncode):
 
 
 def run_pytest(python, backend, env, paths, options):
+    # CI's test lanes put only backend/ on the path. With more here, a test passes locally and cannot import in CI.
+    env = {**env, "PYTHONPATH": str(backend)}
     status = exit_status(subprocess.run(
         [python, __file__, "--run-pytest-session", *options, "--", *paths],
         cwd=backend, env=env,
@@ -96,7 +98,40 @@ def run_pytest(python, backend, env, paths, options):
     return status
 
 
+def coverage_notes(stats, succeeded, postgresql_url):
+    """Say what the counts alone do not: that no test ran, and whether PostgreSQL tests did."""
+    # Imported here: pytest loads the plugin itself first, and warns when a plugin was imported before it.
+    from postgresql_usage import OPENED
+
+    ran = [report for key in ("passed", "failed", "xfailed", "xpassed") for report in stats.get(key, ())]
+    if succeeded and not ran:
+        yield "No backend tests ran: each one was skipped or only listed."
+    # Reports carry marker names as keywords and what the test opened as properties, also from pytest-xdist workers.
+    on_postgresql, marked_only = 0, []
+    for report in ran:
+        if postgresql_url and (OPENED, True) in getattr(report, "user_properties", ()):
+            on_postgresql += 1
+        elif "postgresql" in getattr(report, "keywords", {}):
+            marked_only.append(report.nodeid)
+    skipped = sum("postgresql" in getattr(report, "keywords", {}) for report in stats.get("skipped", ()))
+    if on_postgresql:
+        yield f"PostgreSQL tests: {on_postgresql} ran, {skipped} skipped"
+    else:
+        reason = "" if postgresql_url else ", POSTGRES_ADMIN_URL is not set"
+        yield f"PostgreSQL NOT covered: no PostgreSQL test ran ({skipped} skipped{reason})"
+    if marked_only:
+        yield f"Marked postgresql, but opened no PostgreSQL database: {len(marked_only)}"
+        yield from (f"  {nodeid}" for nodeid in marked_only[:5])
+        if len(marked_only) > 5:
+            yield f"  and {len(marked_only) - 5} more"
+
+
 def run_pytest_session(args):
+    # Python put this file's folder on the path, and CI's lanes have no test that sees it. Only the plugin's folder stays.
+    here = Path(__file__).resolve().parent
+    sys.path[:] = [str(here / "session_plugins") if Path(entry or ".").resolve() == here else entry for entry in sys.path]
+    # Already imported by this file, so a test would find it without the folder.
+    sys.modules.pop("select_backend_tests", None)
     try:
         import pytest
     except ImportError as exc:
@@ -112,13 +147,16 @@ def run_pytest_session(args):
             self.collected = session.testscollected
 
     report = Report()
-    status = pytest.main(args, plugins=[report])
+    status = pytest.main(["-p", "postgresql_usage", *args], plugins=[report])
     if report.terminal is not None:
         # Terminal stats record passing calls and teardown errors independently.
         stats = report.terminal.stats
         passed, failed, skipped, errors = (len(stats.get(key, ())) for key in ("passed", "failed", "skipped", "error"))
         error_label = "error" if errors == 1 else "errors"
         print(f"pytest results: {passed} passed, {failed} failed, {skipped} skipped, {errors} {error_label}", flush=True)
+        succeeded = status == pytest.ExitCode.OK and report.collected != 0
+        for note in coverage_notes(stats, succeeded, os.environ.get("POSTGRES_ADMIN_URL")):
+            print(note, flush=True)
     elif report.collected is not None or status == pytest.ExitCode.OK:
         print("pytest terminal counts are unavailable. Enable the terminal reporter for counts.", file=sys.stderr)
     if status == pytest.ExitCode.OK:

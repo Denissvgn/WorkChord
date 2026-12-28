@@ -7,6 +7,7 @@ import importlib.util
 import json
 import re
 import shutil
+import sys
 import tarfile
 import urllib.error
 from pathlib import Path
@@ -20,7 +21,11 @@ from app.main import app as main_app
 from app.mcp_server import mcp
 from app.server_features import SERVER_FEATURES
 from app.services import delivery_merge_gate
-from scripts import build_agent_skills as builder
+
+# CI puts only backend/ on the path, and the order of collection must not decide what imports.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from scripts import build_agent_skills as builder  # noqa: E402
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]

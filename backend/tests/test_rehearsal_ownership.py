@@ -3,9 +3,14 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import pytest
-from scripts.server import isolated_rehearsal as isolation
+
+# CI puts only backend/ on the path, and the order of collection must not decide what imports.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from scripts.server import isolated_rehearsal as isolation  # noqa: E402
 
 
 @pytest.fixture

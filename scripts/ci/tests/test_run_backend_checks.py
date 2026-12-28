@@ -1,6 +1,7 @@
 """Exercise the local backend runner without installing dependencies."""
 
 import contextlib
+import functools
 import importlib.util
 import io
 import json
@@ -137,8 +138,37 @@ class TestExecution(unittest.TestCase):
         self.assertIn("No backend tests ran", error.getvalue())
         run.assert_called_once_with(
             ["test-python", checks.__file__, "--run-pytest-session", *options, "--", *paths],
-            cwd=checks.ROOT, env={},
+            cwd=checks.ROOT, env={"PYTHONPATH": str(checks.ROOT)},
         )
+
+    @unittest.skipUnless(importlib.util.find_spec("pytest") and importlib.util.find_spec("xdist"),
+                         "pytest and pytest-xdist are required in the backend environment")
+    def test_a_test_imports_from_backend_only_as_in_ci(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            backend = root / "backend"
+            backend.mkdir()
+            (root / "at_the_root.py").write_text("")
+            (backend / "in_backend.py").write_text("")
+            (backend / "pytest.ini").write_text("[pytest]\n")
+            (backend / "test_path.py").write_text(
+                "from importlib.util import find_spec\n\n"
+                "def test_path():\n"
+                "    assert find_spec('in_backend')\n"
+                "    assert not find_spec('at_the_root'), 'the repository root is on the path'\n"
+                "    assert not find_spec('run_disposable_checks'), 'the folder of the runner is on the path'\n"
+                "    assert not find_spec('select_backend_tests'), 'what the runner imported can be imported'\n"
+            )
+            env = dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTEST_ADDOPTS="", PYTEST_PLUGINS="",
+                       PYTHONPATH=os.pathsep.join(map(str, (backend, root))))
+            for case, options in (("one process", []), ("parallel workers", ["-p", "xdist.plugin", "-n", "2"])):
+                with self.subTest(case), contextlib.redirect_stderr(io.StringIO()):
+                    log = root / "output.txt"
+                    with log.open("w") as output, mock.patch.object(
+                        checks.subprocess, "run", functools.partial(subprocess.run, stdout=output, stderr=output)
+                    ):
+                        status = checks.run_pytest(sys.executable, backend, env, ["test_path.py"], options)
+                    self.assertEqual(status, 0, log.read_text())
 
     @unittest.skipUnless(importlib.util.find_spec("pytest"), "pytest is required in the backend environment")
     def test_pytest_terminal_counts_include_pass_and_teardown_error(self):
@@ -166,6 +196,95 @@ class TestExecution(unittest.TestCase):
                     )
                     self.assertEqual(result.returncode, status, result.stdout + result.stderr)
                     self.assertIn(f"pytest results: {counts}", result.stdout)
+
+    @unittest.skipUnless(importlib.util.find_spec("pytest") and importlib.util.find_spec("xdist"),
+                         "pytest and pytest-xdist are required in the backend environment")
+    def test_a_run_says_when_no_test_or_no_postgresql_test_ran(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "pytest.ini").write_text("[pytest]\naddopts = -ra --strict-markers\nmarkers = postgresql: server\n")
+            # Stands in for Psycopg: the server answers every address but "closed".
+            (root / "psycopg.py").write_text(
+                "def answer(address):\n"
+                "    if address == 'closed':\n"
+                "        raise OSError('connection refused')\n\n"
+                "class Connection:\n"
+                "    @classmethod\n"
+                "    def connect(cls, address):\n"
+                "        answer(address)\n"
+                "        return cls()\n\n"
+                "class AsyncConnection:\n"
+                "    @classmethod\n"
+                "    async def connect(cls, address):\n"
+                "        answer(address)\n"
+                "        return cls()\n\n"
+                "connect = Connection.connect\n"
+            )
+            (root / "test_dialects.py").write_text(
+                "import asyncio\nimport os\nimport psycopg\nimport pytest\n\n"
+                "def server():\n"
+                "    return os.environ.get('POSTGRES_ADMIN_URL') or pytest.skip('no server')\n\n"
+                "def test_plain():\n    pass\n\n"
+                "@pytest.mark.postgresql\n"
+                "def test_server():\n    psycopg.connect(server())\n\n"
+                "@pytest.mark.postgresql\n"
+                "def test_server_async():\n    asyncio.run(psycopg.AsyncConnection.connect(server()))\n\n"
+                "@pytest.fixture\n"
+                "def connection():\n    return psycopg.Connection.connect(server())\n\n"
+                "@pytest.mark.postgresql\n"
+                "def test_server_fails(connection):\n    assert False\n\n"
+                "@pytest.mark.postgresql\n"
+                "def test_mislabelled():\n    pass\n\n"
+                "def test_own_address():\n    psycopg.connect('elsewhere')\n\n"
+                "@pytest.mark.xfail\n"
+                "def test_known_defect():\n    assert False\n"
+            )
+            env = dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTEST_ADDOPTS="", PYTEST_PLUGINS="")
+            env["PYTHONPATH"] = os.pathsep.join(filter(None, (str(root), env.get("PYTHONPATH"))))
+            env.pop("POSTGRES_ADMIN_URL", None)
+            empty, server, closed = (dict(env, POSTGRES_ADMIN_URL=address) for address in ("", "server", "closed"))
+            parallel = ["-p", "xdist.plugin", "-n", "2"]
+            usual = ["-k", "not fails and not mislabelled and not own_address"]
+            none_ran = "No backend tests ran: each one was skipped or only listed."
+            unset = "PostgreSQL NOT covered: no PostgreSQL test ran ({} skipped, POSTGRES_ADMIN_URL is not set)"
+            unopened = "PostgreSQL NOT covered: no PostgreSQL test ran (0 skipped)"
+
+            def marked_only(*names):
+                heading = f"Marked postgresql, but opened no PostgreSQL database: {len(names)}"
+                return [heading, *(f"  test_dialects.py::{name}" for name in names)]
+
+            for case, environment, options, status, notes in (
+                ("skipped without a server", env, usual, 0, [unset.format(2)]),
+                ("empty address", empty, usual, 0, [unset.format(2)]),
+                ("skipped by parallel workers", env, [*usual, *parallel], 0, [unset.format(2)]),
+                ("only skipped tests", env, ["-k", "test_server"], 0, [none_ran, unset.format(3)]),
+                ("only listed tests", env, ["--collect-only"], 0, [none_ran, unset.format(0)]),
+                ("deselected", env, ["-m", "not postgresql"], 0, [unset.format(0)]),
+                ("an expected failure ran", env, ["-k", "known"], 0, [unset.format(0)]),
+                ("no match", env, ["-k", "nothing"], 5, [unset.format(0)]),
+                ("marked, passes without a server", env, ["-k", "mislabelled"], 0,
+                 [unset.format(0), *marked_only("test_mislabelled")]),
+                ("opens a database, no address set", env, ["-k", "own_address"], 0, [unset.format(0)]),
+                ("server", server, usual, 0, ["PostgreSQL tests: 2 ran, 0 skipped"]),
+                ("server and parallel workers", server, [*usual, *parallel], 0, ["PostgreSQL tests: 2 ran, 0 skipped"]),
+                ("failed tests ran too", server, ["-k", "test_server"], 1, ["PostgreSQL tests: 3 ran, 0 skipped"]),
+                ("server but deselected", server, ["-m", "not postgresql"], 0,
+                 ["PostgreSQL tests: 1 ran, 0 skipped"]),
+                ("marked, never opens the database", server, ["-k", "mislabelled or plain"], 0,
+                 [unopened, *marked_only("test_mislabelled")]),
+                ("server does not answer", closed, ["-k", "test_server"], 1,
+                 [unopened, *marked_only("test_server", "test_server_async")]),
+            ):
+                with self.subTest(case):
+                    result = subprocess.run(
+                        [sys.executable, checks.__file__, "--run-pytest-session", "-q", *options, "--",
+                         "test_dialects.py"],
+                        cwd=root, env=environment, capture_output=True, text=True,
+                    )
+                    self.assertEqual(result.returncode, status, result.stdout + result.stderr)
+                    lines = result.stdout.splitlines()
+                    counted = next(i for i, line in enumerate(lines) if line.startswith("pytest results:"))
+                    self.assertEqual(lines[counted + 1:], notes, result.stdout)
 
     @unittest.skipUnless(importlib.util.find_spec("pytest"), "pytest is required in the backend environment")
     def test_disabled_pytest_terminal_never_returns_success_without_counts(self):
