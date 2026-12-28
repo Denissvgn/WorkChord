@@ -1,6 +1,6 @@
 import { TaskAssigneeDisplay } from './TaskAssigneeDisplay';
 import { useTaskAssigneeDisplay } from './useTaskAssigneeDisplay';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -28,6 +28,8 @@ import { TaskBriefEditor } from './TaskBriefEditor';
 import { TaskWorkPanel } from './TaskWorkPanel';
 import { TaskRoutingSummary } from './TaskRoutingSummary';
 import { WaitingWorkNotice } from './WaitingWorkNotice';
+import { OwnerApprovalNotice } from './OwnerApprovalNotice';
+import { approvalsHeadingId, useOwnerApproval } from './ownerApproval';
 import { TeamRecordLink } from '../team/TeamRecordLink';
 import { TaskReassign } from './TaskReassign';
 import { DeliveryDependencies } from './DeliveryDependencies';
@@ -95,7 +97,7 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
     draftKey: string | null;
     onTaskUpdated: (task: Task) => void;
     /** Opens another task from a link in this view, such as a superseded task's successor; the drawer closes and navigates. */
-    onOpenTask?: (taskId: number) => void;
+    onOpenTask?: (taskId: number, part?: 'work') => void;
     onEditAll: () => void;
     onDirty: (dirty: boolean) => void;
     onPending: (pending: boolean) => void;
@@ -135,6 +137,28 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
         const nextParams = new URLSearchParams(params);
         if (next === 'brief') nextParams.delete(TASK_PART_PARAM); else nextParams.set(TASK_PART_PARAM, next);
         setParams(nextParams, { replace: true });
+    };
+    const ownerApproval = useOwnerApproval(task);
+    // Set when the section to move to is on a part that is not shown yet.
+    const wantsApprovals = useRef(false);
+    /** Moves to the Owner approvals section; false while it is not on the page. */
+    const focusApprovals = () => {
+        const heading = document.getElementById(approvalsHeadingId(task.id));
+        if (!heading) return false;
+        // The view's header stays on top and grows as it wraps, so the section stops below its present height.
+        const header = heading.closest('.task-read-view')?.querySelector('header');
+        heading.style.scrollMarginTop = `${(header?.getBoundingClientRect().height ?? 0) + 8}px`;
+        heading.scrollIntoView?.({ block: 'start' });
+        heading.focus({ preventScroll: true });
+        return true;
+    };
+    useEffect(() => {
+        if (wantsApprovals.current && focusApprovals()) wantsApprovals.current = false;
+    });
+    const goToApprovals = () => {
+        if (part === 'work' && focusApprovals()) return;
+        wantsApprovals.current = true;
+        setPart('work');
     };
     const startBriefEdit = () => {
         setPart('brief');
@@ -280,7 +304,9 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
                     ))}
                 </nav>
             </header>
-            <WaitingWorkNotice task={task} agentAssignee={assigneeDisplay.kind === 'agent'} assigneeProfileId={assigneeDisplay.profileId} />
+            <OwnerApprovalNotice task={task} approval={ownerApproval} onRecord={goToApprovals} recordDisabled={editingBrief} onOpenTask={onOpenTask} />
+            <WaitingWorkNotice task={task} agentAssignee={assigneeDisplay.kind === 'agent'} assigneeProfileId={assigneeDisplay.profileId}
+                awaitsApproval={ownerApproval.waiting !== null} />
             {task.status === 'active' && task.retained_work && !task.claimed_by && !task.agent_working && (
                 <aside className="space-y-1 rounded-md border border-border bg-surface-subtle p-3 text-sm">
                     <strong>{t('agentDispatch.retained')}</strong>

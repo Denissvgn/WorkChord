@@ -42,15 +42,14 @@ describe('owner approvals', () => {
             waiting_on: [{ task_id: 9, title: 'Agree the data model' }],
         }));
         renderPanel(false);
-        expect(await screen.findByText(i18n.t('domain.approvalsGate'))).toBeInTheDocument();
+        expect(await screen.findByText(i18n.t('domain.approvalRecordedBy_pm_agent', { name: 'Planning PM' }))).toBeInTheDocument();
         const date = formatDate('2026-12-08', language);
         expect(screen.getAllByText(i18n.t('domain.approvalApprovedBy', { name: 'Olga', date }))).toHaveLength(2);
-        expect(screen.getByText(i18n.t('domain.approvalRecordedBy_pm_agent', { name: 'Planning PM' }))).toBeInTheDocument();
         expect(screen.getByText(i18n.t('domain.approvalRecordedBy_person', { name: 'Ivan' }))).toBeInTheDocument();
         expect(screen.getByText(i18n.t('domain.approvalNote', { note: 'The export layout as drawn' }))).toBeInTheDocument();
         expect(screen.getAllByText(i18n.t('domain.approvalReason', { reason: 'The owner approved it in chat' }))).toHaveLength(2);
         expect(screen.getByText(i18n.t('domain.approvalEarlierRevision'))).toBeInTheDocument();
-        expect(screen.getByText(i18n.t('domain.approvalsWaitingOn'))).toBeInTheDocument();
+        expect(screen.getByText(i18n.t('ownerApproval.notRecordedFor'))).toBeInTheDocument();
         expect(screen.getByText('#9 · Agree the data model')).toBeInTheDocument();
         expect(screen.getByText(i18n.t('domain.approvalsAdvisory'))).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: i18n.t('domain.approvalRecordOpen') })).not.toBeInTheDocument();

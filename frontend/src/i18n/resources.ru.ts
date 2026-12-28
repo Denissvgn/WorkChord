@@ -7,6 +7,7 @@ import { planWorkRussian } from './planWork';
 import { planScheduleRussian } from './planSchedule';
 import { planApplyRussian } from './planApply.ru';
 import { planDaysRussian } from './planDays.ru';
+import { ownerApprovalRussian } from './ownerApproval.ru';
 import { planningInputRussian } from './planningInputMessages';
 import { paginationRU } from './pagination';
 import { timeEntriesRU } from './timeEntries';
@@ -29,6 +30,7 @@ export const russianResources = {
             adminView: adminViewRussian,
             planSchedule: { ...planScheduleRussian, ...planApplyRussian },
             planDays: planDaysRussian,
+            ownerApproval: ownerApprovalRussian,
             capacity: {
                 hourValue: '{{hours}} ч',
                 people_one: '{{count}} человек',

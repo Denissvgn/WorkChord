@@ -5,6 +5,7 @@ import { adminViewEnglish } from './adminView';
 import { planWorkEnglish } from './planWork';
 import { planScheduleEnglish } from './planSchedule';
 import { planDaysEnglish } from './planDays.en';
+import { ownerApprovalEnglish } from './ownerApproval.en';
 import { planningInputEnglish } from './planningInputMessages';
 import { paginationEN } from './pagination';
 import { timeEntriesEN } from './timeEntries';
@@ -27,6 +28,7 @@ export const englishResources = {
             adminView: adminViewEnglish,
             planSchedule: planScheduleEnglish,
             planDays: planDaysEnglish,
+            ownerApproval: ownerApprovalEnglish,
             capacity: {
                 hourValue: '{{hours}} h',
                 people_one: '{{count}} person',
