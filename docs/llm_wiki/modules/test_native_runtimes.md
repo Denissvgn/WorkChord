@@ -47,6 +47,6 @@ Native orchestration preserves isolation, real result requirements and cleanup.
 |-------|------|-------|-------------|
 | [WorkflowContracts](../entities/WorkflowContracts.md) | 29 | `unittest.TestCase` | — |
 | [NativeChecks](../entities/NativeChecks.md) | 181 | `unittest.TestCase` | — |
-| [PostgresOwnership](../entities/PostgresOwnership.md) | 350 | `unittest.TestCase` | — |
-| [AndroidArtifacts](../entities/AndroidArtifacts.md) | 381 | `unittest.TestCase` | — |
-| [ReleaseQualificationContracts](../entities/ReleaseQualificationContracts.md) | 440 | `unittest.TestCase` | — |
+| [PostgresOwnership](../entities/PostgresOwnership.md) | 372 | `unittest.TestCase` | — |
+| [AndroidArtifacts](../entities/AndroidArtifacts.md) | 403 | `unittest.TestCase` | — |
+| [ReleaseQualificationContracts](../entities/ReleaseQualificationContracts.md) | 462 | `unittest.TestCase` | — |

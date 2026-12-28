@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2739,
-      "flows": 806,
+      "entities": 2746,
+      "flows": 807,
       "guides": 0,
       "index": 1,
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1801,
+      "modules": 1803,
       "workflows": 430
     },
     "dependency_architecture": 2,
-    "total": 5795
+    "total": 5805
   },
   "dependency_pages": {
     "count": 2,
@@ -65249,23 +65249,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 170,
-              "step": "main",
-              "step_index": 1,
-              "target": "run.cleanups.append"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 171,
-              "step": "main",
-              "step_index": 1,
-              "target": "run.validators.append"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 194,
+              "line": 282,
               "step": "main",
               "step_index": 1,
               "target": "run.finalizers.append"
@@ -65273,7 +65257,31 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 206,
+              "line": 289,
+              "step": "main",
+              "step_index": 1,
+              "target": "run.cleanups.append"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 290,
+              "step": "main",
+              "step_index": 1,
+              "target": "run.validators.append"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 313,
+              "step": "main",
+              "step_index": 1,
+              "target": "run.finalizers.append"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 325,
               "step": "main",
               "step_index": 1,
               "target": "run.validators.append"
@@ -65281,7 +65289,7 @@
             {
               "confidence": "unknown",
               "kind": "filesystem_write",
-              "line": 209,
+              "line": 328,
               "step": "main",
               "step_index": 1,
               "target": "shutil.copytree"
@@ -65289,7 +65297,7 @@
             {
               "confidence": "unknown",
               "kind": "filesystem_write",
-              "line": 216,
+              "line": 335,
               "step": "main",
               "step_index": 1,
               "target": "shutil.copyfile"
@@ -65297,15 +65305,7 @@
             {
               "confidence": "unknown",
               "kind": "filesystem_write",
-              "line": 232,
-              "step": "main",
-              "step_index": 1,
-              "target": "shutil.copyfile"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "filesystem_write",
-              "line": 234,
+              "line": 349,
               "step": "main",
               "step_index": 1,
               "target": "shutil.copyfile"
@@ -65314,61 +65314,61 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 121,
+              "line": 224,
               "step": "parse_args",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "unresolved_call",
-              "line": 122,
+              "line": 225,
               "step": "parse_args",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 123,
+              "line": 226,
               "step": "parse_args",
               "target": "parser.add_mutually_exclusive_group"
             },
             {
               "kind": "unresolved_call",
-              "line": 124,
+              "line": 227,
               "step": "parse_args",
               "target": "mode.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 125,
+              "line": 228,
               "step": "parse_args",
               "target": "mode.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 126,
+              "line": 229,
               "step": "parse_args",
               "target": "mode.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 127,
+              "line": 230,
               "step": "parse_args",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 128,
+              "line": 231,
               "step": "parse_args",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 129,
+              "line": 232,
               "step": "parse_args",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 130,
+              "line": 233,
               "step": "parse_args",
               "target": "parser.add_argument"
             },
@@ -65388,7 +65388,7 @@
           "modules_touched": [
             "scripts/ci/run_disposable_checks.py"
           ],
-          "step_count": 118,
+          "step_count": 211,
           "truncated": false
         }
       },
@@ -66954,6 +66954,41 @@
       "category": "process",
       "detector": "builtin",
       "entry_point": {
+        "label": "test_frontend_parts",
+        "source_path": "scripts/ci/tests/test_frontend_parts.py",
+        "symbol": "__main__"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 463,
+              "step": "__main__",
+              "target": "unittest.main"
+            }
+          ],
+          "generated": true,
+          "step_count": 2,
+          "transfer_count": 1,
+          "truncated": false
+        },
+        "flow": {
+          "modules_touched": [
+            "scripts/ci/tests/test_frontend_parts.py"
+          ],
+          "step_count": 2,
+          "truncated": false
+        }
+      },
+      "id": "process-test_frontend_parts",
+      "language": "python"
+    },
+    {
+      "category": "process",
+      "detector": "builtin",
+      "entry_point": {
         "label": "test_lane_report",
         "source_path": "scripts/ci/tests/test_lane_report.py",
         "symbol": "__main__"
@@ -66999,7 +67034,7 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 490,
+              "line": 512,
               "step": "__main__",
               "target": "unittest.main"
             }
@@ -68944,6 +68979,7 @@
         "entities/ParsedTask.md",
         "entities/ParsedTeamMember.md",
         "entities/PartialWorkScope.md",
+        "entities/Parts.md",
         "entities/PassAnswers.md",
         "entities/PathRules.md",
         "entities/Pause.md",
@@ -69046,6 +69082,7 @@
         "entities/ProfileReadPause.md",
         "entities/ProfileSupplierQuota.md",
         "entities/ProgramDecision.md",
+        "entities/ProgressReporter.md",
         "entities/ProgressWrite.md",
         "entities/ProjectAccessNotice.md",
         "entities/ProjectAccessNoticeMiddleware.md",
@@ -69188,6 +69225,7 @@
         "entities/RenderWithDataRouterOptions.md",
         "entities/RenderWithProvidersOptions.md",
         "entities/ReorderVariables.md",
+        "entities/Replaced.md",
         "entities/ReplacementAcceptance.md",
         "entities/ReplacementCandidate.md",
         "entities/ReplacementContributor.md",
@@ -69198,6 +69236,7 @@
         "entities/ReplacementTask.md",
         "entities/Replay.md",
         "entities/ReplicaMembershipObservation.md",
+        "entities/Reporter.md",
         "entities/Repository.md",
         "entities/RepositoryCase.md",
         "entities/Request.md",
@@ -69759,6 +69798,7 @@
         "entities/StopMode.md",
         "entities/StoppedState.md",
         "entities/StopRequest.md",
+        "entities/Stops.md",
         "entities/StrictBundleModel.md",
         "entities/StrictContractModel.md",
         "entities/SubmissionPacketRequired.md",
@@ -70449,6 +70489,7 @@
         "entities/WaitLoop.md",
         "entities/Waits.md",
         "entities/WaitState.md",
+        "entities/Warnings.md",
         "entities/WebIntakeConfigurationError.md",
         "entities/WebIntakeForm.md",
         "entities/WebIntakeRateLimiter.md",
@@ -70479,6 +70520,7 @@
         "entities/WorkflowGuideKey.md",
         "entities/WorkflowJob.md",
         "entities/WorkflowProps.md",
+        "entities/WorkflowShape.md",
         "entities/workflowVocabulary.test_Localized.md",
         "entities/workflowVocabulary.test_Vocabulary.md",
         "entities/workflowVocabulary.test_WorkflowStep.md",
@@ -71305,6 +71347,7 @@
         "flows/process-test_classify_change_scope.md",
         "flows/process-test_early_signal.md",
         "flows/process-test_frontend_outside_reads.md",
+        "flows/process-test_frontend_parts.md",
         "flows/process-test_lane_report.md",
         "flows/process-test_native_runtimes.md",
         "flows/process-test_select_backend_tests.md",
@@ -72721,6 +72764,7 @@
         "modules/test_execution_usage.md",
         "modules/test_execution_working_dates.md",
         "modules/test_frontend_outside_reads.md",
+        "modules/test_frontend_parts.md",
         "modules/test_gantt_iteration_project.md",
         "modules/test_github_closure_concurrency.md",
         "modules/test_github_reads_configuration.md",
@@ -73104,6 +73148,7 @@
         "modules/visibleWork.test.md",
         "modules/vite.config.md",
         "modules/vitest.config.md",
+        "modules/vitest_progress_reporter.md",
         "modules/wait_world.md",
         "modules/waitingWork.ru.md",
         "modules/WaitingWorkNotice.md",
@@ -89652,6 +89697,18 @@
       "title": "PartialWorkScope"
     },
     {
+      "canonical_path": "entities/Parts.md",
+      "id": "Parts",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Parts",
+      "outgoing_internal_links": [
+        "modules/test_frontend_parts.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_frontend_parts.py",
+      "title": "Parts"
+    },
+    {
       "canonical_path": "entities/PassAnswers.md",
       "id": "PassAnswers",
       "kind": "entities",
@@ -91073,6 +91130,18 @@
       "role": "semantic",
       "source_path": "backend/app/autonomy/contracts/charter.py",
       "title": "ProgramDecision"
+    },
+    {
+      "canonical_path": "entities/ProgressReporter.md",
+      "id": "ProgressReporter",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ProgressReporter",
+      "outgoing_internal_links": [
+        "modules/vitest_progress_reporter.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/vitest_progress_reporter.mjs",
+      "title": "ProgressReporter"
     },
     {
       "canonical_path": "entities/ProgressWrite.md",
@@ -92966,6 +93035,18 @@
       "title": "ReorderVariables"
     },
     {
+      "canonical_path": "entities/Replaced.md",
+      "id": "Replaced",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Replaced",
+      "outgoing_internal_links": [
+        "modules/test_frontend_parts.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_frontend_parts.py",
+      "title": "Replaced"
+    },
+    {
       "canonical_path": "entities/ReplacementAcceptance.md",
       "id": "ReplacementAcceptance",
       "kind": "entities",
@@ -93086,6 +93167,18 @@
       "role": "semantic",
       "source_path": "backend/app/autonomy/providers.py",
       "title": "ReplicaMembershipObservation"
+    },
+    {
+      "canonical_path": "entities/Reporter.md",
+      "id": "Reporter",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Reporter",
+      "outgoing_internal_links": [
+        "modules/test_frontend_parts.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_frontend_parts.py",
+      "title": "Reporter"
     },
     {
       "canonical_path": "entities/Repository.md",
@@ -100814,6 +100907,18 @@
       "role": "semantic",
       "source_path": "scripts/demo/start_demo_workspace.py",
       "title": "StopRequest"
+    },
+    {
+      "canonical_path": "entities/Stops.md",
+      "id": "Stops",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Stops",
+      "outgoing_internal_links": [
+        "modules/test_frontend_parts.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_frontend_parts.py",
+      "title": "Stops"
     },
     {
       "canonical_path": "entities/StrictBundleModel.md",
@@ -110660,6 +110765,18 @@
       "title": "WaitState"
     },
     {
+      "canonical_path": "entities/Warnings.md",
+      "id": "Warnings",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Warnings",
+      "outgoing_internal_links": [
+        "modules/test_frontend_parts.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_frontend_parts.py",
+      "title": "Warnings"
+    },
+    {
       "canonical_path": "entities/WebIntakeConfigurationError.md",
       "id": "WebIntakeConfigurationError",
       "kind": "entities",
@@ -111039,6 +111156,18 @@
       "role": "semantic",
       "source_path": "frontend/src/components/team/AgentManifestWorkflow.tsx",
       "title": "WorkflowProps"
+    },
+    {
+      "canonical_path": "entities/WorkflowShape.md",
+      "id": "WorkflowShape",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/WorkflowShape",
+      "outgoing_internal_links": [
+        "modules/test_frontend_parts.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_frontend_parts.py",
+      "title": "WorkflowShape"
     },
     {
       "canonical_path": "entities/workflowVocabulary.test_Localized.md",
@@ -134508,6 +134637,23 @@
       "title": "test_frontend_outside_reads Module"
     },
     {
+      "canonical_path": "modules/test_frontend_parts.md",
+      "id": "test_frontend_parts",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_frontend_parts",
+      "outgoing_internal_links": [
+        "entities/Parts.md",
+        "entities/Replaced.md",
+        "entities/Reporter.md",
+        "entities/Stops.md",
+        "entities/Warnings.md",
+        "entities/WorkflowShape.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_frontend_parts.py",
+      "title": "test_frontend_parts Module"
+    },
+    {
       "canonical_path": "modules/test_gantt_iteration_project.md",
       "id": "test_gantt_iteration_project",
       "kind": "modules",
@@ -140693,6 +140839,18 @@
       "role": "semantic",
       "source_path": "frontend/vitest.config.ts",
       "title": "vitest.config Module"
+    },
+    {
+      "canonical_path": "modules/vitest_progress_reporter.md",
+      "id": "vitest_progress_reporter",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/vitest_progress_reporter",
+      "outgoing_internal_links": [
+        "entities/ProgressReporter.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/vitest_progress_reporter.mjs",
+      "title": "vitest_progress_reporter Module"
     },
     {
       "canonical_path": "modules/wait_world.md",
@@ -166511,6 +166669,18 @@
       "title": "test_frontend_outside_reads"
     },
     {
+      "canonical_path": "flows/process-test_frontend_parts.md",
+      "id": "process-test_frontend_parts",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/process-test_frontend_parts",
+      "outgoing_internal_links": [
+        "modules/test_frontend_parts.md"
+      ],
+      "role": "mixed",
+      "source_path": "scripts/ci/tests/test_frontend_parts.py",
+      "title": "test_frontend_parts"
+    },
+    {
       "canonical_path": "flows/process-test_lane_report.md",
       "id": "process-test_lane_report",
       "kind": "flows",
@@ -168206,6 +168376,7 @@
         "modules/test_execution_usage.md",
         "modules/test_execution_working_dates.md",
         "modules/test_frontend_outside_reads.md",
+        "modules/test_frontend_parts.md",
         "modules/test_gantt_iteration_project.md",
         "modules/test_github_closure_concurrency.md",
         "modules/test_github_reads_configuration.md",
@@ -168589,6 +168760,7 @@
         "modules/visibleWork.test.md",
         "modules/vite.config.md",
         "modules/vitest.config.md",
+        "modules/vitest_progress_reporter.md",
         "modules/wait_world.md",
         "modules/waitingWork.ru.md",
         "modules/WaitingWorkNotice.md",
@@ -170018,6 +170190,7 @@
         "modules/test_execution_usage.md",
         "modules/test_execution_working_dates.md",
         "modules/test_frontend_outside_reads.md",
+        "modules/test_frontend_parts.md",
         "modules/test_gantt_iteration_project.md",
         "modules/test_github_closure_concurrency.md",
         "modules/test_github_reads_configuration.md",
@@ -170401,6 +170574,7 @@
         "modules/visibleWork.test.md",
         "modules/vite.config.md",
         "modules/vitest.config.md",
+        "modules/vitest_progress_reporter.md",
         "modules/wait_world.md",
         "modules/waitingWork.ru.md",
         "modules/WaitingWorkNotice.md",
@@ -170436,5 +170610,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:d1d40ae336d09efc6ad254fbc67eb0b4d9eefe853916f271adf4077cd14c5fdf"
+  "source_hash": "sha256:05433cc0c6ba7f89caae441ca7f9056da0ab390dc45140baef1bf82199b536fd"
 }

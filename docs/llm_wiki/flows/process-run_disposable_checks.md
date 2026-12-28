@@ -12,75 +12,80 @@
 ```mermaid
 sequenceDiagram
     participant p0 as main
-    participant p1 as parse_args
-    participant p2 as bind_source
-    participant p3 as validate_results
-    participant p4 as runtime_environment
-    participant p5 as validate_admin_url
-    participant p6 as require_free_browser_ports
-    participant p7 as Path
-    participant p8 as run.cleanups.append
-    participant p9 as tempfile.mkdtemp
-    participant p10 as RunReceipt
-    participant p11 as SystemExit
-    participant p12 as str
-    participant p13 as tempfile.TemporaryDirectory
-    participant p14 as run.validators.append (scripts/ci/run_disposable_checks.py:main)
-    participant p15 as env.get (scripts/ci/run_disposable_checks.py:main)
-    participant p16 as run.run
-    participant p17 as set(…).intersection (scripts/ci/run_disposable_checks.py:main)
-    participant p18 as set (scripts/ci/run_disposable_checks.py:main)
-    participant p19 as min
-    participant p20 as os.cpu_count
-    p0->>p1: parse_args
-    p0->>p2: bind_source
-    p0->>p3: validate_results
-    p0->>p4: runtime_environment
-    p0->>p5: validate_admin_url
-    p0->>p6: require_free_browser_ports
-    p0-->>p7: Path(tempfile.mkdtemp(...))
-    p0-->>p8: run.cleanups.append(workspace.cleanup)
-    p0-->>p9: tempfile.mkdtemp(prefix='workchord-checks-')
-    p0-->>p10: RunReceipt(output, checks=selected, timeout_seconds=args.timeout_seconds)
-    p0-->>p11: SystemExit(str(...))
-    p0-->>p12: str(exc)
-    p0-->>p13: tempfile.TemporaryDirectory(prefix='workchord-runtime-')
-    p0-->>p14: run.validators.append (scripts/ci/run_disposable_checks.py:main)(...)
-    p0-->>p7: Path(workspace.name)
-    p0-->>p12: str(...)
-    p0-->>p12: str(...)
-    p0-->>p15: env.get (scripts/ci/run_disposable_checks.py:main)('POSTGRES_ADMIN_URL', '')
-    p0-->>p12: str(...)
-    p0-->>p16: run.run('python-version', [...], cwd=scratch, env=env, timeout=30)
-    p0-->>p16: run.run('contract', [...], cwd=scratch, env=env, timeout=120)
-    p0-->>p12: str(...)
-    p0-->>p16: run.run('admin-contract', [...], cwd=scratch, env=env, timeout=120)
-    p0-->>p12: str(...)
-    p0-->>p17: set(…).intersection (scripts/ci/run_disposable_checks.py:main)({...})
-    p0-->>p18: set (scripts/ci/run_disposable_checks.py:main)(selected)
-    p0-->>p19: min(SHARD_WORKERS[...], ...)
-    p0-->>p20: os.cpu_count
-    p0-->>p12: str(workers)
-    p0-->>p12: str(...)
+    participant p1 as run_frontend
+    participant p2 as parse_args
+    participant p3 as bind_source
+    participant p4 as validate_results
+    participant p5 as runtime_environment
+    participant p6 as validate_admin_url
+    participant p7 as require_free_browser_ports
+    participant p8 as partition_problems
+    participant p9 as list_test_files
+    participant p10 as check_part_ran
+    participant p11 as pretest_files
+    participant p12 as Path (scripts/ci/run_disposable_checks.py:main)
+    participant p13 as '/'.join
+    participant p14 as tempfile.mkdtemp
+    participant p15 as RunReceipt
+    participant p16 as SystemExit
+    participant p17 as str (scripts/ci/run_disposable_checks.py:main)
+    participant p18 as map
+    participant p19 as run.finalizers.append
+    participant p20 as report_frontend
+    participant p21 as tempfile.TemporaryDirectory
+    participant p22 as run.cleanups.append
+    participant p23 as run.validators.append (scripts/ci/run_disposable_checks.py:main)
+    participant p24 as env.get (scripts/ci/run_disposable_checks.py:main)
+    participant p25 as run.run (scripts/ci/run_disposable_checks.py:main)
+    p0->>p1: run_frontend
+    p0->>p2: parse_args
+    p0->>p3: bind_source
+    p0->>p4: validate_results
+    p0->>p5: runtime_environment
+    p0->>p6: validate_admin_url
+    p0->>p7: require_free_browser_ports
+    p1->>p8: partition_problems
+    p1->>p9: list_test_files
+    p1->>p10: check_part_ran
+    p8->>p11: pretest_files
+    p0-->>p12: Path (scripts/ci/run_disposable_checks.py:main)(tempfile.mkdtemp(...))
+    p0-->>p13: '/'.join(map(...))
+    p0-->>p14: tempfile.mkdtemp(prefix='workchord-checks-')
+    p0-->>p15: RunReceipt(output, checks=selected, timeout_seconds=args.timeout_seconds)
+    p0-->>p16: SystemExit(str(...))
+    p0-->>p17: str (scripts/ci/run_disposable_checks.py:main)(exc)
+    p0-->>p18: map(str, args.test_part)
+    p0-->>p19: run.finalizers.append(...)
+    p0-->>p20: report_frontend(run, limits=FRONTEND_LIMITS, requested=args.timeout_seconds, listed=state[...], progress=..., junit=..., part=part)
+    p0-->>p21: tempfile.TemporaryDirectory(prefix='workchord-runtime-')
+    p0-->>p22: run.cleanups.append(workspace.cleanup)
+    p0-->>p23: run.validators.append (scripts/ci/run_disposable_checks.py:main)(...)
+    p0-->>p12: Path (scripts/ci/run_disposable_checks.py:main)(workspace.name)
+    p0-->>p17: str (scripts/ci/run_disposable_checks.py:main)(...)
+    p0-->>p17: str (scripts/ci/run_disposable_checks.py:main)(...)
+    p0-->>p24: env.get (scripts/ci/run_disposable_checks.py:main)('POSTGRES_ADMIN_URL', '')
+    p0-->>p17: str (scripts/ci/run_disposable_checks.py:main)(...)
+    p0-->>p25: run.run (scripts/ci/run_disposable_checks.py:main)('python-version', [...], cwd=scratch, env=env, timeout=30)
+    p0-->>p25: run.run (scripts/ci/run_disposable_checks.py:main)('contract', [...], cwd=scratch, env=env, timeout=120)
 ```
 
-> Call sequence diagram shows 30 of 117 interactions; 87 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 210 interactions; 180 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 17 of 45 (28 omitted); unresolved 7 of 66 (59 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 12 of 95 (83 omitted); unresolved 7 of 102 (95 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `scripts/ci/run_disposable_checks.py:parse_args` | 2 | - | external | 2 |
-| `scripts/ci/run_disposable_checks.py:parse_args` | 2 | - | unresolved | 21 |
-| `scripts/ci/run_disposable_checks.py:bind_source` | 31 | - | unresolved | 5 |
-| `scripts/ci/run_disposable_checks.py:bind_source` | 31 | - | external | 1 |
-| `scripts/ci/run_disposable_checks.py:validate_results` | 41 | - | external | 6 |
-| `scripts/ci/run_disposable_checks.py:validate_results` | 41 | - | unresolved | 11 |
-| `scripts/ci/run_disposable_checks.py:runtime_environment` | 60 | - | external | 2 |
-| `scripts/ci/run_disposable_checks.py:runtime_environment` | 60 | - | unresolved | 2 |
-> Omission summary shows 8 of 13 groups; 5 further groups are not expanded here. Counts above include all omitted interactions.
+| `scripts/ci/run_disposable_checks.py:parse_args` | 2 | - | external | 10 |
+| `scripts/ci/run_disposable_checks.py:parse_args` | 2 | - | unresolved | 25 |
+| `scripts/ci/run_disposable_checks.py:bind_source` | 47 | - | unresolved | 5 |
+| `scripts/ci/run_disposable_checks.py:bind_source` | 47 | - | external | 1 |
+| `scripts/ci/run_disposable_checks.py:validate_results` | 57 | - | external | 6 |
+| `scripts/ci/run_disposable_checks.py:validate_results` | 57 | - | unresolved | 11 |
+| `scripts/ci/run_disposable_checks.py:runtime_environment` | 76 | - | external | 2 |
+| `scripts/ci/run_disposable_checks.py:runtime_environment` | 76 | - | unresolved | 2 |
+> Omission summary shows 8 of 24 groups; 16 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -91,16 +96,16 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 7; effect analysis evaluated: 6, partial: 1, unavailable: 0. Counts include steps omitted from the displayed trace.
+Source steps: 14; effect analysis evaluated: 13, partial: 1, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 7 source steps with known totals: observed: 59, emitted: 42, omitted: 17. Unavailable totals are excluded.
+Collector observations for 14 source steps with known totals: observed: 126, emitted: 106, omitted: 20. Unavailable totals are excluded.
 
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
 
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
-| `main` | `available` | `partial` | `available` | `38` | `21` | `17` |
-| `parse_args` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
+| `main` | `available` | `partial` | `available` | `41` | `21` | `20` |
+| `parse_args` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 | `argparse.ArgumentParser` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `parser.add_argument` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `parser.add_mutually_exclusive_group` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -137,18 +142,18 @@ flowchart LR
     s2 -. "parser.add_argument('--full-backend', action='store_true')" .-> s10
     s2 -. "parser.add_argument('--managed-browser', action='store_true')" .-> s11
     s2 -. "parser.add_argument('--planning-browser', action='store_true')" .-> s12
-    b0["mutation run.cleanups.append"]
-    s1 -. "mutation run.cleanups.append" .-> b0
-    b1["mutation run.validators.append"]
-    s1 -. "mutation run.validators.append" .-> b1
-    b2["mutation run.finalizers.append"]
-    s1 -. "mutation run.finalizers.append" .-> b2
-    b3["mutation run.validators.append"]
-    s1 -. "mutation run.validators.append" .-> b3
-    b4["filesystem_write shutil.copytree"]
-    s1 -. "filesystem_write shutil.copytree" .-> b4
-    b5["filesystem_write shutil.copyfile"]
-    s1 -. "filesystem_write shutil.copyfile" .-> b5
+    b0["mutation run.finalizers.append"]
+    s1 -. "mutation run.finalizers.append" .-> b0
+    b1["mutation run.cleanups.append"]
+    s1 -. "mutation run.cleanups.append" .-> b1
+    b2["mutation run.validators.append"]
+    s1 -. "mutation run.validators.append" .-> b2
+    b3["mutation run.finalizers.append"]
+    s1 -. "mutation run.finalizers.append" .-> b3
+    b4["mutation run.validators.append"]
+    s1 -. "mutation run.validators.append" .-> b4
+    b5["filesystem_write shutil.copytree"]
+    s1 -. "filesystem_write shutil.copytree" .-> b5
     b6["filesystem_write shutil.copyfile"]
     s1 -. "filesystem_write shutil.copyfile" .-> b6
     b7["filesystem_write shutil.copyfile"]
@@ -170,8 +175,8 @@ flowchart LR
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `main` | - | `source_digest`, `PLAYWRIGHT_VERSION`, `ROOT`, `sys`, `sys`, `ROOT`, `sys`, `ROOT` | `run.data[...]`, `run.data[...]`, `env[...]`, `app_env[...]` | `run.exit_code` |
-| `parse_args` | - | `Path`, `positive_seconds` | - | `(...)` |
+| `main` | - | `FRONTEND_LIMITS`, `source_digest`, `PLAYWRIGHT_VERSION`, `ROOT`, `sys`, `sys`, `ROOT`, `sys` | `run.data[...]`, `run.data[...]`, `env[...]`, `app_env[...]` | `run.exit_code` |
+| `parse_args` | - | `Path`, `FRONTEND_STEPS`, `positive_seconds` | `args.test_part` | `(...)` |
 | `argparse.ArgumentParser` | - | - | - | - |
 | `parser.add_argument` | - | - | - | - |
 | `parser.add_mutually_exclusive_group` | - | - | - | - |
@@ -187,45 +192,45 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | parse_args | 159 | `parse_args(data not statically known)` |
-| parse_args | argparse.ArgumentParser | 121 | `argparse.ArgumentParser(description=__doc__)` |
-| parse_args | parser.add_argument | 122 | `parser.add_argument('--output', type=Path)` |
-| parse_args | parser.add_mutually_exclusive_group | 123 | `parser.add_mutually_exclusive_group(data not statically known)` |
-| parse_args | mode.add_argument | 124 | `mode.add_argument('--scope', choices=[...])` |
-| parse_args | mode.add_argument | 125 | `mode.add_argument('--browser-only', action='store_true')` |
-| parse_args | mode.add_argument | 126 | `mode.add_argument('--backend-only', action='store_true')` |
-| parse_args | parser.add_argument | 127 | `parser.add_argument('--shard', choices=(...), help='Partition a full database scope')` |
-| parse_args | parser.add_argument | 128 | `parser.add_argument('--full-backend', action='store_true')` |
-| parse_args | parser.add_argument | 129 | `parser.add_argument('--managed-browser', action='store_true')` |
-| parse_args | parser.add_argument | 130 | `parser.add_argument('--planning-browser', action='store_true')` |
+| main | parse_args | 271 | `parse_args(data not statically known)` |
+| parse_args | argparse.ArgumentParser | 224 | `argparse.ArgumentParser(description=__doc__)` |
+| parse_args | parser.add_argument | 225 | `parser.add_argument('--output', type=Path)` |
+| parse_args | parser.add_mutually_exclusive_group | 226 | `parser.add_mutually_exclusive_group(data not statically known)` |
+| parse_args | mode.add_argument | 227 | `mode.add_argument('--scope', choices=[...])` |
+| parse_args | mode.add_argument | 228 | `mode.add_argument('--browser-only', action='store_true')` |
+| parse_args | mode.add_argument | 229 | `mode.add_argument('--backend-only', action='store_true')` |
+| parse_args | parser.add_argument | 230 | `parser.add_argument('--shard', choices=(...), help='Partition a full database scope')` |
+| parse_args | parser.add_argument | 231 | `parser.add_argument('--full-backend', action='store_true')` |
+| parse_args | parser.add_argument | 232 | `parser.add_argument('--managed-browser', action='store_true')` |
+| parse_args | parser.add_argument | 233 | `parser.add_argument('--planning-browser', action='store_true')` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `run.cleanups.append` | `main` | 170 |
-| mutation | `run.validators.append` | `main` | 171 |
-| mutation | `run.finalizers.append` | `main` | 194 |
-| mutation | `run.validators.append` | `main` | 206 |
-| filesystem_write | `shutil.copytree` | `main` | 209 |
-| filesystem_write | `shutil.copyfile` | `main` | 216 |
-| filesystem_write | `shutil.copyfile` | `main` | 232 |
-| filesystem_write | `shutil.copyfile` | `main` | 234 |
+| mutation | `run.finalizers.append` | `main` | 282 |
+| mutation | `run.cleanups.append` | `main` | 289 |
+| mutation | `run.validators.append` | `main` | 290 |
+| mutation | `run.finalizers.append` | `main` | 313 |
+| mutation | `run.validators.append` | `main` | 325 |
+| filesystem_write | `shutil.copytree` | `main` | 328 |
+| filesystem_write | `shutil.copyfile` | `main` | 335 |
+| filesystem_write | `shutil.copyfile` | `main` | 349 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `parse_args` | `argparse.ArgumentParser` | 121 |
-| unresolved_call | `parse_args` | `parser.add_argument` | 122 |
-| unresolved_call | `parse_args` | `parser.add_mutually_exclusive_group` | 123 |
-| unresolved_call | `parse_args` | `mode.add_argument` | 124 |
-| unresolved_call | `parse_args` | `mode.add_argument` | 125 |
-| unresolved_call | `parse_args` | `mode.add_argument` | 126 |
-| unresolved_call | `parse_args` | `parser.add_argument` | 127 |
-| unresolved_call | `parse_args` | `parser.add_argument` | 128 |
-| unresolved_call | `parse_args` | `parser.add_argument` | 129 |
-| unresolved_call | `parse_args` | `parser.add_argument` | 130 |
+| external_call | `parse_args` | `argparse.ArgumentParser` | 224 |
+| unresolved_call | `parse_args` | `parser.add_argument` | 225 |
+| unresolved_call | `parse_args` | `parser.add_mutually_exclusive_group` | 226 |
+| unresolved_call | `parse_args` | `mode.add_argument` | 227 |
+| unresolved_call | `parse_args` | `mode.add_argument` | 228 |
+| unresolved_call | `parse_args` | `mode.add_argument` | 229 |
+| unresolved_call | `parse_args` | `parser.add_argument` | 230 |
+| unresolved_call | `parse_args` | `parser.add_argument` | 231 |
+| unresolved_call | `parse_args` | `parser.add_argument` | 232 |
+| unresolved_call | `parse_args` | `parser.add_argument` | 233 |
 | step_limit | `main` | `first 12 steps` | 0 |
 
 ## Behavior
