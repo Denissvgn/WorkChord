@@ -16,6 +16,9 @@ import sys
 from app.cli.iteration_ci import Hold, load_json, write_json_atomic
 from app.cli.iteration_limits import Sample, instant, now_utc
 
+# How many events of one capture file are remembered, so that one of them does not count again.
+_REMEMBERED = 16
+
 
 def _percent(value, *, fraction=False) -> str:
     try:
@@ -130,6 +133,36 @@ def normalize(harness, data, observed, mapping, *, portable=False):
     return Sample(observed, rows, stop, harness)
 
 
+def _digest(value) -> str:
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+
+
+def _mark(harness, event):
+    """What tells a new native event from a repeated one: a key, the API time and the token counts.
+
+    Claude Code: the session, the API time it has used and the token counts of the last answer in its main
+    conversation. The API time alone does not do, because calls that leave the limits unread add to it too.
+    Antigravity prints one report for each run of its command, so the report is the key. None when the
+    event does not say enough.
+    """
+    if harness == "antigravity":
+        return [_digest(event), 0, ""]
+    session, cost, context = (event.get(key) for key in ("session_id", "cost", "context_window"))
+    spent = cost.get("total_api_duration_ms") if isinstance(cost, dict) else None
+    usage = context.get("current_usage") if isinstance(context, dict) else None
+    if not (isinstance(session, str) and session and type(spent) is int and spent >= 0
+            and isinstance(usage, dict) and usage):
+        return None
+    return [_digest(session), spent, _digest(usage)]
+
+
+def _newer_answer(harness, mark, earlier) -> bool:
+    """Whether the runtime has answered again since the noted events of the same key."""
+    if harness == "antigravity":
+        return True  # A report that is not remembered is another one.
+    return mark[1] > max(item[1] for item in earlier) and mark[2] not in [item[2] for item in earlier]
+
+
 def _binding(args):
     if min(args.actor_id, args.account_id) <= 0:
         raise Hold("Check subscription identity")
@@ -154,7 +187,11 @@ def _mapping(args):
 
 
 def capture(args):
-    """Accept a live pipe. Never store the full status line, conversation or session identifiers."""
+    """Accept a live pipe. Never store the event, a conversation identifier or a session identifier.
+
+    To know an event again, the file keeps SHA-256 digests (of the session, of the token counts of its
+    last answer or of the Antigravity report, and of the figures) and the API time of the session.
+    """
     from app.cli.iteration_publish import _journal_lock
 
     raw = sys.stdin.buffer.read(1_000_001)
@@ -186,20 +223,41 @@ def capture(args):
                                        for group in event["command"]["data"]["groups"]
                                        if any(b["id"] in mapping for b in group["buckets"])
                                        for row in group["buckets"] if row["window"] == "5h")
-    fingerprint = hashlib.sha256(json.dumps(evidence, sort_keys=True).encode()).hexdigest()
+    fingerprint = _digest(evidence)
+    mark = None if args.portable else _mark(args.harness, event)
+    seen = None if mark is None else [*mark, fingerprint]
     with _journal_lock(args.readings):
         old = load_json(args.readings) if args.readings.exists() else None
         if old is not None and (old.get("binding") != binding or old.get("mapping") != mapping):
             raise Hold("Use a separate capture file for each subscription profile")
         previous = old["samples"][-1:] if old else []
         history = old["fingerprints"] if old else []
+        answers = old.get("answers", []) if old else []
+        if seen in answers:
+            raise Hold("Duplicate supplier observation")
+        # The latest reading is as new as the last answer that showed its figures.
+        newest = instant(old.get("renewed_at") or previous[0]["observed_at"]) if previous else None
+        kept = [*answers, *([seen] if seen else [])][-_REMEMBERED:]
+        notes = {"answers": kept} if kept else {}
+        if history and fingerprint == history[-1]:
+            # The same figures: only a newer answer of the runtime renews the time of the reading. The two
+            # kept readings stay as they are, so this never counts as a second, confirming reading.
+            if mark and reading.observed > newest:
+                earlier = [item for item in answers if args.harness == "antigravity" or item[0] == mark[0]]
+                if not earlier:
+                    # Nothing to compare with yet. The next answer can renew.
+                    write_json_atomic(args.readings, {**old, **notes})
+                elif _newer_answer(args.harness, mark, earlier):
+                    write_json_atomic(args.readings, {**old, **notes, "renewed_at": reading.observed.isoformat()})
+                    return 0
+            raise Hold("Duplicate supplier observation")
         if fingerprint in history:
             raise Hold("Duplicate supplier observation")
-        if previous and instant(previous[0]["observed_at"]) >= reading.observed:
+        if previous and newest >= reading.observed:
             raise Hold("A newer or duplicate observation already exists")
         write_json_atomic(args.readings, {"binding": binding, "mapping": mapping,
                                          "samples": previous + [reading.payload()],
-                                         "fingerprints": history[-1:] + [fingerprint]})
+                                         "fingerprints": history[-1:] + [fingerprint], **notes})
     return 0
 
 
@@ -212,6 +270,8 @@ def captured_reader(path: Path, actor: int, account: int, harness: str, *, insta
     if not 1 <= len(data["samples"]) <= 2 or not all(item.get("observed_at") for item in data["samples"]):
         raise Hold("Missing subscription capture time")
     last = data["samples"][-1]
+    if data.get("renewed_at"):
+        last = {**last, "observed_at": data["renewed_at"]}
     latest = normalize(harness, last, clock(), keys, portable=True)
     confirmed = False
     if len(data["samples"]) == 2 and len(set(data["fingerprints"])) == 2:
