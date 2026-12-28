@@ -1482,15 +1482,11 @@
     },
     "src/pages/TriagePage.tsx": {
       "counts": [
-        5,
+        4,
         3
       ],
-      "fingerprint": "b626b02c7e45d11b",
+      "fingerprint": "0dfd589fce6a0861",
       "calls": [
-        {
-          "kind": "query",
-          "signature": "05c1a8400c7c2543"
-        },
         {
           "kind": "query",
           "signature": "8578eefc837e941f"

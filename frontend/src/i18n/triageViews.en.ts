@@ -1,0 +1,21 @@
+/** Saved views on the Triage page. */
+export const triageViewsEnglish = {
+    defaultFilters: 'Default filters',
+    stores: 'The view stores the search, Show, Status, Source, Labels and Details shown now. It does not store the selected request.',
+    ownAccount: 'This view is personal: other accounts cannot open it.',
+    unsavedFilters: 'These filters are not saved. Save them as a view to keep them.',
+    unsavedChanges: 'These changes are not saved. Reloading the page or opening its link shows the saved view.',
+    partial: 'This view also holds conditions that this page cannot show: {{conditions}}. The list does not apply them, and saving stores only what is shown.',
+    partialLabels: 'more labels ({{names}})',
+    partialStatuses: 'more statuses ({{names}})',
+    partialNeedsDetails: 'only requests that need no details',
+    unavailableBody: 'It was deleted, is no longer valid, or is not a Triage view that you can open. Your filters are unchanged.',
+    loadFailedBody: 'Your filters are unchanged.',
+    duplicateName: 'A view named “{{name}}” already exists. Use another name.',
+    saveFailed: 'The view was not saved. Your filters are unchanged.',
+    saveUnknown: 'WorkChord did not confirm the save, so the view may or may not have been saved. Check the list of saved views before you save again.',
+    changeUnknown: 'WorkChord did not confirm the save. If “Modified view” is still shown, save the changes again.',
+    signedOut: 'The view was not saved because your session has ended. Sign in again, then save. The name and filters are kept in this tab.',
+    viewGone: 'This view no longer exists, so nothing was saved. Your filters are unchanged.',
+    needsPerson: 'Only a signed-in person can save, change or delete a personal view, and nobody is signed in to this browser. You can still filter requests and open saved views.',
+};
