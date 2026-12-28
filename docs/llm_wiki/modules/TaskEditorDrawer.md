@@ -20,7 +20,7 @@ In direct mode the drawer opens `TaskReadView` (Brief, Work & review, Activity) 
 | `./DraftDismissalDialog` | `DraftDismissalDialog` | — | compiler-dependent |
 | `./TaskContextSummary` | `TaskContextSummary` | — | compiler-dependent |
 | `./TaskForm` | `TaskForm` | — | compiler-dependent |
-| `./TaskReadView` | `TaskReadView` | — | compiler-dependent |
+| `./TaskReadView` | `TASK_PART_PARAM`, `TaskReadView` | — | compiler-dependent |
 | `./taskEditorSnapshot` | `readTaskEditorSnapshot`, `keepNewestTaskSnapshot` | — | compiler-dependent |
 | `./taskStateChip` | `TASK_FIELD_PARAM` | — | compiler-dependent |
 | `./taskViewSession` | `useTaskViewSession` | — | compiler-dependent |

@@ -1,6 +1,6 @@
 # RowLoad
 
-**Location:** `frontend/src/components/planning/PlanBlockersSection.tsx:26`
+**Location:** `frontend/src/components/planning/PlanBlockersSection.tsx:27`
 **Kind:** Interface
 **Bases:** —
 **Module:** [PlanBlockersSection](../modules/PlanBlockersSection.md)

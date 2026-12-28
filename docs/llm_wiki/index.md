@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2723 | [Open section](#entities) |
-| Modules | 1771 | [Open section](#modules) |
+| Entities | 2727 | [Open section](#entities) |
+| Modules | 1779 | [Open section](#modules) |
 | Workflows | 430 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 806 | [Open section](#entry-point-flows) |
@@ -1004,6 +1004,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [OverviewTaskThreadSource](entities/OverviewTaskThreadSource.md)
 - [OwnAssignment](entities/OwnAssignment.md)
 - [OwnerAcceptanceWrite](entities/OwnerAcceptanceWrite.md)
+- [OwnerApproval](entities/OwnerApproval.md)
 - [OwnerDecisionRequest](entities/OwnerDecisionRequest.md)
 - [OwnerLink](entities/OwnerLink.md)
 - [OwnershipSelection](entities/OwnershipSelection.md)
@@ -1862,6 +1863,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [VerificationTransitionResponse](entities/VerificationTransitionResponse.md)
 - [VerifiedPreflightArtifact](entities/VerifiedPreflightArtifact.md)
 - [ViewMode](entities/ViewMode.md)
+- [ViewOptions](entities/ViewOptions.md)
 - [Viewport](entities/Viewport.md)
 - [VirtualClient](entities/VirtualClient.md)
 - [VisibleHealthState](entities/VisibleHealthState.md)
@@ -1869,11 +1871,13 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [VocabularyEntry](entities/VocabularyEntry.md)
 - [WaitLoop](entities/WaitLoop.md)
 - [WaitState](entities/WaitState.md)
+- [WaitingGate](entities/WaitingGate.md)
 - [WaitingPlan](entities/WaitingPlan.md)
 - [WaitingSources](entities/WaitingSources.md)
 - [WaitingStep](entities/WaitingStep.md)
 - [WaitingWork](entities/WaitingWork.md)
 - [WaitingWorkNotice.test_Server](entities/WaitingWorkNotice.test_Server.md)
+- [Waits](entities/Waits.md)
 - [WebIntakeConfigurationError](entities/WebIntakeConfigurationError.md)
 - [WebIntakeForm](entities/WebIntakeForm.md)
 - [WebIntakeRateLimitError](entities/WebIntakeRateLimitError.md)
@@ -3028,6 +3032,8 @@ Retained history; these declarations are absent from the selected source invento
 - [OverviewPage](modules/OverviewPage.md) - `frontend/src/pages/OverviewPage.tsx`
 - [OverviewPage.test](modules/OverviewPage.test.md) - `frontend/src/pages/OverviewPage.test.tsx`
 - [OverviewTaskReturnBar](modules/OverviewTaskReturnBar.md) - `frontend/src/components/overview/OverviewTaskReturnBar.tsx`
+- [OwnerApprovalNotice](modules/OwnerApprovalNotice.md) - `frontend/src/components/tasks/OwnerApprovalNotice.tsx`
+- [OwnerApprovalNotice.test](modules/OwnerApprovalNotice.test.md) - `frontend/src/components/tasks/OwnerApprovalNotice.test.tsx`
 - [PMHarnessPanel](modules/PMHarnessPanel.md) - `frontend/src/components/team/PMHarnessPanel.tsx`
 - [PMProjectOwnership](modules/PMProjectOwnership.md) - `frontend/src/components/team/PMProjectOwnership.tsx`
 - [PageLayout](modules/PageLayout.md) - `frontend/src/components/ui/PageLayout.tsx`
@@ -3046,9 +3052,11 @@ Retained history; these declarations are absent from the selected source invento
 - [PipelineView](modules/PipelineView.md) - `frontend/src/components/tasks/PipelineView.tsx`
 - [PlanAgentDefinitionSection](modules/PlanAgentDefinitionSection.md) - `frontend/src/components/planning/PlanAgentDefinitionSection.tsx`
 - [PlanBlockersSection](modules/PlanBlockersSection.md) - `frontend/src/components/planning/PlanBlockersSection.tsx`
+- [PlanBlockersSection.test](modules/PlanBlockersSection.test.md) - `frontend/src/components/planning/PlanBlockersSection.test.tsx`
 - [PlanIterationCheckpoint](modules/PlanIterationCheckpoint.md) - `frontend/src/components/planning/PlanIterationCheckpoint.tsx`
 - [PlanIterationDrawers](modules/PlanIterationDrawers.md) - `frontend/src/components/planning/PlanIterationDrawers.tsx`
 - [PlanIterations.test](modules/PlanIterations.test.md) - `frontend/src/pages/PlanIterations.test.tsx`
+- [PlanOwnerApprovals](modules/PlanOwnerApprovals.md) - `frontend/src/components/planning/PlanOwnerApprovals.tsx`
 - [PlanPage](modules/PlanPage.md) - `frontend/src/pages/PlanPage.tsx`
 - [PlanPage.test](modules/PlanPage.test.md) - `frontend/src/pages/PlanPage.test.tsx`
 - [PlanQuickAddCapacity](modules/PlanQuickAddCapacity.md) - `frontend/src/components/capacity/PlanQuickAddCapacity.tsx`
@@ -3519,6 +3527,7 @@ Retained history; these declarations are absent from the selected source invento
 - [find-unused-exports](modules/find-unused-exports.md) - `frontend/scripts/find-unused-exports.mjs`
 - [firstRun](modules/firstRun.md) - `frontend/src/i18n/firstRun.ts`
 - [firstRunSteps](modules/firstRunSteps.md) - `frontend/src/features/firstRun/firstRunSteps.ts`
+- [fixtures_ownerApproval](modules/fixtures_ownerApproval.md) - `frontend/src/test/fixtures/ownerApproval.ts`
 - [fixtures_waitingWork](modules/fixtures_waitingWork.md) - `frontend/src/test/fixtures/waitingWork.ts`
 - [focusLifecycle](modules/focusLifecycle.md) - `frontend/src/utils/focusLifecycle.ts`
 - [focusLifecycle.test](modules/focusLifecycle.test.md) - `frontend/src/utils/focusLifecycle.test.ts`
@@ -3701,6 +3710,8 @@ Retained history; these declarations are absent from the selected source invento
 - [overviewSignals.test](modules/overviewSignals.test.md) - `frontend/src/features/overview/overviewSignals.test.ts`
 - [overviewTaskThread](modules/overviewTaskThread.md) - `frontend/src/features/overview/overviewTaskThread.ts`
 - [ownWork.ru](modules/ownWork.ru.md) - `frontend/src/i18n/ownWork.ru.ts`
+- [ownerApproval.en](modules/ownerApproval.en.md) - /** * The owner's approval as a start gate, as the task view and Plan say it. The Russian texts are in ownerApproval.ru.ts. */
+- [ownerApproval.ru](modules/ownerApproval.ru.md) - /** * The Russian texts of ownerApproval.en.ts. They live apart from the other texts because the main Russian bundle * is close to its size limit. */
 - [owner_acceptance](modules/owner_acceptance.md) - Whether a workspace owner did a task's work themselves, so that they may accept it as owner.
 - [pageChrome](modules/pageChrome.md) - `frontend/src/test/pageChrome.ts`
 - [pageChrome.test](modules/pageChrome.test.md) - `frontend/src/test/pageChrome.test.tsx`
@@ -4031,6 +4042,7 @@ Retained history; these declarations are absent from the selected source invento
 - [task_status_service](modules/task_status_service.md) - Task status transitions, roll-up reconciliation, and status reporting.
 - [task_timeline_service](modules/task_timeline_service.md) - Bounded, permission-scoped keyset reads of the merged task timeline.
 - [tasks](modules/tasks.md) - Task API router.
+- [tasks_ownerApproval](modules/tasks_ownerApproval.md) - `frontend/src/components/tasks/ownerApproval.ts`
 - [teamMemberLabels](modules/teamMemberLabels.md) - `frontend/src/utils/teamMemberLabels.ts`
 - [teamQueries](modules/teamQueries.md) - `frontend/src/features/agentTeamSetup/teamQueries.ts`
 - [teamRecords](modules/teamRecords.md) - `frontend/src/navigation/teamRecords.ts`

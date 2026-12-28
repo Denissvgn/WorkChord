@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2723,
+      "entities": 2727,
       "flows": 806,
       "guides": 0,
       "index": 1,
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1771,
+      "modules": 1779,
       "workflows": 430
     },
     "dependency_architecture": 2,
-    "total": 5749
+    "total": 5761
   },
   "dependency_pages": {
     "count": 2,
@@ -68923,6 +68923,7 @@
         "entities/OverviewTaskThreadSource.md",
         "entities/OwnAssignment.md",
         "entities/OwnerAcceptanceWrite.md",
+        "entities/OwnerApproval.md",
         "entities/OwnerDecisionRequest.md",
         "entities/OwnerLink.md",
         "entities/OwnershipSelection.md",
@@ -70419,6 +70420,7 @@
         "entities/VerificationTransitionResponse.md",
         "entities/VerifiedPreflightArtifact.md",
         "entities/ViewMode.md",
+        "entities/ViewOptions.md",
         "entities/Viewport.md",
         "entities/VirtualClient.md",
         "entities/VisibleHealthState.md",
@@ -70426,12 +70428,14 @@
         "entities/VocabularyEntry.md",
         "entities/wait_world_Killed.md",
         "entities/wait_world_World.md",
+        "entities/WaitingGate.md",
         "entities/WaitingPlan.md",
         "entities/WaitingSources.md",
         "entities/WaitingStep.md",
         "entities/WaitingWork.md",
         "entities/WaitingWorkNotice.test_Server.md",
         "entities/WaitLoop.md",
+        "entities/Waits.md",
         "entities/WaitState.md",
         "entities/WebIntakeConfigurationError.md",
         "entities/WebIntakeForm.md",
@@ -71713,6 +71717,7 @@
         "modules/FirstRunLanding.md",
         "modules/FirstRunLanding.test.md",
         "modules/firstRunSteps.md",
+        "modules/fixtures_ownerApproval.md",
         "modules/fixtures_waitingWork.md",
         "modules/focusLifecycle.md",
         "modules/focusLifecycle.test.md",
@@ -71988,6 +71993,10 @@
         "modules/OverviewTaskReturnBar.md",
         "modules/overviewTaskThread.md",
         "modules/owner_acceptance.md",
+        "modules/ownerApproval.en.md",
+        "modules/ownerApproval.ru.md",
+        "modules/OwnerApprovalNotice.md",
+        "modules/OwnerApprovalNotice.test.md",
         "modules/ownWork.ru.md",
         "modules/pageChrome.md",
         "modules/pageChrome.test.md",
@@ -72015,6 +72024,7 @@
         "modules/PlanAgentDefinitionSection.md",
         "modules/planApply.ru.md",
         "modules/PlanBlockersSection.md",
+        "modules/PlanBlockersSection.test.md",
         "modules/planCheckpoints.md",
         "modules/planCheckpoints.test.md",
         "modules/planDays.en.md",
@@ -72045,6 +72055,7 @@
         "modules/PlanningWorkbenchFrame.md",
         "modules/PlanningWorkbenchFrame.test.md",
         "modules/PlanningWorkflowHelpContent.md",
+        "modules/PlanOwnerApprovals.md",
         "modules/PlanPage.md",
         "modules/PlanPage.test.md",
         "modules/planProgress.test.md",
@@ -72513,6 +72524,7 @@
         "modules/taskRowParts.md",
         "modules/taskRowValues.md",
         "modules/tasks.md",
+        "modules/tasks_ownerApproval.md",
         "modules/taskSearchResults.md",
         "modules/TaskSelectionBar.md",
         "modules/taskService.md",
@@ -89339,6 +89351,19 @@
       "title": "OwnerAcceptanceWrite"
     },
     {
+      "canonical_path": "entities/OwnerApproval.md",
+      "id": "OwnerApproval",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/OwnerApproval",
+      "outgoing_internal_links": [
+        "modules/OwnerApprovalNotice.md",
+        "modules/tasks_ownerApproval.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/ownerApproval.ts",
+      "title": "OwnerApproval"
+    },
+    {
       "canonical_path": "entities/OwnerDecisionRequest.md",
       "id": "OwnerDecisionRequest",
       "kind": "entities",
@@ -102274,7 +102299,10 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/TaskApprovals",
       "outgoing_internal_links": [
+        "modules/fixtures_ownerApproval.md",
+        "modules/TaskApprovalsPanel.md",
         "modules/TaskApprovalsPanel.test.md",
+        "modules/tasks_ownerApproval.md",
         "modules/taskService.md",
         "modules/types_task.md"
       ],
@@ -107533,6 +107561,7 @@
       "mcp_uri": "llm-wiki://entities/types_iteration_IterationPlanningReadinessSummary",
       "outgoing_internal_links": [
         "modules/iterationService.md",
+        "modules/PlanBlockersSection.test.md",
         "modules/planCheckpoints.md",
         "modules/planCheckpoints.test.md",
         "modules/planEvidence.md",
@@ -108438,6 +108467,9 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/types_task_OwnerApprovalGate",
       "outgoing_internal_links": [
+        "modules/fixtures_ownerApproval.md",
+        "modules/PlanBlockersSection.test.md",
+        "modules/PlanOwnerApprovals.md",
         "modules/types_task.md"
       ],
       "role": "semantic",
@@ -108450,6 +108482,7 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/types_task_OwnerApprovalWait",
       "outgoing_internal_links": [
+        "modules/fixtures_ownerApproval.md",
         "modules/types_iteration.md",
         "modules/types_task.md"
       ],
@@ -108672,8 +108705,10 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/types_task_TaskApprovalRecord",
       "outgoing_internal_links": [
+        "modules/fixtures_ownerApproval.md",
         "modules/TaskApprovalsPanel.md",
         "modules/TaskApprovalsPanel.test.md",
+        "modules/tasks_ownerApproval.md",
         "modules/taskService.md",
         "modules/types_task.md"
       ],
@@ -110223,6 +110258,18 @@
       "title": "ViewMode"
     },
     {
+      "canonical_path": "entities/ViewOptions.md",
+      "id": "ViewOptions",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ViewOptions",
+      "outgoing_internal_links": [
+        "modules/OwnerApprovalNotice.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/OwnerApprovalNotice.test.tsx",
+      "title": "ViewOptions"
+    },
+    {
       "canonical_path": "entities/Viewport.md",
       "id": "Viewport",
       "kind": "entities",
@@ -110311,6 +110358,19 @@
       "title": "World"
     },
     {
+      "canonical_path": "entities/WaitingGate.md",
+      "id": "WaitingGate",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/WaitingGate",
+      "outgoing_internal_links": [
+        "modules/OwnerApprovalNotice.md",
+        "modules/tasks_ownerApproval.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/ownerApproval.ts",
+      "title": "WaitingGate"
+    },
+    {
       "canonical_path": "entities/WaitingPlan.md",
       "id": "WaitingPlan",
       "kind": "entities",
@@ -110383,6 +110443,18 @@
       "role": "semantic",
       "source_path": "backend/app/cli/iteration_watch.py",
       "title": "_WaitLoop"
+    },
+    {
+      "canonical_path": "entities/Waits.md",
+      "id": "Waits",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Waits",
+      "outgoing_internal_links": [
+        "modules/PlanBlockersSection.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/planning/PlanBlockersSection.test.tsx",
+      "title": "Waits"
     },
     {
       "canonical_path": "entities/WaitState.md",
@@ -111018,9 +111090,9 @@
         "modules/AgentAdminSession.test.md",
         "modules/ConnectedReadersPanel.test.md",
         "modules/DeliveryDependencies.test.md",
-        "modules/GetStartedFlow.test.md",
         "modules/GitHubReconciliationPanel.test.md",
         "modules/identityService.md",
+        "modules/OwnerApprovalNotice.test.md",
         "modules/StoppedWork.test.md",
         "modules/TaskOwnerAcceptance.test.md",
         "modules/TaskOwnWork.test.md",
@@ -117339,6 +117411,25 @@
       "title": "firstRunSteps Module"
     },
     {
+      "canonical_path": "modules/fixtures_ownerApproval.md",
+      "id": "fixtures_ownerApproval",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/fixtures_ownerApproval",
+      "outgoing_internal_links": [
+        "modules/fixtures_ownerApproval.md",
+        "modules/OwnerApprovalNotice.test.md",
+        "modules/PlanBlockersSection.test.md",
+        "modules/TaskApprovalsPanel.test.md",
+        "modules/taskEditorContract.md",
+        "modules/TaskEditorDrawer.test.md",
+        "modules/types_task.md",
+        "modules/WaitingWorkNotice.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/test/fixtures/ownerApproval.ts",
+      "title": "ownerApproval Module"
+    },
+    {
       "canonical_path": "modules/fixtures_waitingWork.md",
       "id": "fixtures_waitingWork",
       "kind": "modules",
@@ -121983,6 +122074,75 @@
       "title": "owner_acceptance Module"
     },
     {
+      "canonical_path": "modules/ownerApproval.en.md",
+      "id": "ownerApproval.en",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/ownerApproval.en",
+      "outgoing_internal_links": [
+        "modules/ownerApproval.en.md",
+        "modules/resources.en.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/ownerApproval.en.ts",
+      "title": "ownerApproval.en Module"
+    },
+    {
+      "canonical_path": "modules/ownerApproval.ru.md",
+      "id": "ownerApproval.ru",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/ownerApproval.ru",
+      "outgoing_internal_links": [
+        "modules/ownerApproval.ru.md",
+        "modules/resources.ru.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/ownerApproval.ru.ts",
+      "title": "ownerApproval.ru Module"
+    },
+    {
+      "canonical_path": "modules/OwnerApprovalNotice.md",
+      "id": "OwnerApprovalNotice",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/OwnerApprovalNotice",
+      "outgoing_internal_links": [
+        "modules/Button.md",
+        "modules/identityContext.md",
+        "modules/OwnerApprovalNotice.md",
+        "modules/TaskApprovalsPanel.test.md",
+        "modules/TaskOwnWork.test.md",
+        "modules/TaskReadView.md",
+        "modules/tasks_ownerApproval.md",
+        "modules/taskService.md",
+        "modules/types_task.md",
+        "modules/useReadOnly.md",
+        "modules/useScopeLink.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/OwnerApprovalNotice.tsx",
+      "title": "OwnerApprovalNotice Module"
+    },
+    {
+      "canonical_path": "modules/OwnerApprovalNotice.test.md",
+      "id": "OwnerApprovalNotice.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/OwnerApprovalNotice.test",
+      "outgoing_internal_links": [
+        "entities/ViewOptions.md",
+        "modules/fixtures_ownerApproval.md",
+        "modules/i18n.md",
+        "modules/identityFixtures.md",
+        "modules/identityService.md",
+        "modules/OwnerApprovalNotice.test.md",
+        "modules/renderWithProviders.md",
+        "modules/TaskReadView.md",
+        "modules/tasks_ownerApproval.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/OwnerApprovalNotice.test.tsx",
+      "title": "OwnerApprovalNotice.test Module"
+    },
+    {
       "canonical_path": "modules/ownWork.ru.md",
       "id": "ownWork.ru",
       "kind": "modules",
@@ -122405,6 +122565,28 @@
       "role": "semantic",
       "source_path": "frontend/src/components/planning/PlanBlockersSection.tsx",
       "title": "PlanBlockersSection Module"
+    },
+    {
+      "canonical_path": "modules/PlanBlockersSection.test.md",
+      "id": "PlanBlockersSection.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/PlanBlockersSection.test",
+      "outgoing_internal_links": [
+        "entities/Waits.md",
+        "modules/fixtures_ownerApproval.md",
+        "modules/i18n.md",
+        "modules/identityFixtures.md",
+        "modules/PlanBlockersSection.md",
+        "modules/PlanBlockersSection.test.md",
+        "modules/renderWithProviders.md",
+        "modules/TaskApprovalsPanel.md",
+        "modules/types_iteration.md",
+        "modules/types_task.md",
+        "modules/workspaceQueryPolicy.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/planning/PlanBlockersSection.test.tsx",
+      "title": "PlanBlockersSection.test Module"
     },
     {
       "canonical_path": "modules/planCheckpoints.md",
@@ -122894,6 +123076,25 @@
       "role": "semantic",
       "source_path": "frontend/src/components/planning/PlanningWorkflowHelpContent.tsx",
       "title": "PlanningWorkflowHelpContent Module"
+    },
+    {
+      "canonical_path": "modules/PlanOwnerApprovals.md",
+      "id": "PlanOwnerApprovals",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/PlanOwnerApprovals",
+      "outgoing_internal_links": [
+        "modules/Button.md",
+        "modules/iterationService.md",
+        "modules/PlanBlockersSection.md",
+        "modules/planningReturn.md",
+        "modules/PlanOwnerApprovals.md",
+        "modules/types_task.md",
+        "modules/usePlanningNavigationSummary.md",
+        "modules/useScopeLink.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/planning/PlanOwnerApprovals.tsx",
+      "title": "PlanOwnerApprovals Module"
     },
     {
       "canonical_path": "modules/PlanPage.md",
@@ -130061,12 +130262,17 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/TaskApprovalsPanel.test",
       "outgoing_internal_links": [
+        "modules/fixtures_ownerApproval.md",
         "modules/formatDate.md",
         "modules/i18n.md",
+        "modules/identityFixtures.md",
+        "modules/OwnerApprovalNotice.md",
         "modules/renderWithProviders.md",
         "modules/TaskApprovalsPanel.md",
         "modules/TaskApprovalsPanel.test.md",
-        "modules/types_task.md"
+        "modules/tasks_ownerApproval.md",
+        "modules/types_task.md",
+        "modules/workspaceQueryPolicy.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/TaskApprovalsPanel.test.tsx",
@@ -130406,6 +130612,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/TaskEditorDrawer.test",
       "outgoing_internal_links": [
+        "modules/fixtures_ownerApproval.md",
         "modules/identityFixtures.md",
         "modules/renderWithProviders.md",
         "modules/TaskEditorDrawer.md",
@@ -130762,9 +130969,11 @@
         "modules/i18n.md",
         "modules/identityContext.md",
         "modules/identityService.md",
+        "modules/OwnerApprovalNotice.md",
         "modules/renderWithProviders.md",
         "modules/taskEditorContract.md",
         "modules/TaskOwnWork.test.md",
+        "modules/tasks_ownerApproval.md",
         "modules/TaskWorkPanel.md",
         "modules/types_task.md"
       ],
@@ -131224,6 +131433,28 @@
       "role": "semantic",
       "source_path": "backend/app/routers/tasks.py",
       "title": "tasks Module"
+    },
+    {
+      "canonical_path": "modules/tasks_ownerApproval.md",
+      "id": "tasks_ownerApproval",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/tasks_ownerApproval",
+      "outgoing_internal_links": [
+        "entities/OwnerApproval.md",
+        "entities/WaitingGate.md",
+        "modules/OwnerApprovalNotice.md",
+        "modules/OwnerApprovalNotice.test.md",
+        "modules/TaskApprovalsPanel.md",
+        "modules/TaskApprovalsPanel.test.md",
+        "modules/TaskOwnWork.test.md",
+        "modules/TaskReadView.md",
+        "modules/tasks_ownerApproval.md",
+        "modules/taskService.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/ownerApproval.ts",
+      "title": "ownerApproval Module"
     },
     {
       "canonical_path": "modules/taskSearchResults.md",
@@ -139992,10 +140223,12 @@
       "mcp_uri": "llm-wiki://modules/WaitingWorkNotice.test",
       "outgoing_internal_links": [
         "entities/WaitingWorkNotice.test_Server.md",
+        "modules/fixtures_ownerApproval.md",
         "modules/fixtures_waitingWork.md",
         "modules/i18n.md",
         "modules/identityFixtures.md",
         "modules/renderWithProviders.md",
+        "modules/TaskReadView.md",
         "modules/TeamDirectory.md",
         "modules/types_agent.md",
         "modules/WaitingWorkNotice.md",
@@ -140318,8 +140551,10 @@
       "mcp_uri": "llm-wiki://modules/workspaceQueryPolicy",
       "outgoing_internal_links": [
         "modules/IdentityProvider.md",
+        "modules/PlanBlockersSection.test.md",
         "modules/planningNavigationInvalidation.md",
         "modules/QuotaReading.test.md",
+        "modules/TaskApprovalsPanel.test.md",
         "modules/useLiveWindow.test.md",
         "modules/workQueryFreshness.md",
         "modules/workspaceQueryPolicy.md",
@@ -166444,6 +166679,7 @@
         "modules/FirstRunLanding.md",
         "modules/FirstRunLanding.test.md",
         "modules/firstRunSteps.md",
+        "modules/fixtures_ownerApproval.md",
         "modules/fixtures_waitingWork.md",
         "modules/focusLifecycle.md",
         "modules/focusLifecycle.test.md",
@@ -166719,6 +166955,10 @@
         "modules/OverviewTaskReturnBar.md",
         "modules/overviewTaskThread.md",
         "modules/owner_acceptance.md",
+        "modules/ownerApproval.en.md",
+        "modules/ownerApproval.ru.md",
+        "modules/OwnerApprovalNotice.md",
+        "modules/OwnerApprovalNotice.test.md",
         "modules/ownWork.ru.md",
         "modules/pageChrome.md",
         "modules/pageChrome.test.md",
@@ -166746,6 +166986,7 @@
         "modules/PlanAgentDefinitionSection.md",
         "modules/planApply.ru.md",
         "modules/PlanBlockersSection.md",
+        "modules/PlanBlockersSection.test.md",
         "modules/planCheckpoints.md",
         "modules/planCheckpoints.test.md",
         "modules/planDays.en.md",
@@ -166776,6 +167017,7 @@
         "modules/PlanningWorkbenchFrame.md",
         "modules/PlanningWorkbenchFrame.test.md",
         "modules/PlanningWorkflowHelpContent.md",
+        "modules/PlanOwnerApprovals.md",
         "modules/PlanPage.md",
         "modules/PlanPage.test.md",
         "modules/planProgress.test.md",
@@ -167244,6 +167486,7 @@
         "modules/taskRowParts.md",
         "modules/taskRowValues.md",
         "modules/tasks.md",
+        "modules/tasks_ownerApproval.md",
         "modules/taskSearchResults.md",
         "modules/TaskSelectionBar.md",
         "modules/taskService.md",
@@ -168226,6 +168469,7 @@
         "modules/FirstRunLanding.md",
         "modules/FirstRunLanding.test.md",
         "modules/firstRunSteps.md",
+        "modules/fixtures_ownerApproval.md",
         "modules/fixtures_waitingWork.md",
         "modules/focusLifecycle.md",
         "modules/focusLifecycle.test.md",
@@ -168501,6 +168745,10 @@
         "modules/OverviewTaskReturnBar.md",
         "modules/overviewTaskThread.md",
         "modules/owner_acceptance.md",
+        "modules/ownerApproval.en.md",
+        "modules/ownerApproval.ru.md",
+        "modules/OwnerApprovalNotice.md",
+        "modules/OwnerApprovalNotice.test.md",
         "modules/ownWork.ru.md",
         "modules/pageChrome.md",
         "modules/pageChrome.test.md",
@@ -168528,6 +168776,7 @@
         "modules/PlanAgentDefinitionSection.md",
         "modules/planApply.ru.md",
         "modules/PlanBlockersSection.md",
+        "modules/PlanBlockersSection.test.md",
         "modules/planCheckpoints.md",
         "modules/planCheckpoints.test.md",
         "modules/planDays.en.md",
@@ -168558,6 +168807,7 @@
         "modules/PlanningWorkbenchFrame.md",
         "modules/PlanningWorkbenchFrame.test.md",
         "modules/PlanningWorkflowHelpContent.md",
+        "modules/PlanOwnerApprovals.md",
         "modules/PlanPage.md",
         "modules/PlanPage.test.md",
         "modules/planProgress.test.md",
@@ -169026,6 +169276,7 @@
         "modules/taskRowParts.md",
         "modules/taskRowValues.md",
         "modules/tasks.md",
+        "modules/tasks_ownerApproval.md",
         "modules/taskSearchResults.md",
         "modules/TaskSelectionBar.md",
         "modules/taskService.md",
@@ -169606,5 +169857,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:94fcb615424f9cfbf74ebbc6802b09a5a197dfbed8fc3b2c43a05e15d904b942"
+  "source_hash": "sha256:156fb86829e89954fcb608d1c7da5626f18a5c339db64671016e1e49e3dfa1fb"
 }

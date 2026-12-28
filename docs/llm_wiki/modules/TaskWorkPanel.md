@@ -62,7 +62,7 @@ Commit and uncommit commands retain original source and selected-target aggregat
 | Signal | Values |
 |--------|--------|
 | Exports | `TaskWorkPanel` |
-| Constants | `DRAFT_TTL_MS`, `PROGRESS_STATES` |
+| Constants | `DRAFT_TTL_MS`, `OWNER_APPROVAL_CODE`, `PROGRESS_STATES` |
 
 ## Local dependency map
 

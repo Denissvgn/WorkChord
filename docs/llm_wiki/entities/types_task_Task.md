@@ -181,4 +181,4 @@ flowchart LR
 | `ProjectTasksTab` | type_reference | [ProjectTasksTab](../modules/ProjectTasksTab.md) | — |
 | `ProjectTaskTree.test` | import | [ProjectTaskTree.test](../modules/ProjectTaskTree.test.md) | — |
 
-> References: showing 12 of 164 logical references; 152 omitted by the 12-row generated summary limit.
+> References: showing 12 of 174 logical references; 162 omitted by the 12-row generated summary limit.

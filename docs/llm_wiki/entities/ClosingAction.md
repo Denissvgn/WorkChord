@@ -1,6 +1,6 @@
 # ClosingAction
 
-**Location:** `frontend/src/components/tasks/TaskApprovalsPanel.tsx:19`
+**Location:** `frontend/src/components/tasks/TaskApprovalsPanel.tsx:17`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [TaskApprovalsPanel](../modules/TaskApprovalsPanel.md)
