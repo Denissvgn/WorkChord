@@ -248,8 +248,8 @@ export const PlanScheduleSection = ({ iteration, members, gantt, tasks: iteratio
             {/* Both regions stay on the page, so that a screen reader says what appears in them. */}
             <div role="status" id={applySentenceId}><DisabledReason reason={applySentence} className="mt-1" /></div>
             <div role="status" className="text-sm text-content-secondary">
-                {pending === 'calculate' && <p>{t('planSchedule.calculating')}</p>}
-                {reasonAsked && <p>{t('planSchedule.reasonChecked')}</p>}
+                {pending === 'calculate' && <p className="mt-1">{t('planSchedule.calculating')}</p>}
+                {reasonAsked && <p className="mt-1">{t('planSchedule.reasonChecked')}</p>}
             </div>
         </div>
         {error && <p role="alert" className="text-sm text-feedback-danger-foreground">{error}</p>}
