@@ -1,5 +1,5 @@
 {
-  "_comment": "Projection of the backend refusal kind registry for translation tests. The backend contract checks every kind, authority and English instruction against app/refusal_next_steps.py.",
+  "_comment": "Projection of the backend refusal kind registry for translation tests. The backend contract checks every kind, authority and English instruction against app/refusal_next_steps.py. The lists after the kinds name what else the server can answer that the page needs a sentence for.",
   "kinds": {
     "accept_as_owner": { "authority": "workspace_owner_or_operator", "message": "Assign an agent verifier to review this work; for work with no recorded runs, record provenance first so a verifier can be shown to be independent. A signed-in workspace owner or operator can instead accept it as owner with a reason, which needs no provenance; the project policy stays on." },
     "accept_delivery_prerequisites": { "authority": "reviewer_without_contribution", "message": "Accept each delivery prerequisite this task waits for first: the task's delivery dependencies name them and why each one holds. Then accept this work again." },
@@ -90,5 +90,11 @@
     "use_atomic_begin": { "authority": "executing_agent", "message": "Start assigned work with the atomic begin, which claims the task and starts its run in one step; the legacy run start is kept only for admin callers." },
     "use_ordinary_review": { "authority": "reviewer_without_contribution", "message": "This project does not require a different review publisher, so accept the task with an ordinary review instead." },
     "use_schedule_route": { "authority": "project_manager_or_pm_agent", "message": "Start and end dates are set only by the scheduler, so this update is refused and nothing changed. Change the task's effort, dependencies or capacity inputs instead, then run the schedule route of its iteration." }
-  }
+  },
+  "merge_remedies": ["draft", "open", "closed_unmerged", "unconfirmed", "commit_unknown", "not_linked", "wrong_target", "stale_head", "too_many_links"],
+  "merge_reads": ["demo", "off", "unreadable"],
+  "github_errors": ["timeout", "unreachable", "rate_limited", "unauthorized", "forbidden", "not_found", "server_error", "moved", "rejected", "invalid_answer", "failed"],
+  "github_next_actions": ["replaced", "accepted", "unobserved", "read_failed", "closed_unmerged", "head_differs", "draft", "checks_unobserved", "checks_failing", "merged", "review_pending", "assign_reviewer"],
+  "github_check_states": ["success", "failure", "pending", "none", "unknown", "not_observed"],
+  "page_refusal_codes": ["acceptance_already_recorded", "accountable_review_required", "agent_protocol_required", "attributable_reviewer_required", "brief_evidence_stale", "composite_task", "criterion_evidence_missing", "delivery_merge_pending", "delivery_prerequisites_not_accepted", "delivery_unidentified", "independent_review_required", "invalid_lifecycle", "override_reason_required", "owner_acceptance_required", "owner_override_not_required", "package_context_stale", "package_verification_required", "permission_denied", "prerequisites_not_closed", "replacement_contribution_unattributed", "review_requires_resolved_leaf", "task_blocked", "task_canceled", "task_replaced", "task_version_conflict", "verification_candidate_unverifiable", "verified_publisher_review_required"]
 }

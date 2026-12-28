@@ -19,6 +19,9 @@ from app.routers.agent import get_assignment_reader, get_topology_reader
 from app.services.agent_routing_rollout import AgentRoutingRolloutService
 from app.services.agent_routing_service import AgentRoutingConflictError, AgentRoutingService
 from app.services.agent_team_setup_service import AgentTeamSetupConflictError
+from app.services.delivery_merge_gate import MERGE_READS, MERGE_REMEDIES
+from app.services.github_reconciliation_service import NEXT_ACTION_CODES
+from app.services.github_status_service import GITHUB_CHECK_STATES, GITHUB_ERROR_CODES
 
 APP_DIR = Path(__file__).resolve().parents[1] / "app"
 CATALOGUE = APP_DIR / "refusal_next_steps.py"
@@ -380,6 +383,31 @@ def test_identity_migration_refusal_names_the_repairs_only_step():
     step = AuthorityError("identity_migration_required", "Apply the identity migration first.", 503).detail()["next_step"]
     assert (step["kind"], step["authority"]) == ("run_repairs_only", "deployment_operator")
     assert "./scripts/upgrade_database.sh --repairs-only" in step["message"]
+
+
+PAGE_CONTRACT = Path(__file__).resolve().parents[2] / "config" / "refusal-next-step-kinds.json"
+# Refusals of the review code that the task page shows but that need no sentence of its own, with the reason.
+PAGE_WITHOUT_TEXT: dict[str, str] = {}
+
+
+def test_the_lists_the_page_translates_are_the_servers():
+    listed = json.loads(PAGE_CONTRACT.read_text(encoding="utf-8"))
+    assert listed["merge_remedies"] == list(MERGE_REMEDIES)
+    assert listed["merge_reads"] == list(MERGE_READS)
+    assert listed["github_errors"] == list(GITHUB_ERROR_CODES)
+    assert listed["github_next_actions"] == list(NEXT_ACTION_CODES)
+    assert listed["github_check_states"] == list(GITHUB_CHECK_STATES)
+
+
+def test_every_refusal_of_a_review_or_a_merge_is_listed_for_the_page():
+    codes = refusal_codes_in(app_modules())
+    walked = {code for code, where in codes.items()
+              if where & {"services/task_brief_service.py", "services/delivery_merge_gate.py"}}
+    assert {"delivery_merge_pending", "delivery_unidentified", "criterion_evidence_missing"} <= walked
+    listed = set(json.loads(PAGE_CONTRACT.read_text(encoding="utf-8"))["page_refusal_codes"])
+    missing = sorted(walked - listed - PAGE_WITHOUT_TEXT.keys())
+    assert not missing, (f"Add these codes to page_refusal_codes in {PAGE_CONTRACT.name}, with a sentence in both "
+                         f"languages, or to PAGE_WITHOUT_TEXT in this file with the reason: {missing}")
 
 
 def test_the_shared_kind_contract_matches_the_catalogue():

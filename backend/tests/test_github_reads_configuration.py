@@ -6,6 +6,8 @@ any request that would leave the process, whichever code sent it.
 
 import json
 import logging
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import httpx
 import pytest
@@ -177,16 +179,16 @@ async def test_a_configured_server_reads_the_pull_request_and_its_checks(
     assert TOKEN not in json.dumps(result)
 
 
-@pytest.mark.parametrize(("answer", "message"), [
-    (httpx.Response(401, json={"message": "Bad credentials"}), "GitHub returned 401"),
-    (httpx.Response(403, json={"message": "Forbidden"}), "GitHub returned 403"),
-    (httpx.Response(500, json={}), "GitHub returned 500"),
-    (httpx.ConnectTimeout("slow"), "GitHub request timed out"),
-    (httpx.ConnectError("text of the network library"), "GitHub request failed"),
+@pytest.mark.parametrize(("answer", "message", "code"), [
+    (httpx.Response(401, json={"message": "Bad credentials"}), "GitHub returned 401", "unauthorized"),
+    (httpx.Response(403, json={"message": "Forbidden"}), "GitHub returned 403", "forbidden"),
+    (httpx.Response(500, json={}), "GitHub returned 500", "server_error"),
+    (httpx.ConnectTimeout("slow"), "GitHub request timed out", "timeout"),
+    (httpx.ConnectError("text of the network library"), "GitHub request failed", "unreachable"),
 ], ids=["wrong-token", "forbidden", "outage", "timeout", "unreachable"])
 @pytest.mark.parametrize("entry", ["refresh", "catch-up"])
 async def test_a_provider_failure_stays_a_provider_failure(
-    linked_team, wire, server, monkeypatch, caplog, entry, answer, message,  # noqa: F811
+    linked_team, wire, server, monkeypatch, caplog, entry, answer, message, code,  # noqa: F811
 ):
     factory, task_id, _, link_id = linked_team
     server({"GITHUB_TOKEN": TOKEN})
@@ -200,7 +202,8 @@ async def test_a_provider_failure_stays_a_provider_failure(
     assert ok, result
     after = await _saved(factory, task_id, link_id)
     assert after["metadata"]["status_refresh_error"] == message
-    for changed in ("status_refresh_error", "status_refreshed_at"):
+    assert after["metadata"]["status_refresh_error_code"] == code
+    for changed in ("status_refresh_error", "status_refresh_error_code", "status_refreshed_at"):
         after["metadata"].pop(changed), before["metadata"].pop(changed, None)
     assert (after["status"], after["metadata"], after["proof"]) == (before["status"], before["metadata"], before["proof"])
     async with factory() as db:
@@ -525,3 +528,127 @@ async def test_a_command_that_changes_the_setting_answers_with_the_change(db_ses
     async with command_transaction(db_session):
         assert await settings.github_reads() == "off"
         assert (await settings.update_github(GitHubRuntimeSettingsUpdate(anonymous_reads=True))).reads == "anonymous"
+
+
+_HELD = "Pull request example/project#39"
+_DEMO_CAUSE = ("This is a demo workspace, which never reads GitHub. Only a GitHub webhook can update the pull request"
+               " here.")
+
+
+@pytest.mark.parametrize(("environment", "status", "reads", "message"), [
+    (UNCONFIGURED, "open", "off",
+     f"{_HELD} is open and not merged yet. The work stays Implemented until WorkChord observes the merge; merge the pull"
+     " request. This server is not configured to read GitHub. A GitHub webhook can still update the pull request."
+     " Otherwise a workspace owner or operator has to save a GitHub token in Settings → GitHub, or allow reading public"
+     " repositories without a token there."),
+    (DEMO, "closed", "demo",
+     f"{_HELD} was closed without merging. The work stays Implemented; reopen and merge the pull request, or replace the"
+     f" task. {_DEMO_CAUSE}"),
+], ids=["off-open", "demo-closed"])
+async def test_a_hold_names_why_no_read_is_advised(
+    db_session, task_factory, actor_factory, server, environment, status, reads, message,
+):
+    task, link = await _delivery(db_session, task_factory, actor_factory, await _project(db_session))
+    _observe(link, status, proof=False)
+    await db_session.flush()
+    server(environment)
+    hold = await merge_hold(db_session, task)
+    remedy = "closed_unmerged" if status == "closed" else status
+    assert (hold["reason"], hold["next_step"]["kind"]) == (remedy, "wait_for_delivery_merge")
+    assert (hold["next_step"]["remedy"], hold["next_step"]["reads"], hold["next_step"]["commands"]) == (remedy, reads, {})
+    assert hold["message"] == message
+
+
+async def test_a_sentence_that_advises_no_read_names_no_cause(db_session, task_factory, actor_factory, server):
+    task, link = await _delivery(db_session, task_factory, actor_factory, await _project(db_session), submitted=SHA_B)
+    _observe(link, "merged")
+    await db_session.flush()
+    server({"GITHUB_TOKEN": TOKEN})
+    configured = await merge_hold(db_session, task)
+    server(UNCONFIGURED)
+    hold = await merge_hold(db_session, task)
+    assert (hold["next_step"]["remedy"], hold["next_step"]["commands"]) == ("stale_head", {})
+    assert "reads" not in hold["next_step"] and hold["message"] == configured["message"]
+
+
+async def test_only_a_merge_hold_step_carries_a_remedy_or_a_cause(
+    linked_team, wire, server, monkeypatch,  # noqa: F811
+):
+    factory, task_id, _, link_id = linked_team
+    server(UNCONFIGURED)
+    plain = {"kind", "authority", "message", "commands", "ui_action"}
+    async with transport_api("rest", factory, monkeypatch) as call:
+        _, refusal = await _read(call, "refresh", task_id, link_id)
+        ok, listed = await call(PM_KEY, None, "GET", f"/api/tasks/{task_id}/actions")
+    assert set(json.loads(refusal.split(" ", 1)[1])["detail"]["next_step"]) == plain
+    steps = [blocker["next_step"] for action in listed["actions"] for blocker in action["blockers"]
+             if blocker.get("next_step")]
+    assert ok and steps and all(set(step) == plain for step in steps), steps
+
+
+async def test_an_unreadable_token_names_that_cause(db_session, task_factory, actor_factory, wire, server):
+    server({"SETTINGS_ENCRYPTION_KEY": Fernet.generate_key().decode()})
+    await RuntimeSettingsService(db_session).update_github(GitHubRuntimeSettingsUpdate(token=SAVED))
+    await db_session.execute(update(SystemSetting).where(SystemSetting.key == "github.token").values(secret_ciphertext="unreadable"))
+    task, _ = await _delivery(db_session, task_factory, actor_factory, await _project(db_session))
+    hold = await merge_hold(db_session, task)
+    assert (hold["next_step"]["remedy"], hold["next_step"]["reads"], hold["next_step"]["commands"]) == (
+        "unconfirmed", "unreadable", {})
+
+
+# A token that is not ASCII cannot be put into a header at all.
+async def test_a_token_that_cannot_be_sent_is_not_quoted_to_anyone(
+    db_session, task_factory, actor_factory, wire, server,
+):
+    task, _ = await _delivery(db_session, task_factory, actor_factory, await _project(db_session))
+    server({"GITHUB_TOKEN": "dummy\u00e9token"})
+    view = await GitHubReconciliationService(db_session).catch_up(task.id)
+    pull, = view["pull_requests"]
+    assert (pull["observation_error"], pull["observation_error_code"]) == ("GitHub refresh failed", "unreachable")
+    shown = json.dumps(view, default=str, ensure_ascii=False)
+    assert "\u00e9" not in shown and "xe9" not in shown and "position" not in shown
+    assert wire.sent == []
+
+
+class _Provider(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header("content-length", "2")
+        self.end_headers()
+        self.wfile.write(b"{}")
+
+    def log_message(self, *args):
+        pass
+
+
+@pytest.mark.allow_network
+async def test_no_part_of_a_token_that_cannot_be_sent_reaches_an_answer_or_the_log(
+    db_session, task_factory, actor_factory, server, caplog,
+):
+    """A real transport, so that the libraries below would write the header they refuse into their own records."""
+    task, link = await _delivery(db_session, task_factory, actor_factory, await _project(db_session))
+    task_id, link_id = task.id, link.id
+    provider = ThreadingHTTPServer(("127.0.0.1", 0), _Provider)
+    threading.Thread(target=provider.serve_forever, daemon=True).start()
+    try:
+        for token, error in (("SECRETPART\nTOKENPART", "GitHub request failed"),
+                             ("dummy\u00e9token", "GitHub refresh failed")):
+            server({"GITHUB_TOKEN": token, "ALLOW_PRIVATE_EGRESS_URLS": "true",
+                    "GITHUB_API_URL": f"http://127.0.0.1:{provider.server_port}"})
+            caplog.clear()
+            with caplog.at_level(logging.DEBUG):
+                view = await GitHubReconciliationService(db_session).catch_up(task_id)
+            pull, = view["pull_requests"]
+            stored = (await db_session.get(ExternalLink, link_id, populate_existing=True)).metadata_json
+            seen = json.dumps(view, default=str, ensure_ascii=False) + json.dumps(stored, ensure_ascii=False) + caplog.text
+            # Booleans, so that a failure prints neither the token nor the log.
+            found = [part in seen for part in ("SECRETPART", "TOKENPART", "\u00e9", "xe9")]
+            assert found == [False, False, False, False]
+            assert (pull["observation_error"], pull["observation_error_code"]) == (error, "unreachable")
+            # The warning carries the error's class and no exception, whose text could quote what was sent.
+            warnings = [record for record in caplog.records if record.getMessage() == "GitHub pull-request refresh failed"]
+            assert [(bool(record.exc_info), record.error_class) for record in warnings] == [
+                (False, "LocalProtocolError" if "\n" in token else "UnicodeError")]
+    finally:
+        provider.shutdown()
+        provider.server_close()

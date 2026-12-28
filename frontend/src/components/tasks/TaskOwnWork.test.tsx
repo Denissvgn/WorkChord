@@ -101,7 +101,12 @@ describe.each(['en', 'ru'])('an owner closing their own work in %s', language =>
         const { user, onReload } = renderPanel();
         await user.type(await screen.findByRole('textbox', { name: new RegExp(i18n.t('domain.ownerAcceptReason')) }), 'I decided both');
         await user.click(screen.getByRole('button', { name: i18n.t('domain.ownerAccept') }));
-        expect(await screen.findByRole('alert')).toHaveTextContent('Evidence is missing.');
+        expect(await screen.findByRole('alert')).toHaveTextContent(i18n.t('deliveryRefusals.blockers.criterion_evidence_missing'));
+        // The server's own sentence is kept in the closed technical details, and nowhere else.
+        const holder = screen.getByText('Evidence is missing.');
+        expect(holder.closest('details')).not.toHaveAttribute('open');
+        expect(holder.closest('details')?.querySelector('summary')).toHaveTextContent(i18n.t('deliveryRefusals.technicalDetails'));
+        expect(document.body.textContent?.split('Evidence is missing.')).toHaveLength(2);
         expect(screen.getByTestId('refusal-next-step')).toHaveTextContent(i18n.t('domain.nextStepKinds.record_own_evidence'));
         await user.click(screen.getByRole('button', { name: i18n.t('domain.reloadReview') }));
         expect(onReload).toHaveBeenCalled();

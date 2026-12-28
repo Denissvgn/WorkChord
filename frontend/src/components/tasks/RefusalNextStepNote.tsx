@@ -1,9 +1,7 @@
-import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import type { RefusalNextStep } from '../../types/task';
-
-/** The next step as one sentence in the person's language; the server's English sentence when this kind has no translation. */
-const nextStepText = (t: TFunction, step: RefusalNextStep) => t(`domain.nextStepKinds.${step.kind}`, { defaultValue: step.message });
+import { inRussian, nextStepText, stepCommands, stepSentence } from '../../utils/refusalSentences';
+import { TechnicalDetails } from '../common/TechnicalDetails';
 
 /**
  * What a person may do about a refusal, set beside the refusal. The sentence says what to do; the commands name the
@@ -12,9 +10,12 @@ const nextStepText = (t: TFunction, step: RefusalNextStep) => t(`domain.nextStep
  */
 export const RefusalNextStepNote = ({ step, className }: { step: RefusalNextStep; className?: string }) => {
     const { t } = useTranslation();
-    const commands = Object.values(step.commands);
+    const commands = stepCommands(step);
+    // Where Russian has no sentence for the step, the server's own is kept for whoever helps with it.
+    const untranslated = inRussian() && stepSentence(step) === null;
     return <div className={className ?? 'space-y-1 text-sm text-content-secondary'} data-testid="refusal-next-step">
-        <p><span className="font-medium text-content-primary">{t('domain.nextStep')}</span> {nextStepText(t, step)}</p>
+        <p><span className="font-medium text-content-primary">{t('domain.nextStep')}</span> {nextStepText(step)}</p>
+        {untranslated && <TechnicalDetails details={{ code: step.kind, message: step.message }} />}
         {commands.length > 0 && <p>{t('domain.nextStepCommands')} {commands.map((command, index) => <span key={command}>
             {index > 0 && ', '}<code className="rounded bg-surface-muted px-1 py-0.5 text-xs">{command}</code></span>)}</p>}
     </div>;

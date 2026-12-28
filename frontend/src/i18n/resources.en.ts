@@ -5,6 +5,7 @@ import { adminViewEnglish } from './adminView';
 import { planWorkEnglish } from './planWork';
 import { planScheduleEnglish } from './planSchedule';
 import { planDaysEnglish } from './planDays.en';
+import { deliveryRefusalsEnglish } from './deliveryRefusals.en';
 import { planningInputEnglish } from './planningInputMessages';
 import { paginationEN } from './pagination';
 import { timeEntriesEN } from './timeEntries';
@@ -27,6 +28,7 @@ export const englishResources = {
             adminView: adminViewEnglish,
             planSchedule: planScheduleEnglish,
             planDays: planDaysEnglish,
+            deliveryRefusals: deliveryRefusalsEnglish,
             capacity: {
                 hourValue: '{{hours}} h',
                 people_one: '{{count}} person',
@@ -218,13 +220,13 @@ export const englishResources = {
                 "chooseIteration": "Choose an iteration",
                 "accept": "Accept",
                 "acceptAwaitingMerge": "Accept, awaiting merge",
-                "acceptHoldsForMerge": "The merge of {{pr}} is not verified yet. Accepting records accepted, awaiting merge: the task stays Implemented and closes when WorkChord verifies that merge. Work that depends on it starts after that.",
+                "acceptHoldsForMerge": "The merge of {{pr}} is not verified yet. Accepting records accepted, awaiting merge: the task stays Implemented and closes only after WorkChord verifies that merge. Work that depends on it starts after that.",
                 "heldAcceptance": "Accepted, awaiting merge",
                 "heldBy_person": "A reviewer accepted the exact submitted delivery.",
                 "heldBy_operator": "An operator accepted the exact submitted delivery with the review override. Reason: {{reason}}",
                 "heldBy_agent": "The assigned agent verifier accepted the exact submitted delivery.",
-                "heldClosesOnMerge": "The task closes when WorkChord verifies the merge of {{pr}}; work that depends on it starts after that.",
-                "heldAgentClosesOnMerge": "The verifier closes the task from its receipt once WorkChord verifies the merge of {{pr}}.",
+                "heldClosesOnMerge": "The task closes only after WorkChord verifies the merge of {{pr}}; work that depends on it starts after that.",
+                "heldAgentClosesOnMerge": "The verifier closes the task from its receipt only after WorkChord verifies the merge of {{pr}}.",
                 "heldStale": "This acceptance no longer describes the work: the task or its submission changed after it. Review the current submission again.",
                 "heldUnidentified": "This acceptance cannot close the task: it or the current submission names no single pull request and full commit, so no merge can be confirmed as this delivery.",
                 "heldThePullRequest": "the delivery pull request",
@@ -2455,6 +2457,7 @@ export const englishResources = {
                     wrong_target: 'it merged into a branch other than the project\'s target',
                     stale_head: 'the merged head is not the submitted commit',
                     too_many_links: 'too many pull requests are linked to evaluate',
+                    commit_unknown: 'the submission names no single commit',
                 },
                 reworkPm: 'Next accountable: PM (actor unrecorded)',
                 reworkPmActor: 'Next accountable: PM actor #{{id}}',
