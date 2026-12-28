@@ -250,11 +250,13 @@ describe('a read of GitHub that failed, and what to do about it', () => {
         expect(screen.getByRole('status').textContent).toBe('Не удалось прочитать GitHub.');
         expect(nextLine()).toContain(adviceOf('failed'));
         expect(outsideDetails()).not.toContain('GitHub returned 500');
+        expect(detailsText()).toContain('GitHub returned 500');
     });
 
     it('shows a pull request that was never read as never observed, and what the failed read needs', async () => {
-        await showing(failed('unauthorized', { state: 'unobserved', observed_at: '2026-11-25T10:00:00Z', next_action_code: 'unobserved' }));
-        expect(screen.getByText(i18n.t('teamwork.ghNeverObserved'))).toBeInTheDocument();
+        await showing(failed('unauthorized', { state: 'unobserved', observed_at: '2026-11-25T10:00:00Z', observation_source: null, next_action_code: 'unobserved' }));
+        // The state badge says the same word, so the row is read by its label.
+        expect(screen.getByText(i18n.t('teamwork.ghObserved')).nextElementSibling?.textContent).toBe(i18n.t('teamwork.ghNeverObserved'));
         expect(nextLine()).toContain(adviceOf('unauthorized'));
         expect(nextLine()).not.toContain(i18n.t('deliveryRefusals.nextActions.unobserved'));
     });
@@ -351,6 +353,7 @@ describe('a read of GitHub that failed, and what to do about it', () => {
             await user.click(await screen.findByRole('button', { name: i18n.t('teamwork.ghRunCatchUp') }));
             expect(await screen.findByRole('alert')).toHaveTextContent(language === 'ru' ? i18n.t('teamwork.ghCatchUpFailed') : said);
             expect(outsideDetails().includes(said)).toBe(language === 'en');
+            expect(detailsText().includes(said)).toBe(language === 'ru');
             unmount();
         }
     });

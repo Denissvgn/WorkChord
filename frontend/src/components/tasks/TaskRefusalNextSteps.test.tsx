@@ -324,6 +324,7 @@ describe('why a review is refused, in the person\'s language', () => {
         expect(await screen.findByText(expected)).toHaveAttribute('role', 'alert');
         expect(count(nextOf('commit_unknown'))).toBe(1);
         expect(shownOutsideDetails('Server sentence.')).toBe(false);
+        expect(technicalDetails().map(node => node.textContent)).toContain(`${i18n.t('deliveryRefusals.technicalDetails')}delivery_merge_pendingServer sentence.`);
     });
 
     it.each(['ru', 'en'] as const)('has a safe sentence for a code it does not know, in %s', async language => {
@@ -332,6 +333,8 @@ describe('why a review is refused, in the person\'s language', () => {
         await waitFor(() => expect(accept).toHaveAccessibleDescription(expect.stringContaining(language === 'ru'
             ? 'Сервер отказал по причине, для которой на этой странице нет текста.' : 'Server sentence.')));
         expect(shownOutsideDetails('Server sentence.')).toBe(language === 'en');
+        expect(technicalDetails().length).toBeGreaterThan(0);
+        expect(technicalDetails()[0]).toHaveTextContent('something_newServer sentence.');
     });
 
     const open = actionsOf({ allowed: true, blockers: [] });
@@ -342,6 +345,7 @@ describe('why a review is refused, in the person\'s language', () => {
         await acceptAWork(user);
         expect(await screen.findByText('Задача изменилась после того, как вы её открыли. Загрузите текущую задачу и проверьте её снова.')).toBeInTheDocument();
         expect(shownOutsideDetails('Server sentence.')).toBe(false);
+        expect(technicalDetails()[0]).toHaveTextContent('task_version_conflictServer sentence.');
     });
 
     it('keeps the words the page already had for a read-only session', async () => {
@@ -358,5 +362,7 @@ describe('why a review is refused, in the person\'s language', () => {
         await acceptAWork(user);
         expect(await screen.findByText(language === 'ru' ? i18n.t('domain.saveFailed') : 'Brief or artifact revision is stale')).toBeInTheDocument();
         expect(shownOutsideDetails('Brief or artifact revision is stale')).toBe(language === 'en');
+        expect(technicalDetails().map(node => node.textContent)).toEqual(language === 'ru'
+            ? [`${i18n.t('deliveryRefusals.technicalDetails')}Brief or artifact revision is stale`] : []);
     });
 });
