@@ -1,6 +1,6 @@
 # LabelSelectorProps
 
-**Location:** `frontend/src/components/labels/LabelSelector.tsx:14`
+**Location:** `frontend/src/components/labels/LabelSelector.tsx:16`
 **Kind:** Interface
 **Bases:** —
 **Module:** [LabelSelector](../modules/LabelSelector.md)

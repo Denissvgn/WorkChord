@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2735 | [Open section](#entities) |
-| Modules | 1789 | [Open section](#modules) |
+| Entities | 2739 | [Open section](#entities) |
+| Modules | 1799 | [Open section](#modules) |
 | Workflows | 430 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 806 | [Open section](#entry-point-flows) |
@@ -252,6 +252,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AndroidArtifacts](entities/AndroidArtifacts.md)
 - [AnnualCalendarFields_Props](entities/AnnualCalendarFields_Props.md)
 - [AnnualCalendars](entities/AnnualCalendars.md)
+- [Answer](entities/Answer.md)
 - [ApiContract](entities/ApiContract.md)
 - [ApiErrorKind](entities/ApiErrorKind.md)
 - [ApiErrorShape](entities/ApiErrorShape.md)
@@ -816,6 +817,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [LabelGroupListParams](entities/LabelGroupListParams.md)
 - [LabelGroupResponse](entities/LabelGroupResponse.md)
 - [LabelListParams](entities/LabelListParams.md)
+- [LabelLookupNoticeProps](entities/LabelLookupNoticeProps.md)
 - [LabelOption](entities/LabelOption.md)
 - [LabelResponse](entities/LabelResponse.md)
 - [LabelSelectorProps](entities/LabelSelectorProps.md)
@@ -842,6 +844,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [LocalProfileChoice](entities/LocalProfileChoice.md)
 - [Locate](entities/Locate.md)
 - [LockedAcceptanceObject](entities/LockedAcceptanceObject.md)
+- [Lookup](entities/Lookup.md)
 - [Lookups](entities/Lookups.md)
 - [MCPAgentKeyMiddleware](entities/MCPAgentKeyMiddleware.md)
 - [MCPAuthError](entities/MCPAuthError.md)
@@ -1669,6 +1672,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [TaskImproveDescriptionResponse](entities/TaskImproveDescriptionResponse.md)
 - [TaskItemContentProps](entities/TaskItemContentProps.md)
 - [TaskItemProps](entities/TaskItemProps.md)
+- [TaskLabelNoticeProps](entities/TaskLabelNoticeProps.md)
 - [TaskListOption](entities/TaskListOption.md)
 - [TaskListProps](entities/TaskListProps.md)
 - [TaskList_SortKey](entities/TaskList_SortKey.md)
@@ -2995,7 +2999,9 @@ Retained history; these declarations are absent from the selected source invento
 - [KanbanColumn.test](modules/KanbanColumn.test.md) - `frontend/src/components/tasks/KanbanBoard/KanbanColumn.test.tsx`
 - [KanbanStoppedLane](modules/KanbanStoppedLane.md) - `frontend/src/components/tasks/KanbanBoard/KanbanStoppedLane.tsx`
 - [LabelChip](modules/LabelChip.md) - `frontend/src/components/labels/LabelChip.tsx`
+- [LabelLookupNotice](modules/LabelLookupNotice.md) - `frontend/src/components/labels/LabelLookupNotice.tsx`
 - [LabelSelector](modules/LabelSelector.md) - `frontend/src/components/labels/LabelSelector.tsx`
+- [LabelSelector.test](modules/LabelSelector.test.md) - /** The label picker while one of its two lookups is slow, failed or retried. */
 - [LandingPage](modules/LandingPage.md) - `frontend/src/pages/LandingPage.tsx`
 - [LandingPage.test](modules/LandingPage.test.md) - `frontend/src/pages/LandingPage.test.tsx`
 - [LegacyRedirect](modules/LegacyRedirect.md) - `frontend/src/navigation/LegacyRedirect.tsx`
@@ -3221,7 +3227,9 @@ Retained history; these declarations are absent from the selected source invento
 - [TaskForm.test](modules/TaskForm.test.md) - `frontend/src/components/tasks/TaskForm.test.tsx`
 - [TaskFormSections.test](modules/TaskFormSections.test.md) - `frontend/src/components/tasks/TaskFormSections.test.tsx`
 - [TaskHeldAcceptance](modules/TaskHeldAcceptance.md) - `frontend/src/components/tasks/TaskHeldAcceptance.tsx`
+- [TaskLabelNotice](modules/TaskLabelNotice.md) - `frontend/src/components/tasks/TaskLabelNotice.tsx`
 - [TaskList](modules/TaskList.md) - `frontend/src/components/tasks/TaskList.tsx`
+- [TaskList.labels.test](modules/TaskList.labels.test.md) - /** The task list alone: label colours, the order of the answers, and the task read's own failure. */
 - [TaskList.test](modules/TaskList.test.md) - `frontend/src/components/tasks/TaskList.test.tsx`
 - [TaskMergeDialog](modules/TaskMergeDialog.md) - `frontend/src/components/tasks/TaskMergeDialog.tsx`
 - [TaskModelPicker](modules/TaskModelPicker.md) - `frontend/src/components/team/TaskModelPicker.tsx`
@@ -3264,6 +3272,7 @@ Retained history; these declarations are absent from the selected source invento
 - [TaskWorkflowHelpContent](modules/TaskWorkflowHelpContent.md) - `frontend/src/components/tasks/TaskWorkflowHelpContent.tsx`
 - [TasksPage](modules/TasksPage.md) - `frontend/src/pages/TasksPage.tsx`
 - [TasksPage.board.test](modules/TasksPage.board.test.md) - `frontend/src/pages/TasksPage.board.test.tsx`
+- [TasksPage.labels.test](modules/TasksPage.labels.test.md) - /** Tasks while a label lookup is under way, failed or retried: the rows stay, and only what needs the labels waits. */
 - [TasksPage.pipeline.test](modules/TasksPage.pipeline.test.md) - `frontend/src/pages/TasksPage.pipeline.test.tsx`
 - [TasksPage.test](modules/TasksPage.test.md) - `frontend/src/pages/TasksPage.test.tsx`
 - [TasksPage.toolbar.test](modules/TasksPage.toolbar.test.md) - `frontend/src/pages/TasksPage.toolbar.test.tsx`
@@ -3616,6 +3625,8 @@ Retained history; these declarations are absent from the selected source invento
 - [iteration_wait_state](modules/iteration_wait_state.md) - What one ``wait`` remembers between reads and between calls.
 - [iteration_watch](modules/iteration_watch.md) - Read WorkChord state and wait for it to change.
 - [iterations](modules/iterations.md) - Iteration API router.
+- [labelLookupFixtures](modules/labelLookupFixtures.md) - /** The label lookups a list and a picker read: the active labels, and every label with the archived ones. */
+- [labelLookups](modules/labelLookups.md) - `frontend/src/components/labels/labelLookups.ts`
 - [labelService](modules/labelService.md) - `frontend/src/services/labelService.ts`
 - [label_service](modules/label_service.md) - Service for governed label taxonomy and built-in defaults.
 - [labels](modules/labels.md) - Label taxonomy API router.
@@ -4014,6 +4025,8 @@ Retained history; these declarations are absent from the selected source invento
 - [taskFilterDefaults](modules/taskFilterDefaults.md) - `frontend/src/utils/taskFilterDefaults.ts`
 - [taskFilters](modules/taskFilters.md) - `frontend/src/utils/taskFilters.ts`
 - [taskFilters.test](modules/taskFilters.test.md) - `frontend/src/utils/taskFilters.test.ts`
+- [taskLabels.en](modules/taskLabels.en.md) - /** A label lookup that failed, on the Tasks list and in the label picker. */
+- [taskLabels.ru](modules/taskLabels.ru.md) - /** A label lookup that failed, on the Tasks list and in the label picker. */
 - [taskRowParts](modules/taskRowParts.md) - `frontend/src/components/tasks/taskRowParts.tsx`
 - [taskRowValues](modules/taskRowValues.md) - `frontend/src/components/tasks/taskRowValues.ts`
 - [taskSearchResults](modules/taskSearchResults.md) - `frontend/src/components/tasks/taskSearchResults.ts`
@@ -4515,6 +4528,7 @@ Retained history; these declarations are absent from the selected source invento
 - [useStaffingRoster](modules/useStaffingRoster.md) - `frontend/src/components/capacity/useStaffingRoster.ts`
 - [useTaskAssigneeDisplay](modules/useTaskAssigneeDisplay.md) - `frontend/src/components/tasks/useTaskAssigneeDisplay.ts`
 - [useTaskDeliveryFacts](modules/useTaskDeliveryFacts.md) - `frontend/src/components/tasks/useTaskDeliveryFacts.ts`
+- [useTaskLabels](modules/useTaskLabels.md) - `frontend/src/components/tasks/useTaskLabels.ts`
 - [useTaskReviewer](modules/useTaskReviewer.md) - `frontend/src/components/tasks/useTaskReviewer.ts`
 - [useTaskRowEdits](modules/useTaskRowEdits.md) - `frontend/src/components/tasks/useTaskRowEdits.ts`
 - [useTaskSelection](modules/useTaskSelection.md) - `frontend/src/components/tasks/useTaskSelection.ts`
