@@ -6,6 +6,7 @@ import json
 import math
 import os
 from pathlib import Path
+import platform
 import selectors
 import signal
 import subprocess
@@ -132,7 +133,8 @@ class RunReceipt:
         self.finalizers = []
         self.handlers = {}
         self.data = {'schema_version': 2, 'status': 'running', 'checks': list(checks),
-                     'environment': 'native-processes', 'started_at': timestamp(),
+                     'environment': 'native-processes', 'system': platform.system(), 'machine': platform.machine(),
+                     'started_at': timestamp(),
                      'current_stage': 'initializing', 'commands': [], 'work_budget_seconds': budget}
         self.checkpoint()
 

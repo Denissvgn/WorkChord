@@ -2,11 +2,13 @@
 
 import contextlib
 import functools
+import hashlib
 import importlib.util
 import io
 import json
 import os
 from pathlib import Path
+import platform
 import shutil
 import subprocess
 import sys
@@ -307,6 +309,86 @@ class TestExecution(unittest.TestCase):
                     )
                     self.assertEqual(result.returncode, status, result.stdout + result.stderr)
                     self.assertIn(message, result.stderr)
+
+    def test_only_the_number_of_workers_does_not_narrow_a_run(self):
+        for paths, options, env, expected in (
+            (["tests/a.py"], [], {}, []), (["tests/a.py"], ["-n", "4"], {}, []), (["tests"], ["-n4"], {}, []),
+            (["tests"], ["--numprocesses=2"], {}, []), (["tests"], ["-n", "4", "-k", "name"], {}, ["-k", "name"]),
+            (["tests/a.py::test_one"], [], {}, ["tests/a.py::test_one"]), (["tests"], ["-m", "sqlite"], {}, ["-m", "sqlite"]),
+            (["tests"], [], {"PYTEST_ADDOPTS": "-x"}, ["PYTEST_ADDOPTS=-x"]),
+        ):
+            with self.subTest(paths=paths, options=options, env=env):
+                self.assertEqual(checks.narrowing(paths, options, env), expected)
+
+    def record(self, *argv, change=None):
+        """Run the wrapper on a small checkout without installing anything; return its status, folder and record."""
+        directory = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        root = directory / "checkout"
+        (root / "backend/tests").mkdir(parents=True)
+        (root / "scripts/ci/tests").mkdir(parents=True)
+        (root / "backend/pytest.ini").write_text("[pytest]\n")
+        (root / "backend/tests/test_one.py").write_text("def test_one():\n    pass\n\ndef test_two():\n    pass\n")
+        (root / "scripts/ci/tests/test_helper.py").write_text(
+            "import unittest\n\nclass T(unittest.TestCase):\n    def test_a(self):\n        pass\n\n"
+            "    @unittest.skip('fixture')\n    def test_b(self):\n        pass\n")
+        (root / "scripts/ci/run_disposable_checks.py").write_text(
+            "import pathlib, sys\nout = pathlib.Path(sys.argv[-1])\nout.mkdir()\n(out / 'receipt.json').write_text(' '.join(sys.argv[1:-1]))\n")
+        for args in (("init", "-q"), ("add", "-A"), ("-c", "user.name=T", "-c", "user.email=t@example.invalid", "-c",
+                                                     "commit.gpgsign=false", "commit", "-qm", "checkout")):
+            subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True)
+        if change:
+            (root / change).write_text("changed\n")
+        mode, *rest = argv
+        env = dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTHONDONTWRITEBYTECODE="1")
+        env.pop("POSTGRES_ADMIN_URL", None)
+        evidence = directory / "evidence"
+        with mock.patch.object(checks, "prepare_environment", return_value=(sys.executable, env)), \
+             contextlib.redirect_stdout(io.StringIO()):
+            status = checks.main([mode, "--checkout", str(root), "--evidence", str(evidence), *rest])
+        head = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
+        record = json.loads((evidence / "native.json").read_text())
+        self.assertEqual((record["revision"], record["system"], record["machine"]), (head, platform.system(), platform.machine()))
+        self.assertEqual(record["exit_status"], status)
+        self.assertEqual(record["artifacts"], {str(path.relative_to(evidence)): hashlib.sha256(path.read_bytes()).hexdigest()
+                                               for path in evidence.rglob("*") if path.is_file() and path.name != "native.json"})
+        return status, evidence, record
+
+    @unittest.skipUnless(importlib.util.find_spec("pytest"), "pytest is required in the backend environment")
+    def test_evidence_records_place_commit_and_reports_of_another_checkout(self):
+        status, evidence, record = self.record("pytest", "tests/test_one.py")
+        self.assertEqual((status, record["files"], record["narrowed"], record["clean_before"], record["clean_after"]),
+                         (0, ["tests/test_one.py"], [], True, True))
+        self.assertIn('tests="2"', (evidence / "backend.xml").read_text())
+        self.assertFalse(record["tools"]["POSTGRES_ADMIN_URL"])
+        _status, _evidence, record = self.record("pytest", "tests/test_one.py", "--", "-k", "one")
+        self.assertEqual((record["narrowed"], record["options"]), (["-k", "one"], ["-k", "one"]))
+        _status, _evidence, record = self.record("pytest", "tests/test_one.py", change="backend/new.txt")
+        self.assertEqual((record["clean_before"], record["clean_after"]), (False, False))
+
+    def test_evidence_of_the_helper_tests_and_of_the_checkouts_own_runner(self):
+        with mock.patch.object(checks.shutil, "which", return_value="/bin/node"):
+            status, _evidence, record = self.record("helpers")
+        self.assertEqual((status, record["counts"]), (0, {"passed": 1, "failed": 0, "skipped": 1}))
+        status, evidence, record = self.record("runner", "--", "--scope", "frontend")
+        self.assertEqual((status, (evidence / "runner/receipt.json").read_text()), (0, "--scope frontend --output"))
+
+    def test_evidence_needs_a_new_folder_outside_the_checkout(self):
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):
+            (Path(directory) / "old.txt").touch()
+            for folder in (checks.ROOT / "evidence", Path(directory)):
+                error = io.StringIO()
+                with self.subTest(folder=folder), contextlib.redirect_stderr(error), \
+                     mock.patch.object(checks, "prepare_environment") as prepare:
+                    self.assertEqual(checks.main(["pytest", "tests", "--evidence", str(folder)]), 2)
+                    self.assertIn("--evidence needs a new folder outside the checkout", error.getvalue())
+                    prepare.assert_not_called()
+
+    def test_plan_and_compare_go_to_the_plan_script_unchanged(self):
+        for command in (["plan", "--base", "REF", "--output", "x"], ["compare", "--help"]):
+            with self.subTest(command=command), mock.patch.object(checks, "prepare_environment", return_value=("python", {})), \
+                 mock.patch.object(checks.subprocess, "run", return_value=mock.Mock(returncode=1)) as run:
+                self.assertEqual(checks.main(command), 1)
+                run.assert_called_once_with(["python", checks.ROOT / "scripts/ci/check_plan.py", *command], env={})
 
     def test_empty_helper_discovery_fails(self):
         output = io.StringIO()

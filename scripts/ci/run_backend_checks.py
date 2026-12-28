@@ -1,12 +1,16 @@
 """Run local checks against the candidate using the frozen backend environment."""
 
 import argparse
+import hashlib
+import json
 import os
 from pathlib import Path
+import platform
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 from select_backend_tests import select
@@ -61,7 +65,14 @@ def parse_args(argv):
     explicit.add_argument("paths", nargs="+", help="test paths or node IDs; quote paths with spaces")
     selected = modes.add_parser("selected", help="run the committed candidate's backend test selection")
     selected.add_argument("--base", default="refs/remotes/origin/main", help="comparison ref (default: origin/main)")
-    modes.add_parser("helpers", help="discover and run scripts/ci/tests with backend dependencies")
+    helpers = modes.add_parser("helpers", help="discover and run scripts/ci/tests with backend dependencies")
+    runner = modes.add_parser("runner", help="run the checkout's run_disposable_checks.py with the options after --")
+    for mode in (explicit, selected, helpers, runner):
+        mode.add_argument("--checkout", type=Path, help="run this checkout instead of the one that holds this file")
+        mode.add_argument("--evidence", type=Path, required=mode is runner,
+                          help="new folder outside the checkout for the reports and a record of commit and platform")
+    for name in ("plan", "compare"):
+        modes.add_parser(name, help=f"check_plan.py {name}; see --help after it", add_help=False)
     parser.epilog = "Pass pytest options after -- as in `pytest tests/test_example.py -- -n 4`."
 
     options = []
@@ -175,7 +186,7 @@ class HelperTestResult(unittest.TextTestResult):
         self.passed += 1
 
 
-def run_helpers():
+def run_helpers(counts_file=None):
     suite = unittest.defaultTestLoader.discover("scripts/ci/tests")
     if not suite.countTestCases():
         print("No CI helper tests discovered in scripts/ci/tests.", file=sys.stderr)
@@ -185,7 +196,90 @@ def run_helpers():
           f"{len(result.skipped)} skipped, {len(result.errors)} errors, "
           f"{len(result.expectedFailures)} expected failures, {len(result.unexpectedSuccesses)} unexpected successes",
           flush=True)
+    if counts_file:
+        Path(counts_file).write_text(json.dumps({
+            "passed": result.passed + len(result.expectedFailures), "skipped": len(result.skipped),
+            "failed": len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)}))
     return 0 if result.wasSuccessful() else 1
+
+
+def present_tools(env):
+    return {"POSTGRES_ADMIN_URL": bool(env.get("POSTGRES_ADMIN_URL")),
+            **{name: bool(shutil.which(name, path=env.get("PATH", os.defpath))) for name in ("docker", "node")}}
+
+
+def narrowing(paths, options, env):
+    """What can keep a test of a listed file from running. The number of workers cannot."""
+    found, options = [path for path in paths if "::" in path], list(options)
+    while options:
+        option = options.pop(0)
+        if option in ("-n", "--numprocesses"):
+            options[:1] = []
+        elif not option.startswith(("-n", "--numprocesses=")):
+            found.append(option)
+    if env.get("PYTEST_ADDOPTS"):
+        found.append(f"PYTEST_ADDOPTS={env['PYTEST_ADDOPTS']}")
+    return found
+
+
+def clean(root):
+    return not git(root, "status", "--porcelain", "--untracked-files=all")
+
+
+def recorded(root, args, options, paths, env, run):
+    """Run ``run`` and write where, on what and how it ran, with a digest of every report it left."""
+    record = {"record_version": 1, "command": args.mode, "system": platform.system(), "machine": platform.machine(),
+              "revision": git(root, "rev-parse", "HEAD"), "clean_before": clean(root), "options": options, "files": paths,
+              "narrowed": narrowing(paths, options, env) if args.mode in ("pytest", "selected") else [],
+              "tools": present_tools(env)}
+    started = time.monotonic()
+    status = run()
+    counts = args.evidence / "helpers.json"
+    record.update(exit_status=status, seconds=round(time.monotonic() - started, 1), clean_after=clean(root),
+                  counts=json.loads(counts.read_text()) if counts.is_file() else None,
+                  artifacts={str(path.relative_to(args.evidence)): hashlib.sha256(path.read_bytes()).hexdigest()
+                             for path in sorted(args.evidence.rglob("*")) if path.is_file()})
+    (args.evidence / "native.json").write_text(json.dumps(record, indent=1) + "\n")
+    return status
+
+
+def prepare_environment(backend, root, scratch):
+    """Install the backend of ``root`` from its frozen lockfile. Return its Python and the variables for a run."""
+    environment = scratch / "venv"
+    env = os.environ.copy()
+    env.pop("PYTHONHOME", None)
+    env.update(UV_PROJECT_ENVIRONMENT=str(environment), PYTHONDONTWRITEBYTECODE="1",
+               PYTHONPATH=os.pathsep.join(map(str, (backend, root))))
+    uv = Path(sys.executable).with_name("uv")
+    profile = ["--frozen", "--all-extras", "--all-groups"]
+    print(f"Backend environment: {environment} ({' '.join(profile)})", flush=True)
+    setup = subprocess.run([uv, "sync", *profile], cwd=backend, env=env)
+    if setup.returncode:
+        raise CheckError(
+            "Backend environment setup failed. See uv’s error above. Check that uv can find a Python version "
+            "supported by backend/pyproject.toml. Check the candidate lockfile and access to its locked dependencies.",
+            exit_status(setup.returncode),
+        )
+
+    python = environment / "bin" / "python"
+    origin = subprocess.run(
+        [python, "-IB", "-c", "import app; print(app.__file__)"],
+        cwd=backend, env=env, capture_output=True, text=True,
+    )
+    if origin.returncode or Path(origin.stdout.strip()).resolve() != backend / "app" / "__init__.py":
+        detail = origin.stderr.strip() or origin.stdout.strip() or "no import origin"
+        raise CheckError(f"The isolated environment could not import the installed candidate backend. {detail}",
+                         exit_status(origin.returncode) or 2)
+    print(f"Installed backend source: {origin.stdout.strip()}", flush=True)
+    env["PATH"] = os.pathsep.join((str(python.parent), env.get("PATH", os.defpath)))
+    return python, env
+
+
+def run_check_plan(argv):
+    """Run check_plan.py of this checkout in its own backend environment, from the caller's folder."""
+    with tempfile.TemporaryDirectory(prefix="workchord-check-plan-") as temp:
+        python, env = prepare_environment(ROOT / "backend", ROOT, Path(temp).resolve())
+        return exit_status(subprocess.run([python, ROOT / "scripts/ci/check_plan.py", *argv], env=env).returncode)
 
 
 def run_checks(root, args, options):
@@ -196,54 +290,44 @@ def run_checks(root, args, options):
     if args.mode == "helpers":
         if not shutil.which("node"):
             raise CheckError("Node.js is required on PATH for the CI helper tests.")
-    else:
+    paths = []
+    if args.mode in ("pytest", "selected"):
         paths = selected_paths(root, args.base, head) if args.mode == "selected" else args.paths
         check_paths(backend, paths)
 
-    with tempfile.TemporaryDirectory(prefix="workchord-backend-checks-") as temp:
-        scratch = Path(temp).resolve()
-        environment = scratch / "venv"
-        env = os.environ.copy()
-        env.pop("PYTHONHOME", None)
-        env.update(UV_PROJECT_ENVIRONMENT=str(environment), PYTHONDONTWRITEBYTECODE="1",
-                   PYTHONPATH=os.pathsep.join(map(str, (backend, root))))
-        uv = Path(sys.executable).with_name("uv")
-        profile = ["--frozen", "--all-extras", "--all-groups"]
-        print(f"Backend environment: {environment} ({' '.join(profile)})", flush=True)
-        setup = subprocess.run([uv, "sync", *profile], cwd=backend, env=env)
-        if setup.returncode:
-            raise CheckError(
-                "Backend environment setup failed. See uv’s error above. Check that uv can find a Python version "
-                "supported by backend/pyproject.toml. Check the candidate lockfile and access to its locked dependencies.",
-                exit_status(setup.returncode),
-            )
+    if args.evidence:
+        args.evidence = args.evidence.resolve()
+        if args.evidence.is_relative_to(root) or (args.evidence.exists() and any(args.evidence.iterdir())):
+            raise CheckError(f"--evidence needs a new folder outside the checkout: {args.evidence}")
+        args.evidence.mkdir(parents=True, exist_ok=True)
 
-        python = environment / "bin" / "python"
-        origin = subprocess.run(
-            [python, "-IB", "-c", "import app; print(app.__file__)"],
-            cwd=backend, env=env, capture_output=True, text=True,
-        )
-        if origin.returncode or Path(origin.stdout.strip()).resolve() != backend / "app" / "__init__.py":
-            detail = origin.stderr.strip() or origin.stdout.strip() or "no import origin"
-            raise CheckError(f"The isolated environment could not import the installed candidate backend. {detail}",
-                             exit_status(origin.returncode) or 2)
-        print(f"Installed backend source: {origin.stdout.strip()}", flush=True)
-        env["PATH"] = os.pathsep.join((str(python.parent), env.get("PATH", os.defpath)))
+    with tempfile.TemporaryDirectory(prefix="workchord-backend-checks-") as temp:
+        python, env = prepare_environment(backend, root, Path(temp).resolve())
         if args.mode == "helpers":
-            return exit_status(subprocess.run(
-                [python, __file__, "--discover-ci-helpers"], cwd=root, env=env,
-            ).returncode)
-        return run_pytest(python, backend, env, paths, options)
+            command = [python, __file__, "--discover-ci-helpers"] + [str(args.evidence / "helpers.json")] * bool(args.evidence)
+        elif args.mode == "runner":
+            command = [python, root / "scripts/ci/run_disposable_checks.py", *options, "--output", args.evidence / "runner"]
+        else:
+            report = [f"--junitxml={args.evidence / 'backend.xml'}"] if args.evidence else []
+
+        def run():
+            if args.mode in ("helpers", "runner"):
+                return exit_status(subprocess.run(command, cwd=root, env=env).returncode)
+            return run_pytest(python, backend, env, paths, [*options, *report])
+
+        return recorded(root, args, options, paths, env, run) if args.evidence else run()
 
 
 def main(argv):
-    if argv == ["--discover-ci-helpers"]:
-        return run_helpers()
+    if argv[:1] == ["--discover-ci-helpers"]:
+        return run_helpers(*argv[1:])
     if argv[:1] == ["--run-pytest-session"]:
         return run_pytest_session(argv[1:])
-    args, options = parse_args(argv)
     try:
-        return run_checks(ROOT, args, options)
+        if argv[:1] in (["plan"], ["compare"]):
+            return run_check_plan(argv)
+        args, options = parse_args(argv)
+        return run_checks(args.checkout.resolve() if args.checkout else ROOT, args, options)
     except CheckError as exc:
         print(exc, file=sys.stderr)
         return exc.status
