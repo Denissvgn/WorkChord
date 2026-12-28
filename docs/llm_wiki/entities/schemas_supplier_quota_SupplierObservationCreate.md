@@ -51,8 +51,9 @@ flowchart LR
     n5["_enter (backend/tests/test_quota_observation.py)"]
     n6["test_a_reset_entered_days_too_far_ahead_can_be_corrected (backend/tests/test_quota_observation.py)"]
     n7["test_an_api_account_starts_the_new_month_with_its_whole_total (backend/tests/test_quota_observation.py)"]
-    n8["_enter_window (backend/tests/test_session_limit_end.py)"]
-    n9["test_a_person_observation_overrides_the_calculated_api_total (backend/tests/test_supplier_run_charges.py)"]
+    n8["follow (backend/tests/test_quota_window_end.py)"]
+    n9["_enter_window (backend/tests/test_session_limit_end.py)"]
+    n10["test_a_person_observation_overrides_the_calculated_api_total (backend/tests/test_supplier_run_charges.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -62,6 +63,7 @@ flowchart LR
     n7 --> n0
     n8 --> n0
     n9 --> n0
+    n10 --> n0
     click n0 "../modules/schemas_supplier_quota.md"
     click n2 "../modules/supplier_accounts.md"
     click n3 "../modules/supplier_quota_service.md"
@@ -69,8 +71,9 @@ flowchart LR
     click n5 "../modules/test_quota_observation.md"
     click n6 "../modules/test_quota_observation.md"
     click n7 "../modules/test_quota_observation.md"
-    click n8 "../modules/test_session_limit_end.md"
-    click n9 "../modules/test_supplier_run_charges.md"
+    click n8 "../modules/test_quota_window_end.md"
+    click n9 "../modules/test_session_limit_end.md"
+    click n10 "../modules/test_supplier_run_charges.md"
 ```
 
 ### Summary
@@ -95,5 +98,6 @@ flowchart LR
 | `_enter` | call | [test_quota_observation](../modules/test_quota_observation.md) | 1 |
 | `test_a_reset_entered_days_too_far_ahead_can_be_corrected` | call | [test_quota_observation](../modules/test_quota_observation.md) | 1 |
 | `test_an_api_account_starts_the_new_month_with_its_whole_total` | call | [test_quota_observation](../modules/test_quota_observation.md) | 1 |
+| `follow` | call | [test_quota_window_end](../modules/test_quota_window_end.md) | 1 |
 | `_enter_window` | call | [test_session_limit_end](../modules/test_session_limit_end.md) | 1 |
 | `test_a_person_observation_overrides_the_calculated_api_total` | call | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) | 1 |

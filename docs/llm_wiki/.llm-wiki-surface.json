@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2718,
+      "entities": 2719,
       "flows": 806,
       "guides": 0,
       "index": 1,
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1761,
+      "modules": 1762,
       "workflows": 430
     },
     "dependency_architecture": 2,
-    "total": 5734
+    "total": 5736
   },
   "dependency_pages": {
     "count": 2,
@@ -63666,7 +63666,7 @@
             "backend/app/services/github_status_service.py",
             "backend/app/services/agent_service.py"
           ],
-          "step_count": 4048,
+          "step_count": 4053,
           "truncated": true
         }
       },
@@ -68427,6 +68427,7 @@
         "entities/ExecutionUsageService.md",
         "entities/ExecutionUsageWrite.md",
         "entities/ExecutionWindow.md",
+        "entities/Expected.md",
         "entities/ExplainScheduleDetailLevel.md",
         "entities/ExternalDagJournal.md",
         "entities/ExternalLinkConflictError.md",
@@ -72799,6 +72800,7 @@
         "modules/test_quota_observation.md",
         "modules/test_quota_planning.md",
         "modules/test_quota_renewal.md",
+        "modules/test_quota_window_end.md",
         "modules/test_readiness_detail.md",
         "modules/test_readiness_stage.md",
         "modules/test_rebaseline_reason_preview.md",
@@ -82509,6 +82511,18 @@
       "role": "semantic",
       "source_path": "backend/app/autonomy/contracts/charter.py",
       "title": "ExecutionWindow"
+    },
+    {
+      "canonical_path": "entities/Expected.md",
+      "id": "Expected",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Expected",
+      "outgoing_internal_links": [
+        "modules/test_quota_window_end.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_quota_window_end.py",
+      "title": "Expected"
     },
     {
       "canonical_path": "entities/ExplainScheduleDetailLevel.md",
@@ -97717,6 +97731,7 @@
         "modules/supplier_quota_service.md",
         "modules/test_iteration_wake_server.md",
         "modules/test_quota_observation.md",
+        "modules/test_quota_window_end.md",
         "modules/test_session_limit_end.md",
         "modules/test_supplier_run_charges.md"
       ],
@@ -123911,7 +123926,8 @@
         "modules/quota_capture_child.md",
         "modules/quota_check_child.md",
         "modules/subscription_sources.md",
-        "modules/test_quota_renewal.md"
+        "modules/test_quota_renewal.md",
+        "modules/test_quota_window_end.md"
       ],
       "role": "semantic",
       "source_path": "backend/tests/support/quota_capture_child.py",
@@ -135555,12 +135571,33 @@
         "modules/test_delivery_scenarios.md",
         "modules/test_quota_observation.md",
         "modules/test_quota_renewal.md",
+        "modules/test_quota_window_end.md",
         "modules/test_supplier_capacity.md",
         "modules/test_supplier_quota.md"
       ],
       "role": "semantic",
       "source_path": "backend/tests/test_quota_renewal.py",
       "title": "test_quota_renewal Module"
+    },
+    {
+      "canonical_path": "modules/test_quota_window_end.md",
+      "id": "test_quota_window_end",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_quota_window_end",
+      "outgoing_internal_links": [
+        "entities/Expected.md",
+        "modules/quota_capture_child.md",
+        "modules/schemas_supplier_quota.md",
+        "modules/supplier_quota_service.md",
+        "modules/test_delivery_scenarios.md",
+        "modules/test_quota_observation.md",
+        "modules/test_quota_renewal.md",
+        "modules/test_quota_window_end.md",
+        "modules/test_supplier_capacity.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_quota_window_end.py",
+      "title": "test_quota_window_end Module"
     },
     {
       "canonical_path": "modules/test_readiness_detail.md",
@@ -167285,6 +167322,7 @@
         "modules/test_quota_observation.md",
         "modules/test_quota_planning.md",
         "modules/test_quota_renewal.md",
+        "modules/test_quota_window_end.md",
         "modules/test_readiness_detail.md",
         "modules/test_readiness_stage.md",
         "modules/test_rebaseline_reason_preview.md",
@@ -169057,6 +169095,7 @@
         "modules/test_quota_observation.md",
         "modules/test_quota_planning.md",
         "modules/test_quota_renewal.md",
+        "modules/test_quota_window_end.md",
         "modules/test_readiness_detail.md",
         "modules/test_readiness_stage.md",
         "modules/test_rebaseline_reason_preview.md",
@@ -169336,5 +169375,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:5d0cd6714b88be154922e5bd419a86b18b52140cd6c850a91a52253ac8c0081a"
+  "source_hash": "sha256:79d50dd02ce23717a2f12a518ec440e156acdfeb49a05f6df5b40a75bc0afdc5"
 }

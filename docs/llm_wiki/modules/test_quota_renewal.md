@@ -43,8 +43,9 @@ flowchart LR
     n6["backend/tests/test_delivery_scenarios.py"]
     n7["backend/tests/test_quota_observation.py"]
     n8["backend/tests/test_quota_renewal.py"]
-    n9["backend/tests/test_supplier_capacity.py"]
-    n10["backend/tests/test_supplier_quota.py"]
+    n9["backend/tests/test_quota_window_end.py"]
+    n10["backend/tests/test_supplier_capacity.py"]
+    n11["backend/tests/test_supplier_quota.py"]
     n1 --> n0
     n1 --> n2
     n2 --> n0
@@ -52,12 +53,12 @@ flowchart LR
     n4 --> n2
     n5 --> n0
     n5 --> n3
-    n5 --> n10
+    n5 --> n11
     n7 --> n0
     n7 --> n3
     n7 --> n6
-    n7 --> n9
     n7 --> n10
+    n7 --> n11
     n8 --> n0
     n8 --> n1
     n8 --> n2
@@ -66,13 +67,18 @@ flowchart LR
     n8 --> n5
     n8 --> n6
     n8 --> n7
-    n8 --> n9
     n8 --> n10
-    n9 --> n3
+    n8 --> n11
+    n9 --> n4
     n9 --> n6
+    n9 --> n7
+    n9 --> n8
     n9 --> n10
     n10 --> n3
     n10 --> n6
+    n10 --> n11
+    n11 --> n3
+    n11 --> n6
     click n0 "../modules/iteration_ci.md"
     click n1 "../modules/iteration_publish.md"
     click n2 "../modules/subscription_sources.md"
@@ -82,14 +88,16 @@ flowchart LR
     click n6 "../modules/test_delivery_scenarios.md"
     click n7 "../modules/test_quota_observation.md"
     click n8 "../modules/test_quota_renewal.md"
-    click n9 "../modules/test_supplier_capacity.md"
-    click n10 "../modules/test_supplier_quota.md"
+    click n9 "../modules/test_quota_window_end.md"
+    click n10 "../modules/test_supplier_capacity.md"
+    click n11 "../modules/test_supplier_quota.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [test_quota_window_end](../modules/test_quota_window_end.md) |
 | Outbound | [iteration_ci](../modules/iteration_ci.md) |
 | Outbound | [iteration_publish](../modules/iteration_publish.md) |
 | Outbound | [subscription_sources](../modules/subscription_sources.md) |
@@ -159,7 +167,7 @@ flowchart LR
 | `test_more_api_time_alone_renews_nothing` | `(feed)` | — | — |
 | `test_token_counts_of_any_earlier_answer_do_not_renew` | `(feed)` | — | After a rewind the last answer is an earlier one again, and a helper call then adds API time. |
 | `test_a_passed_session_stop_is_not_renewed` | `(feed)` | — | — |
-| `test_the_display_at_the_end_of_a_window_is_taken_as_new_figures` | `(feed)` | — | — |
+| `test_the_display_at_the_end_of_a_window_is_not_a_new_reading` | `(feed)` | — | — |
 | `test_a_report_that_was_passed_before_renews_nothing` | `(feed)` | — | — |
 | `test_a_report_counts_again_once_sixteen_later_ones_were_noted` | `(feed)` | — | — |
 | `test_an_event_counts_again_once_sixteen_later_ones_were_noted` | `(feed)` | — | — |
