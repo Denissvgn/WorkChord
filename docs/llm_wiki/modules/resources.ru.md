@@ -22,6 +22,7 @@ _Auto-generated from `frontend/src/i18n/resources.ru.ts`._
 | `./ownWork.ru` | `ownWorkNextStepsRussian`, `ownWorkRussian` | — | compiler-dependent |
 | `./pagination` | `paginationRU` | — | compiler-dependent |
 | `./plan.ru` | `planRussian` | — | compiler-dependent |
+| `./planApply.ru` | `planApplyRussian` | — | compiler-dependent |
 | `./planDays.ru` | `planDaysRussian` | — | compiler-dependent |
 | `./planSchedule` | `planScheduleRussian` | — | compiler-dependent |
 | `./planWork` | `planWorkRussian` | — | compiler-dependent |
@@ -58,6 +59,6 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (10) |
-| Outbound | `frontend` (21) |
+| Outbound | `frontend` (22) |
 
-> All 31 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 32 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

@@ -25,24 +25,28 @@ The quota check in a process of its own. The parent answers its requests over a 
 flowchart LR
     n0["backend/app/cli/iteration_limits.py"]
     n1["backend/app/cli/iteration_publish.py"]
-    n2["backend/tests/support/quota_check_child.py"]
-    n3["backend/tests/support/quota_world.py"]
+    n2["backend/tests/support/quota_capture_child.py"]
+    n3["backend/tests/support/quota_check_child.py"]
+    n4["backend/tests/support/quota_world.py"]
     n0 --> n1
     n1 --> n0
-    n2 --> n0
-    n2 --> n1
+    n2 --> n3
     n3 --> n0
-    n3 --> n2
+    n3 --> n1
+    n4 --> n0
+    n4 --> n3
     click n0 "../modules/iteration_limits.md"
     click n1 "../modules/iteration_publish.md"
-    click n2 "../modules/quota_check_child.md"
-    click n3 "../modules/quota_world.md"
+    click n2 "../modules/quota_capture_child.md"
+    click n3 "../modules/quota_check_child.md"
+    click n4 "../modules/quota_world.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [quota_capture_child](../modules/quota_capture_child.md) |
 | Inbound | [quota_world](../modules/quota_world.md) |
 | Outbound | [iteration_limits](../modules/iteration_limits.md) |
 | Outbound | [iteration_publish](../modules/iteration_publish.md) |

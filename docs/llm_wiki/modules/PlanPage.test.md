@@ -17,7 +17,7 @@ _Auto-generated from `frontend/src/pages/PlanPage.test.tsx`._
 | `../test/identityFixtures` | `memberIdentity` | — | compiler-dependent |
 | `../test/pageChrome` | `expectPageChrome` | — | compiler-dependent |
 | `../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
-| `../types/gantt` | `GanttTask`, `RowDays`, `SchedulePreviewResponse` | Declaration | erased |
+| `../types/gantt` | `CapacityIssue`, `GanttTask`, `RowDays`, `SchedulePreviewResponse` | Declaration | erased |
 | `../types/iteration` | `IterationPlanningReadinessSummary`, `PlanCheckpoint` | Declaration | erased |
 | `../types/quota` | `QuotaUtilization` | Declaration | erased |
 | `../types/supplierQuota` | `QuotaObservation` | Declaration | erased |
@@ -34,7 +34,7 @@ _Auto-generated from `frontend/src/pages/PlanPage.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `services`, `planning`, `ITERATION`, `PLAN_ENTRY`, `FIXTURES`, `TITLES`, `IDS`, `BLOCKERS_ENTRY`, `scheduleReady` |
-| Module calls | `services = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `planning = hoisted`, `mock`, `beforeEach`, `afterEach`, `describe`, `describe`, `describe`, `describe`, `scheduleReady = summary`, `describe`, `describe`, `describe` |
+| Module calls | `services = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `planning = hoisted`, `mock`, `beforeEach`, `afterEach`, `describe`, `describe`, `describe`, `describe`, `scheduleReady = summary`, `describe`, `describe`, `describe`, `describe` |
 
 ## Local dependency map
 
