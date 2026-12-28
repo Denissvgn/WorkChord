@@ -202,6 +202,27 @@ describe('unavailable actions', () => {
     });
 });
 
+describe('a start held for an owner\'s approval', () => {
+    afterEach(async () => { await i18n.changeLanguage('en'); });
+
+    it.each(['en', 'ru'])('is said in the person\'s language, with no field names outside closed details, in %s', async language => {
+        await ensureLanguageResources(language);
+        await i18n.changeLanguage(language);
+        service.actions.mockResolvedValue({ task_id: 42, version: 3, actions: [
+            { action: 'start_manual', allowed: false, blockers: [{ code: 'owner_approval_required', message: 'This work starts after the approval of task 9.',
+                next_step: { kind: 'record_owner_approval', message: 'Read this task\'s approvals: waiting_on names each prerequisite.', authority: 'any', commands: {}, ui_action: null } }] },
+        ], claim_generation: 0, running_run_ids: [], live_assignment_ids: [] });
+        renderPanel();
+        const line = (await screen.findByText(i18n.t('domain.action_start_manual'))).closest('li')!;
+        expect(line).toHaveTextContent(i18n.t('ownerApproval.startBlocked'));
+        const outside = line.cloneNode(true) as HTMLElement;
+        outside.querySelectorAll('details:not([open])').forEach(details => details.remove());
+        expect(outside.textContent).not.toContain('waiting_on');
+        expect(outside.textContent).not.toContain('This work starts after');
+        expect(line.querySelector('details')).toHaveTextContent('This work starts after the approval of task 9.');
+    });
+});
+
 describe('review by a person', () => {
     const resolved: Task = { ...task, status: 'resolved', assignee: { id: 7, name: 'Sam' } };
     beforeEach(() => {

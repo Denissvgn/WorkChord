@@ -46,6 +46,8 @@ import { useIdentity } from '../../features/identity/identityContext';
 import { Select } from '../../components/common/Select';
 
 const DRAFT_TTL_MS = 86400000;
+/** The code of a start held for an owner's approval; the notice at the top of the task says whose. */
+const OWNER_APPROVAL_CODE = 'owner_approval_required';
 // One note per kind of step, so the same step is never shown twice.
 const uniqueSteps = (steps: RefusalNextStep[]) => steps.filter((step, index) => steps.findIndex(other => other.kind === step.kind) === index);
 // Ends a message with one full stop: trailing sentence marks from the server are replaced, not doubled.
@@ -433,8 +435,12 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
         <details className="text-sm text-content-secondary">
             <summary className="cursor-pointer">{t('domain.unavailableActions')}</summary>
             <ul className="mt-2 space-y-2">{actions.data?.actions.filter(item => !item.allowed && item.action !== 'record_provenance' && item.action !== 'record_approval' && item.action !== 'accept_as_owner').map(item => {
-                // Why a review is refused is said in the person's language, with the server's words below.
-                const described = item.action === 'review' || item.action === 'accept_review' ? item.blockers.map(describeBlocker) : null;
+                // Why a review is refused, or a start held for an owner's approval, is said in the person's
+                // language, with the server's words below.
+                const described = item.action === 'review' || item.action === 'accept_review' ? item.blockers.map(describeBlocker)
+                    : item.blockers.some(blocker => blocker.code === OWNER_APPROVAL_CODE) ? item.blockers.map(blocker => blocker.code === OWNER_APPROVAL_CODE
+                        ? { message: t('ownerApproval.startBlocked'), details: { code: blocker.code, message: blocker.message } }
+                        : { message: blocker.message, details: null }) : null;
                 return <li key={item.action}>
                 <span className="font-medium">{t(`domain.action_${item.action}`)}</span>: {(described ?? item.blockers).map(blocker => blocker.message).join(' ')}
                 {described?.map((blocker, index) => <TechnicalDetails key={index} details={blocker.details} />)}
@@ -442,7 +448,7 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
                     {t('domain.rootBlocker')} <Link className="text-action underline" to={scopeLink(`/tasks?task=${root.task_id}`)} onClick={event => { if (onNavigate) { event.preventDefault(); onNavigate(root.task_id); } }}>#{root.task_id} · {root.title}</Link>
                     {' '}({root.code}). {root.next_action}
                 </p>)}
-                {uniqueSteps(item.blockers.flatMap(blocker => blocker.next_step ? [blocker.next_step] : [])).filter(step => !(ownWork && step.kind === OWN_WORK_STEP) && !(task.status === 'resolved' && shownSteps.some(shown => shown.kind === step.kind))).map(step => <RefusalNextStepNote key={step.kind} step={step} className="mt-1 space-y-1" />)}
+                {uniqueSteps(item.blockers.flatMap(blocker => blocker.next_step && blocker.code !== OWNER_APPROVAL_CODE ? [blocker.next_step] : [])).filter(step => !(ownWork && step.kind === OWN_WORK_STEP) && !(task.status === 'resolved' && shownSteps.some(shown => shown.kind === step.kind))).map(step => <RefusalNextStepNote key={step.kind} step={step} className="mt-1 space-y-1" />)}
             </li>; })}</ul>
         </details>
     </section>;
