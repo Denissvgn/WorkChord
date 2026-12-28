@@ -18,6 +18,8 @@ cp .env.example backend/.env
 ```
 
 To look at seeded data without configuring anything, use the [demo workspace](demo-workspace.md).
+To work on several changes on one machine, follow
+[Run several lanes on one machine](#run-several-lanes-on-one-machine).
 
 ## Configure access
 
@@ -86,6 +88,163 @@ backend on port 8001. Backend health and API documentation are available at
 For managed sign-in, establish the first owner through the
 [identity guide](identity-and-recovery.md#establish-ownership-and-grant-access),
 then follow the [teamwork quickstart](human-teamwork.md).
+
+## Run several lanes on one machine
+
+A lane is one piece of work with its own checkout, processes and data, run
+beside others on the same machine. Give it a short name of its own, of lowercase
+letters, digits and hyphens, and use that name everywhere.
+
+| Resource | In a lane | Removed |
+| --- | --- | --- |
+| Worktree and branch | one of each, named after the lane | by its lane, after the work has landed or is given up |
+| Python environment | `backend/.venv` in the lane's worktree, which `uv` creates | with the worktree |
+| `node_modules` | `npm ci` in each worktree; never link another worktree's | with the worktree |
+| PostgreSQL | a container `<lane>-checks-pg`; Docker chooses its port | by its lane, with the id that `docker run` returned |
+| API and frontend port | two free ports, passed to every command | freed when the process stops |
+| Database and demo data | in the lane's temporary folder | with that folder, by its lane |
+| Browser profile | in the lane's temporary folder | with that folder, by its lane |
+| Test workers and memory | shared by the machine; take 2 workers per lane when several lanes run | |
+
+All lanes reuse these and none changes or clears them while others work: the
+primary checkout's `.venv` (the Python and `uv` that the commands use), the `uv`
+and npm caches and the Docker images.
+
+One lane at a time: the browser checks of `scripts/ci/run_disposable_checks.py`,
+which use the fixed ports 8001, 8002 and 4173; the default ports 8001 and 5173;
+and the [wiki writer](#one-writer-for-the-generated-wiki).
+
+No lane's: a running server with its ports, database, volumes, configuration
+files and keys. Do not copy another checkout's `.env` or `backend/.env`, do not
+export a shared server's keys in a lane's shell, and do not point `DATABASE_URL`
+at a database that the lane did not create. The demo command refuses ports 8480,
+8443 and 55432, which are kept for a running server and its database. The
+Compose files name one project for every checkout, so a lane that uses Compose
+passes its own `-p` and host ports, and removes no volume.
+
+### Set up a lane
+
+Start in any WorkChord checkout, in zsh or bash. Put the worktree in a folder
+where your tools may create one.
+
+```bash
+MAIN=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
+LANE=lane-a
+LANE_TREE=/path/to/worktrees/$LANE
+LANE_BASE=origin/main
+```
+
+`--no-track` keeps the new branch from following `main`. If Git says that the
+branch or the folder exists, the name is taken: choose another.
+
+```bash
+git -C "$MAIN" fetch origin &&
+  git -C "$MAIN" worktree add --no-track -b "$LANE" "$LANE_TREE" "$LANE_BASE" &&
+  LANE_HOME=$(mktemp -d "${TMPDIR:-/tmp}/workchord-lane-$LANE.XXXXXX") &&
+  printf 'export MAIN=%q LANE=%q LANE_TREE=%q LANE_HOME=%q\nsource %q\n' \
+    "$MAIN" "$LANE" "$LANE_TREE" "$LANE_HOME" "$LANE_HOME/ports.env" > "$LANE_HOME/lane.env" &&
+  cd "$LANE_TREE" && npm ci --prefix frontend &&
+  echo "In another terminal: source $LANE_HOME/lane.env && cd $LANE_TREE"
+```
+
+Take two free ports. Run this again when a port turns out to be taken.
+
+```bash
+"$MAIN/.venv/bin/python" -c 'import socket
+a, b = socket.socket(), socket.socket()
+a.bind(("127.0.0.1", 0))
+b.bind(("127.0.0.1", 0))
+print(f"export API_PORT={a.getsockname()[1]} WEB_PORT={b.getsockname()[1]}")' > "$LANE_HOME/ports.env" &&
+  source "$LANE_HOME/ports.env" && echo "API $API_PORT, frontend $WEB_PORT"
+```
+
+### Run the app in a lane
+
+The [demo workspace](demo-workspace.md) with the lane's ports and data:
+
+```bash
+"$MAIN/.venv/bin/python" scripts/demo/start_demo_workspace.py \
+  --backend-port "$API_PORT" --frontend-port "$WEB_PORT" --data-dir "$LANE_HOME/demo"
+```
+
+`--data-dir` keeps the data after the stop and takes only a new, empty folder,
+so give the next start another one, such as `"$LANE_HOME/demo-2"`. Add
+`--no-frontend` to run your own frontend; the command then
+[prints how](demo-workspace.md#backend-only-with-your-own-frontend).
+
+To run the checkout's own database instead, start the API like this:
+
+```bash
+(cd backend &&
+  export DATABASE_URL="sqlite+aiosqlite:///$LANE_HOME/source.db" WORKCHORD_AUTH_MODE=trusted_local \
+    SESSION_COOKIE_SECURE=false CORS_ORIGINS="[\"http://127.0.0.1:$WEB_PORT\"]" &&
+  DATABASE_PROCESS_ROLE=migration DATABASE_POOL_SIZE=1 DATABASE_MAX_OVERFLOW=0 \
+    "$MAIN/.venv/bin/uv" run --frozen python -m app.cli.upgrade --no-repairs &&
+  DATABASE_PROCESS_ROLE=repair DATABASE_POOL_SIZE=1 DATABASE_MAX_OVERFLOW=0 \
+    "$MAIN/.venv/bin/uv" run --frozen python -m app.cli.upgrade --repairs-only &&
+  "$MAIN/.venv/bin/uv" run --frozen uvicorn app.main:app --reload --port "$API_PORT")
+```
+
+and, in another terminal, its frontend:
+
+```bash
+VITE_API_URL="http://127.0.0.1:$API_PORT" npm --prefix frontend run dev -- \
+  --host 127.0.0.1 --port "$WEB_PORT" --strictPort
+```
+
+Always set `VITE_API_URL`: without it the frontend calls whatever listens on
+port 8001, which may be another lane's API.
+
+Give each lane a browser profile of its own. Cookies belong to a host name, not
+to a port, so two apps on `127.0.0.1` in one profile replace each other's
+session. A Chromium-based browser takes the profile folder as
+`--user-data-dir="$LANE_HOME/browser"`.
+
+### When a port is taken
+
+The demo command says `The backend port N is unavailable` (or `frontend`) before
+it creates any data, `uvicorn` says `address already in use`, and the frontend
+with `--strictPort` says `Port N is already in use`. Without `--strictPort`, Vite
+moves to the next port instead. Another program holds the port: leave it
+running, stop your lane's own processes, take two new ports and start again. In
+the other terminals, `source "$LANE_HOME/ports.env"`. `uvicorn` can also start
+on a port that another program holds on all addresses, so use looked-up ports.
+
+### Checks in a lane
+
+Run [Before you push](../backend/tests/README.md#before-you-push) from the
+lane's worktree, in a shell that has `LANE`: the list names its PostgreSQL
+container after the lane. While several lanes run, use `-n 2` and
+`WORKCHORD_TEST_WORKERS=2` in place of 4.
+
+### Clean up a lane
+
+Remove only what this lane created, by its exact name, never by a pattern, and
+only when you can show that it is yours. Age shows nothing: an old folder or
+container may serve a lane that is still running. Stop the lane's processes with
+Ctrl-C in their terminals, not with `pkill` or `killall`. The list above stops
+the lane's container itself.
+
+First check that nothing of yours still listens. This lists nothing when both
+processes have stopped:
+
+```bash
+lsof -nP -iTCP:"$API_PORT" -iTCP:"$WEB_PORT" -sTCP:LISTEN
+```
+
+Then, with anything you still need copied out of `"$LANE_HOME"`:
+
+```bash
+cd "$MAIN" &&
+  git worktree remove "$LANE_TREE" &&
+  grep -q " LANE=$LANE " "$LANE_HOME/lane.env" &&
+  rm -rf "$LANE_HOME" &&
+  git branch -d "$LANE"
+```
+
+Git refuses to remove a worktree with uncommitted files, and to delete a branch
+whose commits the primary checkout does not have. Keep them until the work is
+saved; do not add `--force`.
 
 ## Run the frontend tests
 

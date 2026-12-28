@@ -29,27 +29,31 @@ This is the list for a push or a pull request. Run it from the checkout root.
 The commands work in zsh and bash as written.
 
 1. Commit, then run `git fetch origin`. The selection reads committed changes only.
-2. Start a disposable PostgreSQL of your own. If Docker says that the name is
-   taken, that container is not yours: leave it alone and use another name in
-   every command here.
+2. Start a disposable PostgreSQL of your own, in the shell that runs the next
+   step. The container is named after `LANE` when you run
+   [several lanes](../../docs/local-development.md#run-several-lanes-on-one-machine),
+   and the commands use only the id that your own `docker run` returned. If Docker
+   says that the name is taken, that container is not yours: leave it alone, set
+   `LANE` to another name and run this step again.
 
    ```bash
-   docker run -d --rm --name workchord-checks-pg -e POSTGRES_PASSWORD=pw -p 127.0.0.1::5432 postgres:18.4-bookworm &&
-     until docker exec workchord-checks-pg pg_isready -q -h 127.0.0.1 -U postgres; do sleep 1; done
+   CHECKS_PG=$(docker run -d --rm --name "${LANE:-workchord}-checks-pg" -e POSTGRES_PASSWORD=pw -p 127.0.0.1::5432 postgres:18.4-bookworm) &&
+     until docker exec "$CHECKS_PG" pg_isready -q -h 127.0.0.1 -U postgres; do sleep 1; done
    ```
 
 3. Run the backend tests that your change selects and the CI helper tests. The
    `&&` keeps a failure of the first in the exit status.
 
    ```bash
-   DEPLOYMENT_ENVIRONMENT=test POSTGRES_ADMIN_URL="postgresql+psycopg://postgres:pw@$(docker port workchord-checks-pg 5432)/postgres" scripts/ci/run_backend_checks.sh selected -- -n 4 &&
+   CHECKS_PG_ADDRESS=$(docker port "$CHECKS_PG" 5432) &&
+     DEPLOYMENT_ENVIRONMENT=test POSTGRES_ADMIN_URL="postgresql+psycopg://postgres:pw@$CHECKS_PG_ADDRESS/postgres" scripts/ci/run_backend_checks.sh selected -- -n 4 &&
      scripts/ci/run_backend_checks.sh helpers
    ```
 
    Then stop your container, after a failure too:
 
    ```bash
-   docker stop workchord-checks-pg
+   docker stop "$CHECKS_PG"
    ```
 
 4. Run the frontend checks when you changed `frontend/`, a file listed in
