@@ -2,6 +2,13 @@ import { defaultFilters } from './taskFilterDefaults';
 import type { SavedView } from '../types/savedView';
 import type { TaskFilters } from '../components/tasks/TaskFiltersBar';
 
+/** Whether this session's person, or for a view without an owner this session, made the view. */
+export const ownsSavedView = (view: SavedView, session: { id: number; principal_id?: number | null } | null | undefined) => (
+    view.owner_principal_id != null
+        ? view.owner_principal_id === session?.principal_id
+        : view.created_by_session_id === session?.id
+);
+
 /** The filters a saved view stores. */
 export const savedViewFilters = (filters: TaskFilters): Record<string, unknown> => ({ ...filters });
 

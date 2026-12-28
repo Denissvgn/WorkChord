@@ -4,9 +4,8 @@ import type { KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from '
 import { Check, ChevronDown, Copy, RotateCcw, Save, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
 import { Button } from '../common/Button';
-import type { SavedViewScope } from '../../types/savedView';
+import type { SavedView, SavedViewScope } from '../../types/savedView';
 import { savedViewDisplay } from '../../i18n/seedDisplay';
-import type { SavedViewManager } from './useSavedViewManager';
 
 const t = i18n.t.bind(i18n);
 
@@ -16,18 +15,40 @@ const sortScopeLabel = (scope: SavedViewScope) => {
     return t('surfaces.savedViews.system');
 };
 
+/** What the picker needs from a page's saved views: the list, the one shown and the actions on it. */
+export interface SavedViewMenu {
+    savedViews: SavedView[];
+    selectedView: SavedView | null;
+    modified: boolean;
+    canMutateSelected: boolean;
+    isLoading: boolean;
+    loadError: Error | null;
+    retryLoad: () => void;
+    isSaving: boolean;
+    isDeleting: boolean;
+    chooseView: (viewId: number | null) => void;
+    openSaveAs: () => void;
+    saveChanges: () => void | Promise<void>;
+    /** Left out by a page that offers no copy of a view. */
+    openDuplicate?: () => void;
+    requestDelete: () => void;
+    resetView: () => void;
+}
+
 type PickerItem =
     | { kind: 'view'; key: string; label: ReactNode; checked: boolean; disabled?: boolean; onSelect: () => void }
     | { kind: 'action'; key: string; label: ReactNode; icon: ReactNode; disabled?: boolean; tone?: 'danger'; onSelect: () => void; disabledReason?: string | null };
 
 /**
- * The page title of Tasks: the name of the view shown, opening a menu with every saved view and
- * the actions on the current one. Put it in PageHeader's `title`.
+ * The page title of Tasks and Triage: the name of the view shown, opening a menu with every saved
+ * view and the actions on the current one. Put it in PageHeader's `title`.
  */
-export const SavedViewPicker = ({ manager, label, readOnlyReason, triggerRef }: {
-    manager: SavedViewManager;
+export const SavedViewPicker = ({ manager, label, readOnlyReason, triggerRef, allViewsLabel }: {
+    manager: SavedViewMenu;
     label: string;
-    /** Why this session may save, copy or delete no view (a read-only session); choosing a view stays open. */
+    /** The first entry, which shows no view; "All tasks" when left out. */
+    allViewsLabel?: string;
+    /** Why this session may save, copy or delete no view (a read-only session, or no signed-in person); choosing a view stays open. */
     readOnlyReason?: string | null;
     triggerRef: RefObject<HTMLButtonElement | null>;
 }) => {
@@ -56,7 +77,7 @@ export const SavedViewPicker = ({ manager, label, readOnlyReason, triggerRef }: 
     }, [open, triggerRef]);
 
     const items: PickerItem[] = [
-        { kind: 'view', key: 'all', label: t('tasks.allTasks'), checked: !selectedView, onSelect: () => manager.chooseView(null) },
+        { kind: 'view', key: 'all', label: allViewsLabel ?? t('tasks.allTasks'), checked: !selectedView, onSelect: () => manager.chooseView(null) },
         ...savedViews.map(view => ({
             kind: 'view' as const,
             key: `view-${view.id}`,
@@ -81,10 +102,10 @@ export const SavedViewPicker = ({ manager, label, readOnlyReason, triggerRef }: 
             kind: 'action' as const, key: 'reset', label: t('teamwork.resetView'), icon: <RotateCcw aria-hidden="true" className="h-4 w-4" />,
             onSelect: manager.resetView,
         }] : []),
-        {
-            kind: 'action', key: 'duplicate', label: t('surfaces.savedViews.duplicate'), icon: <Copy aria-hidden="true" className="h-4 w-4" />,
+        ...(manager.openDuplicate ? [{
+            kind: 'action' as const, key: 'duplicate', label: t('surfaces.savedViews.duplicate'), icon: <Copy aria-hidden="true" className="h-4 w-4" />,
             disabled: !selectedView || !selectedView.is_valid, onSelect: manager.openDuplicate, disabledReason: readOnlyReason,
-        },
+        }] : []),
         {
             kind: 'action', key: 'delete', label: t('surfaces.savedViews.delete'), icon: <Trash2 aria-hidden="true" className="h-4 w-4" />,
             tone: 'danger', disabled: !canMutateSelected || manager.isDeleting, onSelect: manager.requestDelete, disabledReason: readOnlyReason,
