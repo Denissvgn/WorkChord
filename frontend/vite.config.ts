@@ -23,6 +23,8 @@ export default defineConfig({
             { name: 'app-planning-i18n', test: /\/src\/i18n\/planningInputMessages\.ts$/, priority: 100 },
             { name: 'app-teamwork-i18n', test: /\/src\/i18n\/teamwork\.en\.ts$/, priority: 100 },
             { name: 'app-teamwork-i18n-ru', test: /\/src\/i18n\/teamwork\.ru\.ts$/, priority: 100 },
+            { name: 'app-triage-views-i18n-ru', test: /\/src\/i18n\/triageViews\.ru\.ts$/, priority: 100 },
+            { name: 'app-task-labels-i18n-ru', test: /\/src\/i18n\/taskLabels\.ru\.ts$/, priority: 100 },
             { name: 'app-quota-admin-i18n', test: /\/src\/i18n\/quotaAdmin\.en\.ts$/, priority: 100 },
             { name: 'app-quota-admin-i18n-ru', test: /\/src\/i18n\/quotaAdmin\.ru\.ts$/, priority: 100 },
             { name: 'app-plan-days-i18n-ru', test: /\/src\/i18n\/planDays\.ru\.ts$/, priority: 100 },

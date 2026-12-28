@@ -16,14 +16,17 @@ _Auto-generated from `frontend/src/i18n/resources.en.ts`._
 | `./firstRun` | `firstRunEnglish` | — | compiler-dependent |
 | `./landing.en` | `landingEnglish` | — | compiler-dependent |
 | `./operatingTeams.en` | `operatingTeamsEnglish` | — | compiler-dependent |
+| `./ownerApproval.en` | `ownerApprovalEnglish` | — | compiler-dependent |
 | `./pagination` | `paginationEN` | — | compiler-dependent |
 | `./planDays.en` | `planDaysEnglish` | — | compiler-dependent |
 | `./planSchedule` | `planScheduleEnglish` | — | compiler-dependent |
 | `./planWork` | `planWorkEnglish` | — | compiler-dependent |
 | `./planningInputMessages` | `planningInputEnglish` | — | compiler-dependent |
 | `./quotaAdmin.en` | `quotaAdminEnglish` | — | compiler-dependent |
+| `./taskLabels.en` | `taskLabelsEnglish` | — | compiler-dependent |
 | `./teamwork.en` | `teamworkEnglish` | — | compiler-dependent |
 | `./timeEntries` | `timeEntriesEN` | — | compiler-dependent |
+| `./triageViews.en` | `triageViewsEnglish` | — | compiler-dependent |
 
 ## Module Signals
 
@@ -51,6 +54,6 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (13) |
-| Outbound | `frontend` (14) |
+| Outbound | `frontend` (17) |
 
-> All 27 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 30 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

@@ -28,6 +28,7 @@ _Auto-generated from `frontend/src/components/planning/PlanBlockersSection.tsx`.
 | `../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
 | `../tasks/RoutingCheckNotice` | `RoutingResultsList` | — | compiler-dependent |
+| `./PlanOwnerApprovals` | `PlanOwnerApprovals` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `lucide-react` | `Bot`, `UserRound` | — | compiler-dependent |
 | `react` | `ReactNode` | Declaration | erased |
@@ -61,8 +62,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (1) |
-| Outbound | `frontend` (17) |
+| Inbound | `frontend` (2) |
+| Outbound | `frontend` (18) |
 
 ### External packages
 
@@ -70,15 +71,15 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Props](../entities/PlanBlockersSection_Props.md) | Interface | 25 | — | — |
-| [RowLoad](../entities/RowLoad.md) | Interface | 26 | — | — |
-| [Batch](../entities/Batch.md) | Interface | 27 | — | — |
+| [Props](../entities/PlanBlockersSection_Props.md) | Interface | 26 | — | — |
+| [RowLoad](../entities/RowLoad.md) | Interface | 27 | — | — |
+| [Batch](../entities/Batch.md) | Interface | 28 | — | — |
 
 ## Functions
 

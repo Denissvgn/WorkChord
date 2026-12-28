@@ -4,22 +4,17 @@ import i18n from '../../i18n/i18n';
 import { useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button } from '../common/Button';
-import { Input } from '../common/Input';
-import { Modal } from '../common/Modal';
-import { ConfirmDialog } from '../common/ConfirmDialog';
+import { DeleteViewDialog, SaveViewDialog, type EditableScope } from './SavedViewDialogs';
 import { savedViewService } from '../../services/savedViewService';
 import { sessionService } from '../../services/sessionService';
 import { getApiErrorMessage } from '../../utils/apiError';
-import type { SavedView, SavedViewScope } from '../../types/savedView';
+import { ownsSavedView } from '../../utils/savedViewState';
+import type { SavedView } from '../../types/savedView';
 import type { TaskFilters } from './TaskFiltersBar';
 import type { SortKey } from './TaskList';
-import { Textarea } from '../common/Textarea';
-import { Select } from '../common/Select';
 
 const t = i18n.t.bind(i18n);
 
-type EditableScope = Exclude<SavedViewScope, 'system'>;
 type FormMode = 'create' | 'duplicate';
 
 interface SavedViewManagerOptions {
@@ -78,9 +73,7 @@ export const useSavedViewManager = ({
         selectedView &&
         selectedView.is_valid &&
         selectedView.scope !== 'system' &&
-        (selectedView.owner_principal_id != null
-            ? selectedView.owner_principal_id === session?.principal_id
-            : selectedView.created_by_session_id === session?.id),
+        ownsSavedView(selectedView, session),
     );
 
     const currentViewPayload = {
@@ -247,62 +240,26 @@ export const useSavedViewManager = ({
 
     const dialogs = (
         <>
-            <Modal
+            <SaveViewDialog
                 open={formMode !== null}
                 title={t(formMode === 'create' ? 'surfaces.savedViews.saveCurrentView' : 'surfaces.savedViews.duplicateView')}
-                closeLabel={t('actions.close')}
+                submitLabel={t(formMode === 'create' ? 'surfaces.savedViews.save' : 'surfaces.savedViews.duplicate')}
+                pending={createMutation.isPending || duplicateMutation.isPending}
+                name={formName}
+                onNameChange={setFormName}
+                description={formDescription}
+                onDescriptionChange={setFormDescription}
+                scope={formScope}
+                onScopeChange={setFormScope}
+                error={formError}
+                nameRef={formNameRef}
+                onSubmit={handleSubmitForm}
                 onClose={resetForm}
-                initialFocusRef={formNameRef}
-                className="max-w-md"
-            >
-                {formMode && (
-                    <form onSubmit={handleSubmitForm} className="space-y-4">
-                        <div className="space-y-3">
-                            <Input
-                                ref={formNameRef}
-                                label={t('surfaces.savedViews.name')}
-                                value={formName}
-                                onChange={event => setFormName(event.target.value)}
-                                maxLength={255}
-                            />
-                            <Textarea label={t('surfaces.savedViews.description')} value={formDescription} onChange={event => setFormDescription(event.target.value)} className="min-h-20" />
-                            <Select label={t('surfaces.savedViews.scope')} value={formScope} onChange={event => setFormScope(event.target.value as EditableScope)}><option value="personal">{t('surfaces.savedViews.personal')}</option><option value="shared">{t('surfaces.savedViews.shared')}</option></Select>
-                            {formError && (
-                                <p className="rounded-md bg-feedback-danger-muted px-3 py-2 text-sm text-feedback-danger-foreground">{formError}</p>
-                            )}
-                        </div>
-
-                        <div className="mt-5 flex justify-end gap-2">
-                            <Button type="button" variant="ghost" onClick={resetForm}>
-                                {t('surfaces.savedViews.cancel')}
-                            </Button>
-                            <Button
-                                type="submit"
-                                isLoading={createMutation.isPending || duplicateMutation.isPending}
-                            >
-                                {t(formMode === 'create' ? 'surfaces.savedViews.save' : 'surfaces.savedViews.duplicate')}
-                            </Button>
-                        </div>
-                    </form>
-                )}
-            </Modal>
-            <ConfirmDialog
+            />
+            <DeleteViewDialog
                 open={isDeleteOpen}
-                title={t('surfaces.savedViews.delete')}
-                description={(
-                    <>
-                        {t('surfaces.savedViews.deleteSelectedSavedView')}
-                        {deleteMutation.isError && (
-                            <span role="alert" className="mt-2 block text-feedback-danger-foreground">
-                                {getApiErrorMessage(deleteMutation.error, t('surfaces.savedViews.failedToDeleteView'))}
-                            </span>
-                        )}
-                    </>
-                )}
-                confirmLabel={t('surfaces.savedViews.delete')}
-                cancelLabel={t('surfaces.savedViews.cancel')}
-                closeLabel={t('actions.close')}
                 pending={deleteMutation.isPending}
+                error={deleteMutation.isError ? getApiErrorMessage(deleteMutation.error, t('surfaces.savedViews.failedToDeleteView')) : null}
                 onConfirm={() => void confirmDelete()}
                 onCancel={closeDelete}
             />

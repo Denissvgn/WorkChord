@@ -131,6 +131,7 @@ flowchart LR
 | `test_task_planning_issue_filter_rejects_unknown_values` | `(planning_issue: Any) -> None` | `@pytest.mark.parametrize('planning_issue', ['', 'missing_effort', 'UNASSIGNED', True, ['unassigned']])` | — |
 | `test_task_planning_issue_filter_persists_in_saved_view` | *(async)* `(db_session: AsyncSession) -> None` | `@pytest.mark.asyncio` | — |
 | `test_task_milestone_and_attention_filters_persist_in_saved_view` | *(async)* `(db_session: AsyncSession) -> None` | `@pytest.mark.asyncio` | — |
+| `test_triage_view_keeps_every_filter_and_reads_an_older_view_with_defaults` | *(async)* `(db_session: AsyncSession) -> None` | `@pytest.mark.asyncio` | — |
 | `test_task_planning_issue_matching_uses_planning_leaf_semantics` | `() -> None` | — | — |
 | `test_task_planning_issue_filter_preserves_matching_child_context` | `() -> None` | — | — |
 | `stored_views` | *(async)* `(db: AsyncSession) -> dict[str, dict[str, Any]]` | — | Every stored column of every view, keyed by seed key, or by name for a person's own view. |

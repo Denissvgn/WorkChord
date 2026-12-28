@@ -20,26 +20,25 @@ _Auto-generated from `frontend/src/pages/TriagePage.tsx`._
 | `../components/triage/TriageList` | `TriageList` | — | compiler-dependent |
 | `../components/triage/TriageToolbar` | `TriageToolbar` | — | compiler-dependent |
 | `../components/triage/triageUtils` | `DuplicateActionDefaults`, `TriageLifecycleAction` | Specifier | compiler-dependent |
-| `../components/triage/triageUtils` | `AGENT_SOURCE_LABEL_KEYS`, `getErrorMessage`, `getSourceLinkError`, `isDueSnoozed`, `makeLookup`, `toLocalDateTimeInputValue`, `triageFiltersFromSavedView` | — | compiler-dependent |
+| `../components/triage/triageUtils` | `AGENT_SOURCE_LABEL_KEYS`, `getErrorMessage`, `getSourceLinkError`, `isDueSnoozed`, `makeLookup`, `toLocalDateTimeInputValue` | — | compiler-dependent |
+| `../components/triage/useTriageSavedView` | `useTriageSavedView` | — | compiler-dependent |
 | `../components/ui` | `PageHeader`, `PageLayout` | — | compiler-dependent |
 | `../features/firstRun/firstRunSteps` | `firstRunPlanHref` | — | compiler-dependent |
 | `../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../features/mutationFeedback` | `MutationFeedbackMeta` | Declaration | erased |
 | `../features/mutationFeedback` | `feedbackMessage` | — | compiler-dependent |
 | `../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
-| `../i18n/seedDisplay` | `savedViewDisplay` | — | compiler-dependent |
 | `../services/iterationService` | `iterationService` | — | compiler-dependent |
 | `../services/projectService` | `projectService` | — | compiler-dependent |
-| `../services/savedViewService` | `savedViewService` | — | compiler-dependent |
 | `../services/triageService` | `triageService` | — | compiler-dependent |
 | `../store/iterationStore` | `useIterationStore` | — | compiler-dependent |
 | `../types/triage` | `TriageActionRequest`, `TriageConvertToTaskRequest`, `TriageConvertToTaskResponse`, `TriageDuplicateRequest`, `TriageDuplicateSuggestion`, `TriageItem`, `TriageItemCreate`, `TriageItemStatus`, `TriageListParams`, `TriageSnoozeRequest` | Declaration | erased |
 | `@tanstack/react-query` | `useMutation`, `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `clsx` | `clsx` | — | compiler-dependent |
 | `lucide-react` | `AlertCircle`, `CheckCircle2`, `ExternalLink`, `Plus`, `X` | — | compiler-dependent |
-| `react` | `useCallback`, `useEffect`, `useMemo`, `useRef`, `useState` | — | compiler-dependent |
+| `react` | `useMemo`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
-| `react-router-dom` | `Link`, `useSearchParams` | — | compiler-dependent |
+| `react-router-dom` | `Link` | — | compiler-dependent |
 
 ## Module Signals
 
@@ -67,8 +66,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (2) |
-| Outbound | `frontend` (22) |
+| Inbound | `frontend` (3) |
+| Outbound | `frontend` (21) |
 
 ### External packages
 
@@ -82,5 +81,5 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ConvertMutationInput](../entities/ConvertMutationInput.md) | Interface | 54 | — | — |
-| [ActionMutationInput](../entities/ActionMutationInput.md) | Type alias | 48 | <pre><code>&#124; &#123; type&#58; &#39;accept&#39;&#59; itemId&#58; number&#59; payload&#58; TriageActionRequest &#125;&#10;    &#124; &#123; type&#58; &#39;decline&#39;&#59; itemId&#58; number&#59; payload&#58; TriageActionRequest &#125;&#10;    &#124; &#123; type&#58; &#39;snooze&#39;&#59; itemId&#58; number&#59; payload&#58; TriageSnoozeRequest &#125;&#10;    &#124; &#123; type&#58; &#39;duplicate&#39;&#59; itemId&#58; number&#59; payload&#58; TriageDuplicateRequest &#125;</code></pre> | — |
+| [ConvertMutationInput](../entities/ConvertMutationInput.md) | Interface | 53 | — | — |
+| [ActionMutationInput](../entities/ActionMutationInput.md) | Type alias | 47 | <pre><code>&#124; &#123; type&#58; &#39;accept&#39;&#59; itemId&#58; number&#59; payload&#58; TriageActionRequest &#125;&#10;    &#124; &#123; type&#58; &#39;decline&#39;&#59; itemId&#58; number&#59; payload&#58; TriageActionRequest &#125;&#10;    &#124; &#123; type&#58; &#39;snooze&#39;&#59; itemId&#58; number&#59; payload&#58; TriageSnoozeRequest &#125;&#10;    &#124; &#123; type&#58; &#39;duplicate&#39;&#59; itemId&#58; number&#59; payload&#58; TriageDuplicateRequest &#125;</code></pre> | — |

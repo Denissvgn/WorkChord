@@ -1,6 +1,6 @@
 # TaskListOption
 
-**Location:** `frontend/src/components/triage/triageUtils.ts:135`
+**Location:** `frontend/src/components/triage/triageUtils.ts:185`
 **Kind:** Interface
 **Bases:** —
 **Module:** [triageUtils](../modules/triageUtils.md)

@@ -55,16 +55,17 @@ _Auto-generated from `IterationPlanningReadinessSummary` in `frontend/src/types/
 ```mermaid
 flowchart LR
     n0["IterationPlanningReadinessSummary (frontend/src/types/iteration.ts)"]
-    n1["frontend/src/components/planning/PlanIterationCheckpoint.tsx"]
-    n2["frontend/src/features/planningMasters/planCheckpoints.test.ts"]
-    n3["planCheckpointSections (frontend/src/features/planningMasters/planCheckpoints.ts)"]
-    n4["readinessWithServerCounts (frontend/src/features/planningMasters/planEvidence.ts)"]
-    n5["frontend/src/features/planningMasters/planProgress.test.ts"]
-    n6["planProgress (frontend/src/features/planningMasters/usePlanningNavigationSummary.ts)"]
-    n7["frontend/src/pages/PlanIterations.test.tsx"]
-    n8["frontend/src/pages/PlanPage.test.tsx"]
-    n9["frontend/src/pages/PlanPage.tsx"]
-    n10["frontend/src/services/iterationService.ts"]
+    n1["frontend/src/components/planning/PlanBlockersSection.test.tsx"]
+    n2["frontend/src/components/planning/PlanIterationCheckpoint.tsx"]
+    n3["frontend/src/features/planningMasters/planCheckpoints.test.ts"]
+    n4["planCheckpointSections (frontend/src/features/planningMasters/planCheckpoints.ts)"]
+    n5["readinessWithServerCounts (frontend/src/features/planningMasters/planEvidence.ts)"]
+    n6["frontend/src/features/planningMasters/planProgress.test.ts"]
+    n7["planProgress (frontend/src/features/planningMasters/usePlanningNavigationSummary.ts)"]
+    n8["frontend/src/pages/PlanIterations.test.tsx"]
+    n9["frontend/src/pages/PlanPage.test.tsx"]
+    n10["frontend/src/pages/PlanPage.tsx"]
+    n11["frontend/src/services/iterationService.ts"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -75,17 +76,19 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
+    n11 --> n0
     click n0 "../modules/types_iteration.md"
-    click n1 "../modules/PlanIterationCheckpoint.md"
-    click n2 "../modules/planCheckpoints.test.md"
-    click n3 "../modules/planCheckpoints.md"
-    click n4 "../modules/planEvidence.md"
-    click n5 "../modules/planProgress.test.md"
-    click n6 "../modules/usePlanningNavigationSummary.md"
-    click n7 "../modules/PlanIterations.test.md"
-    click n8 "../modules/PlanPage.test.md"
-    click n9 "../modules/PlanPage.md"
-    click n10 "../modules/iterationService.md"
+    click n1 "../modules/PlanBlockersSection.test.md"
+    click n2 "../modules/PlanIterationCheckpoint.md"
+    click n3 "../modules/planCheckpoints.test.md"
+    click n4 "../modules/planCheckpoints.md"
+    click n5 "../modules/planEvidence.md"
+    click n6 "../modules/planProgress.test.md"
+    click n7 "../modules/usePlanningNavigationSummary.md"
+    click n8 "../modules/PlanIterations.test.md"
+    click n9 "../modules/PlanPage.test.md"
+    click n10 "../modules/PlanPage.md"
+    click n11 "../modules/iterationService.md"
 ```
 
 ### Summary
@@ -98,6 +101,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `PlanBlockersSection.test` | import | [PlanBlockersSection.test](../modules/PlanBlockersSection.test.md) | — |
 | `PlanIterationCheckpoint` | import | [PlanIterationCheckpoint](../modules/PlanIterationCheckpoint.md) | — |
 | `planCheckpoints.test` | import | [planCheckpoints.test](../modules/planCheckpoints.test.md) | — |
 | `planCheckpointSections` | type_reference | [planCheckpoints](../modules/planCheckpoints.md) | — |

@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2723 | [Open section](#entities) |
-| Modules | 1771 | [Open section](#modules) |
+| Entities | 2739 | [Open section](#entities) |
+| Modules | 1799 | [Open section](#modules) |
 | Workflows | 430 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 806 | [Open section](#entry-point-flows) |
@@ -252,6 +252,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AndroidArtifacts](entities/AndroidArtifacts.md)
 - [AnnualCalendarFields_Props](entities/AnnualCalendarFields_Props.md)
 - [AnnualCalendars](entities/AnnualCalendars.md)
+- [Answer](entities/Answer.md)
 - [ApiContract](entities/ApiContract.md)
 - [ApiErrorKind](entities/ApiErrorKind.md)
 - [ApiErrorShape](entities/ApiErrorShape.md)
@@ -673,6 +674,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [GanttRow](entities/GanttRow.md)
 - [GanttStatusFilter](entities/GanttStatusFilter.md)
 - [GateStatusAmendment](entities/GateStatusAmendment.md)
+- [GetStartedFlow.test_User](entities/GetStartedFlow.test_User.md)
 - [GetStartedRequest](entities/GetStartedRequest.md)
 - [GetStartedVisibility](entities/GetStartedVisibility.md)
 - [GitClassification](entities/GitClassification.md)
@@ -815,6 +817,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [LabelGroupListParams](entities/LabelGroupListParams.md)
 - [LabelGroupResponse](entities/LabelGroupResponse.md)
 - [LabelListParams](entities/LabelListParams.md)
+- [LabelLookupNoticeProps](entities/LabelLookupNoticeProps.md)
 - [LabelOption](entities/LabelOption.md)
 - [LabelResponse](entities/LabelResponse.md)
 - [LabelSelectorProps](entities/LabelSelectorProps.md)
@@ -841,6 +844,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [LocalProfileChoice](entities/LocalProfileChoice.md)
 - [Locate](entities/Locate.md)
 - [LockedAcceptanceObject](entities/LockedAcceptanceObject.md)
+- [Lookup](entities/Lookup.md)
 - [Lookups](entities/Lookups.md)
 - [MCPAgentKeyMiddleware](entities/MCPAgentKeyMiddleware.md)
 - [MCPAuthError](entities/MCPAuthError.md)
@@ -943,6 +947,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [MutationResult](entities/MutationResult.md)
 - [MutationUndo](entities/MutationUndo.md)
 - [Name](entities/Name.md)
+- [NamedTriageView](entities/NamedTriageView.md)
 - [NativeApprovalResponse](entities/NativeApprovalResponse.md)
 - [NativeChecks](entities/NativeChecks.md)
 - [NativeConnection](entities/NativeConnection.md)
@@ -977,6 +982,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [Odd](entities/Odd.md)
 - [Omission](entities/Omission.md)
 - [OpenBaoTransitClient](entities/OpenBaoTransitClient.md)
+- [OpenOptions](entities/OpenOptions.md)
 - [OperatingTeamChange](entities/OperatingTeamChange.md)
 - [OperatingTeamCreate](entities/OperatingTeamCreate.md)
 - [OperatingTeamEvent](entities/OperatingTeamEvent.md)
@@ -1004,6 +1010,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [OverviewTaskThreadSource](entities/OverviewTaskThreadSource.md)
 - [OwnAssignment](entities/OwnAssignment.md)
 - [OwnerAcceptanceWrite](entities/OwnerAcceptanceWrite.md)
+- [OwnerApproval](entities/OwnerApproval.md)
 - [OwnerDecisionRequest](entities/OwnerDecisionRequest.md)
 - [OwnerLink](entities/OwnerLink.md)
 - [OwnershipSelection](entities/OwnershipSelection.md)
@@ -1412,6 +1419,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [SavedViewListParams](entities/SavedViewListParams.md)
 - [SavedViewManager](entities/SavedViewManager.md)
 - [SavedViewManagerOptions](entities/SavedViewManagerOptions.md)
+- [SavedViewMenu](entities/SavedViewMenu.md)
 - [SavedViewPermissionError](entities/SavedViewPermissionError.md)
 - [SavedViewResponse](entities/SavedViewResponse.md)
 - [SavedViewService](entities/SavedViewService.md)
@@ -1664,6 +1672,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [TaskImproveDescriptionResponse](entities/TaskImproveDescriptionResponse.md)
 - [TaskItemContentProps](entities/TaskItemContentProps.md)
 - [TaskItemProps](entities/TaskItemProps.md)
+- [TaskLabelNoticeProps](entities/TaskLabelNoticeProps.md)
 - [TaskListOption](entities/TaskListOption.md)
 - [TaskListProps](entities/TaskListProps.md)
 - [TaskList_SortKey](entities/TaskList_SortKey.md)
@@ -1824,9 +1833,14 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [TriageItemResponse](entities/TriageItemResponse.md)
 - [TriageLifecycleAction](entities/TriageLifecycleAction.md)
 - [TriageListParams](entities/TriageListParams.md)
+- [TriagePage.views.test_Language](entities/TriagePage.views.test_Language.md)
+- [TriagePage.views.test_User](entities/TriagePage.views.test_User.md)
 - [TriageRowProps](entities/TriageRowProps.md)
 - [TriageService](entities/TriageService.md)
 - [TriageSourceLinkOutcome](entities/TriageSourceLinkOutcome.md)
+- [TriageViewDraft](entities/TriageViewDraft.md)
+- [TriageViewState](entities/TriageViewState.md)
+- [TriageViewStatus](entities/TriageViewStatus.md)
 - [TrustedKeyBinding](entities/TrustedKeyBinding.md)
 - [TurnTaking](entities/TurnTaking.md)
 - [URLPolicyError](entities/URLPolicyError.md)
@@ -1840,7 +1854,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [UnsupportedAgentTeamMasterVersion](entities/UnsupportedAgentTeamMasterVersion.md)
 - [UpgradeError](entities/UpgradeError.md)
 - [UsagePricingBasis](entities/UsagePricingBasis.md)
-- [User](entities/User.md)
 - [VacationImportRequest](entities/VacationImportRequest.md)
 - [VacationManagerProps](entities/VacationManagerProps.md)
 - [VacationResponse](entities/VacationResponse.md)
@@ -1862,6 +1875,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [VerificationTransitionResponse](entities/VerificationTransitionResponse.md)
 - [VerifiedPreflightArtifact](entities/VerifiedPreflightArtifact.md)
 - [ViewMode](entities/ViewMode.md)
+- [ViewOptions](entities/ViewOptions.md)
 - [Viewport](entities/Viewport.md)
 - [VirtualClient](entities/VirtualClient.md)
 - [VisibleHealthState](entities/VisibleHealthState.md)
@@ -1869,11 +1883,13 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [VocabularyEntry](entities/VocabularyEntry.md)
 - [WaitLoop](entities/WaitLoop.md)
 - [WaitState](entities/WaitState.md)
+- [WaitingGate](entities/WaitingGate.md)
 - [WaitingPlan](entities/WaitingPlan.md)
 - [WaitingSources](entities/WaitingSources.md)
 - [WaitingStep](entities/WaitingStep.md)
 - [WaitingWork](entities/WaitingWork.md)
 - [WaitingWorkNotice.test_Server](entities/WaitingWorkNotice.test_Server.md)
+- [Waits](entities/Waits.md)
 - [WebIntakeConfigurationError](entities/WebIntakeConfigurationError.md)
 - [WebIntakeForm](entities/WebIntakeForm.md)
 - [WebIntakeRateLimitError](entities/WebIntakeRateLimitError.md)
@@ -2983,7 +2999,9 @@ Retained history; these declarations are absent from the selected source invento
 - [KanbanColumn.test](modules/KanbanColumn.test.md) - `frontend/src/components/tasks/KanbanBoard/KanbanColumn.test.tsx`
 - [KanbanStoppedLane](modules/KanbanStoppedLane.md) - `frontend/src/components/tasks/KanbanBoard/KanbanStoppedLane.tsx`
 - [LabelChip](modules/LabelChip.md) - `frontend/src/components/labels/LabelChip.tsx`
+- [LabelLookupNotice](modules/LabelLookupNotice.md) - `frontend/src/components/labels/LabelLookupNotice.tsx`
 - [LabelSelector](modules/LabelSelector.md) - `frontend/src/components/labels/LabelSelector.tsx`
+- [LabelSelector.test](modules/LabelSelector.test.md) - /** The label picker while one of its two lookups is slow, failed or retried. */
 - [LandingPage](modules/LandingPage.md) - `frontend/src/pages/LandingPage.tsx`
 - [LandingPage.test](modules/LandingPage.test.md) - `frontend/src/pages/LandingPage.test.tsx`
 - [LegacyRedirect](modules/LegacyRedirect.md) - `frontend/src/navigation/LegacyRedirect.tsx`
@@ -3028,6 +3046,8 @@ Retained history; these declarations are absent from the selected source invento
 - [OverviewPage](modules/OverviewPage.md) - `frontend/src/pages/OverviewPage.tsx`
 - [OverviewPage.test](modules/OverviewPage.test.md) - `frontend/src/pages/OverviewPage.test.tsx`
 - [OverviewTaskReturnBar](modules/OverviewTaskReturnBar.md) - `frontend/src/components/overview/OverviewTaskReturnBar.tsx`
+- [OwnerApprovalNotice](modules/OwnerApprovalNotice.md) - `frontend/src/components/tasks/OwnerApprovalNotice.tsx`
+- [OwnerApprovalNotice.test](modules/OwnerApprovalNotice.test.md) - `frontend/src/components/tasks/OwnerApprovalNotice.test.tsx`
 - [PMHarnessPanel](modules/PMHarnessPanel.md) - `frontend/src/components/team/PMHarnessPanel.tsx`
 - [PMProjectOwnership](modules/PMProjectOwnership.md) - `frontend/src/components/team/PMProjectOwnership.tsx`
 - [PageLayout](modules/PageLayout.md) - `frontend/src/components/ui/PageLayout.tsx`
@@ -3046,9 +3066,11 @@ Retained history; these declarations are absent from the selected source invento
 - [PipelineView](modules/PipelineView.md) - `frontend/src/components/tasks/PipelineView.tsx`
 - [PlanAgentDefinitionSection](modules/PlanAgentDefinitionSection.md) - `frontend/src/components/planning/PlanAgentDefinitionSection.tsx`
 - [PlanBlockersSection](modules/PlanBlockersSection.md) - `frontend/src/components/planning/PlanBlockersSection.tsx`
+- [PlanBlockersSection.test](modules/PlanBlockersSection.test.md) - `frontend/src/components/planning/PlanBlockersSection.test.tsx`
 - [PlanIterationCheckpoint](modules/PlanIterationCheckpoint.md) - `frontend/src/components/planning/PlanIterationCheckpoint.tsx`
 - [PlanIterationDrawers](modules/PlanIterationDrawers.md) - `frontend/src/components/planning/PlanIterationDrawers.tsx`
 - [PlanIterations.test](modules/PlanIterations.test.md) - `frontend/src/pages/PlanIterations.test.tsx`
+- [PlanOwnerApprovals](modules/PlanOwnerApprovals.md) - `frontend/src/components/planning/PlanOwnerApprovals.tsx`
 - [PlanPage](modules/PlanPage.md) - `frontend/src/pages/PlanPage.tsx`
 - [PlanPage.test](modules/PlanPage.test.md) - `frontend/src/pages/PlanPage.test.tsx`
 - [PlanQuickAddCapacity](modules/PlanQuickAddCapacity.md) - `frontend/src/components/capacity/PlanQuickAddCapacity.tsx`
@@ -3136,6 +3158,7 @@ Retained history; these declarations are absent from the selected source invento
 - [RuntimeConfigSettings.test](modules/RuntimeConfigSettings.test.md) - `frontend/src/components/settings/RuntimeConfigSettings.test.tsx`
 - [RuntimeIdentity](modules/RuntimeIdentity.md) - `frontend/src/components/team/RuntimeIdentity.tsx`
 - [SampleProjectAction](modules/SampleProjectAction.md) - `frontend/src/features/firstRun/SampleProjectAction.tsx`
+- [SavedViewDialogs](modules/SavedViewDialogs.md) - `frontend/src/components/tasks/SavedViewDialogs.tsx`
 - [SavedViewsControl](modules/SavedViewsControl.md) - `frontend/src/components/tasks/SavedViewsControl.tsx`
 - [ScheduleExplanationDetails](modules/ScheduleExplanationDetails.md) - `frontend/src/components/gantt/ScheduleExplanationDetails.tsx`
 - [SchedulingPassCard](modules/SchedulingPassCard.md) - `frontend/src/components/settings/SchedulingPassCard.tsx`
@@ -3204,7 +3227,9 @@ Retained history; these declarations are absent from the selected source invento
 - [TaskForm.test](modules/TaskForm.test.md) - `frontend/src/components/tasks/TaskForm.test.tsx`
 - [TaskFormSections.test](modules/TaskFormSections.test.md) - `frontend/src/components/tasks/TaskFormSections.test.tsx`
 - [TaskHeldAcceptance](modules/TaskHeldAcceptance.md) - `frontend/src/components/tasks/TaskHeldAcceptance.tsx`
+- [TaskLabelNotice](modules/TaskLabelNotice.md) - `frontend/src/components/tasks/TaskLabelNotice.tsx`
 - [TaskList](modules/TaskList.md) - `frontend/src/components/tasks/TaskList.tsx`
+- [TaskList.labels.test](modules/TaskList.labels.test.md) - /** The task list alone: label colours, the order of the answers, and the task read's own failure. */
 - [TaskList.test](modules/TaskList.test.md) - `frontend/src/components/tasks/TaskList.test.tsx`
 - [TaskMergeDialog](modules/TaskMergeDialog.md) - `frontend/src/components/tasks/TaskMergeDialog.tsx`
 - [TaskModelPicker](modules/TaskModelPicker.md) - `frontend/src/components/team/TaskModelPicker.tsx`
@@ -3247,6 +3272,7 @@ Retained history; these declarations are absent from the selected source invento
 - [TaskWorkflowHelpContent](modules/TaskWorkflowHelpContent.md) - `frontend/src/components/tasks/TaskWorkflowHelpContent.tsx`
 - [TasksPage](modules/TasksPage.md) - `frontend/src/pages/TasksPage.tsx`
 - [TasksPage.board.test](modules/TasksPage.board.test.md) - `frontend/src/pages/TasksPage.board.test.tsx`
+- [TasksPage.labels.test](modules/TasksPage.labels.test.md) - /** Tasks while a label lookup is under way, failed or retried: the rows stay, and only what needs the labels waits. */
 - [TasksPage.pipeline.test](modules/TasksPage.pipeline.test.md) - `frontend/src/pages/TasksPage.pipeline.test.tsx`
 - [TasksPage.test](modules/TasksPage.test.md) - `frontend/src/pages/TasksPage.test.tsx`
 - [TasksPage.toolbar.test](modules/TasksPage.toolbar.test.md) - `frontend/src/pages/TasksPage.toolbar.test.tsx`
@@ -3285,9 +3311,11 @@ Retained history; these declarations are absent from the selected source invento
 - [TriageList.test](modules/TriageList.test.md) - `frontend/src/components/triage/TriageList.test.tsx`
 - [TriagePage](modules/TriagePage.md) - `frontend/src/pages/TriagePage.tsx`
 - [TriagePage.test](modules/TriagePage.test.md) - `frontend/src/pages/TriagePage.test.tsx`
+- [TriagePage.views.test](modules/TriagePage.views.test.md) - `frontend/src/pages/TriagePage.views.test.tsx`
 - [TriageRow](modules/TriageRow.md) - `frontend/src/components/triage/TriageRow.tsx`
 - [TriageSuggestions](modules/TriageSuggestions.md) - `frontend/src/components/triage/TriageSuggestions.tsx`
 - [TriageToolbar](modules/TriageToolbar.md) - `frontend/src/components/triage/TriageToolbar.tsx`
+- [TriageViewMessages](modules/TriageViewMessages.md) - `frontend/src/components/triage/TriageViewMessages.tsx`
 - [UndispatchableAgentRows](modules/UndispatchableAgentRows.md) - `frontend/src/components/capacity/UndispatchableAgentRows.tsx`
 - [UnsavedLeaveGuard](modules/UnsavedLeaveGuard.md) - `frontend/src/components/common/UnsavedLeaveGuard.tsx`
 - [UnscheduledTasks](modules/UnscheduledTasks.md) - `frontend/src/components/gantt/UnscheduledTasks.tsx`
@@ -3519,6 +3547,7 @@ Retained history; these declarations are absent from the selected source invento
 - [find-unused-exports](modules/find-unused-exports.md) - `frontend/scripts/find-unused-exports.mjs`
 - [firstRun](modules/firstRun.md) - `frontend/src/i18n/firstRun.ts`
 - [firstRunSteps](modules/firstRunSteps.md) - `frontend/src/features/firstRun/firstRunSteps.ts`
+- [fixtures_ownerApproval](modules/fixtures_ownerApproval.md) - `frontend/src/test/fixtures/ownerApproval.ts`
 - [fixtures_waitingWork](modules/fixtures_waitingWork.md) - `frontend/src/test/fixtures/waitingWork.ts`
 - [focusLifecycle](modules/focusLifecycle.md) - `frontend/src/utils/focusLifecycle.ts`
 - [focusLifecycle.test](modules/focusLifecycle.test.md) - `frontend/src/utils/focusLifecycle.test.ts`
@@ -3596,6 +3625,8 @@ Retained history; these declarations are absent from the selected source invento
 - [iteration_wait_state](modules/iteration_wait_state.md) - What one ``wait`` remembers between reads and between calls.
 - [iteration_watch](modules/iteration_watch.md) - Read WorkChord state and wait for it to change.
 - [iterations](modules/iterations.md) - Iteration API router.
+- [labelLookupFixtures](modules/labelLookupFixtures.md) - /** The label lookups a list and a picker read: the active labels, and every label with the archived ones. */
+- [labelLookups](modules/labelLookups.md) - `frontend/src/components/labels/labelLookups.ts`
 - [labelService](modules/labelService.md) - `frontend/src/services/labelService.ts`
 - [label_service](modules/label_service.md) - Service for governed label taxonomy and built-in defaults.
 - [labels](modules/labels.md) - Label taxonomy API router.
@@ -3701,6 +3732,8 @@ Retained history; these declarations are absent from the selected source invento
 - [overviewSignals.test](modules/overviewSignals.test.md) - `frontend/src/features/overview/overviewSignals.test.ts`
 - [overviewTaskThread](modules/overviewTaskThread.md) - `frontend/src/features/overview/overviewTaskThread.ts`
 - [ownWork.ru](modules/ownWork.ru.md) - `frontend/src/i18n/ownWork.ru.ts`
+- [ownerApproval.en](modules/ownerApproval.en.md) - /** * The owner's approval as a start gate, as the task view and Plan say it. The Russian texts are in ownerApproval.ru.ts. */
+- [ownerApproval.ru](modules/ownerApproval.ru.md) - /** * The Russian texts of ownerApproval.en.ts. They live apart from the other texts because the main Russian bundle * is close to its size limit. */
 - [owner_acceptance](modules/owner_acceptance.md) - Whether a workspace owner did a task's work themselves, so that they may accept it as owner.
 - [pageChrome](modules/pageChrome.md) - `frontend/src/test/pageChrome.ts`
 - [pageChrome.test](modules/pageChrome.test.md) - `frontend/src/test/pageChrome.test.tsx`
@@ -3992,6 +4025,8 @@ Retained history; these declarations are absent from the selected source invento
 - [taskFilterDefaults](modules/taskFilterDefaults.md) - `frontend/src/utils/taskFilterDefaults.ts`
 - [taskFilters](modules/taskFilters.md) - `frontend/src/utils/taskFilters.ts`
 - [taskFilters.test](modules/taskFilters.test.md) - `frontend/src/utils/taskFilters.test.ts`
+- [taskLabels.en](modules/taskLabels.en.md) - /** A label lookup that failed, on the Tasks list and in the label picker. */
+- [taskLabels.ru](modules/taskLabels.ru.md) - /** A label lookup that failed, on the Tasks list and in the label picker. */
 - [taskRowParts](modules/taskRowParts.md) - `frontend/src/components/tasks/taskRowParts.tsx`
 - [taskRowValues](modules/taskRowValues.md) - `frontend/src/components/tasks/taskRowValues.ts`
 - [taskSearchResults](modules/taskSearchResults.md) - `frontend/src/components/tasks/taskSearchResults.ts`
@@ -4031,6 +4066,7 @@ Retained history; these declarations are absent from the selected source invento
 - [task_status_service](modules/task_status_service.md) - Task status transitions, roll-up reconciliation, and status reporting.
 - [task_timeline_service](modules/task_timeline_service.md) - Bounded, permission-scoped keyset reads of the merged task timeline.
 - [tasks](modules/tasks.md) - Task API router.
+- [tasks_ownerApproval](modules/tasks_ownerApproval.md) - `frontend/src/components/tasks/ownerApproval.ts`
 - [teamMemberLabels](modules/teamMemberLabels.md) - `frontend/src/utils/teamMemberLabels.ts`
 - [teamQueries](modules/teamQueries.md) - `frontend/src/features/agentTeamSetup/teamQueries.ts`
 - [teamRecords](modules/teamRecords.md) - `frontend/src/navigation/teamRecords.ts`
@@ -4426,6 +4462,10 @@ Retained history; these declarations are absent from the selected source invento
 - [triageService](modules/triageService.md) - `frontend/src/services/triageService.ts`
 - [triageUtils](modules/triageUtils.md) - `frontend/src/components/triage/triageUtils.ts`
 - [triageUtils.test](modules/triageUtils.test.md) - `frontend/src/components/triage/triageUtils.test.ts`
+- [triageViewDraft](modules/triageViewDraft.md) - `frontend/src/components/triage/triageViewDraft.ts`
+- [triageViewList](modules/triageViewList.md) - `frontend/src/components/triage/triageViewList.ts`
+- [triageViews.en](modules/triageViews.en.md) - /** Saved views on the Triage page. */
+- [triageViews.ru](modules/triageViews.ru.md) - /** Saved views on the Triage page, in Russian. */
 - [triage_service](modules/triage_service.md) - Triage service with inbox, lifecycle, and conversion logic.
 - [types_agent](modules/types_agent.md) - `frontend/src/types/agent.ts`
 - [types_calendar](modules/types_calendar.md) - `frontend/src/types/calendar.ts`
@@ -4458,6 +4498,7 @@ Retained history; these declarations are absent from the selected source invento
 - [useDraftDismissal](modules/useDraftDismissal.md) - `frontend/src/components/tasks/useDraftDismissal.ts`
 - [useDraftDismissal.test](modules/useDraftDismissal.test.md) - `frontend/src/components/tasks/useDraftDismissal.test.tsx`
 - [useFirstRunProgress](modules/useFirstRunProgress.md) - `frontend/src/features/firstRun/useFirstRunProgress.ts`
+- [useFocusAfterRender](modules/useFocusAfterRender.md) - `frontend/src/components/triage/useFocusAfterRender.ts`
 - [useGetStarted](modules/useGetStarted.md) - `frontend/src/features/firstRun/useGetStarted.ts`
 - [useIterationPanels](modules/useIterationPanels.md) - `frontend/src/features/planningMasters/useIterationPanels.ts`
 - [useIterationRowData](modules/useIterationRowData.md) - `frontend/src/components/tasks/useIterationRowData.ts`
@@ -4487,10 +4528,13 @@ Retained history; these declarations are absent from the selected source invento
 - [useStaffingRoster](modules/useStaffingRoster.md) - `frontend/src/components/capacity/useStaffingRoster.ts`
 - [useTaskAssigneeDisplay](modules/useTaskAssigneeDisplay.md) - `frontend/src/components/tasks/useTaskAssigneeDisplay.ts`
 - [useTaskDeliveryFacts](modules/useTaskDeliveryFacts.md) - `frontend/src/components/tasks/useTaskDeliveryFacts.ts`
+- [useTaskLabels](modules/useTaskLabels.md) - `frontend/src/components/tasks/useTaskLabels.ts`
 - [useTaskReviewer](modules/useTaskReviewer.md) - `frontend/src/components/tasks/useTaskReviewer.ts`
 - [useTaskRowEdits](modules/useTaskRowEdits.md) - `frontend/src/components/tasks/useTaskRowEdits.ts`
 - [useTaskSelection](modules/useTaskSelection.md) - `frontend/src/components/tasks/useTaskSelection.ts`
 - [useTimeEntries](modules/useTimeEntries.md) - `frontend/src/features/timeEntries/useTimeEntries.ts`
+- [useTriageSavedView](modules/useTriageSavedView.md) - `frontend/src/components/triage/useTriageSavedView.tsx`
+- [useViewAddress](modules/useViewAddress.md) - `frontend/src/components/triage/useViewAddress.ts`
 - [useWaitingAgents](modules/useWaitingAgents.md) - `frontend/src/features/agentTeamSetup/useWaitingAgents.ts`
 - [useWaitingWork](modules/useWaitingWork.md) - `frontend/src/components/tasks/useWaitingWork.ts`
 - [useWorkScope](modules/useWorkScope.md) - `frontend/src/features/scope/useWorkScope.ts`

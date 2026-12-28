@@ -29,32 +29,38 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 flowchart LR
     n0["frontend/src/components/layout/CommandMenu.tsx"]
     n1["frontend/src/components/tasks/useSavedViewManager.tsx"]
-    n2["frontend/src/pages/ProjectsPage.tsx"]
-    n3["frontend/src/pages/TasksPage.tsx"]
-    n4["frontend/src/pages/TriagePage.tsx"]
-    n5["frontend/src/services/api.ts"]
-    n6["frontend/src/services/savedViewService.ts"]
-    n7["frontend/src/types/savedView.ts"]
-    n0 --> n6
+    n2["frontend/src/components/triage/triageViewList.ts"]
+    n3["frontend/src/components/triage/useTriageSavedView.tsx"]
+    n4["frontend/src/pages/ProjectsPage.tsx"]
+    n5["frontend/src/pages/TasksPage.tsx"]
+    n6["frontend/src/services/api.ts"]
+    n7["frontend/src/services/savedViewService.ts"]
+    n8["frontend/src/types/savedView.ts"]
     n0 --> n7
-    n1 --> n6
+    n0 --> n8
     n1 --> n7
-    n2 --> n6
+    n1 --> n8
     n2 --> n7
-    n3 --> n1
-    n3 --> n6
+    n2 --> n8
+    n3 --> n2
     n3 --> n7
-    n4 --> n6
-    n6 --> n5
-    n6 --> n7
+    n3 --> n8
+    n4 --> n7
+    n4 --> n8
+    n5 --> n1
+    n5 --> n7
+    n5 --> n8
+    n7 --> n6
+    n7 --> n8
     click n0 "../modules/CommandMenu.md"
     click n1 "../modules/useSavedViewManager.md"
-    click n2 "../modules/ProjectsPage.md"
-    click n3 "../modules/TasksPage.md"
-    click n4 "../modules/TriagePage.md"
-    click n5 "../modules/api.md"
-    click n6 "../modules/savedViewService.md"
-    click n7 "../modules/savedView.md"
+    click n2 "../modules/triageViewList.md"
+    click n3 "../modules/useTriageSavedView.md"
+    click n4 "../modules/ProjectsPage.md"
+    click n5 "../modules/TasksPage.md"
+    click n6 "../modules/api.md"
+    click n7 "../modules/savedViewService.md"
+    click n8 "../modules/savedView.md"
 ```
 
 ### Internal neighbors
@@ -63,9 +69,10 @@ flowchart LR
 |---|---|
 | Inbound | [CommandMenu](../modules/CommandMenu.md) |
 | Inbound | [useSavedViewManager](../modules/useSavedViewManager.md) |
+| Inbound | [triageViewList](../modules/triageViewList.md) |
+| Inbound | [useTriageSavedView](../modules/useTriageSavedView.md) |
 | Inbound | [ProjectsPage](../modules/ProjectsPage.md) |
 | Inbound | [TasksPage](../modules/TasksPage.md) |
-| Inbound | [TriagePage](../modules/TriagePage.md) |
 | Outbound | [api](../modules/api.md) |
 | Outbound | [savedView](../modules/savedView.md) |
 

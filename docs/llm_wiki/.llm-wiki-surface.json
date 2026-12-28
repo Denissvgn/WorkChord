@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2723,
+      "entities": 2739,
       "flows": 806,
       "guides": 0,
       "index": 1,
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1771,
+      "modules": 1799,
       "workflows": 430
     },
     "dependency_architecture": 2,
-    "total": 5749
+    "total": 5793
   },
   "dependency_pages": {
     "count": 2,
@@ -68047,6 +68047,7 @@
         "entities/AndroidArtifacts.md",
         "entities/AnnualCalendarFields_Props.md",
         "entities/AnnualCalendars.md",
+        "entities/Answer.md",
         "entities/ApiContract.md",
         "entities/ApiErrorKind.md",
         "entities/ApiErrorShape.md",
@@ -68494,6 +68495,7 @@
         "entities/GanttRow.md",
         "entities/GanttStatusFilter.md",
         "entities/GateStatusAmendment.md",
+        "entities/GetStartedFlow.test_User.md",
         "entities/GetStartedRequest.md",
         "entities/GetStartedVisibility.md",
         "entities/GitClassification.md",
@@ -68643,6 +68645,7 @@
         "entities/LabelGroupListParams.md",
         "entities/LabelGroupResponse.md",
         "entities/LabelListParams.md",
+        "entities/LabelLookupNoticeProps.md",
         "entities/LabelOption.md",
         "entities/LabelResponse.md",
         "entities/LabelSelectorProps.md",
@@ -68679,6 +68682,7 @@
         "entities/LocalProfileChoice.md",
         "entities/Locate.md",
         "entities/LockedAcceptanceObject.md",
+        "entities/Lookup.md",
         "entities/Lookups.md",
         "entities/Machine.md",
         "entities/MaintenanceModeError.md",
@@ -68846,6 +68850,7 @@
         "entities/MutationResult.md",
         "entities/MutationUndo.md",
         "entities/Name.md",
+        "entities/NamedTriageView.md",
         "entities/NativeApprovalResponse.md",
         "entities/NativeChecks.md",
         "entities/NativeConnection.md",
@@ -68880,6 +68885,7 @@
         "entities/OIDCLoginAttempt.md",
         "entities/Omission.md",
         "entities/OpenBaoTransitClient.md",
+        "entities/OpenOptions.md",
         "entities/OperatingTeamChange.md",
         "entities/OperatingTeamCreate.md",
         "entities/OperatingTeamEvent.md",
@@ -68923,6 +68929,7 @@
         "entities/OverviewTaskThreadSource.md",
         "entities/OwnAssignment.md",
         "entities/OwnerAcceptanceWrite.md",
+        "entities/OwnerApproval.md",
         "entities/OwnerDecisionRequest.md",
         "entities/OwnerLink.md",
         "entities/OwnershipSelection.md",
@@ -69360,6 +69367,7 @@
         "entities/SavedViewListParams.md",
         "entities/SavedViewManager.md",
         "entities/SavedViewManagerOptions.md",
+        "entities/SavedViewMenu.md",
         "entities/SavedViewPermissionError.md",
         "entities/SavedViewResponse.md",
         "entities/SavedViewsControlProps.md",
@@ -69912,6 +69920,7 @@
         "entities/TaskImproveDescriptionResponse.md",
         "entities/TaskItemContentProps.md",
         "entities/TaskItemProps.md",
+        "entities/TaskLabelNoticeProps.md",
         "entities/TaskList_SortKey.md",
         "entities/TaskListOption.md",
         "entities/TaskListProps.md",
@@ -70110,9 +70119,14 @@
         "entities/TriageItemResponse.md",
         "entities/TriageLifecycleAction.md",
         "entities/TriageListParams.md",
+        "entities/TriagePage.views.test_Language.md",
+        "entities/TriagePage.views.test_User.md",
         "entities/TriageRowProps.md",
         "entities/TriageService.md",
         "entities/TriageSourceLinkOutcome.md",
+        "entities/TriageViewDraft.md",
+        "entities/TriageViewState.md",
+        "entities/TriageViewStatus.md",
         "entities/TrustedKeyBinding.md",
         "entities/TurnTaking.md",
         "entities/types_agent_AgentActor.md",
@@ -70395,7 +70409,6 @@
         "entities/UpgradeError.md",
         "entities/URLPolicyError.md",
         "entities/UsagePricingBasis.md",
-        "entities/User.md",
         "entities/user_session_UserSession.md",
         "entities/UTCDateTime.md",
         "entities/VacationImportRequest.md",
@@ -70419,6 +70432,7 @@
         "entities/VerificationTransitionResponse.md",
         "entities/VerifiedPreflightArtifact.md",
         "entities/ViewMode.md",
+        "entities/ViewOptions.md",
         "entities/Viewport.md",
         "entities/VirtualClient.md",
         "entities/VisibleHealthState.md",
@@ -70426,12 +70440,14 @@
         "entities/VocabularyEntry.md",
         "entities/wait_world_Killed.md",
         "entities/wait_world_World.md",
+        "entities/WaitingGate.md",
         "entities/WaitingPlan.md",
         "entities/WaitingSources.md",
         "entities/WaitingStep.md",
         "entities/WaitingWork.md",
         "entities/WaitingWorkNotice.test_Server.md",
         "entities/WaitLoop.md",
+        "entities/Waits.md",
         "entities/WaitState.md",
         "entities/WebIntakeConfigurationError.md",
         "entities/WebIntakeForm.md",
@@ -71713,6 +71729,7 @@
         "modules/FirstRunLanding.md",
         "modules/FirstRunLanding.test.md",
         "modules/firstRunSteps.md",
+        "modules/fixtures_ownerApproval.md",
         "modules/fixtures_waitingWork.md",
         "modules/focusLifecycle.md",
         "modules/focusLifecycle.test.md",
@@ -71839,8 +71856,12 @@
         "modules/KanbanStoppedLane.md",
         "modules/label_service.md",
         "modules/LabelChip.md",
+        "modules/labelLookupFixtures.md",
+        "modules/LabelLookupNotice.md",
+        "modules/labelLookups.md",
         "modules/labels.md",
         "modules/LabelSelector.md",
+        "modules/LabelSelector.test.md",
         "modules/labelService.md",
         "modules/landing.en.md",
         "modules/landing.ru.md",
@@ -71988,6 +72009,10 @@
         "modules/OverviewTaskReturnBar.md",
         "modules/overviewTaskThread.md",
         "modules/owner_acceptance.md",
+        "modules/ownerApproval.en.md",
+        "modules/ownerApproval.ru.md",
+        "modules/OwnerApprovalNotice.md",
+        "modules/OwnerApprovalNotice.test.md",
         "modules/ownWork.ru.md",
         "modules/pageChrome.md",
         "modules/pageChrome.test.md",
@@ -72015,6 +72040,7 @@
         "modules/PlanAgentDefinitionSection.md",
         "modules/planApply.ru.md",
         "modules/PlanBlockersSection.md",
+        "modules/PlanBlockersSection.test.md",
         "modules/planCheckpoints.md",
         "modules/planCheckpoints.test.md",
         "modules/planDays.en.md",
@@ -72045,6 +72071,7 @@
         "modules/PlanningWorkbenchFrame.md",
         "modules/PlanningWorkbenchFrame.test.md",
         "modules/PlanningWorkflowHelpContent.md",
+        "modules/PlanOwnerApprovals.md",
         "modules/PlanPage.md",
         "modules/PlanPage.test.md",
         "modules/planProgress.test.md",
@@ -72243,6 +72270,7 @@
         "modules/saved_view_service.md",
         "modules/saved_views.md",
         "modules/savedView.md",
+        "modules/SavedViewDialogs.md",
         "modules/SavedViewsControl.md",
         "modules/savedViewService.md",
         "modules/savedViewState.md",
@@ -72479,6 +72507,10 @@
         "modules/TaskForm.test.md",
         "modules/TaskFormSections.test.md",
         "modules/TaskHeldAcceptance.md",
+        "modules/TaskLabelNotice.md",
+        "modules/taskLabels.en.md",
+        "modules/taskLabels.ru.md",
+        "modules/TaskList.labels.test.md",
         "modules/TaskList.md",
         "modules/TaskList.test.md",
         "modules/TaskMergeDialog.md",
@@ -72513,12 +72545,14 @@
         "modules/taskRowParts.md",
         "modules/taskRowValues.md",
         "modules/tasks.md",
+        "modules/tasks_ownerApproval.md",
         "modules/taskSearchResults.md",
         "modules/TaskSelectionBar.md",
         "modules/taskService.md",
         "modules/taskServiceMock.md",
         "modules/taskServiceMock.test.md",
         "modules/TasksPage.board.test.md",
+        "modules/TasksPage.labels.test.md",
         "modules/TasksPage.md",
         "modules/TasksPage.pipeline.test.md",
         "modules/TasksPage.test.md",
@@ -72968,12 +73002,18 @@
         "modules/TriageList.test.md",
         "modules/TriagePage.md",
         "modules/TriagePage.test.md",
+        "modules/TriagePage.views.test.md",
         "modules/TriageRow.md",
         "modules/triageService.md",
         "modules/TriageSuggestions.md",
         "modules/TriageToolbar.md",
         "modules/triageUtils.md",
         "modules/triageUtils.test.md",
+        "modules/triageViewDraft.md",
+        "modules/triageViewList.md",
+        "modules/TriageViewMessages.md",
+        "modules/triageViews.en.md",
+        "modules/triageViews.ru.md",
         "modules/types_agent.md",
         "modules/types_calendar.md",
         "modules/types_gantt.md",
@@ -73009,6 +73049,7 @@
         "modules/useDraftDismissal.md",
         "modules/useDraftDismissal.test.md",
         "modules/useFirstRunProgress.md",
+        "modules/useFocusAfterRender.md",
         "modules/useGetStarted.md",
         "modules/useIterationPanels.md",
         "modules/useIterationRowData.md",
@@ -73041,10 +73082,13 @@
         "modules/useStaffingRoster.md",
         "modules/useTaskAssigneeDisplay.md",
         "modules/useTaskDeliveryFacts.md",
+        "modules/useTaskLabels.md",
         "modules/useTaskReviewer.md",
         "modules/useTaskRowEdits.md",
         "modules/useTaskSelection.md",
         "modules/useTimeEntries.md",
+        "modules/useTriageSavedView.md",
+        "modules/useViewAddress.md",
         "modules/useWaitingAgents.md",
         "modules/useWaitingWork.md",
         "modules/useWorkScope.md",
@@ -77534,6 +77578,21 @@
       "role": "semantic",
       "source_path": "backend/app/services/calendar_rules.py",
       "title": "AnnualCalendars"
+    },
+    {
+      "canonical_path": "entities/Answer.md",
+      "id": "Answer",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Answer",
+      "outgoing_internal_links": [
+        "modules/labelLookupFixtures.md",
+        "modules/LabelSelector.test.md",
+        "modules/TaskList.labels.test.md",
+        "modules/TasksPage.labels.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/test/labelLookupFixtures.ts",
+      "title": "Answer"
     },
     {
       "canonical_path": "entities/ApiContract.md",
@@ -82061,10 +82120,11 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/EditableScope",
       "outgoing_internal_links": [
+        "modules/SavedViewDialogs.md",
         "modules/useSavedViewManager.md"
       ],
       "role": "semantic",
-      "source_path": "frontend/src/components/tasks/useSavedViewManager.tsx",
+      "source_path": "frontend/src/components/tasks/SavedViewDialogs.tsx",
       "title": "EditableScope"
     },
     {
@@ -83377,6 +83437,18 @@
       "role": "semantic",
       "source_path": "backend/app/autonomy/status.py",
       "title": "GateStatusAmendment"
+    },
+    {
+      "canonical_path": "entities/GetStartedFlow.test_User.md",
+      "id": "GetStartedFlow.test_User",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/GetStartedFlow.test_User",
+      "outgoing_internal_links": [
+        "modules/GetStartedFlow.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/features/firstRun/GetStartedFlow.test.tsx",
+      "title": "User"
     },
     {
       "canonical_path": "entities/GetStartedRequest.md",
@@ -85327,6 +85399,18 @@
       "title": "LabelListParams"
     },
     {
+      "canonical_path": "entities/LabelLookupNoticeProps.md",
+      "id": "LabelLookupNoticeProps",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/LabelLookupNoticeProps",
+      "outgoing_internal_links": [
+        "modules/LabelLookupNotice.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/labels/LabelLookupNotice.tsx",
+      "title": "LabelLookupNoticeProps"
+    },
+    {
       "canonical_path": "entities/LabelOption.md",
       "id": "LabelOption",
       "kind": "entities",
@@ -85791,6 +85875,18 @@
       "role": "semantic",
       "source_path": "backend/app/autonomy/server_acceptance.py",
       "title": "LockedAcceptanceObject"
+    },
+    {
+      "canonical_path": "entities/Lookup.md",
+      "id": "Lookup",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Lookup",
+      "outgoing_internal_links": [
+        "modules/labelLookups.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/labels/labelLookups.ts",
+      "title": "Lookup"
     },
     {
       "canonical_path": "entities/Lookups.md",
@@ -88298,6 +88394,19 @@
       "title": "Name"
     },
     {
+      "canonical_path": "entities/NamedTriageView.md",
+      "id": "NamedTriageView",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/NamedTriageView",
+      "outgoing_internal_links": [
+        "modules/triageViewList.md",
+        "modules/useTriageSavedView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/triage/triageViewList.ts",
+      "title": "NamedTriageView"
+    },
+    {
       "canonical_path": "entities/NativeApprovalResponse.md",
       "id": "NativeApprovalResponse",
       "kind": "entities",
@@ -88745,6 +88854,18 @@
       "role": "semantic",
       "source_path": "backend/app/autonomy/server_acceptance.py",
       "title": "OpenBaoTransitClient"
+    },
+    {
+      "canonical_path": "entities/OpenOptions.md",
+      "id": "OpenOptions",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/OpenOptions",
+      "outgoing_internal_links": [
+        "modules/TriagePage.views.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/pages/TriagePage.views.test.tsx",
+      "title": "OpenOptions"
     },
     {
       "canonical_path": "entities/OperatingTeamChange.md",
@@ -89337,6 +89458,19 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/task_brief.py",
       "title": "OwnerAcceptanceWrite"
+    },
+    {
+      "canonical_path": "entities/OwnerApproval.md",
+      "id": "OwnerApproval",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/OwnerApproval",
+      "outgoing_internal_links": [
+        "modules/OwnerApprovalNotice.md",
+        "modules/tasks_ownerApproval.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/ownerApproval.ts",
+      "title": "OwnerApproval"
     },
     {
       "canonical_path": "entities/OwnerDecisionRequest.md",
@@ -95006,17 +95140,16 @@
       "mcp_uri": "llm-wiki://entities/savedView_SavedView",
       "outgoing_internal_links": [
         "modules/CommandMenu.md",
-        "modules/ProjectsPage.md",
         "modules/savedView.md",
-        "modules/savedViewService.md",
+        "modules/SavedViewsControl.md",
         "modules/seedDisplay.md",
         "modules/seedDisplay.test.md",
-        "modules/TasksPage.md",
-        "modules/TasksPage.toolbar.test.md",
         "modules/taskViewState.md",
         "modules/triageUtils.md",
         "modules/triageUtils.test.md",
-        "modules/useSavedViewManager.md"
+        "modules/triageViewList.md",
+        "modules/useSavedViewManager.md",
+        "modules/useTriageSavedView.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/types/savedView.ts",
@@ -95042,8 +95175,8 @@
       "mcp_uri": "llm-wiki://entities/savedView_SavedViewScope",
       "outgoing_internal_links": [
         "modules/savedView.md",
-        "modules/SavedViewsControl.md",
-        "modules/useSavedViewManager.md"
+        "modules/SavedViewDialogs.md",
+        "modules/SavedViewsControl.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/types/savedView.ts",
@@ -95166,7 +95299,6 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/SavedViewManager",
       "outgoing_internal_links": [
-        "modules/SavedViewsControl.md",
         "modules/useSavedViewManager.md"
       ],
       "role": "semantic",
@@ -95184,6 +95316,19 @@
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/useSavedViewManager.tsx",
       "title": "SavedViewManagerOptions"
+    },
+    {
+      "canonical_path": "entities/SavedViewMenu.md",
+      "id": "SavedViewMenu",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/SavedViewMenu",
+      "outgoing_internal_links": [
+        "modules/SavedViewsControl.md",
+        "modules/useTriageSavedView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/SavedViewsControl.tsx",
+      "title": "SavedViewMenu"
     },
     {
       "canonical_path": "entities/SavedViewPermissionError.md",
@@ -102274,7 +102419,10 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/TaskApprovals",
       "outgoing_internal_links": [
+        "modules/fixtures_ownerApproval.md",
+        "modules/TaskApprovalsPanel.md",
         "modules/TaskApprovalsPanel.test.md",
+        "modules/tasks_ownerApproval.md",
         "modules/taskService.md",
         "modules/types_task.md"
       ],
@@ -103014,6 +103162,18 @@
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/TaskList.tsx",
       "title": "TaskItemProps"
+    },
+    {
+      "canonical_path": "entities/TaskLabelNoticeProps.md",
+      "id": "TaskLabelNoticeProps",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/TaskLabelNoticeProps",
+      "outgoing_internal_links": [
+        "modules/TaskLabelNotice.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/TaskLabelNotice.tsx",
+      "title": "TaskLabelNoticeProps"
     },
     {
       "canonical_path": "entities/TaskList_SortKey.md",
@@ -105781,6 +105941,30 @@
       "title": "TriageListParams"
     },
     {
+      "canonical_path": "entities/TriagePage.views.test_Language.md",
+      "id": "TriagePage.views.test_Language",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/TriagePage.views.test_Language",
+      "outgoing_internal_links": [
+        "modules/TriagePage.views.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/pages/TriagePage.views.test.tsx",
+      "title": "Language"
+    },
+    {
+      "canonical_path": "entities/TriagePage.views.test_User.md",
+      "id": "TriagePage.views.test_User",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/TriagePage.views.test_User",
+      "outgoing_internal_links": [
+        "modules/TriagePage.views.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/pages/TriagePage.views.test.tsx",
+      "title": "User"
+    },
+    {
       "canonical_path": "entities/TriageRowProps.md",
       "id": "TriageRowProps",
       "kind": "entities",
@@ -105819,6 +106003,46 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/triage.py",
       "title": "TriageSourceLinkOutcome"
+    },
+    {
+      "canonical_path": "entities/TriageViewDraft.md",
+      "id": "TriageViewDraft",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/TriageViewDraft",
+      "outgoing_internal_links": [
+        "modules/triageViewDraft.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/triage/triageViewDraft.ts",
+      "title": "TriageViewDraft"
+    },
+    {
+      "canonical_path": "entities/TriageViewState.md",
+      "id": "TriageViewState",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/TriageViewState",
+      "outgoing_internal_links": [
+        "modules/triageUtils.md",
+        "modules/triageUtils.test.md",
+        "modules/triageViewDraft.md",
+        "modules/useTriageSavedView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/triage/triageUtils.ts",
+      "title": "TriageViewState"
+    },
+    {
+      "canonical_path": "entities/TriageViewStatus.md",
+      "id": "TriageViewStatus",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/TriageViewStatus",
+      "outgoing_internal_links": [
+        "modules/TriageViewMessages.md",
+        "modules/useTriageSavedView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/triage/TriageViewMessages.tsx",
+      "title": "TriageViewStatus"
     },
     {
       "canonical_path": "entities/TrustedKeyBinding.md",
@@ -107533,6 +107757,7 @@
       "mcp_uri": "llm-wiki://entities/types_iteration_IterationPlanningReadinessSummary",
       "outgoing_internal_links": [
         "modules/iterationService.md",
+        "modules/PlanBlockersSection.test.md",
         "modules/planCheckpoints.md",
         "modules/planCheckpoints.test.md",
         "modules/planEvidence.md",
@@ -107691,7 +107916,8 @@
         "modules/TaskList.md",
         "modules/TemplateLabelSettings.md",
         "modules/TemplateLabelSettings.test.md",
-        "modules/types_label.md"
+        "modules/types_label.md",
+        "modules/useTaskLabels.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/types/label.ts",
@@ -107717,15 +107943,18 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/types_label_LabelGroup",
       "outgoing_internal_links": [
+        "modules/labelLookupFixtures.md",
+        "modules/LabelSelector.test.md",
         "modules/labelService.md",
         "modules/SettingsPage.labels.test.md",
         "modules/SettingsPage.readOnlyPanels.test.md",
         "modules/taskFilters.md",
+        "modules/TaskList.labels.test.md",
+        "modules/TasksPage.labels.test.md",
         "modules/TasksPage.toolbar.test.md",
         "modules/TemplateLabelSettings.md",
         "modules/TemplateLabelSettings.test.md",
-        "modules/types_label.md",
-        "modules/visibleWork.md"
+        "modules/types_label.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/types/label.ts",
@@ -108438,6 +108667,9 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/types_task_OwnerApprovalGate",
       "outgoing_internal_links": [
+        "modules/fixtures_ownerApproval.md",
+        "modules/PlanBlockersSection.test.md",
+        "modules/PlanOwnerApprovals.md",
         "modules/types_task.md"
       ],
       "role": "semantic",
@@ -108450,6 +108682,7 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/types_task_OwnerApprovalWait",
       "outgoing_internal_links": [
+        "modules/fixtures_ownerApproval.md",
         "modules/types_iteration.md",
         "modules/types_task.md"
       ],
@@ -108672,8 +108905,10 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/types_task_TaskApprovalRecord",
       "outgoing_internal_links": [
+        "modules/fixtures_ownerApproval.md",
         "modules/TaskApprovalsPanel.md",
         "modules/TaskApprovalsPanel.test.md",
+        "modules/tasks_ownerApproval.md",
         "modules/taskService.md",
         "modules/types_task.md"
       ],
@@ -109885,18 +110120,6 @@
       "title": "UsagePricingBasis"
     },
     {
-      "canonical_path": "entities/User.md",
-      "id": "User",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/User",
-      "outgoing_internal_links": [
-        "modules/GetStartedFlow.test.md"
-      ],
-      "role": "semantic",
-      "source_path": "frontend/src/features/firstRun/GetStartedFlow.test.tsx",
-      "title": "User"
-    },
-    {
       "canonical_path": "entities/user_session_UserSession.md",
       "id": "user_session_UserSession",
       "kind": "entities",
@@ -110223,6 +110446,18 @@
       "title": "ViewMode"
     },
     {
+      "canonical_path": "entities/ViewOptions.md",
+      "id": "ViewOptions",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ViewOptions",
+      "outgoing_internal_links": [
+        "modules/OwnerApprovalNotice.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/OwnerApprovalNotice.test.tsx",
+      "title": "ViewOptions"
+    },
+    {
       "canonical_path": "entities/Viewport.md",
       "id": "Viewport",
       "kind": "entities",
@@ -110311,6 +110546,19 @@
       "title": "World"
     },
     {
+      "canonical_path": "entities/WaitingGate.md",
+      "id": "WaitingGate",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/WaitingGate",
+      "outgoing_internal_links": [
+        "modules/OwnerApprovalNotice.md",
+        "modules/tasks_ownerApproval.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/ownerApproval.ts",
+      "title": "WaitingGate"
+    },
+    {
       "canonical_path": "entities/WaitingPlan.md",
       "id": "WaitingPlan",
       "kind": "entities",
@@ -110383,6 +110631,18 @@
       "role": "semantic",
       "source_path": "backend/app/cli/iteration_watch.py",
       "title": "_WaitLoop"
+    },
+    {
+      "canonical_path": "entities/Waits.md",
+      "id": "Waits",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Waits",
+      "outgoing_internal_links": [
+        "modules/PlanBlockersSection.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/planning/PlanBlockersSection.test.tsx",
+      "title": "Waits"
     },
     {
       "canonical_path": "entities/WaitState.md",
@@ -111018,9 +111278,9 @@
         "modules/AgentAdminSession.test.md",
         "modules/ConnectedReadersPanel.test.md",
         "modules/DeliveryDependencies.test.md",
-        "modules/GetStartedFlow.test.md",
         "modules/GitHubReconciliationPanel.test.md",
         "modules/identityService.md",
+        "modules/OwnerApprovalNotice.test.md",
         "modules/StoppedWork.test.md",
         "modules/TaskOwnerAcceptance.test.md",
         "modules/TaskOwnWork.test.md",
@@ -117339,6 +117599,25 @@
       "title": "firstRunSteps Module"
     },
     {
+      "canonical_path": "modules/fixtures_ownerApproval.md",
+      "id": "fixtures_ownerApproval",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/fixtures_ownerApproval",
+      "outgoing_internal_links": [
+        "modules/fixtures_ownerApproval.md",
+        "modules/OwnerApprovalNotice.test.md",
+        "modules/PlanBlockersSection.test.md",
+        "modules/TaskApprovalsPanel.test.md",
+        "modules/taskEditorContract.md",
+        "modules/TaskEditorDrawer.test.md",
+        "modules/types_task.md",
+        "modules/WaitingWorkNotice.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/test/fixtures/ownerApproval.ts",
+      "title": "ownerApproval Module"
+    },
+    {
       "canonical_path": "modules/fixtures_waitingWork.md",
       "id": "fixtures_waitingWork",
       "kind": "modules",
@@ -117682,9 +117961,9 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/GetStartedFlow.test",
       "outgoing_internal_links": [
+        "entities/GetStartedFlow.test_User.md",
         "entities/IterationDrawer.md",
         "entities/ProjectDialog.md",
-        "entities/User.md",
         "modules/GetStartedFlow.test.md"
       ],
       "role": "semantic",
@@ -119384,6 +119663,56 @@
       "title": "LabelChip Module"
     },
     {
+      "canonical_path": "modules/labelLookupFixtures.md",
+      "id": "labelLookupFixtures",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/labelLookupFixtures",
+      "outgoing_internal_links": [
+        "entities/Answer.md",
+        "modules/labelLookupFixtures.md",
+        "modules/LabelSelector.test.md",
+        "modules/TaskList.labels.test.md",
+        "modules/TasksPage.labels.test.md",
+        "modules/types_label.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/test/labelLookupFixtures.ts",
+      "title": "labelLookupFixtures Module"
+    },
+    {
+      "canonical_path": "modules/LabelLookupNotice.md",
+      "id": "LabelLookupNotice",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/LabelLookupNotice",
+      "outgoing_internal_links": [
+        "entities/LabelLookupNoticeProps.md",
+        "modules/LabelLookupNotice.md",
+        "modules/LabelSelector.md",
+        "modules/QueryState.md",
+        "modules/TaskLabelNotice.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/labels/LabelLookupNotice.tsx",
+      "title": "LabelLookupNotice Module"
+    },
+    {
+      "canonical_path": "modules/labelLookups.md",
+      "id": "labelLookups",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/labelLookups",
+      "outgoing_internal_links": [
+        "entities/Lookup.md",
+        "modules/labelLookups.md",
+        "modules/LabelSelector.md",
+        "modules/TaskLabelNotice.md",
+        "modules/TaskList.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/labels/labelLookups.ts",
+      "title": "labelLookups Module"
+    },
+    {
       "canonical_path": "modules/labels.md",
       "id": "labels",
       "kind": "modules",
@@ -119416,6 +119745,24 @@
       "title": "LabelSelector Module"
     },
     {
+      "canonical_path": "modules/LabelSelector.test.md",
+      "id": "LabelSelector.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/LabelSelector.test",
+      "outgoing_internal_links": [
+        "modules/i18n.md",
+        "modules/labelLookupFixtures.md",
+        "modules/LabelSelector.md",
+        "modules/LabelSelector.test.md",
+        "modules/renderWithProviders.md",
+        "modules/taskLabels.en.md",
+        "modules/types_label.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/labels/LabelSelector.test.tsx",
+      "title": "LabelSelector.test Module"
+    },
+    {
       "canonical_path": "modules/labelService.md",
       "id": "labelService",
       "kind": "modules",
@@ -119428,9 +119775,9 @@
         "modules/LabelSelector.md",
         "modules/labelService.md",
         "modules/TaskFiltersBar.md",
-        "modules/TaskList.md",
         "modules/TemplateLabelSettings.md",
-        "modules/types_label.md"
+        "modules/types_label.md",
+        "modules/useTaskLabels.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/services/labelService.ts",
@@ -121983,6 +122330,75 @@
       "title": "owner_acceptance Module"
     },
     {
+      "canonical_path": "modules/ownerApproval.en.md",
+      "id": "ownerApproval.en",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/ownerApproval.en",
+      "outgoing_internal_links": [
+        "modules/ownerApproval.en.md",
+        "modules/resources.en.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/ownerApproval.en.ts",
+      "title": "ownerApproval.en Module"
+    },
+    {
+      "canonical_path": "modules/ownerApproval.ru.md",
+      "id": "ownerApproval.ru",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/ownerApproval.ru",
+      "outgoing_internal_links": [
+        "modules/ownerApproval.ru.md",
+        "modules/resources.ru.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/ownerApproval.ru.ts",
+      "title": "ownerApproval.ru Module"
+    },
+    {
+      "canonical_path": "modules/OwnerApprovalNotice.md",
+      "id": "OwnerApprovalNotice",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/OwnerApprovalNotice",
+      "outgoing_internal_links": [
+        "modules/Button.md",
+        "modules/identityContext.md",
+        "modules/OwnerApprovalNotice.md",
+        "modules/TaskApprovalsPanel.test.md",
+        "modules/TaskOwnWork.test.md",
+        "modules/TaskReadView.md",
+        "modules/tasks_ownerApproval.md",
+        "modules/taskService.md",
+        "modules/types_task.md",
+        "modules/useReadOnly.md",
+        "modules/useScopeLink.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/OwnerApprovalNotice.tsx",
+      "title": "OwnerApprovalNotice Module"
+    },
+    {
+      "canonical_path": "modules/OwnerApprovalNotice.test.md",
+      "id": "OwnerApprovalNotice.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/OwnerApprovalNotice.test",
+      "outgoing_internal_links": [
+        "entities/ViewOptions.md",
+        "modules/fixtures_ownerApproval.md",
+        "modules/i18n.md",
+        "modules/identityFixtures.md",
+        "modules/identityService.md",
+        "modules/OwnerApprovalNotice.test.md",
+        "modules/renderWithProviders.md",
+        "modules/TaskReadView.md",
+        "modules/tasks_ownerApproval.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/OwnerApprovalNotice.test.tsx",
+      "title": "OwnerApprovalNotice.test Module"
+    },
+    {
       "canonical_path": "modules/ownWork.ru.md",
       "id": "ownWork.ru",
       "kind": "modules",
@@ -122001,18 +122417,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/pageChrome",
       "outgoing_internal_links": [
-        "modules/ganttChrome.test.md",
-        "modules/MyWorkPage.test.md",
-        "modules/OverviewPage.test.md",
-        "modules/pageChrome.md",
-        "modules/pageChrome.test.md",
-        "modules/PlanPage.test.md",
-        "modules/ProjectsPage.test.md",
-        "modules/scopedPageRender.test.md",
-        "modules/TasksPage.pipeline.test.md",
-        "modules/TasksPage.toolbar.test.md",
-        "modules/TeamPage.test.md",
-        "modules/TriagePage.test.md"
+        "modules/pageChrome.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/test/pageChrome.ts",
@@ -122405,6 +122810,28 @@
       "role": "semantic",
       "source_path": "frontend/src/components/planning/PlanBlockersSection.tsx",
       "title": "PlanBlockersSection Module"
+    },
+    {
+      "canonical_path": "modules/PlanBlockersSection.test.md",
+      "id": "PlanBlockersSection.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/PlanBlockersSection.test",
+      "outgoing_internal_links": [
+        "entities/Waits.md",
+        "modules/fixtures_ownerApproval.md",
+        "modules/i18n.md",
+        "modules/identityFixtures.md",
+        "modules/PlanBlockersSection.md",
+        "modules/PlanBlockersSection.test.md",
+        "modules/renderWithProviders.md",
+        "modules/TaskApprovalsPanel.md",
+        "modules/types_iteration.md",
+        "modules/types_task.md",
+        "modules/workspaceQueryPolicy.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/planning/PlanBlockersSection.test.tsx",
+      "title": "PlanBlockersSection.test Module"
     },
     {
       "canonical_path": "modules/planCheckpoints.md",
@@ -122894,6 +123321,25 @@
       "role": "semantic",
       "source_path": "frontend/src/components/planning/PlanningWorkflowHelpContent.tsx",
       "title": "PlanningWorkflowHelpContent Module"
+    },
+    {
+      "canonical_path": "modules/PlanOwnerApprovals.md",
+      "id": "PlanOwnerApprovals",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/PlanOwnerApprovals",
+      "outgoing_internal_links": [
+        "modules/Button.md",
+        "modules/iterationService.md",
+        "modules/PlanBlockersSection.md",
+        "modules/planningReturn.md",
+        "modules/PlanOwnerApprovals.md",
+        "modules/types_task.md",
+        "modules/usePlanningNavigationSummary.md",
+        "modules/useScopeLink.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/planning/PlanOwnerApprovals.tsx",
+      "title": "PlanOwnerApprovals Module"
     },
     {
       "canonical_path": "modules/PlanPage.md",
@@ -126101,19 +126547,43 @@
       "title": "savedView Module"
     },
     {
+      "canonical_path": "modules/SavedViewDialogs.md",
+      "id": "SavedViewDialogs",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/SavedViewDialogs",
+      "outgoing_internal_links": [
+        "entities/EditableScope.md",
+        "modules/Button.md",
+        "modules/ConfirmDialog.md",
+        "modules/i18n.md",
+        "modules/Input.md",
+        "modules/Modal.md",
+        "modules/savedView.md",
+        "modules/SavedViewDialogs.md",
+        "modules/Select.md",
+        "modules/Textarea.md",
+        "modules/useSavedViewManager.md",
+        "modules/useTriageSavedView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/SavedViewDialogs.tsx",
+      "title": "SavedViewDialogs Module"
+    },
+    {
       "canonical_path": "modules/SavedViewsControl.md",
       "id": "SavedViewsControl",
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/SavedViewsControl",
       "outgoing_internal_links": [
         "entities/PickerItem.md",
+        "entities/SavedViewMenu.md",
         "modules/Button.md",
         "modules/i18n.md",
         "modules/savedView.md",
         "modules/SavedViewsControl.md",
         "modules/seedDisplay.md",
         "modules/TasksPage.md",
-        "modules/useSavedViewManager.md"
+        "modules/useTriageSavedView.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/SavedViewsControl.tsx",
@@ -126132,8 +126602,9 @@
         "modules/savedView.md",
         "modules/savedViewService.md",
         "modules/TasksPage.md",
-        "modules/TriagePage.md",
-        "modules/useSavedViewManager.md"
+        "modules/triageViewList.md",
+        "modules/useSavedViewManager.md",
+        "modules/useTriageSavedView.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/services/savedViewService.ts",
@@ -126150,7 +126621,8 @@
         "modules/savedViewState.test.md",
         "modules/taskFilterDefaults.md",
         "modules/TaskFiltersBar.md",
-        "modules/useSavedViewManager.md"
+        "modules/useSavedViewManager.md",
+        "modules/useTriageSavedView.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/utils/savedViewState.ts",
@@ -128398,7 +128870,8 @@
         "modules/api.md",
         "modules/sessionService.md",
         "modules/UserSessionBadge.md",
-        "modules/useSavedViewManager.md"
+        "modules/useSavedViewManager.md",
+        "modules/useTriageSavedView.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/services/sessionService.ts",
@@ -130061,12 +130534,17 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/TaskApprovalsPanel.test",
       "outgoing_internal_links": [
+        "modules/fixtures_ownerApproval.md",
         "modules/formatDate.md",
         "modules/i18n.md",
+        "modules/identityFixtures.md",
+        "modules/OwnerApprovalNotice.md",
         "modules/renderWithProviders.md",
         "modules/TaskApprovalsPanel.md",
         "modules/TaskApprovalsPanel.test.md",
-        "modules/types_task.md"
+        "modules/tasks_ownerApproval.md",
+        "modules/types_task.md",
+        "modules/workspaceQueryPolicy.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/TaskApprovalsPanel.test.tsx",
@@ -130406,6 +130884,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/TaskEditorDrawer.test",
       "outgoing_internal_links": [
+        "modules/fixtures_ownerApproval.md",
         "modules/identityFixtures.md",
         "modules/renderWithProviders.md",
         "modules/TaskEditorDrawer.md",
@@ -130630,6 +131109,72 @@
       "title": "TaskHeldAcceptance Module"
     },
     {
+      "canonical_path": "modules/TaskLabelNotice.md",
+      "id": "TaskLabelNotice",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/TaskLabelNotice",
+      "outgoing_internal_links": [
+        "entities/TaskLabelNoticeProps.md",
+        "modules/Button.md",
+        "modules/LabelLookupNotice.md",
+        "modules/labelLookups.md",
+        "modules/TaskLabelNotice.md",
+        "modules/TaskList.md",
+        "modules/useTaskLabels.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/TaskLabelNotice.tsx",
+      "title": "TaskLabelNotice Module"
+    },
+    {
+      "canonical_path": "modules/taskLabels.en.md",
+      "id": "taskLabels.en",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/taskLabels.en",
+      "outgoing_internal_links": [
+        "modules/LabelSelector.test.md",
+        "modules/resources.en.md",
+        "modules/taskLabels.en.md",
+        "modules/TaskList.labels.test.md",
+        "modules/TasksPage.labels.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/taskLabels.en.ts",
+      "title": "taskLabels.en Module"
+    },
+    {
+      "canonical_path": "modules/taskLabels.ru.md",
+      "id": "taskLabels.ru",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/taskLabels.ru",
+      "outgoing_internal_links": [
+        "modules/resources.ru.md",
+        "modules/taskLabels.ru.md",
+        "modules/TasksPage.labels.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/taskLabels.ru.ts",
+      "title": "taskLabels.ru Module"
+    },
+    {
+      "canonical_path": "modules/TaskList.labels.test.md",
+      "id": "TaskList.labels.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/TaskList.labels.test",
+      "outgoing_internal_links": [
+        "modules/labelLookupFixtures.md",
+        "modules/renderWithProviders.md",
+        "modules/taskLabels.en.md",
+        "modules/TaskList.labels.test.md",
+        "modules/TaskList.md",
+        "modules/types_label.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/TaskList.labels.test.tsx",
+      "title": "TaskList.labels.test Module"
+    },
+    {
       "canonical_path": "modules/TaskList.md",
       "id": "TaskList",
       "kind": "modules",
@@ -130762,9 +131307,11 @@
         "modules/i18n.md",
         "modules/identityContext.md",
         "modules/identityService.md",
+        "modules/OwnerApprovalNotice.md",
         "modules/renderWithProviders.md",
         "modules/taskEditorContract.md",
         "modules/TaskOwnWork.test.md",
+        "modules/tasks_ownerApproval.md",
         "modules/TaskWorkPanel.md",
         "modules/types_task.md"
       ],
@@ -131226,6 +131773,28 @@
       "title": "tasks Module"
     },
     {
+      "canonical_path": "modules/tasks_ownerApproval.md",
+      "id": "tasks_ownerApproval",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/tasks_ownerApproval",
+      "outgoing_internal_links": [
+        "entities/OwnerApproval.md",
+        "entities/WaitingGate.md",
+        "modules/OwnerApprovalNotice.md",
+        "modules/OwnerApprovalNotice.test.md",
+        "modules/TaskApprovalsPanel.md",
+        "modules/TaskApprovalsPanel.test.md",
+        "modules/TaskOwnWork.test.md",
+        "modules/TaskReadView.md",
+        "modules/tasks_ownerApproval.md",
+        "modules/taskService.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/ownerApproval.ts",
+      "title": "ownerApproval Module"
+    },
+    {
       "canonical_path": "modules/taskSearchResults.md",
       "id": "taskSearchResults",
       "kind": "modules",
@@ -131317,6 +131886,28 @@
       "role": "semantic",
       "source_path": "frontend/src/pages/TasksPage.board.test.tsx",
       "title": "TasksPage.board.test Module"
+    },
+    {
+      "canonical_path": "modules/TasksPage.labels.test.md",
+      "id": "TasksPage.labels.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/TasksPage.labels.test",
+      "outgoing_internal_links": [
+        "modules/i18n.md",
+        "modules/identityFixtures.md",
+        "modules/labelLookupFixtures.md",
+        "modules/renderWithProviders.md",
+        "modules/savedView.md",
+        "modules/taskLabels.en.md",
+        "modules/taskLabels.ru.md",
+        "modules/TasksPage.labels.test.md",
+        "modules/TasksPage.md",
+        "modules/types_label.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/pages/TasksPage.labels.test.tsx",
+      "title": "TasksPage.labels.test Module"
     },
     {
       "canonical_path": "modules/TasksPage.md",
@@ -137890,18 +138481,7 @@
       "mcp_uri": "llm-wiki://modules/ToastProvider",
       "outgoing_internal_links": [
         "entities/ToastRecord.md",
-        "modules/AgentModelAdministration.test.md",
-        "modules/backlogScope.test.md",
-        "modules/Button.md",
-        "modules/ProjectsPage.test.md",
-        "modules/renderWithProviders.md",
-        "modules/scopedPages.test.md",
-        "modules/SettingsPage.labels.test.md",
-        "modules/src_main.md",
-        "modules/TeamProfileManager.test.md",
-        "modules/toast.md",
-        "modules/ToastProvider.md",
-        "modules/ToastProvider.test.md"
+        "modules/ToastProvider.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/feedback/ToastProvider.tsx",
@@ -138146,6 +138726,32 @@
       "title": "TriagePage.test Module"
     },
     {
+      "canonical_path": "modules/TriagePage.views.test.md",
+      "id": "TriagePage.views.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/TriagePage.views.test",
+      "outgoing_internal_links": [
+        "entities/OpenOptions.md",
+        "entities/TriagePage.views.test_Language.md",
+        "entities/TriagePage.views.test_User.md",
+        "modules/i18n.md",
+        "modules/identityContext.md",
+        "modules/identityFixtures.md",
+        "modules/identityService.md",
+        "modules/pageChrome.md",
+        "modules/renderWithProviders.md",
+        "modules/savedView.md",
+        "modules/ToastProvider.md",
+        "modules/TriagePage.md",
+        "modules/TriagePage.views.test.md",
+        "modules/types_triage.md",
+        "modules/workspaceQueryPolicy.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/pages/TriagePage.views.test.tsx",
+      "title": "TriagePage.views.test Module"
+    },
+    {
       "canonical_path": "modules/TriageRow.md",
       "id": "TriageRow",
       "kind": "modules",
@@ -138233,6 +138839,7 @@
         "entities/DuplicateActionDefaults.md",
         "entities/TaskListOption.md",
         "entities/TriageLifecycleAction.md",
+        "entities/TriageViewState.md",
         "modules/triageUtils.md"
       ],
       "role": "semantic",
@@ -138252,6 +138859,78 @@
       "role": "semantic",
       "source_path": "frontend/src/components/triage/triageUtils.test.ts",
       "title": "triageUtils.test Module"
+    },
+    {
+      "canonical_path": "modules/triageViewDraft.md",
+      "id": "triageViewDraft",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/triageViewDraft",
+      "outgoing_internal_links": [
+        "entities/TriageViewDraft.md",
+        "modules/triageUtils.md",
+        "modules/triageViewDraft.md",
+        "modules/useTriageSavedView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/triage/triageViewDraft.ts",
+      "title": "triageViewDraft Module"
+    },
+    {
+      "canonical_path": "modules/triageViewList.md",
+      "id": "triageViewList",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/triageViewList",
+      "outgoing_internal_links": [
+        "entities/NamedTriageView.md",
+        "modules/savedView.md",
+        "modules/savedViewService.md",
+        "modules/triageViewList.md",
+        "modules/useTriageSavedView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/triage/triageViewList.ts",
+      "title": "triageViewList Module"
+    },
+    {
+      "canonical_path": "modules/TriageViewMessages.md",
+      "id": "TriageViewMessages",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/TriageViewMessages",
+      "outgoing_internal_links": [
+        "entities/TriageViewStatus.md",
+        "modules/QueryState.md",
+        "modules/TriageViewMessages.md",
+        "modules/useTriageSavedView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/triage/TriageViewMessages.tsx",
+      "title": "TriageViewMessages Module"
+    },
+    {
+      "canonical_path": "modules/triageViews.en.md",
+      "id": "triageViews.en",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/triageViews.en",
+      "outgoing_internal_links": [
+        "modules/resources.en.md",
+        "modules/triageViews.en.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/triageViews.en.ts",
+      "title": "triageViews.en Module"
+    },
+    {
+      "canonical_path": "modules/triageViews.ru.md",
+      "id": "triageViews.ru",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/triageViews.ru",
+      "outgoing_internal_links": [
+        "modules/resources.ru.md",
+        "modules/triageViews.ru.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/triageViews.ru.ts",
+      "title": "triageViews.ru Module"
     },
     {
       "canonical_path": "modules/types_agent.md",
@@ -139140,6 +139819,19 @@
       "title": "useFirstRunProgress Module"
     },
     {
+      "canonical_path": "modules/useFocusAfterRender.md",
+      "id": "useFocusAfterRender",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/useFocusAfterRender",
+      "outgoing_internal_links": [
+        "modules/useFocusAfterRender.md",
+        "modules/useTriageSavedView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/triage/useFocusAfterRender.ts",
+      "title": "useFocusAfterRender Module"
+    },
+    {
       "canonical_path": "modules/useGetStarted.md",
       "id": "useGetStarted",
       "kind": "modules",
@@ -139536,10 +140228,20 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/useSavedViewManager",
       "outgoing_internal_links": [
-        "entities/EditableScope.md",
         "entities/FormMode.md",
         "entities/SavedViewManager.md",
         "entities/SavedViewManagerOptions.md",
+        "modules/apiError.md",
+        "modules/i18n.md",
+        "modules/savedView.md",
+        "modules/SavedViewDialogs.md",
+        "modules/savedViewService.md",
+        "modules/savedViewState.md",
+        "modules/seedDisplay.md",
+        "modules/sessionService.md",
+        "modules/TaskFiltersBar.md",
+        "modules/TaskList.md",
+        "modules/TasksPage.md",
         "modules/useSavedViewManager.md"
       ],
       "role": "semantic",
@@ -139669,6 +140371,22 @@
       "title": "useTaskDeliveryFacts Module"
     },
     {
+      "canonical_path": "modules/useTaskLabels.md",
+      "id": "useTaskLabels",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/useTaskLabels",
+      "outgoing_internal_links": [
+        "modules/labelService.md",
+        "modules/TaskLabelNotice.md",
+        "modules/TaskList.md",
+        "modules/types_label.md",
+        "modules/useTaskLabels.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/useTaskLabels.ts",
+      "title": "useTaskLabels Module"
+    },
+    {
       "canonical_path": "modules/useTaskReviewer.md",
       "id": "useTaskReviewer",
       "kind": "modules",
@@ -139729,6 +140447,31 @@
       "role": "semantic",
       "source_path": "frontend/src/features/timeEntries/useTimeEntries.ts",
       "title": "useTimeEntries Module"
+    },
+    {
+      "canonical_path": "modules/useTriageSavedView.md",
+      "id": "useTriageSavedView",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/useTriageSavedView",
+      "outgoing_internal_links": [
+        "modules/useTriageSavedView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/triage/useTriageSavedView.tsx",
+      "title": "useTriageSavedView Module"
+    },
+    {
+      "canonical_path": "modules/useViewAddress.md",
+      "id": "useViewAddress",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/useViewAddress",
+      "outgoing_internal_links": [
+        "modules/useTriageSavedView.md",
+        "modules/useViewAddress.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/triage/useViewAddress.ts",
+      "title": "useViewAddress Module"
     },
     {
       "canonical_path": "modules/useWaitingAgents.md",
@@ -139992,10 +140735,12 @@
       "mcp_uri": "llm-wiki://modules/WaitingWorkNotice.test",
       "outgoing_internal_links": [
         "entities/WaitingWorkNotice.test_Server.md",
+        "modules/fixtures_ownerApproval.md",
         "modules/fixtures_waitingWork.md",
         "modules/i18n.md",
         "modules/identityFixtures.md",
         "modules/renderWithProviders.md",
+        "modules/TaskReadView.md",
         "modules/TeamDirectory.md",
         "modules/types_agent.md",
         "modules/WaitingWorkNotice.md",
@@ -140318,8 +141063,11 @@
       "mcp_uri": "llm-wiki://modules/workspaceQueryPolicy",
       "outgoing_internal_links": [
         "modules/IdentityProvider.md",
+        "modules/PlanBlockersSection.test.md",
         "modules/planningNavigationInvalidation.md",
         "modules/QuotaReading.test.md",
+        "modules/TaskApprovalsPanel.test.md",
+        "modules/TriagePage.views.test.md",
         "modules/useLiveWindow.test.md",
         "modules/workQueryFreshness.md",
         "modules/workspaceQueryPolicy.md",
@@ -166444,6 +167192,7 @@
         "modules/FirstRunLanding.md",
         "modules/FirstRunLanding.test.md",
         "modules/firstRunSteps.md",
+        "modules/fixtures_ownerApproval.md",
         "modules/fixtures_waitingWork.md",
         "modules/focusLifecycle.md",
         "modules/focusLifecycle.test.md",
@@ -166570,8 +167319,12 @@
         "modules/KanbanStoppedLane.md",
         "modules/label_service.md",
         "modules/LabelChip.md",
+        "modules/labelLookupFixtures.md",
+        "modules/LabelLookupNotice.md",
+        "modules/labelLookups.md",
         "modules/labels.md",
         "modules/LabelSelector.md",
+        "modules/LabelSelector.test.md",
         "modules/labelService.md",
         "modules/landing.en.md",
         "modules/landing.ru.md",
@@ -166719,6 +167472,10 @@
         "modules/OverviewTaskReturnBar.md",
         "modules/overviewTaskThread.md",
         "modules/owner_acceptance.md",
+        "modules/ownerApproval.en.md",
+        "modules/ownerApproval.ru.md",
+        "modules/OwnerApprovalNotice.md",
+        "modules/OwnerApprovalNotice.test.md",
         "modules/ownWork.ru.md",
         "modules/pageChrome.md",
         "modules/pageChrome.test.md",
@@ -166746,6 +167503,7 @@
         "modules/PlanAgentDefinitionSection.md",
         "modules/planApply.ru.md",
         "modules/PlanBlockersSection.md",
+        "modules/PlanBlockersSection.test.md",
         "modules/planCheckpoints.md",
         "modules/planCheckpoints.test.md",
         "modules/planDays.en.md",
@@ -166776,6 +167534,7 @@
         "modules/PlanningWorkbenchFrame.md",
         "modules/PlanningWorkbenchFrame.test.md",
         "modules/PlanningWorkflowHelpContent.md",
+        "modules/PlanOwnerApprovals.md",
         "modules/PlanPage.md",
         "modules/PlanPage.test.md",
         "modules/planProgress.test.md",
@@ -166974,6 +167733,7 @@
         "modules/saved_view_service.md",
         "modules/saved_views.md",
         "modules/savedView.md",
+        "modules/SavedViewDialogs.md",
         "modules/SavedViewsControl.md",
         "modules/savedViewService.md",
         "modules/savedViewState.md",
@@ -167210,6 +167970,10 @@
         "modules/TaskForm.test.md",
         "modules/TaskFormSections.test.md",
         "modules/TaskHeldAcceptance.md",
+        "modules/TaskLabelNotice.md",
+        "modules/taskLabels.en.md",
+        "modules/taskLabels.ru.md",
+        "modules/TaskList.labels.test.md",
         "modules/TaskList.md",
         "modules/TaskList.test.md",
         "modules/TaskMergeDialog.md",
@@ -167244,12 +168008,14 @@
         "modules/taskRowParts.md",
         "modules/taskRowValues.md",
         "modules/tasks.md",
+        "modules/tasks_ownerApproval.md",
         "modules/taskSearchResults.md",
         "modules/TaskSelectionBar.md",
         "modules/taskService.md",
         "modules/taskServiceMock.md",
         "modules/taskServiceMock.test.md",
         "modules/TasksPage.board.test.md",
+        "modules/TasksPage.labels.test.md",
         "modules/TasksPage.md",
         "modules/TasksPage.pipeline.test.md",
         "modules/TasksPage.test.md",
@@ -167699,12 +168465,18 @@
         "modules/TriageList.test.md",
         "modules/TriagePage.md",
         "modules/TriagePage.test.md",
+        "modules/TriagePage.views.test.md",
         "modules/TriageRow.md",
         "modules/triageService.md",
         "modules/TriageSuggestions.md",
         "modules/TriageToolbar.md",
         "modules/triageUtils.md",
         "modules/triageUtils.test.md",
+        "modules/triageViewDraft.md",
+        "modules/triageViewList.md",
+        "modules/TriageViewMessages.md",
+        "modules/triageViews.en.md",
+        "modules/triageViews.ru.md",
         "modules/types_agent.md",
         "modules/types_calendar.md",
         "modules/types_gantt.md",
@@ -167740,6 +168512,7 @@
         "modules/useDraftDismissal.md",
         "modules/useDraftDismissal.test.md",
         "modules/useFirstRunProgress.md",
+        "modules/useFocusAfterRender.md",
         "modules/useGetStarted.md",
         "modules/useIterationPanels.md",
         "modules/useIterationRowData.md",
@@ -167772,10 +168545,13 @@
         "modules/useStaffingRoster.md",
         "modules/useTaskAssigneeDisplay.md",
         "modules/useTaskDeliveryFacts.md",
+        "modules/useTaskLabels.md",
         "modules/useTaskReviewer.md",
         "modules/useTaskRowEdits.md",
         "modules/useTaskSelection.md",
         "modules/useTimeEntries.md",
+        "modules/useTriageSavedView.md",
+        "modules/useViewAddress.md",
         "modules/useWaitingAgents.md",
         "modules/useWaitingWork.md",
         "modules/useWorkScope.md",
@@ -168226,6 +169002,7 @@
         "modules/FirstRunLanding.md",
         "modules/FirstRunLanding.test.md",
         "modules/firstRunSteps.md",
+        "modules/fixtures_ownerApproval.md",
         "modules/fixtures_waitingWork.md",
         "modules/focusLifecycle.md",
         "modules/focusLifecycle.test.md",
@@ -168352,8 +169129,12 @@
         "modules/KanbanStoppedLane.md",
         "modules/label_service.md",
         "modules/LabelChip.md",
+        "modules/labelLookupFixtures.md",
+        "modules/LabelLookupNotice.md",
+        "modules/labelLookups.md",
         "modules/labels.md",
         "modules/LabelSelector.md",
+        "modules/LabelSelector.test.md",
         "modules/labelService.md",
         "modules/landing.en.md",
         "modules/landing.ru.md",
@@ -168501,6 +169282,10 @@
         "modules/OverviewTaskReturnBar.md",
         "modules/overviewTaskThread.md",
         "modules/owner_acceptance.md",
+        "modules/ownerApproval.en.md",
+        "modules/ownerApproval.ru.md",
+        "modules/OwnerApprovalNotice.md",
+        "modules/OwnerApprovalNotice.test.md",
         "modules/ownWork.ru.md",
         "modules/pageChrome.md",
         "modules/pageChrome.test.md",
@@ -168528,6 +169313,7 @@
         "modules/PlanAgentDefinitionSection.md",
         "modules/planApply.ru.md",
         "modules/PlanBlockersSection.md",
+        "modules/PlanBlockersSection.test.md",
         "modules/planCheckpoints.md",
         "modules/planCheckpoints.test.md",
         "modules/planDays.en.md",
@@ -168558,6 +169344,7 @@
         "modules/PlanningWorkbenchFrame.md",
         "modules/PlanningWorkbenchFrame.test.md",
         "modules/PlanningWorkflowHelpContent.md",
+        "modules/PlanOwnerApprovals.md",
         "modules/PlanPage.md",
         "modules/PlanPage.test.md",
         "modules/planProgress.test.md",
@@ -168756,6 +169543,7 @@
         "modules/saved_view_service.md",
         "modules/saved_views.md",
         "modules/savedView.md",
+        "modules/SavedViewDialogs.md",
         "modules/SavedViewsControl.md",
         "modules/savedViewService.md",
         "modules/savedViewState.md",
@@ -168992,6 +169780,10 @@
         "modules/TaskForm.test.md",
         "modules/TaskFormSections.test.md",
         "modules/TaskHeldAcceptance.md",
+        "modules/TaskLabelNotice.md",
+        "modules/taskLabels.en.md",
+        "modules/taskLabels.ru.md",
+        "modules/TaskList.labels.test.md",
         "modules/TaskList.md",
         "modules/TaskList.test.md",
         "modules/TaskMergeDialog.md",
@@ -169026,12 +169818,14 @@
         "modules/taskRowParts.md",
         "modules/taskRowValues.md",
         "modules/tasks.md",
+        "modules/tasks_ownerApproval.md",
         "modules/taskSearchResults.md",
         "modules/TaskSelectionBar.md",
         "modules/taskService.md",
         "modules/taskServiceMock.md",
         "modules/taskServiceMock.test.md",
         "modules/TasksPage.board.test.md",
+        "modules/TasksPage.labels.test.md",
         "modules/TasksPage.md",
         "modules/TasksPage.pipeline.test.md",
         "modules/TasksPage.test.md",
@@ -169481,12 +170275,18 @@
         "modules/TriageList.test.md",
         "modules/TriagePage.md",
         "modules/TriagePage.test.md",
+        "modules/TriagePage.views.test.md",
         "modules/TriageRow.md",
         "modules/triageService.md",
         "modules/TriageSuggestions.md",
         "modules/TriageToolbar.md",
         "modules/triageUtils.md",
         "modules/triageUtils.test.md",
+        "modules/triageViewDraft.md",
+        "modules/triageViewList.md",
+        "modules/TriageViewMessages.md",
+        "modules/triageViews.en.md",
+        "modules/triageViews.ru.md",
         "modules/types_agent.md",
         "modules/types_calendar.md",
         "modules/types_gantt.md",
@@ -169522,6 +170322,7 @@
         "modules/useDraftDismissal.md",
         "modules/useDraftDismissal.test.md",
         "modules/useFirstRunProgress.md",
+        "modules/useFocusAfterRender.md",
         "modules/useGetStarted.md",
         "modules/useIterationPanels.md",
         "modules/useIterationRowData.md",
@@ -169554,10 +170355,13 @@
         "modules/useStaffingRoster.md",
         "modules/useTaskAssigneeDisplay.md",
         "modules/useTaskDeliveryFacts.md",
+        "modules/useTaskLabels.md",
         "modules/useTaskReviewer.md",
         "modules/useTaskRowEdits.md",
         "modules/useTaskSelection.md",
         "modules/useTimeEntries.md",
+        "modules/useTriageSavedView.md",
+        "modules/useViewAddress.md",
         "modules/useWaitingAgents.md",
         "modules/useWaitingWork.md",
         "modules/useWorkScope.md",
@@ -169606,5 +170410,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:94fcb615424f9cfbf74ebbc6802b09a5a197dfbed8fc3b2c43a05e15d904b942"
+  "source_hash": "sha256:4c4ec05d2f9a6ce0b3ef3c250ed9c722a72795e6d9cedfa29ab35c454d2ee8a7"
 }

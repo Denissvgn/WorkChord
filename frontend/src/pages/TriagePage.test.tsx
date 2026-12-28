@@ -207,22 +207,21 @@ describe('Triage shared page parts', () => {
         'names the $record $seed view it was opened with in $language', async ({ seed, name, language, shown }) => {
             await changeAppLanguage(language);
             const base = api.get.getMockImplementation()!;
-            api.get.mockImplementation(async (path: string) => path === '/saved-views/5' ? { data: {
+            api.get.mockImplementation(async (path: string) => path === '/saved-views?view_type=triage' ? { data: [{
                 id: 5, seed_key: seed, name, view_type: 'triage', scope: 'system', is_valid: true, schema_version: 2,
                 filters_json: {}, sort_json: {}, columns_json: {}, created_at: '2026-11-01T10:00:00Z', updated_at: '2026-11-01T10:00:00Z',
-            } } : base(path));
+            }] } : base(path));
             renderWithProviders(<TriagePage />, { initialEntries: ['/triage?view=5'] });
-            const label = language === 'ru' ? 'Сохранённое представление' : 'Saved view';
-            expect(await screen.findByText(new RegExp(`^${label}: `), { selector: 'p' })).toHaveTextContent(new RegExp(`^${label}: ${shown}$`));
+            expect(await screen.findByRole('heading', { level: 1, name: shown })).toBeInTheDocument();
         });
 
     it('restores the labels and needs-details filters of a saved triage view and asks the server for them', async () => {
         const base = api.get.getMockImplementation()!;
-        api.get.mockImplementation(async (path: string) => path === '/saved-views/5' ? { data: {
+        api.get.mockImplementation(async (path: string) => path === '/saved-views?view_type=triage' ? { data: [{
             id: 5, name: 'Calendar gaps', view_type: 'triage', scope: 'shared', is_valid: true, schema_version: 1,
             filters_json: { active: true, statuses: [], q: '', source: '', labels: ['calendar'], needs_details: true },
             sort_json: {}, columns_json: {}, created_at: '2026-11-01T10:00:00Z', updated_at: '2026-11-01T10:00:00Z',
-        } } : base(path));
+        }] } : base(path));
         renderWithProviders(<TriagePage />, { initialEntries: ['/triage?view=5'] });
         await waitFor(() => expect(api.get).toHaveBeenCalledWith('/triage?active=true&needs_details=true&label=calendar&limit=100'));
         expect(await screen.findByRole('button', { name: 'Remove filter Labels: calendar' })).toBeInTheDocument();

@@ -56,6 +56,56 @@ export const triageFiltersFromSavedView = (view: SavedView) => {
     };
 };
 
+/** The filters the Triage page holds, in the shape a saved view reads to. */
+export interface TriageViewState {
+    active: boolean;
+    status: TriageItemStatus | '';
+    q: string;
+    source: string;
+    label: string;
+    needsDetails: boolean;
+}
+
+export const DEFAULT_TRIAGE_STATE: TriageViewState = { active: true, status: '', q: '', source: '', label: '', needsDetails: false };
+
+/** The filters a saved Triage view stores; `triageFiltersFromSavedView` reads them back. */
+export const savedViewFiltersFromTriage = (state: TriageViewState) => ({
+    active: state.active,
+    statuses: state.status ? [state.status] : [],
+    q: state.q.trim(),
+    source: state.source,
+    labels: state.label ? [state.label] : [],
+    needs_details: state.needsDetails ? true : null,
+});
+
+export const sameTriageFilters = (left: TriageViewState, right: TriageViewState) => (
+    JSON.stringify(savedViewFiltersFromTriage(left)) === JSON.stringify(savedViewFiltersFromTriage(right))
+);
+
+/** Conditions a view holds that the page cannot show: it filters by one label and one status, and never for complete requests only. */
+const triageViewExtras = (view: SavedView) => {
+    const { statuses, labels, needs_details: needsDetails } = view.filters_json;
+    const shown = triageFiltersFromSavedView(view);
+    return {
+        labels: Array.isArray(labels) ? labels.filter((label): label is string => typeof label === 'string' && label !== shown.label) : [],
+        statuses: Array.isArray(statuses)
+            ? statusOptions.filter(status => status !== shown.status && statuses.includes(status))
+            : [],
+        needsNoDetails: needsDetails === false,
+    };
+};
+
+/** The sentence that names what a view holds beyond the page's filters; null when the page shows all of it. */
+export const partialTriageViewNote = (view: SavedView) => {
+    const extras = triageViewExtras(view);
+    const conditions = [
+        extras.labels.length ? t('triageViews.partialLabels', { names: extras.labels.join(', ') }) : null,
+        extras.statuses.length ? t('triageViews.partialStatuses', { names: extras.statuses.map(value => t(statusLabelKeys[value])).join(', ') }) : null,
+        extras.needsNoDetails ? t('triageViews.partialNeedsDetails') : null,
+    ].filter(Boolean);
+    return conditions.length ? t('triageViews.partial', { conditions: conditions.join('; ') }) : null;
+};
+
 export const toLocalDateTimeInputValue = (date: Date) => {
     const timezoneOffsetMs = date.getTimezoneOffset() * 60000;
     return new Date(date.getTime() - timezoneOffsetMs).toISOString().slice(0, 16);

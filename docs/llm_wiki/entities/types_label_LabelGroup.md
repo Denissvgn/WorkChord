@@ -35,15 +35,18 @@ _Auto-generated from `LabelGroup` in `frontend/src/types/label.ts`._
 ```mermaid
 flowchart LR
     n0["LabelGroup (frontend/src/types/label.ts)"]
-    n1["frontend/src/components/settings/TemplateLabelSettings.test.tsx"]
-    n2["frontend/src/components/settings/TemplateLabelSettings.tsx"]
-    n3["frontend/src/pages/SettingsPage.labels.test.tsx"]
-    n4["frontend/src/pages/SettingsPage.readOnlyPanels.test.tsx"]
-    n5["frontend/src/pages/TasksPage.toolbar.test.tsx"]
-    n6["frontend/src/services/labelService.ts"]
-    n7["filterTaskWithChildren (frontend/src/utils/taskFilters.ts)"]
-    n8["taskMatchesFilters (frontend/src/utils/taskFilters.ts)"]
-    n9["selectVisibleWork (frontend/src/utils/visibleWork.ts)"]
+    n1["frontend/src/components/labels/LabelSelector.test.tsx"]
+    n2["frontend/src/components/settings/TemplateLabelSettings.test.tsx"]
+    n3["frontend/src/components/settings/TemplateLabelSettings.tsx"]
+    n4["frontend/src/components/tasks/TaskList.labels.test.tsx"]
+    n5["frontend/src/pages/SettingsPage.labels.test.tsx"]
+    n6["frontend/src/pages/SettingsPage.readOnlyPanels.test.tsx"]
+    n7["frontend/src/pages/TasksPage.labels.test.tsx"]
+    n8["frontend/src/pages/TasksPage.toolbar.test.tsx"]
+    n9["frontend/src/services/labelService.ts"]
+    n10["frontend/src/test/labelLookupFixtures.ts"]
+    n11["filterTaskWithChildren (frontend/src/utils/taskFilters.ts)"]
+    n12["taskMatchesFilters (frontend/src/utils/taskFilters.ts)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -53,16 +56,22 @@ flowchart LR
     n7 --> n0
     n8 --> n0
     n9 --> n0
+    n10 --> n0
+    n11 --> n0
+    n12 --> n0
     click n0 "../modules/types_label.md"
-    click n1 "../modules/TemplateLabelSettings.test.md"
-    click n2 "../modules/TemplateLabelSettings.md"
-    click n3 "../modules/SettingsPage.labels.test.md"
-    click n4 "../modules/SettingsPage.readOnlyPanels.test.md"
-    click n5 "../modules/TasksPage.toolbar.test.md"
-    click n6 "../modules/labelService.md"
-    click n7 "../modules/taskFilters.md"
-    click n8 "../modules/taskFilters.md"
-    click n9 "../modules/visibleWork.md"
+    click n1 "../modules/LabelSelector.test.md"
+    click n2 "../modules/TemplateLabelSettings.test.md"
+    click n3 "../modules/TemplateLabelSettings.md"
+    click n4 "../modules/TaskList.labels.test.md"
+    click n5 "../modules/SettingsPage.labels.test.md"
+    click n6 "../modules/SettingsPage.readOnlyPanels.test.md"
+    click n7 "../modules/TasksPage.labels.test.md"
+    click n8 "../modules/TasksPage.toolbar.test.md"
+    click n9 "../modules/labelService.md"
+    click n10 "../modules/labelLookupFixtures.md"
+    click n11 "../modules/taskFilters.md"
+    click n12 "../modules/taskFilters.md"
 ```
 
 ### Summary
@@ -75,12 +84,17 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `LabelSelector.test` | import | [LabelSelector.test](../modules/LabelSelector.test.md) | — |
 | `TemplateLabelSettings.test` | import | [TemplateLabelSettings.test](../modules/TemplateLabelSettings.test.md) | — |
 | `TemplateLabelSettings` | import | [TemplateLabelSettings](../modules/TemplateLabelSettings.md) | — |
+| `TaskList.labels.test` | import | [TaskList.labels.test](../modules/TaskList.labels.test.md) | — |
 | `SettingsPage.labels.test` | import | [SettingsPage.labels.test](../modules/SettingsPage.labels.test.md) | — |
 | `SettingsPage.readOnlyPanels.test` | import | [SettingsPage.readOnlyPanels.test](../modules/SettingsPage.readOnlyPanels.test.md) | — |
+| `TasksPage.labels.test` | import | [TasksPage.labels.test](../modules/TasksPage.labels.test.md) | — |
 | `TasksPage.toolbar.test` | import | [TasksPage.toolbar.test](../modules/TasksPage.toolbar.test.md) | — |
 | `labelService` | import | [labelService](../modules/labelService.md) | — |
+| `labelLookupFixtures` | import | [labelLookupFixtures](../modules/labelLookupFixtures.md) | — |
 | `filterTaskWithChildren` | type_reference | [taskFilters](../modules/taskFilters.md) | — |
 | `taskMatchesFilters` | type_reference | [taskFilters](../modules/taskFilters.md) | — |
-| `selectVisibleWork` | type_reference | [visibleWork](../modules/visibleWork.md) | — |
+
+> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.
