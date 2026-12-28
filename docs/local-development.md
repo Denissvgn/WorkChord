@@ -108,7 +108,9 @@ letters, digits and hyphens, and use that name everywhere.
 
 All lanes reuse these and none changes or clears them while others work: the
 primary checkout's `.venv` (the Python and `uv` that the commands use), the `uv`
-and npm caches and the Docker images.
+and npm caches and the Docker images. Never install from a lane into that
+`.venv`. When it holds the backend's dependencies, the demo command runs the
+lane's code with them in place of the lane's own environment.
 
 One lane at a time: the browser checks of `scripts/ci/run_disposable_checks.py`,
 which use the fixed ports 8001, 8002 and 4173; the default ports 8001 and 5173;
@@ -222,8 +224,9 @@ container after the lane. While several lanes run, use `-n 2` and
 Remove only what this lane created, by its exact name, never by a pattern, and
 only when you can show that it is yours. Age shows nothing: an old folder or
 container may serve a lane that is still running. Stop the lane's processes with
-Ctrl-C in their terminals, not with `pkill` or `killall`. The list above stops
-the lane's container itself.
+Ctrl-C in their terminals, not with `pkill` or `killall`, and close its browser.
+[Before you push](../backend/tests/README.md#before-you-push) stops the lane's
+container itself.
 
 First check that nothing of yours still listens. This lists nothing when both
 processes have stopped:
