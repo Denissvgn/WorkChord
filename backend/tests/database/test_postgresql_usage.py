@@ -1,5 +1,7 @@
 """The local check runner counts a PostgreSQL test by the connections it opens."""
 
+import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import psycopg
@@ -9,7 +11,10 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
 
-from scripts.ci import postgresql_usage as usage
+# CI puts only backend/ on the path, and the order of collection must not decide what imports.
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+
+from scripts.ci.session_plugins import postgresql_usage as usage  # noqa: E402
 
 
 @pytest.mark.postgresql

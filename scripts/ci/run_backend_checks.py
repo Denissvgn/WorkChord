@@ -87,6 +87,8 @@ def exit_status(returncode):
 
 
 def run_pytest(python, backend, env, paths, options):
+    # CI's test lanes put only backend/ on the path. With more here, a test passes locally and cannot import in CI.
+    env = {**env, "PYTHONPATH": str(backend)}
     status = exit_status(subprocess.run(
         [python, __file__, "--run-pytest-session", *options, "--", *paths],
         cwd=backend, env=env,
@@ -125,6 +127,11 @@ def coverage_notes(stats, succeeded, postgresql_url):
 
 
 def run_pytest_session(args):
+    # Python put this file's folder on the path, and CI's lanes have no test that sees it. Only the plugin's folder stays.
+    here = Path(__file__).resolve().parent
+    sys.path[:] = [str(here / "session_plugins") if Path(entry or ".").resolve() == here else entry for entry in sys.path]
+    # Already imported by this file, so a test would find it without the folder.
+    sys.modules.pop("select_backend_tests", None)
     try:
         import pytest
     except ImportError as exc:

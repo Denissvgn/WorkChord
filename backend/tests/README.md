@@ -126,6 +126,8 @@ every test was skipped or only listed exits with 0 and says that no test ran.
 PostgreSQL database was opened, whether they passed or failed. A marker or a
 configured address alone does not count, and neither does a connection that only
 a child process opens.
+Tests get `backend/` as their only import path, as in CI: a test file that
+imports from the repository root (`scripts`) puts it on `sys.path` itself.
 Explicit pytest paths are relative to `backend/`. Quote each path containing
 spaces and pass pytest options after `--`. The `helpers` command also requires
 Node.js on `PATH`.
@@ -238,7 +240,7 @@ where the set already fails. To run the set from `backend/`, with the PostgreSQL
 variables above:
 
 ```bash
-PYTHONPATH=.. UV_PROJECT_ENVIRONMENT=<scratch>/backend-venv \
+PYTHONPATH=. UV_PROJECT_ENVIRONMENT=<scratch>/backend-venv \
   ../.venv/bin/uv run --frozen --all-extras --all-groups python ../scripts/ci/run_early_signal.py
 ```
 
