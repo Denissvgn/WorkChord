@@ -4,7 +4,7 @@ import { PagedTaskBrowser } from './PagedTaskBrowser';
 import { stateTextClassName } from '../ui/tone';
 import { stateOf } from '../../utils/taskState';
 import { LabelChip } from '../labels/LabelChip';
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { defaultRangeExtractor, useVirtualizer } from '@tanstack/react-virtual';
@@ -16,7 +16,9 @@ import {
     Trash2, Plus, Edit, AlertTriangle, GripVertical, Unlink, Bot, Info
 } from 'lucide-react';
 import { taskService } from '../../services/taskService';
-import { labelService } from '../../services/labelService';
+import { lookupFailed, useFocusWhenRemoved } from '../labels/labelLookups';
+import { TaskLabelNotice } from './TaskLabelNotice';
+import { useTaskLabels } from './useTaskLabels';
 import { Button } from '../common/Button';
 import { InlineEmptyState } from '../ui/InlineEmptyState';
 import { NextStepEmptyState } from '../../features/firstRun/NextStepEmptyState';
@@ -183,15 +185,12 @@ export const TaskList = ({
 
     const iterationRevision = tasks?.[0]?.iteration_revision;
 
-    const { data: labelGroups = [], error: labelsError, refetch: refetchLabels } = useQuery({
-        queryKey: ['label-groups'],
-        queryFn: () => labelService.getGroups(),
-    });
-
-    const { data: allLabelGroups = [], error: allLabelsError, refetch: refetchAllLabels } = useQuery({
-        queryKey: ['label-groups', { includeInactive: true }],
-        queryFn: () => labelService.getGroups({ include_inactive: true }),
-    });
+    const labels = useTaskLabels();
+    const labelGroups = labels.active.data;
+    // A label group filter without its labels has no result to show: neither rows nor "nothing matches".
+    const withheld = Boolean(filters?.labelGroupKeys?.length && tasks?.length) && labelGroups === undefined;
+    const listBox = useRef<HTMLDivElement>(null);
+    const focusListBox = useFocusWhenRemoved(listBox);
 
     const deleteMutation = useMutation({
         mutationFn: (task: Task) => taskService.delete(task.id, task.version, task.iteration_revision),
@@ -242,7 +241,7 @@ export const TaskList = ({
 
     // Filter and sort tasks based on filters and selected key
     const filteredAndSortedTasks = useMemo(() => {
-        if (!tasks) return [];
+        if (!tasks || withheld) return [];
 
         // Apply filters
         // Search narrows this list in place, by title or #ID.
@@ -265,20 +264,10 @@ export const TaskList = ({
             return 0;
         });
         return sorted;
-    }, [tasks, sortKey, filters, labelGroups, searchText]);
+    }, [tasks, sortKey, filters, labelGroups, searchText, withheld]);
 
     const visibleTasks = useMemo(() => selectVisibleWork(filteredAndSortedTasks).leaves, [filteredAndSortedTasks]);
     const selectableIds = useMemo(() => new Set(visibleTasks.map(task => task.id)), [visibleTasks]);
-
-    const labelsBySlug = useMemo(() => {
-        const map = new Map<string, Label>();
-        allLabelGroups.forEach(group => {
-            group.labels.forEach(label => {
-                map.set(label.slug, label);
-            });
-        });
-        return map;
-    }, [allLabelGroups]);
 
     // Helper to find a task by ID in the tree
     const findTaskById = (taskId: number, taskList: Task[] = tasks || []): Task | undefined => {
@@ -434,7 +423,7 @@ export const TaskList = ({
         readOnlyReason,
         narrow,
         taskMap,
-        labelsBySlug,
+        labelsBySlug: labels.labelsBySlug,
         nowMs,
         selectedIds: selection.selectedIds,
         selectableIds,
@@ -477,7 +466,7 @@ export const TaskList = ({
 
     if (isGraphLimitError(tasksError)) return <PagedTaskBrowser key={iterationId} iterationId={iterationId} />;
     if (isLoading) return <QueryLoadingState message={t('taskList.loading')} />;
-    if ((!tasks && tasksError) || labelsError || allLabelsError) return <QueryErrorState error={tasksError ?? labelsError ?? allLabelsError} onRetry={() => { void refetchTasks(); void refetchLabels(); void refetchAllLabels(); }} />;
+    if (!tasks && tasksError) return <QueryErrorState error={tasksError} onRetry={() => { void refetchTasks(); }} />;
 
     return (
         <div className="space-y-4">
@@ -514,10 +503,14 @@ export const TaskList = ({
                     }}
                 />
             )}
+            <TaskLabelNotice labels={labels} withheld={withheld} onLeaveWithFocus={focusListBox}
+                onClearFilters={hasActiveFilters && onClearFilters ? () => { onClearFilters(); listBox.current?.focus({ preventScroll: true }); } : undefined} />
             {selectionBarHost ? (selectionBarNode && createPortal(selectionBarNode, selectionBarHost)) : selectionBarNode}
 
-            <div className="rounded-lg border border-border bg-surface-card">
+            <div ref={listBox} role="group" aria-label={t('tasks.taskList')} tabIndex={-1}
+                className="rounded-lg border border-border bg-surface-card focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus">
             {leadingRow && <div className="task-list-leading-row">{leadingRow}</div>}
+            {withheld && !lookupFailed(labels.active) && <QueryLoadingState className="border-0" message={t('taskList.loading')} />}
             {isDraggingEnabled ? (
                 <DndContext
                     sensors={sensors}
@@ -539,7 +532,7 @@ export const TaskList = ({
             )}
             </div>
 
-            {filteredAndSortedTasks?.length === 0 && (
+            {filteredAndSortedTasks.length === 0 && !withheld && (
                 tasks && tasks.length > 0 ? (
                     <InlineEmptyState
                         headingLevel={2}

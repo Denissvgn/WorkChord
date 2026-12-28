@@ -14,6 +14,7 @@ import { paginationRU } from './pagination';
 import { timeEntriesRU } from './timeEntries';
 import { teamworkRussian } from './teamwork.ru';
 import { triageViewsRussian } from './triageViews.ru';
+import { taskLabelsRussian } from './taskLabels.ru';
 import { quotaAdminRussian, quotaNextStepsRussian } from './quotaAdmin.ru';
 import { landingRussian } from './landing.ru';
 import { agentTeamSetupRussian, capabilityLabelsRussian } from './agentTeamSetup.ru';
@@ -171,6 +172,7 @@ export const russianResources = {
 
             teamwork: teamworkRussian,
             triageViews: triageViewsRussian,
+            taskLabels: taskLabelsRussian,
             quotaAdmin: quotaAdminRussian,
             operatingTeams: operatingTeamsRussian,
             landing: landingRussian,
