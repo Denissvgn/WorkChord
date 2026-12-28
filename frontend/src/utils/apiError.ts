@@ -2,6 +2,7 @@ import i18n from '../i18n/i18n';
 import type { CapacityIssue } from '../types/gantt';
 import type { RefusalNextStep } from '../types/task';
 import { isAgentAdminSessionMode } from './sessionMode';
+import { reviewOnlyRefusalSentence } from './refusalSentences';
 
 export type ApiErrorKind = 'response' | 'network' | 'unknown';
 
@@ -17,6 +18,8 @@ export interface NormalizedApiError {
     message: string;
     fieldErrors: ApiFieldError[];
     details?: unknown;
+    /** The server's own sentence, when `message` says it in the app's words instead. */
+    serverMessage?: string;
 }
 
 interface ApiErrorShape {
@@ -180,20 +183,22 @@ export const normalizeApiError = (error: unknown, fallback: string): NormalizedA
     const payload = responsePayload(apiError.response?.data);
 
     if (payload) {
+        const inAppWords = (message: string): NormalizedApiError => (
+            { kind: 'response', status, ...payload, message, serverMessage: payload.message });
         const reasonRefusal = reasonRefusalMessage(payload);
-        if (reasonRefusal) return { kind: 'response', status, ...payload, message: reasonRefusal };
+        if (reasonRefusal) return inAppWords(reasonRefusal);
         // The server's refusal of a reviewer conflict is English; say it in the app's language and say where to resolve it.
-        if (payload.code === 'routing_inconsistent') return { kind: 'response', status, ...payload, message: routingInconsistentMessage(payload.details) };
+        if (payload.code === 'routing_inconsistent') return inAppWords(routingInconsistentMessage(payload.details));
         // A read-only session's refused change is said in the app's language, naming the agent's admin view when that is the session.
         // An agent and a person's profile are never newly linked; say why, and what to do, in the app's language.
-        if (payload.code === 'agent_profile_is_person') return { kind: 'response', status, ...payload, message: i18n.t('teamProfiles.agentProfileIsPerson') };
-        if (payload.code === 'profile_kind_person_agent_linked') {
-            return { kind: 'response', status, ...payload, message: i18n.t('teamProfiles.profileKindPersonAgentLinked') };
-        }
+        if (payload.code === 'agent_profile_is_person') return inAppWords(i18n.t('teamProfiles.agentProfileIsPerson'));
+        if (payload.code === 'profile_kind_person_agent_linked') return inAppWords(i18n.t('teamProfiles.profileKindPersonAgentLinked'));
         if (payload.code === 'read_only_credential') {
-            return { kind: 'response', status, ...payload,
-                message: i18n.t(isAgentAdminSessionMode() ? 'adminView.agentSession.writeRefused' : 'adminView.readOnlyRefused') };
+            return inAppWords(i18n.t(isAgentAdminSessionMode() ? 'adminView.agentSession.writeRefused' : 'adminView.readOnlyRefused'));
         }
+        // A refused review or delivery merge is said in the app's language wherever it is shown.
+        const review = payload.code ? reviewOnlyRefusalSentence(payload.code, getApiNextStep(error)) : null;
+        if (review) return inAppWords(review);
         return { kind: 'response', status, ...payload };
     }
 
@@ -225,6 +230,8 @@ export const getApiNextStep = (error: unknown): RefusalNextStep | null => {
         kind: step.kind, message: step.message, commands,
         authority: typeof step.authority === 'string' ? step.authority : '',
         ui_action: step.ui_action === 'record_provenance' || step.ui_action === 'accept_as_owner' ? step.ui_action : null,
+        ...(typeof step.remedy === 'string' ? { remedy: step.remedy } : {}),
+        ...(typeof step.reads === 'string' ? { reads: step.reads } : {}),
     };
 };
 

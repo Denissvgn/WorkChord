@@ -977,7 +977,7 @@
         2,
         3
       ],
-      "fingerprint": "334a289f7ca4f31c",
+      "fingerprint": "81ad392ef92c7640",
       "calls": [
         {
           "kind": "query",
@@ -997,7 +997,7 @@
         },
         {
           "kind": "mutation",
-          "signature": "6421cb208f096fcd"
+          "signature": "960566f2c584241c"
         }
       ]
     },

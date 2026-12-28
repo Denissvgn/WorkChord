@@ -17,6 +17,7 @@ import { firstRunPlanHref } from '../../features/firstRun/firstRunSteps';
 import { useScopeLink } from '../../features/scope/useScopeLink';
 import type { usePipelineBoard } from './usePipelineBoard';
 import { formatEffortDays } from '../../utils/workNumbers';
+import { PipelineMergeHold } from './PipelineMergeHold';
 
 /** Stages that wait on a planning decision rather than on an agent. */
 const HUMAN_GATED_STAGES: ReadonlySet<string> = new Set(['needs_definition', 'ready_to_assign', 'recovery_required']);
@@ -145,14 +146,7 @@ export function PipelineView({ query, onOpenTask, hasActiveFilters = false, onCl
                                             {t('agentPipeline.taskNumber', { id: task.id })} · {task.title}
                                         </Button>
                                         <p className="text-sm text-content-primary">{t('agentPipeline.reason', { reason: reasons })}</p>
-                                        {task.merge_hold && (
-                                            <p className="text-sm text-feedback-warning-foreground" data-testid={`merge-hold-${task.id}`}>
-                                                {t('agentPipeline.mergeHold', {
-                                                    pullRequest: task.merge_hold.external_key ?? task.merge_hold.pull_request ?? '',
-                                                    reason: t(`agentPipeline.mergeHoldReasons.${task.merge_hold.reason}`, { defaultValue: task.merge_hold.message }),
-                                                })}
-                                            </p>
-                                        )}
+                                        {task.merge_hold && <PipelineMergeHold taskId={task.id} hold={task.merge_hold} />}
                                         {hold?.state === 'held' && (
                                             <p className="text-sm text-content-secondary">
                                                 {hold.owner_actor_id === null
