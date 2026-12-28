@@ -122,7 +122,7 @@ that reads a file outside `frontend/` (for example
 there unless the file is on that list. To share a file, add its repository
 path to `scripts/ci/shared_frontend_files.json`. The scratch copy step and the
 unit tests read that one list, and
-`python -m unittest scripts.ci.tests.test_frontend_outside_reads` fails when a
+`.venv/bin/python -m unittest scripts.ci.tests.test_frontend_outside_reads` fails when a
 test under `frontend/src` or `frontend/scripts` resolves a path outside
 `frontend/` that is not on it. A read of a whole folder with a computed file
 name is allowed when the folder holds at least one listed file.

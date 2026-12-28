@@ -96,6 +96,23 @@ def run_pytest(python, backend, env, paths, options):
     return status
 
 
+def coverage_notes(stats, succeeded, postgresql_url):
+    """Say what the counts alone do not: that no test ran, and whether PostgreSQL tests did."""
+    ran = [report for key in ("passed", "failed", "xfailed", "xpassed") for report in stats.get(key, ())]
+    if succeeded and not ran:
+        yield "No backend tests ran: each one was skipped or only listed."
+    # Reports carry the test's marker names as keywords, also from pytest-xdist workers.
+    on_postgresql, skipped = (
+        sum("postgresql" in getattr(report, "keywords", {}) for report in reports)
+        for reports in (ran, stats.get("skipped", ()))
+    )
+    if on_postgresql:
+        yield f"PostgreSQL tests: {on_postgresql} ran, {skipped} skipped"
+    else:
+        reason = "" if postgresql_url else ", POSTGRES_ADMIN_URL is not set"
+        yield f"PostgreSQL NOT covered: no PostgreSQL test ran ({skipped} skipped{reason})"
+
+
 def run_pytest_session(args):
     try:
         import pytest
@@ -119,6 +136,9 @@ def run_pytest_session(args):
         passed, failed, skipped, errors = (len(stats.get(key, ())) for key in ("passed", "failed", "skipped", "error"))
         error_label = "error" if errors == 1 else "errors"
         print(f"pytest results: {passed} passed, {failed} failed, {skipped} skipped, {errors} {error_label}", flush=True)
+        succeeded = status == pytest.ExitCode.OK and report.collected != 0
+        for note in coverage_notes(stats, succeeded, os.environ.get("POSTGRES_ADMIN_URL")):
+            print(note, flush=True)
     elif report.collected is not None or status == pytest.ExitCode.OK:
         print("pytest terminal counts are unavailable. Enable the terminal reporter for counts.", file=sys.stderr)
     if status == pytest.ExitCode.OK:

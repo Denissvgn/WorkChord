@@ -167,6 +167,52 @@ class TestExecution(unittest.TestCase):
                     self.assertEqual(result.returncode, status, result.stdout + result.stderr)
                     self.assertIn(f"pytest results: {counts}", result.stdout)
 
+    @unittest.skipUnless(importlib.util.find_spec("pytest") and importlib.util.find_spec("xdist"),
+                         "pytest and pytest-xdist are required in the backend environment")
+    def test_a_run_says_when_no_test_or_no_postgresql_test_ran(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "pytest.ini").write_text("[pytest]\naddopts = -ra --strict-markers\nmarkers = postgresql: server\n")
+            (root / "test_dialects.py").write_text(
+                "import os\nimport pytest\n\n"
+                "def test_plain():\n    pass\n\n"
+                "@pytest.mark.postgresql\n"
+                "def test_server():\n"
+                "    if not os.environ.get('POSTGRES_ADMIN_URL'):\n"
+                "        pytest.skip('no server')\n\n"
+                "@pytest.mark.xfail\n"
+                "def test_known_defect():\n    assert False\n"
+            )
+            env = dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTEST_ADDOPTS="", PYTEST_PLUGINS="")
+            env.pop("POSTGRES_ADMIN_URL", None)
+            server = dict(env, POSTGRES_ADMIN_URL="set")
+            none_ran = "No backend tests ran: each one was skipped or only listed."
+            unset = "PostgreSQL NOT covered: no PostgreSQL test ran ({} skipped, POSTGRES_ADMIN_URL is not set)"
+            for case, environment, options, status, ran_nothing, postgresql in (
+                ("skipped without a server", env, [], 0, False, unset.format(1)),
+                ("skipped by parallel workers", env, ["-p", "xdist.plugin", "-n", "2"], 0, False, unset.format(1)),
+                ("only skipped tests", env, ["-k", "server"], 0, True, unset.format(1)),
+                ("only listed tests", env, ["--collect-only"], 0, True, unset.format(0)),
+                ("deselected", env, ["-m", "not postgresql"], 0, False, unset.format(0)),
+                ("an expected failure ran", env, ["-k", "known"], 0, False, unset.format(0)),
+                ("no match", env, ["-k", "nothing"], 5, False, unset.format(0)),
+                ("server", server, [], 0, False, "PostgreSQL tests: 1 ran, 0 skipped"),
+                ("server and parallel workers", server, ["-p", "xdist.plugin", "-n", "2"], 0, False,
+                 "PostgreSQL tests: 1 ran, 0 skipped"),
+                ("server but deselected", server, ["-m", "not postgresql"], 0, False,
+                 "PostgreSQL NOT covered: no PostgreSQL test ran (0 skipped)"),
+            ):
+                with self.subTest(case):
+                    result = subprocess.run(
+                        [sys.executable, checks.__file__, "--run-pytest-session", "-q", *options, "--",
+                         "test_dialects.py"],
+                        cwd=root, env=environment, capture_output=True, text=True,
+                    )
+                    self.assertEqual(result.returncode, status, result.stdout + result.stderr)
+                    lines = result.stdout.splitlines()
+                    self.assertIn(postgresql, lines)
+                    self.assertEqual(none_ran in lines, ran_nothing, result.stdout)
+
     @unittest.skipUnless(importlib.util.find_spec("pytest"), "pytest is required in the backend environment")
     def test_disabled_pytest_terminal_never_returns_success_without_counts(self):
         with tempfile.TemporaryDirectory() as directory:
