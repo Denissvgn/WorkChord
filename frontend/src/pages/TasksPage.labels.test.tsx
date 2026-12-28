@@ -348,7 +348,13 @@ describe('Tasks and the label lookups', () => {
         const element = notice();
         const button = retryButton();
 
+        const second = held<LabelGroup[]>();
+        answer.b = second.answer;
         await user.click(button);
+        await waitFor(() => expect(button).toHaveAttribute('aria-busy', 'true'));
+        // A disabled button would drop the focus in a browser while it reads.
+        expect(button).toBeEnabled();
+        await act(async () => { second.reject(new Error('still unavailable')); });
 
         await screen.findByText(en.colorsAgain);
         expect(notice()).toBe(element);
