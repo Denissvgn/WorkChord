@@ -169,8 +169,8 @@ def own_frontend_instructions(api_address: str, frontend_address: str, frontend_
         "This address is the API only. Settings and Access are pages of the frontend, which you start yourself,",
         "in another terminal:",
         f"  VITE_API_URL={api_address} {command}",
-        f"Then open the app at {frontend_address}. The server takes browser changes from this frontend port only;",
-        "for another one, start the demo again with --frontend-port.",
+        f"Then open the app at {frontend_address}. The server takes the admin view's changes from this frontend",
+        "port only; for another one, start the demo again with --frontend-port.",
     ])
 
 

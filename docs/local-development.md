@@ -101,7 +101,7 @@ letters, digits and hyphens, and use that name everywhere.
 | Python environment | `backend/.venv` in the lane's worktree, which `uv` creates | with the worktree |
 | `node_modules` | `npm ci` in each worktree; never link another worktree's | with the worktree |
 | PostgreSQL | a container `<lane>-checks-pg`; Docker chooses its port | by its lane, with the id that `docker run` returned |
-| API and frontend port | two free ports, passed to every command | freed when the process stops |
+| API and frontend port | two free ports, passed to every command; Vite runs one `npm run dev` per worktree | freed when the process stops |
 | Database and demo data | in the lane's temporary folder | with that folder, by its lane |
 | Browser profile | in the lane's temporary folder | with that folder, by its lane |
 | Test workers and memory | shared by the machine; take 2 workers per lane when several lanes run | |

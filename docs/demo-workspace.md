@@ -65,10 +65,12 @@ repository root:
 VITE_API_URL=http://127.0.0.1:8001 npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-Run it in another terminal, then open `http://127.0.0.1:5173`. The
-server takes browser changes, the admin code among them, only from the port
-given as `--frontend-port` (5173 unless you set it). For a frontend on another
-port, start the demo again with that option.
+Run it in another terminal, then open `http://127.0.0.1:5173`. The server takes
+the admin view's changes only from the port given as `--frontend-port` (5173
+unless you set it): from another port a code is accepted and the changes are
+refused. For a frontend on another port, start the demo again with that option.
+Vite runs one dev server started with `npm` per checkout, so stop an earlier one
+of the same checkout first.
 
 ## Turn the admin view on
 
