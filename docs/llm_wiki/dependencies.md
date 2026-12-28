@@ -920,7 +920,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [types_task](modules/types_task.md) | 170 | 2 |
 | [models_identity](modules/models_identity.md) | 160 | 2 |
 | [app_database](modules/app_database.md) | 150 | 6 |
-| [test_delivery_scenarios](modules/test_delivery_scenarios.md) | 143 | 9 |
+| [test_delivery_scenarios](modules/test_delivery_scenarios.md) | 144 | 9 |
 | [app_main](modules/app_main.md) | 135 | 55 |
 | [models_project](modules/models_project.md) | 133 | 10 |
 | [models_iteration](modules/models_iteration.md) | 131 | 6 |
@@ -987,21 +987,21 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [scopeStore](modules/scopeStore.md) | 32 | 1 |
 | [types_gantt](modules/types_gantt.md) | 32 | 2 |
 | [recovery](modules/recovery.md) | 31 | 3 |
+| [supplier_quota_service](modules/supplier_quota_service.md) | 31 | 12 |
 | [task_domain_service](modules/task_domain_service.md) | 31 | 32 |
 | [types_project](modules/types_project.md) | 31 | 3 |
 | [snapshot_service](modules/snapshot_service.md) | 30 | 25 |
-| [supplier_quota_service](modules/supplier_quota_service.md) | 30 | 12 |
 | [not_found](modules/not_found.md) | 30 | 0 |
 | [review_provenance](modules/review_provenance.md) | 29 | 27 |
 | [ButtonLink](modules/ButtonLink.md) | 29 | 1 |
 | [models_supplier_quota](modules/models_supplier_quota.md) | 28 | 2 |
 | [planningInputService](modules/planningInputService.md) | 28 | 1 |
 | [models_delivery_dependency](modules/models_delivery_dependency.md) | 27 | 3 |
+| [schemas_supplier_quota](modules/schemas_supplier_quota.md) | 27 | 1 |
 | [capacity_service](modules/capacity_service.md) | 27 | 21 |
 | [github_links](modules/github_links.md) | 27 | 0 |
 | [protectedQueries](modules/protectedQueries.md) | 27 | 1 |
 | [models_external_link](modules/models_external_link.md) | 26 | 2 |
-| [schemas_supplier_quota](modules/schemas_supplier_quota.md) | 26 | 1 |
 | [schemas_task_domain](modules/schemas_task_domain.md) | 26 | 0 |
 | [models_capacity](modules/models_capacity.md) | 25 | 2 |
 | [models_release](modules/models_release.md) | 25 | 5 |
@@ -1258,6 +1258,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [both_databases](modules/both_databases.md) | 6 | 0 |
 | [legacy_iteration](modules/legacy_iteration.md) | 6 | 0 |
 | [routes](modules/routes.md) | 6 | 1 |
+| [test_quota_observation](modules/test_quota_observation.md) | 6 | 24 |
 | [useAdminUnlock](modules/useAdminUnlock.md) | 6 | 4 |
 | [StaffingRoster](modules/StaffingRoster.md) | 6 | 4 |
 | [PlanReturnBar](modules/PlanReturnBar.md) | 6 | 3 |
@@ -1308,8 +1309,8 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_iteration_date_move](modules/test_iteration_date_move.md) | 5 | 18 |
 | [test_iteration_limits](modules/test_iteration_limits.md) | 5 | 3 |
 | [test_profile_capacity](modules/test_profile_capacity.md) | 5 | 16 |
-| [test_quota_observation](modules/test_quota_observation.md) | 5 | 24 |
 | [test_quota_planning](modules/test_quota_planning.md) | 5 | 28 |
+| [test_supplier_capacity](modules/test_supplier_capacity.md) | 5 | 12 |
 | [AdminUnlockButton](modules/AdminUnlockButton.md) | 5 | 4 |
 | [capacityMutations](modules/capacityMutations.md) | 5 | 3 |
 | [quotaPlanning](modules/quotaPlanning.md) | 5 | 1 |
@@ -1380,7 +1381,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_agent_runtime_recovery](modules/test_agent_runtime_recovery.md) | 4 | 12 |
 | [test_iteration_release](modules/test_iteration_release.md) | 4 | 5 |
 | [test_scheduler_dependencies](modules/test_scheduler_dependencies.md) | 4 | 8 |
-| [test_supplier_capacity](modules/test_supplier_capacity.md) | 4 | 12 |
 | [OnTrackSummary](modules/OnTrackSummary.md) | 4 | 6 |
 | [dialogLayer](modules/dialogLayer.md) | 4 | 0 |
 | [leaveGuardBypass](modules/leaveGuardBypass.md) | 4 | 0 |
@@ -1592,6 +1592,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [web_intake_service](modules/web_intake_service.md) | 2 | 5 |
 | [public_origin](modules/public_origin.md) | 2 | 1 |
 | [advisory](modules/advisory.md) | 2 | 4 |
+| [quota_capture_child](modules/quota_capture_child.md) | 2 | 2 |
 | [quota_check_child](modules/quota_check_child.md) | 2 | 2 |
 | [test_agent_admin_read](modules/test_agent_admin_read.md) | 2 | 17 |
 | [test_agent_admin_session](modules/test_agent_admin_session.md) | 2 | 11 |
@@ -1820,7 +1821,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [faults](modules/faults.md) | 1 | 0 |
 | [iteration_cli_child](modules/iteration_cli_child.md) | 1 | 3 |
 | [preloaded_cli](modules/preloaded_cli.md) | 1 | 2 |
-| [quota_capture_child](modules/quota_capture_child.md) | 1 | 2 |
 | [schema](modules/schema.md) | 1 | 0 |
 | [test_admin_step_up](modules/test_admin_step_up.md) | 1 | 12 |
 | [test_agent_dispatchability](modules/test_agent_dispatchability.md) | 1 | 14 |
@@ -1841,6 +1841,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_proxy_query_logs](modules/test_proxy_query_logs.md) | 1 | 1 |
 | [test_publish_over_existing_commitment](modules/test_publish_over_existing_commitment.md) | 1 | 15 |
 | [test_quota_lost_report](modules/test_quota_lost_report.md) | 1 | 6 |
+| [test_quota_renewal](modules/test_quota_renewal.md) | 1 | 10 |
 | [test_release_review_verdicts](modules/test_release_review_verdicts.md) | 1 | 34 |
 | [test_retained_estimate_revalidation](modules/test_retained_estimate_revalidation.md) | 1 | 20 |
 | [test_review_harness_sessions](modules/test_review_harness_sessions.md) | 1 | 12 |
@@ -2234,7 +2235,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_quota_check_journal](modules/test_quota_check_journal.md) | 0 | 10 |
 | [test_quota_coverage](modules/test_quota_coverage.md) | 0 | 16 |
 | [test_quota_drift_projection](modules/test_quota_drift_projection.md) | 0 | 21 |
-| [test_quota_renewal](modules/test_quota_renewal.md) | 0 | 10 |
+| [test_quota_window_end](modules/test_quota_window_end.md) | 0 | 7 |
 | [test_readiness_detail](modules/test_readiness_detail.md) | 0 | 2 |
 | [test_readiness_stage](modules/test_readiness_stage.md) | 0 | 5 |
 | [test_rebaseline_reason_preview](modules/test_rebaseline_reason_preview.md) | 0 | 23 |

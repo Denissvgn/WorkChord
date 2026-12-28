@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2718 | [Open section](#entities) |
-| Modules | 1761 | [Open section](#modules) |
+| Entities | 2719 | [Open section](#entities) |
+| Modules | 1762 | [Open section](#modules) |
 | Workflows | 430 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 806 | [Open section](#entry-point-flows) |
@@ -607,6 +607,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ExecutionUsageService](entities/ExecutionUsageService.md)
 - [ExecutionUsageWrite](entities/ExecutionUsageWrite.md)
 - [ExecutionWindow](entities/ExecutionWindow.md)
+- [Expected](entities/Expected.md)
 - [ExplainScheduleDetailLevel](entities/ExplainScheduleDetailLevel.md)
 - [ExternalDagJournal](entities/ExternalDagJournal.md)
 - [ExternalLinkConflictError](entities/ExternalLinkConflictError.md)
@@ -4270,6 +4271,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_quota_observation](modules/test_quota_observation.md) - What recorded quota evidence allows: newer readings, expiry, resets, misbound evidence, sharing and access.
 - [test_quota_planning](modules/test_quota_planning.md) - Agent rows plan by supplier quota and a target per model; people, hybrid and other rows plan by days.
 - [test_quota_renewal](modules/test_quota_renewal.md) - A native status event with unchanged figures renews a quota reading only after another answer of the runtime.
+- [test_quota_window_end](modules/test_quota_window_end.md) - The status line at the end of a window is not a new reading.
 - [test_readiness_detail](modules/test_readiness_detail.md) - Managed readiness stays status-only unless the readiness-detail token matches.
 - [test_readiness_stage](modules/test_readiness_stage.md) - Readiness names the stage of work that is past planning, and keeps the start rules for planned work.
 - [test_rebaseline_reason_preview](modules/test_rebaseline_reason_preview.md) - A schedule preview that carries a rebaseline reason names the commitment findings the apply would give.
