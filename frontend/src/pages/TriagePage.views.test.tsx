@@ -1,4 +1,4 @@
-import { StrictMode, useEffect } from 'react';
+import { startTransition, StrictMode, useEffect, useReducer } from 'react';
 import { QueryClient } from '@tanstack/react-query';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { Route, Routes, useLocation, useNavigate, type NavigateFunction } from 'react-router-dom';
@@ -6,9 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createWorkspaceQueryClient, installWorkspaceQueryPolicy } from '../features/workspaceQueryPolicy';
 import type { WorkspaceIdentity } from '../features/identity/identityService';
 import i18n, { changeAppLanguage } from '../i18n/i18n';
+import { IdentityContext } from '../features/identity/identityContext';
 import { confirmedLocalIdentity, localIdentity, memberIdentity } from '../test/identityFixtures';
 import { expectPageChrome } from '../test/pageChrome';
-import { createTestQueryClient, renderWithProviders } from '../test/renderWithProviders';
+import { createTestQueryClient, renderWithDataRouter, renderWithProviders } from '../test/renderWithProviders';
 import type { SavedView } from '../types/savedView';
 import type { TriageItem } from '../types/triage';
 import TriagePage from './TriagePage';
@@ -176,13 +177,27 @@ const pageClient = () => {
 };
 
 let go: NavigateFunction;
+let redraw: () => void;
 const Probe = () => {
     const navigator = useNavigate();
+    const [, draw] = useReducer((count: number) => count + 1, 0);
     useEffect(() => { go = navigator; }, [navigator]);
+    useEffect(() => { redraw = draw; }, []);
     const location = useLocation();
     return <output data-testid="location">{location.pathname + location.search}</output>;
 };
 const navigate = (to: string) => act(async () => { await go(to); });
+/**
+ * Runs everything already under way, so that what is asserted afterwards is the page's last word: requests already
+ * answered, the query cache's notices (sent on a timer), React's queued work and effects, and the address, which the
+ * router commits in a transition. A transition asked for now commits together with every earlier one, so no machine
+ * load changes the order.
+ */
+const settle = () => act(async () => {
+    await new Promise(resolve => setTimeout(resolve, 0));
+    await new Promise(resolve => setTimeout(resolve, 0));
+    startTransition(() => redraw());
+});
 
 interface OpenOptions {
     identity?: WorkspaceIdentity;
@@ -287,6 +302,52 @@ const watch = () => {
 const applied = async () => {
     await titled('Mine');
     await waitFor(() => expect(lastRequest()).toContain('status=new'));
+};
+
+/**
+ * The page under the app's kind of router, in which every navigation asked for after `hold` waits, so the address
+ * keeps naming the old view until `letGo`.
+ */
+const openHeld = async (path: string) => {
+    let gate: ReturnType<typeof deferred<void>> | null = null;
+    const identity = memberIdentity({ access: 'full' });
+    const { router, user } = renderWithDataRouter([{
+        path: '/triage',
+        element: (
+            <IdentityContext.Provider value={{ identity, refresh: () => undefined, signOut: async () => undefined }}>
+                <TriagePage /><Probe />
+            </IdentityContext.Provider>
+        ),
+        loader: async () => { if (gate) await gate.promise; return null; },
+        hydrateFallbackElement: <p>Loading</p>,
+    }], { initialEntries: [path] });
+    await ready();
+    return {
+        user,
+        hold: () => { gate = deferred<void>(); },
+        letGo: async () => {
+            const held = gate!;
+            gate = null;
+            await act(async () => { held.resolve(); await held.promise; });
+            await settle();
+        },
+        address: () => router.state.location.search,
+    };
+};
+/** The page title and the page's text after every change from now on. */
+const watchPage = () => {
+    const seen: Array<{ title: string; text: string }> = [];
+    const observer = new MutationObserver(() => seen.push({
+        title: document.querySelector('h1')?.textContent ?? '', text: document.body.textContent ?? '',
+    }));
+    observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true });
+    cleanups.push(() => observer.disconnect());
+    return () => [...seen];
+};
+/** Answers a held list read and lets the page do all it does with the answer. */
+const answerRead = async (read: ReturnType<typeof holdListRead>, data: SavedView[]) => {
+    await act(async () => { read.resolve({ data }); await read.promise; });
+    await settle();
 };
 
 describe('a supported filter over a saved view and a fresh link', () => {
@@ -1019,6 +1080,210 @@ describe('answers that arrive in another order', () => {
         expect(headerButton(words().saveAs)).toBeEnabled();
         expect(within(await menu(user)).getByRole('menuitem', { name: words().saveChanges })).toHaveAttribute('aria-disabled', 'true');
         expect(api.put).not.toHaveBeenCalled();
+    });
+});
+
+describe('before the address has followed', () => {
+    /** Every filter differs from an untouched page. */
+    const named = view({ filters_json: { active: false, statuses: ['new'], q: 'from the view', source: 'email', labels: ['calendar'], needs_details: true } });
+    const ofTheView = () => listRequests().filter(path => /from|status=|source=|label=|needs_details=|active=false/.test(path));
+    const untouched = (search: string) => ({ search, waiting: 'true', chips: [], request: request(['active', 'true'], ...(search ? [['q', search] as [string, string]] : [])) });
+
+    it('keeps what is typed when the read of the view in the link answers first', async () => {
+        views = [named];
+        const read = holdListRead();
+        const { user, hold, letGo, address } = await openHeld('/triage?view=5');
+        hold();
+        const seen = watchPage();
+        await user.type(searchBox(), 'now');
+        await settle();
+        expect(shown()).toEqual(untouched('now'));
+        await answerRead(read, views);
+        expect(address()).toBe('?view=5');
+        expect(shown()).toEqual(untouched('now'));
+        await letGo();
+        expect(address()).toBe('');
+        expect(shown()).toEqual(untouched('now'));
+        expect(seen().filter(state => state.title !== words().pageTitle)).toEqual([]);
+        expect(ofTheView()).toEqual([]);
+    });
+
+    it('keeps the default filters chosen while the view in the link is being read', async () => {
+        views = [named];
+        const { user, hold, letGo, address } = await openHeld('/triage');
+        await user.type(searchBox(), 'keep');
+        const read = holdListRead();
+        await navigate('/triage?view=5');
+        await waitFor(() => expect(listAnswers).toEqual([]));
+        hold();
+        await user.click(within(await menu(user)).getByRole('menuitemradio', { name: TEXT.defaultFilters.en }));
+        const seen = watchPage();
+        await settle();
+        expect(shown()).toEqual(untouched(''));
+        await answerRead(read, views);
+        expect(address()).toBe('?view=5');
+        expect(shown()).toEqual(untouched(''));
+        await letGo();
+        expect(address()).toBe('');
+        expect(shown()).toEqual(untouched(''));
+        expect(seen().filter(state => state.title !== words().pageTitle)).toEqual([]);
+        expect(ofTheView()).toEqual([]);
+    });
+
+    it('keeps the screen of a save made while the view in the link is being read', async () => {
+        views = [named];
+        const sent = deferred<{ data: SavedView }>();
+        api.post.mockImplementation(() => sent.promise);
+        const { user, hold, letGo, address } = await openHeld('/triage');
+        await user.type(searchBox(), 'keep');
+        const read = holdListRead();
+        await navigate('/triage?view=5');
+        await waitFor(() => expect(listAnswers).toEqual([]));
+        hold();
+        const dialog = await openSaveAs(user);
+        await user.type(nameField(dialog), 'New');
+        const check = holdListRead();
+        await user.click(saveButton(dialog));
+        await answerRead(check, views);
+        await answerRead(read, views);
+        expect(shown()).toEqual(untouched('keep'));
+        expect(posted()).toHaveLength(1);
+        expect((posted()[0][1] as SavedView).filters_json).toEqual({ ...F0, q: 'keep' });
+        await act(async () => { sent.resolve({ data: store(posted()[0][1] as SavedView) }); await sent.promise; });
+        await settle();
+        expect(address()).toBe('?view=5');
+        expect(title()).toHaveAccessibleName('New');
+        expect(shown()).toEqual(untouched('keep'));
+        await letGo();
+        expect(address()).toBe('?view=12');
+        expect(title()).toHaveAccessibleName('New');
+        expect(shown()).toEqual(untouched('keep'));
+        expect(ofTheView()).toEqual([]);
+    });
+
+    /** View 5 applied, then one filter changed unless the case needs the view as it is. */
+    const appliedHeld = async (change = true) => {
+        views = [view()];
+        const page = await openHeld('/triage?view=5');
+        await applied();
+        if (change) await setFilter(page.user, 'Source', 'email');
+        await settle();
+        return page;
+    };
+    /** After the action: what stands now, and on every screen that already shows it, before and after the address follows. */
+    const holdsBeforeAndAfter = async (
+        page: Awaited<ReturnType<typeof openHeld>>, seen: ReturnType<typeof watchPage>,
+        { shows, check, address }: { shows: (text: string) => boolean; check: (state: { title: string; text: string }) => void; address: string },
+    ) => {
+        await settle();
+        const before = shown();
+        const now = () => ({ title: title().textContent ?? '', text: document.body.textContent ?? '' });
+        expect(page.address()).toBe('?view=5');
+        expect(shows(now().text)).toBe(true);
+        check(now());
+        await page.letGo();
+        expect(page.address()).toBe(address);
+        expect(shown()).toEqual(before);
+        check(now());
+        seen().filter(state => shows(state.text)).forEach(check);
+        return before;
+    };
+
+    it('drops the name and the Modified notice from the first screen after Clear', async () => {
+        const page = await appliedHeld();
+        page.hold();
+        const seen = watchPage();
+        await page.user.click(screen.getByRole('button', { name: 'Clear' }));
+        const after = await holdsBeforeAndAfter(page, seen, {
+            shows: text => !text.includes('Source: email') && !text.includes('Status: New'),
+            check: state => {
+                expect(state.title).toBe(words().pageTitle);
+                expect(state.text).not.toContain(words().modified);
+            },
+            address: '',
+        });
+        expect(after).toEqual(untouched(''));
+    });
+
+    it('names the new view on every screen that says it was saved', async () => {
+        const page = await appliedHeld();
+        const set = shown();
+        page.hold();
+        const seen = watchPage();
+        await saveAs(page.user, 'New');
+        await screen.findByText(words().created);
+        const after = await holdsBeforeAndAfter(page, seen, {
+            shows: text => text.includes(words().created),
+            check: state => {
+                expect(state.title).toBe('New');
+                expect(state.text).not.toContain(words().modified);
+            },
+            address: '?view=12',
+        });
+        expect(after).toEqual(set);
+    });
+
+    it('carries no name on a screen that says the view was deleted', async () => {
+        const page = await appliedHeld(false);
+        const set = shown();
+        await page.user.click(await menuItem(page.user, words().remove));
+        page.hold();
+        const seen = watchPage();
+        await page.user.click(within(screen.getByRole('dialog', { name: words().remove })).getByRole('button', { name: words().remove }));
+        await screen.findByText(words().deleted);
+        const after = await holdsBeforeAndAfter(page, seen, {
+            shows: text => text.includes(words().deleted),
+            check: state => expect(state.title).toBe(words().pageTitle),
+            address: '',
+        });
+        expect(after).toEqual(set);
+    });
+
+    it('carries no name on a screen that says the view is gone', async () => {
+        const page = await appliedHeld();
+        const set = shown();
+        api.put.mockImplementation(() => { views = []; return refusal(404); });
+        page.hold();
+        const seen = watchPage();
+        await page.user.click(headerButton(words().saveChanges)!);
+        await screen.findByRole('alert');
+        const after = await holdsBeforeAndAfter(page, seen, {
+            shows: text => text.includes(TEXT.viewGone.en),
+            check: state => {
+                expect(state.title).toBe(words().pageTitle);
+                expect(state.text).not.toContain(TEXT.unsavedChanges.en);
+            },
+            address: '',
+        });
+        expect(after).toEqual(set);
+    });
+
+    it('keeps what is typed after a view was chosen in the menu and before the address names it', async () => {
+        views = [named];
+        const { user, hold, letGo, address } = await openHeld('/triage');
+        hold();
+        await user.click(within(await menu(user)).getByRole('menuitemradio', { name: /Mine/ }));
+        await user.type(searchBox(), 'now');
+        const read = holdListRead();
+        await letGo();
+        await answerRead(read, views);
+        expect(shown()).toEqual(untouched('now'));
+        expect(title()).toHaveAccessibleName(words().pageTitle);
+        expect(address()).toBe('');
+        expect(ofTheView()).toEqual([]);
+    });
+
+    it('keeps what is typed when another view was chosen over an applied one', async () => {
+        views = [view(), view({ id: 7, name: 'Second', filters_json: { ...F0, q: 'second' } })];
+        const { user, hold, letGo, address } = await openHeld('/triage?view=5');
+        await applied();
+        hold();
+        await user.click(within(await menu(user)).getByRole('menuitemradio', { name: /Second/ }));
+        await user.type(searchBox(), 'now');
+        await letGo();
+        expect(address()).toBe('');
+        expect(searchBox()).toHaveValue('now');
+        expect(title()).toHaveAccessibleName(words().pageTitle);
     });
 });
 

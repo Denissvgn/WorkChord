@@ -23,6 +23,7 @@ import {
     nameTriageView, readTriageViews, TRIAGE_VIEWS_KEY, triageViewReads, triageViewReadStart, type NamedTriageView,
 } from './triageViewList';
 import { TriageViewMeta, TriageViewNotices, type TriageViewStatus } from './TriageViewMessages';
+import { useFocusAfterRender } from './useFocusAfterRender';
 
 const comparable = (name: string) => name.trim().normalize('NFC').toLowerCase();
 
@@ -64,16 +65,15 @@ export const useTriageSavedView = () => {
     const [formError, setFormError] = useState<string | null>(null);
     const [saving, setSaving] = useState<'view' | 'changes' | null>(null);
     const [deleteTarget, setDeleteTarget] = useState<number | null>(null);
-    const [focusRequest, setFocusRequest] = useState(0);
+    const focusAfterRender = useFocusAfterRender();
 
     const triggerRef = useRef<HTMLButtonElement>(null);
     const nameRef = useRef<HTMLInputElement>(null);
-    const pendingFocusRef = useRef<HTMLElement | null>(null);
     const inFlightRef = useRef<'checking' | 'sending' | null>(null);
     const dialogTokenRef = useRef<number | null>(null);
     const dialogCountRef = useRef(0);
     const mountedRef = useRef(true);
-    // The view the link names now, also just after this page wrote it.
+    // The view this page last asked the address for; the address follows a moment later.
     const urlViewRef = useRef(raw);
     const draftCheckedRef = useRef(false);
 
@@ -128,16 +128,10 @@ export const useTriageSavedView = () => {
         if (signedOut && person !== null) writeTriageViewDraft(person, { view: raw, name: signedOut.name, filters });
     }, [filters, person, raw, signedOut]);
 
-    useEffect(() => {
-        pendingFocusRef.current?.focus();
-        pendingFocusRef.current = null;
-    }, [focusRequest]);
-    const focusAfterRender = (element: HTMLElement | null) => {
-        pendingFocusRef.current = element;
-        setFocusRequest(count => count + 1);
-    };
-
     const writeViewParam = useCallback((value: string | null) => {
+        // From this update on the page acts on what it asked for, not on the view the address still names.
+        setNaming(current => ({ ...current, phase: 'none' }));
+        setAdopted(null);
         urlViewRef.current = value;
         setSearchParams(current => {
             const next = new URLSearchParams(current);
@@ -147,7 +141,8 @@ export const useTriageSavedView = () => {
         }, { replace: true });
     }, [setSearchParams]);
 
-    const viewId = naming.phase === 'applied' ? Number(naming.raw) : null;
+    // A view just saved shows before the address names it.
+    const viewId = adopted !== null ? Number(adopted) : naming.phase === 'applied' ? Number(naming.raw) : null;
     const listed = viewId === null ? undefined : list?.find(view => view.id === viewId);
     const record = listed ?? (held && held.id === viewId ? held : undefined);
     const selectedView = record && record.is_valid && record.view_type === 'triage' ? record : null;
@@ -162,17 +157,18 @@ export const useTriageSavedView = () => {
 
     const partial = selectedView ? partialTriageViewNote(selectedView) : null;
 
-    /** A filter the person sets: it wins over a view still being read, and marks an applied one as changed. */
+    /** A filter the person sets: it wins over a view asked for or still being read, and marks an applied one as changed. */
     const changeFilters = (change: Partial<TriageViewState>) => {
         setFilters(current => ({ ...current, ...change }));
         setStatus(null);
-        if (raw !== null && !(naming.phase === 'applied' && !gone)) writeViewParam(null);
+        const asked = urlViewRef.current;
+        const stays = asked === adopted || (asked === raw && naming.phase === 'applied' && !gone);
+        if (asked !== null && !stays) writeViewParam(null);
     };
     const showDefaults = () => {
         setFilters(DEFAULT_TRIAGE_STATE);
         setStatus(null);
-        setAdopted(null);
-        if (raw !== null) writeViewParam(null);
+        if (urlViewRef.current !== null) writeViewParam(null);
     };
     const chooseView = (id: number | null) => {
         if (id === null) {
@@ -180,9 +176,14 @@ export const useTriageSavedView = () => {
             return;
         }
         setStatus(null);
+        if (String(id) !== raw) {
+            writeViewParam(String(id));
+            return;
+        }
+        // The view of the address is named anew; another one asked for meanwhile is taken back.
+        if (urlViewRef.current !== raw) writeViewParam(raw);
         setAdopted(null);
-        if (String(id) === raw) setNaming(nameTriageView(raw));
-        else writeViewParam(String(id));
+        setNaming(nameTriageView(raw));
     };
 
     /** Puts a saved or removed record into the list without letting an older read answer over it. */
@@ -250,9 +251,11 @@ export const useTriageSavedView = () => {
         }
         const token = dialogTokenRef.current;
         const submitFilters = filters;
-        // A view still being read is given up: its late answer must not replace what is being saved.
-        const submitView = pending ? null : raw;
-        if (pending && raw !== null) writeViewParam(null);
+        // A view asked for or still being read is given up: it must not replace what is being saved.
+        const asked = urlViewRef.current;
+        const unsettled = asked !== null && asked !== adopted && (asked !== raw || pending);
+        const submitView = unsettled ? null : asked;
+        if (unsettled) writeViewParam(null);
         inFlightRef.current = 'checking';
         startSaving('view');
         setNameError(null);
@@ -317,8 +320,8 @@ export const useTriageSavedView = () => {
         // Another page, or another view since the save: the new view is only listed.
         if (!mountedRef.current || urlViewRef.current !== submitView) return;
         forgetDraft();
-        setAdopted(String(created.id));
         writeViewParam(String(created.id));
+        setAdopted(String(created.id));
         setStatus({ message: t('surfaces.savedViews.savedViewCreated'), isError: false });
         if (dialogIsOpen()) {
             dialogTokenRef.current = null;
@@ -331,7 +334,7 @@ export const useTriageSavedView = () => {
         if (!selectedView || !canMutate || refusal || inFlightRef.current) return;
         const { id } = selectedView;
         const control = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-        const submitView = raw;
+        const submitView = urlViewRef.current;
         inFlightRef.current = 'sending';
         startSaving('changes');
         let updated: SavedView;
@@ -347,10 +350,7 @@ export const useTriageSavedView = () => {
             let message = t('triageViews.saveFailed');
             if (code === 404) {
                 message = t('triageViews.viewGone');
-                if (urlViewRef.current === submitView) {
-                    setNaming(named => ({ ...named, phase: 'none' }));
-                    writeViewParam(null);
-                }
+                if (urlViewRef.current === submitView) writeViewParam(null);
                 await keep(id, null);
             } else if (code === 401) {
                 setSignedOut({ name: null });
@@ -391,11 +391,7 @@ export const useTriageSavedView = () => {
             // Already gone is the same as deleted.
             if (getApiErrorStatus(error) !== 404) return;
         }
-        const named = mountedRef.current && urlViewRef.current === String(id);
-        if (named) {
-            setNaming(current => ({ ...current, phase: 'none' }));
-            writeViewParam(null);
-        }
+        if (mountedRef.current && urlViewRef.current === String(id)) writeViewParam(null);
         if (mountedRef.current) setDeleteTarget(null);
         await keep(id, null);
         if (mountedRef.current) setStatus({ message: t('surfaces.savedViews.savedViewDeleted'), isError: false });
