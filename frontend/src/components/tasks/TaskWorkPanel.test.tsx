@@ -326,10 +326,19 @@ describe('review by a person', () => {
             created_at: '2026-12-08T10:00:00Z' } });
         expect(screen.getByText(i18n.t('domain.heldUnidentified'))).toBeInTheDocument();
         expect(screen.queryByText(i18n.t('domain.heldStale'))).not.toBeInTheDocument();
-        await waitFor(() => expect(screen.getByRole('button', { name: i18n.t('domain.accept') })).toHaveAccessibleDescription(expect.stringContaining('No commit')));
+        await waitFor(() => expect(screen.getByRole('button', { name: i18n.t('domain.accept') })).toHaveAccessibleDescription(expect.stringContaining(
+            i18n.t(cause === 'the same cause' ? 'deliveryRefusals.blockers.delivery_unidentified' : 'deliveryRefusals.blockers.permission_denied'))));
         const [note, ...others] = screen.getAllByTestId('refusal-next-step');
         expect(others).toEqual([]);
         expect(note).toHaveTextContent(i18n.t('domain.nextStepKinds.resubmit_identified_delivery'));
+        // The server's own sentence is kept in closed technical details, and nowhere else.
+        const sentence = cause === 'the same cause' ? 'No commit.' : 'No commit access.';
+        const holders = screen.getAllByText(sentence);
+        for (const holder of holders) {
+            expect(holder.closest('details')).not.toHaveAttribute('open');
+            expect(holder.closest('details')?.querySelector('summary')).toHaveTextContent(i18n.t('deliveryRefusals.technicalDetails'));
+        }
+        expect(document.body.textContent?.split(sentence)).toHaveLength(holders.length + 1);
     });
 
     it.each(['agent', 'person'] as const)('shows no accepted heading and one resubmit step for a delivery with no commit that a %s approved', async approver_kind => {
