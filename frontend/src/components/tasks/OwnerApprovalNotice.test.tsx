@@ -193,7 +193,7 @@ describe('a gate on its own task view', () => {
         gone('gateRecorded', 'gateMissing', 'checking');
         const second = held<unknown>();
         service.approvals.mockReturnValue(second.promise);
-        const retry = screen.getByRole('button', { name: i18n.t('queryFeedback.retry') });
+        const retry = inNotice().getByRole('button', { name: i18n.t('queryFeedback.retry') });
         await user.click(retry);
         // While it reads again the sentence stays and the button keeps the focus.
         expect(screen.getByText(t('readFailed'))).toBeInTheDocument();
@@ -212,7 +212,7 @@ describe('a gate on its own task view', () => {
         await act(async () => { await queryClient.refetchQueries({ queryKey: approvalsKey(9) }); });
         expect(await screen.findByText(t('outOfDate'))).toBeInTheDocument();
         expect(screen.getByText(t('gateMissing'))).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: i18n.t('queryFeedback.retry') })).toBeInTheDocument();
+        expect(inNotice().getByRole('button', { name: i18n.t('queryFeedback.retry') })).toBeInTheDocument();
     });
 
     it('neither reads nor says anything for a task without a gate or a wait', async () => {
@@ -331,7 +331,7 @@ describe('work that waits for an approval', () => {
         view(dependent());
         expect(await screen.findByText(t('outOfDate'))).toBeInTheDocument();
         expect(link()).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: i18n.t('queryFeedback.retry') })).toBeInTheDocument();
+        expect(inNotice().getByRole('button', { name: i18n.t('queryFeedback.retry') })).toBeInTheDocument();
     });
 
     it('shows a wait that is set while the view is open', async () => {
@@ -351,7 +351,7 @@ describe('work that waits for an approval', () => {
         await act(async () => read.fail(serverError()));
         expect(await screen.findByText(t('outOfDate'))).toBeInTheDocument();
         expect(link()).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: i18n.t('queryFeedback.retry') })).toBeInTheDocument();
+        expect(inNotice().getByRole('button', { name: i18n.t('queryFeedback.retry') })).toBeInTheDocument();
     });
 
     it('does not name who records for a prerequisite nobody can record on', async () => {
