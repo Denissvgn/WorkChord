@@ -160,6 +160,17 @@ of saved views. Each filter shows as a chip you can remove. Changed filters stay
 in the page link until you save them: **Save changes** updates your view,
 **Save as…** creates a new one, and **Reset to saved view** discards the changes.
 
+On **Triage**, the title names the view shown in the same way. A signed-in person
+saves the search, **Waiting** or **All**, status, source, label and details
+filters with **Save as…**, changes an own view with **Save changes** and removes
+it with **Delete**. The view is personal: other accounts cannot open its link. A
+view holds no selected request. Changed filters are not kept in the link, so
+reloading the page shows the saved view again. A browser without a signed-in
+person can filter requests and open saved views but cannot save one. A view made
+through the API with the admin key belongs to the system operator, not to a
+signed-in person. The page checks that a name is free when you save, so two tabs
+saving at the same moment can still make two views with one name.
+
 ## Plan iterations and capacity
 
 **Plan** is where you manage iterations and their capacity. Its **Blockers**

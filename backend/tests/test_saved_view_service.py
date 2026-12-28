@@ -211,6 +211,42 @@ async def test_task_milestone_and_attention_filters_persist_in_saved_view(
     assert visible.filters_json["needsAttention"] is True
 
 
+@pytest.mark.asyncio
+async def test_triage_view_keeps_every_filter_and_reads_an_older_view_with_defaults(
+    db_session: AsyncSession,
+) -> None:
+    owner = UserSession(public_id="triageview", ip_address="127.0.0.1", user_agent="pytest")
+    db_session.add(owner)
+    await db_session.flush()
+    filters = {
+        "active": False, "statuses": ["snoozed"], "q": 'a&b %#?=+ ё "x"', "source": "x,y&z",
+        "labels": ["метка/1 100%"], "needs_details": True,
+    }
+
+    service = SavedViewService(db_session)
+    created = await service.create_for_session(
+        SavedViewCreateRequest(
+            name="Everything", view_type=SavedViewType.TRIAGE, filters_json={**filters, "future": 1}, schema_version=2,
+        ),
+        owner.id,
+    )
+    older = SavedView(
+        name="Older", view_type="triage", scope="personal", filters_json={"statuses": ["new"]},
+        sort_json={}, columns_json={}, created_by_session_id=owner.id, schema_version=1,
+    )
+    db_session.add(older)
+    await db_session.flush()
+
+    visible = await service.get_visible_by_id(created.id, owner.id)
+    assert visible is not None
+    assert visible.filters_json == filters
+    read = await service.get_visible_by_id(older.id, owner.id)
+    assert read is not None and read.is_valid
+    assert read.filters_json == {
+        "active": True, "statuses": ["new"], "q": "", "source": "", "labels": [], "needs_details": None,
+    }
+
+
 def test_task_planning_issue_matching_uses_planning_leaf_semantics() -> None:
     service = service_without_database()
     assigned = SimpleNamespace(id=7)
