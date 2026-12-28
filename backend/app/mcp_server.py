@@ -2243,6 +2243,29 @@ def create_mcp_server() -> FastMCP:
         )
 
     @mcp.tool(annotations=READ_ONLY_TOOL)
+    async def agent_get_delivery_time(task_id: Optional[int] = None, iteration_id: Optional[int] = None) -> dict[str, Any]:
+        """Read elapsed delivery time by stage and wait, with what the history lacks, for one task or one iteration."""
+        return await _tool_call(
+            AGENT_TASK_READ_SCOPES,
+            lambda db, actor: mcp_agent_tools.get_delivery_time(db, actor, task_id=task_id, iteration_id=iteration_id),
+        )
+
+    @mcp.tool(annotations=WRITE_TOOL)
+    async def agent_record_delivery_stages(task_id: int, payload: dict[str, Any]) -> dict[str, Any]:
+        """Report local qualification, waits with evidence or checks outside GitHub for a task you work or worked on.
+
+        payload is {entries: [{stage, source, instance, external_id, attempt?, run_id?, revision, started_at?,
+        finished_at?, outcome?}]}; stage is local_qualification, ci, main_checks or wait. A wait has reason and
+        evidence_url instead of revision and outcome. source names the system that did the work, not your client, and
+        times carry a zone. Repeating a report changes nothing. An editor withdraws entries with {void: [{source,
+        instance, external_id, attempt?}]}.
+        """
+        return await _tool_call(
+            ("work:execute", "verification:write", "tasks:write", "planning:write", "admin"),
+            lambda db, actor: mcp_agent_tools.record_delivery_stages(db, actor, task_id, payload),
+        )
+
+    @mcp.tool(annotations=READ_ONLY_TOOL)
     async def agent_list_delivery_dependencies(task_id: int) -> list[dict[str, Any]]:
         """List a task's delivery prerequisites with their ids, target branches, readiness and holds."""
         return await _tool_call(
