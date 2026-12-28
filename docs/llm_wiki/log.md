@@ -7379,3 +7379,19 @@ Members, the member drawer and Connect read one shared connection state from `co
 - Pages deprecated: 0
 - Semantic fields preserved: 2
 - Moved entities: `EditableScope` (frontend/src/components/tasks/useSavedViewManager.tsx → frontend/src/components/tasks/SavedViewDialogs.tsx)
+
+## 2026-12-28
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.5.0`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:aeacfb01afb4173d4b16fbee30d5951c3cbda596fe2ef6461ba83db3cd562bb6`
+- Pages created: 14
+- Pages updated: 32
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 5699
+- Pages deprecated: 0
+- Semantic fields preserved: 1
+- Moved entities: none

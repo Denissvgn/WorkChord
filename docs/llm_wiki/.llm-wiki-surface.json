@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2735,
+      "entities": 2739,
       "flows": 806,
       "guides": 0,
       "index": 1,
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1789,
+      "modules": 1799,
       "workflows": 430
     },
     "dependency_architecture": 2,
-    "total": 5779
+    "total": 5793
   },
   "dependency_pages": {
     "count": 2,
@@ -68047,6 +68047,7 @@
         "entities/AndroidArtifacts.md",
         "entities/AnnualCalendarFields_Props.md",
         "entities/AnnualCalendars.md",
+        "entities/Answer.md",
         "entities/ApiContract.md",
         "entities/ApiErrorKind.md",
         "entities/ApiErrorShape.md",
@@ -68644,6 +68645,7 @@
         "entities/LabelGroupListParams.md",
         "entities/LabelGroupResponse.md",
         "entities/LabelListParams.md",
+        "entities/LabelLookupNoticeProps.md",
         "entities/LabelOption.md",
         "entities/LabelResponse.md",
         "entities/LabelSelectorProps.md",
@@ -68680,6 +68682,7 @@
         "entities/LocalProfileChoice.md",
         "entities/Locate.md",
         "entities/LockedAcceptanceObject.md",
+        "entities/Lookup.md",
         "entities/Lookups.md",
         "entities/Machine.md",
         "entities/MaintenanceModeError.md",
@@ -69917,6 +69920,7 @@
         "entities/TaskImproveDescriptionResponse.md",
         "entities/TaskItemContentProps.md",
         "entities/TaskItemProps.md",
+        "entities/TaskLabelNoticeProps.md",
         "entities/TaskList_SortKey.md",
         "entities/TaskListOption.md",
         "entities/TaskListProps.md",
@@ -71852,8 +71856,12 @@
         "modules/KanbanStoppedLane.md",
         "modules/label_service.md",
         "modules/LabelChip.md",
+        "modules/labelLookupFixtures.md",
+        "modules/LabelLookupNotice.md",
+        "modules/labelLookups.md",
         "modules/labels.md",
         "modules/LabelSelector.md",
+        "modules/LabelSelector.test.md",
         "modules/labelService.md",
         "modules/landing.en.md",
         "modules/landing.ru.md",
@@ -72499,6 +72507,10 @@
         "modules/TaskForm.test.md",
         "modules/TaskFormSections.test.md",
         "modules/TaskHeldAcceptance.md",
+        "modules/TaskLabelNotice.md",
+        "modules/taskLabels.en.md",
+        "modules/taskLabels.ru.md",
+        "modules/TaskList.labels.test.md",
         "modules/TaskList.md",
         "modules/TaskList.test.md",
         "modules/TaskMergeDialog.md",
@@ -72540,6 +72552,7 @@
         "modules/taskServiceMock.md",
         "modules/taskServiceMock.test.md",
         "modules/TasksPage.board.test.md",
+        "modules/TasksPage.labels.test.md",
         "modules/TasksPage.md",
         "modules/TasksPage.pipeline.test.md",
         "modules/TasksPage.test.md",
@@ -73069,6 +73082,7 @@
         "modules/useStaffingRoster.md",
         "modules/useTaskAssigneeDisplay.md",
         "modules/useTaskDeliveryFacts.md",
+        "modules/useTaskLabels.md",
         "modules/useTaskReviewer.md",
         "modules/useTaskRowEdits.md",
         "modules/useTaskSelection.md",
@@ -77564,6 +77578,21 @@
       "role": "semantic",
       "source_path": "backend/app/services/calendar_rules.py",
       "title": "AnnualCalendars"
+    },
+    {
+      "canonical_path": "entities/Answer.md",
+      "id": "Answer",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Answer",
+      "outgoing_internal_links": [
+        "modules/labelLookupFixtures.md",
+        "modules/LabelSelector.test.md",
+        "modules/TaskList.labels.test.md",
+        "modules/TasksPage.labels.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/test/labelLookupFixtures.ts",
+      "title": "Answer"
     },
     {
       "canonical_path": "entities/ApiContract.md",
@@ -85370,6 +85399,18 @@
       "title": "LabelListParams"
     },
     {
+      "canonical_path": "entities/LabelLookupNoticeProps.md",
+      "id": "LabelLookupNoticeProps",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/LabelLookupNoticeProps",
+      "outgoing_internal_links": [
+        "modules/LabelLookupNotice.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/labels/LabelLookupNotice.tsx",
+      "title": "LabelLookupNoticeProps"
+    },
+    {
       "canonical_path": "entities/LabelOption.md",
       "id": "LabelOption",
       "kind": "entities",
@@ -85834,6 +85875,18 @@
       "role": "semantic",
       "source_path": "backend/app/autonomy/server_acceptance.py",
       "title": "LockedAcceptanceObject"
+    },
+    {
+      "canonical_path": "entities/Lookup.md",
+      "id": "Lookup",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Lookup",
+      "outgoing_internal_links": [
+        "modules/labelLookups.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/labels/labelLookups.ts",
+      "title": "Lookup"
     },
     {
       "canonical_path": "entities/Lookups.md",
@@ -103111,6 +103164,18 @@
       "title": "TaskItemProps"
     },
     {
+      "canonical_path": "entities/TaskLabelNoticeProps.md",
+      "id": "TaskLabelNoticeProps",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/TaskLabelNoticeProps",
+      "outgoing_internal_links": [
+        "modules/TaskLabelNotice.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/TaskLabelNotice.tsx",
+      "title": "TaskLabelNoticeProps"
+    },
+    {
       "canonical_path": "entities/TaskList_SortKey.md",
       "id": "TaskList_SortKey",
       "kind": "entities",
@@ -107851,7 +107916,8 @@
         "modules/TaskList.md",
         "modules/TemplateLabelSettings.md",
         "modules/TemplateLabelSettings.test.md",
-        "modules/types_label.md"
+        "modules/types_label.md",
+        "modules/useTaskLabels.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/types/label.ts",
@@ -107877,15 +107943,18 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/types_label_LabelGroup",
       "outgoing_internal_links": [
+        "modules/labelLookupFixtures.md",
+        "modules/LabelSelector.test.md",
         "modules/labelService.md",
         "modules/SettingsPage.labels.test.md",
         "modules/SettingsPage.readOnlyPanels.test.md",
         "modules/taskFilters.md",
+        "modules/TaskList.labels.test.md",
+        "modules/TasksPage.labels.test.md",
         "modules/TasksPage.toolbar.test.md",
         "modules/TemplateLabelSettings.md",
         "modules/TemplateLabelSettings.test.md",
-        "modules/types_label.md",
-        "modules/visibleWork.md"
+        "modules/types_label.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/types/label.ts",
@@ -119594,6 +119663,56 @@
       "title": "LabelChip Module"
     },
     {
+      "canonical_path": "modules/labelLookupFixtures.md",
+      "id": "labelLookupFixtures",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/labelLookupFixtures",
+      "outgoing_internal_links": [
+        "entities/Answer.md",
+        "modules/labelLookupFixtures.md",
+        "modules/LabelSelector.test.md",
+        "modules/TaskList.labels.test.md",
+        "modules/TasksPage.labels.test.md",
+        "modules/types_label.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/test/labelLookupFixtures.ts",
+      "title": "labelLookupFixtures Module"
+    },
+    {
+      "canonical_path": "modules/LabelLookupNotice.md",
+      "id": "LabelLookupNotice",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/LabelLookupNotice",
+      "outgoing_internal_links": [
+        "entities/LabelLookupNoticeProps.md",
+        "modules/LabelLookupNotice.md",
+        "modules/LabelSelector.md",
+        "modules/QueryState.md",
+        "modules/TaskLabelNotice.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/labels/LabelLookupNotice.tsx",
+      "title": "LabelLookupNotice Module"
+    },
+    {
+      "canonical_path": "modules/labelLookups.md",
+      "id": "labelLookups",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/labelLookups",
+      "outgoing_internal_links": [
+        "entities/Lookup.md",
+        "modules/labelLookups.md",
+        "modules/LabelSelector.md",
+        "modules/TaskLabelNotice.md",
+        "modules/TaskList.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/labels/labelLookups.ts",
+      "title": "labelLookups Module"
+    },
+    {
       "canonical_path": "modules/labels.md",
       "id": "labels",
       "kind": "modules",
@@ -119626,6 +119745,24 @@
       "title": "LabelSelector Module"
     },
     {
+      "canonical_path": "modules/LabelSelector.test.md",
+      "id": "LabelSelector.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/LabelSelector.test",
+      "outgoing_internal_links": [
+        "modules/i18n.md",
+        "modules/labelLookupFixtures.md",
+        "modules/LabelSelector.md",
+        "modules/LabelSelector.test.md",
+        "modules/renderWithProviders.md",
+        "modules/taskLabels.en.md",
+        "modules/types_label.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/labels/LabelSelector.test.tsx",
+      "title": "LabelSelector.test Module"
+    },
+    {
       "canonical_path": "modules/labelService.md",
       "id": "labelService",
       "kind": "modules",
@@ -119638,9 +119775,9 @@
         "modules/LabelSelector.md",
         "modules/labelService.md",
         "modules/TaskFiltersBar.md",
-        "modules/TaskList.md",
         "modules/TemplateLabelSettings.md",
-        "modules/types_label.md"
+        "modules/types_label.md",
+        "modules/useTaskLabels.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/services/labelService.ts",
@@ -130972,6 +131109,72 @@
       "title": "TaskHeldAcceptance Module"
     },
     {
+      "canonical_path": "modules/TaskLabelNotice.md",
+      "id": "TaskLabelNotice",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/TaskLabelNotice",
+      "outgoing_internal_links": [
+        "entities/TaskLabelNoticeProps.md",
+        "modules/Button.md",
+        "modules/LabelLookupNotice.md",
+        "modules/labelLookups.md",
+        "modules/TaskLabelNotice.md",
+        "modules/TaskList.md",
+        "modules/useTaskLabels.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/TaskLabelNotice.tsx",
+      "title": "TaskLabelNotice Module"
+    },
+    {
+      "canonical_path": "modules/taskLabels.en.md",
+      "id": "taskLabels.en",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/taskLabels.en",
+      "outgoing_internal_links": [
+        "modules/LabelSelector.test.md",
+        "modules/resources.en.md",
+        "modules/taskLabels.en.md",
+        "modules/TaskList.labels.test.md",
+        "modules/TasksPage.labels.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/taskLabels.en.ts",
+      "title": "taskLabels.en Module"
+    },
+    {
+      "canonical_path": "modules/taskLabels.ru.md",
+      "id": "taskLabels.ru",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/taskLabels.ru",
+      "outgoing_internal_links": [
+        "modules/resources.ru.md",
+        "modules/taskLabels.ru.md",
+        "modules/TasksPage.labels.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/taskLabels.ru.ts",
+      "title": "taskLabels.ru Module"
+    },
+    {
+      "canonical_path": "modules/TaskList.labels.test.md",
+      "id": "TaskList.labels.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/TaskList.labels.test",
+      "outgoing_internal_links": [
+        "modules/labelLookupFixtures.md",
+        "modules/renderWithProviders.md",
+        "modules/taskLabels.en.md",
+        "modules/TaskList.labels.test.md",
+        "modules/TaskList.md",
+        "modules/types_label.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/TaskList.labels.test.tsx",
+      "title": "TaskList.labels.test Module"
+    },
+    {
       "canonical_path": "modules/TaskList.md",
       "id": "TaskList",
       "kind": "modules",
@@ -131683,6 +131886,28 @@
       "role": "semantic",
       "source_path": "frontend/src/pages/TasksPage.board.test.tsx",
       "title": "TasksPage.board.test Module"
+    },
+    {
+      "canonical_path": "modules/TasksPage.labels.test.md",
+      "id": "TasksPage.labels.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/TasksPage.labels.test",
+      "outgoing_internal_links": [
+        "modules/i18n.md",
+        "modules/identityFixtures.md",
+        "modules/labelLookupFixtures.md",
+        "modules/renderWithProviders.md",
+        "modules/savedView.md",
+        "modules/taskLabels.en.md",
+        "modules/taskLabels.ru.md",
+        "modules/TasksPage.labels.test.md",
+        "modules/TasksPage.md",
+        "modules/types_label.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/pages/TasksPage.labels.test.tsx",
+      "title": "TasksPage.labels.test Module"
     },
     {
       "canonical_path": "modules/TasksPage.md",
@@ -140144,6 +140369,22 @@
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/useTaskDeliveryFacts.ts",
       "title": "useTaskDeliveryFacts Module"
+    },
+    {
+      "canonical_path": "modules/useTaskLabels.md",
+      "id": "useTaskLabels",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/useTaskLabels",
+      "outgoing_internal_links": [
+        "modules/labelService.md",
+        "modules/TaskLabelNotice.md",
+        "modules/TaskList.md",
+        "modules/types_label.md",
+        "modules/useTaskLabels.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/useTaskLabels.ts",
+      "title": "useTaskLabels Module"
     },
     {
       "canonical_path": "modules/useTaskReviewer.md",
@@ -167078,8 +167319,12 @@
         "modules/KanbanStoppedLane.md",
         "modules/label_service.md",
         "modules/LabelChip.md",
+        "modules/labelLookupFixtures.md",
+        "modules/LabelLookupNotice.md",
+        "modules/labelLookups.md",
         "modules/labels.md",
         "modules/LabelSelector.md",
+        "modules/LabelSelector.test.md",
         "modules/labelService.md",
         "modules/landing.en.md",
         "modules/landing.ru.md",
@@ -167725,6 +167970,10 @@
         "modules/TaskForm.test.md",
         "modules/TaskFormSections.test.md",
         "modules/TaskHeldAcceptance.md",
+        "modules/TaskLabelNotice.md",
+        "modules/taskLabels.en.md",
+        "modules/taskLabels.ru.md",
+        "modules/TaskList.labels.test.md",
         "modules/TaskList.md",
         "modules/TaskList.test.md",
         "modules/TaskMergeDialog.md",
@@ -167766,6 +168015,7 @@
         "modules/taskServiceMock.md",
         "modules/taskServiceMock.test.md",
         "modules/TasksPage.board.test.md",
+        "modules/TasksPage.labels.test.md",
         "modules/TasksPage.md",
         "modules/TasksPage.pipeline.test.md",
         "modules/TasksPage.test.md",
@@ -168295,6 +168545,7 @@
         "modules/useStaffingRoster.md",
         "modules/useTaskAssigneeDisplay.md",
         "modules/useTaskDeliveryFacts.md",
+        "modules/useTaskLabels.md",
         "modules/useTaskReviewer.md",
         "modules/useTaskRowEdits.md",
         "modules/useTaskSelection.md",
@@ -168878,8 +169129,12 @@
         "modules/KanbanStoppedLane.md",
         "modules/label_service.md",
         "modules/LabelChip.md",
+        "modules/labelLookupFixtures.md",
+        "modules/LabelLookupNotice.md",
+        "modules/labelLookups.md",
         "modules/labels.md",
         "modules/LabelSelector.md",
+        "modules/LabelSelector.test.md",
         "modules/labelService.md",
         "modules/landing.en.md",
         "modules/landing.ru.md",
@@ -169525,6 +169780,10 @@
         "modules/TaskForm.test.md",
         "modules/TaskFormSections.test.md",
         "modules/TaskHeldAcceptance.md",
+        "modules/TaskLabelNotice.md",
+        "modules/taskLabels.en.md",
+        "modules/taskLabels.ru.md",
+        "modules/TaskList.labels.test.md",
         "modules/TaskList.md",
         "modules/TaskList.test.md",
         "modules/TaskMergeDialog.md",
@@ -169566,6 +169825,7 @@
         "modules/taskServiceMock.md",
         "modules/taskServiceMock.test.md",
         "modules/TasksPage.board.test.md",
+        "modules/TasksPage.labels.test.md",
         "modules/TasksPage.md",
         "modules/TasksPage.pipeline.test.md",
         "modules/TasksPage.test.md",
@@ -170095,6 +170355,7 @@
         "modules/useStaffingRoster.md",
         "modules/useTaskAssigneeDisplay.md",
         "modules/useTaskDeliveryFacts.md",
+        "modules/useTaskLabels.md",
         "modules/useTaskReviewer.md",
         "modules/useTaskRowEdits.md",
         "modules/useTaskSelection.md",
@@ -170149,5 +170410,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:5cbf6f0098b338fbcbec00fc76b80e1ce1460c5d4a94f269e3abb4ddd988f81c"
+  "source_hash": "sha256:4c4ec05d2f9a6ce0b3ef3c250ed9c722a72795e6d9cedfa29ab35c454d2ee8a7"
 }
