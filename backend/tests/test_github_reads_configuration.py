@@ -644,7 +644,10 @@ async def test_no_part_of_a_token_that_cannot_be_sent_reaches_an_answer_or_the_l
             found = [part in seen for part in ("SECRETPART", "TOKENPART", "\u00e9", "xe9")]
             assert found == [False, False, False, False]
             assert (pull["observation_error"], pull["observation_error_code"]) == (error, "unreachable")
-            assert "GitHub pull-request refresh failed" in caplog.text
+            # The warning carries the error's class and no exception, whose text could quote what was sent.
+            warnings = [record for record in caplog.records if record.getMessage() == "GitHub pull-request refresh failed"]
+            assert [(bool(record.exc_info), record.error_class) for record in warnings] == [
+                (False, "LocalProtocolError" if "\n" in token else "UnicodeError")]
     finally:
         provider.shutdown()
         provider.server_close()
