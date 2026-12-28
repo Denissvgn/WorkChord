@@ -26,7 +26,11 @@ def positive_seconds(value):
 
 
 class CommandTimeout(RuntimeError):
-    pass
+    """``limit`` says what ran out: the limit of one command, or the budget of the whole run."""
+
+    def __init__(self, message, limit):
+        super().__init__(message)
+        self.limit = limit
 
 
 class RunCancelled(RuntimeError):
@@ -151,7 +155,7 @@ class RunReceipt:
         if self.cancel_signal:
             raise RunCancelled(f'Cancelled by signal {self.cancel_signal}')
         if time.monotonic() >= self.deadline:
-            raise CommandTimeout('Run time budget exhausted')
+            raise CommandTimeout('Run time budget exhausted', 'budget')
 
     def _interrupted_status(self, error):
         if self.cancel_signal or isinstance(error, (RunCancelled, KeyboardInterrupt)):
@@ -175,6 +179,7 @@ class RunReceipt:
         record = self._command(label, command, 'command')
         started = time.monotonic()
         deadline = min(self.deadline, started + positive_seconds(timeout))
+        limit = 'budget' if deadline == self.deadline else 'command'
         record['timeout_seconds'] = max(0, round(deadline - started, 3))
         heartbeat = started + 30
         process = None
@@ -190,7 +195,7 @@ class RunReceipt:
                 while selector.get_map() or process.poll() is None:
                     self.check_budget()
                     if time.monotonic() >= deadline:
-                        raise CommandTimeout(f'{label} exceeded its command timeout')
+                        raise CommandTimeout(f'{label} exceeded its command timeout', limit)
                     for service, entry, _handle, _started in self.services:
                         if service.poll() is not None:
                             raise RuntimeError(f"{entry['label']} exited unexpectedly ({service.returncode})")
@@ -222,6 +227,8 @@ class RunReceipt:
         except BaseException as error:
             record['status'] = self._interrupted_status(error)
             record['error'] = str(error)
+            if isinstance(error, CommandTimeout):
+                self.data['stopped_by'] = error.limit
             # Persist interruption before attempting cleanup.
             self.data['status'] = record['status']
             self.data['error'] = str(error)
@@ -262,10 +269,13 @@ class RunReceipt:
         status = self._interrupted_status(error) if error is not None else 'passed'
         if error is not None:
             self.data['error'] = str(error)
+        if isinstance(error, CommandTimeout):
+            self.data['stopped_by'] = error.limit
         if self.cancel_signal:
             status = 'cancelled'
         elif status == 'passed' and time.monotonic() >= self.deadline:
             status = 'timed_out'
+            self.data['stopped_by'] = 'budget'
         self.data.update(status=status if status != 'passed' else 'running', current_stage='cleanup')
         self.checkpoint()
         cleanup_started = time.monotonic()

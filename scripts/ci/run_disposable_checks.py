@@ -2,10 +2,14 @@
 """Run database, frontend and browser checks using isolated native processes."""
 
 import argparse
+from collections import Counter
 import hashlib
 import json
 import os
 from pathlib import Path
+import posixpath
+import re
+import shlex
 import shutil
 import socket
 import subprocess
@@ -13,8 +17,9 @@ import sys
 import tempfile
 from uuid import uuid4
 from urllib.parse import urlsplit
+import xml.etree.ElementTree as ET
 
-from lane_report import report as report_lane_time
+from lane_report import report as report_lane_time, report_frontend
 from ci_runtime import RunReceipt, junit_counts, positive_seconds, stop_process_group
 
 
@@ -25,6 +30,14 @@ PLAYWRIGHT_VERSION = "1.59.1"
 # Parallel pytest workers per database shard on a four-core hosted runner. The
 # PostgreSQL server needs a core of its own.
 SHARD_WORKERS = {'sqlite': 4, 'postgresql': 3}
+# Seconds for each frontend command, by its label without the number of a file list.
+FRONTEND_LIMITS = {'frontend-install': 300, 'frontend-files': 60, 'frontend-tests': 540,
+                   'frontend-node-tests': 120, 'frontend-lint': 300, 'frontend-build': 300}
+# The frontend work beside the unit tests. Each part of a run split with --test-part does one of them.
+FRONTEND_STEPS = {'lint': ('frontend-lint', ['npm', 'run', 'lint']),
+                  'build': ('frontend-build', ['npm', 'run', 'build']),
+                  'node-tests': ('frontend-node-tests', ['npm', 'run', 'pretest:run'])}
+TEST_FILE = re.compile(r'\.(?:test|spec)\.[cm]?[jt]sx?$')
 
 
 def runtime_environment():
@@ -117,6 +130,96 @@ def validate_results(run, selected, managed):
         run.data.setdefault('artifact_errors', []).extend(errors)
 
 
+def pretest_files(package):
+    """The test files that the scripts run by ``pretest:run`` name."""
+    scripts, seen, names, waiting = package.get('scripts', {}), set(), set(), ['pretest:run']
+    while waiting:
+        name = waiting.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        command = scripts.get(name, '')
+        waiting += re.findall(r'\bnpm run ([\w:.-]+)', command)
+        names.update(posixpath.normpath(word) for word in shlex.split(command) if TEST_FILE.search(word))
+    return names
+
+
+def partition_problems(frontend, listed, shards):
+    """Why the parts would not run every test file of the tree exactly once."""
+    counts = Counter(name for shard in shards for name in shard)
+    tree = set()
+    for folder, folders, files in os.walk(frontend):
+        folders[:] = [name for name in folders if name not in {'node_modules', 'dist', 'coverage'}]
+        tree.update((Path(folder) / name).relative_to(frontend).as_posix() for name in files if TEST_FILE.search(name))
+    named = pretest_files(json.loads((frontend / 'package.json').read_text()))
+    problems = (('in no part', set(listed) - set(counts)),
+                ('in more than one part', {name for name, count in counts.items() if count > 1}),
+                ('in a part but not in the full list', set(counts) - set(listed)),
+                ('run by neither vitest nor a script of pretest:run', tree - set(listed) - named))
+    return [f"test files {what}: {', '.join(sorted(names))}" for what, names in problems if names]
+
+
+def list_test_files(run, label, frontend, env, *, shard=None, check=True):
+    """Ask vitest for the test files of the whole suite or of one shard, relative to ``frontend``."""
+    target = run.output / (label.removeprefix('frontend-') + '.json')
+    command = ['npx', '--no-install', 'vitest', 'list', '--filesOnly',
+               *([f'--shard={shard}'] if shard else []), f'--json={target}']
+    if run.run(label, command, cwd=frontend, env=env, timeout=FRONTEND_LIMITS['frontend-files'], check=check):
+        return None
+    if not target.is_file():
+        return None
+    base = os.path.realpath(frontend)
+    return sorted(Path(os.path.relpath(os.path.realpath(item['file']), base)).as_posix()
+                  for item in json.loads(target.read_text()))
+
+
+def check_part_ran(junit, listed, ran):
+    """Require that the report holds one suite for each listed file and no other; keep its totals."""
+    suites = list(ET.parse(junit).getroot().iter('testsuite'))
+    names = {suite.get('name') for suite in suites}
+    missing, extra = sorted(set(listed) - names), sorted(names - set(listed))
+    if missing or extra:
+        raise ValueError(f'{junit.name}: the part did not run exactly its list; '
+                         f"not run: {', '.join(missing) or 'none'}; not in the list: {', '.join(extra) or 'none'}")
+    ran.update(files=sorted(names), tests=sum(int(suite.get('tests', 0)) for suite in suites),
+               skipped=sum(int(suite.get('skipped', 0)) for suite in suites))
+
+
+def run_frontend(run, frontend, env, part, also, state, ran):
+    """Run the unit tests, lint and build; ``part`` limits the tests to one shard and adds one other step."""
+    if part:
+        index, count = part
+        listed = list_test_files(run, 'frontend-files', frontend, env)
+        shards = [list_test_files(run, f'frontend-files-{number}', frontend, env, shard=f'{number}/{count}')
+                  for number in range(1, count + 1)]
+        if listed is None or None in shards:
+            raise ValueError('The list of test files could not be read')
+        problems = partition_problems(frontend, listed, shards)
+        if problems:
+            message = '; '.join(problems)
+            print(f'[frontend-files] {message}', flush=True)
+            raise ValueError(message)
+        state['listed'] = shards[index - 1]
+        # The node tests run once, in the part that has them as its other step, not before every shard.
+        command = ['npm', 'run', '--ignore-scripts', 'test:run', '--', f'--shard={index}/{count}']
+        steps = [also]
+    else:
+        state['listed'] = list_test_files(run, 'frontend-files', frontend, env, check=False)
+        command = ['npm', 'run', 'test:run', '--']
+        steps = ['lint', 'build']
+    command += ['--maxWorkers=2', '--reporter=default',
+                f"--reporter={ROOT / 'scripts/ci/vitest_progress_reporter.mjs'}", '--reporter=junit',
+                f"--outputFile={run.output / 'frontend.xml'}"]
+    run.run('frontend-tests', command, cwd=frontend,
+            env={**env, 'WORKCHORD_VITEST_PROGRESS': str(run.output / 'progress.jsonl')},
+            timeout=FRONTEND_LIMITS['frontend-tests'], check=False)
+    if part:
+        run.validators.append(lambda: check_part_ran(run.output / 'frontend.xml', state['listed'], ran))
+    for name in steps:
+        label, step = FRONTEND_STEPS[name]
+        run.run(label, step, cwd=frontend, env=env, timeout=FRONTEND_LIMITS[label], check=False)
+
+
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path)
@@ -131,11 +234,20 @@ def parse_args():
     parser.add_argument('--performance-browser', action='store_true')
     parser.add_argument('--workflow-browser', action='store_true')
     parser.add_argument('--time-entries', action='store_true')
+    parser.add_argument('--test-part', help='Run part K of N of the frontend tests, written K/N')
+    parser.add_argument('--also', choices=sorted(FRONTEND_STEPS), help='The other frontend work of this part')
     parser.add_argument('--timeout-seconds', type=positive_seconds, default=1800,
                         help='Work budget; leave time outside this for cleanup and uploads')
     args = parser.parse_args()
     if args.shard and args.scope not in ('sqlite', 'postgresql'):
         parser.error('--shard requires an explicit database scope')
+    if bool(args.test_part) != bool(args.also):
+        parser.error('--test-part and --also belong together')
+    if args.test_part:
+        numbers = re.fullmatch(r'([1-9]\d*)/([1-9]\d*)', args.test_part)
+        if args.scope != 'frontend' or not numbers or int(numbers[1]) > int(numbers[2]):
+            parser.error('--test-part requires --scope frontend and K/N with K from 1 to N')
+        args.test_part = (int(numbers[1]), int(numbers[2]))
     if args.scope:
         selected = [args.scope]
     elif args.browser_only:
@@ -162,7 +274,14 @@ def main():
         run = RunReceipt(output, checks=selected, timeout_seconds=args.timeout_seconds)
     except ValueError as exc:
         raise SystemExit(str(exc)) from exc
+    state, ran = {'listed': None}, {}
     with run:
+        # Registered first, so that a stop before the first command is reported as well.
+        if args.scope == 'frontend':
+            part = '/'.join(map(str, args.test_part)) if args.test_part else None
+            run.finalizers.append(lambda: report_frontend(
+                run, limits=FRONTEND_LIMITS, requested=args.timeout_seconds, listed=state['listed'],
+                progress=run.output / 'progress.jsonl', junit=run.output / 'frontend.xml', part=part))
         bind_source(run, source_digest)
         run.data['playwright_version'] = PLAYWRIGHT_VERSION
         run.data['access'] = 'managed' if args.managed_browser else 'trusted-local'
@@ -214,14 +333,12 @@ def main():
             for shared_file in SHARED_FRONTEND_FILES:
                 (scratch / shared_file).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / shared_file, scratch / shared_file)
-            run.run('frontend-install', ['npm', 'ci'], cwd=frontend, env=env, timeout=300)
+            run.run('frontend-install', ['npm', 'ci'], cwd=frontend, env=env, timeout=FRONTEND_LIMITS['frontend-install'])
             run.run('node-version', ['node', '--version'], cwd=frontend, env=env, timeout=30)
             if 'frontend' in selected:
-                # The unit suite takes 190-270 s on hosted runners and more on slow ones; lint and build stay short.
-                for label, command, limit in (
-                    ('frontend-tests', ['npm', 'run', 'test:run', '--', '--maxWorkers=2', '--reporter=default', '--reporter=junit', f"--outputFile={run.output / 'frontend.xml'}"], 540),
-                    ('frontend-lint', ['npm', 'run', 'lint'], 300), ('frontend-build', ['npm', 'run', 'build'], 300)):
-                    run.run(label, command, cwd=frontend, env=env, timeout=limit, check=False)
+                # The unit tests are the long step, and hosted machines differ much in speed. CI splits
+                # them over several machines with --test-part instead of giving one a longer limit.
+                run_frontend(run, frontend, env, args.test_part, args.also, state, ran)
             if 'browser' in selected:
                 require_free_browser_ports()
                 browser_dir = scratch / 'browser'
@@ -252,6 +369,9 @@ def main():
                 run.start('api', [sys.executable, str(ROOT / 'scripts/ci/serve_disposable_api.py')], cwd=scratch, env=app_env)
                 run.start('frontend', [str(frontend / 'node_modules/.bin/vite'), '--host', '127.0.0.1', '--port', '4173', '--strictPort'], cwd=frontend, env=app_env)
                 run.run('browser', ['node', browser_file], cwd=browser_dir, env=app_env, timeout=450)
+    if args.test_part and run.data['status'] == 'passed':
+        index, count = args.test_part
+        (run.output / 'part.json').write_text(json.dumps({'part': index, 'of': count, 'also': args.also, **ran}) + '\n')
     return run.exit_code
 
 
