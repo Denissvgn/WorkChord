@@ -91,7 +91,7 @@ then follow the [teamwork quickstart](human-teamwork.md).
 
 ```bash
 cd frontend
-NODE_OPTIONS="--no-experimental-webstorage" npx vitest run            # whole suite
+NODE_OPTIONS="--no-experimental-webstorage" npx vitest run            # every vitest file
 NODE_OPTIONS="--no-experimental-webstorage" npx vitest run src/pages/TasksPage.test.tsx
 ```
 
@@ -104,10 +104,13 @@ WORKCHORD_TEST_WORKERS=4 NODE_OPTIONS="--no-experimental-webstorage" npx vitest 
 ```
 
 Agents and reviewers should always set it (4 is a good value; use 2 when more
-than three suites run at once) and run focused test files while working, the
-whole suite once before they finish. Tests time out after 15 seconds and
-`findBy`/`waitFor` wait up to 5 seconds, so a timeout means a test is stuck, not
-that the machine is busy: rerun the failing file alone and report both results.
+than three suites run at once) and run focused test files while working.
+`npx vitest run` is not the whole frontend check: it leaves out the navigation
+and script tests, the build and lint. Before you push or finish, run the checks
+in [Before you push](../backend/tests/README.md#before-you-push). Tests time out
+after 15 seconds and `findBy`/`waitFor` wait up to 5 seconds, so a timeout means
+a test is stuck, not that the machine is busy: rerun the failing file alone and
+report both results.
 Wrap assertions on state that an effect changes (a URL, a loaded list) in
 `waitFor` or a `findBy` query. To test an unsaved-changes route blocker, render
 with `renderWithDataRouter` from `src/test/renderWithProviders.tsx`; the
@@ -124,8 +127,12 @@ path to `scripts/ci/shared_frontend_files.json`. The scratch copy step and the
 unit tests read that one list, and
 `.venv/bin/python -m unittest scripts.ci.tests.test_frontend_outside_reads` fails when a
 test under `frontend/src` or `frontend/scripts` resolves a path outside
-`frontend/` that is not on it. A read of a whole folder with a computed file
-name is allowed when the folder holds at least one listed file.
+`frontend/` that is not on it. It sees `resolve` and `join` calls that start at
+`process.cwd()` or `__dirname`, and `new URL(..., import.meta.url)`. Other
+forms, such as `readFileSync('../config/x.json')` or an import of a file from
+outside, pass it and fail only in continuous integration. A read of a whole
+folder with a computed file name is allowed when the folder holds at least one
+listed file.
 
 ## Integrations and hosting
 
