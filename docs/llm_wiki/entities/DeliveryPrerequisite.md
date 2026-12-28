@@ -1,6 +1,6 @@
 # DeliveryPrerequisite
 
-**Location:** `frontend/src/types/github.ts:113`
+**Location:** `frontend/src/types/github.ts:121`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_github](../modules/types_github.md)

@@ -14,9 +14,10 @@ _Auto-generated from `frontend/src/components/tasks/TaskRecordAcceptance.tsx`._
 | `../../features/mutationFeedback` | `MutationFeedbackMeta` | Declaration | erased |
 | `../../services/taskService` | `taskService` | — | compiler-dependent |
 | `../../types/task` | `Task` | Declaration | erased |
-| `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
+| `../../utils/describeRefusal` | `describeRefusal` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/Input` | `Input` | — | compiler-dependent |
+| `../common/TechnicalDetails` | `TechnicalDetails` | — | compiler-dependent |
 | `./useDraftDismissal` | `useActiveMount` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation` | — | compiler-dependent |
 | `react` | `useId`, `useState` | — | compiler-dependent |
@@ -37,43 +38,48 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 flowchart LR
     n0["frontend/src/components/common/Button.tsx"]
     n1["frontend/src/components/common/Input.tsx"]
-    n2["frontend/src/components/tasks/TaskRecordAcceptance.tsx"]
-    n3["frontend/src/components/tasks/TaskWorkPanel.tsx"]
-    n4["frontend/src/components/tasks/useDraftDismissal.ts"]
-    n5["frontend/src/features/identity/identityContext.ts"]
-    n6["frontend/src/features/mutationFeedback.ts"]
-    n7["frontend/src/services/taskService.ts"]
-    n8["frontend/src/types/task.ts"]
-    n9["frontend/src/utils/apiError.ts"]
-    n2 --> n0
-    n2 --> n1
-    n2 --> n4
-    n2 --> n5
-    n2 --> n6
-    n2 --> n7
-    n2 --> n8
-    n2 --> n9
+    n2["frontend/src/components/common/TechnicalDetails.tsx"]
+    n3["frontend/src/components/tasks/TaskRecordAcceptance.tsx"]
+    n4["frontend/src/components/tasks/TaskWorkPanel.tsx"]
+    n5["frontend/src/components/tasks/useDraftDismissal.ts"]
+    n6["frontend/src/features/identity/identityContext.ts"]
+    n7["frontend/src/features/mutationFeedback.ts"]
+    n8["frontend/src/services/taskService.ts"]
+    n9["frontend/src/types/task.ts"]
+    n10["frontend/src/utils/describeRefusal.ts"]
+    n2 --> n10
     n3 --> n0
     n3 --> n1
     n3 --> n2
-    n3 --> n4
     n3 --> n5
     n3 --> n6
     n3 --> n7
     n3 --> n8
     n3 --> n9
-    n7 --> n8
-    n9 --> n8
+    n3 --> n10
+    n4 --> n0
+    n4 --> n1
+    n4 --> n2
+    n4 --> n3
+    n4 --> n5
+    n4 --> n6
+    n4 --> n7
+    n4 --> n8
+    n4 --> n9
+    n4 --> n10
+    n8 --> n9
+    n10 --> n9
     click n0 "../modules/Button.md"
     click n1 "../modules/Input.md"
-    click n2 "../modules/TaskRecordAcceptance.md"
-    click n3 "../modules/TaskWorkPanel.md"
-    click n4 "../modules/useDraftDismissal.md"
-    click n5 "../modules/identityContext.md"
-    click n6 "../modules/mutationFeedback.md"
-    click n7 "../modules/taskService.md"
-    click n8 "../modules/types_task.md"
-    click n9 "../modules/apiError.md"
+    click n2 "../modules/TechnicalDetails.md"
+    click n3 "../modules/TaskRecordAcceptance.md"
+    click n4 "../modules/TaskWorkPanel.md"
+    click n5 "../modules/useDraftDismissal.md"
+    click n6 "../modules/identityContext.md"
+    click n7 "../modules/mutationFeedback.md"
+    click n8 "../modules/taskService.md"
+    click n9 "../modules/types_task.md"
+    click n10 "../modules/describeRefusal.md"
 ```
 
 ### Internal neighbors
@@ -83,12 +89,13 @@ flowchart LR
 | Inbound | [TaskWorkPanel](../modules/TaskWorkPanel.md) |
 | Outbound | [Button](../modules/Button.md) |
 | Outbound | [Input](../modules/Input.md) |
+| Outbound | [TechnicalDetails](../modules/TechnicalDetails.md) |
 | Outbound | [useDraftDismissal](../modules/useDraftDismissal.md) |
 | Outbound | [identityContext](../modules/identityContext.md) |
 | Outbound | [mutationFeedback](../modules/mutationFeedback.md) |
 | Outbound | [taskService](../modules/taskService.md) |
 | Outbound | [types_task](../modules/types_task.md) |
-| Outbound | [apiError](../modules/apiError.md) |
+| Outbound | [describeRefusal](../modules/describeRefusal.md) |
 
 ### External packages
 

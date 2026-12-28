@@ -1,6 +1,6 @@
 # Task
 
-**Location:** `frontend/src/types/task.ts:183`
+**Location:** `frontend/src/types/task.ts:184`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)
@@ -181,4 +181,4 @@ flowchart LR
 | `ProjectTasksTab` | type_reference | [ProjectTasksTab](../modules/ProjectTasksTab.md) | — |
 | `ProjectTaskTree.test` | import | [ProjectTaskTree.test](../modules/ProjectTaskTree.test.md) | — |
 
-> References: showing 12 of 163 logical references; 151 omitted by the 12-row generated summary limit.
+> References: showing 12 of 164 logical references; 152 omitted by the 12-row generated summary limit.

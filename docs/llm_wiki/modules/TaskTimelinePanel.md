@@ -19,9 +19,13 @@ _Auto-generated from `frontend/src/components/tasks/TaskTimelinePanel.tsx`._
 | `../../services/taskService` | `taskService` | — | compiler-dependent |
 | `../../types/task` | `ExternalLink`, `Task` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage`, `isGitHubReadsOff` | — | compiler-dependent |
+| `../../utils/describeRefusal` | `RefusalDetails` | Specifier | compiler-dependent |
+| `../../utils/describeRefusal` | `describeFailedRead` | — | compiler-dependent |
 | `../../utils/formatDate` | `formatDateTime` | — | compiler-dependent |
+| `../../utils/refusalSentences` | `githubErrorSentences` | — | compiler-dependent |
 | `../../utils/safeUrl` | `safeExternalHref` | — | compiler-dependent |
 | `../../utils/workNumbers` | `formatDecimal` | — | compiler-dependent |
+| `../common/TechnicalDetails` | `TechnicalDetails` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
 | `../requestSources/RequestSourceLinksPanel` | `RequestSourceLinksPanel` | — | compiler-dependent |
 | `./GitHubReadsOffNote` | `GitHubReadsOffNote` | — | compiler-dependent |
@@ -61,7 +65,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (3) |
-| Outbound | `frontend` (13) |
+| Outbound | `frontend` (16) |
 
 ### External packages
 
@@ -69,13 +73,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TaskTimelinePanelProps](../entities/TaskTimelinePanelProps.md) | Interface | 22 | — | — |
+| [TaskTimelinePanelProps](../entities/TaskTimelinePanelProps.md) | Interface | 25 | — | — |
 
 ## Functions
 

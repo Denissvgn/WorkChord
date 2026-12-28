@@ -24,13 +24,17 @@ Commit and uncommit commands retain original source and selected-target aggregat
 | `../../types/iteration` | `Iteration` | Declaration | erased |
 | `../../types/task` | `CriterionProgress`, `RefusalNextStep`, `Task` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage`, `getApiNextStep` | — | compiler-dependent |
+| `../../utils/describeRefusal` | `describeBlocker`, `describeRefusal` | — | compiler-dependent |
+| `../../utils/refusalSentences` | `MERGE_STEP_KIND` | — | compiler-dependent |
 | `../../utils/taskState` | `stateOf` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../common/DisabledReason` | `DisabledReason` | — | compiler-dependent |
 | `../common/Input` | `Input` | — | compiler-dependent |
+| `../common/TechnicalDetails` | `TechnicalDetails` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
 | `./AcceptedCriteria` | `AcceptedCriteria` | — | compiler-dependent |
+| `./MergeHoldNote` | `MergeHoldNote` | — | compiler-dependent |
 | `./RefusalNextStepNote` | `RefusalNextStepNote` | — | compiler-dependent |
 | `./TaskApprovalsPanel` | `ClosingAction` | Specifier | compiler-dependent |
 | `./TaskApprovalsPanel` | `TaskApprovalsPanel` | — | compiler-dependent |
@@ -45,6 +49,7 @@ Commit and uncommit commands retain original source and selected-target aggregat
 | `./TaskReviewer` | `TaskReviewer` | — | compiler-dependent |
 | `./TaskSupersedeForm` | `TaskSupersedeForm` | — | compiler-dependent |
 | `./closedAcceptance` | `isClosedAccepted` | — | compiler-dependent |
+| `./heldAcceptance` | `heldAcceptanceOf` | — | compiler-dependent |
 | `./useDraftDismissal` | `useActiveMount` | — | compiler-dependent |
 | `./useTaskReviewer` | `reviewerOf`, `useTaskReviewer` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQuery` | — | compiler-dependent |
@@ -80,7 +85,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (9) |
-| Outbound | `frontend` (35) |
+| Outbound | `frontend` (40) |
 
 ### External packages
 
@@ -88,7 +93,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 44 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 49 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

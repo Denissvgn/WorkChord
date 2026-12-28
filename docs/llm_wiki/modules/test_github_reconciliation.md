@@ -23,6 +23,7 @@ A task's submitted commit is reconciled with its linked pull request as GitHub s
 | `app.routers.github` | `receive_github_webhook` |
 | `app.schemas.external_link` | `ExternalLinkUpdate`, `TaskExternalLinkCreate` |
 | `app.schemas.github` | `GitHubStatusAutomationRuleCreate` |
+| `app.services.delivery_merge_gate` | `merge_hold` |
 | `app.services.external_link_service` | `ExternalLinkService` |
 | `app.services.github_reconciliation_service` | `GitHubReconciliationService`, `MAX_CATCH_UP_LINKS` |
 | `app.services.github_status_automation_service` | `GitHubStatusAutomationService` |
@@ -39,6 +40,8 @@ A task's submitted commit is reconciled with its linked pull request as GitHub s
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select` |
 | `starlette.requests` | `Request` |
+| `tests.test_delivery_merge_prerequisites` | `accepted_with_pull_request` |
+| `tests.test_delivery_scenarios` | `delivery_store` |
 | `types` | `SimpleNamespace` |
 
 ## Local dependency map
@@ -60,7 +63,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (12) |
-| Outbound | `backend` (21) |
+| Outbound | `backend` (24) |
 
 ### External packages
 
@@ -68,13 +71,13 @@ flowchart LR
 |---|---:|---:|
 | python | 5 | 2 |
 
-> All 33 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 35 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [FakeGitHub](../entities/FakeGitHub.md) | 43 | — | A mutable pull request behind a mock transport; records every request. |
+| [FakeGitHub](../entities/FakeGitHub.md) | 44 | — | A mutable pull request behind a mock transport; records every request. |
 
 ## Functions
 
@@ -111,3 +114,21 @@ flowchart LR
 | `test_a_replaced_task_points_at_its_successor_and_its_own_pull_request` | *(async)* `(db_session, task_factory, actor_factory, github)` | — | — |
 | `test_checks_read_for_an_older_head_are_not_reported_for_the_new_head` | *(async)* `(db_session, task_factory, actor_factory, github, old_checks, old_owner)` | `@pytest.mark.parametrize('old_checks, old_owner', [('failure', 'worker'), ('success', 'pm')])` | — |
 | `test_merge_evidence_and_status_roll_back_together` | *(async)* `(db_session, db_session_factory, task_factory, actor_factory, github, monkeypatch, observer)` | `@pytest.mark.parametrize('observer', ['catch_up', 'refresh', 'webhook'])` | — |
+| `_answers` | `(monkeypatch, pull, checks = None)` | — | Serve ``pull`` for the pull request and ``checks`` for its check runs; each may be a response or an exception. |
+| `_stored` | `(link, status, *, head = SHA_A, **facts)` | — | — |
+| `_linked` | *(async)* `(db, task_factory, actor_factory, *, stored = 'open')` | — | — |
+| `_caught_up` | *(async)* `(db, task_id)` | — | — |
+| `_metadata` | *(async)* `(db, link_id)` | — | — |
+| `test_a_failed_read_names_what_it_was` | *(async)* `(db_session, task_factory, actor_factory, monkeypatch, answer, error, code)` | `@pytest.mark.parametrize(('answer', 'error', 'code'), [(httpx.ReadTimeout('slow'), 'GitHub request timed out', 'timeout'), (httpx.ConnectError('refused'), 'GitHub request failed', 'unreachable'), (httpx.Response(401, json={}), 'GitHub returned 401', 'unauthorized'), (httpx.Response(403, json={}), 'GitHub returned 403', 'forbidden'), (httpx.Response(403, headers={'x-ratelimit-remaining': '0'}, json={}), 'GitHub returned 403', 'rate_limited'), (httpx.Response(403, headers={'retry-after': '60'}, json={}), 'GitHub returned 403', 'rate_limited'), (httpx.Response(429, json={}), 'GitHub returned 429', 'rate_limited'), (httpx.Response(404, json={}), 'GitHub returned 404', 'not_found'), (httpx.Response(502, json={}), 'GitHub returned 502', 'server_error'), (httpx.Response(422, json={}), 'GitHub returned 422', 'rejected'), (httpx.Response(200, content=b'<html></html>'), 'Expecting value: line 1 column 1 (char 0)', 'invalid_answer'), (httpx.Response(200, json=[]), 'GitHub response was not a JSON object', 'invalid_answer'), (httpx.Response(200, json={'number': 40}), 'GitHub returned a different pull request', 'invalid_answer'), (httpx.Response(200, content=b'\xff{"a":1}'), 'GitHub refresh failed', 'invalid_answer')], ids=['timeout', 'network', '401', '403', '403-no-requests-left', '403-retry-after', '429', '404', '502', '422', 'html', 'list', 'another-pull', 'not-text'])` | — |
+| `test_a_redirect_is_no_answer_about_the_pull_request` | *(async)* `(db_session, task_factory, actor_factory, monkeypatch, status, code)` | `@pytest.mark.parametrize(('status', 'code'), [(301, 'moved'), (307, 'rejected')])` | — |
+| `test_failed_checks_are_named_beside_the_checks_alone` | *(async)* `(db_session, task_factory, actor_factory, monkeypatch)` | — | — |
+| `_server` | `(monkeypatch, environment)` | — | — |
+| `test_a_later_good_read_forgets_the_failure` | *(async)* `(db_session, task_factory, actor_factory, monkeypatch)` | — | — |
+| `test_a_webhook_forgets_the_failure_and_old_checks` | *(async)* `(db_session, task_factory, actor_factory, monkeypatch)` | — | — |
+| `test_a_rebound_link_keeps_no_failure_of_the_other_pull_request` | *(async)* `(db_session, task_factory, actor_factory, monkeypatch)` | — | — |
+| `test_the_draft_mark_counts_only_on_an_open_pull_request` | *(async)* `(db_session, task_factory, actor_factory, monkeypatch, state, shown, code)` | `@pytest.mark.parametrize(('state', 'shown', 'code'), [('closed', 'closed_unmerged', 'closed_unmerged'), ('open', 'draft', 'draft')])` | — |
+| `test_a_merged_pull_request_that_kept_the_draft_mark_is_merged` | *(async)* `(db_session, task_factory, actor_factory, monkeypatch, observer)` | `@pytest.mark.parametrize('observer', ['catch-up', 'webhook'])` | — |
+| `test_each_next_action_has_its_key` | *(async)* `(db_session, task_factory, actor_factory, case, status, facts, code, sentence)` | `@pytest.mark.parametrize(('case', 'status', 'facts', 'code', 'sentence'), _NEXT_CASES, ids=[row[0] for row in _NEXT_CASES])` | — |
+| `test_a_replaced_original_names_that_key` | *(async)* `(db_session, task_factory, actor_factory)` | — | — |
+| `test_accepted_work_names_that_key` | *(async)* `(delivery_store)` | — | — |
+| `test_a_next_action_that_needs_a_read_names_why_none_is_made` | *(async)* `(db_session, task_factory, actor_factory, monkeypatch, status, facts, code)` | `@pytest.mark.parametrize(('status', 'facts', 'code'), [(None, {}, 'unobserved'), ('open', {'status_refresh_error': 'GitHub returned 500'}, 'read_failed'), ('open', {}, 'checks_unobserved'), ('merged', {}, 'merged')], ids=['unobserved', 'read-failed', 'checks-unread', 'merged'])` | — |

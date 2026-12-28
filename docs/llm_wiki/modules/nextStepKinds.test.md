@@ -20,8 +20,8 @@ _Auto-generated from `frontend/src/i18n/nextStepKinds.test.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Constants | `definitions`, `serverKinds`, `sentences` |
-| Module calls | `serverKinds = keys`, `describe` |
+| Constants | `definitions`, `serverKinds`, `sentences`, `listed` |
+| Module calls | `serverKinds = keys`, `describe`, `describe` |
 
 ## Local dependency map
 

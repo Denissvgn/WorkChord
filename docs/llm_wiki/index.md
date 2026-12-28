@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2719 | [Open section](#entities) |
-| Modules | 1762 | [Open section](#modules) |
+| Entities | 2723 | [Open section](#entities) |
+| Modules | 1771 | [Open section](#modules) |
 | Workflows | 430 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 806 | [Open section](#entry-point-flows) |
@@ -532,6 +532,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DemoSink](entities/DemoSink.md)
 - [DemoWorkspaceRefusal](entities/DemoWorkspaceRefusal.md)
 - [Dependency](entities/Dependency.md)
+- [DescribedRefusal](entities/DescribedRefusal.md)
 - [Desk](entities/Desk.md)
 - [Destination](entities/Destination.md)
 - [DestinationCounterSource](entities/DestinationCounterSource.md)
@@ -675,6 +676,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [GetStartedRequest](entities/GetStartedRequest.md)
 - [GetStartedVisibility](entities/GetStartedVisibility.md)
 - [GitClassification](entities/GitClassification.md)
+- [GitHubAnswerError](entities/GitHubAnswerError.md)
 - [GitHubAutomationFromStatus](entities/GitHubAutomationFromStatus.md)
 - [GitHubAutomationStoredTargetStatus](entities/GitHubAutomationStoredTargetStatus.md)
 - [GitHubCli](entities/GitHubCli.md)
@@ -1146,6 +1148,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [Proposal](entities/Proposal.md)
 - [ProposedDates](entities/ProposedDates.md)
 - [ProvenanceConflict](entities/ProvenanceConflict.md)
+- [Provider](entities/Provider.md)
 - [ProviderActionRequest](entities/ProviderActionRequest.md)
 - [ProviderAuditObservation](entities/ProviderAuditObservation.md)
 - [ProviderMutationAdapter](entities/ProviderMutationAdapter.md)
@@ -1213,6 +1216,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [RecordRefused](entities/RecordRefused.md)
 - [Recorder](entities/Recorder.md)
 - [RedactionClass](entities/RedactionClass.md)
+- [RefusalDetails](entities/RefusalDetails.md)
 - [RegistryModel](entities/RegistryModel.md)
 - [ReleaseAcceptanceDecision](entities/ReleaseAcceptanceDecision.md)
 - [ReleaseArchiveFormProps](entities/ReleaseArchiveFormProps.md)
@@ -2989,6 +2993,7 @@ Retained history; these declarations are absent from the selected source invento
 - [LocalProfilePicker](modules/LocalProfilePicker.md) - `frontend/src/features/identity/LocalProfilePicker.tsx`
 - [MasterProgress](modules/MasterProgress.md) - `frontend/src/components/ui/MasterProgress.tsx`
 - [MasterProgress.test](modules/MasterProgress.test.md) - `frontend/src/components/ui/MasterProgress.test.tsx`
+- [MergeHoldNote](modules/MergeHoldNote.md) - `frontend/src/components/tasks/MergeHoldNote.tsx`
 - [MetricCount](modules/MetricCount.md) - `frontend/src/components/tasks/MetricCount.tsx`
 - [MetricCount.test](modules/MetricCount.test.md) - `frontend/src/components/tasks/MetricCount.test.tsx`
 - [MilestoneFormDrawer](modules/MilestoneFormDrawer.md) - `frontend/src/components/projects/MilestoneFormDrawer.tsx`
@@ -3035,6 +3040,7 @@ Retained history; these declarations are absent from the selected source invento
 - [PersonCapacity](modules/PersonCapacity.md) - `frontend/src/components/tasks/PersonCapacity.tsx`
 - [PersonCapacity.test](modules/PersonCapacity.test.md) - `frontend/src/components/tasks/PersonCapacity.test.tsx`
 - [Pill](modules/Pill.md) - `frontend/src/components/ui/Pill.tsx`
+- [PipelineMergeHold](modules/PipelineMergeHold.md) - `frontend/src/components/tasks/PipelineMergeHold.tsx`
 - [PipelineTaskEvidence](modules/PipelineTaskEvidence.md) - `frontend/src/components/tasks/PipelineTaskEvidence.tsx`
 - [PipelineTaskEvidence.test](modules/PipelineTaskEvidence.test.md) - `frontend/src/pages/PipelineTaskEvidence.test.tsx`
 - [PipelineView](modules/PipelineView.md) - `frontend/src/components/tasks/PipelineView.tsx`
@@ -3261,6 +3267,7 @@ Retained history; these declarations are absent from the selected source invento
 - [TeamRequestAdvice.test](modules/TeamRequestAdvice.test.md) - /** * What the Team page advises after a refused or failed request has to work for whoever reads it: in a trusted-local * workspace and with managed sign-in, without dropping what was typed, and without saying how a change ended when * the page does not know. */
 - [TeamRequestRefusals.test](modules/TeamRequestRefusals.test.md) - `frontend/src/components/team/TeamRequestRefusals.test.tsx`
 - [TeamReview](modules/TeamReview.md) - `frontend/src/components/team/TeamReview.tsx`
+- [TechnicalDetails](modules/TechnicalDetails.md) - `frontend/src/components/common/TechnicalDetails.tsx`
 - [TemplateLabelSettings](modules/TemplateLabelSettings.md) - `frontend/src/components/settings/TemplateLabelSettings.tsx`
 - [TemplateLabelSettings.test](modules/TemplateLabelSettings.test.md) - `frontend/src/components/settings/TemplateLabelSettings.test.tsx`
 - [Textarea](modules/Textarea.md) - `frontend/src/components/common/Textarea.tsx`
@@ -3371,6 +3378,7 @@ Retained history; these declarations are absent from the selected source invento
 - [apiError.personProfile.test](modules/apiError.personProfile.test.md) - `frontend/src/utils/apiError.personProfile.test.ts`
 - [apiError.reason.test](modules/apiError.reason.test.md) - `frontend/src/utils/apiError.reason.test.ts`
 - [apiError.routing.test](modules/apiError.routing.test.md) - `frontend/src/utils/apiError.routing.test.ts`
+- [apiError.test](modules/apiError.test.md) - `frontend/src/utils/apiError.test.ts`
 - [app_authority](modules/app_authority.md) - Principal-bound authorization shared by transport adapters and ORM commands.
 - [app_database](modules/app_database.md) - `backend/app/database.py`
 - [app_main](modules/app_main.md) - `backend/app/main.py`
@@ -3460,6 +3468,8 @@ Retained history; these declarations are absent from the selected source invento
 - [deliveryMetrics](modules/deliveryMetrics.md) - `frontend/src/types/deliveryMetrics.ts`
 - [deliveryMetricsService](modules/deliveryMetricsService.md) - `frontend/src/services/deliveryMetricsService.ts`
 - [deliveryReads.test](modules/deliveryReads.test.md) - `frontend/src/components/tasks/deliveryReads.test.tsx`
+- [deliveryRefusals.en](modules/deliveryRefusals.en.md) - /** * What refuses or holds an acceptance, a delivery merge or a read of GitHub, and what to do about it. The keys are * the server's codes; config/refusal-next-step-kinds.json lists those that need a text. */
+- [deliveryRefusals.ru](modules/deliveryRefusals.ru.md) - /** * The Russian texts of deliveryRefusals.en.ts. They live apart from the other texts because the main Russian bundle * is close to its size limit. */
 - [deliveryState](modules/deliveryState.md) - `frontend/src/features/deliveryState.ts`
 - [deliveryState.test](modules/deliveryState.test.md) - `frontend/src/features/deliveryState.test.ts`
 - [delivery_dependencies](modules/delivery_dependencies.md) - Versioned delivery prerequisite commands.
@@ -3472,6 +3482,7 @@ Retained history; these declarations are absent from the selected source invento
 - [demo_mode](modules/demo_mode.md) - The demo workspace: a throwaway server whose admin credential is published on purpose.
 - [demo_workspace](modules/demo_workspace.md) - Seed a throwaway demo workspace so every admin state can be rendered.
 - [dependency_order](modules/dependency_order.md) - Saved dependency order: dependents whose persisted dates start before their prerequisite ends.
+- [describeRefusal](modules/describeRefusal.md) - `frontend/src/utils/describeRefusal.ts`
 - [destinationEmptyStates.test](modules/destinationEmptyStates.test.md) - `frontend/src/pages/destinationEmptyStates.test.tsx`
 - [destinations](modules/destinations.md) - `frontend/src/navigation/destinations.ts`
 - [destinations.test](modules/destinations.test.md) - `frontend/src/navigation/destinations.test.ts`
@@ -3536,6 +3547,7 @@ Retained history; these declarations are absent from the selected source invento
 - [graphLimitError](modules/graphLimitError.md) - `frontend/src/utils/graphLimitError.ts`
 - [handoff](modules/handoff.md) - Deterministic, unpublished manual-handoff and closeout decision tooling.
 - [healthService](modules/healthService.md) - `frontend/src/services/healthService.ts`
+- [heldAcceptance](modules/heldAcceptance.md) - `frontend/src/components/tasks/heldAcceptance.ts`
 - [helpContexts](modules/helpContexts.md) - `frontend/src/navigation/helpContexts.ts`
 - [helpContexts.test](modules/helpContexts.test.md) - `frontend/src/navigation/helpContexts.test.ts`
 - [hierarchy_repair_service](modules/hierarchy_repair_service.md) - Operator-scoped, bounded hierarchy diagnosis and version-checked deterministic repair.
@@ -3767,6 +3779,7 @@ Retained history; these declarations are absent from the selected source invento
 - [quota_world](modules/quota_world.md) - A subscription of two agents on the real quota service, with the quota check of one of them.
 - [record_release_deployment](modules/record_release_deployment.md) - Record a verified self-hosted deployment on its WorkChord release.
 - [recovery](modules/recovery.md) - Transactional application recovery points and explicit schedule commitments.
+- [refusalSentences](modules/refusalSentences.md) - `frontend/src/utils/refusalSentences.ts`
 - [refusal_next_steps](modules/refusal_next_steps.md) - The legal next step for every verification and review refusal, kept in one place.
 - [releaseService](modules/releaseService.md) - `frontend/src/services/releaseService.ts`
 - [release_deployment_service](modules/release_deployment_service.md) - Record deployments of a release and the digest of their acceptance receipts.

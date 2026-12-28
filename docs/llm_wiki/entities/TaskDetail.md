@@ -1,6 +1,6 @@
 # TaskDetail
 
-**Location:** `frontend/src/types/task.ts:733`
+**Location:** `frontend/src/types/task.ts:734`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2719,
+      "entities": 2723,
       "flows": 806,
       "guides": 0,
       "index": 1,
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1762,
+      "modules": 1771,
       "workflows": 430
     },
     "dependency_architecture": 2,
-    "total": 5736
+    "total": 5749
   },
   "dependency_pages": {
     "count": 2,
@@ -34550,7 +34550,7 @@
             "backend/app/services/merge_approval_service.py",
             "backend/app/schemas/merge_approval.py"
           ],
-          "step_count": 452,
+          "step_count": 460,
           "truncated": true
         }
       },
@@ -34659,7 +34659,7 @@
             "backend/app/services/merge_approval_service.py",
             "backend/app/schemas/merge_approval.py"
           ],
-          "step_count": 477,
+          "step_count": 485,
           "truncated": true
         }
       },
@@ -43854,7 +43854,7 @@
             "backend/app/services/merge_approval_service.py",
             "backend/app/schemas/merge_approval.py"
           ],
-          "step_count": 812,
+          "step_count": 820,
           "truncated": true
         }
       },
@@ -50883,7 +50883,7 @@
             "backend/app/services/merge_approval_service.py",
             "backend/app/schemas/merge_approval.py"
           ],
-          "step_count": 766,
+          "step_count": 773,
           "truncated": true
         }
       },
@@ -63505,7 +63505,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 1135,
+              "line": 1136,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -63513,7 +63513,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 1148,
+              "line": 1149,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -63521,7 +63521,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 1167,
+              "line": 1168,
               "step": "main",
               "step_index": 1,
               "target": "doctor_args.extend"
@@ -63529,7 +63529,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 1169,
+              "line": 1170,
               "step": "main",
               "step_index": 1,
               "target": "doctor_args.extend"
@@ -63537,7 +63537,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 1171,
+              "line": 1172,
               "step": "main",
               "step_index": 1,
               "target": "doctor_args.append"
@@ -63545,7 +63545,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 1186,
+              "line": 1187,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -63553,7 +63553,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 1189,
+              "line": 1190,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -63561,7 +63561,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 1192,
+              "line": 1193,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -63570,19 +63570,19 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1096,
+              "line": 1097,
               "step": "main",
               "target": "build_parser().parse_args"
             },
             {
               "kind": "external_call",
-              "line": 1022,
+              "line": 1023,
               "step": "build_parser",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "unresolved_call",
-              "line": 1023,
+              "line": 1024,
               "step": "build_parser",
               "target": "parser.add_subparsers"
             },
@@ -68339,6 +68339,7 @@
         "entities/DemoSink.md",
         "entities/DemoWorkspaceRefusal.md",
         "entities/Dependency.md",
+        "entities/DescribedRefusal.md",
         "entities/Desk.md",
         "entities/Destination.md",
         "entities/DestinationCounterSource.md",
@@ -68496,6 +68497,7 @@
         "entities/GetStartedRequest.md",
         "entities/GetStartedVisibility.md",
         "entities/GitClassification.md",
+        "entities/GitHubAnswerError.md",
         "entities/GitHubAutomationFromStatus.md",
         "entities/GitHubAutomationStoredTargetStatus.md",
         "entities/GitHubCli.md",
@@ -69072,6 +69074,7 @@
         "entities/Proposal.md",
         "entities/ProposedDates.md",
         "entities/ProvenanceConflict.md",
+        "entities/Provider.md",
         "entities/ProviderActionRequest.md",
         "entities/ProviderAuditObservation.md",
         "entities/ProviderMutationAdapter.md",
@@ -69145,6 +69148,7 @@
         "entities/RecordRefused.md",
         "entities/RedactionClass.md",
         "entities/RefreshStatus.md",
+        "entities/RefusalDetails.md",
         "entities/RegistryModel.md",
         "entities/ReleaseAcceptanceDecision.md",
         "entities/ReleaseArchiveFormProps.md",
@@ -71492,6 +71496,7 @@
         "modules/apiError.personProfile.test.md",
         "modules/apiError.reason.test.md",
         "modules/apiError.routing.test.md",
+        "modules/apiError.test.md",
         "modules/App.legacyRoutes.test.md",
         "modules/App.md",
         "modules/app_authority.md",
@@ -71648,11 +71653,14 @@
         "modules/deliveryMetrics.md",
         "modules/deliveryMetricsService.md",
         "modules/deliveryReads.test.md",
+        "modules/deliveryRefusals.en.md",
+        "modules/deliveryRefusals.ru.md",
         "modules/deliveryState.md",
         "modules/deliveryState.test.md",
         "modules/demo_mode.md",
         "modules/demo_workspace.md",
         "modules/dependency_order.md",
+        "modules/describeRefusal.md",
         "modules/destinationEmptyStates.test.md",
         "modules/destinations.md",
         "modules/destinations.test.md",
@@ -71748,6 +71756,7 @@
         "modules/GuardedTaskDrawer.md",
         "modules/handoff.md",
         "modules/healthService.md",
+        "modules/heldAcceptance.md",
         "modules/helpContexts.md",
         "modules/helpContexts.test.md",
         "modules/hierarchy_repair_service.md",
@@ -71872,6 +71881,7 @@
         "modules/merge.md",
         "modules/merge_approval.md",
         "modules/merge_approval_service.md",
+        "modules/MergeHoldNote.md",
         "modules/MetricCount.md",
         "modules/MetricCount.test.md",
         "modules/migrations_env.md",
@@ -71994,6 +72004,7 @@
         "modules/Pill.md",
         "modules/pipeline_filters.md",
         "modules/pipeline_read_service.md",
+        "modules/PipelineMergeHold.md",
         "modules/PipelineTaskEvidence.md",
         "modules/PipelineTaskEvidence.test.md",
         "modules/PipelineView.md",
@@ -72145,6 +72156,7 @@
         "modules/refusal_next_steps.md",
         "modules/RefusalNextStepNote.md",
         "modules/RefusalNextStepNote.test.md",
+        "modules/refusalSentences.md",
         "modules/RegisterAgentDialog.md",
         "modules/release_deployment_service.md",
         "modules/release_service.md",
@@ -72558,6 +72570,7 @@
         "modules/teamService.md",
         "modules/teamwork.en.md",
         "modules/teamwork.ru.md",
+        "modules/TechnicalDetails.md",
         "modules/template_service.md",
         "modules/templateDefaults.md",
         "modules/TemplateLabelSettings.md",
@@ -81377,6 +81390,18 @@
       "title": "Dependency"
     },
     {
+      "canonical_path": "entities/DescribedRefusal.md",
+      "id": "DescribedRefusal",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DescribedRefusal",
+      "outgoing_internal_links": [
+        "modules/describeRefusal.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/utils/describeRefusal.ts",
+      "title": "DescribedRefusal"
+    },
+    {
       "canonical_path": "entities/Desk.md",
       "id": "Desk",
       "kind": "entities",
@@ -83388,6 +83413,18 @@
       "role": "semantic",
       "source_path": "scripts/ci/tests/test_classify_change_scope.py",
       "title": "GitClassification"
+    },
+    {
+      "canonical_path": "entities/GitHubAnswerError.md",
+      "id": "GitHubAnswerError",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/GitHubAnswerError",
+      "outgoing_internal_links": [
+        "modules/github_status_service.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/github_status_service.py",
+      "title": "GitHubAnswerError"
     },
     {
       "canonical_path": "entities/GitHubAutomationFromStatus.md",
@@ -91391,6 +91428,18 @@
       "title": "ProvenanceConflict"
     },
     {
+      "canonical_path": "entities/Provider.md",
+      "id": "Provider",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Provider",
+      "outgoing_internal_links": [
+        "modules/test_github_reads_configuration.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_github_reads_configuration.py",
+      "title": "_Provider"
+    },
+    {
       "canonical_path": "entities/ProviderActionRequest.md",
       "id": "ProviderActionRequest",
       "kind": "entities",
@@ -92339,6 +92388,21 @@
       "role": "semantic",
       "source_path": null,
       "title": "RefreshStatus"
+    },
+    {
+      "canonical_path": "entities/RefusalDetails.md",
+      "id": "RefusalDetails",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/RefusalDetails",
+      "outgoing_internal_links": [
+        "modules/describeRefusal.md",
+        "modules/GitHubReconciliationPanel.md",
+        "modules/TaskTimelinePanel.md",
+        "modules/TechnicalDetails.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/utils/describeRefusal.ts",
+      "title": "RefusalDetails"
     },
     {
       "canonical_path": "entities/RegistryModel.md",
@@ -103053,6 +103117,7 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/TaskMergeHold",
       "outgoing_internal_links": [
+        "modules/PipelineMergeHold.md",
         "modules/types_task.md"
       ],
       "role": "semantic",
@@ -103378,7 +103443,6 @@
         "modules/test_iteration_closure.md",
         "modules/test_own_work_history.md",
         "modules/test_replacement_carried_provenance.md",
-        "modules/test_task_replacement.md",
         "modules/test_task_supersession_migration.md"
       ],
       "role": "semantic",
@@ -108427,8 +108491,11 @@
       "mcp_uri": "llm-wiki://entities/types_task_RefusalNextStep",
       "outgoing_internal_links": [
         "modules/apiError.md",
+        "modules/describeRefusal.md",
+        "modules/MergeHoldNote.md",
         "modules/RefusalNextStepNote.md",
         "modules/RefusalNextStepNote.test.md",
+        "modules/refusalSentences.md",
         "modules/TaskRefusalNextSteps.test.md",
         "modules/TaskRoutingPanel.md",
         "modules/TaskWorkPanel.md",
@@ -113839,6 +113906,20 @@
       "title": "apiError.routing.test Module"
     },
     {
+      "canonical_path": "modules/apiError.test.md",
+      "id": "apiError.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/apiError.test",
+      "outgoing_internal_links": [
+        "modules/apiError.md",
+        "modules/apiError.test.md",
+        "modules/i18n.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/utils/apiError.test.ts",
+      "title": "apiError.test Module"
+    },
+    {
       "canonical_path": "modules/App.legacyRoutes.test.md",
       "id": "App.legacyRoutes.test",
       "kind": "modules",
@@ -116298,6 +116379,32 @@
       "title": "deliveryReads.test Module"
     },
     {
+      "canonical_path": "modules/deliveryRefusals.en.md",
+      "id": "deliveryRefusals.en",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/deliveryRefusals.en",
+      "outgoing_internal_links": [
+        "modules/deliveryRefusals.en.md",
+        "modules/resources.en.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/deliveryRefusals.en.ts",
+      "title": "deliveryRefusals.en Module"
+    },
+    {
+      "canonical_path": "modules/deliveryRefusals.ru.md",
+      "id": "deliveryRefusals.ru",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/deliveryRefusals.ru",
+      "outgoing_internal_links": [
+        "modules/deliveryRefusals.ru.md",
+        "modules/resources.ru.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/deliveryRefusals.ru.ts",
+      "title": "deliveryRefusals.ru Module"
+    },
+    {
       "canonical_path": "modules/deliveryState.md",
       "id": "deliveryState",
       "kind": "modules",
@@ -116379,6 +116486,30 @@
       "role": "semantic",
       "source_path": "backend/app/services/dependency_order.py",
       "title": "dependency_order Module"
+    },
+    {
+      "canonical_path": "modules/describeRefusal.md",
+      "id": "describeRefusal",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/describeRefusal",
+      "outgoing_internal_links": [
+        "entities/DescribedRefusal.md",
+        "entities/RefusalDetails.md",
+        "modules/apiError.md",
+        "modules/describeRefusal.md",
+        "modules/GitHubReconciliationPanel.md",
+        "modules/i18n.md",
+        "modules/refusalSentences.md",
+        "modules/TaskOwnerAcceptance.md",
+        "modules/TaskRecordAcceptance.md",
+        "modules/TaskTimelinePanel.md",
+        "modules/TaskWorkPanel.md",
+        "modules/TechnicalDetails.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/utils/describeRefusal.ts",
+      "title": "describeRefusal Module"
     },
     {
       "canonical_path": "modules/destinationEmptyStates.test.md",
@@ -117653,6 +117784,7 @@
       "mcp_uri": "llm-wiki://modules/github_status_service",
       "outgoing_internal_links": [
         "entities/FetchedPullRequest.md",
+        "entities/GitHubAnswerError.md",
         "entities/GitHubReadsDisabled.md",
         "entities/GitHubStatusService.md",
         "modules/github_status_service.md"
@@ -117869,6 +118001,22 @@
       "role": "semantic",
       "source_path": "frontend/src/services/healthService.ts",
       "title": "healthService Module"
+    },
+    {
+      "canonical_path": "modules/heldAcceptance.md",
+      "id": "heldAcceptance",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/heldAcceptance",
+      "outgoing_internal_links": [
+        "modules/deliveryState.md",
+        "modules/heldAcceptance.md",
+        "modules/TaskHeldAcceptance.md",
+        "modules/TaskWorkPanel.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/heldAcceptance.ts",
+      "title": "heldAcceptance Module"
     },
     {
       "canonical_path": "modules/helpContexts.md",
@@ -119928,6 +120076,23 @@
       "role": "semantic",
       "source_path": "backend/app/services/merge_approval_service.py",
       "title": "merge_approval_service Module"
+    },
+    {
+      "canonical_path": "modules/MergeHoldNote.md",
+      "id": "MergeHoldNote",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/MergeHoldNote",
+      "outgoing_internal_links": [
+        "modules/MergeHoldNote.md",
+        "modules/RefusalNextStepNote.md",
+        "modules/refusalSentences.md",
+        "modules/TaskHeldAcceptance.md",
+        "modules/TaskWorkPanel.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/MergeHoldNote.tsx",
+      "title": "MergeHoldNote Module"
     },
     {
       "canonical_path": "modules/MetricCount.md",
@@ -122065,6 +122230,23 @@
       "role": "semantic",
       "source_path": "backend/app/services/pipeline_read_service.py",
       "title": "pipeline_read_service Module"
+    },
+    {
+      "canonical_path": "modules/PipelineMergeHold.md",
+      "id": "PipelineMergeHold",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/PipelineMergeHold",
+      "outgoing_internal_links": [
+        "modules/PipelineMergeHold.md",
+        "modules/PipelineView.md",
+        "modules/RefusalNextStepNote.md",
+        "modules/refusalSentences.md",
+        "modules/TechnicalDetails.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/PipelineMergeHold.tsx",
+      "title": "PipelineMergeHold Module"
     },
     {
       "canonical_path": "modules/PipelineTaskEvidence.md",
@@ -124458,12 +124640,16 @@
       "mcp_uri": "llm-wiki://modules/RefusalNextStepNote",
       "outgoing_internal_links": [
         "modules/GitHubReadsOffNote.md",
+        "modules/MergeHoldNote.md",
+        "modules/PipelineMergeHold.md",
         "modules/RefusalNextStepNote.md",
         "modules/RefusalNextStepNote.test.md",
+        "modules/refusalSentences.md",
         "modules/TaskOwnerAcceptance.md",
         "modules/TaskRecordProvenance.md",
         "modules/TaskRoutingPanel.md",
         "modules/TaskWorkPanel.md",
+        "modules/TechnicalDetails.md",
         "modules/types_task.md"
       ],
       "role": "semantic",
@@ -124485,6 +124671,29 @@
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/RefusalNextStepNote.test.tsx",
       "title": "RefusalNextStepNote.test Module"
+    },
+    {
+      "canonical_path": "modules/refusalSentences.md",
+      "id": "refusalSentences",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/refusalSentences",
+      "outgoing_internal_links": [
+        "modules/apiError.md",
+        "modules/describeRefusal.md",
+        "modules/GitHubReconciliationPanel.md",
+        "modules/i18n.md",
+        "modules/MergeHoldNote.md",
+        "modules/PipelineMergeHold.md",
+        "modules/RefusalNextStepNote.md",
+        "modules/refusalSentences.md",
+        "modules/TaskOwnerAcceptance.md",
+        "modules/TaskTimelinePanel.md",
+        "modules/TaskWorkPanel.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/utils/refusalSentences.ts",
+      "title": "refusalSentences Module"
     },
     {
       "canonical_path": "modules/RegisterAgentDialog.md",
@@ -130410,7 +130619,8 @@
       "outgoing_internal_links": [
         "modules/deliveryCases.test.md",
         "modules/deliveryLabels.test.md",
-        "modules/deliveryState.md",
+        "modules/heldAcceptance.md",
+        "modules/MergeHoldNote.md",
         "modules/TaskHeldAcceptance.md",
         "modules/TaskWorkPanel.md",
         "modules/types_task.md"
@@ -130517,18 +130727,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/TaskOwnerAcceptance",
       "outgoing_internal_links": [
-        "modules/apiError.md",
-        "modules/Button.md",
-        "modules/closedAcceptance.md",
-        "modules/identityContext.md",
-        "modules/Input.md",
-        "modules/mutationFeedback.md",
-        "modules/RefusalNextStepNote.md",
-        "modules/TaskOwnerAcceptance.md",
-        "modules/taskService.md",
-        "modules/TaskWorkPanel.md",
-        "modules/types_task.md",
-        "modules/useDraftDismissal.md"
+        "modules/TaskOwnerAcceptance.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/TaskOwnerAcceptance.tsx",
@@ -130775,14 +130974,15 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/TaskRecordAcceptance",
       "outgoing_internal_links": [
-        "modules/apiError.md",
         "modules/Button.md",
+        "modules/describeRefusal.md",
         "modules/identityContext.md",
         "modules/Input.md",
         "modules/mutationFeedback.md",
         "modules/TaskRecordAcceptance.md",
         "modules/taskService.md",
         "modules/TaskWorkPanel.md",
+        "modules/TechnicalDetails.md",
         "modules/types_task.md",
         "modules/useDraftDismissal.md"
       ],
@@ -130829,10 +131029,12 @@
       "mcp_uri": "llm-wiki://modules/TaskRefusalNextSteps.test",
       "outgoing_internal_links": [
         "modules/apiError.md",
+        "modules/deliveryEvidence.md",
         "modules/i18n.md",
         "modules/identityContext.md",
         "modules/identityService.md",
         "modules/renderWithProviders.md",
+        "modules/resources.en.md",
         "modules/taskEditorContract.md",
         "modules/TaskRefusalNextSteps.test.md",
         "modules/TaskWorkPanel.md",
@@ -131964,6 +132166,26 @@
       "role": "semantic",
       "source_path": "frontend/src/i18n/teamwork.ru.ts",
       "title": "teamwork.ru Module"
+    },
+    {
+      "canonical_path": "modules/TechnicalDetails.md",
+      "id": "TechnicalDetails",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/TechnicalDetails",
+      "outgoing_internal_links": [
+        "modules/describeRefusal.md",
+        "modules/GitHubReconciliationPanel.md",
+        "modules/PipelineMergeHold.md",
+        "modules/RefusalNextStepNote.md",
+        "modules/TaskOwnerAcceptance.md",
+        "modules/TaskRecordAcceptance.md",
+        "modules/TaskTimelinePanel.md",
+        "modules/TaskWorkPanel.md",
+        "modules/TechnicalDetails.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/common/TechnicalDetails.tsx",
+      "title": "TechnicalDetails Module"
     },
     {
       "canonical_path": "modules/template_service.md",
@@ -133717,6 +133939,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/test_github_reads_configuration",
       "outgoing_internal_links": [
+        "entities/Provider.md",
         "entities/Wire.md",
         "modules/test_github_reads_configuration.md"
       ],
@@ -135663,16 +135886,6 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/test_refusal_next_steps",
       "outgoing_internal_links": [
-        "modules/agent_routing_rollout.md",
-        "modules/agent_routing_service.md",
-        "modules/agent_team_setup_service.md",
-        "modules/app_authority.md",
-        "modules/app_main.md",
-        "modules/app_project_access.md",
-        "modules/commands.md",
-        "modules/mcp_server.md",
-        "modules/refusal_next_steps.md",
-        "modules/routers_agent.md",
         "modules/test_refusal_next_steps.md"
       ],
       "role": "semantic",
@@ -166014,6 +166227,7 @@
         "modules/apiError.personProfile.test.md",
         "modules/apiError.reason.test.md",
         "modules/apiError.routing.test.md",
+        "modules/apiError.test.md",
         "modules/App.legacyRoutes.test.md",
         "modules/App.md",
         "modules/app_authority.md",
@@ -166170,11 +166384,14 @@
         "modules/deliveryMetrics.md",
         "modules/deliveryMetricsService.md",
         "modules/deliveryReads.test.md",
+        "modules/deliveryRefusals.en.md",
+        "modules/deliveryRefusals.ru.md",
         "modules/deliveryState.md",
         "modules/deliveryState.test.md",
         "modules/demo_mode.md",
         "modules/demo_workspace.md",
         "modules/dependency_order.md",
+        "modules/describeRefusal.md",
         "modules/destinationEmptyStates.test.md",
         "modules/destinations.md",
         "modules/destinations.test.md",
@@ -166270,6 +166487,7 @@
         "modules/GuardedTaskDrawer.md",
         "modules/handoff.md",
         "modules/healthService.md",
+        "modules/heldAcceptance.md",
         "modules/helpContexts.md",
         "modules/helpContexts.test.md",
         "modules/hierarchy_repair_service.md",
@@ -166394,6 +166612,7 @@
         "modules/merge.md",
         "modules/merge_approval.md",
         "modules/merge_approval_service.md",
+        "modules/MergeHoldNote.md",
         "modules/MetricCount.md",
         "modules/MetricCount.test.md",
         "modules/migrations_env.md",
@@ -166516,6 +166735,7 @@
         "modules/Pill.md",
         "modules/pipeline_filters.md",
         "modules/pipeline_read_service.md",
+        "modules/PipelineMergeHold.md",
         "modules/PipelineTaskEvidence.md",
         "modules/PipelineTaskEvidence.test.md",
         "modules/PipelineView.md",
@@ -166667,6 +166887,7 @@
         "modules/refusal_next_steps.md",
         "modules/RefusalNextStepNote.md",
         "modules/RefusalNextStepNote.test.md",
+        "modules/refusalSentences.md",
         "modules/RegisterAgentDialog.md",
         "modules/release_deployment_service.md",
         "modules/release_service.md",
@@ -167080,6 +167301,7 @@
         "modules/teamService.md",
         "modules/teamwork.en.md",
         "modules/teamwork.ru.md",
+        "modules/TechnicalDetails.md",
         "modules/template_service.md",
         "modules/templateDefaults.md",
         "modules/TemplateLabelSettings.md",
@@ -167787,6 +168009,7 @@
         "modules/apiError.personProfile.test.md",
         "modules/apiError.reason.test.md",
         "modules/apiError.routing.test.md",
+        "modules/apiError.test.md",
         "modules/App.legacyRoutes.test.md",
         "modules/App.md",
         "modules/app_authority.md",
@@ -167943,11 +168166,14 @@
         "modules/deliveryMetrics.md",
         "modules/deliveryMetricsService.md",
         "modules/deliveryReads.test.md",
+        "modules/deliveryRefusals.en.md",
+        "modules/deliveryRefusals.ru.md",
         "modules/deliveryState.md",
         "modules/deliveryState.test.md",
         "modules/demo_mode.md",
         "modules/demo_workspace.md",
         "modules/dependency_order.md",
+        "modules/describeRefusal.md",
         "modules/destinationEmptyStates.test.md",
         "modules/destinations.md",
         "modules/destinations.test.md",
@@ -168043,6 +168269,7 @@
         "modules/GuardedTaskDrawer.md",
         "modules/handoff.md",
         "modules/healthService.md",
+        "modules/heldAcceptance.md",
         "modules/helpContexts.md",
         "modules/helpContexts.test.md",
         "modules/hierarchy_repair_service.md",
@@ -168167,6 +168394,7 @@
         "modules/merge.md",
         "modules/merge_approval.md",
         "modules/merge_approval_service.md",
+        "modules/MergeHoldNote.md",
         "modules/MetricCount.md",
         "modules/MetricCount.test.md",
         "modules/migrations_env.md",
@@ -168289,6 +168517,7 @@
         "modules/Pill.md",
         "modules/pipeline_filters.md",
         "modules/pipeline_read_service.md",
+        "modules/PipelineMergeHold.md",
         "modules/PipelineTaskEvidence.md",
         "modules/PipelineTaskEvidence.test.md",
         "modules/PipelineView.md",
@@ -168440,6 +168669,7 @@
         "modules/refusal_next_steps.md",
         "modules/RefusalNextStepNote.md",
         "modules/RefusalNextStepNote.test.md",
+        "modules/refusalSentences.md",
         "modules/RegisterAgentDialog.md",
         "modules/release_deployment_service.md",
         "modules/release_service.md",
@@ -168853,6 +169083,7 @@
         "modules/teamService.md",
         "modules/teamwork.en.md",
         "modules/teamwork.ru.md",
+        "modules/TechnicalDetails.md",
         "modules/template_service.md",
         "modules/templateDefaults.md",
         "modules/TemplateLabelSettings.md",
@@ -169375,5 +169606,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:79d50dd02ce23717a2f12a518ec440e156acdfeb49a05f6df5b40a75bc0afdc5"
+  "source_hash": "sha256:94fcb615424f9cfbf74ebbc6802b09a5a197dfbed8fc3b2c43a05e15d904b942"
 }

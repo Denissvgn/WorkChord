@@ -59,7 +59,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (19) |
+| Inbound | `backend` (21) |
 | Outbound | `backend` (9) |
 
 ### External packages
@@ -68,13 +68,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 27 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 29 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [DeliveryMergePending](../entities/DeliveryMergePending.md) | 72 | `PlanningConflict` | Acceptance refused because the delivery pull request is not verified as merged. |
+| [DeliveryMergePending](../entities/DeliveryMergePending.md) | 79 | `PlanningConflict` | Acceptance refused because the delivery pull request is not verified as merged. |
 
 ## Functions
 

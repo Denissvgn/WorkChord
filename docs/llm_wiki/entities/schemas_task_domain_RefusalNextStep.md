@@ -18,6 +18,8 @@ What a person or agent may do about a refusal, from the shared refusal catalogue
 | `message` | `str` | `message` | Yes | No | — | — | — | One sentence a person can act on. |
 | `commands` | `dict[str, str]` | `commands` | No | No | factory: `dict` | — | — | The REST route or MCP tool that takes the step. |
 | `ui_action` | `str \| None` | `ui_action` | No | Yes | `None` | — | — | The task page form that takes the step, when there is one. |
+| `remedy` | `str \| None` | `remedy` | No | Yes | `None` | — | — | Delivery merge holds only, whose one kind serves several remedies: which of them the message is. |
+| `reads` | `str \| None` | `reads` | No | Yes | `None` | — | — | Delivery merge holds only: demo, off or unreadable, when the message says that this server reads no GitHub. |
 
 ## Methods
 
@@ -50,7 +52,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_task_domain](../modules/schemas_task_domain.md) | 0 | `authority`, `commands`, `kind`, `message`, `ui_action` |
+| [schemas_task_domain](../modules/schemas_task_domain.md) | 0 | `authority`, `commands`, `kind`, `message`, `reads`, `remedy`, `ui_action` |
 
 ### Structure
 

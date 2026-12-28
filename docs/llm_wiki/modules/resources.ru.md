@@ -12,6 +12,7 @@ _Auto-generated from `frontend/src/i18n/resources.ru.ts`._
 |--------|---------|-----------|------------------|
 | `./adminView` | `adminViewRussian` | — | compiler-dependent |
 | `./agentTeamSetup.ru` | `agentTeamSetupRussian`, `capabilityLabelsRussian` | — | compiler-dependent |
+| `./deliveryRefusals.ru` | `deliveryDomainRussian`, `deliveryMergeHoldReasonsRussian`, `deliveryRefusalsRussian` | — | compiler-dependent |
 | `./emptyStates` | `emptyStatesRussian` | — | compiler-dependent |
 | `./firstRun` | `firstRunRussian` | — | compiler-dependent |
 | `./githubReads.ru` | `githubReadsNextStepsRussian`, `githubReadsRussian` | — | compiler-dependent |
@@ -59,6 +60,6 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (10) |
-| Outbound | `frontend` (22) |
+| Outbound | `frontend` (23) |
 
-> All 32 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 33 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

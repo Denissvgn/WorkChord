@@ -247,11 +247,11 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main (backend/app/cli/iteration_publish.py) | build_parser().parse_args (backend/app/cli/iteration_publish.py:main) | 1096 | `build_parser().parse_args(argv)` |
-| main (backend/app/cli/iteration_publish.py) | build_parser (backend/app/cli/iteration_publish.py) | 1096 | `build_parser(data not statically known)` |
-| build_parser (backend/app/cli/iteration_publish.py) | argparse.ArgumentParser (backend/app/cli/iteration_publish.py:build_parser) | 1022 | `argparse.ArgumentParser(description=__doc__)` |
-| build_parser (backend/app/cli/iteration_publish.py) | parser.add_subparsers (backend/app/cli/iteration_publish.py:build_parser) | 1023 | `parser.add_subparsers(dest='command', required=True)` |
-| build_parser (backend/app/cli/iteration_publish.py) | add_arguments (backend/app/cli/iteration_coordinator.py) | 1025 | `iteration_coordinator.add_arguments(commands)` |
+| main (backend/app/cli/iteration_publish.py) | build_parser().parse_args (backend/app/cli/iteration_publish.py:main) | 1097 | `build_parser().parse_args(argv)` |
+| main (backend/app/cli/iteration_publish.py) | build_parser (backend/app/cli/iteration_publish.py) | 1097 | `build_parser(data not statically known)` |
+| build_parser (backend/app/cli/iteration_publish.py) | argparse.ArgumentParser (backend/app/cli/iteration_publish.py:build_parser) | 1023 | `argparse.ArgumentParser(description=__doc__)` |
+| build_parser (backend/app/cli/iteration_publish.py) | parser.add_subparsers (backend/app/cli/iteration_publish.py:build_parser) | 1024 | `parser.add_subparsers(dest='command', required=True)` |
+| build_parser (backend/app/cli/iteration_publish.py) | add_arguments (backend/app/cli/iteration_coordinator.py) | 1026 | `iteration_coordinator.add_arguments(commands)` |
 | add_arguments (backend/app/cli/iteration_coordinator.py) | commands.add_parser (backend/app/cli/iteration…rdinator.py:add_arguments) | 2349 | `commands.add_parser('coordinate', help='Run an enrolled PM writer on a scoped assignment queue')` |
 | add_arguments (backend/app/cli/iteration_coordinator.py) | parser.add_argument (backend/app/cli/iteration…rdinator.py:add_arguments) | 2350 | `parser.add_argument('--instance-profile', required=True, type=Path)` |
 | add_arguments (backend/app/cli/iteration_coordinator.py) | parser.add_argument (backend/app/cli/iteration…rdinator.py:add_arguments) | 2351 | `parser.add_argument('--expected-generation', required=True, type=int)` |
@@ -263,22 +263,22 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| output | `print` | `main` | 1135 |
-| output | `print` | `main` | 1148 |
-| mutation | `doctor_args.extend` | `main` | 1167 |
-| mutation | `doctor_args.extend` | `main` | 1169 |
-| mutation | `doctor_args.append` | `main` | 1171 |
-| output | `print` | `main` | 1186 |
-| output | `print` | `main` | 1189 |
-| output | `print` | `main` | 1192 |
+| output | `print` | `main` | 1136 |
+| output | `print` | `main` | 1149 |
+| mutation | `doctor_args.extend` | `main` | 1168 |
+| mutation | `doctor_args.extend` | `main` | 1170 |
+| mutation | `doctor_args.append` | `main` | 1172 |
+| output | `print` | `main` | 1187 |
+| output | `print` | `main` | 1190 |
+| output | `print` | `main` | 1193 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `main` | `build_parser().parse_args` | 1096 |
-| external_call | `build_parser` | `argparse.ArgumentParser` | 1022 |
-| unresolved_call | `build_parser` | `parser.add_subparsers` | 1023 |
+| unresolved_call | `main` | `build_parser().parse_args` | 1097 |
+| external_call | `build_parser` | `argparse.ArgumentParser` | 1023 |
+| unresolved_call | `build_parser` | `parser.add_subparsers` | 1024 |
 | unresolved_call | `add_arguments` | `commands.add_parser` | 2349 |
 | unresolved_call | `add_arguments` | `parser.add_argument` | 2350 |
 | unresolved_call | `add_arguments` | `parser.add_argument` | 2351 |

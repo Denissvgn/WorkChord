@@ -18,6 +18,7 @@ Why Implemented work waits for its delivery pull request before it can be accept
 | `message` | `string` | Yes | — | — |
 | `pull_request` | `string \| null` | No | — | — |
 | `external_key` | `string \| null` | No | — | — |
+| `next_step` | `RefusalNextStep \| null` | No | — | — |
 
 ## Methods
 
@@ -26,10 +27,23 @@ Why Implemented work waits for its delivery pull request before it can be accept
 ## Relationships
 
 <!-- Auto-generated relationship summary. Do not edit by hand. -->
-*No generated relationships detected.*
+```mermaid
+flowchart LR
+    n0["TaskMergeHold (frontend/src/types/task.ts)"]
+    n1["PipelineMergeHold (frontend/src/components/tasks/PipelineMergeHold.tsx)"]
+    n1 --> n0
+    click n0 "../modules/types_task.md"
+    click n1 "../modules/PipelineMergeHold.md"
+```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_task](../modules/types_task.md) | 0 | `code`, `external_key`, `message`, `pull_request`, `reason` |
+| [types_task](../modules/types_task.md) | 0 | `code`, `external_key`, `message`, `next_step`, `pull_request`, `reason` |
+
+### References
+
+| Reference | Kind | Source | Call sites |
+|---|---|---|---:|
+| `PipelineMergeHold` | type_reference | [PipelineMergeHold](../modules/PipelineMergeHold.md) | — |

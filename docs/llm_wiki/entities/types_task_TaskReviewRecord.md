@@ -1,6 +1,6 @@
 # TaskReviewRecord
 
-**Location:** `frontend/src/types/task.ts:801`
+**Location:** `frontend/src/types/task.ts:802`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

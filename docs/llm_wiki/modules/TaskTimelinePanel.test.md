@@ -10,7 +10,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskTimelinePanel.test.tsx`.
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
-| `../../i18n/i18n` | `changeAppLanguage` | — | compiler-dependent |
+| `../../i18n/i18n` | `i18n`, `changeAppLanguage` | — | compiler-dependent |
 | `../../test/githubReadsRefusal` | `githubReadsRefusal` | — | compiler-dependent |
 | `../../test/identityFixtures` | `memberIdentity` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
@@ -18,14 +18,14 @@ _Auto-generated from `frontend/src/components/tasks/TaskTimelinePanel.test.tsx`.
 | `./TaskTimelinePanel` | `TaskTimelinePanel` | — | compiler-dependent |
 | `@testing-library/react` | `act`, `screen`, `waitFor` | — | compiler-dependent |
 | `react` | `FormEvent` | Declaration | erased |
-| `vitest` | `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
+| `vitest` | `afterEach`, `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
 | Constants | `taskServiceMock`, `access`, `task` |
-| Module calls | `taskServiceMock = hoisted`, `access = hoisted`, `mock`, `mock`, `mock`, `describe`, `describe` |
+| Module calls | `taskServiceMock = hoisted`, `access = hoisted`, `mock`, `mock`, `mock`, `describe`, `describe`, `describe` |
 
 ## Local dependency map
 

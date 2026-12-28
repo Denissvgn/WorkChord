@@ -1,6 +1,6 @@
 # ApiErrorKind
 
-**Location:** `frontend/src/utils/apiError.ts:6`
+**Location:** `frontend/src/utils/apiError.ts:7`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [apiError](../modules/apiError.md)

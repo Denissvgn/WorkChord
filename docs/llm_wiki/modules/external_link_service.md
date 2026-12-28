@@ -60,9 +60,9 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ExternalLinkValidationError](../entities/ExternalLinkValidationError.md) | 70 | `ValueError` | Raised when a provider-specific link cannot be parsed. |
-| [ExternalLinkConflictError](../entities/ExternalLinkConflictError.md) | 74 | `Exception` | Raised when a provider-specific link already exists for an entity. |
-| [ExternalLinkService](../entities/ExternalLinkService.md) | 78 | — | Service for generic external links and task-scoped link operations. |
+| [ExternalLinkValidationError](../entities/ExternalLinkValidationError.md) | 71 | `ValueError` | Raised when a provider-specific link cannot be parsed. |
+| [ExternalLinkConflictError](../entities/ExternalLinkConflictError.md) | 75 | `Exception` | Raised when a provider-specific link already exists for an entity. |
+| [ExternalLinkService](../entities/ExternalLinkService.md) | 79 | — | Service for generic external links and task-scoped link operations. |
 
 ## Functions
 

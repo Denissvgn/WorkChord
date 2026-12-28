@@ -21,7 +21,7 @@ One linked pull request set against the commits submitted for the task: observed
 | `submissions` | `GitHubPullSubmission[]` | Yes | — | — |
 | `observed_head_sha` | `string \| null` | No | — | — |
 | `target_branch` | `string \| null` | No | — | — |
-| `checks` | `{ state?: string \| null; total?: number \| null; sha?: string \| null; error?: string \| null }` | Yes | — | — |
+| `checks` | <pre><code>&#123;&#10;        state&#63;&#58; string &#124; null&#59; total&#63;&#58; number &#124; null&#59; sha&#63;&#58; string &#124; null&#59; error&#63;&#58; string &#124; null&#59; error&#95;code&#63;&#58; string &#124; null&#59;&#10;        &#47;&#42;&#42; Set beside an error when this server reads no GitHub&#58; demo&#44; off or unreadable&#46; &#42;&#47;&#10;        error&#95;reads&#63;&#58; string &#124; null&#59;&#10;    &#125;</code></pre> | Yes | — | — |
 | `merged` | `boolean` | Yes | — | — |
 | `merge_commit_sha` | `string \| null` | No | — | — |
 | `merged_at` | `string \| null` | No | — | — |
@@ -29,10 +29,13 @@ One linked pull request set against the commits submitted for the task: observed
 | `observed_at` | `string \| null` | No | — | — |
 | `observation_source` | `string \| null` | No | — | — |
 | `observation_error` | `string \| null` | No | — | — |
+| `observation_error_code` | `string \| null` | No | — | — |
 | `review` | `{ accepted: boolean; state: string }` | Yes | — | — |
 | `differences` | `string[]` | Yes | — | — |
 | `next_owner` | `string` | Yes | — | — |
 | `next_action` | `string` | Yes | — | — |
+| `next_action_code` | `string \| null` | No | — | — |
+| `next_action_reads` | `string \| null` | No | — | — |
 
 ## Methods
 
@@ -57,7 +60,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_github](../modules/types_github.md) | 0 | `checks`, `closed_at`, `differences`, `link_id`, `merge_commit_sha`, `merged`, `merged_at`, `next_action`, `next_owner`, `observation_error`, `observation_source`, `observed_at` |
+| [types_github](../modules/types_github.md) | 0 | `checks`, `closed_at`, `differences`, `link_id`, `merge_commit_sha`, `merged`, `merged_at`, `next_action`, `next_action_code`, `next_action_reads`, `next_owner`, `observation_error` |
 
 ### References
 

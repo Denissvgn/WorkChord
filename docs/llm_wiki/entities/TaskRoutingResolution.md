@@ -1,6 +1,6 @@
 # TaskRoutingResolution
 
-**Location:** `frontend/src/types/task.ts:616`
+**Location:** `frontend/src/types/task.ts:617`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)
