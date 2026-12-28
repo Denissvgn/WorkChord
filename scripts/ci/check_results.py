@@ -273,6 +273,8 @@ def docker_rows(plan, root, folder):
             # The job says where and on what commit it ran. Its own receipt says which part failed.
             use_inner = inner and (result["result"] == "passed" or
                                    result["result"] == "failed" and any(item["result"] == "failed" for item in native.values()))
+            if check["lane"] and not inner and result["result"] == "passed":
+                result = row("incomplete", "the job kept no receipt of its tests")
             rows.append({**check, **(inner if use_inner else result)})
     return rows, {}
 

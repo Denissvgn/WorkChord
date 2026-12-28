@@ -859,6 +859,8 @@ class DockerTests(PlanCase):
                 self.job("Change scope", **changes)
                 status, found = self.judge()
                 self.assertEqual((status, found[key]), (1, expected))
+        self.job("Backend (sqlite, rest)")
+        self.assertEqual(self.judge()[1]["backend", "Backend (sqlite, rest)"], "incomplete")
         shutil.rmtree(self.job("Change scope"))
         self.assertEqual(self.judge()[1][key], "missing")
         write(self.bundle, {"hold.json": {"unmet": "runner image"}})

@@ -272,7 +272,9 @@ Run `gh` inside the repository or replace `{owner}/{repo}`. Then add
 `--hosted /tmp/hosted/<run id>` to `compare`. A pull request run tests a merge
 commit that your repository does not have. Save its record as
 `<commit>.json` (`gh api repos/{owner}/{repo}/git/commits/<commit>`) in a folder
-and pass that with `--commits`. `--docker` takes the bundle of
+and pass that with `--commits`. A pull request run of documentation keeps no
+artifact that names this commit, so it cannot be verified; the push run after the
+merge can. `--docker` takes the bundle of
 `qualify_iteration_job.py`. A push of documentation needs `--predecessor` with
 the saved run of the commit before, for `plan` and for `compare`.
 
