@@ -129,7 +129,9 @@ a child process opens.
 Tests get `backend/` as their only import path, as in CI: a test file that
 imports from the repository root (`scripts`) puts it on `sys.path` itself.
 Explicit pytest paths are relative to `backend/`. Quote each path containing
-spaces and pass pytest options after `--`. The `helpers` command also requires
+spaces and pass pytest options after `--`. `--checkout PATH` runs another
+checkout instead of your own, and `--evidence FOLDER` keeps the reports with a
+record of commit and platform ([One plan for every runner](#one-plan-for-every-runner)). The `helpers` command also requires
 Node.js on `PATH`.
 
 `-n 4` runs four pytest-xdist workers; leave it out to run serially. Each
@@ -196,6 +198,12 @@ tree, including the `workchord-mcp`, `workchord-worker`,
 The selector serves `run_backend_checks.sh selected` only. The database shards
 in CI run the whole suite for every code change.
 
+A change to a schema, and a file outside the areas that the selector lists by
+name (`KNOWN_FOLDERS`, `KNOWN_FILES`), select the whole suite. Directly under
+`backend/` only the listed files are known. A new file in another known folder is
+traced by the graph alone: when no test names or imports it, only the always-run
+set is selected.
+
 Measured on 2026-12-25 at commit `c4c08bba47`: 315 test files and 9163 tests,
 6582 on the SQLite path and 2581 on the PostgreSQL path.
 
@@ -224,6 +232,75 @@ approval:
    selection finds every failure the whole suite finds, order-dependent ones
    included.
 3. A period in which both selections are computed and every miss is recorded.
+
+## One plan for every runner
+
+`check_plan.py` writes one plan for a pair of commits: what CI runs, what the
+local CI planner runs in Docker on ARM64, and what the list above asks for on
+this computer. It asks the code that decides today and adds the reason for each
+answer. It only reports. No runner reads the plan, and a smaller run is shown and
+never applied.
+
+```bash
+scripts/ci/run_backend_checks.sh plan --output /tmp/plan.json
+scripts/ci/run_backend_checks.sh selected --evidence /tmp/native/backend -- -n 4
+scripts/ci/run_backend_checks.sh helpers --evidence /tmp/native/helpers
+scripts/ci/run_backend_checks.sh runner --evidence /tmp/native/frontend -- --scope frontend
+scripts/ci/run_backend_checks.sh compare --plan /tmp/plan.json --native /tmp/native --output /tmp/report.json
+```
+
+`--base REF` names another base than `origin/main`; give `compare` the same one.
+For a commit that is not checked out here, add `--checkout PATH` with a clean
+checkout of it to every command. Keep plans, evidence and reports outside the
+checkouts.
+
+CI writes the plan of each code change into the summary of the "Packaging and
+contracts" job and into its artifact. To compare a finished run, save its records
+and every artifact in a folder of its own. A repeated run can have two artifacts
+of one name, which `gh run download` does not keep apart:
+
+```bash
+RUN=<run id>; mkdir -p "/tmp/hosted/$RUN" && cd "/tmp/hosted/$RUN"
+gh api "repos/{owner}/{repo}/actions/runs/$RUN" > run.json
+gh api "repos/{owner}/{repo}/actions/runs/$RUN/jobs?filter=all&per_page=100" > jobs.json
+for ID in $(gh api "repos/{owner}/{repo}/actions/runs/$RUN/artifacts?per_page=100" --jq '.artifacts[].id'); do
+  gh api "repos/{owner}/{repo}/actions/artifacts/$ID/zip" > "$ID.zip" && unzip -q "$ID.zip" -d "artifacts/$ID"
+done
+```
+
+Run `gh` inside the repository or replace `{owner}/{repo}`. Then add
+`--hosted /tmp/hosted/<run id>` to `compare`. A pull request run tests a merge
+commit that your repository does not have. Save its record as
+`<commit>.json` (`gh api repos/{owner}/{repo}/git/commits/<commit>`) in a folder
+and pass that with `--commits`. `--docker` takes the bundle of
+`qualify_iteration_job.py`. A push of documentation needs `--predecessor` with
+the saved run of the commit before, for `plan` and for `compare`.
+
+`compare` gives each check of the environments you name a result. Only `passed`
+counts. `skipped`, `missing`, `incomplete`, `unmet` (a tool was not there),
+`other_revision`, `other_platform`, `unclassified` and `failed` do not. It exits
+with 0 when every required check of these environments passed, with 1 when not,
+and with 2 for a stale plan or evidence it cannot read. An environment that you
+do not name is reported as not compared.
+
+What the plan does not prove:
+
+- Exit 0 covers the named environments only. It is not a release approval.
+- The frontend is asked for by changed paths. A refusal code that is added
+  anywhere else than in `refusal_next_steps.py` or the shared `config/` files is
+  not recognized.
+- Android, deployment acceptance and the PostgreSQL qualification have their own
+  procedures.
+- Files are counted as run when one of their cases ran. Whether the cases test
+  the right thing is for the review.
+
+**Approvals of a smaller run** are recorded apart from all reports, in
+`config/test-plan-approvals.json`. It is empty: every mandatory check stays. An
+entry names what may be left out and in which environment, the `policy_sha256` of
+the plan, the SHA-256 of the comparison reports it rests on, who approved it,
+when, and where that approval was given. Only the project owner approves, in a
+pull request of its own. No tool reads or writes the file. An approved smaller run
+still needs a reviewed change of the workflow or the selector.
 
 ## The early signal
 
