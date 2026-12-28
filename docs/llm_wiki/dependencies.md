@@ -2728,11 +2728,13 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_database_shards](modules/test_database_shards.md) | 0 | 0 |
 | [test_early_signal](modules/test_early_signal.md) | 0 | 0 |
 | [test_frontend_outside_reads](modules/test_frontend_outside_reads.md) | 0 | 0 |
+| [test_frontend_parts](modules/test_frontend_parts.md) | 0 | 0 |
 | [test_lane_report](modules/test_lane_report.md) | 0 | 0 |
 | [test_native_runtimes](modules/test_native_runtimes.md) | 0 | 0 |
 | [test_run_backend_checks](modules/test_run_backend_checks.md) | 0 | 0 |
 | [test_select_backend_tests](modules/test_select_backend_tests.md) | 0 | 0 |
 | [test_wiki_lock_root_preflight](modules/test_wiki_lock_root_preflight.md) | 0 | 0 |
+| [vitest_progress_reporter](modules/vitest_progress_reporter.md) | 0 | 0 |
 | [wiki_lock_root_preflight](modules/wiki_lock_root_preflight.md) | 0 | 0 |
 | [start_demo_workspace](modules/start_demo_workspace.md) | 0 | 1 |
 | [generate_agent_team_contract](modules/generate_agent_team_contract.md) | 0 | 1 |

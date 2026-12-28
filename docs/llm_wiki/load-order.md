@@ -1779,36 +1779,38 @@ TypeScript binding imports are possible startup constraints: their emission depe
 1769. [test_database_shards](modules/test_database_shards.md)
 1770. [test_early_signal](modules/test_early_signal.md)
 1771. [test_frontend_outside_reads](modules/test_frontend_outside_reads.md)
-1772. [test_lane_report](modules/test_lane_report.md)
-1773. [test_native_runtimes](modules/test_native_runtimes.md)
-1774. [test_run_backend_checks](modules/test_run_backend_checks.md)
-1775. [test_select_backend_tests](modules/test_select_backend_tests.md)
-1776. [test_wiki_lock_root_preflight](modules/test_wiki_lock_root_preflight.md)
-1777. [wiki_lock_root_preflight](modules/wiki_lock_root_preflight.md)
-1778. [start_demo_workspace](modules/start_demo_workspace.md)
-1779. [generate_agent_team_contract](modules/generate_agent_team_contract.md)
-1780. [generate_agent_team_report_contract](modules/generate_agent_team_report_contract.md)
-1781. [generate_client_contract](modules/generate_client_contract.md)
-1782. [generate_mobile_contract_fixtures](modules/generate_mobile_contract_fixtures.md)
-1783. [load_common](modules/load_common.md)
-1784. [collect](modules/collect.md)
-1785. [result](modules/result.md)
-1786. [compare](modules/compare.md)
-1787. [finalize](modules/finalize.md)
-1788. [qualify](modules/qualify.md)
-1789. [resilience](modules/resilience.md)
-1790. [run](modules/run.md)
-1791. [seal](modules/seal.md)
-1792. [seed](modules/seed.md)
-1793. [source_binding](modules/source_binding.md)
-1794. [local_baseline](modules/local_baseline.md)
-1795. [service_worksets](modules/service_worksets.md)
-1796. [explorer_cards](modules/explorer_cards.md)
-1797. [export_acceptance_artifacts](modules/export_acceptance_artifacts.md)
-1798. [isolated_rehearsal](modules/isolated_rehearsal.md)
-1799. [record_release_deployment](modules/record_release_deployment.md)
-1800. [seed_adoption_env](modules/seed_adoption_env.md)
-1801. [write_deployment_record](modules/write_deployment_record.md)
+1772. [test_frontend_parts](modules/test_frontend_parts.md)
+1773. [test_lane_report](modules/test_lane_report.md)
+1774. [test_native_runtimes](modules/test_native_runtimes.md)
+1775. [test_run_backend_checks](modules/test_run_backend_checks.md)
+1776. [test_select_backend_tests](modules/test_select_backend_tests.md)
+1777. [test_wiki_lock_root_preflight](modules/test_wiki_lock_root_preflight.md)
+1778. [vitest_progress_reporter](modules/vitest_progress_reporter.md)
+1779. [wiki_lock_root_preflight](modules/wiki_lock_root_preflight.md)
+1780. [start_demo_workspace](modules/start_demo_workspace.md)
+1781. [generate_agent_team_contract](modules/generate_agent_team_contract.md)
+1782. [generate_agent_team_report_contract](modules/generate_agent_team_report_contract.md)
+1783. [generate_client_contract](modules/generate_client_contract.md)
+1784. [generate_mobile_contract_fixtures](modules/generate_mobile_contract_fixtures.md)
+1785. [load_common](modules/load_common.md)
+1786. [collect](modules/collect.md)
+1787. [result](modules/result.md)
+1788. [compare](modules/compare.md)
+1789. [finalize](modules/finalize.md)
+1790. [qualify](modules/qualify.md)
+1791. [resilience](modules/resilience.md)
+1792. [run](modules/run.md)
+1793. [seal](modules/seal.md)
+1794. [seed](modules/seed.md)
+1795. [source_binding](modules/source_binding.md)
+1796. [local_baseline](modules/local_baseline.md)
+1797. [service_worksets](modules/service_worksets.md)
+1798. [explorer_cards](modules/explorer_cards.md)
+1799. [export_acceptance_artifacts](modules/export_acceptance_artifacts.md)
+1800. [isolated_rehearsal](modules/isolated_rehearsal.md)
+1801. [record_release_deployment](modules/record_release_deployment.md)
+1802. [seed_adoption_env](modules/seed_adoption_env.md)
+1803. [write_deployment_record](modules/write_deployment_record.md)
 
 ## Module-level side effects
 
@@ -2483,7 +2485,7 @@ TypeScript binding imports are possible startup constraints: their emission depe
 | [check_markdown_links](modules/check_markdown_links.md) | `LINK_PATTERN = re.compile`, `DESTINATION_PATTERN = re.compile`, `FENCE_PATTERN = re.compile`, `ATX_PATTERN = re.compile`, `SETEXT_PATTERN = re.compile`, `TABLE_DELIMITER = re.compile`, `BREAK_PATTERN = re.compile`, `QUOTE_PATTERN = re.compile`, `LIST_PATTERN = re.compile`, `HTML_TAG_LINE = re.compile`, `HTML_HEADING = re.compile`, `HTML_ANCHOR = re.compile`, `REFERENCE_DEFINITION = re.compile`, `INLINE_LITERAL = re.compile` |
 | [check_postgresql_documentation](modules/check_postgresql_documentation.md) | `sys.path.insert`, `DOCUMENTS = tuple`, `LINK_PATTERN = re.compile`, `SHELL_FENCE_PATTERN = re.compile`, `LIVE_SQLITE_COPY_PATTERN = re.compile` |
 | [classify_change_scope](modules/classify_change_scope.md) | `sys.path.insert`, `CLASSIFIED_EVENTS = frozenset` |
-| [run_disposable_checks](modules/run_disposable_checks.md) | `SHARED_FRONTEND_FILES = tuple` |
+| [run_disposable_checks](modules/run_disposable_checks.md) | `SHARED_FRONTEND_FILES = tuple`, `TEST_FILE = re.compile` |
 | [select_backend_tests](modules/select_backend_tests.md) | `WIKI_DIR = PurePosixPath`, `TEST_ROOT = PurePosixPath`, `SHARED_FILES = frozenset`, `SHARED_NAMES = frozenset`, `ROOT_PACKAGES = frozenset`, `GENERIC_NAMES = frozenset`, `_TOKEN = re.compile` |
 | [serve_disposable_oidc](modules/serve_disposable_oidc.md) | `url = assert_safe_test_database_url`, `issuer = os.environ.get`, `key = rsa.generate_private_key`, `jwk = json.loads`, `jwk['kid'] = 'disposable-key'`, `app = FastAPI` |
 | [test_apt_runtime](modules/test_apt_runtime.md) | `sys.path.insert` |
@@ -2492,6 +2494,7 @@ TypeScript binding imports are possible startup constraints: their emission depe
 | [test_classify_change_scope](modules/test_classify_change_scope.md) | `sys.path.insert` |
 | [test_early_signal](modules/test_early_signal.md) | `sys.path.insert` |
 | [test_frontend_outside_reads](modules/test_frontend_outside_reads.md) | `sys.path.insert`, `PATH_CALL = re.compile`, `URL_CALL = re.compile`, `LITERAL = re.compile` |
+| [test_frontend_parts](modules/test_frontend_parts.md) | `sys.path.insert`, `UNFINISHED = '\n'.join` |
 | [test_lane_report](modules/test_lane_report.md) | `sys.path.insert` |
 | [test_native_runtimes](modules/test_native_runtimes.md) | `sys.path.insert` |
 | [test_run_backend_checks](modules/test_run_backend_checks.md) | `sys.path.insert` |
