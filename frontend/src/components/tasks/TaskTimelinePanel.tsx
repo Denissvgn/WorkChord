@@ -1,3 +1,6 @@
+import { TechnicalDetails } from '../common/TechnicalDetails';
+import { describeFailedRead, type RefusalDetails } from '../../utils/describeRefusal';
+import { githubErrorSentences } from '../../utils/refusalSentences';
 import i18n from '../../i18n/i18n';
 import { useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -136,7 +139,11 @@ const linkTooltip = (link: ExternalLink) => {
     const refreshedAt = metadataString(link, 'status_refreshed_at');
     const refreshError = metadataString(link, 'status_refresh_error');
     if (refreshedAt) parts.push(t('surfaces.taskTimeline.refreshedAt', { date: formatDateTime(refreshedAt) }));
-    if (refreshError) parts.push(t('surfaces.taskTimeline.refreshError', { error: refreshError }));
+    // What happened only: a tooltip cannot know whether this server still reads GitHub, so it advises nothing.
+    if (refreshError) {
+        const { what } = githubErrorSentences(metadataString(link, 'status_refresh_error_code'));
+        parts.push(t('surfaces.taskTimeline.refreshError', { error: what }));
+    }
     if (opensLocally(link)) parts.push(t('surfaces.taskTimeline.agdashLocal'));
     return parts.filter(Boolean).join('\n');
 };
@@ -145,7 +152,8 @@ export const TaskTimelinePanel = ({ task }: TaskTimelinePanelProps) => {
     useTranslation();
     const [nowMs] = useState(() => Date.now());
     const [githubUrl, setGithubUrl] = useState('');
-    const [linkError, setLinkError] = useState<string | null>(null);
+    const [linkError, setLinkFailure] = useState<{ message: string; details?: RefusalDetails | null } | null>(null);
+    const setLinkError = (message: string | null, details?: RefusalDetails | null) => setLinkFailure(message === null ? null : { message, details });
     const [deletingLinkId, setDeletingLinkId] = useState<number | null>(null);
     const [refreshingLinkId, setRefreshingLinkId] = useState<number | null>(null);
     const queryClient = useQueryClient();
@@ -208,7 +216,9 @@ export const TaskTimelinePanel = ({ task }: TaskTimelinePanelProps) => {
         },
         onError: (error: unknown) => {
             // Reads that are not configured are explained below the field, not reported as a failure.
-            setLinkError(isGitHubReadsOff(error) ? null : getApiErrorMessage(error, t('surfaces.taskTimeline.failedToRefreshGitHub')));
+            if (isGitHubReadsOff(error)) { setLinkError(null); return; }
+            const refusal = describeFailedRead(error, t('surfaces.taskTimeline.failedToRefreshGitHub'));
+            setLinkError(refusal.message, refusal.details);
         },
     });
 
@@ -346,7 +356,10 @@ export const TaskTimelinePanel = ({ task }: TaskTimelinePanelProps) => {
                     {isGitHubReadsOff(refreshGitHubLinkMutation.error) && <div className="mb-3"><GitHubReadsOffNote error={refreshGitHubLinkMutation.error} /></div>}
                     {linkError && (
                         <div role="alert" className="mb-3 flex items-start justify-between gap-2 rounded-md border border-feedback-danger-border bg-feedback-danger-muted px-3 py-2 text-xs text-feedback-danger-foreground">
-                            <span>{linkError}</span>
+                            <div className="min-w-0 space-y-1">
+                                <span>{linkError.message}</span>
+                                <TechnicalDetails details={linkError.details} />
+                            </div>
                             <Button
                                 type="button"
                                 onClick={() => setLinkError(null)}

@@ -1,11 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, screen, waitFor } from '@testing-library/react';
 import type { FormEvent } from 'react';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import type { Task } from '../../types/task';
 import { githubReadsRefusal } from '../../test/githubReadsRefusal';
 import { TaskTimelinePanel } from './TaskTimelinePanel';
-import { changeAppLanguage } from '../../i18n/i18n';
+import i18n, { changeAppLanguage } from '../../i18n/i18n';
 import { memberIdentity } from '../../test/identityFixtures';
 
 const taskServiceMock = vi.hoisted(() => ({
@@ -192,5 +192,49 @@ describe('TaskTimelinePanel request sources in a read-only session', () => {
     it.each([['observe', 'This session is read-only.'], ['full', '']] as const)('hands the %s session reason to the request links: "%s"', async (sessionAccess, reason) => {
         renderWithProviders(<TaskTimelinePanel task={task} />, { identity: memberIdentity({ access: sessionAccess }) });
         expect(await screen.findByText('Request sources')).toHaveAttribute('data-read-only-reason', reason);
+    });
+});
+
+describe('a failed read of a linked pull request in the timeline', () => {
+    const link = (metadata: Record<string, unknown>) => ({ id: 3, entity_type: 'task', entity_id: 42, provider: 'github',
+        external_key: 'acme/app#9', url: 'https://github.com/acme/app/pull/9', title: 'Add export', status: 'open', is_legacy: false,
+        metadata_json: { github_type: 'pull_request', ...metadata } });
+
+    beforeEach(async () => {
+        access.canEdit = true;
+        taskServiceMock.getTimelinePage.mockResolvedValue({ task_id: 42, items: [], has_more: false, next_cursor: null });
+        taskServiceMock.refreshGitHubExternalLink.mockReset();
+        await changeAppLanguage('ru');
+    });
+    afterEach(async () => { await changeAppLanguage('en'); });
+
+    it.each([['timeout', 'GitHub не ответил вовремя.'], [null, 'Не удалось прочитать GitHub.']])(
+        'says in the link title what happened, with the code %s, and advises nothing', async (code, said) => {
+            taskServiceMock.getExternalLinks.mockResolvedValue([link({ status_refresh_error: 'GitHub request timed out',
+                ...(code ? { status_refresh_error_code: code } : {}) })]);
+            renderWithProviders(<TaskTimelinePanel task={task} />);
+            const title = (await screen.findByRole('link', { name: /Add export/ })).getAttribute('title');
+            expect(title).toContain(`Ошибка обновления: ${said}`);
+            expect(title).not.toContain('GitHub request timed out');
+            expect(title).not.toContain('Повторите');
+        });
+
+    it.each(['ru', 'en'] as const)('says in %s that a refused refresh failed, with the server\'s words kept', async language => {
+        await changeAppLanguage(language);
+        const said = 'GitHub pull request link changed during refresh';
+        taskServiceMock.getExternalLinks.mockResolvedValue([link({})]);
+        taskServiceMock.refreshGitHubExternalLink.mockRejectedValue({ response: { status: 400, data: { detail: said } } });
+        const { user } = renderWithProviders(<TaskTimelinePanel task={task} />);
+        await user.click(await screen.findByRole('button', { name: i18n.t('surfaces.taskTimeline.refreshNamedLink', { label: 'Add export' }) }));
+        const alert = await screen.findByRole('alert');
+        const details = alert.querySelector('details');
+        if (language === 'ru') {
+            expect(alert.querySelector('span')?.textContent).toBe(i18n.t('surfaces.taskTimeline.failedToRefreshGitHub'));
+            expect(details).toHaveTextContent(said);
+            expect(details).not.toHaveAttribute('open');
+        } else {
+            expect(alert.querySelector('span')?.textContent).toBe(said);
+            expect(details).toBeNull();
+        }
     });
 });

@@ -11045,6 +11045,30 @@
             "title": "Message",
             "type": "string"
           },
+          "reads": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Delivery merge holds only: demo, off or unreadable, when the message says that this server reads no GitHub.",
+            "title": "Reads"
+          },
+          "remedy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Delivery merge holds only, whose one kind serves several remedies: which of them the message is.",
+            "title": "Remedy"
+          },
           "ui_action": {
             "anyOf": [
               {

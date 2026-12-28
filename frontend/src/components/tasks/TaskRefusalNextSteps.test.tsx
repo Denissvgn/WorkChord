@@ -4,6 +4,8 @@ import { renderWithProviders } from '../../test/renderWithProviders';
 import { IdentityContext } from '../../features/identity/identityContext';
 import type { WorkspaceIdentity } from '../../features/identity/identityService';
 import i18n, { ensureLanguageResources } from '../../i18n/i18n';
+import { englishResources } from '../../i18n/resources.en';
+import { deliveryEvidence } from '../../test/fixtures/deliveryEvidence';
 import type { RefusalNextStep, Task } from '../../types/task';
 import { getApiNextStep } from '../../utils/apiError';
 import { emptyTaskBrief } from './taskEditorContract';
@@ -195,5 +197,173 @@ describe('getApiNextStep', () => {
         expect(getApiNextStep({ response: { data: { detail: { next_step: { kind: 'k' } } } } })).toBeNull();
         expect(getApiNextStep({ response: { data: { detail: 'plain' } } })).toBeNull();
         expect(getApiNextStep(new Error('offline'))).toBeNull();
+    });
+});
+
+const mergeStep = (remedy: string): RefusalNextStep => ({ kind: 'wait_for_delivery_merge', authority: 'any_signed_in_member',
+    message: 'Server sentence.', commands: {}, ui_action: null, remedy });
+const mergeHold = (remedy: string, reason = remedy) => ({ code: 'delivery_merge_pending' as const, reason: reason as 'open',
+    message: 'Server sentence.', external_key: 'example/project#39', next_step: mergeStep(remedy) });
+/** What is so, and what to do about it, as one reads them. */
+const whatOf = (remedy: string) => i18n.t(`deliveryRefusals.mergeCase.${remedy}`);
+const nextOf = (remedy: string) => `${i18n.t(`deliveryRefusals.mergeNext.${remedy}`)}${['draft', 'open', 'closed_unmerged', 'unconfirmed', 'not_linked'].includes(remedy)
+    ? ` ${i18n.t('deliveryRefusals.catchUp')}` : ''}`;
+const count = (text: string) => (document.body.textContent ?? '').split(text).length - 1;
+/** Whether the text is anywhere outside a closed technical-details element. */
+const shownOutsideDetails = (text: string) => {
+    const copy = document.body.cloneNode(true) as HTMLElement;
+    copy.querySelectorAll('details').forEach(node => { if (node.querySelector(':scope > summary')?.textContent === i18n.t('deliveryRefusals.technicalDetails')) node.remove(); });
+    return (copy.textContent ?? '').includes(text);
+};
+const technicalDetails = () => [...document.querySelectorAll('details')].filter(node => node.querySelector(':scope > summary')?.textContent === i18n.t('deliveryRefusals.technicalDetails'));
+const actionsOf = (accept: Record<string, unknown>, review: Record<string, unknown> = { allowed: true, blockers: [] }, ...rest: object[]) => ({
+    task_id: 42, version: 3, claim_generation: 0, running_run_ids: [], live_assignment_ids: [],
+    actions: [{ action: 'review', ...review }, { action: 'accept_review', ...accept }, ...rest] });
+const refused = (status: number, detail: unknown) => ({ response: { status, data: { detail } } });
+const BLOCKER_CODES = Object.keys(englishResources.translation.deliveryRefusals.blockers).filter(code => !code.endsWith('_own'));
+const NAMED = ['prerequisites_not_closed', 'task_replaced'];
+
+const show = async (language: 'en' | 'ru', actions: unknown, who = identity({}), task: Task = resolved) => {
+    await ensureLanguageResources(language);
+    await i18n.changeLanguage(language);
+    service.actions.mockResolvedValue(actions);
+    return renderWithProviders(<IdentityContext.Provider value={{ identity: who, refresh: vi.fn(), signOut: vi.fn() }}>
+        <TaskWorkPanel task={task} disabled={false} draftKey={null} onDirty={vi.fn()} onPending={vi.fn()} onUpdated={vi.fn()} onReload={vi.fn()} />
+    </IdentityContext.Provider>);
+};
+const acceptAWork = async (user: ReturnType<typeof renderWithProviders>['user']) => {
+    const accept = await screen.findByRole('button', { name: i18n.t('domain.accept') });
+    await user.type(screen.getByRole('textbox', { name: i18n.t('domain.reason') }), 'Checked');
+    await user.selectOptions(screen.getByLabelText(i18n.t('domain.resultFor', { criterion: 'Inspect the result' })), 'pass');
+    await user.click(accept);
+};
+
+describe('why a review is refused, in the person\'s language', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        service.getDetail.mockResolvedValue({ task: resolved, reviewer_name: null });
+        service.reviews.mockResolvedValue([]);
+    });
+
+    it.each(['closed_unmerged', 'draft'])('says what holds the merge before Accept records its wait: %s', async remedy => {
+        await show('ru', actionsOf({ allowed: true, blockers: [], holds_for_merge: true, merge_hold: mergeHold(remedy) }));
+        expect(await screen.findByRole('button', { name: i18n.t('domain.acceptAwaitingMerge') })).toBeInTheDocument();
+        expect(screen.getByText('Слияние example/project#39 ещё не подтверждено. Приёмка будет записана как «принято, ждёт слияния»: задача останется реализованной и закроется только после того, как WorkChord подтвердит это слияние. Зависящая от неё работа начнётся после этого.')).toBeInTheDocument();
+        expect(screen.getByText(whatOf(remedy))).toBeInTheDocument();
+        expect(screen.getByTestId('refusal-next-step')).toHaveTextContent(nextOf(remedy));
+        expect(count(whatOf(remedy === 'draft' ? 'closed_unmerged' : 'draft'))).toBe(0);
+    });
+
+    const receipt = (remedy: string) => ({ id: 9, task_id: 42, approver_kind: 'person' as const, state: 'pending' as const,
+        stale_reasons: [], close_ready: false, merge_hold: mergeHold(remedy), reviewed_task_version: 3, brief_revision: 2,
+        artifact_revision: 1, commit_sha: 'a'.repeat(40), pr_url: 'https://github.com/example/project/pull/39', hold_reason: remedy,
+        created_at: '2026-12-08T10:00:00Z' });
+
+    it('says beside a held acceptance why its merge cannot count yet', async () => {
+        await show('ru', actionsOf({ allowed: false, blockers: [] }), identity({}), { ...resolved, accepted_awaiting_merge: true,
+            merge_approval: receipt('wrong_target'), delivery_evidence: deliveryEvidence('approved', { merge: { state: 'wrong_target' } }) });
+        expect(screen.getByText('Задача закроется только после того, как WorkChord подтвердит слияние example/project#39; зависящая от неё работа начнётся после этого.')).toBeInTheDocument();
+        expect(screen.getByText(whatOf('wrong_target'))).toBeInTheDocument();
+        expect(screen.getByTestId('refusal-next-step')).toHaveTextContent(nextOf('wrong_target'));
+    });
+
+    it('says the merge hold once where the held acceptance and Accept both wait', async () => {
+        await show('ru', actionsOf({ allowed: true, blockers: [], holds_for_merge: true, merge_hold: mergeHold('open') }), identity({}),
+            { ...resolved, accepted_awaiting_merge: true, merge_approval: receipt('open'), delivery_evidence: deliveryEvidence('approved') });
+        await screen.findByRole('button', { name: i18n.t('domain.acceptAwaitingMerge') });
+        expect(screen.getByText(i18n.t('domain.acceptHoldsForMerge', { pr: 'example/project#39' }))).toBeInTheDocument();
+        expect(screen.getByText(i18n.t('domain.heldClosesOnMerge', { pr: 'example/project#39' }))).toBeInTheDocument();
+        expect(count(whatOf('open'))).toBe(1);
+        expect(count(nextOf('open'))).toBe(1);
+    });
+
+    it.each(BLOCKER_CODES)('says %s in Russian beside Accept and among the unavailable actions', async code => {
+        await show('ru', actionsOf({ allowed: false, blockers: [{ code, message: 'Server sentence.' }] }));
+        const sentence = i18n.t(`deliveryRefusals.blockers.${code}`);
+        const expected = NAMED.includes(code) ? `${sentence} ${i18n.t('deliveryRefusals.namedInDetails')}` : sentence;
+        const accept = await screen.findByRole('button', { name: i18n.t('domain.accept') });
+        await waitFor(() => expect(accept).toHaveAccessibleDescription(expect.stringContaining(expected)));
+        expect(count(expected)).toBe(2);
+        expect(shownOutsideDetails('Server sentence.')).toBe(false);
+        expect(technicalDetails().map(node => node.textContent)).toEqual(Array(2).fill(`${i18n.t('deliveryRefusals.technicalDetails')}${code}Server sentence.`));
+        technicalDetails().forEach(node => expect(node).not.toHaveAttribute('open'));
+    });
+
+    it('names the prerequisite in the technical details, in English too', async () => {
+        const message = "Prerequisites must be closed before this work can be accepted: task 5 'X' (resolved). Close task 5 first.";
+        await show('en', actionsOf({ allowed: false, blockers: [{ code: 'prerequisites_not_closed', message }] }));
+        await waitFor(() => expect(count('A prerequisite task is still open. It has to be closed first. The technical details name the task, if you may see it.')).toBe(2));
+        expect(technicalDetails()[0]).toHaveTextContent(`prerequisites_not_closed${message}`);
+    });
+
+    it('says in other words that the person did the work themselves', async () => {
+        const step: RefusalNextStep = { kind: 'accept_own_work_as_owner', authority: 'workspace_owner_or_operator', message: 'Own.', commands: {}, ui_action: 'accept_as_owner' };
+        await show('ru', actionsOf({ allowed: false, blockers: [{ code: 'independent_review_required', message: 'Server sentence.', next_step: step }] }));
+        await waitFor(() => expect(count('Вы сделали эту работу сами, поэтому это не может быть независимой проверкой.')).toBeGreaterThan(0));
+        expect(count('Эту проверку должен провести тот, кто не участвовал в работе.')).toBe(0);
+    });
+
+    it('says what holds the merge of a person\'s own work under Accept as owner', async () => {
+        const own: RefusalNextStep = { kind: 'accept_own_work_as_owner', authority: 'workspace_owner_or_operator', message: 'Own.', commands: {}, ui_action: 'accept_as_owner' };
+        const blocked = { allowed: false, blockers: [{ code: 'independent_review_required', message: 'Own.', next_step: own }] };
+        await show('ru', actionsOf(blocked, blocked, { action: 'accept_as_owner', allowed: false,
+            blockers: [{ code: 'delivery_merge_pending', message: 'Server sentence.', next_step: mergeStep('draft') }] }));
+        const button = await screen.findByRole('button', { name: i18n.t('domain.ownerAccept') });
+        expect(button).toHaveAccessibleDescription(expect.stringContaining(`${whatOf('draft')} ${nextOf('draft')}`));
+        expect(button).toHaveAccessibleDescription(expect.not.stringContaining('Server sentence.'));
+    });
+
+    it('says a refused owner acceptance once, with what to do', async () => {
+        const policy: RefusalNextStep = { kind: 'accept_as_owner', authority: 'workspace_owner_or_operator', message: 'Owner.', commands: {}, ui_action: 'accept_as_owner' };
+        const blocked = { allowed: false, blockers: [{ code: 'verified_publisher_review_required', message: 'Policy.', next_step: policy }] };
+        service.ownerAccept.mockRejectedValue(refused(409, { code: 'delivery_merge_pending', message: 'Server sentence.', next_step: mergeStep('commit_unknown') }));
+        const { user } = await show('ru', actionsOf(blocked, blocked, { action: 'accept_as_owner', allowed: true, blockers: [] }));
+        await user.type(await screen.findByRole('textbox', { name: new RegExp(i18n.t('domain.ownerAcceptReason')) }), 'Checked');
+        await user.click(screen.getByRole('button', { name: i18n.t('domain.ownerAccept') }));
+        const expected = `${whatOf('commit_unknown')} ${nextOf('commit_unknown')}`;
+        expect(await screen.findByText(expected)).toHaveAttribute('role', 'alert');
+        expect(count(nextOf('commit_unknown'))).toBe(1);
+        expect(shownOutsideDetails('Server sentence.')).toBe(false);
+        expect(technicalDetails().map(node => node.textContent)).toContain(`${i18n.t('deliveryRefusals.technicalDetails')}delivery_merge_pendingServer sentence.`);
+    });
+
+    it.each(['ru', 'en'] as const)('has a safe sentence for a code it does not know, in %s', async language => {
+        await show(language, actionsOf({ allowed: false, blockers: [{ code: 'something_new', message: 'Server sentence.' }] }));
+        const accept = await screen.findByRole('button', { name: i18n.t('domain.accept') });
+        await waitFor(() => expect(accept).toHaveAccessibleDescription(expect.stringContaining(language === 'ru'
+            ? 'Сервер отказал по причине, для которой на этой странице нет текста.' : 'Server sentence.')));
+        expect(shownOutsideDetails('Server sentence.')).toBe(language === 'en');
+        // English shows the server's sentence itself, so there is nothing to keep beside it.
+        expect(technicalDetails().map(node => node.textContent)).toEqual(language === 'ru'
+            ? Array(2).fill(`${i18n.t('deliveryRefusals.technicalDetails')}something_newServer sentence.`) : []);
+    });
+
+    const open = actionsOf({ allowed: true, blockers: [] });
+
+    it('says that the task changed, when the accept is refused for that', async () => {
+        service.review.mockRejectedValue(refused(409, { code: 'task_version_conflict', message: 'Server sentence.' }));
+        const { user } = await show('ru', open);
+        await acceptAWork(user);
+        expect(await screen.findByText('Задача изменилась после того, как вы её открыли. Загрузите текущую задачу и проверьте её снова.')).toBeInTheDocument();
+        expect(shownOutsideDetails('Server sentence.')).toBe(false);
+        expect(technicalDetails()[0]).toHaveTextContent('task_version_conflictServer sentence.');
+    });
+
+    it('keeps the words the page already had for a read-only session', async () => {
+        service.review.mockRejectedValue(refused(403, { code: 'read_only_credential', message: 'Server sentence.' }));
+        const { user } = await show('ru', open);
+        await acceptAWork(user);
+        expect(await screen.findByText(i18n.t('adminView.readOnlyRefused'))).toBeInTheDocument();
+        expect(count(i18n.t('deliveryRefusals.unknownRefusal'))).toBe(0);
+    });
+
+    it.each(['ru', 'en'] as const)('shows the page\'s own sentence for a refusal without a code, in %s', async language => {
+        service.review.mockRejectedValue(refused(422, [{ type: 'value_error', loc: ['body'], msg: 'Brief or artifact revision is stale' }]));
+        const { user } = await show(language, open);
+        await acceptAWork(user);
+        expect(await screen.findByText(language === 'ru' ? i18n.t('domain.saveFailed') : 'Brief or artifact revision is stale')).toBeInTheDocument();
+        expect(shownOutsideDetails('Brief or artifact revision is stale')).toBe(language === 'en');
+        expect(technicalDetails().map(node => node.textContent)).toEqual(language === 'ru'
+            ? [`${i18n.t('deliveryRefusals.technicalDetails')}Brief or artifact revision is stale`] : []);
     });
 });
