@@ -24,6 +24,7 @@ import {
 } from './triageViewList';
 import { TriageViewMeta, TriageViewNotices, type TriageViewStatus } from './TriageViewMessages';
 import { useFocusAfterRender } from './useFocusAfterRender';
+import { useViewAddress } from './useViewAddress';
 
 const comparable = (name: string) => name.trim().normalize('NFC').toLowerCase();
 
@@ -73,8 +74,11 @@ export const useTriageSavedView = () => {
     const dialogTokenRef = useRef<number | null>(null);
     const dialogCountRef = useRef(0);
     const mountedRef = useRef(true);
-    // The view this page last asked the address for; the address follows a moment later.
-    const urlViewRef = useRef(raw);
+    const nameReturnedView = useCallback((view: string) => {
+        setAdopted(null);
+        setNaming(nameTriageView(view));
+    }, []);
+    const urlViewRef = useViewAddress(raw, nameReturnedView);
     const draftCheckedRef = useRef(false);
 
     // feedback-policy: query loading,error,retry,empty - a notice says while the named view is read, and a failed read with Retry; the menu always offers the default filters.
@@ -108,7 +112,6 @@ export const useTriageSavedView = () => {
         mountedRef.current = true;
         return () => { mountedRef.current = false; };
     }, []);
-    useEffect(() => { urlViewRef.current = raw; }, [raw]);
 
     useEffect(() => {
         if (naming.phase !== 'pending') return;
@@ -139,7 +142,7 @@ export const useTriageSavedView = () => {
             else next.set('view', value);
             return next;
         }, { replace: true });
-    }, [setSearchParams]);
+    }, [setSearchParams, urlViewRef]);
 
     // A view just saved shows before the address names it.
     const viewId = adopted !== null ? Number(adopted) : naming.phase === 'applied' ? Number(naming.raw) : null;

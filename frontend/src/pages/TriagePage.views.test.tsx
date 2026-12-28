@@ -1,7 +1,9 @@
 import { startTransition, StrictMode, useEffect, useReducer } from 'react';
-import { QueryClient } from '@tanstack/react-query';
-import { act, screen, waitFor, within } from '@testing-library/react';
-import { Route, Routes, useLocation, useNavigate, type NavigateFunction } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createBrowserRouter, Link, Route, RouterProvider, Routes, useLocation, useNavigate, type NavigateFunction } from 'react-router-dom';
+import { ToastProvider } from '../components/feedback/ToastProvider';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createWorkspaceQueryClient, installWorkspaceQueryPolicy } from '../features/workspaceQueryPolicy';
 import type { WorkspaceIdentity } from '../features/identity/identityService';
@@ -1353,6 +1355,114 @@ describe('before the address has followed', () => {
         expect(address()).toBe('');
         expect(searchBox()).toHaveValue('now');
         expect(title()).toHaveAccessibleName(words().pageTitle);
+    });
+});
+
+describe('Back to the address of a view, before the page is drawn with another address', () => {
+    /** The page under a router on the real browser history, which sends popstate, with a navigation link beside it. */
+    const openBrowser = async (path: string) => {
+        window.history.replaceState(null, '', path);
+        const identity = memberIdentity({ access: 'full' });
+        const router = createBrowserRouter([{
+            path: '/triage',
+            element: (
+                <IdentityContext.Provider value={{ identity, refresh: () => undefined, signOut: async () => undefined }}>
+                    <Link to="/triage">Triage in the navigation</Link>
+                    <TriagePage /><Probe />
+                </IdentityContext.Provider>
+            ),
+        }]);
+        cleanups.push(() => {
+            router.dispose();
+            window.history.replaceState(null, '', '/');
+        });
+        render(
+            <QueryClientProvider client={createTestQueryClient()}>
+                <ToastProvider><RouterProvider router={router} /></ToastProvider>
+            </QueryClientProvider>,
+        );
+        await ready();
+        await settle();
+        return userEvent.setup();
+    };
+    const tick = () => new Promise(resolve => setTimeout(resolve, 0));
+    /** Leaves, types and goes Back inside one `act`, so React draws no other address until all three have happened. */
+    const typeAndGoBack = (leave: () => void = () => undefined, stillDrawn: () => void = () => undefined) => act(async () => {
+        leave();
+        await tick();
+        stillDrawn();
+        fireEvent.change(searchBox(), { target: { value: 'own' } });
+        await tick();
+        const arrived = new Promise(resolve => window.addEventListener('popstate', resolve, { once: true }));
+        window.history.back();
+        await arrived;
+        await tick();
+    });
+    const byTheLink = () => fireEvent.click(screen.getByRole('link', { name: 'Triage in the navigation' }));
+    const own = () => ({ search: 'own', waiting: 'true', chips: [], request: request(['active', 'true'], ['q', 'own']) });
+    const web = view({ filters_json: { ...F0, source: 'web' } });
+
+    it('says again that the view is unavailable, and the next filter change drops it', async () => {
+        const user = await openBrowser('/triage?view=99');
+        await screen.findByText(words().unavailable);
+        await typeAndGoBack(byTheLink, () => {
+            expect(window.location.search).toBe('');
+            expect(screen.getByText(words().unavailable)).toBeInTheDocument();
+        });
+        await settle();
+        const notice = (await screen.findByText(words().unavailable)).closest('[role="status"]') as HTMLElement;
+        expect(notice).toHaveTextContent(TEXT.unavailableBody.en);
+        expect(shown()).toEqual(own());
+        expect(title()).toHaveAccessibleName(words().pageTitle);
+        expect(window.location.search).toBe('?view=99');
+        await user.type(searchBox(), 's');
+        await settle();
+        expect(window.location.search).toBe('');
+        expect(screen.queryByText(words().unavailable)).not.toBeInTheDocument();
+    });
+
+    it('keeps an applied view named, with the typed search as its change', async () => {
+        views = [web];
+        await openBrowser('/triage?view=5');
+        await titled('Mine');
+        await settle();
+        await typeAndGoBack(byTheLink, () => expect(window.location.search).toBe(''));
+        await settle();
+        expect(window.location.search).toBe('?view=5');
+        expect(title()).toHaveAccessibleName('Mine');
+        expect(searchBox()).toHaveValue('own');
+        expect(select('Source')).toHaveValue('web');
+        expect(screen.getByText(words().modified)).toBeInTheDocument();
+    });
+
+    it('says nothing after Back to an address without a view', async () => {
+        await openBrowser('/triage');
+        await navigate('/triage?view=99');
+        await screen.findByText(words().unavailable);
+        await settle();
+        await typeAndGoBack();
+        await settle();
+        expect(window.location.search).toBe('');
+        expect(screen.queryByText(words().unavailable)).not.toBeInTheDocument();
+        expect(shown()).toEqual(own());
+        expect(title()).toHaveAccessibleName(words().pageTitle);
+    });
+
+    it('applies a dropped view that was still being read, from the read made after Back', async () => {
+        views = [web];
+        const first = holdListRead();
+        await openBrowser('/triage?view=5');
+        const second = holdListRead();
+        await typeAndGoBack(byTheLink, () => expect(window.location.search).toBe(''));
+        await waitFor(() => expect(listAnswers).toEqual([]));
+        await answerRead(second, views);
+        await answerRead(first, [view({ filters_json: { ...F0, labels: ['calendar'] } })]);
+        expect(window.location.search).toBe('?view=5');
+        expect(title()).toHaveAccessibleName('Mine');
+        expect(select('Source')).toHaveValue('web');
+        expect(searchBox()).toHaveValue('');
+        expect(screen.queryByText(words().modified)).not.toBeInTheDocument();
+        expect(listRequests().filter(path => path.includes('label='))).toEqual([]);
     });
 });
 
