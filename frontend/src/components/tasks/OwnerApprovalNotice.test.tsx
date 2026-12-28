@@ -100,9 +100,9 @@ describe('a gate on its own task view', () => {
         'says that a %s gate holds no work, with %s records', async (state, records) => {
             service.approvals.mockResolvedValue(records ? oneRecord() : noRecord());
             view(gateTask({ status: 'planned', displayed_state: state, accepted_at: null, canceled_at: '2026-12-09T10:00:00Z' }), { part: 'work' });
-            await screen.findByRole('heading', { name: i18n.t('domain.approvalsHeading') });
-            await waitFor(() => expect(service.approvals).toHaveBeenCalled());
-            expect(await screen.findByText(t('gateCanceled'))).toBeInTheDocument();
+            // The section has its answer, so the statement is judged with the records in hand.
+            await screen.findByText(i18n.t('domain.approvalsAdvisory'));
+            expect(screen.getByText(t('gateCanceled'))).toBeInTheDocument();
             gone('gateMissing', 'gateRecorded', 'who');
         });
 

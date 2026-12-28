@@ -88,13 +88,15 @@ describe('the plan\'s list of tasks that wait for an owner\'s approval', () => {
     });
 
     it.each([
-        ['none waits', () => Promise.resolve(readiness(0, []))],
-        ['the server gives no such facts', () => Promise.resolve({ iteration_id: 1 })],
-        ['the read has not answered', () => new Promise(() => undefined)],
-    ])('says nothing of approvals when %s', async (_case, answer) => {
+        ['none waits', () => Promise.resolve(readiness(0, [])), 'success'],
+        ['the server gives no such facts', () => Promise.resolve({ iteration_id: 1 }), 'success'],
+        ['the read has not answered', () => new Promise(() => undefined), 'pending'],
+    ])('says nothing of approvals when %s', async (_case, answer, state) => {
         api.getPlanningReadiness.mockImplementation(answer);
-        show();
-        await act(async () => undefined);
+        const { queryClient } = show();
+        // Judged once the read stands where the case says, so the section has had its answer.
+        await waitFor(() => expect(queryClient.getQueryState(['planning-navigation-summary', 1])?.status).toBe(state));
+        await act(async () => new Promise(resolve => { setTimeout(resolve, 0); }));
         expect(api.getPlanningReadiness).toHaveBeenCalledWith(1);
         expect(text()).not.toMatch(/approv|одобрен/i);
     });
