@@ -4,7 +4,7 @@ from datetime import datetime
 import json
 
 from sqlalchemy import CheckConstraint, ForeignKey, Index, Integer, String, UniqueConstraint, event, select
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from app.database import Base
 from app.models.agent import TaskEvent
@@ -132,6 +132,20 @@ def observe_task_delete(_mapper, connection, task):
 
 event.listen(Task, "after_update", observe_task_update)
 event.listen(Task, "before_delete", observe_task_delete)
+
+
+@event.listens_for(Session, "before_flush")
+def lock_deleted_tasks(session, _flush_context, _instances):
+    """Lock tasks that go away before their runs and assignments are detached, the order of the work commands.
+
+    Not ``FOR UPDATE``: a run command holds its run while it adds a row that names the task, and this deletion
+    then waits for that run. The delete statement takes the stronger lock itself, once the runs are detached.
+    """
+    ids = sorted(row.id for row in session.deleted if isinstance(row, Task))
+    if ids:
+        tasks = Task.__table__
+        session.connection().execute(
+            select(tasks.c.id).where(tasks.c.id.in_(ids)).order_by(tasks.c.id).with_for_update(key_share=True))
 
 
 def immutable_observation(*_args):

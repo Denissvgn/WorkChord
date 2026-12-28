@@ -35,6 +35,13 @@ Tests that drive the iteration CLI as a separate process start it with
 server that has already imported the CLI, which saves over a second per call;
 `InterpreterCli` starts a fresh interpreter.
 
+Every test also checks the order in which its requests lock rows
+(`tests/support/lock_order.py`). A test that fails with "Rows locked in the wrong
+order" names the route and both statements. The order is in
+`docs/database-runtime-policy.md`. To let two requests meet at a chosen lock
+without depending on speed, use `tests/support/lock_races.py`; see
+`tests/test_row_lock_races.py`.
+
 ## Before a pull request
 
 From the checkout root, run the tests selected by your committed changes

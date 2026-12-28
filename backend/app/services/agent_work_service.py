@@ -1248,17 +1248,24 @@ class AgentWorkService:
         return int(row.task_id), int(row.actor_id)
 
     async def _lock_task(self, task_id: int) -> Optional[Task]:
-        """Lock a task first and then load its complete response relationships."""
+        """Lock a task first and then load its complete response relationships.
+
+        ``FOR NO KEY UPDATE`` excludes every change of the task and every other work command. It lets a new row
+        name the task: a run command adds one while it holds the run that this command waits for.
+        """
         await self.task_service._lock_task_scope(task_id)
         result = await self.db.execute(
-            select(Task.id).where(Task.id == task_id).with_for_update()
+            select(Task.id).where(Task.id == task_id).with_for_update(key_share=True)
         )
         if result.scalar_one_or_none() is None:
             return None
         return await self.task_service.get_by_id(task_id)
 
     async def _lock_actors(self, actor_ids: Iterable[int]) -> dict[int, AgentActor]:
-        """Lock actor rows in primary-key order, refreshing identity-map state."""
+        """Lock actor rows in primary-key order, refreshing identity-map state.
+
+        Not ``FOR UPDATE``, so that a run event can still name its actor; see ``_lock_task``.
+        """
         ordered_ids = sorted({int(actor_id) for actor_id in actor_ids})
         if not ordered_ids:
             return {}
@@ -1266,7 +1273,7 @@ class AgentWorkService:
             select(AgentActor)
             .where(AgentActor.id.in_(ordered_ids))
             .order_by(AgentActor.id)
-            .with_for_update()
+            .with_for_update(key_share=True)
             .execution_options(populate_existing=True)
         )
         return {item.id: item for item in result.scalars().all()}

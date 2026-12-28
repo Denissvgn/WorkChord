@@ -55,12 +55,28 @@ from tests.support import (
 )
 from tests.support.database import server_sqlite_connect_args
 from tests.support.host_names import searched_journals, tmp_path  # noqa: F401 - fixtures for every test
+from tests.support import lock_order
 
 
 # The mapped application keeps over half a million long-lived objects, and the
 # default threshold rescans them so often that collection takes about a third of
 # the test time. Collecting less often costs a few hundred megabytes per process.
 gc.set_threshold(50_000, 10, 10)
+
+
+lock_order.install()
+
+
+@pytest.fixture(autouse=True)
+def rows_locked_in_order() -> Iterator[None]:
+    """Fail a test whose requests locked rows in an order that can deadlock on PostgreSQL."""
+
+    lock_order.take_findings()
+    yield
+    findings = lock_order.take_findings()
+    if findings:
+        pytest.fail("Rows locked in the wrong order, see tests/support/lock_order.py:\n"
+                    + "\n".join(map(str, findings)), pytrace=False)
 
 
 @pytest.fixture(scope="session")

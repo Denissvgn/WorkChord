@@ -1,7 +1,7 @@
 """Agent integration services."""
 
 from app.utils.not_found import NotFoundError
-from app.commands import PlanningConflict, atomic_command, commit_or_flush, current_command
+from app.commands import PlanningConflict, atomic_command, before_table_locks, commit_or_flush, current_command
 import hashlib
 import json
 import secrets
@@ -280,7 +280,8 @@ class AgentService:
                 and not await self._runtime_instance_refused(actor.id)
             ):
                 actor.last_seen_at = now
-                await commit_or_flush(self.db)
+                # On its own: held to the end of the request, this lock would come before the task and the planning locks.
+                await self.db.commit()
                 await self.db.refresh(actor)
 
         return actor
@@ -1109,6 +1110,9 @@ class AgentService:
                 .execution_options(synchronize_session=False)
             )
 
+        if data.event_type == "agent.blocker":
+            # A blocker also writes the task, after it locked it.
+            await before_table_locks(self.db, "tasks")
         task_result = await self.db.execute(
             select(Task)
             .where(Task.id == task_id)
@@ -1375,6 +1379,7 @@ class AgentService:
                 text("UPDATE agent_runs SET id = id WHERE id = :run_id"),
                 {"run_id": run_id},
             )
+        await before_table_locks(self.db, "agent_runs")
         run_result = await self.db.execute(
             select(AgentRun)
             .where(AgentRun.id == run_id)
@@ -1509,6 +1514,7 @@ class AgentService:
                     text("UPDATE agent_runs SET id = id WHERE id = :run_id"),
                     {"run_id": run_id},
                 )
+        await before_table_locks(self.db, "agent_runs")
         run = (await self.db.execute(
             select(AgentRun)
             .where(AgentRun.id == run_id)
@@ -1592,6 +1598,7 @@ class AgentService:
                 text("UPDATE agent_runs SET id = id WHERE id = :run_id"),
                 {"run_id": run_id},
             )
+        await before_table_locks(self.db, "agent_runs")
         run_result = await self.db.execute(
             select(AgentRun)
             .where(AgentRun.id == run_id)

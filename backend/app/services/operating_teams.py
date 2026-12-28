@@ -102,13 +102,14 @@ async def _actors(db, refs, *, lock=False, skills=False):
                    AgentActor.enabled, AgentActor.lifecycle_state, AgentActor.directory_archived.label("directory_archived")
                    ).where(AgentActor.id.in_(agent_ids)).order_by(AgentActor.id)
     if lock:
-        query = query.with_for_update()
+        # Keeps the agents and profiles as they are, but lets a new row, such as an event, name them.
+        query = query.with_for_update(read=True)
     agents = {a.id: a for a in await db.execute(query)} if agent_ids else {}
     ids = person_ids | {a.profile_id for a in agents.values() if a.profile_id is not None}
     query = select(Profile.id, Profile.display_name, Profile.profile_kind, Profile.merged_into_profile_id
                    ).where(Profile.id.in_(ids)).order_by(Profile.id)
     if lock:
-        query = query.with_for_update()
+        query = query.with_for_update(read=True)
     profiles = {p.id: p for p in await db.execute(query)} if ids else {}
     capabilities = defaultdict(list)
     if skills and profiles:
@@ -212,7 +213,9 @@ async def resolve_project_team(db, project_id, *, lock=False) -> EffectiveTeam:
     if project_id is None:
         return EffectiveTeam(None, "unresolved", "", False)
     query = select(Project).where(Project.id == project_id)
-    project = await db.scalar((query.with_for_update() if lock else query).execution_options(populate_existing=True))
+    # Planning commands come here after iterations and tasks. FOR UPDATE would also exclude every new row that
+    # names the project, and the command that adds one can hold a task that the caller waits for.
+    project = await db.scalar((query.with_for_update(key_share=True) if lock else query).execution_options(populate_existing=True))
     if project is None:
         raise NotFoundError("Project not found or inaccessible.")
     team_id = project.effective_team_id

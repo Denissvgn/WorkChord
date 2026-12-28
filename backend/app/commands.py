@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from functools import wraps
 from typing import Any, Literal
 
-from sqlalchemy import select, update
+from sqlalchemy import select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.utils.not_found import NotFoundError
@@ -206,7 +206,8 @@ async def lock_backlog_project(db, project_id):
         raise RuntimeError("Backlog reservations require a command transaction")
     if project_id in state.backlog_projects:
         return
-    exists = await db.scalar(select(Project.id).where(Project.id == project_id).with_for_update())
+    # Excludes every change of the project, but not a new row that names it, such as an audit or time entry.
+    exists = await db.scalar(select(Project.id).where(Project.id == project_id).with_for_update(key_share=True))
     if exists is None:
         raise NotFoundError("Project not found or inaccessible")
     # SQLite needs an actual writer reservation; the predicate was authorized
@@ -270,6 +271,80 @@ async def lock_iterations(db: AsyncSession, iteration_ids, *, expected=None, req
         if iteration_id not in expected and state.mode == "apply":
             metrics.increment("workchord_legacy_aggregate_commands_total")
     return dict(state.iterations)
+
+
+async def before_table_locks(db, table) -> None:
+    """Wait for a dispatch here, before this command locks a row that it is about to write in ``table``.
+
+    A dispatch locks whole tables against writers and then waits for rows. A command that first locked a row and
+    then came to the table could wait for the dispatch while the dispatch waits for it.
+    """
+    if db.bind.dialect.name == "postgresql":
+        # The lock that every write of the table takes anyway, only earlier.
+        await (await db.connection()).execute(text(f"LOCK TABLE {table} IN ROW EXCLUSIVE MODE"))
+
+
+async def lock_task_after_iteration(db, task_id, names) -> bool:
+    """Lock a task for a new row that also names an iteration, without the shared planning lock.
+
+    PostgreSQL locks the iteration that a new row names, and the iteration comes before the task in the lock
+    order. So it is taken here first, together with the task's own iteration, which planning commands lock before
+    anything else of the task. ``names`` maps the task's own iteration to the one that the new row will name.
+
+    When these are two iterations, other commands may take them in either order. Then this one waits for a row
+    only while it holds none of the others: if a further one is busy, it gives all back and begins with that one.
+    Returns False when the task is gone or not visible to the caller.
+    """
+    from sqlalchemy.exc import DBAPIError
+    from app.authority import internal_authority
+    from app.models.iteration import Iteration
+    from app.models.task import Task
+
+    # A savepoint that is given back must not take unsaved changes of the caller with it.
+    await db.flush()
+    postgresql = db.bind.dialect.name == "postgresql"
+    if not postgresql:
+        with internal_authority(db):
+            # SQLite has no row locks. This write takes its one writer slot and changes nothing.
+            await db.execute(update(Task).where(Task.id == task_id).values(id=Task.id, updated_at=Task.updated_at)
+                             .execution_options(synchronize_session=False))
+    own_iteration = select(Task.iteration_id).where(Task.id == task_id)
+    connection = await db.connection()
+    busy = None
+    while True:
+        seen = (await db.execute(own_iteration)).first()
+        if seen is None:
+            return False
+        with internal_authority(db):
+            iterations = {seen.iteration_id, await names(seen.iteration_id)} - {None}
+            rows = [*sorted(iterations), "task"]
+            if busy in rows:
+                rows.sort(key=lambda row: row != busy)
+            savepoint = await connection.begin_nested() if postgresql else None
+            task = None
+            for position, row in enumerate(rows):
+                query = own_iteration if row == "task" else select(Iteration.id).where(Iteration.id == row)
+                only_if_free = position > 0 and len(iterations) > 1
+                try:
+                    # The task is locked, not written: a second write of a row in one transaction makes PostgreSQL
+                    # check, and lock, everything that the row names.
+                    found = (await db.execute(query.with_for_update(
+                        read=row != "task", key_share=True, nowait=only_if_free))).first()
+                except DBAPIError as exc:
+                    if not only_if_free or getattr(exc.orig, "sqlstate", None) != "55P03":
+                        raise
+                    busy = row
+                    break
+                if row == "task":
+                    task = found
+            else:
+                # The task can have moved while this command waited.
+                if task is None or {task.iteration_id, await names(task.iteration_id)} - {None} == iterations:
+                    if savepoint is not None:
+                        await savepoint.commit()
+                    return task is not None
+            if savepoint is not None:
+                await savepoint.rollback()
 
 
 @asynccontextmanager
