@@ -173,6 +173,55 @@ async def until_waiting(url: Any, number: int = 1) -> list[str]:
     return await asyncio.wait_for(poll(), LIMIT)
 
 
+async def stop_after_a_given_back_round(engine: Any, send: Send, meanwhile: Send, second: Send | None = None,
+                                        hold: int | None = None) -> tuple[list[Any], list[str]]:
+    """Stop ``send`` once it gave back the rows of a round, let ``meanwhile`` happen, and go on.
+
+    With ``second`` it stops again after its lock number ``hold`` from there on, counted by kind as in
+    ``Races.holds``, until the second request waits for a lock or has answered. Returns the answers and the kinds.
+    """
+    given_back, go_on, held = asyncio.Event(), asyncio.Event(), asyncio.Event()
+    kinds: list[str] = []
+
+    async def until_it_waits():
+        while not (other.done() or waiting(engine.url)):
+            await asyncio.sleep(0.005)
+
+    def after(_connection, _cursor, statement, _parameters, _context, _many):
+        if WHO.get() != "stopped":
+            return
+        if not given_back.is_set():
+            if statement.startswith("ROLLBACK TO SAVEPOINT"):
+                given_back.set()
+                await_only(asyncio.wait_for(go_on.wait(), LIMIT))
+            return
+        kind = _lock_kind(statement)
+        if kind is not None and kind not in kinds:
+            kinds.append(kind)
+            if second is not None and len(kinds) == hold:
+                held.set()
+                await_only(asyncio.wait_for(until_it_waits(), LIMIT))
+
+    async def stopped():
+        WHO.set("stopped")
+        return await answer(send)
+
+    async def meet():
+        await asyncio.wait_for(held.wait(), LIMIT)
+        return await answer(second)
+
+    event.listen(engine.sync_engine, "after_cursor_execute", after)
+    first = asyncio.create_task(stopped())
+    await asyncio.wait_for(given_back.wait(), LIMIT)
+    assert await answer(meanwhile) == 200
+    other = asyncio.create_task(meet()) if second is not None else None
+    go_on.set()
+    answers = [await first]
+    if other is not None:
+        answers.append(await other)
+    return answers, kinds
+
+
 class RawTransaction:
     """Another command, reduced to the rows that it locks one after the other."""
 

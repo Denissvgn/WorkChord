@@ -26,9 +26,10 @@ then asks for an iteration or a task.
 Usage reports, comments and subscriptions, time entries with a task, task
 events, run events and run sessions do not take the planning row:
 
-- A usage report takes the iteration of its task and the one that its record
-  names, then the task, its agent and the run. Of these iterations and the task
-  it waits for one only while it holds none of the others.
+- A usage report locks its task, the task's iteration and the one that its
+  record names before its agent and the run. It waits for one of these rows only
+  while it holds none of the others: it takes each further one only if it is
+  free.
 - A comment, time entry or task event takes the task. A run event or session
   takes the run. What their new rows name comes last.
 - A run event or session may name its task and agent last, because the commands
@@ -55,6 +56,9 @@ These places differ from the order and can still deadlock in the named case:
 - Removing an agent team locks its agents one after the other, each after the
   tasks it holds. A late usage report of one agent can meet it when the task has
   passed to another member of the team.
+- The team directory cleanup releases an agent's work and then takes the agent
+  out of its other iterations. A late usage report of that agent for a task in
+  one of them can meet it.
 
 Four places take an iteration after a task of another iteration: dependents
 that a command reaches in another iteration, a merged pull request that names
@@ -79,7 +83,7 @@ Current row lock inventory:
 | Task dependency/tree mutation | `Iteration -> Task` | `TaskService` locks the iteration aggregate before the task row |
 | Task context revision | `Task` | `task_context_revision_service.lock_task_context` |
 | Atomic assignment/work lifecycle | `PlanningState -> Iteration -> Task -> AgentActor -> AgentTaskAssignment -> AgentRun` | ordered helpers in `AgentWorkService`; the task and the agents `FOR NO KEY UPDATE` |
-| Usage report | `Iteration[id...] [FOR KEY SHARE] -> Task -> AgentActor [FOR SHARE] -> AgentRun -> SupplierAccount` | `lock_task_after_iteration`; the task `FOR NO KEY UPDATE` |
+| Usage report | `Iteration[id...] [FOR KEY SHARE] and Task -> AgentActor [FOR SHARE] -> AgentRun -> SupplierAccount` | `lock_task_after_iteration`, which waits for the first of its rows and takes the others `NOWAIT`; the task `FOR NO KEY UPDATE` |
 | Comment, subscription | `Task` | an update that changes nothing, in `DiscussionService.task` |
 | Time entry with a task | `Principal -> Task` | updates that change nothing, in `TimeEntryService` |
 | Task event | `Task` | `AgentService.append_task_event` |

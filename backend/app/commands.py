@@ -284,15 +284,28 @@ async def before_table_locks(db, table) -> None:
         await (await db.connection()).execute(text(f"LOCK TABLE {table} IN ROW EXCLUSIVE MODE"))
 
 
+def plan_lock_round(task_iteration, record_iteration, busy) -> list[tuple[int | str, bool]]:
+    """The rows that a round of ``lock_task_after_iteration`` locks, in order, each with whether only if it is free.
+
+    The different iterations come by ascending id and then the task, but the row that was busy in the round before
+    comes first when it is still one of them. A round waits for its first row only: then it holds none of the others.
+    """
+    rows = [*sorted({task_iteration, record_iteration} - {None}), "task"]
+    if busy in rows:
+        rows.sort(key=lambda row: row != busy)
+    return [(row, position > 0) for position, row in enumerate(rows)]
+
+
 async def lock_task_after_iteration(db, task_id, names) -> bool:
     """Lock a task for a new row that also names an iteration, without the shared planning lock.
 
-    PostgreSQL locks the iteration that a new row names, and the iteration comes before the task in the lock
-    order. So it is taken here first, together with the task's own iteration, which planning commands lock before
-    anything else of the task. ``names`` maps the task's own iteration to the one that the new row will name.
+    PostgreSQL locks the iteration that a new row names, so it is taken here together with the task's own
+    iteration, which planning commands lock before anything else of the task. ``names`` maps the task's own
+    iteration to the one that the new row will name.
 
-    When these are two iterations, other commands may take them in either order. Then this one waits for a row
-    only while it holds none of the others: if a further one is busy, it gives all back and begins with that one.
+    The task can move while this waits, and other commands may take two iterations in either order. So this never
+    waits for one of these rows while it holds another: it waits for one, takes the others only if they are free,
+    and when one is busy it gives all back and begins again with that one.
     Returns False when the task is gone or not visible to the caller.
     """
     from sqlalchemy.exc import DBAPIError
@@ -316,15 +329,13 @@ async def lock_task_after_iteration(db, task_id, names) -> bool:
         if seen is None:
             return False
         with internal_authority(db):
-            iterations = {seen.iteration_id, await names(seen.iteration_id)} - {None}
-            rows = [*sorted(iterations), "task"]
-            if busy in rows:
-                rows.sort(key=lambda row: row != busy)
+            named = await names(seen.iteration_id)
+            iterations = {seen.iteration_id, named} - {None}
+            plan, busy = plan_lock_round(seen.iteration_id, named, busy), None
             savepoint = await connection.begin_nested() if postgresql else None
             task = None
-            for position, row in enumerate(rows):
+            for row, only_if_free in plan:
                 query = own_iteration if row == "task" else select(Iteration.id).where(Iteration.id == row)
-                only_if_free = position > 0 and len(iterations) > 1
                 try:
                     # The task is locked, not written: a second write of a row in one transaction makes PostgreSQL
                     # check, and lock, everything that the row names.

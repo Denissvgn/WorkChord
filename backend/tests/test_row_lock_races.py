@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 from datetime import timedelta
 import hashlib
 import hmac
+from itertools import product
 import json
 from types import SimpleNamespace
 
@@ -17,6 +18,7 @@ import pytest
 from sqlalchemy import event, select, text
 from sqlalchemy.util import await_only
 
+from app.commands import plan_lock_round
 from app.config import get_settings
 from app.main import app
 from app.models.agent import AgentActor
@@ -29,7 +31,9 @@ from app.models.task import Task
 from app.models.user_session import UserSession
 from app.services.identity_service import digest
 from app.utils.time import utc_now
-from tests.support.lock_races import LIMIT, WHO, RawTransaction, answer, prepared, until_waiting, waiting
+from tests.support.lock_races import (
+    LIMIT, WHO, RawTransaction, answer, prepared, stop_after_a_given_back_round, until_waiting, waiting,
+)
 from tests.test_github_reconciliation import _delivery_payload
 from tests.test_live_attempt_updates import (  # noqa: F401 - fixtures
     DISPATCH, NEW, OPERATOR_KEY, OTHER_BRIEF, PULL, RENEW, SUBMIT, attempt, db_session_factory,
@@ -332,6 +336,154 @@ async def test_a_correction_after_the_task_moved_waits_without_holding_an_iterat
             for hold in await scene.races.holds(one):
                 *answers, saved = await scene.races.race(one, two, hold)
                 assert (answers, saved["usage"]) == ([200, 200], both), hold
+
+
+def test_a_round_waits_for_its_first_row_only():
+    """Every task and record iteration, and every row that can have been busy, 3 being no iteration of the round."""
+    states = list(product((None, 1, 2), (None, 1, 2), (None, "task", 1, 2, 3)))
+    assert len(states) == 45
+    for task_iteration, record_iteration, busy in states:
+        ordered = [row for row in (1, 2) if row in (task_iteration, record_iteration)] + ["task"]
+        first = busy if busy in ordered else ordered[0]
+        expected = [(first, False), *((row, True) for row in ordered if row != first)]
+        assert plan_lock_round(task_iteration, record_iteration, busy) == expected, (task_iteration, record_iteration, busy)
+
+
+async def change(scene, method, path, body):
+    """A planning command of the operator for the task as it is now."""
+    async with scene.work.factory() as session:
+        version = (await session.get(Task, scene.scene.task)).version
+        revisions = {str(row.id): row.revision for row in await session.execute(select(Iteration.id, Iteration.revision))}
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost:8001") as client:
+        return await client.request(method, f"/api/tasks/{scene.scene.task}{path}", json={**body, "expected_version": version},
+                                    headers={"X-Admin-API-Key": OPERATOR_KEY, "X-Expected-Revisions": json.dumps(revisions)})
+
+
+async def moved_after_a_report(scene):
+    """The first report is saved in the first iteration, then the task moves to the second. Returns the correction."""
+    sent = await scene.send["report"]()
+    assert sent.status_code == 200, sent.text
+    assert await answer(lambda: change(scene, "POST", "/move", {"iteration_id": scene.scene.iterations[1]})) == 200
+    await scene.work.factory.kw["bind"].dispose()
+    return scene.send["report_of"]("corrected", tokens=6, previous=sent.json()["digest"])
+
+
+def both_reports(scene):
+    first, project = scene.scene.iterations[0], scene.scene.project
+    return [("first", 1, first, project), ("corrected", 2, first, project)]
+
+
+@postgresql
+@pytest.mark.parametrize("place", ["first iteration", "backlog"])
+async def test_a_correction_that_found_the_task_busy_and_then_needs_one_iteration(world, place):
+    """The task leaves the second iteration while the correction holds nothing. It is then held at each later lock."""
+    async with world("ended") as scene:
+        correct, (first, _) = await moved_after_a_report(scene), scene.scene.iterations
+
+        async def leave():
+            if place == "backlog":
+                return await change(scene, "POST", "/commands", {"action": "uncommit", "reason": "Later"})
+            return await change(scene, "POST", "/move", {"iteration_id": first})
+
+        async def brief():
+            return await change(scene, "PUT", "/brief", {"brief": OTHER_BRIEF.model_dump(mode="json", exclude_unset=True)})
+
+        async def race(second=None, hold=None):
+            async with scene.races.database() as engine:
+                async def iteration_then_task():
+                    other = RawTransaction(engine.url)
+                    try:
+                        await other.execute(f"SELECT id FROM iterations WHERE id = {first} FOR UPDATE")
+                        await other.execute(f"SELECT id FROM tasks WHERE id = {scene.scene.task} FOR UPDATE")
+                        other.commit()
+                    finally:
+                        other.close()
+                    return httpx.Response(200)
+
+                async def meanwhile():
+                    busy.commit()
+                    return await leave()
+
+                busy = RawTransaction(engine.url)
+                try:
+                    await busy.execute(f"SELECT id FROM tasks WHERE id = {scene.scene.task} FOR NO KEY UPDATE")
+                    result = await stop_after_a_given_back_round(
+                        engine, correct, meanwhile, iteration_then_task if second == "raw" else second, hold)
+                finally:
+                    busy.close()
+                return *result, (await scene.races.saved())["usage"]
+
+        answers, kinds, saved = await race()
+        assert (answers, saved) == ([200], both_reports(scene)) and {"tasks", "iterations"} < set(kinds)
+        for hold in range(1, len(kinds) + 1):
+            answers, _, saved = await race("raw" if place == "backlog" else brief, hold)
+            assert (answers, saved) == ([200, 200], both_reports(scene)), (hold, kinds[hold - 1])
+
+
+@postgresql
+async def test_a_correction_over_two_iterations_that_finds_the_task_busy(world):
+    async with world("ended") as scene:
+        correct = await moved_after_a_report(scene)
+        async with scene.races.database() as engine:
+            busy = RawTransaction(engine.url)
+            try:
+                await busy.execute(f"SELECT id FROM tasks WHERE id = {scene.scene.task} FOR NO KEY UPDATE")
+                corrected = asyncio.create_task(answer(correct))
+                await until_waiting(engine.url, 1)
+                busy.commit()
+                assert await corrected == 200
+                assert (await scene.races.saved())["usage"] == both_reports(scene)
+            finally:
+                busy.close()
+
+
+@postgresql
+async def test_a_correction_for_a_backlog_task_beside_a_merge_that_also_names_a_later_task(world):
+    async with world("ended") as scene:
+        sent = await scene.send["report"]()
+        assert sent.status_code == 200, sent.text
+        assert await answer(lambda: change(scene, "POST", "/commands", {"action": "uncommit", "reason": "Later"})) == 200
+        async with scene.work.factory() as session:
+            later = Task(title="Stays", project_id=scene.scene.project, iteration_id=scene.scene.iterations[0],
+                         status="planned", effort_hours=1)
+            session.add(later)
+            await session.flush()
+            assert later.id > scene.scene.task
+            session.add(ExternalLink(entity_type="task", entity_id=later.id, provider="github", url=PULL,
+                                     external_key="example/project#39", metadata_json={}))
+            await session.commit()
+        await scene.work.factory.kw["bind"].dispose()
+        correct = scene.send["report_of"]("corrected", tokens=6, previous=sent.json()["digest"])
+        merged = scene.send["merged_webhook"]
+        for one, two in ((merged, correct), (correct, merged)):
+            for hold in await scene.races.holds(one):
+                *answers, saved = await scene.races.race(one, two, hold)
+                assert (answers, saved["usage"]) == ([200, 200], both_reports(scene)), hold
+
+
+@postgresql
+async def test_a_report_for_a_task_that_leaves_its_only_iteration_while_it_waits(world):
+    async with world() as scene, scene.races.database() as engine:
+        first, task = scene.scene.iterations[0], scene.scene.task
+        mover, other = RawTransaction(engine.url), RawTransaction(engine.url)
+        try:
+            await mover.execute(f"SELECT id FROM iterations WHERE id = {first} FOR UPDATE")
+            await mover.execute(f"UPDATE tasks SET iteration_id = NULL, assignee_id = NULL, version = version + 1 WHERE id = {task}")
+            report = asyncio.create_task(answer(scene.send["report"]))
+            await until_waiting(engine.url, 1)
+            next_command = asyncio.create_task(other.execute(f"SELECT id FROM tasks WHERE id = {task} FOR NO KEY UPDATE"))
+            await until_waiting(engine.url, 2)
+            mover.commit()
+            await next_command
+            # The report waits for the task now, without the iteration that it no longer needs.
+            await until_waiting(engine.url, 1)
+            await other.execute(f"SELECT id FROM iterations WHERE id = {first} FOR UPDATE")
+            other.commit()
+            assert await report == 200
+            assert (await scene.races.saved())["usage"] == [("first", 1, None, scene.scene.project)]
+        finally:
+            mover.close()
+            other.close()
 
 
 @postgresql

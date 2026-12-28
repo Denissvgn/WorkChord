@@ -65,7 +65,10 @@ async def rows(db_session, task_factory):
         "planning": run(update(PlanningState).where(PlanningState.id == 1).values(revision=PlanningState.revision + 1)),
         "iteration": iteration(first_id), "iteration 2": iteration(second_id),
         "iteration key share": iteration(first_id, read=True, key_share=True),
+        "iteration nowait": iteration(first_id, nowait=True),
         "task": run(select(Task.id).where(Task.id == task_id).with_for_update(key_share=True)),
+        "task nowait": run(select(Task.id).where(Task.id == task_id).with_for_update(key_share=True, nowait=True)),
+        "task for update nowait": run(select(Task.id).where(Task.id == task_id).with_for_update(nowait=True)),
         "task write": run(update(Task).where(Task.id == task_id).values(version=Task.version + 1)),
         "names the project": add(lambda: CommandAudit(action="test", source="test", correlation_id="test", project_id=project_id, details={})),
         "names both": add(usage),
@@ -114,6 +117,8 @@ async def findings(db_session, rows, steps, *, route=True):
     ["run", "task for update"],
     ["run", "task for update", "run write"],
     ["task for update", "agent for update", "new run"],
+    ["task", "iteration nowait"],
+    ["task", "iteration nowait", "iteration"],
 ], ids="+".join)
 async def test_a_right_order_is_left_alone(db_session, rows, steps):
     assert await findings(db_session, rows, steps) == []
@@ -134,6 +139,10 @@ async def test_a_right_order_is_left_alone(db_session, rows, steps):
     (["agent for update", "names the run"], RUN_AFTER_UPDATE, "agent_runs"),
     (["planning", "task for update", "run"], RUN_AFTER_UPDATE, "agent_runs"),
     (["task delete", "run"], RUN_AFTER_UPDATE, "agent_runs"),
+    # A lock that cannot wait is held afterwards, and a later one that can wait is late.
+    (["task", "iteration nowait", "iteration 2"], ITERATION_AFTER_TASK, "iterations"),
+    (["task nowait", "iteration"], ITERATION_AFTER_TASK, "iterations"),
+    (["task for update nowait", "run"], RUN_AFTER_UPDATE, "agent_runs"),
 ], ids=lambda value: "+".join(value) if isinstance(value, list) else None)
 async def test_a_wrong_order_is_found_and_names_the_route(db_session, rows, steps, rule, row):
     found = await findings(db_session, rows, steps)
@@ -152,6 +161,17 @@ async def test_rows_that_a_savepoint_gives_back_are_not_held(db_session, rows):
         await savepoint.rollback()
 
     assert await findings(db_session, {**rows, "given back": give_back}, ["given back", "iteration", "task"]) == []
+
+
+@both_databases
+async def test_a_row_that_a_savepoint_gives_back_is_late_when_the_request_waits_for_it(db_session, rows):
+    async def take_and_give_back(session):
+        savepoint = await (await session.connection()).begin_nested()
+        await rows["iteration nowait"](session)
+        await savepoint.rollback()
+
+    found = await findings(db_session, {**rows, "given back": take_and_give_back}, ["task", "given back", "iteration"])
+    assert [(finding.rule, finding.row) for finding in found] == [(ITERATION_AFTER_TASK, "iterations")]
 
 
 @both_databases

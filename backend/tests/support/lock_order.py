@@ -16,6 +16,9 @@ in a foreign key, which PostgreSQL turns into ``FOR KEY SHARE``. The rules, from
    held: a read, a write, or an insert that names one. A run event holds its run and then names the task and the
    agent, and it never takes the planning lock, so this counts under the planning lock too.
 
+A lock ``NOWAIT`` cannot wait, so it never breaks a rule as the late one. The row counts as held afterwards: a later
+lock that waits is judged by it.
+
 A place that breaks a rule for a known reason stands in ``KNOWN``. A second wrong order of the same rule inside a
 listed function passes unnoticed, and so does a listed function that has stopped breaking its rule.
 
@@ -45,6 +48,7 @@ import greenlet
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Mapper
+from sqlalchemy.sql.elements import RollbackToSavepointClause, SavepointClause
 
 import app
 from app.database import Base
@@ -69,7 +73,7 @@ KNOWN = {
         "command that holds the project and waits for that task. Only an operator uses it.")),
     ("delivery_dependency_service.py", "reconcile"): (ITERATION_AFTER_TASK, (
         "The command changed a task whose dependents are in another iteration. The late iteration belongs to them. "
-        "Only a usage correction holds it and waits for the first task, and it does not wait while it holds one.")),
+        "Only a usage report could hold it and want the first task, and it does not wait for one while it holds the other.")),
     ("github_webhook_service.py", "process"): (ITERATION_AFTER_TASK, (
         "A merged pull request can name tasks of several iterations, each locked with its own. As above.")),
     ("agent_work_service.py", "_lock_actor_holdings"): (ITERATION_AFTER_TASK, (
@@ -79,7 +83,8 @@ KNOWN = {
         "command that holds the project and waits for the task or its iteration, and with a dispatch, which holds the "
         "task tables against writers. Only a PM agent's request cannot: its sign-in takes the planning lock first.")),
     ("team_cleanup.py", "apply_team_cleanup"): (ITERATION_AFTER_TASK, (
-        "Team cleanup releases the work of an agent and then takes the agent out of its other iterations. As for a drain.")),
+        "Team cleanup releases the work of an agent and then takes the agent out of its other iterations. A late usage "
+        "report of that agent for a task in one of them holds the iteration and waits for the agent, so they can deadlock.")),
 }
 
 
@@ -148,7 +153,8 @@ def _row_ids(table: str, context: Any) -> set[int | None]:
     return set(found) or {None}
 
 
-def _note(connection: Any, table: str, ids: set[int | None], strength: int, statement: str, *, insert: bool = False) -> None:
+def _note(connection: Any, table: str, ids: set[int | None], strength: int, statement: str, *, insert: bool = False,
+          waits: bool = True) -> None:
     frames = _request_frames()
     if frames is None:
         return
@@ -178,7 +184,7 @@ def _note(connection: Any, table: str, ids: set[int | None], strength: int, stat
         if projects:
             wrong = PROJECT_BEFORE_TASK, "projects", projects
     here = _place(frames[-1])
-    if wrong is not None:
+    if wrong is not None and waits:
         rule, row, earlier = wrong
         known = {KNOWN.get((Path(frame.f_code.co_filename).name, frame.f_code.co_name), (None,))[0] for frame in frames}
         if rule not in known:
@@ -195,16 +201,23 @@ def _before_statement(connection: Any, _cursor: Any, statement: str, _parameters
         return
     # The lock of a read comes from the statement object, because SQLite leaves it out of the text.
     clause = getattr(getattr(context, "compiled", None), "statement", None)
+    if isinstance(clause, RollbackToSavepointClause):
+        _back_to_savepoint(connection, clause.ident)
+        return
+    if isinstance(clause, SavepointClause):
+        _savepoint(connection, clause.ident)
+        return
     lock = getattr(clause, "_for_update_arg", None)
     if lock is not None:
         strength = (KEY_SHARE if lock.key_share else SHARE) if lock.read else NO_KEY_UPDATE if lock.key_share else UPDATE
+        text = STRENGTHS[strength] + (" NOWAIT" if lock.nowait else "")
         tables = set()
         for source in lock.of or clause.get_final_froms():
             source = getattr(source, "table", source)
             tables |= {getattr(part, "name", None) for part in getattr(source, "_from_objects", [source])}
         for table in ROWS:
             if table in tables:
-                _note(connection, table, _row_ids(table, context), strength, f"SELECT {table} {STRENGTHS[strength]}")
+                _note(connection, table, _row_ids(table, context), strength, f"SELECT {table} {text}", waits=not lock.nowait)
         return
     match = WRITE.match(statement)
     if match is None:
@@ -239,23 +252,22 @@ def _end(connection: Any) -> None:
     connection.info.pop("lock_order_savepoints", None)
 
 
+def _copy(held: dict[str, dict]) -> dict[str, dict]:
+    return {table: dict(rows) for table, rows in held.items()}
+
+
 def _savepoint(connection: Any, name: str) -> None:
-    held = connection.info.setdefault("lock_order", {})
-    connection.info.setdefault("lock_order_savepoints", {})[name] = {table: dict(rows) for table, rows in held.items()}
+    connection.info.setdefault("lock_order_savepoints", {})[name] = _copy(connection.info.get("lock_order", {}))
 
 
-def _back_to_savepoint(connection: Any, name: str, _context: Any) -> None:
-    """PostgreSQL gives back the rows that were locked since."""
-    if connection.invalidated:
-        return
-    connection.info["lock_order"] = connection.info.get("lock_order_savepoints", {}).pop(name, {})
+def _back_to_savepoint(connection: Any, name: str) -> None:
+    """PostgreSQL gives back the rows that were locked since, and keeps the earlier ones."""
+    connection.info["lock_order"] = _copy(connection.info["lock_order_savepoints"][name])
 
 
 def install() -> None:
     """Watch every engine of this process."""
     event.listen(Engine, "before_cursor_execute", _before_statement)
-    event.listen(Engine, "savepoint", _savepoint)
-    event.listen(Engine, "rollback_savepoint", _back_to_savepoint)
     event.listen(Mapper, "after_insert", _after_insert)
     event.listen(Engine, "commit", _end)
     event.listen(Engine, "rollback", _end)
