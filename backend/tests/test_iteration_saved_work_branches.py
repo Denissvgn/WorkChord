@@ -201,6 +201,7 @@ def test_which_branch_is_the_attempts(at, case):
         assert ("before the commit." in text) is case.startswith("behind")
     else:
         assert at.commit in text or at.before in text
+        assert "main (" not in text
         assert "Unlink from this task" in text and "link the attempt's branch" in text
         # Only a branch link names the branch to create. A linked draft can be somebody else's.
         assert "`git branch predecessor" not in text and "`git branch other-task" not in text
