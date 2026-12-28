@@ -288,13 +288,16 @@ class NativeChecks(unittest.TestCase):
                     if label == 'browser':
                         (output / 'browser.json').write_text(json.dumps({'status': 'passed', 'reloadVerified': True, 'writeStatus': 201, 'independentReadStatus': 200}))
                 return 0
-            environment = {'POSTGRES_ADMIN_URL': 'postgresql://fixture@' + ('remote.example' if remote else '127.0.0.1') + '/postgres'}
+            # The runner's warnings and errors of these made-up runs stay off the CI job that runs the tests.
+            environment = {'POSTGRES_ADMIN_URL': 'postgresql://fixture@' + ('remote.example' if remote else '127.0.0.1') + '/postgres',
+                           'GITHUB_ACTIONS': '', 'GITHUB_STEP_SUMMARY': ''}
             with patch.dict(os.environ, environment), patch.object(sys, 'argv', ['checks', *(['--scope', scope] if scope else ['--backend-only']), '--output', str(output)]), \
                  patch.object(checks, 'source_digest', return_value='unchanged'), \
                  patch.object(subprocess, 'check_output', return_value='revision\n'), \
                  patch.object(checks.RunReceipt, 'run', autospec=True, side_effect=execute), \
                  patch.object(checks.RunReceipt, 'start'), patch.object(checks, 'require_free_browser_ports'):
                 result = checks.main()
+            self.part_written = (output / 'part.json').exists()
             return result, json.loads((output / 'receipt.json').read_text()), calls
 
     def test_empty_results_cannot_be_reported_as_success(self):
@@ -330,6 +333,25 @@ class NativeChecks(unittest.TestCase):
         self.assertEqual(set(receipt['junit']), {'frontend.xml'})
         self.assertTrue(any('test:run' in argv and '--maxWorkers=2' in argv for argv in calls))
         self.assertFalse(any('pytest' in argv for argv in calls))
+
+    def test_an_unsplit_frontend_run_runs_every_test_and_step_once(self):
+        code, _, calls = self.run_backend(write_results=True, remote=True, scope='frontend')
+        self.assertEqual(code, 0)
+        calls = [[str(item) for item in argv] for argv in calls]
+        [tests] = [argv for argv in calls if 'test:run' in argv]
+        # npm runs the hooks of the script, so the tests of Node's own runner run before vitest.
+        self.assertEqual(tests[:4], ['npm', 'run', 'test:run', '--'])
+        self.assertFalse(any(item == '--ignore-scripts' or item.startswith('--shard') for item in tests))
+        self.assertTrue(any(item.endswith('vitest_progress_reporter.mjs') for item in tests))
+        self.assertIn(['npm', 'run', 'lint'], calls)
+        self.assertIn(['npm', 'run', 'build'], calls)
+        [listing] = [argv for argv in calls if '--filesOnly' in argv]
+        self.assertFalse(any(item.startswith('--shard') for item in listing))
+        self.assertFalse(self.part_written)
+
+        code, receipt, _ = self.run_backend(write_results=False, remote=True, scope='frontend')
+        self.assertEqual(code, 1)
+        self.assertIn('frontend.xml', ' '.join(receipt['artifact_errors']))
 
     def test_frontend_workspace_holds_the_shared_files_tests_read(self):
         code, _, _ = self.run_backend(write_results=True, remote=True, scope='frontend')
