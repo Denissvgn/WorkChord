@@ -483,6 +483,24 @@ async def test_a_recorded_delivery_reads_the_seconds_counted_by_hand(world, gith
     assert waits(read, "awaiting_merge") == [(3_942, 94)]
 
 
+@pytest.mark.parametrize("status", [404, 422])
+async def test_a_link_github_does_not_answer_for_does_not_block_the_others(world, github, status):
+    task = await world.delivered(pull=39)
+    await world.link(task, 40)
+    github.pull(39, opened="08:00")
+    github.pull(40, head=R2, branch="second")
+    github.run(1, job(1, "10:00", "10:30"))
+    # The newest link is read first; its list of commits and its list of runs are not there.
+    github.failing["/pulls/40/commits"] = broken(status)
+    github.failing[f"{RUNS}?branch=second"] = broken(status)
+    await world.catch_up(task)
+    read = await world.read(task)
+    code = {404: "not_found", 422: "rejected"}[status]
+    assert seconds(read, "ci") == (1800, 1800)
+    assert codes(read, "ci") == codes(read, "first_commit") == {(code, None)}
+    assert github.sent("/jobs") == [f"{RUNS}/1/jobs"]
+
+
 async def test_a_timeout_ends_the_further_reads_only(world, github):
     task = await world.delivered()
     github.pull()

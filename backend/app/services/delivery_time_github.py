@@ -34,12 +34,8 @@ _TASK_LINE = re.compile(r"(?im)^\s*WorkChord-Task:(.*)$")
 monotonic = time.monotonic
 
 
-class Stopped(Exception):
-    """No further read starts in this catch-up; ``code`` says why."""
-
-
-class ItemFailed(Exception):
-    """GitHub does not have this one run or commit. The other reads go on."""
+class Unread(Exception):
+    """This could not be read; its text is the code that says why."""
 
 
 class FurtherReads:
@@ -51,31 +47,31 @@ class FurtherReads:
         self.sent = 0
         self.stopped: Optional[str] = None
 
-    async def get(self, path: str, *, single: bool = False) -> dict[str, Any] | list[Any]:
+    async def get(self, path: str) -> dict[str, Any] | list[Any]:
+        """One answer. What GitHub does not have fails alone; any other failure ends the further reads."""
         if self.stopped is None and (self.sent >= MAX_FURTHER_READS or monotonic() - self.began > MAX_FURTHER_SECONDS):
             self.stopped = TRUNCATED
         if self.stopped is not None:
-            raise Stopped(self.stopped)
+            raise Unread(self.stopped)
         self.sent += 1
         try:
             return await self.github._fetch_resource(f"{self.github.api_url}{path}")
         except Exception as error:
             code = provider_error_code(error)
-            if single and isinstance(error, httpx.HTTPStatusError) and error.response.status_code in {404, 422}:
-                raise ItemFailed(code) from error
-            self.stopped = code
-            raise Stopped(code) from error
+            if not (isinstance(error, httpx.HTTPStatusError) and error.response.status_code in {404, 422}):
+                self.stopped = code
+            raise Unread(code) from error
 
-    def unusable(self) -> Stopped:
+    def unusable(self) -> Unread:
         self.stopped = provider_error_code(GitHubAnswerError("unexpected answer"))
-        return Stopped(self.stopped)
+        return Unread(self.stopped)
 
-    async def pages(self, path: str, name: str, *, single: bool = False) -> list[dict[str, Any]]:
+    async def pages(self, path: str, name: str) -> list[dict[str, Any]]:
         """Every page of a list, or none of it."""
         found: list[dict[str, Any]] = []
         page = 1
         while True:
-            answer = await self.get(f"{path}&per_page={PAGE}&page={page}", single=single)
+            answer = await self.get(f"{path}&per_page={PAGE}&page={page}")
             rows = answer.get(name) if isinstance(answer, dict) else None
             total = answer.get("total_count") if isinstance(answer, dict) else None
             if not isinstance(rows, list) or not isinstance(total, int) or not all(isinstance(row, dict) for row in rows):
@@ -149,18 +145,18 @@ class _PullReads:
     async def read(self, task_id: int, linked_tasks: int, deployments: list) -> None:
         try:
             await self._first_commit(task_id, linked_tasks)
-        except Stopped as stopped:
-            self.unread("first_commit", str(stopped))
+        except Unread as failure:
+            self.unread("first_commit", str(failure))
         runs: list[tuple[str, dict[str, Any]]] = []
         try:
             runs += [("ci", run) for run in await self._branch_runs()]
-        except Stopped as stopped:
-            self.unread("ci", str(stopped))
+        except Unread as failure:
+            self.unread("ci", str(failure))
         if self.merge is not None:
             try:
                 runs = [("main_checks", run) for run in await self._merge_runs()] + runs
-            except Stopped as stopped:
-                self.unread("main_checks", str(stopped))
+            except Unread as failure:
+                self.unread("main_checks", str(failure))
         await self._jobs(runs)
         if self.merge is not None and deployments:
             await self._containment(deployments)
@@ -217,8 +213,8 @@ class _PullReads:
                     and (stored["attempt"], stored["updated_at"]) == (run.get("run_attempt"), run.get("updated_at"))):
                 continue
             try:
-                jobs = await self.reads.pages(f"{self.path}/actions/runs/{run['id']}/jobs?filter=all", "jobs", single=True)
-            except (Stopped, ItemFailed) as failure:
+                jobs = await self.reads.pages(f"{self.path}/actions/runs/{run['id']}/jobs?filter=all", "jobs")
+            except Unread as failure:
                 left[(stage, str(failure))] = left.get((stage, str(failure)), 0) + 1
                 continue
             self.facts["runs"].append({
@@ -246,14 +242,12 @@ class _PullReads:
             if contained is None:
                 try:
                     # The second page has the status without the list of changed files.
-                    answer = await self.reads.get(
-                        f"{self.path}/compare/{self.merge}...{revision}?per_page=1&page=2", single=True)
-                except ItemFailed as failure:
+                    answer = await self.reads.get(f"{self.path}/compare/{self.merge}...{revision}?per_page=1&page=2")
+                except Unread as failure:
                     failed = str(failure)
-                    continue
-                except Stopped as stopped:
-                    self.unread("deployment", str(stopped))
-                    return
+                    if self.reads.stopped is None:
+                        continue
+                    break
                 contained = isinstance(answer, dict) and answer.get("status") in {"ahead", "identical"}
                 self.facts["contains"].append({"deployment_id": row.id, "merge_commit": self.merge, "contained": contained})
             if contained:

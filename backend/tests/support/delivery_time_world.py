@@ -237,7 +237,7 @@ class FakeActions:
     def __init__(self):
         self.pulls, self.commits, self.runs, self.jobs, self.compare = {}, {}, [], {}, {}
         self.requests = []
-        # A path, or a path with its page (".../jobs#2"), and what GitHub answers there instead.
+        # A path, a path with its page (".../jobs#2") or with its branch, and what GitHub answers there instead.
         self.failing: dict[str, httpx.Response | Exception] = {}
         self.token = "fixture-token"
         self.now, self.seconds_per_answer = 0.0, 0.0
@@ -288,7 +288,8 @@ class FakeActions:
         short = path.removeprefix(f"/repos/{REPOSITORY}")
         self.requests.append(short)
         self.now += self.seconds_per_answer
-        failure = self.failing.get(f"{short}#{query.get('page', ['1'])[0]}") or self.failing.get(short)
+        failure = (self.failing.get(f"{short}#{query.get('page', ['1'])[0]}") or self.failing.get(short)
+                   or self.failing.get(f"{short}?branch={query.get('branch', [''])[0]}"))
         if isinstance(failure, Exception):
             raise failure
         if failure is not None:
