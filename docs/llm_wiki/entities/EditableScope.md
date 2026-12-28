@@ -1,9 +1,9 @@
 # EditableScope
 
-**Location:** `frontend/src/components/tasks/useSavedViewManager.tsx:22`
+**Location:** `frontend/src/components/tasks/SavedViewDialogs.tsx:13`
 **Kind:** Type alias
 **Bases:** —
-**Module:** [useSavedViewManager](../modules/useSavedViewManager.md)
+**Module:** [SavedViewDialogs](../modules/SavedViewDialogs.md)
 **Target:**
 
 ```typescript
@@ -12,7 +12,7 @@ Exclude<SavedViewScope, 'system'>
 
 ## Description
 
-_Auto-generated from `EditableScope` in `frontend/src/components/tasks/useSavedViewManager.tsx`._
+_Auto-generated from `EditableScope` in `frontend/src/components/tasks/SavedViewDialogs.tsx`._
 
 ## Attributes
 
@@ -25,10 +25,27 @@ _Auto-generated from `EditableScope` in `frontend/src/components/tasks/useSavedV
 ## Relationships
 
 <!-- Auto-generated relationship summary. Do not edit by hand. -->
-*No generated relationships detected.*
+```mermaid
+flowchart LR
+    n0["EditableScope (frontend/src/components/tasks/SavedViewDialogs.tsx)"]
+    n1["SaveViewDialog (frontend/src/components/tasks/SavedViewDialogs.tsx)"]
+    n2["frontend/src/components/tasks/useSavedViewManager.tsx"]
+    n1 --> n0
+    n2 --> n0
+    click n0 "../modules/SavedViewDialogs.md"
+    click n1 "../modules/SavedViewDialogs.md"
+    click n2 "../modules/useSavedViewManager.md"
+```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [useSavedViewManager](../modules/useSavedViewManager.md) | 0 | — |
+| [SavedViewDialogs](../modules/SavedViewDialogs.md) | 0 | — |
+
+### References
+
+| Reference | Kind | Source | Call sites |
+|---|---|---|---:|
+| `SaveViewDialog` | type_reference | [SavedViewDialogs](../modules/SavedViewDialogs.md) | — |
+| `useSavedViewManager` | import | [useSavedViewManager](../modules/useSavedViewManager.md) | — |

@@ -34,6 +34,7 @@ flowchart LR
     n6["frontend/src/features/workQueryFreshness.ts"]
     n7["frontend/src/features/workspaceQueryPolicy.test.ts"]
     n8["frontend/src/features/workspaceQueryPolicy.ts"]
+    n9["frontend/src/pages/TriagePage.views.test.tsx"]
     n0 --> n8
     n1 --> n8
     n2 --> n8
@@ -43,6 +44,7 @@ flowchart LR
     n7 --> n8
     n8 --> n4
     n8 --> n6
+    n9 --> n8
     click n0 "../modules/QuotaReading.test.md"
     click n1 "../modules/PlanBlockersSection.test.md"
     click n2 "../modules/TaskApprovalsPanel.test.md"
@@ -52,6 +54,7 @@ flowchart LR
     click n6 "../modules/workQueryFreshness.md"
     click n7 "../modules/workspaceQueryPolicy.test.md"
     click n8 "../modules/workspaceQueryPolicy.md"
+    click n9 "../modules/TriagePage.views.test.md"
 ```
 
 ### Internal neighbors
@@ -64,6 +67,7 @@ flowchart LR
 | Inbound | [IdentityProvider](../modules/IdentityProvider.md) |
 | Inbound | [useLiveWindow.test](../modules/useLiveWindow.test.md) |
 | Inbound | [workspaceQueryPolicy.test](../modules/workspaceQueryPolicy.test.md) |
+| Inbound | [TriagePage.views.test](../modules/TriagePage.views.test.md) |
 | Outbound | [planningNavigationInvalidation](../modules/planningNavigationInvalidation.md) |
 | Outbound | [workQueryFreshness](../modules/workQueryFreshness.md) |
 

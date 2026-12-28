@@ -19,8 +19,8 @@ _Auto-generated from `frontend/src/components/triage/triageUtils.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `AGENT_SOURCE_LABEL_KEYS`, `DuplicateActionDefaults`, `SOURCE_LINK_ERROR_CODE`, `TriageLifecycleAction`, `flattenTasks`, `formatDraftDescription`, `formatSuggestionScore`, `getErrorMessage`, `getSourceLinkError`, `isDueSnoozed`, `makeLookup`, `needsDetailsOpen`, `optionalText`, `parseOptionalNumber`, `statusClassName`, `statusLabelKeys`, `statusOptions`, `t`, `toLocalDateTimeInputValue`, `triageFiltersFromSavedView` |
-| Constants | `t`, `statusOptions`, `statusLabelKeys`, `OPEN_TRIAGE_STATUSES`, `SOURCE_LINK_ERROR_CODE`, `AGENT_SOURCE_LABEL_KEYS` |
+| Exports | `AGENT_SOURCE_LABEL_KEYS`, `DEFAULT_TRIAGE_STATE`, `DuplicateActionDefaults`, `SOURCE_LINK_ERROR_CODE`, `TriageLifecycleAction`, `TriageViewState`, `flattenTasks`, `formatDraftDescription`, `formatSuggestionScore`, `getErrorMessage`, `getSourceLinkError`, `isDueSnoozed`, `makeLookup`, `needsDetailsOpen`, `optionalText`, `parseOptionalNumber`, `partialTriageViewNote`, `sameTriageFilters`, `savedViewFiltersFromTriage`, `statusClassName`, `statusLabelKeys`, `statusOptions`, `t`, `toLocalDateTimeInputValue`, `triageFiltersFromSavedView` |
+| Constants | `t`, `statusOptions`, `statusLabelKeys`, `DEFAULT_TRIAGE_STATE`, `OPEN_TRIAGE_STATUSES`, `SOURCE_LINK_ERROR_CODE`, `AGENT_SOURCE_LABEL_KEYS` |
 | Module calls | `t = bind` |
 
 ## Local dependency map
@@ -43,18 +43,19 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (13) |
+| Inbound | `frontend` (15) |
 | Outbound | `frontend` (4) |
 
-> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TaskListOption](../entities/TaskListOption.md) | Interface | 135 | — | — |
-| [DuplicateActionDefaults](../entities/DuplicateActionDefaults.md) | Interface | 163 | — | — |
-| [TriageLifecycleAction](../entities/TriageLifecycleAction.md) | Type alias | 155 | `'accept' \| 'decline' \| 'snooze' \| 'clarify' \| 'duplicate'` | — |
+| [TriageViewState](../entities/TriageViewState.md) | Interface | 60 | — | The filters the Triage page holds, in the shape a saved view reads to. |
+| [TaskListOption](../entities/TaskListOption.md) | Interface | 185 | — | — |
+| [DuplicateActionDefaults](../entities/DuplicateActionDefaults.md) | Interface | 213 | — | — |
+| [TriageLifecycleAction](../entities/TriageLifecycleAction.md) | Type alias | 205 | `'accept' \| 'decline' \| 'snooze' \| 'clarify' \| 'duplicate'` | — |
 
 ## Functions
 
@@ -62,6 +63,9 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `statusClassName` | `(status: TriageItemStatus)` | — | — |
 | `triageFiltersFromSavedView` | `(view: SavedView)` | — | — |
+| `savedViewFiltersFromTriage` | `(state: TriageViewState)` | — | The filters a saved Triage view stores; `triageFiltersFromSavedView` reads them back. |
+| `sameTriageFilters` | `(left: TriageViewState, right: TriageViewState)` | — | — |
+| `partialTriageViewNote` | `(view: SavedView)` | — | The sentence that names what a view holds beyond the page's filters; null when the page shows all of it. |
 | `toLocalDateTimeInputValue` | `(date: Date)` | — | — |
 | `optionalText` | `(value: string)` | — | — |
 | `parseOptionalNumber` | `(value: string)` | — | — |

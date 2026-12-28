@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2727 | [Open section](#entities) |
-| Modules | 1779 | [Open section](#modules) |
+| Entities | 2735 | [Open section](#entities) |
+| Modules | 1789 | [Open section](#modules) |
 | Workflows | 430 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 806 | [Open section](#entry-point-flows) |
@@ -673,6 +673,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [GanttRow](entities/GanttRow.md)
 - [GanttStatusFilter](entities/GanttStatusFilter.md)
 - [GateStatusAmendment](entities/GateStatusAmendment.md)
+- [GetStartedFlow.test_User](entities/GetStartedFlow.test_User.md)
 - [GetStartedRequest](entities/GetStartedRequest.md)
 - [GetStartedVisibility](entities/GetStartedVisibility.md)
 - [GitClassification](entities/GitClassification.md)
@@ -943,6 +944,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [MutationResult](entities/MutationResult.md)
 - [MutationUndo](entities/MutationUndo.md)
 - [Name](entities/Name.md)
+- [NamedTriageView](entities/NamedTriageView.md)
 - [NativeApprovalResponse](entities/NativeApprovalResponse.md)
 - [NativeChecks](entities/NativeChecks.md)
 - [NativeConnection](entities/NativeConnection.md)
@@ -977,6 +979,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [Odd](entities/Odd.md)
 - [Omission](entities/Omission.md)
 - [OpenBaoTransitClient](entities/OpenBaoTransitClient.md)
+- [OpenOptions](entities/OpenOptions.md)
 - [OperatingTeamChange](entities/OperatingTeamChange.md)
 - [OperatingTeamCreate](entities/OperatingTeamCreate.md)
 - [OperatingTeamEvent](entities/OperatingTeamEvent.md)
@@ -1413,6 +1416,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [SavedViewListParams](entities/SavedViewListParams.md)
 - [SavedViewManager](entities/SavedViewManager.md)
 - [SavedViewManagerOptions](entities/SavedViewManagerOptions.md)
+- [SavedViewMenu](entities/SavedViewMenu.md)
 - [SavedViewPermissionError](entities/SavedViewPermissionError.md)
 - [SavedViewResponse](entities/SavedViewResponse.md)
 - [SavedViewService](entities/SavedViewService.md)
@@ -1825,9 +1829,14 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [TriageItemResponse](entities/TriageItemResponse.md)
 - [TriageLifecycleAction](entities/TriageLifecycleAction.md)
 - [TriageListParams](entities/TriageListParams.md)
+- [TriagePage.views.test_Language](entities/TriagePage.views.test_Language.md)
+- [TriagePage.views.test_User](entities/TriagePage.views.test_User.md)
 - [TriageRowProps](entities/TriageRowProps.md)
 - [TriageService](entities/TriageService.md)
 - [TriageSourceLinkOutcome](entities/TriageSourceLinkOutcome.md)
+- [TriageViewDraft](entities/TriageViewDraft.md)
+- [TriageViewState](entities/TriageViewState.md)
+- [TriageViewStatus](entities/TriageViewStatus.md)
 - [TrustedKeyBinding](entities/TrustedKeyBinding.md)
 - [TurnTaking](entities/TurnTaking.md)
 - [URLPolicyError](entities/URLPolicyError.md)
@@ -1841,7 +1850,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [UnsupportedAgentTeamMasterVersion](entities/UnsupportedAgentTeamMasterVersion.md)
 - [UpgradeError](entities/UpgradeError.md)
 - [UsagePricingBasis](entities/UsagePricingBasis.md)
-- [User](entities/User.md)
 - [VacationImportRequest](entities/VacationImportRequest.md)
 - [VacationManagerProps](entities/VacationManagerProps.md)
 - [VacationResponse](entities/VacationResponse.md)
@@ -3144,6 +3152,7 @@ Retained history; these declarations are absent from the selected source invento
 - [RuntimeConfigSettings.test](modules/RuntimeConfigSettings.test.md) - `frontend/src/components/settings/RuntimeConfigSettings.test.tsx`
 - [RuntimeIdentity](modules/RuntimeIdentity.md) - `frontend/src/components/team/RuntimeIdentity.tsx`
 - [SampleProjectAction](modules/SampleProjectAction.md) - `frontend/src/features/firstRun/SampleProjectAction.tsx`
+- [SavedViewDialogs](modules/SavedViewDialogs.md) - `frontend/src/components/tasks/SavedViewDialogs.tsx`
 - [SavedViewsControl](modules/SavedViewsControl.md) - `frontend/src/components/tasks/SavedViewsControl.tsx`
 - [ScheduleExplanationDetails](modules/ScheduleExplanationDetails.md) - `frontend/src/components/gantt/ScheduleExplanationDetails.tsx`
 - [SchedulingPassCard](modules/SchedulingPassCard.md) - `frontend/src/components/settings/SchedulingPassCard.tsx`
@@ -3293,9 +3302,11 @@ Retained history; these declarations are absent from the selected source invento
 - [TriageList.test](modules/TriageList.test.md) - `frontend/src/components/triage/TriageList.test.tsx`
 - [TriagePage](modules/TriagePage.md) - `frontend/src/pages/TriagePage.tsx`
 - [TriagePage.test](modules/TriagePage.test.md) - `frontend/src/pages/TriagePage.test.tsx`
+- [TriagePage.views.test](modules/TriagePage.views.test.md) - `frontend/src/pages/TriagePage.views.test.tsx`
 - [TriageRow](modules/TriageRow.md) - `frontend/src/components/triage/TriageRow.tsx`
 - [TriageSuggestions](modules/TriageSuggestions.md) - `frontend/src/components/triage/TriageSuggestions.tsx`
 - [TriageToolbar](modules/TriageToolbar.md) - `frontend/src/components/triage/TriageToolbar.tsx`
+- [TriageViewMessages](modules/TriageViewMessages.md) - `frontend/src/components/triage/TriageViewMessages.tsx`
 - [UndispatchableAgentRows](modules/UndispatchableAgentRows.md) - `frontend/src/components/capacity/UndispatchableAgentRows.tsx`
 - [UnsavedLeaveGuard](modules/UnsavedLeaveGuard.md) - `frontend/src/components/common/UnsavedLeaveGuard.tsx`
 - [UnscheduledTasks](modules/UnscheduledTasks.md) - `frontend/src/components/gantt/UnscheduledTasks.tsx`
@@ -4438,6 +4449,10 @@ Retained history; these declarations are absent from the selected source invento
 - [triageService](modules/triageService.md) - `frontend/src/services/triageService.ts`
 - [triageUtils](modules/triageUtils.md) - `frontend/src/components/triage/triageUtils.ts`
 - [triageUtils.test](modules/triageUtils.test.md) - `frontend/src/components/triage/triageUtils.test.ts`
+- [triageViewDraft](modules/triageViewDraft.md) - `frontend/src/components/triage/triageViewDraft.ts`
+- [triageViewList](modules/triageViewList.md) - `frontend/src/components/triage/triageViewList.ts`
+- [triageViews.en](modules/triageViews.en.md) - /** Saved views on the Triage page. */
+- [triageViews.ru](modules/triageViews.ru.md) - /** Saved views on the Triage page, in Russian. */
 - [triage_service](modules/triage_service.md) - Triage service with inbox, lifecycle, and conversion logic.
 - [types_agent](modules/types_agent.md) - `frontend/src/types/agent.ts`
 - [types_calendar](modules/types_calendar.md) - `frontend/src/types/calendar.ts`
@@ -4470,6 +4485,7 @@ Retained history; these declarations are absent from the selected source invento
 - [useDraftDismissal](modules/useDraftDismissal.md) - `frontend/src/components/tasks/useDraftDismissal.ts`
 - [useDraftDismissal.test](modules/useDraftDismissal.test.md) - `frontend/src/components/tasks/useDraftDismissal.test.tsx`
 - [useFirstRunProgress](modules/useFirstRunProgress.md) - `frontend/src/features/firstRun/useFirstRunProgress.ts`
+- [useFocusAfterRender](modules/useFocusAfterRender.md) - `frontend/src/components/triage/useFocusAfterRender.ts`
 - [useGetStarted](modules/useGetStarted.md) - `frontend/src/features/firstRun/useGetStarted.ts`
 - [useIterationPanels](modules/useIterationPanels.md) - `frontend/src/features/planningMasters/useIterationPanels.ts`
 - [useIterationRowData](modules/useIterationRowData.md) - `frontend/src/components/tasks/useIterationRowData.ts`
@@ -4503,6 +4519,8 @@ Retained history; these declarations are absent from the selected source invento
 - [useTaskRowEdits](modules/useTaskRowEdits.md) - `frontend/src/components/tasks/useTaskRowEdits.ts`
 - [useTaskSelection](modules/useTaskSelection.md) - `frontend/src/components/tasks/useTaskSelection.ts`
 - [useTimeEntries](modules/useTimeEntries.md) - `frontend/src/features/timeEntries/useTimeEntries.ts`
+- [useTriageSavedView](modules/useTriageSavedView.md) - `frontend/src/components/triage/useTriageSavedView.tsx`
+- [useViewAddress](modules/useViewAddress.md) - `frontend/src/components/triage/useViewAddress.ts`
 - [useWaitingAgents](modules/useWaitingAgents.md) - `frontend/src/features/agentTeamSetup/useWaitingAgents.ts`
 - [useWaitingWork](modules/useWaitingWork.md) - `frontend/src/components/tasks/useWaitingWork.ts`
 - [useWorkScope](modules/useWorkScope.md) - `frontend/src/features/scope/useWorkScope.ts`

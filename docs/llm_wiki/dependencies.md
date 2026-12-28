@@ -310,7 +310,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [RefusalNextStepNote](modules/RefusalNextStepNote.md) | [types_task](modules/types_task.md) |
 | [RoutingCheckNotice](modules/RoutingCheckNotice.md) | [types_task](modules/types_task.md) |
 | [RoutingCheckNotice](modules/RoutingCheckNotice.md) | [routingCheck](modules/routingCheck.md) |
-| [SavedViewsControl](modules/SavedViewsControl.md) | [useSavedViewManager](modules/useSavedViewManager.md) |
+| [SavedViewDialogs](modules/SavedViewDialogs.md) | [savedView](modules/savedView.md) |
 | [SavedViewsControl](modules/SavedViewsControl.md) | [savedView](modules/savedView.md) |
 | [StatusChangeControl](modules/StatusChangeControl.md) | [mutationFeedback](modules/mutationFeedback.md) |
 | [StatusChangeControl](modules/StatusChangeControl.md) | [types_task](modules/types_task.md) |
@@ -466,6 +466,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [usePipelineBoard](modules/usePipelineBoard.md) | [TaskFiltersBar](modules/TaskFiltersBar.md) |
 | [usePipelineBoard](modules/usePipelineBoard.md) | [workScope](modules/workScope.md) |
 | [usePipelineBoard](modules/usePipelineBoard.md) | [types_agent](modules/types_agent.md) |
+| [useSavedViewManager](modules/useSavedViewManager.md) | [SavedViewDialogs](modules/SavedViewDialogs.md) |
 | [useSavedViewManager](modules/useSavedViewManager.md) | [TaskFiltersBar](modules/TaskFiltersBar.md) |
 | [useSavedViewManager](modules/useSavedViewManager.md) | [TaskList](modules/TaskList.md) |
 | [useSavedViewManager](modules/useSavedViewManager.md) | [savedView](modules/savedView.md) |
@@ -591,10 +592,18 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [TriageList](modules/TriageList.md) | [types_triage](modules/types_triage.md) |
 | [TriageRow](modules/TriageRow.md) | [types_triage](modules/types_triage.md) |
 | [TriageSuggestions](modules/TriageSuggestions.md) | [types_triage](modules/types_triage.md) |
+| [triageUtils.test](modules/triageUtils.test.md) | [triageUtils](modules/triageUtils.md) |
 | [triageUtils.test](modules/triageUtils.test.md) | [savedView](modules/savedView.md) |
 | [triageUtils](modules/triageUtils.md) | [savedView](modules/savedView.md) |
 | [triageUtils](modules/triageUtils.md) | [types_task](modules/types_task.md) |
 | [triageUtils](modules/triageUtils.md) | [types_triage](modules/types_triage.md) |
+| [triageViewDraft](modules/triageViewDraft.md) | [triageUtils](modules/triageUtils.md) |
+| [triageViewList](modules/triageViewList.md) | [savedView](modules/savedView.md) |
+| [useTriageSavedView](modules/useTriageSavedView.md) | [SavedViewsControl](modules/SavedViewsControl.md) |
+| [useTriageSavedView](modules/useTriageSavedView.md) | [TriageViewMessages](modules/TriageViewMessages.md) |
+| [useTriageSavedView](modules/useTriageSavedView.md) | [triageUtils](modules/triageUtils.md) |
+| [useTriageSavedView](modules/useTriageSavedView.md) | [triageViewList](modules/triageViewList.md) |
+| [useTriageSavedView](modules/useTriageSavedView.md) | [savedView](modules/savedView.md) |
 | [FilterBar.test](modules/FilterBar.test.md) | [FilterBar](modules/FilterBar.md) |
 | [OverflowMenu](modules/OverflowMenu.md) | [buttonStyles](modules/buttonStyles.md) |
 | [PageLayout](modules/PageLayout.md) | [OverflowMenu](modules/OverflowMenu.md) |
@@ -818,6 +827,9 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [TriagePage](modules/TriagePage.md) | [triageUtils](modules/triageUtils.md) |
 | [TriagePage](modules/TriagePage.md) | [mutationFeedback](modules/mutationFeedback.md) |
 | [TriagePage](modules/TriagePage.md) | [types_triage](modules/types_triage.md) |
+| [TriagePage.views.test](modules/TriagePage.views.test.md) | [identityService](modules/identityService.md) |
+| [TriagePage.views.test](modules/TriagePage.views.test.md) | [savedView](modules/savedView.md) |
+| [TriagePage.views.test](modules/TriagePage.views.test.md) | [types_triage](modules/types_triage.md) |
 | [destinationEmptyStates.test](modules/destinationEmptyStates.test.md) | [identityService](modules/identityService.md) |
 | [destinationEmptyStates.test](modules/destinationEmptyStates.test.md) | [types_project](modules/types_project.md) |
 | [agentService.contract.test](modules/agentService.contract.test.md) | [apiContract](modules/apiContract.md) |
@@ -928,9 +940,9 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 |--------|--------|---------|
 | [models_agent](modules/models_agent.md) | 266 | 5 |
 | [models_task](modules/models_task.md) | 247 | 9 |
-| [Button](modules/Button.md) | 219 | 1 |
+| [Button](modules/Button.md) | 220 | 1 |
 | [time](modules/time.md) | 210 | 0 |
-| [renderWithProviders](modules/renderWithProviders.md) | 195 | 5 |
+| [renderWithProviders](modules/renderWithProviders.md) | 196 | 5 |
 | [app_authority](modules/app_authority.md) | 193 | 9 |
 | [config](modules/config.md) | 181 | 2 |
 | [types_task](modules/types_task.md) | 181 | 2 |
@@ -939,13 +951,13 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [app_database](modules/app_database.md) | 150 | 6 |
 | [test_delivery_scenarios](modules/test_delivery_scenarios.md) | 145 | 9 |
 | [app_main](modules/app_main.md) | 135 | 55 |
+| [i18n](modules/i18n.md) | 135 | 1 |
 | [models_project](modules/models_project.md) | 133 | 10 |
-| [i18n](modules/i18n.md) | 133 | 1 |
 | [models_iteration](modules/models_iteration.md) | 131 | 6 |
 | [team_member](modules/team_member.md) | 126 | 6 |
 | [agent_service](modules/agent_service.md) | 121 | 30 |
-| [QueryState](modules/QueryState.md) | 117 | 2 |
-| [apiError](modules/apiError.md) | 114 | 5 |
+| [QueryState](modules/QueryState.md) | 118 | 2 |
+| [apiError](modules/apiError.md) | 115 | 5 |
 | [task_service](modules/task_service.md) | 103 | 35 |
 | [identity_service](modules/identity_service.md) | 76 | 11 |
 | [Select](modules/Select.md) | 74 | 1 |
@@ -954,30 +966,30 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_managed_authority](modules/test_managed_authority.md) | 69 | 16 |
 | [schemas_agent](modules/schemas_agent.md) | 66 | 13 |
 | [Input](modules/Input.md) | 66 | 0 |
+| [identityContext](modules/identityContext.md) | 66 | 1 |
 | [upgrade_service](modules/upgrade_service.md) | 65 | 14 |
-| [identityContext](modules/identityContext.md) | 64 | 1 |
-| [useReadOnly](modules/useReadOnly.md) | 61 | 2 |
+| [useReadOnly](modules/useReadOnly.md) | 62 | 2 |
 | [taskService](modules/taskService.md) | 60 | 3 |
 | [schemas_task](modules/schemas_task.md) | 58 | 10 |
 | [services_work_metrics](modules/services_work_metrics.md) | 57 | 10 |
 | [api](modules/api.md) | 57 | 3 |
 | [types_iteration](modules/types_iteration.md) | 57 | 3 |
+| [identityFixtures](modules/identityFixtures.md) | 55 | 1 |
 | [mcp_server](modules/mcp_server.md) | 54 | 34 |
 | [query_limits](modules/query_limits.md) | 54 | 0 |
-| [identityFixtures](modules/identityFixtures.md) | 54 | 1 |
 | [agent_work_service](modules/agent_work_service.md) | 53 | 60 |
 | [useScopeLink](modules/useScopeLink.md) | 51 | 3 |
 | [models_calendar](modules/models_calendar.md) | 50 | 2 |
-| [DisabledControl](modules/DisabledControl.md) | 49 | 1 |
+| [DisabledControl](modules/DisabledControl.md) | 50 | 1 |
 | [types_team](modules/types_team.md) | 48 | 0 |
 | [task_brief_service](modules/task_brief_service.md) | 47 | 25 |
 | [index](modules/index.md) | 44 | 0 |
 | [teamService](modules/teamService.md) | 44 | 4 |
 | [user_session](modules/user_session.md) | 41 | 6 |
 | [test_team_pm_dispatch](modules/test_team_pm_dispatch.md) | 41 | 13 |
+| [identityService](modules/identityService.md) | 41 | 1 |
 | [agent_routing_service](modules/agent_routing_service.md) | 40 | 33 |
 | [iteration_service](modules/iteration_service.md) | 40 | 35 |
-| [identityService](modules/identityService.md) | 40 | 1 |
 | [models_task_brief](modules/models_task_brief.md) | 39 | 2 |
 | [iteration_ci](modules/iteration_ci.md) | 38 | 2 |
 | [schemas_agent_planning](modules/schemas_agent_planning.md) | 38 | 1 |
@@ -1048,12 +1060,13 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [task_status_log](modules/task_status_log.md) | 19 | 3 |
 | [TeamRecordLink](modules/TeamRecordLink.md) | 19 | 1 |
 | [adminAccessMock](modules/adminAccessMock.md) | 19 | 1 |
+| [types_triage](modules/types_triage.md) | 19 | 1 |
 | [accepted_prerequisites](modules/accepted_prerequisites.md) | 18 | 13 |
 | [agent_model_catalog_service](modules/agent_model_catalog_service.md) | 18 | 13 |
 | [outbound_webhook_service](modules/outbound_webhook_service.md) | 18 | 13 |
 | [project_service](modules/project_service.md) | 18 | 24 |
 | [quotaAdminModel](modules/quotaAdminModel.md) | 18 | 4 |
-| [types_triage](modules/types_triage.md) | 18 | 1 |
+| [savedView](modules/savedView.md) | 18 | 0 |
 | [ConfirmDialog](modules/ConfirmDialog.md) | 17 | 3 |
 | [directoryModel](modules/directoryModel.md) | 17 | 3 |
 | [connectAgent](modules/connectAgent.md) | 17 | 3 |
@@ -1079,6 +1092,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [AdminLockedSurface](modules/AdminLockedSurface.md) | 15 | 4 |
 | [Checkbox](modules/Checkbox.md) | 15 | 0 |
 | [Textarea](modules/Textarea.md) | 15 | 1 |
+| [triageUtils](modules/triageUtils.md) | 15 | 4 |
 | [seedDisplay](modules/seedDisplay.md) | 15 | 5 |
 | [task_merge_approval](modules/task_merge_approval.md) | 14 | 2 |
 | [runtime_telemetry](modules/runtime_telemetry.md) | 14 | 0 |
@@ -1092,7 +1106,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [firstRunSteps](modules/firstRunSteps.md) | 14 | 1 |
 | [usePlanningNavigationSummary](modules/usePlanningNavigationSummary.md) | 14 | 4 |
 | [supplierQuotaService](modules/supplierQuotaService.md) | 14 | 2 |
-| [savedView](modules/savedView.md) | 14 | 0 |
 | [taskFilterDefaults](modules/taskFilterDefaults.md) | 14 | 1 |
 | [models_system_settings](modules/models_system_settings.md) | 13 | 2 |
 | [models_task_replacement](modules/models_task_replacement.md) | 13 | 3 |
@@ -1102,8 +1115,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_review_provenance](modules/test_review_provenance.md) | 13 | 18 |
 | [useConfirmDialog](modules/useConfirmDialog.md) | 13 | 1 |
 | [taskStateChip](modules/taskStateChip.md) | 13 | 3 |
-| [triageUtils](modules/triageUtils.md) | 13 | 4 |
-| [resources.en](modules/resources.en.md) | 13 | 15 |
+| [resources.en](modules/resources.en.md) | 13 | 16 |
 | [destinations](modules/destinations.md) | 13 | 0 |
 | [quota](modules/quota.md) | 13 | 0 |
 | [database_migration_manifest](modules/database_migration_manifest.md) | 12 | 0 |
@@ -1118,6 +1130,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_github_reconciliation](modules/test_github_reconciliation.md) | 12 | 24 |
 | [test_observer_sessions](modules/test_observer_sessions.md) | 12 | 6 |
 | [NextStepEmptyState](modules/NextStepEmptyState.md) | 12 | 5 |
+| [pageChrome](modules/pageChrome.md) | 12 | 0 |
 | [types_label](modules/types_label.md) | 12 | 0 |
 | [iteration_release](modules/iteration_release.md) | 11 | 4 |
 | [models_operating_teams](modules/models_operating_teams.md) | 11 | 2 |
@@ -1130,7 +1143,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [TaskRow](modules/TaskRow.md) | 11 | 12 |
 | [useAgentAccess](modules/useAgentAccess.md) | 11 | 1 |
 | [iterationStore](modules/iterationStore.md) | 11 | 3 |
-| [pageChrome](modules/pageChrome.md) | 11 | 0 |
 | [load_common](modules/load_common.md) | 11 | 1 |
 | [database_config](modules/database_config.md) | 10 | 0 |
 | [app_maintenance](modules/app_maintenance.md) | 10 | 2 |
@@ -1146,9 +1158,10 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [task_routing_service](modules/task_routing_service.md) | 10 | 14 |
 | [test_supplier_quota](modules/test_supplier_quota.md) | 10 | 15 |
 | [CollapsibleSection](modules/CollapsibleSection.md) | 10 | 0 |
+| [ToastProvider](modules/ToastProvider.md) | 10 | 2 |
 | [ScopeBar](modules/ScopeBar.md) | 10 | 9 |
 | [teamQueries](modules/teamQueries.md) | 10 | 2 |
-| [resources.ru](modules/resources.ru.md) | 10 | 24 |
+| [resources.ru](modules/resources.ru.md) | 10 | 25 |
 | [stepUp](modules/stepUp.md) | 10 | 0 |
 | [types_github](modules/types_github.md) | 10 | 1 |
 | [schedulingRules](modules/schedulingRules.md) | 10 | 0 |
@@ -1172,7 +1185,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [team_eligibility](modules/team_eligibility.md) | 9 | 11 |
 | [host_names](modules/host_names.md) | 9 | 3 |
 | [test_agent_discovery_report](modules/test_agent_discovery_report.md) | 9 | 13 |
-| [ToastProvider](modules/ToastProvider.md) | 9 | 2 |
 | [TaskList](modules/TaskList.md) | 9 | 36 |
 | [TaskWorkPanel](modules/TaskWorkPanel.md) | 9 | 40 |
 | [OverflowMenu](modules/OverflowMenu.md) | 9 | 2 |
@@ -1246,6 +1258,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [usePipelineBoard](modules/usePipelineBoard.md) | 7 | 9 |
 | [getStartedVisibility](modules/getStartedVisibility.md) | 7 | 0 |
 | [IdentityProvider](modules/IdentityProvider.md) | 7 | 15 |
+| [workspaceQueryPolicy](modules/workspaceQueryPolicy.md) | 7 | 2 |
 | [LegacyRedirect](modules/LegacyRedirect.md) | 7 | 1 |
 | [scopeParams](modules/scopeParams.md) | 7 | 0 |
 | [triageService](modules/triageService.md) | 7 | 3 |
@@ -1293,9 +1306,9 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [useRefocusAfterRefusal](modules/useRefocusAfterRefusal.md) | 6 | 1 |
 | [useFirstRunProgress](modules/useFirstRunProgress.md) | 6 | 7 |
 | [overviewTaskThread](modules/overviewTaskThread.md) | 6 | 0 |
-| [workspaceQueryPolicy](modules/workspaceQueryPolicy.md) | 6 | 2 |
 | [legacyPaths](modules/legacyPaths.md) | 6 | 0 |
 | [labelService](modules/labelService.md) | 6 | 2 |
+| [savedViewService](modules/savedViewService.md) | 6 | 2 |
 | [apiContract](modules/apiContract.md) | 6 | 0 |
 | [taskDetail](modules/taskDetail.md) | 6 | 1 |
 | [describeRefusal](modules/describeRefusal.md) | 6 | 4 |
@@ -1359,7 +1372,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [TeamPage](modules/TeamPage.md) | 5 | 17 |
 | [ganttService](modules/ganttService.md) | 5 | 3 |
 | [releaseService](modules/releaseService.md) | 5 | 2 |
-| [savedViewService](modules/savedViewService.md) | 5 | 2 |
 | [templateService](modules/templateService.md) | 5 | 2 |
 | [fixtures_ownerApproval](modules/fixtures_ownerApproval.md) | 5 | 2 |
 | [outboundWebhook](modules/outboundWebhook.md) | 5 | 0 |
@@ -1559,13 +1571,16 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [namedIteration](modules/namedIteration.md) | 3 | 1 |
 | [emptyStates](modules/emptyStates.md) | 3 | 0 |
 | [teamRecords](modules/teamRecords.md) | 3 | 0 |
+| [TriagePage](modules/TriagePage.md) | 3 | 21 |
 | [githubService](modules/githubService.md) | 3 | 2 |
 | [planShareService](modules/planShareService.md) | 3 | 1 |
+| [sessionService](modules/sessionService.md) | 3 | 1 |
 | [themeStore](modules/themeStore.md) | 3 | 0 |
 | [types_calendar](modules/types_calendar.md) | 3 | 0 |
 | [deliveryMetrics](modules/deliveryMetrics.md) | 3 | 0 |
 | [emailSettings](modules/emailSettings.md) | 3 | 1 |
 | [focusLifecycle](modules/focusLifecycle.md) | 3 | 0 |
+| [savedViewState](modules/savedViewState.md) | 3 | 3 |
 | [sessionMode](modules/sessionMode.md) | 3 | 0 |
 | [templateDefaults](modules/templateDefaults.md) | 3 | 0 |
 | [agent_key_file](modules/agent_key_file.md) | 2 | 0 |
@@ -1705,6 +1720,8 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [claimTime](modules/claimTime.md) | 2 | 0 |
 | [MergeHoldNote](modules/MergeHoldNote.md) | 2 | 3 |
 | [PipelineTaskEvidence](modules/PipelineTaskEvidence.md) | 2 | 11 |
+| [SavedViewDialogs](modules/SavedViewDialogs.md) | 2 | 8 |
+| [SavedViewsControl](modules/SavedViewsControl.md) | 2 | 4 |
 | [StatusChangeControl](modules/StatusChangeControl.md) | 2 | 10 |
 | [TaskCreateSections](modules/TaskCreateSections.md) | 2 | 1 |
 | [TaskDependencySelector](modules/TaskDependencySelector.md) | 2 | 5 |
@@ -1717,7 +1734,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [taskEditorSnapshot](modules/taskEditorSnapshot.md) | 2 | 2 |
 | [useIterationRowData](modules/useIterationRowData.md) | 2 | 5 |
 | [useNarrowTaskRows](modules/useNarrowTaskRows.md) | 2 | 0 |
-| [useSavedViewManager](modules/useSavedViewManager.md) | 2 | 15 |
 | [useTaskAssigneeDisplay](modules/useTaskAssigneeDisplay.md) | 2 | 8 |
 | [useTaskReviewer](modules/useTaskReviewer.md) | 2 | 3 |
 | [AgentDeletionDialog](modules/AgentDeletionDialog.md) | 2 | 6 |
@@ -1786,10 +1802,8 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [MyWorkPage](modules/MyWorkPage.md) | 2 | 30 |
 | [PlanSharePage](modules/PlanSharePage.md) | 2 | 10 |
 | [ProjectsPage](modules/ProjectsPage.md) | 2 | 25 |
-| [TriagePage](modules/TriagePage.md) | 2 | 22 |
 | [discussionService](modules/discussionService.md) | 2 | 1 |
 | [exportService](modules/exportService.md) | 2 | 2 |
-| [sessionService](modules/sessionService.md) | 2 | 1 |
 | [snapshotService](modules/snapshotService.md) | 2 | 1 |
 | [systemSettingsService](modules/systemSettingsService.md) | 2 | 2 |
 | [accessibilityInvariants](modules/accessibilityInvariants.md) | 2 | 0 |
@@ -1798,7 +1812,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [routeRegistry](modules/routeRegistry.md) | 2 | 1 |
 | [executionUsage](modules/executionUsage.md) | 2 | 0 |
 | [requestSource](modules/requestSource.md) | 2 | 0 |
-| [savedViewState](modules/savedViewState.md) | 2 | 3 |
 | [source_binding](modules/source_binding.md) | 2 | 0 |
 | [topology](modules/topology.md) | 1 | 1 |
 | [execution_mode](modules/execution_mode.md) | 1 | 0 |
@@ -1920,7 +1933,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [DefinitionReasonsChip](modules/DefinitionReasonsChip.md) | 1 | 4 |
 | [KanbanStoppedLane](modules/KanbanStoppedLane.md) | 1 | 4 |
 | [PipelineMergeHold](modules/PipelineMergeHold.md) | 1 | 4 |
-| [SavedViewsControl](modules/SavedViewsControl.md) | 1 | 5 |
 | [TaskContextSummary](modules/TaskContextSummary.md) | 1 | 5 |
 | [TaskMergeDialog](modules/TaskMergeDialog.md) | 1 | 6 |
 | [TaskOwnerAcceptance](modules/TaskOwnerAcceptance.md) | 1 | 13 |
@@ -1932,6 +1944,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [TaskViewOptions](modules/TaskViewOptions.md) | 1 | 3 |
 | [taskSearchResults](modules/taskSearchResults.md) | 1 | 2 |
 | [usePipeline](modules/usePipeline.md) | 1 | 7 |
+| [useSavedViewManager](modules/useSavedViewManager.md) | 1 | 10 |
 | [useWaitingWork](modules/useWaitingWork.md) | 1 | 10 |
 | [ModelBindings](modules/ModelBindings.md) | 1 | 5 |
 | [ModelCleanupDialog](modules/ModelCleanupDialog.md) | 1 | 4 |
@@ -1951,6 +1964,12 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [TriageRow](modules/TriageRow.md) | 1 | 4 |
 | [TriageSuggestions](modules/TriageSuggestions.md) | 1 | 6 |
 | [TriageToolbar](modules/TriageToolbar.md) | 1 | 3 |
+| [TriageViewMessages](modules/TriageViewMessages.md) | 1 | 1 |
+| [triageViewDraft](modules/triageViewDraft.md) | 1 | 1 |
+| [triageViewList](modules/triageViewList.md) | 1 | 2 |
+| [useFocusAfterRender](modules/useFocusAfterRender.md) | 1 | 0 |
+| [useTriageSavedView](modules/useTriageSavedView.md) | 1 | 18 |
+| [useViewAddress](modules/useViewAddress.md) | 1 | 0 |
 | [FilterBar](modules/FilterBar.md) | 1 | 0 |
 | [PageLayout](modules/PageLayout.md) | 1 | 1 |
 | [PageToolbar](modules/PageToolbar.md) | 1 | 0 |
@@ -1982,6 +2001,8 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [surfaces.ru](modules/surfaces.ru.md) | 1 | 0 |
 | [teamwork.en](modules/teamwork.en.md) | 1 | 0 |
 | [teamwork.ru](modules/teamwork.ru.md) | 1 | 0 |
+| [triageViews.en](modules/triageViews.en.md) | 1 | 0 |
+| [triageViews.ru](modules/triageViews.ru.md) | 1 | 0 |
 | [waitingWork.ru](modules/waitingWork.ru.md) | 1 | 0 |
 | [LandingPage](modules/LandingPage.md) | 1 | 3 |
 | [NativeConnectionPage](modules/NativeConnectionPage.md) | 1 | 8 |
@@ -2605,6 +2626,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [TeamPage.test](modules/TeamPage.test.md) | 0 | 11 |
 | [TeamPage.transport.test](modules/TeamPage.transport.test.md) | 0 | 9 |
 | [TriagePage.test](modules/TriagePage.test.md) | 0 | 12 |
+| [TriagePage.views.test](modules/TriagePage.views.test.md) | 0 | 11 |
 | [destinationEmptyStates.test](modules/destinationEmptyStates.test.md) | 0 | 21 |
 | [agentService.contract.test](modules/agentService.contract.test.md) | 0 | 3 |
 | [agentService.reason.test](modules/agentService.reason.test.md) | 0 | 3 |
