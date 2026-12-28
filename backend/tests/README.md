@@ -64,11 +64,10 @@ The commands work in zsh and bash as written.
      ([details](../../docs/local-development.md#share-a-file-with-the-frontend-tests)).
      The frontend tests pass on your machine without it; `helpers` fails.
    - **A new refusal code** needs a next step in `backend/app/refusal_next_steps.py`,
-     or a reason in `NO_NEXT_STEP` in `test_refusal_next_steps.py`. A new kind of
-     next step also goes into `config/refusal-next-step-kinds.json`, with an English
-     and a Russian sentence in `frontend/src/i18n/`. Only the frontend tests check
-     the sentences. A code that the Team page can receive goes into
-     `config/agent-team-refusal-codes.json`.
+     or a reason in `NO_NEXT_STEP` in `test_refusal_next_steps.py`. The backend
+     tests then name the lists in `config/` that it also belongs to. Each new
+     entry there needs an English and a Russian sentence in `frontend/src/i18n/`,
+     and only the frontend tests check the sentences.
    - **Tests away from the file you edited** may name what you changed. Search for
      the old name or text:
      `git grep -n 'old name or text' -- backend/tests frontend/src scripts/ci/tests`
