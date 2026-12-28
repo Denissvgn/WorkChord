@@ -7,7 +7,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 | Surface | Count | Start here |
 |---|---:|---|
 | Entities | 2739 | [Open section](#entities) |
-| Modules | 1799 | [Open section](#modules) |
+| Modules | 1801 | [Open section](#modules) |
 | Workflows | 430 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 806 | [Open section](#entry-point-flows) |
@@ -3779,6 +3779,7 @@ Retained history; these declarations are absent from the selected source invento
 - [postgres_runtime](modules/postgres_runtime.md) - Own an isolated PostgreSQL cluster on a native runner.
 - [postgresql___init__](modules/postgresql___init__.md) - Installed PostgreSQL autonomous-program contract bundle.
 - [postgresql_migrations_env](modules/postgresql_migrations_env.md) - Minimal Alembic environment used to prove the PostgreSQL test harness.
+- [postgresql_usage](modules/postgresql_usage.md) - Pytest plugin: record which tests really opened a PostgreSQL database.
 - [preflight](modules/preflight.md) - Deterministic autonomous-start gate evaluation.
 - [preloaded_cli](modules/preloaded_cli.md) - Start iteration CLI fixture processes without paying interpreter start-up each time.
 - [profile_merge_service](modules/profile_merge_service.md) - Merge a duplicate profile into another one: a preview of everything that moves, then an apply.
@@ -4291,6 +4292,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_postgresql_lifecycle](modules/test_postgresql_lifecycle.md) - Real-server smoke for create, migrate, exercise, and drop lifecycle.
 - [test_postgresql_migrations](modules/test_postgresql_migrations.md) - Real PostgreSQL migration, locking, and schema contract tests.
 - [test_postgresql_transfer](modules/test_postgresql_transfer.md) - Real PostgreSQL loader and fail-closed reconciliation tests.
+- [test_postgresql_usage](modules/test_postgresql_usage.md) - The local check runner counts a PostgreSQL test by the connections it opens.
 - [test_postponed_out_of_scheduling](modules/test_postponed_out_of_scheduling.md) - Postponed work keeps its last dates as history: it is never scheduled, counted, ready, dispatched or verified.
 - [test_postponement_agent_tools](modules/test_postponement_agent_tools.md) - A PM agent postpones, reactivates and reads postponed work with exactly the REST authority.
 - [test_principal_roles_listing](modules/test_principal_roles_listing.md) - The principal list tells an admin each person's workspace role, so an admin screen offers only changes that mean something.

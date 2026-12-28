@@ -13,9 +13,10 @@ The self-hosted acceptance flow records only safe facts of an accepted deploymen
 | `hashlib` | `sha256` |
 | `io` | `io` |
 | `json` | `json` |
-| `pathlib` | `Path`, `Path`, `Path`, `Path` |
+| `pathlib` | `Path`, `Path`, `Path`, `Path`, `Path` |
 | `pytest` | `pytest` |
 | `scripts.server` | `record_release_deployment` |
+| `sys` | `sys` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
 | `tests.test_managed_authority` | `client`, `managed_store` |
 
@@ -52,7 +53,7 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [Capture](../entities/test_record_release_deployment_Capture.md) | 54 | — | — |
+| [Capture](../entities/test_record_release_deployment_Capture.md) | 59 | — | — |
 
 ## Functions
 

@@ -13,6 +13,7 @@ Run local checks against the candidate using the frozen backend environment.
 | `argparse` | `argparse` |
 | `os` | `os` |
 | `pathlib` | `Path` |
+| `postgresql_usage` | `OPENED` |
 | `pytest` | `pytest` |
 | `select_backend_tests` | `select` |
 | `shutil` | `shutil` |
@@ -30,14 +31,14 @@ Run local checks against the candidate using the frozen backend environment.
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| python | 2 | 2 |
+| python | 3 | 3 |
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [CheckError](../entities/CheckError.md) | 18 | `Exception` | — |
-| [HelperTestResult](../entities/HelperTestResult.md) | 132 | `unittest.TextTestResult` | — |
+| [HelperTestResult](../entities/HelperTestResult.md) | 170 | `unittest.TextTestResult` | — |
 
 ## Functions
 
@@ -49,6 +50,7 @@ Run local checks against the candidate using the frozen backend environment.
 | `check_paths` | `(backend, paths)` | — | — |
 | `exit_status` | `(returncode)` | — | — |
 | `run_pytest` | `(python, backend, env, paths, options)` | — | — |
+| `coverage_notes` | `(stats, succeeded, postgresql_url)` | — | Say what the counts alone do not: that no test ran, and whether PostgreSQL tests did. |
 | `run_pytest_session` | `(args)` | — | — |
 | `run_helpers` | `()` | — | — |
 | `run_checks` | `(root, args, options)` | — | — |

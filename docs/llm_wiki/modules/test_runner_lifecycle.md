@@ -26,6 +26,7 @@ The shared runner lifecycle reference matches merged code and is built identical
 | `re` | `re` |
 | `scripts` | `build_agent_skills` |
 | `shutil` | `shutil` |
+| `sys` | `sys` |
 | `tarfile` | `tarfile` |
 | `urllib.error` | `urllib.error` |
 | `zipfile` | `ZipFile` |

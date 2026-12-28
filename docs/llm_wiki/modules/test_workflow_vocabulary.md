@@ -17,6 +17,7 @@ The shared workflow vocabulary is rendered identically into every role skill.
 | `pytest` | `pytest` |
 | `scripts` | `build_agent_skills` |
 | `shutil` | `shutil` |
+| `sys` | `sys` |
 
 ## Local dependency map
 

@@ -11,6 +11,7 @@ Exercise the local backend runner without installing dependencies.
 | Source | Symbols |
 |--------|---------|
 | `contextlib` | `contextlib` |
+| `functools` | `functools` |
 | `importlib.util` | `importlib.util` |
 | `io` | `io` |
 | `json` | `json` |
@@ -38,6 +39,6 @@ Exercise the local backend runner without installing dependencies.
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ToolingCheckout](../entities/ToolingCheckout.md) | 20 | `unittest.TestCase` | — |
-| [TestSelection](../entities/TestSelection.md) | 67 | `unittest.TestCase` | — |
-| [TestExecution](../entities/TestExecution.md) | 109 | `unittest.TestCase` | — |
+| [ToolingCheckout](../entities/ToolingCheckout.md) | 21 | `unittest.TestCase` | — |
+| [TestSelection](../entities/TestSelection.md) | 68 | `unittest.TestCase` | — |
+| [TestExecution](../entities/TestExecution.md) | 110 | `unittest.TestCase` | — |
