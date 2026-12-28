@@ -1,6 +1,6 @@
 # Preview
 
-**Location:** `frontend/src/components/team/ModelCardManagement.tsx:46`
+**Location:** `frontend/src/components/team/ModelCardManagement.tsx:47`
 **Kind:** Interface
 **Bases:** —
 **Module:** [ModelCardManagement](../modules/ModelCardManagement.md)

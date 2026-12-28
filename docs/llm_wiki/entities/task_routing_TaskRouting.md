@@ -118,4 +118,4 @@ flowchart LR
 | `test_agent_dispatchability` | import | [test_agent_dispatchability](../modules/test_agent_dispatchability.md) | — |
 | `routed_task_workspace` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
 
-> References: showing 12 of 16 logical references; 4 omitted by the 12-row generated summary limit.
+> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.

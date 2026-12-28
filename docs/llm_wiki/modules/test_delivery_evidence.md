@@ -51,6 +51,7 @@ Task reads show only verified, current review and delivery evidence of submitted
 flowchart LR
     n0["backend"]
     n1["backend/tests/test_delivery_evidence.py"]
+    n0 --> n1
     n1 --> n0
     click n1 "../modules/test_delivery_evidence.md"
 ```
@@ -61,6 +62,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
+| Inbound | `backend` (1) |
 | Outbound | `backend` (27) |
 
 ### External packages
@@ -69,7 +71,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 27 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 28 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

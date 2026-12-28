@@ -12,7 +12,7 @@ import type { TeamMember, TeamMemberCreate, TeamMemberProfile } from '../types/t
 import type { IterationPlanningReadinessSummary, PlanCheckpoint } from '../types/iteration';
 import PlanPage from './PlanPage';
 import type { Task, TaskBulkOperationRequest } from '../types/task';
-import type { GanttTask, RowDays, SchedulePreviewResponse } from '../types/gantt';
+import type { CapacityIssue, GanttTask, RowDays, SchedulePreviewResponse } from '../types/gantt';
 import type { QuotaUtilization } from '../types/quota';
 import type { QuotaObservation } from '../types/supplierQuota';
 import planPageSource from './PlanPage.tsx?raw';
@@ -1208,23 +1208,25 @@ describe('schedule and review inside Plan', () => {
         await user.click(await screen.findByRole('button', { name: 'Calculate schedule' }));
         const apply = await screen.findByRole('button', { name: 'Apply schedule' });
         expect(apply).toBeEnabled();
-        const issues = screen.getByRole('region', { name: 'Capacity needs attention' });
-        expect(issues).toHaveTextContent('Quota drift.');
-        expect(issues).toHaveTextContent('Quota unknown.');
-        expect(issues).toHaveTextContent('Sam Rivera’s saved commitments already exceed productive capacity');
-        expect(within(issues).queryByRole('textbox', { name: 'Rebaseline reason' })).not.toBeInTheDocument();
+        const notes = screen.getByRole('region', { name: 'Notes that do not stop Apply' });
+        expect(notes).toHaveTextContent('Quota drift.');
+        expect(notes).toHaveTextContent('Quota unknown.');
+        expect(notes).toHaveTextContent('Sam Rivera’s saved commitments already exceed productive capacity');
+        expect(screen.queryByRole('region', { name: 'Capacity needs attention' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('textbox', { name: 'Rebaseline reason' })).not.toBeInTheDocument();
         expect(screen.queryByText(/Apply is unavailable/)).not.toBeInTheDocument();
         await user.click(apply);
         expect(services.gantt.schedule).toHaveBeenCalledWith(1, 7, 19);
         await waitFor(() => expect(stateText('schedule')).toBe('Done'));
     });
 
-    const needsReason = 'Apply is unavailable while this schedule adds to saved commitments. A rebaseline reason of at least 8 characters in the field below lets this iteration’s committed tasks take their new dates; the apply can still be refused while other work holds those days.';
+    const needsReason = 'Apply is unavailable while this schedule adds to saved commitments. Write a rebaseline reason of at least 8 characters in the field below, then calculate the schedule again.';
 
     it('offers a rebaseline reason under a saved-commitment overflow and sends it with the apply', async () => {
         const { preview } = scheduleWorkspace();
-        services.gantt.previewSchedule.mockResolvedValue({ ...preview, schedule_result: { ...preview.schedule_result,
-            capacity_issues: [commitmentIssue('committed_capacity_exceeded')] } });
+        const overflow = { ...preview, schedule_result: { ...preview.schedule_result,
+            capacity_issues: [commitmentIssue('committed_capacity_exceeded')] } };
+        services.gantt.previewSchedule.mockImplementation(async (_id, _changes, _revision, rebaseline) => rebaseline ? preview : overflow);
         const { user } = renderPlan();
         await user.click(await screen.findByRole('button', { name: 'Calculate schedule' }));
         const issues = await screen.findByRole('region', { name: 'Capacity needs attention' });
@@ -1240,11 +1242,13 @@ describe('schedule and review inside Plan', () => {
         expect(apply).toBeDisabled();
         await user.clear(field);
         await user.type(field, 'Customer moved the launch');
-        // Without a reason the button is no longer wrapped, so it is drawn anew.
-        const enabled = screen.getByRole('button', { name: 'Apply schedule' });
-        expect(enabled).toBeEnabled();
+        // The reason alone unlocks nothing: the server has not judged the plan with it yet.
+        expect(apply).toBeDisabled();
+        expect(apply).toHaveAccessibleDescription('This reason has not been checked yet. Calculate the schedule to check it before applying.');
+        await user.click(screen.getByRole('button', { name: 'Calculate schedule' }));
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Apply schedule' })).toBeEnabled());
         expect(screen.queryByText(needsReason)).not.toBeInTheDocument();
-        await user.click(enabled);
+        await user.click(screen.getByRole('button', { name: 'Apply schedule' }));
         expect(services.gantt.schedule).toHaveBeenCalledWith(1, 7, 19, 'Customer moved the launch');
         await waitFor(() => expect(stateText('schedule')).toBe('Done'));
     });
@@ -1259,7 +1263,7 @@ describe('schedule and review inside Plan', () => {
             await user.click(await screen.findByRole('button', { name: 'Рассчитать расписание' }));
             const apply = await screen.findByRole('button', { name: 'Применить расписание' });
             expect(apply).toBeDisabled();
-            expect(apply).toHaveAccessibleDescription('Применить нельзя, пока это расписание увеличивает сохранённые обязательства. Причина пересмотра базового плана не короче 8 символов в поле ниже позволяет зафиксированным задачам этой итерации получить новые даты; применение всё равно могут отклонить, если эти дни занимает другая работа.');
+            expect(apply).toHaveAccessibleDescription('Применить нельзя, пока это расписание увеличивает сохранённые обязательства. Напишите в поле ниже причину пересмотра базового плана не короче 8 символов и рассчитайте расписание заново.');
         } finally {
             await changeAppLanguage('en');
         }
@@ -1290,21 +1294,32 @@ describe('schedule and review inside Plan', () => {
         try {
             const { user } = renderPlan();
             await user.click(await screen.findByRole('button', { name: 'Рассчитать расписание' }));
-            await user.click(await screen.findByRole('button', { name: 'Применить расписание' }));
+            const first = await screen.findByRole('button', { name: 'Применить расписание' });
+            // The read of the plan that follows the refusal stays open until the test lets it go.
+            let release!: () => void;
+            services.gantt.getChart.mockImplementationOnce(() => new Promise(resolve => {
+                release = () => resolve({ iteration: { ...ITERATION, revision: 7 }, tasks: [], schedule_result: null });
+            }));
+            await user.click(first);
             const issues = await screen.findByRole('region', { name: 'Мощность требует внимания' });
             expect(issues).toHaveTextContent('или укажите причину пересмотра базового плана в поле ниже, чтобы зафиксированные задачи этой итерации получили новые даты; применение всё равно могут отклонить, если эти дни занимает другая работа.');
             const field = within(issues).getByRole('textbox', { name: 'Причина пересмотра базового плана' });
             expect(field).toHaveAccessibleDescription(/Напишите не меньше 8 символов/);
+            expect(field).toBeDisabled();
+            expect(field).toHaveValue('');
+            await act(async () => release());
             await waitFor(() => expect(field).toBeEnabled());
             await user.type(field, 'Заказчик перенёс запуск');
-            services.gantt.previewSchedule.mockResolvedValue({ ...preview, schedule_result: { ...preview.schedule_result,
-                capacity_issues: [commitmentIssue('committed_capacity_exceeded')] } });
+            expect(field).toHaveValue('Заказчик перенёс запуск');
+            const overflow = { ...preview, schedule_result: { ...preview.schedule_result,
+                capacity_issues: [commitmentIssue('committed_capacity_exceeded')] } };
+            services.gantt.previewSchedule.mockImplementation(async (_id, _changes, _revision, rebaseline) => rebaseline ? preview : overflow);
             await user.click(screen.getByRole('button', { name: 'Рассчитать расписание' }));
-            const apply = await screen.findByRole('button', { name: 'Применить расписание' });
+            await waitFor(() => expect(screen.getByRole('button', { name: 'Применить расписание' })).toBeEnabled());
             expect(screen.getByRole('textbox', { name: 'Причина пересмотра базового плана' })).toHaveValue('Заказчик перенёс запуск');
-            expect(apply).toBeEnabled();
-            await user.click(apply);
-            expect(services.gantt.schedule).toHaveBeenLastCalledWith(1, 7, 19, 'Заказчик перенёс запуск');
+            expect(services.gantt.previewSchedule).toHaveBeenLastCalledWith(1, [], 7, { reason: 'Заказчик перенёс запуск', expectedPlanningRevision: 19 });
+            await user.click(screen.getByRole('button', { name: 'Применить расписание' }));
+            expect(services.gantt.schedule).toHaveBeenNthCalledWith(2, 1, 7, 19, 'Заказчик перенёс запуск');
         } finally {
             await changeAppLanguage('en');
         }
@@ -1636,7 +1651,7 @@ describe('schedule and review inside Plan', () => {
     });
 
     it('refreshes an outdated revision after a preview conflict so Calculate can be retried', async () => {
-        scheduleWorkspace();
+        const { preview } = scheduleWorkspace();
         const { user } = renderPlan();
         const calculate = await screen.findByRole('button', { name: 'Calculate schedule' });
         services.gantt.getChart.mockResolvedValue({ iteration: { ...ITERATION, revision: 8 }, tasks: [] });
@@ -1644,6 +1659,8 @@ describe('schedule and review inside Plan', () => {
         await user.click(calculate);
         expect(await screen.findByRole('alert')).toHaveTextContent('Iteration changed. Calculate again.');
         await waitFor(() => expect(calculate).toBeEnabled());
+        // The server answers for the revision it was asked about.
+        services.gantt.previewSchedule.mockResolvedValue({ ...preview, input_revision: 8 });
         await user.click(calculate);
         expect(services.gantt.previewSchedule).toHaveBeenNthCalledWith(1, 1, [], 7);
         expect(services.gantt.previewSchedule).toHaveBeenNthCalledWith(2, 1, [], 8);
@@ -1677,6 +1694,680 @@ describe('schedule and review inside Plan', () => {
         expect(screen.getByRole('link', { name: 'Tasks without dates: 1' })).toHaveAttribute('href', '/tasks?planningIssue=unscheduled&fromPlanStep=review&project=1&iteration=1');
         expect(stateText('review')).toBe('Waiting on checkpoint 5');
         expect(screen.getByText('4 of 6')).toBeVisible();
+    });
+});
+
+describe('Apply follows the latest calculation inside Plan', () => {
+    const REASON = 'Customer moved the launch';
+    const OVERFLOW = 'committed_capacity_exceeded';
+    const NEEDS_REASON = 'Apply is unavailable while this schedule adds to saved commitments. Write a rebaseline reason of at least 8 characters in the field below, then calculate the schedule again.';
+    const UNCHECKED = 'This reason has not been checked yet. Calculate the schedule to check it before applying.';
+    const REMOVED = 'The reason was removed or is now too short. Calculate the schedule again.';
+    const STILL_BLOCKED = 'Even with this reason the schedule adds to saved commitments on the days listed below. Move work to other days or raise availability, then calculate the schedule again.';
+    const BLOCKED = 'Apply is unavailable while the calculated schedule lists capacity issues that would refuse it. Resolve them, then calculate again.';
+    const PLAN_CHANGED = 'Apply is unavailable because the plan changed after this calculation. Calculate the schedule again.';
+    const PLAN_UNREAD = 'The plan could not be confirmed as unchanged. Calculate the schedule again to read it.';
+    const CHECK_FAILED = 'The reason could not be checked. Calculate the schedule again.';
+    const FORBIDDEN = 'You may not save new commitments for some of these tasks. Ask someone who can edit their project to apply the schedule.';
+    const MOVED = 'Something this schedule depends on has changed. Calculate the schedule again.';
+    const CHECKED = 'Calculated with this reason.';
+    const CALCULATING = 'Calculating the schedule…';
+    const ATTENTION = 'Capacity needs attention';
+    const NOTES = 'Notes that do not stop Apply';
+    const WITH_REMEDY = 'give a rebaseline reason';
+    const REMEDY_WITHOUT_REASON = 'Move the new work to other days, accept resolved work that still holds those days, or raise this person’s availability on them.';
+
+    const finding = (code: string, over: Partial<CapacityIssue> = {}): CapacityIssue => ({ profile_id: 4, code, profile_name: 'Sam Rivera',
+        dates: ['2026-08-05'], date_ranges: [{ start_date: '2026-08-05', end_date: '2026-08-05' }], tasks: [], message: 'Server sentence.', ...over });
+    const overflow = () => [finding(OVERFLOW)];
+    const refusal = (status: number, code: string, message = 'No.') => () => Promise.reject({ response: { status, data: { detail: { code, message } } } });
+    const failure = (status: number) => () => Promise.reject({ response: { status, data: {} } });
+    const held = <T,>(value: T) => {
+        let release!: () => void;
+        const promise = new Promise<T>(resolve => { release = () => resolve(value); });
+        return { promise, release: () => act(async () => release()) };
+    };
+
+    type Answer = SchedulePreviewResponse | Promise<SchedulePreviewResponse> | (() => Promise<SchedulePreviewResponse>);
+    /** The schedule workspace with one answer for a calculation without a reason and one for a calculation with it. */
+    const workspace = ({ base = [], checked = [] }: { base?: CapacityIssue[]; checked?: CapacityIssue[] } = {}) => {
+        const { preview } = scheduleWorkspace();
+        const answer = (issues: CapacityIssue[] = [], over: Partial<SchedulePreviewResponse> = {}): SchedulePreviewResponse => (
+            { ...preview, ...over, schedule_result: { ...preview.schedule_result!, capacity_issues: issues } });
+        const answers: { base: Answer; checked: Answer } = { base: answer(base), checked: answer(checked) };
+        services.gantt.previewSchedule.mockImplementation(async (_id, _changes, _revision, rebaseline) => {
+            const next = rebaseline ? answers.checked : answers.base;
+            return typeof next === 'function' ? next() : next;
+        });
+        return { answer, answers };
+    };
+
+    const calculateButton = () => screen.getByRole('button', { name: 'Calculate schedule' });
+    const applyButton = () => screen.getByRole('button', { name: 'Apply schedule' });
+    const applyAbsent = () => expect(screen.queryByRole('button', { name: 'Apply schedule' })).not.toBeInTheDocument();
+    const field = () => screen.getByRole('textbox', { name: 'Rebaseline reason' });
+    const region = (name: string) => screen.getByRole('region', { name });
+    const noRegion = (name: string) => expect(screen.queryByRole('region', { name })).not.toBeInTheDocument();
+    const previews = () => services.gantt.previewSchedule.mock.calls;
+    const reads = () => services.gantt.getChart.mock.calls.length;
+    const BASE_CALL = [1, [], 7];
+    const reasonCall = (reason: string) => [1, [], 7, { reason, expectedPlanningRevision: 19 }];
+    const on = () => {
+        expect(applyButton()).toBeEnabled();
+        expect(applyButton()).not.toHaveAttribute('aria-describedby');
+        expect(applyButton()).not.toHaveAttribute('title');
+    };
+    const off = (sentence: string) => {
+        expect(applyButton()).toBeDisabled();
+        expect(applyButton()).toHaveAccessibleDescription(sentence);
+    };
+    const offWithoutSentence = () => {
+        expect(applyButton()).toBeDisabled();
+        expect(applyButton()).not.toHaveAttribute('aria-describedby');
+    };
+
+    /** The region under the buttons that says why Apply is off: the one status with an id, on the page with or without a sentence. */
+    const sentenceRegion = () => screen.getAllByRole('status').find(node => node.id)!;
+
+    type User = ReturnType<typeof renderPlan>['user'];
+    /** Presses Calculate and waits until the calculation, both its requests and any re-read, has ended. */
+    const calculate = async (user: User) => {
+        const button = await screen.findByRole('button', { name: 'Calculate schedule' });
+        await user.click(button);
+        await waitFor(() => expect(button).toBeEnabled());
+    };
+    /** Calculates, writes the reason and calculates again, so the shown answer was asked with it. */
+    const checkReason = async (user: User, typed = REASON) => {
+        await calculate(user);
+        await user.type(field(), typed);
+        await calculate(user);
+    };
+    const changeRevision = async (queryClient: ReturnType<typeof renderPlan>['queryClient'], revision: number) => {
+        services.gantt.getChart.mockResolvedValue({ iteration: { ...ITERATION, revision }, tasks: [] });
+        await act(() => queryClient.invalidateQueries({ queryKey: ['gantt'] }));
+    };
+    const failRead = async (queryClient: ReturnType<typeof renderPlan>['queryClient']) => {
+        services.gantt.getChart.mockRejectedValue(new Error('offline'));
+        await act(() => queryClient.invalidateQueries({ queryKey: ['gantt'] }));
+    };
+
+    it('applies a clean calculation with the revisions it was made from', async () => {
+        workspace();
+        const { user } = renderPlan();
+        await calculate(user);
+        expect(previews()).toEqual([BASE_CALL]);
+        on();
+        await user.click(applyButton());
+        expect(services.gantt.schedule.mock.calls).toEqual([[1, 7, 19]]);
+    });
+
+    it('asks for a reason where the schedule adds to saved commitments', async () => {
+        workspace({ base: overflow() });
+        const { user } = renderPlan();
+        await calculate(user);
+        expect(previews()).toEqual([BASE_CALL]);
+        off(NEEDS_REASON);
+        expect(within(region(ATTENTION)).getByRole('textbox', { name: 'Rebaseline reason' })).toBeEnabled();
+    });
+
+    it('asks nothing while a reason is typed and keeps Apply off until it is checked', async () => {
+        workspace({ base: overflow() });
+        const { user } = renderPlan();
+        await calculate(user);
+        await user.type(field(), REASON);
+        off(UNCHECKED);
+        expect(previews()).toEqual([BASE_CALL]);
+        expect(services.gantt.schedule).not.toHaveBeenCalled();
+    });
+
+    it('checks the reason with the revisions of the first answer and applies exactly that', async () => {
+        workspace({ base: overflow() });
+        const { user } = renderPlan();
+        await checkReason(user);
+        expect(previews()).toEqual([BASE_CALL, BASE_CALL, reasonCall(REASON)]);
+        on();
+        expect(screen.getByText(CHECKED)).toBeVisible();
+        expect(field()).toHaveValue(REASON);
+        noRegion(ATTENTION);
+        await user.click(applyButton());
+        expect(services.gantt.schedule.mock.calls).toEqual([[1, 7, 19, REASON]]);
+    });
+
+    it.each([
+        ['in projects the caller cannot open', { hidden_task_count: 1 }, '1 more in projects you cannot open'],
+        ['of another iteration', { hidden_task_count: 0, tasks: [{ task_id: 31, title: 'Elsewhere', status: 'planned', effort_hours: 4, iteration_id: 2,
+            iteration_name: 'Other plan', baseline_start_date: '2026-08-05', baseline_end_date: '2026-08-05' }] }, 'Elsewhere (Other plan)'],
+    ])('keeps an overflow held by work %s visible and blocking after the check', async (_case, over, shown) => {
+        workspace({ base: overflow(), checked: [finding(OVERFLOW, over)] });
+        const { user } = renderPlan();
+        await checkReason(user);
+        off(STILL_BLOCKED);
+        expect(region(ATTENTION)).toHaveTextContent(shown);
+        expect(region(ATTENTION)).toHaveTextContent(REMEDY_WITHOUT_REASON);
+        expect(region(ATTENTION)).not.toHaveTextContent(WITH_REMEDY);
+        expect(region(ATTENTION)).not.toContainElement(field());
+        expect(field()).toHaveValue(REASON);
+        await user.click(applyButton());
+        expect(services.gantt.schedule).not.toHaveBeenCalled();
+    });
+
+    it.each(['supplier_quota_overcommitted', 'future_capacity_issue'])('keeps Apply off for %s whatever the reason does', async code => {
+        const other = finding(code, { message: 'Another finding.' });
+        workspace({ base: [...overflow(), other], checked: [other] });
+        const { user } = renderPlan();
+        await checkReason(user);
+        off(BLOCKED);
+        expect(region(ATTENTION)).toHaveTextContent('Another finding.');
+        expect(region(ATTENTION)).not.toHaveTextContent('saved commitments exceed');
+        expect(field()).toHaveValue(REASON);
+    });
+
+    it('lists advisory findings apart and applies over them', async () => {
+        workspace({ base: overflow(), checked: [finding('committed_capacity_preexisting'), finding('supplier_quota_drift', { message: 'Quota drift.' })] });
+        const { user } = renderPlan();
+        await checkReason(user);
+        on();
+        expect(region(NOTES)).toHaveTextContent('Sam Rivera’s saved commitments already exceed productive capacity');
+        expect(region(NOTES)).toHaveTextContent('Quota drift.');
+        noRegion(ATTENTION);
+    });
+
+    it.each(['supplier_quota_overcommitted', 'future_capacity_issue'])('separates a blocking %s from an advisory finding', async code => {
+        workspace({ base: [finding(code, { message: 'Blocked.' }), finding('supplier_quota_drift', { message: 'Drift.' })] });
+        const { user } = renderPlan();
+        await calculate(user);
+        off(BLOCKED);
+        expect(region(ATTENTION)).toHaveTextContent('Blocked.');
+        expect(region(ATTENTION)).not.toHaveTextContent('Drift.');
+        expect(region(NOTES)).toHaveTextContent('Drift.');
+        expect(region(NOTES)).not.toHaveTextContent('Blocked.');
+    });
+
+    it('sends no kept reason once the plan adds to no saved commitment', async () => {
+        const { answer, answers } = workspace({ base: overflow() });
+        const { user } = renderPlan();
+        await checkReason(user);
+        answers.base = answer();
+        await calculate(user);
+        expect(previews().slice(3)).toEqual([BASE_CALL]);
+        expect(screen.queryByRole('textbox', { name: 'Rebaseline reason' })).not.toBeInTheDocument();
+        on();
+        await user.click(applyButton());
+        expect(services.gantt.schedule.mock.calls).toEqual([[1, 7, 19]]);
+    });
+
+    it('keeps Apply off without a sentence for a run that failed without a finding', async () => {
+        const { answer, answers } = workspace();
+        const base = answer();
+        answers.base = { ...base, schedule_result: { ...base.schedule_result!, success: false } };
+        const { user } = renderPlan();
+        await calculate(user);
+        offWithoutSentence();
+    });
+
+    it('checks the reason again after an apply was refused for saved commitments', async () => {
+        const { answer, answers } = workspace();
+        services.gantt.schedule.mockRejectedValueOnce({ response: { status: 409, data: { detail: { code: OVERFLOW, message: 'Server sentence.',
+            capacity_issues: overflow() } } } });
+        const { user } = renderPlan();
+        await calculate(user);
+        await user.click(applyButton());
+        await waitFor(() => expect(field()).toBeEnabled());
+        applyAbsent();
+        answers.base = answer(overflow());
+        await user.type(field(), REASON);
+        await calculate(user);
+        expect(previews().slice(1)).toEqual([BASE_CALL, reasonCall(REASON)]);
+        on();
+        await user.click(applyButton());
+        expect(services.gantt.schedule).toHaveBeenNthCalledWith(2, 1, 7, 19, REASON);
+    });
+
+    it.each([['seven characters', '1234567'], ['four characters of eight UTF-16 units', '\u{1F600}'.repeat(4)], ['only spaces', ' '.repeat(10)]])(
+        'sends no reason of %s', async (_case, typed) => {
+            workspace({ base: overflow() });
+            const { user } = renderPlan();
+            await checkReason(user, typed);
+            expect(previews()).toEqual([BASE_CALL, BASE_CALL]);
+            off(NEEDS_REASON);
+        });
+
+    it.each([['eight characters', '12345678'], ['eight characters of sixteen UTF-16 units', '\u{1F600}'.repeat(8)]])(
+        'sends a reason of %s', async (_case, typed) => {
+            workspace({ base: overflow() });
+            const { user } = renderPlan();
+            await checkReason(user, typed);
+            expect(previews()).toEqual([BASE_CALL, BASE_CALL, reasonCall(typed)]);
+            on();
+            await user.click(applyButton());
+            expect(services.gantt.schedule.mock.calls).toEqual([[1, 7, 19, typed]]);
+        });
+
+    it('keeps the checked answer while only outer spaces change', async () => {
+        workspace({ base: overflow() });
+        const { user } = renderPlan();
+        await checkReason(user);
+        await user.type(field(), ' ');
+        expect(field()).toHaveValue(`${REASON} `);
+        on();
+        expect(previews()).toHaveLength(3);
+        await user.click(applyButton());
+        expect(services.gantt.schedule.mock.calls).toEqual([[1, 7, 19, REASON]]);
+    });
+
+    it('turns Apply off for an edited reason and on again for the checked one', async () => {
+        workspace({ base: overflow() });
+        const { user } = renderPlan();
+        await checkReason(user);
+        await user.type(field(), '!');
+        off(UNCHECKED);
+        expect(screen.queryByText(CHECKED)).not.toBeInTheDocument();
+        await user.click(applyButton());
+        expect(services.gantt.schedule).not.toHaveBeenCalled();
+        await user.type(field(), '{Backspace}');
+        on();
+        expect(previews()).toHaveLength(3);
+    });
+
+    it('turns Apply off for a cleared or shortened reason', async () => {
+        workspace({ base: overflow() });
+        const { user } = renderPlan();
+        await checkReason(user);
+        await user.clear(field());
+        off(REMOVED);
+        await user.type(field(), 'short');
+        off(REMOVED);
+        expect(services.gantt.schedule).not.toHaveBeenCalled();
+    });
+
+    it('turns Apply off when the revision moves, and calculates from the new one', async () => {
+        const { answer, answers } = workspace();
+        const { user, queryClient } = renderPlan();
+        await calculate(user);
+        await changeRevision(queryClient, 8);
+        await waitFor(() => off(PLAN_CHANGED));
+        answers.base = answer([], { input_revision: 8 });
+        await calculate(user);
+        expect(previews().slice(1)).toEqual([[1, [], 8]]);
+        on();
+    });
+
+    it('does not offer an answer that arrives after the revision moved', async () => {
+        const { answer, answers } = workspace({ base: overflow() });
+        const checked = held(answer());
+        answers.checked = checked.promise;
+        const { user, queryClient } = renderPlan();
+        await calculate(user);
+        await user.type(field(), REASON);
+        await user.click(calculateButton());
+        await waitFor(() => expect(previews()).toHaveLength(3));
+        await changeRevision(queryClient, 8);
+        await checked.release();
+        await waitFor(() => expect(calculateButton()).toBeEnabled());
+        await waitFor(() => off(PLAN_CHANGED));
+    });
+
+    it('does not show an answer that arrives for another iteration', async () => {
+        const { answer, answers } = workspace({ base: overflow() });
+        services.iterations.getAll.mockResolvedValue([{ ...ITERATION, revision: 7 }, { ...ITERATION, id: 2, revision: 7, name: 'Next plan' }]);
+        const Navigation = () => {
+            const navigate = useNavigate();
+            return <>{[1, 2].map(id => <button key={id} type="button" onClick={() => navigate(`/plan?step=schedule&project=1&iteration=${id}`)}>Scope {id}</button>)}</>;
+        };
+        const { user } = renderWithProviders(<><PlanPage /><Navigation /><LocationProbe /></>, { initialEntries: [PLAN_ENTRY] });
+        const open = async (id: number) => {
+            await user.click(screen.getByRole('button', { name: `Scope ${id}` }));
+            await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(`iteration=${id}`));
+            await waitFor(() => expect(calculateButton()).toBeEnabled());
+        };
+        await screen.findByRole('button', { name: 'Calculate schedule' });
+        // Both iterations have been read, so the change of scope brings no loading state that would draw the section anew.
+        await open(2);
+        await open(1);
+        const checked = held(answer());
+        answers.checked = checked.promise;
+        await calculate(user);
+        await user.type(field(), REASON);
+        await user.click(calculateButton());
+        await waitFor(() => expect(previews()).toHaveLength(3));
+        await open(2);
+        await checked.release();
+        expect(calculateButton()).toBeEnabled();
+        applyAbsent();
+        noRegion(ATTENTION);
+        expect(screen.queryByRole('textbox', { name: 'Rebaseline reason' })).not.toBeInTheDocument();
+        expect(services.gantt.schedule).not.toHaveBeenCalled();
+    });
+
+    it('offers no Apply while the check is unanswered and says that it is calculating', async () => {
+        const { answer, answers } = workspace({ base: overflow() });
+        const checked = held(answer());
+        answers.checked = checked.promise;
+        const { user } = renderPlan();
+        await calculate(user);
+        await user.type(field(), REASON);
+        await user.click(calculateButton());
+        await waitFor(() => expect(previews()).toHaveLength(3));
+        applyAbsent();
+        expect(calculateButton()).toBeDisabled();
+        expect(calculateButton()).toHaveAttribute('aria-busy', 'true');
+        expect(screen.getByText(CALCULATING).closest('[role="status"]')).not.toBeNull();
+        await checked.release();
+        await waitFor(() => on());
+        expect(screen.queryByText(CALCULATING)).not.toBeInTheDocument();
+    });
+
+    it('says that the commitments are not the caller’s to save, whatever the field then holds', async () => {
+        const { answers } = workspace({ base: overflow() });
+        answers.checked = refusal(403, 'permission_denied');
+        const { user } = renderPlan();
+        await checkReason(user);
+        expect(screen.getByRole('alert')).toHaveTextContent(FORBIDDEN);
+        expect(field()).toBeEnabled();
+        expect(field()).toHaveValue(REASON);
+        expect(region(ATTENTION)).not.toContainElement(field());
+        expect(region(ATTENTION)).toHaveTextContent(REMEDY_WITHOUT_REASON);
+        expect(region(ATTENTION)).not.toHaveTextContent(WITH_REMEDY);
+        off(FORBIDDEN);
+        await user.clear(field());
+        off(FORBIDDEN);
+        expect(services.gantt.schedule).not.toHaveBeenCalled();
+    });
+
+    it('words a refusal of a read-only credential as the rest of the app does', async () => {
+        const { answers } = workspace({ base: overflow() });
+        answers.checked = refusal(403, 'read_only_credential');
+        const { user } = renderPlan();
+        await checkReason(user);
+        expect(screen.getByRole('alert')).toHaveTextContent('This session can only read. Changes are not allowed.');
+        off(UNCHECKED);
+        expect(screen.queryByText(FORBIDDEN)).not.toBeInTheDocument();
+        expect(within(region(ATTENTION)).getByRole('textbox', { name: 'Rebaseline reason' })).toHaveValue(REASON);
+    });
+
+    it('keeps the first answer when the check fails and applies once a retry succeeds', async () => {
+        const { answer, answers } = workspace({ base: overflow() });
+        let checks = 0;
+        answers.checked = () => checks++ ? Promise.resolve(answer()) : failure(500)();
+        const { user } = renderPlan();
+        await checkReason(user);
+        expect(screen.getByRole('alert')).toHaveTextContent(CHECK_FAILED);
+        off(UNCHECKED);
+        expect(field()).toHaveValue(REASON);
+        await calculate(user);
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+        on();
+    });
+
+    it('reads the plan again when the check meets a conflict', async () => {
+        const { answers } = workspace({ base: overflow() });
+        answers.checked = refusal(409, 'iteration_version_conflict', 'The iteration changed.');
+        const { user } = renderPlan();
+        await calculate(user);
+        await user.type(field(), REASON);
+        const before = reads();
+        await calculate(user);
+        expect(screen.getByRole('alert')).toHaveTextContent(CHECK_FAILED);
+        expect(reads()).toBe(before + 1);
+        off(UNCHECKED);
+    });
+
+    it('asks for a reason again when it is cleared after a failed check', async () => {
+        const { answers } = workspace({ base: overflow() });
+        answers.checked = failure(500);
+        const { user } = renderPlan();
+        await checkReason(user);
+        await user.clear(field());
+        off(NEEDS_REASON);
+        expect(services.gantt.schedule).not.toHaveBeenCalled();
+    });
+
+    it('drops the earlier answer when a calculation fails', async () => {
+        const { answers } = workspace();
+        const { user } = renderPlan();
+        await calculate(user);
+        on();
+        answers.base = failure(500);
+        await calculate(user);
+        expect(screen.getByRole('alert')).toHaveTextContent('The schedule could not be calculated. Try calculating again.');
+        applyAbsent();
+    });
+
+    it('keeps Apply off while the plan cannot be read, and reads it with the next calculation', async () => {
+        const { answer, answers } = workspace();
+        const { user, queryClient } = renderPlan();
+        await calculate(user);
+        await failRead(queryClient);
+        off(PLAN_UNREAD);
+        let before = reads();
+        await calculate(user);
+        expect(reads()).toBe(before + 1);
+        expect(previews().slice(1)).toEqual([BASE_CALL]);
+        off(PLAN_UNREAD);
+        services.gantt.getChart.mockResolvedValue({ iteration: { ...ITERATION, revision: 8 }, tasks: [] });
+        answers.base = answer([], { input_revision: 8 });
+        before = reads();
+        await calculate(user);
+        expect(reads()).toBe(before + 1);
+        expect(previews().slice(2)).toEqual([[1, [], 8]]);
+        on();
+    });
+
+    it('keeps Apply off without a sentence while the plan is being read', async () => {
+        workspace();
+        const { user, queryClient } = renderPlan();
+        await calculate(user);
+        const read = held({ iteration: { ...ITERATION, revision: 7 }, tasks: [] });
+        services.gantt.getChart.mockImplementationOnce(() => read.promise);
+        act(() => { void queryClient.invalidateQueries({ queryKey: ['gantt'] }); });
+        await waitFor(() => offWithoutSentence());
+        expect(sentenceRegion()).toBeEmptyDOMElement();
+        await read.release();
+        await waitFor(() => on());
+    });
+
+    it('turns Apply off when the session becomes read-only', async () => {
+        workspace();
+        let identity = memberIdentity({ access: 'full' });
+        const view = renderWithProviders(<><PlanPage /><LocationProbe /></>, { initialEntries: [PLAN_ENTRY], identity: () => identity });
+        await calculate(view.user);
+        on();
+        identity = memberIdentity({ access: 'observe' });
+        view.rerender(<><PlanPage /><LocationProbe /></>);
+        off('This session is read-only.');
+        await view.user.click(applyButton());
+        expect(services.gantt.schedule).not.toHaveBeenCalled();
+    });
+
+    it('words a plan that moved under an apply, and applies the next calculation', async () => {
+        const { answer, answers } = workspace();
+        services.gantt.schedule.mockRejectedValueOnce({ response: { status: 409, data: { detail: { code: 'planning_version_conflict', message: 'Shared availability changed.' } } } });
+        await changeAppLanguage('ru');
+        try {
+            const { user } = renderPlan();
+            const press = async () => {
+                const button = await screen.findByRole('button', { name: 'Рассчитать расписание' });
+                await waitFor(() => expect(button).toBeEnabled());
+                await user.click(button);
+                await waitFor(() => expect(button).toBeEnabled());
+            };
+            await press();
+            await user.click(screen.getByRole('button', { name: 'Применить расписание' }));
+            expect(await screen.findByRole('alert')).toHaveTextContent('Изменилось то, от чего зависит это расписание. Рассчитайте расписание заново.');
+            expect(document.body).not.toHaveTextContent('Shared availability changed.');
+            expect(screen.queryByRole('button', { name: 'Применить расписание' })).not.toBeInTheDocument();
+            answers.base = answer([], { input_planning_revision: 20 });
+            await press();
+            const apply = screen.getByRole('button', { name: 'Применить расписание' });
+            expect(apply).toBeEnabled();
+            await user.click(apply);
+            expect(services.gantt.schedule).toHaveBeenNthCalledWith(2, 1, 7, 20);
+        } finally {
+            await changeAppLanguage('en');
+        }
+    });
+
+    it('words a plan that moved under a calculation and reads it again', async () => {
+        const { answers } = workspace();
+        answers.base = refusal(409, 'iteration_version_conflict', 'The iteration changed.');
+        const { user } = renderPlan();
+        await screen.findByRole('button', { name: 'Calculate schedule' });
+        const before = reads();
+        await calculate(user);
+        expect(screen.getByRole('alert')).toHaveTextContent(MOVED);
+        expect(reads()).toBe(before + 1);
+        applyAbsent();
+    });
+
+    it.each([
+        ['with spaces around it and inside', '  Customer  moved{Enter}the launch  ', '  Customer  moved\nthe launch  ', 'Customer  moved\nthe launch'],
+    ])('checks and applies a reason %s without changing the field', async (_case, keys, kept, sent) => {
+        workspace({ base: overflow() });
+        const { user } = renderPlan();
+        await checkReason(user, keys);
+        expect(field()).toHaveValue(kept);
+        expect(previews().slice(2)).toEqual([reasonCall(sent)]);
+        await user.click(applyButton());
+        expect(services.gantt.schedule.mock.calls).toEqual([[1, 7, 19, sent]]);
+    });
+
+    it('says why Apply is off in a region that stays on the page', async () => {
+        const { answer, answers } = workspace({ base: overflow() });
+        const checked = held(answer());
+        answers.checked = checked.promise;
+        const { user } = renderPlan();
+        await screen.findByRole('button', { name: 'Calculate schedule' });
+        const regions = screen.getAllByRole('status');
+        await calculate(user);
+        const container = document.getElementById(applyButton().getAttribute('aria-describedby')!)!;
+        expect(regions).toContain(container);
+        expect(container).toHaveAttribute('role', 'status');
+        const says = (sentence: string) => {
+            off(sentence);
+            expect(within(container).getByText(sentence)).toBeVisible();
+            expect(applyButton()).toHaveAttribute('aria-describedby', container.id);
+            expect(document.getElementById(container.id)).toBe(container);
+        };
+        says(NEEDS_REASON);
+        await user.type(field(), REASON);
+        says(UNCHECKED);
+        await user.click(calculateButton());
+        await waitFor(() => expect(previews()).toHaveLength(3));
+        expect(container).toBeInTheDocument();
+        expect(container).toBeEmptyDOMElement();
+        expect(screen.getByText(CALCULATING).closest('[role="status"]')).not.toBeNull();
+        await checked.release();
+        await waitFor(() => on());
+        expect(container).toBeEmptyDOMElement();
+        expect(screen.getByText(CHECKED).closest('[role="status"]')).not.toBeNull();
+        await user.type(field(), '!');
+        says(UNCHECKED);
+    });
+
+    it('announces a refused check', async () => {
+        const { answers } = workspace({ base: overflow() });
+        answers.checked = refusal(403, 'permission_denied');
+        const { user } = renderPlan();
+        await checkReason(user);
+        expect(screen.getByRole('alert')).toHaveTextContent(FORBIDDEN);
+        const container = document.getElementById(applyButton().getAttribute('aria-describedby')!)!;
+        expect(container).toHaveAttribute('role', 'status');
+        expect(within(container).getByText(FORBIDDEN)).toBeVisible();
+    });
+
+    describe('in Russian', () => {
+        const RU = 'Заказчик перенёс запуск';
+        const NAMES = { calculate: 'Рассчитать расписание', apply: 'Применить расписание', reason: 'Причина пересмотра базового плана' };
+        beforeEach(async () => { await changeAppLanguage('ru'); });
+        afterEach(async () => { await changeAppLanguage('en'); });
+
+        const russianApply = () => screen.getByRole('button', { name: NAMES.apply });
+        const russianField = () => screen.getByRole('textbox', { name: NAMES.reason });
+        const press = async (user: User) => {
+            const button = await screen.findByRole('button', { name: NAMES.calculate });
+            await user.click(button);
+            await waitFor(() => expect(button).toBeEnabled());
+        };
+        const check = async (user: User) => {
+            await press(user);
+            await user.type(russianField(), RU);
+            await press(user);
+        };
+        const offInRussian = (sentence: string) => {
+            expect(russianApply()).toBeDisabled();
+            expect(russianApply()).toHaveAccessibleDescription(sentence);
+        };
+
+        it('says before the check that the reason is unchecked and after it what still blocks', async () => {
+            workspace({ base: overflow(), checked: [finding(OVERFLOW, { hidden_task_count: 1 })] });
+            const { user } = renderPlan();
+            await press(user);
+            await user.type(russianField(), RU);
+            offInRussian('Эта причина ещё не проверена. Рассчитайте расписание, чтобы проверить её перед применением.');
+            await press(user);
+            offInRussian('Даже с этой причиной расписание увеличивает сохранённые обязательства в дни, указанные ниже. Перенесите работу на другие дни или увеличьте доступность, затем рассчитайте расписание заново.');
+            expect(screen.getByText('Рассчитано с этой причиной.').closest('[role="status"]')).not.toBeNull();
+        });
+
+        it('words a refused check', async () => {
+            const forbidden = 'Вы не можете сохранять новые обязательства для части этих задач. Попросите того, кто может редактировать их проект, применить расписание.';
+            const { answers } = workspace({ base: overflow() });
+            answers.checked = refusal(403, 'permission_denied');
+            const { user } = renderPlan();
+            await check(user);
+            expect(screen.getByRole('alert')).toHaveTextContent(forbidden);
+            offInRussian(forbidden);
+        });
+
+        it('words a failed check', async () => {
+            const { answers } = workspace({ base: overflow() });
+            answers.checked = failure(500);
+            const { user } = renderPlan();
+            await check(user);
+            expect(screen.getByRole('alert')).toHaveTextContent('Не удалось проверить причину. Рассчитайте расписание заново.');
+        });
+
+        it('words a removed reason', async () => {
+            workspace({ base: overflow() });
+            const { user } = renderPlan();
+            await check(user);
+            await user.clear(russianField());
+            offInRussian('Причину удалили, или она стала слишком короткой. Рассчитайте расписание заново.');
+        });
+
+        it('words a plan that changed after the calculation', async () => {
+            workspace();
+            const { user, queryClient } = renderPlan();
+            await press(user);
+            await changeRevision(queryClient, 8);
+            await waitFor(() => offInRussian('Применить нельзя: план изменился после этого расчёта. Рассчитайте расписание заново.'));
+        });
+
+        it('words a plan that cannot be read', async () => {
+            workspace();
+            const { user, queryClient } = renderPlan();
+            await press(user);
+            await failRead(queryClient);
+            offInRussian('Не удалось убедиться, что план не изменился. Рассчитайте расписание заново, чтобы прочитать его.');
+        });
+
+        it('heads the advisory findings', async () => {
+            workspace({ base: overflow(), checked: [finding('supplier_quota_drift', { message: 'Quota drift.' })] });
+            const { user } = renderPlan();
+            await check(user);
+            expect(region('Замечания, которые не мешают применению')).toHaveTextContent('Quota drift.');
+        });
+
+        it('says that it is calculating', async () => {
+            const { answer, answers } = workspace();
+            const first = held(answer());
+            answers.base = first.promise;
+            const { user } = renderPlan();
+            await user.click(await screen.findByRole('button', { name: NAMES.calculate }));
+            expect(screen.getByText('Расчёт расписания…').closest('[role="status"]')).not.toBeNull();
+            await first.release();
+            await waitFor(() => expect(russianApply()).toBeEnabled());
+        });
     });
 });
 
@@ -2247,5 +2938,35 @@ describe('Plan in a read-only session', () => {
             expect(button, name).toBeDisabled();
             expect(button, name).toHaveAccessibleDescription(READ_ONLY);
         }
+    });
+});
+
+describe('tasks that wait for an owner\'s approval', () => {
+    const withBlockers = (item: PlanCheckpoint) => summary(FIXTURES.sixOfSix.checkpoints!.map(one => (one.id === 'blockers' ? item : one)),
+        { team_member_count: 2, team_capacity_hours: 128, task_count: 4, has_schedule: true });
+    const result = () => section('blockers').querySelector('.plan-section-result')!.textContent;
+    afterEach(async () => { await changeAppLanguage('en'); });
+
+    it.each(['en', 'ru'])('counts them where the checkpoint would say there are no blockers, in %s', async language => {
+        await changeAppLanguage(language);
+        services.iterations.getPlanningReadiness.mockResolvedValue(withBlockers(
+            checkpoint('blockers', 'done', ['owner_approval_required'], { owner_approval_required: 2 })));
+        const waiting = renderPlan();
+        await screen.findByTestId('plan-section-blockers');
+        expect(result()).toBe(i18n.t('ownerApproval.planCount', { count: 2 }));
+        expect(section('blockers').querySelector('.pill')!.textContent).toBe(i18n.t('plan.page.state.done'));
+        waiting.unmount();
+        services.iterations.getPlanningReadiness.mockResolvedValue(withBlockers(checkpoint('blockers', 'done')));
+        renderPlan();
+        await screen.findByTestId('plan-section-blockers');
+        expect(result()).toBe(i18n.t('plan.status.noBlockers'));
+    });
+
+    it('counts them beside the other blockers', async () => {
+        services.iterations.getPlanningReadiness.mockResolvedValue(withBlockers(checkpoint('blockers', 'warn',
+            ['unassigned_tasks', 'owner_approval_required'], { unassigned_tasks: 1, owner_approval_required: 2 })));
+        renderPlan();
+        await screen.findByTestId('plan-section-blockers');
+        expect(result()).toBe(`${i18n.t('plan.status.unassignedTasks', { count: 1 })} · ${i18n.t('ownerApproval.planCount', { count: 2 })}`);
     });
 });

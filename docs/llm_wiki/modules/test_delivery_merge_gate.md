@@ -15,6 +15,7 @@ Work delivered through a pull request stays Implemented until WorkChord verifies
 | `app.authority` | `internal_authority` |
 | `app.main` | `app` |
 | `app.models.agent` | `AgentRun`, `AgentTaskAssignment`, `TaskEvent` |
+| `app.models.external_link` | `ExternalLink` |
 | `app.models.project` | `Project` |
 | `app.models.release` | `Release` |
 | `app.models.task` | `Task` |
@@ -22,6 +23,7 @@ Work delivered through a pull request stays Implemented until WorkChord verifies
 | `app.models.task_merge_approval` | `TaskMergeApproval` |
 | `app.models.task_status_log` | `TaskStatusLog` |
 | `app.models.team_member` | `TeamMemberProfile`, `TeamMemberProfile` |
+| `app.query_limits` | `MAX_BOUNDED_LIST_ITEMS` |
 | `app.services.agent_service` | `hash_api_key`, `AgentService` |
 | `app.services.delivery_merge_gate` | `merge_hold` |
 | `app.services.external_link_service` | `ExternalLinkService` |
@@ -59,8 +61,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (7) |
-| Outbound | `backend` (24) |
+| Inbound | `backend` (8) |
+| Outbound | `backend` (26) |
 
 ### External packages
 
@@ -68,7 +70,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 31 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 34 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -95,3 +97,8 @@ flowchart LR
 | `test_owner_acceptance_waits_for_the_merge` | *(async)* `(managed_store)` | — | — |
 | `test_a_premature_closure_returns_to_implemented_with_its_history` | *(async)* `(db_session, db_session_factory, task_factory, actor_factory, monkeypatch)` | `@databases` | — |
 | `test_the_pipeline_shows_the_merge_hold_and_the_contract_names_the_receipt` | *(async)* `(db_session, task_factory, actor_factory)` | — | — |
+| `_held` | *(async)* `(db, task_factory, actor_factory, *, status = None, head = SHA_A, base = 'main', proof = False, commit = True)` | — | — |
+| `test_a_hold_names_the_remedy_of_its_sentence` | *(async)* `(db_session, task_factory, actor_factory, seen, reason, remedy, message)` | `@pytest.mark.parametrize(('seen', 'reason', 'remedy', 'message'), [({'status': 'draft'}, 'draft', 'draft', f'{_PULL} is still a draft. {_STAYS}; mark the pull request ready, merge it, then run GitHub catch-up.'), ({'status': 'open'}, 'open', 'open', f'{_PULL} is open and not merged yet. {_STAYS} until WorkChord observes the merge; merge it, then run GitHub catch-up.'), ({'status': 'closed'}, 'closed_unmerged', 'closed_unmerged', f'{_PULL} was closed without merging. {_STAYS}; reopen and merge the pull request, or replace the task.'), ({}, 'unconfirmed', 'unconfirmed', 'WorkChord has not observed a provider-confirmed merge of pull request example/project#39. The work stays Implemented; run GitHub catch-up once the pull request has merged.'), ({'status': 'merged', 'proof': True, 'commit': False}, 'unconfirmed', 'commit_unknown', _UNNAMED.format(number=39)), ({'status': 'open', 'commit': False}, 'open', 'commit_unknown', _UNNAMED.format(number=39)), ({'status': 'merged', 'proof': True, 'base': 'release'}, 'wrong_target', 'wrong_target', f"{_PULL} merged into release, not the project's target branch main. {_STAYS}; submit the work again with a pull request into the project's target branch, and have it reviewed again."), ({'status': 'merged', 'proof': True, 'head': SHA_B}, 'stale_head', 'stale_head', f'The merged head of pull request example/project#39 is not the submitted commit {SHA_A}. {_STAYS}; submit the merged revision and have it reviewed again.')], ids=['draft', 'open', 'closed', 'unobserved', 'merged-without-commit', 'open-without-commit', 'wrong-target', 'stale-head'])` | — |
+| `test_a_verified_merge_holds_nothing` | *(async)* `(db_session, task_factory, actor_factory)` | — | — |
+| `test_an_unlinked_submission_names_the_commit_first_when_it_has_none` | *(async)* `(db_session, task_factory, actor_factory, commit, remedy, message)` | `@pytest.mark.parametrize(('commit', 'remedy', 'message'), [(True, 'not_linked', 'Pull request example/project#40 named by the submission is not linked to the task. The work stays Implemented; link the submitted pull request to the task and run GitHub catch-up.'), (False, 'commit_unknown', _UNNAMED.format(number=40))], ids=['with-commit', 'without-commit'])` | — |
+| `test_too_many_links_name_their_own_remedy` | *(async)* `(db_session, task_factory, actor_factory)` | — | — |

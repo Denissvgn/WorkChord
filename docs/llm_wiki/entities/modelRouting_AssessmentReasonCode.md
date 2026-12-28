@@ -1,6 +1,6 @@
 # AssessmentReasonCode
 
-**Location:** `frontend/src/utils/modelRouting.ts:25`
+**Location:** `frontend/src/utils/modelRouting.ts:26`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [modelRouting](../modules/modelRouting.md)

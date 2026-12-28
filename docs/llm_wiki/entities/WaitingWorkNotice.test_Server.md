@@ -1,6 +1,6 @@
 # Server
 
-**Location:** `frontend/src/components/tasks/WaitingWorkNotice.test.tsx:17`
+**Location:** `frontend/src/components/tasks/WaitingWorkNotice.test.tsx:19`
 **Kind:** Interface
 **Bases:** —
 **Module:** [WaitingWorkNotice.test](../modules/WaitingWorkNotice.test.md)

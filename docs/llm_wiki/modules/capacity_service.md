@@ -37,10 +37,10 @@ An uncovered year in a saved commitment leaves its proportional daily effort unc
 | `app.services.supplier_quota_service` | `PERCENT`, `quota_observation`, `read_access` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.work_metrics` | `CURRENT_EFFORT_EXCLUDED_STATUSES`, `included_work_ids`, `working_today`, `CURRENT_EFFORT_EXCLUDED_STATUSES`, `included_work_ids`, `working_today`, `included_work_ids` |
-| `collections` | `defaultdict` |
+| `collections` | `defaultdict`, `namedtuple` |
 | `dataclasses` | `dataclass` |
 | `datetime` | `date`, `timedelta` |
-| `sqlalchemy` | `delete`, `select`, `update`, `func` |
+| `sqlalchemy` | `delete`, `or_`, `select`, `update`, `func` |
 | `sqlalchemy.orm` | `selectinload`, `selectinload`, `selectinload`, `selectinload` |
 | `types` | `SimpleNamespace` |
 
@@ -64,7 +64,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (24) |
+| Inbound | `backend` (26) |
 | Inbound | `scripts` (1) |
 | Outbound | `backend` (21) |
 
@@ -74,20 +74,21 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 44 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 46 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [CommitmentRate](../entities/CommitmentRate.md) | 46 | — | — |
-| [PeriodCommitments](../entities/PeriodCommitments.md) | 61 | — | Fold baseline rates at interval boundaries without expanding each task into daily rows. |
-| [CapacityService](../entities/CapacityService.md) | 135 | — | — |
+| [CommitmentRate](../entities/CommitmentRate.md) | 56 | — | — |
+| [PeriodCommitments](../entities/PeriodCommitments.md) | 71 | — | Fold baseline rates at interval boundaries without expanding each task into daily rows. |
+| [CapacityService](../entities/CapacityService.md) | 145 | — | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
+| `_row_coverage` | `(member, setting, calendar)` | — | A profile owner's selection is authoritative; otherwise the rules of the row's iteration apply. |
 | `day_hours` | `(calendar, day)` | — | Return the hours of one matching record for existing single-date callers. |
 | `_with_baseline` | `(task, dates)` | — | A projection task row carrying the baseline dates a publish would save, when it saves any. |
 | `agreed_calendar` | `(coverages, year)` | — | Resolve actual overlapping allocation rules, retaining ambiguity and missing coverage. |

@@ -7257,3 +7257,125 @@ Members, the member drawer and Connect read one shared connection state from `co
 - Pages deprecated: 0
 - Semantic fields preserved: 2
 - Moved entities: none
+
+## 2026-12-27
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.5.0`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:903cee2061c9a6151a99baf22967a15469639c95a0c0a08bb3805d829bb89420`
+- Pages created: 115
+- Pages updated: 795
+- Pages metadata-only: 22
+- Pages skipped (unchanged): 4728
+- Pages deprecated: 2
+- Semantic fields preserved: 33
+- Moved entities: none
+- Flow pages initialized: 1 (process=1)
+- Workflow pages created: 7
+- Dependency pages initialized: 0
+- Surface policy updated: no
+- Infrastructure added: 0
+- Infrastructure changed: 1
+- Infrastructure moved: 0
+- Infrastructure removed: 0
+- Unsupported infrastructure YAML: 10
+- Generated surface pages retired: 2
+
+## 2026-12-27
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.5.0`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:f09d3eecc25b3ba949445b2fba61871c1ccb640f4ac731bd0fbcacea8abb5f79`
+- Pages created: 18
+- Pages updated: 248
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 5411
+- Pages deprecated: 0
+- Semantic fields preserved: 4
+- Moved entities: none
+
+## 2026-12-28
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.5.0`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:173218eeaad8e87f9ca5645a3cd1b1620faf3e58ed272053da3eaf96f8d7b7a4`
+- Pages created: 9
+- Pages updated: 30
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 5647
+- Pages deprecated: 0
+- Semantic fields preserved: 0
+- Moved entities: none
+
+## 2026-12-28
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.5.0`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:d8af143bf2cf87a3c81f49a8e1e8e763b1bd31ecefb4ae40f3c1a31a77860182`
+- Pages created: 2
+- Pages updated: 14
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 5672
+- Pages deprecated: 0
+- Semantic fields preserved: 0
+- Moved entities: none
+
+## 2026-12-28
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.5.0`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:592f62d5c4594d1639b0477431d14068394ae6e7c779b3f375503baec1bacd7d`
+- Pages created: 13
+- Pages updated: 179
+- Pages metadata-only: 5
+- Pages skipped (unchanged): 5504
+- Pages deprecated: 0
+- Semantic fields preserved: 14
+- Moved entities: none
+
+## 2026-12-28
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.5.0`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:16b79288bf2ca78ee3429fd190ba3db699ad5903517e40ce50522069db2f897c`
+- Pages created: 12
+- Pages updated: 48
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 5653
+- Pages deprecated: 0
+- Semantic fields preserved: 3
+- Moved entities: none
+
+## 2026-12-28
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.5.0`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:48471f5bf216eb9ca4e74c6eef200ae736432d5ff2899a804bed59da6de16e8c`
+- Pages created: 18
+- Pages updated: 52
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 5661
+- Pages deprecated: 0
+- Semantic fields preserved: 2
+- Moved entities: `EditableScope` (frontend/src/components/tasks/useSavedViewManager.tsx → frontend/src/components/tasks/SavedViewDialogs.tsx)

@@ -48,6 +48,7 @@ What recorded quota evidence allows: newer readings, expiry, resets, misbound ev
 flowchart LR
     n0["backend"]
     n1["backend/tests/test_quota_observation.py"]
+    n0 --> n1
     n1 --> n0
     click n1 "../modules/test_quota_observation.md"
 ```
@@ -58,6 +59,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
+| Inbound | `backend` (6) |
 | Outbound | `backend` (24) |
 
 ### External packages
@@ -66,7 +68,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 1 |
 
-> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 30 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

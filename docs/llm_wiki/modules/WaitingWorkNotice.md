@@ -56,6 +56,7 @@ flowchart LR
     n1 --> n10
     n2 --> n7
     n2 --> n9
+    n3 --> n1
     n3 --> n4
     n3 --> n8
     n4 --> n0
@@ -109,4 +110,4 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `WaitingWorkNotice` | <pre><code>&#40;&#123; task&#44; agentAssignee&#44; assigneeProfileId &#125;&#58; &#123;&#10;    task&#58; Task&#59; agentAssignee&#58; boolean&#59; assigneeProfileId&#58; number &#124; null &#124; undefined&#59;&#10;&#125;&#41;</code></pre> | — | Why agent work on this task is waiting, which role it waits for and who acts next. It only reads: |
+| `WaitingWorkNotice` | <pre><code>&#40;&#123; task&#44; agentAssignee&#44; assigneeProfileId&#44; awaitsApproval &#61; false &#125;&#58; &#123;&#10;    task&#58; Task&#59; agentAssignee&#58; boolean&#59; assigneeProfileId&#58; number &#124; null &#124; undefined&#59;&#10;    &#47;&#42;&#42; An owner&#39;s approval that is not recorded holds the start of this task&#46; &#42;&#47;&#10;    awaitsApproval&#63;&#58; boolean&#59;&#10;&#125;&#41;</code></pre> | — | Why agent work on this task is waiting, which role it waits for and who acts next. It only reads: |

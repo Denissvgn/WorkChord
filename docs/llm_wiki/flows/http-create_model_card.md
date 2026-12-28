@@ -155,16 +155,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_model_card | service.create | 896 | `service.create(actor, data, command=command)` |
-| create_model_card | _handle_card_error | 898 | `_handle_card_error(exc)` |
-| _handle_card_error | isinstance (backend/app/routers/agent…alog.py:_handle_card_error) | 810 | `isinstance(exc, ModelCardRefusedError)` |
-| _handle_card_error | HTTPException (backend/app/routers/agent…alog.py:_handle_card_error) | 811 | `HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=exc.detail(...))` |
-| _handle_card_error | exc.detail (backend/app/routers/agent…alog.py:_handle_card_error) | 813 | `exc.detail(data not statically known)` |
-| _handle_card_error | _handle_model_error | 815 | `_handle_model_error(exc)` |
-| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 200 | `isinstance(exc, AgentModelConflictError)` |
-| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 201 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_model_error | exc.detail (backend/app/routers/agent…log.py:_handle_model_error) | 203 | `exc.detail(data not statically known)` |
-| _handle_model_error | is_plain_lookup_error | 205 | `is_plain_lookup_error(exc)` |
+| create_model_card | service.create | 901 | `service.create(actor, data, command=command)` |
+| create_model_card | _handle_card_error | 903 | `_handle_card_error(exc)` |
+| _handle_card_error | isinstance (backend/app/routers/agent…alog.py:_handle_card_error) | 815 | `isinstance(exc, ModelCardRefusedError)` |
+| _handle_card_error | HTTPException (backend/app/routers/agent…alog.py:_handle_card_error) | 816 | `HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=exc.detail(...))` |
+| _handle_card_error | exc.detail (backend/app/routers/agent…alog.py:_handle_card_error) | 818 | `exc.detail(data not statically known)` |
+| _handle_card_error | _handle_model_error | 820 | `_handle_model_error(exc)` |
+| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 205 | `isinstance(exc, AgentModelConflictError)` |
+| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 206 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_model_error | exc.detail (backend/app/routers/agent…log.py:_handle_model_error) | 208 | `exc.detail(data not statically known)` |
+| _handle_model_error | is_plain_lookup_error | 210 | `is_plain_lookup_error(exc)` |
 | is_plain_lookup_error | isinstance (backend/app/utils/not_found.py:is_plain_lookup_error) | 22 | `isinstance(exc, LookupError)` |
 
 ### Boundary effects
@@ -175,13 +175,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `create_model_card` | `service.create` | 896 |
-| external_call | `_handle_card_error` | `isinstance` | 810 |
-| external_call | `_handle_card_error` | `HTTPException` | 811 |
-| unresolved_call | `_handle_card_error` | `exc.detail` | 813 |
-| external_call | `_handle_model_error` | `isinstance` | 200 |
-| external_call | `_handle_model_error` | `HTTPException` | 201 |
-| unresolved_call | `_handle_model_error` | `exc.detail` | 203 |
+| unresolved_call | `create_model_card` | `service.create` | 901 |
+| external_call | `_handle_card_error` | `isinstance` | 815 |
+| external_call | `_handle_card_error` | `HTTPException` | 816 |
+| unresolved_call | `_handle_card_error` | `exc.detail` | 818 |
+| external_call | `_handle_model_error` | `isinstance` | 205 |
+| external_call | `_handle_model_error` | `HTTPException` | 206 |
+| unresolved_call | `_handle_model_error` | `exc.detail` | 208 |
 | external_call | `is_plain_lookup_error` | `isinstance` | 22 |
 | step_limit | `create_model_card` | `first 12 steps` | 0 |
 

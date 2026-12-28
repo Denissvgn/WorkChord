@@ -46,15 +46,15 @@ flowchart LR
     n2["backend/app/mcp_agent_tools.py"]
     n3["record_supplier_quota_measurement (backend/app/routers/supplier_accounts.py)"]
     n4["SupplierQuotaService.record_measurement (backend/app/services/supplier_quota_service.py)"]
-    n5["_report (backend/tests/test_quota_observation.py)"]
-    n6["test_late_future_and_foreign_readings_allow_nothing (backend/tests/test_quota_observation.py)"]
-    n7["test_the_worst_window_of_the_model_decides (backend/tests/test_quota_observation.py)"]
-    n8["backend/tests/test_supplier_cost_limits.py"]
-    n9["test_a_measurement_in_flight_rechecks_the_link_and_state_under_the_lock (backend/tests/test_supplier_quota.py)"]
-    n10["test_a_passed_reset_reads_as_reset_and_the_next_write_materializes_it (backend/tests/test_supplier_quota.py)"]
-    n11["test_an_admin_confirms_an_automatic_assignment_in_place (backend/tests/test_supplier_quota.py)"]
-    n12["test_measurement_validation_and_refusals (backend/tests/test_supplier_quota.py)"]
-    n13["test_window_keys_and_session_limits_are_bounded (backend/tests/test_supplier_quota.py)"]
+    n5["World.record (backend/tests/support/quota_world.py)"]
+    n6["backend/tests/test_iteration_wake_server.py"]
+    n7["_report (backend/tests/test_quota_observation.py)"]
+    n8["test_late_future_and_foreign_readings_allow_nothing (backend/tests/test_quota_observation.py)"]
+    n9["test_the_worst_window_of_the_model_decides (backend/tests/test_quota_observation.py)"]
+    n10["_report_without_window (backend/tests/test_session_limit_end.py)"]
+    n11["backend/tests/test_supplier_cost_limits.py"]
+    n12["test_a_measurement_in_flight_rechecks_the_link_and_state_under_the_lock (backend/tests/test_supplier_quota.py)"]
+    n13["test_a_passed_reset_reads_as_reset_and_the_next_write_materializes_it (backend/tests/test_supplier_quota.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -72,13 +72,13 @@ flowchart LR
     click n2 "../modules/mcp_agent_tools.md"
     click n3 "../modules/supplier_accounts.md"
     click n4 "../modules/supplier_quota_service.md"
-    click n5 "../modules/test_quota_observation.md"
-    click n6 "../modules/test_quota_observation.md"
+    click n5 "../modules/quota_world.md"
+    click n6 "../modules/test_iteration_wake_server.md"
     click n7 "../modules/test_quota_observation.md"
-    click n8 "../modules/test_supplier_cost_limits.md"
-    click n9 "../modules/test_supplier_quota.md"
-    click n10 "../modules/test_supplier_quota.md"
-    click n11 "../modules/test_supplier_quota.md"
+    click n8 "../modules/test_quota_observation.md"
+    click n9 "../modules/test_quota_observation.md"
+    click n10 "../modules/test_session_limit_end.md"
+    click n11 "../modules/test_supplier_cost_limits.md"
     click n12 "../modules/test_supplier_quota.md"
     click n13 "../modules/test_supplier_quota.md"
 ```
@@ -102,14 +102,14 @@ flowchart LR
 | `mcp_agent_tools` | import | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `record_supplier_quota_measurement` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
 | `SupplierQuotaService.record_measurement` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
+| `World.record` | call | [quota_world](../modules/quota_world.md) | 1 |
+| `test_iteration_wake_server` | import | [test_iteration_wake_server](../modules/test_iteration_wake_server.md) | — |
 | `_report` | call | [test_quota_observation](../modules/test_quota_observation.md) | 1 |
 | `test_late_future_and_foreign_readings_allow_nothing` | call | [test_quota_observation](../modules/test_quota_observation.md) | 1 |
 | `test_the_worst_window_of_the_model_decides` | call | [test_quota_observation](../modules/test_quota_observation.md) | 1 |
+| `_report_without_window` | call | [test_session_limit_end](../modules/test_session_limit_end.md) | 1 |
 | `test_supplier_cost_limits` | import | [test_supplier_cost_limits](../modules/test_supplier_cost_limits.md) | — |
 | `test_a_measurement_in_flight_rechecks_the_link_and_state_under_the_lock` | call | [test_supplier_quota](../modules/test_supplier_quota.md) | 2 |
 | `test_a_passed_reset_reads_as_reset_and_the_next_write_materializes_it` | call | [test_supplier_quota](../modules/test_supplier_quota.md) | 2 |
-| `test_an_admin_confirms_an_automatic_assignment_in_place` | call | [test_supplier_quota](../modules/test_supplier_quota.md) | 1 |
-| `test_measurement_validation_and_refusals` | call | [test_supplier_quota](../modules/test_supplier_quota.md) | 5 |
-| `test_window_keys_and_session_limits_are_bounded` | call | [test_supplier_quota](../modules/test_supplier_quota.md) | 3 |
 
-> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.
+> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.

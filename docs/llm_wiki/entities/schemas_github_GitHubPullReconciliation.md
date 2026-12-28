@@ -1,6 +1,6 @@
 # GitHubPullReconciliation
 
-**Location:** `backend/app/schemas/github.py:138`
+**Location:** `backend/app/schemas/github.py:140`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_github](../modules/schemas_github.md)
@@ -29,10 +29,13 @@ A linked pull request compared with what the task submitted.
 | `observed_at` | `Optional[datetime]` | `observed_at` | No | Yes | `None` | — | — | — |
 | `observation_source` | `Optional[str]` | `observation_source` | No | Yes | `None` | — | — | — |
 | `observation_error` | `Optional[str]` | `observation_error` | No | Yes | `None` | — | — | — |
+| `observation_error_code` | `Optional[str]` | `observation_error_code` | No | Yes | `None` | — | — | — |
 | `review` | `GitHubPullReview` | `review` | Yes | No | — | — | — | — |
 | `differences` | `list[str]` | `differences` | No | No | factory: `list` | — | — | — |
 | `next_owner` | `str` | `next_owner` | Yes | No | — | — | — | — |
 | `next_action` | `str` | `next_action` | Yes | No | — | — | — | — |
+| `next_action_code` | `Optional[str]` | `next_action_code` | No | Yes | `None` | — | — | — |
+| `next_action_reads` | `Optional[str]` | `next_action_reads` | No | Yes | `None` | — | — | — |
 
 ## Methods
 
@@ -53,7 +56,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_github](../modules/schemas_github.md) | 0 | `checks`, `closed_at`, `differences`, `link_id`, `merge_commit_sha`, `merged`, `merged_at`, `next_action`, `next_owner`, `observation_error`, `observation_source`, `observed_at` |
+| [schemas_github](../modules/schemas_github.md) | 0 | `checks`, `closed_at`, `differences`, `link_id`, `merge_commit_sha`, `merged`, `merged_at`, `next_action`, `next_action_code`, `next_action_reads`, `next_owner`, `observation_error` |
 
 ### Structure
 

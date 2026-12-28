@@ -14,9 +14,12 @@ _Auto-generated from `frontend/src/components/tasks/TaskOwnerAcceptance.tsx`._
 | `../../features/mutationFeedback` | `MutationFeedbackMeta` | Declaration | erased |
 | `../../services/taskService` | `taskService` | — | compiler-dependent |
 | `../../types/task` | `Task`, `TaskActionAvailability` | Declaration | erased |
-| `../../utils/apiError` | `getApiErrorMessage`, `getApiNextStep` | — | compiler-dependent |
+| `../../utils/apiError` | `getApiNextStep` | — | compiler-dependent |
+| `../../utils/describeRefusal` | `describeBlocker`, `describeRefusal` | — | compiler-dependent |
+| `../../utils/refusalSentences` | `mergeSentences`, `nextStepText` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/Input` | `Input` | — | compiler-dependent |
+| `../common/TechnicalDetails` | `TechnicalDetails` | — | compiler-dependent |
 | `./RefusalNextStepNote` | `RefusalNextStepNote` | — | compiler-dependent |
 | `./closedAcceptance` | `completedProgress` | — | compiler-dependent |
 | `./useDraftDismissal` | `useActiveMount` | — | compiler-dependent |
@@ -39,78 +42,29 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/common/Button.tsx"]
-    n1["frontend/src/components/common/Input.tsx"]
-    n2["frontend/src/components/tasks/closedAcceptance.ts"]
-    n3["frontend/src/components/tasks/RefusalNextStepNote.tsx"]
-    n4["frontend/src/components/tasks/TaskOwnerAcceptance.tsx"]
-    n5["frontend/src/components/tasks/TaskWorkPanel.tsx"]
-    n6["frontend/src/components/tasks/useDraftDismissal.ts"]
-    n7["frontend/src/features/identity/identityContext.ts"]
-    n8["frontend/src/features/mutationFeedback.ts"]
-    n9["frontend/src/services/taskService.ts"]
-    n10["frontend/src/types/task.ts"]
-    n11["frontend/src/utils/apiError.ts"]
-    n2 --> n10
-    n3 --> n10
-    n4 --> n0
-    n4 --> n1
-    n4 --> n2
-    n4 --> n3
-    n4 --> n6
-    n4 --> n7
-    n4 --> n8
-    n4 --> n9
-    n4 --> n10
-    n4 --> n11
-    n5 --> n0
-    n5 --> n1
-    n5 --> n2
-    n5 --> n3
-    n5 --> n4
-    n5 --> n6
-    n5 --> n7
-    n5 --> n8
-    n5 --> n9
-    n5 --> n10
-    n5 --> n11
-    n9 --> n10
-    n11 --> n10
-    click n0 "../modules/Button.md"
-    click n1 "../modules/Input.md"
-    click n2 "../modules/closedAcceptance.md"
-    click n3 "../modules/RefusalNextStepNote.md"
-    click n4 "../modules/TaskOwnerAcceptance.md"
-    click n5 "../modules/TaskWorkPanel.md"
-    click n6 "../modules/useDraftDismissal.md"
-    click n7 "../modules/identityContext.md"
-    click n8 "../modules/mutationFeedback.md"
-    click n9 "../modules/taskService.md"
-    click n10 "../modules/types_task.md"
-    click n11 "../modules/apiError.md"
+    n0["frontend"]
+    n1["frontend/src/components/tasks/TaskOwnerAcceptance.tsx"]
+    n0 --> n1
+    n1 --> n0
+    click n1 "../modules/TaskOwnerAcceptance.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [TaskWorkPanel](../modules/TaskWorkPanel.md) |
-| Outbound | [Button](../modules/Button.md) |
-| Outbound | [Input](../modules/Input.md) |
-| Outbound | [closedAcceptance](../modules/closedAcceptance.md) |
-| Outbound | [RefusalNextStepNote](../modules/RefusalNextStepNote.md) |
-| Outbound | [useDraftDismissal](../modules/useDraftDismissal.md) |
-| Outbound | [identityContext](../modules/identityContext.md) |
-| Outbound | [mutationFeedback](../modules/mutationFeedback.md) |
-| Outbound | [taskService](../modules/taskService.md) |
-| Outbound | [types_task](../modules/types_task.md) |
-| Outbound | [apiError](../modules/apiError.md) |
+| Inbound | `frontend` (1) |
+| Outbound | `frontend` (13) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | typescript | 3 | 0 |
+
+> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

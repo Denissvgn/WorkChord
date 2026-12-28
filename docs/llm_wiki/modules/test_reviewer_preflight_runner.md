@@ -26,6 +26,7 @@ flowchart LR
     n2["backend/app/cli/reviewer_preflight.py"]
     n3["backend/tests/test_reviewer_preflight_runner.py"]
     n0 --> n1
+    n1 --> n0
     n1 --> n2
     n3 --> n0
     n3 --> n1

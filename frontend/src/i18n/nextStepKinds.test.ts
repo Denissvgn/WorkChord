@@ -45,3 +45,29 @@ describe('refusal next-step sentences', () => {
         }
     });
 });
+
+// What else the server answers that the page needs a sentence for; the backend test checks the lists.
+const listed = JSON.parse(readFileSync(resolve(process.cwd(), '../config/refusal-next-step-kinds.json'), 'utf8')) as Record<string, string[]>;
+
+describe('sentences for refusals, merge holds and reads of GitHub', () => {
+    const catalogues = [['en', englishResources.translation], ['ru', russianResources.translation]] as const;
+    const filled = (texts: Record<string, unknown>, keys: string[]) => keys.filter(key => typeof texts[key] !== 'string' || !(texts[key] as string).trim());
+
+    it.each(catalogues)('has in %s a sentence for every listed answer and none for another', (_locale, translation) => {
+        const texts = translation.deliveryRefusals;
+        const states = Object.fromEntries(Object.entries(translation.teamwork as Record<string, unknown>)
+            .filter(([key]) => key.startsWith('ghChecks_')).map(([key, value]) => [key.slice('ghChecks_'.length), value]));
+        // A held merge says its remedy, so its code has no sentence of its own; own work has a second one.
+        const codes = listed.page_refusal_codes.filter(code => code !== 'delivery_merge_pending');
+        const expected: [Record<string, unknown>, string[]][] = [
+            [texts.blockers, [...codes, 'independent_review_required_own']],
+            [texts.mergeCase, listed.merge_remedies], [texts.mergeNext, listed.merge_remedies], [texts.reads, listed.merge_reads],
+            [texts.githubError, listed.github_errors], [texts.githubAdvice, listed.github_errors],
+            [texts.nextActions, listed.github_next_actions], [states, listed.github_check_states],
+        ];
+        for (const [catalogue, keys] of expected) {
+            expect(filled(catalogue, keys)).toEqual([]);
+            expect(Object.keys(catalogue).sort()).toEqual([...keys].sort());
+        }
+    });
+});

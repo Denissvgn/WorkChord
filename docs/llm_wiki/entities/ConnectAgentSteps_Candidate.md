@@ -1,6 +1,6 @@
 # Candidate
 
-**Location:** `frontend/src/components/team/ConnectAgentSteps.tsx:38`
+**Location:** `frontend/src/components/team/ConnectAgentSteps.tsx:43`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [ConnectAgentSteps](../modules/ConnectAgentSteps.md)

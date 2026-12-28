@@ -5,10 +5,13 @@ import { adminViewEnglish } from './adminView';
 import { planWorkEnglish } from './planWork';
 import { planScheduleEnglish } from './planSchedule';
 import { planDaysEnglish } from './planDays.en';
+import { ownerApprovalEnglish } from './ownerApproval.en';
+import { deliveryRefusalsEnglish } from './deliveryRefusals.en';
 import { planningInputEnglish } from './planningInputMessages';
 import { paginationEN } from './pagination';
 import { timeEntriesEN } from './timeEntries';
 import { teamworkEnglish } from './teamwork.en';
+import { triageViewsEnglish } from './triageViews.en';
 import { quotaAdminEnglish } from './quotaAdmin.en';
 import { landingEnglish } from './landing.en';
 // Advice that several team request failures share: each works with and without sign-in and keeps what was typed.
@@ -27,6 +30,8 @@ export const englishResources = {
             adminView: adminViewEnglish,
             planSchedule: planScheduleEnglish,
             planDays: planDaysEnglish,
+            ownerApproval: ownerApprovalEnglish,
+            deliveryRefusals: deliveryRefusalsEnglish,
             capacity: {
                 hourValue: '{{hours}} h',
                 people_one: '{{count}} person',
@@ -153,6 +158,7 @@ export const englishResources = {
             planningInput: planningInputEnglish,
 
             teamwork: teamworkEnglish,
+            triageViews: triageViewsEnglish,
             quotaAdmin: quotaAdminEnglish,
             operatingTeams: operatingTeamsEnglish,
             landing: landingEnglish,
@@ -218,13 +224,13 @@ export const englishResources = {
                 "chooseIteration": "Choose an iteration",
                 "accept": "Accept",
                 "acceptAwaitingMerge": "Accept, awaiting merge",
-                "acceptHoldsForMerge": "The merge of {{pr}} is not verified yet. Accepting records accepted, awaiting merge: the task stays Implemented and closes when WorkChord verifies that merge. Work that depends on it starts after that.",
+                "acceptHoldsForMerge": "The merge of {{pr}} is not verified yet. Accepting records accepted, awaiting merge: the task stays Implemented and closes only after WorkChord verifies that merge. Work that depends on it starts after that.",
                 "heldAcceptance": "Accepted, awaiting merge",
                 "heldBy_person": "A reviewer accepted the exact submitted delivery.",
                 "heldBy_operator": "An operator accepted the exact submitted delivery with the review override. Reason: {{reason}}",
                 "heldBy_agent": "The assigned agent verifier accepted the exact submitted delivery.",
-                "heldClosesOnMerge": "The task closes when WorkChord verifies the merge of {{pr}}; work that depends on it starts after that.",
-                "heldAgentClosesOnMerge": "The verifier closes the task from its receipt once WorkChord verifies the merge of {{pr}}.",
+                "heldClosesOnMerge": "The task closes only after WorkChord verifies the merge of {{pr}}; work that depends on it starts after that.",
+                "heldAgentClosesOnMerge": "The verifier closes the task from its receipt only after WorkChord verifies the merge of {{pr}}.",
                 "heldStale": "This acceptance no longer describes the work: the task or its submission changed after it. Review the current submission again.",
                 "heldUnidentified": "This acceptance cannot close the task: it or the current submission names no single pull request and full commit, so no merge can be confirmed as this delivery.",
                 "heldThePullRequest": "the delivery pull request",
@@ -267,8 +273,6 @@ export const englishResources = {
                     "help": "You did this work yourself. Accepting it as owner closes the task. Your reason is recorded as an owner override, not as an independent review.",
                     "evidenceMissing": "Set these criteria to Implemented and save their evidence first: {{criteria}}.",
                     "criterion": "“{{text}}”",
-                    "gateWaits": "This task is an approval gate, and no owner approval is recorded yet. Work that depends on it keeps waiting, even after this task is closed.",
-                    "gateWaitsClosed": "This task is an approval gate, and no owner approval is recorded yet. Work that depends on it waits until one is recorded.",
                     "approvalDoesNotClose": "Recording an approval does not close this task.",
                     "goTo_accept_as_owner": "To close it, go to Accept as owner",
                     "goTo_accept": "To close it, go to Accept",
@@ -396,8 +400,6 @@ export const englishResources = {
                 "action_record_provenance": "Record provenance",
                 "approvalsHeading": "Owner approvals",
                 "approvalsAdvisory": "An approval records the owner's decision on the owner's instruction. It never accepts work and never counts as a review.",
-                "approvalsGate": "Work that depends on this task starts only after the owner's approval of it is recorded.",
-                "approvalsWaitingOn": "This work starts after the owner's approval of these tasks is recorded:",
                 "approvalsNone": "No owner approval is recorded on this task.",
                 "approvalsFailed": "The approvals could not be loaded.",
                 "approvalApprovedBy": "Approved by {{name}} on {{date}}.",
@@ -2455,6 +2457,7 @@ export const englishResources = {
                     wrong_target: 'it merged into a branch other than the project\'s target',
                     stale_head: 'the merged head is not the submitted commit',
                     too_many_links: 'too many pull requests are linked to evaluate',
+                    commit_unknown: 'the submission names no single commit',
                 },
                 reworkPm: 'Next accountable: PM (actor unrecorded)',
                 reworkPmActor: 'Next accountable: PM actor #{{id}}',

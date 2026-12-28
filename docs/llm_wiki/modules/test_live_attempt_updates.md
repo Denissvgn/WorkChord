@@ -15,6 +15,7 @@ A begun attempt stays valid across recorded updates of its linked pull request, 
 | `app.config` | `get_settings` |
 | `app.main` | `app` |
 | `app.models.agent` | `AgentIdempotencyRecord`, `AgentRun`, `AgentTaskAssignment`, `TaskEvent` |
+| `app.models.capacity` | `PlanningState` |
 | `app.models.delivery_dependency` | `DeliveryDependency` |
 | `app.models.external_link` | `ExternalLink` |
 | `app.models.github` | `GitHubStatusAutomationRule` |
@@ -33,11 +34,13 @@ A begun attempt stays valid across recorded updates of its linked pull request, 
 | `app.utils.time` | `utc_now` |
 | `asyncio` | `asyncio` |
 | `contextlib` | `asynccontextmanager` |
+| `contextvars` | `ContextVar` |
 | `datetime` | `timedelta` |
 | `httpx` | `httpx` |
 | `json` | `json` |
 | `pytest` | `pytest` |
-| `sqlalchemy` | `delete`, `select`, `update` |
+| `sqlalchemy` | `delete`, `event`, `func`, `select`, `update` |
+| `sqlalchemy.util` | `await_only` |
 | `tests` | `test_team_pm_dispatch` |
 | `tests.test_github_reconciliation` | `FakeGitHub`, `_deliver_webhook`, `_delivery_payload` |
 | `tests.test_planning_only_edit_fence` | `BEGIN`, `DISPATCH`, `RECOVERY`, `RENEW`, `SUBMIT`, `VERDICT`, `WORK`, `dispatch_and_begin`, `team_scope` |
@@ -62,7 +65,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (26) |
+| Outbound | `backend` (27) |
 
 ### External packages
 
@@ -70,13 +73,13 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 26 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 27 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [Attempt](../entities/test_live_attempt_updates_Attempt.md) | 54 | — | One attempt in a managed project with strict review, and the ways its task can change. |
+| [Attempt](../entities/test_live_attempt_updates_Attempt.md) | 62 | — | One attempt in a managed project with strict review, and the ways its task can change. |
 
 ## Functions
 
@@ -129,5 +132,11 @@ flowchart LR
 | `test_the_first_attempt_follows_the_same_rule` | *(async)* `(attempt, linked)` | `@databases`, `@pytest.mark.parametrize('linked', [39, None], ids=['linked_before', 'linked_during'])` | — |
 | `test_criterion_progress_is_submitted_after_an_update` | *(async)* `(attempt, transport)` | `@databases`, `@transports` | — |
 | `test_a_queued_assignment_and_a_review_keep_the_exact_version` | *(async)* `(attempt)` | `@databases` | — |
-| `test_concurrent_changes_have_one_result` | *(async)* `(attempt, command, rival)` | `@databases`, `@pytest.mark.parametrize('command', ['renew', 'submit'])`, `@pytest.mark.parametrize('rival', ['update', 'two_updates', 'brief'])` | — |
+| `test_concurrent_changes_have_one_result` | *(async)* `(attempt, command, rival, monkeypatch)` | `@databases`, `@pytest.mark.parametrize('command', ['renew', 'submit'])`, `@pytest.mark.parametrize('rival', ['update', 'two_updates', 'brief'])` | — |
+| `test_the_brief_route_and_a_worker_command_in_either_order` | *(async)* `(attempt, first, command, planning, monkeypatch)` | `@databases`, `@pytest.mark.parametrize('planning', ['planning_row', 'new_database'])`, `@pytest.mark.parametrize('command', ['renew', 'submit'])`, `@pytest.mark.parametrize('first', ['brief', 'command'])` | The second request asks for the planning lock while the first one holds it and has not locked the task. |
+| `_first_then_second` | *(async)* `(work, requests)` | — | Send two requests so that the first has the planning lock when the second one asks for it. |
+| `_assert_one_result` | *(async)* `(work, command, payload, answer, brief, before, *, deliveries)` | — | One of the worker command and the brief change is applied; the other is refused and leaves nothing. |
+| `_worker_command` | `(work, command)` | — | — |
+| `_client` | `()` | — | — |
+| `_put_brief` | *(async)* `(work, version)` | — | An operator changes the brief through the route that people use. |
 | `_post` | *(async)* `(work, path, payload, key)` | — | — |

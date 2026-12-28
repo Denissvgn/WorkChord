@@ -17,6 +17,8 @@ problem can say "line 12" and the editor can jump there.
 | `line` | `number \| null` | Yes | — | — |
 | `path` | `string \| null` | Yes | — | — |
 | `message` | `string` | Yes | — | — |
+| `code` | `string` | No | — | — |
+| `serverMessage` | `string` | No | — | — |
 
 ## Methods
 
@@ -47,7 +49,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [manifestLocations](../modules/manifestLocations.md) | 0 | `line`, `message`, `path` |
+| [manifestLocations](../modules/manifestLocations.md) | 0 | `code`, `line`, `message`, `path`, `serverMessage` |
 
 ### References
 

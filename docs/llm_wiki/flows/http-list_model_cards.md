@@ -155,16 +155,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_model_cards | service.list_cards | 838 | `service.list_cards(actor, provider=provider, domain=domain, modality=modality, max_input_price=max_input_price, max_output_price=max_output_price, catalog_key=catalog_key, include_retired=include_retired)` |
-| list_model_cards | _handle_card_error | 849 | `_handle_card_error(exc)` |
-| _handle_card_error | isinstance (backend/app/routers/agent…alog.py:_handle_card_error) | 810 | `isinstance(exc, ModelCardRefusedError)` |
-| _handle_card_error | HTTPException (backend/app/routers/agent…alog.py:_handle_card_error) | 811 | `HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=exc.detail(...))` |
-| _handle_card_error | exc.detail (backend/app/routers/agent…alog.py:_handle_card_error) | 813 | `exc.detail(data not statically known)` |
-| _handle_card_error | _handle_model_error | 815 | `_handle_model_error(exc)` |
-| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 200 | `isinstance(exc, AgentModelConflictError)` |
-| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 201 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_model_error | exc.detail (backend/app/routers/agent…log.py:_handle_model_error) | 203 | `exc.detail(data not statically known)` |
-| _handle_model_error | is_plain_lookup_error | 205 | `is_plain_lookup_error(exc)` |
+| list_model_cards | service.list_cards | 843 | `service.list_cards(actor, provider=provider, domain=domain, modality=modality, max_input_price=max_input_price, max_output_price=max_output_price, catalog_key=catalog_key, include_retired=include_retired)` |
+| list_model_cards | _handle_card_error | 854 | `_handle_card_error(exc)` |
+| _handle_card_error | isinstance (backend/app/routers/agent…alog.py:_handle_card_error) | 815 | `isinstance(exc, ModelCardRefusedError)` |
+| _handle_card_error | HTTPException (backend/app/routers/agent…alog.py:_handle_card_error) | 816 | `HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=exc.detail(...))` |
+| _handle_card_error | exc.detail (backend/app/routers/agent…alog.py:_handle_card_error) | 818 | `exc.detail(data not statically known)` |
+| _handle_card_error | _handle_model_error | 820 | `_handle_model_error(exc)` |
+| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 205 | `isinstance(exc, AgentModelConflictError)` |
+| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 206 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_model_error | exc.detail (backend/app/routers/agent…log.py:_handle_model_error) | 208 | `exc.detail(data not statically known)` |
+| _handle_model_error | is_plain_lookup_error | 210 | `is_plain_lookup_error(exc)` |
 | is_plain_lookup_error | isinstance (backend/app/utils/not_found.py:is_plain_lookup_error) | 22 | `isinstance(exc, LookupError)` |
 
 ### Boundary effects
@@ -175,13 +175,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `list_model_cards` | `service.list_cards` | 838 |
-| external_call | `_handle_card_error` | `isinstance` | 810 |
-| external_call | `_handle_card_error` | `HTTPException` | 811 |
-| unresolved_call | `_handle_card_error` | `exc.detail` | 813 |
-| external_call | `_handle_model_error` | `isinstance` | 200 |
-| external_call | `_handle_model_error` | `HTTPException` | 201 |
-| unresolved_call | `_handle_model_error` | `exc.detail` | 203 |
+| unresolved_call | `list_model_cards` | `service.list_cards` | 843 |
+| external_call | `_handle_card_error` | `isinstance` | 815 |
+| external_call | `_handle_card_error` | `HTTPException` | 816 |
+| unresolved_call | `_handle_card_error` | `exc.detail` | 818 |
+| external_call | `_handle_model_error` | `isinstance` | 205 |
+| external_call | `_handle_model_error` | `HTTPException` | 206 |
+| unresolved_call | `_handle_model_error` | `exc.detail` | 208 |
 | external_call | `is_plain_lookup_error` | `isinstance` | 22 |
 | step_limit | `list_model_cards` | `first 12 steps` | 0 |
 

@@ -1,6 +1,6 @@
 # AgentTeamSetupReportEvidence
 
-**Location:** `backend/app/schemas/agent_team_setup.py:1503`
+**Location:** `backend/app/schemas/agent_team_setup.py:1502`
 **Kind:** Pydantic model
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)

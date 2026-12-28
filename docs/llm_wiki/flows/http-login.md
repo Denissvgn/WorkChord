@@ -157,7 +157,7 @@ flowchart LR
 | login | RedirectResponse | 240 | `RedirectResponse(url, status_code=303, headers={...})` |
 | login | _cookie_options | 241 | `_cookie_options(data not statically known)` |
 | _cookie_options | get_settings | 51 | `get_settings(data not statically known)` |
-| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| get_settings | Settings | 574 | `Settings(data not statically known)` |
 | login | response.set_cookie | 242 | `response.set_cookie('workchord_login', browser, max_age=600, httponly=True, secure=options[...], samesite='lax', path=options[...])` |
 | login | request.cookies.get | 243 | `request.cookies.get(...)` |
 | login | get_settings | 243 | `get_settings(data not statically known)` |

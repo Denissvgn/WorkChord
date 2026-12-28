@@ -197,7 +197,7 @@ flowchart LR
 | task_review_queue | require_project | 234 | `require_project(db, project_id)` |
 | require_project | db.info.get (backend/app/authority.py:require_project) | 147 | `db.info.get('authority')` |
 | require_project | get_settings | 149 | `get_settings(data not statically known)` |
-| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| get_settings | Settings | 574 | `Settings(data not statically known)` |
 
 ### Boundary effects
 

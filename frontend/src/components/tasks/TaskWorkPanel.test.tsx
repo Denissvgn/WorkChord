@@ -202,6 +202,27 @@ describe('unavailable actions', () => {
     });
 });
 
+describe('a start held for an owner\'s approval', () => {
+    afterEach(async () => { await i18n.changeLanguage('en'); });
+
+    it.each(['en', 'ru'])('is said in the person\'s language, with no field names outside closed details, in %s', async language => {
+        await ensureLanguageResources(language);
+        await i18n.changeLanguage(language);
+        service.actions.mockResolvedValue({ task_id: 42, version: 3, actions: [
+            { action: 'start_manual', allowed: false, blockers: [{ code: 'owner_approval_required', message: 'This work starts after the approval of task 9.',
+                next_step: { kind: 'record_owner_approval', message: 'Read this task\'s approvals: waiting_on names each prerequisite.', authority: 'any', commands: {}, ui_action: null } }] },
+        ], claim_generation: 0, running_run_ids: [], live_assignment_ids: [] });
+        renderPanel();
+        const line = (await screen.findByText(i18n.t('domain.action_start_manual'))).closest('li')!;
+        expect(line).toHaveTextContent(i18n.t('ownerApproval.startBlocked'));
+        const outside = line.cloneNode(true) as HTMLElement;
+        outside.querySelectorAll('details:not([open])').forEach(details => details.remove());
+        expect(outside.textContent).not.toContain('waiting_on');
+        expect(outside.textContent).not.toContain('This work starts after');
+        expect(line.querySelector('details')).toHaveTextContent('This work starts after the approval of task 9.');
+    });
+});
+
 describe('review by a person', () => {
     const resolved: Task = { ...task, status: 'resolved', assignee: { id: 7, name: 'Sam' } };
     beforeEach(() => {
@@ -326,10 +347,19 @@ describe('review by a person', () => {
             created_at: '2026-12-08T10:00:00Z' } });
         expect(screen.getByText(i18n.t('domain.heldUnidentified'))).toBeInTheDocument();
         expect(screen.queryByText(i18n.t('domain.heldStale'))).not.toBeInTheDocument();
-        await waitFor(() => expect(screen.getByRole('button', { name: i18n.t('domain.accept') })).toHaveAccessibleDescription(expect.stringContaining('No commit')));
+        await waitFor(() => expect(screen.getByRole('button', { name: i18n.t('domain.accept') })).toHaveAccessibleDescription(expect.stringContaining(
+            i18n.t(cause === 'the same cause' ? 'deliveryRefusals.blockers.delivery_unidentified' : 'deliveryRefusals.blockers.permission_denied'))));
         const [note, ...others] = screen.getAllByTestId('refusal-next-step');
         expect(others).toEqual([]);
         expect(note).toHaveTextContent(i18n.t('domain.nextStepKinds.resubmit_identified_delivery'));
+        // The server's own sentence is kept in closed technical details, and nowhere else.
+        const sentence = cause === 'the same cause' ? 'No commit.' : 'No commit access.';
+        const holders = screen.getAllByText(sentence);
+        for (const holder of holders) {
+            expect(holder.closest('details')).not.toHaveAttribute('open');
+            expect(holder.closest('details')?.querySelector('summary')).toHaveTextContent(i18n.t('deliveryRefusals.technicalDetails'));
+        }
+        expect(document.body.textContent?.split(sentence)).toHaveLength(holders.length + 1);
     });
 
     it.each(['agent', 'person'] as const)('shows no accepted heading and one resubmit step for a delivery with no commit that a %s approved', async approver_kind => {

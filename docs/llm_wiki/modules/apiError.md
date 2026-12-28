@@ -13,13 +13,16 @@ _Auto-generated from `frontend/src/utils/apiError.ts`._
 | `../i18n/i18n` | `i18n` | — | compiler-dependent |
 | `../types/gantt` | `CapacityIssue` | Declaration | erased |
 | `../types/task` | `RefusalNextStep` | Declaration | erased |
+| `./refusalSentences` | `reviewOnlyRefusalSentence` | — | compiler-dependent |
 | `./sessionMode` | `isAgentAdminSessionMode` | — | compiler-dependent |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
-| Exports | `ApiErrorKind`, `ApiFieldError`, `NormalizedApiError`, `getApiCapacityIssues`, `getApiErrorMessage`, `getApiErrorStatus`, `getApiFieldErrors`, `getApiNextStep`, `normalizeApiError` |
+| Exports | `ApiErrorKind`, `ApiFieldError`, `NormalizedApiError`, `getApiCapacityIssues`, `getApiErrorMessage`, `getApiErrorStatus`, `getApiFieldErrors`, `getApiNextStep`, `isEmptyReasonText`, `isGitHubReadsOff`, `normalizeApiError` |
+| Constants | `REASON_CODES` |
+| Module calls | `REASON_CODES = Set` |
 
 ## Local dependency map
 
@@ -41,8 +44,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (116) |
-| Outbound | `frontend` (4) |
+| Inbound | `frontend` (115) |
+| Outbound | `frontend` (5) |
 
 > All 120 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
@@ -50,19 +53,21 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ApiFieldError](../entities/ApiFieldError.md) | Interface | 8 | — | — |
-| [NormalizedApiError](../entities/NormalizedApiError.md) | Interface | 13 | — | — |
-| [ApiErrorShape](../entities/ApiErrorShape.md) | Interface | 22 | — | — |
-| [ApiErrorKind](../entities/ApiErrorKind.md) | Type alias | 6 | `'response' \| 'network' \| 'unknown'` | — |
-| [UnknownRecord](../entities/UnknownRecord.md) | Type alias | 31 | `Record<string, unknown>` | — |
+| [ApiFieldError](../entities/ApiFieldError.md) | Interface | 9 | — | — |
+| [NormalizedApiError](../entities/NormalizedApiError.md) | Interface | 14 | — | — |
+| [ApiErrorShape](../entities/ApiErrorShape.md) | Interface | 25 | — | — |
+| [ApiErrorKind](../entities/ApiErrorKind.md) | Type alias | 7 | `'response' \| 'network' \| 'unknown'` | — |
+| [UnknownRecord](../entities/UnknownRecord.md) | Type alias | 34 | `Record<string, unknown>` | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
+| `isEmptyReasonText` | `(text: string) -> boolean` | — | Whether a server text is the command rules' refusal of an empty reason. It has no code of its own, so it is told by |
 | `normalizeApiError` | `(error: unknown, fallback: string) -> NormalizedApiError` | — | — |
 | `getApiErrorMessage` | `(error: unknown, fallback: string)` | — | — |
 | `getApiNextStep` | `(error: unknown) -> RefusalNextStep \| null` | — | The next step a refusal names, from its structured envelope; null when it names none. |
+| `isGitHubReadsOff` | `(error: unknown)` | — | Whether a read was refused before any request because the server is not set up to read GitHub. |
 | `getApiCapacityIssues` | `(error: unknown) -> CapacityIssue[]` | — | The capacity issues a refused schedule names, from its structured envelope; empty when it names none. |
 | `getApiErrorStatus` | `(error: unknown)` | — | — |
 | `getApiFieldErrors` | `(error: unknown, fallback: string)` | — | — |

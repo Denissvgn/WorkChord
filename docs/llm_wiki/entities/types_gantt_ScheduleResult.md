@@ -1,6 +1,6 @@
 # ScheduleResult
 
-**Location:** `frontend/src/types/gantt.ts:199`
+**Location:** `frontend/src/types/gantt.ts:212`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_gantt](../modules/types_gantt.md)
@@ -22,6 +22,7 @@ _Auto-generated from `ScheduleResult` in `frontend/src/types/gantt.ts`._
 | `unscheduled` | `UnscheduledTask[]` | No | — | — |
 | `kept_dates` | `KeptDatesTask[]` | No | — | — |
 | `idle_days` | `AssigneeIdleDays[]` | No | — | — |
+| `row_days` | `RowDays[]` | No | — | — |
 
 ## Methods
 
@@ -46,7 +47,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_gantt](../modules/types_gantt.md) | 0 | `capacity_issues`, `decisions`, `idle_days`, `kept_dates`, `planning_revision`, `success`, `unscheduled`, `workload_balanced`, `workload_issues` |
+| [types_gantt](../modules/types_gantt.md) | 0 | `capacity_issues`, `decisions`, `idle_days`, `kept_dates`, `planning_revision`, `row_days`, `success`, `unscheduled`, `workload_balanced`, `workload_issues` |
 
 ### References
 

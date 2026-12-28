@@ -142,17 +142,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| delete_project_milestone | service.delete_milestone | 364 | `service.delete_milestone(project_id, milestone_id, actor, command=command)` |
-| delete_project_milestone | _handle_agent_error | 371 | `_handle_agent_error(exc)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent…ing.py:_handle_agent_error) | 112 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | HTTPException | 113 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))` |
-| _handle_agent_error | str | 113 | `str(exc)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent…ing.py:_handle_agent_error) | 114 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException | 115 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_agent_error | exc.detail | 115 | `exc.detail(data not statically known)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent…ing.py:_handle_agent_error) | 116 | `isinstance(exc, TaskVersionConflictError)` |
+| delete_project_milestone | service.delete_milestone | 366 | `service.delete_milestone(project_id, milestone_id, actor, command=command)` |
+| delete_project_milestone | _handle_agent_error | 373 | `_handle_agent_error(exc)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent…ing.py:_handle_agent_error) | 114 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | HTTPException | 115 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))` |
+| _handle_agent_error | str | 115 | `str(exc)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent…ing.py:_handle_agent_error) | 116 | `isinstance(exc, AgentRoutingConflictError)` |
 | _handle_agent_error | HTTPException | 117 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
 | _handle_agent_error | exc.detail | 117 | `exc.detail(data not statically known)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent…ing.py:_handle_agent_error) | 118 | `isinstance(exc, TaskVersionConflictError)` |
+| _handle_agent_error | HTTPException | 119 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_agent_error | exc.detail | 119 | `exc.detail(data not statically known)` |
 
 ### Boundary effects
 
@@ -162,15 +162,15 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `delete_project_milestone` | `service.delete_milestone` | 364 |
-| external_call | `_handle_agent_error` | `isinstance` | 112 |
-| external_call | `_handle_agent_error` | `HTTPException` | 113 |
+| unresolved_call | `delete_project_milestone` | `service.delete_milestone` | 366 |
 | external_call | `_handle_agent_error` | `isinstance` | 114 |
 | external_call | `_handle_agent_error` | `HTTPException` | 115 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 115 |
 | external_call | `_handle_agent_error` | `isinstance` | 116 |
 | external_call | `_handle_agent_error` | `HTTPException` | 117 |
 | unresolved_call | `_handle_agent_error` | `exc.detail` | 117 |
+| external_call | `_handle_agent_error` | `isinstance` | 118 |
+| external_call | `_handle_agent_error` | `HTTPException` | 119 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 119 |
 | step_limit | `delete_project_milestone` | `first 12 steps` | 0 |
 
 ## Behavior

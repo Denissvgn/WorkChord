@@ -26,6 +26,11 @@ import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
 import { TaskReviewer } from './TaskReviewer';
 import { TaskReviewHistory } from './TaskReviewHistory';
 import { TaskHeldAcceptance } from './TaskHeldAcceptance';
+import { heldAcceptanceOf } from './heldAcceptance';
+import { MergeHoldNote } from './MergeHoldNote';
+import { describeBlocker, describeRefusal } from '../../utils/describeRefusal';
+import { MERGE_STEP_KIND } from '../../utils/refusalSentences';
+import { TechnicalDetails } from '../common/TechnicalDetails';
 import { TaskEvidenceHistory } from './TaskEvidenceHistory';
 import { OWN_WORK_STEP, TaskOwnerAcceptance, VERIFIED_PUBLISHER_CODE } from './TaskOwnerAcceptance';
 import { TaskPostponeForm } from './TaskPostponeForm';
@@ -41,6 +46,8 @@ import { useIdentity } from '../../features/identity/identityContext';
 import { Select } from '../../components/common/Select';
 
 const DRAFT_TTL_MS = 86400000;
+/** The code of a start held for an owner's approval; the notice at the top of the task says whose. */
+const OWNER_APPROVAL_CODE = 'owner_approval_required';
 // One note per kind of step, so the same step is never shown twice.
 const uniqueSteps = (steps: RefusalNextStep[]) => steps.filter((step, index) => steps.findIndex(other => other.kind === step.kind) === index);
 // Ends a message with one full stop: trailing sentence marks from the server are replaced, not doubled.
@@ -217,8 +224,9 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
     const acceptAction = actions.data?.actions.find(item => item.action === 'accept_review');
     // An accept while the delivery merge is unverified records accepted, awaiting merge.
     const holdsForMerge = Boolean(canAccept && acceptAction?.holds_for_merge);
-    // Each server blocker is its own sentence under Accept, so it ends with a full stop whatever the server sent.
-    const acceptBlockerSentences = acceptAction?.blockers.map(blocker => asSentence(blocker.message)).filter(Boolean) ?? [];
+    // Each blocker is its own sentence under Accept, so it ends with a full stop whatever the server sent.
+    const acceptBlockers = acceptAction?.blockers.map(describeBlocker) ?? [];
+    const acceptBlockerSentences = acceptBlockers.map(blocker => asSentence(blocker.message)).filter(Boolean);
     const acceptMissing = [
         readOnly.reason,
         disabled && t('domain.acceptFinishEditing'),
@@ -247,8 +255,16 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
         ? actions.data?.actions.find(item => item.action === 'accept_as_owner') : undefined;
     const refusedStep = command.isError ? getApiNextStep(command.error) : null;
     const heldStep = task.merge_approval?.next_step;
-    const shownSteps = uniqueSteps([...blockerSteps, ...(heldStep ? [heldStep] : []), ...(refusedStep ? [refusedStep] : [])])
-        .filter(step => !(ownWork && step.kind === OWN_WORK_STEP));
+    // A refused accept or rejection is said in the person's language; other commands keep the server's message.
+    const reviewCommand = command.variables === 'accept' || command.variables === 'reject';
+    const commandRefusal = !command.isError ? null
+        : reviewCommand ? describeRefusal(command.error, t('domain.saveFailed'))
+            : { message: getApiErrorMessage(command.error, t('domain.saveFailed')), details: null, carriesStep: false };
+    // The held acceptance shows the merge hold itself, so it is not said a second time.
+    const heldMergeShown = Boolean(heldAcceptanceOf(task)?.step);
+    const acceptHoldStep = holdsForMerge && !heldMergeShown ? acceptAction?.merge_hold?.next_step : null;
+    const shownSteps = uniqueSteps([...blockerSteps, ...(heldStep ? [heldStep] : []), ...(refusedStep && !commandRefusal?.carriesStep ? [refusedStep] : [])])
+        .filter(step => !(ownWork && step.kind === OWN_WORK_STEP) && !(heldMergeShown && step.kind === MERGE_STEP_KIND));
     const offers = (uiAction: string) => shownSteps.some(step => step.ui_action === uiAction);
     const needsOwnerAcceptance = task.status === 'resolved' && (Boolean(acceptAction?.blockers.some(blocker => blocker.code === VERIFIED_PUBLISHER_CODE)) || offers('accept_as_owner'));
     // The server says whether a record would be accepted; a person who may not record still sees why, when a refusal points at it.
@@ -293,8 +309,9 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
         {actions.isLoading && <QueryLoadingState className="min-h-12" />}
         {actions.isError && <QueryErrorState error={actions.error} fallback={t('domain.actionsFailed')} onRetry={() => void actions.refetch()} />}
         {Boolean(contextError) && <p role="alert" className="text-sm text-feedback-danger-foreground">{getApiErrorMessage(contextError, t('domain.reloadReview'))}</p>}
-        {command.isError && <div role="alert" className="space-y-2 text-sm text-feedback-danger-foreground">
-            <p>{getApiErrorMessage(command.error, t('domain.saveFailed'))}</p>
+        {commandRefusal && <div role="alert" className="space-y-2 text-sm text-feedback-danger-foreground">
+            <p>{commandRefusal.message}</p>
+            <TechnicalDetails details={commandRefusal.details} />
             {refusedStep && task.status !== 'resolved' && <RefusalNextStepNote step={refusedStep} />}
             {['commit', 'uncommit'].includes(action) && <Button type="button" size="sm" variant="secondary" onClick={() => { void compareCommandContext().catch(setContextError); }}>{t('planningInput.reviewAgain')}</Button>}
             <Button type="button" variant="secondary" size="sm" onClick={onReload}>{t('domain.reloadReview')}</Button>
@@ -380,10 +397,12 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
             {task.status === 'resolved' && !ownWork && <div ref={acceptRef} tabIndex={-1} role="group" aria-label={t('domain.reviewDecision')} className="flex flex-wrap items-center gap-2">
                 {holdsForMerge && <p id={`${id}-accept-holds`} role="status" className="w-full text-sm text-content-secondary">
                     {t('domain.acceptHoldsForMerge', { pr: acceptAction?.merge_hold?.external_key ?? t('domain.heldThePullRequest') })}</p>}
+                {acceptHoldStep && <MergeHoldNote step={acceptHoldStep} />}
                 <Button type="button" aria-describedby={[acceptMissing.length ? `${id}-accept-missing` : '', holdsForMerge ? `${id}-accept-holds` : ''].filter(Boolean).join(' ') || undefined}
                     disabled={acceptMissing.length > 0} onClick={() => run('accept')}>{t(holdsForMerge ? 'domain.acceptAwaitingMerge' : 'domain.accept')}</Button>
                 <Button type="button" variant="secondary" disabled={!canReview || !reason.trim() || (reviewCriteria.length > 0 && !someCriterionFails) || reviewEvidenceTooLong} onClick={() => run('reject')}>{t('domain.requestRework')}</Button>
                 {acceptMissing.length > 0 && <p id={`${id}-accept-missing`} role="status" className="w-full text-sm text-content-secondary">{acceptMissing.join(' ')}</p>}
+                {!actions.isLoading && !actions.isError && !canAccept && acceptBlockers.map((blocker, index) => <TechnicalDetails key={index} details={blocker.details} />)}
             </div>}
             {task.status === 'resolved' && shownSteps.map(step => <RefusalNextStepNote key={step.kind} step={step} />)}
         </fieldset>
@@ -415,14 +434,22 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
             closingAction={actions.isSuccess ? closingAction : null} onGoToClosing={goToClosing} />}
         <details className="text-sm text-content-secondary">
             <summary className="cursor-pointer">{t('domain.unavailableActions')}</summary>
-            <ul className="mt-2 space-y-2">{actions.data?.actions.filter(item => !item.allowed && item.action !== 'record_provenance' && item.action !== 'record_approval' && item.action !== 'accept_as_owner').map(item => <li key={item.action}>
-                <span className="font-medium">{t(`domain.action_${item.action}`)}</span>: {item.blockers.map(blocker => blocker.message).join(' ')}
+            <ul className="mt-2 space-y-2">{actions.data?.actions.filter(item => !item.allowed && item.action !== 'record_provenance' && item.action !== 'record_approval' && item.action !== 'accept_as_owner').map(item => {
+                // Why a review is refused, or a start held for an owner's approval, is said in the person's
+                // language, with the server's words below.
+                const described = item.action === 'review' || item.action === 'accept_review' ? item.blockers.map(describeBlocker)
+                    : item.blockers.some(blocker => blocker.code === OWNER_APPROVAL_CODE) ? item.blockers.map(blocker => blocker.code === OWNER_APPROVAL_CODE
+                        ? { message: t('ownerApproval.startBlocked'), details: { code: blocker.code, message: blocker.message } }
+                        : { message: blocker.message, details: null }) : null;
+                return <li key={item.action}>
+                <span className="font-medium">{t(`domain.action_${item.action}`)}</span>: {(described ?? item.blockers).map(blocker => blocker.message).join(' ')}
+                {described?.map((blocker, index) => <TechnicalDetails key={index} details={blocker.details} />)}
                 {item.blockers.flatMap(blocker => blocker.root_blocker ? [blocker.root_blocker] : []).slice(0, 1).map(root => <p key={root.task_id} className="mt-1">
                     {t('domain.rootBlocker')} <Link className="text-action underline" to={scopeLink(`/tasks?task=${root.task_id}`)} onClick={event => { if (onNavigate) { event.preventDefault(); onNavigate(root.task_id); } }}>#{root.task_id} · {root.title}</Link>
                     {' '}({root.code}). {root.next_action}
                 </p>)}
-                {uniqueSteps(item.blockers.flatMap(blocker => blocker.next_step ? [blocker.next_step] : [])).filter(step => !(ownWork && step.kind === OWN_WORK_STEP) && !(task.status === 'resolved' && shownSteps.some(shown => shown.kind === step.kind))).map(step => <RefusalNextStepNote key={step.kind} step={step} className="mt-1 space-y-1" />)}
-            </li>)}</ul>
+                {uniqueSteps(item.blockers.flatMap(blocker => blocker.next_step && blocker.code !== OWNER_APPROVAL_CODE ? [blocker.next_step] : [])).filter(step => !(ownWork && step.kind === OWN_WORK_STEP) && !(task.status === 'resolved' && shownSteps.some(shown => shown.kind === step.kind))).map(step => <RefusalNextStepNote key={step.kind} step={step} className="mt-1 space-y-1" />)}
+            </li>; })}</ul>
         </details>
     </section>;
 };

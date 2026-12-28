@@ -2,7 +2,7 @@
 
 **Entry point:** `task_github_reconciliation` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [agent_routing_policy](../modules/agent_routing_policy.md), [app_authority](../modules/app_authority.md), [config](../modules/config.md), [delivery_merge_gate](../modules/delivery_merge_gate.md), and 15 more
+**Modules touched:** [agent_routing_policy](../modules/agent_routing_policy.md), [app_authority](../modules/app_authority.md), [config](../modules/config.md), [delivery_merge_gate](../modules/delivery_merge_gate.md), and 17 more
 
 **Complete modules touched:**
 
@@ -21,10 +21,12 @@
 - [review_provenance](../modules/review_provenance.md)
 - [routers_task_domain](../modules/routers_task_domain.md)
 - [sql_semantics](../modules/sql_semantics.md)
+- [system_settings_service](../modules/system_settings_service.md)
 - [task_acceptance](../modules/task_acceptance.md)
 - [task_replacement_service](../modules/task_replacement_service.md)
 - [task_review_projection](../modules/task_review_projection.md)
 - [time](../modules/time.md)
+- [url_policy](../modules/url_policy.md)
 
 ## Call sequence
 
@@ -41,27 +43,27 @@ sequenceDiagram
     participant p5 as has_current_acceptance
     participant p6 as _accepted_selection
     participant p7 as GitHubReconciliationService._pull_links
-    participant p8 as relation_for
-    participant p9 as GitHubReconciliationService._pull
-    participant p10 as merge_hold
-    participant p11 as receipt
-    participant p12 as replaced_by
-    participant p13 as current_link_observation
-    participant p14 as current_submission
-    participant p15 as stale_reasons
-    participant p16 as ExternalLinkService.iter_task_pull_links
-    participant p17 as replacing
-    participant p18 as GitHubReconciliationService._submissions
-    participant p19 as _stale_next_step
-    participant p20 as require_project
-    participant p21 as acceptance_exists
-    participant p22 as _hold
-    participant p23 as evaluate_delivery
-    participant p24 as project_target_branches
-    participant p25 as worker_submission_receipt
-    participant p26 as compatibility_submission_candidate
-    participant p27 as _submission_candidate
-    participant p28 as next_step_for
+    participant p8 as github_reads_refusal
+    participant p9 as relation_for
+    participant p10 as GitHubReconciliationService._pull
+    participant p11 as merge_hold
+    participant p12 as receipt
+    participant p13 as _refusal
+    participant p14 as replaced_by
+    participant p15 as current_link_observation
+    participant p16 as current_submission
+    participant p17 as stale_reasons
+    participant p18 as ExternalLinkService.iter_task_pull_links
+    participant p19 as RuntimeSettingsService.github_reads
+    participant p20 as replacing
+    participant p21 as GitHubReconciliationService._submissions
+    participant p22 as _stale_next_step
+    participant p23 as require_project
+    participant p24 as acceptance_exists
+    participant p25 as _hold
+    participant p26 as evaluate_delivery
+    participant p27 as project_target_branches
+    participant p28 as _without_refused_catch_up
     participant p29 as HTTPException
     participant p30 as exc.detail
     p0->>p1: GitHubReconciliationService.view
@@ -71,34 +73,34 @@ sequenceDiagram
     p1->>p5: has_current_acceptance
     p1->>p6: _accepted_selection
     p1->>p7: GitHubReconciliationService._pull_links
-    p1->>p8: relation_for
-    p1->>p9: GitHubReconciliationService._pull
-    p1->>p10: merge_hold
-    p1->>p11: receipt
-    p8->>p12: replaced_by
-    p9->>p13: current_link_observation
-    p10->>p14: current_submission
-    p11->>p15: stale_reasons
-    p7->>p16: ExternalLinkService.iter_task_pull_links
-    p8->>p17: replacing
-    p9->>p18: GitHubReconciliationService._submissions
-    p11->>p19: _stale_next_step
-    p4->>p20: require_project
-    p5->>p21: acceptance_exists
-    p10->>p22: _hold
-    p10->>p23: evaluate_delivery
-    p10->>p24: project_target_branches
-    p6->>p25: worker_submission_receipt
-    p6->>p26: compatibility_submission_candidate
-    p26->>p27: _submission_candidate
-    p19->>p28: next_step_for
+    p1->>p8: github_reads_refusal
+    p1->>p9: relation_for
+    p1->>p10: GitHubReconciliationService._pull
+    p1->>p11: merge_hold
+    p1->>p12: receipt
+    p8->>p13: _refusal
+    p9->>p14: replaced_by
+    p10->>p15: current_link_observation
+    p11->>p16: current_submission
+    p12->>p17: stale_reasons
+    p7->>p18: ExternalLinkService.iter_task_pull_links
+    p8->>p19: RuntimeSettingsService.github_reads
+    p9->>p20: replacing
+    p10->>p21: GitHubReconciliationService._submissions
+    p12->>p22: _stale_next_step
+    p4->>p23: require_project
+    p5->>p24: acceptance_exists
+    p11->>p25: _hold
+    p11->>p26: evaluate_delivery
+    p11->>p27: project_target_branches
+    p11->>p28: _without_refused_catch_up
     p2-->>p29: HTTPException(409, detail=exc.detail(...))
     p2-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 418 interactions; 388 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 484 interactions; 454 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 96 (95 omitted); unresolved 1 of 198 (197 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 109 (108 omitted); unresolved 1 of 213 (212 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -112,7 +114,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/authority.py:require_project` | 22 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/config.py:get_settings` | 24 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/authority.py:require_project` | 22 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
-> Omission summary shows 8 of 130 groups; 122 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 155 groups; 147 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -125,9 +127,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 125; effect analysis evaluated: 109, partial: 3, unavailable: 13. Counts include steps omitted from the displayed trace.
+Source steps: 163; effect analysis evaluated: 130, partial: 3, unavailable: 30. Counts include steps omitted from the displayed trace.
 
-Collector observations for 112 source steps with known totals: observed: 654, emitted: 647, omitted: 7. Unavailable totals are excluded.
+Collector observations for 133 source steps with known totals: observed: 749, emitted: 740, omitted: 9. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

@@ -1,6 +1,6 @@
 # _AccessPause
 
-**Location:** `backend/app/cli/iteration_coordinator.py:321`
+**Location:** `backend/app/cli/iteration_coordinator.py:323`
 **Kind:** Class
 **Bases:** `Pause`
 **Module:** [iteration_coordinator](../modules/iteration_coordinator.md)
@@ -27,7 +27,7 @@ flowchart LR
     n0["_AccessPause (backend/app/cli/iteration_coordinator.py)"]
     n1["Pause (backend/app/cli/iteration_coordinator.py)"]
     n2["_validate_pm_capabilities (backend/app/cli/iteration_coordinator.py)"]
-    n3["Connection.call (backend/app/cli/iteration_coordinator.py)"]
+    n3["Connection._exchange (backend/app/cli/iteration_coordinator.py)"]
     n4["backend/app/cli/iteration_queue.py"]
     n0 --> n1
     n2 --> n0
@@ -57,5 +57,5 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `_validate_pm_capabilities` | call | [iteration_coordinator](../modules/iteration_coordinator.md) | 2 |
-| `Connection.call` | call | [iteration_coordinator](../modules/iteration_coordinator.md) | 1 |
+| `Connection._exchange` | call | [iteration_coordinator](../modules/iteration_coordinator.md) | 1 |
 | `iteration_queue` | import | [iteration_queue](../modules/iteration_queue.md) | — |

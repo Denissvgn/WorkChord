@@ -21,8 +21,8 @@ _Auto-generated from `frontend/src/components/tasks/RefusalNextStepNote.test.tsx
 
 | Signal | Values |
 |--------|--------|
-| Constants | `SENTENCES` |
-| Module calls | `describe` |
+| Constants | `SENTENCES`, `REMEDIES`, `ENDS_WITH_CATCH_UP`, `WITHOUT_COMMANDS` |
+| Module calls | `describe`, `describe` |
 
 ## Local dependency map
 

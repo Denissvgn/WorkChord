@@ -92,9 +92,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| record_supplier_quota_measurement | SupplierQuotaService(…).record_measurement | 95 | `SupplierQuotaService(db).record_measurement(actor, data)` |
-| record_supplier_quota_measurement | SupplierQuotaService | 95 | `SupplierQuotaService(db)` |
-| record_supplier_quota_measurement | _refuse | 97 | `_refuse(exc)` |
+| record_supplier_quota_measurement | SupplierQuotaService(…).record_measurement | 97 | `SupplierQuotaService(db).record_measurement(actor, data)` |
+| record_supplier_quota_measurement | SupplierQuotaService | 97 | `SupplierQuotaService(db)` |
+| record_supplier_quota_measurement | _refuse | 99 | `_refuse(exc)` |
 | _refuse | isinstance | 53 | `isinstance(exc, SupplierQuotaError)` |
 | _refuse | HTTPException | 54 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
 | _refuse | exc.detail | 54 | `exc.detail(data not statically known)` |
@@ -110,7 +110,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `record_supplier_quota_measurement` | `SupplierQuotaService(db).record_measurement` | 95 |
+| unresolved_call | `record_supplier_quota_measurement` | `SupplierQuotaService(db).record_measurement` | 97 |
 | external_call | `_refuse` | `isinstance` | 53 |
 | external_call | `_refuse` | `HTTPException` | 54 |
 | unresolved_call | `_refuse` | `exc.detail` | 54 |

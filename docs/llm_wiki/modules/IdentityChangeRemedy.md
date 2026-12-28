@@ -10,12 +10,15 @@ _Auto-generated from `frontend/src/components/team/IdentityChangeRemedy.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../features/agentTeamSetup/requestFailure` | `useRequestFailure` | — | compiler-dependent |
 | `../../features/agentTeamSetup/teamQueries` | `teamStatusOptions`, `useTeamTargets` | — | compiler-dependent |
+| `../../features/agentTeamSetup/useRefocusAfterRefusal` | `useRefocusAfterRefusal` | — | compiler-dependent |
 | `../../hooks/useAdminAccess` | `useAdminAccess` | — | compiler-dependent |
 | `../../services/agentService` | `agentService` | — | compiler-dependent |
 | `../../services/stepUp` | `stepUpRequestFrom` | — | compiler-dependent |
-| `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
+| `../../utils/modelRouting` | `toAgentAuditRationale` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
+| `./RequestFailureText` | `RequestFailureText` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `react` | `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
@@ -32,59 +35,29 @@ _Auto-generated from `frontend/src/components/team/IdentityChangeRemedy.tsx`._
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/common/Button.tsx"]
-    n1["frontend/src/components/team/IdentityChangeRemedy.test.tsx"]
-    n2["frontend/src/components/team/IdentityChangeRemedy.tsx"]
-    n3["frontend/src/components/team/TeamProfileManager.tsx"]
-    n4["frontend/src/features/agentTeamSetup/teamQueries.ts"]
-    n5["frontend/src/hooks/useAdminAccess.ts"]
-    n6["frontend/src/services/agentService.ts"]
-    n7["frontend/src/services/stepUp.ts"]
-    n8["frontend/src/utils/apiError.ts"]
-    n1 --> n2
-    n1 --> n7
-    n2 --> n0
-    n2 --> n4
-    n2 --> n5
-    n2 --> n6
-    n2 --> n7
-    n2 --> n8
-    n3 --> n0
-    n3 --> n2
-    n3 --> n4
-    n3 --> n5
-    n3 --> n6
-    n3 --> n8
-    n4 --> n6
-    click n0 "../modules/Button.md"
-    click n1 "../modules/IdentityChangeRemedy.test.md"
-    click n2 "../modules/IdentityChangeRemedy.md"
-    click n3 "../modules/TeamProfileManager.md"
-    click n4 "../modules/teamQueries.md"
-    click n5 "../modules/useAdminAccess.md"
-    click n6 "../modules/agentService.md"
-    click n7 "../modules/stepUp.md"
-    click n8 "../modules/apiError.md"
+    n0["frontend"]
+    n1["frontend/src/components/team/IdentityChangeRemedy.tsx"]
+    n0 --> n1
+    n1 --> n0
+    click n1 "../modules/IdentityChangeRemedy.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [IdentityChangeRemedy.test](../modules/IdentityChangeRemedy.test.md) |
-| Inbound | [TeamProfileManager](../modules/TeamProfileManager.md) |
-| Outbound | [Button](../modules/Button.md) |
-| Outbound | [teamQueries](../modules/teamQueries.md) |
-| Outbound | [useAdminAccess](../modules/useAdminAccess.md) |
-| Outbound | [agentService](../modules/agentService.md) |
-| Outbound | [stepUp](../modules/stepUp.md) |
-| Outbound | [apiError](../modules/apiError.md) |
+| Inbound | `frontend` (3) |
+| Outbound | `frontend` (9) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | typescript | 3 | 0 |
+
+> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

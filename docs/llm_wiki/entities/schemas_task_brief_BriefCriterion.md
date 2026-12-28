@@ -48,13 +48,13 @@ flowchart LR
     n4["seed_work (backend/tests/test_agent_runtime_recovery.py)"]
     n5["test_worker_context_identifies_authoritative_brief (backend/tests/test_agent_work_routing_lineage.py)"]
     n6["accepted_work (backend/tests/test_delivery_metrics.py)"]
-    n7["linked_delivery (backend/tests/test_iteration_coordinator.py)"]
-    n8["routed_task_workspace (backend/tests/test_iteration_coordinator.py)"]
-    n9["test_independent_queues (backend/tests/test_iteration_coordinator.py)"]
-    n10["submitted_delivery (backend/tests/test_iteration_review.py)"]
-    n11["change_brief (backend/tests/test_live_attempt_updates.py)"]
-    n12["test_criterion_progress_is_submitted_after_an_update (backend/tests/test_live_attempt_updates.py)"]
-    n13["manual_review (backend/tests/test_manual_review_findings.py)"]
+    n7["live (backend/tests/test_iteration_advisory_server.py)"]
+    n8["linked_delivery (backend/tests/test_iteration_coordinator.py)"]
+    n9["routed_task_workspace (backend/tests/test_iteration_coordinator.py)"]
+    n10["test_independent_queues (backend/tests/test_iteration_coordinator.py)"]
+    n11["test_plan_changes_of_the_service_move_the_revision_a_task_reports (backend/tests/test_iteration_coordinator.py)"]
+    n12["submitted_delivery (backend/tests/test_iteration_review.py)"]
+    n13["test_criterion_progress_is_submitted_after_an_update (backend/tests/test_live_attempt_updates.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -74,13 +74,13 @@ flowchart LR
     click n4 "../modules/test_agent_runtime_recovery.md"
     click n5 "../modules/test_agent_work_routing_lineage.md"
     click n6 "../modules/test_delivery_metrics.md"
-    click n7 "../modules/test_iteration_coordinator.md"
+    click n7 "../modules/test_iteration_advisory_server.md"
     click n8 "../modules/test_iteration_coordinator.md"
     click n9 "../modules/test_iteration_coordinator.md"
-    click n10 "../modules/test_iteration_review.md"
-    click n11 "../modules/test_live_attempt_updates.md"
-    click n12 "../modules/test_live_attempt_updates.md"
-    click n13 "../modules/test_manual_review_findings.md"
+    click n10 "../modules/test_iteration_coordinator.md"
+    click n11 "../modules/test_iteration_coordinator.md"
+    click n12 "../modules/test_iteration_review.md"
+    click n13 "../modules/test_live_attempt_updates.md"
 ```
 
 ### Summary
@@ -104,12 +104,12 @@ flowchart LR
 | `seed_work` | call | [test_agent_runtime_recovery](../modules/test_agent_runtime_recovery.md) | 1 |
 | `test_worker_context_identifies_authoritative_brief` | call | [test_agent_work_routing_lineage](../modules/test_agent_work_routing_lineage.md) | 1 |
 | `accepted_work` | call | [test_delivery_metrics](../modules/test_delivery_metrics.md) | 1 |
+| `live` | call | [test_iteration_advisory_server](../modules/test_iteration_advisory_server.md) | 1 |
 | `linked_delivery` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
 | `routed_task_workspace` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
 | `test_independent_queues` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
+| `test_plan_changes_of_the_service_move_the_revision_a_task_reports` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
 | `submitted_delivery` | call | [test_iteration_review](../modules/test_iteration_review.md) | 1 |
-| `change_brief` | call | [test_live_attempt_updates](../modules/test_live_attempt_updates.md) | 1 |
 | `test_criterion_progress_is_submitted_after_an_update` | call | [test_live_attempt_updates](../modules/test_live_attempt_updates.md) | 1 |
-| `manual_review` | call | [test_manual_review_findings](../modules/test_manual_review_findings.md) | 1 |
 
-> References: showing 12 of 27 logical references; 15 omitted by the 12-row generated summary limit.
+> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.

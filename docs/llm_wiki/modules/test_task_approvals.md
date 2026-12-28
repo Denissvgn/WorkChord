@@ -46,6 +46,7 @@ brief sets owner_approval_gate, work that depends on it starts only once an appr
 flowchart LR
     n0["backend"]
     n1["backend/tests/test_task_approvals.py"]
+    n0 --> n1
     n1 --> n0
     click n1 "../modules/test_task_approvals.md"
 ```
@@ -56,6 +57,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
+| Inbound | `backend` (1) |
 | Outbound | `backend` (19) |
 
 ### External packages
@@ -64,7 +66,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 1 |
 
-> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

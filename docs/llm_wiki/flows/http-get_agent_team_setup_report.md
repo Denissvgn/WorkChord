@@ -159,17 +159,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_agent_team_setup_report | service.report | 1144 | `service.report(actor, topology_key=topology_key)` |
-| get_agent_team_setup_report | _handle_team_setup_error | 1146 | `_handle_team_setup_error(exc)` |
-| _handle_team_setup_error | isinstance (backend/app/routers/agent…y:_handle_team_setup_error) | 709 | `isinstance(exc, ValidationError)` |
-| _handle_team_setup_error | validation_error_item | 710 | `validation_error_item(error)` |
-| validation_error_item | error.get | 150 | `error.get('type', 'value_error')` |
-| validation_error_item | list | 151 | `list(error.get(...))` |
-| validation_error_item | error.get | 151 | `error.get('loc', (...))` |
-| validation_error_item | error.get | 152 | `error.get('msg', 'Request validation failed')` |
-| validation_error_item | (…).get | 154 | `(error.get('ctx') or {}).get('error')` |
-| validation_error_item | error.get | 154 | `error.get('ctx')` |
-| validation_error_item | getattr (backend/app/schemas/agent…p.py:validation_error_item) | 155 | `getattr(cause, 'code', None)` |
+| get_agent_team_setup_report | service.report | 1147 | `service.report(actor, topology_key=topology_key)` |
+| get_agent_team_setup_report | _handle_team_setup_error | 1149 | `_handle_team_setup_error(exc)` |
+| _handle_team_setup_error | isinstance (backend/app/routers/agent…y:_handle_team_setup_error) | 710 | `isinstance(exc, ValidationError)` |
+| _handle_team_setup_error | validation_error_item | 711 | `validation_error_item(error)` |
+| validation_error_item | error.get | 149 | `error.get('type', 'value_error')` |
+| validation_error_item | list | 150 | `list(error.get(...))` |
+| validation_error_item | error.get | 150 | `error.get('loc', (...))` |
+| validation_error_item | error.get | 151 | `error.get('msg', 'Request validation failed')` |
+| validation_error_item | (…).get | 153 | `(error.get('ctx') or {}).get('error')` |
+| validation_error_item | error.get | 153 | `error.get('ctx')` |
+| validation_error_item | getattr (backend/app/schemas/agent…p.py:validation_error_item) | 154 | `getattr(cause, 'code', None)` |
 
 ### Boundary effects
 
@@ -179,14 +179,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_agent_team_setup_report` | `service.report` | 1144 |
-| external_call | `_handle_team_setup_error` | `isinstance` | 709 |
+| unresolved_call | `get_agent_team_setup_report` | `service.report` | 1147 |
+| external_call | `_handle_team_setup_error` | `isinstance` | 710 |
+| unresolved_call | `validation_error_item` | `error.get` | 149 |
 | unresolved_call | `validation_error_item` | `error.get` | 150 |
 | unresolved_call | `validation_error_item` | `error.get` | 151 |
-| unresolved_call | `validation_error_item` | `error.get` | 152 |
-| unresolved_call | `validation_error_item` | `(error.get('ctx') or {}).get` | 154 |
-| unresolved_call | `validation_error_item` | `error.get` | 154 |
-| external_call | `validation_error_item` | `getattr` | 155 |
+| unresolved_call | `validation_error_item` | `(error.get('ctx') or {}).get` | 153 |
+| unresolved_call | `validation_error_item` | `error.get` | 153 |
+| external_call | `validation_error_item` | `getattr` | 154 |
 | step_limit | `get_agent_team_setup_report` | `first 12 steps` | 0 |
 
 ## Behavior

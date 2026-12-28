@@ -7,11 +7,14 @@ import type { TaskViewSession, TaskViewSessionUpdate } from './taskViewSession';
 import type { GitHubPullReconciliation, GitHubReconciliation } from '../../types/github';
 import type { Task } from '../../types/task';
 import { useProjectEditAccess } from '../../features/identity/useProjectEditAccess';
-import { getApiErrorMessage, isGitHubReadsOff } from '../../utils/apiError';
+import { isGitHubReadsOff } from '../../utils/apiError';
 import { formatDateTime } from '../../utils/formatDate';
 import { Button } from '../common/Button';
 import { QueryErrorState } from '../feedback/QueryState';
 import { GitHubReadsOffNote } from './GitHubReadsOffNote';
+import { TechnicalDetails } from '../common/TechnicalDetails';
+import { describeFailedRead, type RefusalDetails } from '../../utils/describeRefusal';
+import { githubErrorSentences, inRussian, knownText } from '../../utils/refusalSentences';
 
 const shortSha = (sha?: string | null) => (sha ? sha.slice(0, 7) : null);
 const KNOWN_DIFFERENCES = ['never_observed', 'observation_failed', 'head_differs_from_submission', 'checks_not_observed_for_head',
@@ -20,7 +23,9 @@ const KNOWN_OWNERS = ['pm', 'worker', 'reviewer', 'none'];
 const KNOWN_STATES = ['unobserved', 'open', 'draft', 'merged', 'closed_unmerged'];
 const KNOWN_REVIEWS = ['not_requested', 'queued', 'accepted', 'fulfilled', 'cancelled'];
 const KNOWN_SOURCES = ['webhook', 'refresh'];
-const KNOWN_CHECKS = ['success', 'failure', 'pending', 'not_observed'];
+const KNOWN_CHECKS = ['success', 'failure', 'pending', 'none', 'unknown', 'not_observed'];
+/** The next actions that say only that a read is needed; a failed read says more. */
+const READ_AGAIN = ['unobserved', 'read_failed'];
 
 const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
     <div className="grid grid-cols-[minmax(7rem,9rem)_1fr] gap-x-3 text-sm max-[520px]:grid-cols-1">
@@ -32,13 +37,34 @@ const Row = ({ label, children }: { label: string; children: React.ReactNode }) 
 const Sha = ({ sha }: { sha?: string | null }) => (sha
     ? <code className="font-mono text-xs" title={sha}>{shortSha(sha)}</code> : null);
 
-const PullRequest = ({ pull, language }: { pull: GitHubPullReconciliation; language: string }) => {
+/** The "Next" sentence in the person's language: why no read is made, what the failed read needs, or the server's step. */
+const useNextAction = (pull: GitHubPullReconciliation, replacementId?: number): { text: string; details: RefusalDetails | null } => {
+    const { t } = useTranslation();
+    const code = pull.next_action_code;
+    const cause = pull.next_action_reads ? knownText(`deliveryRefusals.reads.${pull.next_action_reads}`) : null;
+    if (cause) return { text: cause, details: null };
+    if (pull.observation_error && code && READ_AGAIN.includes(code)) {
+        return { text: githubErrorSentences(pull.observation_error_code).advice, details: null };
+    }
+    // English keeps the server's own sentence.
+    if (!inRussian()) return { text: pull.next_action, details: null };
+    if (code && knownText(`deliveryRefusals.nextActions.${code}`)) {
+        return { text: t(`deliveryRefusals.nextActions.${code}`, { id: replacementId }), details: null };
+    }
+    return { text: t('deliveryRefusals.unknownNextStep'), details: { code, message: pull.next_action } };
+};
+
+const PullRequest = ({ pull, language, replacementId }: { pull: GitHubPullReconciliation; language: string; replacementId?: number }) => {
     const { t } = useTranslation();
     const headDiffers = pull.differences.includes('head_differs_from_submission');
     const state = KNOWN_STATES.includes(pull.state) ? t(`teamwork.ghState_${pull.state}`) : pull.state;
     const checks = pull.checks.state
-        ? (KNOWN_CHECKS.includes(pull.checks.state) ? t(`teamwork.ghChecks_${pull.checks.state}`) : pull.checks.state)
+        ? t(`teamwork.ghChecks_${KNOWN_CHECKS.includes(pull.checks.state) ? pull.checks.state : 'unknown'}`)
         : null;
+    const checksFailure = pull.checks.error ? githubErrorSentences(pull.checks.error_code) : null;
+    // Advice to read GitHub again is left out where this server reads none.
+    const checksAdvice = pull.checks.error_reads || pull.next_action_reads ? null : checksFailure?.advice;
+    const next = useNextAction(pull, replacementId);
     const review = pull.review.accepted ? t('teamwork.ghAccepted')
         : KNOWN_REVIEWS.includes(pull.review.state) ? t(`teamwork.ghReview_${pull.review.state}`) : pull.review.state;
     const source = pull.observation_source && (KNOWN_SOURCES.includes(pull.observation_source) ? t(`teamwork.ghSource_${pull.observation_source}`) : pull.observation_source);
@@ -61,8 +87,10 @@ const PullRequest = ({ pull, language }: { pull: GitHubPullReconciliation; langu
             </Row>
             <Row label={t('teamwork.ghChecks')}>
                 {checks ?? t('teamwork.ghChecksUnknown')}
-                {pull.checks.total != null && <> · {t('teamwork.ghChecksTotal', { count: pull.checks.total })}</>}
-                {pull.checks.error && <span className="ml-2 text-feedback-danger-foreground">{pull.checks.error}</span>}
+                {Boolean(pull.checks.total) && <> · {t('teamwork.ghChecksTotal', { count: pull.checks.total ?? 0 })}</>}
+                {checksFailure && <span className="ml-2 text-feedback-danger-foreground">
+                    {checksAdvice ? `${checksFailure.what} ${checksAdvice}` : checksFailure.what}</span>}
+                {pull.checks.error && <TechnicalDetails details={{ code: pull.checks.error_code, message: pull.checks.error }} />}
             </Row>
             <Row label={t('teamwork.ghTargetBranch')}>{pull.target_branch ? <code className="font-mono text-xs">{pull.target_branch}</code> : t('teamwork.ghBranchUnknown')}</Row>
             <Row label={t('teamwork.ghOutcome')}>
@@ -72,18 +100,24 @@ const PullRequest = ({ pull, language }: { pull: GitHubPullReconciliation; langu
                         : pull.state === 'unobserved' ? t('teamwork.ghNotObserved') : t('teamwork.ghNotMerged')}
             </Row>
             <Row label={t('teamwork.ghObserved')}>
-                {pull.observed_at ? t('teamwork.ghObservedAt', { when: when(pull.observed_at) }) : t('teamwork.ghNeverObserved')}
+                {/* A failed first read records its time, though nothing was observed. */}
+                {pull.observed_at && pull.state !== 'unobserved'
+                    ? t('teamwork.ghObservedAt', { when: when(pull.observed_at) }) : t('teamwork.ghNeverObserved')}
                 {source && <> · {source}</>}
             </Row>
             <Row label={t('teamwork.ghReview')}>{review}</Row>
         </dl>
-        {pull.observation_error && <p role="status" className="rounded-md bg-feedback-danger-muted px-3 py-2 text-sm text-feedback-danger-foreground">{t('teamwork.ghObservationFailed', { error: pull.observation_error })}</p>}
+        {pull.observation_error && <div className="space-y-1 rounded-md bg-feedback-danger-muted px-3 py-2">
+            <p role="status" className="text-sm text-feedback-danger-foreground">{githubErrorSentences(pull.observation_error_code).what}</p>
+            <TechnicalDetails details={{ code: pull.observation_error_code, message: pull.observation_error }} />
+        </div>}
         {pull.differences.length > 0 && <div>
             <p className="text-sm font-medium">{t('teamwork.ghDifferences')}</p>
             <ul className="list-disc pl-5 text-sm">{pull.differences.map(code =>
                 <li key={code}>{KNOWN_DIFFERENCES.includes(code) ? t(`teamwork.ghDiff_${code}`) : code}</li>)}</ul>
         </div>}
-        <p className="text-sm"><span className="font-medium">{t('teamwork.ghNext', { owner })}</span>{' '}{pull.next_action}</p>
+        <p className="text-sm"><span className="font-medium">{t('teamwork.ghNext', { owner })}</span>{' '}{next.text}</p>
+        <TechnicalDetails details={next.details} />
     </li>;
 };
 
@@ -119,6 +153,9 @@ export const GitHubReconciliationPanel = ({ task, session, onSession, onTaskUpda
     const data = view.data;
     const pulls = data?.pull_requests ?? [];
     const successorPulls = data?.successor?.pull_requests ?? [];
+    const readFailed = pulls.some(pull => pull.observation_error || pull.checks.error);
+    const catchUpRefusal = catchUp.isError && !isGitHubReadsOff(catchUp.error)
+        ? describeFailedRead(catchUp.error, t('teamwork.ghCatchUpFailed')) : null;
     return <section aria-labelledby={headingId} className="space-y-3 rounded-md border border-border p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 id={headingId} className="font-medium">{t('teamwork.ghReconciliation')}</h3>
@@ -129,14 +166,18 @@ export const GitHubReconciliationPanel = ({ task, session, onSession, onTaskUpda
         {view.isLoading && <p role="status">{t('common.loading')}</p>}
         {view.isError && <QueryErrorState error={view.error} fallback={t('teamwork.ghLoadFailed')} onRetry={() => void view.refetch()} />}
         {isGitHubReadsOff(catchUp.error) && <GitHubReadsOffNote error={catchUp.error} />}
-        {catchUp.isError && !isGitHubReadsOff(catchUp.error) && <p role="alert" className="text-sm text-feedback-danger-foreground">{getApiErrorMessage(catchUp.error, t('teamwork.ghCatchUpFailed'))}</p>}
-        {session.catchUpDone && !catchUp.isPending && !catchUp.isError && <p role="status" className="text-sm text-content-secondary">{t('teamwork.ghCatchUpDone')}</p>}
+        {catchUpRefusal && <div className="space-y-1">
+            <p role="alert" className="text-sm text-feedback-danger-foreground">{catchUpRefusal.message}</p>
+            <TechnicalDetails details={catchUpRefusal.details} />
+        </div>}
+        {session.catchUpDone && !catchUp.isPending && !catchUp.isError && <p role="status" className="text-sm text-content-secondary">
+            {t(readFailed ? 'deliveryRefusals.partial' : 'teamwork.ghCatchUpDone')}</p>}
         {data?.replacement && <p className="rounded-md bg-surface-muted px-3 py-2 text-sm">
             {data.replacement.role === 'original'
                 ? t('teamwork.ghReplacedBy', { id: data.replacement.replacement_task_id })
                 : t('teamwork.ghReplacesTask', { id: data.replacement.original_task_id })}</p>}
         {data && pulls.length === 0 && <p className="text-sm">{t('teamwork.ghNoPulls')}</p>}
-        {pulls.length > 0 && <ul className="space-y-3">{pulls.map(pull => <PullRequest key={pull.link_id} pull={pull} language={i18n.language} />)}</ul>}
+        {pulls.length > 0 && <ul className="space-y-3">{pulls.map(pull => <PullRequest key={pull.link_id} pull={pull} language={i18n.language} replacementId={data?.replacement?.replacement_task_id} />)}</ul>}
         {successorPulls.length > 0 && <div className="space-y-2">
             <p className="text-sm font-medium">{t('teamwork.ghSuccessorPulls', { id: data?.successor?.task_id })}</p>
             <ul className="space-y-3">{successorPulls.map(pull => <PullRequest key={pull.link_id} pull={pull} language={i18n.language} />)}</ul>

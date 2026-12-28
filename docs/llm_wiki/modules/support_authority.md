@@ -102,78 +102,29 @@ the actor's own stored scopes, which the ``scopes`` given here do not change.
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/authority.py"]
-    n1["backend/app/http_authority.py"]
-    n2["backend/app/models/agent.py"]
-    n3["backend/app/services/agent_service.py"]
-    n4["backend/tests/support/authority.py"]
-    n5["backend/tests/test_agent_write_route_authority.py"]
-    n6["backend/tests/test_quota_observation.py"]
-    n7["backend/tests/test_quota_planning.py"]
-    n8["backend/tests/test_release_move_archive.py"]
-    n9["backend/tests/test_support_authority.py"]
-    n10["backend/tests/test_time_entries.py"]
+    n0["backend"]
+    n1["backend/tests/support/authority.py"]
     n0 --> n1
-    n0 --> n2
     n1 --> n0
-    n1 --> n2
-    n1 --> n3
-    n3 --> n0
-    n3 --> n2
-    n4 --> n0
-    n4 --> n1
-    n4 --> n2
-    n4 --> n3
-    n5 --> n0
-    n5 --> n4
-    n6 --> n0
-    n6 --> n2
-    n6 --> n4
-    n6 --> n7
-    n7 --> n0
-    n7 --> n2
-    n7 --> n3
-    n7 --> n4
-    n8 --> n0
-    n8 --> n2
-    n8 --> n4
-    n9 --> n2
-    n9 --> n4
-    n10 --> n0
-    n10 --> n4
-    click n0 "../modules/app_authority.md"
-    click n1 "../modules/http_authority.md"
-    click n2 "../modules/models_agent.md"
-    click n3 "../modules/agent_service.md"
-    click n4 "../modules/support_authority.md"
-    click n5 "../modules/test_agent_write_route_authority.md"
-    click n6 "../modules/test_quota_observation.md"
-    click n7 "../modules/test_quota_planning.md"
-    click n8 "../modules/test_release_move_archive.md"
-    click n9 "../modules/test_support_authority.md"
-    click n10 "../modules/test_time_entries.md"
+    click n1 "../modules/support_authority.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [test_agent_write_route_authority](../modules/test_agent_write_route_authority.md) |
-| Inbound | [test_quota_observation](../modules/test_quota_observation.md) |
-| Inbound | [test_quota_planning](../modules/test_quota_planning.md) |
-| Inbound | [test_release_move_archive](../modules/test_release_move_archive.md) |
-| Inbound | [test_support_authority](../modules/test_support_authority.md) |
-| Inbound | [test_time_entries](../modules/test_time_entries.md) |
-| Outbound | [app_authority](../modules/app_authority.md) |
-| Outbound | [http_authority](../modules/http_authority.md) |
-| Outbound | [models_agent](../modules/models_agent.md) |
-| Outbound | [agent_service](../modules/agent_service.md) |
+| Inbound | `backend` (8) |
+| Outbound | `backend` (4) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | python | 2 | 1 |
+
+> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

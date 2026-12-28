@@ -92,9 +92,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| merge_supplier_accounts | SupplierQuotaService(…).merge_accounts | 253 | `SupplierQuotaService(db).merge_accounts(account_id, data)` |
-| merge_supplier_accounts | SupplierQuotaService | 253 | `SupplierQuotaService(db)` |
-| merge_supplier_accounts | _refuse | 255 | `_refuse(exc)` |
+| merge_supplier_accounts | SupplierQuotaService(…).merge_accounts | 255 | `SupplierQuotaService(db).merge_accounts(account_id, data)` |
+| merge_supplier_accounts | SupplierQuotaService | 255 | `SupplierQuotaService(db)` |
+| merge_supplier_accounts | _refuse | 257 | `_refuse(exc)` |
 | _refuse | isinstance | 53 | `isinstance(exc, SupplierQuotaError)` |
 | _refuse | HTTPException | 54 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
 | _refuse | exc.detail | 54 | `exc.detail(data not statically known)` |
@@ -110,7 +110,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `merge_supplier_accounts` | `SupplierQuotaService(db).merge_accounts` | 253 |
+| unresolved_call | `merge_supplier_accounts` | `SupplierQuotaService(db).merge_accounts` | 255 |
 | external_call | `_refuse` | `isinstance` | 53 |
 | external_call | `_refuse` | `HTTPException` | 54 |
 | unresolved_call | `_refuse` | `exc.detail` | 54 |

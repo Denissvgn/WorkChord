@@ -24,6 +24,7 @@ not edited.
 |--------|---------|
 | `__future__` | `annotations` |
 | `argparse` | `argparse` |
+| `base64` | `base64` |
 | `collections.abc` | `Callable` |
 | `datetime` | `date` |
 | `decimal` | `Decimal`, `InvalidOperation` |
@@ -47,7 +48,7 @@ not edited.
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ConvertError](../entities/ConvertError.md) | 225 | `ValueError` | The explorer document is not in the shape this converter reads. |
+| [ConvertError](../entities/ConvertError.md) | 226 | `ValueError` | The explorer document is not in the shape this converter reads. |
 
 ## Functions
 
@@ -67,6 +68,7 @@ not edited.
 | `convert_document` | `(html: str) -> tuple[list[dict[str, Any]], list[str]]` | — | Return the card batch in document order, and the benchmark items that were not carried over. |
 | `write_batch` | `(cards: list[dict[str, Any]], path: Path) -> None` | — | — |
 | `load_batch` | `(path: Path) -> list[dict[str, Any]]` | — | — |
+| `reason_headers` | `(reason: str) -> dict[str, str]` | — | The headers that carry ``reason``: printable ASCII as it is, any other text encoded, with no character changed. |
 | `import_request` | `(cards: list[dict[str, Any]], *, dry_run: bool, rationale: str, correlation_id: str, api_key: str) -> tuple[dict[str, str], dict[str, Any]]` | — | — |
 | `run_import` | `(send: Sender, base_url: str, cards: list[dict[str, Any]], *, apply: bool, rationale: str, correlation_id: str, api_key: str) -> dict[str, Any]` | — | Dry run first. The real import runs only when apply is set and the dry run refuses nothing. |
 | `_urllib_sender` | `(method: str, url: str, headers: dict[str, str], body: dict[str, Any]) -> tuple[int, Any]` | — | — |

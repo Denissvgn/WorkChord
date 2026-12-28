@@ -32,6 +32,7 @@ from app.services.task_service import TaskService
 from app.schemas.github import GitHubStatusAutomationRuleCreate
 from app.utils.github_links import pull_request_key
 from app.utils.time import utc_now
+from tests.test_delivery_scenarios import delivery_store  # noqa: F401
 
 REPO = "https://github.com/example/project"
 SHA_A = "a" * 40
@@ -893,3 +894,263 @@ async def test_merge_evidence_and_status_roll_back_together(
         assert link.github_merge_observation["merge_commit_sha"] == MERGE
         for event in ("github_pr_merged", "status_changed"):
             assert len(await _events(db, task_id, event)) == 1
+
+
+# What a failed or odd read answers, by the keys a page names its sentences with.
+_LATER = "2026-07-01T12:00:00Z"
+
+
+def _answers(monkeypatch, pull, checks=None):
+    """Serve ``pull`` for the pull request and ``checks`` for its check runs; each may be a response or an exception."""
+    def respond(request):
+        answer = (checks or httpx.Response(200, json={"check_runs": []})) if "/check-runs" in request.url.path else pull
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    async def from_runtime(cls, session, transport=None):
+        return GitHubStatusService(session, transport=httpx.MockTransport(respond))
+
+    monkeypatch.setattr(GitHubStatusService, "from_runtime", classmethod(from_runtime))
+
+
+def _stored(link, status, *, head=SHA_A, **facts):
+    link.status = status
+    link.metadata_json = {**(link.metadata_json or {}), "head_sha": head, "base_ref": "main", **facts}
+
+
+async def _linked(db, task_factory, actor_factory, *, stored="open"):
+    task, link = await _delivery(db, task_factory, actor_factory, await _project(db))
+    if stored:
+        _stored(link, stored)
+        await db.commit()
+    return task.id, link.id
+
+
+async def _caught_up(db, task_id):
+    view = await GitHubReconciliationService(db).catch_up(task_id)
+    pull, = view["pull_requests"]
+    return pull
+
+
+async def _metadata(db, link_id):
+    return (await db.get(ExternalLink, link_id, populate_existing=True)).metadata_json
+
+
+_PULL_OK = FakeGitHub.payload(SHA_A, _LATER)
+
+
+@pytest.mark.parametrize(("answer", "error", "code"), [
+    (httpx.ReadTimeout("slow"), "GitHub request timed out", "timeout"),
+    (httpx.ConnectError("refused"), "GitHub request failed", "unreachable"),
+    (httpx.Response(401, json={}), "GitHub returned 401", "unauthorized"),
+    (httpx.Response(403, json={}), "GitHub returned 403", "forbidden"),
+    (httpx.Response(403, headers={"x-ratelimit-remaining": "0"}, json={}), "GitHub returned 403", "rate_limited"),
+    (httpx.Response(403, headers={"retry-after": "60"}, json={}), "GitHub returned 403", "rate_limited"),
+    (httpx.Response(429, json={}), "GitHub returned 429", "rate_limited"),
+    (httpx.Response(404, json={}), "GitHub returned 404", "not_found"),
+    (httpx.Response(502, json={}), "GitHub returned 502", "server_error"),
+    (httpx.Response(422, json={}), "GitHub returned 422", "rejected"),
+    (httpx.Response(200, content=b"<html></html>"), "Expecting value: line 1 column 1 (char 0)", "invalid_answer"),
+    (httpx.Response(200, json=[]), "GitHub response was not a JSON object", "invalid_answer"),
+    (httpx.Response(200, json={"number": 40}), "GitHub returned a different pull request", "invalid_answer"),
+    # Bytes that are no text: the decoder's own message would quote them.
+    (httpx.Response(200, content=b'\xff{"a":1}'), "GitHub refresh failed", "invalid_answer"),
+], ids=["timeout", "network", "401", "403", "403-no-requests-left", "403-retry-after", "429", "404", "502", "422",
+        "html", "list", "another-pull", "not-text"])
+async def test_a_failed_read_names_what_it_was(db_session, task_factory, actor_factory, monkeypatch, answer, error,
+                                               code):
+    task_id, _ = await _linked(db_session, task_factory, actor_factory)
+    _answers(monkeypatch, answer)
+    pull = await _caught_up(db_session, task_id)
+    assert (pull["observation_error"], pull["observation_error_code"]) == (error, code)
+
+
+@pytest.mark.parametrize(("status", "code"), [(301, "moved"), (307, "rejected")])
+async def test_a_redirect_is_no_answer_about_the_pull_request(db_session, task_factory, actor_factory, monkeypatch,
+                                                              status, code):
+    task_id, _ = await _linked(db_session, task_factory, actor_factory, stored="draft")
+    _answers(monkeypatch, httpx.Response(status, headers={"location": "https://api.github.com/repositories/1/pulls/39"},
+                                         json={"message": "Moved Permanently"}))
+    pull = await _caught_up(db_session, task_id)
+    assert (pull["state"], pull["observed_head_sha"]) == ("draft", SHA_A)
+    assert (pull["observation_error"], pull["observation_error_code"]) == (f"GitHub returned {status}", code)
+
+
+async def test_failed_checks_are_named_beside_the_checks_alone(db_session, task_factory, actor_factory, monkeypatch):
+    task_id, _ = await _linked(db_session, task_factory, actor_factory)
+    _answers(monkeypatch, httpx.Response(200, json=_PULL_OK), httpx.Response(403, json={}))
+    pull = await _caught_up(db_session, task_id)
+    assert (pull["checks"]["error"], pull["checks"]["error_code"]) == ("GitHub returned 403", "forbidden")
+    assert (pull["observation_error"], pull["observation_error_code"]) == (None, None)
+
+    for state, environment in (("off", {"GITHUB_ANONYMOUS_READS": "false"}), ("demo", {"WORKCHORD_DEMO_MODE": "true"}),
+                               (None, {"GITHUB_TOKEN": "dummy-read-token"})):
+        _server(monkeypatch, environment)
+        pull, = (await GitHubReconciliationService(db_session).view(task_id))["pull_requests"]
+        assert (pull["checks"]["error"], pull["checks"]["error_code"]) == ("GitHub returned 403", "forbidden")
+        assert pull["checks"].get("error_reads") == state
+        assert (pull["next_action_code"], pull["next_action_reads"]) == ("assign_reviewer", None)
+
+
+def _server(monkeypatch, environment):
+    for name in ("GITHUB_TOKEN", "GITHUB_ANONYMOUS_READS", "WORKCHORD_DEMO_MODE"):
+        monkeypatch.delenv(name, raising=False)
+    for name, value in environment.items():
+        monkeypatch.setenv(name, value)
+    get_settings.cache_clear()
+
+
+async def test_a_later_good_read_forgets_the_failure(db_session, task_factory, actor_factory, monkeypatch):
+    task_id, link_id = await _linked(db_session, task_factory, actor_factory)
+    _answers(monkeypatch, httpx.Response(401, json={}))
+    await _caught_up(db_session, task_id)
+    assert (await _metadata(db_session, link_id))["status_refresh_error_code"] == "unauthorized"
+    _answers(monkeypatch, httpx.Response(200, json=_PULL_OK))
+    pull = await _caught_up(db_session, task_id)
+    assert (pull["observation_error"], pull["observation_error_code"]) == (None, None)
+    # A host runner of an earlier version compares link metadata key by key, so no empty code is kept.
+    assert {"status_refresh_error_code", "checks_error_code"}.isdisjoint(await _metadata(db_session, link_id))
+
+
+async def test_a_webhook_forgets_the_failure_and_old_checks(db_session, task_factory, actor_factory, monkeypatch):
+    task_id, link_id = await _linked(db_session, task_factory, actor_factory)
+    _answers(monkeypatch, httpx.Response(401, json={}))
+    await _caught_up(db_session, task_id)
+    await _deliver_webhook(db_session, "after-failure", _delivery_payload("synchronize", _PULL_OK))
+    pull, = (await GitHubReconciliationService(db_session).view(task_id))["pull_requests"]
+    assert pull["observation_error_code"] is None
+    assert "status_refresh_error_code" not in await _metadata(db_session, link_id)
+
+    _answers(monkeypatch, httpx.Response(200, json=_PULL_OK), httpx.Response(403, json={}))
+    await _caught_up(db_session, task_id)
+    newer = FakeGitHub.payload(SHA_B, "2026-07-01T13:00:00Z")
+    await _deliver_webhook(db_session, "new-head", _delivery_payload("synchronize", newer))
+    metadata = await _metadata(db_session, link_id)
+    assert metadata["head_sha"] == SHA_B and {"checks_error", "checks_error_code"}.isdisjoint(metadata)
+
+
+async def test_a_rebound_link_keeps_no_failure_of_the_other_pull_request(db_session, task_factory, actor_factory,
+                                                                         monkeypatch):
+    task_id, link_id = await _linked(db_session, task_factory, actor_factory)
+    _answers(monkeypatch, httpx.Response(401, json={}))
+    await _caught_up(db_session, task_id)
+    await ExternalLinkService(db_session).update(link_id, ExternalLinkUpdate(url=f"{REPO}/pull/40"))
+    await db_session.commit()
+    pull, = (await GitHubReconciliationService(db_session).view(task_id))["pull_requests"]
+    assert (pull["state"], pull["observation_error_code"]) == ("unobserved", None)
+    assert "status_refresh_error_code" not in await _metadata(db_session, link_id)
+
+
+@pytest.mark.parametrize(("state", "shown", "code"), [("closed", "closed_unmerged", "closed_unmerged"),
+                                                      ("open", "draft", "draft")])
+async def test_the_draft_mark_counts_only_on_an_open_pull_request(db_session, task_factory, actor_factory, monkeypatch,
+                                                                  state, shown, code):
+    task_id, _ = await _linked(db_session, task_factory, actor_factory)
+    _answers(monkeypatch, httpx.Response(200, json=FakeGitHub.payload(SHA_A, _LATER, state=state, draft=True)),
+             httpx.Response(200, json={"check_runs": [{"status": "completed", "conclusion": "success"}]}))
+    pull = await _caught_up(db_session, task_id)
+    assert (pull["state"], pull["next_action_code"]) == (shown, code)
+
+
+@pytest.mark.parametrize("observer", ["catch-up", "webhook"])
+async def test_a_merged_pull_request_that_kept_the_draft_mark_is_merged(db_session, task_factory, actor_factory,
+                                                                        monkeypatch, observer):
+    from app.services.delivery_merge_gate import merge_hold
+
+    project = await _project(db_session)
+    task, link = await _delivery(db_session, task_factory, actor_factory, project)
+    await _merge_rule(db_session, project.id)
+    await db_session.commit()
+    task_id, link_id = task.id, link.id
+    merged = FakeGitHub.payload(SHA_A, _LATER, state="closed", merged_at=_LATER, draft=True)
+    if observer == "catch-up":
+        _answers(monkeypatch, httpx.Response(200, json=merged))
+        await GitHubReconciliationService(db_session).catch_up(task_id)
+    else:
+        await _deliver_webhook(db_session, "merged-draft", _delivery_payload("closed", merged))
+    link = await db_session.get(ExternalLink, link_id, populate_existing=True)
+    assert link.status == "merged" and link.github_merge_observation["merge_commit_sha"] == MERGE
+    assert await merge_hold(db_session, await db_session.get(Task, task_id, populate_existing=True)) is None
+
+
+_CHECKED = {"checks_sha": SHA_A, "checks_state": "success"}
+_NEXT_CASES = [
+    ("unobserved", None, {}, "unobserved", "Run catch-up to read the pull request from GitHub."),
+    ("read-failed", "open", {"status_refresh_error": "GitHub returned 500"}, "read_failed",
+     "GitHub could not be read; retry catch-up or check the GitHub token."),
+    ("closed", "closed", {}, "closed_unmerged", "Closed without merging; reopen the pull request or replace the task."),
+    ("another-head", "open", {"head": SHA_B}, "head_differs",
+     "The head differs from the submitted commit; have the worker submit the current head, then request review."),
+    ("draft", "draft", {}, "draft", "Mark the pull request ready for review."),
+    ("checks-unread", "open", {}, "checks_unobserved", "Checks are not observed for the current head; run catch-up."),
+    ("checks-failing", "open", {**_CHECKED, "checks_state": "failure"}, "checks_failing",
+     "Fix the failing checks on the current head."),
+    ("merged", "merged", {}, "merged",
+     "Merged outside WorkChord; the independent verdict on the submitted commit is still required."),
+    ("review-queued", "open", _CHECKED, "review_pending", "Review the submitted commit; the head matches it."),
+    ("no-review", "open", _CHECKED, "assign_reviewer", "Assign an independent reviewer for the submitted commit."),
+]
+
+
+@pytest.mark.parametrize(("case", "status", "facts", "code", "sentence"), _NEXT_CASES,
+                         ids=[row[0] for row in _NEXT_CASES])
+async def test_each_next_action_has_its_key(db_session, task_factory, actor_factory, case, status, facts, code,
+                                            sentence):
+    task, link = await _delivery(db_session, task_factory, actor_factory, await _project(db_session))
+    if status:
+        _stored(link, status, **facts)
+    if case == "review-queued":
+        db_session.add(AgentTaskAssignment(task_id=task.id, actor_id=(await actor_factory(role="verifier")).id,
+                                           purpose="verification", state="queued", task_version=task.version))
+    await db_session.commit()
+    pull, = (await GitHubReconciliationService(db_session).view(task.id))["pull_requests"]
+    assert (pull["next_action_code"], pull["next_action"], pull["next_action_reads"]) == (code, sentence, None)
+
+
+async def test_a_replaced_original_names_that_key(db_session, task_factory, actor_factory):
+    project = await _project(db_session)
+    original = (await _delivery(db_session, task_factory, actor_factory, project))[0].id
+    replacement = (await _delivery(db_session, task_factory, actor_factory, project, submitted=SHA_B,
+                                   pr_url=f"{REPO}/pull/58", number=58))[0].id
+    db_session.add(TaskReplacement(project_id=project.id, original_task_id=original, replacement_task_id=replacement,
+                                   reason="Unattributed work", owner_decision="Replace",
+                                   base_commit_url=f"{REPO}/commit/{'0' * 40}"))
+    await db_session.commit()
+    pull, = (await GitHubReconciliationService(db_session).view(original))["pull_requests"]
+    assert (pull["next_action_code"], pull["next_action"]) == (
+        "replaced", f"Continue on replacement task {replacement}; this task is withdrawn.")
+
+
+async def test_accepted_work_names_that_key(delivery_store):  # noqa: F811
+    from tests.test_delivery_merge_prerequisites import accepted_with_pull_request
+
+    factory, scenario, _ = delivery_store
+    async with factory() as db:
+        task_id, _ = await accepted_with_pull_request(db, scenario)
+    async with factory() as db:
+        view = await GitHubReconciliationService(db).view(task_id)
+    assert view["accepted"] is True
+    assert [(pull["next_action_code"], pull["next_action"]) for pull in view["pull_requests"]] == [
+        ("accepted", "Accepted by the independent reviewer; nothing further.")]
+
+
+@pytest.mark.parametrize(("status", "facts", "code"), [
+    (None, {}, "unobserved"),
+    ("open", {"status_refresh_error": "GitHub returned 500"}, "read_failed"),
+    ("open", {}, "checks_unobserved"),
+    ("merged", {}, "merged"),
+], ids=["unobserved", "read-failed", "checks-unread", "merged"])
+async def test_a_next_action_that_needs_a_read_names_why_none_is_made(
+    db_session, task_factory, actor_factory, monkeypatch, status, facts, code,
+):
+    task, link = await _delivery(db_session, task_factory, actor_factory, await _project(db_session))
+    if status:
+        _stored(link, status, **facts)
+    await db_session.commit()
+    task_id = task.id
+    for cause, environment in (("off", {"GITHUB_ANONYMOUS_READS": "false"}), ("demo", {"WORKCHORD_DEMO_MODE": "true"}),
+                               (None, {"GITHUB_TOKEN": "dummy-read-token"})):
+        _server(monkeypatch, environment)
+        pull, = (await GitHubReconciliationService(db_session).view(task_id))["pull_requests"]
+        assert (pull["next_action_code"], pull["next_action_reads"]) == (code, None if code == "merged" else cause)

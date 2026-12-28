@@ -61,9 +61,9 @@ flowchart LR
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [Hold](../entities/Hold.md) | 13 | `RuntimeError` | The operation needs a corrected input or coordinator reconciliation. |
-| [WorkflowJob](../entities/WorkflowJob.md) | 36 | — | — |
-| [Command](../entities/Command.md) | 45 | — | — |
-| [JobPlan](../entities/JobPlan.md) | 53 | — | — |
+| [WorkflowJob](../entities/WorkflowJob.md) | 45 | — | — |
+| [Command](../entities/iteration_ci_jobs_Command.md) | 54 | — | — |
+| [JobPlan](../entities/JobPlan.md) | 62 | — | — |
 
 ## Functions
 

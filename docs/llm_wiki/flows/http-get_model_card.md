@@ -156,17 +156,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_model_card | service.get_card | 876 | `service.get_card(actor, ...)` |
-| get_model_card | card_key.strip().lower | 876 | `card_key.strip().lower(data not statically known)` |
-| get_model_card | card_key.strip | 876 | `card_key.strip(data not statically known)` |
-| get_model_card | _handle_card_error | 878 | `_handle_card_error(exc)` |
-| _handle_card_error | isinstance (backend/app/routers/agent…alog.py:_handle_card_error) | 810 | `isinstance(exc, ModelCardRefusedError)` |
-| _handle_card_error | HTTPException (backend/app/routers/agent…alog.py:_handle_card_error) | 811 | `HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=exc.detail(...))` |
-| _handle_card_error | exc.detail (backend/app/routers/agent…alog.py:_handle_card_error) | 813 | `exc.detail(data not statically known)` |
-| _handle_card_error | _handle_model_error | 815 | `_handle_model_error(exc)` |
-| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 200 | `isinstance(exc, AgentModelConflictError)` |
-| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 201 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_model_error | exc.detail (backend/app/routers/agent…log.py:_handle_model_error) | 203 | `exc.detail(data not statically known)` |
+| get_model_card | service.get_card | 881 | `service.get_card(actor, ...)` |
+| get_model_card | card_key.strip().lower | 881 | `card_key.strip().lower(data not statically known)` |
+| get_model_card | card_key.strip | 881 | `card_key.strip(data not statically known)` |
+| get_model_card | _handle_card_error | 883 | `_handle_card_error(exc)` |
+| _handle_card_error | isinstance (backend/app/routers/agent…alog.py:_handle_card_error) | 815 | `isinstance(exc, ModelCardRefusedError)` |
+| _handle_card_error | HTTPException (backend/app/routers/agent…alog.py:_handle_card_error) | 816 | `HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=exc.detail(...))` |
+| _handle_card_error | exc.detail (backend/app/routers/agent…alog.py:_handle_card_error) | 818 | `exc.detail(data not statically known)` |
+| _handle_card_error | _handle_model_error | 820 | `_handle_model_error(exc)` |
+| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 205 | `isinstance(exc, AgentModelConflictError)` |
+| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 206 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_model_error | exc.detail (backend/app/routers/agent…log.py:_handle_model_error) | 208 | `exc.detail(data not statically known)` |
 
 ### Boundary effects
 
@@ -176,15 +176,15 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_model_card` | `service.get_card` | 876 |
-| unresolved_call | `get_model_card` | `card_key.strip().lower` | 876 |
-| unresolved_call | `get_model_card` | `card_key.strip` | 876 |
-| external_call | `_handle_card_error` | `isinstance` | 810 |
-| external_call | `_handle_card_error` | `HTTPException` | 811 |
-| unresolved_call | `_handle_card_error` | `exc.detail` | 813 |
-| external_call | `_handle_model_error` | `isinstance` | 200 |
-| external_call | `_handle_model_error` | `HTTPException` | 201 |
-| unresolved_call | `_handle_model_error` | `exc.detail` | 203 |
+| unresolved_call | `get_model_card` | `service.get_card` | 881 |
+| unresolved_call | `get_model_card` | `card_key.strip().lower` | 881 |
+| unresolved_call | `get_model_card` | `card_key.strip` | 881 |
+| external_call | `_handle_card_error` | `isinstance` | 815 |
+| external_call | `_handle_card_error` | `HTTPException` | 816 |
+| unresolved_call | `_handle_card_error` | `exc.detail` | 818 |
+| external_call | `_handle_model_error` | `isinstance` | 205 |
+| external_call | `_handle_model_error` | `HTTPException` | 206 |
+| unresolved_call | `_handle_model_error` | `exc.detail` | 208 |
 | step_limit | `get_model_card` | `first 12 steps` | 0 |
 
 ## Behavior

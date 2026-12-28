@@ -748,6 +748,7 @@ async def test_failed_refresh_preserves_overlapping_webhook_metadata(delivery_st
         metadata = dict(link.metadata_json)
         assert metadata.pop("status_refreshed_at")
         assert metadata.pop("status_refresh_error") == "GitHub returned 500"
+        assert metadata.pop("status_refresh_error_code") == "server_error"
         assert metadata == observed and link.status == "merged"
         task = await db.get(Task, task_id)
         assert task.version == version + 2

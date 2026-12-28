@@ -11,16 +11,21 @@ _Auto-generated from `frontend/src/i18n/resources.ru.ts`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `./adminView` | `adminViewRussian` | — | compiler-dependent |
-| `./agentTeamSetup.ru` | `agentTeamSetupRussian` | — | compiler-dependent |
+| `./agentTeamSetup.ru` | `agentTeamSetupRussian`, `capabilityLabelsRussian` | — | compiler-dependent |
+| `./deliveryRefusals.ru` | `deliveryDomainRussian`, `deliveryMergeHoldReasonsRussian`, `deliveryRefusalsRussian` | — | compiler-dependent |
 | `./emptyStates` | `emptyStatesRussian` | — | compiler-dependent |
 | `./firstRun` | `firstRunRussian` | — | compiler-dependent |
+| `./githubReads.ru` | `githubReadsNextStepsRussian`, `githubReadsRussian` | — | compiler-dependent |
 | `./landing.ru` | `landingRussian` | — | compiler-dependent |
 | `./literals.ru` | `literalsRussian` | — | compiler-dependent |
 | `./modelSelection.ru` | `modelSelectionRussian` | — | compiler-dependent |
 | `./operatingTeams.ru` | `operatingTeamsRussian` | — | compiler-dependent |
 | `./ownWork.ru` | `ownWorkNextStepsRussian`, `ownWorkRussian` | — | compiler-dependent |
+| `./ownerApproval.ru` | `ownerApprovalRussian` | — | compiler-dependent |
 | `./pagination` | `paginationRU` | — | compiler-dependent |
 | `./plan.ru` | `planRussian` | — | compiler-dependent |
+| `./planApply.ru` | `planApplyRussian` | — | compiler-dependent |
+| `./planDays.ru` | `planDaysRussian` | — | compiler-dependent |
 | `./planSchedule` | `planScheduleRussian` | — | compiler-dependent |
 | `./planWork` | `planWorkRussian` | — | compiler-dependent |
 | `./planningInputMessages` | `planningInputRussian` | — | compiler-dependent |
@@ -28,6 +33,7 @@ _Auto-generated from `frontend/src/i18n/resources.ru.ts`._
 | `./surfaces.ru` | `surfacesRussian` | — | compiler-dependent |
 | `./teamwork.ru` | `teamworkRussian` | — | compiler-dependent |
 | `./timeEntries` | `timeEntriesRU` | — | compiler-dependent |
+| `./triageViews.ru` | `triageViewsRussian` | — | compiler-dependent |
 | `./waitingWork.ru` | `waitingWorkRussian` | — | compiler-dependent |
 
 ## Module Signals
@@ -56,6 +62,6 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (10) |
-| Outbound | `frontend` (19) |
+| Outbound | `frontend` (25) |
 
-> All 29 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 35 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

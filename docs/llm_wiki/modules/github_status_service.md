@@ -13,15 +13,17 @@ Candidate verification reads a pull request’s current head or compares an immu
 | Source | Symbols |
 |--------|---------|
 | `app.authority` | `require_project` |
-| `app.commands` | `command_transaction` |
+| `app.commands` | `PlanningConflict`, `command_transaction` |
 | `app.config` | `get_settings` |
 | `app.models.agent` | `TaskEvent` |
 | `app.models.external_link` | `ExternalLink`, `ExternalLinkEntityType` |
 | `app.models.task` | `Task` |
+| `app.refusal_next_steps` | `next_step_for` |
+| `app.schemas.system_settings` | `GitHubReads` |
 | `app.services.external_link_service` | `ExternalLinkService`, `ExternalLinkValidationError`, `current_link_observation` |
 | `app.services.github_reconciliation_service` | `observations_keep_acceptance` |
 | `app.services.github_status_automation_service` | `GitHubStatusAutomationService` |
-| `app.services.system_settings_service` | `RuntimeSettingsService` |
+| `app.services.system_settings_service` | `RuntimeSettingsService`, `github_reads_state` |
 | `app.services.task_context_revision_service` | `lock_task_context`, `reserve_task_context_revision` |
 | `app.services.task_service` | `TaskService` |
 | `app.utils.github_links` | `pull_request_key` |
@@ -55,8 +57,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (22) |
-| Outbound | `backend` (14) |
+| Inbound | `backend` (25) |
+| Outbound | `backend` (16) |
 
 ### External packages
 
@@ -64,14 +66,16 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 35 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 40 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [FetchedPullRequest](../entities/FetchedPullRequest.md) | 35 | — | One pull request link as read from GitHub, before anything is locked or saved. |
-| [GitHubStatusService](../entities/GitHubStatusService.md) | 73 | — | Refresh cached GitHub pull request metadata for external links. |
+| [FetchedPullRequest](../entities/FetchedPullRequest.md) | 38 | — | One pull request link as read from GitHub, before anything is locked or saved. |
+| [GitHubAnswerError](../entities/GitHubAnswerError.md) | 93 | `ValueError` | GitHub answered, but not with what was asked for. Its message holds nothing from the answer. |
+| [GitHubReadsDisabled](../entities/GitHubReadsDisabled.md) | 135 | `PlanningConflict` | A read was refused before any request, because this server is not set up to read GitHub. |
+| [GitHubStatusService](../entities/GitHubStatusService.md) | 180 | — | Refresh cached GitHub pull request metadata for external links. |
 
 ## Functions
 
@@ -79,3 +83,8 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `parse_github_time` | `(value: Any) -> Optional[datetime]` | — | Parse a GitHub ISO timestamp, or None when it is absent or malformed. |
 | `payload_merged` | `(payload: dict[str, Any]) -> bool` | — | Whether a pull request payload describes a merged pull request. |
+| `_status_error_code` | `(status: int) -> str` | — | — |
+| `provider_error_code` | `(error: Exception) -> str` | — | The code of a failed read, from the error itself. |
+| `stored_error_code` | `(message: str) -> str` | — | The code of a stored error sentence, for a read whose error object is gone. |
+| `_refusal` | `(reads: Optional[GitHubReads]) -> Optional[GitHubReadsDisabled]` | — | — |
+| `github_reads_refusal` | *(async)* `(db: AsyncSession) -> Optional[GitHubReadsDisabled]` | — | Why a read would not be sent now, or None; for texts that would otherwise recommend a read. |

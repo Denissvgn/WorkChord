@@ -28,11 +28,19 @@ export const ganttService = {
      * Dry-run sandbox edits through the real backend scheduler.
      * Nothing is persisted; the response mirrors what applying the same
      * changes via batch-update (which auto-reschedules) would produce.
+     * With a rebaseline reason the findings are those an apply with that reason would give.
      */
-    previewSchedule: async (iterationId: number, changes: TaskBatchUpdateItem[], expectedRevision?: number) => {
+    previewSchedule: async (iterationId: number, changes: TaskBatchUpdateItem[], expectedRevision?: number,
+        rebaseline?: { reason: string; expectedPlanningRevision?: number | null }) => {
         const response = await api.post<SchedulePreviewResponse>(
             `/iterations/${iterationId}/schedule/preview`,
-            { changes, expected_revision: expectedRevision }
+            {
+                changes, expected_revision: expectedRevision,
+                ...(rebaseline ? {
+                    expected_planning_revision: rebaseline.expectedPlanningRevision ?? undefined,
+                    rebaseline_reason: rebaseline.reason,
+                } : {}),
+            }
         );
         return response.data;
     },

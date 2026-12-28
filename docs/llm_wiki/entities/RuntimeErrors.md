@@ -1,6 +1,6 @@
 # RuntimeErrors
 
-**Location:** `frontend/src/components/settings/RuntimeConfigSettings.tsx:65`
+**Location:** `frontend/src/components/settings/RuntimeConfigSettings.tsx:66`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [RuntimeConfigSettings](../modules/RuntimeConfigSettings.md)

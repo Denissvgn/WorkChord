@@ -2,7 +2,7 @@
 
 **Entry point:** `__main__` (`process`)
 **Source:** [runtime_peer](../modules/runtime_peer.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 47 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 51 more
 
 **Complete modules touched:**
 
@@ -16,6 +16,7 @@
 - [app_authority](../modules/app_authority.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
+- [database_config](../modules/database_config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
 - [delivery_merge_gate](../modules/delivery_merge_gate.md)
 - [discussion_service](../modules/discussion_service.md)
@@ -24,6 +25,7 @@
 - [external_link_service](../modules/external_link_service.md)
 - [github_links](../modules/github_links.md)
 - [github_reconciliation_service](../modules/github_reconciliation_service.md)
+- [github_status_service](../modules/github_status_service.md)
 - [identity_service](../modules/identity_service.md)
 - [live_attempt](../modules/live_attempt.md)
 - [manual_provenance_service](../modules/manual_provenance_service.md)
@@ -47,6 +49,8 @@
 - [services_review_evidence](../modules/services_review_evidence.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
 - [supplier_limit_service](../modules/supplier_limit_service.md)
+- [support_database](../modules/support_database.md)
+- [system_settings_service](../modules/system_settings_service.md)
 - [task_approval_service](../modules/task_approval_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_context_revision_service](../modules/task_context_revision_service.md)
@@ -57,7 +61,15 @@
 - [team_eligibility](../modules/team_eligibility.md)
 - [time](../modules/time.md)
 
-**Related modules:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [commands](../modules/commands.md), [schemas_agent](../modules/schemas_agent.md)
+**Related modules:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [commands](../modules/commands.md), [schemas_agent](../modules/schemas_agent.md), and 1 more
+
+**Complete related modules:**
+
+- [agent_service](../modules/agent_service.md)
+- [agent_work_service](../modules/agent_work_service.md)
+- [commands](../modules/commands.md)
+- [schemas_agent](../modules/schemas_agent.md)
+- [support_database](../modules/support_database.md)
 
 ## Call sequence
 
@@ -68,70 +80,70 @@
 sequenceDiagram
     participant p0 as __main__
     participant p1 as execute
-    participant p2 as command_transaction
-    participant p3 as AgentService.authenticate
-    participant p4 as AgentWorkService.get_work
-    participant p5 as AgentWorkService.get_task_context
-    participant p6 as AgentWorkService.get_reviews
-    participant p7 as AgentWorkService.get_merge_approval
-    participant p8 as AgentWorkService._require_any_scope
-    participant p9 as authenticate_pm_harness
-    participant p10 as receipt
-    participant p11 as process_reactivation_checks
-    participant p12 as DeliveryDependencyService.reconcile
-    participant p13 as check_pending_prerequisites
-    participant p14 as closure_assignments
-    participant p15 as AgentService._runtime_instance_refused
-    participant p16 as DiscussionService.enqueue
-    participant p17 as commit_or_flush
-    participant p18 as AgentWorkService._current_recovery_codes
-    participant p19 as AgentWorkService._work_item
-    participant p20 as AgentWorkService._paginate_single_collection
-    participant p21 as AgentWorkService._paginate_work_collections
-    participant p22 as AgentWorkService._read_actor_queue_revision
-    participant p23 as AgentWorkService.actor_response
-    participant p24 as AgentWorkService._healthy_execution
-    participant p25 as AgentWorkService._live_claim
-    participant p26 as AgentWorkService._execution_assignment_view
-    participant p27 as AgentWorkService._definition_blockers
-    participant p28 as AgentService.get_task_timeline
+    participant p2 as server_sqlite_connect_args
+    participant p3 as command_transaction
+    participant p4 as AgentService.authenticate
+    participant p5 as AgentWorkService.get_work
+    participant p6 as AgentWorkService.get_task_context
+    participant p7 as AgentWorkService.get_reviews
+    participant p8 as AgentWorkService.get_merge_approval
+    participant p9 as AgentWorkService._require_any_scope
+    participant p10 as authenticate_pm_harness
+    participant p11 as parse_database_configuration
+    participant p12 as receipt
+    participant p13 as process_reactivation_checks
+    participant p14 as DeliveryDependencyService.reconcile
+    participant p15 as check_pending_prerequisites
+    participant p16 as closure_assignments
+    participant p17 as AgentService._runtime_instance_refused
+    participant p18 as DiscussionService.enqueue
+    participant p19 as commit_or_flush
+    participant p20 as AgentWorkService._current_recovery_codes
+    participant p21 as AgentWorkService._work_item
+    participant p22 as AgentWorkService._paginate_single_collection
+    participant p23 as AgentWorkService._paginate_work_collections
+    participant p24 as AgentWorkService._read_actor_queue_revision
+    participant p25 as AgentWorkService.actor_response
+    participant p26 as AgentWorkService._healthy_execution
+    participant p27 as AgentWorkService._live_claim
+    participant p28 as AgentWorkService._execution_assignment_view
     participant p29 as print
-    participant p30 as <dynamic>
+    participant p30 as url.startswith
     p0->>p1: execute
-    p1->>p2: command_transaction
-    p1->>p3: AgentService.authenticate
-    p1->>p4: AgentWorkService.get_work
-    p1->>p5: AgentWorkService.get_task_context
-    p1->>p6: AgentWorkService.get_reviews
-    p1->>p7: AgentWorkService.get_merge_approval
-    p4->>p8: AgentWorkService._require_any_scope
-    p3->>p9: authenticate_pm_harness
-    p7->>p10: receipt
-    p2->>p11: process_reactivation_checks
-    p2->>p12: DeliveryDependencyService.reconcile
-    p2->>p13: check_pending_prerequisites
-    p6->>p14: closure_assignments
-    p3->>p15: AgentService._runtime_instance_refused
-    p2->>p16: DiscussionService.enqueue
-    p3->>p17: commit_or_flush
-    p4->>p18: AgentWorkService._current_recovery_codes
-    p4->>p19: AgentWorkService._work_item
-    p6->>p20: AgentWorkService._paginate_single_collection
-    p4->>p21: AgentWorkService._paginate_work_collections
-    p4->>p22: AgentWorkService._read_actor_queue_revision
-    p4->>p23: AgentWorkService.actor_response
-    p5->>p24: AgentWorkService._healthy_execution
-    p5->>p25: AgentWorkService._live_claim
-    p5->>p26: AgentWorkService._execution_assignment_view
-    p5->>p27: AgentWorkService._definition_blockers
-    p5->>p28: AgentService.get_task_timeline
+    p1->>p2: server_sqlite_connect_args
+    p1->>p3: command_transaction
+    p1->>p4: AgentService.authenticate
+    p1->>p5: AgentWorkService.get_work
+    p1->>p6: AgentWorkService.get_task_context
+    p1->>p7: AgentWorkService.get_reviews
+    p1->>p8: AgentWorkService.get_merge_approval
+    p5->>p9: AgentWorkService._require_any_scope
+    p4->>p10: authenticate_pm_harness
+    p2->>p11: parse_database_configuration
+    p8->>p12: receipt
+    p3->>p13: process_reactivation_checks
+    p3->>p14: DeliveryDependencyService.reconcile
+    p3->>p15: check_pending_prerequisites
+    p7->>p16: closure_assignments
+    p4->>p17: AgentService._runtime_instance_refused
+    p3->>p18: DiscussionService.enqueue
+    p4->>p19: commit_or_flush
+    p5->>p20: AgentWorkService._current_recovery_codes
+    p5->>p21: AgentWorkService._work_item
+    p7->>p22: AgentWorkService._paginate_single_collection
+    p5->>p23: AgentWorkService._paginate_work_collections
+    p5->>p24: AgentWorkService._read_actor_queue_revision
+    p5->>p25: AgentWorkService.actor_response
+    p6->>p26: AgentWorkService._healthy_execution
+    p6->>p27: AgentWorkService._live_claim
+    p6->>p28: AgentWorkService._execution_assignment_view
     p0-->>p29: print(json.dumps(...))
-    p1-->>p30: <dynamic>
+    p1-->>p30: url.startswith('sqlite')
 ```
 
-> Call sequence diagram shows 30 of 1472 interactions; 1442 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1580 interactions; 1550 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 341 (340 omitted); unresolved 1 of 674 (673 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 373 (372 omitted); unresolved 1 of 694 (693 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -139,13 +151,13 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | --- | --- | --- | --- | --- |
 | `backend/tests/support/runtime_peer.py:__main__` | 1 | - | external | 3 |
 | `backend/tests/support/runtime_peer.py:execute` | 5 | - | external | 10 |
-| `backend/app/commands.py:command_transaction` | 9 | [backend/app/commands.py](../modules/commands.md) | internal | 2 |
-| `backend/app/commands.py:current_command` | 10 | - | external | 2 |
-| `backend/app/commands.py:current_command` | 10 | - | unresolved | 1 |
-| `backend/app/commands.py:command_transaction` | 9 | - | external | 4 |
-| `backend/app/commands.py:command_transaction` | 9 | - | unresolved | 17 |
-| `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 19 | [backend/app/services/task_reactivation_service.py](../modules/task_reactivation_service.md) | internal | 2 |
-> Omission summary shows 8 of 405 groups; 397 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/tests/support/database.py:server_sqlite_connect_args` | 8 | [backend/app/config.py](../modules/config.md) | internal | 1 |
+| `backend/tests/support/database.py:server_sqlite_connect_args` | 8 | - | external | 1 |
+| `backend/app/database_config.py:parse_database_configuration` | 11 | - | external | 25 |
+| `backend/app/database_config.py:parse_database_configuration` | 11 | [backend/app/database_config.py](../modules/database_config.md) | internal | 45 |
+| `backend/app/database_config.py:_settings_value` | 14 | - | external | 1 |
+| `backend/app/database_config.py:_settings_value` | 14 | [backend/app/database_config.py](../modules/database_config.md) | internal | 1 |
+> Omission summary shows 8 of 421 groups; 413 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -158,9 +170,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 458; effect analysis evaluated: 389, partial: 8, unavailable: 61. Counts include steps omitted from the displayed trace.
+Source steps: 514; effect analysis evaluated: 419, partial: 8, unavailable: 87. Counts include steps omitted from the displayed trace.
 
-Collector observations for 397 source steps with known totals: observed: 2300, emitted: 2204, omitted: 96. Unavailable totals are excluded.
+Collector observations for 427 source steps with known totals: observed: 2412, emitted: 2316, omitted: 96. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -174,12 +186,12 @@ Collector observations for 397 source steps with known totals: observed: 2300, e
 | `asyncio.run` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `execute` | `available` | `evaluated` | `available` | `7` | `7` | `0` |
 | `create_async_engine` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `<dynamic>` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `async_sessionmaker` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `command_transaction` | `available` | `evaluated` | `available` | `12` | `12` | `0` |
-| `current_command` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
-| `getattr (backend/app/commands.py:current_command)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `isinstance (backend/app/commands.py:current_command)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `url.startswith` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `server_sqlite_connect_args` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
+| `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `dict (backend/tests/support/dat…erver_sqlite_connect_args)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `parse_database_configuration` | `available` | `evaluated` | `available` | `11` | `11` | `0` |
+| `make_url (backend/app/database_conf…se_database_configuration)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -189,46 +201,28 @@ flowchart LR
     s4["4. asyncio.run"]
     s5["5. execute"]
     s6["6. create_async_engine"]
-    s7["7. #60;dynamic#62;"]
-    s8["8. async_sessionmaker"]
-    s9["9. command_transaction"]
-    s10["10. current_command"]
-    s11["11. getattr (backend/app/commands.py:current_command)"]
-    s12["12. isinstance (backend/app/commands.py:current_command)"]
+    s7["7. url.startswith"]
+    s8["8. server_sqlite_connect_args"]
+    s9["9. Settings"]
+    s10["10. dict (backend/tests/support/dat…erver_sqlite_connect_args)"]
+    s11["11. parse_database_configuration"]
+    s12["12. make_url (backend/app/database_conf…se_database_configuration)"]
     s1 -. "print(json.dumps(...))" .-> s2
     s1 -. "json.dumps (backend/tests/support/runtime_peer.py:__main__)(asyncio.run(...))" .-> s3
     s1 -. "asyncio.run(execute(...))" .-> s4
     s1 -->|"execute(json.load(...))"| s5
-    s5 -. "create_async_engine(packet[...])" .-> s6
-    s5 -. "#60;dynamic#62;(data not statically known)" .-> s7
-    s5 -. "async_sessionmaker(engine, expire_on_commit=False)" .-> s8
-    s5 -->|"command_transaction(db)"| s9
-    s9 -->|"current_command(db)"| s10
-    s10 -. "getattr (backend/app/commands.py:current_command)(db, 'info', None)" .-> s11
-    s10 -. "isinstance (backend/app/commands.py:current_command)(info, dict)" .-> s12
-    b0["mutation db.info.pop"]
-    s9 -. "mutation db.info.pop" .-> b0
-    b1["mutation db.info.pop"]
-    s9 -. "mutation db.info.pop" .-> b1
-    b2["mutation db.info.pop"]
-    s9 -. "mutation db.info.pop" .-> b2
-    b3["mutation db.info.pop"]
-    s9 -. "mutation db.info.pop" .-> b3
-    b4["mutation db.info.pop"]
-    s9 -. "mutation db.info.pop" .-> b4
-    b5["mutation db.info.pop"]
-    s9 -. "mutation db.info.pop" .-> b5
+    s5 -. "create_async_engine(url, connect_args=...)" .-> s6
+    s5 -. "url.startswith('sqlite')" .-> s7
+    s5 -->|"server_sqlite_connect_args(url)"| s8
+    s8 -->|"Settings(database_url=database_url, deployment_environment='test')"| s9
+    s8 -. "dict (backend/tests/support/dat…erver_sqlite_connect_args)(...)" .-> s10
+    s8 -->|"parse_database_configuration(settings)"| s11
+    s11 -. "make_url (backend/app/database_conf…se_database_configuration)(str(...))" .-> s12
     click s1 "../modules/runtime_peer.md"
     click s5 "../modules/runtime_peer.md"
-    click s9 "../modules/commands.md"
-    click s10 "../modules/commands.md"
-    classDef boundary stroke:#b45309,stroke-dasharray: 4 2
-    class b0 boundary
-    class b1 boundary
-    class b2 boundary
-    class b3 boundary
-    class b4 boundary
-    class b5 boundary
+    click s8 "../modules/support_database.md"
+    click s9 "../modules/config.md"
+    click s11 "../modules/database_config.md"
 ```
 
 ### Step data
@@ -241,52 +235,43 @@ flowchart LR
 | `asyncio.run` | - | - | - | - |
 | `execute` | `packet` | `AgentWorkBegin`, `AgentWorkRenew`, `AgentWorkSubmit`, `AgentWorkTerminal` | - | `{...}`, `{...}` |
 | `create_async_engine` | - | - | - | - |
-| `<dynamic>` | - | - | - | - |
-| `async_sessionmaker` | - | - | - | - |
-| `command_transaction` | `db: AsyncSession`, `mode`, `commit` | - | `previous.failed`, `db.info[...]` | `none` |
-| `current_command` | `db` | - | - | `...` |
-| `getattr (backend/app/commands.py:current_command)` | - | - | - | - |
-| `isinstance (backend/app/commands.py:current_command)` | - | - | - | - |
+| `url.startswith` | - | - | - | - |
+| `server_sqlite_connect_args` | `database_url: str` | - | - | `dict(...)` |
+| `Settings` | - | - | - | - |
+| `dict (backend/tests/support/dat…erver_sqlite_connect_args)` | - | - | - | - |
+| `parse_database_configuration` | `settings: Any` | `_PROCESS_CONNECTION_BUDGETS`, `SQLITE_ASYNC_DRIVER`, `SQLITE_ASYNC_DRIVER`, `SQLITE_SYNC_DRIVER`, `POSTGRESQL_DRIVER` | `connect_args[...]`, `connect_args[...]`, `connect_args[...]` | `DatabaseConfiguration(...)`, `DatabaseConfiguration(...)` |
+| `make_url (backend/app/database_conf…se_database_configuration)` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| __main__ | print | 67 | `print(json.dumps(...))` |
-| __main__ | json.dumps (backend/tests/support/runtime_peer.py:__main__) | 67 | `json.dumps(asyncio.run(...))` |
-| __main__ | asyncio.run | 67 | `asyncio.run(execute(...))` |
-| __main__ | execute | 67 | `execute(json.load(...))` |
-| execute | create_async_engine | 22 | `create_async_engine(packet[...])` |
-| execute | <dynamic> | 28 | `<dynamic>(data not statically known)` |
-| execute | async_sessionmaker | 28 | `async_sessionmaker(engine, expire_on_commit=False)` |
-| execute | command_transaction | 29 | `command_transaction(db)` |
-| command_transaction | current_command | 122 | `current_command(db)` |
-| current_command | getattr (backend/app/commands.py:current_command) | 108 | `getattr(db, 'info', None)` |
-| current_command | isinstance (backend/app/commands.py:current_command) | 109 | `isinstance(info, dict)` |
+| __main__ | print | 70 | `print(json.dumps(...))` |
+| __main__ | json.dumps (backend/tests/support/runtime_peer.py:__main__) | 70 | `json.dumps(asyncio.run(...))` |
+| __main__ | asyncio.run | 70 | `asyncio.run(execute(...))` |
+| __main__ | execute | 70 | `execute(json.load(...))` |
+| execute | create_async_engine | 24 | `create_async_engine(url, connect_args=...)` |
+| execute | url.startswith | 25 | `url.startswith('sqlite')` |
+| execute | server_sqlite_connect_args | 25 | `server_sqlite_connect_args(url)` |
+| server_sqlite_connect_args | Settings | 36 | `Settings(database_url=database_url, deployment_environment='test')` |
+| server_sqlite_connect_args | dict (backend/tests/support/dat…erver_sqlite_connect_args) | 37 | `dict(...)` |
+| server_sqlite_connect_args | parse_database_configuration | 37 | `parse_database_configuration(settings)` |
+| parse_database_configuration | make_url (backend/app/database_conf…se_database_configuration) | 144 | `make_url(str(...))` |
 
 ### Boundary effects
 
-| Kind | Target | Step | Line |
-|---|---|---|---:|
-| mutation | `db.info.pop` | `command_transaction` | 150 |
-| mutation | `db.info.pop` | `command_transaction` | 169 |
-| mutation | `db.info.pop` | `command_transaction` | 170 |
-| mutation | `db.info.pop` | `command_transaction` | 171 |
-| mutation | `db.info.pop` | `command_transaction` | 172 |
-| mutation | `db.info.pop` | `command_transaction` | 174 |
+*No boundary-effect observations were captured in this static trace.*
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `__main__` | `print` | 67 |
-| external_call | `__main__` | `json.dumps` | 67 |
-| external_call | `__main__` | `asyncio.run` | 67 |
-| external_call | `execute` | `create_async_engine` | 22 |
-| unresolved_call | `execute` | `<dynamic>` | 28 |
-| external_call | `execute` | `async_sessionmaker` | 28 |
-| external_call | `current_command` | `getattr` | 108 |
-| external_call | `current_command` | `isinstance` | 109 |
+| external_call | `__main__` | `print` | 70 |
+| external_call | `__main__` | `json.dumps` | 70 |
+| external_call | `__main__` | `asyncio.run` | 70 |
+| external_call | `execute` | `create_async_engine` | 24 |
+| unresolved_call | `execute` | `url.startswith` | 25 |
+| external_call | `parse_database_configuration` | `make_url` | 144 |
 | step_limit | `__main__` | `first 12 steps` | 0 |
 | truncated_flow | `__main__` | `depth limit` | 0 |
 

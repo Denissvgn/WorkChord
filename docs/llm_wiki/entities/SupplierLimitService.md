@@ -117,4 +117,4 @@ flowchart LR
 | `AgentWorkService.requeue_recovery` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 | `AgentWorkService.update_assignment` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 
-> References: showing 12 of 36 logical references; 24 omitted by the 12-row generated summary limit.
+> References: showing 12 of 37 logical references; 25 omitted by the 12-row generated summary limit.

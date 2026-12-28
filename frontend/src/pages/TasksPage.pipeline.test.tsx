@@ -10,7 +10,7 @@ import { useScopeStore } from '../features/scope/scopeStore';
 import type { Task } from '../types/task';
 import { type AgentPipeline, type AgentPipelineColumn, type AgentPipelinePage, PIPELINE_COLUMNS } from '../types/agent';
 import TasksPage from './TasksPage';
-import i18n from '../i18n/i18n';
+import i18n, { ensureLanguageResources } from '../i18n/i18n';
 import { localIdentity } from '../test/identityFixtures';
 
 const api = vi.hoisted(() => ({ pipeline: vi.fn(), iterations: vi.fn(), task: vi.fn(), snapshot: vi.fn() }));
@@ -200,6 +200,27 @@ describe('Tasks pipeline view', () => {
         expect(within(row).getByTestId('merge-hold-63')).toHaveTextContent(
             'Stays Implemented until WorkChord verifies the merge of example/project#39: the pull request is open and not merged.');
         expect(screen.queryByTestId('merge-hold-64')).not.toBeInTheDocument();
+    });
+
+    it('says in Russian that the submission names no commit, although its merge was observed, and what to do', async () => {
+        await ensureLanguageResources('ru');
+        await i18n.changeLanguage('ru');
+        const waiting = task(63, {
+            status: 'resolved',
+            merge_hold: {
+                code: 'delivery_merge_pending', reason: 'unconfirmed', external_key: 'example/project#39', message: 'Server sentence.',
+                next_step: { kind: 'wait_for_delivery_merge', authority: 'any_signed_in_member', message: 'Server step.', commands: {},
+                    ui_action: null, remedy: 'commit_unknown' },
+            },
+        });
+        api.pipeline.mockResolvedValue({ ...pipeline(), verification_required: [waiting] });
+        renderTasks('/tasks?layout=pipeline&project=all&iteration=1&stage=verification_required');
+        const row = (await screen.findByTestId('task-card-63')).closest('li')!;
+        expect(within(row).getByTestId('merge-hold-63')).toHaveTextContent(
+            'Остаётся в статусе «Реализовано», пока WorkChord не подтвердит слияние example/project#39: в отправке не указан один коммит.');
+        expect(within(row).getByTestId('refusal-next-step')).toHaveTextContent(i18n.t('deliveryRefusals.mergeNext.commit_unknown'));
+        expect(row).not.toHaveTextContent('Server');
+        await i18n.changeLanguage('en');
     });
 
     it('filters pipeline work by project and iteration scope, Agent chip and text in the shared toolbar', async () => {

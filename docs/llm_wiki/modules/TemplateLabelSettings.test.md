@@ -16,7 +16,7 @@ _Auto-generated from `frontend/src/components/settings/TemplateLabelSettings.tes
 | `../../types/label` | `Label`, `LabelGroup` | Declaration | erased |
 | `../tasks/taskRowParts` | `EffortValue` | — | compiler-dependent |
 | `./TemplateLabelSettings` | `TemplateLabelSettings` | — | compiler-dependent |
-| `@testing-library/react` | `act`, `screen`, `waitFor`, `within` | — | compiler-dependent |
+| `@testing-library/react` | `act`, `fireEvent`, `screen`, `waitFor`, `within` | — | compiler-dependent |
 | `vitest` | `afterEach`, `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
 
 ## Module Signals

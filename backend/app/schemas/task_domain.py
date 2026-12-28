@@ -35,6 +35,10 @@ class RefusalNextStep(BaseModel):
     message: str = Field(description="One sentence a person can act on.")
     commands: dict[str, str] = Field(default_factory=dict, description="The REST route or MCP tool that takes the step.")
     ui_action: str | None = Field(default=None, description="The task page form that takes the step, when there is one.")
+    remedy: str | None = Field(default=None, exclude_if=lambda value: value is None, description=(
+        "Delivery merge holds only, whose one kind serves several remedies: which of them the message is."))
+    reads: str | None = Field(default=None, exclude_if=lambda value: value is None, description=(
+        "Delivery merge holds only: demo, off or unreadable, when the message says that this server reads no GitHub."))
 
 
 class CodedRefusal(BaseModel):

@@ -247,16 +247,16 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | main | assert_safe_test_database_url | 14 | `assert_safe_test_database_url(os.environ[...])` |
-| assert_safe_test_database_url | _deployment_environment | 49 | `_deployment_environment(deployment_environment)` |
-| _deployment_environment | os.environ.get (backend/tests/support/dat…y:_deployment_environment) | 32 | `os.environ.get('DEPLOYMENT_ENVIRONMENT', '')` |
-| assert_safe_test_database_url | UnsafeDatabaseTarget | 50 | `UnsafeDatabaseTarget('Destructive database fixtures require DEPLOYMENT_ENVIRONMENT=test')` |
-| assert_safe_test_database_url | make_url (backend/tests/support/dat…rt_safe_test_database_url) | 54 | `make_url(database_url)` |
-| assert_safe_test_database_url | url.get_backend_name (backend/tests/support/dat…rt_safe_test_database_url) | 55 | `url.get_backend_name(data not statically known)` |
-| assert_safe_test_database_url | UnsafeDatabaseTarget | 60 | `UnsafeDatabaseTarget(...)` |
-| assert_safe_test_database_url | TEST_DATABASE_PATTERN.fullmatch | 63 | `TEST_DATABASE_PATTERN.fullmatch(database)` |
-| assert_safe_test_database_url | UnsafeDatabaseTarget | 64 | `UnsafeDatabaseTarget('PostgreSQL test databases must use workchord_test_<32 lowercase hex>')` |
-| assert_safe_test_database_url | Path(…).resolve | 72 | `Path(database).resolve(data not statically known)` |
-| assert_safe_test_database_url | Path (backend/tests/support/dat…rt_safe_test_database_url) | 72 | `Path(database)` |
+| assert_safe_test_database_url | _deployment_environment | 62 | `_deployment_environment(deployment_environment)` |
+| _deployment_environment | os.environ.get (backend/tests/support/dat…y:_deployment_environment) | 45 | `os.environ.get('DEPLOYMENT_ENVIRONMENT', '')` |
+| assert_safe_test_database_url | UnsafeDatabaseTarget | 63 | `UnsafeDatabaseTarget('Destructive database fixtures require DEPLOYMENT_ENVIRONMENT=test')` |
+| assert_safe_test_database_url | make_url (backend/tests/support/dat…rt_safe_test_database_url) | 67 | `make_url(database_url)` |
+| assert_safe_test_database_url | url.get_backend_name (backend/tests/support/dat…rt_safe_test_database_url) | 68 | `url.get_backend_name(data not statically known)` |
+| assert_safe_test_database_url | UnsafeDatabaseTarget | 73 | `UnsafeDatabaseTarget(...)` |
+| assert_safe_test_database_url | TEST_DATABASE_PATTERN.fullmatch | 76 | `TEST_DATABASE_PATTERN.fullmatch(database)` |
+| assert_safe_test_database_url | UnsafeDatabaseTarget | 77 | `UnsafeDatabaseTarget('PostgreSQL test databases must use workchord_test_<32 lowercase hex>')` |
+| assert_safe_test_database_url | Path(…).resolve | 85 | `Path(database).resolve(data not statically known)` |
+| assert_safe_test_database_url | Path (backend/tests/support/dat…rt_safe_test_database_url) | 85 | `Path(database)` |
 
 ### Boundary effects
 
@@ -268,16 +268,16 @@ flowchart LR
 | process | `subprocess.Popen` | `main` | 137 |
 | environment_read | `os.environ.get` | `main` | 139 |
 | environment_read | `os.environ.get` | `main` | 144 |
-| environment_read | `os.environ.get` | `_deployment_environment` | 32 |
+| environment_read | `os.environ.get` | `_deployment_environment` | 45 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `assert_safe_test_database_url` | `make_url` | 54 |
-| unresolved_call | `assert_safe_test_database_url` | `url.get_backend_name` | 55 |
-| unresolved_call | `assert_safe_test_database_url` | `TEST_DATABASE_PATTERN.fullmatch` | 63 |
-| unresolved_call | `assert_safe_test_database_url` | `Path(database).resolve` | 72 |
+| external_call | `assert_safe_test_database_url` | `make_url` | 67 |
+| unresolved_call | `assert_safe_test_database_url` | `url.get_backend_name` | 68 |
+| unresolved_call | `assert_safe_test_database_url` | `TEST_DATABASE_PATTERN.fullmatch` | 76 |
+| unresolved_call | `assert_safe_test_database_url` | `Path(database).resolve` | 85 |
 | step_limit | `main` | `first 12 steps` | 0 |
 | truncated_flow | `main` | `depth limit` | 0 |
 

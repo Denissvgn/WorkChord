@@ -20,14 +20,14 @@ _Auto-generated from `frontend/src/components/tasks/TaskWorkPanel.test.tsx`._
 | `@testing-library/react` | `screen`, `waitFor`, `within` | — | compiler-dependent |
 | `vitest` | `afterEach`, `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
 | Unresolved `dynamic-import` | — (line 11; deferred) | — | unclassified |
-| Unresolved `dynamic-import` | — (line 434; deferred) | — | unclassified |
+| Unresolved `dynamic-import` | — (line 464; deferred) | — | unclassified |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
 | Constants | `service`, `task`, `onNavigate` |
-| Module calls | `mock`, `mock`, `onNavigate = fn`, `describe`, `it`, `describe`, `describe`, `describe`, `it`, `describe` |
+| Module calls | `mock`, `mock`, `onNavigate = fn`, `describe`, `it`, `describe`, `describe`, `describe`, `describe`, `it`, `describe` |
 
 ## Local dependency map
 

@@ -142,7 +142,7 @@ flowchart LR
 | BacklogSnapshotService.list | require_project | 55 | `require_project(self.db, project_id)` |
 | require_project | db.info.get | 147 | `db.info.get('authority')` |
 | require_project | get_settings | 149 | `get_settings(data not statically known)` |
-| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| get_settings | Settings | 574 | `Settings(data not statically known)` |
 | require_project | AuthorityError | 151 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
 | require_project | authority.allows_project_role | 152 | `authority.allows_project_role(project_id, action)` |
 | require_project | AuthorityError | 153 | `AuthorityError(data not statically known)` |

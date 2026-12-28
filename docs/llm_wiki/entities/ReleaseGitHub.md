@@ -1,6 +1,6 @@
 # ReleaseGitHub
 
-**Location:** `backend/app/cli/iteration_release.py:122`
+**Location:** `backend/app/cli/iteration_release.py:175`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_release](../modules/iteration_release.md)
@@ -36,13 +36,16 @@ Release reads and writes through the host's authenticated gh.
 ```mermaid
 flowchart LR
     n0["ReleaseGitHub (backend/app/cli/iteration_release.py)"]
-    n1["_clients (backend/app/cli/iteration_release.py)"]
-    n2["test_github_adapter_reads_checks_tags_and_releases (backend/tests/test_iteration_release.py)"]
+    n1["deliver (backend/app/cli/iteration_delivery.py)"]
+    n2["_clients (backend/app/cli/iteration_release.py)"]
+    n3["test_github_adapter_reads_checks_tags_and_releases (backend/tests/test_iteration_release.py)"]
     n1 --> n0
     n2 --> n0
+    n3 --> n0
     click n0 "../modules/iteration_release.md"
-    click n1 "../modules/iteration_release.md"
-    click n2 "../modules/test_iteration_release.md"
+    click n1 "../modules/iteration_delivery.md"
+    click n2 "../modules/iteration_release.md"
+    click n3 "../modules/test_iteration_release.md"
 ```
 
 ### Summary
@@ -55,5 +58,6 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `deliver` | call | [iteration_delivery](../modules/iteration_delivery.md) | 1 |
 | `_clients` | call | [iteration_release](../modules/iteration_release.md) | 1 |
 | `test_github_adapter_reads_checks_tags_and_releases` | call | [test_iteration_release](../modules/test_iteration_release.md) | 1 |

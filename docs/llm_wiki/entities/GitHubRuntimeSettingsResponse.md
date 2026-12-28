@@ -1,6 +1,6 @@
 # GitHubRuntimeSettingsResponse
 
-**Location:** `backend/app/schemas/system_settings.py:50`
+**Location:** `backend/app/schemas/system_settings.py:52`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_system_settings](../modules/schemas_system_settings.md)
@@ -16,6 +16,8 @@ Resolved GitHub runtime settings.
 | `api_url` | `str` | `api_url` | Yes | No | — | — | — | — |
 | `request_timeout_seconds` | `float` | `request_timeout_seconds` | Yes | No | — | — | — | — |
 | `webhook_create_triage_for_unmatched` | `bool` | `webhook_create_triage_for_unmatched` | Yes | No | — | — | — | — |
+| `anonymous_reads` | `bool` | `anonymous_reads` | Yes | No | — | — | — | — |
+| `reads` | `GitHubReads \| None` | `reads` | No | Yes | `None` | — | — | — |
 | `has_token` | `bool` | `has_token` | Yes | No | — | — | — | — |
 | `has_webhook_secret` | `bool` | `has_webhook_secret` | Yes | No | — | — | — | — |
 | `field_sources` | `dict[str, RuntimeSettingSource]` | `field_sources` | No | No | factory: `dict` | — | — | — |
@@ -51,7 +53,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_system_settings](../modules/schemas_system_settings.md) | 0 | `api_url`, `field_sources`, `has_token`, `has_webhook_secret`, `request_timeout_seconds`, `webhook_create_triage_for_unmatched` |
+| [schemas_system_settings](../modules/schemas_system_settings.md) | 0 | `anonymous_reads`, `api_url`, `field_sources`, `has_token`, `has_webhook_secret`, `reads`, `request_timeout_seconds`, `webhook_create_triage_for_unmatched` |
 
 ### Structure
 

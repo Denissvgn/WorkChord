@@ -189,7 +189,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_supplier_allocations | SupplierLimitService.list_allocations | 217 | `SupplierLimitService(db).list_allocations(account_id, access=_access(...))` |
+| list_supplier_allocations | SupplierLimitService.list_allocations | 219 | `SupplierLimitService(db).list_allocations(account_id, access=_access(...))` |
 | SupplierLimitService.list_allocations | internal_authority | 673 | `internal_authority(self.db)` |
 | internal_authority | db.info.get | 197 | `db.info.get('authority_internal', False)` |
 | SupplierLimitService.list_allocations | self.quota._account | 674 | `self.quota._account(account_id)` |

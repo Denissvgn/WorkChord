@@ -27,15 +27,19 @@ Process-loss coverage against a disposable WorkChord and provider.
 | `json` | `json` |
 | `pathlib` | `Path` |
 | `pytest` | `pytest` |
+| `shlex` | `shlex` |
 | `shutil` | `shutil` |
 | `signal` | `signal` |
 | `sqlalchemy` | `select`, `select`, `select`, `select`, `select`, `select`, `select`, `select`, `select`, `select` |
 | `subprocess` | `subprocess` |
+| `tests.support.host_names` | `REVIEWS` |
 | `tests.support.preloaded_cli` | `InterpreterCli`, `PreloadedCli` |
+| `tests.support.unusable_input` | `STATES`, `saved`, `shown`, `unusable` |
 | `tests.test_agent_discovery_report` | `NOW`, `begin_as_worker`, `frozen_working_day`, `WORKER_SCOPES`, `WORKER_SCOPES` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
 | `tests.test_iteration_publish` | `FakeProvider`, `qualification_store`, `setup` |
 | `time` | `time` |
+| `types` | `SimpleNamespace` |
 
 ## Local dependency map
 
@@ -56,7 +60,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (1) |
-| Outbound | `backend` (13) |
+| Outbound | `backend` (15) |
 
 ### External packages
 
@@ -64,14 +68,14 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [DisposableProvider](../entities/DisposableProvider.md) | 27 | `FakeProvider` | — |
-| [FixtureDriver](../entities/FixtureDriver.md) | 103 | — | — |
+| [DisposableProvider](../entities/DisposableProvider.md) | 30 | `FakeProvider` | — |
+| [FixtureDriver](../entities/FixtureDriver.md) | 106 | — | — |
 
 ## Functions
 
@@ -115,6 +119,10 @@ flowchart LR
 | `test_publication_authorization_precedes_expired_fence` | *(async)* `(runner, monkeypatch)` | — | — |
 | `test_missing_merge_effect_requires_coordinator_without_second_dispatch` | *(async)* `(runner, tmp_path)` | — | — |
 | `test_authorized_merge_live_status_checks_readiness_before_dispatch` | *(async)* `(runner, tmp_path)` | — | — |
+| `test_unusable_submission_packet_is_saved_by_its_purpose` | *(async)* `(runner, tmp_path, state, beside)` | `@pytest.mark.parametrize('state,beside', [*((state, False) for state in STATES), ('missing', True), ('not JSON', True), ('not an object', True)])` | — |
+| `test_unusable_merge_authorization_is_saved_by_its_purpose` | *(async)* `(runner, tmp_path, state)` | `@pytest.mark.parametrize('state', STATES)` | — |
+| `test_reviewer_journal_beside_the_journal_is_named_by_resume_and_by_a_live_status` | *(async)* `(runner, tmp_path)` | — | — |
+| `test_unusable_qualification_is_saved_by_its_purpose` | *(async)* `(runner, tmp_path)` | — | — |
 | `test_submit_confirmation_status_names_next_owner` | *(async)* `(runner, tmp_path, saved_response)` | `@pytest.mark.parametrize('saved_response', [False, True], ids=['exhausted', 'saved-response'])` | — |
 | `test_exhausted_renewal_status_names_coordinator` | *(async)* `(runner, tmp_path, monkeypatch, resume_before_status)` | `@pytest.mark.parametrize('resume_before_status', [True, False], ids=['persisted-hold', 'before-resume'])` | — |
 | `test_failed_receipt_is_retained_after_same_key_retry` | *(async)* `(runner, tmp_path)` | — | — |
@@ -124,6 +132,7 @@ flowchart LR
 | `test_saved_submission_receipt_recovers_after_worker_state_advances` | *(async)* `(runner, tmp_path, change)` | `@pytest.mark.parametrize('change', ['new_claim', 'new_claim_after_lost_response', 'older_run'])` | — |
 | `test_legacy_status_restores_last_verified_receipt` | *(async)* `(runner)` | — | — |
 | `test_competing_fulfillment_cannot_confirm_journaled_submit` | *(async)* `(runner, tmp_path, same_key)` | `@pytest.mark.parametrize('same_key', [False, True])` | — |
+| `test_failed_attachment_is_remembered_for_its_own_checkout_only` | `(tmp_path)` | — | — |
 | `test_merge_holds_without_exact_target_at_dispatch` | *(async)* `(runner, tmp_path, github_adapter)` | `@pytest.mark.parametrize('github_adapter', [False, True])` | — |
 | `test_required_hosted_check_results` | `(checks, expected)` | `@pytest.mark.parametrize(('checks', 'expected'), [([{'name': 'build', 'bucket': 'skipping'}], False), ([{'name': 'docs', 'bucket': 'skipping'}], False), ([{'name': 'build', 'bucket': 'pass'}, {'name': 'docs', 'bucket': 'skipping'}], True), ([{'name': 'build', 'bucket': 'pass'}, {'name': 'docs', 'bucket': 'pending'}], False), ([{'name': 'build', 'bucket': 'pass'}, {'name': 'build', 'bucket': 'skipping'}], False)])` | — |
 | `test_git_push_timeout_reconciles_remote_before_retry` | *(async)* `(runner, tmp_path, remote)` | `@pytest.mark.parametrize('remote', ['committed', 'absent'])` | — |

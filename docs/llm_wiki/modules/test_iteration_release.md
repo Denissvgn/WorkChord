@@ -27,6 +27,7 @@ Exercise release closeout stages against fixture releases, real Git and a fixtur
 | `stat` | `stat` |
 | `subprocess` | `subprocess` |
 | `sys` | `sys` |
+| `tests.support.unusable_input` | `STATES`, `shown`, `unusable` |
 
 ## Local dependency map
 
@@ -37,30 +38,66 @@ flowchart LR
     n1["backend/app/cli/iteration_publish.py"]
     n2["backend/app/cli/iteration_release.py"]
     n3["backend/app/schemas/release.py"]
-    n4["backend/tests/test_iteration_release.py"]
+    n4["backend/tests/support/unusable_input.py"]
+    n5["backend/tests/test_iteration_delivery.py"]
+    n6["backend/tests/test_iteration_delivery_argv.py"]
+    n7["backend/tests/test_iteration_delivery_releases.py"]
+    n8["backend/tests/test_iteration_release.py"]
+    n9["backend/tests/test_iteration_release_target.py"]
     n1 --> n0
     n1 --> n2
     n2 --> n0
     n2 --> n1
-    n4 --> n0
-    n4 --> n1
-    n4 --> n2
-    n4 --> n3
+    n2 --> n3
+    n5 --> n0
+    n5 --> n1
+    n5 --> n2
+    n5 --> n4
+    n5 --> n8
+    n5 --> n9
+    n6 --> n0
+    n6 --> n2
+    n6 --> n5
+    n6 --> n8
+    n7 --> n0
+    n7 --> n1
+    n7 --> n2
+    n7 --> n5
+    n7 --> n8
+    n7 --> n9
+    n8 --> n0
+    n8 --> n1
+    n8 --> n2
+    n8 --> n3
+    n8 --> n4
+    n9 --> n0
+    n9 --> n2
+    n9 --> n8
     click n0 "../modules/iteration_ci.md"
     click n1 "../modules/iteration_publish.md"
     click n2 "../modules/iteration_release.md"
     click n3 "../modules/schemas_release.md"
-    click n4 "../modules/test_iteration_release.md"
+    click n4 "../modules/unusable_input.md"
+    click n5 "../modules/test_iteration_delivery.md"
+    click n6 "../modules/test_iteration_delivery_argv.md"
+    click n7 "../modules/test_iteration_delivery_releases.md"
+    click n8 "../modules/test_iteration_release.md"
+    click n9 "../modules/test_iteration_release_target.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [test_iteration_delivery](../modules/test_iteration_delivery.md) |
+| Inbound | [test_iteration_delivery_argv](../modules/test_iteration_delivery_argv.md) |
+| Inbound | [test_iteration_delivery_releases](../modules/test_iteration_delivery_releases.md) |
+| Inbound | [test_iteration_release_target](../modules/test_iteration_release_target.md) |
 | Outbound | [iteration_ci](../modules/iteration_ci.md) |
 | Outbound | [iteration_publish](../modules/iteration_publish.md) |
 | Outbound | [iteration_release](../modules/iteration_release.md) |
 | Outbound | [schemas_release](../modules/schemas_release.md) |
+| Outbound | [unusable_input](../modules/unusable_input.md) |
 
 ### External packages
 
@@ -72,10 +109,11 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [Server](../entities/test_iteration_release_Server.md) | 34 | — | WorkChord's operator reads and release update, with request validation. |
-| [Provider](../entities/test_iteration_release_Provider.md) | 89 | — | The provider's view of the bare remote; tags, releases and checks are recorded in memory. |
-| [FileGit](../entities/FileGit.md) | 133 | `LocalGit` | The coordinator's Git with a local bare remote standing in for GitHub. |
-| [World](../entities/test_iteration_release_World.md) | 174 | — | — |
+| [Server](../entities/test_iteration_release_Server.md) | 35 | — | WorkChord's operator reads and release update, with request validation. |
+| [Provider](../entities/test_iteration_release_Provider.md) | 90 | — | The provider's view of the bare remote; tags, releases and checks are recorded in memory. |
+| [FileGit](../entities/FileGit.md) | 141 | `LocalGit` | The coordinator's Git with a local bare remote standing in for GitHub. |
+| [World](../entities/test_iteration_release_World.md) | 182 | — | — |
+| [Command](../entities/test_iteration_release_Command.md) | 503 | — | `workchord-iteration release` as an operator runs it, with the fixture server behind its own HTTP client. |
 
 ## Functions
 
@@ -94,7 +132,27 @@ flowchart LR
 | `test_tag_authorized_release_tags_once_and_stops_before_provider_release` | `(world)` | — | — |
 | `test_interrupted_tag_creation_reconciles_without_a_second_tag` | `(world)` | — | — |
 | `test_deployment_authorized_release_ships_only_after_acceptance` | `(world)` | — | — |
+| `test_relative_journal_path_deploys_once_and_resumes_after_a_failed_record` | `(world, monkeypatch)` | — | — |
 | `test_failed_deployment_is_not_shipped_and_retries_only_after_a_new_decision` | `(world)` | — | — |
+| `simple` | `(world, deploy = None)` | — | Cut and tag a release without docs and a provider release. |
+| `command` | `(world, monkeypatch, capsys)` | `@pytest.fixture` | — |
+| `unfit_decision` | `(**changes)` | — | — |
+| `written` | `(name, text)` | — | — |
+| `without` | `(name)` | — | — |
+| `test_argv_first_call_that_is_refused_before_the_server_is_asked_leaves_nothing` | `(world, command, monkeypatch, arguments, reason)` | `@pytest.mark.parametrize('arguments,reason', [(lambda w, m: (), 'Supply --plan'), (lambda w, m: ('--plan', w.root / 'missing.json'), 'Cannot read JSON input'), (written('plan', '{'), 'Cannot read JSON input'), (written('plan', '[]'), 'Expected a JSON object'), (lambda w, m: ('--plan', w.plan(tag='a b')), 'Release plan is incomplete'), (without('WORKCHORD_BASE_URL'), 'Set WORKCHORD_BASE_URL'), (without('WORKCHORD_ADMIN_API_KEY'), 'Set WORKCHORD_BASE_URL and WORKCHORD_ADMIN_API_KEY'), (lambda w, m: ('--plan', w.plan(instance='http://typo.test')), 'endpoint differs'), (lambda w, m: ('--plan', w.plan(), '--decision', w.root / 'missing.json'), 'Cannot read JSON input'), (written('decision', '{'), 'Cannot read JSON input'), (written('decision', '[]'), 'Expected a JSON object'), (written('decision', '{}'), 'A decision must authorize'), (unfit_decision(plan_sha256='0' * 64), 'A decision must authorize'), (unfit_decision(release_id=11), 'A decision must authorize'), (unfit_decision(stage='cleanup'), 'A decision must authorize'), (unfit_decision(commit='1' * 40), 'others name none')])` | — |
+| `test_unusable_input_of_an_argv_release_is_shown_with_its_path` | `(world, command, capsys, state)` | `@pytest.mark.parametrize('state', STATES)` | — |
+| `expired` | `(world)` | — | — |
+| `test_argv_first_call_binds_its_plan_before_the_server_is_asked` | `(world, command, overrides, change, decided, reason)` | `@pytest.mark.parametrize('overrides,change,decided,reason', [({}, expired, True, 'auth/me refused with HTTP 401'), ({'project_id': 8}, None, True, 'release identity differs'), ({'release_id': 11}, None, True, 'releases/11 refused with HTTP 404'), ({}, lambda world: world.server.releases[10].update(status='canceled'), True, 'release is canceled'), ({'repository': 'acme/other'}, None, True, 'did not observe on the release target'), ({}, None, False, 'Stopped before cut')])` | — |
+| `test_argv_release_that_had_an_effect_is_not_started_again` | `(world, command)` | — | — |
+| `test_argv_release_reads_its_tasks_and_release_only_at_the_cut_and_the_ship` | `(world)` | — | — |
+| `test_argv_release_shipped_at_its_tag_is_shipped_again_after_a_change` | `(world)` | — | — |
+| `test_argv_reopened_task_before_the_cut_is_unfinished_work` | `(world)` | — | Only a supervised host looks for an earlier acceptance in the journals beside the release. |
+| `test_argv_release_does_not_read_its_journal_back_while_it_runs` | `(world)` | — | — |
+| `test_argv_release_names_an_unreadable_task_journal_with_its_path` | `(world)` | — | — |
+| `test_argv_hook_that_fails_keeps_its_evidence_as_it_was_written` | `(world)` | — | — |
+| `test_argv_release_checks_the_operator_credential_also_when_it_is_finished` | `(world)` | — | — |
+| `test_argv_lost_record_and_another_decision_start_another_attempt` | `(world)` | — | — |
+| `test_finished_release_is_not_read_or_shipped_again` | `(world, status)` | `@pytest.mark.parametrize('status', ['canceled', 'building'])` | — |
 | `test_failed_acceptance_leaves_the_release_unshipped` | `(world)` | — | — |
 | `test_decisions_bind_the_exact_plan_and_stage` | `(world)` | — | — |
 | `test_plan_validation_rejects_unsupported_shapes` | `(world)` | — | — |

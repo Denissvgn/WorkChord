@@ -50,10 +50,10 @@ flowchart LR
 | [TaskAction](../entities/TaskAction.md) | Type alias | 7 | `Literal['start_manual', 'resolve_manual', 'block', 'unblock', 'cancel', 'reopen', 'commit', 'uncommit', 'hold_for_merge']` | — |
 | [TaskActionRequest](../entities/TaskActionRequest.md) | Pydantic model | 10 | `BaseModel` | — |
 | [RefusalNextStep](../entities/schemas_task_domain_RefusalNextStep.md) | Pydantic model | 30 | `BaseModel` | What a person or agent may do about a refusal, from the shared refusal catalogue. |
-| [CodedRefusal](../entities/CodedRefusal.md) | Pydantic model | 40 | `BaseModel` | A review or acceptance refused for one specific cause, with the catalogue's next step when it has one. |
-| [CodedRefusalResponse](../entities/CodedRefusalResponse.md) | Pydantic model | 48 | `BaseModel` | The error body of a coded refusal. |
-| [RootBlocker](../entities/schemas_task_domain_RootBlocker.md) | Pydantic model | 54 | `BaseModel` | The first task in a dependency chain that is blocked for its own reason. |
-| [TaskActionBlocker](../entities/TaskActionBlocker.md) | Pydantic model | 64 | `BaseModel` | — |
-| [TaskActionAvailability](../entities/schemas_task_domain_TaskActionAvailability.md) | Pydantic model | 71 | `BaseModel` | — |
-| [TaskActionsResponse](../entities/TaskActionsResponse.md) | Pydantic model | 82 | `BaseModel` | — |
-| [BacklogRestoreRequest](../entities/BacklogRestoreRequest.md) | Pydantic model | 91 | `BaseModel` | — |
+| [CodedRefusal](../entities/CodedRefusal.md) | Pydantic model | 44 | `BaseModel` | A review or acceptance refused for one specific cause, with the catalogue's next step when it has one. |
+| [CodedRefusalResponse](../entities/CodedRefusalResponse.md) | Pydantic model | 52 | `BaseModel` | The error body of a coded refusal. |
+| [RootBlocker](../entities/schemas_task_domain_RootBlocker.md) | Pydantic model | 58 | `BaseModel` | The first task in a dependency chain that is blocked for its own reason. |
+| [TaskActionBlocker](../entities/TaskActionBlocker.md) | Pydantic model | 68 | `BaseModel` | — |
+| [TaskActionAvailability](../entities/schemas_task_domain_TaskActionAvailability.md) | Pydantic model | 75 | `BaseModel` | — |
+| [TaskActionsResponse](../entities/TaskActionsResponse.md) | Pydantic model | 86 | `BaseModel` | — |
+| [BacklogRestoreRequest](../entities/BacklogRestoreRequest.md) | Pydantic model | 95 | `BaseModel` | — |

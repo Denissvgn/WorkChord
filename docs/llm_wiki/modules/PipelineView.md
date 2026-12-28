@@ -24,6 +24,7 @@ When the selected stage contains a visible held rework task, the stage explains 
 | `../settings/AdminAccessGate` | `AdminAccessGate` | — | compiler-dependent |
 | `../ui/InlineEmptyState` | `InlineEmptyState` | — | compiler-dependent |
 | `../ui/tone` | `priorityChipClassName` | — | compiler-dependent |
+| `./PipelineMergeHold` | `PipelineMergeHold` | — | compiler-dependent |
 | `./TaskAssigneeDisplay` | `TaskAssigneeDisplay` | — | compiler-dependent |
 | `./usePipelineBoard` | `usePipelineBoard` | Declaration | erased |
 | `./useTaskDeliveryFacts` | `useListedDelivery` | — | compiler-dependent |
@@ -61,7 +62,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (6) |
-| Outbound | `frontend` (15) |
+| Outbound | `frontend` (16) |
 
 ### External packages
 
@@ -69,7 +70,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

@@ -25,13 +25,18 @@ _Auto-generated from `frontend/src/components/team/ServerCodes.tsx`._
 flowchart LR
     n0["frontend/src/components/team/AgentManifestWorkflow.tsx"]
     n1["frontend/src/components/team/ConnectAgentSteps.tsx"]
-    n2["frontend/src/components/team/ServerCodes.tsx"]
+    n2["frontend/src/components/team/RequestFailureText.tsx"]
+    n3["frontend/src/components/team/ServerCodes.tsx"]
     n0 --> n2
+    n0 --> n3
     n1 --> n0
     n1 --> n2
+    n1 --> n3
+    n2 --> n3
     click n0 "../modules/AgentManifestWorkflow.md"
     click n1 "../modules/ConnectAgentSteps.md"
-    click n2 "../modules/ServerCodes.md"
+    click n2 "../modules/RequestFailureText.md"
+    click n3 "../modules/ServerCodes.md"
 ```
 
 ### Internal neighbors
@@ -40,6 +45,7 @@ flowchart LR
 |---|---|
 | Inbound | [AgentManifestWorkflow](../modules/AgentManifestWorkflow.md) |
 | Inbound | [ConnectAgentSteps](../modules/ConnectAgentSteps.md) |
+| Inbound | [RequestFailureText](../modules/RequestFailureText.md) |
 
 ### External packages
 
@@ -51,4 +57,4 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `ServerCodes` | `({ codes, subject }: { codes: readonly string[]; subject?: string })` | — | The codes a server sent, kept out of the guidance that already explains them and still there to quote. |
+| `ServerCodes` | `({ codes, messages = [], subject }: { codes: readonly string[]; messages?: readonly string[]; subject?: string })` | — | The codes a server sent, kept out of the guidance that already explains them and still there to quote, with the |

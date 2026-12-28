@@ -17,8 +17,10 @@ import { formatDate } from '../../utils/formatDate';
  * resolve it, and a note when they predate the schedule and it adds nothing there. The rebaseline reason field that
  * remedy names is drawn under the first such refusal.
  */
-export const CapacityIssueList = ({ issues, onIterationClosed, readOnlyReason, rebaselineField }: {
+export const CapacityIssueList = ({ issues, onIterationClosed, readOnlyReason, rebaselineField, title }: {
     issues: CapacityIssue[];
+    /** Heading and accessible name of the list; without one, that capacity needs attention. */
+    title?: string;
     /** The rebaseline reason field, drawn once, under the first saved-commitment refusal. */
     rebaselineField?: ReactNode;
     /** Why this session may close nothing (a read-only session); each close action says it. */
@@ -39,8 +41,9 @@ export const CapacityIssueList = ({ issues, onIterationClosed, readOnlyReason, r
     if (issues.length === 0) return null;
     const day = (value: string) => formatDate(value, i18n.language);
     const firstOverflow = issues.findIndex(issue => issue.code === 'committed_capacity_exceeded' && (issue.date_ranges ?? []).length > 0);
-    return <section aria-label={t('planSchedule.capacityIssues')} className="space-y-2">
-        <h3 className="text-sm font-semibold">{t('planSchedule.capacityIssues')}</h3>
+    const heading = title ?? t('planSchedule.capacityIssues');
+    return <section aria-label={heading} className="space-y-2">
+        <h3 className="text-sm font-semibold">{heading}</h3>
         <ul className="plan-schedule-reasons">{issues.map((issue, index) => {
             if (issue.code === 'calendar_outside_year' && issue.scope === 'forecast' && issue.forecast_date && issue.missing_calendar_years?.length) {
                 return <li key={index}>{t('planSchedule.forecastOutsideYear', { year: issue.missing_calendar_years[0], date: day(issue.forecast_date) })}</li>;

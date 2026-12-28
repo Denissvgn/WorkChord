@@ -40,29 +40,37 @@ Run repeatable repository hooks on a credential-free POSIX qualification host.
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/cli/iteration_ci.py"]
-    n1["backend/app/cli/iteration_hook_process.py"]
-    n2["backend/app/cli/iteration_hooks.py"]
-    n3["backend/app/cli/iteration_profiles.py"]
-    n4["backend/app/cli/iteration_publish.py"]
-    n2 --> n0
-    n2 --> n1
-    n2 --> n3
+    n0["backend/app/cli/iteration_advisory.py"]
+    n1["backend/app/cli/iteration_ci.py"]
+    n2["backend/app/cli/iteration_hook_process.py"]
+    n3["backend/app/cli/iteration_hooks.py"]
+    n4["backend/app/cli/iteration_profiles.py"]
+    n5["backend/app/cli/iteration_publish.py"]
+    n0 --> n1
+    n0 --> n3
+    n0 --> n4
+    n0 --> n5
+    n3 --> n1
     n3 --> n2
-    n4 --> n0
-    n4 --> n2
+    n3 --> n4
     n4 --> n3
-    click n0 "../modules/iteration_ci.md"
-    click n1 "../modules/iteration_hook_process.md"
-    click n2 "../modules/iteration_hooks.md"
-    click n3 "../modules/iteration_profiles.md"
-    click n4 "../modules/iteration_publish.md"
+    n5 --> n0
+    n5 --> n1
+    n5 --> n3
+    n5 --> n4
+    click n0 "../modules/iteration_advisory.md"
+    click n1 "../modules/iteration_ci.md"
+    click n2 "../modules/iteration_hook_process.md"
+    click n3 "../modules/iteration_hooks.md"
+    click n4 "../modules/iteration_profiles.md"
+    click n5 "../modules/iteration_publish.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [iteration_advisory](../modules/iteration_advisory.md) |
 | Inbound | [iteration_profiles](../modules/iteration_profiles.md) |
 | Inbound | [iteration_publish](../modules/iteration_publish.md) |
 | Outbound | [iteration_ci](../modules/iteration_ci.md) |

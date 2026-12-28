@@ -29,7 +29,8 @@ from app.utils.github_links import GitHubLinkError, ParsedGitHubLink, parse_gith
 _PULL_OBSERVATION_FIELDS = {
     "github_state", "draft", "mergeable", "mergeable_state", "head_sha", "head_ref", "base_ref",
     "merged", "merge_commit_sha", "merged_at", "closed_at", "github_updated_at", "observed_at",
-    "observation_source", "status_refreshed_at", "status_refresh_error", "checks_state", "checks_total",
+    "observation_source", "status_refreshed_at", "status_refresh_error", "status_refresh_error_code", "checks_state",
+    "checks_total",
     "checks_sha", "checks_error", "webhook_delivery_id", "webhook_action", "webhook_sender", "webhook_received_at",
 }
 _PULL_IDENTITY_FIELDS = {"github_type", "owner", "repo", "repo_full_name", "number"}

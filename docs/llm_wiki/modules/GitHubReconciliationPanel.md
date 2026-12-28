@@ -15,10 +15,15 @@ Task-page panel that lists each linked pull request against the submitted commit
 | `../../services/taskService` | `taskService` | — | compiler-dependent |
 | `../../types/github` | `GitHubPullReconciliation`, `GitHubReconciliation` | Declaration | erased |
 | `../../types/task` | `Task` | Declaration | erased |
-| `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
+| `../../utils/apiError` | `isGitHubReadsOff` | — | compiler-dependent |
+| `../../utils/describeRefusal` | `RefusalDetails` | Specifier | compiler-dependent |
+| `../../utils/describeRefusal` | `describeFailedRead` | — | compiler-dependent |
 | `../../utils/formatDate` | `formatDateTime` | — | compiler-dependent |
+| `../../utils/refusalSentences` | `githubErrorSentences`, `inRussian`, `knownText` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
+| `../common/TechnicalDetails` | `TechnicalDetails` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
+| `./GitHubReadsOffNote` | `GitHubReadsOffNote` | — | compiler-dependent |
 | `./taskViewSession` | `TaskViewSession`, `TaskViewSessionUpdate` | Declaration | erased |
 | `@tanstack/react-query` | `useMutation`, `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `react` | `useId` | — | compiler-dependent |
@@ -29,7 +34,7 @@ Task-page panel that lists each linked pull request against the submitted commit
 | Signal | Values |
 |--------|--------|
 | Exports | `GitHubReconciliationPanel` |
-| Constants | `KNOWN_DIFFERENCES`, `KNOWN_OWNERS`, `KNOWN_STATES`, `KNOWN_REVIEWS`, `KNOWN_SOURCES`, `KNOWN_CHECKS` |
+| Constants | `KNOWN_DIFFERENCES`, `KNOWN_OWNERS`, `KNOWN_STATES`, `KNOWN_REVIEWS`, `KNOWN_SOURCES`, `KNOWN_CHECKS`, `READ_AGAIN` |
 
 ## Local dependency map
 
@@ -52,7 +57,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (10) |
+| Outbound | `frontend` (14) |
 
 ### External packages
 
@@ -60,7 +65,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 3 | 0 |
 
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

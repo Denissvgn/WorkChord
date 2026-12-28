@@ -2,7 +2,7 @@
 
 **Entry point:** `list_iteration_model_targets` (`http`)
 **Source:** [iterations](../modules/iterations.md)
-**Modules touched:** [agent_dispatchability](../modules/agent_dispatchability.md), [app_authority](../modules/app_authority.md), [capacity_adjustments](../modules/capacity_adjustments.md), and 18 more
+**Modules touched:** [agent_dispatchability](../modules/agent_dispatchability.md), [app_authority](../modules/app_authority.md), [capacity_adjustments](../modules/capacity_adjustments.md), and 15 more
 
 **Complete modules touched:**
 
@@ -16,11 +16,8 @@
 - [language_service](../modules/language_service.md)
 - [not_found](../modules/not_found.md)
 - [query_limits](../modules/query_limits.md)
-- [quota_coverage](../modules/quota_coverage.md)
 - [quota_planning](../modules/quota_planning.md)
-- [retained_work](../modules/retained_work.md)
 - [schemas_team](../modules/schemas_team.md)
-- [services_operating_teams](../modules/services_operating_teams.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
 - [supplier_capacity_service](../modules/supplier_capacity_service.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
@@ -47,23 +44,23 @@ sequenceDiagram
     participant p9 as get_settings
     participant p10 as TeamService.get_by_iteration
     participant p11 as QuotaPlanner.plan
-    participant p12 as requesting_dispatch_team
+    participant p12 as QuotaPlanner.quota_rows
     participant p13 as resolve_runtime_ui_language
-    participant p14 as resolve_quota_profiles
-    participant p15 as QuotaPlanner._open_work
-    participant p16 as QuotaPlanner._work_bases
-    participant p17 as TeamService._attach_assignee_profiles
-    participant p18 as read_access
-    participant p19 as working_today
-    participant p20 as _hours
-    participant p21 as QuotaPlanner._pace_hours
-    participant p22 as QuotaPlanner._windows
-    participant p23 as QuotaPlanner._issue
-    participant p24 as QuotaPlanner._allocation_units
-    participant p25 as QuotaPlanner._shared
-    participant p26 as IterationService.get_by_id
-    participant p27 as IterationService
-    participant p28 as internal_authority
+    participant p14 as read_access
+    participant p15 as working_today
+    participant p16 as TeamService._attach_assignee_profiles
+    participant p17 as _hours
+    participant p18 as QuotaPlanner._pace_hours
+    participant p19 as QuotaPlanner._windows
+    participant p20 as QuotaPlanner._issue
+    participant p21 as QuotaPlanner._allocation_units
+    participant p22 as QuotaPlanner._shared
+    participant p23 as IterationService.get_by_id
+    participant p24 as IterationService
+    participant p25 as internal_authority
+    participant p26 as IterationModelTargetService._item
+    participant p27 as AuthorityError
+    participant p28 as TeamService
     participant p29 as isinstance
     participant p30 as (…).all (backend/app/services/quot…delTargetService._listing)
     p0->>p1: IterationModelTargetService.list
@@ -77,30 +74,30 @@ sequenceDiagram
     p8->>p9: get_settings
     p7->>p10: TeamService.get_by_iteration
     p7->>p11: QuotaPlanner.plan
-    p11->>p12: requesting_dispatch_team
+    p11->>p12: QuotaPlanner.quota_rows
     p11->>p13: resolve_runtime_ui_language
-    p11->>p14: resolve_quota_profiles
-    p11->>p15: QuotaPlanner._open_work
-    p11->>p16: QuotaPlanner._work_bases
-    p10->>p17: TeamService._attach_assignee_profiles
-    p11->>p18: read_access
-    p11->>p19: working_today
-    p11->>p20: _hours
-    p11->>p21: QuotaPlanner._pace_hours
-    p11->>p22: QuotaPlanner._windows
-    p11->>p23: QuotaPlanner._issue
-    p11->>p24: QuotaPlanner._allocation_units
-    p11->>p25: QuotaPlanner._shared
-    p5->>p26: IterationService.get_by_id
-    p5->>p27: IterationService
-    p6->>p28: internal_authority
+    p11->>p14: read_access
+    p11->>p15: working_today
+    p10->>p16: TeamService._attach_assignee_profiles
+    p11->>p17: _hours
+    p11->>p18: QuotaPlanner._pace_hours
+    p11->>p19: QuotaPlanner._windows
+    p11->>p20: QuotaPlanner._issue
+    p11->>p21: QuotaPlanner._allocation_units
+    p11->>p22: QuotaPlanner._shared
+    p5->>p23: IterationService.get_by_id
+    p5->>p24: IterationService
+    p6->>p25: internal_authority
+    p6->>p26: IterationModelTargetService._item
+    p8->>p27: AuthorityError
+    p7->>p28: TeamService
     p3-->>p29: isinstance(exc, LookupError)
     p6-->>p30: (…).all (backend/app/services/quot…delTargetService._listing)
 ```
 
-> Call sequence diagram shows 30 of 363 interactions; 333 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 288 interactions; 258 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 106 (105 omitted); unresolved 1 of 147 (146 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 86 (85 omitted); unresolved 1 of 106 (105 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -111,10 +108,10 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/quota_planning.py:IterationModelTargetService._iteration` | 3 | - | external | 1 |
 | `backend/app/authority.py:require_project` | 15 | - | unresolved | 3 |
 | `backend/app/config.py:get_settings` | 17 | [backend/app/config.py](../modules/config.md) | internal | 1 |
-| `backend/app/authority.py:require_project` | 15 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
+| `backend/app/authority.py:require_project` | 15 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/services/quota_planning.py:IterationModelTargetService._plan` | 24 | - | external | 1 |
 | `backend/app/services/team_service.py:TeamService.get_by_iteration` | 26 | - | unresolved | 9 |
-> Omission summary shows 8 of 84 groups; 76 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 65 groups; 57 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -127,9 +124,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 111; effect analysis evaluated: 97, partial: 3, unavailable: 11. Counts include steps omitted from the displayed trace.
+Source steps: 97; effect analysis evaluated: 85, partial: 3, unavailable: 9. Counts include steps omitted from the displayed trace.
 
-Collector observations for 100 source steps with known totals: observed: 520, emitted: 504, omitted: 16. Unavailable totals are excluded.
+Collector observations for 88 source steps with known totals: observed: 449, emitted: 437, omitted: 12. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -203,8 +200,8 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | list_iteration_model_targets | IterationModelTargetService.list | 273 | `IterationModelTargetService(db).list(iteration_id)` |
-| IterationModelTargetService.list | IterationModelTargetService._iteration | 785 | `self._iteration(iteration_id, 'read')` |
-| IterationModelTargetService._iteration | IterationService.get_by_id | 772 | `IterationService(self.db).get_by_id(iteration_id, refresh=True)` |
+| IterationModelTargetService.list | IterationModelTargetService._iteration | 813 | `self._iteration(iteration_id, 'read')` |
+| IterationModelTargetService._iteration | IterationService.get_by_id | 800 | `IterationService(self.db).get_by_id(iteration_id, refresh=True)` |
 | IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 361 | `self.db.execute(...)` |
 | IterationService.get_by_id | select(…).options(…).where(…).execution_options | 362 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
 | IterationService.get_by_id | select(…).options(…).where (backend/app/services/iter…terationService.get_by_id) | 362 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |

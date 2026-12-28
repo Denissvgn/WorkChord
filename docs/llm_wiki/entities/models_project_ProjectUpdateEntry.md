@@ -49,6 +49,8 @@ flowchart LR
     n6["ProjectService.create_project_update (backend/app/services/project_service.py)"]
     n7["ProjectService.get_latest_project_update (backend/app/services/project_service.py)"]
     n8["ProjectService.list_project_updates (backend/app/services/project_service.py)"]
+    n9["backend/tests/test_agent_rationale.py"]
+    n10["backend/tests/test_agent_rationale_replay.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -57,6 +59,8 @@ flowchart LR
     n6 --> n0
     n7 --> n0
     n8 --> n0
+    n9 --> n0
+    n10 --> n0
     click n0 "../modules/models_project.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
@@ -66,6 +70,8 @@ flowchart LR
     click n6 "../modules/project_service.md"
     click n7 "../modules/project_service.md"
     click n8 "../modules/project_service.md"
+    click n9 "../modules/test_agent_rationale.md"
+    click n10 "../modules/test_agent_rationale_replay.md"
 ```
 
 ### Summary
@@ -92,3 +98,5 @@ flowchart LR
 | `ProjectService.create_project_update` | type_reference | [project_service](../modules/project_service.md) | — |
 | `ProjectService.get_latest_project_update` | type_reference | [project_service](../modules/project_service.md) | — |
 | `ProjectService.list_project_updates` | type_reference | [project_service](../modules/project_service.md) | — |
+| `test_agent_rationale` | import | [test_agent_rationale](../modules/test_agent_rationale.md) | — |
+| `test_agent_rationale_replay` | import | [test_agent_rationale_replay](../modules/test_agent_rationale_replay.md) | — |

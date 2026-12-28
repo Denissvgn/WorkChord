@@ -5,11 +5,15 @@ import { emptyStatesRussian } from './emptyStates';
 import { adminViewRussian } from './adminView';
 import { planWorkRussian } from './planWork';
 import { planScheduleRussian } from './planSchedule';
+import { planApplyRussian } from './planApply.ru';
 import { planDaysRussian } from './planDays.ru';
+import { ownerApprovalRussian } from './ownerApproval.ru';
+import { deliveryDomainRussian, deliveryMergeHoldReasonsRussian, deliveryRefusalsRussian } from './deliveryRefusals.ru';
 import { planningInputRussian } from './planningInputMessages';
 import { paginationRU } from './pagination';
 import { timeEntriesRU } from './timeEntries';
 import { teamworkRussian } from './teamwork.ru';
+import { triageViewsRussian } from './triageViews.ru';
 import { quotaAdminRussian, quotaNextStepsRussian } from './quotaAdmin.ru';
 import { landingRussian } from './landing.ru';
 import { agentTeamSetupRussian, capabilityLabelsRussian } from './agentTeamSetup.ru';
@@ -26,8 +30,10 @@ export const russianResources = {
             firstRun: firstRunRussian,
             emptyStates: emptyStatesRussian,
             adminView: adminViewRussian,
-            planSchedule: planScheduleRussian,
+            planSchedule: { ...planScheduleRussian, ...planApplyRussian },
             planDays: planDaysRussian,
+            ownerApproval: ownerApprovalRussian,
+            deliveryRefusals: deliveryRefusalsRussian,
             capacity: {
                 hourValue: '{{hours}} ч',
                 people_one: '{{count}} человек',
@@ -164,6 +170,7 @@ export const russianResources = {
             planningInput: planningInputRussian,
 
             teamwork: teamworkRussian,
+            triageViews: triageViewsRussian,
             quotaAdmin: quotaAdminRussian,
             operatingTeams: operatingTeamsRussian,
             landing: landingRussian,
@@ -229,13 +236,10 @@ export const russianResources = {
                 "chooseIteration": "Выберите итерацию",
                 "accept": "Принять",
                 "acceptAwaitingMerge": "Принять до слияния",
-                "acceptHoldsForMerge": "Слияние {{pr}} ещё не подтверждено. Приёмка будет записана как «принято, ждёт слияния»: задача останется реализованной и закроется, когда WorkChord подтвердит это слияние. Зависящая от неё работа начнётся после этого.",
                 "heldAcceptance": "Принято, ждёт слияния",
                 "heldBy_person": "Проверяющий принял именно отправленную поставку.",
                 "heldBy_operator": "Оператор принял именно отправленную поставку в обход независимой проверки. Причина: {{reason}}",
                 "heldBy_agent": "Назначенный агент-проверяющий принял именно отправленную поставку.",
-                "heldClosesOnMerge": "Задача закроется, когда WorkChord подтвердит слияние {{pr}}; зависящая от неё работа начнётся после этого.",
-                "heldAgentClosesOnMerge": "Проверяющий закроет задачу по своей квитанции, когда WorkChord подтвердит слияние {{pr}}.",
                 "heldStale": "Эта приёмка больше не описывает работу: задача или её отправка изменились после неё. Проверьте текущую отправку снова.",
                 "heldUnidentified": "По этой приёмке задача не закроется: в ней или в текущей отправке не указаны один пул-реквест и полный коммит, поэтому слияние нельзя подтвердить.",
                 "heldThePullRequest": "pull request поставки",
@@ -273,6 +277,7 @@ export const russianResources = {
                 "ownerAcceptNoAuthority": "Принять как владелец может только вошедший владелец или оператор рабочего пространства. Попросите одного из них принять задачу или назначить проверяющего агента.",
                 "ownerAcceptObserver": "Подключённый наблюдатель не может принимать работу. Войдите как пользователь с правом проверки; владелец или оператор также может принять как владелец.",
                 ...ownWorkRussian,
+                ...deliveryDomainRussian,
                 "nextStep": "Следующий шаг:",
                 "nextStepCommands": "Агенты и скрипты используют:",
                 "nextStepKinds": {
@@ -386,8 +391,6 @@ export const russianResources = {
                 "action_record_provenance": "Записать происхождение",
                 "approvalsHeading": "Одобрения владельца",
                 "approvalsAdvisory": "Одобрение фиксирует решение владельца по его поручению. Оно никогда не принимает работу и не считается проверкой.",
-                "approvalsGate": "Зависящая от этой задачи работа начнётся только после того, как будет записано одобрение владельца.",
-                "approvalsWaitingOn": "Эта работа начнётся после того, как будет записано одобрение владельца для задач:",
                 "approvalsNone": "Одобрение владельца по этой задаче не записано.",
                 "approvalsFailed": "Не удалось загрузить одобрения.",
                 "approvalApprovedBy": "Одобрено: {{name}}, {{date}}.",
@@ -2297,6 +2300,7 @@ export const russianResources = {
                     wrong_target: 'слияние выполнено не в целевую ветку проекта',
                     stale_head: 'слитая версия не совпадает с отправленным коммитом',
                     too_many_links: 'связано слишком много пулл-реквестов для проверки',
+                    ...deliveryMergeHoldReasonsRussian,
                 },
                 reworkPm: 'Следующий ответственный: руководитель проекта (идентификатор агента не записан)',
                 reworkPmActor: 'Следующий ответственный: руководитель проекта, агент №{{id}}',

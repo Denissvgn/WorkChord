@@ -173,7 +173,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_supplier_ledger | SupplierQuotaService.ledger | 268 | `SupplierQuotaService(db).ledger(account_id, access=_access(...), before_id=before_id, limit=limit)` |
+| list_supplier_ledger | SupplierQuotaService.ledger | 270 | `SupplierQuotaService(db).ledger(account_id, access=_access(...), before_id=before_id, limit=limit)` |
 | SupplierQuotaService.ledger | AuthorityError | 540 | `AuthorityError('ledger_read_not_permitted', 'The quota ledger is visible to operators and PM agents.')` |
 | SupplierQuotaService.ledger | internal_authority | 541 | `internal_authority(self.db)` |
 | internal_authority | db.info.get | 197 | `db.info.get('authority_internal', False)` |

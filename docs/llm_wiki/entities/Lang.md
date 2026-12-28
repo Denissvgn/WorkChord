@@ -1,6 +1,6 @@
 # Lang
 
-**Location:** `frontend/src/components/capacity/QuotaReading.states.test.tsx:125`
+**Location:** `frontend/src/components/capacity/QuotaReading.states.test.tsx:130`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [QuotaReading.states.test](../modules/QuotaReading.states.test.md)

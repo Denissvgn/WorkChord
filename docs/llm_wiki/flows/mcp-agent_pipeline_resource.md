@@ -116,7 +116,7 @@ sequenceDiagram
     p2-->>p30: task.model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 625 interactions; 595 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 626 interactions; 596 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
 > Captured boundary calls: external 1 of 148 (147 omitted); unresolved 1 of 274 (273 omitted). These counts cover the captured static trace.
 
@@ -145,9 +145,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 204; effect analysis evaluated: 165, partial: 5, unavailable: 34. Counts include steps omitted from the displayed trace.
+Source steps: 205; effect analysis evaluated: 166, partial: 5, unavailable: 34. Counts include steps omitted from the displayed trace.
 
-Collector observations for 170 source steps with known totals: observed: 929, emitted: 872, omitted: 57. Unavailable totals are excluded.
+Collector observations for 171 source steps with known totals: observed: 935, emitted: 878, omitted: 57. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -227,7 +227,7 @@ flowchart LR
 | _json_resource | _tool_call | 487 | `_tool_call(required_scope, func)` |
 | _tool_call | enforce_mcp_access | 454 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
-| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| get_settings | Settings | 574 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |
 | scope_requirement_is_mutating | isinstance (backend/app/maintenance.p…e_requirement_is_mutating) | 100 | `isinstance(required_scope, str)` |
 | scope_requirement_is_mutating | tuple | 100 | `tuple(required_scope)` |

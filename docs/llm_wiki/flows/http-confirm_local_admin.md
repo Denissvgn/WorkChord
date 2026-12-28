@@ -195,7 +195,7 @@ flowchart LR
 |---|---|---:|---|
 | confirm_local_admin (backend/app/routers/identity.py) | db.info.get (backend/app/routers/identity.py:confirm_local_admin) | 320 | `db.info.get('authority')` |
 | confirm_local_admin (backend/app/routers/identity.py) | get_settings | 321 | `get_settings(data not statically known)` |
-| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| get_settings | Settings | 574 | `Settings(data not statically known)` |
 | confirm_local_admin (backend/app/routers/identity.py) | AuthorityError | 323 | `AuthorityError('local_admin_unavailable', 'Only a trusted-local browser confirms admin access with a local code.', 409)` |
 | confirm_local_admin (backend/app/routers/identity.py) | require_identity_writes | 324 | `require_identity_writes(data not statically known)` |
 | require_identity_writes | get_settings | 35 | `get_settings(data not statically known)` |

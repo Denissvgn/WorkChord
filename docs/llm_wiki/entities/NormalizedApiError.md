@@ -1,6 +1,6 @@
 # NormalizedApiError
 
-**Location:** `frontend/src/utils/apiError.ts:13`
+**Location:** `frontend/src/utils/apiError.ts:14`
 **Kind:** Interface
 **Bases:** —
 **Module:** [apiError](../modules/apiError.md)
@@ -19,6 +19,7 @@ _Auto-generated from `NormalizedApiError` in `frontend/src/utils/apiError.ts`._
 | `message` | `string` | Yes | — | — |
 | `fieldErrors` | `ApiFieldError[]` | Yes | — | — |
 | `details` | `unknown` | No | — | — |
+| `serverMessage` | `string` | No | — | — |
 
 ## Methods
 
@@ -40,7 +41,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [apiError](../modules/apiError.md) | 0 | `code`, `details`, `fieldErrors`, `kind`, `message`, `status` |
+| [apiError](../modules/apiError.md) | 0 | `code`, `details`, `fieldErrors`, `kind`, `message`, `serverMessage`, `status` |
 
 ### References
 

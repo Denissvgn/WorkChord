@@ -150,7 +150,7 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | choose_local_profile | get_settings | 226 | `get_settings(data not statically known)` |
-| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| get_settings | Settings | 574 | `Settings(data not statically known)` |
 | choose_local_profile | AuthorityError | 227 | `AuthorityError('local_profile_unavailable', 'Signed-in accounts are linked to a work profile by an operator.', 409)` |
 | choose_local_profile | local_work_profile | 228 | `local_work_profile(db, data.profile_id)` |
 | local_work_profile | internal_authority | 63 | `internal_authority(db)` |

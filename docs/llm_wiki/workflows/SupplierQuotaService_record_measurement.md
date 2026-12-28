@@ -15,9 +15,10 @@
 5. `supplier_run_service.SupplierRunService.after_measurement`
 6. `supplier_run_service.SupplierRunService`
 7. `time.as_utc`
-8. `app_authority.internal_authority`
-9. `agent_service.actor_has_scope`
-10. `refusal_next_steps.next_step_for`
+8. `time.as_utc`
+9. `app_authority.internal_authority`
+10. `agent_service.actor_has_scope`
+11. `refusal_next_steps.next_step_for`
 
 ## Touches
 

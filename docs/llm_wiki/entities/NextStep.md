@@ -77,12 +77,12 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `_attachment_step` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 2 |
-| `_hold_step` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 6 |
-| `_live_step` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 2 |
+| `_hold_step` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 7 |
+| `_live_step` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 1 |
 | `_offline_fenced_step` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 1 |
 | `_offline_publication_step` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 7 |
 | `_offline_renewal_step` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 5 |
-| `_offline_step` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 11 |
+| `_offline_step` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 13 |
 | `_recorded_fence_step` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 1 |
 | `_recorded_step` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 3 |
 | `_retry_read_step` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 1 |

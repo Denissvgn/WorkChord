@@ -20,10 +20,10 @@
 12. `iteration_ci_jobs.Hold`
 13. `iteration_ci_jobs.Hold`
 14. `iteration_ci_jobs.Hold`
-15. `iteration_ci_jobs.Hold`
-16. `iteration_ci.write_json_atomic`
+15. `subscription_sources.captured_reader`
+16. `iteration_ci_jobs.Hold`
 17. `iteration_ci_jobs.Hold`
-18. `subscription_sources.captured_reader`
+18. `iteration_ci_jobs.Hold`
 19. `iteration_ci_jobs.Hold`
 20. `iteration_ci_jobs.Hold`
 21. `iteration_ci_jobs.Hold`
@@ -31,12 +31,7 @@
 23. `iteration_ci_jobs.Hold`
 24. `iteration_ci_jobs.Hold`
 25. `iteration_ci_jobs.Hold`
-26. `iteration_ci.write_json_atomic`
-27. `iteration_ci_jobs.Hold`
-28. `iteration_ci.write_json_atomic`
-29. `iteration_ci_jobs.Hold`
-30. `iteration_ci_jobs.Hold`
-31. `iteration_ci_jobs.Hold`
+26. `iteration_ci_jobs.Hold`
 
 ## Touches
 

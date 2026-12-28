@@ -34,11 +34,11 @@ flowchart LR
     n6["backend/tests/test_capacity_adjustments.py"]
     n7["backend/tests/test_iteration_closure.py"]
     n8["backend/tests/test_iteration_date_move.py"]
-    n9["backend/tests/test_profile_capacity.py"]
-    n10["backend/tests/test_task_discussion.py"]
-    n11["backend/tests/test_task_reactivation.py"]
-    n12["backend/tests/test_team_pm_recovery.py"]
-    n13["backend/tests/test_unused_allocation.py"]
+    n9["backend/tests/test_live_attempt_updates.py"]
+    n10["backend/tests/test_profile_capacity.py"]
+    n11["backend/tests/test_rebaseline_reason_preview.py"]
+    n12["backend/tests/test_task_discussion.py"]
+    n13["backend/tests/test_task_reactivation.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -61,11 +61,11 @@ flowchart LR
     click n6 "../modules/test_capacity_adjustments.md"
     click n7 "../modules/test_iteration_closure.md"
     click n8 "../modules/test_iteration_date_move.md"
-    click n9 "../modules/test_profile_capacity.md"
-    click n10 "../modules/test_task_discussion.md"
-    click n11 "../modules/test_task_reactivation.md"
-    click n12 "../modules/test_team_pm_recovery.md"
-    click n13 "../modules/test_unused_allocation.md"
+    click n9 "../modules/test_live_attempt_updates.md"
+    click n10 "../modules/test_profile_capacity.md"
+    click n11 "../modules/test_rebaseline_reason_preview.md"
+    click n12 "../modules/test_task_discussion.md"
+    click n13 "../modules/test_task_reactivation.md"
 ```
 
 ### Summary
@@ -91,10 +91,10 @@ flowchart LR
 | `test_capacity_adjustments` | import | [test_capacity_adjustments](../modules/test_capacity_adjustments.md) | — |
 | `test_iteration_closure` | import | [test_iteration_closure](../modules/test_iteration_closure.md) | — |
 | `test_iteration_date_move` | import | [test_iteration_date_move](../modules/test_iteration_date_move.md) | — |
+| `test_live_attempt_updates` | import | [test_live_attempt_updates](../modules/test_live_attempt_updates.md) | — |
 | `test_profile_capacity` | import | [test_profile_capacity](../modules/test_profile_capacity.md) | — |
+| `test_rebaseline_reason_preview` | import | [test_rebaseline_reason_preview](../modules/test_rebaseline_reason_preview.md) | — |
 | `test_task_discussion` | import | [test_task_discussion](../modules/test_task_discussion.md) | — |
 | `test_task_reactivation` | import | [test_task_reactivation](../modules/test_task_reactivation.md) | — |
-| `test_team_pm_recovery` | import | [test_team_pm_recovery](../modules/test_team_pm_recovery.md) | — |
-| `test_unused_allocation` | import | [test_unused_allocation](../modules/test_unused_allocation.md) | — |
 
-> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.
+> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.

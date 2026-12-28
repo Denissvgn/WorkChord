@@ -52,7 +52,7 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [Capture](../entities/Capture.md) | 54 | — | — |
+| [Capture](../entities/test_record_release_deployment_Capture.md) | 54 | — | — |
 
 ## Functions
 

@@ -55,7 +55,7 @@ flowchart LR
     n7["test_other_providers_keep_refusing_loopback_links (backend/tests/test_agdash_link_provider.py)"]
     n8["test_a_refresh_records_only_the_links_it_applied (backend/tests/test_delivery_evidence.py)"]
     n9["backend/tests/test_delivery_merge_prerequisites.py"]
-    n10["backend/tests/test_github_reconciliation.py"]
+    n10["test_a_rebound_link_keeps_no_failure_of_the_other_pull_request (backend/tests/test_github_reconciliation.py)"]
     n11["update_link (backend/tests/test_live_attempt_updates.py)"]
     n0 --> n1
     n2 --> n0
@@ -105,5 +105,5 @@ flowchart LR
 | `test_other_providers_keep_refusing_loopback_links` | call | [test_agdash_link_provider](../modules/test_agdash_link_provider.md) | 1 |
 | `test_a_refresh_records_only_the_links_it_applied` | call | [test_delivery_evidence](../modules/test_delivery_evidence.md) | 1 |
 | `test_delivery_merge_prerequisites` | import | [test_delivery_merge_prerequisites](../modules/test_delivery_merge_prerequisites.md) | — |
-| `test_github_reconciliation` | import | [test_github_reconciliation](../modules/test_github_reconciliation.md) | — |
+| `test_a_rebound_link_keeps_no_failure_of_the_other_pull_request` | call | [test_github_reconciliation](../modules/test_github_reconciliation.md) | 1 |
 | `update_link` | call | [test_live_attempt_updates](../modules/test_live_attempt_updates.md) | 1 |

@@ -15,11 +15,13 @@ _Auto-generated from `frontend/src/components/tasks/TaskOwnWork.test.tsx`._
 | `../../i18n/i18n` | `i18n`, `ensureLanguageResources` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../../types/task` | `Task`, `TaskActionAvailability` | Declaration | erased |
+| `./OwnerApprovalNotice` | `OwnerApprovalNotice` | — | compiler-dependent |
 | `./TaskWorkPanel` | `TaskWorkPanel` | — | compiler-dependent |
+| `./ownerApproval` | `useOwnerApproval` | — | compiler-dependent |
 | `./taskEditorContract` | `emptyTaskBrief` | — | compiler-dependent |
 | `@testing-library/react` | `screen`, `waitFor` | — | compiler-dependent |
 | `vitest` | `afterEach`, `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
-| Unresolved `dynamic-import` | — (line 11; deferred) | — | unclassified |
+| Unresolved `dynamic-import` | — (line 13; deferred) | — | unclassified |
 
 ## Module Signals
 
@@ -35,42 +37,54 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/tasks/taskEditorContract.ts"]
-    n1["frontend/src/components/tasks/TaskOwnWork.test.tsx"]
-    n2["frontend/src/components/tasks/TaskWorkPanel.tsx"]
-    n3["frontend/src/features/identity/identityContext.ts"]
-    n4["frontend/src/features/identity/identityService.ts"]
-    n5["frontend/src/i18n/i18n.ts"]
-    n6["frontend/src/test/renderWithProviders.tsx"]
-    n7["frontend/src/types/task.ts"]
-    n0 --> n7
+    n0["frontend/src/components/tasks/ownerApproval.ts"]
+    n1["frontend/src/components/tasks/OwnerApprovalNotice.tsx"]
+    n2["frontend/src/components/tasks/taskEditorContract.ts"]
+    n3["frontend/src/components/tasks/TaskOwnWork.test.tsx"]
+    n4["frontend/src/components/tasks/TaskWorkPanel.tsx"]
+    n5["frontend/src/features/identity/identityContext.ts"]
+    n6["frontend/src/features/identity/identityService.ts"]
+    n7["frontend/src/i18n/i18n.ts"]
+    n8["frontend/src/test/renderWithProviders.tsx"]
+    n9["frontend/src/types/task.ts"]
+    n0 --> n9
     n1 --> n0
-    n1 --> n2
-    n1 --> n3
-    n1 --> n4
     n1 --> n5
-    n1 --> n6
-    n1 --> n7
-    n2 --> n3
-    n2 --> n7
+    n1 --> n9
+    n2 --> n9
+    n3 --> n0
+    n3 --> n1
+    n3 --> n2
     n3 --> n4
-    n6 --> n3
-    n6 --> n4
-    n6 --> n5
-    click n0 "../modules/taskEditorContract.md"
-    click n1 "../modules/TaskOwnWork.test.md"
-    click n2 "../modules/TaskWorkPanel.md"
-    click n3 "../modules/identityContext.md"
-    click n4 "../modules/identityService.md"
-    click n5 "../modules/i18n.md"
-    click n6 "../modules/renderWithProviders.md"
-    click n7 "../modules/types_task.md"
+    n3 --> n5
+    n3 --> n6
+    n3 --> n7
+    n3 --> n8
+    n3 --> n9
+    n4 --> n5
+    n4 --> n9
+    n5 --> n6
+    n8 --> n5
+    n8 --> n6
+    n8 --> n7
+    click n0 "../modules/tasks_ownerApproval.md"
+    click n1 "../modules/OwnerApprovalNotice.md"
+    click n2 "../modules/taskEditorContract.md"
+    click n3 "../modules/TaskOwnWork.test.md"
+    click n4 "../modules/TaskWorkPanel.md"
+    click n5 "../modules/identityContext.md"
+    click n6 "../modules/identityService.md"
+    click n7 "../modules/i18n.md"
+    click n8 "../modules/renderWithProviders.md"
+    click n9 "../modules/types_task.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Outbound | [tasks_ownerApproval](../modules/tasks_ownerApproval.md) |
+| Outbound | [OwnerApprovalNotice](../modules/OwnerApprovalNotice.md) |
 | Outbound | [taskEditorContract](../modules/taskEditorContract.md) |
 | Outbound | [TaskWorkPanel](../modules/TaskWorkPanel.md) |
 | Outbound | [identityContext](../modules/identityContext.md) |

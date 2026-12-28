@@ -1,6 +1,6 @@
 # GitHubStatusService
 
-**Location:** `backend/app/services/github_status_service.py:73`
+**Location:** `backend/app/services/github_status_service.py:180`
 **Kind:** Class
 **Bases:** —
 **Module:** [github_status_service](../modules/github_status_service.md)
@@ -8,6 +8,9 @@
 ## Description
 
 Refresh cached GitHub pull request metadata for external links.
+
+Every request to GitHub leaves through ``_fetch_resource``, which first asks
+``require_reads``. A new caller needs no check of its own.
 
 ## Attributes
 
@@ -19,6 +22,7 @@ Refresh cached GitHub pull request metadata for external links.
 |--------|-----------|------------|-------------|
 | `__init__` | `(db: AsyncSession, settings_override = None, transport: Optional[httpx.AsyncBaseTransport] = None)` | — | — |
 | `from_runtime` | *(async)* `(db: AsyncSession, transport: Optional[httpx.AsyncBaseTransport] = None) -> 'GitHubStatusService'` | `@classmethod` | Construct the service from DB-backed runtime GitHub settings. |
+| `require_reads` | `() -> None` | — | Refuse unless this server has a token or may read without one; a demo is refused whatever is set. |
 | `_now_iso` | `() -> str` | — | Return an API-friendly UTC timestamp. |
 | `_headers` | `() -> dict[str, str]` | — | Build GitHub request headers. |
 | `_pr_metadata` | `(link: ExternalLink) -> tuple[str, str, int]` | — | Extract GitHub PR identity from the linked URL. |
@@ -93,7 +97,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [github_status_service](../modules/github_status_service.md) | 29 | — |
+| [github_status_service](../modules/github_status_service.md) | 30 | — |
 
 ### References
 
@@ -112,4 +116,4 @@ flowchart LR
 | `test_delivery_evidence` | import | [test_delivery_evidence](../modules/test_delivery_evidence.md) | — |
 | `test_delivery_merge_prerequisites` | import | [test_delivery_merge_prerequisites](../modules/test_delivery_merge_prerequisites.md) | — |
 
-> References: showing 12 of 26 logical references; 14 omitted by the 12-row generated summary limit.
+> References: showing 12 of 27 logical references; 15 omitted by the 12-row generated summary limit.

@@ -35,13 +35,16 @@ flowchart LR
     n1["get_agent_pipeline_page (backend/app/mcp_agent_tools.py)"]
     n2["get_agent_pipeline_page (backend/app/routers/agent.py)"]
     n3["AgentService.get_pipeline (backend/app/services/agent_service.py)"]
+    n4["backend/tests/test_github_reads_configuration.py"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
+    n4 --> n0
     click n0 "../modules/pipeline_read_service.md"
     click n1 "../modules/mcp_agent_tools.md"
     click n2 "../modules/routers_agent.md"
     click n3 "../modules/agent_service.md"
+    click n4 "../modules/test_github_reads_configuration.md"
 ```
 
 ### Summary
@@ -57,3 +60,4 @@ flowchart LR
 | `get_agent_pipeline_page` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_agent_pipeline_page` | call | [routers_agent](../modules/routers_agent.md) | 1 |
 | `AgentService.get_pipeline` | call | [agent_service](../modules/agent_service.md) | 1 |
+| `test_github_reads_configuration` | import | [test_github_reads_configuration](../modules/test_github_reads_configuration.md) | — |

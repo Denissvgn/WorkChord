@@ -1,6 +1,6 @@
 # AgentModelBinding
 
-**Location:** `backend/app/models/agent.py:274`
+**Location:** `backend/app/models/agent.py:275`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)
@@ -113,4 +113,4 @@ flowchart LR
 | `AgentModelCatalogService.get_binding` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService.list_bindings` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 
-> References: showing 12 of 99 logical references; 87 omitted by the 12-row generated summary limit.
+> References: showing 12 of 105 logical references; 93 omitted by the 12-row generated summary limit.

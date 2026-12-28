@@ -90,7 +90,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 7; effect analysis evaluated: 5, partial: 1, unavailable: 1. Counts include steps omitted from the displayed trace.
 
-Collector observations for 6 source steps with known totals: observed: 45, emitted: 38, omitted: 7. Unavailable totals are excluded.
+Collector observations for 6 source steps with known totals: observed: 46, emitted: 39, omitted: 7. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -98,7 +98,7 @@ Collector observations for 6 source steps with known totals: observed: 45, emitt
 
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
-| `apply_agent_team_reconciliation` | `available` | `evaluated` | `available` | `10` | `10` | `0` |
+| `apply_agent_team_reconciliation` | `available` | `evaluated` | `available` | `11` | `11` | `0` |
 | `AgentPlanningCommandContext` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `service.apply` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `_handle_team_setup_error` | `available` | `evaluated` | `available` | `7` | `7` | `0` |
@@ -125,7 +125,7 @@ flowchart LR
     s10["10. error.get"]
     s11["11. (…).get"]
     s12["12. error.get"]
-    s1 -->|"AgentPlanningCommandContext(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)"| s2
+    s1 -->|"AgentPlanningCommandContext(idempotency_key=idempotency_key, rationale=..., correlation_id=correlation_id)"| s2
     s1 -. "service.apply(actor, data, command=command)" .-> s3
     s1 -->|"_handle_team_setup_error(exc)"| s4
     s4 -. "isinstance (backend/app/routers/agent…y:_handle_team_setup_error)(exc, ValidationError)" .-> s5
@@ -146,7 +146,7 @@ flowchart LR
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `apply_agent_team_reconciliation` | `data: AgentTeamApplyRequest`, `response: Response`, `actor: Annotated[AgentActor, Depends(get_agent_admin_actor)]`, `service: Annotated[AgentTeamSetupService, Depends(get_agent_team_setup_service)]`, `idempotency_key: Annotated[str, Header(alias='Idempotency-Key')]`, `rationale: Annotated[str, Header(alias='X-Agent-Rationale')]`, `correlation_id: Annotated[str, Header(alias='X-Correlation-ID')]` | - | `response.headers[...]`, `response.headers[...]` | `result` |
+| `apply_agent_team_reconciliation` | `data: AgentTeamApplyRequest`, `response: Response`, `actor: Annotated[AgentActor, Depends(get_agent_admin_actor)]`, `service: Annotated[AgentTeamSetupService, Depends(get_agent_team_setup_service)]`, `idempotency_key: Annotated[str, Header(alias='Idempotency-Key')]`, `rationale: Annotated[str, Header(alias='X-Agent-Rationale')]`, `correlation_id: Annotated[str, Header(alias='X-Correlation-ID')]`, `encoded_rationale: EncodedAgentRationale` | - | `response.headers[...]`, `response.headers[...]` | `result` |
 | `AgentPlanningCommandContext` | - | - | - | - |
 | `service.apply` | - | - | - | - |
 | `_handle_team_setup_error` | `exc: Exception` | `ValidationError`, `AgentPlanningCommandContext`, `_COMMAND_HEADERS`, `ManifestRuleError`, `status` | `error[...]` | - |
@@ -163,17 +163,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| apply_agent_team_reconciliation | AgentPlanningCommandContext | 898 | `AgentPlanningCommandContext(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
-| apply_agent_team_reconciliation | service.apply | 903 | `service.apply(actor, data, command=command)` |
-| apply_agent_team_reconciliation | _handle_team_setup_error | 905 | `_handle_team_setup_error(exc)` |
-| _handle_team_setup_error | isinstance (backend/app/routers/agent…y:_handle_team_setup_error) | 709 | `isinstance(exc, ValidationError)` |
-| _handle_team_setup_error | validation_error_item | 710 | `validation_error_item(error)` |
-| validation_error_item | error.get | 150 | `error.get('type', 'value_error')` |
-| validation_error_item | list | 151 | `list(error.get(...))` |
-| validation_error_item | error.get | 151 | `error.get('loc', (...))` |
-| validation_error_item | error.get | 152 | `error.get('msg', 'Request validation failed')` |
-| validation_error_item | (…).get | 154 | `(error.get('ctx') or {}).get('error')` |
-| validation_error_item | error.get | 154 | `error.get('ctx')` |
+| apply_agent_team_reconciliation | AgentPlanningCommandContext | 900 | `AgentPlanningCommandContext(idempotency_key=idempotency_key, rationale=..., correlation_id=correlation_id)` |
+| apply_agent_team_reconciliation | service.apply | 905 | `service.apply(actor, data, command=command)` |
+| apply_agent_team_reconciliation | _handle_team_setup_error | 907 | `_handle_team_setup_error(exc)` |
+| _handle_team_setup_error | isinstance (backend/app/routers/agent…y:_handle_team_setup_error) | 710 | `isinstance(exc, ValidationError)` |
+| _handle_team_setup_error | validation_error_item | 711 | `validation_error_item(error)` |
+| validation_error_item | error.get | 149 | `error.get('type', 'value_error')` |
+| validation_error_item | list | 150 | `list(error.get(...))` |
+| validation_error_item | error.get | 150 | `error.get('loc', (...))` |
+| validation_error_item | error.get | 151 | `error.get('msg', 'Request validation failed')` |
+| validation_error_item | (…).get | 153 | `(error.get('ctx') or {}).get('error')` |
+| validation_error_item | error.get | 153 | `error.get('ctx')` |
 
 ### Boundary effects
 
@@ -183,13 +183,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `apply_agent_team_reconciliation` | `service.apply` | 903 |
-| external_call | `_handle_team_setup_error` | `isinstance` | 709 |
+| unresolved_call | `apply_agent_team_reconciliation` | `service.apply` | 905 |
+| external_call | `_handle_team_setup_error` | `isinstance` | 710 |
+| unresolved_call | `validation_error_item` | `error.get` | 149 |
 | unresolved_call | `validation_error_item` | `error.get` | 150 |
 | unresolved_call | `validation_error_item` | `error.get` | 151 |
-| unresolved_call | `validation_error_item` | `error.get` | 152 |
-| unresolved_call | `validation_error_item` | `(error.get('ctx') or {}).get` | 154 |
-| unresolved_call | `validation_error_item` | `error.get` | 154 |
+| unresolved_call | `validation_error_item` | `(error.get('ctx') or {}).get` | 153 |
+| unresolved_call | `validation_error_item` | `error.get` | 153 |
 | step_limit | `apply_agent_team_reconciliation` | `first 12 steps` | 0 |
 
 ## Behavior

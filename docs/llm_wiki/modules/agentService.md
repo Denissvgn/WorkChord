@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/services/agentService.ts`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../types/agent` | `AgentActorRosterItem`, `AgentAssignmentListParams`, `AgentAssignmentReadItem`, `AgentCapabilities`, `AgentCommandMetadata`, `AgentTeamRuntimeIdentityChangeReceipt`, `AgentModelBinding`, `AgentModelBindingCreate`, `AgentModelBindingDisable`, `AgentModelBindingListParams`, `AgentModelBindingUpdate`, `AgentModelCatalogCreate`, `AgentModelCatalogDisable`, `AgentModelCatalogEntry`, `AgentModelCatalogUpdate`, `ModelCard`, `ModelCardImportReport`, `ModelCardImportRequest`, `ModelCardRetire`, `AgentModelMutationReceipt`, `AgentPipelinePage`, `AgentProfileSkillCatalogItem`, `AgentRoutingPreviewCreate`, `AgentRoutingPreviewResponse`, `AgentRun`, `AgentTaskAssignment`, `AgentTeamApplyResponse`, `AgentTeamConnectRequest`, `AgentTeamMaster`, `PMHarnessAttach`, `PMHarnessHandoff`, `PMHarnessStatus`, `PMProjectOwner`, `AgentTeamPlan`, `AgentTeamRemovalPreview`, `AgentTeamSetupTarget`, `AgentTeamStartingPoints`, `AgentTeamWaitingRemovalPreview`, `AgentTeamStatus`, `AgentTeamTopology`, `AgentTeamValidation`, `ModelAwareAgentTaskAssignmentCreate`, `ModelAwareAgentTaskAssignmentUpdate`, `RoutingQualificationKey`, `RoutingQualificationKeyDeclare`, `RoutingQualificationKeyDetail`, `RoutingQualificationKeyRegistry`, `RoutingQualificationKeyRevise`, `ReviewerFeasibility`, `ReviewerFeasibilityRequest`, `TaskRoutingAssessmentCommand`, `TaskRoutingAssessmentHistory`, `TaskRoutingAssessmentMutationReceipt`, `TaskRoutingAssessmentState`, `TaskTimelineResponse` | Declaration | erased |
+| `../utils/agentReason` | `agentReasonHeaders` | — | compiler-dependent |
 | `./api` | `api` | — | compiler-dependent |
 
 ## Module Signals
@@ -40,7 +41,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (34) |
-| Outbound | `frontend` (2) |
+| Inbound | `frontend` (35) |
+| Outbound | `frontend` (3) |
 
-> All 36 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 38 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

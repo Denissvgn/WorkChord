@@ -536,7 +536,8 @@ def _coordinator_revision_events(record, task, read_timeline):
 _PR_OBSERVATION_FIELDS = {
     "github_state", "draft", "mergeable", "mergeable_state", "head_sha", "head_ref", "base_ref",
     "merged", "merge_commit_sha", "merged_at", "closed_at", "github_updated_at", "status_refreshed_at",
-    "observed_at", "observation_source", "status_refresh_error", "checks_state", "checks_total",
+    "observed_at", "observation_source", "status_refresh_error", "status_refresh_error_code", "checks_state",
+    "checks_total",
     "checks_sha", "checks_error", "webhook_delivery_id", "webhook_action", "webhook_sender", "webhook_received_at",
 }
 

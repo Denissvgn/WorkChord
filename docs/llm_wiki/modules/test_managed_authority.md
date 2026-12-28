@@ -55,7 +55,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (67) |
+| Inbound | `backend` (69) |
 | Outbound | `backend` (16) |
 
 ### External packages
@@ -64,7 +64,7 @@ flowchart LR
 |---|---:|---:|
 | python | 6 | 2 |
 
-> All 83 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 85 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -93,3 +93,7 @@ flowchart LR
 | `test_viewer_denials_cover_alternate_commands_and_private_reads` | *(async)* `(managed_store)` | — | — |
 | `test_editor_relationship_change_uses_the_shared_version_boundary` | *(async)* `(managed_store)` | — | — |
 | `test_worker_bulk_sql_cannot_bypass_review_authority` | *(async)* `(managed_store)` | — | — |
+| `signed_write` | `(csrf)` | — | — |
+| `refusal_without_the_number` | `(response)` | — | — |
+| `test_personal_triage_view_belongs_to_one_person` | *(async)* `(managed_store)` | — | — |
+| `test_local_browsers_and_the_admin_key_each_keep_their_own_triage_views` | *(async)* `(delivery_store, monkeypatch)` | — | — |

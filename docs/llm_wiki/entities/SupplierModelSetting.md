@@ -51,7 +51,7 @@ flowchart LR
     n9["SupplierCapacityService.set_model (backend/app/services/supplier_capacity_service.py)"]
     n10["_agent (backend/tests/test_quota_planning.py)"]
     n11["test_old_subscription_median_cannot_silently_clear_a_planning_warning (backend/tests/test_quota_planning.py)"]
-    n12["_add_models (backend/tests/test_supplier_capacity.py)"]
+    n12["backend/tests/test_row_occupied_days_quota.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -76,7 +76,7 @@ flowchart LR
     click n9 "../modules/supplier_capacity_service.md"
     click n10 "../modules/test_quota_planning.md"
     click n11 "../modules/test_quota_planning.md"
-    click n12 "../modules/test_supplier_capacity.md"
+    click n12 "../modules/test_row_occupied_days_quota.md"
 ```
 
 ### Summary
@@ -106,6 +106,6 @@ flowchart LR
 | `SupplierCapacityService.set_model` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
 | `_agent` | call | [test_quota_planning](../modules/test_quota_planning.md) | 1 |
 | `test_old_subscription_median_cannot_silently_clear_a_planning_warning` | call | [test_quota_planning](../modules/test_quota_planning.md) | 1 |
-| `_add_models` | call | [test_supplier_capacity](../modules/test_supplier_capacity.md) | 1 |
+| `test_row_occupied_days_quota` | import | [test_row_occupied_days_quota](../modules/test_row_occupied_days_quota.md) | — |
 
-> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.
+> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.

@@ -188,7 +188,7 @@ flowchart LR
 | link_profile | db.info.get (backend/app/routers/identity.py:link_profile) | 547 | `db.info.get('authority')` |
 | link_profile | require_identity_writes | 548 | `require_identity_writes(data not statically known)` |
 | require_identity_writes | get_settings | 35 | `get_settings(data not statically known)` |
-| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| get_settings | Settings | 574 | `Settings(data not statically known)` |
 
 ### Boundary effects
 

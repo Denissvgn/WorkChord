@@ -126,6 +126,8 @@ class GitHubPullChecks(BaseModel):
     total: Optional[int] = None
     sha: Optional[str] = None
     error: Optional[str] = None
+    error_code: Optional[str] = None
+    error_reads: Optional[str] = None
 
 
 class GitHubPullReview(BaseModel):
@@ -154,10 +156,13 @@ class GitHubPullReconciliation(BaseModel):
     observed_at: Optional[datetime] = None
     observation_source: Optional[str] = None
     observation_error: Optional[str] = None
+    observation_error_code: Optional[str] = None
     review: GitHubPullReview
     differences: list[str] = Field(default_factory=list)
     next_owner: str
     next_action: str
+    next_action_code: Optional[str] = None
+    next_action_reads: Optional[str] = None
 
 
 class GitHubReplacementRole(BaseModel):

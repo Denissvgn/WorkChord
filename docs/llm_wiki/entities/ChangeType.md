@@ -1,6 +1,6 @@
 # ChangeType
 
-**Location:** `backend/app/services/scheduler_service.py:45`
+**Location:** `backend/app/services/scheduler_service.py:56`
 **Kind:** Enum
 **Bases:** `Enum`
 **Module:** [scheduler_service](../modules/scheduler_service.md)

@@ -102,5 +102,6 @@ flowchart LR
 | `test_a_drift_says_when_no_valid_reading_stands_behind_it` | *(async)* `(factory, observed, reset, state, available)` | `@pytest.mark.parametrize(('observed', 'reset', 'state', 'available'), [(NOW - timedelta(hours=25), RESET, 'expired', 5.0), (NOW - timedelta(days=4), datetime(2026, 12, 12, 8, 33, tzinfo=UTC), 'reset', 100.0)])` | — |
 | `test_a_run_that_fails_keeps_the_drift_of_the_dates_it_keeps` | *(async)* `(factory)` | — | — |
 | `test_a_new_commitment_reports_the_drift_of_its_new_dates` | *(async)* `(factory)` | — | — |
+| `test_a_rebaseline_reason_commits_quota_work_again_and_removes_no_quota_finding` | *(async)* `(factory, hours, code)` | `@pytest.mark.parametrize('hours, code', [(4, None), (60, 'supplier_quota_overcommitted')])` | — |
 | `test_a_caller_without_amounts_gets_the_projected_drift_masked` | *(async)* `(factory)` | — | — |
 | `test_repeated_previews_write_nothing_and_keep_the_operators_decision` | *(async)* `(factory)` | — | — |

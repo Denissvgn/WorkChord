@@ -472,3 +472,94 @@ async def test_worker_bulk_sql_cannot_bypass_review_authority(managed_store):
                 await db.execute(update(Task).where(Task.id == scenario.tasks['resolved']).values(status='closed'))
     async with factory() as db:
         assert (await db.get(Task, scenario.tasks['resolved'])).status == 'resolved'
+
+
+TRIAGE_VIEW = {"name": "Mine", "view_type": "triage", "scope": "personal", "schema_version": 2,
+    "filters_json": {"active": False, "statuses": ["new"], "q": "a&b", "source": "email", "labels": ["calendar"],
+                     "needs_details": True}}
+
+
+def signed_write(csrf):
+    return {"X-CSRF-Token": csrf, "Origin": "https://test"}
+
+
+def refusal_without_the_number(response):
+    return response.status_code, "".join(ch for ch in json.dumps(response.json()) if not ch.isdigit())
+
+
+async def test_personal_triage_view_belongs_to_one_person(managed_store):
+    factory, _, tokens, principal_ids = managed_store
+    owner_token, again_token, observer_token = "o" * 43, "s" * 43, "r" * 43
+    async with factory() as db:
+        owner = Principal(kind="human", display_name="Workspace owner")
+        db.add(owner)
+        await db.flush()
+        db.add(WorkspaceMembership(principal_id=owner.id, role="owner"))
+        for token, principal_id, csrf, access in ((owner_token, owner.id, "csrf-owner", "full"),
+                (again_token, principal_ids[0], "csrf-again", "full"), (observer_token, principal_ids[0], None, "observe")):
+            db.add(UserSession(principal_id=principal_id, session_token_hash=digest(token), csrf_token=csrf, access=access,
+                ip_address="192.0.2.1", user_agent="same-browser", authenticated_at=utc_now(),
+                expires_at=utc_now() + timedelta(hours=1)))
+        await db.commit()
+    async with client(tokens[0]) as person:
+        created = await person.post("/api/saved-views", json=TRIAGE_VIEW, headers=signed_write("csrf-0"))
+        assert created.status_code == 201, created.text
+        view_id = created.json()["id"]
+        assert created.json()["owner_principal_id"] == principal_ids[0]
+
+    for token, csrf in ((tokens[1], "csrf-1"), (owner_token, "csrf-owner")):
+        async with client(token) as other:
+            listed = await other.get("/api/saved-views?view_type=triage")
+            assert listed.status_code == 200
+            assert view_id not in [view["id"] for view in listed.json()]
+            missing = refusal_without_the_number(await other.get("/api/saved-views/999999"))
+            assert missing[0] == 404
+            headers = signed_write(csrf)
+            for refused in (await other.get(f"/api/saved-views/{view_id}"),
+                    await other.put(f"/api/saved-views/{view_id}", json={"name": "Taken"}, headers=headers),
+                    await other.delete(f"/api/saved-views/{view_id}", headers=headers),
+                    await other.post(f"/api/saved-views/{view_id}/duplicate", json={}, headers=headers)):
+                assert refusal_without_the_number(refused) == missing
+    async with factory() as db:
+        stored = await db.get(SavedView, view_id)
+        assert stored.name == "Mine" and stored.owner_principal_id == principal_ids[0]
+
+    async with client(again_token) as again, client(**{"Authorization": f"Bearer {observer_token}"}) as observer:
+        for reader in (again, observer):
+            assert (await reader.get(f"/api/saved-views/{view_id}")).status_code == 200
+            assert view_id in [view["id"] for view in (await reader.get("/api/saved-views?view_type=triage")).json()]
+        refused = await observer.delete(f"/api/saved-views/{view_id}")
+        assert refused.status_code == 403, refused.text
+        assert refused.json()["detail"]["code"] == "read_only_credential"
+
+
+async def test_local_browsers_and_the_admin_key_each_keep_their_own_triage_views(delivery_store, monkeypatch):
+    factory, _, _ = delivery_store
+    monkeypatch.setenv("WORKCHORD_AUTH_MODE", "trusted_local")
+    monkeypatch.setenv("WORKCHORD_ADMIN_API_KEY", "local-operator-fixture")
+    get_settings.cache_clear()
+    key = {"X-Admin-API-Key": "local-operator-fixture"}
+    try:
+        async with factory() as db:
+            operator = Principal(kind="system", display_name="Operator API")
+            db.add(operator)
+            await db.flush()
+            db.add(WorkspaceAuthorityState(id=1, operator_principal_id=operator.id))
+            await db.commit()
+            operator_id = operator.id
+        async with client() as first, client() as second:
+            for browser in (first, second):
+                assert (await browser.get("/api/session/whoami")).status_code == 200
+            own = await first.post("/api/saved-views", json=TRIAGE_VIEW)
+            assert own.status_code == 201, own.text
+            assert own.json()["owner_principal_id"] is None
+            assert (await second.get("/api/saved-views?view_type=triage")).json() == []
+            assert (await second.get(f"/api/saved-views/{own.json()['id']}")).status_code == 404
+
+            keyed = await first.post("/api/saved-views", json=dict(TRIAGE_VIEW, name="Keyed"), headers=key)
+            assert keyed.status_code == 201, keyed.text
+            assert keyed.json()["owner_principal_id"] == operator_id
+            assert (await second.get(f"/api/saved-views/{keyed.json()['id']}")).status_code == 404
+            assert (await second.get(f"/api/saved-views/{keyed.json()['id']}", headers=key)).status_code == 200
+    finally:
+        get_settings.cache_clear()

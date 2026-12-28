@@ -75,6 +75,62 @@ def payload_merged(payload: dict[str, Any]) -> bool:
 
 GITHUB_READS_NOT_CONFIGURED = "github_reads_not_configured"
 
+# What a failed read of GitHub was, so a page can name the remedy that fits it.
+GITHUB_ERROR_CODES = ("timeout", "unreachable", "rate_limited", "unauthorized", "forbidden", "not_found",
+                      "server_error", "moved", "rejected", "invalid_answer", "failed")
+# What a pull request's checks can show; "not_observed" is the view's word for a head whose checks were not read.
+GITHUB_CHECK_STATES = ("success", "failure", "pending", "none", "unknown", "not_observed")
+
+_TIMED_OUT = "GitHub request timed out"
+_UNREACHABLE = "GitHub request failed"
+_UNSPECIFIED = "GitHub refresh failed"
+_NOT_AN_OBJECT = "GitHub response was not a JSON object"
+_OTHER_PULL_REQUEST = "GitHub returned a different pull request"
+_STATUS_CODES = {301: "moved", 308: "moved", 401: "unauthorized", 403: "forbidden", 404: "not_found",
+                 429: "rate_limited"}
+
+
+class GitHubAnswerError(ValueError):
+    """GitHub answered, but not with what was asked for. Its message holds nothing from the answer."""
+
+
+def _status_error_code(status: int) -> str:
+    return _STATUS_CODES.get(status) or ("server_error" if status >= 500 else "rejected")
+
+
+def provider_error_code(error: Exception) -> str:
+    """The code of a failed read, from the error itself."""
+    if isinstance(error, httpx.TimeoutException):
+        return "timeout"
+    if isinstance(error, httpx.HTTPStatusError):
+        status, headers = error.response.status_code, error.response.headers
+        # GitHub answers its request limit with 403 too, and says so only in the headers.
+        if status == 403 and (headers.get("x-ratelimit-remaining") == "0" or "retry-after" in headers):
+            return "rate_limited"
+        return _status_error_code(status)
+    if isinstance(error, httpx.RequestError):
+        return "unreachable"
+    if isinstance(error, (GitHubAnswerError, json.JSONDecodeError, UnicodeDecodeError)):
+        return "invalid_answer"
+    # Otherwise text that cannot be encoded is a token that cannot be sent, so no request went out.
+    return "unreachable" if isinstance(error, UnicodeError) else "failed"
+
+
+def stored_error_code(message: str) -> str:
+    """The code of a stored error sentence, for a read whose error object is gone.
+
+    A request limit answered with 403 reads as forbidden here, because only the headers told them apart.
+    """
+    if message == _TIMED_OUT:
+        return "timeout"
+    if message == _UNREACHABLE:
+        return "unreachable"
+    if status := re.fullmatch(r"GitHub returned (\d{3})", message):
+        return _status_error_code(int(status.group(1)))
+    if message in (_NOT_AN_OBJECT, _OTHER_PULL_REQUEST) or re.search(r": line \d+ column \d+ \(char \d+\)$", message):
+        return "invalid_answer"
+    return "failed"
+
 
 class GitHubReadsDisabled(PlanningConflict):
     """A read was refused before any request, because this server is not set up to read GitHub.
@@ -89,6 +145,11 @@ class GitHubReadsDisabled(PlanningConflict):
             GITHUB_READS_NOT_CONFIGURED,
             "This is a demo workspace, so GitHub was not contacted and nothing was changed." if reads == "demo"
             else "Reading GitHub is not configured on this server, so GitHub was not contacted and nothing was changed.")
+
+    @property
+    def cause(self) -> str:
+        """demo, off, or unreadable where the saved settings cannot be read."""
+        return self.reads or "unreadable"
 
     @property
     def explanation(self) -> str:
@@ -166,6 +227,12 @@ class GitHubStatusService:
             "User-Agent": "workchord",
         }
         if self.token:
+            # A header cannot carry these. Refused here, with nothing of the token in the message: the libraries
+            # below write a refused header value into their own debug records.
+            if not self.token.isascii():
+                raise UnicodeError("The GitHub token is not ASCII text")
+            if not self.token.isprintable():
+                raise httpx.LocalProtocolError("The GitHub token holds a control character")
             headers["Authorization"] = f"Bearer {self.token}"
         return headers
 
@@ -186,12 +253,13 @@ class GitHubStatusService:
 
     def status_from_payload(self, payload: dict[str, Any]) -> str:
         """Normalize GitHub PR state into the external link status field."""
-        if payload.get("draft") is True:
-            return "draft"
+        # A merged or closed pull request can still carry the draft mark, which then says nothing about it.
         if payload.get("merged") is True or payload.get("merged_at"):
             return "merged"
         if payload.get("state") == "closed":
             return "closed"
+        if payload.get("draft") is True:
+            return "draft"
         return "open"
 
     @staticmethod
@@ -362,7 +430,7 @@ class GitHubStatusService:
         """Fetch one pull request payload from GitHub."""
         payload = await self._fetch_pr_resource(owner, repo, number)
         if not isinstance(payload, dict):
-            raise ValueError("GitHub response was not a JSON object")
+            raise GitHubAnswerError(_NOT_AN_OBJECT)
         return payload
 
     async def _fetch_pr_resource(self, owner, repo, number, suffix=""):
@@ -378,7 +446,8 @@ class GitHubStatusService:
         async with httpx.AsyncClient(**client_kwargs) as client:
             response = await client.get(url, headers=self._headers())
 
-        if response.status_code >= 400:
+        # A redirect is not followed, so its body must not be read as the pull request.
+        if response.status_code >= 300:
             raise httpx.HTTPStatusError(
                 f"GitHub returned {response.status_code}",
                 request=response.request,
@@ -456,12 +525,15 @@ class GitHubStatusService:
     def _provider_error_message(self, error: Exception) -> str:
         """Convert provider exceptions into a safe cached message."""
         if isinstance(error, httpx.TimeoutException):
-            return "GitHub request timed out"
+            return _TIMED_OUT
         if isinstance(error, httpx.HTTPStatusError):
             return f"GitHub returned {error.response.status_code}"
         if isinstance(error, httpx.RequestError):
-            return "GitHub request failed"
-        return str(error) or "GitHub refresh failed"
+            return _UNREACHABLE
+        # Any other error's text could quote what was sent or answered.
+        if isinstance(error, (GitHubAnswerError, json.JSONDecodeError)):
+            return str(error)
+        return _UNSPECIFIED
 
     async def fetch_pull_request(self, link_id: int) -> Optional[FetchedPullRequest]:
         """Read one linked pull request from GitHub while holding no lock.
@@ -490,15 +562,17 @@ class GitHubStatusService:
         try:
             payload = await self._fetch_pull_request(owner, repo, number)
             if not self.matches_pull_request(payload, f"{owner}/{repo}", number):
-                raise ValueError("GitHub returned a different pull request")
+                raise GitHubAnswerError(_OTHER_PULL_REQUEST)
             fetched.payload = payload
         except Exception as error:
             # GitHub availability must not make linked tasks unreadable. The
             # apply step caches a redacted provider error and retains the prior status.
             logger.warning(
                 "GitHub pull-request refresh failed",
-                exc_info=True,
-                extra={"link_id": link_id, "owner": owner, "repo": repo, "number": number},
+                # These errors quote a header or the answer's bytes, so only their class is logged.
+                exc_info=not isinstance(error, (httpx.LocalProtocolError, UnicodeError)),
+                extra={"link_id": link_id, "owner": owner, "repo": repo, "number": number,
+                       "error_class": type(error).__name__},
             )
             fetched.error = error
             return fetched
@@ -594,6 +668,7 @@ class GitHubStatusService:
         metadata["status_refreshed_at"] = refreshed_at
         if fetched.error is not None:
             metadata["status_refresh_error"] = self._provider_error_message(fetched.error)
+            metadata["status_refresh_error_code"] = provider_error_code(fetched.error)
             link.status = previous_status
             link.metadata_json = metadata
             return False
@@ -623,6 +698,7 @@ class GitHubStatusService:
             **fetched.checks,
         })
         metadata.pop("status_refresh_error", None)
+        metadata.pop("status_refresh_error_code", None)
         link.metadata_json = metadata
         self.record_merge_observation(link, status, fetched.observation)
         if previous_status != status:

@@ -107,10 +107,10 @@ flowchart LR
 | [GitHubSubmissionReview](../entities/GitHubSubmissionReview.md) | Pydantic model | 103 | `BaseModel` | One review assignment bound to a submitted commit. |
 | [GitHubPullSubmission](../entities/schemas_github_GitHubPullSubmission.md) | Pydantic model | 111 | `BaseModel` | One run's submitted commit for a pull request, with the review that saw it. |
 | [GitHubPullChecks](../entities/GitHubPullChecks.md) | Pydantic model | 122 | `BaseModel` | Checks GitHub reported for the observed head commit. |
-| [GitHubPullReview](../entities/GitHubPullReview.md) | Pydantic model | 131 | `BaseModel` | The WorkChord review state of the task, decided only by the independent reviewer. |
-| [GitHubPullReconciliation](../entities/schemas_github_GitHubPullReconciliation.md) | Pydantic model | 138 | `BaseModel` | A linked pull request compared with what the task submitted. |
-| [GitHubReplacementRole](../entities/GitHubReplacementRole.md) | Pydantic model | 163 | `BaseModel` | The replacement disposition the task takes part in. |
-| [GitHubSuccessor](../entities/GitHubSuccessor.md) | Pydantic model | 171 | `BaseModel` | The task that replaced this one, with its own pull requests. |
-| [GitHubReconciliationResponse](../entities/GitHubReconciliationResponse.md) | Pydantic model | 179 | `BaseModel` | What a task submitted against what GitHub shows now, and who acts next. |
-| [ProjectGitHubRepositoriesUpdate](../entities/ProjectGitHubRepositoriesUpdate.md) | Pydantic model | 195 | `BaseModel` | The complete set of GitHub repositories whose published releases ship a project's releases. |
-| [ProjectGitHubRepositoryResponse](../entities/ProjectGitHubRepositoryResponse.md) | Pydantic model | 203 | `BaseModel` | One repository mapped to a project. |
+| [GitHubPullReview](../entities/GitHubPullReview.md) | Pydantic model | 133 | `BaseModel` | The WorkChord review state of the task, decided only by the independent reviewer. |
+| [GitHubPullReconciliation](../entities/schemas_github_GitHubPullReconciliation.md) | Pydantic model | 140 | `BaseModel` | A linked pull request compared with what the task submitted. |
+| [GitHubReplacementRole](../entities/GitHubReplacementRole.md) | Pydantic model | 168 | `BaseModel` | The replacement disposition the task takes part in. |
+| [GitHubSuccessor](../entities/GitHubSuccessor.md) | Pydantic model | 176 | `BaseModel` | The task that replaced this one, with its own pull requests. |
+| [GitHubReconciliationResponse](../entities/GitHubReconciliationResponse.md) | Pydantic model | 184 | `BaseModel` | What a task submitted against what GitHub shows now, and who acts next. |
+| [ProjectGitHubRepositoriesUpdate](../entities/ProjectGitHubRepositoriesUpdate.md) | Pydantic model | 200 | `BaseModel` | The complete set of GitHub repositories whose published releases ship a project's releases. |
+| [ProjectGitHubRepositoryResponse](../entities/ProjectGitHubRepositoryResponse.md) | Pydantic model | 208 | `BaseModel` | One repository mapped to a project. |

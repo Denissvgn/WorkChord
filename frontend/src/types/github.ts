@@ -70,7 +70,11 @@ export interface GitHubPullReconciliation {
     submissions: GitHubPullSubmission[];
     observed_head_sha?: string | null;
     target_branch?: string | null;
-    checks: { state?: string | null; total?: number | null; sha?: string | null; error?: string | null };
+    checks: {
+        state?: string | null; total?: number | null; sha?: string | null; error?: string | null; error_code?: string | null;
+        /** Set beside an error when this server reads no GitHub: demo, off or unreadable. */
+        error_reads?: string | null;
+    };
     merged: boolean;
     merge_commit_sha?: string | null;
     merged_at?: string | null;
@@ -78,10 +82,14 @@ export interface GitHubPullReconciliation {
     observed_at?: string | null;
     observation_source?: string | null;
     observation_error?: string | null;
+    observation_error_code?: string | null;
     review: { accepted: boolean; state: string };
     differences: string[];
     next_owner: string;
     next_action: string;
+    next_action_code?: string | null;
+    /** Set when the next action is why this server reads no GitHub: demo, off or unreadable. */
+    next_action_reads?: string | null;
 }
 
 export interface GitHubReconciliation {

@@ -32,7 +32,9 @@ const runtimeName = (runtime: AgentRuntime, t: TFunction) => (runtime === 'other
     : RUNTIME_PRODUCT_NAMES[runtime] ?? t(`agentTeamSetup.connect.runtimes.${runtime}`));
 
 /** Who moves next when every role this step needs has current contact. */
-const readyText = (step: WaitingStep, roles: RoleWait[], t: TFunction) => {
+const readyText = (step: WaitingStep, roles: RoleWait[], t: TFunction, awaitsApproval: boolean) => {
+    // A worker cannot begin work whose start an owner's approval holds.
+    if (step === 'execution' && awaitsApproval) return t('ownerApproval.waitingNext');
     if (unreadStep(step)) return t(`${P}.ready.${step}`);
     const role: AgentTeamRole = step === 'execution' ? 'worker' : step === 'review' ? 'verifier' : 'pm';
     const name = roles.find(item => item.role === role)?.candidates.find(item => item.state === 'connected')?.name;
@@ -50,8 +52,10 @@ const RoleNext = ({ role, step, t }: { role: RoleWait; step: WaitingStep; t: TFu
  * Why agent work on this task is waiting, which role it waits for and who acts next. It only reads:
  * sending, starting and connecting stay where they already are.
  */
-export const WaitingWorkNotice = ({ task, agentAssignee, assigneeProfileId }: {
+export const WaitingWorkNotice = ({ task, agentAssignee, assigneeProfileId, awaitsApproval = false }: {
     task: Task; agentAssignee: boolean; assigneeProfileId: number | null | undefined;
+    /** An owner's approval that is not recorded holds the start of this task. */
+    awaitsApproval?: boolean;
 }) => {
     const { t, i18n } = useTranslation();
     const { work, unreadable, retryAssignments } = useWaitingWork(task, { agent: agentAssignee, profileId: assigneeProfileId });
@@ -94,7 +98,7 @@ export const WaitingWorkNotice = ({ task, agentAssignee, assigneeProfileId }: {
                 <>
                     {waiting.length > 0
                         ? <p data-testid="waiting-roles">{t(`${P}.attention`, { roles: waiting.map(role => t(`teamPage.roles.${ROLE_KEY[role.role]}`)).join(', ') })}</p>
-                        : <p data-testid="waiting-next">{readyText(work.step, work.roles, t)}</p>}
+                        : <p data-testid="waiting-next">{readyText(work.step, work.roles, t, awaitsApproval)}</p>}
                     <ul className="flex flex-col divide-y divide-border-subtle">
                         {work.roles.map(role => (
                             <li key={role.role} data-waiting-role={role.role} data-role-state={role.state} className="flex flex-col gap-1.5 py-2">

@@ -32,6 +32,7 @@ Agent rows plan by supplier quota and a target per model; people, hybrid and oth
 | `app.services.language_service` | `supplier_quota_issue_params`, `supplier_quota_issue_text` |
 | `app.services.plan_checkpoints` | `plan_checkpoints` |
 | `app.services.scheduler_service` | `SchedulerService` |
+| `app.services.task_service` | `TaskService` |
 | `app.services.team_service` | `TeamService` |
 | `datetime` | `UTC`, `date`, `datetime`, `timedelta` |
 | `decimal` | `Decimal` |
@@ -65,8 +66,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (4) |
-| Outbound | `backend` (27) |
+| Inbound | `backend` (5) |
+| Outbound | `backend` (28) |
 
 ### External packages
 
@@ -74,7 +75,7 @@ flowchart LR
 |---|---:|---:|
 | python | 5 | 2 |
 
-> All 31 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 33 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -95,6 +96,7 @@ flowchart LR
 | `test_worked_example_a2_plans_each_model_against_its_share_of_the_projected_quota` | *(async)* `(factory)` | — | — |
 | `test_planning_beyond_the_target_names_supplier_model_and_quantities` | *(async)* `(factory)` | — | — |
 | `test_quota_rows_ignore_availability_and_the_shared_profile_day_rule` | *(async)* `(factory)` | — | Within the target the plan commits although another open iteration books the same profile on the same days. |
+| `test_agents_on_one_account_each_hold_their_own_days` | *(async)* `(factory)` | — | The shared limit is the account's; occupied days are each row's and are read for each row alone. |
 | `test_two_iterations_that_together_exceed_the_supplier_quota_are_both_told` | *(async)* `(factory)` | — | — |
 | `test_drift_names_the_tasks_at_risk_when_less_is_left_than_planned` | *(async)* `(factory)` | — | — |
 | `test_old_subscription_median_cannot_silently_clear_a_planning_warning` | *(async)* `(factory)` | — | — |

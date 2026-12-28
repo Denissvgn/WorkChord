@@ -11,10 +11,12 @@ Exercise the PM generation fence and independent role clients against disposable
 | Source | Symbols |
 |--------|---------|
 | `app.agent_contract` | `WORK_DELIVERY_LINKS_FEATURE` |
+| `app.cli` | `iteration_coordinator` |
 | `app.cli.iteration_coordinator` | `Connection`, `Pause`, `Scope`, `Writer`, `activate`, `coordinate`, `host`, `tick`, `_feasibility_hold`, `_hold_priority`, `_check_routing_preview`, `_hold_priority`, `_PollEvidence`, `select`, `_PollEvidence`, `select`, `_hold_priority` |
 | `app.cli.iteration_profiles` | `REVIEWER_ROLE_FEATURES`, `WORKER_ROLE_FEATURES` |
 | `app.cli.iteration_publish` | `build_parser` |
 | `app.cli.iteration_queue` | `Attempt`, `Review`, `Runtime` |
+| `app.cli.iteration_reads` | `PassAnswers`, `capacity_identity`, `READ_NAMES`, `read_name`, `ReadTally`, `ReadTally` |
 | `app.cli.reviewer_preflight` | `REVISIONS` |
 | `app.main` | `app` |
 | `app.models.agent` | `AgentRun`, `AgentTaskAssignment` |
@@ -23,21 +25,25 @@ Exercise the PM generation fence and independent role clients against disposable
 | `app.models.operating_teams` | `OperatingTeam`, `OperatingTeamMember` |
 | `app.models.task` | `Task` |
 | `app.schemas.agent_team_setup` | `AgentTeamRuntimeAcknowledgement`, `AgentTeamRuntimeHandoff` |
+| `app.schemas.supplier_quota` | `SupplierAccountCreate`, `SupplierActorLink` |
 | `app.schemas.task_brief` | `BriefCriterion`, `TaskBrief` |
 | `app.schemas.task_routing` | `RoutingReviewer`, `RoutingRung`, `TaskRouting` |
 | `app.services.agent_routing_policy` | `ROUTING_POLICY_VERSION` |
 | `app.services.agent_team_setup_service` | `AgentTeamTopologyMember` |
-| `app.services.pm_harness_service` | `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX` |
-| `app.services.supplier_quota_service` | `STALE_AFTER` |
+| `app.services.pm_harness_service` | `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `SESSION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX`, `INSTALLATION_PREFIX` |
+| `app.services.supplier_quota_service` | `SupplierQuotaService`, `STALE_AFTER`, `STALE_AFTER` |
 | `app.services.task_brief_service` | `TaskBriefService` |
 | `asyncio` | `asyncio` |
+| `collections` | `Counter` |
 | `contextlib` | `AsyncExitStack` |
 | `copy` | `deepcopy` |
 | `dataclasses` | `replace` |
 | `datetime` | `date`, `datetime`, `timedelta`, `timezone` |
+| `functools` | `partial` |
 | `httpx` | `httpx` |
 | `json` | `json` |
 | `pytest` | `pytest` |
+| `re` | `re` |
 | `sqlalchemy` | `select` |
 | `tests.test_agent_team_setup` | `example_payload` |
 | `tests.test_agent_team_setup_qualification` | `default_candidate` |
@@ -53,6 +59,7 @@ Exercise the PM generation fence and independent role clients against disposable
 flowchart LR
     n0["backend"]
     n1["backend/tests/test_iteration_coordinator.py"]
+    n0 --> n1
     n1 --> n0
     click n1 "../modules/test_iteration_coordinator.md"
 ```
@@ -63,7 +70,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (26) |
+| Inbound | `backend` (2) |
+| Outbound | `backend` (28) |
 
 ### External packages
 
@@ -71,7 +79,13 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 26 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 30 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+
+## Classes
+
+| Class | Line | Bases | Description |
+|-------|------|-------|-------------|
+| [Polls](../entities/Polls.md) | 9208 | — | One writer against the mock service. Records each request with the pass that sent it. |
 
 ## Functions
 
@@ -216,3 +230,87 @@ flowchart LR
 | `test_busy_or_unapproved_first_task_and_late_receipt` | *(async)* `()` | — | — |
 | `test_ambiguous_write_stops_with_no_credential_or_body` | *(async)* `()` | — | — |
 | `test_role_queue_reports_only_known_blockers` | `(purpose, role)` | `@pytest.mark.parametrize('purpose,role', [('execution', 'worker'), ('verification', 'verifier')])` | — |
+| `held_workspace` | `(held, *, eligible = True)` | — | `held` tasks that wait for their assessment, before one eligible task, all in one plan revision. |
+| `add_peer` | `(views, capacity_rows, role)` | — | A second registered actor of a role, with its own team row and its own capacity answer. |
+| `seen_at` | `(views, capacity_rows, at)` | — | Give two workspaces the same contact and reading times, so that their holds compare. |
+| `outcome_of` | `(hold)` | — | — |
+| `without_carrying` | `(monkeypatch)` | — | The read behaviour in which every task reads for itself: the reference for holds and writes. |
+| `both_ways` | *(async)* `(build, monkeypatch, *, change = None, clock = None, polls = 1)` | — | Run the same polls without and with carrying, and return what each sent and reported. |
+| `paths` | `(requests)` | — | — |
+| `test_held_tasks_share_plan_and_capacity_answers` | *(async)* `(kinds, monkeypatch)` | `@pytest.mark.parametrize('kinds', [pytest.param(None, id='five-actors'), pytest.param(('codex', 'claude-code', 'pi'), id='small-mixed'), pytest.param(('future-runtime',) * 3, id='new-runtime')])` | — |
+| `test_poll_of_one_task_sends_every_read` | *(async)* `(held, eligible, resolved, monkeypatch)` | `@pytest.mark.parametrize('held, eligible, resolved', [pytest.param(0, True, False, id='assigns-without-held-tasks'), pytest.param(1, False, False, id='one-held-task'), pytest.param(3, True, True, id='selects-a-review-first')])` | — |
+| `test_each_actor_is_read_once_and_judged_on_its_own_answer` | *(async)* `(monkeypatch)` | — | — |
+| `test_exhausted_actor_alone_holds_on_a_shared_account` | *(async)* `(monkeypatch)` | — | — |
+| `test_capacity_identity_names_the_binding` | `(field, value)` | `@pytest.mark.parametrize('field, value', [('id', 99), ('revision', 2), ('model_catalog_id', 99)])` | — |
+| `_change_at_task` | `(number, apply, *, phase = 'selection')` | — | Change the mock service once, when the task `number` is read in `phase`. |
+| `_member` | `(views, role)` | — | — |
+| `_actor` | `(views, role)` | — | — |
+| `_peer_change` | `(**changes)` | — | — |
+| `_topology` | `(views, capacity_rows)` | — | — |
+| `test_changed_roster_or_team_status_reads_both_answers_again` | *(async)* `(apply, monkeypatch)` | `@pytest.mark.parametrize('apply', _ROSTER_AND_TEAM_CHANGES)` | — |
+| `_contact` | `(key)` | — | — |
+| `test_contact_time_alone_keeps_the_answers` | *(async)* `(key, monkeypatch)` | `@pytest.mark.parametrize('key', ['last_seen_at', 'last_contact', 'updated_at', 'age_seconds'])` | — |
+| `test_task_without_an_iteration_revision_reads_the_plan_for_itself` | *(async)* `(monkeypatch)` | — | — |
+| `_read_by_the_second_task` | `(apply, *, holds = None)` | — | The second task reads a changed roster and team status, and the third reads the old ones again. |
+| `_holds_on_its_model_alias` | `(views, number)` | — | The task asks for a model alias that no binding of the worker carries. |
+| `_holds_on_its_model` | `(views)` | — | The second task holds after the roster and the team status, before capacity and plan. |
+| `_holds_on_its_routing_check` | `(views)` | — | A routing hold reads the team status and the roster for itself. |
+| `_team_not_ready` | `(views, capacity_rows)` | — | A task that reads this team status holds before it reads the roster. |
+| `_returned` | *(async)* `(apply, holds, monkeypatch)` | — | — |
+| `test_change_that_a_task_read_and_that_returned_leaves_nothing_carried` | *(async)* `(apply, holds, monkeypatch)` | `@pytest.mark.parametrize('holds', [None, _holds_on_its_model], ids=['uses-the-answers', 'holds-first'])`, `@pytest.mark.parametrize('apply', _ROSTER_AND_TEAM_CHANGES)` | — |
+| `test_every_read_of_the_roster_or_team_status_counts` | *(async)* `(apply, holds, monkeypatch)` | `@pytest.mark.parametrize('apply, holds', [pytest.param(_peer_change(queue_revision=2), _holds_on_its_routing_check, id='roster-of-a-routing-hold'), pytest.param(lambda views, rows: views[_TEAM_PATH]['members'][-1].update(running_runs=1), _holds_on_its_routing_check, id='team-status-of-a-routing-hold'), pytest.param(_peer_change(running_runs=1), _holds_on_its_model, id='running-work-in-the-roster'), pytest.param(_team_not_ready, None, id='team-status-before-the-roster')])` | — |
+| `_revised_plan` | `(**changes)` | — | — |
+| `test_moved_iteration_revision_reads_the_plan_at_the_next_task` | *(async)* `(changes, reason, monkeypatch)` | `@pytest.mark.parametrize('changes, reason', [pytest.param({}, 'refresh_assessment', id='still-favourable'), pytest.param({'risk_count': 1}, 'review_plan', id='risk'), pytest.param({'checkpoints_done': 5}, 'review_plan', id='checkpoint'), pytest.param({'supplier_quota_issues': [{'code': 'supplier_quota_unknown', 'account_id': 3}]}, 'review_plan_quota', id='quota-finding'), pytest.param({'closed_on': '2026-01-01'}, 'review_plan', id='closed')])` | — |
+| `test_plan_changes_of_the_service_move_the_revision_a_task_reports` | *(async)* `(kinds, db_session, db_session_factory, team_member_factory, task_factory, tmp_path, monkeypatch)` | `@pytest.mark.sqlite`, `@pytest.mark.parametrize('kinds', [pytest.param(('effort', 'brief', 'dependency'), id='task-edits'), pytest.param(('approval', 'model target'), id='approval-and-model-target'), pytest.param(('capacity row', 'vacation', 'calendar', 'project target'), id='capacity-and-dates')])` | Each plan change made through the service's own routes, between the two tasks of one selection pass. |
+| `_capacity` | `(role_id, **changes)` | — | — |
+| `_plan` | `(**changes)` | — | — |
+| `test_unseen_change_is_held_by_the_confirmation_pass` | *(async)* `(apply, reason, monkeypatch)` | `@pytest.mark.parametrize('apply, reason', _UNSEEN_CHANGES)` | A later task may use the carried answer. The confirmation reads it again and nothing is assigned. |
+| `test_unseen_change_waits_for_the_next_poll_when_nothing_is_eligible` | *(async)* `(apply, reason, monkeypatch)` | `@pytest.mark.parametrize('apply, reason', _UNSEEN_CHANGES)` | — |
+| `_revoke_work_scope` | `(views, capacity_rows)` | — | — |
+| `_revoke_grant` | `(views, capacity_rows)` | — | — |
+| `_leave_team` | `(views, capacity_rows)` | — | — |
+| `_stale_acknowledgement` | `(views, capacity_rows)` | — | — |
+| `test_withdrawn_role_holds_at_the_next_task` | *(async)* `(apply, reason, monkeypatch)` | `@pytest.mark.parametrize('apply, reason', [pytest.param(_revoke_work_scope, 'check_role_access', id='scope'), pytest.param(_revoke_grant, 'check_role_access', id='grant'), pytest.param(_leave_team, 'check_team_membership', id='team'), pytest.param(_stale_acknowledgement, 'reconnect_runtime', id='acknowledgement')])` | — |
+| `test_withdrawn_pm_access_holds_at_the_next_task` | *(async)* `(apply, monkeypatch)` | `@pytest.mark.parametrize('apply', [pytest.param(lambda views, rows: _actor(views, 'pm')['scopes'].remove('planning:read'), id='scope'), pytest.param(lambda views, rows: _actor(views, 'pm').update(project_access=False), id='grant')])` | — |
+| `_refuse_after_first_task` | `(route)` | — | 403 on one route from the moment the second task is read, and from then on. |
+| `test_refused_read_holds_no_later_than_the_confirmation` | *(async)* `(route, monkeypatch)` | `@pytest.mark.parametrize('route', ['/supplier-capacity', _PLAN_PATH])` | — |
+| `test_failed_read_is_never_carried` | *(async)* `(route, failure, monkeypatch)` | `@pytest.mark.parametrize('route', ['/supplier-capacity', _PLAN_PATH])`, `@pytest.mark.parametrize('failure', ['timeout', 'server_error', 'not_json', 'wrong_shape', 'another_record'])` | — |
+| `test_rate_limited_read_holds_without_another_request` | *(async)* `(route, monkeypatch)` | `@pytest.mark.parametrize('route', ['/supplier-capacity', _PLAN_PATH, _TEAM_PATH])` | — |
+| `test_carried_capacity_that_expired_is_read_again` | *(async)* `(expiry, refreshed, monkeypatch)` | `@pytest.mark.parametrize('expiry', ['reset', 'age'])`, `@pytest.mark.parametrize('refreshed', [False, True], ids=['old-reading', 'new-reading'])` | Between two tasks the worker's window ends. Only the fresh answer decides. |
+| `test_no_answer_outlives_its_writer_or_process` | *(async)* `(tmp_path, monkeypatch, capsys)` | — | — |
+| `test_writers_of_two_projects_read_only_for_themselves` | *(async)* `(monkeypatch)` | — | — |
+| `test_two_polls_of_one_writer_share_nothing_and_a_handover_stops_both` | *(async)* `(monkeypatch)` | — | — |
+| `test_confirmation_and_the_write_send_every_read` | *(async)* `(monkeypatch)` | — | — |
+| `_version_moves` | `(views, capacity_rows)` | — | — |
+| `_approval_waits` | `(views, capacity_rows)` | — | — |
+| `_reviewer_ineligible` | `(views, capacity_rows)` | — | — |
+| `_assessment_changes` | `(views, capacity_rows)` | — | — |
+| `test_change_before_the_confirmation_is_not_written` | *(async)* `(apply, reason, monkeypatch)` | `@pytest.mark.parametrize('apply, reason', [pytest.param(_version_moves, 'refresh_task', id='version'), pytest.param(_approval_waits, 'await_owner_approval', id='approval'), pytest.param(_reviewer_ineligible, 'check_independent_reviewer', id='reviewer'), pytest.param(_assessment_changes, 'refresh_selection', id='assessment')])` | — |
+| `_change_after` | `(number, read, apply, *, undo = None)` | — | Change the mock service once, after the task `number` has made its `read` in the selection pass. |
+| `_posted` | `(result)` | — | — |
+| `test_plan_edit_behind_a_tasks_own_read_costs_the_eligible_task_one_poll` | *(async)* `(read, monkeypatch)` | `@_OWN_READS` | — |
+| `test_bad_plan_behind_a_tasks_own_read_is_reported_by_the_confirmation` | *(async)* `(read, monkeypatch)` | `@_OWN_READS` | — |
+| `test_bad_plan_behind_a_held_task_is_reported_by_a_later_task` | *(async)* `(read, monkeypatch)` | `@_OWN_READS` | — |
+| `test_bad_plan_behind_the_last_held_task_waits_for_the_next_poll` | *(async)* `(read, monkeypatch)` | `@_OWN_READS` | — |
+| `_disabled` | `(role)` | — | — |
+| `_second_model` | `(views, role)` | — | Give the actor of a role a second model, which is not its default. |
+| `_default_moves` | `(role)` | — | The actor's default moves to its second model, which is then the one that capacity answers for. |
+| `_held_by` | `(result, poll = 0)` | — | — |
+| `test_eligible_task_is_not_assigned_with_an_actor_that_a_change_made_unfit` | *(async)* `(role, apply, of_capacity, of_member, number, monkeypatch)` | `@pytest.mark.parametrize('number', [31, 30], ids=['behind-its-own-read', 'behind-a-held-tasks-read'])`, `@pytest.mark.parametrize('role, apply, of_capacity, of_member', _CHANGES_OF_AN_ACTOR)` | — |
+| `test_actor_change_behind_a_held_tasks_roster_read_is_reported_by_a_later_task` | *(async)* `(role, apply, of_capacity, of_member, monkeypatch)` | `@pytest.mark.parametrize('role, apply, of_capacity, of_member', _CHANGES_OF_AN_ACTOR)` | — |
+| `test_actor_change_behind_the_last_roster_read_waits_for_the_next_poll` | *(async)* `(role, apply, of_capacity, of_member, monkeypatch)` | `@pytest.mark.parametrize('role, apply, of_capacity, of_member', _CHANGES_OF_AN_ACTOR)` | — |
+| `_assert_assigned_one_poll_earlier` | `(base, head, role)` | — | The base holds the whole poll on the capacity of the second task and assigns in its next poll. |
+| `test_change_of_an_actor_that_the_eligible_task_does_not_plan_does_not_delay_it` | *(async)* `(role, monkeypatch)` | `@pytest.mark.parametrize('role', ['worker', 'verifier'])` | — |
+| `test_change_that_gives_the_eligible_task_its_model_does_not_delay_it` | *(async)* `(role, monkeypatch)` | `@pytest.mark.parametrize('role', ['worker', 'verifier'])` | The actor's default is the model that the held tasks plan, and then the one that the last task plans. |
+| `_second_reviewer_disabled` | `(views, capacity_rows)` | — | — |
+| `test_confirmation_reports_the_hold_that_the_next_poll_of_the_base_reports` | *(async)* `(apply, first_of_base, reported, monkeypatch)` | `@pytest.mark.parametrize('apply, first_of_base, reported', [pytest.param(_second_reviewer_disabled, ('check_capacity_availability', 'verifier', 31), ('verify_binding', 'worker', 29), id='the-hold-that-ranks-first'), pytest.param(_revised_plan(risk_count=1), ('review_plan', 'pm', 31), ('review_plan', 'pm', 30), id='a-plan-hold-that-stops-at-once')])` | An earlier task holds for a reason of its own, while the change arrives behind the last task's roster read. |
+| `test_change_that_ends_before_a_read_would_show_it_is_not_seen` | *(async)* `(monkeypatch)` | — | The worker's units run out and return between two reads of them. Only the confirmation is relied on. |
+| `_tally_names` | `()` | — | — |
+| `_hosted` | *(async)* `(tmp_path, monkeypatch, capsys, scope, serve, *, report = True, origin = 'https://service.test')` | — | — |
+| `test_tally_matches_what_the_service_received` | *(async)* `(tmp_path, monkeypatch, capsys)` | — | — |
+| `test_tally_starts_again_with_each_poll_and_separates_throttled_reads` | *(async)* `(monkeypatch)` | — | — |
+| `test_read_report_names_reads_and_numbers_only` | *(async)* `(tmp_path, monkeypatch, capsys)` | — | Secrets, server texts, the origin and task titles reach no printed line. |
+| `test_single_run_ends_without_the_assignment_when_the_plan_moved` | *(async)* `(tmp_path, monkeypatch, capsys)` | — | — |
+| `test_route_without_a_name_is_reported_as_other` | `()` | — | — |
+| `test_line_without_the_flag_has_no_reads` | *(async)* `(tmp_path, monkeypatch, capsys)` | — | — |
+| `test_coordinate_accepts_the_report_flag` | `()` | — | — |

@@ -168,7 +168,7 @@ flowchart LR
 | project_member | AuthorityError | 521 | `AuthorityError(data not statically known)` |
 | project_member | require_identity_writes | 522 | `require_identity_writes(data not statically known)` |
 | require_identity_writes | get_settings | 35 | `get_settings(data not statically known)` |
-| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| get_settings | Settings | 574 | `Settings(data not statically known)` |
 | require_identity_writes | MaintenanceModeError | 36 | `MaintenanceModeError(operation='identity lifecycle', mode=...)` |
 | require_identity_writes | get_settings | 36 | `get_settings(data not statically known)` |
 | project_member | AuthorityError | 524 | `AuthorityError('invalid_project_role', 'Choose a project role.', 422)` |

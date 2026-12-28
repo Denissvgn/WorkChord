@@ -1,6 +1,6 @@
 # AILanguageMode
 
-**Location:** `backend/app/schemas/system_settings.py:10`
+**Location:** `backend/app/schemas/system_settings.py:12`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [schemas_system_settings](../modules/schemas_system_settings.md)

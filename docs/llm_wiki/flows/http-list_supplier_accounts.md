@@ -192,7 +192,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_supplier_accounts | SupplierQuotaService.list_accounts | 103 | `SupplierQuotaService(db).list_accounts(access=_access(...))` |
+| list_supplier_accounts | SupplierQuotaService.list_accounts | 105 | `SupplierQuotaService(db).list_accounts(access=_access(...))` |
 | SupplierQuotaService.list_accounts | internal_authority | 529 | `internal_authority(self.db)` |
 | internal_authority | db.info.get | 197 | `db.info.get('authority_internal', False)` |
 | SupplierQuotaService.list_accounts | (…).all (backend/app/services/supp…uotaService.list_accounts) | 530 | `(await self.db.scalars(select(SupplierAccount).order_by(SupplierAccount.key))).all(data not statically known)` |

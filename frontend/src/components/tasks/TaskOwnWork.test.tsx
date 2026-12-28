@@ -6,6 +6,8 @@ import type { WorkspaceIdentity } from '../../features/identity/identityService'
 import i18n, { ensureLanguageResources } from '../../i18n/i18n';
 import type { Task, TaskActionAvailability } from '../../types/task';
 import { emptyTaskBrief } from './taskEditorContract';
+import { OwnerApprovalNotice } from './OwnerApprovalNotice';
+import { useOwnerApproval } from './ownerApproval';
 import { TaskWorkPanel } from './TaskWorkPanel';
 
 const service = await vi.hoisted(async () => (await import('../../test/taskServiceMock')).createTaskServiceMock());
@@ -38,10 +40,16 @@ const ordinary = (blockers: TaskActionAvailability['blockers']) => ({ ...respons
 
 const owner: WorkspaceIdentity = { mode: 'managed', authenticated: true, configured: true, principal: { id: 9, kind: 'human', display_name: 'Olga' },
     profile: null, workspace_role: 'owner', projects: {}, csrf_token: 'x', access: 'full' };
+/** The statement about approvals that the task view puts above the work panel. */
+const Statement = ({ task }: { task: Task }) => {
+    const approval = useOwnerApproval(task);
+    return <OwnerApprovalNotice task={task} approval={approval} onRecord={() => undefined} />;
+};
 const renderPanel = (task: Task = decision, onReload = vi.fn(), viewClass = '') => {
     const onUpdated = vi.fn();
     return { onUpdated, onReload, ...renderWithProviders(<IdentityContext.Provider value={{ identity: owner, refresh: vi.fn(), signOut: vi.fn() }}>
         <div className={viewClass}><header data-testid="view-header" />
+            <Statement task={task} />
             <TaskWorkPanel task={task} disabled={false} draftKey={null} onDirty={vi.fn()} onPending={vi.fn()} onUpdated={onUpdated} onReload={onReload} /></div>
     </IdentityContext.Provider>) };
 };
@@ -101,7 +109,12 @@ describe.each(['en', 'ru'])('an owner closing their own work in %s', language =>
         const { user, onReload } = renderPanel();
         await user.type(await screen.findByRole('textbox', { name: new RegExp(i18n.t('domain.ownerAcceptReason')) }), 'I decided both');
         await user.click(screen.getByRole('button', { name: i18n.t('domain.ownerAccept') }));
-        expect(await screen.findByRole('alert')).toHaveTextContent('Evidence is missing.');
+        expect(await screen.findByRole('alert')).toHaveTextContent(i18n.t('deliveryRefusals.blockers.criterion_evidence_missing'));
+        // The server's own sentence is kept in the closed technical details, and nowhere else.
+        const holder = screen.getByText('Evidence is missing.');
+        expect(holder.closest('details')).not.toHaveAttribute('open');
+        expect(holder.closest('details')?.querySelector('summary')).toHaveTextContent(i18n.t('deliveryRefusals.technicalDetails'));
+        expect(document.body.textContent?.split('Evidence is missing.')).toHaveLength(2);
         expect(screen.getByTestId('refusal-next-step')).toHaveTextContent(i18n.t('domain.nextStepKinds.record_own_evidence'));
         await user.click(screen.getByRole('button', { name: i18n.t('domain.reloadReview') }));
         expect(onReload).toHaveBeenCalled();
@@ -147,13 +160,12 @@ describe.each(['en', 'ru'])('an owner closing their own work in %s', language =>
             recorded_by_kind: 'person', recorded_by_name: 'Olga', created_at: '2026-12-08T10:00:00Z', current: true })) });
         const open = renderPanel();
         await screen.findByText(i18n.t('domain.approvalsAdvisory'));
-        expect(screen.queryAllByText(i18n.t('domain.ownWork.gateWaits'))).toHaveLength(shown ? 1 : 0);
+        expect(screen.queryAllByText(i18n.t('ownerApproval.gateMissing'))).toHaveLength(shown ? 1 : 0);
         open.unmount();
         renderPanel({ ...decision, status: 'closed', accepted_at: '2026-12-08T10:00:00Z' } as Task);
         await screen.findByText(i18n.t('domain.approvalsAdvisory'));
-        // The closed task no longer speaks of being closed later.
-        expect(screen.queryByText(i18n.t('domain.ownWork.gateWaits'))).not.toBeInTheDocument();
-        expect(screen.queryAllByText(i18n.t('domain.ownWork.gateWaitsClosed'))).toHaveLength(shown ? 1 : 0);
+        // One sentence holds for the open and the closed task.
+        expect(screen.queryAllByText(i18n.t('ownerApproval.gateMissing'))).toHaveLength(shown ? 1 : 0);
         // The decisions stay readable on the closed task.
         for (const criterion of criteria) expect(screen.getByText(`Decided: ${criterion.text}`, { exact: false })).toBeInTheDocument();
     });

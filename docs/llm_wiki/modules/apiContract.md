@@ -31,21 +31,24 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 flowchart LR
     n0["frontend/src/components/capacity/QuotaReading.test.tsx"]
     n1["frontend/src/services/agentService.contract.test.ts"]
-    n2["frontend/src/services/supplierQuotaService.contract.test.ts"]
-    n3["frontend/src/services/teamService.contract.test.ts"]
-    n4["frontend/src/test/apiContract.test.ts"]
-    n5["frontend/src/test/apiContract.ts"]
-    n0 --> n5
-    n1 --> n5
-    n2 --> n5
-    n3 --> n5
-    n4 --> n5
+    n2["frontend/src/services/ganttService.test.ts"]
+    n3["frontend/src/services/supplierQuotaService.contract.test.ts"]
+    n4["frontend/src/services/teamService.contract.test.ts"]
+    n5["frontend/src/test/apiContract.test.ts"]
+    n6["frontend/src/test/apiContract.ts"]
+    n0 --> n6
+    n1 --> n6
+    n2 --> n6
+    n3 --> n6
+    n4 --> n6
+    n5 --> n6
     click n0 "../modules/QuotaReading.test.md"
     click n1 "../modules/agentService.contract.test.md"
-    click n2 "../modules/supplierQuotaService.contract.test.md"
-    click n3 "../modules/teamService.contract.test.md"
-    click n4 "../modules/apiContract.test.md"
-    click n5 "../modules/apiContract.md"
+    click n2 "../modules/ganttService.test.md"
+    click n3 "../modules/supplierQuotaService.contract.test.md"
+    click n4 "../modules/teamService.contract.test.md"
+    click n5 "../modules/apiContract.test.md"
+    click n6 "../modules/apiContract.md"
 ```
 
 ### Internal neighbors
@@ -54,6 +57,7 @@ flowchart LR
 |---|---|
 | Inbound | [QuotaReading.test](../modules/QuotaReading.test.md) |
 | Inbound | [agentService.contract.test](../modules/agentService.contract.test.md) |
+| Inbound | [ganttService.test](../modules/ganttService.test.md) |
 | Inbound | [supplierQuotaService.contract.test](../modules/supplierQuotaService.contract.test.md) |
 | Inbound | [teamService.contract.test](../modules/teamService.contract.test.md) |
 | Inbound | [apiContract.test](../modules/apiContract.test.md) |

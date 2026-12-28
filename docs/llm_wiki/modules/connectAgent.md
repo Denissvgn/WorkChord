@@ -18,6 +18,7 @@ Handoff support: `credentialFilename`, `runtimeSnippet`, `runtimeAdapterFolder`,
 |--------|---------|-----------|------------------|
 | `../../types/agent` | `AgentTeamMaster`, `AgentTeamMemberSpec`, `AgentTeamMemberStatus`, `AgentTeamRole`, `AgentTeamSkillPackage`, `AgentTeamStartingPoints`, `AgentTeamStatus` | Declaration | erased |
 | `./manifest` | `assertAgentTeamMasterSecretFree` | — | compiler-dependent |
+| `./manifestLocations` | `RuleItem` | Declaration | erased |
 | `axios` | `axios` | — | compiler-dependent |
 
 ## Module Signals
@@ -48,8 +49,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (16) |
-| Outbound | `frontend` (2) |
+| Inbound | `frontend` (17) |
+| Outbound | `frontend` (3) |
 
 ### External packages
 
@@ -57,20 +58,20 @@ flowchart LR
 |---|---:|---:|
 | typescript | 1 | 0 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [MemberConnection](../entities/MemberConnection.md) | Interface | 104 | — | — |
-| [IntendedModel](../entities/IntendedModel.md) | Interface | 354 | — | The model a member's handoff intends: the default binding's catalog key, with its name (from `catalogModelName`, |
-| [ConnectIssue](../entities/ConnectIssue.md) | Interface | 403 | — | `member` names the agent a plan blocker is about, when the plan identifies one. |
-| [AgentRuntime](../entities/AgentRuntime.md) | Type alias | 6 | `(typeof AGENT_RUNTIMES)[number]` | — |
-| [MemberConnectionState](../entities/MemberConnectionState.md) | Type alias | 91 | <pre><code>&#124; &#39;unknown&#39; &#124; &#39;not&#95;configured&#39; &#124; &#39;delivery&#95;unconfirmed&#39; &#124; &#39;disabled&#39; &#124; &#39;identity&#95;refused&#39; &#124; &#39;identity&#95;stale&#39; &#124; &#39;awaiting&#95;acknowledgement&#39;&#10;    &#124; &#39;acknowledgement&#95;stale&#39; &#124; &#39;awaiting&#95;observation&#39; &#124; &#39;observation&#95;stale&#39; &#124; &#39;connected&#39;</code></pre> | The one reading of a team member's connection, in the order a person has to act on it: |
-| [MemberConnectionAction](../entities/MemberConnectionAction.md) | Type alias | 96 | `'connect' \| 'resume' \| 'check' \| 'advanced' \| 'none'` | What to do next: start Connect, resume the handoff, check again after starting the runtime, recover or review in Advanced, or nothing. |
-| [RuntimeIdentityCondition](../entities/RuntimeIdentityCondition.md) | Type alias | 102 | `'stale' \| 'changed' \| 'refused'` | A runtime identity condition shown beside the state: acknowledged under an earlier identity, replaced by another |
-| [ConnectIssueReason](../entities/ConnectIssueReason.md) | Type alias | 400 | <pre><code>&#39;role&#39; &#124; &#39;runtime&#39; &#124; &#39;model&#39; &#124; &#39;sink&#39; &#124; &#39;teamChanged&#39; &#124; &#39;unavailable&#39; &#124; &#39;other&#39;&#10;    &#124; &#39;applyUnconfirmed&#39; &#124; &#39;deliveryUncertain&#39; &#124; &#39;otherDeliveryUnconfirmed&#39;</code></pre> | — |
+| [MemberConnection](../entities/MemberConnection.md) | Interface | 105 | — | — |
+| [IntendedModel](../entities/IntendedModel.md) | Interface | 355 | — | The model a member's handoff intends: the default binding's catalog key, with its name (from `catalogModelName`, |
+| [ConnectIssue](../entities/ConnectIssue.md) | Interface | 404 | — | `member` names the agent a plan blocker is about, when the plan identifies one. |
+| [AgentRuntime](../entities/AgentRuntime.md) | Type alias | 7 | `(typeof AGENT_RUNTIMES)[number]` | — |
+| [MemberConnectionState](../entities/MemberConnectionState.md) | Type alias | 92 | <pre><code>&#124; &#39;unknown&#39; &#124; &#39;not&#95;configured&#39; &#124; &#39;delivery&#95;unconfirmed&#39; &#124; &#39;disabled&#39; &#124; &#39;identity&#95;refused&#39; &#124; &#39;identity&#95;stale&#39; &#124; &#39;awaiting&#95;acknowledgement&#39;&#10;    &#124; &#39;acknowledgement&#95;stale&#39; &#124; &#39;awaiting&#95;observation&#39; &#124; &#39;observation&#95;stale&#39; &#124; &#39;connected&#39;</code></pre> | The one reading of a team member's connection, in the order a person has to act on it: |
+| [MemberConnectionAction](../entities/MemberConnectionAction.md) | Type alias | 97 | `'connect' \| 'resume' \| 'check' \| 'advanced' \| 'none'` | What to do next: start Connect, resume the handoff, check again after starting the runtime, recover or review in Advanced, or nothing. |
+| [RuntimeIdentityCondition](../entities/RuntimeIdentityCondition.md) | Type alias | 103 | `'stale' \| 'changed' \| 'refused'` | A runtime identity condition shown beside the state: acknowledged under an earlier identity, replaced by another |
+| [ConnectIssueReason](../entities/ConnectIssueReason.md) | Type alias | 401 | <pre><code>&#39;role&#39; &#124; &#39;runtime&#39; &#124; &#39;model&#39; &#124; &#39;sink&#39; &#124; &#39;teamChanged&#39; &#124; &#39;unavailable&#39; &#124; &#39;other&#39;&#10;    &#124; &#39;applyUnconfirmed&#39; &#124; &#39;deliveryUncertain&#39; &#124; &#39;otherDeliveryUnconfirmed&#39;</code></pre> | — |
 
 ## Functions
 

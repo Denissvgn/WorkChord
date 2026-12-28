@@ -232,7 +232,7 @@ flowchart LR
 |---|---|---:|---|
 | me | resolve_http_identity | 169 | `resolve_http_identity(request, db)` |
 | resolve_http_identity | get_settings | 308 | `get_settings(data not statically known)` |
-| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| get_settings | Settings | 574 | `Settings(data not statically known)` |
 | resolve_http_identity | IdentityService | 310 | `IdentityService(db)` |
 | resolve_http_identity | request.headers.get (backend/app/http_authority.py:resolve_http_identity) | 311 | `request.headers.get('X-Agent-API-Key')` |
 | resolve_http_identity | request.headers.get (backend/app/http_authority.py:resolve_http_identity) | 312 | `request.headers.get('X-Admin-API-Key')` |

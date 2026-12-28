@@ -72,7 +72,7 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [_Stop](../entities/Stop.md) | 749 | `Exception` | — |
+| [_Stop](../entities/test_model_command_audit_Stop.md) | 749 | `Exception` | — |
 
 ## Functions
 

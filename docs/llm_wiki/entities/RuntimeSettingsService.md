@@ -1,6 +1,6 @@
 # RuntimeSettingsService
 
-**Location:** `backend/app/services/system_settings_service.py:116`
+**Location:** `backend/app/services/system_settings_service.py:134`
 **Kind:** Class
 **Bases:** —
 **Module:** [system_settings_service](../modules/system_settings_service.md)
@@ -39,6 +39,7 @@ Read, update, and resolve catalogued runtime system settings.
 | `get_llm_settings` | *(async)* `()` | — | — |
 | `get_app_settings` | *(async)* `()` | — | — |
 | `get_github_settings` | *(async)* `()` | — | — |
+| `github_reads` | *(async)* `() -> Optional[GitHubReads]` | — | ``github_reads_state`` of the saved values, kept for the transaction: a list asks for each held task. |
 | `get_web_intake_settings` | *(async)* `()` | — | — |
 | `get_email_settings` | *(async)* `(*, include_secret: bool = True)` | — | — |
 | `llm_response` | *(async)* `() -> LLMRuntimeSettingsResponse` | — | — |
@@ -100,7 +101,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [system_settings_service](../modules/system_settings_service.md) | 36 | — |
+| [system_settings_service](../modules/system_settings_service.md) | 37 | — |
 
 ### References
 
@@ -119,4 +120,4 @@ flowchart LR
 | `EmailSettingsService.get_settings` | call | [email_settings_service](../modules/email_settings_service.md) | 1 |
 | `EmailSettingsService.update_settings` | call | [email_settings_service](../modules/email_settings_service.md) | 1 |
 
-> References: showing 12 of 18 logical references; 6 omitted by the 12-row generated summary limit.
+> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.

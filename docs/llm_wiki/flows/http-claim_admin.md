@@ -203,7 +203,7 @@ flowchart LR
 | claim_admin | AuthorityError | 384 | `AuthorityError('signed_in_person_required', 'Sign in with your own account to claim admin access.')` |
 | claim_admin | require_identity_writes | 385 | `require_identity_writes(data not statically known)` |
 | require_identity_writes | get_settings | 35 | `get_settings(data not statically known)` |
-| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| get_settings | Settings | 574 | `Settings(data not statically known)` |
 | require_identity_writes | MaintenanceModeError | 36 | `MaintenanceModeError(operation='identity lifecycle', mode=...)` |
 | require_identity_writes | get_settings | 36 | `get_settings(data not statically known)` |
 | claim_admin | get_settings | 386 | `get_settings(data not statically known)` |

@@ -12,7 +12,7 @@ _Auto-generated from `frontend/src/pages/TasksPage.pipeline.test.tsx`._
 |--------|---------|-----------|------------------|
 | `../components/layout/ScopeBar` | `ScopeBar` | — | compiler-dependent |
 | `../features/scope/scopeStore` | `useScopeStore` | — | compiler-dependent |
-| `../i18n/i18n` | `i18n` | — | compiler-dependent |
+| `../i18n/i18n` | `i18n`, `ensureLanguageResources` | — | compiler-dependent |
 | `../navigation/LegacyRedirect` | `LegacyRedirect` | — | compiler-dependent |
 | `../test/adminAccessMock` | `adminAccess`, `keylessReader` | — | compiler-dependent |
 | `../test/identityFixtures` | `localIdentity` | — | compiler-dependent |
@@ -25,7 +25,7 @@ _Auto-generated from `frontend/src/pages/TasksPage.pipeline.test.tsx`._
 | `@testing-library/react` | `act`, `fireEvent`, `screen`, `waitFor`, `within` | — | compiler-dependent |
 | `react-router-dom` | `Route`, `Routes`, `useLocation` | — | compiler-dependent |
 | `vitest` | `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
-| Unresolved `dynamic-import` | — (line 355; deferred) | — | unclassified |
+| Unresolved `dynamic-import` | — (line 376; deferred) | — | unclassified |
 
 ## Module Signals
 

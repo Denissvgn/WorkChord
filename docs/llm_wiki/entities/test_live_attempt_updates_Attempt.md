@@ -1,6 +1,6 @@
 # Attempt
 
-**Location:** `backend/tests/test_live_attempt_updates.py:54`
+**Location:** `backend/tests/test_live_attempt_updates.py:62`
 **Kind:** Class
 **Bases:** —
 **Module:** [test_live_attempt_updates](../modules/test_live_attempt_updates.md)
@@ -28,6 +28,8 @@ One attempt in a managed project with strict review, and the ways its task can c
 | `reject` | *(async)* `()` | — | Submit the first head, which links the pull request, and begin the rework of its rejection. |
 | `pull` | `(head, **values)` | — | — |
 | `deliver` | *(async)* `(pull, action = 'synchronize')` | — | — |
+| `recorded_changes` | *(async)* `(delivery_id)` | — | How often one GitHub delivery changed the task. |
+| `saved` | *(async)* `(key)` | — | The brief's goal, the assignment's state and how many receipts the command key has. |
 | `update` | *(async)* `(head, action = 'synchronize', **values)` | — | GitHub reports the linked pull request; WorkChord records it. |
 | `refresh` | *(async)* `(*links, fake)` | — | What a manual refresh or a catch-up does: the server itself reads GitHub. |
 | `link` | *(async)* `(number = 39)` | — | — |
@@ -54,7 +56,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [test_live_attempt_updates](../modules/test_live_attempt_updates.md) | 20 | — |
+| [test_live_attempt_updates](../modules/test_live_attempt_updates.md) | 22 | — |
 
 ### References
 

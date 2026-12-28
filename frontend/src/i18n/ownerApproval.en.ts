@@ -1,0 +1,31 @@
+/**
+ * The owner's approval as a start gate, as the task view and Plan say it. The Russian texts are in ownerApproval.ru.ts.
+ */
+export const ownerApprovalEnglish = {
+    checking: 'Checking whether the owner\'s approval is recorded…',
+    readFailed: 'Whether the owner\'s approval is recorded could not be read.',
+    outOfDate: 'This could not be refreshed and may be out of date.',
+    gateMissing: 'No owner approval of this task is recorded. Closing or accepting the task does not give it. Work that depends on this task cannot start until the approval is recorded.',
+    gateRecorded: 'The owner\'s approval of this task is recorded. Dependent work no longer waits for this approval; it may still wait for other things.',
+    gateEarlier: 'The owner\'s approval is recorded only for an earlier revision of this task. WorkChord still counts it: dependent work does not wait for a new one.',
+    gateCanceled: 'This task is canceled or superseded, so its owner-approval gate holds no work now.',
+    gateSummary: 'This task has subtasks, so no owner approval can be recorded on it, yet its gate still holds the work that depends on it. Someone who can edit the task clears the gate in its brief, or moves it to the subtask the owner approves and makes the waiting work depend on that subtask.',
+    who: 'Only a workspace owner or operator, or the project\'s PM agent, can record it. The record states the owner\'s decision.',
+    recordButton: 'Record it under Work & review',
+    localHint: 'This browser has no signed-in person. To record it here, confirm admin access under Settings → Access → Admin access.',
+    waiting: 'Cannot start yet. Prerequisites without a recorded owner approval: {{count}}.',
+    notGiven: 'Closing or accepting a prerequisite does not give that approval.',
+    hiddenGate: '#{{id}} · a task you cannot see',
+    moreGates: 'and {{count}} more',
+    notRecordedFor: 'No owner approval is recorded for these prerequisites:',
+    savedNotRefreshed: 'The approval is saved, but the approvals could not be refreshed. Do not record it again.',
+    saveUnknown: 'The server did not confirm the save, so the approval may or may not be recorded. Check the refreshed list above before you record it again.',
+    waitingNext: 'Next: the owner\'s approval has to be recorded.',
+    startBlocked: 'The owner\'s approval of a prerequisite is not recorded, so this work cannot start.',
+    planCount: 'Tasks waiting for the owner\'s approval: {{count}}',
+    planHelp: 'These planned tasks cannot start until the owner\'s approval of a prerequisite is recorded. Closing or accepting the prerequisite does not give it. The plan itself can be complete while they wait.',
+    planGate: 'Approval not recorded: #{{id}} · {{title}} ({{state}})',
+    planRecord: 'Open #{{id}} to record the approval',
+    planSummaryGate: 'It has subtasks, so no approval can be recorded on it; its gate has to be cleared or moved.',
+    planMoreTasks: 'More tasks not listed: {{count}}',
+};

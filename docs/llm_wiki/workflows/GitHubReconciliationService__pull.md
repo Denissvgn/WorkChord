@@ -8,7 +8,8 @@
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `external_link_service.current_link_observation`
 2. `github_links.full_commit_sha`
-3. `github_status_service.parse_github_time`
+3. `github_status_service.stored_error_code`
+4. `github_status_service.parse_github_time`
 
 ## Touches
 

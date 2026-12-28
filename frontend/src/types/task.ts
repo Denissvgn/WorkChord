@@ -104,6 +104,7 @@ export interface TaskMergeHold {
     message: string;
     pull_request?: string | null;
     external_key?: string | null;
+    next_step?: RefusalNextStep | null;
 }
 
 /** Verified review and delivery facts of submitted work; each state stands alone and `unknown` is not a result.
@@ -807,6 +808,10 @@ export interface RefusalNextStep {
     kind: string; authority: string; message: string; commands: Record<string, string>;
     /** The task page form that takes the step, when it has one. */
     ui_action: 'record_provenance' | 'accept_as_owner' | null;
+    /** Delivery merge holds only, whose one kind serves several remedies: which of them the message is. */
+    remedy?: string | null;
+    /** Delivery merge holds only: demo, off or unreadable, when the message says this server reads no GitHub. */
+    reads?: string | null;
 }
 /** The first task in a dependency chain that is blocked for its own reason. */
 export interface RootBlocker { task_id: number; title: string; code: string; message: string; next_action: string }

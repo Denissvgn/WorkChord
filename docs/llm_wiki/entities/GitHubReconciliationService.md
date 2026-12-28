@@ -1,6 +1,6 @@
 # GitHubReconciliationService
 
-**Location:** `backend/app/services/github_reconciliation_service.py:220`
+**Location:** `backend/app/services/github_reconciliation_service.py:228`
 **Kind:** Class
 **Bases:** —
 **Module:** [github_reconciliation_service](../modules/github_reconciliation_service.md)
@@ -23,8 +23,8 @@ Read and catch up the GitHub reconciliation of one task.
 | `catch_up` | *(async)* `(task_id: int) -> dict[str, Any]` | — | Refresh this task's pull request links from GitHub, then return the reconciliation. |
 | `view` | *(async)* `(task_id: int) -> dict[str, Any]` | — | — |
 | `_submissions` | `(link, runs, reviews, only_link, candidate = None)` | — | — |
-| `_pull` | `(task, link, runs, reviews, accepted, replaced, relation, link_count = 1, candidate = None)` | — | — |
-| `_next` | `(state, meta, checks_state, submitted, head_differs, accepted, replaced, relation, reviews)` | `@staticmethod` | — |
+| `_pull` | `(task, link, runs, reviews, accepted, replaced, relation, link_count = 1, candidate = None, reads_off = None)` | — | — |
+| `_next` | `(state, meta, checks_state, submitted, head_differs, accepted, replaced, relation, reviews)` | `@staticmethod` | Who acts next, the key of the sentence that says how, and the sentence. |
 
 ## Relationships
 
@@ -94,4 +94,4 @@ flowchart LR
 | `GitHubStatusAutomationService.apply_merge_rules` | call | [github_status_automation_service](../modules/github_status_automation_service.md) | 1 |
 | `closure_assignments` | call | [review_workload](../modules/review_workload.md) | 1 |
 
-> References: showing 12 of 48 logical references; 36 omitted by the 12-row generated summary limit.
+> References: showing 12 of 62 logical references; 50 omitted by the 12-row generated summary limit.

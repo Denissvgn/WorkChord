@@ -13,7 +13,7 @@ DB-backed runtime system settings resolution.
 | `app.commands` | `commit_or_flush` |
 | `app.config` | `get_settings` |
 | `app.models.system_settings` | `SystemSetting` |
-| `app.schemas.system_settings` | `AppRuntimeSettingsResponse`, `GitHubRuntimeSettingsResponse`, `LLMRuntimeSettingsResponse`, `RestartRequiredSetting`, `SystemSettingsResponse`, `WebIntakeRuntimeSettingsResponse` |
+| `app.schemas.system_settings` | `AppRuntimeSettingsResponse`, `GitHubReads`, `GitHubRuntimeSettingsResponse`, `LLMRuntimeSettingsResponse`, `RestartRequiredSetting`, `SystemSettingsResponse`, `WebIntakeRuntimeSettingsResponse` |
 | `app.utils.url_policy` | `URLPolicyError`, `normalize_provider_api_url`, `validate_public_host` |
 | `cryptography.fernet` | `Fernet` |
 | `dataclasses` | `dataclass` |
@@ -44,7 +44,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (13) |
+| Inbound | `backend` (15) |
 | Outbound | `backend` (5) |
 
 ### External packages
@@ -53,14 +53,20 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [RuntimeSettingSource](../entities/system_settings_service_RuntimeSettingSource.md) | Type alias | 33 | `Literal['runtime', 'environment', 'default']` | — |
-| [RuntimeSettingsError](../entities/RuntimeSettingsError.md) | Class | 38 | `ValueError` | Raised when a runtime settings update is invalid. |
-| [RuntimeSettingsEncryptionError](../entities/RuntimeSettingsEncryptionError.md) | Class | 42 | `RuntimeSettingsError` | Raised when a secret cannot be encrypted or decrypted. |
-| [SettingDefinition](../entities/SettingDefinition.md) | Class | 47 | — | Catalog definition for one writable runtime setting. |
-| [RuntimeSettingsService](../entities/RuntimeSettingsService.md) | Class | 116 | — | Read, update, and resolve catalogued runtime system settings. |
+| [RuntimeSettingSource](../entities/system_settings_service_RuntimeSettingSource.md) | Type alias | 34 | `Literal['runtime', 'environment', 'default']` | — |
+| [RuntimeSettingsError](../entities/RuntimeSettingsError.md) | Class | 39 | `ValueError` | Raised when a runtime settings update is invalid. |
+| [RuntimeSettingsEncryptionError](../entities/RuntimeSettingsEncryptionError.md) | Class | 43 | `RuntimeSettingsError` | Raised when a secret cannot be encrypted or decrypted. |
+| [SettingDefinition](../entities/SettingDefinition.md) | Class | 48 | — | Catalog definition for one writable runtime setting. |
+| [RuntimeSettingsService](../entities/RuntimeSettingsService.md) | Class | 134 | — | Read, update, and resolve catalogued runtime system settings. |
+
+## Functions
+
+| Function | Signature | Decorators | Description |
+|----------|-----------|------------|-------------|
+| `github_reads_state` | `(token: Optional[str], anonymous_reads: bool) -> Optional[GitHubReads]` | — | Whether this server reads GitHub, with or without a token, and why not. |

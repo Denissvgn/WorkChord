@@ -88,7 +88,7 @@ flowchart LR
 | [ModelWeights](../entities/ModelWeights.md) | Type alias | 30 | `Literal['open', 'closed']` | — |
 | [BenchmarkSource](../entities/BenchmarkSource.md) | Type alias | 31 | `Literal['independent', 'vendor']` | — |
 | [DomainRole](../entities/DomainRole.md) | Type alias | 32 | `Literal['ceiling', 'default', 'subagent', 'open_weights']` | — |
-| [_Text](../entities/Text.md) | Type alias | 36 | `Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]` | — |
+| [_Text](../entities/schemas_model_card_Text.md) | Type alias | 36 | `Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]` | — |
 | [_CardPrice](../entities/CardPrice.md) | Type alias | 38 | `Annotated[Decimal, Field(ge=0, max_digits=24, decimal_places=12, allow_inf_nan=False), PlainSerializer(lambda value: format(value.normalize(), 'f'), return_type=str, when_used='json')]` | — |
 | [_Domain](../entities/Domain.md) | Type alias | 43 | `Annotated[str, StringConstraints(strip_whitespace=True, to_lower=True, min_length=1, max_length=80, pattern='^[a-z0-9](?:[a-z0-9 ._/&-]*[a-z0-9])?$')]` | — |
 | [_CardModel](../entities/CardModel.md) | Pydantic model | 55 | `BaseModel` | — |

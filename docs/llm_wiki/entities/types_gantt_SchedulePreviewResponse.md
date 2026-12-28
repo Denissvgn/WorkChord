@@ -1,6 +1,6 @@
 # SchedulePreviewResponse
 
-**Location:** `frontend/src/types/gantt.ts:212`
+**Location:** `frontend/src/types/gantt.ts:226`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_gantt](../modules/types_gantt.md)
@@ -30,7 +30,7 @@ Server dry-run of sandbox edits through the real scheduler (nothing persisted).
 flowchart LR
     n0["SchedulePreviewResponse (frontend/src/types/gantt.ts)"]
     n1["frontend/src/components/gantt/GanttChart.test.tsx"]
-    n2["frontend/src/components/planning/PlanScheduleSection.tsx"]
+    n2["frontend/src/features/planningMasters/scheduleApply.ts"]
     n3["frontend/src/pages/PlanPage.test.tsx"]
     n4["frontend/src/services/ganttService.ts"]
     n1 --> n0
@@ -39,7 +39,7 @@ flowchart LR
     n4 --> n0
     click n0 "../modules/types_gantt.md"
     click n1 "../modules/GanttChart.test.md"
-    click n2 "../modules/PlanScheduleSection.md"
+    click n2 "../modules/scheduleApply.md"
     click n3 "../modules/PlanPage.test.md"
     click n4 "../modules/ganttService.md"
 ```
@@ -55,6 +55,6 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `GanttChart.test` | import | [GanttChart.test](../modules/GanttChart.test.md) | — |
-| `PlanScheduleSection` | import | [PlanScheduleSection](../modules/PlanScheduleSection.md) | — |
+| `scheduleApply` | import | [scheduleApply](../modules/scheduleApply.md) | — |
 | `PlanPage.test` | import | [PlanPage.test](../modules/PlanPage.test.md) | — |
 | `ganttService` | import | [ganttService](../modules/ganttService.md) | — |
