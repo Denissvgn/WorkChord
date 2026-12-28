@@ -1,6 +1,6 @@
 # ExternalLinkService
 
-**Location:** `backend/app/services/external_link_service.py:78`
+**Location:** `backend/app/services/external_link_service.py:79`
 **Kind:** Class
 **Bases:** —
 **Module:** [external_link_service](../modules/external_link_service.md)
@@ -105,4 +105,4 @@ flowchart LR
 | `refresh_github_external_link` | type_reference | [tasks](../modules/tasks.md) | — |
 | `update_external_link` | type_reference | [tasks](../modules/tasks.md) | — |
 
-> References: showing 12 of 57 logical references; 45 omitted by the 12-row generated summary limit.
+> References: showing 12 of 58 logical references; 46 omitted by the 12-row generated summary limit.

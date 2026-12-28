@@ -1,6 +1,6 @@
 # ProjectGitHubRepositoriesUpdate
 
-**Location:** `backend/app/schemas/github.py:195`
+**Location:** `backend/app/schemas/github.py:200`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_github](../modules/schemas_github.md)

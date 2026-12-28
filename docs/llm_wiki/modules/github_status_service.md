@@ -57,7 +57,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (24) |
+| Inbound | `backend` (25) |
 | Outbound | `backend` (16) |
 
 ### External packages
@@ -66,15 +66,16 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 39 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 40 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [FetchedPullRequest](../entities/FetchedPullRequest.md) | 38 | — | One pull request link as read from GitHub, before anything is locked or saved. |
-| [GitHubReadsDisabled](../entities/GitHubReadsDisabled.md) | 79 | `PlanningConflict` | A read was refused before any request, because this server is not set up to read GitHub. |
-| [GitHubStatusService](../entities/GitHubStatusService.md) | 119 | — | Refresh cached GitHub pull request metadata for external links. |
+| [GitHubAnswerError](../entities/GitHubAnswerError.md) | 93 | `ValueError` | GitHub answered, but not with what was asked for. Its message holds nothing from the answer. |
+| [GitHubReadsDisabled](../entities/GitHubReadsDisabled.md) | 135 | `PlanningConflict` | A read was refused before any request, because this server is not set up to read GitHub. |
+| [GitHubStatusService](../entities/GitHubStatusService.md) | 180 | — | Refresh cached GitHub pull request metadata for external links. |
 
 ## Functions
 
@@ -82,5 +83,8 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `parse_github_time` | `(value: Any) -> Optional[datetime]` | — | Parse a GitHub ISO timestamp, or None when it is absent or malformed. |
 | `payload_merged` | `(payload: dict[str, Any]) -> bool` | — | Whether a pull request payload describes a merged pull request. |
+| `_status_error_code` | `(status: int) -> str` | — | — |
+| `provider_error_code` | `(error: Exception) -> str` | — | The code of a failed read, from the error itself. |
+| `stored_error_code` | `(message: str) -> str` | — | The code of a stored error sentence, for a read whose error object is gone. |
 | `_refusal` | `(reads: Optional[GitHubReads]) -> Optional[GitHubReadsDisabled]` | — | — |
 | `github_reads_refusal` | *(async)* `(db: AsyncSession) -> Optional[GitHubReadsDisabled]` | — | Why a read would not be sent now, or None; for texts that would otherwise recommend a read. |

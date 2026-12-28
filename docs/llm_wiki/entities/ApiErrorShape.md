@@ -1,6 +1,6 @@
 # ApiErrorShape
 
-**Location:** `frontend/src/utils/apiError.ts:22`
+**Location:** `frontend/src/utils/apiError.ts:25`
 **Kind:** Interface
 **Bases:** —
 **Module:** [apiError](../modules/apiError.md)

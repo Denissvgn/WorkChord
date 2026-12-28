@@ -99,10 +99,10 @@ flowchart LR
 | [GitHubStatusAutomationResult](../entities/types_github_GitHubStatusAutomationResult.md) | Interface | 45 | — | — |
 | [GitHubPullSubmission](../entities/types_github_GitHubPullSubmission.md) | Interface | 54 | — | — |
 | [GitHubPullReconciliation](../entities/types_github_GitHubPullReconciliation.md) | Interface | 63 | — | — |
-| [GitHubReconciliation](../entities/GitHubReconciliation.md) | Interface | 87 | — | — |
-| [DeliveryPrerequisiteHoldCommand](../entities/DeliveryPrerequisiteHoldCommand.md) | Interface | 96 | — | — |
-| [DeliveryPrerequisiteHold](../entities/DeliveryPrerequisiteHold.md) | Interface | 104 | — | — |
-| [DeliveryPrerequisite](../entities/DeliveryPrerequisite.md) | Interface | 113 | — | — |
+| [GitHubReconciliation](../entities/GitHubReconciliation.md) | Interface | 95 | — | — |
+| [DeliveryPrerequisiteHoldCommand](../entities/DeliveryPrerequisiteHoldCommand.md) | Interface | 104 | — | — |
+| [DeliveryPrerequisiteHold](../entities/DeliveryPrerequisiteHold.md) | Interface | 112 | — | — |
+| [DeliveryPrerequisite](../entities/DeliveryPrerequisite.md) | Interface | 121 | — | — |
 | [GitHubAutomationEventType](../entities/types_github_GitHubAutomationEventType.md) | Type alias | 3 | <pre><code>&#124; &#39;github&#95;pr&#95;opened&#39;&#10;    &#124; &#39;github&#95;pr&#95;reopened&#39;&#10;    &#124; &#39;github&#95;pr&#95;ready&#95;for&#95;review&#39;&#10;    &#124; &#39;github&#95;pr&#95;synchronize&#39;&#10;    &#124; &#39;github&#95;pr&#95;closed&#39;&#10;    &#124; &#39;github&#95;pr&#95;merged&#39;</code></pre> | — |
 | [GitHubAutomationTargetStatus](../entities/types_github_GitHubAutomationTargetStatus.md) | Type alias | 11 | `Exclude<TaskStatus, 'planned'>` | — |
 | [GitHubAutomationOutcome](../entities/types_github_GitHubAutomationOutcome.md) | Type alias | 12 | `'applied' \| 'skipped' \| 'failed'` | — |

@@ -1,6 +1,6 @@
 # TaskBulkOperationRequest
 
-**Location:** `frontend/src/types/task.ts:465`
+**Location:** `frontend/src/types/task.ts:466`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

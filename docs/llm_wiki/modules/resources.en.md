@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/i18n/resources.en.ts`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `./adminView` | `adminViewEnglish` | — | compiler-dependent |
+| `./deliveryRefusals.en` | `deliveryRefusalsEnglish` | — | compiler-dependent |
 | `./emptyStates` | `emptyStatesEnglish` | — | compiler-dependent |
 | `./firstRun` | `firstRunEnglish` | — | compiler-dependent |
 | `./landing.en` | `landingEnglish` | — | compiler-dependent |
@@ -49,7 +50,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (12) |
-| Outbound | `frontend` (13) |
+| Inbound | `frontend` (13) |
+| Outbound | `frontend` (14) |
 
-> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 27 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

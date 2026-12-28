@@ -120,4 +120,4 @@ flowchart LR
 | `EmailSettingsService.get_settings` | call | [email_settings_service](../modules/email_settings_service.md) | 1 |
 | `EmailSettingsService.update_settings` | call | [email_settings_service](../modules/email_settings_service.md) | 1 |
 
-> References: showing 12 of 27 logical references; 15 omitted by the 12-row generated summary limit.
+> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.

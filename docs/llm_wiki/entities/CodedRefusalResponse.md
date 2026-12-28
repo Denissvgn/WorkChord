@@ -1,6 +1,6 @@
 # CodedRefusalResponse
 
-**Location:** `backend/app/schemas/task_domain.py:48`
+**Location:** `backend/app/schemas/task_domain.py:52`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task_domain](../modules/schemas_task_domain.md)

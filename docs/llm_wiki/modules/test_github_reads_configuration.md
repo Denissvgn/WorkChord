@@ -33,6 +33,7 @@ any request that would leave the process, whichever code sent it.
 | `app.services.system_settings_service` | `RuntimeSettingsError`, `RuntimeSettingsService` |
 | `app.services.task_service` | `TaskService` |
 | `cryptography.fernet` | `Fernet` |
+| `http.server` | `BaseHTTPRequestHandler`, `ThreadingHTTPServer` |
 | `httpx` | `httpx` |
 | `json` | `json` |
 | `logging` | `logging` |
@@ -48,6 +49,7 @@ any request that would leave the process, whichever code sent it.
 | `tests.test_manual_provenance_record` | `provenance_scope`, `task_state`, `write` |
 | `tests.test_review_provenance_transports` | `databases` |
 | `tests.test_team_pm_dispatch` | `db_session_factory` |
+| `threading` | `threading` |
 
 ## Local dependency map
 
@@ -80,7 +82,8 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [Wire](../entities/Wire.md) | 72 | `FakeGitHub` | — |
+| [Wire](../entities/Wire.md) | 74 | `FakeGitHub` | — |
+| [_Provider](../entities/Provider.md) | 613 | `BaseHTTPRequestHandler` | — |
 
 ## Functions
 
@@ -93,7 +96,7 @@ flowchart LR
 | `test_a_refused_read_sends_nothing_and_leaves_the_saved_evidence` | *(async)* `(linked_team, wire, server, monkeypatch, transport, entry, environment, kind)` | `@REFUSED`, `@pytest.mark.parametrize(('transport', 'entry'), READS)` | — |
 | `test_recording_provenance_is_refused_with_the_cause_and_records_nothing` | *(async)* `(delivery_store, wire, server, environment, kind)` | `@REFUSED` | — |
 | `test_a_configured_server_reads_the_pull_request_and_its_checks` | *(async)* `(linked_team, wire, server, monkeypatch, transport, entry, environment, authorization)` | `@pytest.mark.parametrize(('environment', 'authorization'), [({'GITHUB_TOKEN': TOKEN}, f'Bearer {TOKEN}'), ({'GITHUB_ANONYMOUS_READS': 'true'}, None), ({'GITHUB_TOKEN': TOKEN, 'GITHUB_ANONYMOUS_READS': 'true'}, f'Bearer {TOKEN}')], ids=['token', 'without-token', 'token-wins'])`, `@pytest.mark.parametrize(('transport', 'entry'), READS)` | — |
-| `test_a_provider_failure_stays_a_provider_failure` | *(async)* `(linked_team, wire, server, monkeypatch, caplog, entry, answer, message)` | `@pytest.mark.parametrize(('answer', 'message'), [(httpx.Response(401, json={'message': 'Bad credentials'}), 'GitHub returned 401'), (httpx.Response(403, json={'message': 'Forbidden'}), 'GitHub returned 403'), (httpx.Response(500, json={}), 'GitHub returned 500'), (httpx.ConnectTimeout('slow'), 'GitHub request timed out'), (httpx.ConnectError('text of the network library'), 'GitHub request failed')], ids=['wrong-token', 'forbidden', 'outage', 'timeout', 'unreachable'])`, `@pytest.mark.parametrize('entry', ['refresh', 'catch-up'])` | — |
+| `test_a_provider_failure_stays_a_provider_failure` | *(async)* `(linked_team, wire, server, monkeypatch, caplog, entry, answer, message, code)` | `@pytest.mark.parametrize(('answer', 'message', 'code'), [(httpx.Response(401, json={'message': 'Bad credentials'}), 'GitHub returned 401', 'unauthorized'), (httpx.Response(403, json={'message': 'Forbidden'}), 'GitHub returned 403', 'forbidden'), (httpx.Response(500, json={}), 'GitHub returned 500', 'server_error'), (httpx.ConnectTimeout('slow'), 'GitHub request timed out', 'timeout'), (httpx.ConnectError('text of the network library'), 'GitHub request failed', 'unreachable')], ids=['wrong-token', 'forbidden', 'outage', 'timeout', 'unreachable'])`, `@pytest.mark.parametrize('entry', ['refresh', 'catch-up'])` | — |
 | `test_the_setting_is_saved_audited_and_resolved_like_its_neighbours` | *(async)* `(managed_store, server)` | — | — |
 | `test_the_environment_value_is_off_by_default_and_never_guessed` | `(server)` | — | — |
 | `test_a_saved_value_that_is_no_boolean_never_allows_a_read` | *(async)* `(linked_team, wire, server)` | — | — |
@@ -111,3 +114,9 @@ flowchart LR
 | `test_a_token_that_cannot_be_decrypted_is_never_said_to_be_used` | *(async)* `(db_session, task_factory, actor_factory, wire, server)` | — | — |
 | `test_a_list_of_held_tasks_reads_the_setting_once` | *(async)* `(db_session, task_factory, actor_factory, server)` | — | — |
 | `test_a_command_that_changes_the_setting_answers_with_the_change` | *(async)* `(db_session, server)` | — | — |
+| `test_a_hold_names_why_no_read_is_advised` | *(async)* `(db_session, task_factory, actor_factory, server, environment, status, reads, message)` | `@pytest.mark.parametrize(('environment', 'status', 'reads', 'message'), [(UNCONFIGURED, 'open', 'off', f'{_HELD} is open and not merged yet. The work stays Implemented until WorkChord observes the merge; merge the pull request. This server is not configured to read GitHub. A GitHub webhook can still update the pull request. Otherwise a workspace owner or operator has to save a GitHub token in Settings → GitHub, or allow reading public repositories without a token there.'), (DEMO, 'closed', 'demo', f'{_HELD} was closed without merging. The work stays Implemented; reopen and merge the pull request, or replace the task. {_DEMO_CAUSE}')], ids=['off-open', 'demo-closed'])` | — |
+| `test_a_sentence_that_advises_no_read_names_no_cause` | *(async)* `(db_session, task_factory, actor_factory, server)` | — | — |
+| `test_only_a_merge_hold_step_carries_a_remedy_or_a_cause` | *(async)* `(linked_team, wire, server, monkeypatch)` | — | — |
+| `test_an_unreadable_token_names_that_cause` | *(async)* `(db_session, task_factory, actor_factory, wire, server)` | — | — |
+| `test_a_token_that_cannot_be_sent_is_not_quoted_to_anyone` | *(async)* `(db_session, task_factory, actor_factory, wire, server)` | — | — |
+| `test_no_part_of_a_token_that_cannot_be_sent_reaches_an_answer_or_the_log` | *(async)* `(db_session, task_factory, actor_factory, server, caplog)` | `@pytest.mark.allow_network` | A real transport, so that the libraries below would write the header they refuse into their own records. |

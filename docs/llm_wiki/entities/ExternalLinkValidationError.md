@@ -1,6 +1,6 @@
 # ExternalLinkValidationError
 
-**Location:** `backend/app/services/external_link_service.py:70`
+**Location:** `backend/app/services/external_link_service.py:71`
 **Kind:** Class
 **Bases:** `ValueError`
 **Module:** [external_link_service](../modules/external_link_service.md)

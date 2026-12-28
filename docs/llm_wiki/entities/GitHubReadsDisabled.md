@@ -1,6 +1,6 @@
 # GitHubReadsDisabled
 
-**Location:** `backend/app/services/github_status_service.py:79`
+**Location:** `backend/app/services/github_status_service.py:135`
 **Kind:** Class
 **Bases:** `PlanningConflict`
 **Module:** [github_status_service](../modules/github_status_service.md)
@@ -21,6 +21,7 @@ outage or for evidence that failed a check.
 | Method | Signature | Decorators | Description |
 |--------|-----------|------------|-------------|
 | `__init__` | `(reads: Optional[GitHubReads])` | — | — |
+| `cause` | `() -> str` | `@property` | demo, off, or unreadable where the saved settings cannot be read. |
 | `explanation` | `() -> str` | `@property` | Why a pull request stays as last observed, for a text that cannot recommend a read. |
 | `detail` | `() -> dict[str, Any]` | — | — |
 
@@ -49,7 +50,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [github_status_service](../modules/github_status_service.md) | 3 | — |
+| [github_status_service](../modules/github_status_service.md) | 4 | — |
 
 ### Structure
 

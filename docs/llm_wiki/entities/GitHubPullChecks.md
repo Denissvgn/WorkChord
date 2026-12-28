@@ -17,6 +17,8 @@ Checks GitHub reported for the observed head commit.
 | `total` | `Optional[int]` | `total` | No | Yes | `None` | — | — | — |
 | `sha` | `Optional[str]` | `sha` | No | Yes | `None` | — | — | — |
 | `error` | `Optional[str]` | `error` | No | Yes | `None` | — | — | — |
+| `error_code` | `Optional[str]` | `error_code` | No | Yes | `None` | — | — | — |
+| `error_reads` | `Optional[str]` | `error_reads` | No | Yes | `None` | — | — | — |
 
 ## Methods
 
@@ -37,7 +39,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_github](../modules/schemas_github.md) | 0 | `error`, `sha`, `state`, `total` |
+| [schemas_github](../modules/schemas_github.md) | 0 | `error`, `error_code`, `error_reads`, `sha`, `state`, `total` |
 
 ### Structure
 

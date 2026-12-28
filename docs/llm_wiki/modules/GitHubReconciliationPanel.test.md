@@ -12,7 +12,7 @@ Covers the panel's states (unobserved, stale head, merge with branch and commit,
 |--------|---------|-----------|------------------|
 | `../../features/identity/identityContext` | `IdentityContext` | — | compiler-dependent |
 | `../../features/identity/identityService` | `WorkspaceIdentity` | Declaration | erased |
-| `../../i18n/i18n` | `changeAppLanguage` | — | compiler-dependent |
+| `../../i18n/i18n` | `i18n`, `changeAppLanguage` | — | compiler-dependent |
 | `../../test/githubReadsRefusal` | `githubReadsRefusal` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../../types/github` | `GitHubPullReconciliation`, `GitHubReconciliation` | Declaration | erased |
@@ -20,14 +20,14 @@ Covers the panel's states (unobserved, stale head, merge with branch and commit,
 | `./GitHubReconciliationPanel` | `GitHubReconciliationPanel` | — | compiler-dependent |
 | `./taskViewSession` | `useTaskViewSession` | — | compiler-dependent |
 | `@testing-library/react` | `screen`, `waitFor` | — | compiler-dependent |
-| `vitest` | `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
+| `vitest` | `afterEach`, `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
-| Constants | `service`, `tasks`, `task`, `onTaskUpdated` |
-| Module calls | `service = hoisted`, `tasks = hoisted`, `mock`, `mock`, `onTaskUpdated = fn`, `beforeEach`, `describe` |
+| Constants | `service`, `tasks`, `task`, `onTaskUpdated`, `CODES`, `NEXT_CODES` |
+| Module calls | `service = hoisted`, `tasks = hoisted`, `mock`, `mock`, `onTaskUpdated = fn`, `beforeEach`, `describe`, `describe` |
 
 ## Local dependency map
 

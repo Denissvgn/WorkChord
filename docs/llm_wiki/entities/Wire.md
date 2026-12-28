@@ -1,6 +1,6 @@
 # Wire
 
-**Location:** `backend/tests/test_github_reads_configuration.py:72`
+**Location:** `backend/tests/test_github_reads_configuration.py:74`
 **Kind:** Class
 **Bases:** `FakeGitHub`
 **Module:** [test_github_reads_configuration](../modules/test_github_reads_configuration.md)

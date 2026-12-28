@@ -21,6 +21,9 @@ Every verification and review refusal names the legal next step, over REST, MCP 
 | `app.services.agent_routing_rollout` | `AgentRoutingRolloutService` |
 | `app.services.agent_routing_service` | `AgentRoutingConflictError`, `AgentRoutingService` |
 | `app.services.agent_team_setup_service` | `AgentTeamSetupConflictError` |
+| `app.services.delivery_merge_gate` | `MERGE_READS`, `MERGE_REMEDIES` |
+| `app.services.github_reconciliation_service` | `NEXT_ACTION_CODES` |
+| `app.services.github_status_service` | `GITHUB_CHECK_STATES`, `GITHUB_ERROR_CODES` |
 | `ast` | `ast` |
 | `collections` | `defaultdict` |
 | `json` | `json` |
@@ -33,92 +36,27 @@ Every verification and review refusal names the legal next step, over REST, MCP 
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/authority.py"]
-    n1["backend/app/commands.py"]
-    n2["backend/app/main.py"]
-    n3["backend/app/mcp_server.py"]
-    n4["backend/app/project_access.py"]
-    n5["backend/app/refusal_next_steps.py"]
-    n6["backend/app/routers/agent.py"]
-    n7["backend/app/services/agent_routing_rollout.py"]
-    n8["backend/app/services/agent_routing_service.py"]
-    n9["backend/app/services/agent_team_setup_service.py"]
-    n10["backend/tests/test_refusal_next_steps.py"]
-    n0 --> n5
+    n0["backend"]
+    n1["backend/tests/test_refusal_next_steps.py"]
     n1 --> n0
-    n1 --> n5
-    n2 --> n0
-    n2 --> n1
-    n2 --> n3
-    n2 --> n4
-    n2 --> n6
-    n3 --> n0
-    n3 --> n1
-    n3 --> n4
-    n3 --> n5
-    n3 --> n6
-    n3 --> n8
-    n3 --> n9
-    n4 --> n0
-    n4 --> n5
-    n6 --> n0
-    n6 --> n4
-    n6 --> n5
-    n6 --> n7
-    n6 --> n8
-    n6 --> n9
-    n8 --> n0
-    n8 --> n1
-    n8 --> n5
-    n8 --> n7
-    n8 --> n9
-    n9 --> n0
-    n9 --> n1
-    n9 --> n5
-    n9 --> n7
-    n10 --> n0
-    n10 --> n1
-    n10 --> n2
-    n10 --> n3
-    n10 --> n4
-    n10 --> n5
-    n10 --> n6
-    n10 --> n7
-    n10 --> n8
-    n10 --> n9
-    click n0 "../modules/app_authority.md"
-    click n1 "../modules/commands.md"
-    click n2 "../modules/app_main.md"
-    click n3 "../modules/mcp_server.md"
-    click n4 "../modules/app_project_access.md"
-    click n5 "../modules/refusal_next_steps.md"
-    click n6 "../modules/routers_agent.md"
-    click n7 "../modules/agent_routing_rollout.md"
-    click n8 "../modules/agent_routing_service.md"
-    click n9 "../modules/agent_team_setup_service.md"
-    click n10 "../modules/test_refusal_next_steps.md"
+    click n1 "../modules/test_refusal_next_steps.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Outbound | [app_authority](../modules/app_authority.md) |
-| Outbound | [commands](../modules/commands.md) |
-| Outbound | [app_main](../modules/app_main.md) |
-| Outbound | [mcp_server](../modules/mcp_server.md) |
-| Outbound | [app_project_access](../modules/app_project_access.md) |
-| Outbound | [refusal_next_steps](../modules/refusal_next_steps.md) |
-| Outbound | [routers_agent](../modules/routers_agent.md) |
-| Outbound | [agent_routing_rollout](../modules/agent_routing_rollout.md) |
-| Outbound | [agent_routing_service](../modules/agent_routing_service.md) |
-| Outbound | [agent_team_setup_service](../modules/agent_team_setup_service.md) |
+| Outbound | `backend` (13) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | python | 1 | 1 |
+
+> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -149,4 +87,6 @@ flowchart LR
 | `test_a_code_without_an_entry_and_an_explicit_next_step_are_left_alone` | `()` | — | — |
 | `test_the_rollout_refusal_keeps_its_readiness_detail_and_gains_the_next_step` | `()` | — | — |
 | `test_identity_migration_refusal_names_the_repairs_only_step` | `()` | — | — |
+| `test_the_lists_the_page_translates_are_the_servers` | `()` | — | — |
+| `test_every_refusal_of_a_review_or_a_merge_is_listed_for_the_page` | `()` | — | — |
 | `test_the_shared_kind_contract_matches_the_catalogue` | `()` | — | — |

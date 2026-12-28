@@ -13,6 +13,7 @@ _Auto-generated from `frontend/src/utils/apiError.ts`._
 | `../i18n/i18n` | `i18n` | — | compiler-dependent |
 | `../types/gantt` | `CapacityIssue` | Declaration | erased |
 | `../types/task` | `RefusalNextStep` | Declaration | erased |
+| `./refusalSentences` | `reviewOnlyRefusalSentence` | — | compiler-dependent |
 | `./sessionMode` | `isAgentAdminSessionMode` | — | compiler-dependent |
 
 ## Module Signals
@@ -43,20 +44,20 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (113) |
-| Outbound | `frontend` (4) |
+| Inbound | `frontend` (114) |
+| Outbound | `frontend` (5) |
 
-> All 117 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 119 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ApiFieldError](../entities/ApiFieldError.md) | Interface | 8 | — | — |
-| [NormalizedApiError](../entities/NormalizedApiError.md) | Interface | 13 | — | — |
-| [ApiErrorShape](../entities/ApiErrorShape.md) | Interface | 22 | — | — |
-| [ApiErrorKind](../entities/ApiErrorKind.md) | Type alias | 6 | `'response' \| 'network' \| 'unknown'` | — |
-| [UnknownRecord](../entities/UnknownRecord.md) | Type alias | 31 | `Record<string, unknown>` | — |
+| [ApiFieldError](../entities/ApiFieldError.md) | Interface | 9 | — | — |
+| [NormalizedApiError](../entities/NormalizedApiError.md) | Interface | 14 | — | — |
+| [ApiErrorShape](../entities/ApiErrorShape.md) | Interface | 25 | — | — |
+| [ApiErrorKind](../entities/ApiErrorKind.md) | Type alias | 7 | `'response' \| 'network' \| 'unknown'` | — |
+| [UnknownRecord](../entities/UnknownRecord.md) | Type alias | 34 | `Record<string, unknown>` | — |
 
 ## Functions
 
