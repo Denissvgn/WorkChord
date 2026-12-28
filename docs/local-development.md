@@ -144,9 +144,10 @@ Before its tests a part fails when a test file would run in no part or in two,
 or when neither vitest nor a script of `pretest:run` would run it. After them it
 fails unless it ran exactly its own files.
 
-Wait for `Source and build checks`, which stands for all checks of a pull
-request. A list without a red frontend check is not a pass before that check is
-green. **Re-run failed jobs** repeats only the failed parts and then that check.
+Wait for `Source and build checks`, which stands for every other check of the CI
+run. A list without a red frontend check is not a pass before that check is
+green. **Re-run failed jobs** repeats a failed part without the parts that
+passed, and then that check.
 
 To run the vitest files of one part on your machine (the navigation and script
 tests run first, as with every `test:run`):
