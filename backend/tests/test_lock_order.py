@@ -2,6 +2,7 @@
 
 import pytest
 from sqlalchemy import delete, select, update
+from sqlalchemy.exc import PendingRollbackError
 
 from app.models.agent import AgentActor, AgentRun, AgentRunEvent
 from app.models.identity import CommandAudit
@@ -109,6 +110,8 @@ async def findings(db_session, rows, steps, *, route=True):
     ["planning", "iteration", "iteration 2", "task write", "iteration"],
     ["task", "agent", "run", "run write"],
     ["task write", "run detach"],
+    ["task", "run"],
+    ["run", "task for update"],
     ["run", "task for update", "run write"],
     ["task for update", "agent for update", "new run"],
 ], ids="+".join)
@@ -128,6 +131,8 @@ async def test_a_right_order_is_left_alone(db_session, rows, steps):
     (["planning", "iteration", "task for update", "run detach"], RUN_AFTER_UPDATE, "agent_runs"),
     (["task for update", "run delete"], RUN_AFTER_UPDATE, "agent_runs"),
     (["task for update", "names the run"], RUN_AFTER_UPDATE, "agent_runs"),
+    (["agent for update", "names the run"], RUN_AFTER_UPDATE, "agent_runs"),
+    (["planning", "task for update", "run"], RUN_AFTER_UPDATE, "agent_runs"),
     (["task delete", "run"], RUN_AFTER_UPDATE, "agent_runs"),
 ], ids=lambda value: "+".join(value) if isinstance(value, list) else None)
 async def test_a_wrong_order_is_found_and_names_the_route(db_session, rows, steps, rule, row):
@@ -168,9 +173,12 @@ async def test_a_row_that_the_request_created_is_held_by_nobody_else(db_session,
 
 @both_databases
 async def test_a_lost_connection_ends_like_without_the_check(db_session, rows):
-    await rows["task"](db_session)
-    connection = await db_session.connection()
-    await connection.invalidate()
+    async def lose_it(session):
+        await (await session.connection()).invalidate()
+
+    # The error is that of the request, not one of the check.
+    with pytest.raises(PendingRollbackError, match="Can't reconnect until invalid transaction is rolled back"):
+        await findings(db_session, {**rows, "lose it": lose_it}, ["task", "lose it", "iteration"])
     await db_session.rollback()
     assert await findings(db_session, rows, ["iteration", "task"]) == []
 

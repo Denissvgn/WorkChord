@@ -72,6 +72,12 @@ KNOWN = {
         "A merged pull request can name tasks of several iterations, each locked with its own. As above.")),
     ("agent_work_service.py", "_lock_actor_holdings"): (ITERATION_AFTER_TASK, (
         "Draining, disabling or removing an agent releases its work in several iterations. As above.")),
+    ("planning_window_reconciliation.py", "reconcile_window"): (PROJECT_AFTER_TASK, (
+        "Window reconciliation locks the task and then keeps the project FOR SHARE. Called by a person it can deadlock "
+        "with a planning command that holds the project and waits for the task or its iteration. A PM agent's sign-in "
+        "takes the planning lock first.")),
+    ("team_cleanup.py", "apply_team_cleanup"): (ITERATION_AFTER_TASK, (
+        "Team cleanup releases the work of an agent and then takes the agent out of its other iterations. As for a drain.")),
 }
 
 

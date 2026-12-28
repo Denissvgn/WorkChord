@@ -46,16 +46,22 @@ These places differ from the order and can still deadlock in the named case:
 
 - Attesting review evidence locks the task and then keeps the project
   `FOR SHARE`. A planning command can hold that project and wait for the task.
+- Reconciling a planning window locks the task and then keeps the project
+  `FOR SHARE`. When a signed-in person applies it, a planning command can hold
+  that project and wait for the task or its iteration. A PM agent's request
+  cannot meet this, because its sign-in takes the planning row first.
 - Removing an agent team locks its agents one after the other, each after the
   tasks it holds. A late usage report of one agent can meet it when the task has
   passed to another member of the team.
 
-Three places take an iteration after a task of another iteration: dependents that
-a command reaches in another iteration, a merged pull request that names tasks of
-several iterations, and draining, disabling or removing an agent with work in
-several iterations. They hold the planning row, so they exclude each other, and a
-usage report that needs such an iteration waits for it only while it holds
-neither the task nor another iteration.
+Four places take an iteration after a task of another iteration: dependents
+that a command reaches in another iteration, a merged pull request that names
+tasks of several iterations, draining, disabling or removing an agent with work
+in several iterations, and the team directory cleanup, which releases an
+agent's work and then takes the agent out of its other iterations. They hold
+the planning row, so they exclude each other, and a usage report that needs
+such an iteration waits for it only while it holds neither the task nor another
+iteration.
 
 Independent aggregates (`TeamMemberProfile` preset creation, `TriageItem`, and
 `OutboundWebhookDelivery`) lock only their own row class. If a future command

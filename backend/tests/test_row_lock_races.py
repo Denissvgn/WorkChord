@@ -404,6 +404,16 @@ async def test_recording_that_an_agent_was_seen_holds_no_lock(world, monkeypatch
 
 
 @databases
+@pytest.mark.parametrize("place,name", [("iteration", "delete_iteration"), ("ended_backlog", "delete_task")])
+async def test_a_deletion_leaves_the_run_without_its_task(world, place, name):
+    async with world(place) as scene, scene.races.database():
+        assert await answer(scene.send[name]) == 200
+        async with scene.work.factory() as session:
+            assert (await session.execute(text(f"SELECT task_id FROM agent_runs WHERE id = {scene.scene.run}"))).all() == [(None,)]
+            assert await session.get(Task, scene.scene.task) is None
+
+
+@databases
 async def test_a_report_sent_again_is_counted_once(world):
     async with world() as scene, scene.races.database():
         sent = await asyncio.gather(*(scene.send["report"]() for _ in range(5)))
