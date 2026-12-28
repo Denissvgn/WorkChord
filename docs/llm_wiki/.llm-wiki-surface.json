@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2714,
+      "entities": 2718,
       "flows": 806,
       "guides": 0,
       "index": 1,
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1756,
+      "modules": 1761,
       "workflows": 430
     },
     "dependency_architecture": 2,
-    "total": 5725
+    "total": 5734
   },
   "dependency_pages": {
     "count": 2,
@@ -63666,7 +63666,7 @@
             "backend/app/services/github_status_service.py",
             "backend/app/services/agent_service.py"
           ],
-          "step_count": 4026,
+          "step_count": 4048,
           "truncated": true
         }
       },
@@ -68169,7 +68169,6 @@
         "entities/CapacityTransferSide.md",
         "entities/CapacityTransferSource.md",
         "entities/CapacityTransferWithdrawal.md",
-        "entities/Capture.md",
         "entities/CapturingCredentialSink.md",
         "entities/CardActor.md",
         "entities/CardAgent.md",
@@ -68448,6 +68447,7 @@
         "entities/FakeWiki.md",
         "entities/FakeWorkChord.md",
         "entities/FallbackRuleTests.md",
+        "entities/Feed.md",
         "entities/FeedbackAction.md",
         "entities/FeedbackKind.md",
         "entities/FetchedPullRequest.md",
@@ -69101,6 +69101,7 @@
         "entities/QueueCapabilityPause.md",
         "entities/QueueCause.md",
         "entities/QuickCaptureTarget.md",
+        "entities/quota_capture_child_Capture.md",
         "entities/quota_IterationModelTargetUpdate.md",
         "entities/quota_QuotaUtilization.md",
         "entities/quota_SupplierQuotaIssue.md",
@@ -69366,6 +69367,8 @@
         "entities/ScenarioBase.md",
         "entities/Scene.md",
         "entities/ScheduleApplyRequest.md",
+        "entities/ScheduleApplyState.md",
+        "entities/ScheduleCalculation.md",
         "entities/ScheduleExplanationDetailsProps.md",
         "entities/SchedulePreviewComplete.md",
         "entities/SchedulePreviewRequest.md",
@@ -70048,6 +70051,7 @@
         "entities/test_llm_service_FakeProvider.md",
         "entities/test_model_command_audit_Stop.md",
         "entities/test_proxy_query_logs_Listener.md",
+        "entities/test_record_release_deployment_Capture.md",
         "entities/test_team_revision_headers_World.md",
         "entities/test_team_revision_headers_Write.md",
         "entities/TestExecution.md",
@@ -71997,6 +72001,7 @@
         "modules/plan_share_service.md",
         "modules/plan_shares.md",
         "modules/PlanAgentDefinitionSection.md",
+        "modules/planApply.ru.md",
         "modules/PlanBlockersSection.md",
         "modules/planCheckpoints.md",
         "modules/planCheckpoints.test.md",
@@ -72105,6 +72110,7 @@
         "modules/QuickCapture.md",
         "modules/QuickCapture.test.md",
         "modules/quota.md",
+        "modules/quota_capture_child.md",
         "modules/quota_check_child.md",
         "modules/quota_coverage.md",
         "modules/quota_planning.md",
@@ -72228,6 +72234,8 @@
         "modules/savedViewService.md",
         "modules/savedViewState.md",
         "modules/savedViewState.test.md",
+        "modules/scheduleApply.md",
+        "modules/scheduleApply.test.md",
         "modules/scheduleCapacityIssues.md",
         "modules/scheduleCapacityIssues.test.md",
         "modules/scheduleEvidence.md",
@@ -72790,6 +72798,7 @@
         "modules/test_quota_lost_report.md",
         "modules/test_quota_observation.md",
         "modules/test_quota_planning.md",
+        "modules/test_quota_renewal.md",
         "modules/test_readiness_detail.md",
         "modules/test_readiness_stage.md",
         "modules/test_rebaseline_reason_preview.md",
@@ -78983,7 +78992,10 @@
         "modules/apiError.md",
         "modules/CapacityIssueList.md",
         "modules/CapacityIssueList.test.md",
+        "modules/PlanPage.test.md",
         "modules/PlanScheduleSection.md",
+        "modules/scheduleApply.md",
+        "modules/scheduleApply.test.md",
         "modules/scheduleCapacityIssues.md",
         "modules/types_gantt.md"
       ],
@@ -79156,18 +79168,6 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/team.py",
       "title": "CapacityTransferWithdrawal"
-    },
-    {
-      "canonical_path": "entities/Capture.md",
-      "id": "Capture",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/Capture",
-      "outgoing_internal_links": [
-        "modules/test_record_release_deployment.md"
-      ],
-      "role": "semantic",
-      "source_path": "backend/tests/test_record_release_deployment.py",
-      "title": "Capture"
     },
     {
       "canonical_path": "entities/CapturingCredentialSink.md",
@@ -82773,6 +82773,18 @@
       "role": "semantic",
       "source_path": "scripts/ci/tests/test_select_backend_tests.py",
       "title": "FallbackRuleTests"
+    },
+    {
+      "canonical_path": "entities/Feed.md",
+      "id": "Feed",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Feed",
+      "outgoing_internal_links": [
+        "modules/test_quota_renewal.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_quota_renewal.py",
+      "title": "Feed"
     },
     {
       "canonical_path": "entities/FeedbackAction.md",
@@ -91740,6 +91752,18 @@
       "title": "QuickCaptureTarget"
     },
     {
+      "canonical_path": "entities/quota_capture_child_Capture.md",
+      "id": "quota_capture_child_Capture",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/quota_capture_child_Capture",
+      "outgoing_internal_links": [
+        "modules/quota_capture_child.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/support/quota_capture_child.py",
+      "title": "Capture"
+    },
+    {
       "canonical_path": "entities/quota_IterationModelTargetUpdate.md",
       "id": "quota_IterationModelTargetUpdate",
       "kind": "entities",
@@ -91796,7 +91820,8 @@
       "mcp_uri": "llm-wiki://entities/quota_world_World",
       "outgoing_internal_links": [
         "modules/quota_world.md",
-        "modules/test_quota_lost_report.md"
+        "modules/test_quota_lost_report.md",
+        "modules/test_quota_renewal.md"
       ],
       "role": "semantic",
       "source_path": "backend/tests/support/quota_world.py",
@@ -95239,6 +95264,33 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/gantt.py",
       "title": "ScheduleApplyRequest"
+    },
+    {
+      "canonical_path": "entities/ScheduleApplyState.md",
+      "id": "ScheduleApplyState",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ScheduleApplyState",
+      "outgoing_internal_links": [
+        "modules/PlanScheduleSection.md",
+        "modules/scheduleApply.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/features/planningMasters/scheduleApply.ts",
+      "title": "ScheduleApplyState"
+    },
+    {
+      "canonical_path": "entities/ScheduleCalculation.md",
+      "id": "ScheduleCalculation",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ScheduleCalculation",
+      "outgoing_internal_links": [
+        "modules/PlanScheduleSection.md",
+        "modules/scheduleApply.md",
+        "modules/scheduleApply.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/features/planningMasters/scheduleApply.ts",
+      "title": "ScheduleCalculation"
     },
     {
       "canonical_path": "entities/ScheduleExplanationDetailsProps.md",
@@ -104936,6 +104988,18 @@
       "title": "Listener"
     },
     {
+      "canonical_path": "entities/test_record_release_deployment_Capture.md",
+      "id": "test_record_release_deployment_Capture",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/test_record_release_deployment_Capture",
+      "outgoing_internal_links": [
+        "modules/test_record_release_deployment.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_record_release_deployment.py",
+      "title": "Capture"
+    },
+    {
       "canonical_path": "entities/test_team_revision_headers_World.md",
       "id": "test_team_revision_headers_World",
       "kind": "entities",
@@ -107102,7 +107166,7 @@
         "modules/GanttChart.test.md",
         "modules/ganttService.md",
         "modules/PlanPage.test.md",
-        "modules/PlanScheduleSection.md",
+        "modules/scheduleApply.md",
         "modules/types_gantt.md"
       ],
       "role": "semantic",
@@ -113677,6 +113741,7 @@
         "modules/agentService.contract.test.md",
         "modules/apiContract.md",
         "modules/apiContract.test.md",
+        "modules/ganttService.test.md",
         "modules/QuotaReading.test.md",
         "modules/supplierQuotaService.contract.test.md",
         "modules/teamService.contract.test.md"
@@ -117390,6 +117455,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/ganttService.test",
       "outgoing_internal_links": [
+        "modules/apiContract.md",
         "modules/ganttService.md",
         "modules/ganttService.test.md"
       ],
@@ -122116,6 +122182,19 @@
       "title": "PlanAgentDefinitionSection Module"
     },
     {
+      "canonical_path": "modules/planApply.ru.md",
+      "id": "planApply.ru",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/planApply.ru",
+      "outgoing_internal_links": [
+        "modules/planApply.ru.md",
+        "modules/resources.ru.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/planApply.ru.ts",
+      "title": "planApply.ru Module"
+    },
+    {
       "canonical_path": "modules/PlanBlockersSection.md",
       "id": "PlanBlockersSection",
       "kind": "modules",
@@ -123823,6 +123902,22 @@
       "title": "quota Module"
     },
     {
+      "canonical_path": "modules/quota_capture_child.md",
+      "id": "quota_capture_child",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/quota_capture_child",
+      "outgoing_internal_links": [
+        "entities/quota_capture_child_Capture.md",
+        "modules/quota_capture_child.md",
+        "modules/quota_check_child.md",
+        "modules/subscription_sources.md",
+        "modules/test_quota_renewal.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/support/quota_capture_child.py",
+      "title": "quota_capture_child Module"
+    },
+    {
       "canonical_path": "modules/quota_check_child.md",
       "id": "quota_check_child",
       "kind": "modules",
@@ -123830,6 +123925,7 @@
       "outgoing_internal_links": [
         "modules/iteration_limits.md",
         "modules/iteration_publish.md",
+        "modules/quota_capture_child.md",
         "modules/quota_check_child.md",
         "modules/quota_world.md"
       ],
@@ -125851,12 +125947,45 @@
       "title": "savedViewState.test Module"
     },
     {
+      "canonical_path": "modules/scheduleApply.md",
+      "id": "scheduleApply",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/scheduleApply",
+      "outgoing_internal_links": [
+        "entities/ScheduleApplyState.md",
+        "entities/ScheduleCalculation.md",
+        "modules/PlanScheduleSection.md",
+        "modules/scheduleApply.md",
+        "modules/scheduleApply.test.md",
+        "modules/scheduleCapacityIssues.md",
+        "modules/types_gantt.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/features/planningMasters/scheduleApply.ts",
+      "title": "scheduleApply Module"
+    },
+    {
+      "canonical_path": "modules/scheduleApply.test.md",
+      "id": "scheduleApply.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/scheduleApply.test",
+      "outgoing_internal_links": [
+        "modules/scheduleApply.md",
+        "modules/scheduleApply.test.md",
+        "modules/types_gantt.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/features/planningMasters/scheduleApply.test.ts",
+      "title": "scheduleApply.test Module"
+    },
+    {
       "canonical_path": "modules/scheduleCapacityIssues.md",
       "id": "scheduleCapacityIssues",
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/scheduleCapacityIssues",
       "outgoing_internal_links": [
         "modules/PlanScheduleSection.md",
+        "modules/scheduleApply.md",
         "modules/scheduleCapacityIssues.md",
         "modules/scheduleCapacityIssues.test.md",
         "modules/types_gantt.md"
@@ -128942,7 +129071,9 @@
         "modules/iteration_limits.md",
         "modules/iteration_profiles.md",
         "modules/iteration_publish.md",
+        "modules/quota_capture_child.md",
         "modules/subscription_sources.md",
+        "modules/test_quota_renewal.md",
         "modules/test_subscription_course.md",
         "modules/test_subscription_sources.md"
       ],
@@ -135409,6 +135540,29 @@
       "title": "test_quota_planning Module"
     },
     {
+      "canonical_path": "modules/test_quota_renewal.md",
+      "id": "test_quota_renewal",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_quota_renewal",
+      "outgoing_internal_links": [
+        "entities/Feed.md",
+        "modules/iteration_ci.md",
+        "modules/iteration_publish.md",
+        "modules/models_supplier_quota.md",
+        "modules/quota_capture_child.md",
+        "modules/quota_world.md",
+        "modules/subscription_sources.md",
+        "modules/test_delivery_scenarios.md",
+        "modules/test_quota_observation.md",
+        "modules/test_quota_renewal.md",
+        "modules/test_supplier_capacity.md",
+        "modules/test_supplier_quota.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_quota_renewal.py",
+      "title": "test_quota_renewal Module"
+    },
+    {
       "canonical_path": "modules/test_readiness_detail.md",
       "id": "test_readiness_detail",
       "kind": "modules",
@@ -135457,7 +135611,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/test_record_release_deployment",
       "outgoing_internal_links": [
-        "entities/Capture.md",
+        "entities/test_record_release_deployment_Capture.md",
         "modules/test_delivery_scenarios.md",
         "modules/test_managed_authority.md",
         "modules/test_record_release_deployment.md"
@@ -166333,6 +166487,7 @@
         "modules/plan_share_service.md",
         "modules/plan_shares.md",
         "modules/PlanAgentDefinitionSection.md",
+        "modules/planApply.ru.md",
         "modules/PlanBlockersSection.md",
         "modules/planCheckpoints.md",
         "modules/planCheckpoints.test.md",
@@ -166441,6 +166596,7 @@
         "modules/QuickCapture.md",
         "modules/QuickCapture.test.md",
         "modules/quota.md",
+        "modules/quota_capture_child.md",
         "modules/quota_check_child.md",
         "modules/quota_coverage.md",
         "modules/quota_planning.md",
@@ -166564,6 +166720,8 @@
         "modules/savedViewService.md",
         "modules/savedViewState.md",
         "modules/savedViewState.test.md",
+        "modules/scheduleApply.md",
+        "modules/scheduleApply.test.md",
         "modules/scheduleCapacityIssues.md",
         "modules/scheduleCapacityIssues.test.md",
         "modules/scheduleEvidence.md",
@@ -167126,6 +167284,7 @@
         "modules/test_quota_lost_report.md",
         "modules/test_quota_observation.md",
         "modules/test_quota_planning.md",
+        "modules/test_quota_renewal.md",
         "modules/test_readiness_detail.md",
         "modules/test_readiness_stage.md",
         "modules/test_rebaseline_reason_preview.md",
@@ -168100,6 +168259,7 @@
         "modules/plan_share_service.md",
         "modules/plan_shares.md",
         "modules/PlanAgentDefinitionSection.md",
+        "modules/planApply.ru.md",
         "modules/PlanBlockersSection.md",
         "modules/planCheckpoints.md",
         "modules/planCheckpoints.test.md",
@@ -168208,6 +168368,7 @@
         "modules/QuickCapture.md",
         "modules/QuickCapture.test.md",
         "modules/quota.md",
+        "modules/quota_capture_child.md",
         "modules/quota_check_child.md",
         "modules/quota_coverage.md",
         "modules/quota_planning.md",
@@ -168331,6 +168492,8 @@
         "modules/savedViewService.md",
         "modules/savedViewState.md",
         "modules/savedViewState.test.md",
+        "modules/scheduleApply.md",
+        "modules/scheduleApply.test.md",
         "modules/scheduleCapacityIssues.md",
         "modules/scheduleCapacityIssues.test.md",
         "modules/scheduleEvidence.md",
@@ -168893,6 +169056,7 @@
         "modules/test_quota_lost_report.md",
         "modules/test_quota_observation.md",
         "modules/test_quota_planning.md",
+        "modules/test_quota_renewal.md",
         "modules/test_readiness_detail.md",
         "modules/test_readiness_stage.md",
         "modules/test_rebaseline_reason_preview.md",
@@ -169172,5 +169336,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:907421ef550a05e872149f92a70d50b8cbca50af6144e7f6a61756e211841d1a"
+  "source_hash": "sha256:5d0cd6714b88be154922e5bd419a86b18b52140cd6c850a91a52253ac8c0081a"
 }

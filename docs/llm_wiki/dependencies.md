@@ -154,6 +154,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [PlanReviewSection](modules/PlanReviewSection.md) | [types_gantt](modules/types_gantt.md) |
 | [PlanReviewSection](modules/PlanReviewSection.md) | [types_iteration](modules/types_iteration.md) |
 | [PlanReviewSection](modules/PlanReviewSection.md) | [types_team](modules/types_team.md) |
+| [PlanScheduleSection](modules/PlanScheduleSection.md) | [scheduleApply](modules/scheduleApply.md) |
 | [PlanScheduleSection](modules/PlanScheduleSection.md) | [types_gantt](modules/types_gantt.md) |
 | [PlanScheduleSection](modules/PlanScheduleSection.md) | [types_iteration](modules/types_iteration.md) |
 | [PlanScheduleSection](modules/PlanScheduleSection.md) | [types_task](modules/types_task.md) |
@@ -671,6 +672,9 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [planningTaskIssues.test](modules/planningTaskIssues.test.md) | [types_task](modules/types_task.md) |
 | [planningTaskIssues](modules/planningTaskIssues.md) | [planningReturn](modules/planningReturn.md) |
 | [planningTaskIssues](modules/planningTaskIssues.md) | [types_task](modules/types_task.md) |
+| [scheduleApply.test](modules/scheduleApply.test.md) | [scheduleApply](modules/scheduleApply.md) |
+| [scheduleApply.test](modules/scheduleApply.test.md) | [types_gantt](modules/types_gantt.md) |
+| [scheduleApply](modules/scheduleApply.md) | [types_gantt](modules/types_gantt.md) |
 | [scheduleCapacityIssues](modules/scheduleCapacityIssues.md) | [types_gantt](modules/types_gantt.md) |
 | [scheduleEvidence](modules/scheduleEvidence.md) | [types_gantt](modules/types_gantt.md) |
 | [usePlanScheduleWorkloads](modules/usePlanScheduleWorkloads.md) | [types_team](modules/types_team.md) |
@@ -916,7 +920,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [types_task](modules/types_task.md) | 170 | 2 |
 | [models_identity](modules/models_identity.md) | 160 | 2 |
 | [app_database](modules/app_database.md) | 150 | 6 |
-| [test_delivery_scenarios](modules/test_delivery_scenarios.md) | 142 | 9 |
+| [test_delivery_scenarios](modules/test_delivery_scenarios.md) | 143 | 9 |
 | [app_main](modules/app_main.md) | 135 | 55 |
 | [models_project](modules/models_project.md) | 133 | 10 |
 | [models_iteration](modules/models_iteration.md) | 131 | 6 |
@@ -958,9 +962,9 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [iteration_service](modules/iteration_service.md) | 40 | 35 |
 | [models_task_brief](modules/models_task_brief.md) | 39 | 2 |
 | [identityService](modules/identityService.md) | 39 | 1 |
+| [iteration_ci](modules/iteration_ci.md) | 38 | 2 |
 | [schemas_agent_planning](modules/schemas_agent_planning.md) | 38 | 1 |
 | [schemas_task_brief](modules/schemas_task_brief.md) | 38 | 2 |
-| [iteration_ci](modules/iteration_ci.md) | 37 | 2 |
 | [agent_team_setup_service](modules/agent_team_setup_service.md) | 37 | 29 |
 | [mutationFeedback](modules/mutationFeedback.md) | 37 | 0 |
 | [agent_routing_policy](modules/agent_routing_policy.md) | 36 | 0 |
@@ -970,9 +974,9 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [toast](modules/toast.md) | 35 | 0 |
 | [agentService](modules/agentService.md) | 35 | 3 |
 | [projectService](modules/projectService.md) | 35 | 5 |
+| [iteration_publish](modules/iteration_publish.md) | 34 | 16 |
 | [services_operating_teams](modules/services_operating_teams.md) | 34 | 15 |
 | [workNumbers](modules/workNumbers.md) | 34 | 0 |
-| [iteration_publish](modules/iteration_publish.md) | 33 | 16 |
 | [mcp_agent_tools](modules/mcp_agent_tools.md) | 33 | 84 |
 | [agent_team_setup](modules/agent_team_setup.md) | 33 | 4 |
 | [delivery_dependency_service](modules/delivery_dependency_service.md) | 33 | 23 |
@@ -981,18 +985,18 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [iterationService](modules/iterationService.md) | 33 | 4 |
 | [schemas_team](modules/schemas_team.md) | 32 | 2 |
 | [scopeStore](modules/scopeStore.md) | 32 | 1 |
+| [types_gantt](modules/types_gantt.md) | 32 | 2 |
 | [recovery](modules/recovery.md) | 31 | 3 |
 | [task_domain_service](modules/task_domain_service.md) | 31 | 32 |
 | [types_project](modules/types_project.md) | 31 | 3 |
 | [snapshot_service](modules/snapshot_service.md) | 30 | 25 |
 | [supplier_quota_service](modules/supplier_quota_service.md) | 30 | 12 |
 | [not_found](modules/not_found.md) | 30 | 0 |
-| [types_gantt](modules/types_gantt.md) | 30 | 2 |
 | [review_provenance](modules/review_provenance.md) | 29 | 27 |
 | [ButtonLink](modules/ButtonLink.md) | 29 | 1 |
+| [models_supplier_quota](modules/models_supplier_quota.md) | 28 | 2 |
 | [planningInputService](modules/planningInputService.md) | 28 | 1 |
 | [models_delivery_dependency](modules/models_delivery_dependency.md) | 27 | 3 |
-| [models_supplier_quota](modules/models_supplier_quota.md) | 27 | 2 |
 | [capacity_service](modules/capacity_service.md) | 27 | 21 |
 | [github_links](modules/github_links.md) | 27 | 0 |
 | [protectedQueries](modules/protectedQueries.md) | 27 | 1 |
@@ -1019,7 +1023,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [taskEditorContract](modules/taskEditorContract.md) | 22 | 2 |
 | [tone](modules/tone.md) | 22 | 1 |
 | [test_review_provenance_transports](modules/test_review_provenance_transports.md) | 21 | 17 |
-| [DisabledReason](modules/DisabledReason.md) | 20 | 0 |
+| [DisabledReason](modules/DisabledReason.md) | 21 | 0 |
 | [http_authority](modules/http_authority.md) | 19 | 19 |
 | [task_status_log](modules/task_status_log.md) | 19 | 3 |
 | [delivery_merge_gate](modules/delivery_merge_gate.md) | 19 | 9 |
@@ -1123,10 +1127,11 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [quota_planning](modules/quota_planning.md) | 10 | 21 |
 | [task_approval_service](modules/task_approval_service.md) | 10 | 13 |
 | [task_routing_service](modules/task_routing_service.md) | 10 | 14 |
+| [test_supplier_quota](modules/test_supplier_quota.md) | 10 | 15 |
 | [CollapsibleSection](modules/CollapsibleSection.md) | 10 | 0 |
 | [ScopeBar](modules/ScopeBar.md) | 10 | 9 |
 | [teamQueries](modules/teamQueries.md) | 10 | 2 |
-| [resources.ru](modules/resources.ru.md) | 10 | 21 |
+| [resources.ru](modules/resources.ru.md) | 10 | 22 |
 | [stepUp](modules/stepUp.md) | 10 | 0 |
 | [types_github](modules/types_github.md) | 10 | 1 |
 | [schedulingRules](modules/schedulingRules.md) | 10 | 0 |
@@ -1150,7 +1155,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [team_eligibility](modules/team_eligibility.md) | 9 | 11 |
 | [host_names](modules/host_names.md) | 9 | 3 |
 | [test_agent_discovery_report](modules/test_agent_discovery_report.md) | 9 | 13 |
-| [test_supplier_quota](modules/test_supplier_quota.md) | 9 | 15 |
 | [ToastProvider](modules/ToastProvider.md) | 9 | 2 |
 | [TaskList](modules/TaskList.md) | 9 | 36 |
 | [TaskWorkPanel](modules/TaskWorkPanel.md) | 9 | 35 |
@@ -1228,6 +1232,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [evidence](modules/evidence.md) | 6 | 2 |
 | [signing](modules/signing.md) | 6 | 1 |
 | [iteration_advisory](modules/iteration_advisory.md) | 6 | 8 |
+| [subscription_sources](modules/subscription_sources.md) | 6 | 4 |
 | [demo_mode](modules/demo_mode.md) | 6 | 1 |
 | [models_label](modules/models_label.md) | 6 | 2 |
 | [routers_agent_planning](modules/routers_agent_planning.md) | 6 | 25 |
@@ -1269,6 +1274,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [overviewTaskThread](modules/overviewTaskThread.md) | 6 | 0 |
 | [legacyPaths](modules/legacyPaths.md) | 6 | 0 |
 | [labelService](modules/labelService.md) | 6 | 2 |
+| [apiContract](modules/apiContract.md) | 6 | 0 |
 | [taskDetail](modules/taskDetail.md) | 6 | 1 |
 | [routingCheck](modules/routingCheck.md) | 6 | 2 |
 | [safeUrl](modules/safeUrl.md) | 6 | 0 |
@@ -1302,6 +1308,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_iteration_date_move](modules/test_iteration_date_move.md) | 5 | 18 |
 | [test_iteration_limits](modules/test_iteration_limits.md) | 5 | 3 |
 | [test_profile_capacity](modules/test_profile_capacity.md) | 5 | 16 |
+| [test_quota_observation](modules/test_quota_observation.md) | 5 | 24 |
 | [test_quota_planning](modules/test_quota_planning.md) | 5 | 28 |
 | [AdminUnlockButton](modules/AdminUnlockButton.md) | 5 | 4 |
 | [capacityMutations](modules/capacityMutations.md) | 5 | 3 |
@@ -1331,7 +1338,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [releaseService](modules/releaseService.md) | 5 | 2 |
 | [savedViewService](modules/savedViewService.md) | 5 | 2 |
 | [templateService](modules/templateService.md) | 5 | 2 |
-| [apiContract](modules/apiContract.md) | 5 | 0 |
 | [outboundWebhook](modules/outboundWebhook.md) | 5 | 0 |
 | [workMetrics](modules/workMetrics.md) | 5 | 0 |
 | [agentReason](modules/agentReason.md) | 5 | 0 |
@@ -1345,7 +1351,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [ci_scope](modules/ci_scope.md) | 4 | 0 |
 | [iteration_ci_jobs](modules/iteration_ci_jobs.md) | 4 | 0 |
 | [iteration_review](modules/iteration_review.md) | 4 | 4 |
-| [subscription_sources](modules/subscription_sources.md) | 4 | 4 |
 | [models_pm](modules/models_pm.md) | 4 | 2 |
 | [models_task_approval](modules/models_task_approval.md) | 4 | 2 |
 | [observability](modules/observability.md) | 4 | 8 |
@@ -1374,8 +1379,8 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_project_identity](modules/test_project_identity.md) | 4 | 8 |
 | [test_agent_runtime_recovery](modules/test_agent_runtime_recovery.md) | 4 | 12 |
 | [test_iteration_release](modules/test_iteration_release.md) | 4 | 5 |
-| [test_quota_observation](modules/test_quota_observation.md) | 4 | 24 |
 | [test_scheduler_dependencies](modules/test_scheduler_dependencies.md) | 4 | 8 |
+| [test_supplier_capacity](modules/test_supplier_capacity.md) | 4 | 12 |
 | [OnTrackSummary](modules/OnTrackSummary.md) | 4 | 6 |
 | [dialogLayer](modules/dialogLayer.md) | 4 | 0 |
 | [leaveGuardBypass](modules/leaveGuardBypass.md) | 4 | 0 |
@@ -1458,12 +1463,12 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [template_service](modules/template_service.md) | 3 | 3 |
 | [import_parser](modules/import_parser.md) | 3 | 1 |
 | [delivery](modules/delivery.md) | 3 | 8 |
+| [quota_world](modules/quota_world.md) | 3 | 11 |
 | [wait_world](modules/wait_world.md) | 3 | 4 |
 | [test_client_address_forwarding](modules/test_client_address_forwarding.md) | 3 | 2 |
 | [test_delivery_prerequisite_tools](modules/test_delivery_prerequisite_tools.md) | 3 | 25 |
 | [test_iteration_publish](modules/test_iteration_publish.md) | 3 | 10 |
 | [test_model_catalog_cleanup](modules/test_model_catalog_cleanup.md) | 3 | 3 |
-| [test_supplier_capacity](modules/test_supplier_capacity.md) | 3 | 12 |
 | [test_supplier_cost_limits](modules/test_supplier_cost_limits.md) | 3 | 25 |
 | [test_supplier_run_charges](modules/test_supplier_run_charges.md) | 3 | 18 |
 | [App](modules/App.md) | 3 | 5 |
@@ -1524,6 +1529,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [StepUpPrompt](modules/StepUpPrompt.md) | 3 | 6 |
 | [adminState](modules/adminState.md) | 3 | 1 |
 | [atRiskReasons](modules/atRiskReasons.md) | 3 | 2 |
+| [scheduleCapacityIssues](modules/scheduleCapacityIssues.md) | 3 | 1 |
 | [usePlanningReadiness](modules/usePlanningReadiness.md) | 3 | 13 |
 | [namedIteration](modules/namedIteration.md) | 3 | 1 |
 | [emptyStates](modules/emptyStates.md) | 3 | 0 |
@@ -1586,7 +1592,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [web_intake_service](modules/web_intake_service.md) | 2 | 5 |
 | [public_origin](modules/public_origin.md) | 2 | 1 |
 | [advisory](modules/advisory.md) | 2 | 4 |
-| [quota_world](modules/quota_world.md) | 2 | 11 |
+| [quota_check_child](modules/quota_check_child.md) | 2 | 2 |
 | [test_agent_admin_read](modules/test_agent_admin_read.md) | 2 | 17 |
 | [test_agent_admin_session](modules/test_agent_admin_session.md) | 2 | 11 |
 | [test_agent_definition_gaps](modules/test_agent_definition_gaps.md) | 2 | 8 |
@@ -1733,7 +1739,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [planCheckpoints](modules/planCheckpoints.md) | 2 | 2 |
 | [planEvidence](modules/planEvidence.md) | 2 | 6 |
 | [planningNavigationInvalidation](modules/planningNavigationInvalidation.md) | 2 | 1 |
-| [scheduleCapacityIssues](modules/scheduleCapacityIssues.md) | 2 | 1 |
+| [scheduleApply](modules/scheduleApply.md) | 2 | 2 |
 | [scheduleEvidence](modules/scheduleEvidence.md) | 2 | 1 |
 | [useIterationPanels](modules/useIterationPanels.md) | 2 | 0 |
 | [usePlanScheduleWorkloads](modules/usePlanScheduleWorkloads.md) | 2 | 2 |
@@ -1814,7 +1820,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [faults](modules/faults.md) | 1 | 0 |
 | [iteration_cli_child](modules/iteration_cli_child.md) | 1 | 3 |
 | [preloaded_cli](modules/preloaded_cli.md) | 1 | 2 |
-| [quota_check_child](modules/quota_check_child.md) | 1 | 2 |
+| [quota_capture_child](modules/quota_capture_child.md) | 1 | 2 |
 | [schema](modules/schema.md) | 1 | 0 |
 | [test_admin_step_up](modules/test_admin_step_up.md) | 1 | 12 |
 | [test_agent_dispatchability](modules/test_agent_dispatchability.md) | 1 | 14 |
@@ -1863,7 +1869,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [PlanIterationCheckpoint](modules/PlanIterationCheckpoint.md) | 1 | 11 |
 | [PlanIterationDrawers](modules/PlanIterationDrawers.md) | 1 | 7 |
 | [PlanReviewSection](modules/PlanReviewSection.md) | 1 | 13 |
-| [PlanScheduleSection](modules/PlanScheduleSection.md) | 1 | 21 |
+| [PlanScheduleSection](modules/PlanScheduleSection.md) | 1 | 23 |
 | [PlanWorkSection](modules/PlanWorkSection.md) | 1 | 16 |
 | [AddMilestoneModal](modules/AddMilestoneModal.md) | 1 | 7 |
 | [MilestoneFormDrawer](modules/MilestoneFormDrawer.md) | 1 | 6 |
@@ -1938,6 +1944,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [operatingTeams.ru](modules/operatingTeams.ru.md) | 1 | 0 |
 | [ownWork.ru](modules/ownWork.ru.md) | 1 | 0 |
 | [plan.ru](modules/plan.ru.md) | 1 | 0 |
+| [planApply.ru](modules/planApply.ru.md) | 1 | 0 |
 | [planDays.en](modules/planDays.en.md) | 1 | 0 |
 | [planDays.ru](modules/planDays.ru.md) | 1 | 0 |
 | [surfaces.ru](modules/surfaces.ru.md) | 1 | 0 |
@@ -2227,6 +2234,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_quota_check_journal](modules/test_quota_check_journal.md) | 0 | 10 |
 | [test_quota_coverage](modules/test_quota_coverage.md) | 0 | 16 |
 | [test_quota_drift_projection](modules/test_quota_drift_projection.md) | 0 | 21 |
+| [test_quota_renewal](modules/test_quota_renewal.md) | 0 | 10 |
 | [test_readiness_detail](modules/test_readiness_detail.md) | 0 | 2 |
 | [test_readiness_stage](modules/test_readiness_stage.md) | 0 | 5 |
 | [test_rebaseline_reason_preview](modules/test_rebaseline_reason_preview.md) | 0 | 23 |
@@ -2502,6 +2510,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [planProgress.test](modules/planProgress.test.md) | 0 | 3 |
 | [planningNavigationInvalidation.test](modules/planningNavigationInvalidation.test.md) | 0 | 2 |
 | [planningTaskIssues.test](modules/planningTaskIssues.test.md) | 0 | 2 |
+| [scheduleApply.test](modules/scheduleApply.test.md) | 0 | 2 |
 | [scheduleCapacityIssues.test](modules/scheduleCapacityIssues.test.md) | 0 | 1 |
 | [usePlanningReadiness.test](modules/usePlanningReadiness.test.md) | 0 | 6 |
 | [taskViewParams.test](modules/taskViewParams.test.md) | 0 | 2 |
@@ -2568,7 +2577,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [agentService.refusal.test](modules/agentService.refusal.test.md) | 0 | 3 |
 | [agentService.test](modules/agentService.test.md) | 0 | 3 |
 | [api.stepUp.test](modules/api.stepUp.test.md) | 0 | 3 |
-| [ganttService.test](modules/ganttService.test.md) | 0 | 1 |
+| [ganttService.test](modules/ganttService.test.md) | 0 | 2 |
 | [planningInputService.test](modules/planningInputService.test.md) | 0 | 2 |
 | [snapshotVersions.test](modules/snapshotVersions.test.md) | 0 | 2 |
 | [supplierQuotaService.contract.test](modules/supplierQuotaService.contract.test.md) | 0 | 3 |

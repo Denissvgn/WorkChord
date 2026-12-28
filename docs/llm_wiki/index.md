@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2714 | [Open section](#entities) |
-| Modules | 1756 | [Open section](#modules) |
+| Entities | 2718 | [Open section](#entities) |
+| Modules | 1761 | [Open section](#modules) |
 | Workflows | 430 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 806 | [Open section](#entry-point-flows) |
@@ -370,7 +370,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [CapacityTransferSide](entities/CapacityTransferSide.md)
 - [CapacityTransferSource](entities/CapacityTransferSource.md)
 - [CapacityTransferWithdrawal](entities/CapacityTransferWithdrawal.md)
-- [Capture](entities/Capture.md)
 - [CapturingCredentialSink](entities/CapturingCredentialSink.md)
 - [CardActor](entities/CardActor.md)
 - [CardAgent](entities/CardAgent.md)
@@ -628,6 +627,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [FakeWiki](entities/FakeWiki.md)
 - [FakeWorkChord](entities/FakeWorkChord.md)
 - [FallbackRuleTests](entities/FallbackRuleTests.md)
+- [Feed](entities/Feed.md)
 - [FeedbackAction](entities/FeedbackAction.md)
 - [FeedbackKind](entities/FeedbackKind.md)
 - [FetchedPullRequest](entities/FetchedPullRequest.md)
@@ -1417,6 +1417,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ScenarioBase](entities/ScenarioBase.md)
 - [Scene](entities/Scene.md)
 - [ScheduleApplyRequest](entities/ScheduleApplyRequest.md)
+- [ScheduleApplyState](entities/ScheduleApplyState.md)
+- [ScheduleCalculation](entities/ScheduleCalculation.md)
 - [ScheduleExplanationDetailsProps](entities/ScheduleExplanationDetailsProps.md)
 - [SchedulePreviewComplete](entities/SchedulePreviewComplete.md)
 - [SchedulePreviewRequest](entities/SchedulePreviewRequest.md)
@@ -2081,6 +2083,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [quota_IterationModelTargetUpdate](entities/quota_IterationModelTargetUpdate.md)
 - [quota_QuotaUtilization](entities/quota_QuotaUtilization.md)
 - [quota_SupplierQuotaIssue](entities/quota_SupplierQuotaIssue.md)
+- [quota_capture_child_Capture](entities/quota_capture_child_Capture.md)
 - [quota_world_World](entities/quota_world_World.md)
 - [requestSource_RequestSource](entities/requestSource_RequestSource.md)
 - [requestSource_RequestSourceCreate](entities/requestSource_RequestSourceCreate.md)
@@ -2418,6 +2421,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [test_llm_service_FakeProvider](entities/test_llm_service_FakeProvider.md)
 - [test_model_command_audit_Stop](entities/test_model_command_audit_Stop.md)
 - [test_proxy_query_logs_Listener](entities/test_proxy_query_logs_Listener.md)
+- [test_record_release_deployment_Capture](entities/test_record_release_deployment_Capture.md)
 - [test_team_revision_headers_World](entities/test_team_revision_headers_World.md)
 - [test_team_revision_headers_Write](entities/test_team_revision_headers_Write.md)
 - [timeEntryService_TimeEntry](entities/timeEntryService_TimeEntry.md)
@@ -3691,6 +3695,7 @@ Retained history; these declarations are absent from the selected source invento
 - [pipeline_filters](modules/pipeline_filters.md) - Pipeline board filters applied before counting or slicing a column.
 - [pipeline_read_service](modules/pipeline_read_service.md) - Classify Pipeline work and load only the response graphs a reader requests.
 - [plan.ru](modules/plan.ru.md) - `frontend/src/i18n/plan.ru.ts`
+- [planApply.ru](modules/planApply.ru.md) - /** * Russian texts about whether a calculated schedule can be applied. They live apart from the other schedule texts * because the main Russian bundle is close to its size limit. */
 - [planCheckpoints](modules/planCheckpoints.md) - `frontend/src/features/planningMasters/planCheckpoints.ts`
 - [planCheckpoints.test](modules/planCheckpoints.test.md) - `frontend/src/features/planningMasters/planCheckpoints.test.ts`
 - [planDays.en](modules/planDays.en.md) - /** What each row of Plan's schedule table holds of the calendar. Counts are labelled, so no noun has to agree with a number. */
@@ -3753,6 +3758,7 @@ Retained history; these declarations are absent from the selected source invento
 - [quotaAdminModel](modules/quotaAdminModel.md) - `frontend/src/components/team/quotaAdminModel.ts`
 - [quotaCoverageModel](modules/quotaCoverageModel.md) - `frontend/src/components/team/quotaCoverageModel.ts`
 - [quotaPlanning](modules/quotaPlanning.md) - `frontend/src/components/capacity/quotaPlanning.ts`
+- [quota_capture_child](modules/quota_capture_child.md) - quota-capture in a process of its own, which can wait or end at the replace of the capture file.
 - [quota_check_child](modules/quota_check_child.md) - The quota check in a process of its own. The parent answers its requests over a pipe.
 - [quota_coverage](modules/quota_coverage.md) - One reviewed quota decision for registration, planning, dispatch and run start.
 - [quota_planning](modules/quota_planning.md) - Planning agent work by supplier quota instead of days of availability.
@@ -3831,6 +3837,8 @@ Retained history; these declarations are absent from the selected source invento
 - [savedViewState.test](modules/savedViewState.test.md) - `frontend/src/utils/savedViewState.test.ts`
 - [saved_view_service](modules/saved_view_service.md) - Service for saved view persistence and filter payload compatibility.
 - [saved_views](modules/saved_views.md) - Saved view API router.
+- [scheduleApply](modules/scheduleApply.md) - /** * Decides whether a calculated schedule can be applied. One answer of the server decides it: the one the last * Calculate brought, as long as it was asked with the reason that would be sent now and the iteration still has * the revision it was asked for. */
+- [scheduleApply.test](modules/scheduleApply.test.md) - `frontend/src/features/planningMasters/scheduleApply.test.ts`
 - [scheduleCapacityIssues](modules/scheduleCapacityIssues.md) - `frontend/src/features/planningMasters/scheduleCapacityIssues.ts`
 - [scheduleCapacityIssues.test](modules/scheduleCapacityIssues.test.md) - `frontend/src/features/planningMasters/scheduleCapacityIssues.test.ts`
 - [scheduleEvidence](modules/scheduleEvidence.md) - `frontend/src/features/planningMasters/scheduleEvidence.ts`
@@ -4261,6 +4269,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_quota_lost_report](modules/test_quota_lost_report.md) - What becomes of a quota report whose request or answer was lost, on the real quota service.
 - [test_quota_observation](modules/test_quota_observation.md) - What recorded quota evidence allows: newer readings, expiry, resets, misbound evidence, sharing and access.
 - [test_quota_planning](modules/test_quota_planning.md) - Agent rows plan by supplier quota and a target per model; people, hybrid and other rows plan by days.
+- [test_quota_renewal](modules/test_quota_renewal.md) - A native status event with unchanged figures renews a quota reading only after another answer of the runtime.
 - [test_readiness_detail](modules/test_readiness_detail.md) - Managed readiness stays status-only unless the readiness-detail token matches.
 - [test_readiness_stage](modules/test_readiness_stage.md) - Readiness names the stage of work that is past planning, and keeps the start rules for planned work.
 - [test_rebaseline_reason_preview](modules/test_rebaseline_reason_preview.md) - A schedule preview that carries a rebaseline reason names the commitment findings the apply would give.
