@@ -333,8 +333,9 @@ describe('why a review is refused, in the person\'s language', () => {
         await waitFor(() => expect(accept).toHaveAccessibleDescription(expect.stringContaining(language === 'ru'
             ? 'Сервер отказал по причине, для которой на этой странице нет текста.' : 'Server sentence.')));
         expect(shownOutsideDetails('Server sentence.')).toBe(language === 'en');
-        expect(technicalDetails().length).toBeGreaterThan(0);
-        expect(technicalDetails()[0]).toHaveTextContent('something_newServer sentence.');
+        // English shows the server's sentence itself, so there is nothing to keep beside it.
+        expect(technicalDetails().map(node => node.textContent)).toEqual(language === 'ru'
+            ? Array(2).fill(`${i18n.t('deliveryRefusals.technicalDetails')}something_newServer sentence.`) : []);
     });
 
     const open = actionsOf({ allowed: true, blockers: [] });
