@@ -7,11 +7,12 @@ read about workflow runs, commits and containment, and what an adapter or agent 
 Neither changes the task, its version, its status or its plan.
 """
 
+import asyncio
 import json
-from collections import defaultdict
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
+from functools import cached_property
 from typing import Any, Optional
 
 from sqlalchemy import select, update
@@ -119,6 +120,18 @@ class Recorded:
 
 
 @dataclass
+class Verdict:
+    recorded_at: datetime
+    outcome: str
+    # The task versions its events name: a review record of one of them is this verdict, not another person's.
+    versions: set[Optional[int]] = field(default_factory=set)
+
+    @property
+    def at(self) -> datetime:
+        return self.recorded_at.replace(microsecond=0)
+
+
+@dataclass
 class Facts:
     """The stored facts of one task that its times are computed from."""
 
@@ -134,6 +147,34 @@ class Facts:
     links: list[ExternalLink] = field(default_factory=list)
     deployments: list = field(default_factory=list)
     evidence: Any = None
+
+    @cached_property
+    def execution_runs(self) -> list[AgentRun]:
+        reviewing = {row.id for row in self.assignments if row.purpose == "verification"}
+        return [run for run in self.runs if run.assignment_id is None or run.assignment_id not in reviewing]
+
+    @cached_property
+    def submissions(self) -> list[tuple[datetime, AgentRun]]:
+        return [(parse_time(run.ended_at), run) for run in self.execution_runs if run.status == "succeeded" and run.ended_at]
+
+    @cached_property
+    def verdicts(self) -> dict[int, Verdict]:
+        """The first verdict or approval of each review assignment."""
+        found: dict[int, Verdict] = {}
+        for event in self.events:
+            if event.event_type in {"agent.verification_approval", "agent.verification_verdict"}:
+                payload = json.loads(event.payload)
+                if (assignment := payload.get("assignment_id")) is not None:
+                    outcome = "failed" if payload.get("verdict") == "reject" else "passed"
+                    known = found.setdefault(assignment, Verdict(as_utc(event.created_at), outcome))
+                    known.versions.add(payload.get("task_version"))
+        return found
+
+    @cached_property
+    def review_assignments(self) -> list[AgentTaskAssignment]:
+        """A canceled assignment without a verdict reviewed nothing."""
+        return [row for row in self.assignments if row.purpose == "verification"
+                and (row.id in self.verdicts or row.state in {"queued", "accepted"})]
 
 
 @dataclass
@@ -333,7 +374,7 @@ class DeliveryTimeService:
         if len(rows) > MAX_RECORDS:
             raise CollectionLimitExceededError("delivery stage records", MAX_RECORDS)
         found = {task_id: Recorded() for task_id in ids}
-        for row in rows:
+        async for row in _in_turns(rows):
             found[row.task_id].add(row)
         return found
 
@@ -368,13 +409,12 @@ class DeliveryTimeService:
         evidence = await delivery_evidence(self.db, [task for task in tasks if has_delivery_state(task)])
         for task_id, item in evidence.items():
             facts[task_id].evidence = item
-        return [task_time(facts[task.id]) for task in tasks]
+        return [task_time(facts[task.id]) async for task in _in_turns(tasks)]
 
     async def _deployments(self, ids):
         return (await self.db.execute(
-            select(release_tasks.c.task_id, Task.project_id.label("task_project"), Release.project_id,
-                   Release.environment.label("target"), ReleaseDeployment.id, ReleaseDeployment.environment,
-                   ReleaseDeployment.source_revision, ReleaseDeployment.deployed_at)
+            select(release_tasks.c.task_id, Release.environment.label("target"), ReleaseDeployment.id,
+                   ReleaseDeployment.environment, ReleaseDeployment.source_revision, ReleaseDeployment.deployed_at)
             .select_from(release_tasks).join(Task, Task.id == release_tasks.c.task_id)
             .join(Release, Release.id == release_tasks.c.release_id)
             .join(ReleaseDeployment, ReleaseDeployment.release_id == Release.id)
@@ -384,6 +424,13 @@ class DeliveryTimeService:
 
     async def deployments_to_ask(self, task_id: int) -> list:
         return [row for row in await self._deployments([task_id]) if not row.target or row.target == row.environment]
+
+
+async def _in_turns(items):
+    """Yield to other requests between items, so that a large iteration does not hold the server."""
+    for item in items:
+        yield item
+        await asyncio.sleep(0)
 
 
 def _without_read(answer):
@@ -403,8 +450,7 @@ def task_time(facts: Facts) -> TaskTime:
                       merge_revision=merge.merge_commit_sha if merge else None,
                       has_pull_request=bool(keys) or bool(submission and submission.pull_request))
     merges = _merges(facts)
-    reviews = _reviews(facts)
-    entries = [*_preparation(facts), *_reported(facts), *reviews, *merges]
+    entries = [*_preparation(facts), *_reported(facts), *_reviews(facts), *merges]
     submitted_by = {}
     for run in facts.runs:
         if run.status == "succeeded" and commit_url_sha(run.commit_url):
@@ -448,13 +494,8 @@ def task_time(facts: Facts) -> TaskTime:
         submitted_at=submitted_at, merged_at=parse_time(merge.merged_at) if merge else None)
 
 
-def _execution_runs(facts: Facts) -> list[AgentRun]:
-    reviewing = {row.id for row in facts.assignments if row.purpose == "verification"}
-    return [run for run in facts.runs if run.assignment_id is None or run.assignment_id not in reviewing]
-
-
 def _preparation(facts: Facts) -> Iterable[Entry]:
-    for run in _execution_runs(facts):
+    for run in facts.execution_runs:
         started, ended = parse_time(run.started_at), parse_time(run.ended_at)
         # Recovery ends a run when somebody notices, so its end says nothing about when work stopped.
         state = "released" if run.status == "canceled" else "unfinished" if ended is None or run.status == "running" else "timed"
@@ -505,32 +546,14 @@ def _merges(facts: Facts) -> list[Entry]:
     return found
 
 
-def _verdicts(facts: Facts) -> dict[int, tuple[datetime, str]]:
-    """When each review assignment first got its verdict, and which one."""
-    found: dict[int, tuple[datetime, str]] = {}
-    for event in facts.events:
-        if event.event_type in {"agent.verification_approval", "agent.verification_verdict"}:
-            payload = json.loads(event.payload)
-            assignment = payload.get("assignment_id")
-            if assignment is not None and assignment not in found:
-                found[assignment] = parse_time(event.created_at), "failed" if payload.get("verdict") == "reject" else "passed"
-    return found
-
-
-def _submissions(facts: Facts) -> list[tuple[datetime, AgentRun]]:
-    return [(parse_time(run.ended_at), run) for run in _execution_runs(facts) if run.status == "succeeded" and run.ended_at]
-
-
 def _reviews(facts: Facts) -> list[Entry]:
     """Each review from the later of assignment and submission to its verdict, waiting for the reviewer included."""
-    found, verdicts, submissions = [], _verdicts(facts), _submissions(facts)
-    versions = {json.loads(event.payload).get("task_version") for event in facts.events
-                if event.event_type == "agent.verification_verdict"}
-    for row in facts.assignments:
-        if row.purpose != "verification" or row.id not in verdicts and row.state not in {"queued", "accepted"}:
-            continue  # A canceled assignment without a verdict reviewed nothing.
-        finished, outcome = verdicts.get(row.id, (None, None))
-        before = [(at, run) for at, run in submissions if finished is None or at <= finished]
+    found = []
+    for row in facts.review_assignments:
+        verdict = facts.verdicts.get(row.id)
+        finished, outcome = (verdict.at, verdict.outcome) if verdict else (None, None)
+        # Compared to the microsecond, because a resubmission may follow a rejection within its second.
+        before = [(at, run) for at, run in facts.submissions if verdict is None or as_utc(run.ended_at) <= verdict.recorded_at]
         if not before:
             continue
         submitted, run = before[-1]
@@ -541,8 +564,9 @@ def _reviews(facts: Facts) -> list[Entry]:
             assignment_id=row.id, external_id=str(row.id), run_id=run.id,
             pull_request=pull_request_key(candidate.get("pr_url") or run.pr_url),
             revision=commit_url_sha(candidate.get("commit_url") or run.commit_url)))
+    by_agents = {version for verdict in facts.verdicts.values() for version in verdict.versions}
     for review in facts.reviews:
-        if review.task_version not in versions:
+        if review.task_version not in by_agents:
             # A person's review records its decision only.
             found.append(Entry("review", state="unknown", code="no_start", finished_at=parse_time(review.created_at),
                                outcome="passed" if review.verdict == "accept" else "failed", external_id=f"record-{review.id}"))
@@ -553,8 +577,7 @@ def _waits(facts: Facts, merges: Sequence[Entry]) -> tuple[list[Entry], list[str
     """The waits that stored facts bound on both sides, or that still last."""
     found: list[Entry] = []
     codes: list[str] = []
-    runs = [(parse_time(run.started_at), run) for run in _execution_runs(facts)]
-    verdicts = _verdicts(facts)
+    runs = [(parse_time(run.started_at), run) for run in facts.execution_runs]
     rejected = [parse_time(row.created_at) for row in facts.reviews if row.verdict == "reject"]
     changes = [(parse_time(row.changed_at), row.from_status, row.to_status) for row in facts.statuses]
     canceled = [parse_time(event.created_at) for event in facts.events if event.event_type in _CANCELED_EVENTS]
@@ -564,12 +587,12 @@ def _waits(facts: Facts, merges: Sequence[Entry]) -> tuple[list[Entry], list[str
     # However it was meant to end, a wait is over once the task is canceled, postponed or accepted.
     stops = [*canceled, *closed, *postponed]
 
-    def add(reason, start, ends, *, after=False, **identity):
-        end = min((at for at in ends if at is not None and (at > start if after else at >= start)), default=None)
+    def add(reason, start, ends):
+        end = min((at for at in ends if at is not None and at >= start), default=None)
         if end != start:
             found.append(Entry("wait", reason=reason, state="timed" if end else "unfinished", started_at=start,
-                               finished_at=end, code=None if end else "unfinished", **identity))
-        return end
+                               finished_at=end, code=None if end else "unfinished"))
+        return end or datetime.max.replace(tzinfo=start.tzinfo)
 
     def next_run(start, after=None):
         return [at for at, run in runs if (run.id > after.id if after is not None else at >= start)]
@@ -578,13 +601,12 @@ def _waits(facts: Facts, merges: Sequence[Entry]) -> tuple[list[Entry], list[str
     starts = [(parse_time(run.ended_at), run) for _, run in runs if run.status in {"failed", "canceled"} and run.ended_at]
     for start, run in sorted([*starts, *((at, None) for at in rejected)], key=lambda item: item[0]):
         if until is None or start >= until:
-            until = add("awaiting_worker", start, [*next_run(start, run), *resolved, *stops]) or datetime.max.replace(tzinfo=start.tzinfo)
+            until = add("awaiting_worker", start, [*next_run(start, run), *resolved, *stops])
 
-    counted = [(parse_time(row.created_at), verdicts.get(row.id, (None,))[0]) for row in facts.assignments
-               if row.purpose == "verification" and (row.id in verdicts or row.state in {"queued", "accepted"})]
+    counted = [(parse_time(row.created_at), facts.verdicts.get(row.id)) for row in facts.review_assignments]
     decided = [parse_time(row.created_at) for row in facts.reviews] + [parse_time(row.created_at) for row in facts.approvals]
-    for submitted, run in _submissions(facts):
-        if not any(assigned <= submitted and (verdict is None or verdict >= submitted) for assigned, verdict in counted):
+    for submitted, run in facts.submissions:
+        if not any(assigned <= submitted and (verdict is None or verdict.at >= submitted) for assigned, verdict in counted):
             add("awaiting_review_assignment", submitted,
                 [*(assigned for assigned, _ in counted), *decided, *next_run(submitted, run), *stops])
 
@@ -597,8 +619,7 @@ def _waits(facts: Facts, merges: Sequence[Entry]) -> tuple[list[Entry], list[str
         if key in merged and merged[key] < start:
             codes.append("clock_order")
             continue
-        end = add("awaiting_merge", start, [merged.get(key), *next_run(start), *stops])
-        waiting[key] = end or datetime.max.replace(tzinfo=start.tzinfo)
+        waiting[key] = add("awaiting_merge", start, [merged.get(key), *next_run(start), *stops])
 
     blocked = None
     for event in facts.events:

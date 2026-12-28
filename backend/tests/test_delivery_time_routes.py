@@ -34,8 +34,12 @@ from app.services.identity_service import digest
 from app.services.task_timeline_service import TaskTimelineService
 from app.utils.time import utc_now
 from tests.support.delivery_time_world import R1, REPO, FakeActions, World, hold, local, ranked_waits, recorded_delivery, stage, waits
+from tests.support.routes import api_mutation_operations
+from tests.test_delivery_evidence import PM_KEY as EVIDENCE_PM_KEY, command, pull, submission_body, team as delivery_team, webhook
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
+from tests.test_github_reconciliation import SHA_A, SHA_B, github  # noqa: F401
 from tests.test_managed_authority import client, managed_store  # noqa: F401
+from tests.test_schedule_follows_actual_dates import _begin_next, _client as work_client
 
 PM_KEY, WORKER_KEY, FORMER_KEY, STRANGER_KEY, BLIND_KEY = (f"delivery-time-{name}-key" for name in (
     "pm", "worker", "former", "stranger", "blind"))
@@ -315,16 +319,45 @@ async def test_a_task_takes_a_bounded_number_of_reports(team, monkeypatch):
     assert any(item["state"] == "voided" for item in read["entries"] if item["reason"] == "publication_hold")
 
 
-@pytest.mark.parametrize("change", [{"revision": "2" * 40}, {"stage": "ci"}])
+@pytest.mark.parametrize("change", ["revision", "stage", "run_id", "reason", "evidence_url"])
 async def test_a_known_id_keeps_what_it_was_reported_for(team, monkeypatch, change):
-    factory, _, _, _, task_id = team
+    factory, _, _, actors, task_id = team
+    async with factory() as db:
+        with internal_authority(db):
+            runs = [AgentRun(task_id=task_id, actor_id=actors["time-worker"], status="canceled") for _ in range(2)]
+            db.add_all(runs)
+            await db.commit()
+            run_ids = [run.id for run in runs]
+    entry = hold if change in {"reason", "evidence_url"} else local
+    other = {"revision": "2" * 40, "stage": "ci", "run_id": run_ids[1], "reason": "quota", "evidence_url": f"{REPO}/issues/8"}[change]
     async with api("rest", factory, monkeypatch) as call:
-        assert (await call(WORKER_KEY, task=task_id, report={"entries": [local(1, "10:00")]}))[0]
-        ok, answer = await call(WORKER_KEY, task=task_id, report={"entries": [{**local(1, None, "10:30"), **change}]})
-        assert not ok and "delivery_report_contradicts" in answer
+        assert (await call(WORKER_KEY, task=task_id, report={"entries": [entry(1, "10:00", run_id=run_ids[0])]}))[0]
+        ok, answer = await call(WORKER_KEY, task=task_id, report={"entries": [{**entry(1, None, "10:30"), change: other}]})
+        assert not ok and answer.startswith("409") and "delivery_report_contradicts" in answer
+        assert len(await events_of(factory, task_id)) == 1
         await call(PM_KEY, task=task_id, report={"void": [{"source": "local-ci", "instance": "host-1", "external_id": "1"}]})
         ok, answer = await call(WORKER_KEY, task=task_id, report={"entries": [local(1, None, "10:30")]})
         assert not ok and "delivery_report_voided" in answer
+
+
+async def test_no_other_task_write_opens_with_the_scopes_that_report_stages(team):
+    """Every other write below /tasks still asks an agent for a task or planning write scope."""
+    factory, _, _, _, task_id = team
+    async with factory() as db:
+        with internal_authority(db):
+            worker = await db.scalar(select(AgentActor).where(AgentActor.name == "time-worker"))
+            worker.scopes = json.dumps(["work:execute", "verification:write", "events:write", "runs:write"])
+            await db.commit()
+    writes = sorted((method, path) for path, method, _ in api_mutation_operations() if path.startswith("/api/tasks/{task_id}"))
+    assert ("POST", "/api/tasks/{task_id}/delivery-stages") in writes and len(writes) > 20
+    opened = []
+    async with client() as http:
+        for method, path in writes:
+            target = re.sub(r"\{[a-z_]+\}", "1", path.replace("{task_id}", str(task_id)))
+            response = await http.request(method, target, headers={"X-Agent-API-Key": WORKER_KEY}, json={})
+            if response.status_code != 403 or response.json()["detail"]["code"] != "agent_scope_required":
+                opened.append(path.removeprefix("/api/tasks/{task_id}"))
+    assert opened == ["/delivery-stages", "/status"]  # The status route has always checked the action itself.
 
 
 async def test_the_timeline_shows_origin_and_numbers_only(team, monkeypatch):
@@ -398,10 +431,10 @@ def _moments(value, name=""):
         yield value
 
 
-async def test_two_equal_reports_at_once_leave_one_record(team, monkeypatch, request):
+@pytest.mark.parametrize("delivery_store", [  # SQLite admits one writer at a time.
+    pytest.param("postgresql", marks=[pytest.mark.postgresql, pytest.mark.allow_network])], indirect=True)
+async def test_two_equal_reports_at_once_leave_one_record(team, monkeypatch):
     factory, _, _, _, task_id = team
-    if "postgresql" not in request.node.name:
-        pytest.skip("SQLite admits one writer at a time")
     lock, first = DeliveryTimeService._lock, asyncio.Event()
 
     async def held(self, locked):
@@ -423,3 +456,53 @@ async def test_two_equal_reports_at_once_leave_one_record(team, monkeypatch, req
         assert [ok for ok, _ in answers] == [True, True] and sorted(answer["recorded"] for _, answer in answers) == [0, 1]
         read = (await call(PM_KEY, task=task_id))[1]
     assert len(await events_of(factory, task_id)) == 1 and stage(read, "local_qualification")["elapsed_seconds"] == 1800
+
+
+async def test_the_work_commands_leave_a_history_without_a_stranger_s_review(delivery_store, monkeypatch, github):  # noqa: F811
+    """Begun, submitted, rejected, submitted again, approved, merged and closed by the agents' own commands."""
+    factory, scenario, _ = delivery_store
+    ids, _ = await delivery_team(factory, scenario)
+    task_id = ids["work"]
+    worker, reviewer = scenario.actor_keys
+
+    async def version():
+        async with factory() as db:
+            return (await db.get(Task, task_id)).version
+
+    async with work_client() as http:
+        async def assign(purpose, actor, receipt, **values):
+            return await command(http, EVIDENCE_PM_KEY, "POST", "/api/agent/assignments", {
+                "task_id": task_id, "actor_id": actor, "purpose": purpose, "expected_task_version": await version(), **values}, receipt)
+
+        async def verdict(assignment, sha, value, receipt, **extra):
+            return await command(http, reviewer, "POST", "/api/agent/me/reviews/verdict", {
+                "assignment_id": assignment["id"], "expected_task_version": await version(), "verdict": value,
+                "evidence": {"reviewed_head": sha}, **extra}, receipt)
+
+        first = await _begin_next(http, scenario, "begin-first")
+        await command(http, worker, "POST", "/api/agent/me/work/submit", submission_body(first, SHA_A), "submit-first")
+        await verdict(await assign("verification", scenario.actors[1], "review-first"), SHA_A, "reject", "reject",
+                      reason="A row is missing", rework_actor_id=scenario.actors[0])
+        async with factory() as db:  # The PM dispatches the rework for the task as it is now.
+            rework = await db.scalar(select(AgentTaskAssignment.id).where(
+                AgentTaskAssignment.task_id == task_id, AgentTaskAssignment.purpose == "execution", AgentTaskAssignment.state == "queued"))
+            queue_revision = (await db.get(AgentActor, scenario.actors[0])).queue_revision
+        await command(http, EVIDENCE_PM_KEY, "PATCH", f"/api/agent/assignments/{rework}",
+                      {"state": "cancelled", "expected_queue_revision": queue_revision}, "cancel-rework")
+        await assign("execution", scenario.actors[0], "dispatch-rework", queue_class="rework")
+        second = await _begin_next(http, scenario, "begin-second")
+        await command(http, worker, "POST", "/api/agent/me/work/submit", submission_body(second, SHA_B), "submit-second")
+        await webhook(factory, "opened", pull(SHA_B), "opened")
+        assignment = await assign("verification", scenario.actors[1], "review-second")
+        approved = await verdict(assignment, SHA_B, "pass", "pass")
+        await webhook(factory, "merged", pull(SHA_B, updated="2099-07-01T12:00:00Z", merged=True))
+        await command(http, reviewer, "POST", "/api/agent/me/reviews/merge-close", {
+            "assignment_id": assignment["id"], "approval_id": approved["merge_approval"]["id"]}, "close")
+        read = (await http.get(f"/api/tasks/{task_id}/delivery-time", headers={"X-Agent-API-Key": EVIDENCE_PM_KEY})).json()
+    reviews = [(item["outcome"], item["state"], item["superseded"]) for item in read["entries"] if item["stage"] == "review"]
+    assert reviews == [("failed", "timed", True), ("passed", "timed", False)]
+    assert [(item["run_id"], item["state"]) for item in read["entries"] if item["stage"] == "preparation"] == [
+        (first["run"]["id"], "timed"), (second["run"]["id"], "timed")]
+    missing = {item["stage"] for item in read["missing"]}
+    assert missing == {"first_commit", "local_qualification", "ci", "main_checks", "deployment"}
+    assert read["first_commit_to_acceptance"]["finished_at"] and not read["open_waits"]

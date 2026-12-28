@@ -468,7 +468,7 @@ async def enforce_http_authority(request: Request, db: Annotated[object, Depends
         # always sign itself out; neither is a task write.
         read = request.method in {"GET", "HEAD"}
         required = set(AGENT_TASK_READ_SCOPES if read else AGENT_TASK_WRITE_SCOPES)
-        if relative.endswith("/delivery-stages"):
+        if relative.startswith("/tasks/") and relative.endswith("/delivery-stages"):
             required |= {"work:execute", "verification:write"}  # The command asks for an assignment on the task.
         if relative.startswith(("/team", "/employees", "/vacations")):
             required = {"team:read", "admin"} if read else {"team:write", "admin"}
