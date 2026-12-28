@@ -164,9 +164,10 @@ def test_everything_proven_ends_with_a_proposal(world):
     assert row["proposal"] == {
         "action": "workchord.recovery.requeue", "instance": "http://127.0.0.1:9", "project_id": 9, "task_id": 41, "task_version": 5,
         "run_id": 1041, "commit": head, "assessment_id": world.assessments[41][0]["id"], "actor_id": WORKER, "model": "worker",
-        "reviewer_profile_id": 27, "runtime": "desk", "checkout": "clean", "conflicts": []}
+        "reviewer_profile_id": 27, "runtime": "desk", "checkout": "clean", "branch": None, "pull_request": None,
+        "conflicts": []}
     assert row["saved"] == {"run_id": 1041, "actor_id": WORKER, "remaining_hours": 1.25, "commit": head, "commit_from": "seal",
-                            "branch": "work-41"}
+                            "branch": None}
     assert row["target"] == "current"
     world.move_target()
     row = world.step()
@@ -327,6 +328,7 @@ def remote_case(world, case):
         world.publish("work-41")
         world.publish("before", first)
         world.link(41, "branch", branch="before")
+        world.link(41, "branch", branch="work-41")
 
 
 @pytest.mark.parametrize("case,action", [
@@ -352,7 +354,7 @@ def test_the_branch_and_its_pull_requests(world, case, action):
     assert said(row) == (action, "pm"), row
     if action == "reconcile_pull_request":
         assert " at " in row["blocker"] and "work-41" in row["blocker"]
-        assert "Pull request 7" in row["blocker"] or case[1] == "two branches"
+        assert "request 7 " in row["blocker"] or case[1] == "two branches"
         assert row["retry_when"] == "When the branch and its pull request are settled"
     if case[1] in ("draft", "earlier"):
         assert row["pull_request"] == 7 and row["saved"]["branch"] == "work-41"

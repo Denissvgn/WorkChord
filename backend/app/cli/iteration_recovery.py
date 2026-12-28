@@ -14,7 +14,7 @@ pass that lost an answer does not repeat it.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 import json
 import os
@@ -194,11 +194,12 @@ class Checkout:
                   f"refs/heads/{branch}", answers=(0,))
 
     def worktrees_on(self, commit):
+        """The worktrees that stand on the commit, each with its branch, or None when it is detached."""
         paths, rows = [], self._ask("worktree", "list", "--porcelain", "-z", answers=(0,)).stdout.split("\0\0")
         for row in rows:
             facts = dict(line.partition(" ")[::2] for line in row.strip("\0").split("\0") if line)
             if facts.get("HEAD") == commit and "prunable" not in facts:
-                paths.append(facts["worktree"])
+                paths.append((facts["worktree"], facts["branch"].removeprefix("refs/heads/") if "branch" in facts else None))
         return paths
 
     def changed(self, worktree):
@@ -216,6 +217,129 @@ class Checkout:
         """The files that a merge of the commit with the target cannot settle by itself."""
         result = self._ask("merge-tree", "--write-tree", "--name-only", "--no-messages", "-z", target, commit)
         return sorted(set(filter(None, result.stdout.split("\0")[1:]))) if result.returncode else []
+
+
+# -- whose branch it is --------------------------------------------------------------------------------
+
+
+CLEAN, CHANGED = "clean", "changed"
+AT, AFTER, BEFORE, APART = "at", "after", "before", "apart"
+BY_BRANCH = "by a branch link"
+TAKEN, ASK, UNCLEAR = "taken", "ask", "unclear"
+
+
+@dataclass
+class Branch:
+    """One branch, seen from the saved commit."""
+
+    name: str
+    # How WorkChord links it to the task.
+    link: str | None = None
+    # Where it ends here, when it holds the commit, and the state of its worktree on the commit.
+    end: str | None = None
+    tree: str | None = None
+    # Its remote head, where that is, and its pull requests in any state.
+    head: str | None = None
+    place: str | None = None
+    pulls: list = field(default_factory=list)
+
+    @property
+    def holds(self):
+        return self.end is not None or self.place in (AT, AFTER)
+
+    @property
+    def published(self):
+        return self.head is not None or bool(self.pulls)
+
+
+class Branches:
+    """Tells which branch is the attempt's. What is found at the commit can belong to somebody else.
+
+    The linked branches are asked. Only without any, the local ones that end at the commit are. The target never counts.
+    """
+
+    def __init__(self, commit, known, detached, target):
+        self.target, self.detached = target, detached
+        self.known = sorted(known, key=lambda branch: branch.name)
+        self.linked = [branch for branch in self.known if branch.link]
+        self.ends = [branch for branch in self.known if branch.end == commit]
+        self.asked = self.linked or [branch for branch in self.ends if branch.name != target]
+
+    def changed(self):
+        """The branches whose uncommitted changes can be the attempt's; None stands for a detached worktree."""
+        covered = any(branch.end for branch in self.linked)
+        return [branch for branch in self.known if branch.tree == CHANGED and (branch.link or not covered)] + (
+            [None] if CHANGED in self.detached else [])
+
+    def stands(self):
+        """Whether a worktree of the attempt's branch is on the commit."""
+        return any(branch.tree for branch in self.asked) if self.linked or len(self.asked) == 1 else False
+
+    def newer(self):
+        """The branches whose newer commits can be the attempt's."""
+        if any(branch.holds for branch in self.linked):
+            return [branch for branch in self.linked if branch.place == AFTER or branch.end and branch not in self.ends]
+        published = self.ends if self.linked else self.asked if len(self.asked) == 1 else []
+        return ([] if self.ends else [branch for branch in self.known if branch.end]) + [
+            branch for branch in published if branch.place == AFTER]
+
+    def claim(self):
+        """The branch that has something at the remote, what else can be the attempt's, and what follows.
+
+        It is taken without a question when a branch link names it, it holds the commit, and no other linked branch holds the
+        commit here or has something at the remote. Else only when it holds the commit or has a branch link, and nothing else can
+        be the attempt's: no other linked branch, no other local one that holds the commit, and, which is still to ask, no other
+        task that links it.
+        """
+        branch = next((branch for branch in self.asked if branch.published), None)
+        if branch is None:
+            return None, [], TAKEN
+        linked = [other for other in self.linked if other is not branch]
+        if branch.link == BY_BRANCH and branch.holds and not any(other.end or other.published for other in linked):
+            return branch, [], TAKEN
+        others = linked + [other for other in self.known if other.end and not other.link and other is not branch
+                           and other.name != self.target]
+        return branch, others, ASK if not others and (branch.holds or branch.link == BY_BRANCH) else UNCLEAR
+
+    def beside(self, taken):
+        """What is left alone although it holds the commit, or although WorkChord links it."""
+        return [branch for branch in self.known if branch is not taken and branch.name != self.target and (branch.holds or branch.link)]
+
+
+def _links(task, repository):
+    """The branches and the pull request numbers of this repository that WorkChord links to a task."""
+    facts = [link.get("metadata_json") or {} for link in task["external_links"]]
+    facts = [row for row in facts if str(row.get("repo_full_name", "")).casefold() == repository.casefold()]
+    return ({row["branch"] for row in facts if row.get("github_type") == "branch" and row.get("branch")},
+            {row["number"] for row in facts if row.get("github_type") == "pull_request"})
+
+
+def _shown(branch, commit):
+    """What is known of a branch, in words."""
+    facts = [f"linked {'' if branch.link == BY_BRANCH else 'only '}{branch.link}" if branch.link else "not linked"]
+    if branch.end:
+        facts.append("here at the commit" if branch.end == commit else "here with newer commits")
+    elif branch.link:
+        facts.append("not here at the commit")
+    if branch.tree == CHANGED:
+        facts.append("uncommitted changes")
+    if branch.head:
+        facts.append(f"at {branch.head} at the remote{REMOTE_PLACES[branch.place]}")
+    elif branch.link:
+        facts.append("not at the remote")
+    facts += [f"pull request {pull['number']} is {_state(pull)}" for pull in branch.pulls]
+    return f"{branch.name} ({', '.join(facts)})"
+
+
+REMOTE_PLACES = {AT: "", BEFORE: ", before the commit", AFTER: ", with newer commits", APART: ", on another line"}
+
+
+def _state(pull):
+    return pull["state"].lower() if pull["state"] != "OPEN" else "a draft" if pull["isDraft"] else "ready for review"
+
+
+LINK_IT = ("link the attempt's branch to this task. If that branch does not hold the commit here, create or move it there "
+           "(`git branch {name} {commit}`)")
 
 
 # -- the text that ties a requeue to its decision ------------------------------------------------------
@@ -341,7 +465,7 @@ class SavedWork:
 
     async def _commit(self):
         git, commit = self.reader.git, self.commit
-        self.target_unread = None
+        self.target_unread = self.base = None
         try:
             if not git.has(commit):
                 return Finding("missing", f"Commit {commit} is not in this repository. Fetch it from the checkout of the worker, or run "
@@ -350,26 +474,36 @@ class SavedWork:
             if self.target_unread is None and git.contains(commit, self.target):
                 return Finding("on_target", f"The target branch already contains {commit}. The new attempt submits it without `run`, "
                                             "which cannot make a pull request without a difference")
-            standing = git.worktrees_on(commit)
-            if any(map(git.changed, standing)):
-                return Finding("dirty", f"A worktree on {commit} has uncommitted changes. Discard them, or save them on another branch")
-            self.shown["checkout"] = self.seen["checkout"] = "clean" if standing else "not_seen"
-            if not standing:
-                self.shown["checkout_note"] = "No worktree of this host stands on the commit. Changes on another host are not seen."
-            branches = git.branches_from(commit)
-            self.ends = sorted(name for name, head in branches.items() if head == commit)
-            if branches and not self.ends:
-                return self._newer(", ".join(sorted(branches)))
+            self._read_branches(git)
         except (Hold, OSError, subprocess.SubprocessError, ValueError) as exc:
             return Finding("git_failed", f"This host's repository cannot be read ({journal_text(exc)})")
-        self._read_branches(git)
-        if ahead := [name for name, head in self.heads.items() if head != commit and self._contains(commit, head)]:
-            return self._newer(", ".join(ahead))
+        if self.remote_unread:
+            # Nobody can tell yet whose changes and commits these are. The next fact says why.
+            return FINE
+        known = self.branches
+        if changed := known.changed():
+            return Finding("dirty", self._whose_changes(changed))
+        self.shown["checkout"] = self.seen["checkout"] = "clean" if known.stands() else "not_seen"
+        if not known.stands():
+            self.shown["checkout_note"] = ("No worktree of the attempt's branch stands on the commit here. Nobody has looked for its "
+                                           "uncommitted changes, and those on another host are not seen.")
+        if newer := known.newer():
+            return Finding("newer", f"{', '.join(branch.name for branch in newer)} has newer commits than {commit}, which the worker sealed. "
+                           "If they are the attempt's, move them to another branch to resume the sealed commit; to go on from them, the PM "
+                           f"requeues the task by hand. If they are not, unlink that branch and its pull request, or {self._link_it(newer)}")
         return FINE
 
-    def _newer(self, names):
-        return Finding("newer", f"{names} has newer commits than {self.commit}, which the worker sealed. Move them to another branch to "
-                                "resume the sealed commit. To go on from them, the PM requeues the task by hand")
+    def _link_it(self, others):
+        names = [branch.name for branch in self.branches.linked if branch.link == BY_BRANCH and branch not in others]
+        return LINK_IT.format(name=names[0] if len(names) == 1 else "<name>", commit=self.commit)
+
+    def _whose_changes(self, changed):
+        places = ", ".join(f"the worktree of {branch.name}" if branch else "a detached worktree" for branch in changed)
+        text = f"Uncommitted changes are on {self.commit} in {places}. "
+        if all(branch and branch.link for branch in changed):
+            return text + "Discard them, or save them on another branch"
+        return (f"{text}Nobody can tell whose changes they are. If they are the attempt's, discard them or save them on another branch. If "
+                f"they are not, {self._link_it(changed)}. A detached worktree of somebody else gets a branch of its own")
 
     def _read_target(self, git):
         """Where the target branch ends now, with its commit in this repository."""
@@ -385,31 +519,42 @@ class SavedWork:
         self.shown["target"] = "current" if git.contains(self.target, self.commit) else "moved"
 
     def _read_branches(self, git):
-        """The remote heads of the branches that WorkChord, Git and open pull requests name for this work."""
-        self.heads, self.pulls, self.remote_unread = {}, {}, self.target_unread
-        if self.remote_unread:
-            return
+        """The branches that hold the commit here or that WorkChord links, with their worktrees, remote heads and pull requests."""
+        known, detached = {name: Branch(name, end=head) for name, head in git.branches_from(self.commit).items()}, []
+        for path, name in git.worktrees_on(self.commit):
+            state = CHANGED if git.changed(path) else CLEAN
+            if name in known:
+                known[name].tree = CHANGED if CHANGED in (state, known[name].tree) else CLEAN
+            else:
+                detached.append(state)
+        self.linked, self.remote_unread = {}, self.target_unread
+        if not self.remote_unread:
+            try:
+                self._read_remote(known)
+            except (Hold, *READBACK_ERRORS) as exc:
+                self.remote_unread = journal_text(exc)
+        self.branches = Branches(self.commit, known.values(), detached, self.base)
+
+    def _read_remote(self, known):
         provider, repository = self.reader.provider, self.setup.repository
-        names, linked = set(self.ends), []
-        try:
-            for link in self.task["external_links"]:
-                facts = link.get("metadata_json") or {}
-                if str(facts.get("repo_full_name", "")).casefold() != repository.casefold():
-                    continue
-                if facts.get("github_type") == "branch" and facts.get("branch"):
-                    names.add(facts["branch"])
-                elif facts.get("github_type") == "pull_request":
-                    linked.append(provider.pull_request_for_merge(repository, facts["number"]))
-            names.update(pull["headRefName"] for pull in linked if pull["state"] == "OPEN")
-            for name in sorted(names - {self.base}):
-                head = provider.remote_head(self.setup.root, {"branch": name, "remote": self.setup.remote, "repository": repository})
-                if head is not None:
-                    self.heads[name] = head
-                self.pulls.update({pull["number"]: (pull, True) for pull in provider.pull_requests(repository, name)})
-            for pull in linked:
-                self.pulls.setdefault(pull["number"], (pull, False))
-        except (Hold, *READBACK_ERRORS) as exc:
-            self.remote_unread = journal_text(exc)
+        names, numbers = _links(self.task, repository)
+        self.linked = {number: provider.pull_request_for_merge(repository, number) for number in sorted(numbers)}
+        links = {pull["headRefName"]: f"by pull request {number}" for number, pull in self.linked.items()
+                 if pull["state"] == "OPEN" and not pull["isCrossRepository"]} | dict.fromkeys(names, BY_BRANCH)
+        links.pop(self.base, None)
+        for name, link in links.items():
+            known.setdefault(name, Branch(name)).link = link
+        for branch in known.values():
+            if branch.link or branch.end == self.commit and branch.name != self.base:
+                branch.head = provider.remote_head(self.setup.root, {
+                    "branch": branch.name, "remote": self.setup.remote, "repository": repository})
+                branch.place = branch.head and self._place(branch.head)
+                branch.pulls = provider.pull_requests(repository, branch.name)
+
+    def _place(self, head):
+        if head == self.commit:
+            return AT
+        return AFTER if self._contains(self.commit, head) else BEFORE if self._contains(head, self.commit) else APART
 
     def _contains(self, older, newer):
         """Whether one commit is in the history of another; None when nobody here or at GitHub can tell."""
@@ -424,38 +569,83 @@ class SavedWork:
     async def _remote(self):
         if self.remote_unread:
             return Finding("unread", f"The remote branches or pull requests cannot be read ({self.remote_unread})")
-        commit, held = self.commit, []
-        opened = [pull for pull, _ in self.pulls.values() if pull["state"] == "OPEN"]
+        commit, known = self.commit, self.branches
+        pulls = {pull["number"]: pull for branch in known.known for pull in branch.pulls}
+        for number, pull in sorted((self.linked | pulls).items()):
+            # Whoever merged it, the commit is in the target then.
+            if pull["baseRefName"] == self.base and self._merged(pull):
+                linked = number in self.linked or any(pull in branch.pulls for branch in known.linked)
+                return Finding("merged", f"{_named(pull)} has delivered {commit}. The new attempt submits it without `run`"
+                               + ("" if linked else ". WorkChord does not link it to this task"))
+        own = {pull["number"]: pull for branch in known.asked for pull in branch.pulls}
         self.seen["pulls"] = sorted([number, pull["state"], pull["isDraft"], pull["headRefOid"]]
-                                    for number, (pull, _) in self.pulls.items())
-        self.seen["heads"] = self.heads
-        for number, (pull, own) in sorted(self.pulls.items()):
-            head, name = pull["headRefOid"], _named(pull)
-            if pull["state"] == "MERGED":
-                if head == commit or self._contains(commit, head):
-                    return Finding("merged", f"{name} has delivered {commit}. The new attempt submits it without `run`")
-                if own or not self.reader.git.has(head):
-                    held.append(f"{name} is merged")
-            elif pull["state"] != "OPEN":
-                held.append(f"{name} is closed")
-            elif not pull["isDraft"]:
-                held.append(f"{name} is not a draft")
-        for name, head in self.heads.items():
-            if not self._contains(head, commit):
-                pulls = [_named(pull) for pull in opened if pull["headRefName"] == name]
-                held.append(f"{pulls[0] if pulls else f'Branch {name} at {head}'} is of another line than the commit")
-        if len(self.heads) > 1:
-            held.append(f"Branches {' and '.join(f'{name} at {head}' for name, head in self.heads.items())} both exist at the remote")
-        if len(opened) > 1:
-            held.append(f"{' and '.join(map(_named, opened))} are open")
-        if held:
-            return Finding("unusable", "; ".join(held) + ". Leave one open draft at the commit or before it. Or unlink the pull request "
-                           "and the branch from the task, rename the local branch and let the new attempt publish under the new name")
-        self.branch = next(iter(self.heads), None)
-        self.shown["saved"]["branch"] = self.branch or (self.ends[0] if self.ends else None)
-        if opened:
-            self.shown["pull_request"] = opened[0]["number"]
+                                    for number, pull in (self.linked | own).items())
+        self.seen["heads"] = {branch.name: branch.head for branch in known.asked}
+        held = self._unusable(own)
+        branch, others, answer = known.claim()
+        if held or answer == UNCLEAR:
+            return self._unclear([branch, *others] if branch else [], held)
+        if answer == ASK:
+            try:
+                tasks = self.reader.linking(self.task_id, branch)
+            except (Hold, *READBACK_ERRORS) as exc:
+                return Finding("unread", f"Whether another task links {branch.name} cannot be read ({journal_text(exc)}). This is not asked "
+                               "when the attempt's branch has a branch link to this task",
+                               retry_when="In the next pass, or when the attempt's branch is linked to this task")
+            if tasks:
+                return self._unclear([branch], [
+                    f"WorkChord links it to task {', '.join(map(str, tasks))}{' too' if branch.link else ''}"])
+        self.branch = branch and branch.name
+        self.pull_request = next((pull["number"] for pull in branch.pulls if pull["state"] == "OPEN"), None) if branch else None
+        self.shown["saved"]["branch"], self.shown["branch_note"] = self.branch, self._note(branch)
+        if self.pull_request:
+            self.shown["pull_request"] = self.pull_request
         return FINE
+
+    def _merged(self, pull):
+        """Whether the pull request was merged with the saved commit."""
+        return pull["state"] == "MERGED" and (pull["headRefOid"] == self.commit or self._contains(self.commit, pull["headRefOid"]))
+
+    def _unusable(self, own):
+        """Why `run` could not go on with the asked branches and the linked pull requests."""
+        held, opened = [], [pull for pull in own.values() if pull["state"] == "OPEN"]
+        for number, pull in sorted((self.linked | own).items()):
+            if self._merged(pull):
+                held.append(f"{_named(pull)} is merged into {pull['baseRefName']}, not into the target")
+            elif pull["state"] == "MERGED":
+                if number in own or not self.reader.git.has(pull["headRefOid"]):
+                    held.append(f"{_named(pull)} is merged")
+            elif pull["state"] != "OPEN":
+                held.append(f"{_named(pull)} is closed")
+            elif pull["isCrossRepository"]:
+                held.append(f"{_named(pull)} comes from another repository")
+            elif not pull["isDraft"]:
+                held.append(f"{_named(pull)} is not a draft")
+        held += [f"{branch.name} at {branch.head} is of another line than the commit"
+                 for branch in self.branches.asked if branch.place == APART]
+        return held + ([f"{' and '.join(map(_named, opened))} are open"] if len(opened) > 1 else [])
+
+    def _unclear(self, branches, held):
+        facts = "; ".join([*(_shown(branch, self.commit) for branch in branches), *held])
+        return Finding("unusable", f"It is not clear which branch `run` may move forward, or it cannot use this one: {facts}. Unlink from this "
+                       f"task each branch and pull request that is not the attempt's, and {self._link_it(())}. If its own remote branch or pull "
+                       "request cannot be used, rename the branch, link the new name, and let the new attempt publish under it")
+
+    def _note(self, branch):
+        """Whose branch the new attempt continues, and what is left alone."""
+        if branch is None:
+            text = ("No branch of the attempt is at the remote, so the new attempt publishes a new one. A published branch that shall be "
+                    "continued has to be linked to this task before the requeue.")
+        elif branch.link:
+            text = (f"WorkChord links {branch.name} to this task {'' if branch.link == BY_BRANCH else 'only '}{branch.link}. `run` moves it "
+                    "forward.")
+        else:
+            text = (f"Only Git names {branch.name}: it ends at the commit, and WorkChord links no branch to this task. Decide only if it is the "
+                    "attempt's, because `run` moves it forward.")
+        if branch and not branch.holds:
+            text += " It ends before the commit."
+        beside = "; ".join(_shown(other, self.commit) for other in self.branches.beside(branch))
+        return f"{text} Left as they are: {beside}." if beside else text
 
     async def _checks(self):
         """What `coordinate` asks before it gives out work, for the planned worker and reviewer."""
@@ -480,7 +670,7 @@ class SavedWork:
             return Finding("not_current", "Two decisions name this task. Give one")
         self.packet = packet = given[0]
         wrong = [name for name, value in expected.items() if name not in ("instance", "runtime", "conflicts")
-                 and (type(packet.get(name)) is not type(value) or packet[name] != value)]
+                 and (name not in packet or type(packet[name]) is not type(value) or packet[name] != value)]
         wrong += [name for name in ("decided_by", "reason") if not isinstance(packet.get(name), str) or not packet[name].strip()]
         if packet.get("authorized") is not True:
             wrong.append("authorized")
@@ -561,7 +751,7 @@ class SavedWork:
             "task_version": self.task["version"], "run_id": self.saved["run_id"], "commit": self.commit, "assessment_id": basis[0],
             "actor_id": command["actor_id"], "model": self.task["brief"]["routing"]["first_rung"]["catalog_key"],
             "reviewer_profile_id": command["reviewer_profile_id"], "runtime": runtime, "checkout": self.shown["checkout"],
-            "conflicts": self.reader.git.conflicts(self.target, self.commit)}
+            "branch": self.branch, "pull_request": self.pull_request, "conflicts": self.reader.git.conflicts(self.target, self.commit)}
 
 
 def _refused(exc, what, refused=None):
@@ -624,6 +814,18 @@ class Reader:
             named = self.setup.repository_profile.get("base_branch")
             self._base = named if isinstance(named, str) and named else self.provider.default_branch(self.setup.root, self.setup.remote)
         return self._base
+
+    def linking(self, task_id, branch):
+        """The other tasks of the project that link this branch or one of its pull requests."""
+        waiting, found = self.workchord.get(f"projects/{self.setup.scope.project}/tasks"), []
+        numbers = {pull["number"] for pull in branch.pulls}
+        while waiting:
+            task = waiting.pop()
+            waiting += task["children"]
+            names, pulls = _links(task, self.setup.repository)
+            if task["id"] != task_id and (branch.name in names or pulls & numbers):
+                found.append(task["id"])
+        return sorted(found)
 
     @staticmethod
     def today():
@@ -801,7 +1003,17 @@ class NewAttempt:
         try:
             return await self._find()
         except (Hold, Pause, *READBACK_ERRORS) as exc:
+            if self._unknown():
+                return Finding("used_gone", f"WorkChord has no task {self.task_id}")
             return Finding("used_unread", f"What became of the decision cannot be read ({exc if isinstance(exc, Pause) else journal_text(exc)})")
+
+    def _unknown(self):
+        """Whether WorkChord says that the task of the decision does not exist."""
+        try:
+            self.reader.workchord.get(f"tasks/{self.task_id}")
+        except (Hold, *READBACK_ERRORS) as exc:
+            return getattr(exc, "status", None) == 404
+        return False
 
     async def _find(self):
         reader, packet = self.reader, self.packet
@@ -885,8 +1097,9 @@ class NewAttempt:
     def _authorized(self):
         """Whether the decision covers this assignment, so that the pass may prepare it."""
         mark, packet = self.mark, self.packet
-        return mark is not None and (mark.run_id, mark.commit, mark.assessment_id, self.assignment["actor_id"]) == tuple(
-            packet.get(name) for name in ("run_id", "commit", "assessment_id", "actor_id"))
+        return mark is not None and packet.get("authorized") is True and (
+            mark.run_id, mark.commit, mark.branch, mark.assessment_id, self.assignment["actor_id"]) == tuple(
+            packet.get(name) for name in ("run_id", "commit", "branch", "assessment_id", "actor_id"))
 
     async def _prepare(self):
         """Carry the named assessment to the version that the requeue made, and ask for the execution preview."""

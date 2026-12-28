@@ -1,6 +1,6 @@
 """Resume saved work on the real application, on SQLite and PostgreSQL."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 import json
 
 import httpx
@@ -47,6 +47,81 @@ async def recorded(world, row):
     assert [event["routing_preview_digest"] for event in previews] == [row["preview"]]
     assert not list((world.root / "first" / "state").rglob("*.json"))
     return assignment, requeue
+
+
+# -- whose branch it is -----------------------------------------------------------------------------------------------
+
+
+async def test_another_tasks_branch_and_draft_stay_as_they_are(world):
+    """The attempt never pushed. Another branch ends at the saved commit and is at the remote with its own draft."""
+    run, saved = await world.save()
+    git(world.checkout, "branch", "other-task", saved)
+    world.publish("other-task")
+    draft = dict(world.github.open("other-task", number=9))
+    row = await world.step()
+    assert said(row) == ("reconcile_pull_request", "pm") and "proposal" not in row
+    assert "work (not linked" in row["blocker"] and f"other-task (not linked, here at the commit, at {saved} at the remote" in row["blocker"]
+    assert "pull request 9 is a draft" in row["blocker"]
+    await world.by_hand("POST", f"/tasks/{world.task_id}/external-links/github", {"url": f"{URL}/tree/work"})
+    assert said(await world.step()) == ("refresh_assessment", "pm")
+    await world.assess()
+    row = await world.step()
+    assert said(row) == ("authorize_recovery", "pm") and (row["proposal"]["branch"], row["proposal"]["pull_request"]) == (None, None)
+    assert "other-task (not linked" in row["branch_note"]
+    row = await world.step(*await world.decide())
+    assert said(row) == ("begin_attempt", "worker") and "on no remote branch." in await world.reason(row["assignment_id"])
+    begun = await world.begin()
+    world.move_target("landed.md", "landed-too.md")
+    git(world.tree, "merge", "-q", "--no-edit", "main")
+    held, journal = await world.publish_run(begun, world.tree)
+    assert "Worker fulfillment verified" in str(held), held
+    assert [argv[-1] for argv in world.github.pushes] == ["work:refs/heads/work"] and [pull["number"] for pull in world.github.pulls] == [9, 71]
+    new = await world.call("admin", "GET", f"/agent/runs/{begun['run']['id']}")
+    assert (new["status"], new["pr_url"]) == ("succeeded", f"{URL}/pull/71") and journal["pr"]["number"] == 71
+    assert world.github.ref("other-task") == saved and world.github.pulls[0] == draft
+
+
+async def test_a_draft_of_a_subtask_in_another_iteration_is_known(world):
+    """The project's own task list shows what other tasks link, at any depth and in any iteration."""
+    _, saved = await world.save()
+    git(world.checkout, "branch", "-m", "work", "other-task")
+    world.publish("other-task")
+    world.github.open("other-task", number=9)
+    row = await world.step()
+    assert (row["proposal"]["branch"], row["proposal"]["pull_request"]) == ("other-task", 9) and "Only Git names other-task" in row["branch_note"]
+    async with world.factory() as db:
+        calendar = (await db.get(Iteration, world.iteration)).calendar_id
+    later, = await world.add(Iteration(name="Later", project_id=world.project, calendar_id=calendar, start_date=date(2090, 1, 1),
+                                       end_date=date(2090, 2, 1)))
+    facts = {"status": "planned", "project_id": world.project, "iteration_id": later}
+    parent, = await world.add(Task(title="Guides", **facts))
+    child, = await world.add(Task(title="Next guide", parent_id=parent, **facts))
+    await world.call("admin", "POST", f"/tasks/{child}/external-links/github", {"url": f"{URL}/pull/9"})
+    row = await world.step()
+    assert said(row) == ("reconcile_pull_request", "pm") and f"links it to task {child}" in row["blocker"]
+
+
+async def test_a_decision_that_is_no_longer_authorized_writes_nothing(world):
+    await world.save()
+    option, path = await world.decide()
+    world.lose("routing-assessment", committed=False)
+    assert said(await world.step(option, path)) == ("retry_readback", "coordinator")
+    first = path.read_text()
+    path.write_text(json.dumps({**json.loads(first), "authorized": False}))
+    row = await world.step(option, path)
+    assert said(row) == ("refresh_assessment", "pm") and row["decision"] == "changed" and world.sent() == []
+    path.write_text(first)
+    row = await world.step(option, path)
+    assert said(row) == ("begin_attempt", "worker") and world.sent() == ALL[1:]
+
+
+async def test_a_decision_for_a_task_that_does_not_exist_is_dropped(world):
+    await world.save()
+    option, path = await world.decide()
+    path.write_text(json.dumps({**json.loads(path.read_text()), "task_id": 999_999}))
+    _, result, row = await world.deliver(option, path)
+    other, = (row for row in result["retained"] if row["task_id"] == 999_999)
+    assert said(other) == ("drop_decision", "pm") and "999999" in other["blocker"] and said(row) == ("authorize_recovery", "pm")
 
 
 # -- one attempt from the saved commit to its acceptance -------------------------------------------------------------

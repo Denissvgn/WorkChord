@@ -387,6 +387,12 @@ operator_secret_ref = "operator"
         await self.assess(**levels)
         return begun["run"]["id"], head
 
+    async def link(self, *places):
+        """The PM links branches or pull requests to the task, each named as in its address, and assesses the new version."""
+        links = [await self.by_hand("POST", f"/tasks/{self.task_id}/external-links/github", {"url": f"{URL}/{place}"}) for place in places]
+        await self.assess()
+        return [link["id"] for link in links]
+
     async def replace_worker(self, reviewer=None):
         """The PM plans the task for the second worker: its row in the iteration, its model and its skill."""
         second, task = self.actors["second"], await self.task()

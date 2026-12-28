@@ -66,6 +66,8 @@ class SavedWorld:
         self.project["id"] = 9
         self.tasks, self.entries, self.runs, self.assignments, self.events = {}, {}, {}, {}, {}
         self.assessments, self.receipts, self.stages = {}, {}, {}
+        # Tasks of the project that no recovery entry names, as the project's tree shows them, and numbers that no task has.
+        self.elsewhere, self.missing = [], set()
         # Every request of a pass, and what a test does before one is answered.
         self.asked, self.writes, self.hooks = [], [], []
         self.pulls, self.unreadable = [], set()
@@ -131,9 +133,18 @@ class SavedWorld:
             self.link(link, "pull_request", number=number)
 
     def link(self, task_id, kind, **facts):
-        self.tasks[task_id]["external_links"].append({
-            "id": next(self.numbers), "provider": "github", "url": f"https://github.com/{REPO}/{kind}/{len(facts)}",
-            "metadata_json": {"github_type": kind, "repo_full_name": REPO, **facts}})
+        self.tasks[task_id]["external_links"].append(self.linked(kind, **facts))
+
+    def linked(self, kind, **facts):
+        return {"id": next(self.numbers), "provider": "github", "url": f"https://github.com/{REPO}/{kind}/{len(facts)}",
+                "metadata_json": {"github_type": kind, "repo_full_name": REPO, **facts}}
+
+    def settle(self, task_id=41, *, branches=(), without=(), pulls=()):
+        """The PM links branches to the task, takes links of branches and pull requests away, and assesses the new version."""
+        kept = [row for row in self.tasks[task_id]["external_links"] if row["metadata_json"].get("branch") not in without
+                and row["metadata_json"].get("number") not in pulls]
+        self.edit(task_id, external_links=[*kept, *(self.linked("branch", branch=name) for name in branches)])
+        self.assess(task_id)
 
     def move_target(self, *files):
         """Land something else on the target branch."""
@@ -150,7 +161,7 @@ class SavedWorld:
         if head is None:
             self.tree, head = self.branch(f"work-{task_id}")
         run = 1000 + task_id
-        row = {**deepcopy(self.pattern), "id": task_id, "version": 5, "project_id": 9, "status": "active", "external_links": [],
+        row = {**deepcopy(self.pattern), "id": task_id, "version": 5, "project_id": 9, "status": "active", "external_links": [], "children": [],
                "dependencies": [], "min_start_date": None, "claim_expires_at": None, "displayed_state": "active", "is_accepted": False,
                "retained_work": {"run_id": run, "kind": "local_commit", "evidence_revision": head, "remaining_hours": HOURS,
                                  "estimate_state": "current", "previous_hours": None, "review_reason": None, **saved}}
@@ -226,6 +237,10 @@ class SavedWorld:
             if parts[2:] == ["delivery-dependencies"]:
                 return httpx.Response(200, json=self.edges.get(int(parts[1]), []))
             return httpx.Response(200, json=self.tasks[int(parts[1])])
+        if parts[0] == "tasks" and int(parts[1]) in self.missing:
+            return httpx.Response(404, json={})
+        if path == "/projects/9/tasks":
+            return httpx.Response(200, json=list(self.tasks.values()) + self.elsewhere)
         if parts[:2] == ["agent", "runs"] and int(parts[2]) in self.runs:
             return httpx.Response(200, json=self.runs[int(parts[2])])
         if path == "/iterations/9":

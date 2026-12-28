@@ -54,6 +54,31 @@ async def test_the_ended_attempts_branch_goes_on(world, case, pushes, pulls):
     assert (run["status"], run["pr_url"], run["commit_url"]) == ("succeeded", f"{URL}/pull/{pulls[0]}", f"{URL}/commit/{candidate}")
 
 
+async def test_a_linked_branch_goes_on_beside_another_published_one(world):
+    _, saved = await world.save()
+    git(world.checkout, "branch", "other-task", saved)
+    for name, number in (("work", 7), ("other-task", 9)):
+        world.publish(name)
+        world.github.open(name, number=number)
+    draft = dict(world.github.pulls[1])
+    await world.link("tree/work")
+    row = await world.step()
+    assert (row["proposal"]["branch"], row["proposal"]["pull_request"]) == ("work", 7)
+    assert (await world.step(*await world.decide()))["next_action"] == "begin_attempt"
+    begun = await world.begin()
+    other = world.root / "tree-other"
+    git(world.checkout, "worktree", "add", "-q", str(other), "other-task")
+    candidate = merge_target(world, world.tree)
+    git(other, "merge", "-q", "--no-edit", "main")
+    held, _ = await world.publish_run(begun, other)
+    assert "continues branch work" in str(held) and left(world) == (0, [7, 9])
+    held, journal = await world.publish_run(begun, world.tree, journal=world.root / "second.json")
+    assert SUBMITTED in str(held), held
+    assert left(world) == (1, [7, 9]) and journal["pr"]["number"] == 7 and world.github.ref("work") == candidate
+    assert (await world.call("admin", "GET", f"/agent/runs/{begun['run']['id']}"))["pr_url"] == f"{URL}/pull/7"
+    assert world.github.ref("other-task") == saved and world.github.pulls[1] == draft
+
+
 @pytest.mark.parametrize("case", ["new start", "squash", "rebase", "not here"])
 async def test_a_candidate_without_the_saved_commit_is_not_published(world, case):
     tree, saved = world.branch("work", "one.md")
