@@ -275,3 +275,14 @@ describe('a task that waits and has already started or stopped', () => {
         expect(text()).not.toContain(t('notRecordedFor'));
     });
 });
+
+describe('the approval line in Russian', () => {
+    it.each([['2026-05-05', '5 мая 2026 г.'], ['2026-12-28', '28 дек. 2026 г.']])('ends with one stop for %s', async (approved_on, date) => {
+        await ensureLanguageResources('ru');
+        await i18n.changeLanguage('ru');
+        service.approvals.mockResolvedValue(read({ approvals: [approval({ approved_on })] }));
+        renderPanel(false);
+        expect(await screen.findByText(`Одобрено ${date}: Olga.`)).toBeInTheDocument();
+        await i18n.changeLanguage('en');
+    });
+});

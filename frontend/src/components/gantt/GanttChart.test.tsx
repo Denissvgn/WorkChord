@@ -517,3 +517,24 @@ describe('Gantt acceptance awaiting merge', () => {
         }
     });
 });
+
+describe('Gantt labels in Russian', () => {
+    it.each([
+        ['nothing further', {}, ''],
+        ['a flag and an earlier start', { is_overdue: true, start_date: '2025-12-22' },
+            ' Просрочено. Начато раньше этого графика; показано от левого края (начало 22 дек. 2025 г.).'],
+    ])('writes one stop after the dates with %s', async (_case, changes, after) => {
+        await ensureLanguageResources('ru');
+        await i18n.changeLanguage('ru');
+        const task: GanttTask = { ...taskFixture, ...changes };
+        renderChart(false, [task]);
+
+        const start = task.start_date === '2025-12-22' ? '22 дек. 2025 г.' : '5 янв. 2026 г.';
+        const bar = screen.getByRole('button', { name: /^Открыть задачу «Current task»/ });
+        const flags = task.is_overdue ? ' Просрочено.' : '';
+        const earlier = after.slice(flags.length);
+        expect(bar).toHaveAccessibleName(`Открыть задачу «Current task». Запланировано. Срок: с ${start} по 6 янв. 2026 г., исполнитель: Не назначено. Приоритет 5 из 10.${after}`);
+        expect(bar).toHaveAttribute('title', `Current task: запланировано с ${start} по 6 янв. 2026 г., статус — Запланировано.${flags}${earlier} · Исполнитель: Не назначено`);
+        expect(`${bar.getAttribute('title')} ${bar.getAttribute('aria-label')}`).not.toContain('..');
+    });
+});
