@@ -20,6 +20,7 @@ from sqlalchemy.util import await_only
 
 from app.commands import plan_lock_round
 from app.config import get_settings
+from app.database import Base
 from app.main import app
 from app.models.agent import AgentActor
 from app.models.execution_usage import ExecutionUsageRecord
@@ -29,6 +30,7 @@ from app.models.iteration import Iteration
 from app.models.operating_teams import OperatingTeam, OperatingTeamMember
 from app.models.task import Task
 from app.models.user_session import UserSession
+from app.services.agent_service import hash_api_key
 from app.services.identity_service import digest
 from app.utils.time import utc_now
 from tests.support.lock_races import (
@@ -128,8 +130,8 @@ def requests(work, scene):
             return await client.request(method, path, json=body, content=content,
                                         headers={name.replace("_", "-"): value for name, value in headers.items()})
 
-    def agent(path, body, key):
-        return lambda: send("POST", path, body, X_Agent_API_Key=work.scope.wk, Idempotency_Key=f"race-{key}")
+    def agent(path, body, key, by=work.scope.wk):
+        return lambda: send("POST", path, body, X_Agent_API_Key=by, Idempotency_Key=f"race-{key}")
 
     def person(method, path, body):
         return lambda: send(method, path, body, base="https://test", cookies={"workchord_session": PERSON},
@@ -144,11 +146,11 @@ def requests(work, scene):
                               X_Expected_Revisions=json.dumps({str(scene.iterations[0]): revision}))
         return planned
 
-    def report(name, *, tokens=5, previous=None):
+    def report(name, *, tokens=5, previous=None, by=work.scope.wk):
         return agent(f"{run}/usage", {
             "report_id": name, "source": "runtime", "provenance": "runtime_metered", "reporting_mode": "attempt_total",
             "interval_start": scene.now, "interval_end": scene.now, "coverage": "complete",
-            "quantities": {"tokens": tokens}, "expected_previous_digest": previous}, f"usage-{name}-{tokens}")
+            "quantities": {"tokens": tokens}, "expected_previous_digest": previous}, f"usage-{name}-{tokens}", by)
 
     def webhook(action, payload):
         async def deliver():
@@ -553,6 +555,25 @@ async def test_recording_that_an_agent_was_seen_holds_no_lock(world, monkeypatch
             409, "Claim fence is missing, stale, expired, or owned by another actor."))
         async with scene.work.factory() as session:
             assert utc_now() - (await session.get(AgentActor, scene.scene.worker)).last_seen_at < timedelta(days=1)
+
+
+@databases
+async def test_a_refused_report_keeps_only_that_its_agent_came(world):
+    """The first contact of an agent is saved on its own: when it was seen, and the principal that the refusal names."""
+    async with world() as scene, scene.races.database():
+        async def rows():
+            async with scene.work.factory() as session:
+                return {table: await session.scalar(text(f"SELECT count(*) FROM {table}")) for table in Base.metadata.tables}
+
+        async with scene.work.factory() as session:
+            session.add(AgentActor(name="newcomer", display_name="Newcomer", api_key_hash=hash_api_key("new-key"),
+                                   role="worker", enabled=True, scopes='["runs:write"]'))
+            await session.commit()
+        before = await rows()
+        assert await answer(scene.send["report_of"]("other", by="new-key")) == (404, "agent_resource_not_found")
+        assert await rows() == {**before, "principals": before["principals"] + 1}
+        async with scene.work.factory() as session:
+            assert await session.scalar(select(AgentActor.last_seen_at).where(AgentActor.name == "newcomer")) is not None
 
 
 @databases
