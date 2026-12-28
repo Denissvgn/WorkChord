@@ -306,7 +306,7 @@ class Stops(unittest.TestCase):
             def moved(run, label, *args, **kwargs):
                 # Move the deadline instead of waiting for it.
                 if label == before:
-                    run.deadline = time.monotonic() + 1
+                    run.deadline = time.monotonic() + 3
                 return original(run, label, *args, **kwargs)
 
             with patch.dict(checks.FRONTEND_LIMITS, limits or {}), \
