@@ -10,6 +10,7 @@ import { planningInputEnglish } from './planningInputMessages';
 import { paginationEN } from './pagination';
 import { timeEntriesEN } from './timeEntries';
 import { teamworkEnglish } from './teamwork.en';
+import { triageViewsEnglish } from './triageViews.en';
 import { quotaAdminEnglish } from './quotaAdmin.en';
 import { landingEnglish } from './landing.en';
 // Advice that several team request failures share: each works with and without sign-in and keeps what was typed.
@@ -155,6 +156,7 @@ export const englishResources = {
             planningInput: planningInputEnglish,
 
             teamwork: teamworkEnglish,
+            triageViews: triageViewsEnglish,
             quotaAdmin: quotaAdminEnglish,
             operatingTeams: operatingTeamsEnglish,
             landing: landingEnglish,

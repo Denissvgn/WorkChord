@@ -7,9 +7,9 @@ import {
     Plus,
     X
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Button } from '../components/common/Button';
 import { DisabledControl } from '../components/common/DisabledControl';
 import { QueryErrorState } from '../components/feedback/QueryState';
@@ -21,8 +21,6 @@ import { useScopeLink } from '../features/scope/useScopeLink';
 import { useReadOnly } from '../features/identity/useReadOnly';
 import { iterationService } from '../services/iterationService';
 import { projectService } from '../services/projectService';
-import { savedViewService } from '../services/savedViewService';
-import { savedViewDisplay } from '../i18n/seedDisplay';
 import { triageService } from '../services/triageService';
 import { useIterationStore } from '../store/iterationStore';
 import type {
@@ -44,7 +42,8 @@ import { TriageActionModal } from '../components/triage/TriageActionModal';
 import { TriageDetailPanel } from '../components/triage/TriageDetailPanel';
 import { TriageList } from '../components/triage/TriageList';
 import { TriageToolbar } from '../components/triage/TriageToolbar';
-import { AGENT_SOURCE_LABEL_KEYS, getErrorMessage, getSourceLinkError, isDueSnoozed, makeLookup, toLocalDateTimeInputValue, triageFiltersFromSavedView, type DuplicateActionDefaults, type TriageLifecycleAction } from '../components/triage/triageUtils';
+import { useTriageSavedView } from '../components/triage/useTriageSavedView';
+import { AGENT_SOURCE_LABEL_KEYS, getErrorMessage, getSourceLinkError, isDueSnoozed, makeLookup, toLocalDateTimeInputValue, type DuplicateActionDefaults, type TriageLifecycleAction } from '../components/triage/triageUtils';
 type ActionMutationInput =
     | { type: 'accept'; itemId: number; payload: TriageActionRequest }
     | { type: 'decline'; itemId: number; payload: TriageActionRequest }
@@ -61,14 +60,9 @@ const TriagePage = () => {
     const scopeLink = useScopeLink();
     const readOnly = useReadOnly();
     const queryClient = useQueryClient();
-    const [searchParams, setSearchParams] = useSearchParams();
     const { selectedIterationId } = useIterationStore();
-    const [search, setSearch] = useState('');
-    const [sourceFilter, setSourceFilter] = useState('');
-    const [statusFilter, setStatusFilter] = useState<TriageItemStatus | ''>('');
-    const [activeOnly, setActiveOnly] = useState(true);
-    const [labelFilter, setLabelFilter] = useState('');
-    const [needsDetailsOnly, setNeedsDetailsOnly] = useState(false);
+    const view = useTriageSavedView();
+    const { q: search, source: sourceFilter, status: statusFilter, active: activeOnly, label: labelFilter, needsDetails: needsDetailsOnly } = view.filters;
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [isCreating, setIsCreating] = useState(false);
     const [actionState, setActionState] = useState<{
@@ -79,52 +73,6 @@ const TriagePage = () => {
     } | null>(null);
     const [convertItem, setConvertItem] = useState<TriageItem | null>(null);
     const [conversionResult, setConversionResult] = useState<{ taskId: number; taskTitle: string; sourceLinkNote?: string | null } | null>(null);
-    const requestedSavedViewId = Number(searchParams.get('view')) || null;
-    const appliedSavedViewIdRef = useRef<number | null>(null);
-
-    const { data: requestedSavedView, error: savedViewError, refetch: refetchSavedView } = useQuery({
-        queryKey: ['saved-view', requestedSavedViewId],
-        queryFn: () => savedViewService.getById(requestedSavedViewId as number),
-        enabled: Boolean(requestedSavedViewId),
-    });
-
-    const clearRequestedViewParam = useCallback(() => {
-        if (!searchParams.has('view')) return;
-        const nextParams = new URLSearchParams(searchParams);
-        nextParams.delete('view');
-        appliedSavedViewIdRef.current = null;
-        setSearchParams(nextParams, { replace: true });
-    }, [searchParams, setSearchParams]);
-
-    useEffect(() => {
-        if (
-            !requestedSavedViewId ||
-            !requestedSavedView ||
-            appliedSavedViewIdRef.current === requestedSavedViewId ||
-            requestedSavedView.view_type !== 'triage' ||
-            !requestedSavedView.is_valid
-        ) {
-            return;
-        }
-
-        appliedSavedViewIdRef.current = requestedSavedViewId;
-        const filters = triageFiltersFromSavedView(requestedSavedView);
-        const timeoutId = window.setTimeout(() => {
-            setActiveOnly(filters.active);
-            setStatusFilter(filters.status);
-            setSearch(filters.q);
-            setSourceFilter(filters.source);
-            setLabelFilter(filters.label);
-            setNeedsDetailsOnly(filters.needsDetails);
-        }, 0);
-
-        return () => window.clearTimeout(timeoutId);
-    }, [requestedSavedView, requestedSavedViewId]);
-
-    const activeSavedView = requestedSavedViewId !== null && requestedSavedView?.view_type === 'triage'
-        ? requestedSavedView
-        : null;
-
     const triageFilters = useMemo<TriageListParams>(() => {
         const filters: TriageListParams = { active: activeOnly, limit: 100 };
         if (statusFilter) filters.statuses = [statusFilter];
@@ -177,15 +125,6 @@ const TriagePage = () => {
         Number(Boolean(labelFilter)) +
         Number(needsDetailsOnly) +
         Number(!activeOnly);
-    const resetFilters = () => {
-        clearRequestedViewParam();
-        setSearch('');
-        setSourceFilter('');
-        setStatusFilter('');
-        setLabelFilter('');
-        setNeedsDetailsOnly(false);
-        setActiveOnly(true);
-    };
     const [createTitle, setCreateTitle] = useState('');
     const startNewIntake = (title = '') => {
         createMutation.reset();
@@ -323,13 +262,15 @@ const TriagePage = () => {
     const createErrorMessage = createMutation.error && !createSourceLinkError ? getErrorMessage(createMutation.error, t('surfaces.triagePage.createFailed')) : null;
     const actionErrorMessage = actionMutation.error ? getErrorMessage(actionMutation.error, t('surfaces.triagePage.updateFailed')) : null;
     const convertErrorMessage = convertMutation.error ? getErrorMessage(convertMutation.error, t('surfaces.triagePage.convertFailed')) : null;
-    const supportingQueryError = savedViewError ?? allTriageError ?? iterationsError ?? projectsError;
+    const supportingQueryError = allTriageError ?? iterationsError ?? projectsError;
 
     return (
         <PageLayout variant="workbench">
             <PageHeader
-                title={t('surfaces.triagePage.triageIntake')}
+                title={view.title}
                 purpose={t('surfaces.triagePage.reviewRawIntakeAndConvertAcceptedWorkIntoPlannedTasks')}
+                meta={view.meta}
+                secondaryActions={view.action}
                 primaryAction={(
                     <DisabledControl reason={readOnly.reason}>
                         {props => (
@@ -379,18 +320,17 @@ const TriagePage = () => {
 
             <TriageToolbar search={search} source={sourceFilter} status={statusFilter} label={labelFilter} details={needsDetailsOnly ? 'needs' : ''} activeOnly={activeOnly}
                 sources={sources} labels={Array.from(new Set(allTriageItems.flatMap(item => item.labels))).sort()}
-                onSearch={value => { clearRequestedViewParam(); setSearch(value); }}
+                onSearch={value => view.changeFilters({ q: value })}
                 onFilter={(id, value) => {
-                    clearRequestedViewParam();
-                    if (id === 'status') setStatusFilter(value as TriageItemStatus | '');
-                    if (id === 'source') setSourceFilter(value);
-                    if (id === 'label') setLabelFilter(value);
-                    if (id === 'details') setNeedsDetailsOnly(value === 'needs');
+                    if (id === 'status') view.changeFilters({ status: value as TriageItemStatus | '' });
+                    if (id === 'source') view.changeFilters({ source: value });
+                    if (id === 'label') view.changeFilters({ label: value });
+                    if (id === 'details') view.changeFilters({ needsDetails: value === 'needs' });
                 }}
-                onView={value => { clearRequestedViewParam(); setActiveOnly(value); }} onClear={resetFilters} />
-            {activeSavedView && <p className="text-sm text-content-secondary">{t('surfaces.projectsPage.savedView')}: {savedViewDisplay(activeSavedView).name}</p>}
+                onView={value => view.changeFilters({ active: value })} onClear={view.showDefaults} />
+            {view.notices}
             {supportingQueryError && <QueryErrorState error={supportingQueryError} fallback={t('queryFeedback.optionLoadFailed')}
-                onRetry={() => { void refetchSavedView(); void refetchAllTriage(); void refetchIterations(); void refetchProjects(); }} />}
+                onRetry={() => { void refetchAllTriage(); void refetchIterations(); void refetchProjects(); }} />}
 
             {/* Conversion needs an iteration only once there is a request to convert; an empty page offers one step. */}
             {!hasPlannableIterations && triageItems.length > 0 && (
@@ -414,7 +354,7 @@ const TriagePage = () => {
             <div className={clsx('grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto lg:overflow-hidden', (triageItems.length > 0 || selectedItem) && 'lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_420px]')}>
                 <TriageList items={triageItems} selectedId={effectiveSelectedId} projectsById={projectsById} iterationsById={iterationsById}
                     listErrorMessage={listErrorMessage} isLoading={isLoading} activeFilterCount={activeFilterCount}
-                    onRetry={() => void refetchTriageItems()} onSelect={setSelectedId} onCreate={startNewIntake} onReset={resetFilters}
+                    onRetry={() => void refetchTriageItems()} onSelect={setSelectedId} onCreate={startNewIntake} onReset={view.showDefaults}
                     readOnlyReason={readOnly.reason} />
 
                 {(triageItems.length > 0 || selectedItem) && <div className="min-h-[420px] lg:min-h-0">
@@ -450,6 +390,7 @@ const TriagePage = () => {
                 />
             )}
 
+            {view.dialogs}
             {actionState && (
                 <TriageActionModal
                     key={`${actionState.action}-${actionState.item.id}-${actionState.defaultSnooze}-${actionState.defaultDuplicate?.targetType || 'none'}-${actionState.defaultDuplicate?.targetId || 0}`}
