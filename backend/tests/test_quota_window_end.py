@@ -117,7 +117,7 @@ async def follow(world, host, steps):
             assert host.send(packet, observed) == DUPLICATE, observed
             after = host.file()
             assert len(after["answers"]) == len(before.get("answers", [])) + 1, observed
-            assert {**after, "answers": None} == {"answers": None, **before} | {"answers": None}, observed
+            assert {**after, "answers": None} == {**before, "answers": None}, observed
         elif step[0] == "checked":
             _, moment, held, sent, seen = step
             done = await check(world, moment)
@@ -172,19 +172,19 @@ COURSES = {
     "a limit reading that was never checked": (40, [
         taken(claude(51, 100, spent=2000), at(10, 55)), refused(display(51, spent=2000), at(11, 1)),
         checked(at(11, 2), LIMIT, [(at(10, 55), 51)]), checked(at(11, 3), WAIT)]),
-    "limit: three sessions whose weekly figures all differ": (57, [
+    "not told apart: three sessions whose weekly figures all differ": (57, [
         taken(claude(55, 10, "a", ends=END), at(10, 30)), taken(claude(57, 100, "b"), at(10, 45)),
         checked(at(10, 45), LIMIT, [(at(10, 45), 57)], PAUSED), taken(display(50, "c"), at(11, 1)),
         taken(display(55, "a"), at(11, 2)), freed(at(11, 2), at(11, 2), 55)]),
-    "limit: a status line run that the capture never saw": (40, limited() + [
+    "not told apart: a status line run that the capture never saw": (40, limited() + [
         taken(display(spent=1200), at(11, 1)), freed(at(11, 1), at(11, 1), 50)]),
-    "limit: a new capture file": (40, [taken(display(), at(11, 1)), freed(at(11, 1), at(11, 1), 50)]),
-    "limit: the last answer shows the figures of the earlier kept reading": (57, [
+    "not told apart: a new capture file": (40, [taken(display(), at(11, 1)), freed(at(11, 1), at(11, 1), 50)]),
+    "not told apart: the last answer shows the figures of the earlier kept reading": (57, [
         taken(claude(57, 98, ends=END), at(10, 40)), taken(claude(57, 100, "two"), at(10, 45)),
         checked(at(10, 45), LIMIT, [(at(10, 45), 57)], PAUSED),
         refused(claude(57, 98, spent=2000, ends=END), at(10, 47)), refused(display(57, "two"), at(11, 1)),
         taken(display(57, spent=2000), at(11, 1)), freed(at(11, 2), at(11, 1), 57)]),
-    "limit: the event of the last answer arrives too late": (57, [
+    "not told apart: the event of the last answer arrives too late": (57, [
         taken(claude(57, 97, ends=END), at(10, 40)), taken(claude(57, 100, "two"), at(10, 45)),
         checked(at(10, 45), LIMIT, [(at(10, 45), 57)], PAUSED),
         refused(claude(57, 98, spent=2000, ends=END), at(10, 44), NEWER, run=at(10, 46)),
