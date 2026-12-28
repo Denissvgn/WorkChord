@@ -692,11 +692,12 @@ describe('Tasks header and toolbar', () => {
 
         await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Delete' })).not.toBeInTheDocument());
         expect(savedViewServiceMock.delete.mock.calls[0]?.[0]).toBe(12);
+        // The address is committed after the save's answer; the title, list and filters follow it.
+        await waitFor(() => expect(screen.getByTestId('location-search')).toHaveTextContent(/^$/));
         expect(await screen.findByRole('heading', { level: 1, name: 'All tasks' })).toBeInTheDocument();
         await waitFor(() => expect(taskTitles()).toHaveLength(TASKS.length));
+        expect(await screen.findByText('Saved view deleted')).toHaveAttribute('role', 'status');
         expect(screen.queryByRole('list', { name: 'Active filters' })).not.toBeInTheDocument();
-        expect(screen.getByTestId('location-search')).toHaveTextContent(/^$/);
-        expect(screen.getByText('Saved view deleted')).toHaveAttribute('role', 'status');
         expect(screen.queryByText('Modified view')).not.toBeInTheDocument();
     });
 

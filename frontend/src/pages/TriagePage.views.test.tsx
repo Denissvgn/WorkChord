@@ -192,6 +192,11 @@ const navigate = (to: string) => act(async () => { await go(to); });
  * answered, the query cache's notices (sent on a timer), React's queued work and effects, and the address, which the
  * router commits in a transition. A transition asked for now commits together with every earlier one, so no machine
  * load changes the order.
+ *
+ * What a user's action changes in its own handler needs no waiting: user-event runs the action inside `act`, which
+ * commits all of it, address and focus included, before it returns. Whatever follows an answer (a read or a save)
+ * is awaited by its own condition, and every "nothing happened" is asserted after `settle` behind something that shows
+ * the moment has passed.
  */
 const settle = () => act(async () => {
     await new Promise(resolve => setTimeout(resolve, 0));
@@ -290,6 +295,13 @@ const setFilter = (user: User, name: string, value: string) => user.selectOption
 const posted = () => api.post.mock.calls.filter(call => call[0] === '/saved-views');
 const writes = () => [...posted(), ...api.put.mock.calls, ...api.delete.mock.calls];
 const headerButton = (name: string) => screen.queryByRole('button', { name });
+/** A browser takes the focus from a button that is disabled while it saves; jsdom leaves it there, so do what it would. */
+const dropFocus = (button: HTMLElement) => act(() => {
+    const control = button as HTMLButtonElement;
+    control.disabled = false;
+    control.blur();
+    control.disabled = true;
+});
 /** Every text that appears from now on, so that a notice shown for a moment is not missed. */
 const watch = () => {
     const seen: string[] = [];
@@ -367,6 +379,7 @@ describe('a supported filter over a saved view and a fresh link', () => {
 
         await saveAs(first.user);
         await waitFor(() => expect(location()).toBe('/triage?view=12'));
+        await settle();
         expect(posted()).toEqual([['/saved-views', {
             name: 'Mine', description: null, view_type: 'triage', scope: 'personal', filters_json: { ...F0, ...stored },
             sort_json: {}, columns_json: {}, schema_version: 2,
@@ -420,6 +433,7 @@ describe('a supported filter over a saved view and a fresh link', () => {
         open('/triage?project=1&view=12');
         await titled('Mine');
         await waitFor(() => expect(lastRequest()).toBe(request(['active', 'true'])));
+        await settle();
         expect(chips()).toEqual([]);
         expect(screen.queryByText(words().modified)).not.toBeInTheDocument();
     });
@@ -442,6 +456,7 @@ describe('a supported filter over a saved view and a fresh link', () => {
         open('/triage?view=5');
         await titled('Mine');
         await ready();
+        await settle();
         expect(screen.getByRole('button', { name: 'Waiting' })).toHaveAttribute('aria-pressed', 'true');
         expect(select('Status')).toHaveValue('new');
         expect(searchBox()).toHaveValue('');
@@ -465,6 +480,7 @@ describe('a supported filter over a saved view and a fresh link', () => {
         const dialog = await openSaveAs(user);
         expect(within(dialog).getByText(sentence)).toBeInTheDocument();
         await user.click(within(dialog).getByRole('button', { name: words().cancel }));
+        await settle();
         expect(writes()).toEqual([]);
         expect(screen.queryByText(words().modified)).not.toBeInTheDocument();
         await setFilter(user, words().source, 'email');
@@ -482,6 +498,7 @@ describe('a supported filter over a saved view and a fresh link', () => {
         await user.type(searchBox(), 'csv');
         const dialog = await openSaveAs(user);
         expect(within(dialog).getByText(TEXT.stores[language])).toBeInTheDocument();
+        await settle();
         expect(writes()).toEqual([]);
     });
 
@@ -552,6 +569,7 @@ describe('who may save, and whose view is shown', () => {
         expect(button).toBeDisabled();
         expect(button).toHaveAccessibleDescription(TEXT.needsPerson[language]);
         await user.click(button!);
+        await settle();
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
         expect(writes()).toEqual([]);
         expect(shown()).toEqual(before);
@@ -579,6 +597,7 @@ describe('who may save, and whose view is shown', () => {
         await user.keyboard('{Escape}');
         const button = headerButton(words().saveChanges) ?? headerButton(words().saveAs);
         expect(button).toBeDisabled();
+        await settle();
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
         expect(writes()).toEqual([]);
         expect(shown()).toEqual(before);
@@ -599,6 +618,8 @@ describe('who may save, and whose view is shown', () => {
         const { user } = open(`/triage?view=${record.id}`);
         await waitFor(() => expect(lastRequest()).toContain('status=new'));
         await setFilter(user, 'Source', 'email');
+        // Ownership is judged against the session, so its answer must be in before "disabled" means anything.
+        await settle();
         const opened = await menu(user);
         for (const name of [words().saveChanges, words().remove]) {
             expect(within(opened).getByRole('menuitem', { name }), name).toHaveAttribute('aria-disabled', 'true');
@@ -622,6 +643,7 @@ describe('a view that cannot be applied', () => {
         const before = shown();
         await navigate('/triage?view=99');
         const notice = (await screen.findByText(words().unavailable)).closest('[role="status"]') as HTMLElement;
+        await settle();
         expect(notice).toHaveTextContent(TEXT.unavailableBody[language]);
         expect(title()).toHaveAccessibleName(words().pageTitle);
         expect(shown()).toEqual(before);
@@ -637,6 +659,7 @@ describe('a view that cannot be applied', () => {
         const before = shown();
         await navigate('/triage?view=5');
         expect(await screen.findByText(words().unavailable)).toBeInTheDocument();
+        await settle();
         expect(title()).toHaveAccessibleName(words().pageTitle);
         expect(shown()).toEqual(before);
         expect(screen.queryByText(words().modified)).not.toBeInTheDocument();
@@ -649,6 +672,7 @@ describe('a view that cannot be applied', () => {
         open(`/triage?view=${value}`);
         expect(await screen.findByText(words().unavailable)).toBeInTheDocument();
         await ready();
+        await settle();
         expect(api.get.mock.calls.map(call => String(call[0])).filter(path => path.startsWith('/saved-views/'))).toEqual([]);
     });
 
@@ -662,17 +686,22 @@ describe('a view that cannot be applied', () => {
         const read = api.get.getMockImplementation()!;
         api.get.mockImplementation(async (path: string) => path === '/saved-views?view_type=triage' && failing
             ? refusal(500, 'Bob secret view') : read(path));
-        const { user } = open('/triage?view=5', { client: pageClient() });
+        const client = pageClient();
+        const { user } = open('/triage?view=5', { client });
         const notice = await screen.findByRole('alert');
         expect(within(notice).getByRole('heading', { level: 2 })).toHaveTextContent(words().loadFailed);
         expect(notice).toHaveTextContent(TEXT.loadFailedBody[language]);
-        expect(document.body.textContent).not.toContain('Bob secret view');
         await ready();
+        await settle();
+        expect(document.body.textContent).not.toContain('Bob secret view');
         expect(chips()).toEqual([]);
         if (touched) await user.type(searchBox(), 'mine');
         failing = false;
         await user.click(within(screen.getByRole('alert')).getByRole('button', { name: words().retry }));
-        await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+        // The notice goes when the new read starts; the query's state shows that it was answered.
+        await waitFor(() => expect(client.getQueryState(['saved-views', 'triage'])?.status).toBe('success'));
+        await settle();
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
         if (touched) {
             expect(searchBox()).toHaveValue('mine');
             expect(select(words().status)).toHaveValue('');
@@ -707,8 +736,10 @@ describe('a name already in use', () => {
             await user.click(saveButton(dialog));
             await waitFor(() => expect(field).toHaveAccessibleDescription(message));
             expect(field).toHaveAttribute('aria-invalid', 'true');
-            expect(field).toHaveFocus();
+            // Focus moves in an effect after the message is drawn.
+            await waitFor(() => expect(field).toHaveFocus());
         }
+        await settle();
         expect(posted()).toEqual([]);
         expect(shown()).toEqual(before);
     });
@@ -726,6 +757,7 @@ describe('a name already in use', () => {
         await user.type(nameField(dialog), 'Late');
         await user.click(saveButton(dialog));
         expect(await within(dialog).findByRole('alert')).toHaveTextContent(failing ? TEXT.saveFailed.en : TEXT.duplicateName.en.replace('{{name}}', 'Late'));
+        await settle();
         expect(posted()).toEqual([]);
     });
 });
@@ -740,9 +772,10 @@ describe('a save that does not succeed', () => {
         const before = shown();
         const dialog = await saveAs(user);
         expect(await within(dialog).findByRole('alert')).toHaveTextContent(TEXT.saveFailed[language]);
+        await waitFor(() => expect(nameField(dialog)).toHaveFocus());
+        await settle();
         expect(document.body.textContent).not.toContain('statuses must contain');
         expect(nameField(dialog)).toHaveValue('Mine');
-        expect(nameField(dialog)).toHaveFocus();
         expect(shown()).toEqual(before);
         expect(location()).toBe('/triage');
     });
@@ -763,6 +796,7 @@ describe('a save that does not succeed', () => {
         expect(await within(dialog).findByRole('alert')).toHaveTextContent(TEXT.saveUnknown.en);
         await user.click(saveButton(dialog));
         await waitFor(() => expect(nameField(dialog)).toHaveAccessibleDescription(TEXT.duplicateName.en.replace('{{name}}', 'Mine')));
+        await settle();
         expect(posted()).toHaveLength(1);
         expect(shown()).toEqual(before);
     });
@@ -786,6 +820,7 @@ describe('a save that does not succeed', () => {
         check.resolve({ data: [] });
         await waitFor(() => expect(posted()).toHaveLength(1));
         await pressAgain();
+        await settle();
         expect(posted()).toHaveLength(1);
     });
 
@@ -801,6 +836,7 @@ describe('a save that does not succeed', () => {
         await user.keyboard('{Escape}');
         sent.reject({ response: { status: 400, data: {} } });
         expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.saveFailed.en);
+        await settle();
         expect(shown()).toEqual(before);
     });
 
@@ -815,6 +851,7 @@ describe('a save that does not succeed', () => {
         await setFilter(user, 'Source', 'email');
         sent.resolve({ data: store(posted()[0][1] as SavedView) });
         await titled('Mine');
+        await settle();
         expect(select('Source')).toHaveValue('email');
         expect(screen.getByText(words().modified)).toBeInTheDocument();
     });
@@ -838,6 +875,8 @@ describe('a save refused for an ended session', () => {
         if (check) listAnswers.push(() => refusal(401));
         await first.user.click(saveButton(dialog));
         expect(await within(dialog).findByRole('alert')).toHaveTextContent(TEXT.signedOut.en);
+        // The draft is written by an effect.
+        await settle();
         expect(posted()).toHaveLength(check ? 0 : 1);
         expect(shown()).toEqual(before);
         expect(JSON.parse(sessionStorage.getItem(draftKey)!)).toEqual({
@@ -847,6 +886,7 @@ describe('a save refused for an ended session', () => {
 
         const other = open('/triage', { identity: memberIdentity({ principal: { id: 8, kind: 'human', display_name: 'Other' } }) });
         await ready();
+        await settle();
         expect(searchBox()).toHaveValue('');
         expect(chips()).toEqual([]);
         other.unmount();
@@ -868,6 +908,7 @@ describe('a save refused for an ended session', () => {
         await setFilter(first.user, 'Source', 'email');
         await first.user.click(headerButton(words().saveChanges)!);
         expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.signedOut.en);
+        await settle();
         const draft = sessionStorage.getItem(draftKey)!;
         first.unmount();
         api.get.mockClear();
@@ -882,6 +923,7 @@ describe('a save refused for an ended session', () => {
         expect(select('Source')).toHaveValue('email');
         read.resolve({ data: views });
         await titled('Mine');
+        await settle();
         expect(select('Source')).toHaveValue('email');
         expect(select('Status')).toHaveValue('new');
         expect(screen.getByText(words().modified)).toBeInTheDocument();
@@ -893,6 +935,7 @@ describe('a save refused for an ended session', () => {
         open('/triage?view=7');
         await titled('Second');
         await waitFor(() => expect(select('Status')).toHaveValue('accepted'));
+        await settle();
         expect(select('Source')).toHaveValue('');
         expect(sessionStorage.getItem(draftKey)).toBeNull();
     });
@@ -901,6 +944,7 @@ describe('a save refused for an ended session', () => {
         await interrupted();
         const expired = open('/triage?view=5', { identity: memberIdentity({ authenticated: false, authentication_error: 'session_expired' }) });
         await ready();
+        await settle();
         expect(select('Source')).toHaveValue('email');
         expect(sessionStorage.getItem(draftKey)).not.toBeNull();
         expired.unmount();
@@ -922,6 +966,7 @@ describe('a save that outlives its moment', () => {
         await user.click(saveButton(dialog));
         await user.keyboard('{Escape}');
         await act(async () => { check.resolve({ data: [] }); await check.promise; });
+        await settle();
         expect(posted()).toEqual([]);
     });
 
@@ -934,7 +979,11 @@ describe('a save that outlives its moment', () => {
         await saveAs(rendered.user, 'Later');
         await waitFor(() => expect(posted()).toHaveLength(1));
         await rendered.user.keyboard('{Escape}');
-        const finish = () => act(async () => { sent.resolve({ data: store(posted()[0][1] as SavedView) }); await sent.promise; });
+        const finish = async () => {
+            await act(async () => { sent.resolve({ data: store(posted()[0][1] as SavedView) }); await sent.promise; });
+            // All the page does with the answer, a change of address included, has happened when this returns.
+            await settle();
+        };
         return { ...rendered, finish };
     };
 
@@ -967,6 +1016,7 @@ describe('answers that arrive in another order', () => {
         await saveAs(user, 'New one');
         await titled('New one');
         await act(async () => { old.resolve({ data: [view()] }); await old.promise; });
+        await settle();
         expect(title()).toHaveAccessibleName('New one');
         expect(within(await menu(user)).getByRole('menuitemradio', { name: /New one/ })).toBeInTheDocument();
         expect(seen()).not.toContain(words().unavailable);
@@ -986,6 +1036,7 @@ describe('answers that arrive in another order', () => {
         await navigate('/triage?view=5');
         await titled('Mine');
         await waitFor(() => expect(select('Status')).toHaveValue('new'));
+        await settle();
         expect(seen()).not.toContain(words().unavailable);
         expect(listRequests().filter(path => path.includes('status=accepted'))).toEqual([]);
     });
@@ -999,6 +1050,7 @@ describe('answers that arrive in another order', () => {
         await user.type(searchBox(), 'now');
         expect(location()).toBe('/triage');
         await act(async () => { read.resolve({ data: views }); await read.promise; });
+        await settle();
         expect(searchBox()).toHaveValue('now');
         expect(select('Status')).toHaveValue('');
         expect(title()).toHaveAccessibleName(words().pageTitle);
@@ -1016,12 +1068,13 @@ describe('answers that arrive in another order', () => {
         await saveAs(user, 'New');
         // The name check has been answered, with view 5 in it; the save is not answered yet.
         await waitFor(() => expect(posted()).toHaveLength(1));
-        await act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
+        await settle();
         expect(chips()).toEqual([]);
         await act(async () => { sent.resolve({ data: store(posted()[0][1] as SavedView) }); await sent.promise; });
         await titled('New');
         expect((posted()[0][1] as SavedView).filters_json).toEqual(F0);
         await act(async () => { old.resolve({ data: [named] }); await old.promise; });
+        await settle();
         expect(title()).toHaveAccessibleName('New');
         expect(chips()).toEqual([]);
         expect(listRequests().filter(path => path.includes('label='))).toEqual([]);
@@ -1038,6 +1091,7 @@ describe('answers that arrive in another order', () => {
         await act(async () => { await client.refetchQueries({ queryKey: ['saved-views', 'triage'] }); });
         // The new name shows that the refreshed record has arrived.
         await titled('Renamed');
+        await settle();
         expect(shown()).toEqual(before);
         expect(screen.getByText(words().modified)).toBeInTheDocument();
     });
@@ -1057,6 +1111,7 @@ describe('answers that arrive in another order', () => {
         await waitFor(() => expect(select('Status')).toHaveValue('accepted'));
         const stale = [view({ filters_json: { ...F0, labels: ['search'] } }), view({ id: 6, name: 'Second', filters_json: { ...F0, labels: ['calendar'] } })];
         await act(async () => { first.resolve({ data: stale }); await first.promise; });
+        await settle();
         expect(title()).toHaveAccessibleName('Second');
         expect(select('Status')).toHaveValue('accepted');
         expect(select('Labels')).toHaveValue('');
@@ -1074,6 +1129,7 @@ describe('answers that arrive in another order', () => {
         views = [];
         await act(async () => { await client.refetchQueries({ queryKey: ['saved-views', 'triage'] }); });
         expect(await screen.findByText(words().unavailable)).toBeInTheDocument();
+        await settle();
         expect(document.body.textContent).toContain(TEXT.unavailableBody.en);
         expect(shown()).toEqual(before);
         expect(title()).toHaveAccessibleName(words().pageTitle);
@@ -1273,6 +1329,19 @@ describe('before the address has followed', () => {
         expect(ofTheView()).toEqual([]);
     });
 
+    it('keeps the default filters chosen right after a view was chosen', async () => {
+        views = [named];
+        const { user, hold, letGo, address } = await openHeld('/triage');
+        hold();
+        await user.click(within(await menu(user)).getByRole('menuitemradio', { name: /Mine/ }));
+        await user.click(within(await menu(user)).getByRole('menuitemradio', { name: TEXT.defaultFilters.en }));
+        await letGo();
+        expect(address()).toBe('');
+        expect(shown()).toEqual(untouched(''));
+        expect(title()).toHaveAccessibleName(words().pageTitle);
+        expect(ofTheView()).toEqual([]);
+    });
+
     it('keeps what is typed when another view was chosen over an applied one', async () => {
         views = [view(), view({ id: 7, name: 'Second', filters_json: { ...F0, q: 'second' } })];
         const { user, hold, letGo, address } = await openHeld('/triage?view=5');
@@ -1302,6 +1371,7 @@ describe('changing, resetting, deleting and clearing', () => {
         expect(screen.getByText(words().modified).closest('[role="status"]')).toHaveTextContent(TEXT.unsavedChanges.en);
         await user.click(headerButton(words().saveChanges)!);
         expect(await screen.findByText(words().updated)).toHaveAttribute('role', 'status');
+        await settle();
         expect(api.put).toHaveBeenCalledWith('/saved-views/5', { filters_json: { ...F0, statuses: ['accepted'] }, sort_json: {}, columns_json: {}, schema_version: 2 });
         expect(screen.queryByText(words().modified)).not.toBeInTheDocument();
         expect(title()).toHaveAccessibleName('Mine');
@@ -1312,6 +1382,7 @@ describe('changing, resetting, deleting and clearing', () => {
         const { user } = await changed();
         await user.click(await menuItem(user, words().reset));
         await waitFor(() => expect(select('Status')).toHaveValue('new'));
+        await settle();
         expect(screen.queryByText(words().modified)).not.toBeInTheDocument();
         expect(writes()).toEqual([]);
     });
@@ -1323,18 +1394,22 @@ describe('changing, resetting, deleting and clearing', () => {
         { status: 401, text: TEXT.signedOut.en, stays: true },
     ])('keeps the filters when saving changes answers $status', async ({ status, text, stays }) => {
         const { user } = await changed();
-        api.put.mockImplementation(() => {
-            if (status === 404) views = [];
-            return refusal(status);
-        });
+        const saving = deferred<never>();
+        api.put.mockImplementation(() => saving.promise);
         const before = shown();
         const button = headerButton(words().saveChanges)!;
         await user.click(button);
+        expect(button).toBeDisabled();
+        dropFocus(button);
+        expect(button).not.toHaveFocus();
+        if (status === 404) views = [];
+        saving.reject({ response: { status, data: {} } });
         expect(await screen.findByRole('alert')).toHaveTextContent(text);
+        if (!stays) await waitFor(() => expect(location()).toBe('/triage'));
+        await settle();
         expect(shown()).toEqual(before);
         expect(screen.getByText(words().modified)).toBeInTheDocument();
         if (stays) expect(location()).toBe('/triage?view=5');
-        else await waitFor(() => expect(location()).toBe('/triage'));
         await waitFor(() => expect(button).toHaveFocus());
         expect(button).toBeEnabled();
     });
@@ -1347,7 +1422,10 @@ describe('changing, resetting, deleting and clearing', () => {
         });
         await user.click(headerButton(words().saveChanges)!);
         expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.changeUnknown.en);
+        // The notice stood there before; it goes when the list read after the lost answer arrives.
         await waitFor(() => expect(screen.queryByText(words().modified)).not.toBeInTheDocument());
+        await settle();
+        expect(screen.queryByText(words().modified)).not.toBeInTheDocument();
     });
 
     const confirmDelete = async (user: User) => {
@@ -1363,13 +1441,16 @@ describe('changing, resetting, deleting and clearing', () => {
         const before = shown();
         await user.click(await menuItem(user, words().remove));
         await user.click(within(screen.getByRole('dialog', { name: words().remove })).getByRole('button', { name: words().cancel }));
+        await settle();
         expect(api.delete).not.toHaveBeenCalled();
         await waitFor(() => expect(trigger()).toHaveFocus());
 
         await confirmDelete(user);
         expect(await screen.findByText(words().deleted)).toHaveAttribute('role', 'status');
         expect(api.delete).toHaveBeenCalledWith('/saved-views/5');
-        expect(location()).toBe('/triage');
+        // The message is drawn before the router commits the new address.
+        await waitFor(() => expect(location()).toBe('/triage'));
+        await settle();
         expect(shown()).toEqual(before);
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
         await waitFor(() => expect(trigger()).toHaveFocus());
@@ -1381,6 +1462,7 @@ describe('changing, resetting, deleting and clearing', () => {
         const before = shown();
         const confirmation = await confirmDelete(user);
         expect(await within(confirmation).findByRole('alert')).toHaveTextContent(words().deleteFailed);
+        await settle();
         expect(screen.getByRole('dialog', { name: words().remove })).toBe(confirmation);
         expect(location()).toBe('/triage?view=5');
         expect(shown()).toEqual(before);
@@ -1392,6 +1474,7 @@ describe('changing, resetting, deleting and clearing', () => {
     ])('leaves the view with $way', async ({ act: clear }) => {
         const { user } = await changed();
         await clear(user);
+        await settle();
         expect(location()).toBe('/triage');
         expect(chips()).toEqual([]);
         expect(title()).toHaveAccessibleName(words().pageTitle);
@@ -1436,6 +1519,7 @@ describe('focus and names', () => {
         await user.click(saveButton(dialog));
         await titled('Mine');
         await waitFor(() => expect(trigger()).toHaveFocus());
+        await settle();
         expect(trigger()).toHaveAccessibleName('Mine');
         expect(screen.getByText(words().created)).toHaveAttribute('role', 'status');
     });
