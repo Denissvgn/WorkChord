@@ -21,7 +21,9 @@ from app.models.task import Task
 from app.models.task_brief import TaskProgressRecord, TaskReviewRecord
 from app.query_limits import MAX_BOUNDED_LIST_ITEMS
 from app.services.external_link_service import ExternalLinkService, ExternalLinkValidationError, current_link_observation
-from app.services.github_status_service import GitHubStatusService, github_reads_refusal, parse_github_time
+from app.services.github_status_service import (
+    GitHubStatusService, github_reads_refusal, parse_github_time, stored_error_code,
+)
 from app.services.task_replacement_service import relation_for
 from app.sql_semantics import json_text_field
 from app.utils.github_links import (
@@ -29,6 +31,12 @@ from app.utils.github_links import (
 )
 
 MAX_CATCH_UP_LINKS = 25
+
+# The key of each next-action sentence, so a page can say it in its own language.
+NEXT_ACTION_CODES = ("replaced", "accepted", "unobserved", "read_failed", "closed_unmerged", "head_differs", "draft",
+                     "checks_unobserved", "checks_failing", "merged", "review_pending", "assign_reviewer")
+# These advise a read of GitHub; where one would be refused, the cause takes their place.
+_NEXT_ACTIONS_THAT_READ = frozenset({"unobserved", "read_failed", "checks_unobserved"})
 
 
 def _same_repository(commit_url: Optional[str], pull_key: Optional[str]) -> bool:
@@ -344,8 +352,19 @@ class GitHubReconciliationService:
             differences.append("closed_without_merge")
         if replaced:
             differences.append("task_replaced")
-        owner, action = self._next(state, meta, checks_state, submitted, head_differs, accepted, replaced, relation, reviews, reads_off)
+        owner, action_code, action = self._next(state, meta, checks_state, submitted, head_differs, accepted, replaced,
+                                                relation, reviews)
+        action_reads = None
+        if reads_off is not None and action_code in _NEXT_ACTIONS_THAT_READ:
+            action, action_reads = reads_off.explanation, reads_off.cause
         observed = meta.get("observed_at") or meta.get("status_refreshed_at") or meta.get("webhook_received_at")
+        read_error = meta.get("status_refresh_error")
+        checks_error = meta.get("checks_error") if checked else None
+        # Named only beside an error. The code is worked out from the sentence, because a stored field more would be
+        # new to an older runner.
+        checks_error_keys = {} if not checks_error else {
+            "error_code": stored_error_code(checks_error),
+            **({} if reads_off is None else {"error_reads": reads_off.cause})}
         return {
             "link_id": link.id, "url": link.url, "title": link.title, "state": state,
             "submitted_sha": submitted["commit_sha"] if submitted else None,
@@ -355,40 +374,44 @@ class GitHubReconciliationService:
             "checks": {"state": checks_state or ("not_observed" if head else None),
                        "total": meta.get("checks_total") if checked else None,
                        "sha": meta.get("checks_sha") if checked else None,
-                       "error": meta.get("checks_error") if checked else None},
+                       "error": checks_error, **checks_error_keys},
             "merged": state == "merged", "merge_commit_sha": meta.get("merge_commit_sha"),
             "merged_at": meta.get("merged_at"), "closed_at": meta.get("closed_at"),
             "observed_at": parse_github_time(observed), "observation_source": meta.get("observation_source"),
-            "observation_error": meta.get("status_refresh_error"),
+            "observation_error": read_error,
+            "observation_error_code": meta.get("status_refresh_error_code") if read_error else None,
             "review": {"accepted": accepted, "state": "accepted" if accepted else (reviews[-1].state if reviews else "not_requested")},
             "differences": differences, "next_owner": owner, "next_action": action,
+            "next_action_code": action_code, "next_action_reads": action_reads,
         }
 
     @staticmethod
-    def _next(state, meta, checks_state, submitted, head_differs, accepted, replaced, relation, reviews, reads_off=None):
+    def _next(state, meta, checks_state, submitted, head_differs, accepted, replaced, relation, reviews):
+        """Who acts next, the key of the sentence that says how, and the sentence."""
         if replaced:
-            return "pm", f"Continue on replacement task {relation.replacement_task_id}; this task is withdrawn."
+            return ("pm", "replaced",
+                    f"Continue on replacement task {relation.replacement_task_id}; this task is withdrawn.")
         if accepted:
-            return "none", "Accepted by the independent reviewer; nothing further."
-        # Where a catch-up would be refused, the cause takes the place of that advice.
-        reads_off = reads_off and reads_off.explanation
+            return "none", "accepted", "Accepted by the independent reviewer; nothing further."
         if state == "unobserved":
-            return "pm", reads_off or "Run catch-up to read the pull request from GitHub."
+            return "pm", "unobserved", "Run catch-up to read the pull request from GitHub."
         if meta.get("status_refresh_error"):
-            return "pm", reads_off or "GitHub could not be read; retry catch-up or check the GitHub token."
+            return "pm", "read_failed", "GitHub could not be read; retry catch-up or check the GitHub token."
         if state == "closed_unmerged":
-            return "pm", "Closed without merging; reopen the pull request or replace the task."
+            return "pm", "closed_unmerged", "Closed without merging; reopen the pull request or replace the task."
         if head_differs:
-            return "pm", "The head differs from the submitted commit; have the worker submit the current head, then request review."
+            return ("pm", "head_differs",
+                    "The head differs from the submitted commit; have the worker submit the current head, then request review.")
         if state == "draft":
-            return "worker", "Mark the pull request ready for review."
+            return "worker", "draft", "Mark the pull request ready for review."
         if state != "merged" and meta.get("head_sha") and checks_state is None:
-            return "pm", reads_off or "Checks are not observed for the current head; run catch-up."
+            return "pm", "checks_unobserved", "Checks are not observed for the current head; run catch-up."
         if state != "merged" and checks_state == "failure":
-            return "worker", "Fix the failing checks on the current head."
+            return "worker", "checks_failing", "Fix the failing checks on the current head."
         pending = bool(reviews) and reviews[-1].state in {"queued", "accepted"}
         if state == "merged":
-            return "reviewer", "Merged outside WorkChord; the independent verdict on the submitted commit is still required."
+            return ("reviewer", "merged",
+                    "Merged outside WorkChord; the independent verdict on the submitted commit is still required.")
         if pending:
-            return "reviewer", "Review the submitted commit; the head matches it."
-        return "pm", "Assign an independent reviewer for the submitted commit."
+            return "reviewer", "review_pending", "Review the submitted commit; the head matches it."
+        return "pm", "assign_reviewer", "Assign an independent reviewer for the submitted commit."

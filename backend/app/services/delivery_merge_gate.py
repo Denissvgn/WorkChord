@@ -53,7 +53,8 @@ _NEXT = {
     "unconfirmed": "The work stays Implemented; run GitHub catch-up once the pull request has merged.",
     "commit_unknown": "The work stays Implemented; submit the work again naming its commit.",
     "not_linked": "The work stays Implemented; link the submitted pull request to the task and run GitHub catch-up.",
-    "wrong_target": "The work stays Implemented; merge the submitted change into the project's target branch.",
+    "wrong_target": ("The work stays Implemented; submit the work again with a pull request into the project's target"
+                     " branch, and have it reviewed again."),
     "stale_head": "The work stays Implemented; submit the merged revision and have it reviewed again.",
     "too_many_links": "The work stays Implemented; remove pull request links that are not part of this delivery.",
 }
@@ -67,6 +68,12 @@ _NEXT_WITHOUT_READS = {
     _NEXT["not_linked"]: "The work stays Implemented; link the submitted pull request to the task.",
     _NEXT["wrong_target"]: _NEXT["wrong_target"],
 }
+
+
+# One next-step kind serves every hold, so the step also names its remedy: which of these sentences it is.
+MERGE_REMEDIES = tuple(_NEXT)
+# Why this server reads no GitHub, named when a sentence says so.
+MERGE_READS = ("demo", "off", "unreadable")
 
 
 class DeliveryMergePending(PlanningConflict):
@@ -169,6 +176,7 @@ def _hold(task_id, reason, key, url=None, *, message_key=None, **facts):
                                             sha=facts.get("submitted_sha"))
     step = _step("wait_for_delivery_merge", AUTHORITY_ANY, _NEXT[message_key], {
         "rest": f"POST /api/tasks/{task_id}/github-reconciliation/catch-up", "mcp": "agent_run_github_catch_up"})
+    step["remedy"] = message_key
     facts["target_branches"] = sorted(facts.get("target_branches") or [])
     return {"code": MERGE_HOLD_CODE, "reason": reason, "pull_request": url, "external_key": key,
             "message": f"{message} {_NEXT[message_key]}", "next_step": step, **facts}
@@ -197,9 +205,11 @@ async def _without_refused_catch_up(db, hold: dict[str, Any]) -> dict[str, Any]:
     if refused is None:
         return hold
     advice = hold["next_step"]["message"]
-    step = f"{_NEXT_WITHOUT_READS[advice]} {refused.explanation}" if advice in _NEXT_WITHOUT_READS else advice
+    named = advice in _NEXT_WITHOUT_READS
+    step = f"{_NEXT_WITHOUT_READS[advice]} {refused.explanation}" if named else advice
     return {**hold, "message": hold["message"].removesuffix(advice) + step,
-            "next_step": {**hold["next_step"], "message": step, "commands": {}}}
+            "next_step": {**hold["next_step"], "message": step, "commands": {},
+                          **({"reads": refused.cause} if named else {})}}
 
 
 def evaluate_delivery(task_id: int, key: str, sha: Optional[str], links, targets: set[str]) -> Optional[dict[str, Any]]:
@@ -209,8 +219,10 @@ def evaluate_delivery(task_id: int, key: str, sha: Optional[str], links, targets
 
     rows = [link for link in links if pull_request_key(link.url) == key]
     facts = {"submitted_sha": sha, "target_branches": targets}
+    # Without one submitted commit no merge can count, whatever the pull request shows.
+    unnamed = "commit_unknown" if sha is None else None
     if not rows:
-        return _hold(task_id, "not_linked", key, **facts)
+        return _hold(task_id, "not_linked", key, message_key=unnamed, **facts)
     url = rows[0].url
     observed = [(link, *current_link_observation(link)) for link in rows]
     states = {pull_state(status) for _, status, _ in observed}
@@ -225,13 +237,12 @@ def evaluate_delivery(task_id: int, key: str, sha: Optional[str], links, targets
     observed_state = sorted(states)[0] if len(states) == 1 else "mixed"
     if not proofs or len(set(proofs)) != 1 or len(proofs) != len(rows):
         reason = next((state for state in ("closed_unmerged", "draft", "open") if state in states), "unconfirmed")
-        return _hold(task_id, reason, key, url, observed_state=observed_state, **facts)
+        return _hold(task_id, reason, key, url, message_key=unnamed, observed_state=observed_state, **facts)
     base_ref, merge_sha, head = proofs[0]
     facts.update(observed_base_ref=base_ref, merge_commit_sha=merge_sha, observed_head_sha=head)
     if sha is None:
         # Without the submitted commit no merged head can be confirmed as the delivery.
-        return _hold(task_id, "unconfirmed", key, url, message_key="commit_unknown", observed_state=observed_state,
-                     **facts)
+        return _hold(task_id, "unconfirmed", key, url, message_key=unnamed, observed_state=observed_state, **facts)
     if facts["target_branches"] and base_ref not in facts["target_branches"]:
         return _hold(task_id, "wrong_target", key, url, **facts)
     if head != sha:

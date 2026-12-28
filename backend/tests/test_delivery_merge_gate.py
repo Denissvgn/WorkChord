@@ -12,11 +12,13 @@ from app import database, mcp_server
 from app.agent_contract import MERGE_APPROVAL_RECEIPT_FEATURE, agent_contract_features
 from app.main import app
 from app.models.agent import AgentRun, AgentTaskAssignment, TaskEvent
+from app.models.external_link import ExternalLink
 from app.models.project import Project
 from app.models.release import Release
 from app.models.task import Task
 from app.models.task_brief import TaskReviewRecord
 from app.models.task_merge_approval import TaskMergeApproval
+from app.query_limits import MAX_BOUNDED_LIST_ITEMS
 from app.services.agent_service import hash_api_key
 from app.services.delivery_merge_gate import merge_hold
 from tests.test_github_reconciliation import (  # noqa: F401
@@ -510,3 +512,87 @@ async def test_the_pipeline_shows_the_merge_hold_and_the_contract_names_the_rece
     waiting, = [item for item in pipeline["verification_required"] if item.id == task.id]
     assert waiting.merge_hold["reason"] == "draft"
     assert MERGE_APPROVAL_RECEIPT_FEATURE in agent_contract_features(include_skill_bundles=False)
+
+
+# One next-step kind serves every hold, so the step names which remedy its sentence is.
+_STAYS = "The work stays Implemented"
+_PULL = "Pull request example/project#39"
+_UNNAMED = ("The submission for pull request example/project#{number} names no commit, so no merged head can be confirmed"
+            " as it. The work stays Implemented; submit the work again naming its commit.")
+
+
+async def _held(db, task_factory, actor_factory, *, status=None, head=SHA_A, base="main", proof=False, commit=True):
+    project = await _project(db)
+    task, link = await _delivery(db, task_factory, actor_factory, project)
+    await _merge_rule(db, project.id)
+    if status is not None:
+        _observe(link, status, head=head, base=base, proof=proof)
+    if not commit:
+        (await db.scalar(select(AgentRun).where(AgentRun.task_id == task.id))).commit_url = None
+    await db.flush()
+    return task
+
+
+@pytest.mark.parametrize(("seen", "reason", "remedy", "message"), [
+    ({"status": "draft"}, "draft", "draft",
+     f"{_PULL} is still a draft. {_STAYS}; mark the pull request ready, merge it, then run GitHub catch-up."),
+    ({"status": "open"}, "open", "open",
+     f"{_PULL} is open and not merged yet. {_STAYS} until WorkChord observes the merge; merge it, then run GitHub"
+     " catch-up."),
+    ({"status": "closed"}, "closed_unmerged", "closed_unmerged",
+     f"{_PULL} was closed without merging. {_STAYS}; reopen and merge the pull request, or replace the task."),
+    ({}, "unconfirmed", "unconfirmed",
+     "WorkChord has not observed a provider-confirmed merge of pull request example/project#39. The work stays"
+     " Implemented; run GitHub catch-up once the pull request has merged."),
+    ({"status": "merged", "proof": True, "commit": False}, "unconfirmed", "commit_unknown", _UNNAMED.format(number=39)),
+    ({"status": "open", "commit": False}, "open", "commit_unknown", _UNNAMED.format(number=39)),
+    ({"status": "merged", "proof": True, "base": "release"}, "wrong_target", "wrong_target",
+     f"{_PULL} merged into release, not the project's target branch main. {_STAYS}; submit the work again with a pull"
+     " request into the project's target branch, and have it reviewed again."),
+    ({"status": "merged", "proof": True, "head": SHA_B}, "stale_head", "stale_head",
+     f"The merged head of pull request example/project#39 is not the submitted commit {SHA_A}. {_STAYS}; submit the"
+     " merged revision and have it reviewed again."),
+], ids=["draft", "open", "closed", "unobserved", "merged-without-commit", "open-without-commit", "wrong-target",
+        "stale-head"])
+async def test_a_hold_names_the_remedy_of_its_sentence(db_session, task_factory, actor_factory, seen, reason, remedy,
+                                                       message):
+    hold = await merge_hold(db_session, await _held(db_session, task_factory, actor_factory, **seen))
+    step = hold["next_step"]
+    assert (hold["reason"], step["kind"], step["remedy"]) == (reason, "wait_for_delivery_merge", remedy)
+    assert hold["message"] == message and message.endswith(step["message"])
+    assert "reads" not in step
+
+
+async def test_a_verified_merge_holds_nothing(db_session, task_factory, actor_factory):
+    task = await _held(db_session, task_factory, actor_factory, status="merged", proof=True)
+    assert await merge_hold(db_session, task) is None
+
+
+@pytest.mark.parametrize(("commit", "remedy", "message"), [
+    (True, "not_linked",
+     "Pull request example/project#40 named by the submission is not linked to the task. The work stays Implemented;"
+     " link the submitted pull request to the task and run GitHub catch-up."),
+    (False, "commit_unknown", _UNNAMED.format(number=40)),
+], ids=["with-commit", "without-commit"])
+async def test_an_unlinked_submission_names_the_commit_first_when_it_has_none(
+    db_session, task_factory, actor_factory, commit, remedy, message,
+):
+    task = await _held(db_session, task_factory, actor_factory, status="closed")
+    db_session.add(AgentRun(task_id=task.id, actor_id=(await actor_factory()).id, status="succeeded",
+                            commit_url=f"{REPO}/commit/{SHA_B}" if commit else None, pr_url=f"{REPO}/pull/40"))
+    await db_session.flush()
+    hold = await merge_hold(db_session, task)
+    assert (hold["reason"], hold["next_step"]["remedy"], hold["message"]) == ("not_linked", remedy, message)
+    assert "reads" not in hold["next_step"]
+
+
+async def test_too_many_links_name_their_own_remedy(db_session, task_factory, actor_factory):
+    task = await _held(db_session, task_factory, actor_factory, commit=False)
+    db_session.add_all([ExternalLink(entity_type="task", entity_id=task.id, provider="github",
+                                     url=f"{REPO}/pull/{number}", metadata_json={"github_type": "pull_request"})
+                        for number in range(100, 100 + MAX_BOUNDED_LIST_ITEMS)])
+    await db_session.flush()
+    hold = await merge_hold(db_session, task)
+    assert (hold["reason"], hold["next_step"]["remedy"]) == ("too_many_links", "too_many_links")
+    assert hold["message"] == ("The task links more pull requests than WorkChord can evaluate. The work stays"
+                               " Implemented; remove pull request links that are not part of this delivery.")
