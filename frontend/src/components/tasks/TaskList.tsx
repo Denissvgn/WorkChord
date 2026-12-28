@@ -508,7 +508,7 @@ export const TaskList = ({
             {selectionBarHost ? (selectionBarNode && createPortal(selectionBarNode, selectionBarHost)) : selectionBarNode}
 
             <div ref={listBox} role="group" aria-label={t('tasks.taskList')} tabIndex={-1}
-                className="rounded-lg border border-border bg-surface-card focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus">
+                className="rounded-lg border border-border bg-surface-card focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">
             {leadingRow && <div className="task-list-leading-row">{leadingRow}</div>}
             {withheld && !lookupFailed(labels.active) && <QueryLoadingState className="border-0" message={t('taskList.loading')} />}
             {isDraggingEnabled ? (
