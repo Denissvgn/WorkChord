@@ -24,7 +24,7 @@ vi.mock('./TaskDiscussion', () => ({ TaskDiscussion: () => <p>Discussion</p> }))
 vi.mock('./TimeEntriesPanel', () => ({ TimeEntriesPanel: () => null }));
 vi.mock('./TaskTimelinePanel', () => ({ TaskTimelinePanel: () => null }));
 
-const t = (key: string, options?: Record<string, unknown>) => i18n.t(`ownerApproval.${key}`, options);
+const t = (key: string, options: Record<string, unknown> = {}) => i18n.t(`ownerApproval.${key}`, options);
 const text = () => document.body.textContent ?? '';
 const notice = () => document.querySelector<HTMLElement>('aside');
 const inNotice = () => within(notice()!);
@@ -287,7 +287,7 @@ describe('work that waits for an approval', () => {
         await waitFor(() => expect(service.approvals).toHaveBeenCalled());
         expect(await screen.findByText(t('hiddenGate', { id: 9 }))).toBeInTheDocument();
         expect(inNotice().queryByRole('link')).not.toBeInTheDocument();
-        for (const word of ['Design export', i18n.t('statuses.closed'), i18n.t('statuses.accepted')]) expect(notice()!.textContent).not.toContain(word);
+        for (const word of ['Design export', i18n.t('statuses.closed'), i18n.t('taskList.accepted')]) expect(notice()!.textContent).not.toContain(word);
     });
 
     it('lists every prerequisite and drops the one that was approved', async () => {

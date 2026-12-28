@@ -134,7 +134,10 @@ const checkpointResult = (
                 ? t('plan.status.workReady', { count: counts.tasks ?? summary?.task_count ?? 0 })
                 : t('plan.status.noTasks');
         case 'blockers': {
-            if (state === 'done') return t('plan.status.noBlockers');
+            // A wait changes no state, so a finished checkpoint can still have starts that are refused.
+            const waiting = counts.owner_approval_required
+                ? t('ownerApproval.planCount', { count: counts.owner_approval_required }) : null;
+            if (state === 'done') return waiting ?? t('plan.status.noBlockers');
             const parts = [
                 counts.unassigned_tasks ? t('plan.status.unassignedTasks', { count: counts.unassigned_tasks }) : null,
                 counts.tasks_without_effort ? t('plan.status.tasksWithoutEffort', { count: counts.tasks_without_effort }) : null,
@@ -144,6 +147,7 @@ const checkpointResult = (
                 counts.agent_definition_incomplete
                     ? t('plan.status.agentDefinitionIncomplete', { count: counts.agent_definition_incomplete })
                     : null,
+                waiting,
             ].filter(Boolean);
             return parts.length > 0 ? parts.join(' · ') : t('plan.page.state.attention');
         }

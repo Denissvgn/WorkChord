@@ -2940,3 +2940,33 @@ describe('Plan in a read-only session', () => {
         }
     });
 });
+
+describe('tasks that wait for an owner\'s approval', () => {
+    const withBlockers = (item: PlanCheckpoint) => summary(FIXTURES.sixOfSix.checkpoints!.map(one => (one.id === 'blockers' ? item : one)),
+        { team_member_count: 2, team_capacity_hours: 128, task_count: 4, has_schedule: true });
+    const result = () => section('blockers').querySelector('.plan-section-result')!.textContent;
+    afterEach(async () => { await changeAppLanguage('en'); });
+
+    it.each(['en', 'ru'])('counts them where the checkpoint would say there are no blockers, in %s', async language => {
+        await changeAppLanguage(language);
+        services.iterations.getPlanningReadiness.mockResolvedValue(withBlockers(
+            checkpoint('blockers', 'done', ['owner_approval_required'], { owner_approval_required: 2 })));
+        const waiting = renderPlan();
+        await screen.findByTestId('plan-section-blockers');
+        expect(result()).toBe(i18n.t('ownerApproval.planCount', { count: 2 }));
+        expect(section('blockers').querySelector('.pill')!.textContent).toBe(i18n.t('plan.page.state.done'));
+        waiting.unmount();
+        services.iterations.getPlanningReadiness.mockResolvedValue(withBlockers(checkpoint('blockers', 'done')));
+        renderPlan();
+        await screen.findByTestId('plan-section-blockers');
+        expect(result()).toBe(i18n.t('plan.status.noBlockers'));
+    });
+
+    it('counts them beside the other blockers', async () => {
+        services.iterations.getPlanningReadiness.mockResolvedValue(withBlockers(checkpoint('blockers', 'warn',
+            ['unassigned_tasks', 'owner_approval_required'], { unassigned_tasks: 1, owner_approval_required: 2 })));
+        renderPlan();
+        await screen.findByTestId('plan-section-blockers');
+        expect(result()).toBe(`${i18n.t('plan.status.unassignedTasks', { count: 1 })} · ${i18n.t('ownerApproval.planCount', { count: 2 })}`);
+    });
+});

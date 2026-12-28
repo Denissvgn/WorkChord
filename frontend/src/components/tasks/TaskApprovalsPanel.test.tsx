@@ -91,7 +91,7 @@ describe('owner approvals', () => {
     });
 });
 
-const t = (key: string, options?: Record<string, unknown>) => i18n.t(`ownerApproval.${key}`, options);
+const t = (key: string, options: Record<string, unknown> = {}) => i18n.t(`ownerApproval.${key}`, options);
 const text = () => document.body.textContent ?? '';
 const serverError = () => Object.assign(new Error('failed'), { response: { status: 500, data: {} } });
 const noAnswer = () => Object.assign(new Error('Network Error'), { code: 'ERR_NETWORK', request: {} });

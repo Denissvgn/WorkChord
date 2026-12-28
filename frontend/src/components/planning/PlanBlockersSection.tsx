@@ -20,6 +20,7 @@ import { effortDayCount, formatDecimal } from '../../utils/workNumbers';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { resultsNeedingRouting, routingChangeItems, routingNeedsResolution, type RoutingChangeItem } from '../../utils/routingCheck';
 import { RoutingResultsList } from '../tasks/RoutingCheckNotice';
+import { PlanOwnerApprovals } from './PlanOwnerApprovals';
 
 import { Select } from '../../components/common/Select';
 interface Props { iterationId: number; iterationRevision?: number; tasks: Task[]; members: TeamMember[]; unassignedCount: number; effortCount: number; agentDefinition?: ReactNode }
@@ -242,6 +243,7 @@ export const PlanBlockersSection = ({ iterationId, iterationRevision, tasks, mem
             <ul className="divide-y divide-border">{missingEffort.map(task => <EffortRow key={`${task.id}-${task.version}`} task={task} disabled={pending} readOnlyReason={readOnly.reason} onSaved={async () => { setPreview(null); await refresh(); }} />)}</ul>
         </section>
         {agentDefinition}
+        <PlanOwnerApprovals iterationId={iterationId} />
     </div>;
 };
 

@@ -11,7 +11,7 @@ export const approvalTask = (overrides: Partial<Task> = {}): Task => ({
 } as Task);
 
 export const gateTask = (overrides: Partial<Task> = {}): Task => approvalTask({
-    id: 9, title: 'Design export', status: 'closed', displayed_state: 'accepted', accepted_at: '2026-12-08T10:00:00Z', dependencies: [],
+    id: 9, title: 'Design export', status: 'closed', accepted_at: '2026-12-08T10:00:00Z', dependencies: [],
     brief: { ...emptyTaskBrief(), goal: 'Design the export', owner_approval_gate: true }, ...overrides,
 });
 
