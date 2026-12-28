@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2727,
+      "entities": 2735,
       "flows": 806,
       "guides": 0,
       "index": 1,
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1779,
+      "modules": 1789,
       "workflows": 430
     },
     "dependency_architecture": 2,
-    "total": 5761
+    "total": 5779
   },
   "dependency_pages": {
     "count": 2,
@@ -68494,6 +68494,7 @@
         "entities/GanttRow.md",
         "entities/GanttStatusFilter.md",
         "entities/GateStatusAmendment.md",
+        "entities/GetStartedFlow.test_User.md",
         "entities/GetStartedRequest.md",
         "entities/GetStartedVisibility.md",
         "entities/GitClassification.md",
@@ -68846,6 +68847,7 @@
         "entities/MutationResult.md",
         "entities/MutationUndo.md",
         "entities/Name.md",
+        "entities/NamedTriageView.md",
         "entities/NativeApprovalResponse.md",
         "entities/NativeChecks.md",
         "entities/NativeConnection.md",
@@ -68880,6 +68882,7 @@
         "entities/OIDCLoginAttempt.md",
         "entities/Omission.md",
         "entities/OpenBaoTransitClient.md",
+        "entities/OpenOptions.md",
         "entities/OperatingTeamChange.md",
         "entities/OperatingTeamCreate.md",
         "entities/OperatingTeamEvent.md",
@@ -69361,6 +69364,7 @@
         "entities/SavedViewListParams.md",
         "entities/SavedViewManager.md",
         "entities/SavedViewManagerOptions.md",
+        "entities/SavedViewMenu.md",
         "entities/SavedViewPermissionError.md",
         "entities/SavedViewResponse.md",
         "entities/SavedViewsControlProps.md",
@@ -70111,9 +70115,14 @@
         "entities/TriageItemResponse.md",
         "entities/TriageLifecycleAction.md",
         "entities/TriageListParams.md",
+        "entities/TriagePage.views.test_Language.md",
+        "entities/TriagePage.views.test_User.md",
         "entities/TriageRowProps.md",
         "entities/TriageService.md",
         "entities/TriageSourceLinkOutcome.md",
+        "entities/TriageViewDraft.md",
+        "entities/TriageViewState.md",
+        "entities/TriageViewStatus.md",
         "entities/TrustedKeyBinding.md",
         "entities/TurnTaking.md",
         "entities/types_agent_AgentActor.md",
@@ -70396,7 +70405,6 @@
         "entities/UpgradeError.md",
         "entities/URLPolicyError.md",
         "entities/UsagePricingBasis.md",
-        "entities/User.md",
         "entities/user_session_UserSession.md",
         "entities/UTCDateTime.md",
         "entities/VacationImportRequest.md",
@@ -72254,6 +72262,7 @@
         "modules/saved_view_service.md",
         "modules/saved_views.md",
         "modules/savedView.md",
+        "modules/SavedViewDialogs.md",
         "modules/SavedViewsControl.md",
         "modules/savedViewService.md",
         "modules/savedViewState.md",
@@ -72980,12 +72989,18 @@
         "modules/TriageList.test.md",
         "modules/TriagePage.md",
         "modules/TriagePage.test.md",
+        "modules/TriagePage.views.test.md",
         "modules/TriageRow.md",
         "modules/triageService.md",
         "modules/TriageSuggestions.md",
         "modules/TriageToolbar.md",
         "modules/triageUtils.md",
         "modules/triageUtils.test.md",
+        "modules/triageViewDraft.md",
+        "modules/triageViewList.md",
+        "modules/TriageViewMessages.md",
+        "modules/triageViews.en.md",
+        "modules/triageViews.ru.md",
         "modules/types_agent.md",
         "modules/types_calendar.md",
         "modules/types_gantt.md",
@@ -73021,6 +73036,7 @@
         "modules/useDraftDismissal.md",
         "modules/useDraftDismissal.test.md",
         "modules/useFirstRunProgress.md",
+        "modules/useFocusAfterRender.md",
         "modules/useGetStarted.md",
         "modules/useIterationPanels.md",
         "modules/useIterationRowData.md",
@@ -73057,6 +73073,8 @@
         "modules/useTaskRowEdits.md",
         "modules/useTaskSelection.md",
         "modules/useTimeEntries.md",
+        "modules/useTriageSavedView.md",
+        "modules/useViewAddress.md",
         "modules/useWaitingAgents.md",
         "modules/useWaitingWork.md",
         "modules/useWorkScope.md",
@@ -82073,10 +82091,11 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/EditableScope",
       "outgoing_internal_links": [
+        "modules/SavedViewDialogs.md",
         "modules/useSavedViewManager.md"
       ],
       "role": "semantic",
-      "source_path": "frontend/src/components/tasks/useSavedViewManager.tsx",
+      "source_path": "frontend/src/components/tasks/SavedViewDialogs.tsx",
       "title": "EditableScope"
     },
     {
@@ -83389,6 +83408,18 @@
       "role": "semantic",
       "source_path": "backend/app/autonomy/status.py",
       "title": "GateStatusAmendment"
+    },
+    {
+      "canonical_path": "entities/GetStartedFlow.test_User.md",
+      "id": "GetStartedFlow.test_User",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/GetStartedFlow.test_User",
+      "outgoing_internal_links": [
+        "modules/GetStartedFlow.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/features/firstRun/GetStartedFlow.test.tsx",
+      "title": "User"
     },
     {
       "canonical_path": "entities/GetStartedRequest.md",
@@ -88310,6 +88341,19 @@
       "title": "Name"
     },
     {
+      "canonical_path": "entities/NamedTriageView.md",
+      "id": "NamedTriageView",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/NamedTriageView",
+      "outgoing_internal_links": [
+        "modules/triageViewList.md",
+        "modules/useTriageSavedView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/triage/triageViewList.ts",
+      "title": "NamedTriageView"
+    },
+    {
       "canonical_path": "entities/NativeApprovalResponse.md",
       "id": "NativeApprovalResponse",
       "kind": "entities",
@@ -88757,6 +88801,18 @@
       "role": "semantic",
       "source_path": "backend/app/autonomy/server_acceptance.py",
       "title": "OpenBaoTransitClient"
+    },
+    {
+      "canonical_path": "entities/OpenOptions.md",
+      "id": "OpenOptions",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/OpenOptions",
+      "outgoing_internal_links": [
+        "modules/TriagePage.views.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/pages/TriagePage.views.test.tsx",
+      "title": "OpenOptions"
     },
     {
       "canonical_path": "entities/OperatingTeamChange.md",
@@ -95031,17 +95087,16 @@
       "mcp_uri": "llm-wiki://entities/savedView_SavedView",
       "outgoing_internal_links": [
         "modules/CommandMenu.md",
-        "modules/ProjectsPage.md",
         "modules/savedView.md",
-        "modules/savedViewService.md",
+        "modules/SavedViewsControl.md",
         "modules/seedDisplay.md",
         "modules/seedDisplay.test.md",
-        "modules/TasksPage.md",
-        "modules/TasksPage.toolbar.test.md",
         "modules/taskViewState.md",
         "modules/triageUtils.md",
         "modules/triageUtils.test.md",
-        "modules/useSavedViewManager.md"
+        "modules/triageViewList.md",
+        "modules/useSavedViewManager.md",
+        "modules/useTriageSavedView.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/types/savedView.ts",
@@ -95067,8 +95122,8 @@
       "mcp_uri": "llm-wiki://entities/savedView_SavedViewScope",
       "outgoing_internal_links": [
         "modules/savedView.md",
-        "modules/SavedViewsControl.md",
-        "modules/useSavedViewManager.md"
+        "modules/SavedViewDialogs.md",
+        "modules/SavedViewsControl.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/types/savedView.ts",
@@ -95191,7 +95246,6 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/SavedViewManager",
       "outgoing_internal_links": [
-        "modules/SavedViewsControl.md",
         "modules/useSavedViewManager.md"
       ],
       "role": "semantic",
@@ -95209,6 +95263,19 @@
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/useSavedViewManager.tsx",
       "title": "SavedViewManagerOptions"
+    },
+    {
+      "canonical_path": "entities/SavedViewMenu.md",
+      "id": "SavedViewMenu",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/SavedViewMenu",
+      "outgoing_internal_links": [
+        "modules/SavedViewsControl.md",
+        "modules/useTriageSavedView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/SavedViewsControl.tsx",
+      "title": "SavedViewMenu"
     },
     {
       "canonical_path": "entities/SavedViewPermissionError.md",
@@ -105809,6 +105876,30 @@
       "title": "TriageListParams"
     },
     {
+      "canonical_path": "entities/TriagePage.views.test_Language.md",
+      "id": "TriagePage.views.test_Language",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/TriagePage.views.test_Language",
+      "outgoing_internal_links": [
+        "modules/TriagePage.views.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/pages/TriagePage.views.test.tsx",
+      "title": "Language"
+    },
+    {
+      "canonical_path": "entities/TriagePage.views.test_User.md",
+      "id": "TriagePage.views.test_User",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/TriagePage.views.test_User",
+      "outgoing_internal_links": [
+        "modules/TriagePage.views.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/pages/TriagePage.views.test.tsx",
+      "title": "User"
+    },
+    {
       "canonical_path": "entities/TriageRowProps.md",
       "id": "TriageRowProps",
       "kind": "entities",
@@ -105847,6 +105938,46 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/triage.py",
       "title": "TriageSourceLinkOutcome"
+    },
+    {
+      "canonical_path": "entities/TriageViewDraft.md",
+      "id": "TriageViewDraft",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/TriageViewDraft",
+      "outgoing_internal_links": [
+        "modules/triageViewDraft.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/triage/triageViewDraft.ts",
+      "title": "TriageViewDraft"
+    },
+    {
+      "canonical_path": "entities/TriageViewState.md",
+      "id": "TriageViewState",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/TriageViewState",
+      "outgoing_internal_links": [
+        "modules/triageUtils.md",
+        "modules/triageUtils.test.md",
+        "modules/triageViewDraft.md",
+        "modules/useTriageSavedView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/triage/triageUtils.ts",
+      "title": "TriageViewState"
+    },
+    {
+      "canonical_path": "entities/TriageViewStatus.md",
+      "id": "TriageViewStatus",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/TriageViewStatus",
+      "outgoing_internal_links": [
+        "modules/TriageViewMessages.md",
+        "modules/useTriageSavedView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/triage/TriageViewMessages.tsx",
+      "title": "TriageViewStatus"
     },
     {
       "canonical_path": "entities/TrustedKeyBinding.md",
@@ -109918,18 +110049,6 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/execution_usage.py",
       "title": "UsagePricingBasis"
-    },
-    {
-      "canonical_path": "entities/User.md",
-      "id": "User",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/User",
-      "outgoing_internal_links": [
-        "modules/GetStartedFlow.test.md"
-      ],
-      "role": "semantic",
-      "source_path": "frontend/src/features/firstRun/GetStartedFlow.test.tsx",
-      "title": "User"
     },
     {
       "canonical_path": "entities/user_session_UserSession.md",
@@ -117773,9 +117892,9 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/GetStartedFlow.test",
       "outgoing_internal_links": [
+        "entities/GetStartedFlow.test_User.md",
         "entities/IterationDrawer.md",
         "entities/ProjectDialog.md",
-        "entities/User.md",
         "modules/GetStartedFlow.test.md"
       ],
       "role": "semantic",
@@ -122161,18 +122280,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/pageChrome",
       "outgoing_internal_links": [
-        "modules/ganttChrome.test.md",
-        "modules/MyWorkPage.test.md",
-        "modules/OverviewPage.test.md",
-        "modules/pageChrome.md",
-        "modules/pageChrome.test.md",
-        "modules/PlanPage.test.md",
-        "modules/ProjectsPage.test.md",
-        "modules/scopedPageRender.test.md",
-        "modules/TasksPage.pipeline.test.md",
-        "modules/TasksPage.toolbar.test.md",
-        "modules/TeamPage.test.md",
-        "modules/TriagePage.test.md"
+        "modules/pageChrome.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/test/pageChrome.ts",
@@ -126302,19 +126410,43 @@
       "title": "savedView Module"
     },
     {
+      "canonical_path": "modules/SavedViewDialogs.md",
+      "id": "SavedViewDialogs",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/SavedViewDialogs",
+      "outgoing_internal_links": [
+        "entities/EditableScope.md",
+        "modules/Button.md",
+        "modules/ConfirmDialog.md",
+        "modules/i18n.md",
+        "modules/Input.md",
+        "modules/Modal.md",
+        "modules/savedView.md",
+        "modules/SavedViewDialogs.md",
+        "modules/Select.md",
+        "modules/Textarea.md",
+        "modules/useSavedViewManager.md",
+        "modules/useTriageSavedView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/SavedViewDialogs.tsx",
+      "title": "SavedViewDialogs Module"
+    },
+    {
       "canonical_path": "modules/SavedViewsControl.md",
       "id": "SavedViewsControl",
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/SavedViewsControl",
       "outgoing_internal_links": [
         "entities/PickerItem.md",
+        "entities/SavedViewMenu.md",
         "modules/Button.md",
         "modules/i18n.md",
         "modules/savedView.md",
         "modules/SavedViewsControl.md",
         "modules/seedDisplay.md",
         "modules/TasksPage.md",
-        "modules/useSavedViewManager.md"
+        "modules/useTriageSavedView.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/SavedViewsControl.tsx",
@@ -126333,8 +126465,9 @@
         "modules/savedView.md",
         "modules/savedViewService.md",
         "modules/TasksPage.md",
-        "modules/TriagePage.md",
-        "modules/useSavedViewManager.md"
+        "modules/triageViewList.md",
+        "modules/useSavedViewManager.md",
+        "modules/useTriageSavedView.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/services/savedViewService.ts",
@@ -126351,7 +126484,8 @@
         "modules/savedViewState.test.md",
         "modules/taskFilterDefaults.md",
         "modules/TaskFiltersBar.md",
-        "modules/useSavedViewManager.md"
+        "modules/useSavedViewManager.md",
+        "modules/useTriageSavedView.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/utils/savedViewState.ts",
@@ -128599,7 +128733,8 @@
         "modules/api.md",
         "modules/sessionService.md",
         "modules/UserSessionBadge.md",
-        "modules/useSavedViewManager.md"
+        "modules/useSavedViewManager.md",
+        "modules/useTriageSavedView.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/services/sessionService.ts",
@@ -138121,18 +138256,7 @@
       "mcp_uri": "llm-wiki://modules/ToastProvider",
       "outgoing_internal_links": [
         "entities/ToastRecord.md",
-        "modules/AgentModelAdministration.test.md",
-        "modules/backlogScope.test.md",
-        "modules/Button.md",
-        "modules/ProjectsPage.test.md",
-        "modules/renderWithProviders.md",
-        "modules/scopedPages.test.md",
-        "modules/SettingsPage.labels.test.md",
-        "modules/src_main.md",
-        "modules/TeamProfileManager.test.md",
-        "modules/toast.md",
-        "modules/ToastProvider.md",
-        "modules/ToastProvider.test.md"
+        "modules/ToastProvider.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/feedback/ToastProvider.tsx",
@@ -138377,6 +138501,32 @@
       "title": "TriagePage.test Module"
     },
     {
+      "canonical_path": "modules/TriagePage.views.test.md",
+      "id": "TriagePage.views.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/TriagePage.views.test",
+      "outgoing_internal_links": [
+        "entities/OpenOptions.md",
+        "entities/TriagePage.views.test_Language.md",
+        "entities/TriagePage.views.test_User.md",
+        "modules/i18n.md",
+        "modules/identityContext.md",
+        "modules/identityFixtures.md",
+        "modules/identityService.md",
+        "modules/pageChrome.md",
+        "modules/renderWithProviders.md",
+        "modules/savedView.md",
+        "modules/ToastProvider.md",
+        "modules/TriagePage.md",
+        "modules/TriagePage.views.test.md",
+        "modules/types_triage.md",
+        "modules/workspaceQueryPolicy.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/pages/TriagePage.views.test.tsx",
+      "title": "TriagePage.views.test Module"
+    },
+    {
       "canonical_path": "modules/TriageRow.md",
       "id": "TriageRow",
       "kind": "modules",
@@ -138464,6 +138614,7 @@
         "entities/DuplicateActionDefaults.md",
         "entities/TaskListOption.md",
         "entities/TriageLifecycleAction.md",
+        "entities/TriageViewState.md",
         "modules/triageUtils.md"
       ],
       "role": "semantic",
@@ -138483,6 +138634,78 @@
       "role": "semantic",
       "source_path": "frontend/src/components/triage/triageUtils.test.ts",
       "title": "triageUtils.test Module"
+    },
+    {
+      "canonical_path": "modules/triageViewDraft.md",
+      "id": "triageViewDraft",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/triageViewDraft",
+      "outgoing_internal_links": [
+        "entities/TriageViewDraft.md",
+        "modules/triageUtils.md",
+        "modules/triageViewDraft.md",
+        "modules/useTriageSavedView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/triage/triageViewDraft.ts",
+      "title": "triageViewDraft Module"
+    },
+    {
+      "canonical_path": "modules/triageViewList.md",
+      "id": "triageViewList",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/triageViewList",
+      "outgoing_internal_links": [
+        "entities/NamedTriageView.md",
+        "modules/savedView.md",
+        "modules/savedViewService.md",
+        "modules/triageViewList.md",
+        "modules/useTriageSavedView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/triage/triageViewList.ts",
+      "title": "triageViewList Module"
+    },
+    {
+      "canonical_path": "modules/TriageViewMessages.md",
+      "id": "TriageViewMessages",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/TriageViewMessages",
+      "outgoing_internal_links": [
+        "entities/TriageViewStatus.md",
+        "modules/QueryState.md",
+        "modules/TriageViewMessages.md",
+        "modules/useTriageSavedView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/triage/TriageViewMessages.tsx",
+      "title": "TriageViewMessages Module"
+    },
+    {
+      "canonical_path": "modules/triageViews.en.md",
+      "id": "triageViews.en",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/triageViews.en",
+      "outgoing_internal_links": [
+        "modules/resources.en.md",
+        "modules/triageViews.en.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/triageViews.en.ts",
+      "title": "triageViews.en Module"
+    },
+    {
+      "canonical_path": "modules/triageViews.ru.md",
+      "id": "triageViews.ru",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/triageViews.ru",
+      "outgoing_internal_links": [
+        "modules/resources.ru.md",
+        "modules/triageViews.ru.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/triageViews.ru.ts",
+      "title": "triageViews.ru Module"
     },
     {
       "canonical_path": "modules/types_agent.md",
@@ -139371,6 +139594,19 @@
       "title": "useFirstRunProgress Module"
     },
     {
+      "canonical_path": "modules/useFocusAfterRender.md",
+      "id": "useFocusAfterRender",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/useFocusAfterRender",
+      "outgoing_internal_links": [
+        "modules/useFocusAfterRender.md",
+        "modules/useTriageSavedView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/triage/useFocusAfterRender.ts",
+      "title": "useFocusAfterRender Module"
+    },
+    {
       "canonical_path": "modules/useGetStarted.md",
       "id": "useGetStarted",
       "kind": "modules",
@@ -139767,10 +140003,20 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/useSavedViewManager",
       "outgoing_internal_links": [
-        "entities/EditableScope.md",
         "entities/FormMode.md",
         "entities/SavedViewManager.md",
         "entities/SavedViewManagerOptions.md",
+        "modules/apiError.md",
+        "modules/i18n.md",
+        "modules/savedView.md",
+        "modules/SavedViewDialogs.md",
+        "modules/savedViewService.md",
+        "modules/savedViewState.md",
+        "modules/seedDisplay.md",
+        "modules/sessionService.md",
+        "modules/TaskFiltersBar.md",
+        "modules/TaskList.md",
+        "modules/TasksPage.md",
         "modules/useSavedViewManager.md"
       ],
       "role": "semantic",
@@ -139960,6 +140206,31 @@
       "role": "semantic",
       "source_path": "frontend/src/features/timeEntries/useTimeEntries.ts",
       "title": "useTimeEntries Module"
+    },
+    {
+      "canonical_path": "modules/useTriageSavedView.md",
+      "id": "useTriageSavedView",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/useTriageSavedView",
+      "outgoing_internal_links": [
+        "modules/useTriageSavedView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/triage/useTriageSavedView.tsx",
+      "title": "useTriageSavedView Module"
+    },
+    {
+      "canonical_path": "modules/useViewAddress.md",
+      "id": "useViewAddress",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/useViewAddress",
+      "outgoing_internal_links": [
+        "modules/useTriageSavedView.md",
+        "modules/useViewAddress.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/triage/useViewAddress.ts",
+      "title": "useViewAddress Module"
     },
     {
       "canonical_path": "modules/useWaitingAgents.md",
@@ -140555,6 +140826,7 @@
         "modules/planningNavigationInvalidation.md",
         "modules/QuotaReading.test.md",
         "modules/TaskApprovalsPanel.test.md",
+        "modules/TriagePage.views.test.md",
         "modules/useLiveWindow.test.md",
         "modules/workQueryFreshness.md",
         "modules/workspaceQueryPolicy.md",
@@ -167216,6 +167488,7 @@
         "modules/saved_view_service.md",
         "modules/saved_views.md",
         "modules/savedView.md",
+        "modules/SavedViewDialogs.md",
         "modules/SavedViewsControl.md",
         "modules/savedViewService.md",
         "modules/savedViewState.md",
@@ -167942,12 +168215,18 @@
         "modules/TriageList.test.md",
         "modules/TriagePage.md",
         "modules/TriagePage.test.md",
+        "modules/TriagePage.views.test.md",
         "modules/TriageRow.md",
         "modules/triageService.md",
         "modules/TriageSuggestions.md",
         "modules/TriageToolbar.md",
         "modules/triageUtils.md",
         "modules/triageUtils.test.md",
+        "modules/triageViewDraft.md",
+        "modules/triageViewList.md",
+        "modules/TriageViewMessages.md",
+        "modules/triageViews.en.md",
+        "modules/triageViews.ru.md",
         "modules/types_agent.md",
         "modules/types_calendar.md",
         "modules/types_gantt.md",
@@ -167983,6 +168262,7 @@
         "modules/useDraftDismissal.md",
         "modules/useDraftDismissal.test.md",
         "modules/useFirstRunProgress.md",
+        "modules/useFocusAfterRender.md",
         "modules/useGetStarted.md",
         "modules/useIterationPanels.md",
         "modules/useIterationRowData.md",
@@ -168019,6 +168299,8 @@
         "modules/useTaskRowEdits.md",
         "modules/useTaskSelection.md",
         "modules/useTimeEntries.md",
+        "modules/useTriageSavedView.md",
+        "modules/useViewAddress.md",
         "modules/useWaitingAgents.md",
         "modules/useWaitingWork.md",
         "modules/useWorkScope.md",
@@ -169006,6 +169288,7 @@
         "modules/saved_view_service.md",
         "modules/saved_views.md",
         "modules/savedView.md",
+        "modules/SavedViewDialogs.md",
         "modules/SavedViewsControl.md",
         "modules/savedViewService.md",
         "modules/savedViewState.md",
@@ -169732,12 +170015,18 @@
         "modules/TriageList.test.md",
         "modules/TriagePage.md",
         "modules/TriagePage.test.md",
+        "modules/TriagePage.views.test.md",
         "modules/TriageRow.md",
         "modules/triageService.md",
         "modules/TriageSuggestions.md",
         "modules/TriageToolbar.md",
         "modules/triageUtils.md",
         "modules/triageUtils.test.md",
+        "modules/triageViewDraft.md",
+        "modules/triageViewList.md",
+        "modules/TriageViewMessages.md",
+        "modules/triageViews.en.md",
+        "modules/triageViews.ru.md",
         "modules/types_agent.md",
         "modules/types_calendar.md",
         "modules/types_gantt.md",
@@ -169773,6 +170062,7 @@
         "modules/useDraftDismissal.md",
         "modules/useDraftDismissal.test.md",
         "modules/useFirstRunProgress.md",
+        "modules/useFocusAfterRender.md",
         "modules/useGetStarted.md",
         "modules/useIterationPanels.md",
         "modules/useIterationRowData.md",
@@ -169809,6 +170099,8 @@
         "modules/useTaskRowEdits.md",
         "modules/useTaskSelection.md",
         "modules/useTimeEntries.md",
+        "modules/useTriageSavedView.md",
+        "modules/useViewAddress.md",
         "modules/useWaitingAgents.md",
         "modules/useWaitingWork.md",
         "modules/useWorkScope.md",
@@ -169857,5 +170149,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:156fb86829e89954fcb608d1c7da5626f18a5c339db64671016e1e49e3dfa1fb"
+  "source_hash": "sha256:5cbf6f0098b338fbcbec00fc76b80e1ce1460c5d4a94f269e3abb4ddd988f81c"
 }

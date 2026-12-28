@@ -25,6 +25,7 @@ _Auto-generated from `frontend/src/i18n/resources.en.ts`._
 | `./quotaAdmin.en` | `quotaAdminEnglish` | — | compiler-dependent |
 | `./teamwork.en` | `teamworkEnglish` | — | compiler-dependent |
 | `./timeEntries` | `timeEntriesEN` | — | compiler-dependent |
+| `./triageViews.en` | `triageViewsEnglish` | — | compiler-dependent |
 
 ## Module Signals
 
@@ -52,6 +53,6 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (13) |
-| Outbound | `frontend` (15) |
+| Outbound | `frontend` (16) |
 
-> All 28 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 29 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

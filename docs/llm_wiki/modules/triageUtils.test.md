@@ -11,14 +11,16 @@ _Auto-generated from `frontend/src/components/triage/triageUtils.test.ts`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../types/savedView` | `SavedView` | Declaration | erased |
-| `./triageUtils` | `triageFiltersFromSavedView` | — | compiler-dependent |
+| `./triageUtils` | `TriageViewState` | Specifier | compiler-dependent |
+| `./triageUtils` | `DEFAULT_TRIAGE_STATE`, `savedViewFiltersFromTriage`, `triageFiltersFromSavedView` | — | compiler-dependent |
 | `vitest` | `describe`, `expect`, `it` | — | compiler-dependent |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
-| Module calls | `describe` |
+| Constants | `stored` |
+| Module calls | `describe`, `describe` |
 
 ## Local dependency map
 

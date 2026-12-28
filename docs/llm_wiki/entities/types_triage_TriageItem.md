@@ -109,4 +109,4 @@ flowchart LR
 | `statusClassName` | type_reference | [triageUtils](../modules/triageUtils.md) | — |
 | `TriagePage.test` | import | [TriagePage.test](../modules/TriagePage.test.md) | — |
 
-> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.
+> References: showing 12 of 16 logical references; 4 omitted by the 12-row generated summary limit.

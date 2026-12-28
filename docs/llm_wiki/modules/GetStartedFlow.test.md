@@ -76,6 +76,6 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [User](../entities/User.md) | Type alias | 293 | `ReturnType<typeof renderWorkspace>['user']` | — |
+| [User](../entities/GetStartedFlow.test_User.md) | Type alias | 293 | `ReturnType<typeof renderWorkspace>['user']` | — |
 | [ProjectDialog](../entities/ProjectDialog.md) | Type alias | 561 | `Awaited<ReturnType<typeof openProjectDialog>>` | — |
 | [IterationDrawer](../entities/IterationDrawer.md) | Type alias | 645 | `Awaited<ReturnType<typeof openIterationForm>>` | — |

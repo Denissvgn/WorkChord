@@ -1,6 +1,6 @@
 # SavedViewManager
 
-**Location:** `frontend/src/components/tasks/useSavedViewManager.tsx:334`
+**Location:** `frontend/src/components/tasks/useSavedViewManager.tsx:291`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [useSavedViewManager](../modules/useSavedViewManager.md)
@@ -28,13 +28,10 @@ _Auto-generated from `SavedViewManager` in `frontend/src/components/tasks/useSav
 ```mermaid
 flowchart LR
     n0["SavedViewManager (frontend/src/components/tasks/useSavedViewManager.tsx)"]
-    n1["SavedViewPicker (frontend/src/components/tasks/SavedViewsControl.tsx)"]
-    n2["useSavedViewManager (frontend/src/components/tasks/useSavedViewManager.tsx)"]
+    n1["useSavedViewManager (frontend/src/components/tasks/useSavedViewManager.tsx)"]
     n1 --> n0
-    n2 --> n0
     click n0 "../modules/useSavedViewManager.md"
-    click n1 "../modules/SavedViewsControl.md"
-    click n2 "../modules/useSavedViewManager.md"
+    click n1 "../modules/useSavedViewManager.md"
 ```
 
 ### Summary
@@ -47,5 +44,4 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `SavedViewPicker` | type_reference | [SavedViewsControl](../modules/SavedViewsControl.md) | — |
 | `useSavedViewManager` | type_reference | [useSavedViewManager](../modules/useSavedViewManager.md) | — |

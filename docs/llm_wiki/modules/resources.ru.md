@@ -33,6 +33,7 @@ _Auto-generated from `frontend/src/i18n/resources.ru.ts`._
 | `./surfaces.ru` | `surfacesRussian` | — | compiler-dependent |
 | `./teamwork.ru` | `teamworkRussian` | — | compiler-dependent |
 | `./timeEntries` | `timeEntriesRU` | — | compiler-dependent |
+| `./triageViews.ru` | `triageViewsRussian` | — | compiler-dependent |
 | `./waitingWork.ru` | `waitingWorkRussian` | — | compiler-dependent |
 
 ## Module Signals
@@ -61,6 +62,6 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (10) |
-| Outbound | `frontend` (24) |
+| Outbound | `frontend` (25) |
 
-> All 34 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 35 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

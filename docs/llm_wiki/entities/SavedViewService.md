@@ -131,4 +131,4 @@ flowchart LR
 | `update_saved_view` | type_reference | [saved_views](../modules/saved_views.md) | — |
 | `run_post_migration_repairs` | call | [upgrade_service](../modules/upgrade_service.md) | 1 |
 
-> References: showing 12 of 23 logical references; 11 omitted by the 12-row generated summary limit.
+> References: showing 12 of 24 logical references; 12 omitted by the 12-row generated summary limit.

@@ -45,6 +45,7 @@ flowchart LR
     n5["test_repair_changes_only_descriptions_that_still_hold_a_released_default (backend/tests/test_saved_view_service.py)"]
     n6["test_task_milestone_and_attention_filters_persist_in_saved_view (backend/tests/test_saved_view_service.py)"]
     n7["test_task_planning_issue_filter_persists_in_saved_view (backend/tests/test_saved_view_service.py)"]
+    n8["test_triage_view_keeps_every_filter_and_reads_an_older_view_with_defaults (backend/tests/test_saved_view_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -52,6 +53,7 @@ flowchart LR
     n5 --> n0
     n6 --> n0
     n7 --> n0
+    n8 --> n0
     click n0 "../modules/schemas_saved_view.md"
     click n2 "../modules/saved_views.md"
     click n3 "../modules/schemas___init__.md"
@@ -59,6 +61,7 @@ flowchart LR
     click n5 "../modules/test_saved_view_service.md"
     click n6 "../modules/test_saved_view_service.md"
     click n7 "../modules/test_saved_view_service.md"
+    click n8 "../modules/test_saved_view_service.md"
 ```
 
 ### Summary
@@ -83,3 +86,4 @@ flowchart LR
 | `test_repair_changes_only_descriptions_that_still_hold_a_released_default` | call | [test_saved_view_service](../modules/test_saved_view_service.md) | 1 |
 | `test_task_milestone_and_attention_filters_persist_in_saved_view` | call | [test_saved_view_service](../modules/test_saved_view_service.md) | 1 |
 | `test_task_planning_issue_filter_persists_in_saved_view` | call | [test_saved_view_service](../modules/test_saved_view_service.md) | 1 |
+| `test_triage_view_keeps_every_filter_and_reads_an_older_view_with_defaults` | call | [test_saved_view_service](../modules/test_saved_view_service.md) | 1 |
