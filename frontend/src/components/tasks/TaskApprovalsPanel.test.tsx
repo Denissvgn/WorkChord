@@ -56,6 +56,8 @@ describe('owner approvals', () => {
         expect(screen.getByText(i18n.t('domain.approvalEarlierRevision'))).toBeInTheDocument();
         expect(screen.getByText(i18n.t('ownerApproval.notRecordedFor'))).toBeInTheDocument();
         expect(screen.getByText('#9 · Agree the data model')).toBeInTheDocument();
+        // What the records mean for the gate is said at the top of the task, not in this section.
+        for (const statement of ['gateRecorded', 'gateEarlier', 'gateMissing']) expect(screen.queryByText(i18n.t(`ownerApproval.${statement}`))).not.toBeInTheDocument();
         expect(screen.getByText(i18n.t('domain.approvalsAdvisory'))).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: i18n.t('domain.approvalRecordOpen') })).not.toBeInTheDocument();
     });
