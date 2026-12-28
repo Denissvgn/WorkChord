@@ -3,7 +3,7 @@
 
 ``plan`` asks the code that decides today: the workflow and its documentation
 rule for the hosted jobs, the installed planner for the same jobs in Docker, and
-the backend selector and the pre-push list for this computer. It puts the answers
+the backend selector and the pre-push list for the machine at hand. It puts the answers
 side by side, with a reason for each. It has no rule that makes a run smaller,
 and nothing reads the plan to decide what runs.
 
@@ -31,11 +31,13 @@ from app import ci_scope
 from app.cli import iteration_ci, iteration_ci_jobs
 from app.cli.iteration_ci_jobs import Hold, aggregate_components, digest
 from classify_change_scope import predecessor_ran_full
-from run_backend_checks import present_tools
+from run_backend_checks import present_tools, this_platform
 from run_disposable_checks import TEST_FILE
 import select_backend_tests as selector
 
-HOSTED, DOCKER, NATIVE = "hosted-linux-x64", "docker-linux-arm64", "native-macos-arm64"
+# Hosted and Docker take their platform from the workflow and from the planner. Native is the machine
+# that runs the command, whichever that is: its platform is no part of the plan.
+HOSTED, DOCKER, NATIVE = "hosted", "docker", "native"
 EVENTS = ("pull_request", "push", "workflow_dispatch", "release")
 WORKFLOW = ".github/workflows/ci.yml"
 SHARED_FILES = "scripts/ci/shared_frontend_files.json"
@@ -114,7 +116,8 @@ def job_checks(name, spec):
         label = step.get("name")
         also = spec.matrix.get("also")
         held = [check for check in table.get(label, ()) if not also or check in ("unit", ALSO.get(also))]
-        checks += [{"check": check, "job": name, "step": label, "lane": lane(spec.matrix, spec.job_id)} for check in held]
+        checks += [{"check": check, "job": name, "step": label, "lane": lane(spec.matrix, spec.job_id),
+                    "runs_on": spec.definition["runs-on"]} for check in held]
         if not held and label not in SETUP_STEPS:
             unknown.append(f"{name}: {label or step['run'].splitlines()[0][:60]}")
     return checks, unknown
@@ -206,7 +209,7 @@ def build(root, base, candidate=None, event="pull_request", predecessor=None):
     selected = selection["tests"] if selection["mode"] == "selected" else None
 
     jobs = iteration_ci._workflow_checks(read_blob, WORKFLOW, lambda: docs)
-    checks, unclassified, planner = [], [], {}
+    checks, unclassified, planner, runner_says = [], [], {}, {}
     try:
         derived = aggregate_components(jobs)
     except Hold as exc:
@@ -217,7 +220,8 @@ def build(root, base, candidate=None, event="pull_request", predecessor=None):
         unclassified += unknown
         if name not in derived and name not in planner:
             try:
-                iteration_ci_jobs.execution_plan(spec, base, tested, read_blob)
+                # The first command of a planned job prints the platform that it needs.
+                runner_says[name] = iteration_ci_jobs.execution_plan(spec, base, tested, read_blob).commands[0].stdout
             except Hold as exc:
                 planner[name] = f"planner: {exc}"
 
@@ -264,14 +268,14 @@ def build(root, base, candidate=None, event="pull_request", predecessor=None):
             HOSTED: {"required_by": "the gate of the CI workflow", "scope": "documentation only" if docs else "full",
                      "reason": reason, "jobs": list(jobs), "checks": checks, "files": files, "unclassified": unclassified},
             DOCKER: {"required_by": "publication with workchord-iteration", "scope": "the jobs of " + HOSTED,
-                     "derived": sorted(derived), "unmet": planner},
+                     "derived": sorted(derived), "unmet": planner, "runner_says": runner_says},
             NATIVE: {"required_by": "the pre-push list", "backend": coverage["backend"][1],
                      "reason": selection["reasons"][-1], "backend_files": selected if selected is not None else len(backend),
                      "frontend": asked or "not asked for", "checks": native},
         },
         "disagreements": {name: {HOSTED: there, DOCKER: there, NATIVE: here}
                           for name, (there, here) in coverage.items() if there != here},
-        # What the backend jobs would be with the selection of this computer. Only shown.
+        # What the backend jobs would be with the native selection. Only shown.
         "smaller_run": {"applied": False, "backend_files": selected if selected is not None else len(backend)},
     }
     return {**plan, "plan_sha256": digest(plan)}
@@ -286,7 +290,7 @@ def summary(plan, tools):
              "", "| Environment | Backend | Reason |", "| --- | --- | --- |",
              f"| {HOSTED} and {DOCKER} | {hosted['scope']}, {len(hosted['jobs'])} jobs | {hosted['reason']} |",
              f"| {NATIVE} | {native['backend']}, {count} of {hosted['files']['backend']} files | {native['reason']} |",
-             "", f"Frontend on this computer: {native['frontend']}."]
+             "", f"Native frontend checks: {native['frontend']}.", f"Native platform here: {this_platform()}."]
     lines += [f"- Differs between environments: {name}" for name in plan["disagreements"]]
     lines += [f"- Gap: {gap}" for gap in plan["gaps"]]
     lines += [f"- Unclassified: {name}" for name in hosted["unclassified"]]
@@ -314,7 +318,9 @@ def parse_args(argv):
     compare.add_argument("--attempt", type=int, help="attempt of the hosted run (default: the latest)")
     compare.add_argument("--commits", type=Path, help="folder with commit records, for merges that are not in this repository")
     compare.add_argument("--docker", type=Path, help="qualification bundle")
-    compare.add_argument("--native", type=Path, help="folder with the records of runs on this computer")
+    compare.add_argument("--native", type=Path, help="folder with the records of local runs")
+    compare.add_argument("--native-platform", default=this_platform(), metavar="SYSTEM/MACHINE",
+                         help="platform that the local runs must come from (default: this machine, %(default)s)")
     return parser.parse_args(argv)
 
 

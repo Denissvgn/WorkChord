@@ -19,6 +19,8 @@ from run_disposable_checks import pretest_files
 
 # From best to worst. Only the first satisfies a required check.
 RESULTS = ("passed", "skipped", "unmet", "missing", "incomplete", "other_platform", "other_revision", "failed")
+# The runner group of GitHub's own machines, which a label such as the one in ci.yml stands for.
+GITHUB_MACHINES = "GitHub Actions"
 FAILED = {"failure", "timed_out", "cancelled", "startup_failure", "action_required"}
 COUNT = re.compile(r"^(?:#|ℹ) (tests|pass|fail|skipped) (\d+)$", re.M)
 
@@ -210,8 +212,9 @@ def hosted_rows(plan, folder, attempt, commits):
                     inventories.setdefault(receipt["checks"][0], set()).add(read_json(where / "shard.json")["inventory_sha256"])
             if not own and result["result"] == "passed":
                 result = row("incomplete", "no artifact of this job")
-        if job and result["result"] == "passed" and (
-                "ubuntu-24.04" not in list(job["labels"]) or job.get("runner_group_name") != "GitHub Actions"):
+        wanted = {check["runs_on"]} if isinstance(check["runs_on"], str) else set(check["runs_on"])
+        if job and result["result"] == "passed" and (not wanted <= set(list(job["labels"])) or (
+                "self-hosted" not in wanted and job.get("runner_group_name") != GITHUB_MACHINES)):
             result = faulted(result, "other_platform", f"ran on {job['labels']}")
         if not accepted and result["result"] not in ("missing", "skipped"):
             result = faulted(result, "other_revision", f"evidence of {commit or 'an unnamed merge commit'}")
@@ -247,14 +250,14 @@ def docker_rows(plan, root, folder):
             continue
         receipt = read_json(path)
         source = source or committed_source_digest(root, identity["tested"])
-        printed = [path.parent / command["log"] for command in receipt["commands"] if any("os-release" in word for word in command["argv"])]
+        printed, wanted = path.parent / receipt["commands"][0]["log"], environment["runner_says"].get(name)
         native = {}
         for where, inner in receipts(path.parent, "native-receipt.json"):
             native.update(receipt_rows(where, inner))
         if receipt.get("revision") != identity["tested"]:
             result = row("other_revision", f"evidence of {receipt.get('revision')}")
-        elif not printed or not printed[0].is_file() or printed[0].read_text().strip() != "ubuntu 24.04 aarch64":
-            result = row("other_platform", "the runner did not say ubuntu 24.04 aarch64")
+        elif not wanted or not printed.is_file() or printed.read_text().strip() != wanted:
+            result = row("other_platform", f"the runner did not say {wanted}")
         else:
             try:
                 _completed_run(path, identity["tested"], source, name, name)
@@ -274,8 +277,8 @@ def docker_rows(plan, root, folder):
     return rows, {}
 
 
-def native_rows(plan, folder):
-    """Results of runs on this computer.
+def native_rows(plan, folder, wanted):
+    """Results of local runs, which must come from the platform ``wanted``.
 
     Only the record of the wrapper says where and on what they ran. Its platform is judged
     first, then its commit, then whether the reports are whole. The first fault replaces every
@@ -300,8 +303,8 @@ def native_rows(plan, folder):
         changed = [name for name, sha in record["artifacts"].items()
                    if not (here / name).is_file() or hashlib.sha256((here / name).read_bytes()).hexdigest() != sha]
         fault = None
-        if (record["system"], record["machine"]) != ("Darwin", "arm64"):
-            fault = ("other_platform", f"ran on {record['system']} {record['machine']}")
+        if f"{record['system']}/{record['machine']}" != wanted:
+            fault = ("other_platform", f"ran on {record['system']}/{record['machine']}, not on {wanted}")
         elif record["revision"] != plan["identity"]["tested"] or not (record["clean_before"] and record["clean_after"]):
             fault = ("other_revision", f"evidence of {record['revision']}"
                      + ("" if record["clean_before"] and record["clean_after"] else " with local changes"))
@@ -334,7 +337,7 @@ def native_rows(plan, folder):
         tools = sorted(absent.intersection(check["needs"]))
         nothing = row("unmet", ", ".join(tools)) if tools else row("missing", "not run")
         rows.append({**check, **found.get(check["check"], nothing)})
-    return rows, {}
+    return rows, {"platform": wanted}
 
 
 def coverage(planned, cases, ran=()):
@@ -437,7 +440,7 @@ def compare(args):
         raise ValueError(f"The plan is stale, these differ now: {', '.join(changed)}")
     judges = {HOSTED: (args.hosted, lambda: hosted_rows(plan, args.hosted, args.attempt, args.commits or args.hosted)),
               DOCKER: (args.docker, lambda: docker_rows(plan, args.checkout, args.docker)),
-              NATIVE: (args.native, lambda: native_rows(plan, args.native))}
+              NATIVE: (args.native, lambda: native_rows(plan, args.native, args.native_platform))}
     if not any(folder for folder, _judge in judges.values()):
         raise ValueError("Name the evidence of at least one environment")
     tracked = git(args.checkout, "ls-tree", "-r", "-z", "--name-only", plan["identity"]["tested"]).split("\0")

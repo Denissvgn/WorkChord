@@ -128,7 +128,7 @@ def hosted_evidence(folder, plan, revision, *, event="push", head=None, attempt=
     for check in plan["environments"][HOSTED]["checks"]:
         job = jobs.setdefault(check["job"], {
             "name": check["job"], "run_attempt": attempt, "status": "completed", "conclusion": "success", "started_at": START,
-            "completed_at": END, "labels": ["ubuntu-24.04"], "runner_group_name": "GitHub Actions", "steps": []})
+            "completed_at": END, "labels": [check["runs_on"]], "runner_group_name": "GitHub Actions", "steps": []})
         if check["step"] not in [step["name"] for step in job["steps"]]:
             job["steps"].append({"name": check["step"], "conclusion": "success", "started_at": START, "completed_at": END})
         if check["lane"]:
@@ -146,7 +146,7 @@ def hosted_evidence(folder, plan, revision, *, event="push", head=None, attempt=
 def native_evidence(folder, revision, check, files=None, **changes):
     """The record of one run of the wrapper and the reports it left."""
     tools = {"POSTGRES_ADMIN_URL": True, "docker": True, "node": True}
-    record = {"record_version": 1, "command": "selected", "system": "Darwin", "machine": "arm64", "revision": revision,
+    record = {"record_version": 1, "command": "selected", "system": "Linux", "machine": "x86_64", "revision": revision,
               "clean_before": True, "clean_after": True, "options": [], "narrowed": [], "files": [], "tools": tools,
               "exit_status": 0, "seconds": 3.0, "counts": None}
     if check == "helpers":
@@ -726,7 +726,7 @@ class NativeTests(PlanCase):
         return target
 
     def judge(self, folder, *extra):
-        return self.compare(self.current, "--native", folder, *extra)
+        return self.compare(self.current, "--native", folder, "--native-platform", "Linux/x86_64", *extra)
 
     def test_complete_records_pass_and_the_browser_is_optional(self):
         status, report = self.judge(self.native())
@@ -737,12 +737,23 @@ class NativeTests(PlanCase):
 
     def test_records_of_another_place_commit_or_state_do_not_count(self):
         for case, changes, expected in (
-            ("Linux", {"system": "Linux"}, "other_platform"), ("x86", {"machine": "x86_64"}, "other_platform"),
+            ("another system", {"system": "Darwin"}, "other_platform"), ("another machine", {"machine": "arm64"}, "other_platform"),
             ("another commit", {"revision": self.base}, "other_revision"), ("changed before", {"clean_before": False}, "other_revision"),
             ("changed during", {"clean_after": False}, "other_revision"), ("narrowed", {"narrowed": ["-k", "x"]}, "incomplete")):
             with self.subTest(case):
                 status, report = self.judge(self.native(**changes))
                 self.assertEqual((status, self.results(report, NATIVE)["backend"]), (1, expected))
+
+    def test_any_workstation_can_be_the_native_platform(self):
+        # The class works with a Linux workstation. Here the platform is not named, so it is the one at hand.
+        with mock.patch.object(run_backend_checks.platform, "system", return_value="Plan9"), \
+             mock.patch.object(run_backend_checks.platform, "machine", return_value="mips"):
+            self.assertEqual(self.plan(), self.current)
+            for changes, expected in (({"system": "Plan9", "machine": "mips"}, (0, "passed")), ({}, (1, "other_platform"))):
+                with self.subTest(changes=changes):
+                    status, report = self.compare(self.current, "--native", self.native(**changes))
+                    self.assertEqual((status, self.results(report, NATIVE)["backend"]), expected)
+                    self.assertEqual(report["environments"][NATIVE]["evidence"], {"platform": "Plan9/mips"})
 
     def test_receipts_without_a_record_do_not_count(self):
         hosted = hosted_evidence(self.temp / "hosted", self.current, self.tested)
@@ -812,11 +823,12 @@ class DockerTests(PlanCase):
         self.tested = self.current["identity"]["tested"]
         self.bundle = self.temp / "bundle"
 
-    def job(self, name, *, printed="ubuntu 24.04 aarch64\n", inner=None, status="passed", **changes):
+    def job(self, name, *, printed=None, inner=None, status="passed", **changes):
         folder = self.bundle / "jobs" / plans.digest(name)
         shutil.rmtree(folder, ignore_errors=True)
         source = results.committed_source_digest(self.root, self.tested)
-        write(folder, {"step-1.log": printed, "step-2.log": ""})
+        said = self.current["environments"][DOCKER]["runner_says"][name]
+        write(folder, {"step-1.log": printed or f"{said}\n", "step-2.log": ""})
         if inner:
             write(folder / "upload-1", {("native-receipt.json" if key == "receipt.json" else key): value for key, value in inner.items()})
         steps = [{**command("step-1", "bash", "-ec", ". /etc/os-release; echo"), "exit_code": 0}, command("step-2", "run", status=status)]
@@ -840,7 +852,7 @@ class DockerTests(PlanCase):
         status, found = self.judge()
         self.assertEqual((status, set(found.values())), (0, {"passed"}))
         key = ("change scope", "Change scope")
-        for case, changes, expected in (("x86", {"printed": "ubuntu 24.04 x86_64\n"}, "other_platform"),
+        for case, changes, expected in (("another machine", {"printed": "ubuntu 24.04 other\n"}, "other_platform"),
                                         ("another commit", {"revision": self.base}, "other_revision"),
                                         ("failed", {"status": "failed"}, "failed")):
             with self.subTest(case):

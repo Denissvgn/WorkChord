@@ -236,8 +236,8 @@ approval:
 ## One plan for every runner
 
 `check_plan.py` writes one plan for a pair of commits: what CI runs, what the
-local CI planner runs in Docker on ARM64, and what the list above asks for on
-this computer. It asks the code that decides today and adds the reason for each
+local CI planner runs in Docker, and what the list above asks for on the machine
+where you work. It asks the code that decides today and adds the reason for each
 answer. It only reports. No runner reads the plan, and a smaller run is shown and
 never applied.
 
@@ -282,6 +282,11 @@ counts. `skipped`, `missing`, `incomplete`, `unmet` (a tool was not there),
 with 0 when every required check of these environments passed, with 1 when not,
 and with 2 for a stale plan or evidence it cannot read. An environment that you
 do not name is reported as not compared.
+
+A local run counts for the platform it ran on. `compare` expects the platform of
+the machine it runs on; name another one with `--native-platform`, such as
+`Linux/x86_64`. The hosted platform is the runner of the workflow, the Docker
+platform the one that the planner asks for.
 
 What the plan does not prove:
 

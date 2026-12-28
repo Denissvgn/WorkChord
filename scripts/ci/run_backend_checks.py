@@ -203,6 +203,10 @@ def run_helpers(counts_file=None):
     return 0 if result.wasSuccessful() else 1
 
 
+def this_platform():
+    return f"{platform.system()}/{platform.machine()}"
+
+
 def present_tools(env):
     return {"POSTGRES_ADMIN_URL": bool(env.get("POSTGRES_ADMIN_URL")),
             **{name: bool(shutil.which(name, path=env.get("PATH", os.defpath))) for name in ("docker", "node")}}
