@@ -4,11 +4,15 @@ from pathlib import Path
 import re
 import stat
 import subprocess
+import sys
 
 import pytest
 
-from scripts.server import seed_adoption_env as seed
-from scripts.server import write_deployment_record as record
+# CI puts only backend/ on the path, and the order of collection must not decide what imports.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from scripts.server import seed_adoption_env as seed  # noqa: E402
+from scripts.server import write_deployment_record as record  # noqa: E402
 
 
 def _folder(tmp_path):

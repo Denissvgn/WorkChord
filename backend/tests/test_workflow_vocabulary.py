@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import json
 import shutil
+import sys
 from pathlib import Path
 
 import pytest
 
-from scripts import build_agent_skills
+# CI puts only backend/ on the path, and the order of collection must not decide what imports.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from scripts import build_agent_skills  # noqa: E402
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
