@@ -1,6 +1,6 @@
 # Scene
 
-**Location:** `backend/tests/test_verifier_presence.py:32`
+**Location:** `backend/tests/test_verifier_presence.py:39`
 **Kind:** Class
 **Bases:** —
 **Module:** [test_verifier_presence](../modules/test_verifier_presence.md)

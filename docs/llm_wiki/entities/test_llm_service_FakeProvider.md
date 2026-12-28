@@ -1,6 +1,6 @@
 # FakeProvider
 
-**Location:** `backend/tests/test_llm_service.py:39`
+**Location:** `backend/tests/test_llm_service.py:24`
 **Kind:** Class
 **Bases:** —
 **Module:** [test_llm_service](../modules/test_llm_service.md)

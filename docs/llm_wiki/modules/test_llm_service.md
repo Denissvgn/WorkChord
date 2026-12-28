@@ -14,7 +14,6 @@ AI provider calls against a fake OpenAI-compatible provider: request bodies, ret
 | `app.services.llm_service` | `LLMProviderError`, `LLMService` |
 | `httpx` | `httpx` |
 | `json` | `json` |
-| `logging` | `logging` |
 | `pytest` | `pytest` |
 | `types` | `SimpleNamespace` |
 
@@ -46,13 +45,12 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [FakeProvider](../entities/test_llm_service_FakeProvider.md) | 39 | — | Answers chat completions from a queue of (status, body) pairs and records every request. |
+| [FakeProvider](../entities/test_llm_service_FakeProvider.md) | 24 | — | Answers chat completions from a queue of (status, body) pairs and records every request. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `provider_log` | `(caplog)` | `@pytest.fixture` | Capture the service's warnings even when an earlier migration run disabled its logger. |
 | `service` | `(provider = 'openai', **values)` | — | — |
 | `completion` | `(content, finish_reason = 'stop')` | — | — |
 | `refusal` | `(code, message, param = None)` | — | — |
@@ -60,7 +58,7 @@ flowchart LR
 | `test_a_refused_temperature_is_retried_once_without_it` | *(async)* `(monkeypatch)` | — | — |
 | `test_a_second_failure_is_raised_with_the_providers_error` | *(async)* `(monkeypatch)` | — | — |
 | `test_any_other_failure_sends_exactly_one_request` | *(async)* `(monkeypatch, answer)` | `@pytest.mark.parametrize('answer', [refusal('unsupported_parameter', "Unsupported parameter: 'max_tokens' is not supported with this model.", 'max_tokens'), refusal('invalid_value', "Invalid value for 'temperature'.", 'temperature'), (500, {'error': {'message': 'temperature service unavailable', 'code': 'unsupported_value'}})])` | — |
-| `test_a_failed_call_logs_the_providers_error_without_credentials` | *(async)* `(monkeypatch, provider_log)` | — | — |
+| `test_a_failed_call_logs_the_providers_error_without_credentials` | *(async)* `(monkeypatch, caplog)` | — | — |
 | `test_a_long_provider_message_is_cut` | *(async)* `(monkeypatch)` | — | — |
 | `test_a_suggestion_cut_by_the_token_limit_is_truncated` | *(async)* `(monkeypatch)` | — | — |
-| `test_classification_with_a_failing_provider_falls_back` | *(async)* `(monkeypatch, provider_log)` | — | — |
+| `test_classification_with_a_failing_provider_falls_back` | *(async)* `(monkeypatch, caplog)` | — | — |

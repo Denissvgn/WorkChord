@@ -31,6 +31,7 @@ Contract coverage for MAR-SKILL-001, MAR-SKILL-002, and MAR-PKG-001.
 | `pytest` | `pytest` |
 | `re` | `re` |
 | `scripts` | `build_agent_skills` |
+| `sys` | `sys` |
 | `typing` | `get_args` |
 | `zipfile` | `ZipFile` |
 

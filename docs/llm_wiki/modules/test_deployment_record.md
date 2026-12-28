@@ -18,6 +18,7 @@ The deployment record names every image, the source and the deployment it replac
 | `scripts.server` | `seed_adoption_env`, `write_deployment_record` |
 | `stat` | `stat` |
 | `subprocess` | `subprocess` |
+| `sys` | `sys` |
 
 ## Local dependency map
 

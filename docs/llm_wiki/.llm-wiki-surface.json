@@ -25,11 +25,11 @@
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1799,
+      "modules": 1801,
       "workflows": 430
     },
     "dependency_architecture": 2,
-    "total": 5793
+    "total": 5795
   },
   "dependency_pages": {
     "count": 2,
@@ -65157,7 +65157,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 210,
+              "line": 248,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -65165,7 +65165,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 213,
+              "line": 251,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -65173,7 +65173,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 143,
+              "line": 181,
               "step": "run_helpers",
               "step_index": 2,
               "target": "print"
@@ -65181,7 +65181,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 146,
+              "line": 184,
               "step": "run_helpers",
               "step_index": 2,
               "target": "print"
@@ -65190,25 +65190,25 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 141,
+              "line": 179,
               "step": "run_helpers",
               "target": "unittest.defaultTestLoader.discover"
             },
             {
               "kind": "unresolved_call",
-              "line": 142,
+              "line": 180,
               "step": "run_helpers",
               "target": "suite.countTestCases"
             },
             {
               "kind": "unresolved_call",
-              "line": 145,
+              "line": 183,
               "step": "run_helpers",
               "target": "unittest.TextTestRunner(verbosity=2, resultclass=HelperTestResult).run"
             },
             {
               "kind": "external_call",
-              "line": 145,
+              "line": 183,
               "step": "run_helpers",
               "target": "unittest.TextTestRunner"
             },
@@ -65228,7 +65228,7 @@
           "modules_touched": [
             "scripts/ci/run_backend_checks.py"
           ],
-          "step_count": 97,
+          "step_count": 117,
           "truncated": false
         }
       },
@@ -72100,6 +72100,7 @@
         "modules/postgres_runtime.md",
         "modules/postgresql___init__.md",
         "modules/postgresql_migrations_env.md",
+        "modules/postgresql_usage.md",
         "modules/PostUpdateDrawer.md",
         "modules/preflight.md",
         "modules/preloaded_cli.md",
@@ -72818,6 +72819,7 @@
         "modules/test_postgresql_lifecycle.md",
         "modules/test_postgresql_migrations.md",
         "modules/test_postgresql_transfer.md",
+        "modules/test_postgresql_usage.md",
         "modules/test_postponed_out_of_scheduling.md",
         "modules/test_postponement_agent_tools.md",
         "modules/test_principal_roles_listing.md",
@@ -123754,6 +123756,16 @@
       "title": "env Module"
     },
     {
+      "canonical_path": "modules/postgresql_usage.md",
+      "id": "postgresql_usage",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/postgresql_usage",
+      "outgoing_internal_links": [],
+      "role": "semantic",
+      "source_path": "scripts/ci/session_plugins/postgresql_usage.py",
+      "title": "postgresql_usage Module"
+    },
+    {
       "canonical_path": "modules/PostUpdateDrawer.md",
       "id": "PostUpdateDrawer",
       "kind": "modules",
@@ -135949,6 +135961,16 @@
       "role": "semantic",
       "source_path": "backend/tests/database_migration/test_postgresql_transfer.py",
       "title": "test_postgresql_transfer Module"
+    },
+    {
+      "canonical_path": "modules/test_postgresql_usage.md",
+      "id": "test_postgresql_usage",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_postgresql_usage",
+      "outgoing_internal_links": [],
+      "role": "semantic",
+      "source_path": "backend/tests/database/test_postgresql_usage.py",
+      "title": "test_postgresql_usage Module"
     },
     {
       "canonical_path": "modules/test_postponed_out_of_scheduling.md",
@@ -167563,6 +167585,7 @@
         "modules/postgres_runtime.md",
         "modules/postgresql___init__.md",
         "modules/postgresql_migrations_env.md",
+        "modules/postgresql_usage.md",
         "modules/PostUpdateDrawer.md",
         "modules/preflight.md",
         "modules/preloaded_cli.md",
@@ -168281,6 +168304,7 @@
         "modules/test_postgresql_lifecycle.md",
         "modules/test_postgresql_migrations.md",
         "modules/test_postgresql_transfer.md",
+        "modules/test_postgresql_usage.md",
         "modules/test_postponed_out_of_scheduling.md",
         "modules/test_postponement_agent_tools.md",
         "modules/test_principal_roles_listing.md",
@@ -169373,6 +169397,7 @@
         "modules/postgres_runtime.md",
         "modules/postgresql___init__.md",
         "modules/postgresql_migrations_env.md",
+        "modules/postgresql_usage.md",
         "modules/PostUpdateDrawer.md",
         "modules/preflight.md",
         "modules/preloaded_cli.md",
@@ -170091,6 +170116,7 @@
         "modules/test_postgresql_lifecycle.md",
         "modules/test_postgresql_migrations.md",
         "modules/test_postgresql_transfer.md",
+        "modules/test_postgresql_usage.md",
         "modules/test_postponed_out_of_scheduling.md",
         "modules/test_postponement_agent_tools.md",
         "modules/test_principal_roles_listing.md",
@@ -170410,5 +170436,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:4c4ec05d2f9a6ce0b3ef3c250ed9c722a72795e6d9cedfa29ab35c454d2ee8a7"
+  "source_hash": "sha256:d1d40ae336d09efc6ad254fbc67eb0b4d9eefe853916f271adf4077cd14c5fdf"
 }
