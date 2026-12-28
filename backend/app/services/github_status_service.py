@@ -597,12 +597,15 @@ class GitHubStatusService:
         links = await self._record_fetched(task_id, [fetched], batch=False)
         return links[0] if links else None
 
-    async def record_fetched_pull_requests(self, task_id: int, fetched: list[FetchedPullRequest]) -> None:
-        """Apply a catch-up atomically under one task revision."""
-        await self._record_fetched(task_id, fetched, batch=True)
+    async def record_fetched_pull_requests(
+        self, task_id: int, fetched: list[FetchedPullRequest], *, further: Optional[dict[str, Any]] = None,
+    ) -> None:
+        """Apply a catch-up atomically under one task revision, with what it read further for the elapsed times."""
+        await self._record_fetched(task_id, fetched, batch=True, further=further)
 
     async def _record_fetched(
         self, task_id: Optional[int], fetched: list[FetchedPullRequest], *, batch: bool,
+        further: Optional[dict[str, Any]] = None,
     ) -> list[ExternalLink]:
         from app.services.github_reconciliation_service import observations_keep_acceptance
 
@@ -658,6 +661,9 @@ class GitHubStatusService:
             if task_id is not None and merged_link is not None:
                 await self.db.flush()
                 await self._apply_refreshed_merge_rule(merged_link)
+            if task_id is not None and further is not None and locked:
+                from app.services.delivery_time_service import DeliveryTimeService
+                await DeliveryTimeService(self.db).record_github(task_id, further)
             return [link for link, _ in locked]
 
     async def _apply_locked(self, link: ExternalLink, fetched: FetchedPullRequest) -> bool:

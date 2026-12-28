@@ -1,0 +1,495 @@
+"""What catch-up reads from GitHub for the elapsed times: whole answers, a bound, and a name for what stays unread."""
+
+import json
+
+import httpx
+import pytest
+
+from app.services.delivery_evidence import delivery_evidence
+from app.services.github_status_service import GitHubReadsDisabled
+from tests.support.both_databases import both_databases, both_databases_session_factory  # noqa: F401
+from tests.support.delivery_time_world import (
+    ACCEPTANCE, JOBS, MERGE, MERGE_2, R0, R1, R2, FakeActions, World, at, broken, codes, hold, job, local, parts, rate_limited,
+    recorded_delivery, seconds, stage, waits, z,
+)
+
+pytestmark = both_databases
+RUNS = "/actions/runs"
+TODAY = ["/pulls/39", f"/commits/{R1}/check-runs"]
+
+
+@pytest.fixture
+def world(db_session):
+    return World(db_session)
+
+
+@pytest.fixture
+def github(monkeypatch):
+    return FakeActions().install(monkeypatch)
+
+
+async def test_a_review_that_overlaps_two_concurrent_jobs_keeps_its_own_time(world, github):
+    task = await world.delivered(start="09:40", end="09:50")
+    await world.review(task, "10:20", "10:40", pull=39, revision=R1)
+    github.pull(merged="10:50")
+    github.commits[39] = [github.commit(R1, "10:00")]
+    github.run(1, job(1, "10:00", "10:30"), job(2, "10:00", "10:30", name="Frontend"))
+    await world.catch_up(task)
+    await world.accept(task, "11:00")
+    read = await world.read(task)
+    assert (*seconds(read, "ci"), stage(read, "ci")["timed"]) == (1800, 3600, 2)
+    assert stage(read, "review")["elapsed_seconds"] == 1200
+    assert parts(read["first_commit_to_acceptance"]) == (3600, 2400, 600, 600)
+
+
+async def test_waiting_for_a_runner_is_apart_from_running(world, github):
+    task = await world.delivered()
+    github.pull()
+    github.run(1, job(1, "10:05", "10:35", created="10:00"), job(2, "10:10", "10:40", name="Frontend", created="10:00"))
+    await world.catch_up(task)
+    row = stage(await world.read(task), "ci")
+    assert (row["queue_elapsed_seconds"], row["queue_seconds"]) == (600, 900)
+    assert (row["elapsed_seconds"], row["job_seconds"]) == (2100, 3600)
+
+
+async def test_local_and_hosted_checks_count_their_overlap_once(world, github):
+    task = await world.delivered(start="09:40", end="09:50")
+    github.pull(merged="11:00")
+    github.commits[39] = [github.commit(R1, "10:00")]
+    github.run(1, job(1, "10:30", "11:00"))
+    await world.report(task, local(1, "10:00", "10:45"))
+    await world.catch_up(task)
+    await world.accept(task, "11:00")
+    read = await world.read(task)
+    assert (stage(read, "local_qualification")["elapsed_seconds"], stage(read, "ci")["elapsed_seconds"]) == (2700, 1800)
+    assert read["first_commit_to_acceptance"]["working_seconds"] == 3600
+
+
+async def test_a_catch_up_without_news_writes_and_asks_nothing_more(world, github):
+    task = await world.delivered()
+    github.pull()
+    github.run(1, job(1, "10:00", "10:30"))
+    await world.catch_up(task)
+    read, events = await world.read(task), await world.stage_events(task)
+    github.sent()
+    await world.catch_up(task)
+    assert github.sent("/jobs") == []
+    assert await world.stage_events(task) == events and len(events) == 1
+    assert await world.read(task) == read
+
+
+async def test_a_partial_rerun_replaces_the_answer_and_keeps_the_failure(world, github):
+    jobs = JOBS["partial_rerun"]
+    task = await world.delivered()
+    github.pull()
+    github.run(1, *(item for item in jobs if item["run_attempt"] == 1), conclusion="failure", updated="12:00")
+    view = await world.catch_up(task)
+    row = stage(await world.read(task), "ci")
+    assert (row["timed"], row["elapsed_seconds"], row["job_seconds"]) == (12, 2116, 6649)
+    assert (row["queue_elapsed_seconds"], row["queue_seconds"], row["failed"], row["failed_seconds"]) == (16, 38, 3, 2103)
+    github.run(1, *jobs, attempt=2, updated="13:00")
+    view = await world.catch_up(task)
+    row = stage(await world.read(task), "ci")
+    assert (row["timed"], row["elapsed_seconds"], row["job_seconds"]) == (15, 4028, 8561)
+    assert (row["queue_elapsed_seconds"], row["queue_seconds"], row["failed"], row["failed_seconds"]) == (25, 47, 3, 2103)
+    assert view["pull_requests"][0]["checks"]["state"] == "success"
+
+
+async def test_every_head_of_the_pull_request_is_found_submitted_or_not(world, github):
+    task = await world.delivered(start="09:20", end="09:50", revision=R1)
+    await world.review(task, "10:35", "10:45", verdict="reject")
+    await world.run(task, "10:46", "10:55", revision=R2, pull=39, generation=2)
+    github.pull(head=R2)
+    github.run(1, job(1, "09:00", "09:10"), revision=R0)
+    github.run(2, job(2, "10:00", "10:30", conclusion="failure"), revision=R1, conclusion="failure")
+    github.run(3, job(3, "11:00", "11:30"), revision=R2)
+    await world.catch_up(task)
+    read = await world.read(task)
+    row = stage(read, "ci")
+    assert (*seconds(read, "ci"), row["timed"], row["failed"], row["failed_seconds"]) == (4200, 4200, 3, 1, 1800)
+    assert (row["superseded"], row["superseded_seconds"]) == (2, 2400)
+    assert [(item["revision"], item["superseded"]) for item in read["entries"] if item["stage"] == "ci"] == [
+        (R0, True), (R1, True), (R2, False)]
+
+
+def many_jobs():
+    return [job(100 + index, at("10:00").replace(minute=index // 6, second=index % 6 * 10),
+                at("10:00").replace(minute=(index + 1) // 6, second=(index + 1) % 6 * 10), name=f"Job {index}") for index in range(101)]
+
+
+@pytest.mark.parametrize(("case", "found"), [
+    ("page", {("server_error", 1)}), ("limit", {("rate_limited", None)}), ("no_token", {("not_recorded", None)}), ("all", set())])
+async def test_a_read_that_fails_is_named_and_leaves_the_catch_up_as_it_was(world, github, case, found):
+    task = await world.delivered()
+    github.pull()
+    github.run(1, *many_jobs())
+    if case == "page":
+        github.failing[f"{RUNS}/1/jobs#2"] = broken()
+    if case == "limit":
+        github.failing[RUNS] = rate_limited()
+    if case == "no_token":
+        github.token = ""  # Public repositories may still be read, as the test server's setting allows.
+    view = await world.catch_up(task)
+    sent = github.sent()
+    pull = view["pull_requests"][0]
+    assert (pull["state"], pull["observed_head_sha"], pull["checks"]["state"], pull["observation_error"]) == ("open", R1, "success", None)
+    read = await world.read(task)
+    row = stage(read, "ci")
+    if case == "all":
+        assert (row["timed"], *seconds(read, "ci")) == (101, 1010, 1010)
+        assert not codes(read, "ci")
+        return
+    assert (row["timed"], row["elapsed_seconds"]) == (0, None) and codes(read, "ci") == found
+    assert sent[:2] == TODAY
+    assert sent[2:] == {"page": ["/pulls/39/commits", RUNS, f"{RUNS}/1/jobs", f"{RUNS}/1/jobs"],
+                        "limit": ["/pulls/39/commits", RUNS], "no_token": []}[case]
+
+
+async def test_switched_off_reads_stay_refused_and_send_nothing(world, github, monkeypatch):
+    from app.services import github_status_service
+    task = await world.delivered()
+    github.pull()
+    monkeypatch.setattr(github_status_service, "github_reads_state", lambda *_: "off")
+    with pytest.raises(GitHubReadsDisabled):
+        await world.catch_up(task)
+    assert github.sent() == []
+
+
+async def test_a_run_in_progress_is_unfinished_until_it_ends(world, github):
+    task = await world.delivered()
+    github.pull()
+    scope = job(1, "10:00:08", "10:00:30", name="Change scope")
+    github.run(1, scope, {**job(2, "10:00:30", None, status="queued"), "completed_at": None}, status="in_progress", updated="10:00:31")
+    await world.catch_up(task)
+    read = await world.read(task)
+    row = stage(read, "ci")
+    assert (row["elapsed_seconds"], row["unfinished"], read["history"]) == (22, 1, "incomplete")
+    github.sent()
+    await world.catch_up(task)  # GitHub lists the run unchanged; a job may have ended all the same.
+    assert github.sent("/jobs") == [f"{RUNS}/1/jobs"]
+    github.run(1, scope, job(2, "10:01:00", "10:31:00", created="10:00:30"), updated="10:31:05")
+    await world.catch_up(task)
+    row = stage(await world.read(task), "ci")
+    assert (row["timed"], row["job_seconds"], row["unfinished"], row["unknown"]) == (2, 1822, 0, 0)
+
+
+async def test_only_the_checks_of_this_pull_request_and_this_merge_count(world, github):
+    task = await world.delivered()
+    github.pull(merged="10:50", opened="07:00")
+    github.run(1, job(1, "10:00", "10:30"))
+    github.run(2, job(2, "09:00", "09:30"), event="workflow_dispatch")
+    github.run(3, job(3, "08:00", "08:30"), repository="elsewhere/project")
+    github.run(4, job(4, "11:00", "11:30"), event="push", branch="main", revision=MERGE)
+    github.run(5, job(5, "13:00", "13:20"), event="workflow_dispatch", branch="main", revision=MERGE, workflow=ACCEPTANCE)
+    github.run(6, job(6, "12:00", "12:30"), event="push", branch="release", revision=MERGE)
+    await world.catch_up(task)
+    read = await world.read(task)
+    assert seconds(read, "main_checks") == (1800, 1800)
+    assert seconds(read, "ci") == (3600, 3600)
+
+
+async def test_equal_jobs_of_two_workflows_are_two_and_jobs_that_never_ran_are_none(world, github):
+    task = await world.delivered()
+    github.pull()
+    github.run(1, job(1, "10:00", "10:30"), job(3, "10:00:01", "10:00:00", conclusion="cancelled", name="Late"),
+               job(4, "10:00:01", "10:00:00", conclusion="skipped", name="Docs"))
+    github.run(2, job(2, "10:00", "10:30"), workflow=(13, ".github/workflows/other.yml"))
+    await world.catch_up(task)
+    read = await world.read(task)
+    row = stage(read, "ci")
+    assert (*seconds(read, "ci"), row["timed"], row["unknown"], row["unfinished"]) == (1800, 3600, 2, 0, 0)
+
+
+async def test_every_conclusion_becomes_one_of_the_recorded_outcomes(world, github):
+    task = await world.delivered()
+    github.pull()
+    words = ["success", "neutral", "failure", "startup_failure", "action_required", "timed_out", "cancelled", "stale", "unheard_of"]
+    github.run(1, *(job(index, f"10:{index:02}", f"10:{index + 1:02}", conclusion=word, name=word) for index, word in enumerate(words, 1)))
+    await world.catch_up(task)
+    read = await world.read(task)
+    outcomes = [item["outcome"] for item in read["entries"] if item["stage"] == "ci"]
+    assert {word: outcomes.count(word) for word in set(outcomes)} == {
+        "passed": 2, "failed": 3, "timed_out": 1, "cancelled": 2, "unknown": 1}
+    row = stage(read, "ci")
+    assert (row["failed"], row["failed_seconds"], row["timed"]) == (4, 240, 9)
+
+
+async def test_the_bound_leaves_the_oldest_runs_for_the_next_catch_up(world, github):
+    task = await world.delivered()
+    github.pull()
+    for number in range(1, 26):
+        github.run(number, job(number, f"10:{number:02}", f"10:{number + 1:02}"))
+    await world.catch_up(task)
+    assert len(github.sent()) == 22
+    read = await world.read(task)
+    assert {item["workflow_run"] for item in read["entries"] if item["stage"] == "ci"} == set(range(8, 26))
+    assert codes(read, "ci") == {("truncated", 7)}
+    await world.catch_up(task)
+    assert len(github.sent()) == 10
+    read = await world.read(task)
+    assert stage(read, "ci")["timed"] == 25 and not codes(read, "ci")
+
+
+@pytest.mark.parametrize("second_page", ["answers", "fails"])
+async def test_the_list_of_runs_is_read_whole_or_not_at_all(world, github, second_page):
+    task = await world.delivered()
+    github.pull()
+    github.run(1, job(1, "10:00", "10:30"))
+    for number in range(2, 102):
+        github.run(number, job(number, "10:00", "10:10"), repository="elsewhere/project")
+    if second_page == "fails":
+        github.failing[f"{RUNS}#2"] = broken()
+    await world.catch_up(task)
+    read = await world.read(task)
+    if second_page == "answers":
+        assert seconds(read, "ci") == (1800, 1800)
+    else:
+        assert github.sent("/jobs") == [] and codes(read, "ci") == {("server_error", None)}
+
+
+async def test_no_further_read_starts_after_thirty_seconds(world, github):
+    task = await world.delivered()
+    github.pull()
+    for number in range(1, 6):
+        github.run(number, job(number, f"10:{number:02}", f"10:{number + 1:02}"))
+    github.seconds_per_answer = 5
+    await world.catch_up(task)
+    assert github.sent() == [*TODAY, "/pulls/39/commits", RUNS, *(f"{RUNS}/{number}/jobs" for number in (5, 4, 3))]
+    assert codes(await world.read(task), "ci") == {("truncated", 2)}
+    github.seconds_per_answer = 0
+    await world.catch_up(task)
+    assert len(github.sent()) == 5
+    read = await world.read(task)
+    assert stage(read, "ci")["timed"] == 5 and not codes(read, "ci")
+
+
+async def shipped(world, github, *, accepted="11:05", **pull):
+    """Merged and accepted work in a release."""
+    task = await world.delivered(start="09:40", end="09:50")
+    github.pull(**{"merged": "10:20", **pull})
+    github.commits[39] = [github.commit(R1, "09:30")]
+    await world.catch_up(task)
+    await world.accept(task, accepted)
+    return task, await world.release(task)
+
+
+async def test_only_a_deployment_that_contains_the_merge_ends_the_second_span(world, github):
+    task, release = await shipped(world, github)
+    await world.deploy(release, MERGE, "11:30", "blocked")
+    behind, ahead = "3" * 40, "4" * 40
+
+    async def second():
+        await world.catch_up(task)
+        span = (await world.read(task))["acceptance_to_deployment"]
+        return span["seconds"], span["code"]
+
+    github.compare[behind] = "behind"
+    await world.deploy(release, behind, "12:00")
+    assert await second() == (None, "revision_not_confirmed")
+    github.failing[f"/compare/{MERGE}...{ahead}"] = broken()
+    await world.deploy(release, ahead, "13:00")
+    assert await second() == (None, "revision_not_confirmed")
+    assert codes(await world.read(task), "deployment") == {("server_error", None)}
+    github.failing.clear()
+    github.compare[ahead] = "ahead"
+    assert await second() == (6900, None)
+    github.sent()
+    assert await second() == (6900, None) and github.sent("/compare/") == []
+
+
+async def test_the_merged_revision_itself_needs_no_comparison(world, github):
+    task, release = await shipped(world, github)
+    await world.deploy(release, MERGE, "14:00")
+    github.sent()
+    await world.catch_up(task)
+    assert github.sent("/compare/") == []
+    assert (await world.read(task))["acceptance_to_deployment"]["seconds"] == 10500
+
+
+async def test_a_deployment_that_does_not_end_the_span_says_why(world, github):
+    task, release = await shipped(world, github)
+    await world.deploy(release, MERGE, "10:30")
+    span = (await world.read(task))["acceptance_to_deployment"]
+    assert (span["seconds"], span["code"]) == (None, "deployed_before_acceptance")
+
+
+async def test_a_release_for_another_environment_does_not_end_the_span(world, github):
+    task, _ = await shipped(world, github)
+    from app.models.release import release_tasks
+    await world.db.execute(release_tasks.delete())
+    release = await world.release(task, environment="A")
+    await world.deploy(release, MERGE, "12:00", environment="B")
+    span = (await world.read(task))["acceptance_to_deployment"]
+    assert (span["seconds"], span["code"]) == (None, "other_environment")
+    assert (await delivery_evidence(world.db, [task]))[task.id].deployment.state == "unknown"
+
+
+async def test_an_answer_about_an_earlier_merge_does_not_count_for_the_next(world, github):
+    task, release = await shipped(world, github)
+    ahead = "4" * 40
+    github.compare[ahead] = "ahead"
+    await world.deploy(release, ahead, "13:00")
+    await world.catch_up(task)
+    assert (await world.read(task))["acceptance_to_deployment"]["seconds"] == 6900
+    await world.status(task, "14:00", "active")
+    task.accepted_at = None
+    await world.link(task, 40)
+    await world.run(task, "14:00", "14:30", revision=R2, pull=40, generation=2)
+    await world.status(task, "14:30", "resolved")
+    github.pull(40, head=R2, branch="second", merged="15:00", merge=MERGE_2)
+    await world.catch_up(task)
+    await world.accept(task, "15:10")
+    span = (await world.read(task))["acceptance_to_deployment"]
+    assert (span["seconds"], span["code"]) == (None, "revision_not_confirmed")
+
+
+async def test_a_deployment_github_does_not_know_does_not_hide_the_next(world, github):
+    task, release = await shipped(world, github)
+    gone, ahead = "3" * 40, "4" * 40
+    github.failing[f"/compare/{MERGE}...{gone}"] = broken(404)
+    github.compare[ahead] = "ahead"
+    unknown = await world.deploy(release, gone, "12:00")
+    await world.deploy(release, ahead, "13:00")
+    github.sent()
+    await world.catch_up(task)
+    assert len(github.sent("/compare/")) == 2
+    read = await world.read(task)
+    assert read["acceptance_to_deployment"]["seconds"] == 6900 and not codes(read, "deployment")
+    answers = [item for event in await world.stage_events(task) for item in event.get("contains", [])]
+    assert [item["contained"] for item in answers] == [True] and unknown.id not in {item["deployment_id"] for item in answers}
+
+
+async def test_a_cleared_failure_does_not_keep_a_history_incomplete(world, github):
+    task, release = await shipped(world, github)
+    await world.review(task, "09:52", "10:00", pull=39, revision=R1)
+    await world.report(task, local(1, "09:42", "09:48"))
+    github.run(1, job(1, "09:52", "10:05"))
+    github.run(2, job(2, "10:21", "10:41"), event="push", branch="main", revision=MERGE)
+    await world.deploy(release, MERGE, "12:00")
+    await world.catch_up(task)
+    read = await world.read(task)
+    assert (read["history"], read["missing"]) == ("complete", [])
+    github.failing[RUNS] = rate_limited()
+    await world.catch_up(task)
+    read = await world.read(task)
+    assert read["history"] == "incomplete" and codes(read, "ci") == {("rate_limited", None)}
+    github.failing.clear()
+    await world.catch_up(task)
+    read = await world.read(task)
+    assert (read["history"], read["missing"]) == ("complete", [])
+    assert (await world.read_iteration())["complete_histories"] == 1
+
+
+async def test_main_checks_that_never_began_are_not_recorded(world, github):
+    task, release = await shipped(world, github)
+    await world.review(task, "09:52", "10:00", pull=39, revision=R1)
+    await world.report(task, local(1, "09:42", "09:48"))
+    github.run(1, job(1, "09:52", "10:05"))
+    github.run(2, job(2, "10:21:01", "10:21:00", conclusion="cancelled"), event="push", branch="main", revision=MERGE,
+               conclusion="cancelled")
+    await world.deploy(release, MERGE, "12:00")
+    await world.catch_up(task)
+    read = await world.read(task)
+    assert read["history"] == "incomplete" and read["missing"] == [{"stage": "main_checks", "code": "not_recorded", "runs": None}]
+    assert stage(read, "main_checks")["elapsed_seconds"] is None
+
+
+@pytest.mark.parametrize("case", ["alone", "named", "unnamed"])
+async def test_the_first_commit_of_a_task_is_its_own_by_author_time(world, github, case):
+    tasks = [await world.delivered(start="08:30", end="09:50") for _ in range({"alone": 1, "named": 3, "unnamed": 2}[case])]
+    lines = [f"Secret detail\n\nWorkChord-Task: WC-{task.id}" if case == "named" else "Secret detail" for task in tasks[:2]] * 2
+    github.pull(merged="10:50")
+    github.commits[39] = [github.commit(R2, "09:40", committed="10:20", message=lines[1]),
+                          github.commit(R1, "09:10", committed="10:20", message=lines[0])]
+    github.run(1, job(1, "10:00", "10:30"))
+    found = []
+    for task in tasks:
+        await world.catch_up(task)
+        await world.accept(task, "11:00")
+        read = await world.read(task)
+        found.append(read["first_commit_to_acceptance"]["seconds"])
+        assert "Secret detail" not in json.dumps([read, await world.stage_events(task)])
+    assert found == {"alone": [6600], "named": [6600, 4800, None], "unnamed": [None, None]}[case]
+    if case != "alone":
+        assert codes(read, "first_commit") == {("not_recorded", None)}
+    assert stage(read, "ci")["elapsed_seconds"] == 1800
+
+
+@pytest.mark.parametrize("early", [False, True])
+async def test_a_job_shared_by_two_tasks_counts_once_from_its_newest_answer(world, github, early):
+    first, second = await world.delivered(), await world.delivered()
+    github.pull()
+    if early:
+        github.run(1, {**job(1, "10:00", None, status="in_progress"), "completed_at": None}, status="in_progress", updated="10:10")
+        await world.catch_up(first)
+    github.run(1, job(1, "10:00", "10:30"), updated="10:31")
+    if not early:
+        await world.catch_up(first)
+        assert seconds(await world.read(first), "ci") == (1800, 1800)
+    await world.catch_up(second)
+    assert seconds(await world.read(second), "ci") == (1800, 1800)
+    row = stage(await world.read_iteration(), "ci")
+    assert (row["elapsed_seconds"], row["job_seconds"], row["timed"], row["unfinished"]) == (1800, 1800, 1, 0)
+    assert row["tasks"] == (1 if early else 2)
+
+
+async def test_every_entry_says_what_it_belongs_to(world, github):
+    task, release = await shipped(world, github)
+    run = next(item for item in (await world.read(task))["entries"] if item["stage"] == "preparation")["run_id"]
+    await world.review(task, "09:52", "10:00", pull=39, revision=R1)
+    await world.report(task, local(1, "09:42", "09:48", run_id=run), hold(2, "11:10", "11:20"))
+    github.run(1, job(7, "09:53", "10:05", created="09:52"), attempt=1)
+    github.run(2, job(8, "10:21", "10:41"), event="push", branch="main", revision=MERGE)
+    await world.deploy(release, MERGE, "12:00")
+    await world.catch_up(task)
+    read = await world.read(task)
+    pull = "example/project#39"
+    expected = {  # pull request, attempt, source, target, revision, origin
+        "preparation": (pull, 1, "workchord", None, R1, "workchord"),
+        "review": (pull, None, "workchord", None, R1, "workchord"),
+        "merge": (pull, None, "github", "main", MERGE, "workchord"),
+        "ci": (pull, 1, "github", "main", R1, "github"),
+        "main_checks": (pull, 1, "github", "main", MERGE, "github"),
+        "deployment": (None, None, "workchord", "production", MERGE, "workchord"),
+        "local_qualification": (pull, 1, "local-ci", None, R1, "reported"),
+    }
+
+    def belongs(item):
+        return tuple(item[name] for name in ("pull_request", "attempt", "source", "target", "revision", "origin"))
+    listed = {item["stage"]: item for item in read["entries"] if item["stage"] != "wait"}
+    assert {name: belongs(item) for name, item in listed.items()} == expected
+    assert all(item["task_id"] == task.id for item in [*read["entries"], *read["largest_waits"]])
+    assert (listed["ci"]["run_id"], listed["main_checks"]["run_id"]) == (run, None)
+    rated = {item["reason"]: item for item in read["largest_waits"]}
+    assert belongs(rated["queue"]) == expected["ci"] and rated["queue"]["seconds"] == 60
+    assert belongs(rated["awaiting_merge"]) == (None, None, "workchord", None, None, "workchord")
+    assert belongs(rated["publication_hold"]) == (None, 1, "local-ci", None, None, "reported")
+    for item in (listed["local_qualification"], rated["publication_hold"]):
+        assert item["reported_by"] and item["received_at"]
+    assert not any(item["reported_by"] or item["received_at"] for name, item in listed.items() if name != "local_qualification")
+
+
+async def test_a_recorded_delivery_reads_the_seconds_counted_by_hand(world, github):
+    task = await recorded_delivery(world, github)
+    read = await world.read(task)
+    assert parts(read["first_commit_to_acceptance"]) == (289_062, 4_073, 284_986, 3)
+    assert parts(read["acceptance_to_deployment"]) == (5_169, 4_917, 5, 247)
+    for name, elapsed, jobs, queue, queues in (("ci", 3_939, 13_898, 14, 31), ("main_checks", 4_932, 14_995, 15, 36)):
+        row = stage(read, name)
+        assert (row["elapsed_seconds"], row["job_seconds"], row["queue_elapsed_seconds"], row["queue_seconds"]) == (
+            elapsed, jobs, queue, queues)
+    assert stage(read, "review")["elapsed_seconds"] == 46 and stage(read, "preparation")["released"] == 1
+    assert (read["largest_waits"][0]["reason"], read["largest_waits"][0]["seconds"]) == ("awaiting_worker", 286_027)
+    assert waits(read, "awaiting_merge") == [(3_942, 94)]
+
+
+async def test_a_timeout_ends_the_further_reads_only(world, github):
+    task = await world.delivered()
+    github.pull()
+    github.failing["/pulls/39/commits"] = httpx.ReadTimeout("slow")
+    view = await world.catch_up(task)
+    assert github.sent() == [*TODAY, "/pulls/39/commits"]
+    assert view["pull_requests"][0]["observation_error"] is None
+    read = await world.read(task)
+    assert codes(read, "first_commit") == codes(read, "ci") == {("timeout", None)}
+    assert z("09:50") == read["submitted_at"]
