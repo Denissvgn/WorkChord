@@ -19,11 +19,13 @@ The graph is read from the working tree, so the checkout must be at
 Selection, in order:
 
 1. Shared ground selects the full suite: any conftest, test support helpers,
-   migrations, models, configuration, database runtime, authority, commands,
+   migrations, models, schemas, configuration, database runtime, authority, commands,
    the agent skill sources and their build script, lockfiles,
    ``pyproject.toml``, ``.github`` and this script.
 2. A deleted or renamed Python file, or a non-Python file under
-   ``backend/app`` or ``backend/tests``, selects the full suite.
+   ``backend/app`` or ``backend/tests``, selects the full suite. So does a
+   path outside the known areas (``KNOWN_FOLDERS``, ``KNOWN_FILES``): no rule
+   says what reads it.
 3. Changed or added backend test files are selected directly.
 4. Every changed path is traced, transitively, through a static graph of the
    Python files under ``backend/app``, ``backend/tests`` and ``scripts``
@@ -103,6 +105,7 @@ SHARED_PREFIXES: tuple[str, ...] = (
     "agent-skills/",
     "backend/app/migrations/",
     "backend/app/models/",
+    "backend/app/schemas/",
     "backend/app/config/",
     "backend/app/database_migration/",
     "backend/tests/support/",
@@ -121,6 +124,25 @@ SHARED_FILES: frozenset[str] = frozenset(
     }
 )
 SHARED_NAMES: frozenset[str] = frozenset({"conftest.py", "pyproject.toml", "uv.lock"})
+
+# The areas that the rules and the graph were written for. Add a new top folder
+# or a new file at the root or directly in backend/ here, once it is clear what
+# reads it. Until then a change to it selects the full suite.
+KNOWN_FOLDERS: tuple[str, ...] = (
+    ".github/", ".llm-wiki/", "adapters/", "agent-skills/", "android-companion/",
+    "backend/app/", "backend/tests/", "config/", "deploy/", "docs/", "ee/",
+    "examples/", "frontend/", "scripts/",
+)
+KNOWN_FILES: frozenset[str] = frozenset(
+    {
+        ".dockerignore", ".env.example", ".gitignore", "AGENTS.md", "DESIGN.md", "Dockerfile.backend",
+        "Dockerfile.frontend", "LICENSE", "PRODUCT.md", "README.md", "SECURITY.md", "THIRD_PARTY_NOTICES.md",
+        "docker-compose.credential-sink.yml", "docker-compose.dex.yml", "docker-compose.lan-gateway.yml",
+        "docker-compose.prod.yml", "docker-compose.rehearsal.yml", "docker-compose.server.yml", "docker-compose.yml",
+        "backend/build-requirements.lock", "backend/pyproject.toml", "backend/requirements.lock",
+        "backend/test-requirements.lock", "backend/uv.lock",
+    }
+)
 
 # Python roots on the test path: backend/ (``app``, ``tests``) and the
 # repository root (``scripts``).
@@ -215,6 +237,11 @@ def is_shared_ground(path: str) -> bool:
     if path.startswith("backend/app/") and pure.name.startswith("database"):
         return True
     return False
+
+
+def is_known(path: str) -> bool:
+    """Return True when ``path`` lies in an area that the selection has rules for."""
+    return path in KNOWN_FILES or path.startswith(KNOWN_FOLDERS)
 
 
 def is_test_file(path: str) -> bool:
@@ -575,6 +602,9 @@ def selection_for(repository: Repository, changes: dict[str, str]) -> tuple[set[
     shared = sorted(path for path in changes if is_shared_ground(path))
     if shared:
         raise FullSuite(f"shared ground changed: {', '.join(shared[:5])}")
+    unknown = sorted(path for path in changes if not is_known(path))
+    if unknown:
+        raise FullSuite(f"outside the known areas: {', '.join(unknown[:5])}")
     removed = sorted(
         path for path, status in changes.items() if status in "DRC" and path.endswith(".py")
     )
