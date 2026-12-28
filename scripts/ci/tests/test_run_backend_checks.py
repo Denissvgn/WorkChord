@@ -173,34 +173,77 @@ class TestExecution(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "pytest.ini").write_text("[pytest]\naddopts = -ra --strict-markers\nmarkers = postgresql: server\n")
+            # Stands in for Psycopg: the server answers every address but "closed".
+            (root / "psycopg.py").write_text(
+                "def answer(address):\n"
+                "    if address == 'closed':\n"
+                "        raise OSError('connection refused')\n\n"
+                "class Connection:\n"
+                "    @classmethod\n"
+                "    def connect(cls, address):\n"
+                "        answer(address)\n"
+                "        return cls()\n\n"
+                "class AsyncConnection:\n"
+                "    @classmethod\n"
+                "    async def connect(cls, address):\n"
+                "        answer(address)\n"
+                "        return cls()\n\n"
+                "connect = Connection.connect\n"
+            )
             (root / "test_dialects.py").write_text(
-                "import os\nimport pytest\n\n"
+                "import asyncio\nimport os\nimport psycopg\nimport pytest\n\n"
+                "def server():\n"
+                "    return os.environ.get('POSTGRES_ADMIN_URL') or pytest.skip('no server')\n\n"
                 "def test_plain():\n    pass\n\n"
                 "@pytest.mark.postgresql\n"
-                "def test_server():\n"
-                "    if not os.environ.get('POSTGRES_ADMIN_URL'):\n"
-                "        pytest.skip('no server')\n\n"
+                "def test_server():\n    psycopg.connect(server())\n\n"
+                "@pytest.mark.postgresql\n"
+                "def test_server_async():\n    asyncio.run(psycopg.AsyncConnection.connect(server()))\n\n"
+                "@pytest.fixture\n"
+                "def connection():\n    return psycopg.Connection.connect(server())\n\n"
+                "@pytest.mark.postgresql\n"
+                "def test_server_fails(connection):\n    assert False\n\n"
+                "@pytest.mark.postgresql\n"
+                "def test_mislabelled():\n    pass\n\n"
+                "def test_own_address():\n    psycopg.connect('elsewhere')\n\n"
                 "@pytest.mark.xfail\n"
                 "def test_known_defect():\n    assert False\n"
             )
             env = dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTEST_ADDOPTS="", PYTEST_PLUGINS="")
+            env["PYTHONPATH"] = os.pathsep.join(filter(None, (str(root), env.get("PYTHONPATH"))))
             env.pop("POSTGRES_ADMIN_URL", None)
-            server = dict(env, POSTGRES_ADMIN_URL="set")
+            empty, server, closed = (dict(env, POSTGRES_ADMIN_URL=address) for address in ("", "server", "closed"))
+            parallel = ["-p", "xdist.plugin", "-n", "2"]
+            usual = ["-k", "not fails and not mislabelled and not own_address"]
             none_ran = "No backend tests ran: each one was skipped or only listed."
             unset = "PostgreSQL NOT covered: no PostgreSQL test ran ({} skipped, POSTGRES_ADMIN_URL is not set)"
-            for case, environment, options, status, ran_nothing, postgresql in (
-                ("skipped without a server", env, [], 0, False, unset.format(1)),
-                ("skipped by parallel workers", env, ["-p", "xdist.plugin", "-n", "2"], 0, False, unset.format(1)),
-                ("only skipped tests", env, ["-k", "server"], 0, True, unset.format(1)),
-                ("only listed tests", env, ["--collect-only"], 0, True, unset.format(0)),
-                ("deselected", env, ["-m", "not postgresql"], 0, False, unset.format(0)),
-                ("an expected failure ran", env, ["-k", "known"], 0, False, unset.format(0)),
-                ("no match", env, ["-k", "nothing"], 5, False, unset.format(0)),
-                ("server", server, [], 0, False, "PostgreSQL tests: 1 ran, 0 skipped"),
-                ("server and parallel workers", server, ["-p", "xdist.plugin", "-n", "2"], 0, False,
-                 "PostgreSQL tests: 1 ran, 0 skipped"),
-                ("server but deselected", server, ["-m", "not postgresql"], 0, False,
-                 "PostgreSQL NOT covered: no PostgreSQL test ran (0 skipped)"),
+            unopened = "PostgreSQL NOT covered: no PostgreSQL test ran (0 skipped)"
+
+            def marked_only(*names):
+                heading = f"Marked postgresql, but opened no PostgreSQL database: {len(names)}"
+                return [heading, *(f"  test_dialects.py::{name}" for name in names)]
+
+            for case, environment, options, status, notes in (
+                ("skipped without a server", env, usual, 0, [unset.format(2)]),
+                ("empty address", empty, usual, 0, [unset.format(2)]),
+                ("skipped by parallel workers", env, [*usual, *parallel], 0, [unset.format(2)]),
+                ("only skipped tests", env, ["-k", "test_server"], 0, [none_ran, unset.format(3)]),
+                ("only listed tests", env, ["--collect-only"], 0, [none_ran, unset.format(0)]),
+                ("deselected", env, ["-m", "not postgresql"], 0, [unset.format(0)]),
+                ("an expected failure ran", env, ["-k", "known"], 0, [unset.format(0)]),
+                ("no match", env, ["-k", "nothing"], 5, [unset.format(0)]),
+                ("marked, passes without a server", env, ["-k", "mislabelled"], 0,
+                 [unset.format(0), *marked_only("test_mislabelled")]),
+                ("opens a database, no address set", env, ["-k", "own_address"], 0, [unset.format(0)]),
+                ("server", server, usual, 0, ["PostgreSQL tests: 2 ran, 0 skipped"]),
+                ("server and parallel workers", server, [*usual, *parallel], 0, ["PostgreSQL tests: 2 ran, 0 skipped"]),
+                ("failed tests ran too", server, ["-k", "test_server"], 1, ["PostgreSQL tests: 3 ran, 0 skipped"]),
+                ("server but deselected", server, ["-m", "not postgresql"], 0,
+                 ["PostgreSQL tests: 1 ran, 0 skipped"]),
+                ("marked, never opens the database", server, ["-k", "mislabelled or plain"], 0,
+                 [unopened, *marked_only("test_mislabelled")]),
+                ("server does not answer", closed, ["-k", "test_server"], 1,
+                 [unopened, *marked_only("test_server", "test_server_async")]),
             ):
                 with self.subTest(case):
                     result = subprocess.run(
@@ -210,8 +253,8 @@ class TestExecution(unittest.TestCase):
                     )
                     self.assertEqual(result.returncode, status, result.stdout + result.stderr)
                     lines = result.stdout.splitlines()
-                    self.assertIn(postgresql, lines)
-                    self.assertEqual(none_ran in lines, ran_nothing, result.stdout)
+                    counted = next(i for i, line in enumerate(lines) if line.startswith("pytest results:"))
+                    self.assertEqual(lines[counted + 1:], notes, result.stdout)
 
     @unittest.skipUnless(importlib.util.find_spec("pytest"), "pytest is required in the backend environment")
     def test_disabled_pytest_terminal_never_returns_success_without_counts(self):

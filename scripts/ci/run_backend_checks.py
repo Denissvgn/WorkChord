@@ -98,19 +98,30 @@ def run_pytest(python, backend, env, paths, options):
 
 def coverage_notes(stats, succeeded, postgresql_url):
     """Say what the counts alone do not: that no test ran, and whether PostgreSQL tests did."""
+    # Imported here: pytest loads the plugin itself first, and warns when a plugin was imported before it.
+    from postgresql_usage import OPENED
+
     ran = [report for key in ("passed", "failed", "xfailed", "xpassed") for report in stats.get(key, ())]
     if succeeded and not ran:
         yield "No backend tests ran: each one was skipped or only listed."
-    # Reports carry the test's marker names as keywords, also from pytest-xdist workers.
-    on_postgresql, skipped = (
-        sum("postgresql" in getattr(report, "keywords", {}) for report in reports)
-        for reports in (ran, stats.get("skipped", ()))
-    )
+    # Reports carry marker names as keywords and what the test opened as properties, also from pytest-xdist workers.
+    on_postgresql, marked_only = 0, []
+    for report in ran:
+        if postgresql_url and (OPENED, True) in getattr(report, "user_properties", ()):
+            on_postgresql += 1
+        elif "postgresql" in getattr(report, "keywords", {}):
+            marked_only.append(report.nodeid)
+    skipped = sum("postgresql" in getattr(report, "keywords", {}) for report in stats.get("skipped", ()))
     if on_postgresql:
         yield f"PostgreSQL tests: {on_postgresql} ran, {skipped} skipped"
     else:
         reason = "" if postgresql_url else ", POSTGRES_ADMIN_URL is not set"
         yield f"PostgreSQL NOT covered: no PostgreSQL test ran ({skipped} skipped{reason})"
+    if marked_only:
+        yield f"Marked postgresql, but opened no PostgreSQL database: {len(marked_only)}"
+        yield from (f"  {nodeid}" for nodeid in marked_only[:5])
+        if len(marked_only) > 5:
+            yield f"  and {len(marked_only) - 5} more"
 
 
 def run_pytest_session(args):
@@ -129,7 +140,7 @@ def run_pytest_session(args):
             self.collected = session.testscollected
 
     report = Report()
-    status = pytest.main(args, plugins=[report])
+    status = pytest.main(["-p", "postgresql_usage", *args], plugins=[report])
     if report.terminal is not None:
         # Terminal stats record passing calls and teardown errors independently.
         stats = report.terminal.stats
