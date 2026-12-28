@@ -20,7 +20,7 @@
 | `postgresql_shards` | `Backend (postgresql, ${{ matrix.shard }})` | `ubuntu-24.04` | `changes` | 9 |
 | `sqlite` | `Backend (sqlite)` | `ubuntu-24.04` | `changes`, `sqlite_shards` | 1 |
 | `postgresql` | `Backend (postgresql)` | `ubuntu-24.04` | `changes`, `postgresql_shards` | 1 |
-| `frontend` | `Frontend checks` | `ubuntu-24.04` | `changes` | 6 |
+| `frontend` | `Frontend checks (${{ matrix.part }} of 3)` | `ubuntu-24.04` | `changes` | 6 |
 | `clients` | `Browser and Android checks` | — | `changes` | 0 |
 | `build` | `Source and build checks` | `ubuntu-24.04` | `changes`, `docs`, `packaging`, `sqlite_shards`, `postgresql_shards`, `sqlite`, `postgresql`, `frontend`, `clients` | 1 |
 
@@ -92,7 +92,7 @@
 - `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` - uses `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1`
 - `actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0` - uses `actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`
 - `actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` - uses `actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`
-- `Run frontend checks` - runs `python scripts/ci/run_disposable_checks.py --scope frontend --timeout-seconds 900 --output /tmp/workchord-frontend-results`
+- `Run frontend checks` - runs `python scripts/ci/run_disposable_checks.py --scope frontend --test-part ${{ matrix.part }}/3 --also ${{ matrix.also }} --timeout-seconds 900 --output /tmp/workchord-frontend-results`
 - `Upload frontend results and durations` - uses `actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9`
 
 ### clients
