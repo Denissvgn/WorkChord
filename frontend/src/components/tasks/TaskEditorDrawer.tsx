@@ -12,7 +12,7 @@ import { useDraftDismissal } from './useDraftDismissal';
 import { SlideOverDrawer } from '../ui/SlideOverDrawer';
 import { TaskContextSummary } from './TaskContextSummary';
 import { TaskForm } from './TaskForm';
-import { TaskReadView } from './TaskReadView';
+import { TASK_PART_PARAM, TaskReadView } from './TaskReadView';
 import { useTaskViewSession } from './taskViewSession';
 import { useIdentity } from '../../features/identity/identityContext';
 import { useReadOnly } from '../../features/identity/useReadOnly';
@@ -199,8 +199,9 @@ const TaskEditorDrawerContent = ({
                         session={viewSession}
                         onSession={updateViewSession}
                         onTaskUpdated={latest => setOpeningSnapshot(latest)}
-                        onOpenTask={id => guard.request(() => {
+                        onOpenTask={(id, part) => guard.request(() => {
                             const next = new URLSearchParams(params); next.set('task', String(id)); next.delete(TASK_FIELD_PARAM);
+                            if (part) next.set(TASK_PART_PARAM, part);
                             onClose(); navigate(scopeLink(`/tasks?${next}`));
                         })}
                         onEditAll={() => setEditAll(true)}

@@ -7,6 +7,7 @@ import { planWorkRussian } from './planWork';
 import { planScheduleRussian } from './planSchedule';
 import { planApplyRussian } from './planApply.ru';
 import { planDaysRussian } from './planDays.ru';
+import { ownerApprovalRussian } from './ownerApproval.ru';
 import { deliveryDomainRussian, deliveryMergeHoldReasonsRussian, deliveryRefusalsRussian } from './deliveryRefusals.ru';
 import { planningInputRussian } from './planningInputMessages';
 import { paginationRU } from './pagination';
@@ -30,6 +31,7 @@ export const russianResources = {
             adminView: adminViewRussian,
             planSchedule: { ...planScheduleRussian, ...planApplyRussian },
             planDays: planDaysRussian,
+            ownerApproval: ownerApprovalRussian,
             deliveryRefusals: deliveryRefusalsRussian,
             capacity: {
                 hourValue: '{{hours}} ч',
@@ -387,8 +389,6 @@ export const russianResources = {
                 "action_record_provenance": "Записать происхождение",
                 "approvalsHeading": "Одобрения владельца",
                 "approvalsAdvisory": "Одобрение фиксирует решение владельца по его поручению. Оно никогда не принимает работу и не считается проверкой.",
-                "approvalsGate": "Зависящая от этой задачи работа начнётся только после того, как будет записано одобрение владельца.",
-                "approvalsWaitingOn": "Эта работа начнётся после того, как будет записано одобрение владельца для задач:",
                 "approvalsNone": "Одобрение владельца по этой задаче не записано.",
                 "approvalsFailed": "Не удалось загрузить одобрения.",
                 "approvalApprovedBy": "Одобрено: {{name}}, {{date}}.",

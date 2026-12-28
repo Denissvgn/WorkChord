@@ -27,6 +27,7 @@ export default defineConfig({
             { name: 'app-quota-admin-i18n-ru', test: /\/src\/i18n\/quotaAdmin\.ru\.ts$/, priority: 100 },
             { name: 'app-plan-days-i18n-ru', test: /\/src\/i18n\/planDays\.ru\.ts$/, priority: 100 },
             { name: 'app-plan-apply-i18n-ru', test: /\/src\/i18n\/planApply\.ru\.ts$/, priority: 100 },
+            { name: 'app-owner-approval-i18n-ru', test: /\/src\/i18n\/ownerApproval\.ru\.ts$/, priority: 100 },
             { name: 'app-delivery-refusals-i18n-ru', test: /\/src\/i18n\/deliveryRefusals\.ru\.ts$/, priority: 100 },
             { name: 'app-agent-team-i18n-ru', test: /\/src\/i18n\/agentTeamSetup\.ru\.ts$/, priority: 100 },
             { name: 'app-operating-teams-i18n-ru', test: /\/src\/i18n\/(operatingTeams|modelSelection)\.ru\.ts$/, priority: 100 },
