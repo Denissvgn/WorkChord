@@ -948,9 +948,16 @@ describe('answers that arrive in another order', () => {
         const named = view({ filters_json: { ...F0, labels: ['calendar'] } });
         views = [named];
         const old = holdListRead();
+        const sent = deferred<{ data: SavedView }>();
+        api.post.mockImplementation(() => sent.promise);
         const { user } = open('/triage?view=5');
         await ready();
         await saveAs(user, 'New');
+        // The name check has been answered, with view 5 in it; the save is not answered yet.
+        await waitFor(() => expect(posted()).toHaveLength(1));
+        await act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
+        expect(chips()).toEqual([]);
+        await act(async () => { sent.resolve({ data: store(posted()[0][1] as SavedView) }); await sent.promise; });
         await titled('New');
         expect((posted()[0][1] as SavedView).filters_json).toEqual(F0);
         await act(async () => { old.resolve({ data: [named] }); await old.promise; });
@@ -966,8 +973,10 @@ describe('answers that arrive in another order', () => {
         await applied();
         await setFilter(user, 'Source', 'email');
         const before = shown();
-        views = [view({ filters_json: { ...F0, statuses: ['accepted'], q: 'elsewhere' } })];
+        views = [view({ name: 'Renamed', filters_json: { ...F0, statuses: ['accepted'], q: 'elsewhere' } })];
         await act(async () => { await client.refetchQueries({ queryKey: ['saved-views', 'triage'] }); });
+        // The new name shows that the refreshed record has arrived.
+        await titled('Renamed');
         expect(shown()).toEqual(before);
         expect(screen.getByText(words().modified)).toBeInTheDocument();
     });
