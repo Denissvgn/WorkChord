@@ -16,11 +16,13 @@ in a foreign key, which PostgreSQL turns into ``FOR KEY SHARE``. The rules, from
    held: a read, a write, or an insert that names one. A run event holds its run and then names the task and the
    agent, and it never takes the planning lock, so this counts under the planning lock too.
 
-A place that breaks a rule for a known reason stands in ``KNOWN``.
+A place that breaks a rule for a known reason stands in ``KNOWN``. A second wrong order of the same rule inside a
+listed function passes unnoticed, and so does a listed function that has stopped breaking its rule.
 
-Only locks that a request takes from its route function on are counted. The sign-in of a PM agent takes the
-planning lock before that, but the same route called by a person does not have it, so a route must be in order
-without it.
+Over REST only locks that a request takes from its route function on are counted. The sign-in of a PM agent takes
+the planning lock before that, but the same route called by a person does not have it, so a route must be in order
+without it. Over MCP that sign-in is counted, so there the check lets a PM agent's request pass where rules 2 and 4
+would find the same command of another caller.
 
 What it cannot see: a route that no test calls; a service that a test calls directly, because the test's own
 session can carry changes from before the call; locks by triggers and cascades; table locks; a lock written as
@@ -73,9 +75,9 @@ KNOWN = {
     ("agent_work_service.py", "_lock_actor_holdings"): (ITERATION_AFTER_TASK, (
         "Draining, disabling or removing an agent releases its work in several iterations. As above.")),
     ("planning_window_reconciliation.py", "reconcile_window"): (PROJECT_AFTER_TASK, (
-        "Window reconciliation locks the task and then keeps the project FOR SHARE. Called by a person it can deadlock "
-        "with a planning command that holds the project and waits for the task or its iteration. A PM agent's sign-in "
-        "takes the planning lock first.")),
+        "Window reconciliation locks the task and then keeps the project FOR SHARE. It can deadlock with a planning "
+        "command that holds the project and waits for the task or its iteration, and with a dispatch, which holds the "
+        "task tables against writers. Only a PM agent's request cannot: its sign-in takes the planning lock first.")),
     ("team_cleanup.py", "apply_team_cleanup"): (ITERATION_AFTER_TASK, (
         "Team cleanup releases the work of an agent and then takes the agent out of its other iterations. As for a drain.")),
 }

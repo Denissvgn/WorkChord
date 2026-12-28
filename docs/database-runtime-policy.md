@@ -46,10 +46,12 @@ These places differ from the order and can still deadlock in the named case:
 
 - Attesting review evidence locks the task and then keeps the project
   `FOR SHARE`. A planning command can hold that project and wait for the task.
-- Reconciling a planning window locks the task and then keeps the project
-  `FOR SHARE`. When a signed-in person applies it, a planning command can hold
-  that project and wait for the task or its iteration. A PM agent's request
-  cannot meet this, because its sign-in takes the planning row first.
+- Applying the reconciliation of a planning window locks the task and then keeps
+  the project `FOR SHARE`. Called by anyone but a PM agent, it can deadlock with
+  a planning command that holds the project and waits for the task or its
+  iteration, and with a dispatch, which holds the task tables against writers.
+  Called by a PM agent it cannot, because its sign-in takes the planning row
+  first.
 - Removing an agent team locks its agents one after the other, each after the
   tasks it holds. A late usage report of one agent can meet it when the task has
   passed to another member of the team.
