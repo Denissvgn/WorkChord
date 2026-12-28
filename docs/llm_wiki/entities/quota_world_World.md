@@ -56,11 +56,14 @@ flowchart LR
     n0["World (backend/tests/support/quota_world.py)"]
     n1["Child.__init__ (backend/tests/support/quota_world.py)"]
     n2["world (backend/tests/test_quota_lost_report.py)"]
+    n3["world (backend/tests/test_quota_renewal.py)"]
     n1 --> n0
     n2 --> n0
+    n3 --> n0
     click n0 "../modules/quota_world.md"
     click n1 "../modules/quota_world.md"
     click n2 "../modules/test_quota_lost_report.md"
+    click n3 "../modules/test_quota_renewal.md"
 ```
 
 ### Summary
@@ -75,3 +78,4 @@ flowchart LR
 |---|---|---|---:|
 | `Child.__init__` | type_reference | [quota_world](../modules/quota_world.md) | — |
 | `world` | call | [test_quota_lost_report](../modules/test_quota_lost_report.md) | 1 |
+| `world` | call | [test_quota_renewal](../modules/test_quota_renewal.md) | 1 |

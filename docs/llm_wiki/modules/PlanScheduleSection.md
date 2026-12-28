@@ -12,27 +12,30 @@ _Auto-generated from `frontend/src/components/planning/PlanScheduleSection.tsx`.
 |--------|---------|-----------|------------------|
 | `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../features/planningMasters/planningReturn` | `withPlanReturn` | — | compiler-dependent |
-| `../../features/planningMasters/scheduleCapacityIssues` | `blockingCapacityIssues` | — | compiler-dependent |
+| `../../features/planningMasters/scheduleApply` | `ScheduleApplyState`, `ScheduleCalculation` | Specifier | compiler-dependent |
+| `../../features/planningMasters/scheduleApply` | `listsOverflow`, `reasonToSend`, `scheduleApplyState` | — | compiler-dependent |
+| `../../features/planningMasters/scheduleCapacityIssues` | `ADVISORY_CAPACITY_ISSUE_CODES`, `blockingCapacityIssues` | — | compiler-dependent |
 | `../../features/planningMasters/scheduleEvidence` | `scheduleLeaves` | — | compiler-dependent |
 | `../../features/planningMasters/usePlanScheduleWorkloads` | `usePlanScheduleWorkloads` | — | compiler-dependent |
 | `../../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
 | `../../services/ganttService` | `ganttService` | — | compiler-dependent |
-| `../../types/gantt` | `GanttResponse`, `GanttTask`, `IdleGap`, `RowDays`, `SchedulePreviewResponse`, `CapacityIssue` | Declaration | erased |
+| `../../types/gantt` | `GanttResponse`, `GanttTask`, `IdleGap`, `RowDays`, `CapacityIssue` | Declaration | erased |
 | `../../types/iteration` | `Iteration` | Declaration | erased |
 | `../../types/task` | `Task` | Declaration | erased |
 | `../../types/team` | `TeamMember` | Declaration | erased |
-| `../../utils/apiError` | `getApiCapacityIssues`, `getApiErrorMessage`, `getApiErrorStatus` | — | compiler-dependent |
+| `../../utils/apiError` | `getApiCapacityIssues`, `getApiErrorMessage`, `getApiErrorStatus`, `normalizeApiError` | — | compiler-dependent |
 | `../../utils/formatDate` | `formatDate` | — | compiler-dependent |
 | `../../utils/workNumbers` | `formatDecimal` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/ButtonLink` | `ButtonLink` | — | compiler-dependent |
 | `../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
+| `../common/DisabledReason` | `DisabledReason` | — | compiler-dependent |
 | `../common/Textarea` | `Textarea` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
 | `../gantt/unscheduledReason` | `unscheduledReasonText` | — | compiler-dependent |
 | `./CapacityIssueList` | `CapacityIssueList` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQueryClient` | — | compiler-dependent |
-| `react` | `Fragment`, `useState`, `useSyncExternalStore` | — | compiler-dependent |
+| `react` | `Fragment`, `useId`, `useState`, `useSyncExternalStore` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 | `react-router-dom` | `Link` | — | compiler-dependent |
 
@@ -41,7 +44,8 @@ _Auto-generated from `frontend/src/components/planning/PlanScheduleSection.tsx`.
 | Signal | Values |
 |--------|--------|
 | Exports | `PlanScheduleSection` |
-| Constants | `COMMITTED_OVERFLOW`, `REBASELINE_REASON_MIN_LENGTH` |
+| Constants | `PLAN_MOVED_CODES`, `APPLY_SENTENCES` |
+| Module calls | `PLAN_MOVED_CODES = Set` |
 
 ## Local dependency map
 
@@ -64,7 +68,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (1) |
-| Outbound | `frontend` (21) |
+| Outbound | `frontend` (23) |
 
 ### External packages
 
@@ -72,13 +76,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ListedTask](../entities/PlanScheduleSection_ListedTask.md) | Type alias | 33 | `Pick<Task, 'id' \| 'start_date' \| 'end_date' \| 'is_deferred' \| 'effective_is_deferred'> & { children?: ListedTask[] }` | — |
+| [ListedTask](../entities/PlanScheduleSection_ListedTask.md) | Type alias | 48 | `Pick<Task, 'id' \| 'start_date' \| 'end_date' \| 'is_deferred' \| 'effective_is_deferred'> & { children?: ListedTask[] }` | — |
 
 ## Functions
 

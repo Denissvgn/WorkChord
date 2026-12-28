@@ -28,17 +28,22 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 ```mermaid
 flowchart LR
     n0["frontend/src/components/planning/PlanScheduleSection.tsx"]
-    n1["frontend/src/features/planningMasters/scheduleCapacityIssues.test.ts"]
-    n2["frontend/src/features/planningMasters/scheduleCapacityIssues.ts"]
-    n3["frontend/src/types/gantt.ts"]
-    n0 --> n2
+    n1["frontend/src/features/planningMasters/scheduleApply.ts"]
+    n2["frontend/src/features/planningMasters/scheduleCapacityIssues.test.ts"]
+    n3["frontend/src/features/planningMasters/scheduleCapacityIssues.ts"]
+    n4["frontend/src/types/gantt.ts"]
+    n0 --> n1
     n0 --> n3
-    n1 --> n2
+    n0 --> n4
+    n1 --> n3
+    n1 --> n4
     n2 --> n3
+    n3 --> n4
     click n0 "../modules/PlanScheduleSection.md"
-    click n1 "../modules/scheduleCapacityIssues.test.md"
-    click n2 "../modules/scheduleCapacityIssues.md"
-    click n3 "../modules/types_gantt.md"
+    click n1 "../modules/scheduleApply.md"
+    click n2 "../modules/scheduleCapacityIssues.test.md"
+    click n3 "../modules/scheduleCapacityIssues.md"
+    click n4 "../modules/types_gantt.md"
 ```
 
 ### Internal neighbors
@@ -46,6 +51,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [PlanScheduleSection](../modules/PlanScheduleSection.md) |
+| Inbound | [scheduleApply](../modules/scheduleApply.md) |
 | Inbound | [scheduleCapacityIssues.test](../modules/scheduleCapacityIssues.test.md) |
 | Outbound | [types_gantt](../modules/types_gantt.md) |
 

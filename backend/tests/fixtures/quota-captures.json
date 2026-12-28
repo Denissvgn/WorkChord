@@ -53,6 +53,54 @@
       }
     ]
   },
+  "claude-code, a display taken": {
+    "answers": [
+      [
+        "49e9fcfb5617aad332d56d58ffd0c7020d29ec1d0d0a03b7d7c47f268820acf3",
+        1000,
+        "d9a4dfc1f4ed5ee6e4e8398b2f6b3b335aa05ac315767a55f87534fa47f073c7",
+        "2965eb887857bee0b818552411d0f80c7200eece984bb9d6a867e05e2990347b"
+      ],
+      [
+        "49e9fcfb5617aad332d56d58ffd0c7020d29ec1d0d0a03b7d7c47f268820acf3",
+        1000,
+        "d9a4dfc1f4ed5ee6e4e8398b2f6b3b335aa05ac315767a55f87534fa47f073c7",
+        "dcfefd9a0952ebfd7504b0510ac4d9238483fec7e7f8e9c28b2a235932b0ec7a"
+      ]
+    ],
+    "fingerprints": [
+      "2965eb887857bee0b818552411d0f80c7200eece984bb9d6a867e05e2990347b",
+      "dcfefd9a0952ebfd7504b0510ac4d9238483fec7e7f8e9c28b2a235932b0ec7a"
+    ],
+    "mapping": {
+      "seven_day": "weekly"
+    },
+    "samples": [
+      {
+        "harness": "claude-code",
+        "observed_at": "2026-12-07T10:59:00+00:00",
+        "session_limited_until": "2026-12-07T11:00:00+00:00",
+        "windows": [
+          {
+            "key": "weekly",
+            "resets_at": "2026-12-10T09:00:00+00:00",
+            "used_percent": "50.000000"
+          }
+        ]
+      },
+      {
+        "harness": "claude-code",
+        "observed_at": "2026-12-07T11:01:00+00:00",
+        "windows": [
+          {
+            "key": "weekly",
+            "resets_at": "2026-12-10T09:00:00+00:00",
+            "used_percent": "50.000000"
+          }
+        ]
+      }
+    ]
+  },
   "claude-code, one reading": {
     "fingerprints": [
       "dc5913bf8df07a46df47a1be3e41232edd6a920f1dca1765f38316e245d2bbd4"
