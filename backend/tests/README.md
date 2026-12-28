@@ -53,8 +53,8 @@ The commands work in zsh and bash as written.
    ```
 
 4. Run the frontend checks when you changed `frontend/`, a file listed in
-   `scripts/ci/shared_frontend_files.json`, or a refusal code. No selection
-   narrows them. `npx vitest run` alone leaves out the navigation and script tests.
+   `scripts/ci/shared_frontend_files.json`, or a refusal code. Run all of them.
+   `npx vitest run` alone leaves out the navigation and script tests.
 
    ```bash
    npm --prefix frontend ci &&
@@ -94,7 +94,7 @@ The commands work in zsh and bash as written.
 
 `run_backend_checks.sh` uses Python and uv from the primary checkout's `.venv`
 and installs the candidate in a temporary backend environment using its frozen
-lockfile and all extras and groups.
+lockfile and all extras and groups. Linked worktrees use it too.
 
 ```bash
 scripts/ci/run_backend_checks.sh selected -- -n 4
