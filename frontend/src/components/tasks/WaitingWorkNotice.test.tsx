@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { onlineManager } from '@tanstack/react-query';
 import { changeAppLanguage } from '../../i18n/i18n';
 import { renderWithProviders, createTestQueryClient } from '../../test/renderWithProviders';
@@ -8,6 +8,8 @@ import type { AgentTeamMemberStatus, AgentTeamRole } from '../../types/agent';
 import {
     ACTOR, NAMES, REVIEWER_PROFILE, WORKER_PROFILE, agentTask, assignment, defaultMembers, rosterActor, teamMember, teamStatus,
 } from '../../test/fixtures/waitingWork';
+import { approvalWait, waitsForGate } from '../../test/fixtures/ownerApproval';
+import { TaskReadView } from './TaskReadView';
 import { WaitingWorkNotice } from './WaitingWorkNotice';
 import { TeamDirectory } from '../team/TeamDirectory';
 
@@ -476,5 +478,37 @@ describe('an assignment read kept from an earlier view', () => {
         await waitFor(() => expect(client.getQueryState(['agent-assignments', 'person', submitted.id])?.status).toBe('error'));
         expect(screen.queryByRole('heading', { name: 'Why this is waiting' })).not.toBeInTheDocument();
         expect(assigned()).not.toBeInTheDocument();
+    });
+});
+
+describe('queued work that waits for an owner\'s approval', () => {
+    const queued = (overrides: Parameters<typeof agentTask>[0] = {}) => agentTask({ agent_working: true, ...overrides });
+    const view = (task: ReturnType<typeof agentTask>) => renderWithProviders(
+        <TaskReadView task={task} draftKey={null} onTaskUpdated={vi.fn()} onEditAll={vi.fn()} onDirty={vi.fn()} onPending={vi.fn()} onReload={vi.fn()} />,
+        { identity: confirmedLocalIdentity() });
+    const next = () => screen.findByTestId('waiting-next');
+
+    beforeEach(() => {
+        server.assignments = [assignment('execution')];
+        server.members = [teamMember('pm'), teamMember('worker', { queued_assignments: 1 }), teamMember('verifier')];
+    });
+
+    it('asks for the approval instead of naming the worker, until none is awaited', async () => {
+        let approvals = waitsForGate();
+        api.get.mockImplementation((url: string) => url === '/tasks/101/approvals' ? Promise.resolve({ data: approvals }) : respond(url));
+        const { queryClient } = view(queued({ owner_approval_wait: approvalWait() }));
+        const line = await next();
+        expect(line).toHaveTextContent('Next: the owner\'s approval has to be recorded.');
+        expect(document.body.textContent).not.toContain('begins it');
+        approvals = waitsForGate([]);
+        await act(async () => { await queryClient.refetchQueries({ queryKey: ['taskActions', 101, 'approvals'] }); });
+        expect(await next()).toHaveTextContent('Next: Build Agent begins it.');
+        expect(document.body.textContent).not.toContain('has to be recorded');
+    });
+
+    it('names the worker for queued work that waits for none', async () => {
+        view(queued());
+        expect(await next()).toHaveTextContent('Next: Build Agent begins it.');
+        expect(document.body.textContent).not.toContain('has to be recorded');
     });
 });
