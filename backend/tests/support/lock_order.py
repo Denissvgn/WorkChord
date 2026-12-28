@@ -12,13 +12,21 @@ in a foreign key, which PostgreSQL turns into ``FOR KEY SHARE``. The rules, from
 3. A project that is locked ``FOR UPDATE`` is not followed by a task or an iteration that was not held. This is
    what allows every command to name its project last.
 4. Without the planning lock a project is not locked by a read after a task.
+5. A task or an agent that is locked ``FOR UPDATE`` or deleted is not followed by a lock of a run that was not
+   held: a read, a write, or an insert that names one. A run event holds its run and then names the task and the
+   agent, and it never takes the planning lock, so this counts under the planning lock too.
 
 A place that breaks a rule for a known reason stands in ``KNOWN``.
 
+Only locks that a request takes from its route function on are counted. The sign-in of a PM agent takes the
+planning lock before that, but the same route called by a person does not have it, so a route must be in order
+without it.
+
 What it cannot see: a route that no test calls; a service that a test calls directly, because the test's own
 session can carry changes from before the call; locks by triggers and cascades; table locks; a lock written as
-SQL text; two tasks in the wrong order; agents and runs. On SQLite a write that changes nothing takes the
-writer slot of the database and is not counted as a row lock.
+SQL text; two tasks in the wrong order; the order of agents and runs beyond rule 5. On SQLite a write that changes nothing takes the
+writer slot of the database and is not counted as a row lock. A row that the transaction itself created is not
+counted either, because nobody else can hold it.
 """
 
 from __future__ import annotations
@@ -34,21 +42,23 @@ from typing import Any
 import greenlet
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
+from sqlalchemy.orm import Mapper
 
 import app
 from app.database import Base
 
 APPLICATION = str(Path(app.__file__).parent) + "/"
-ROWS = ("planning_state", "projects", "iterations", "tasks")
+ROWS = ("planning_state", "projects", "iterations", "tasks", "agent_actors", "agent_runs")
 KEY_SHARE, SHARE, NO_KEY_UPDATE, UPDATE = range(1, 5)
 STRENGTHS = {KEY_SHARE: "FOR KEY SHARE", SHARE: "FOR SHARE", NO_KEY_UPDATE: "FOR NO KEY UPDATE", UPDATE: "FOR UPDATE"}
 WRITE = re.compile(r"\s*(UPDATE|DELETE FROM|INSERT INTO|INSERT OR IGNORE INTO)\s+(?:\w+\.)?(\w+)")
-SQLITE_WRITER_SLOT = re.compile(r"\s*UPDATE (tasks|projects) SET id ?= ?(?:\1\.)?id\b")
+SQLITE_WRITER_SLOT = re.compile(r"\s*UPDATE (tasks|projects|agent_actors|agent_runs) SET id ?= ?(?:\1\.)?id\b")
 
 PLANNING_AFTER_TASK = "planning after task"
 ITERATION_AFTER_TASK = "iteration after task"
 PROJECT_BEFORE_TASK = "project FOR UPDATE before task"
 PROJECT_AFTER_TASK = "project after task"
+RUN_AFTER_UPDATE = "run after task or agent FOR UPDATE"
 
 # (file, function) that is running, the rule that it breaks, and why that is accepted.
 KNOWN = {
@@ -134,6 +144,9 @@ def _note(connection: Any, table: str, ids: set[int | None], strength: int, stat
     frames = _request_frames()
     if frames is None:
         return
+    ids = ids - connection.info.get("lock_order_created", {}).get(table, set())
+    if not ids:
+        return
     held = connection.info.setdefault("lock_order", {})
     tasks, planning = held.get("tasks", {}), "planning_state" in held
     have = held.get(table, {})
@@ -147,6 +160,11 @@ def _note(connection: Any, table: str, ids: set[int | None], strength: int, stat
         wrong = ITERATION_AFTER_TASK, table, tasks
     elif table == "projects" and tasks and new and not planning and not insert:
         wrong = PROJECT_AFTER_TASK, table, tasks
+    elif table == "agent_runs" and new:
+        whole = {(name, key): entry for name in ("tasks", "agent_actors") for key, entry in held.get(name, {}).items()
+                 if entry[0] == UPDATE}
+        if whole:
+            wrong = RUN_AFTER_UPDATE, table, whole
     if wrong is None and table in {"tasks", "iterations"} and new:
         projects = {key: entry for key, entry in held.get("projects", {}).items() if entry[0] == UPDATE}
         if projects:
@@ -199,8 +217,17 @@ def _before_statement(connection: Any, _cursor: Any, statement: str, _parameters
         _note(connection, table, _row_ids(table, context), UPDATE if verb == "DELETE" else NO_KEY_UPDATE, f"{verb} {table}")
 
 
+def _after_insert(_mapper: Any, connection: Any, row: Any) -> None:
+    if row.__tablename__ in ROWS:
+        connection.info.setdefault("lock_order_created", {}).setdefault(row.__tablename__, set()).add(row.id)
+
+
 def _end(connection: Any) -> None:
+    if connection.invalidated:
+        # The server connection is gone, and what was noted for it goes with it.
+        return
     connection.info.pop("lock_order", None)
+    connection.info.pop("lock_order_created", None)
     connection.info.pop("lock_order_savepoints", None)
 
 
@@ -211,6 +238,8 @@ def _savepoint(connection: Any, name: str) -> None:
 
 def _back_to_savepoint(connection: Any, name: str, _context: Any) -> None:
     """PostgreSQL gives back the rows that were locked since."""
+    if connection.invalidated:
+        return
     connection.info["lock_order"] = connection.info.get("lock_order_savepoints", {}).pop(name, {})
 
 
@@ -219,6 +248,7 @@ def install() -> None:
     event.listen(Engine, "before_cursor_execute", _before_statement)
     event.listen(Engine, "savepoint", _savepoint)
     event.listen(Engine, "rollback_savepoint", _back_to_savepoint)
+    event.listen(Mapper, "after_insert", _after_insert)
     event.listen(Engine, "commit", _end)
     event.listen(Engine, "rollback", _end)
 
