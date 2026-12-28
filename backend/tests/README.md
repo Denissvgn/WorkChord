@@ -38,12 +38,17 @@ The commands work in zsh and bash as written.
      until docker exec workchord-checks-pg pg_isready -q -h 127.0.0.1 -U postgres; do sleep 1; done
    ```
 
-3. Run the backend tests that your change selects and the CI helper tests, then
-   stop the container:
+3. Run the backend tests that your change selects and the CI helper tests. The
+   `&&` keeps a failure of the first in the exit status.
 
    ```bash
-   DEPLOYMENT_ENVIRONMENT=test POSTGRES_ADMIN_URL="postgresql+psycopg://postgres:pw@$(docker port workchord-checks-pg 5432)/postgres" scripts/ci/run_backend_checks.sh selected -- -n 4
-   scripts/ci/run_backend_checks.sh helpers
+   DEPLOYMENT_ENVIRONMENT=test POSTGRES_ADMIN_URL="postgresql+psycopg://postgres:pw@$(docker port workchord-checks-pg 5432)/postgres" scripts/ci/run_backend_checks.sh selected -- -n 4 &&
+     scripts/ci/run_backend_checks.sh helpers
+   ```
+
+   Then stop your container, after a failure too:
+
+   ```bash
    docker stop workchord-checks-pg
    ```
 
@@ -52,10 +57,10 @@ The commands work in zsh and bash as written.
    narrows them. `npx vitest run` alone leaves out the navigation and script tests.
 
    ```bash
-   npm --prefix frontend ci
-   npm --prefix frontend run build
-   npm --prefix frontend run lint
-   WORKCHORD_TEST_WORKERS=4 NODE_OPTIONS="--no-experimental-webstorage" npm --prefix frontend run test:run
+   npm --prefix frontend ci &&
+     npm --prefix frontend run build &&
+     npm --prefix frontend run lint &&
+     WORKCHORD_TEST_WORKERS=4 NODE_OPTIONS="--no-experimental-webstorage" npm --prefix frontend run test:run
    ```
 
 5. Check what a passing run can miss:
