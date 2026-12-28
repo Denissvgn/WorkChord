@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Plus, X } from 'lucide-react';
 import { Button } from '../common/Button';
@@ -6,8 +6,10 @@ import { useTranslation } from 'react-i18next';
 import { labelService } from '../../services/labelService';
 import type { Label } from '../../types/label';
 import { labelDisplay, labelGroupDisplay } from '../../i18n/seedDisplay';
-import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
+import { QueryLoadingState } from '../feedback/QueryState';
 import { LabelChip } from './LabelChip';
+import { LabelLookupNotice } from './LabelLookupNotice';
+import { lookupFailed, retryOf, useFocusWhenRemoved } from './labelLookups';
 
 import { Select } from '../../components/common/Select';
 import { RequiredIndicator } from '../common/Input';
@@ -72,18 +74,26 @@ export const LabelSelector = ({
 
     const activeGroups = useMemo(() => activeGroupsQuery.data ?? [], [activeGroupsQuery.data]);
     const allGroups = useMemo(() => allGroupsQuery.data ?? [], [allGroupsQuery.data]);
-    const optionError = activeGroupsQuery.error ?? allGroupsQuery.error;
-    const optionsLoading = activeGroupsQuery.isLoading || allGroupsQuery.isLoading;
+    // Only the active labels are needed to add one; the lookup of all labels never turns the select off.
+    const activeMissing = activeGroupsQuery.data === undefined;
+    const optionsLoading = [activeGroupsQuery, allGroupsQuery].some(query => query.isLoading && query.errorUpdateCount === 0);
+    const selectRef = useRef<HTMLSelectElement>(null);
+    const focusSelect = useFocusWhenRemoved(selectRef);
 
     // Not memoised: the names follow the language, which a memo keyed on the groups would not see change.
     const activeLabels = flattenLabels(activeGroups);
-    const labelsBySlug = new Map<string, LabelOption>();
-    flattenLabels(allGroups).forEach(option => {
-        labelsBySlug.set(option.slug, option);
-    });
+    // An active label keeps its name and colour without the lookup of all labels.
+    const labelsBySlug = new Map<string, LabelOption>(
+        [...activeLabels, ...flattenLabels(allGroups)].map(option => [option.slug, option]),
+    );
 
     const selectedValues = value ?? [];
     const availableLabels = activeLabels.filter(option => !selectedValues.includes(option.slug));
+    // The lookup of all labels matters only for a selected label that is not among the active ones.
+    const unnamedSelected = !activeMissing && selectedValues.some(slug => !activeLabels.some(option => option.slug === slug));
+    const failure = lookupFailed(activeGroupsQuery)
+        ? t('queryFeedback.optionLoadFailed')
+        : lookupFailed(allGroupsQuery) && unnamedSelected ? t('taskLabels.editorArchived') : null;
 
     const addLabel = (slug: string) => {
         onChange(mergeLabels(selectedValues, slug));
@@ -111,15 +121,12 @@ export const LabelSelector = ({
             )}
 
             {optionsLoading && <QueryLoadingState className="mb-2 min-h-16 py-3" />}
-            {optionError && (
-                <QueryErrorState
+            {failure && (
+                <LabelLookupNotice
                     className="mb-2"
-                    error={optionError}
-                    fallback={t('queryFeedback.optionLoadFailed')}
-                    onRetry={() => {
-                        void activeGroupsQuery.refetch();
-                        void allGroupsQuery.refetch();
-                    }}
+                    message={failure}
+                    {...retryOf([activeGroupsQuery, allGroupsQuery])}
+                    onLeaveWithFocus={focusSelect}
                 />
             )}
 
@@ -155,8 +162,9 @@ export const LabelSelector = ({
 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
                 <Select
+                    ref={selectRef}
                     aria-label={t('surfaces.labelSelector.addGovernedLabel')}
-                    disabled={optionsLoading || Boolean(optionError)}
+                    disabled={activeMissing}
                     value={selectedSuggestion}
                     onChange={event => {
                         const slug = event.target.value;
