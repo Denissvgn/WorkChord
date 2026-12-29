@@ -121,7 +121,7 @@ only on a server with a GitHub token, which must be allowed to read Actions.
 - Runs that could not be read are asked again after all other runs, so they do not
   keep those from being read.
 - Each catch-up lists the runs of every linked pull request again, newest link first.
-  With more than about ten merged pull requests on one task, the oldest are not reached.
+  With ten or more merged pull requests on one task, the oldest are not reached.
 - Main checks and deployments happen after the merge. Run catch-up again once the
   main checks have ended, and once more after the deployment, also for closed tasks.
 - Runs started by a pull request count, and `push` runs of the base branch on the

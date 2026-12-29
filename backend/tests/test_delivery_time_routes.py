@@ -276,7 +276,6 @@ async def test_nothing_private_goes_into_a_report_or_out_of_a_read(team, monkeyp
         assert await events_of(factory, task_id) == []
         ok, answer = await call(WORKER_KEY, task=task_id, report={"entries": [{**good, "revision": "0123456789abcdef" * 4}]})
         assert ok, answer
-        ok, read = await call(PM_KEY, task=task_id)
         # GitHub's names of jobs are free text of the repository.
         github = FakeActions().install(monkeypatch)
         github.pull()
