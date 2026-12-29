@@ -52,7 +52,8 @@ def worse(left, right):
 def junit_cases(path, backend):
     cases = []
     for case in ET.parse(path).getroot().iter("testcase"):
-        owner = case.get("classname", "")
+        # A file that cannot be imported has one case, with its module as the name.
+        owner = case.get("classname") or case.get("name", "")
         if backend:
             # A test class adds its own name after the module path.
             owner = "backend/" + "/".join(part for part in owner.split(".") if not part[:1].isupper()) + ".py"

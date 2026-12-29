@@ -725,6 +725,13 @@ class NativeTests(PlanCase):
         native_evidence(target / "frontend", revision, "frontend", **changes)
         return target
 
+    def replace_report(self, folder, rows):
+        """Give a record another report, as if its run had written it."""
+        write(folder, {"backend.xml": junit(rows)})
+        record = json.loads((folder / "native.json").read_text())
+        record["artifacts"]["backend.xml"] = hashlib.sha256((folder / "backend.xml").read_bytes()).hexdigest()
+        write(folder, {"native.json": record})
+
     def judge(self, folder, *extra):
         return self.compare(self.current, "--native", folder, "--native-platform", "Linux/x86_64", *extra)
 
@@ -785,6 +792,14 @@ class NativeTests(PlanCase):
         native_evidence(folder / "rest", self.tested, "backend", self.files[1:], exit_status=1)
         self.assertEqual(self.results(self.judge(folder)[1], NATIVE)["backend"], "failed")
 
+    def test_a_file_that_cannot_be_imported_fails_by_name(self):
+        folder = self.native()
+        self.replace_report(folder / "backend", [("", module(self.files[0]), "failed")])
+        status, report = self.judge(folder)
+        [backend] = [item for item in report["environments"][NATIVE]["checks"] if item["check"] == "backend"]
+        self.assertEqual((status, backend["result"], backend["failed_cases"]),
+                         (1, "failed", [f"{self.files[0]}::{module(self.files[0])}"]))
+
     def test_a_changed_report_does_not_count(self):
         folder = self.native()
         (folder / "backend/backend.xml").write_text(junit([("tests.test_label", "test_sqlite", "passed", True)]))
@@ -793,10 +808,7 @@ class NativeTests(PlanCase):
     def test_native_cases_are_held_against_the_hosted_ones(self):
         folder = self.native()
         rows = [(module(path), "test_sqlite", "skipped" if path == self.files[0] else "passed") for path in self.files]
-        write(folder / "backend", {"backend.xml": junit(rows + [(module(self.files[0]), "test_here", "passed", True)])})
-        record = json.loads((folder / "backend/native.json").read_text())
-        record["artifacts"]["backend.xml"] = hashlib.sha256((folder / "backend/backend.xml").read_bytes()).hexdigest()
-        write(folder / "backend", {"native.json": record})
+        self.replace_report(folder / "backend", rows + [(module(self.files[0]), "test_here", "passed", True)])
         hosted = hosted_evidence(self.temp / "hosted", self.current, self.tested)
         _status, report = self.judge(folder, "--hosted", hosted)
         found = report["native_against_hosted"]
