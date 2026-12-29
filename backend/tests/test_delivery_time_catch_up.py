@@ -229,6 +229,7 @@ async def test_the_bound_leaves_the_oldest_runs_for_the_next_catch_up(world, git
     read = await world.read(task)
     assert {item["workflow_run"] for item in read["entries"] if item["stage"] == "ci"} == set(range(8, 26))
     assert codes(read, "ci") == {("truncated", 7)}
+    assert (await DeliveryTimeService(world.db).recorded(task.id)).failed_runs == {"example/project#39": []}
     await world.catch_up(task)
     assert len(github.sent()) == 10
     read = await world.read(task)
@@ -661,7 +662,8 @@ async def test_a_wrong_answer_is_not_stored_and_is_asked_again(world, github, wr
     github.sent()
     await world.catch_up(task)
     sent = github.sent()
-    assert f"{RUNS}/2/jobs" in sent and f"/compare/{MERGE}...{OTHER}" in sent and f"{RUNS}/1/jobs" not in sent
+    assert f"{RUNS}/1/jobs" not in sent
+    assert sent[-2:] == [f"/compare/{MERGE}...{OTHER}", f"{RUNS}/2/jobs"]  # The run that failed waits for the comparison too.
     read = await world.read(task)
     assert (seconds(read, "ci"), read["acceptance_to_deployment"]["seconds"], unusable(read)) == ((2400, 2400), 3600, [])
 
@@ -872,17 +874,16 @@ async def test_a_failing_run_of_one_pull_request_does_not_hold_back_a_failed_one
 async def test_of_the_failed_runs_the_one_that_failed_last_is_asked_last(world, github):
     task = await three_runs(world, github)
     github.failing[f"{RUNS}/3/jobs"] = github.failing[f"{RUNS}/2/jobs"] = broken(502)
-    await world.catch_up(task)  # Ends at run 3.
-    await world.catch_up(task)  # Ends at run 2.
-    del github.failing[f"{RUNS}/2/jobs"]
-    github.sent()
-    for _ in range(2):  # Run 3 never recovers, and still run 2 gets its turn.
+    for asked in ((3,), (2,), (1, 3), (2, 3)):  # Run 3 never recovers, and still run 2 gets its turn.
         await world.catch_up(task)
-    assert github.sent("/jobs") == [f"{RUNS}/{number}/jobs" for number in (1, 3, 2, 3)]
+        assert github.sent("/jobs") == [f"{RUNS}/{number}/jobs" for number in asked]
+        if asked == (2,):
+            del github.failing[f"{RUNS}/2/jobs"]
     assert seconds(await world.read(task), "ci") == (600, 600)
 
 
-@pytest.mark.parametrize("refusal", [rate_limited(), broken(401), broken(403)], ids=["limit", "credentials", "forbidden"])
+@pytest.mark.parametrize("refusal", [rate_limited(), broken(401), broken(403), httpx.ConnectError("no route")],
+                         ids=["limit", "credentials", "forbidden", "connection"])
 async def test_a_limit_or_a_refusal_says_nothing_about_the_run_it_meets(world, github, refusal):
     task = await three_runs(world, github)
     github.failing[f"{RUNS}/3/jobs"] = refusal
