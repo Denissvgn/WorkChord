@@ -118,8 +118,9 @@ only on a server with a GitHub token, which must be allowed to read Actions.
   `invalid_answer` for the runs, the first commit or the deployment it is about.
   Nothing of it is stored, the other reads go on, and the next catch-up asks again.
   `failed` means an unexpected error in WorkChord; the server log names its kind.
-- Runs that could not be read are asked again after all other runs, so they do not
-  keep those from being read.
+- A run that GitHub does not have, or answers in a way that cannot be used, is asked
+  again after all other runs, so it does not keep them from being read. A timeout, a
+  server error or the request limit ends the further reads of that catch-up.
 - Each catch-up lists the runs of every linked pull request again, newest link first.
   With ten or more merged pull requests on one task, the oldest are not reached.
 - Main checks and deployments happen after the merge. Run catch-up again once the
