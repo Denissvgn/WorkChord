@@ -1,0 +1,401 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { notifyManager } from '@tanstack/react-query';
+import { adminAccess, keylessReader } from '../test/adminAccessMock';
+import { createTestQueryClient, renderWithDataRouter } from '../test/renderWithProviders';
+import { useScopeStore } from '../features/scope/scopeStore';
+import type { SavedView } from '../types/savedView';
+import type { Task } from '../types/task';
+import TasksPage from './TasksPage';
+
+// The page changes its address from effects, animation frames and clicks, and the router shows a new
+// address in a transition. These tests hold the answers and the frames, deliver them before the page
+// shows an address that was just written, and check that every change of the address stays.
+
+const api = vi.hoisted(() => ({ iterations: vi.fn(), views: vi.fn(), update: vi.fn() }));
+const tasksApi = await vi.hoisted(async () => (await import('../test/taskServiceMock')).createTaskServiceMock());
+vi.mock('../services/iterationService', () => ({ iterationService: { getAll: api.iterations, getById: vi.fn() } }));
+vi.mock('../services/taskService', () => ({ taskService: tasksApi }));
+vi.mock('../services/githubService', () => ({ githubService: { getReconciliation: vi.fn().mockResolvedValue({ pull_requests: [] }) } }));
+vi.mock('../components/tasks/TaskTimelinePanel', () => ({ TaskTimelinePanel: () => null }));
+vi.mock('../components/tasks/TaskDiscussion', () => ({ TaskDiscussion: () => null }));
+vi.mock('../services/savedViewService', () => ({ savedViewService: { getAll: api.views, update: api.update } }));
+vi.mock('../services/sessionService', () => ({ sessionService: { getWhoAmI: vi.fn().mockResolvedValue({ id: 3, principal_id: null }) } }));
+vi.mock('../services/labelService', () => ({ labelService: { getGroups: vi.fn().mockResolvedValue([]) } }));
+vi.mock('../services/projectService', () => ({ projectService: { getAll: vi.fn().mockResolvedValue([]), getRoadmapMilestones: vi.fn().mockResolvedValue({ items: [], next_cursor: null }) } }));
+vi.mock('../services/teamService', () => ({ teamService: { getByIteration: vi.fn().mockResolvedValue([{ id: 7, name: 'Ana' }]) } }));
+vi.mock('../services/agentService', () => ({ agentService: {
+    getPipelinePage: vi.fn().mockResolvedValue({
+        stage: 'needs_definition', items: [], next_cursor: null, agents: ['Ana'],
+        counts: { needs_definition: 0, ready_to_assign: 0, assigned_waiting: 0, start_ready: 0, executing: 0, active_outside_run: 0, verification_required: 0, recovery_required: 0 },
+    }),
+    getTaskTimeline: vi.fn().mockResolvedValue({ items: [] }),
+} }));
+vi.mock('../hooks/useAdminAccess', () => ({ useAdminAccess: () => adminAccess({ hasAdminAccess: true }), useKeylessReader: () => keylessReader({ workViews: true }) }));
+vi.mock('../components/tasks/TaskAgentReadinessBadge', () => ({ TaskAgentReadinessBadge: () => null }));
+
+const task = (id: number, title: string, overrides: Partial<Task> = {}) => ({
+    id, iteration_id: 1, project_id: null, parent_id: null, title, description: '', priority: id, effort_days: 1, effort_hours: 8,
+    project: null, milestone: null, assignee: null, status: 'planned', is_overdue: false, is_delayed: false, is_composite: false,
+    is_optional: false, is_deferred: false, tags: [], sort_order: id, external_links: [], request_count: 0, version: 1,
+    agent_readiness: { is_ready: true, blockers: [], warnings: [], criteria: [] }, children: [], dependencies: [],
+    ...overrides,
+}) as unknown as Task;
+
+const ana = { id: 7, name: 'Ana' } as Task['assignee'];
+const TASKS = [
+    task(1, 'Write launch notes'),
+    task(2, 'Fix login bug', { assignee: ana, status: 'active' }),
+    task(3, 'Ship release build', { assignee: ana }),
+];
+const ITERATIONS = [{ id: 1, name: 'Iteration one', start_date: '2026-11-01', end_date: '2026-11-30' }];
+const VIEW = {
+    id: 12, name: 'Ana planned', description: null, seed_key: null, view_type: 'tasks', scope: 'personal',
+    filters_json: { assigneeId: 7, status: 'planned' }, sort_json: { sortKey: 'priority' }, columns_json: {},
+    created_by_session_id: 3, owner_principal_id: null, schema_version: 1, is_valid: true, invalid_reason: null,
+} as unknown as SavedView;
+
+const taskTitles = () => screen.queryAllByRole('button', { name: /^(Write launch notes|Fix login bug|Ship release build)$/ })
+    .map(button => button.textContent);
+
+let frames = new Map<number, FrameRequestCallback>();
+let nextFrame = 0;
+const runFrames = () => {
+    const due = [...frames.values()];
+    frames.clear();
+    due.forEach(frame => frame(0));
+};
+
+const tick = () => new Promise(done => setTimeout(done, 10));
+/** Lets the page render, answering the frames it asks for. */
+const settle = async () => {
+    for (let round = 0; round < 6; round += 1) {
+        await tick();
+        runFrames();
+    }
+};
+
+const actEnvironment = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+let actBefore: boolean | undefined;
+
+const setWidth = (width: number) => vi.stubGlobal('matchMedia', (media: string) => ({
+    media,
+    matches: media === '(max-width: 639px)' && width < 640,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+}));
+
+beforeEach(() => {
+    // The router and React schedule as in a browser, not all at once at the end of an act() call.
+    actBefore = actEnvironment.IS_REACT_ACT_ENVIRONMENT;
+    actEnvironment.IS_REACT_ACT_ENVIRONMENT = false;
+    notifyManager.setScheduler(callback => queueMicrotask(callback));
+    frames = new Map();
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => { frames.set(++nextFrame, callback); return nextFrame; });
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => { frames.delete(id); });
+    setWidth(1280);
+    useScopeStore.setState({ project: null, iteration: null });
+    api.iterations.mockReset().mockResolvedValue(ITERATIONS);
+    api.views.mockReset().mockResolvedValue([VIEW]);
+    tasksApi.getByIteration.mockReset().mockResolvedValue(TASKS);
+    // No task can be read unless a test opens one.
+    tasksApi.getById.mockReset().mockRejectedValue(new Error('Not found'));
+    tasksApi.getDetail.mockReset().mockRejectedValue(new Error('Not found'));
+    tasksApi.lookup.mockReset().mockResolvedValue({ items: [], has_more: false, next_after_id: null });
+    tasksApi.actions.mockResolvedValue({ task_id: 3, version: 1, claim_generation: 0, running_run_ids: [], live_assignment_ids: [], actions: [] });
+    api.update.mockReset();
+});
+
+afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    notifyManager.setScheduler(callback => setTimeout(callback, 0));
+    actEnvironment.IS_REACT_ACT_ENVIRONMENT = actBefore;
+});
+
+const renderTasks = (...entries: string[]) => renderWithDataRouter([{ path: '*', element: <TasksPage /> }], { initialEntries: entries });
+type Router = ReturnType<typeof renderTasks>['router'];
+const addressOf = (router: Router) => new URLSearchParams(router.state.location.search);
+
+const held = <T,>(answer: T) => {
+    let release!: () => void;
+    const promise = new Promise<T>(resolve => { release = () => resolve(answer); });
+    return { promise, release };
+};
+
+const ANSWERS = ['iterations', 'views', 'tasks'] as const;
+type Answer = typeof ANSWERS[number];
+const ORDERS: Answer[][] = ANSWERS.flatMap(first => ANSWERS.filter(second => second !== first)
+    .map(second => [first, second, ANSWERS.find(third => third !== first && third !== second)!]));
+
+/** When the next answer and the frames the page asked for arrive. */
+const TIMINGS = [
+    'each after the page has settled',
+    'the next one before the page shows a changed address',
+    'all at once',
+] as const;
+
+describe('a link to a saved view with the filter panel open', () => {
+    const cases = [390, 1280].flatMap(width => ORDERS.flatMap(order => TIMINGS.map(timing => ({
+        width, timing, order, name: order.join(', '),
+    }))));
+
+    it.each(cases)('at $width px, answers $name, $timing', async ({ width, order, timing }) => {
+        setWidth(width);
+        const answers = { iterations: held(ITERATIONS), views: held([VIEW]), tasks: held(TASKS) };
+        api.iterations.mockReturnValue(answers.iterations.promise);
+        api.views.mockReturnValue(answers.views.promise);
+        tasksApi.getByIteration.mockReturnValue(answers.tasks.promise);
+        const { router } = renderTasks('/tasks?view=12&panel=filters');
+
+        const waiting = [...order];
+        const releaseNext = () => { const next = waiting.shift(); if (next) answers[next].release(); };
+        if (timing === 'the next one before the page shows a changed address') {
+            // Runs right after the router takes a new address and before React renders it.
+            router.subscribe(() => queueMicrotask(() => { runFrames(); releaseNext(); }));
+        }
+        if (timing === 'all at once') while (waiting.length) releaseNext();
+        while (waiting.length) {
+            releaseNext();
+            await settle();
+        }
+        await settle();
+
+        await waitFor(() => expect(taskTitles()).toEqual(['Ship release build']));
+        await waitFor(() => expect(addressOf(router).has('panel')).toBe(false));
+        await settle();
+        expect(Object.fromEntries(addressOf(router))).toEqual({ view: '12', assignee: '7', status: 'planned', project: 'all', iteration: '1' });
+        const assignee = screen.getByRole('combobox', { name: 'Assignee' });
+        expect(assignee).toHaveFocus();
+        expect(assignee).toHaveValue('7');
+        expect(screen.getByRole('combobox', { name: 'Status' })).toHaveDisplayValue('Planned');
+        if (width < 640) {
+            expect(screen.getByRole('button', { name: 'Filters (2 active)' })).toHaveAttribute('aria-expanded', 'true');
+        }
+    });
+});
+
+/** Starts another change of the address and returns before the page has shown it. */
+const changeElsewhere = (router: Router, name: string, value: string) => {
+    const next = addressOf(router);
+    next.set(name, value);
+    void router.navigate(`/tasks?${next}`, { replace: true });
+};
+
+const SCOPED = '/tasks?project=all&iteration=1';
+
+const opened = async (address: string, ready: () => unknown) => {
+    const view = renderTasks(address);
+    await waitFor(() => expect(ready()).toBeTruthy());
+    await settle();
+    return view;
+};
+const list = () => screen.queryByRole('button', { name: 'Ship release build' });
+const stays = async (router: Router, expected: Record<string, string>) => {
+    await settle();
+    await waitFor(() => expect(Object.fromEntries(addressOf(router))).toMatchObject(expected));
+};
+
+describe('a change on the page and another change of the address at the same moment', () => {
+    it('keeps both for the layout', async () => {
+        const { router } = await opened(SCOPED, list);
+        const board = screen.getByRole('button', { name: 'Board' });
+        changeElsewhere(router, 'q', 'i');
+        fireEvent.click(board);
+        await stays(router, { layout: 'board', q: 'i' });
+    });
+
+    it('keeps both for the filters', async () => {
+        const { router } = await opened(SCOPED, list);
+        const status = screen.getByRole('combobox', { name: 'Status' });
+        changeElsewhere(router, 'q', 'i');
+        fireEvent.change(status, { target: { value: 'planned' } });
+        await stays(router, { status: 'planned', q: 'i' });
+    });
+
+    it('keeps both for the search', async () => {
+        const { router } = await opened(SCOPED, list);
+        const search = screen.getByRole('searchbox', { name: 'Search this list' });
+        changeElsewhere(router, 'group', 'none');
+        fireEvent.change(search, { target: { value: 'ship' } });
+        await stays(router, { q: 'ship', group: 'none' });
+    });
+
+    it.each([
+        ['the grouping', 'Group by', 'none', { group: 'none' }],
+        ['the order', 'Sort by', 'title', { sort: 'title' }],
+    ])('keeps both for %s', async (_what, field, value, written) => {
+        const { router } = await opened(SCOPED, list);
+        fireEvent.click(screen.getByRole('button', { name: 'View options' }));
+        await settle();
+        const select = screen.getByRole('combobox', { name: field });
+        changeElsewhere(router, 'q', 'i');
+        fireEvent.change(select, { target: { value } });
+        await stays(router, { ...written, q: 'i' });
+    });
+
+    it('keeps both for an opened task', async () => {
+        const { router } = await opened(SCOPED, list);
+        const title = screen.getByRole('button', { name: 'Ship release build' });
+        changeElsewhere(router, 'group', 'none');
+        fireEvent.click(title);
+        await stays(router, { task: '3', group: 'none' });
+    });
+
+    it('keeps both for a closed task', async () => {
+        const { router } = await opened(`${SCOPED}&task=3`, () => screen.queryByRole('dialog'));
+        const close = within(screen.getByRole('dialog')).getAllByRole('button', { name: 'Close task editor' })[0];
+        changeElsewhere(router, 'group', 'none');
+        fireEvent.click(close);
+        await stays(router, { group: 'none' });
+        expect(addressOf(router).has('task')).toBe(false);
+    });
+
+    it('keeps both for a successor opened from the list', async () => {
+        tasksApi.getByIteration.mockResolvedValue([...TASKS, task(4, 'Old plan', { displayed_state: 'superseded', successor_task_id: 3 })]);
+        const successor = () => screen.queryByRole('button', { name: /Superseded by #3/ });
+        const { router } = await opened(`${SCOPED}&group=none`, successor);
+        const button = successor()!;
+        changeElsewhere(router, 'q', 'i');
+        fireEvent.click(button);
+        await stays(router, { task: '3', q: 'i' });
+    });
+
+    it('keeps both for a task chosen where the iteration is too large to list', async () => {
+        tasksApi.getByIteration.mockRejectedValue({ response: { data: { detail: { code: 'collection_limit_exceeded' } } } });
+        tasksApi.lookup.mockResolvedValue({ items: [{ id: 3, title: 'Ship release build', status: 'planned' }], has_more: false, next_after_id: null });
+        const row = () => screen.queryByRole('button', { name: '#3 · Ship release build' });
+        const { router } = await opened(SCOPED, row);
+        const button = row()!;
+        changeElsewhere(router, 'group', 'none');
+        fireEvent.click(button);
+        await stays(router, { task: '3', group: 'none' });
+    });
+
+    const readable = (overrides: Partial<Task> = {}, ancestors: Task[] = []) => {
+        const shown = task(3, 'Ship release build', overrides);
+        const none = { items: [], has_more: false, next_after_id: null, limit: 50 };
+        tasksApi.getById.mockResolvedValue(shown);
+        tasksApi.getDetail.mockResolvedValue({
+            task: shown, ancestors, ancestors_complete: true, execution_context_complete: true, reviewer_name: null,
+            children: none, dependencies: none,
+        });
+    };
+
+    it.each([
+        ['a part of the open task', {}, [], /Work & review/, { part: 'work' }],
+        ['a successor of the open task', { displayed_state: 'superseded', successor_task_id: 2 }, [], /Superseded by #2/, { task: '2' }],
+        ['a parent of the open task', {}, [task(1, 'Parent plan')], /^Parent plan$/, { task: '1' }],
+    ])('keeps both for %s', async (_what, overrides, ancestors, name, written) => {
+        readable(overrides as Partial<Task>, ancestors);
+        const control = () => screen.queryByRole('dialog')
+            && (within(screen.getByRole('dialog')).queryByRole('button', { name }) ?? within(screen.getByRole('dialog')).queryByRole('link', { name }));
+        const { router } = await opened(`${SCOPED}&task=3`, control);
+        const found = control()!;
+        changeElsewhere(router, 'group', 'none');
+        fireEvent.click(found);
+        await stays(router, { ...written, group: 'none' });
+    });
+
+    it('keeps both for a pipeline stage', async () => {
+        const { router } = await opened(`${SCOPED}&layout=pipeline`, () => screen.queryByTestId('column-executing'));
+        const stage = screen.getByTestId('column-executing');
+        changeElsewhere(router, 'q', 'i');
+        fireEvent.click(stage);
+        await stays(router, { stage: 'executing', q: 'i' });
+    });
+
+    it('removes the filters, the search and the agent with one Clear filters in the pipeline', async () => {
+        const { router } = await opened(`${SCOPED}&layout=pipeline&status=planned&q=ship&agent=Ana`, () => screen.queryByTestId('column-executing'));
+        // One click makes two changes: the filters and the search, then the agent.
+        fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+        await settle();
+        await waitFor(() => expect(Object.fromEntries(addressOf(router))).toEqual({ project: 'all', iteration: '1', layout: 'pipeline' }));
+    });
+
+    it('keeps a filter chosen while the changes of a view are being saved', async () => {
+        const saved = held(VIEW);
+        api.update.mockReturnValue(saved.promise);
+        const { router } = await opened(`${SCOPED}&view=12&assignee=7`, () => screen.queryByRole('button', { name: 'Save changes' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+        await settle();
+        fireEvent.change(screen.getByRole('combobox', { name: 'Status' }), { target: { value: 'active' } });
+        await settle();
+        saved.release();
+        // The page reads the views again once the change is saved.
+        await waitFor(() => expect(api.views).toHaveBeenCalledTimes(2));
+        await stays(router, { view: '12', assignee: '7', status: 'active' });
+    });
+
+    it('keeps All tasks chosen while the changes of a view are being saved', async () => {
+        const saved = held(VIEW);
+        api.update.mockReturnValue(saved.promise);
+        const { router } = await opened(`${SCOPED}&view=12&assignee=7`, () => screen.queryByRole('button', { name: 'Save changes' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+        await settle();
+        void router.navigate(SCOPED, { replace: true });
+        await settle();
+        saved.release();
+        await settle();
+        expect(Object.fromEntries(addressOf(router))).toEqual({ project: 'all', iteration: '1' });
+    });
+
+    it.each([
+        ['All tasks', SCOPED],
+        ['a filter of one’s own', `${SCOPED}&view=12&status=closed`],
+        ['another view', `${SCOPED}&view=13`],
+    ])('leaves %s as chosen when the view answers before the page shows the choice', async (_what, chosen) => {
+        const views = held([VIEW]);
+        api.views.mockReturnValue(views.promise);
+        const { router } = await opened(`${SCOPED}&view=12`, list);
+        void router.navigate(chosen, { replace: true });
+        views.release();
+        await settle();
+        expect(router.state.location.search).toBe(chosen.slice('/tasks'.length));
+    });
+
+    it.each([
+        ['before the iterations are read', false],
+        ['with the iterations already read', true],
+    ])('keeps the Backlog of an older link while the project is added to the address, %s', async (_when, alreadyRead) => {
+        const queryClient = createTestQueryClient();
+        if (alreadyRead) queryClient.setQueryData(['iterations'], ITERATIONS);
+        const { router } = renderWithDataRouter([{ path: '*', element: <TasksPage /> }], { initialEntries: ['/tasks?scope=backlog'], queryClient });
+        await settle();
+        await waitFor(() => expect(Object.fromEntries(addressOf(router))).toEqual({ project: 'all', iteration: 'backlog' }));
+    });
+});
+
+describe('Back, Forward and reload after a link to a saved view', () => {
+    it.each([390, 1280])('keeps one history entry for the link and one for an opened task at %i px', async width => {
+        setWidth(width);
+        const { router, unmount } = renderTasks('/tasks?q=release', '/tasks?view=12&panel=filters');
+        await settle();
+        await waitFor(() => expect(taskTitles()).toEqual(['Ship release build']));
+        await waitFor(() => expect(addressOf(router).has('panel')).toBe(false));
+        const shown = router.state.location.search;
+
+        fireEvent.click(screen.getByRole('button', { name: 'Ship release build' }));
+        await settle();
+        const withTask = router.state.location.search;
+        expect(addressOf(router).get('task')).toBe('3');
+
+        await router.navigate(-1);
+        await settle();
+        expect(router.state.location.search).toBe(shown);
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        await router.navigate(1);
+        await settle();
+        expect(router.state.location.search).toBe(withTask);
+        await router.navigate(-2);
+        await settle();
+        // The entry before the link is reached in two steps: the link added none of its own.
+        expect(addressOf(router).get('q')).toBe('release');
+        expect(addressOf(router).has('view')).toBe(false);
+
+        unmount();
+        renderTasks(`/tasks${shown}`);
+        await waitFor(() => expect(taskTitles()).toEqual(['Ship release build']));
+        expect(screen.getByRole('heading', { level: 1, name: 'Ana planned' })).toBeInTheDocument();
+    });
+});

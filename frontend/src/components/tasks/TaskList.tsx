@@ -46,6 +46,7 @@ import type { TaskFilters } from './TaskFiltersBar';
 import clsx from 'clsx';
 import { filterTaskBySearch, filterTaskWithChildren } from '../../utils/taskFilters';
 import { useSearchParams } from 'react-router-dom';
+import { useChangeSearchParams } from '../../navigation/useCurrentAddress';
 import {
     DndContext,
     closestCenter,
@@ -150,7 +151,8 @@ export const TaskList = ({
     const { readOnly, reason: readOnlyReason } = useReadOnly();
     const narrow = useNarrowTaskRows();
     const [editingTask, setEditingTask] = useState<Task | null>(null);
-    const [searchParams, setSearchParams] = useSearchParams();
+    const [searchParams] = useSearchParams();
+    const changeSearchParams = useChangeSearchParams();
     const searchText = searchParams.get('q')?.slice(0, 200) ?? '';
     const [addingChildTo, setAddingChildTo] = useState<number | null>(null);
     const [deletingTask, setDeletingTask] = useState<Task | null>(null);
@@ -411,7 +413,7 @@ export const TaskList = ({
     }
     const rowContext: RowContext = {
         onOpen: onOpenTask ?? setEditingTask,
-        onOpenSuccessor: (id: number) => { const next = new URLSearchParams(searchParams); next.set('task', String(id)); setSearchParams(next); },
+        onOpenSuccessor: (id: number) => changeSearchParams(next => next.set('task', String(id))),
         onAddSubtask: setAddingChildTo,
         onDelete: setDeletingTask,
         onUnmerge: id => unmergeMutation.mutate(id),

@@ -193,12 +193,12 @@ export const useSavedViewManager = ({
     const saveChanges = async () => {
         if (!selectedView || !canMutateSelected) return;
         try {
-            const updated = await updateMutation.mutateAsync({
+            await updateMutation.mutateAsync({
                 id: selectedView.id,
                 data: currentViewPayload,
             });
             await invalidateSavedViews();
-            onSelectedViewIdChange(updated.id);
+            // The view is not selected again: the address may name another choice made while it was saving.
             setStatus({
                 message: t('surfaces.savedViews.savedViewUpdated'),
                 isError: false,

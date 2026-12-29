@@ -70,6 +70,7 @@ import { iterationService } from '../services/iterationService';
 import { useWorkScope } from '../features/scope/useWorkScope';
 import { urlNamesIteration } from '../features/scope/namedIteration';
 import { useLinkScope, useScopeLink } from '../features/scope/useScopeLink';
+import { useChangeSearchParams } from '../navigation/useCurrentAddress';
 import { firstRunPlanHref } from '../features/firstRun/firstRunSteps';
 import { useFirstRunProgress } from '../features/firstRun/useFirstRunProgress';
 import { NextStepEmptyState } from '../features/firstRun/NextStepEmptyState';
@@ -132,7 +133,9 @@ const TasksPage = () => {
     const adminView = useAdminView();
     const reader = useKeylessReader();
     const { hasAgentKey } = useAgentAccess();
-    const [searchParams, setSearchParams] = useSearchParams();
+    // What the page shows comes from the rendered address; every change goes through changeSearchParams.
+    const [searchParams] = useSearchParams();
+    const changeSearchParams = useChangeSearchParams();
     const { search: locationSearch } = useLocation();
     const { project, iteration, setIteration } = useWorkScope();
     const selectedIterationId = typeof iteration === 'number' ? iteration : 0;
@@ -255,10 +258,8 @@ const TasksPage = () => {
     };
 
     const updateSearchParams = useCallback((change: (next: URLSearchParams) => void) => {
-        const nextSearchParams = new URLSearchParams(searchParams);
-        change(nextSearchParams);
-        setSearchParams(nextSearchParams, { replace: true });
-    }, [searchParams, setSearchParams]);
+        changeSearchParams(change, { replace: true });
+    }, [changeSearchParams]);
 
     const setTaskContextParam = useCallback((key: string, value: string | null) => {
         updateSearchParams(next => {
@@ -545,12 +546,12 @@ const TasksPage = () => {
     }, [updateSearchParams]);
     // Opening a task puts it in the URL, so a refresh or a copied link reopens it.
     const openTask = useCallback((task: Task) => {
-        const nextSearchParams = new URLSearchParams(searchParams);
-        nextSearchParams.set(OVERVIEW_TASK_PARAM, String(task.id));
-        nextSearchParams.delete(TASK_PART_PARAM);
-        nextSearchParams.delete('create');
-        setSearchParams(nextSearchParams);
-    }, [searchParams, setSearchParams]);
+        changeSearchParams(next => {
+            next.set(OVERVIEW_TASK_PARAM, String(task.id));
+            next.delete(TASK_PART_PARAM);
+            next.delete('create');
+        });
+    }, [changeSearchParams]);
 
     // Another iteration in the scope bar starts with no filters, no search and no saved view.
     const clearIterationViewContext = useCallback(() => {
@@ -586,7 +587,11 @@ const TasksPage = () => {
         if (appliedRequestedViewIdRef.current === requestedSavedViewId || !requestedSavedView?.is_valid) return;
         appliedRequestedViewIdRef.current = requestedSavedViewId;
         if (searchParamsNameView(searchParams)) return;
-        updateSearchParams(next => writeViewToSearchParams(next, requestedSavedView));
+        updateSearchParams(next => {
+            // Since this render another view, All tasks or own filters may have been chosen; that choice stays.
+            if (next.get(VIEW_PARAM) !== String(requestedSavedViewId) || searchParamsNameView(next)) return;
+            writeViewToSearchParams(next, requestedSavedView);
+        });
     }, [requestedSavedView, requestedSavedViewId, searchParams, updateSearchParams]);
 
     const createRefusedNote = createRefused && <p role="status" className="tasks-view-state">{readOnly.reason}</p>;
