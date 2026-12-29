@@ -146,9 +146,10 @@ def test_checks_of_an_earlier_revision_do_not_complete_the_history():
     assert [(item["stage"], item["code"]) for item in missing] == [("ci", "not_recorded_for_revision")]
 
 
-def test_blank_lines_before_a_commit_s_task_line_are_not_tried_again_and_again():
-    text = "Work" + "\n" * 200_000 + " WorkChord-Task: WC-7"
-    assert _TASK_LINE.findall(text) == [" WC-7"]
+def test_a_commit_s_task_line_does_not_reach_over_the_blank_lines_before_it():
+    """Otherwise each of many blank lines is tried up to the end again, and a long commit message holds the server."""
+    found = _TASK_LINE.search("Work\n" + "\n" * 100 + " WorkChord-Task: WC-7\nMore")
+    assert (found.group(), found.group(1)) == (" WorkChord-Task: WC-7", " WC-7")
 
 
 @pytest.mark.parametrize("value", ["0001-01-01T00:00:00+01:00", "9999-12-31T23:59:59-01:00", "soon", "", 5, None, ["2026-12-01"]])
