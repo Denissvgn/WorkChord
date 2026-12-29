@@ -2255,8 +2255,9 @@ def create_mcp_server() -> FastMCP:
         """Report local qualification, waits with evidence or checks outside GitHub for a task you work or worked on.
 
         payload is {entries: [{stage, source, instance, external_id, attempt?, run_id?, revision, started_at?,
-        finished_at?, outcome?}]}; stage is local_qualification, ci, main_checks or wait. A wait has reason and
-        evidence_url instead of revision and outcome. source names the system that did the work, not your client, and
+        finished_at?, outcome?}]}; stage is local_qualification, ci (checks of the pull request), main_checks (checks of
+        its merge commit on the target branch, whatever its name) or wait. A wait has reason and evidence_url instead
+        of revision and outcome. source names the system that did the work, not your client, and
         times carry a zone. Repeating a report changes nothing. An editor withdraws entries with {void: [{source,
         instance, external_id, attempt?}]}.
         """

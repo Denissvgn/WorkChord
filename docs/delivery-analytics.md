@@ -87,7 +87,7 @@ A value that is not known is `null`, never 0. A job without an end is listed as
 | Preparation | Runs, from begin to submission. The end of a run that recovery released does not say when work stopped, so it is listed as `released` and not counted |
 | Review | From the later of review assignment and submission to the verdict, waiting for the reviewer included. A person's review records its decision only and has no start |
 | Merge, acceptance, deployment | The recorded merge, acceptance and release deployments |
-| First commit, CI, main checks | Read by GitHub catch-up |
+| First commit, CI, main checks | Read by GitHub catch-up. CI are the checks of the pull request; main checks (`main_checks`) are the checks of its merge commit on the target branch, whatever that branch is called |
 | Local qualification, waits outside WorkChord, checks outside GitHub | Reported, see below |
 
 A deployment ends the second span when it was accepted, belongs to a release of the
@@ -125,17 +125,19 @@ only on a server with a GitHub token, which must be allowed to read Actions.
   With ten or more merged pull requests on one task, the oldest are not reached.
 - Main checks and deployments happen after the merge. Run catch-up again once the
   main checks have ended, and once more after the deployment, also for closed tasks.
-- Runs started by a pull request count, and `push` runs of the base branch on the
-  merge commit. A run started by hand counts when the same workflow also ran by
-  itself there. Checks that run only on a push to a feature branch are not read.
-- If several tasks share a pull request, commits with a `WorkChord-Task: WC-<id>`
-  line belong to the task they name. Without such lines the first commit of a
-  shared pull request stays unknown.
+- Workflow runs with the event `pull_request` count, and `push` runs of the target
+  branch on the merge commit. The names of branches, workflows and jobs do not matter:
+  the target branch is the one the pull request names. A run started by hand counts
+  when the same workflow also ran by itself there. Runs with other events, and checks
+  that run only on a push to a feature branch, are not read.
+- If several tasks share a pull request, a commit belongs to the task whose key it
+  names in a line of its own, for example `WorkChord-Task: WC-123`. Without such lines
+  the first commit of a shared pull request stays unknown.
 
 ### Reporting a stage
 
 `POST /api/tasks/{task_id}/delivery-stages`, or the MCP tool
-`agent_record_delivery_stages`, takes up to 100 entries:
+`agent_record_delivery_stages`, takes up to 100 entries. The names in this example are placeholders:
 
 ```json
 {"entries": [
@@ -176,6 +178,10 @@ and deployment, with nothing unfinished or unread. Otherwise `missing` names eac
 stage and why. Work without a linked pull request reads `no_pull_request_link`; it
 never counts as complete. A history also stays incomplete when GitHub deleted a run
 that was still going when it was read.
+
+A repository without CI, or whose checks run outside GitHub Actions and are not
+reported, still gets both spans, its review and its waits. `ci` and `main_checks` then
+read `not_recorded`, and the history stays incomplete.
 
 An iteration gives the number of tasks behind each median, and how many are still
 open or cannot be measured. Canceled and superseded tasks are counted apart. A job

@@ -58,7 +58,9 @@ class DeliveryStageKey(BaseModel):
 class DeliveryStageReport(DeliveryStageKey):
     """What one stage reports. Start and end may arrive in separate reports, in any order."""
 
-    stage: Literal["local_qualification", "ci", "main_checks", "wait"]
+    stage: Literal["local_qualification", "ci", "main_checks", "wait"] = Field(description=(
+        "local_qualification: checks before the work was pushed or submitted. ci: checks of the pull request. main_checks: "
+        "checks of its merge commit on the target branch, whatever that branch is called. wait: time spent waiting."))
     run_id: Optional[int] = Field(default=None, ge=1, description="The WorkChord attempt it belongs to, a run of this task.")
     revision: Optional[str] = Field(default=None, pattern=r"^([0-9a-f]{40}|[0-9a-f]{64})$",
                                     description="The full commit that was checked. Required except for a wait.")

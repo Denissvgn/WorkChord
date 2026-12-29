@@ -6946,6 +6946,7 @@
             "type": "string"
           },
           "stage": {
+            "description": "local_qualification: checks before the work was pushed or submitted. ci: checks of the pull request. main_checks: checks of its merge commit on the target branch, whatever that branch is called. wait: time spent waiting.",
             "enum": [
               "local_qualification",
               "ci",

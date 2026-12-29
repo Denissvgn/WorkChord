@@ -763,3 +763,32 @@ async def test_a_wrong_value_stored_with_the_merge_breaks_no_read(world, github,
     await world.catch_up(task)
     for read in (await world.read(task), await world.read_iteration()):
         json.dumps(read, ensure_ascii=False).encode()
+
+
+async def test_the_names_of_a_repository_do_not_matter(world, github):
+    """Another target branch, and workflows and jobs of any name."""
+    task = await world.delivered()
+    build, nightly = (71, "ci/Сборка.yaml"), (72, "ci/nightly.yaml")
+    github.pull(base="trunk/2027", branch="topic/ünïcode", merged="10:55")
+    github.run(1, job(1, "10:00", "10:30", name="prüfen (α)"), branch="topic/ünïcode", workflow=build)
+    github.run(2, job(2, "11:10", "11:20", name="x"), event="push", branch="trunk/2027", revision=MERGE, workflow=nightly)
+    github.run(3, job(3, "11:10", "11:50", name="x"), event="push", branch="main", revision=MERGE, workflow=nightly)
+    await world.catch_up(task)
+    await world.accept(task, "11:30")
+    await world.deploy(await world.release(task), MERGE, "12:00")
+    read = await world.read(task)
+    assert (seconds(read, "ci"), seconds(read, "main_checks")) == ((1800, 1800), (600, 600))
+    assert {item["target"] for item in read["entries"] if item["stage"] in {"ci", "main_checks", "merge"}} == {"trunk/2027"}
+    assert read["acceptance_to_deployment"]["seconds"] == 1800
+
+
+async def test_a_repository_without_checks_still_reads_both_spans(world, github):
+    task = await world.delivered()
+    github.pull(merged="10:55")
+    await world.catch_up(task)
+    await world.accept(task, "11:30")
+    await world.deploy(await world.release(task), MERGE, "12:00")
+    read = await world.read(task)
+    assert (read["first_commit_to_acceptance"]["seconds"], read["acceptance_to_deployment"]["seconds"]) == (12600, 1800)
+    for name in ("ci", "main_checks"):
+        assert stage(read, name)["elapsed_seconds"] is None and codes(read, name) == {("not_recorded", None)}
