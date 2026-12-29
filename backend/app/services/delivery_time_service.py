@@ -89,8 +89,9 @@ class Recorded:
     commits: dict[str, dict[str, Any]] = field(default_factory=dict)
     contains: dict[tuple[int, str], bool] = field(default_factory=dict)
     unread: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
-    # Per pull request, the workflow runs whose own read failed last and that are not stored since.
-    failed_runs: dict[str, list[int]] = field(default_factory=dict)
+    # Per pull request, the workflow runs whose own read failed last and that are not stored since, each with
+    # its turn among all of them.
+    failed_runs: dict[str, list[list[int]]] = field(default_factory=dict)
     covered_at: dict[str, tuple] = field(default_factory=dict)
 
     def add(self, event) -> None:

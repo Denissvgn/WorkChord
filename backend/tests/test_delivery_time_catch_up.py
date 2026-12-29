@@ -426,7 +426,7 @@ async def test_a_cleared_failure_does_not_keep_a_history_incomplete(world, githu
     # A catch-up that began before the good one met the limit, and is recorded after it.
     key = "example/project#39"
     await DeliveryTimeService(world.db).record_github(task.id, {
-        "read_at": "2026-12-01T00:00:00Z", "covered": [key], "failed_runs": {key: [1]}, "runs": [], "commits": [], "contains": [],
+        "read_at": "2026-12-01T00:00:00Z", "covered": [key], "failed_runs": {key: [[1, 1]]}, "runs": [], "commits": [], "contains": [],
         "unread": [{"pull_request": key, "stage": "ci", "code": "rate_limited", "runs": None}]})
     read = await world.read(task)
     assert (read["history"], read["missing"]) == ("complete", [])
@@ -841,11 +841,32 @@ async def test_a_run_that_ends_the_reads_each_time_is_asked_after_the_others(wor
     await world.catch_up(task)
     assert github.sent("/jobs") == [f"{RUNS}/3/jobs"]
     assert codes(await world.read(task), "ci") == {(code, 3)}  # The two behind it were not asked, and are not marked.
-    assert (await DeliveryTimeService(world.db).recorded(task.id)).failed_runs == {PULL: [3]}
+    assert (await DeliveryTimeService(world.db).recorded(task.id)).failed_runs == {PULL: [[3, 1]]}
     await world.catch_up(task)
     assert github.sent("/jobs") == [f"{RUNS}/{number}/jobs" for number in (2, 1, 3)]
     read = await world.read(task)
     assert seconds(read, "ci") == (600, 600) and codes(read, "ci") == {(code, 1)}
+
+
+async def test_a_failing_run_of_one_pull_request_does_not_hold_back_a_failed_one_of_another(world, github):
+    """Run 1 timed out once. Run 2 belongs to the newer link and never answers."""
+    task = await world.delivered(pull=39)
+    await world.link(task, 40)
+    github.pull(39)
+    github.pull(40, branch="second")
+    github.run(1, job(1, "10:00", "10:30"))
+    github.failing[f"{RUNS}/1/jobs"] = httpx.ReadTimeout("slow")
+    await world.catch_up(task)
+    github.run(2, branch="second")
+    github.failing = {f"{RUNS}/2/jobs": broken(502)}
+    await world.catch_up(task)
+    github.sent()
+    await world.catch_up(task)
+    assert github.sent("/jobs") == [f"{RUNS}/1/jobs", f"{RUNS}/2/jobs"]
+    assert seconds(await world.read(task), "ci") == (1800, 1800)
+    events = await world.stage_events(task)
+    await world.catch_up(task)
+    assert await world.stage_events(task) == events  # The same failure again is no news.
 
 
 async def test_of_the_failed_runs_the_one_that_failed_last_is_asked_last(world, github):

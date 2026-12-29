@@ -109,6 +109,8 @@ class FurtherReads:
         self.began = began
         self.sent = 0
         self.stopped: Optional[str] = None
+        # Pull request and run of every run whose own read failed, the latest failure last.
+        self.failed: list[tuple[str, int]] = []
 
     async def get(self, path: str) -> dict[str, Any] | list[Any]:
         """One answer. A failure that is not the item's own ends the further reads."""
@@ -177,14 +179,15 @@ async def read_further(db, github: GitHubStatusService, task_id: int, fetched: l
     reads = FurtherReads(github, began)
     facts: dict[str, Any] = {"read_at": github._now_iso(), "covered": [], "unread": [], "failed_runs": {},
                              "runs": [], "commits": [], "contains": []}
+    keys = {f"{item.owner}/{item.repo}#{item.number}".casefold() for item in fetched}
+    reads.failed = [(key, run) for _, key, run in sorted(
+        (turn, key, run) for key in keys for run, turn in known.failed_runs.get(key, ()))]
     pulls = []
     for item in sorted(fetched, key=lambda entry: entry.link_id, reverse=True):
         key = f"{item.owner}/{item.repo}#{item.number}".casefold()
         if key in facts["covered"]:
             continue
         facts["covered"].append(key)
-        if key in known.failed_runs:
-            facts["failed_runs"][key] = known.failed_runs[key]
         if item.error is not None:
             code = provider_error_code(item.error)
             if not _own_failure(item.error):
@@ -194,9 +197,15 @@ async def read_further(db, github: GitHubStatusService, task_id: int, fetched: l
         pull = _PullReads(reads, facts, known, item, key)
         await pull.read(task_id, linked.get(key, 1), deployments if delivered in {key, None} else [])
         pulls.append(pull)
-    # Last of all, for every pull request, so that runs which fail again and again keep no other from being read.
+    # Last of all the runs that failed, of every pull request, the latest failure last. So a run that fails again
+    # and again keeps no other from being read.
+    later = [(reads.failed.index((pull.key, run["workflow_run"])), pull, run) for pull in pulls for run in pull.later]
+    for _, pull, run in sorted(later, key=lambda entry: entry[0]):
+        await pull.read_jobs(run)
     for pull in pulls:
-        await pull.finish()
+        pull.name_unread()
+    for turn, (key, run) in enumerate(reads.failed, 1):
+        facts["failed_runs"].setdefault(key, []).append([run, turn])
     return facts
 
 
@@ -224,8 +233,6 @@ class _PullReads:
         self.path = f"/repos/{item.owner}/{item.repo}"
         # What stays unread: stage and code, with the number of runs where it is about single runs.
         self.left: dict[tuple[str, str], Optional[int]] = {}
-        # The runs whose own read failed, the latest failure last.
-        self.failed: list[int] = list(known.failed_runs.get(key, ()))
         self.later: list[dict[str, Any]] = []
 
     def leave_run(self, stage: str, code: str) -> None:
@@ -244,22 +251,19 @@ class _PullReads:
             else:
                 runs = found + runs
         runs = [run for run in runs if not self._stored(run)]
-        self.later = sorted((run for run in runs if run["workflow_run"] in self.failed),
-                            key=lambda run: self.failed.index(run["workflow_run"]))
-        await self._jobs([run for run in runs if run["workflow_run"] not in self.failed])
+        for run in runs:
+            if (self.key, run["workflow_run"]) in self.reads.failed:
+                self.later.append(run)
+            else:
+                await self.read_jobs(run)
         if deployments:
             _, code = await self.reads.answer(self.key, self._containment(deployments))
             if code is not None:
                 self.left[("deployment", code)] = None
 
-    async def finish(self) -> None:
-        """The runs whose last read failed, and the names of what stays unread."""
-        await self._jobs(self.later)
+    def name_unread(self) -> None:
         self.facts["unread"] += [{"pull_request": self.key, "stage": stage, "code": code, "runs": self.left[(stage, code)]}
                                  for stage, code in sorted(self.left)]
-        self.facts["failed_runs"].pop(self.key, None)
-        if self.failed:
-            self.facts["failed_runs"][self.key] = self.failed
 
     def _merge_commit(self) -> Optional[str]:
         """The confirmed merge commit; None while there is none."""
@@ -352,19 +356,18 @@ class _PullReads:
         return held is not None and run["status"] == "completed" and all(
             held[name] == run[name] for name in ("status", "attempt", "updated_at"))
 
-    async def _jobs(self, runs: list[dict[str, Any]]) -> None:
-        for run in runs:
-            asked = self.reads.stopped is None
-            jobs, code = await self.reads.answer(self.key, self._run_jobs(run["workflow_run"]))
-            own = self.reads.stopped is None or asked and code in RUN_TROUBLE
-            if code is None or own:
-                self.failed = [number for number in self.failed if number != run["workflow_run"]]
-            if code is None:
-                self.facts["runs"].append({**run, "read_at": self.facts["read_at"], "jobs": jobs})
-                continue
-            self.leave_run(run["stage"], code)
-            if own:
-                self.failed.append(run["workflow_run"])
+    async def read_jobs(self, run: dict[str, Any]) -> None:
+        failed, asked = (self.key, run["workflow_run"]), self.reads.stopped is None
+        jobs, code = await self.reads.answer(self.key, self._run_jobs(run["workflow_run"]))
+        own = self.reads.stopped is None or asked and code in RUN_TROUBLE
+        if failed in self.reads.failed and (code is None or own):
+            self.reads.failed.remove(failed)
+        if code is None:
+            self.facts["runs"].append({**run, "read_at": self.facts["read_at"], "jobs": jobs})
+            return
+        self.leave_run(run["stage"], code)
+        if own:
+            self.reads.failed.append(failed)
 
     async def _run_jobs(self, workflow_run: int) -> list[dict[str, Any]]:
         rows = await self.reads.pages(f"{self.path}/actions/runs/{workflow_run}/jobs?filter=all", "jobs")
