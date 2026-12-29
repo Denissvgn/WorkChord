@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2746,
+      "entities": 2747,
       "flows": 807,
       "guides": 0,
       "index": 1,
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1803,
+      "modules": 1805,
       "workflows": 430
     },
     "dependency_architecture": 2,
-    "total": 5805
+    "total": 5808
   },
   "dependency_pages": {
     "count": 2,
@@ -68332,6 +68332,7 @@
         "entities/DateChipProps.md",
         "entities/DatedAvailability.md",
         "entities/DatedIteration.md",
+        "entities/DatedTextReport.md",
         "entities/DateInput.md",
         "entities/DateListProps.md",
         "entities/DateMoveBooking.md",
@@ -71691,6 +71692,7 @@
         "modules/database_migration_manifest.md",
         "modules/database_runtime.md",
         "modules/database_shards.md",
+        "modules/datedText.md",
         "modules/dateLocale.md",
         "modules/DefinitionReasonsChip.md",
         "modules/DefinitionReasonsChip.test.md",
@@ -72304,6 +72306,7 @@
         "modules/RuntimeConfigSettings.test.md",
         "modules/RuntimeIdentity.md",
         "modules/runtimeOfMember.test.md",
+        "modules/russianDatePunctuation.test.md",
         "modules/russianNames.test.md",
         "modules/safeUrl.md",
         "modules/sampleProject.fixture.md",
@@ -80905,6 +80908,18 @@
       "role": "semantic",
       "source_path": "frontend/src/features/scope/workScope.ts",
       "title": "DatedIteration"
+    },
+    {
+      "canonical_path": "entities/DatedTextReport.md",
+      "id": "DatedTextReport",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DatedTextReport",
+      "outgoing_internal_links": [
+        "modules/datedText.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/test/datedText.ts",
+      "title": "DatedTextReport"
     },
     {
       "canonical_path": "entities/DateInput.md",
@@ -116427,6 +116442,21 @@
       "title": "database_shards Module"
     },
     {
+      "canonical_path": "modules/datedText.md",
+      "id": "datedText",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/datedText",
+      "outgoing_internal_links": [
+        "entities/DatedTextReport.md",
+        "modules/datedText.md",
+        "modules/formatDate.md",
+        "modules/russianDatePunctuation.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/test/datedText.ts",
+      "title": "datedText Module"
+    },
+    {
       "canonical_path": "modules/dateLocale.md",
       "id": "dateLocale",
       "kind": "modules",
@@ -123087,6 +123117,7 @@
       "mcp_uri": "llm-wiki://modules/PlanIterations.test",
       "outgoing_internal_links": [
         "modules/api.md",
+        "modules/i18n.md",
         "modules/identityFixtures.md",
         "modules/LegacyRedirect.md",
         "modules/PlanIterations.test.md",
@@ -126524,6 +126555,22 @@
       "role": "semantic",
       "source_path": "frontend/src/features/agentTeamSetup/runtimeOfMember.test.ts",
       "title": "runtimeOfMember.test Module"
+    },
+    {
+      "canonical_path": "modules/russianDatePunctuation.test.md",
+      "id": "russianDatePunctuation.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/russianDatePunctuation.test",
+      "outgoing_internal_links": [
+        "modules/datedText.md",
+        "modules/formatDate.md",
+        "modules/i18n.md",
+        "modules/resources.ru.md",
+        "modules/russianDatePunctuation.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/russianDatePunctuation.test.ts",
+      "title": "russianDatePunctuation.test Module"
     },
     {
       "canonical_path": "modules/russianNames.test.md",
@@ -167303,6 +167350,7 @@
         "modules/database_migration_manifest.md",
         "modules/database_runtime.md",
         "modules/database_shards.md",
+        "modules/datedText.md",
         "modules/dateLocale.md",
         "modules/DefinitionReasonsChip.md",
         "modules/DefinitionReasonsChip.test.md",
@@ -167916,6 +167964,7 @@
         "modules/RuntimeConfigSettings.test.md",
         "modules/RuntimeIdentity.md",
         "modules/runtimeOfMember.test.md",
+        "modules/russianDatePunctuation.test.md",
         "modules/russianNames.test.md",
         "modules/safeUrl.md",
         "modules/sampleProject.fixture.md",
@@ -169117,6 +169166,7 @@
         "modules/database_migration_manifest.md",
         "modules/database_runtime.md",
         "modules/database_shards.md",
+        "modules/datedText.md",
         "modules/dateLocale.md",
         "modules/DefinitionReasonsChip.md",
         "modules/DefinitionReasonsChip.test.md",
@@ -169730,6 +169780,7 @@
         "modules/RuntimeConfigSettings.test.md",
         "modules/RuntimeIdentity.md",
         "modules/runtimeOfMember.test.md",
+        "modules/russianDatePunctuation.test.md",
         "modules/russianNames.test.md",
         "modules/safeUrl.md",
         "modules/sampleProject.fixture.md",
@@ -170610,5 +170661,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:05433cc0c6ba7f89caae441ca7f9056da0ab390dc45140baef1bf82199b536fd"
+  "source_hash": "sha256:6248a5d2c54171c324ba2b95b31ebc4627e30ae9608d7e68e5c56a1b1d0aaa43"
 }
