@@ -3,6 +3,7 @@
 The blocks are read from the documents and run in temporary repositories by bash, and by zsh where it is installed.
 ``rm`` and ``npm`` are replaced by functions that print, and ``docker`` by one that keeps no containers.
 """
+from contextlib import contextmanager
 import os
 from pathlib import Path
 import re
@@ -15,6 +16,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
 SHELLS = {"bash": ["bash", "--noprofile", "--norc"], "zsh": ["zsh", "-f"]}
+INSTALLED = [shell for shell, command in SHELLS.items() if shutil.which(command[0])]
 STAND_INS = r"""
 rm() { echo "RM $*"; }
 npm() { echo "npm $*"; }
@@ -118,14 +120,13 @@ def use(record: Path) -> str:
     return f'source "{record}"'
 
 
-class LaneGuideTests(unittest.TestCase):
-    def machines(self):
-        for shell, command in SHELLS.items():
-            if shutil.which(command[0]) is None:
-                continue
-            with self.subTest(shell=shell), tempfile.TemporaryDirectory() as folder:
-                yield Machine(Path(folder), shell)
+@contextmanager
+def fresh_machine(shell: str):
+    with tempfile.TemporaryDirectory() as folder:
+        yield Machine(Path(folder), shell)
 
+
+class LaneGuideTests(unittest.TestCase):
     def assert_nothing_removed(self, machine: Machine, output: str, lanes: set[str]) -> None:
         self.assertIn(REFUSED, output)
         self.assertNotIn("RM ", output)
@@ -133,107 +134,114 @@ class LaneGuideTests(unittest.TestCase):
         self.assertEqual(machine.branches(), lanes | {"main"}, output)
 
     def test_a_lane_is_removed_from_the_shell_that_set_it_up(self):
-        for machine in self.machines():
-            output = machine.run(machine.set_up("lane-a"), clean_up())
-            self.assertIn("RM -rf ", output)
-            self.assertEqual((machine.lanes_left(), machine.branches()), (set(), {"main"}), output)
+        for shell in INSTALLED:
+            with self.subTest(shell=shell), fresh_machine(shell) as machine:
+                output = machine.run(machine.set_up("lane-a"), clean_up())
+                self.assertIn("RM -rf ", output)
+                self.assertEqual((machine.lanes_left(), machine.branches()), (set(), {"main"}), output)
 
     def test_a_lane_is_removed_from_a_new_terminal_with_the_printed_line(self):
-        for machine in self.machines():
-            output = machine.run(machine.set_up("lane-a"))
-            line = re.search(r"^In another terminal: (.*)$", output, flags=re.MULTILINE).group(1)
-            (machine.lanes / "lane-a" / ".env").write_text("ignored\n")
-            listed = machine.run(line, block(GUIDE, "### Clean up a lane", "--ignored"))
-            # Before any port is taken, the lane's settings load without an error.
-            self.assertEqual(listed, "!! .env\n")
-            removed = machine.run(line, clean_up())
-            self.assertIn(f"RM -rf {machine.base / 'tmp'}/workchord-lane-lane-a.", removed)
-            self.assertEqual((machine.lanes_left(), machine.branches()), (set(), {"main"}), removed)
+        for shell in INSTALLED:
+            with self.subTest(shell=shell), fresh_machine(shell) as machine:
+                output = machine.run(machine.set_up("lane-a"))
+                line = re.search(r"^In another terminal: (.*)$", output, flags=re.MULTILINE).group(1)
+                (machine.lanes / "lane-a" / ".env").write_text("ignored\n")
+                listed = machine.run(line, block(GUIDE, "### Clean up a lane", "--ignored"))
+                # Before any port is taken, the lane's settings load without an error.
+                self.assertEqual(listed, "!! .env\n")
+                removed = machine.run(line, clean_up())
+                self.assertIn(f"RM -rf {machine.base / 'tmp'}/workchord-lane-lane-a.", removed)
+                self.assertEqual((machine.lanes_left(), machine.branches()), (set(), {"main"}), removed)
 
     def test_a_refused_set_up_leaves_nothing_to_clean_up(self):
-        for machine in self.machines():
-            other = machine.lane("lane-b")
-            machine.lane("lane-a")
-            (machine.lanes / "plain-folder").mkdir()
-            (machine.lanes / "plain-folder" / "file").touch()
-            refusals = {
-                "folder of another lane": machine.set_up("lane-a"),
-                "branch of another lane": machine.set_up("lane-a", machine.lanes / "elsewhere"),
-                "folder that is no lane": machine.set_up("lane-c", machine.lanes / "plain-folder"),
-            }
-            for case, refused in refusals.items():
-                with self.subTest(case=case):
-                    # The shell had another lane's settings before it tried.
-                    output = machine.run(use(other), refused, 'echo "[$LANE$LANE_TREE$LANE_HOME]"', clean_up())
-                    self.assertIn("[]", output)
-                    self.assert_nothing_removed(machine, output, {"lane-a", "lane-b"})
+        for shell in INSTALLED:
+            with self.subTest(shell=shell), fresh_machine(shell) as machine:
+                other = machine.lane("lane-b")
+                machine.lane("lane-a")
+                (machine.lanes / "plain-folder").mkdir()
+                (machine.lanes / "plain-folder" / "file").touch()
+                refusals = {
+                    "folder of another lane": machine.set_up("lane-a"),
+                    "branch of another lane": machine.set_up("lane-a", machine.lanes / "elsewhere"),
+                    "folder that is no lane": machine.set_up("lane-c", machine.lanes / "plain-folder"),
+                }
+                for case, refused in refusals.items():
+                    with self.subTest(case=case):
+                        # The shell had another lane's settings before it tried.
+                        output = machine.run(use(other), refused, 'echo "[$LANE$LANE_TREE$LANE_HOME]"', clean_up())
+                        self.assertIn("[]", output)
+                        self.assert_nothing_removed(machine, output, {"lane-a", "lane-b"})
 
     def test_unset_empty_and_mixed_up_settings_remove_nothing(self):
-        for machine in self.machines():
-            own, other = machine.lane("lane-a"), machine.lane("lane-b")
-            tree, home = machine.lanes / "lane-a", own.parent
-            settings = {
-                "a new terminal": "",
-                "empty": "MAIN= LANE= LANE_TREE= LANE_HOME=",
-                "only a left-over folder": f'LANE_HOME="{other.parent}"',
-                "another lane's folder": f'{use(own)}; LANE_HOME="{other.parent}"',
-                "another lane's name": f"{use(own)}; LANE=lane-b",
-                "another worktree": f'{use(own)}; LANE_TREE="{tree.parent}/lane-b"',
-                "name and worktree without a folder": f'LANE=lane-a LANE_TREE="{tree}"',
-                "folder without a name": f'LANE_HOME="{home}" LANE_TREE="{tree}"',
-            }
-            for case, left in settings.items():
-                with self.subTest(case=case):
-                    output = machine.run(left, clean_up())
-                    self.assert_nothing_removed(machine, output, {"lane-a", "lane-b"})
+        for shell in INSTALLED:
+            with self.subTest(shell=shell), fresh_machine(shell) as machine:
+                own, other = machine.lane("lane-a"), machine.lane("lane-b")
+                tree, home = machine.lanes / "lane-a", own.parent
+                settings = {
+                    "a new terminal": "",
+                    "empty": "MAIN= LANE= LANE_TREE= LANE_HOME=",
+                    "only a left-over folder": f'LANE_HOME="{other.parent}"',
+                    "another lane's folder": f'{use(own)}; LANE_HOME="{other.parent}"',
+                    "another lane's name": f"{use(own)}; LANE=lane-b",
+                    "another worktree": f'{use(own)}; LANE_TREE="{tree.parent}/lane-b"',
+                    "name and worktree without a folder": f'LANE=lane-a LANE_TREE="{tree}"',
+                    "folder without a name": f'LANE_HOME="{home}" LANE_TREE="{tree}"',
+                }
+                for case, left in settings.items():
+                    with self.subTest(case=case):
+                        output = machine.run(left, clean_up())
+                        self.assert_nothing_removed(machine, output, {"lane-a", "lane-b"})
 
     def test_git_keeps_a_worktree_with_untracked_work(self):
-        for machine in self.machines():
-            record = machine.lane("lane-a")
-            (machine.lanes / "lane-a" / "notes.txt").write_text("not committed\n")
-            output = machine.run(use(record), clean_up())
-            self.assertIn("contains modified or untracked files", output)
-            self.assertNotIn("RM ", output)
-            self.assertEqual(machine.lanes_left(), {"lane-a"})
+        for shell in INSTALLED:
+            with self.subTest(shell=shell), fresh_machine(shell) as machine:
+                record = machine.lane("lane-a")
+                (machine.lanes / "lane-a" / "notes.txt").write_text("not committed\n")
+                output = machine.run(use(record), clean_up())
+                self.assertIn("contains modified or untracked files", output)
+                self.assertNotIn("RM ", output)
+                self.assertEqual(machine.lanes_left(), {"lane-a"})
 
     def test_the_port_lookup_leaves_out_the_reserved_ports(self):
         lookup = block(GUIDE, "### Set up a lane", "API_PORT")
-        for machine in self.machines():
-            record = machine.lane("lane-a")
-            (machine.base / "socket.py").write_text(
-                "ports = iter([49001, 49002, 49003, 49004])\n"
-                "class socket:\n"
-                "    def bind(self, address):\n"
-                "        self.port = next(ports)\n"
-                "    def getsockname(self):\n"
-                "        return '127.0.0.1', self.port\n"
-            )
-            output = machine.run(use(record), lookup, PYTHONPATH=str(machine.base),
-                                 WORKCHORD_RESERVED_PORTS="49001, 49003")
-            self.assertIn("API 49002, frontend 49004", output)
-            output = machine.run(use(record), lookup, PYTHONPATH=str(machine.base), WORKCHORD_RESERVED_PORTS="web")
-            self.assertIn("ValueError", output)
-            self.assertNotIn("API 4900", output)
+        for shell in INSTALLED:
+            with self.subTest(shell=shell), fresh_machine(shell) as machine:
+                record = machine.lane("lane-a")
+                (machine.base / "socket.py").write_text(
+                    "ports = iter([49001, 49002, 49003, 49004])\n"
+                    "class socket:\n"
+                    "    def bind(self, address):\n"
+                    "        self.port = next(ports)\n"
+                    "    def getsockname(self):\n"
+                    "        return '127.0.0.1', self.port\n"
+                )
+                output = machine.run(use(record), lookup, PYTHONPATH=str(machine.base),
+                                     WORKCHORD_RESERVED_PORTS="49001, 49003")
+                self.assertIn("API 49002, frontend 49004", output)
+                output = machine.run(use(record), lookup, PYTHONPATH=str(machine.base), WORKCHORD_RESERVED_PORTS="web")
+                self.assertIn("ValueError", output)
+                self.assertNotIn("API 4900", output)
 
     def test_the_checks_keep_the_id_of_their_own_container(self):
         start = block(CHECKS, "## Before you push", "docker run")
         stop = block(CHECKS, "## Before you push", "docker stop")
         held = 'echo "[$CHECKS_PG]"'
-        for machine in self.machines():
-            output = machine.run("LANE=lane-a", start, held, stop, held, TAKEN="lane-a-checks-pg")
-            self.assertEqual(output.count("[]"), 2, output)
-            self.assertNotIn("STOP ", output)
-            output = machine.run("LANE=lane-a", start, "CHECKS_PG_NAME=lane-a-checks-pg-2", start, held,
-                                 'echo "lane=$LANE"', stop, held, TAKEN="lane-a-checks-pg")
-            self.assertIn("[id-of-lane-a-checks-pg-2]", output)
-            self.assertIn("lane=lane-a", output)
-            self.assertIn("STOP id-of-lane-a-checks-pg-2", output)
-            self.assertIn("[]", output)
-            output = machine.run(start, "CHECKS_PG_NAME=second", start, held, stop, start, held)
-            self.assertIn("already holds the container id-of-workchord-checks-pg", output)
-            self.assertIn("[id-of-workchord-checks-pg]", output)
-            self.assertIn("STOP id-of-workchord-checks-pg", output)
-            self.assertTrue(output.rstrip().endswith("[id-of-second]"), output)
+        for shell in INSTALLED:
+            with self.subTest(shell=shell), fresh_machine(shell) as machine:
+                output = machine.run("LANE=lane-a", start, held, stop, held, TAKEN="lane-a-checks-pg")
+                self.assertEqual(output.count("[]"), 2, output)
+                self.assertNotIn("STOP ", output)
+                output = machine.run("LANE=lane-a", start, "CHECKS_PG_NAME=lane-a-checks-pg-2", start, held,
+                                     'echo "lane=$LANE"', stop, held, TAKEN="lane-a-checks-pg")
+                self.assertIn("[id-of-lane-a-checks-pg-2]", output)
+                self.assertIn("lane=lane-a", output)
+                self.assertIn("STOP id-of-lane-a-checks-pg-2", output)
+                self.assertIn("[]", output)
+                output = machine.run(start, "CHECKS_PG_NAME=second", start, held, stop, start, held)
+                self.assertIn("already holds the container id-of-workchord-checks-pg", output)
+                self.assertIn("[id-of-workchord-checks-pg]", output)
+                self.assertIn("STOP id-of-workchord-checks-pg", output)
+                self.assertTrue(output.rstrip().endswith("[id-of-second]"), output)
 
 
 if __name__ == "__main__":
