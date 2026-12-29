@@ -29,6 +29,7 @@ from app.services.capacity_service import CapacityService
 from app.schemas.agent import AgentTaskAssignmentCreate
 from app.schemas.agent_planning import AgentPlanningCommandContext
 from app.schemas.iteration import IterationUpdate
+from tests.support.working_day import pin_working_day
 from tests.test_agent_team_setup_qualification import provision_ready_topology, routing_base
 from tests.test_execution_planning_window import planning_patch
 from tests.test_review_provenance_transports import databases, fence
@@ -119,6 +120,7 @@ async def test_annual_selection_and_forecast_preserve_live_ownership(
     transport,
     lane,
 ):
+    pin_working_day(monkeypatch, date(2026, 11, 19))
     monkeypatch.setenv("WORKCHORD_AUTH_MODE", "managed")
     monkeypatch.setenv("MODEL_AWARE_ROUTING_MODE", "shadow")
     get_settings.cache_clear()

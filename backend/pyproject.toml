@@ -62,6 +62,7 @@ markers = [
     "destructive: tests that create and drop only safety-fenced test databases",
     "allow_network: tests allowed to use an explicitly scoped local network target",
     "runs_alone: tests that no other worker of a parallel CI shard may overlap",
+    "real_working_day: tests that let the scheduler plan from the real day on purpose",
 ]
 
 [tool.setuptools]

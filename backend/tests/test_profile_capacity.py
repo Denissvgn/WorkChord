@@ -15,6 +15,7 @@ from app.commands import PlanningConflict
 from app.models.capacity import PlanningState, ProfileAbsence
 from app.schemas.team import VacationCreate, VacationUpdate
 from sqlalchemy import select
+from tests.support.working_day import pin_working_day
 
 
 def test_partial_absence_update_cannot_clear_required_dates():
@@ -243,7 +244,8 @@ def test_short_workday_and_overflow_are_reserved_for_the_person():
 
 
 @pytest.mark.asyncio
-async def test_schedule_preview_is_pure_and_rejects_changed_shared_inputs(db_session):
+async def test_schedule_preview_is_pure_and_rejects_changed_shared_inputs(db_session, monkeypatch):
+    pin_working_day(monkeypatch, date(2026, 9, 28))
     from app.commands import command_transaction
     from app.services.scheduler_service import SchedulerService
     profile = TeamMemberProfile(display_name="Sam")
@@ -260,7 +262,8 @@ async def test_schedule_preview_is_pure_and_rejects_changed_shared_inputs(db_ses
 
 
 @pytest.mark.asyncio
-async def test_overallocated_person_can_preview_but_cannot_commit(db_session):
+async def test_overallocated_person_can_preview_but_cannot_commit(db_session, monkeypatch):
+    pin_working_day(monkeypatch, date(2026, 9, 28))
     from app.commands import command_transaction
     from app.services.scheduler_service import SchedulerService
     profile = TeamMemberProfile(display_name="Sam")

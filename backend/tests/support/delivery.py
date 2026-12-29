@@ -14,6 +14,10 @@ from app.models.team_member import TeamMember, TeamMemberProfile
 from app.models.user_session import UserSession
 from app.services.agent_service import hash_api_key
 
+# The day the scenario is planned from: after its January iterations, so their work is past, with room
+# left in the one year that its calendar covers.
+WORKING_DAY = date(2026, 6, 1)
+
 
 @dataclass(frozen=True)
 class DeliveryScenario:

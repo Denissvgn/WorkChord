@@ -20,6 +20,7 @@ from app.services import capacity_transfers
 from app.services.agent_service import hash_api_key
 from app.services.capacity_adjustments import load_dated_availability
 from app.services.identity_service import IdentityService
+from tests.support.working_day import pin_working_day
 from tests.test_capacity_adjustments import client, headers, managed
 from tests.test_review_provenance import database_engines
 from tests.test_team_pm_dispatch import db_session_factory as db_session_factory  # noqa: F401
@@ -27,6 +28,12 @@ from tests.test_team_pm_dispatch import db_session_factory as db_session_factory
 # Pi's iteration ends on the 15th; the lending projects' iterations run to the end of January.
 BEFORE, START, MIDDLE, END, AFTER = date(2027, 1, 5), date(2027, 1, 6), date(2027, 1, 7), date(2027, 1, 8), date(2027, 1, 11)
 SOURCES = ("Interface", "Harvester", "Dashboard")
+
+
+@pytest.fixture(autouse=True)
+def working_day(monkeypatch):
+    # Dated capacity commands refuse days that have passed: read the scenario on its first day.
+    pin_working_day(monkeypatch, date(2027, 1, 4))
 
 
 @pytest.fixture(autouse=True)

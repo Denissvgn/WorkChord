@@ -16,7 +16,8 @@ from app.models.team_member import TeamMember
 from app.services import snapshot_service, task_service
 from app.services.task_service import TaskService
 from app.services.agent_service import AgentService
-from tests.support.delivery import seed_delivery_scenario
+from tests.support.delivery import WORKING_DAY, seed_delivery_scenario
+from tests.support.working_day import pin_working_day
 from app.commands import command_transaction
 
 
@@ -43,6 +44,7 @@ async def delivery_store(request, sqlite_engine, tmp_path, monkeypatch):
             return cls(2026, 1, 20)
 
     monkeypatch.setattr(task_service, "date", ScenarioDate)
+    pin_working_day(monkeypatch, WORKING_DAY)
     async with factory() as db:
         scenario = await seed_delivery_scenario(db)
 

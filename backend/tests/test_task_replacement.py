@@ -27,6 +27,7 @@ from app.services.task_domain_service import TaskDomainService
 from app.services.task_replacement_service import TaskReplacementService
 from app.services.work_metrics import leaf_metrics
 from app.utils.time import utc_now
+from tests.support.working_day import pin_working_day
 from tests.test_agent_team_setup_qualification import _TASK_BRIEF, provision_ready_topology, routing_base
 from tests.test_review_provenance_transports import databases, fence
 from tests.test_scoped_review_evidence import through
@@ -37,9 +38,10 @@ URL = "https://github.com/example/project/"
 BASE = URL + "commit/" + "0" * 40
 
 
-def _window_end(days: int, calendar_year: int) -> date:
-    """Return a date `days` ahead, kept inside the year the seeded calendar covers."""
-    return min(utc_now().date() + timedelta(days=days), date(calendar_year, 12, 31))
+@pytest.fixture(autouse=True)
+def working_day(monkeypatch):
+    # The first day of the routed task, inside its iteration.
+    pin_working_day(monkeypatch, date(2026, 7, 20))
 
 
 @pytest.fixture(autouse=True)
@@ -62,7 +64,7 @@ async def _scenario(db, task_factory, team_member_factory, *, strict=True):
     iteration = await db.get(Iteration, original.iteration_id)
     iteration.project_id = original.project_id = project.id
     # Execution moves the task to its actual dates; keep them inside the iteration.
-    iteration.start_date, iteration.end_date = original.start_date, _window_end(30, original.start_date.year)
+    iteration.start_date, iteration.end_date = original.start_date, original.start_date + timedelta(days=30)
     original.effort_hours = 8
     for key, publisher in ((member.default_model_binding_key, "first-publisher"),
                            (verifier.default_model_binding_key, "second-publisher")):

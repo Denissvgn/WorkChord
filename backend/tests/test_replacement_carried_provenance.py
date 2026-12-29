@@ -1,6 +1,7 @@
 """A replacement's carried contributors stay out of independent review, and their history walk is bounded."""
 
 from copy import deepcopy
+from datetime import date
 from types import SimpleNamespace
 
 import pytest
@@ -16,6 +17,7 @@ from app.services.agent_routing_service import AgentRoutingConflictError
 from app.services.review_provenance import carried_profile_history, require_independent_profile
 from app.services.task_replacement_service import carried_contributors
 from app.utils.time import utc_now
+from tests.support.working_day import pin_working_day
 from tests import test_agent_team_setup_qualification as setup_qualification
 from tests.test_agent_routing_wave6_qualification import _assessment_command
 from tests.test_review_provenance_transports import databases, fence
@@ -25,6 +27,12 @@ from tests.test_team_pm_dispatch import db_session_factory  # noqa: F401
 from tests.test_team_pm_recovery import recovery_api
 
 REPO = "https://github.com/example/project/"
+
+
+@pytest.fixture(autouse=True)
+def working_day(monkeypatch):
+    # The first day of the routed task, inside its iteration.
+    pin_working_day(monkeypatch, date(2026, 7, 20))
 
 
 @pytest.fixture(autouse=True)

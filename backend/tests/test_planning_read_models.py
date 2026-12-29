@@ -21,6 +21,7 @@ from app.services.task_service import TaskService
 from app.services.assignee_recommendation_service import AssigneeRecommendationService
 from app.mcp_agent_tools import get_team_member_workload
 from app.routers.team import get_member_workload
+from tests.support.working_day import pin_working_day
 from tests.test_profile_capacity import allocation, db_session
 from tests.test_delivery_scenarios import delivery_store
 from tests.test_task_postponement import _evidenced_task
@@ -189,7 +190,8 @@ async def deferred_leaf(db):
     return member.id, member.profile_id, member.iteration_id, leaf.id
 
 
-async def test_schedule_preview_does_not_allocate_inherited_deferred_leaf(db_session):
+async def test_schedule_preview_does_not_allocate_inherited_deferred_leaf(db_session, monkeypatch):
+    pin_working_day(monkeypatch, date(2026, 9, 28))
     _, _, iteration_id, leaf_id = await deferred_leaf(db_session)
     before = (await db_session.get(Task, leaf_id)).version
     async with command_transaction(db_session, mode="preview"):
@@ -236,7 +238,8 @@ async def test_incremental_schedule_excludes_inherited_deferred_work(db_session)
     assert (await db_session.get(Task, leaf_id)).start_date is None
 
 
-async def test_yaml_schedule_orders_inherited_optional_after_required_work(db_session):
+async def test_yaml_schedule_orders_inherited_optional_after_required_work(db_session, monkeypatch):
+    pin_working_day(monkeypatch, date(2026, 9, 28))
     member = await allocation(db_session, profile=TeamMemberProfile(display_name="Scheduled owner"))
     parent = Task(title="Optional grouping", iteration_id=member.iteration_id, is_summary=True, is_optional=True)
     db_session.add(parent)
