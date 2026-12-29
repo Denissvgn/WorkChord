@@ -29,13 +29,13 @@ A test gives the same result on every day. The server plans from its working
 day and places started work on it, so a test that reads those dates pins that
 day: the `delivery_store` scenario does it, and `pin_working_day(monkeypatch,
 day)` from `tests/support/working_day.py` does it for data of your own. Choose a
-day and work that the test's calendar covers, and count its relative dates from
-`working_today()`. A test that runs a schedule from the real day fails when it
-finishes; mark a test that is about the real clock `real_working_day`. The guard
-does not see the recalculation that follows started or submitted work, a
-schedule run in another process, or another use of today's date, so write dates
-that stay true: fix both sides, or derive both from the same clock. Leases,
-expiry and sessions keep the real clock.
+day and work that the test's calendar covers. A test that runs a schedule from
+the real day fails when it finishes; mark a test that is about the real clock
+`real_working_day`. The guard does not see the recalculation that follows
+started or submitted work, a schedule run in another process, or another use of
+today's date, so write dates that stay true: fix both sides, or derive both from
+the same clock. The pin changes what `working_today()` answers. Leases, expiry,
+sessions and checks that pass their own instant to it keep the real clock.
 
 ## Before you push
 

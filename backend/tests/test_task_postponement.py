@@ -37,7 +37,7 @@ __all__ = ["delivery_store"]
 
 
 def _later(days=30):
-    return (working_today() + timedelta(days=days)).isoformat()
+    return (utc_now().date() + timedelta(days=days)).isoformat()
 
 
 def _postpone(version, *requirements, reason="Waiting for the platform decision", **fence):
@@ -157,7 +157,7 @@ async def test_requirements_must_be_possible_and_not_already_met(delivery_store)
         ({"kind": "linked_resolved", "task_id": scenario.tasks["resolved"]}, "already resolved"),
         ({"kind": "linked_resolved", "task_id": scenario.tasks["closed_low"]}, "canceled"),
         ({"kind": "linked_resolved", "triage_item_id": 987654}, "not found"),
-        ({"kind": "date", "on_date": _later(-1)}, "after today"),
+        ({"kind": "date", "on_date": (working_today() - timedelta(days=1)).isoformat()}, "after today"),
         ({"kind": "predecessor_accepted", "task_id": 987654}, "not found"),
         *(({"kind": "linked_resolved", "triage_item_id": triage[status]}, "already resolved")
           for status in ("accepted", "declined", "duplicate", "converted")),

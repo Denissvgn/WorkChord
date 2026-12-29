@@ -33,7 +33,8 @@ def pin_working_day(monkeypatch: pytest.MonkeyPatch, day: date) -> None:
     """Make ``day`` the server's working day for the rest of the test.
 
     Schedule runs plan from it, and started and submitted work lands on it. Leases, expiry and
-    sessions keep the real clock.
+    sessions keep the real clock, and so does a check that asks for the day of an instant of its own,
+    such as the reactivation date check.
     """
 
     noon = datetime(day.year, day.month, day.day, 12, tzinfo=UTC)
