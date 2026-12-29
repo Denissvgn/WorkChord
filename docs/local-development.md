@@ -194,6 +194,7 @@ else
     git -C "$MAIN" worktree add --no-track -b "$NEW_LANE" "$NEW_TREE" "$LANE_BASE" &&
     NEW_HOME=$(mktemp -d "${TMPDIR:-/tmp}/workchord-lane-$NEW_LANE.XXXXXX") &&
     printf '%s in %s\n' "$NEW_LANE" "$NEW_TREE" > "$NEW_HOME/owner" &&
+    : > "$NEW_HOME/ports.env" &&
     LANE=$NEW_LANE LANE_TREE=$NEW_TREE LANE_HOME=$NEW_HOME &&
     printf 'export MAIN=%q LANE=%q LANE_TREE=%q LANE_HOME=%q\nsource %q\n' \
       "$MAIN" "$LANE" "$LANE_TREE" "$LANE_HOME" "$LANE_HOME/ports.env" > "$LANE_HOME/lane.env" &&

@@ -132,13 +132,20 @@ class LaneGuideTests(unittest.TestCase):
         self.assertEqual(machine.lanes_left(), lanes, output)
         self.assertEqual(machine.branches(), lanes | {"main"}, output)
 
+    def test_a_lane_is_removed_from_the_shell_that_set_it_up(self):
+        for machine in self.machines():
+            output = machine.run(machine.set_up("lane-a"), clean_up())
+            self.assertIn("RM -rf ", output)
+            self.assertEqual((machine.lanes_left(), machine.branches()), (set(), {"main"}), output)
+
     def test_a_lane_is_removed_from_a_new_terminal_with_the_printed_line(self):
         for machine in self.machines():
             output = machine.run(machine.set_up("lane-a"))
             line = re.search(r"^In another terminal: (.*)$", output, flags=re.MULTILINE).group(1)
             (machine.lanes / "lane-a" / ".env").write_text("ignored\n")
             listed = machine.run(line, block(GUIDE, "### Clean up a lane", "--ignored"))
-            self.assertIn("!! .env", listed)
+            # Before any port is taken, the lane's settings load without an error.
+            self.assertEqual(listed, "!! .env\n")
             removed = machine.run(line, clean_up())
             self.assertIn(f"RM -rf {machine.base / 'tmp'}/workchord-lane-lane-a.", removed)
             self.assertEqual((machine.lanes_left(), machine.branches()), (set(), {"main"}), removed)
