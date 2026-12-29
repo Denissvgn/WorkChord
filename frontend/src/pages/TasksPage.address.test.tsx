@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { notifyManager } from '@tanstack/react-query';
+import { Route, Routes } from 'react-router-dom';
 import { adminAccess, keylessReader } from '../test/adminAccessMock';
+import { ScopeBar } from '../components/layout/ScopeBar';
 import { createTestQueryClient, renderWithDataRouter } from '../test/renderWithProviders';
 import { useScopeStore } from '../features/scope/scopeStore';
 import type { SavedView } from '../types/savedView';
@@ -89,6 +91,9 @@ beforeEach(() => {
     // The router and React schedule as in a browser, not all at once at the end of an act() call.
     actBefore = actEnvironment.IS_REACT_ACT_ENVIRONMENT;
     actEnvironment.IS_REACT_ACT_ENVIRONMENT = false;
+    // The default iteration follows the date; only the date is held.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-16T12:00:00Z'));
     notifyManager.setScheduler(callback => queueMicrotask(callback));
     frames = new Map();
     vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => { frames.set(++nextFrame, callback); return nextFrame; });
@@ -109,11 +114,28 @@ beforeEach(() => {
 afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+    vi.useRealTimers();
     notifyManager.setScheduler(callback => setTimeout(callback, 0));
     actEnvironment.IS_REACT_ACT_ENVIRONMENT = actBefore;
 });
 
-const renderTasks = (...entries: string[]) => renderWithDataRouter([{ path: '*', element: <TasksPage /> }], { initialEntries: entries });
+// As the app is built: one data route, the shell in a route nested under it and the pages in routes nested under
+// that, so a change of the address is resolved against the route of the component that writes it. The scope bar
+// stands where the shell has it, outside the pages.
+const shell = (
+    <>
+        <ScopeBar />
+        <Routes>
+            <Route path="/tasks" element={<TasksPage />} />
+            <Route path="*" element={<p>Another page</p>} />
+        </Routes>
+    </>
+);
+const app = <Routes><Route path="*" element={shell} /></Routes>;
+const renderApp = (initialEntries: string[], queryClient = createTestQueryClient()) => (
+    renderWithDataRouter([{ path: '*', element: app }], { initialEntries, queryClient })
+);
+const renderTasks = (...entries: string[]) => renderApp(entries);
 type Router = ReturnType<typeof renderTasks>['router'];
 const addressOf = (router: Router) => new URLSearchParams(router.state.location.search);
 
@@ -360,9 +382,107 @@ describe('a change on the page and another change of the address at the same mom
     ])('keeps the Backlog of an older link while the project is added to the address, %s', async (_when, alreadyRead) => {
         const queryClient = createTestQueryClient();
         if (alreadyRead) queryClient.setQueryData(['iterations'], ITERATIONS);
-        const { router } = renderWithDataRouter([{ path: '*', element: <TasksPage /> }], { initialEntries: ['/tasks?scope=backlog'], queryClient });
+        const { router } = renderApp(['/tasks?scope=backlog'], queryClient);
         await settle();
         await waitFor(() => expect(Object.fromEntries(addressOf(router))).toEqual({ project: 'all', iteration: 'backlog' }));
+    });
+});
+
+const ELSEWHERE = '/projects?tab=releases';
+const SECOND = { id: 2, name: 'Iteration two', start_date: '2027-01-01', end_date: '2027-01-31' };
+/** The person follows a link to another page; the router holds it, and this page has not yet shown it. */
+const leave = (router: Router) => { void router.navigate(ELSEWHERE); };
+const addressNow = (router: Router) => `${router.state.location.pathname}${router.state.location.search}`;
+
+describe('what the page does on its own after another page was chosen', () => {
+    it('leaves that page alone when the frame to close the filters link comes late', async () => {
+        setWidth(390);
+        const { router } = renderTasks(`${SCOPED}&panel=filters`);
+        await waitFor(() => expect(frames.size).toBeGreaterThan(0), { interval: 1 });
+        leave(router);
+        runFrames();
+        await settle();
+        expect(addressNow(router)).toBe(ELSEWHERE);
+        expect(screen.getByText('Another page')).toBeInTheDocument();
+    });
+
+    it.each([
+        ['the saved views answer', 'views', `${SCOPED}&view=12`],
+        ['the iterations answer and the scope is still to be added', 'iterations', '/tasks?view=12'],
+        ['the iterations answer and a planning link names one that is gone', 'iterations', `${SCOPED}&iterationId=99`],
+    ] as const)('leaves that page alone when %s late', async (_when, late, address) => {
+        const answer = late === 'views' ? held<unknown>([VIEW]) : held<unknown>(ITERATIONS);
+        api[late].mockReturnValue(answer.promise);
+        const { router } = renderTasks(address);
+        await settle();
+        leave(router);
+        answer.release();
+        await settle();
+        expect(addressNow(router)).toBe(ELSEWHERE);
+        expect(screen.getByText('Another page')).toBeInTheDocument();
+    });
+
+    it('leaves that page alone when the task of a task link answers late', async () => {
+        api.iterations.mockResolvedValue([...ITERATIONS, SECOND]);
+        const answer = held(task(3, 'Ship release build', { iteration_id: 2 }));
+        tasksApi.getById.mockReturnValue(answer.promise);
+        const { router } = renderTasks('/tasks?task=3');
+        await settle();
+        leave(router);
+        answer.release();
+        await settle();
+        expect(addressNow(router)).toBe(ELSEWHERE);
+    });
+
+    it('leaves that page alone when the shown iteration is gone from a late answer', async () => {
+        const queryClient = createTestQueryClient();
+        const { router } = renderApp([`${SCOPED}&q=ship`], queryClient);
+        await settle();
+        leave(router);
+        queryClient.setQueryData(['iterations'], [SECOND]);
+        await settle();
+        expect(addressNow(router)).toBe(ELSEWHERE);
+    });
+});
+
+describe('a command given on the page after another page was chosen', () => {
+    // As before this page's changes were composed: the command wins, on this page's own address.
+    it('takes a layout', async () => {
+        const { router } = await opened(SCOPED, list);
+        const board = screen.getByRole('button', { name: 'Board' });
+        leave(router);
+        fireEvent.click(board);
+        await settle();
+        expect(addressNow(router)).toBe(`${SCOPED}&layout=board`);
+    });
+
+    it('takes a choice of iteration', async () => {
+        api.iterations.mockResolvedValue([...ITERATIONS, SECOND]);
+        const { router } = await opened(SCOPED, list);
+        fireEvent.click(screen.getByRole('combobox', { name: 'Iteration' }));
+        await settle();
+        const choice = screen.getByRole('option', { name: /Iteration two/ });
+        leave(router);
+        fireEvent.click(choice);
+        await settle();
+        expect(addressNow(router)).toBe('/tasks?project=all&iteration=2');
+    });
+
+    it('closes the open task and opens the next one', async () => {
+        const none = { items: [], has_more: false, next_after_id: null, limit: 50 };
+        const shown = task(3, 'Ship release build');
+        tasksApi.getById.mockResolvedValue(shown);
+        tasksApi.getDetail.mockResolvedValue({
+            task: shown, ancestors: [task(1, 'Parent plan')], ancestors_complete: true, execution_context_complete: true,
+            reviewer_name: null, children: none, dependencies: none,
+        });
+        const parent = () => screen.queryByRole('link', { name: 'Parent plan' });
+        const { router } = await opened(`${SCOPED}&task=3`, parent);
+        const link = parent()!;
+        leave(router);
+        fireEvent.click(link);
+        await settle();
+        expect(addressNow(router)).toBe('/tasks?project=all&iteration=1&task=1');
     });
 });
 

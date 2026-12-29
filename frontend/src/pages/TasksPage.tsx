@@ -70,7 +70,7 @@ import { iterationService } from '../services/iterationService';
 import { useWorkScope } from '../features/scope/useWorkScope';
 import { urlNamesIteration } from '../features/scope/namedIteration';
 import { useLinkScope, useScopeLink } from '../features/scope/useScopeLink';
-import { useChangeSearchParams } from '../navigation/useCurrentAddress';
+import { useChangeSearchParams, usePageAddress } from '../navigation/useCurrentAddress';
 import { firstRunPlanHref } from '../features/firstRun/firstRunSteps';
 import { useFirstRunProgress } from '../features/firstRun/useFirstRunProgress';
 import { NextStepEmptyState } from '../features/firstRun/NextStepEmptyState';
@@ -136,6 +136,8 @@ const TasksPage = () => {
     // What the page shows comes from the rendered address; every change goes through changeSearchParams.
     const [searchParams] = useSearchParams();
     const changeSearchParams = useChangeSearchParams();
+    // An effect that an answer or a frame can start late asks first whether the page has been left.
+    const page = usePageAddress();
     const { search: locationSearch } = useLocation();
     const { project, iteration, setIteration } = useWorkScope();
     const selectedIterationId = typeof iteration === 'number' ? iteration : 0;
@@ -370,7 +372,7 @@ const TasksPage = () => {
     // A link that names an iteration for planning opens the scope on it once; the scope bar then
     // changes it freely. A name that matches no iteration is dropped from the URL.
     useEffect(() => {
-        if (!iterations || iterations.length === 0) return;
+        if (page.left() || !iterations || iterations.length === 0) return;
         if (rawPlanningIterationId === null) {
             appliedPlanningIterationRef.current = null;
             return;
@@ -396,6 +398,7 @@ const TasksPage = () => {
         });
     }, [
         iterations,
+        page,
         rawPlanningIterationId,
         requestedPlanningIterationId,
         selectedIterationId,
@@ -477,14 +480,14 @@ const TasksPage = () => {
 
     // The Filters command opens the phone disclosure before focusing its first field.
     useEffect(() => {
-        if (!filtersRequested || iterationsLoading) return;
+        if (page.left() || !filtersRequested || iterationsLoading) return;
         if (phoneWidth && filterPanelRef.current && mobilePanel !== 'filters') {
             const frame = window.requestAnimationFrame(() => setMobilePanel('filters'));
             return () => window.cancelAnimationFrame(frame);
         }
         filterPanelRef.current?.querySelector<HTMLElement>('select, input')?.focus();
         setTaskContextParam('panel', null);
-    }, [filtersRequested, iterationsLoading, mobilePanel, phoneWidth, setTaskContextParam]);
+    }, [filtersRequested, iterationsLoading, mobilePanel, page, phoneWidth, setTaskContextParam]);
 
     // The scope in the URL decides. A task opened by a URL that names no iteration moves the
     // scope to the task's iteration once; a link, a reload or a scope already chosen that names
@@ -498,7 +501,7 @@ const TasksPage = () => {
             taskScopeMoveRef.current = { taskId: requestedTaskId, pending: !iterationNamedByUrl };
         }
         const move = taskScopeMoveRef.current;
-        if (!move.pending) return;
+        if (!move.pending || page.left()) return;
         const focusedTask = focusedTaskQuery.data;
         if (!focusedTask || focusedTask.id !== requestedTaskId || !iterations) return;
         move.pending = false;
@@ -515,6 +518,7 @@ const TasksPage = () => {
         focusedTaskQuery.data,
         iterationNamedByUrl,
         iterations,
+        page,
         requestedTaskId,
         selectedIterationId,
         setIteration,
@@ -567,6 +571,7 @@ const TasksPage = () => {
     }, [updateSearchParams]);
 
     useEffect(() => {
+        if (page.left()) return;
         const previous = shownIterationRef.current;
         shownIterationRef.current = iteration;
         if (previous === undefined || previous === iteration) return;
@@ -575,7 +580,7 @@ const TasksPage = () => {
             return;
         }
         clearIterationViewContext();
-    }, [clearIterationViewContext, iteration]);
+    }, [clearIterationViewContext, iteration, page]);
 
     // A link that names only a saved view (?view=<id>) shows that view's filters and order once.
     // A link that also carries filters or an order shows those: it is the view as someone left it.
@@ -584,7 +589,7 @@ const TasksPage = () => {
             appliedRequestedViewIdRef.current = null;
             return;
         }
-        if (appliedRequestedViewIdRef.current === requestedSavedViewId || !requestedSavedView?.is_valid) return;
+        if (page.left() || appliedRequestedViewIdRef.current === requestedSavedViewId || !requestedSavedView?.is_valid) return;
         appliedRequestedViewIdRef.current = requestedSavedViewId;
         if (searchParamsNameView(searchParams)) return;
         updateSearchParams(next => {
@@ -592,7 +597,7 @@ const TasksPage = () => {
             if (next.get(VIEW_PARAM) !== String(requestedSavedViewId) || searchParamsNameView(next)) return;
             writeViewToSearchParams(next, requestedSavedView);
         });
-    }, [requestedSavedView, requestedSavedViewId, searchParams, updateSearchParams]);
+    }, [page, requestedSavedView, requestedSavedViewId, searchParams, updateSearchParams]);
 
     const createRefusedNote = createRefused && <p role="status" className="tasks-view-state">{readOnly.reason}</p>;
     const header = (title: ReactNode, ready: boolean) => {

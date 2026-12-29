@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { parseScope } from '../../navigation/scopeParams';
-import { useReadLocation } from '../../navigation/useCurrentAddress';
+import { usePageAddress } from '../../navigation/useCurrentAddress';
 import { iterationService } from '../../services/iterationService';
 import { useScopeStore, type RememberedScope } from './scopeStore';
 import { forgetCompletedSearchUnless, recordCompletedSearch } from './namedIteration';
@@ -59,7 +59,7 @@ const useScopeIterations = () => {
 const useCommitScope = () => {
     const location = useLocation();
     const navigate = useNavigate();
-    const readLocation = useReadLocation();
+    const page = usePageAddress();
     const remember = useScopeStore(state => state.remember);
     const { pathname, search } = location;
     const writesUrl = isScopedPath(pathname) || hasScopeParams(search);
@@ -70,14 +70,14 @@ const useCommitScope = () => {
         if (!sameScope({ project, iteration }, target)) remember(target);
         if (!writesUrl || sameScope(parseScope(search), target)) return null;
         // The scope goes onto the address as it is now, so a page's change made at this moment stays.
-        const current = readLocation();
+        const current = page.read();
         const nextSearch = withScopeSearch(current.search, target);
         navigate(
             { pathname, search: nextSearch, hash: current.hash },
             { replace: true, state: current.state },
         );
         return nextSearch;
-    }, [navigate, pathname, readLocation, remember, search, writesUrl]);
+    }, [navigate, page, pathname, remember, search, writesUrl]);
 };
 
 const useScopeCommands = (
@@ -143,7 +143,7 @@ export const useWorkScope = (): WorkScopeValue => {
     const rememberedIteration = useScopeStore(state => state.iteration);
     const iterations = useScopeIterations();
     const commit = useCommitScope();
-    const readLocation = useReadLocation();
+    const page = usePageAddress();
 
     const urlScope = useMemo(() => parseScope(search), [search]);
     const remembered = useMemo<RememberedScope>(
@@ -171,8 +171,9 @@ export const useWorkScope = (): WorkScopeValue => {
     const staleSearch = useRef<string | null>(null);
     useLayoutEffect(() => {
         if (!iterations) return;
-        // A scope written after this render is newer than what it shows; the render that shows it decides.
-        if (!sameScope(parseScope(readLocation().search), urlScope)) return;
+        // Another page, or a scope written after this render, is newer than what this render shows; the render
+        // that shows it decides.
+        if (page.left() || !sameScope(parseScope(page.read().search), urlScope)) return;
         forgetCompletedSearchUnless(search);
         const previous = lastSeen.current;
         lastSeen.current = { search, remembered };
@@ -186,7 +187,7 @@ export const useWorkScope = (): WorkScopeValue => {
             : resolveWorkScope(urlScope, remembered, iterations));
         staleSearch.current = rememberedWins && written !== null ? search : null;
         if (written !== null && urlScope.iteration === undefined) recordCompletedSearch(written);
-    }, [commit, iterations, readLocation, remembered, search, urlScope]);
+    }, [commit, iterations, page, remembered, search, urlScope]);
 
     const { setScope, setProject, setIteration } = useScopeCommands(iterations, commit, scope?.project);
 
