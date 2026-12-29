@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { taskService } from '../../services/taskService';
 import { teamService } from '../../services/teamService';
 import { canTransition } from '../../features/taskTransitions';
+import { getApiErrorMessage } from '../../utils/apiError';
+import { useToast } from '../feedback/toast';
 import type { MutationFeedbackMeta } from '../../features/mutationFeedback';
 import type { Task, TaskStatus } from '../../types/task';
 import type { TeamMember } from '../../types/team';
@@ -35,6 +37,7 @@ export const useAssigneeOptions = (iterationId: number | null) => {
 export const useTaskRowEdits = () => {
     const queryClient = useQueryClient();
     const { t } = useTranslation();
+    const toast = useToast();
     const refresh = () => Promise.all([
         queryClient.invalidateQueries({ queryKey: ['tasks'] }),
         queryClient.invalidateQueries({ queryKey: ['workload'] }),
@@ -42,7 +45,7 @@ export const useTaskRowEdits = () => {
         queryClient.invalidateQueries({ queryKey: ['human-my-work'] }),
     ]);
 
-    // feedback-policy: mutation pending,toast - one write at a time; the global listener announces the result and the failure.
+    // feedback-policy: mutation pending,toast - one write at a time; the global listener announces the result, this hook the failure.
     const statusMutation = useMutation({
         mutationFn: ({ task, status }: { task: RowTarget; status: TaskStatus }) => taskService.changeStatus(task.id, status, undefined, task.version),
         meta: {
@@ -55,13 +58,16 @@ export const useTaskRowEdits = () => {
             },
         } satisfies MutationFeedbackMeta,
         onSuccess: () => refresh(),
+        // The row has no place for a sentence, so a refusal is said in a toast that stays until it is closed.
+        onError: (error: unknown) => toast.error(getApiErrorMessage(error, t('statusChange.updateFailed'))),
     });
 
-    // feedback-policy: mutation pending,toast - one write at a time; the global listener announces the result and the failure.
+    // feedback-policy: mutation pending,toast - one write at a time; the global listener announces the result, this hook the failure.
     const assignMutation = useMutation({
         mutationFn: ({ task, assigneeId }: { task: RowTarget; assigneeId: number | null }) => taskService.update(task.id, { assignee_id: assigneeId, expected_version: task.version }),
         meta: { success: (data) => t('feedback.saved', { kind: t('feedback.kinds.task'), name: (data as Task).title }) } satisfies MutationFeedbackMeta,
         onSuccess: () => refresh(),
+        onError: (error: unknown) => toast.error(getApiErrorMessage(error, t('taskReassign.reassignFailed'))),
     });
 
     const pending = statusMutation.isPending || assignMutation.isPending;
