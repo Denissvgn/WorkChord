@@ -1,15 +1,16 @@
 """Task status transitions, roll-up reconciliation, and status reporting."""
 
-from app.authority import AuthorityError
+from app.authority import AuthorityError, internal_authority
 from app.commands import atomic_command, command_transaction, commit_or_flush, current_command, lock_iterations
 
 import json
 from collections import deque
 from contextlib import nullcontext
+from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any, Optional, Sequence, TYPE_CHECKING
 
-from sqlalchemy import desc, func, select
+from sqlalchemy import and_, case, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -19,9 +20,12 @@ from app.models.task_status_log import TaskStatusLog
 from app.query_limits import CollectionLimitExceededError, MAX_BOUNDED_LIST_ITEMS
 from app.services.language_service import (
     automatic_child_status_reason,
+    backlog_schedule_message,
+    closed_iteration_next_step,
+    closed_iteration_schedule_message,
     incomplete_dependency_message,
     resolve_runtime_ui_language,
-    task_requires_schedule_message,
+    schedule_next_step_message,
 )
 from app.services.outbound_webhook_service import OutboundWebhookService
 
@@ -31,6 +35,54 @@ if TYPE_CHECKING:
 
 CLOSE_NEEDS_REVIEW_MESSAGE = ("Closing records acceptance and needs review evidence. Accept the work with "
                               "POST /api/tasks/{task_id}/review, giving the brief revision, artifact revision, reason and evidence.")
+
+
+def require_agent_protocol(db: AsyncSession) -> None:
+    authority = db.info.get("authority")
+    if authority is not None and authority.kind == "agent" and authority.source == "rest":
+        raise AuthorityError("agent_protocol_required", "Use the assigned-work command with its current execution fence.")
+
+
+def require_workable(task: Task) -> None:
+    if task.canceled_at or task.blocked_reason:
+        raise ValueError("Canceled or blocked work cannot change lifecycle")
+    if task.status == TaskStatus.POSTPONED.value:
+        raise ValueError("Postponed work cannot change lifecycle; reactivate it first")
+
+
+def require_leaf(task: Task) -> None:
+    if task.is_summary or task.children:
+        raise ValueError("Summary lifecycle is derived from its leaf work")
+
+
+def require_not_deferred(task: Task) -> None:
+    from app.commands import PlanningConflict
+    from app.services.work_metrics import effective_work_flags
+    if effective_work_flags(task)["effective_is_deferred"]:
+        raise PlanningConflict("task_deferred", "Remove deferral before executing work.")
+
+
+async def require_start_gates(db: AsyncSession, task: Task) -> None:
+    """Refuse a start while a delivery prerequisite or an owner's approval is missing."""
+    from app.services.delivery_dependency_service import DeliveryDependencyService
+    if not await DeliveryDependencyService(db).ready(task.id):
+        raise ValueError("Delivery prerequisites must be accepted before starting this work")
+    from app.services.task_approval_service import require_approval_gates
+    await require_approval_gates(db, task.id)
+
+
+async def require_start_checks(db: AsyncSession, task: Task) -> None:
+    """The refusals a start meets before the one for missing dates, in the order ``change_status`` meets them.
+
+    For a caller that answers for missing dates itself. Versions are the caller's own concern.
+    """
+    from app.authority import require_project
+    require_agent_protocol(db)
+    require_workable(task)
+    require_leaf(task)
+    require_not_deferred(task)
+    require_project(db, task.project_id, "execute")
+    await require_start_gates(db, task)
 
 
 class TaskStatusService:
@@ -108,8 +160,7 @@ class TaskStatusService:
         if authority is not None and authority.kind == "agent":
             if (new_status.value if hasattr(new_status, "value") else str(new_status)) == "closed" and authority.actor_role != "verifier":
                 raise AuthorityError("independent_review_required", "Execution cannot accept its own work.")
-            if authority.source == "rest":
-                raise AuthorityError("agent_protocol_required", "Use the assigned-work command with its current execution fence.")
+            require_agent_protocol(self.db)
         from app.commands import PlanningConflict
         from app.services.task_hierarchy_service import TaskTreeIntegrityError
         try:
@@ -119,14 +170,10 @@ class TaskStatusService:
             raise PlanningConflict("task_ancestry_invalid", "Reload or repair this task's ancestry before executing work.") from exc
         if task is None:
             return None, [], False
-        if task.canceled_at or task.blocked_reason:
-            raise ValueError("Canceled or blocked work cannot change lifecycle")
-        if task.status == TaskStatus.POSTPONED.value:
-            raise ValueError("Postponed work cannot change lifecycle; reactivate it first")
+        require_workable(task)
         if manual_execution and authority is not None and authority.kind not in {"human", "local"}:
             raise AuthorityError("human_execution_required", "Manual execution requires a human identity.")
-        if task.is_summary or task.children:
-            raise ValueError("Summary lifecycle is derived from its leaf work")
+        require_leaf(task)
         self.task_service.ensure_expected_version(task, expected_version)
 
         new_status_value = (
@@ -134,9 +181,8 @@ class TaskStatusService:
         )
         if new_status_value == TaskStatus.POSTPONED.value:
             raise ValueError("Postpone work with the postpone command, which records a reason and reactivation requirements")
-        from app.services.work_metrics import effective_work_flags
-        if new_status_value in {"active", "resolved"} and not review_rework and effective_work_flags(task)["effective_is_deferred"]:
-            raise PlanningConflict("task_deferred", "Remove deferral before executing work.")
+        if new_status_value in {"active", "resolved"} and not review_rework:
+            require_not_deferred(task)
         from app.authority import require_project
         command = current_command(self.db)
         evidence_return = (authority is not None and command is not None and task.status == "resolved" and
@@ -159,14 +205,9 @@ class TaskStatusService:
             await TaskBriefService(self.db).require_review(task, accepting=True, defer_prerequisites=True)
         ui_language = await resolve_runtime_ui_language(self.db)
         if task.status == TaskStatus.PLANNED.value:
-            from app.services.delivery_dependency_service import DeliveryDependencyService
-            if not await DeliveryDependencyService(self.db).ready(task.id):
-                raise ValueError("Delivery prerequisites must be accepted before starting this work")
-            if new_status_value in {TaskStatus.ACTIVE.value, TaskStatus.RESOLVED.value}:
-                from app.services.task_approval_service import require_approval_gates
-                await require_approval_gates(self.db, task.id)
+            await require_start_gates(self.db, task)
             if not manual_execution and (not task.start_date or not task.end_date):
-                raise ValueError(task_requires_schedule_message(ui_language, await self._auto_schedule_blockers(task)))
+                raise ValueError(await schedule_refusal(self.db, task, ui_language))
             for dependency in task.dependencies:
                 dependency_task = await self.task_service.get_by_id(
                     dependency.depends_on_id
@@ -580,10 +621,6 @@ class TaskStatusService:
             "new_end_date": dependent.end_date,
         }
 
-    async def _auto_schedule_blockers(self, task: Task) -> list[dict]:
-        """Return why Auto-Schedule would currently be refused for the task's iteration, or nothing when it can run."""
-        return await auto_schedule_blockers(self.db, task.iteration_id)
-
     async def get_status_history(self, task_id: int) -> list[Any]:
         """Get status change history for a task."""
         result = await self.db.execute(
@@ -651,25 +688,123 @@ class TaskStatusService:
         ]
 
 
-async def auto_schedule_blockers(db: AsyncSession, iteration_id: int) -> list[dict]:
-    """Return why Auto-Schedule would currently be refused for an iteration, or nothing when it can run.
+@dataclass(frozen=True)
+class ScheduleState:
+    """What the capacity check says about applying an iteration's schedule now, without calculating one.
+
+    ``read`` is false when the check itself was refused, so nothing is known. ``blockers`` are the findings
+    that refuse an apply, apart from saved commitments, which a rebaseline may release; ``over_capacity``
+    says that saved commitments already exceed capacity on some day.
+    """
+
+    read: bool
+    blockers: list
+    over_capacity: bool = False
+
+
+async def auto_schedule_blockers(db: AsyncSession, iteration_id: int) -> ScheduleState:
+    """Read what keeps an iteration's schedule from being applied now.
 
     Explaining a refusal never replaces it with another error: when the capacity projection itself is refused
-    (hidden or missing profile, changed planning input) the blockers are unknown and the plain refusal stands.
+    (hidden or missing profile, changed planning input) the state is unread and the plain refusal stands.
     """
     from app.commands import PlanningConflict
     from app.services.iteration_service import IterationService
     iteration = await IterationService(db).get_by_id(iteration_id)
     if iteration is None:
-        return []
+        return ScheduleState(False, [])
     if iteration.closed_on is not None:
-        return [{"code": "iteration_closed", "message": "the iteration is closed."}]
+        return ScheduleState(True, [{"code": "iteration_closed", "message": "the iteration is closed."}])
     from app.services.capacity_service import CapacityService
     from app.services.team_service import TeamService
     members = await TeamService(db).get_by_iteration(iteration.id)
     try:
         issues = await CapacityService(db).schedule_issues(iteration, members)
     except (AuthorityError, PlanningConflict):
-        return []
+        return ScheduleState(False, [])
     from app.services.quota_planning import blocking
-    return [issue for issue in blocking(issues) if issue["code"] != "committed_capacity_exceeded"]
+    refusing = blocking(issues)
+    return ScheduleState(True, [issue for issue in refusing if issue["code"] != "committed_capacity_exceeded"],
+                         any(issue["code"] == "committed_capacity_exceeded" for issue in refusing))
+
+
+@dataclass(frozen=True)
+class IterationFacts:
+    """What a schedule refusal needs to know about all the tasks of one iteration, read in one statement."""
+
+    closed: bool
+    projects: frozenset
+    planned_projects: frozenset
+    # Whether a rebaseline reason could release a saved commitment of this iteration.
+    releasable: bool
+
+
+async def iteration_facts(db: AsyncSession, iteration_id: int) -> IterationFacts:
+    planned = Task.status == TaskStatus.PLANNED.value
+    # A publish saves commitments only for work it places or finds running: not for these other rows.
+    releasable = and_(
+        Task.baseline_revision > 0, Task.canceled_at.is_(None), Task.blocked_reason.is_(None),
+        Task.is_summary.is_(False), Task.is_deferred.is_(False),
+        Task.status.in_([TaskStatus.PLANNED.value, TaskStatus.ACTIVE.value, TaskStatus.RESOLVED.value]))
+    statement = (select(Task.project_id, Iteration.closed_on,
+                        func.max(case((planned, 1), else_=0)), func.max(case((releasable, 1), else_=0)))
+                 .join(Iteration, Iteration.id == Task.iteration_id)
+                 .where(Task.iteration_id == iteration_id)
+                 .group_by(Task.project_id, Iteration.closed_on))
+    # Only project ids and two flags leave this read: the words name no project the caller cannot open.
+    with internal_authority(db):
+        rows = (await db.execute(statement)).all()
+    return IterationFacts(
+        closed=any(closed_on is not None for _, closed_on, _, _ in rows),
+        projects=frozenset(project for project, _, _, _ in rows),
+        planned_projects=frozenset(project for project, _, has_planned, _ in rows if has_planned),
+        releasable=any(has_releasable for _, _, _, has_releasable in rows))
+
+
+def may_schedule(authority, project_id, facts: IterationFacts) -> bool:
+    """Whether this caller would be let calculate and apply the schedule of a task's iteration.
+
+    It decides which words a refusal uses; the calculation and the apply decide for themselves.
+    """
+    if authority is None:
+        return True
+    if authority.kind == "agent" and not authority.scopes & {"planning:write", "admin"}:
+        return False
+    if not authority.allows(project_id, "edit"):
+        return False
+    if not (authority.operator or authority.local) and not all(authority.allows(item, "read") for item in facts.projects):
+        return False
+    return all(authority.allows(item, "edit") for item in facts.planned_projects)
+
+
+async def schedule_refusal(db: AsyncSession, task: Task, language, *, root_blocker: bool = False,
+                           cache: dict | None = None) -> str:
+    """The words for a task that lacks a scheduled date, from facts that are cheap to read.
+
+    A refused start says why it was refused and what to do. As a root blocker only the next step is said, and
+    capacity is not read. ``cache`` keeps what was read per iteration, for a caller with several tasks.
+    """
+    authority = db.info.get("authority")
+    may_edit = authority is None or authority.allows(task.project_id, "edit")
+    if task.iteration_id is None:
+        return backlog_schedule_message(language, refused=not root_blocker, may_edit=may_edit)
+    cache = {} if cache is None else cache
+    if task.iteration_id not in cache:
+        state = None if root_blocker else await auto_schedule_blockers(db, task.iteration_id)
+        closed = state is not None and any(item["code"] == "iteration_closed" for item in state.blockers)
+        cache[task.iteration_id] = (state, None if closed else await iteration_facts(db, task.iteration_id))
+    state, facts = cache[task.iteration_id]
+    if facts is None:
+        return closed_iteration_schedule_message(language)
+    if root_blocker and facts.closed:
+        return closed_iteration_next_step(language)
+    scheduler = may_schedule(authority, task.project_id, facts)
+    missing_estimate = not task.effort_hours
+    missing_assignee = task.assignee_id is None
+    # A rebaseline reason is spoken of only where Plan may really ask for one and could use it.
+    rebaseline = bool(state is not None and state.read and not state.blockers and not state.over_capacity
+                      and facts.releasable and scheduler and not missing_estimate and not missing_assignee)
+    return schedule_next_step_message(
+        language, refused=not root_blocker, may_edit=may_edit, may_schedule=scheduler,
+        missing_estimate=missing_estimate, missing_assignee=missing_assignee,
+        blockers=None if state is None else state.blockers, rebaseline=rebaseline)
