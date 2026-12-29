@@ -30,7 +30,10 @@ describe('one feedback rule for toasts', () => {
         const message = screen.getByText('The project could not be saved.');
         const toast = screen.getByRole('alert');
         // jsdom has no layout: these are the rules that keep the stack inside the screen.
-        expect(toast.parentElement).toHaveClass('flex', 'flex-col', 'justify-end', 'h-[calc(100dvh-2rem)]');
+        const stack = toast.parentElement!;
+        expect(stack).toHaveClass('flex', 'flex-col', 'justify-end');
+        // One height only: of two, the one built later wins, whatever their order here.
+        expect([...stack.classList].filter(name => /(^|:)h-/.test(name))).toEqual(['h-[calc(100dvh-2rem)]']);
         expect(toast).toHaveClass('flex-1', 'min-h-0', 'max-h-max', 'overflow-hidden');
         expect(message).toHaveClass('min-h-0', 'overflow-y-auto');
         const close = screen.getByRole('button', { name: 'Dismiss notification' });

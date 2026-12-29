@@ -159,7 +159,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
                 aria-relevant="additions text"
                 // As tall as the visible screen, so the stack never grows past it. Toasts grow equally up to their own
                 // height: a short one keeps it, long ones share the rest and scroll.
-                className="pointer-events-none fixed inset-x-4 bottom-4 z-200 ml-auto flex h-[calc(100vh-2rem)] h-[calc(100dvh-2rem)] max-w-sm flex-col justify-end gap-3 sm:left-auto"
+                className="pointer-events-none fixed inset-x-4 bottom-4 z-200 ml-auto flex h-[calc(100dvh-2rem)] max-w-sm flex-col justify-end gap-3 sm:left-auto"
             >
                 {toasts.map(toast => <ToastItem key={toast.id} toast={toast} dismiss={dismiss} />)}
             </section>
