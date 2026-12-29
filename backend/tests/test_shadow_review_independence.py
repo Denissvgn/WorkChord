@@ -11,7 +11,7 @@ from app.models.agent import AgentRun, AgentTaskAssignment
 from app.models.iteration import Iteration
 from app.models.project import Project
 from app.models.task import Task
-from tests.support.working_day import pin_working_day
+from app.services.work_metrics import working_today
 from tests.test_agent_routing_wave6_qualification import _assessment_command
 from tests.test_agent_team_setup_qualification import provision_ready_topology, routing_base
 from tests.test_review_provenance_transports import databases, fence
@@ -20,10 +20,9 @@ from tests.test_team_pm_dispatch import db_session_factory  # noqa: F401
 from tests.test_team_pm_recovery import recovery_api
 
 
-@pytest.fixture(autouse=True)
-def working_day(monkeypatch):
-    # The first day of the routed task, inside its iteration.
-    pin_working_day(monkeypatch, date(2026, 7, 20))
+def _window_end(days: int, calendar_year: int) -> date:
+    """Return a date `days` ahead, kept inside the year the seeded calendar covers."""
+    return min(working_today() + timedelta(days=days), date(calendar_year, 12, 31))
 
 
 @pytest.fixture(autouse=True)
@@ -65,7 +64,7 @@ async def test_compatibility_dispatch_reaches_an_independent_reviewer(
     task.project_id = iteration.project_id = project.id
     task.effort_hours = 8
     # Execution moves the task to its actual dates; keep them inside the iteration.
-    iteration.start_date, iteration.end_date = task.start_date, task.start_date + timedelta(days=30)
+    iteration.start_date, iteration.end_date = task.start_date, _window_end(30, task.start_date.year)
     await team_member_factory(profile=reviewer.profile, iteration=iteration)
     await db.commit()
     task_id = task.id

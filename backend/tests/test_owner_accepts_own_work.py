@@ -18,6 +18,7 @@ from app.models.team_member import TeamMemberProfile
 from app.models.user_session import UserSession
 from app.services.agent_service import hash_api_key
 from app.services.task_brief_service import TaskBriefService
+from app.services.work_metrics import working_today
 from app.utils.time import utc_now
 from tests.test_agent_admin_session import create_agent, csrf_of, open_session
 from tests.test_delivery_merge_gate import agent_api
@@ -168,7 +169,7 @@ async def test_an_owner_closes_their_own_decision_task_and_it_never_reads_as_a_r
 async def test_work_finished_with_the_status_control_is_own_work_too(managed_store):  # noqa: F811
     factory, scenario, _, _ = managed_store
     await roles(managed_store)
-    today = utc_now().date()
+    today = working_today()
     task_id = await decision_task(factory, scenario, start_date=today, end_date=today)
     async with signed_in(managed_store) as http:
         owner = Person(http)

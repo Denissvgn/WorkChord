@@ -38,12 +38,12 @@ from app.services.github_status_service import GitHubStatusService
 from app.services.identity_service import IdentityService, initialize_control_plane
 from app.services.review_evidence import record_review_evidence
 from app.services.task_service import TaskService
+from app.services.work_metrics import working_today
 from app.utils.time import utc_now
 from pydantic import ValidationError
 from sqlalchemy import select
 
 from tests.support.transactions import reload_session_fixture
-from tests.support.working_day import pin_working_day
 from tests.test_agent_routing_service import (
     _assessment_command,
     _command_context,
@@ -63,8 +63,9 @@ from tests.test_review_provenance import command, database_engines
 from tests.test_team_pm_dispatch import db_session_factory as db_session_factory
 
 
-# The first day of the routed task, inside its iteration.
-WORKING_DAY = date(2026, 7, 20)
+def _window_end(days: int, calendar_year: int) -> date:
+    """Return a date `days` ahead, kept inside the year the seeded calendar covers."""
+    return min(working_today() + timedelta(days=days), date(calendar_year, 12, 31))
 
 
 @pytest.mark.contract
@@ -262,9 +263,9 @@ async def test_scoped_source_packet_from_submission_through_verdict(
     await db.flush()
     task.project_id = iteration.project_id = project.id
     task.effort_hours = 8
-    pin_working_day(monkeypatch, WORKING_DAY)
-    task.start_date = iteration.start_date = WORKING_DAY
-    task.end_date = iteration.end_date = WORKING_DAY + timedelta(days=10)
+    seeded_year = iteration.start_date.year
+    task.start_date = iteration.start_date = working_today()
+    task.end_date = iteration.end_date = _window_end(10, seeded_year)
     profile = reviewer.profile
     reviewer_member = await team_member_factory(profile=profile, iteration=iteration)
     if terminal_case in {"renew-assignment", "pending", "pending-implicit"}:

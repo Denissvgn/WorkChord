@@ -34,7 +34,6 @@ from app.services.identity_service import IdentityService, initialize_control_pl
 from app.services.snapshot_service import SnapshotService
 from app.services import allocation_removal
 from app.utils.time import utc_now
-from tests.support.working_day import pin_working_day
 from tests.test_annual_calendar_work_control import apply_inputs, pm_headers
 from tests.test_review_provenance import database_engines
 from tests.test_team_pm_dispatch import db_session_factory as db_session_factory
@@ -121,7 +120,6 @@ async def test_fresh_forecasts_apply_before_and_after_allocation_removal(
     actor_factory,
     monkeypatch,
 ):
-    pin_working_day(monkeypatch, date(2026, 7, 1))
     db = db_session
     monkeypatch.setenv("WORKCHORD_AUTH_MODE", "managed")
     monkeypatch.setenv("WORKCHORD_ADMIN_API_KEY", "forecast-operator-test")
@@ -392,7 +390,6 @@ async def test_empty_allocation_preserves_issued_work(
     monkeypatch,
     condition,
 ):
-    pin_working_day(monkeypatch, date(2026, 7, 1))
     db = db_session
     monkeypatch.setenv("WORKCHORD_AUTH_MODE", "managed")
     monkeypatch.setenv("WORKCHORD_ADMIN_API_KEY", "capacity-operator-test")

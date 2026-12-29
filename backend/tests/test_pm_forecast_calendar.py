@@ -1,7 +1,6 @@
 """A managed planning principal can forecast an iteration using a single annual calendar."""
 
 import json
-from datetime import date
 
 import httpx
 import pytest
@@ -14,7 +13,6 @@ from app.models.identity import ProjectMembership, WorkspaceMembership
 from app.models.project import Project
 from app.models.iteration import Iteration
 from app.services.identity_service import IdentityService, initialize_control_plane
-from tests.support.working_day import pin_working_day
 from tests.test_agent_team_setup_qualification import provision_ready_topology, routing_base
 from tests.test_review_provenance_transports import databases
 from tests import test_team_pm_dispatch
@@ -28,7 +26,6 @@ db_session_factory = test_team_pm_dispatch.db_session_factory
 async def test_scoped_single_year_forecast(
     db_session, db_session_factory, team_member_factory, task_factory, monkeypatch, transport
 ):
-    pin_working_day(monkeypatch, date(2026, 7, 20))
     monkeypatch.setenv("WORKCHORD_AUTH_MODE", "managed")
     get_settings.cache_clear()
     await initialize_control_plane(db_session)

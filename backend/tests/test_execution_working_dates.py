@@ -36,6 +36,7 @@ async def test_scheduled_agent_start_and_human_dates_reconcile(delivery_store, m
     now = datetime.fromisoformat(instant)
     local_day = work_metrics.working_today(zone, now)
     # Snapshot filenames retain a progressing clock independently of this working-day fixture.
+    # real clock: backlog snapshot files are named by the running clock
     monkeypatch.setattr(backlog_snapshot_service, 'utc_now', time.utc_now)
 
     class ServerDate(date):

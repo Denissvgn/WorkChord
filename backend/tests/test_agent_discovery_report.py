@@ -32,6 +32,7 @@ def frozen_working_day(monkeypatch):
         def today(cls):
             return NOW.astimezone(UTC).date()
 
+    # real clock: backlog snapshot files are named by the running clock
     monkeypatch.setattr(backlog_snapshot_service, 'utc_now', time.utc_now)
     monkeypatch.setattr(agent_work_service, 'date', ServerDate, raising=False)
     monkeypatch.setattr(agent_work_service, 'utc_now', lambda: NOW)

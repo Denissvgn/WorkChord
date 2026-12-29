@@ -184,6 +184,7 @@ async def test_a_linked_task_resolved_without_acceptance_is_enough(delivery_stor
 
 async def test_a_date_requirement_reactivates_on_its_date_in_the_project_time_zone(delivery_store):
     factory, scenario, _ = delivery_store
+    # real clock: a requirement date lies ahead of the real instant that the reactivation check compares it with
     day = utc_now().date() + timedelta(days=30)
     orchard, harbor = scenario.tasks["planned"], scenario.tasks["other_project"]
     for task_id in (orchard, harbor):
@@ -287,6 +288,7 @@ async def test_all_four_kinds_reactivate_only_when_the_last_is_met(delivery_stor
         await db.commit()
         triage_id = triage.id
     waiting_id = scenario.tasks["planned"]
+    # real clock: a requirement date lies ahead of the real instant that the reactivation check compares it with
     day = utc_now().date() + timedelta(days=30)
     result = await _postpone_task(factory, waiting_id,
                                   {"kind": "predecessor_accepted", "task_id": predecessor_id},
@@ -352,6 +354,7 @@ async def test_two_triggers_arriving_together_reactivate_the_task_once(delivery_
         await db.commit()
         triage_id = triage.id
     waiting_id = scenario.tasks["planned"]
+    # real clock: a requirement date lies ahead of the real instant that the reactivation check compares it with
     day = utc_now().date() + timedelta(days=30)
     await _postpone_task(factory, waiting_id,
                          {"kind": "predecessor_accepted", "task_id": first_id},
@@ -432,6 +435,7 @@ async def test_the_date_check_reactivates_backlog_work_in_managed_mode(delivery_
     from app.config import get_settings
     factory, scenario, _ = delivery_store
     waiting_id = await _backlog_task(factory, scenario.projects[1])
+    # real clock: a requirement date lies ahead of the real instant that the reactivation check compares it with
     day = utc_now().date() + timedelta(days=30)
     await _postpone_task(factory, waiting_id, {"kind": "date", "on_date": day.isoformat()})
     monkeypatch.setenv("WORKCHORD_AUTH_MODE", "managed")
@@ -537,6 +541,7 @@ async def test_the_owner_decision_also_counts_a_date_that_came_due(delivery_stor
     async with factory() as db:
         await db.execute(update(TaskReactivationRequirement).where(
             TaskReactivationRequirement.task_id == task_id, TaskReactivationRequirement.kind == "date")
+            # real clock: the date has come by the real instant that the reactivation check compares it with
             .values(on_date=utc_now().date() - timedelta(days=1)))
         requirement_id = await db.scalar(select(TaskReactivationRequirement.id).where(
             TaskReactivationRequirement.task_id == task_id, TaskReactivationRequirement.kind == "owner_decision"))

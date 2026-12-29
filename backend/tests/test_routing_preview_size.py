@@ -91,6 +91,7 @@ async def test_preview_bounds_final_rest_and_mcp_decisions(
     key = "routing-size-operator"
     await actor_factory(role="pm", scopes=json.dumps(["admin"]), api_key_hash=hash_api_key(key))
     now = utc_now().replace(microsecond=0)
+    # real clock: holds the preview at the present instant of its real observations
     monkeypatch.setattr(agent_routing_service, "utc_now", lambda: now)
 
     async def read(transport):
@@ -242,6 +243,7 @@ async def test_preview_trim_attempts_track_rows_dropped(
     key = "routing-heavy-trim-operator"
     await actor_factory(role="pm", scopes=json.dumps(["admin"]), api_key_hash=hash_api_key(key))
     now = utc_now().replace(microsecond=0)
+    # real clock: holds the preview at the present instant of its real observations
     monkeypatch.setattr(agent_routing_service, "utc_now", lambda: now)
     # Every excluded row carries the longest multibyte alias, so the response
     # can hold only about half of the exclusion rows the roster produces.

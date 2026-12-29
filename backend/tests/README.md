@@ -25,17 +25,42 @@ server that has already imported the CLI, which saves over a second per call;
 
 ## The working day
 
-A test gives the same result on every day. The server plans from its working
-day and places started work on it, so a test that reads those dates pins that
-day: the `delivery_store` scenario does it, and `pin_working_day(monkeypatch,
-day)` from `tests/support/working_day.py` does it for data of your own. Choose a
-day and work that the test's calendar covers. A test that runs a schedule from
-the real day fails when it finishes; mark a test that is about the real clock
-`real_working_day`. The guard does not see the recalculation that follows
-started or submitted work, a schedule run in another process, or another use of
-today's date, so write dates that stay true: fix both sides, or derive both from
-the same clock. The pin changes what `working_today()` answers. Leases, expiry,
-sessions and checks that pass their own instant to it keep the real clock.
+A test gives the same result on every day. Every test runs with the server's
+working day fixed to `DEFAULT_WORKING_DAY` in `tests/support/working_day.py`,
+without asking for it. Schedule runs, the recalculation that follows started or
+submitted work and the incremental scheduler plan from that day, and a default
+calendar is created for its year. For another fixed day, call
+`pin_working_day(monkeypatch, day)` or set your own clock, with a day and work
+that the test's calendar covers. Only a test marked `real_working_day` gets the
+real day; say why beside the marker. Leases, expiry, sessions and checks that
+pass their own instant keep the real clock.
+
+Two checks catch a test that depends on the date.
+
+- A test whose schedule run still reads the real clock, because it undid the
+  fixed day or put the real clock back, fails.
+- `tests/test_working_day_guard.py` reads the test sources and refuses a day or
+  year made from the real clock: `date.today()`, `datetime.today()`, the real
+  time followed by `.date()`, `.year`, `.month`, `.day` or a date-only format,
+  `date.fromtimestamp(time.time())`, the same through a local or module name, a
+  working-day or service clock set to a value from the real clock, and
+  `working_today()` where it runs before the day is fixed (module level,
+  decorators, default arguments, module and session fixtures). Do not write
+  today's date into test data and do not compare with it while the test runs.
+  Where the real day is meant, say why on the line or above its function:
+  `# real clock: <reason>`.
+
+The checks do not see everything, so write dates that stay true in these cases:
+
+- a program that a test starts with a clock of its own, such as a command-line
+  client;
+- the clock of a PostgreSQL server;
+- a day taken from a time that the product or the database stored;
+- the product's own reads of the real date other than the working day, such as
+  the days overdue in a notice or the date of a recorded approval;
+- a helper in another file that reads the real clock;
+- a real time that becomes a day only after it passed through a function's
+  parameter or an object's attribute, or a clock set under another name.
 
 ## Before you push
 

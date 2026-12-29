@@ -836,6 +836,7 @@ async def test_a_trusted_local_browser_writes_supplier_accounts_only_after_a_loc
     actor_id = scenario.actors[0]
     account_id = await _linked_api_account(factory, actor_id)
     elevation_now = {"now": datetime.now(NOW.tzinfo)}
+    # real clock: admin elevation expires by the real time
     monkeypatch.setattr(admin_elevation, "utc_now", lambda: elevation_now["now"])
     url = f"/api/supplier-accounts/{account_id}"
     async with session_client(LOCAL_TOKEN) as browser:
@@ -914,6 +915,7 @@ async def test_a_signed_in_admin_confirms_supplier_limit_and_allocation_changes(
     actor_id = scenario.actors[0]
     account_id = await _linked_api_account(factory, actor_id)
     elevation_now = {"now": datetime.now(NOW.tzinfo)}
+    # real clock: admin elevation expires by the real time
     monkeypatch.setattr(admin_elevation, "utc_now", lambda: elevation_now["now"])
     await set_role(factory, ids[0], "operator")
     await set_role(factory, ids[1], "member")

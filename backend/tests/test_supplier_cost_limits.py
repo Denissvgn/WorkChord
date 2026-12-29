@@ -71,6 +71,7 @@ def clock(monkeypatch):
     from app.utils import time
 
     state = {"now": NOW}
+    # real clock: backlog snapshot files are named by the running clock
     monkeypatch.setattr(backlog_snapshot_service, "utc_now", time.utc_now)
     for module in (agent_work_service, work_metrics, time, *SUPPLIER_MODULES):
         monkeypatch.setattr(module, "utc_now", lambda: state["now"])

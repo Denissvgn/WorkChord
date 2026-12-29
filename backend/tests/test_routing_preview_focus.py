@@ -221,6 +221,7 @@ async def test_focus_returns_named_worker_blockers_and_selection_on_rest_and_mcp
         )
     ).assessment
     now = utc_now().replace(microsecond=0)
+    # real clock: holds the preview at the present instant of its real observations
     monkeypatch.setattr(agent_routing_service, "utc_now", lambda: now)
     read = preview_reader(
         db_session_factory,
@@ -406,6 +407,7 @@ async def test_focus_returns_named_reviewer_blockers_on_rest_and_mcp(
     await db.commit()
     busy, run = await occupy(db, reviewer, iteration, task_factory, "The reviewer's current review")
     now = utc_now().replace(microsecond=0)
+    # real clock: holds the preview at the present instant of its real observations
     monkeypatch.setattr(agent_routing_service, "utc_now", lambda: now)
     read = preview_reader(
         db_session_factory,
@@ -549,6 +551,7 @@ async def test_focused_digest_selects_only_its_named_binding(
         )
     ).assessment
     now = utc_now().replace(microsecond=0)
+    # real clock: holds the preview at the present instant of its real observations
     monkeypatch.setattr(agent_routing_service, "utc_now", lambda: now)
     read = preview_reader(
         db_session_factory,
@@ -691,6 +694,7 @@ async def test_focused_rows_that_fill_the_bound_keep_the_recommendation(
         )
     ).assessment
     now = utc_now().replace(microsecond=0)
+    # real clock: holds the preview at the present instant of its real observations
     monkeypatch.setattr(agent_routing_service, "utc_now", lambda: now)
     # With a bound of one, the focused named row alone fills the candidate list.
     monkeypatch.setattr(agent_routing_service, "MAX_ROUTING_CANDIDATES", 1)

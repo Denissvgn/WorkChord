@@ -37,6 +37,7 @@ __all__ = ["delivery_store"]
 
 
 def _later(days=30):
+    # real clock: a requirement date lies ahead of the real instant that the reactivation check compares it with
     return (utc_now().date() + timedelta(days=days)).isoformat()
 
 

@@ -27,7 +27,6 @@ from app.services.planning_input_context import observe_planning_input
 from app.services.scheduler_service import SchedulerService
 from app.services.snapshot_service import SnapshotService
 from app.services.team_service import TeamService
-from tests.support.working_day import pin_working_day
 from tests import test_profile_capacity
 
 db_session = test_profile_capacity.db_session
@@ -222,7 +221,6 @@ async def test_invalid_annual_bindings_and_reverse_dependencies(db_session):
 
 
 async def test_interior_year_and_snapshot_use_the_explicit_owner(db_session, monkeypatch):
-    pin_working_day(monkeypatch, date(2026, 12, 29))
     first, middle = await calendars(db_session)
     late = await CalendarService(db_session).create(CalendarCreate(name="Last policy", year=2028))
     iteration = Iteration(

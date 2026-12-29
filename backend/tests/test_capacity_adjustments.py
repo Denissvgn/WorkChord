@@ -29,18 +29,11 @@ from app.services.capacity_service import PeriodCommitments
 from app.services.identity_service import IdentityService, initialize_control_plane
 from app.services.scheduler_service import SchedulerService
 from app.services.team_service import TeamService
-from tests.support.working_day import pin_working_day
 from tests.test_review_provenance import database_engines
 from tests.test_team_pm_dispatch import db_session_factory as db_session_factory  # noqa: F401
 
 ADMIN = "capacity-adjustment-operator"
 FIRST, SECOND, THIRD = date(2027, 1, 4), date(2027, 1, 5), date(2027, 1, 6)
-
-
-@pytest.fixture(autouse=True)
-def working_day(monkeypatch):
-    # Dated capacity commands refuse days that have passed: read the scenario on its first day.
-    pin_working_day(monkeypatch, date(2027, 1, 4))
 
 
 @pytest.fixture(autouse=True)

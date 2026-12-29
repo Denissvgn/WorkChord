@@ -15,6 +15,7 @@ from app.models.task_replacement import TaskReplacement
 from app.models.user_session import UserSession
 from app.services.agent_service import hash_api_key
 from app.services.owner_acceptance import REFUSALS
+from app.services.work_metrics import working_today
 from app.utils.time import utc_now
 from tests.test_delivery_merge_gate import agent_api
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
@@ -41,7 +42,7 @@ class Desk:
 
     async def new_task(self, *, backlog=False, **fields):
         """A planned decision task that is ready for an agent as well; ``backlog`` leaves it out of the iteration."""
-        today = utc_now().date()
+        today = working_today()
         task_id = await decision_task(self.factory, self.scenario, description="Two decisions", tags='["agent", "cap:research"]', **fields)
         async with self.factory() as db:
             task = await db.get(Task, task_id)

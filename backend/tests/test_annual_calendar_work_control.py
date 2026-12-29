@@ -120,6 +120,7 @@ async def test_annual_selection_and_forecast_preserve_live_ownership(
     transport,
     lane,
 ):
+    # The first day of the live task: its iteration is later in the year than the default working day.
     pin_working_day(monkeypatch, date(2026, 11, 19))
     monkeypatch.setenv("WORKCHORD_AUTH_MODE", "managed")
     monkeypatch.setenv("MODEL_AWARE_ROUTING_MODE", "shadow")
