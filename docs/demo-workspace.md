@@ -31,9 +31,19 @@ a new, empty directory.
 
 The command checks its ports before it creates anything and stops with
 `The backend port N is unavailable` (or `frontend`) when another program holds
-one; pass other ports then. It refuses ports 8480, 8443 and 55432, which are kept
-for a running server and its database. To run more than one demo, or a demo
-beside other work, follow
+one; pass other ports then. To keep ports free also while nothing listens on
+them, such as those of a server that is stopped for the moment, name them in the
+environment variable `WORKCHORD_RESERVED_PORTS`, separated by commas. It is empty
+unless you set it; these numbers are an example:
+
+```bash
+export WORKCHORD_RESERVED_PORTS=9080,9443,9432
+```
+
+The command then refuses such a port for `--backend-port` and `--frontend-port`,
+with or without `--no-frontend`, and as a default too. A value that is not a list
+of ports stops the command. To run more than one demo, or a demo beside other
+work, follow
 [Run several lanes on one machine](local-development.md#run-several-lanes-on-one-machine).
 
 If the backend or the frontend stops on its own, the command exits with status 1,

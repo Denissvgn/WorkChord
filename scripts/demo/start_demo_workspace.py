@@ -51,9 +51,23 @@ DEMO_GITHUB_API_URL = "https://github-api.demo.invalid"  # a reserved name that 
 # Use the same address for the bind, probe and browser even when localhost resolves to both families.
 DEMO_HOST = "127.0.0.1"
 LAUNCH_HEADER = "X-WorkChord-Demo-Launch"
-# Kept for a running WorkChord server and its database. A demo on one of them would, while that server is down,
-# receive the requests of the browsers, scripts and agents that belong to it.
-RESERVED_PORTS = (8480, 8443, 55432)
+# A setting of the machine: ports that a demo must leave free, for example those of a server that runs here. A demo
+# on one of them would, while that server is down, receive the requests of the browsers, scripts and agents that
+# belong to it. Empty by default.
+RESERVED_PORTS_VARIABLE = "WORKCHORD_RESERVED_PORTS"
+
+
+def reserved_ports(value: str) -> set[int]:
+    """The ports of a comma-separated list; none when the value is blank. Anything else is a ``ValueError``."""
+    if not value.strip():
+        return set()
+    ports = set()
+    for item in value.split(","):
+        item = item.strip()
+        if not re.fullmatch(r"[0-9]{1,5}", item) or not 1 <= int(item) <= 65535:
+            raise ValueError(item)
+        ports.add(int(item))
+    return ports
 
 
 def find_uv() -> Optional[str]:
@@ -405,13 +419,18 @@ def main() -> int:
     parser.add_argument("--data-dir", type=Path, help="Use this new, empty directory and keep it; default is a temporary one removed on exit.")
     args = parser.parse_args()
 
+    try:
+        reserved = reserved_ports(os.environ.get(RESERVED_PORTS_VARIABLE, ""))
+    except ValueError as wrong:
+        parser.error(f"{RESERVED_PORTS_VARIABLE} holds {str(wrong)!r}, which is not a port; give ports from 1 to "
+                     "65535, separated by commas")
     # The frontend port counts without a frontend too: it is the browser origin the server allows.
     for service, port in (("backend", args.backend_port), ("frontend", args.frontend_port)):
         if not 1 <= port <= 65535:
             parser.error(f"--{service}-port must be between 1 and 65535")
-        if port in RESERVED_PORTS:
-            parser.error(f"--{service}-port {port} is kept for a running WorkChord server or its database; "
-                         "choose another port")
+        if port in reserved:
+            parser.error(f"--{service}-port {port} is named in {RESERVED_PORTS_VARIABLE}, the ports to keep free on "
+                         "this machine; choose another port")
     if args.backend_port == args.frontend_port:
         parser.error("--backend-port and --frontend-port must be different")
     ports = {"backend": args.backend_port}

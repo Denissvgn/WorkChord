@@ -34,11 +34,16 @@ The commands work in zsh and bash as written.
    [several lanes](../../docs/local-development.md#run-several-lanes-on-one-machine),
    and the commands use only the id that your own `docker run` returned. If Docker
    says that the name is taken, that container is not yours: leave it alone, set
-   `LANE` to another name and run this step again.
+   `CHECKS_PG_NAME` to another name, without changing `LANE`, and run this step
+   again. A shell that already holds an id starts no second container.
 
    ```bash
-   CHECKS_PG=$(docker run -d --rm --name "${LANE:-workchord}-checks-pg" -e POSTGRES_PASSWORD=pw -p 127.0.0.1::5432 postgres:18.4-bookworm) &&
-     until docker exec "$CHECKS_PG" pg_isready -q -h 127.0.0.1 -U postgres; do sleep 1; done
+   if [ -n "${CHECKS_PG:-}" ]; then
+     echo "This shell already holds the container $CHECKS_PG: stop it first."
+   else
+     CHECKS_PG=$(docker run -d --rm --name "${CHECKS_PG_NAME:-${LANE:-workchord}-checks-pg}" -e POSTGRES_PASSWORD=pw -p 127.0.0.1::5432 postgres:18.4-bookworm) &&
+       until docker exec "$CHECKS_PG" pg_isready -q -h 127.0.0.1 -U postgres; do sleep 1; done
+   fi
    ```
 
 3. Run the backend tests that your change selects and the CI helper tests. The
@@ -53,8 +58,10 @@ The commands work in zsh and bash as written.
    Then stop your container, after a failure too:
 
    ```bash
-   docker stop "$CHECKS_PG"
+   docker stop "$CHECKS_PG" && CHECKS_PG=
    ```
+
+   If the container is already gone, so that this fails, run `CHECKS_PG=` alone.
 
 4. Run the frontend checks when you changed `frontend/`, a file listed in
    `scripts/ci/shared_frontend_files.json`, or a refusal code. Run all of them.
