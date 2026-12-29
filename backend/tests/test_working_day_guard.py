@@ -1,7 +1,7 @@
 """Every test plans from a fixed working day, and no test takes a day from the real clock."""
 
 from contextlib import suppress
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 from textwrap import dedent
 
@@ -71,8 +71,12 @@ async def test_a_default_calendar_is_created_for_the_year_of_the_working_day(db_
     assert calendar.year == (day or DEFAULT_WORKING_DAY).year
 
 
-async def test_started_work_lands_on_the_day_of_a_clock_that_the_test_sets(db_session, monkeypatch):
-    monkeypatch.setattr(work_metrics, "working_today", lambda *_: date(2026, 1, 12))
+@pytest.mark.parametrize("clock, value", [
+    ("working_today", lambda *_: date(2026, 1, 12)),
+    ("utc_now", lambda: datetime(2026, 1, 12, 12, tzinfo=UTC)),
+])
+async def test_started_work_lands_on_the_day_of_a_clock_that_the_test_sets(db_session, monkeypatch, clock, value):
+    monkeypatch.setattr(work_metrics, clock, value)
     assert (await _start_seeded_work(db_session)).start_date == date(2026, 1, 12)
 
 
