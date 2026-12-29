@@ -963,7 +963,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [models_identity](modules/models_identity.md) | 160 | 2 |
 | [app_database](modules/app_database.md) | 150 | 6 |
 | [test_delivery_scenarios](modules/test_delivery_scenarios.md) | 145 | 9 |
-| [i18n](modules/i18n.md) | 137 | 1 |
+| [i18n](modules/i18n.md) | 139 | 1 |
 | [app_main](modules/app_main.md) | 135 | 55 |
 | [models_project](modules/models_project.md) | 133 | 10 |
 | [models_iteration](modules/models_iteration.md) | 131 | 6 |
@@ -974,8 +974,8 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [task_service](modules/task_service.md) | 103 | 35 |
 | [identity_service](modules/identity_service.md) | 76 | 11 |
 | [Select](modules/Select.md) | 74 | 1 |
+| [formatDate](modules/formatDate.md) | 73 | 1 |
 | [types_agent](modules/types_agent.md) | 72 | 1 |
-| [formatDate](modules/formatDate.md) | 71 | 1 |
 | [test_managed_authority](modules/test_managed_authority.md) | 69 | 16 |
 | [schemas_agent](modules/schemas_agent.md) | 66 | 13 |
 | [Input](modules/Input.md) | 66 | 0 |
@@ -1155,6 +1155,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [frontend_src_components_capacity_QuotaReading](modules/frontend_src_components_capacity_QuotaReading.md) | 11 | 6 |
 | [TaskRow](modules/TaskRow.md) | 11 | 12 |
 | [useAgentAccess](modules/useAgentAccess.md) | 11 | 1 |
+| [resources.ru](modules/resources.ru.md) | 11 | 26 |
 | [iterationStore](modules/iterationStore.md) | 11 | 3 |
 | [load_common](modules/load_common.md) | 11 | 1 |
 | [database_config](modules/database_config.md) | 10 | 0 |
@@ -1175,7 +1176,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [ScopeBar](modules/ScopeBar.md) | 10 | 9 |
 | [TaskList](modules/TaskList.md) | 10 | 38 |
 | [teamQueries](modules/teamQueries.md) | 10 | 2 |
-| [resources.ru](modules/resources.ru.md) | 10 | 26 |
 | [TasksPage](modules/TasksPage.md) | 10 | 51 |
 | [stepUp](modules/stepUp.md) | 10 | 0 |
 | [types_github](modules/types_github.md) | 10 | 1 |
@@ -2035,6 +2035,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [outboundWebhookService](modules/outboundWebhookService.md) | 1 | 2 |
 | [requestSourceService](modules/requestSourceService.md) | 1 | 2 |
 | [schedulingRulesService](modules/schedulingRulesService.md) | 1 | 2 |
+| [datedText](modules/datedText.md) | 1 | 1 |
 | [fixtures_waitingWork](modules/fixtures_waitingWork.md) | 1 | 2 |
 | [taskServiceMock](modules/taskServiceMock.md) | 1 | 1 |
 | [commandReason](modules/commandReason.md) | 1 | 0 |
@@ -2612,6 +2613,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [i18n.test](modules/i18n.test.md) | 0 | 3 |
 | [nextStepKinds.test](modules/nextStepKinds.test.md) | 0 | 2 |
 | [planWork.test](modules/planWork.test.md) | 0 | 1 |
+| [russianDatePunctuation.test](modules/russianDatePunctuation.test.md) | 0 | 4 |
 | [russianNames.test](modules/russianNames.test.md) | 0 | 1 |
 | [seedDisplay.test](modules/seedDisplay.test.md) | 0 | 7 |
 | [workflowVocabulary.test](modules/workflowVocabulary.test.md) | 0 | 2 |
@@ -2631,7 +2633,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [NotFoundPage](modules/NotFoundPage.md) | 0 | 3 |
 | [OverviewPage.test](modules/OverviewPage.test.md) | 0 | 13 |
 | [PipelineTaskEvidence.test](modules/PipelineTaskEvidence.test.md) | 0 | 7 |
-| [PlanIterations.test](modules/PlanIterations.test.md) | 0 | 8 |
+| [PlanIterations.test](modules/PlanIterations.test.md) | 0 | 9 |
 | [PlanPage.test](modules/PlanPage.test.md) | 0 | 14 |
 | [PlanSharePage.test](modules/PlanSharePage.test.md) | 0 | 3 |
 | [ProjectDetailPage.test](modules/ProjectDetailPage.test.md) | 0 | 5 |

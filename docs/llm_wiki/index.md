@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2746 | [Open section](#entities) |
-| Modules | 1803 | [Open section](#modules) |
+| Entities | 2747 | [Open section](#entities) |
+| Modules | 1805 | [Open section](#modules) |
 | Workflows | 430 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 807 | [Open section](#entry-point-flows) |
@@ -501,6 +501,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DateRange](entities/DateRange.md)
 - [DatedAvailability](entities/DatedAvailability.md)
 - [DatedIteration](entities/DatedIteration.md)
+- [DatedTextReport](entities/DatedTextReport.md)
 - [DecisionNeeded](entities/DecisionNeeded.md)
 - [DeclaredHarnessSessions](entities/DeclaredHarnessSessions.md)
 - [DefinitionField](entities/DefinitionField.md)
@@ -3496,6 +3497,7 @@ Retained history; these declarations are absent from the selected source invento
 - [database_runtime](modules/database_runtime.md) - PostgreSQL error classification and bounded transaction retry policy.
 - [database_shards](modules/database_shards.md) - Partition a fully collected, marker-selected database lane by whole file.
 - [dateLocale](modules/dateLocale.md) - `frontend/src/i18n/dateLocale.ts`
+- [datedText](modules/datedText.md) - /** * Finds Russian texts that double a full stop after a date. A short date ends in "г.", so a text must not put * its own stop straight after one. The source says which placeholders receive dates: every translation call is * followed back through variables, helper returns, spreads, parameters and JSX props to a date formatter, and * a formatter counts when what it writes in Russian really ends with a stop. Nothing is listed by hand. */
 - [delivery](modules/delivery.md) - Deterministic shared delivery graph for database and HTTP scenarios.
 - [deliveryCases.test](modules/deliveryCases.test.md) - `frontend/src/components/tasks/deliveryCases.test.tsx`
 - [deliveryEvidence](modules/deliveryEvidence.md) - `frontend/src/test/fixtures/deliveryEvidence.ts`
@@ -3880,6 +3882,7 @@ Retained history; these declarations are absent from the selected source invento
 - [runtime_observation_service](modules/runtime_observation_service.md) - Record and read advisory runtime observations.
 - [runtime_peer](modules/runtime_peer.md) - Disposable protocol peer: each invocation uses a new process and connection.
 - [runtime_telemetry](modules/runtime_telemetry.md) - Small dependency-free runtime telemetry used by probes and qualification.
+- [russianDatePunctuation.test](modules/russianDatePunctuation.test.md) - `frontend/src/i18n/russianDatePunctuation.test.ts`
 - [russianNames.test](modules/russianNames.test.md) - `frontend/src/i18n/russianNames.test.ts`
 - [safeUrl](modules/safeUrl.md) - `frontend/src/utils/safeUrl.ts`
 - [sampleProject](modules/sampleProject.md) - `frontend/src/features/firstRun/sampleProject.ts`
