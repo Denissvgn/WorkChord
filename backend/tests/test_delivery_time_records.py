@@ -222,6 +222,12 @@ async def test_iteration_samples_leave_out_what_was_not_measured(world, github):
             await world.accept(task, accepted)
         if deployed:
             await world.deploy(await world.release(task), merge, deployed)
+    # A summary task with facts of its own is not work of the iteration.
+    summary = await world.delivered(pull=70, is_summary=True)
+    github.pull(70, merged="10:30", merge="7" * 40)
+    await world.catch_up(summary)
+    await world.accept(summary, "16:00")
+    await world.report(summary, local(1, "08:00", "09:00"))
     canceled, superseded = await world.task(), await world.task()
     canceled.canceled_at = at("10:00")
     await world.db.commit()
@@ -234,6 +240,7 @@ async def test_iteration_samples_leave_out_what_was_not_measured(world, github):
     assert read["acceptance_to_deployment"] == {
         "count": 2, "median_seconds": 900, "longest_seconds": 1200, "unknown": 2, "open": 1}
     assert (read["canceled_tasks"], read["superseded_tasks"], read["tasks_counted"]) == (1, 1, 5)
+    assert stage(read, LOCAL)["elapsed_seconds"] is None
 
 
 async def test_iteration_waits_rank_by_the_time_in_which_nothing_ran(world, github):
@@ -315,6 +322,31 @@ async def test_work_without_a_pull_request_link_names_what_it_cannot_show(world)
     for name in ("ci", "merge", "main_checks", "deployment"):
         assert codes(read, name) == {("no_pull_request_link", None)}
     assert (await world.read_iteration())["tasks_without_pull_request"] == 1
+
+
+@pytest.mark.parametrize("linked", [False, True])
+async def test_only_work_without_a_pull_request_is_delivered_by_its_submitted_commit(world, github, linked):
+    task = await world.task()
+    if linked:
+        await world.link(task, 40)
+        github.pull(40)
+    await world.run(task, "09:00", "09:50", revision=R1)
+    await world.status(task, "09:50", "resolved")
+    await world.accept(task, "11:05")
+    release = await world.release(task)
+    await world.deploy(release, "4" * 40, "12:00")
+    await world.deploy(release, R1, "13:00")
+    await world.catch_up(task)
+    assert github.sent("/compare/") == []
+    read = await world.read(task)
+    span = read["acceptance_to_deployment"]
+    if linked:
+        assert (span["seconds"], span["code"]) == (None, "revision_not_confirmed")
+        assert codes(read, "deployment") == {("revision_not_confirmed", None)}
+        return
+    assert (span["seconds"], codes(read, "deployment")) == (6900, set())
+    for name in ("ci", "merge", "main_checks"):
+        assert codes(read, name) == {("no_pull_request_link", None)}
 
 
 async def test_a_reopened_task_waited_while_it_was_closed(world, github):

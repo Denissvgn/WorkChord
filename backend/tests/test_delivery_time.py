@@ -8,7 +8,8 @@ from pathlib import Path
 import pytest
 
 from app.services import delivery_time as times
-from app.services.delivery_time import Current, Entry
+from app.services.delivery_time import Current, Entry, parse_time
+from app.services.delivery_time_github import _TASK_LINE
 
 DAY = datetime(2026, 12, 1, tzinfo=UTC)
 REVISION, EARLIER, MERGE = "a" * 40, "b" * 40, "c" * 40
@@ -143,3 +144,13 @@ def test_checks_of_an_earlier_revision_do_not_complete_the_history():
     entries[2] = replace(entries[2], revision=EARLIER)
     missing = times.missing_stages(entries, COMPLETE, first_commit=True, deployment=None)
     assert [(item["stage"], item["code"]) for item in missing] == [("ci", "not_recorded_for_revision")]
+
+
+def test_blank_lines_before_a_commit_s_task_line_are_not_tried_again_and_again():
+    text = "Work" + "\n" * 200_000 + " WorkChord-Task: WC-7"
+    assert _TASK_LINE.findall(text) == [" WC-7"]
+
+
+@pytest.mark.parametrize("value", ["0001-01-01T00:00:00+01:00", "9999-12-31T23:59:59-01:00", "soon", "", 5, None, ["2026-12-01"]])
+def test_a_time_that_no_clock_can_hold_is_no_time(value):
+    assert parse_time(value) is None

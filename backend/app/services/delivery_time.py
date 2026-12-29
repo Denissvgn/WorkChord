@@ -350,12 +350,12 @@ def run_entries(answer: dict[str, Any], **shared: Any) -> list[Entry]:
 
 def parse_time(value: Any) -> Optional[datetime]:
     """A recorded or provider time in UTC, cut to the second; None when absent or malformed."""
-    if isinstance(value, str) and value:
-        try:
+    try:
+        if isinstance(value, str) and value:
             value = datetime.fromisoformat(value.replace("Z", "+00:00"))
-        except ValueError:
-            return None
-    return as_utc(value).replace(microsecond=0) if isinstance(value, datetime) else None
+        return as_utc(value).replace(microsecond=0) if isinstance(value, datetime) else None
+    except (ValueError, OverflowError):  # The first and the last day can lie outside the calendar in UTC.
+        return None
 
 
 def shared_once(entries: Iterable[Entry]) -> list[Entry]:

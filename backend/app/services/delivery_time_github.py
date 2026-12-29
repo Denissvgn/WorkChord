@@ -4,10 +4,15 @@ The reads go through the same gate as every other GitHub request, and only when 
 server has a token. They run before any lock is taken. A bound on their number and on
 their time keeps one catch-up short; what is left unread is named, and the next catch-up
 goes on from what is stored.
+
+Every value is checked before it is used or stored. What cannot be used fails its own item
+only, is named and is asked again; it never stops the catch-up.
 """
 
+import logging
 import re
 import time
+from collections.abc import Awaitable, Callable
 from typing import Any, Optional
 from urllib.parse import quote
 
@@ -17,18 +22,24 @@ from sqlalchemy import select
 from app.admin_read import redact_text
 from app.authority import internal_authority
 from app.models.agent import AgentRun
+from app.query_limits import CollectionLimitExceededError
 from app.services.delivery_time import parse_time
 from app.services.delivery_time_service import DeliveryTimeService, Recorded
 from app.services.external_link_service import ExternalLinkService
 from app.services.github_status_service import FetchedPullRequest, GitHubAnswerError, GitHubStatusService, provider_error_code
 from app.utils.github_links import full_commit_sha, pull_request_key
 
+logger = logging.getLogger(__name__)
+
 MAX_FURTHER_READS = 20
 MAX_FURTHER_SECONDS = 30.0
 PAGE = 100
 TRUNCATED = "truncated"
+INVALID_ANSWER = "invalid_answer"
+FAILED = "failed"
+COMPARISONS = frozenset({"ahead", "identical", "behind", "diverged"})
 # The line with which a commit names the task it was made for.
-_TASK_LINE = re.compile(r"(?im)^\s*WorkChord-Task:(.*)$")
+_TASK_LINE = re.compile(r"(?im)^[ \t]*WorkChord-Task:(.*)$")
 
 # Replaceable, so that a test decides how long an answer takes.
 monotonic = time.monotonic
@@ -36,6 +47,57 @@ monotonic = time.monotonic
 
 class Unread(Exception):
     """This could not be read; its text is the code that says why."""
+
+
+# What an answer states, checked where it enters. Each returns the usable value or refuses it.
+
+
+def _object(value: Any) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        raise Unread(INVALID_ANSWER)
+    return value
+
+
+def _number(value: Any) -> int:
+    if type(value) is not int:  # A boolean is an int to isinstance.
+        raise Unread(INVALID_ANSWER)
+    return value
+
+
+def _text(value: Any) -> str:
+    """A text that both databases can store: no lone surrogate, and no NUL, which PostgreSQL's JSON cannot read back."""
+    try:
+        if not isinstance(value, str) or b"\0" in value.encode():
+            raise Unread(INVALID_ANSWER)
+    except UnicodeEncodeError:
+        raise Unread(INVALID_ANSWER) from None
+    return value
+
+
+def _time(value: Any) -> str:
+    at = parse_time(_text(value))
+    if at is None:
+        raise Unread(INVALID_ANSWER)
+    return at.isoformat().replace("+00:00", "Z")
+
+
+def _commit(value: Any) -> str:
+    sha = full_commit_sha(value)
+    if sha is None:
+        raise Unread(INVALID_ANSWER)
+    return sha
+
+
+def _optional(check: Callable[[Any], Any], value: Any) -> Any:
+    """For what GitHub documents as null or absent."""
+    return None if value is None else check(value)
+
+
+def _own_failure(error: Exception) -> bool:
+    """Whether the failure says something about this item only, so that the next one is worth a request."""
+    return (isinstance(error, GitHubAnswerError)
+            or isinstance(error, httpx.HTTPStatusError) and error.response.status_code in {404, 422}
+            or provider_error_code(error) == FAILED)
 
 
 class FurtherReads:
@@ -48,7 +110,7 @@ class FurtherReads:
         self.stopped: Optional[str] = None
 
     async def get(self, path: str) -> dict[str, Any] | list[Any]:
-        """One answer. What GitHub does not have fails alone; any other failure ends the further reads."""
+        """One answer. A failure that is not the item's own ends the further reads."""
         if self.stopped is None and (self.sent >= MAX_FURTHER_READS or monotonic() - self.began > MAX_FURTHER_SECONDS):
             self.stopped = TRUNCATED
         if self.stopped is not None:
@@ -58,28 +120,37 @@ class FurtherReads:
             return await self.github._fetch_resource(f"{self.github.api_url}{path}")
         except Exception as error:
             code = provider_error_code(error)
-            if not (isinstance(error, httpx.HTTPStatusError) and error.response.status_code in {404, 422}):
+            if code == FAILED:
+                raise  # Not foreseen; ``answer`` names it.
+            if not _own_failure(error):
                 self.stopped = code
             raise Unread(code) from error
 
-    def unusable(self) -> Unread:
-        self.stopped = provider_error_code(GitHubAnswerError("unexpected answer"))
-        return Unread(self.stopped)
-
-    async def pages(self, path: str, name: str) -> list[dict[str, Any]]:
+    async def pages(self, path: str, name: str) -> list[Any]:
         """Every page of a list, or none of it."""
-        found: list[dict[str, Any]] = []
+        found: list[Any] = []
         page = 1
         while True:
-            answer = await self.get(f"{path}&per_page={PAGE}&page={page}")
-            rows = answer.get(name) if isinstance(answer, dict) else None
-            total = answer.get("total_count") if isinstance(answer, dict) else None
-            if not isinstance(rows, list) or not isinstance(total, int) or not all(isinstance(row, dict) for row in rows):
-                raise self.unusable()
+            answer = _object(await self.get(f"{path}&per_page={PAGE}&page={page}"))
+            rows, total = answer.get(name), _number(answer.get("total_count"))
+            if not isinstance(rows, list):
+                raise Unread(INVALID_ANSWER)
             found += rows
             if len(found) >= total or not rows:
                 return found
             page += 1
+
+    @staticmethod
+    async def answer(key: str, read: Awaitable[Any]) -> tuple[Any, Optional[str]]:
+        """What one item answers, or the code that says why it does not. No item stops the next one."""
+        try:
+            return await read, None
+        except Unread as failure:
+            return None, str(failure)
+        except Exception as error:
+            # No check foresaw this. Its text could quote the answer, so only its class is logged.
+            logger.warning("A further GitHub read for pull request %s failed: %s", key, type(error).__name__)
+            return None, FAILED
 
 
 async def read_further(db, github: GitHubStatusService, task_id: int, fetched: list[FetchedPullRequest],
@@ -88,7 +159,12 @@ async def read_further(db, github: GitHubStatusService, task_id: int, fetched: l
     if not github.token or not fetched:
         return None
     service = DeliveryTimeService(db)
-    known = await service.recorded(task_id)
+    try:
+        known = await service.recorded(task_id)
+    except CollectionLimitExceededError:
+        # The times of this task are refused with this limit. The rest of the catch-up goes on.
+        await db.rollback()
+        return None
     deployments = await service.deployments_to_ask(task_id)
     newest = await db.scalar(select(AgentRun.pr_url).where(AgentRun.task_id == task_id, AgentRun.status == "succeeded")
                              .order_by(AgentRun.id.desc()).limit(1))
@@ -98,19 +174,28 @@ async def read_further(db, github: GitHubStatusService, task_id: int, fetched: l
     await db.rollback()
 
     reads = FurtherReads(github, began)
-    facts: dict[str, Any] = {"read_at": github._now_iso(), "covered": [], "unread": [], "runs": [], "commits": [], "contains": []}
+    facts: dict[str, Any] = {"read_at": github._now_iso(), "covered": [], "unread": [], "failed_runs": {},
+                             "runs": [], "commits": [], "contains": []}
+    pulls = []
     for item in sorted(fetched, key=lambda entry: entry.link_id, reverse=True):
         key = f"{item.owner}/{item.repo}#{item.number}".casefold()
         if key in facts["covered"]:
             continue
         facts["covered"].append(key)
+        if key in known.failed_runs:
+            facts["failed_runs"][key] = known.failed_runs[key]
         if item.error is not None:
             code = provider_error_code(item.error)
-            reads.stopped = reads.stopped or code
+            if not _own_failure(item.error):
+                reads.stopped = reads.stopped or code
             facts["unread"].append({"pull_request": key, "stage": "ci", "code": code, "runs": None})
             continue
-        await _PullReads(reads, facts, known, item, key).read(
-            task_id, linked.get(key, 1), deployments if delivered in {key, None} else [])
+        pull = _PullReads(reads, facts, known, item, key)
+        await pull.read(task_id, linked.get(key, 1), deployments if delivered in {key, None} else [])
+        pulls.append(pull)
+    # Last of all, for every pull request, so that runs which fail again and again keep no other from being read.
+    for pull in pulls:
+        await pull.finish()
     return facts
 
 
@@ -136,134 +221,180 @@ class _PullReads:
         self.payload: dict[str, Any] = item.payload or {}
         self.observation: dict[str, Any] = item.observation or {}
         self.path = f"/repos/{item.owner}/{item.repo}"
-        self.base = self.observation.get("base_ref")
-        self.merge = full_commit_sha(self.observation.get("merge_commit_sha")) if self.observation.get("merged") else None
+        # What stays unread: stage and code, with the number of runs where it is about single runs.
+        self.left: dict[tuple[str, str], Optional[int]] = {}
+        self.failed: set[int] = set(known.failed_runs.get(key, ()))
+        self.later: list[dict[str, Any]] = []
 
-    def unread(self, stage: str, code: str, runs: Optional[int] = None) -> None:
-        self.facts["unread"].append({"pull_request": self.key, "stage": stage, "code": code, "runs": runs})
+    def leave_run(self, stage: str, code: str) -> None:
+        self.left[(stage, code)] = (self.left.get((stage, code)) or 0) + 1
 
     async def read(self, task_id: int, linked_tasks: int, deployments: list) -> None:
-        try:
-            await self._first_commit(task_id, linked_tasks)
-        except Unread as failure:
-            self.unread("first_commit", str(failure))
-        runs: list[tuple[str, dict[str, Any]]] = []
-        try:
-            runs += [("ci", run) for run in await self._branch_runs()]
-        except Unread as failure:
-            self.unread("ci", str(failure))
-        if self.merge is not None:
-            try:
-                runs = [("main_checks", run) for run in await self._merge_runs()] + runs
-            except Unread as failure:
-                self.unread("main_checks", str(failure))
-        await self._jobs(runs)
-        if self.merge is not None and deployments:
-            await self._containment(deployments)
+        """Everything except the runs whose last read failed."""
+        _, code = await self.reads.answer(self.key, self._first_commit(task_id, linked_tasks))
+        if code is not None:
+            self.left[("first_commit", code)] = None
+        runs: list[dict[str, Any]] = []
+        for stage, read in (("ci", self._branch_runs), ("main_checks", self._merge_runs)):
+            found, code = await self.reads.answer(self.key, read())
+            if code is not None:
+                self.left[(stage, code)] = None
+            else:
+                runs = found + runs
+        runs = [run for run in runs if not self._stored(run)]
+        self.later = [run for run in runs if run["workflow_run"] in self.failed]
+        await self._jobs([run for run in runs if run["workflow_run"] not in self.failed])
+        if deployments:
+            _, code = await self.reads.answer(self.key, self._containment(deployments))
+            if code is not None:
+                self.left[("deployment", code)] = None
+
+    async def finish(self) -> None:
+        """The runs whose last read failed, and the names of what stays unread."""
+        await self._jobs(self.later)
+        self.facts["unread"] += [{"pull_request": self.key, "stage": stage, "code": code, "runs": self.left[(stage, code)]}
+                                 for stage, code in sorted(self.left)]
+        self.facts["failed_runs"].pop(self.key, None)
+        if self.failed:
+            self.facts["failed_runs"][self.key] = sorted(self.failed)
+
+    def _merge_commit(self) -> Optional[str]:
+        """The confirmed merge commit; None while there is none."""
+        return _optional(_commit, self.observation.get("merge_commit_sha")) if self.observation.get("merged") else None
 
     async def _first_commit(self, task_id: int, linked_tasks: int) -> None:
-        head = self.observation.get("head_sha")
+        head = _commit(self.observation.get("head_sha"))
         if (self.known.commits.get(self.key) or {}).get("head") == head:
             return
         rows = await self.reads.get(f"{self.path}/pulls/{self.item.number}/commits?per_page={PAGE}")
         if not isinstance(rows, list):
-            raise self.reads.unusable()
+            raise Unread(INVALID_ANSWER)
         named: list[Any] = []
         everyone: list[Any] = []
         lines = False
         for row in rows:
-            commit = row.get("commit") if isinstance(row, dict) else None
-            commit = commit if isinstance(commit, dict) else {}
-            at = parse_time((commit.get("author") or {}).get("date"))
-            tasks = [number for line in _TASK_LINE.findall(commit.get("message") or "") for number in re.findall(r"WC-(\d+)", line)]
+            commit = _object(_object(row).get("commit"))
+            author, message = _optional(_object, commit.get("author")), _text(commit.get("message"))
+            tasks = [number for line in _TASK_LINE.findall(message) for number in re.findall(r"WC-(\d+)", line)]
             lines = lines or bool(tasks)
-            if at is not None:
+            if author is not None:
+                at = _time(author.get("date"))
                 everyone.append(at)
                 if str(task_id) in tasks:
                     named.append(at)
         # A line that names a task separates the commits of a shared pull request; without one only a pull
         # request of this task alone says whose commits they are.
         own = named if lines else everyone if linked_tasks == 1 else []
-        self.facts["commits"].append({
-            "pull_request": self.key, "head": head, "read_at": self.facts["read_at"],
-            "first_commit_at": min(own).isoformat().replace("+00:00", "Z") if own else None})
+        self.facts["commits"].append({"pull_request": self.key, "head": head, "read_at": self.facts["read_at"],
+                                      "first_commit_at": min(own, default=None)})
 
     async def _branch_runs(self) -> list[dict[str, Any]]:
         """The runs of every head this pull request had, also heads that nobody submitted."""
-        head = self.payload.get("head") if isinstance(self.payload.get("head"), dict) else {}
-        branch, opened = head.get("ref"), self.payload.get("created_at")
-        if not branch or parse_time(opened) is None:
-            return []
-        repository = ((head.get("repo") or {}).get("full_name") or f"{self.item.owner}/{self.item.repo}").casefold()
-        closed = self.payload.get("closed_at")
-        window = f"{opened}..{closed}" if parse_time(closed) else f">={opened}"
+        head = _object(self.payload.get("head"))
+        # An empty name would ask for the runs of every branch.
+        branch, source = _text(head.get("ref") or None), _optional(_object, head.get("repo"))
+        target = _text(self.observation.get("base_ref"))
+        opened, closed = _time(self.payload.get("created_at")), _optional(_time, self.payload.get("closed_at"))
+        repository = (f"{self.item.owner}/{self.item.repo}" if source is None else _text(source.get("full_name"))).casefold()
+        window = f"{opened}..{closed}" if closed else f">={opened}"
         rows = await self.reads.pages(
             f"{self.path}/actions/runs?branch={quote(branch, safe='')}&created={quote(window, safe='')}", "workflow_runs")
-        return _counted([row for row in rows if _repository(row) == repository], "pull_request")
+
+        def own(row: dict[str, Any]) -> bool:
+            origin = _optional(_object, row.get("head_repository"))
+            return origin is not None and _text(origin.get("full_name")).casefold() == repository
+        return self._counted(rows, "ci", target, "pull_request", own)
 
     async def _merge_runs(self) -> list[dict[str, Any]]:
-        rows = await self.reads.pages(f"{self.path}/actions/runs?head_sha={self.merge}", "workflow_runs")
-        return _counted([row for row in rows if row.get("head_branch") == self.base], "push")
+        merge = self._merge_commit()
+        if merge is None:
+            return []
+        target = _text(self.observation.get("base_ref"))
+        rows = await self.reads.pages(f"{self.path}/actions/runs?head_sha={merge}", "workflow_runs")
+        return self._counted(rows, "main_checks", target, "push",
+                             lambda row: _optional(_text, row.get("head_branch")) == target)
 
-    async def _jobs(self, runs: list[tuple[str, dict[str, Any]]]) -> None:
-        left: dict[tuple[str, str], int] = {}
-        for stage, run in runs:
-            stored = self.known.answers.get(run["id"])
-            if (stored is not None and stored["status"] == run.get("status") == "completed"
-                    and (stored["attempt"], stored["updated_at"]) == (run.get("run_attempt"), run.get("updated_at"))):
+    def _counted(self, rows: list[Any], stage: str, target: str, event: str,
+                 belongs: Callable[[dict[str, Any]], bool]) -> list[dict[str, Any]]:
+        """The automatic runs, and those started by hand of a workflow that also ran by itself here; newest first."""
+        found, automatic, runs = [], set(), []
+        for row in rows:
+            try:
+                _number(_object(row).get("id"))
+                if not belongs(row) or (kind := _text(row.get("event"))) not in {event, "workflow_dispatch"}:
+                    continue
+                workflow = _number(row.get("workflow_id"))
+            except Unread as failure:
+                self.leave_run(stage, str(failure))
+                continue
+            found.append((kind, workflow, row))
+            if kind == event:
+                automatic.add(workflow)
+        for kind, workflow, row in found:
+            if workflow not in automatic:
                 continue
             try:
-                jobs = await self.reads.pages(f"{self.path}/actions/runs/{run['id']}/jobs?filter=all", "jobs")
+                runs.append({
+                    "workflow_run": _number(row.get("id")), "stage": stage, "pull_request": self.key, "target": target,
+                    "event": kind, "workflow": _text(row.get("path")), "revision": _commit(row.get("head_sha")),
+                    "status": _text(row.get("status")), "attempt": _number(row.get("run_attempt")),
+                    "created_at": _time(row.get("created_at")), "updated_at": _time(row.get("updated_at"))})
             except Unread as failure:
-                left[(stage, str(failure))] = left.get((stage, str(failure)), 0) + 1
+                self.leave_run(stage, str(failure))
+        return sorted(runs, key=lambda run: run["workflow_run"], reverse=True)
+
+    def _stored(self, run: dict[str, Any]) -> bool:
+        """Whether the whole answer about this run is known. One that was still going may have changed unseen."""
+        held = self.known.answers.get(run["workflow_run"])
+        return held is not None and run["status"] == "completed" and all(
+            held[name] == run[name] for name in ("status", "attempt", "updated_at"))
+
+    async def _jobs(self, runs: list[dict[str, Any]]) -> None:
+        for run in runs:
+            jobs, code = await self.reads.answer(self.key, self._run_jobs(run["workflow_run"]))
+            if code is None:
+                self.facts["runs"].append({**run, "read_at": self.facts["read_at"], "jobs": jobs})
+                self.failed.discard(run["workflow_run"])
                 continue
-            self.facts["runs"].append({
-                "workflow_run": run["id"], "stage": stage, "pull_request": self.key, "target": self.base,
-                "event": run.get("event"), "workflow": run.get("path"), "revision": full_commit_sha(run.get("head_sha")),
-                "status": run.get("status"), "attempt": run.get("run_attempt"), "created_at": run.get("created_at"),
-                "updated_at": run.get("updated_at"), "read_at": self.facts["read_at"],
-                "jobs": [{
-                    "id": job["id"], "attempt": job.get("run_attempt"), "name": redact_text(str(job.get("name") or ""))[:120],
-                    "status": job.get("status"), "conclusion": job.get("conclusion"), "created_at": job.get("created_at"),
-                    "started_at": job.get("started_at"), "completed_at": job.get("completed_at"),
-                } for job in jobs if isinstance(job.get("id"), int)]})
-        for (stage, code), count in left.items():
-            self.unread(stage, code, count)
+            self.leave_run(run["stage"], code)
+            if self.reads.stopped is None:
+                self.failed.add(run["workflow_run"])
+
+    async def _run_jobs(self, workflow_run: int) -> list[dict[str, Any]]:
+        rows = await self.reads.pages(f"{self.path}/actions/runs/{workflow_run}/jobs?filter=all", "jobs")
+        return [{
+            "id": _number(job.get("id")), "attempt": _optional(_number, job.get("run_attempt")),
+            "name": redact_text(_text(job.get("name")))[:120], "status": _text(job.get("status")),
+            "conclusion": _optional(_text, job.get("conclusion")), "created_at": _time(job.get("created_at")),
+            "started_at": _optional(_time, job.get("started_at")), "completed_at": _optional(_time, job.get("completed_at")),
+        } for job in map(_object, rows)]
 
     async def _containment(self, deployments: list) -> None:
         """Ask in order of time whether each deployment contains the merge, up to the first that does."""
-        merged_at = parse_time(self.observation.get("merged_at"))
+        merge = self._merge_commit()
+        if merge is None:
+            return
+        merged_at = parse_time(_time(self.observation.get("merged_at")))
         failed = None
         for row in deployments:
             revision = full_commit_sha(row.source_revision)
-            if merged_at is None or revision is None or parse_time(row.deployed_at) < merged_at:
+            if revision is None or parse_time(row.deployed_at) < merged_at:
                 continue
-            contained = revision == self.merge or self.known.contains.get((row.id, self.merge))
+            contained = revision == merge or self.known.contains.get((row.id, merge))
             if contained is None:
-                try:
-                    # The second page has the status without the list of changed files.
-                    answer = await self.reads.get(f"{self.path}/compare/{self.merge}...{revision}?per_page=1&page=2")
-                except Unread as failure:
-                    failed = str(failure)
-                    if self.reads.stopped is None:
-                        continue
-                    break
-                contained = isinstance(answer, dict) and answer.get("status") in {"ahead", "identical"}
-                self.facts["contains"].append({"deployment_id": row.id, "merge_commit": self.merge, "contained": contained})
+                contained, code = await self.reads.answer(self.key, self._compare(merge, revision))
+                if code is not None:
+                    failed = code
+                    continue
+                self.facts["contains"].append({"deployment_id": row.id, "merge_commit": merge, "contained": contained})
             if contained:
                 return
         if failed is not None:
-            self.unread("deployment", failed)
+            raise Unread(failed)
 
-
-def _repository(run: dict[str, Any]) -> str:
-    return str((run.get("head_repository") or {}).get("full_name") or "").casefold()
-
-
-def _counted(runs: list[dict[str, Any]], event: str) -> list[dict[str, Any]]:
-    """The automatic runs, and those started by hand of a workflow that also ran by itself here; newest first."""
-    runs = [run for run in runs if isinstance(run.get("id"), int)]
-    automatic = {run.get("workflow_id") for run in runs if run.get("event") == event}
-    return sorted((run for run in runs if run.get("event") == event
-                   or run.get("event") == "workflow_dispatch" and run.get("workflow_id") in automatic),
-                  key=lambda run: run["id"], reverse=True)
+    async def _compare(self, merge: str, revision: str) -> bool:
+        # The second page has the status without the list of changed files.
+        answer = _object(await self.reads.get(f"{self.path}/compare/{merge}...{revision}?per_page=1&page=2"))
+        if (status := _text(answer.get("status"))) not in COMPARISONS:
+            raise Unread(INVALID_ANSWER)
+        return status in {"ahead", "identical"}

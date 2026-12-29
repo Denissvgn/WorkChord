@@ -239,6 +239,8 @@ class FakeActions:
         self.requests = []
         # A path, a path with its page (".../jobs#2") or with its branch, and what GitHub answers there instead.
         self.failing: dict[str, httpx.Response | Exception] = {}
+        # What the list of runs shows for a run in place of its row, for an answer with a wrong value.
+        self.shown = {}
         self.token = "fixture-token"
         self.now, self.seconds_per_answer = 0.0, 0.0
 
@@ -276,12 +278,12 @@ class FakeActions:
                      and (not last or run["created_at"] <= last)]
         if "head_sha" in query:
             found = [run for run in found if run["head_sha"] == query["head_sha"][0]]
-        return found
+        return [self.shown.get(run["id"], run) for run in found]
 
     @staticmethod
     def _page(rows, query, name):
         size, page = int(query["per_page"][0]), int(query["page"][0])
-        return httpx.Response(200, json={"total_count": len(rows), name: rows[(page - 1) * size:page * size]})
+        return _json({"total_count": len(rows), name: rows[(page - 1) * size:page * size]})
 
     def _respond(self, request):
         path, query = request.url.path, parse_qs(request.url.query.decode())
@@ -297,12 +299,13 @@ class FakeActions:
         part = short.strip("/").split("/")
         if part[0] == "pulls":
             number = int(part[1])
-            return httpx.Response(200, json=self.commits[number] if part[-1] == "commits" else self.pulls[number])
+            return _json(self.commits[number] if part[-1] == "commits" else self.pulls[number])
         if part[0] == "commits":
             return httpx.Response(200, json={"total_count": 1, "check_runs": [{"status": "completed", "conclusion": "success"}]})
         if part[0] == "compare":
             assert query["page"] == ["2"]  # The first page would bring every changed file.
-            return httpx.Response(200, json={"status": self.compare[part[1].split("...")[1]]})
+            status = self.compare[part[1].split("...")[1]]
+            return _json({} if status is None else {"status": status})
         assert part[:2] == ["actions", "runs"], short
         if len(part) == 2:
             return self._page(self._listed(query), query, "workflow_runs")
@@ -327,6 +330,11 @@ class FakeActions:
         found = [path for path in self.requests if part in path]
         self.requests.clear()
         return found
+
+
+def _json(body):
+    """An answer as GitHub writes it: other characters escaped, so a lone surrogate can be sent."""
+    return httpx.Response(200, content=json.dumps(body), headers={"Content-Type": "application/json"})
 
 
 def rate_limited():

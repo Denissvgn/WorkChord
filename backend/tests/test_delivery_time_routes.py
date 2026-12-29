@@ -29,11 +29,12 @@ from app.models.time_entry import TimeEntry
 from app.models.user_session import UserSession
 from app.services.agent_service import hash_api_key
 from app.services.delivery_evidence import delivery_evidence
-from app.services.delivery_time_service import MAX_TASK_REPORTS, STAGES_RECORDED, DeliveryTimeService
+from app.services.delivery_time_service import MAX_TASK_REPORT_ENTRIES, STAGES_RECORDED, DeliveryTimeService
+from app.services.external_link_service import ExternalLinkService
 from app.services.identity_service import digest
 from app.services.task_timeline_service import TaskTimelineService
 from app.utils.time import utc_now
-from tests.support.delivery_time_world import R1, REPO, FakeActions, World, hold, local, ranked_waits, recorded_delivery, stage, waits
+from tests.support.delivery_time_world import R1, REPO, FakeActions, World, hold, job, local, ranked_waits, recorded_delivery, stage, waits
 from tests.support.routes import api_mutation_operations
 from tests.test_delivery_evidence import PM_KEY as EVIDENCE_PM_KEY, command, pull, submission_body, team as delivery_team, webhook
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
@@ -276,6 +277,21 @@ async def test_nothing_private_goes_into_a_report_or_out_of_a_read(team, monkeyp
         ok, answer = await call(WORKER_KEY, task=task_id, report={"entries": [{**good, "revision": "0123456789abcdef" * 4}]})
         assert ok, answer
         ok, read = await call(PM_KEY, task=task_id)
+        # GitHub's names of jobs are free text of the repository.
+        github = FakeActions().install(monkeypatch)
+        github.pull()
+        github.run(1, job(1, "10:00", "10:30", name="deploy pmag_abcdefgh12345678"))
+        async with factory() as db:
+            with internal_authority(db):
+                await ExternalLinkService(db).create_task_github_link(task_id, f"{REPO}/pull/39", commit=False)
+                await db.commit()
+        async with client() as http:
+            caught = await http.post(f"/api/tasks/{task_id}/github-reconciliation/catch-up", headers={"X-Agent-API-Key": PM_KEY})
+            assert caught.status_code == 200, caught.text
+        ok, read = await call(PM_KEY, task=task_id)
+        named = [item["name"] for item in read["entries"] if item["stage"] == "ci"]
+        assert len(named) == 1 and named[0].startswith("deploy ")
+        assert "pmag_abcdefgh" not in json.dumps([read, await events_of(factory, task_id)])
     from app.schemas.delivery_time import DeliveryTimeEntry, DeliveryTimeResponse
     assert ok and MARKER not in json.dumps(read)
     assert set(read) == set(DeliveryTimeResponse.model_fields)
@@ -298,24 +314,40 @@ async def test_an_attempt_of_another_task_is_refused(team, monkeypatch):
     assert await events_of(factory, task_id) == []
 
 
-async def test_a_task_takes_a_bounded_number_of_reports(team, monkeypatch):
-    factory, _, _, _, task_id = team
+async def test_a_task_takes_a_bounded_number_of_entries(team, monkeypatch):
+    factory, scenario, _, _, task_id = team
+    held = scenario.tasks["planned"]
+
+    def report(name, count):
+        return {"entries": [local(f"{name}-{index}", "10:00", "10:01") for index in range(count)]}
+
+    def void(name):
+        return {"void": [{"source": "local-ci", "instance": "host-1", "external_id": name}]}
     async with factory() as db:
         with internal_authority(db):
-            for index in range(MAX_TASK_REPORTS - 1):
-                await DeliveryTimeService(db).record(task_id, _write(local(index, "10:00", "10:01")))
+            for index in range(19):
+                await DeliveryTimeService(db).record(task_id, _write(*report(index, 100)["entries"]))
             await db.commit()
     async with api("rest", factory, monkeypatch) as call:
-        assert (await call(PM_KEY, task=task_id, report={"entries": [hold("long", "00:00", "20:00")]}))[0]
-        ok, answer = await call(PM_KEY, task=task_id, report={"entries": [local("more", "10:00", "10:01")]})
-        assert not ok and answer.startswith("409") and "delivery_report_limit" in answer
-        assert len(await events_of(factory, task_id)) == MAX_TASK_REPORTS
-        assert waits((await call(PM_KEY, task=task_id))[1], "publication_hold")
-        ok, answer = await call(PM_KEY, task=task_id, report={
-            "void": [{"source": "local-ci", "instance": "host-1", "external_id": "long"}]})
-        assert ok, answer
-        read = (await call(PM_KEY, task=task_id))[1]
-    assert not waits(read, "publication_hold")
+        assert (await call(PM_KEY, task=held, report={"entries": [hold("long", "00:00", "20:00")]}))[0]
+        assert waits((await call(PM_KEY, task=held))[1], "publication_hold")
+        assert (await call(PM_KEY, task=held, report=void("long")))[0]
+        read = (await call(PM_KEY, task=held))[1]
+
+        async def recorded(body):
+            ok, answer = await call(PM_KEY, task=task_id, report=body)
+            if not ok:
+                assert answer.startswith("409") and "delivery_report_limit" in answer
+            return answer["recorded"] if ok else None
+        assert await recorded(report("a", 50)) == 50
+        assert await recorded(report("b", 100)) is None
+        assert sum(event["count"] for event in await events_of(factory, task_id)) == 1950
+        assert await recorded(report("c", 50)) == 50
+        assert await recorded(report("d", 1)) is None
+        assert await recorded(report("a", 1)) == 0
+        assert (await call(PM_KEY, task=task_id, report=void("a-0")))[0]
+        assert sum(event["count"] for event in await events_of(factory, task_id)) == MAX_TASK_REPORT_ENTRIES == 2000
+    assert not read["largest_waits"]
     assert any(item["state"] == "voided" for item in read["entries"] if item["reason"] == "publication_hold")
 
 

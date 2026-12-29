@@ -41,7 +41,7 @@ from app.utils.time import as_utc, utc_now
 
 STAGES_RECORDED = "delivery.stages_recorded"
 MAX_RECORDS = 20_000
-MAX_TASK_REPORTS = 200
+MAX_TASK_REPORT_ENTRIES = 2_000
 CLOCK_ALLOWANCE = timedelta(minutes=5)
 _CANCELED_EVENTS = ("task_cancel", "execution_canceled", "task_replaced", "task_superseded")
 _FACT_EVENTS = ("task_block", "task_unblock", "agent.blocker", "agent.verification_approval",
@@ -84,11 +84,13 @@ class Recorded:
     """The recorded stage facts of one task."""
 
     reports: dict[tuple, Reported] = field(default_factory=dict)
-    report_count: int = 0
+    report_entries: int = 0
     answers: dict[int, dict[str, Any]] = field(default_factory=dict)
     commits: dict[str, dict[str, Any]] = field(default_factory=dict)
     contains: dict[tuple[int, str], bool] = field(default_factory=dict)
     unread: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
+    # Per pull request, the workflow runs whose own read failed last and that are not stored since.
+    failed_runs: dict[str, list[int]] = field(default_factory=dict)
     covered_at: dict[str, tuple] = field(default_factory=dict)
 
     def add(self, event) -> None:
@@ -105,11 +107,12 @@ class Recorded:
             if (read_at, event.id) > self.covered_at.get(key, ("", 0)):
                 self.covered_at[key] = (read_at, event.id)
                 self.unread[key] = [item for item in payload.get("unread", []) if item["pull_request"] == key]
+                self.failed_runs[key] = payload.get("failed_runs", {}).get(key, [])
 
     def _add_report(self, event, payload) -> None:
         party = _party(event, payload)
         entries = payload.get("entries", [])
-        self.report_count += bool(entries)
+        self.report_entries += len(entries)
         for item in entries:
             known = self.reports.setdefault(_key(item), Reported(reported_by=party, received_at=parse_time(event.created_at)))
             known.add(item)
@@ -251,8 +254,9 @@ class DeliveryTimeService:
             if held is None or held.news(item):
                 known.reports.setdefault(_key(item), Reported()).add(item)
                 news.append(item)
-        if news and known.report_count >= MAX_TASK_REPORTS:
-            raise PlanningConflict("delivery_report_limit", f"This task already holds {MAX_TASK_REPORTS} stage reports.")
+        if news and known.report_entries + len(news) > MAX_TASK_REPORT_ENTRIES:
+            raise PlanningConflict("delivery_report_limit",
+                                   f"With this report the task would hold more than {MAX_TASK_REPORT_ENTRIES} reported entries.")
         voided = []
         for item in data.void:
             held = known.reports.get(item.key)
@@ -310,14 +314,16 @@ class DeliveryTimeService:
                    if (held := known.commits.get(item["pull_request"])) is None or _without_read(item) != _without_read(held)]
         contains = [item for item in facts["contains"]
                     if known.contains.get((item["deployment_id"], item["merge_commit"])) is None]
+        failed_runs = facts.get("failed_runs", {})
         changed = any(known.unread.get(key, []) != [item for item in facts["unread"] if item["pull_request"] == key]
-                      for key in facts["covered"])
+                      or known.failed_runs.get(key, []) != failed_runs.get(key, []) for key in facts["covered"])
         if not (runs or commits or contains or changed):
             return
         from app.services.task_service import TaskService
         await TaskService(self.db).record_task_event(task_id, STAGES_RECORDED, {
             "origin": "github", "count": len(runs) + len(commits) + len(contains), "voided": 0,
             "read_at": facts["read_at"], "covered": facts["covered"], "unread": facts["unread"],
+            "failed_runs": failed_runs,
             "runs": runs, "commits": commits, "contains": contains}, actor_type="github")
 
     # Reading
@@ -540,8 +546,11 @@ def _merges(facts: Facts) -> list[Entry]:
         status, metadata = current_link_observation(link)
         merged_at = parse_time(metadata.get("merged_at"))
         if status == "merged" and link.github_merge_observation and merged_at:
+            target = link.github_merge_observation["base_ref"]
             found.append(Entry("merge", state="moment", finished_at=merged_at, source="github",
-                               pull_request=pull_request_key(link.url), target=link.github_merge_observation["base_ref"],
+                               pull_request=pull_request_key(link.url),
+                               # Stored as GitHub stated it, so it can hold a character that no answer can carry.
+                               target=target if target.isprintable() else None,
                                revision=full_commit_sha(link.github_merge_observation["merge_commit_sha"])))
     return found
 
@@ -651,12 +660,17 @@ def _waits(facts: Facts, merges: Sequence[Entry]) -> tuple[list[Entry], list[str
 
 
 def _deployment(facts: Facts, current: Current):
-    """The first accepted deployment that contains the current work, or why none is known."""
-    own = {current.merge_revision, current.revision} - {None}
+    """The first accepted deployment that contains the current work, or why none is known.
+
+    Work with a pull request is delivered by its confirmed merge commit alone: a deployment of the
+    branch, before the merge or after it, says nothing about that. Only work that has no pull request
+    at all is delivered by its submitted commit.
+    """
+    own = current.merge_revision if current.has_pull_request else current.revision
     elsewhere = False
     for row in facts.deployments:
-        if row.source_revision not in own and not (
-                current.merge_revision and facts.recorded.contains.get((row.id, current.merge_revision))):
+        if own is None or row.source_revision != own and not (
+                current.has_pull_request and facts.recorded.contains.get((row.id, own))):
             continue
         if not row.target or row.target == row.environment:
             return row, None

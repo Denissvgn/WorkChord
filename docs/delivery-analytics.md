@@ -90,10 +90,17 @@ A value that is not known is `null`, never 0. A job without an end is listed as
 | First commit, CI, main checks | Read by GitHub catch-up |
 | Local qualification, waits outside WorkChord, checks outside GitHub | Reported, see below |
 
-A deployment ends the second span when it was accepted, belongs to a release that
-holds the task, went to the environment the release names, and contains the merge
-commit. It contains the commit when it deployed exactly that revision or when
-GitHub's comparison says so. A later date alone proves nothing.
+A deployment ends the second span when it was accepted, belongs to a release of the
+same project that holds the task, went to the environment the release names, and
+contains the merge commit. It contains the commit when it deployed exactly that
+revision or when GitHub's comparison says so. A later date alone proves nothing, and
+a deployment of the pull request's branch proves nothing either, before or after the
+merge.
+
+Work without any pull request has no merge commit. Its span ends with an accepted
+deployment of exactly the submitted commit, and CI, merge and main checks stay
+missing. The task page can show another deployment than this read: it shows the
+newest one of the submitted or the merged commit.
 
 ### What catch-up reads
 
@@ -107,6 +114,14 @@ only on a server with a GitHub token, which must be allowed to read Actions.
 - What stays unread is named in `missing`, for example `truncated` with the number
   of runs, or `rate_limited`. The next catch-up goes on from there. A failed further
   read never fails the catch-up itself.
+- An answer that cannot be used, for example because a time is not a time, is named
+  `invalid_answer` for the runs, the first commit or the deployment it is about.
+  Nothing of it is stored, the other reads go on, and the next catch-up asks again.
+  `failed` means an unexpected error in WorkChord; the server log names its kind.
+- Runs that could not be read are asked again after all other runs, so they do not
+  keep those from being read.
+- Each catch-up lists the runs of every linked pull request again, newest link first.
+  With more than about ten merged pull requests on one task, the oldest are not reached.
 - Main checks and deployments happen after the merge. Run catch-up again once the
   main checks have ended, and once more after the deployment, also for closed tasks.
 - Runs started by a pull request count, and `push` runs of the base branch on the
@@ -144,8 +159,13 @@ only on a server with a GitHub token, which must be allowed to read Actions.
   `{"void": [{"source": "...", "instance": "...", "external_id": "..."}]}`, and the
   corrected job gets a new id. A voided entry stays listed with who reported and who
   voided it.
-- A task takes at most 200 reports. There is no field for free text, and values that
-  look like a credential or a claim are refused.
+- A task takes at most 2,000 reported entries. A report that would pass this limit is
+  refused whole. Repeated entries and voids do not count.
+- Send several entries in one report where you can. A read is refused when its tasks
+  hold more than 20,000 stored records together, and each report is one record: ten
+  tasks filled with single entries make the read of their iteration fail.
+- There is no field for free text, and values that look like a credential or a claim
+  are refused.
 
 ### Complete and incomplete
 
