@@ -2,6 +2,7 @@ import {
     useCallback,
     useEffect,
     useMemo,
+    useRef,
     useState,
     type ReactNode,
 } from 'react';
@@ -42,6 +43,20 @@ const ToastItem = ({ toast, dismiss }: { toast: ToastRecord; dismiss: (id: numbe
     const { t } = useTranslation();
     const Icon = toastIcons[toast.tone];
     const [actionPending, setActionPending] = useState(false);
+    // A message taller than its room scrolls; only then is it a stop for the keyboard.
+    const messageRef = useRef<HTMLParagraphElement>(null);
+    const [scrolls, setScrolls] = useState(false);
+
+    useEffect(() => {
+        const message = messageRef.current;
+        if (!message) return undefined;
+        const measure = () => setScrolls(message.scrollHeight > message.clientHeight);
+        measure();
+        if (typeof ResizeObserver === 'undefined') return undefined;
+        const observer = new ResizeObserver(measure);
+        observer.observe(message);
+        return () => observer.disconnect();
+    }, []);
 
     useEffect(() => {
         if (toast.durationMs <= 0 || actionPending) return undefined;
@@ -62,18 +77,20 @@ const ToastItem = ({ toast, dismiss }: { toast: ToastRecord; dismiss: (id: numbe
 
     return (
         <div
-            className={`pointer-events-auto flex w-full items-start gap-3 rounded-lg border p-4 shadow-lg ${toastClasses[toast.tone]}`}
+            className={`pointer-events-auto flex max-h-max min-h-0 w-full flex-1 items-start gap-3 overflow-hidden rounded-lg border p-4 shadow-lg ${toastClasses[toast.tone]}`}
             data-toast-tone={toast.tone}
             // Errors interrupt and stay until dismissed; other results are announced politely.
             role={toast.tone === 'error' ? 'alert' : 'status'}
         >
             <Icon aria-hidden="true" className={`mt-0.5 h-5 w-5 shrink-0 ${iconClasses[toast.tone]}`} />
-            <div className="min-w-0 flex-1">
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col self-stretch">
                 {toast.title && <p className="font-semibold">{toast.title}</p>}
-                <p className="wrap-break-word text-sm text-content-secondary">{toast.message}</p>
+                {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable message must be reachable by keyboard to scroll it. */}
+                <p ref={messageRef} tabIndex={scrolls ? 0 : undefined}
+                    className="min-h-0 overflow-y-auto wrap-break-word text-sm text-content-secondary">{toast.message}</p>
                 {toast.actionLabel && toast.onAction && (
                     <Button
-                        className="mt-2"
+                        className="mt-2 shrink-0 self-start"
                         disabled={actionPending}
                         onClick={() => { void runAction(); }}
                         size="sm"
@@ -140,7 +157,9 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
                 aria-label={t('feedback.notifications')}
                 aria-live="polite"
                 aria-relevant="additions text"
-                className="pointer-events-none fixed inset-x-4 bottom-4 z-200 ml-auto flex max-w-sm flex-col gap-3 sm:left-auto"
+                // As tall as the visible screen, so the stack never grows past it. Toasts grow equally up to their own
+                // height: a short one keeps it, long ones share the rest and scroll.
+                className="pointer-events-none fixed inset-x-4 bottom-4 z-200 ml-auto flex h-[calc(100vh-2rem)] h-[calc(100dvh-2rem)] max-w-sm flex-col justify-end gap-3 sm:left-auto"
             >
                 {toasts.map(toast => <ToastItem key={toast.id} toast={toast} dismiss={dismiss} />)}
             </section>
