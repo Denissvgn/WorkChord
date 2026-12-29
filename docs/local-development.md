@@ -134,6 +134,34 @@ outside, pass it and fail only in continuous integration. A read of a whole
 folder with a computed file name is allowed when the folder holds at least one
 listed file.
 
+### Frontend checks in continuous integration
+
+Continuous integration runs the frontend checks as three jobs, each on its own
+machine: `Frontend checks (1 of 3)`, `(2 of 3)` and `(3 of 3)`. Each runs a
+third of the vitest files, as `vitest --shard` divides them, and one other
+step: part 1 lint, part 2 the build, part 3 the navigation and script tests.
+Before its tests a part fails when a test file would run in no part or in two,
+or when neither vitest nor a script of `pretest:run` would run it. After them it
+fails unless it ran exactly its own files.
+
+Wait for `Source and build checks`, which stands for every other check of the CI
+run. A list without a red frontend check is not a pass before that check is
+green. **Re-run failed jobs** repeats a failed part without the parts that
+passed, and then that check.
+
+To run the vitest files of one part on your machine (the navigation and script
+tests run first, as with every `test:run`):
+
+```bash
+NODE_OPTIONS="--no-experimental-webstorage" npm --prefix frontend run test:run -- --shard=2/3
+```
+
+A part shows a warning on the run when a step, or the time budget of the whole
+run, reaches 60% of its limit. When a limit stops it, the error names the limit
+and lists the test files that were running or had not started, apart from those
+that had failed. The job summary of the part has these lists and the slowest
+test files, and the artifact `frontend-part-N-<commit>` holds the logs.
+
 ## Integrations and hosting
 
 [External agent integration](external-agent-runtime.md) describes REST/MCP

@@ -15,7 +15,9 @@ An execution deadline was reached. The runner records timed_out before cleaning 
 
 ## Methods
 
-*No declared methods.*
+| Method | Signature | Decorators | Description |
+|--------|-----------|------------|-------------|
+| `__init__` | `(message, limit)` | — | — |
 
 ## Relationships
 
@@ -38,7 +40,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [ci_runtime](../modules/ci_runtime.md) | 0 | — |
+| [ci_runtime](../modules/ci_runtime.md) | 1 | — |
 
 ### Structure
 

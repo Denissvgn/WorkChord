@@ -36,9 +36,9 @@ Darwin permission-denied process-group probes are treated as absence only after 
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [CommandTimeout](../entities/CommandTimeout.md) | 28 | `RuntimeError` | — |
-| [RunCancelled](../entities/RunCancelled.md) | 32 | `RuntimeError` | — |
-| [RunReceipt](../entities/RunReceipt.md) | 109 | — | Own a bounded run; a killed process leaves a durable incomplete receipt. |
+| [CommandTimeout](../entities/CommandTimeout.md) | 28 | `RuntimeError` | ``limit`` says what ran out: the limit of one command, or the budget of the whole run. |
+| [RunCancelled](../entities/RunCancelled.md) | 36 | `RuntimeError` | — |
+| [RunReceipt](../entities/RunReceipt.md) | 113 | — | Own a bounded run; a killed process leaves a durable incomplete receipt. |
 
 ## Functions
 

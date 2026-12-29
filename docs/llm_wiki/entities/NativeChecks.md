@@ -28,6 +28,7 @@ _Auto-generated from `NativeChecks` in `scripts/ci/tests/test_native_runtimes.py
 | `test_remote_database_is_rejected_before_any_command` | `()` | — | — |
 | `test_sqlite_scope_needs_no_postgresql_server` | `()` | — | — |
 | `test_frontend_scope_does_not_run_backend_checks` | `()` | — | — |
+| `test_an_unsplit_frontend_run_runs_every_test_and_step_once` | `()` | — | — |
 | `test_frontend_workspace_holds_the_shared_files_tests_read` | `()` | — | — |
 | `test_browser_scope_does_not_repeat_unit_suites` | `()` | — | — |
 
@@ -46,7 +47,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [test_native_runtimes](../modules/test_native_runtimes.md) | 13 | — |
+| [test_native_runtimes](../modules/test_native_runtimes.md) | 14 | — |
 
 ### Structure
 

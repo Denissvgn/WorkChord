@@ -659,8 +659,17 @@ def test_ci_contract_selects_conditional_docs_and_full_jobs(tmp_path):
     assert full_checks == ["Change scope", "Packaging and contracts", "Backend (sqlite, heavy)",
                            "Backend (sqlite, rest)", "Backend (postgresql, heavy)", "Backend (postgresql, rest)",
                            "Backend (sqlite)", "Backend (postgresql)",
-                           "Frontend checks", "Browser and Android checks / Browser (trusted-local)",
+                           "Frontend checks (1 of 3)", "Frontend checks (2 of 3)", "Frontend checks (3 of 3)",
+                           "Browser and Android checks / Browser (trusted-local)",
                            "Browser and Android checks / Browser (managed)", "Source and build checks"]
+
+
+def test_the_aggregate_check_is_the_one_the_local_planner_pins():
+    import yaml
+    from app.cli.iteration_ci_jobs import SHARDED_AGGREGATE, digest
+
+    workflow = yaml.safe_load((Path(__file__).resolve().parents[2] / ".github/workflows/ci.yml").read_text())
+    assert digest(workflow["jobs"]["build"]) == SHARDED_AGGREGATE
 
 
 def _committed_classifier_job():
