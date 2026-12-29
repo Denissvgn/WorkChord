@@ -145,7 +145,9 @@ Before the first lane, find what a server on this machine uses:
 
 - `docker compose ls --all` lists the Compose projects and the files that they
   were started from. `docker ps` lists the published ports of running
-  containers. A server run from source shows in `lsof -nP -iTCP -sTCP:LISTEN`.
+  containers, `docker volume ls` the volumes, whose names begin with their
+  project's. A server run from source shows in `lsof -nP -iTCP -sTCP:LISTEN`
+  (on Linux also `ss -ltnp`).
 - The server's environment file names its ports, also while it is stopped:
   `WORKCHORD_HTTP_PORT`, `POSTGRES_HOST_PORT` and, with the
   [LAN gateway](runbooks/lan-https-gateway.md), `WORKCHORD_LAN_PORT`. The file
@@ -330,7 +332,9 @@ fi
 The first line is the check of ownership: the set-up wrote that record for this
 name and this folder. After a refused set-up, in a new terminal, and with empty
 or mixed-up settings it does not match, and nothing is removed. Do not run the
-removals without it. `git branch -d` refuses a branch that is not merged into its
+removals without it. It also removes nothing when the record itself is gone, for
+example because the system cleared the temporary folder; `git worktree list`
+shows what is left. `git branch -d` refuses a branch that is not merged into its
 upstream or, without one, into the branch that the primary checkout has checked
 out. When a command refuses, keep what is left until the work is saved; do not
 add `--force`.

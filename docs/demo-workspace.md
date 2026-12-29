@@ -178,7 +178,7 @@ or production server anywhere for this.
 
 The start command sets the database, the key and demo mode itself and drops any
 `WORKCHORD_*`, `DATABASE_*`, `OIDC_*`, `SMTP_*`, `SETTINGS_*` and `AGENT_*`
-variables it inherits, and runs the backend from a directory that has no `.env` file, so a real
+variables it inherits from what it starts, and runs the backend from a directory that has no `.env` file, so a real
 configuration in your shell or in `backend/.env` is not used.
 
 To run the steps yourself, start from a database you have just upgraded, set

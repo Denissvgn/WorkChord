@@ -126,6 +126,7 @@ def fresh_machine(shell: str):
         yield Machine(Path(folder), shell)
 
 
+@unittest.skipUnless(INSTALLED, "needs bash or zsh")
 class LaneGuideTests(unittest.TestCase):
     def assert_nothing_removed(self, machine: Machine, output: str, lanes: set[str]) -> None:
         self.assertIn(REFUSED, output)
