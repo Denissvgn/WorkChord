@@ -26,7 +26,7 @@ from app.query_limits import CollectionLimitExceededError
 from app.services.delivery_time import parse_time
 from app.services.delivery_time_service import DeliveryTimeService, Recorded
 from app.services.external_link_service import ExternalLinkService
-from app.services.github_status_service import FetchedPullRequest, GitHubAnswerError, GitHubStatusService, provider_error_code
+from app.services.github_status_service import FetchedPullRequest, GitHubStatusService, provider_error_code
 from app.utils.github_links import full_commit_sha, pull_request_key
 
 logger = logging.getLogger(__name__)
@@ -37,6 +37,8 @@ PAGE = 100
 TRUNCATED = "truncated"
 INVALID_ANSWER = "invalid_answer"
 FAILED = "failed"
+# These end the further reads, and may still come from one run that GitHub cannot serve.
+RUN_TROUBLE = frozenset({"server_error", "timeout"})
 COMPARISONS = frozenset({"ahead", "identical", "behind", "diverged"})
 # The line with which a commit names the task it was made for.
 _TASK_LINE = re.compile(r"(?im)^[ \t]*WorkChord-Task:(.*)$")
@@ -95,9 +97,8 @@ def _optional(check: Callable[[Any], Any], value: Any) -> Any:
 
 def _own_failure(error: Exception) -> bool:
     """Whether the failure says something about this item only, so that the next one is worth a request."""
-    return (isinstance(error, GitHubAnswerError)
-            or isinstance(error, httpx.HTTPStatusError) and error.response.status_code in {404, 422}
-            or provider_error_code(error) == FAILED)
+    return (provider_error_code(error) in {INVALID_ANSWER, FAILED}
+            or isinstance(error, httpx.HTTPStatusError) and error.response.status_code in {404, 422})
 
 
 class FurtherReads:
@@ -223,7 +224,8 @@ class _PullReads:
         self.path = f"/repos/{item.owner}/{item.repo}"
         # What stays unread: stage and code, with the number of runs where it is about single runs.
         self.left: dict[tuple[str, str], Optional[int]] = {}
-        self.failed: set[int] = set(known.failed_runs.get(key, ()))
+        # The runs whose own read failed, the latest failure last.
+        self.failed: list[int] = list(known.failed_runs.get(key, ()))
         self.later: list[dict[str, Any]] = []
 
     def leave_run(self, stage: str, code: str) -> None:
@@ -242,7 +244,8 @@ class _PullReads:
             else:
                 runs = found + runs
         runs = [run for run in runs if not self._stored(run)]
-        self.later = [run for run in runs if run["workflow_run"] in self.failed]
+        self.later = sorted((run for run in runs if run["workflow_run"] in self.failed),
+                            key=lambda run: self.failed.index(run["workflow_run"]))
         await self._jobs([run for run in runs if run["workflow_run"] not in self.failed])
         if deployments:
             _, code = await self.reads.answer(self.key, self._containment(deployments))
@@ -256,7 +259,7 @@ class _PullReads:
                                  for stage, code in sorted(self.left)]
         self.facts["failed_runs"].pop(self.key, None)
         if self.failed:
-            self.facts["failed_runs"][self.key] = sorted(self.failed)
+            self.facts["failed_runs"][self.key] = self.failed
 
     def _merge_commit(self) -> Optional[str]:
         """The confirmed merge commit; None while there is none."""
@@ -351,14 +354,17 @@ class _PullReads:
 
     async def _jobs(self, runs: list[dict[str, Any]]) -> None:
         for run in runs:
+            asked = self.reads.stopped is None
             jobs, code = await self.reads.answer(self.key, self._run_jobs(run["workflow_run"]))
+            own = self.reads.stopped is None or asked and code in RUN_TROUBLE
+            if code is None or own:
+                self.failed = [number for number in self.failed if number != run["workflow_run"]]
             if code is None:
                 self.facts["runs"].append({**run, "read_at": self.facts["read_at"], "jobs": jobs})
-                self.failed.discard(run["workflow_run"])
                 continue
             self.leave_run(run["stage"], code)
-            if self.reads.stopped is None:
-                self.failed.add(run["workflow_run"])
+            if own:
+                self.failed.append(run["workflow_run"])
 
     async def _run_jobs(self, workflow_run: int) -> list[dict[str, Any]]:
         rows = await self.reads.pages(f"{self.path}/actions/runs/{workflow_run}/jobs?filter=all", "jobs")

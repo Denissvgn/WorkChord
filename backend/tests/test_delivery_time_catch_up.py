@@ -792,3 +792,79 @@ async def test_a_repository_without_checks_still_reads_both_spans(world, github)
     assert (read["first_commit_to_acceptance"]["seconds"], read["acceptance_to_deployment"]["seconds"]) == (12600, 1800)
     for name in ("ci", "main_checks"):
         assert stage(read, name)["elapsed_seconds"] is None and codes(read, name) == {("not_recorded", None)}
+
+
+NOT_JSON = {"html": b"<html>Try again</html>", "bad-utf-8": b'{"jobs": "\xff"}'}
+
+
+async def three_runs(world, github):
+    task = await world.delivered()
+    github.pull()
+    for number in (1, 2, 3):
+        github.run(number, job(number, f"10:{number}0", f"10:{number}5"))
+    return task
+
+
+@pytest.mark.parametrize("body", NOT_JSON.values(), ids=list(NOT_JSON))
+async def test_an_answer_that_is_no_json_fails_its_run_alone(world, github, body):
+    task = await three_runs(world, github)
+    github.failing[f"{RUNS}/3/jobs"] = httpx.Response(200, content=body)
+    await world.catch_up(task)
+    assert github.sent("/jobs") == [f"{RUNS}/{number}/jobs" for number in (3, 2, 1)]
+    read = await world.read(task)
+    assert seconds(read, "ci") == (600, 600) and codes(read, "ci") == {("invalid_answer", 1)}
+    github.failing.clear()
+    await world.catch_up(task)
+    assert github.sent("/jobs") == [f"{RUNS}/3/jobs"]
+    read = await world.read(task)
+    assert seconds(read, "ci") == (900, 900) and not codes(read, "ci")
+
+
+@pytest.mark.parametrize("body", NOT_JSON.values(), ids=list(NOT_JSON))
+async def test_a_pull_request_answer_that_is_no_json_does_not_block_an_older_link(world, github, body):
+    task = await world.delivered(pull=39)
+    await world.link(task, 40)
+    github.pull(39)
+    github.pull(40, branch="second")
+    github.run(1, job(1, "10:00", "10:30"))
+    github.failing["/pulls/40"] = httpx.Response(200, content=body)
+    await world.catch_up(task)
+    read = await world.read(task)
+    assert seconds(read, "ci") == (1800, 1800) and codes(read, "ci") == {("invalid_answer", None)}
+
+
+@pytest.mark.parametrize(("trouble", "code"), [(broken(502), "server_error"), (httpx.ReadTimeout("slow"), "timeout")],
+                         ids=["502", "timeout"])
+async def test_a_run_that_ends_the_reads_each_time_is_asked_after_the_others(world, github, trouble, code):
+    task = await three_runs(world, github)
+    github.failing[f"{RUNS}/3/jobs"] = trouble
+    await world.catch_up(task)
+    assert github.sent("/jobs") == [f"{RUNS}/3/jobs"]
+    assert codes(await world.read(task), "ci") == {(code, 3)}  # The two behind it were not asked, and are not marked.
+    assert (await DeliveryTimeService(world.db).recorded(task.id)).failed_runs == {PULL: [3]}
+    await world.catch_up(task)
+    assert github.sent("/jobs") == [f"{RUNS}/{number}/jobs" for number in (2, 1, 3)]
+    read = await world.read(task)
+    assert seconds(read, "ci") == (600, 600) and codes(read, "ci") == {(code, 1)}
+
+
+async def test_of_the_failed_runs_the_one_that_failed_last_is_asked_last(world, github):
+    task = await three_runs(world, github)
+    github.failing[f"{RUNS}/3/jobs"] = github.failing[f"{RUNS}/2/jobs"] = broken(502)
+    await world.catch_up(task)  # Ends at run 3.
+    await world.catch_up(task)  # Ends at run 2.
+    del github.failing[f"{RUNS}/2/jobs"]
+    github.sent()
+    for _ in range(2):  # Run 3 never recovers, and still run 2 gets its turn.
+        await world.catch_up(task)
+    assert github.sent("/jobs") == [f"{RUNS}/{number}/jobs" for number in (1, 3, 2, 3)]
+    assert seconds(await world.read(task), "ci") == (600, 600)
+
+
+@pytest.mark.parametrize("refusal", [rate_limited(), broken(401), broken(403)], ids=["limit", "credentials", "forbidden"])
+async def test_a_limit_or_a_refusal_says_nothing_about_the_run_it_meets(world, github, refusal):
+    task = await three_runs(world, github)
+    github.failing[f"{RUNS}/3/jobs"] = refusal
+    await world.catch_up(task)
+    assert github.sent("/jobs") == [f"{RUNS}/3/jobs"]
+    assert (await DeliveryTimeService(world.db).recorded(task.id)).failed_runs == {PULL: []}

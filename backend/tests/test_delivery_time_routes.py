@@ -297,6 +297,23 @@ async def test_nothing_private_goes_into_a_report_or_out_of_a_read(team, monkeyp
     assert all(set(item) == set(DeliveryTimeEntry.model_fields) for item in read["entries"])
 
 
+@pytest.mark.parametrize("transport", ["rest", "mcp"])
+async def test_a_time_outside_the_calendar_in_utc_is_refused_like_any_wrong_time(team, monkeypatch, transport):
+    factory, _, _, _, task_id = team
+    async with api(transport, factory, monkeypatch) as call:
+        _, usual = await call(WORKER_KEY, task=task_id, report={"entries": [{**local(1), "started_at": "soon"}]})
+        for name, value in (("started_at", "0001-01-01T00:00:00+01:00"), ("finished_at", "9999-12-31T23:59:59-01:00")):
+            ok, answer = await call(WORKER_KEY, task=task_id, report={"entries": [{**local(1), name: value}]})
+            assert not ok and "outside the calendar" in answer and value not in answer, answer
+            if transport == "rest":
+                assert answer[:3] == usual[:3] == "422"
+                shapes = [json.loads(text[4:]) for text in (answer, usual)]
+                assert shapes[0].keys() == shapes[1].keys() and type(shapes[0]["detail"]) is type(shapes[1]["detail"])
+            else:
+                assert "agent_validation_error" in answer and "agent_validation_error" in usual
+    assert await events_of(factory, task_id) == []
+
+
 async def test_an_attempt_of_another_task_is_refused(team, monkeypatch):
     factory, scenario, _, actors, task_id = team
     async with factory() as db:

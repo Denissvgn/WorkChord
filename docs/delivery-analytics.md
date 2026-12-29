@@ -116,11 +116,15 @@ only on a server with a GitHub token, which must be allowed to read Actions.
   read never fails the catch-up itself.
 - An answer that cannot be used, for example because a time is not a time, is named
   `invalid_answer` for the runs, the first commit or the deployment it is about.
-  Nothing of it is stored, the other reads go on, and the next catch-up asks again.
+  The same holds for an answer that is not JSON at all. Nothing of it is stored, the
+  other reads go on, and the next catch-up asks again.
   `failed` means an unexpected error in WorkChord; the server log names its kind.
-- A run that GitHub does not have, or answers in a way that cannot be used, is asked
-  again after all other runs, so it does not keep them from being read. A timeout, a
-  server error or the request limit ends the further reads of that catch-up.
+- What GitHub answers with 404 or 422 is left out alone, and the other reads go on. Any
+  other refusal, a timeout, a server error, a failed connection or the request limit
+  ends the further reads of that catch-up.
+- A run is asked last at the next catch-up when GitHub did not have it, when its answer
+  could not be used, or when reading its jobs met a server error or a timeout. So it
+  does not keep the other runs from being read.
 - Each catch-up lists the runs of every linked pull request again, newest link first.
   With ten or more merged pull requests on one task, the oldest are not reached.
 - Main checks and deployments happen after the merge. Run catch-up again once the

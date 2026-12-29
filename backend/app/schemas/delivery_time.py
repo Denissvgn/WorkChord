@@ -12,6 +12,7 @@ from typing import Annotated, Any, Literal, Optional
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.admin_read import redact_text
+from app.utils.time import as_utc
 from app.utils.url_policy import normalize_stored_display_url
 
 MAX_REPORT_ENTRIES = 100
@@ -70,6 +71,14 @@ class DeliveryStageReport(DeliveryStageKey):
     reason: Optional[WaitReason] = Field(default=None, description="Why the delivery waited. Required for a wait.")
     evidence_url: Optional[str] = Field(default=None, max_length=1000, description=(
         "Where the wait is recorded, without a query. Required for a wait."))
+
+    @field_validator("started_at", "finished_at")
+    @classmethod
+    def within_the_calendar(cls, value: Optional[datetime]) -> Optional[datetime]:
+        try:
+            return None if value is None else as_utc(value)
+        except OverflowError:
+            raise ValueError("This time lies outside the calendar in UTC.") from None
 
     @field_validator("evidence_url")
     @classmethod
