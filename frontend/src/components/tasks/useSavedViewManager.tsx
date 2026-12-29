@@ -141,7 +141,6 @@ export const useSavedViewManager = ({
         }
         const view = savedViews.find(candidate => candidate.id === viewId);
         if (!view || !view.is_valid) return;
-        onSelectedViewIdChange(view.id);
         onApplyView(view);
         setStatus(null);
     };
