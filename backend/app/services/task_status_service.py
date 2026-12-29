@@ -772,7 +772,7 @@ def may_schedule(authority, project_id, facts: IterationFacts) -> bool:
         return False
     if not authority.allows(project_id, "edit"):
         return False
-    if not (authority.operator or authority.local) and not all(authority.allows(item, "read") for item in facts.projects):
+    if not all(authority.allows(item, "read") for item in facts.projects):
         return False
     return all(authority.allows(item, "edit") for item in facts.planned_projects)
 
