@@ -124,7 +124,9 @@ only on a server with a GitHub token, which must be allowed to read Actions.
   ends the further reads of that catch-up.
 - A run is asked last at the next catch-up when GitHub did not have it, when its answer
   could not be used, or when reading its jobs met a server error or a timeout. So it
-  does not keep the other runs from being read.
+  does not keep the other runs from being read. Known limit: a run whose jobs cannot be
+  read because of a failed connection or another refusal, at every catch-up, is not
+  moved back and can keep older runs from being read.
 - Each catch-up lists the runs of every linked pull request again, newest link first.
   With ten or more merged pull requests on one task, the oldest are not reached.
 - Main checks and deployments happen after the merge. Run catch-up again once the
