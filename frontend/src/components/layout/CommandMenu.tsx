@@ -36,7 +36,7 @@ import { DESTINATIONS, DESTINATION_VIEWS } from '../../navigation/destinations';
 import { iterationService } from '../../services/iterationService';
 import { useSetWorkScope } from '../../features/scope/useWorkScope';
 import type { ScopeProject, ScopeIteration } from '../../features/scope/workScope';
-import { useLinkScope, useScopeLink } from '../../features/scope/useScopeLink';
+import { useCommandLink, useLinkScope } from '../../features/scope/useScopeLink';
 import { useReadOnly } from '../../features/identity/useReadOnly';
 
 import { Button } from '../../components/common/Button';
@@ -51,7 +51,10 @@ interface CommandAction {
     icon: LucideIcon;
     shortcut?: string;
     ariaShortcut?: string;
+    /** Where the command goes as the screen shows it; a Tasks command builds its target again when it runs. */
     to: string;
+    /** What a Tasks command changes in the address of the Tasks page. */
+    change?: TaskChange;
     picker?: 'project' | 'iteration';
     project?: ScopeProject;
     iteration?: ScopeIteration;
@@ -96,6 +99,8 @@ const readRecentCommandIds = () => {
     }
 };
 
+type TaskChange = readonly [key: string, value: string | null];
+
 const isTasksWorkspacePath = (pathname: string) => (
     pathname === '/tasks' || pathname.startsWith('/tasks/')
 );
@@ -123,16 +128,17 @@ const isInteractiveTarget = (target: EventTarget | null) => {
 };
 
 const withTaskCommand = (
-    location: ReturnType<typeof useLocation>,
-    key: string,
-    value: string | null,
+    address: Pick<ReturnType<typeof useLocation>, 'pathname' | 'search'>,
+    [key, value]: TaskChange,
 ) => {
-    const params = isTasksWorkspacePath(location.pathname)
-        ? new URLSearchParams(location.search)
+    const params = isTasksWorkspacePath(address.pathname)
+        ? new URLSearchParams(address.search)
         : new URLSearchParams();
-    // One-shot commands replace each other; the order (sort) is part of the view and stays.
+    // The one-time states replace each other; the order (sort) is part of the view and stays. A request to open
+    // the filters (panel) stays too: the page takes it away itself once the filters are open, so a command that
+    // follows before that ends like one that follows after it.
     if (key !== 'layout') {
-        ['create', 'panel', 'mode', 'fullscreen'].forEach(param => {
+        ['create', 'mode', 'fullscreen'].forEach(param => {
             if (param !== key) params.delete(param);
         });
     }
@@ -145,7 +151,7 @@ const withTaskCommand = (
 export const CommandMenu = () => {
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const scopeLink = useScopeLink();
+    const commandLink = useCommandLink();
     const location = useLocation();
     const scope = useLinkScope();
     const { setProject, setIteration } = useSetWorkScope();
@@ -184,6 +190,9 @@ export const CommandMenu = () => {
     const isTaskFullscreen = taskParams?.get('fullscreen') === '1';
     const currentWorkspace = getWorkspaceForPath(location.pathname);
 
+    /** A Tasks command as the menu lists it; its target is built again from `change` when it runs. */
+    const taskTarget = useCallback((change: TaskChange) => ({ change, to: withTaskCommand(location, change) }), [location]);
+
     const commands = useMemo<CommandAction[]>(() => [
         {
             id: 'new-task',
@@ -193,7 +202,7 @@ export const CommandMenu = () => {
             icon: Plus,
             shortcut: 'N',
             ariaShortcut: 'N',
-            to: withTaskCommand(location, 'create', '1'),
+            ...taskTarget(['create', '1']),
             disabledReason: readOnlyReason,
         },
         {
@@ -204,7 +213,7 @@ export const CommandMenu = () => {
             icon: ListFilter,
             shortcut: 'F',
             ariaShortcut: 'F',
-            to: withTaskCommand(location, 'panel', 'filters'),
+            ...taskTarget(['panel', 'filters']),
         },
         {
             id: 'reorder-tasks',
@@ -214,7 +223,7 @@ export const CommandMenu = () => {
             icon: ArrowUpDown,
             shortcut: 'R',
             ariaShortcut: 'R',
-            to: withTaskCommand(location, 'sort', 'manual'),
+            ...taskTarget(['sort', 'manual']),
         },
         {
             id: 'bulk-edit',
@@ -224,7 +233,7 @@ export const CommandMenu = () => {
             icon: ClipboardCheck,
             shortcut: 'B',
             ariaShortcut: 'B',
-            to: withTaskCommand(location, 'mode', 'bulk'),
+            ...taskTarget(['mode', 'bulk']),
         },
         {
             id: 'merge-tasks',
@@ -234,7 +243,7 @@ export const CommandMenu = () => {
             icon: Layers,
             shortcut: 'M',
             ariaShortcut: 'M',
-            to: withTaskCommand(location, 'mode', 'merge'),
+            ...taskTarget(['mode', 'merge']),
         },
         {
             id: 'task-layout',
@@ -246,7 +255,7 @@ export const CommandMenu = () => {
                 ? 'commandMenu.commands.list.description'
                 : 'commandMenu.commands.board.description'),
             icon: isBoardView ? List : LayoutGrid,
-            to: withTaskCommand(location, 'layout', isBoardView ? null : 'board'),
+            ...taskTarget(['layout', isBoardView ? null : 'board']),
         },
         {
             id: 'task-fullscreen',
@@ -258,7 +267,7 @@ export const CommandMenu = () => {
                 ? 'commandMenu.commands.exitFullscreen.description'
                 : 'commandMenu.commands.fullscreen.description'),
             icon: isTaskFullscreen ? Minimize2 : Maximize2,
-            to: withTaskCommand(location, 'fullscreen', isTaskFullscreen ? null : '1'),
+            ...taskTarget(['fullscreen', isTaskFullscreen ? null : '1']),
         },
         ...[...DESTINATIONS, ...DESTINATION_VIEWS].map((item): CommandAction => {
             const key = NAV_COMMAND_KEYS[item.path];
@@ -278,7 +287,7 @@ export const CommandMenu = () => {
             label: t(kind === 'project' ? 'commandMenu.switchProject' : 'commandMenu.switchIteration'),
             description: t('commandMenu.chooseScope'), icon: ArrowUpDown, to: '', picker: kind,
         })),
-    ], [isBoardView, isTaskFullscreen, location, t, readOnlyReason]);
+    ], [isBoardView, isTaskFullscreen, t, readOnlyReason, taskTarget]);
 
     const contextualCommands = useMemo<CommandAction[]>(() => {
         const isWorkspaceHome = location.pathname === currentWorkspace.defaultPath;
@@ -410,7 +419,7 @@ export const CommandMenu = () => {
         if (!normalizedQuery) return showAllCommands ? orderedCommands : compactCommands;
         const taskCommands: CommandAction[] = (taskQuery === query.trim().slice(0, 200) ? taskResults.data?.items ?? [] : []).map(task => ({
             id: `task-result-${task.id}`, group: 'results', ...taskSearchResultCopy(task, t),
-            icon: ListTodo, to: `${withTaskCommand(location, 'task', String(task.id))}`,
+            icon: ListTodo, ...taskTarget(['task', String(task.id)]),
         }));
         const matches = (text: string) => text.toLocaleLowerCase().includes(normalizedQuery);
         const projectCommands: CommandAction[] = (projectResults.data ?? []).filter(project => matches(project.name))
@@ -429,7 +438,7 @@ export const CommandMenu = () => {
                 .toLocaleLowerCase()
                 .includes(normalizedQuery)
         ))];
-    }, [commands, groupOrder, compactCommands, orderedCommands, query, showAllCommands, taskResults.data, projectResults.data, viewResults.data, taskQuery, location, t, picker, scope.project, iterationResults.data]);
+    }, [commands, groupOrder, compactCommands, orderedCommands, query, showAllCommands, taskResults.data, projectResults.data, viewResults.data, taskQuery, taskTarget, t, picker, scope.project, iterationResults.data]);
 
     useEffect(() => {
         if (!open) return;
@@ -463,6 +472,14 @@ export const CommandMenu = () => {
         });
     }, []);
 
+    /**
+     * Goes where the command leads from the address the page has now. The address on the screen can be older than
+     * one just written by a filter, a view or another command, which a target built from it would undo.
+     */
+    const follow = useCallback((command: CommandAction) => {
+        navigate(commandLink(address => (command.change ? withTaskCommand(address, command.change) : command.to)));
+    }, [commandLink, navigate]);
+
     const runCommand = (command: CommandAction) => {
         if (command.disabledReason) return;
         if (command.picker) {
@@ -480,7 +497,7 @@ export const CommandMenu = () => {
         }
         rememberCommand(command.id);
         closeMenu();
-        navigate(scopeLink(command.to));
+        follow(command);
     };
 
     useEffect(() => {
@@ -522,7 +539,7 @@ export const CommandMenu = () => {
             event.preventDefault();
             if (command.disabledReason) return;
             rememberCommand(command.id);
-            navigate(scopeLink(command.to));
+            follow(command);
         };
 
         window.addEventListener(OPEN_COMMAND_MENU_EVENT, handleOpenRequest);
@@ -533,11 +550,10 @@ export const CommandMenu = () => {
         };
     }, [
         commands,
+        follow,
         inTasksWorkspace,
-        navigate,
         open,
         rememberCommand,
-        scopeLink,
         singleKeyShortcutsEnabled,
     ]);
 

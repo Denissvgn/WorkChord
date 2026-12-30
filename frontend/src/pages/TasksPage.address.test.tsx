@@ -3,6 +3,8 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import { notifyManager } from '@tanstack/react-query';
 import { Route, Routes } from 'react-router-dom';
 import { adminAccess, keylessReader } from '../test/adminAccessMock';
+import { CommandMenu } from '../components/layout/CommandMenu';
+import { OPEN_COMMAND_MENU_EVENT } from '../components/layout/commandMenuEvents';
 import { ScopeBar } from '../components/layout/ScopeBar';
 import { createTestQueryClient, renderWithDataRouter } from '../test/renderWithProviders';
 import { useScopeStore } from '../features/scope/scopeStore';
@@ -124,10 +126,11 @@ afterEach(() => {
 
 // As the app is built: one data route, the shell in a route nested under it and the pages in routes nested under
 // that, so a change of the address is resolved against the route of the component that writes it. The scope bar
-// stands where the shell has it, outside the pages.
+// and the command menu stand where the shell has them, outside the pages.
 const shell = (
     <>
         <ScopeBar />
+        <CommandMenu />
         <Routes>
             <Route path="/tasks" element={<TasksPage />} />
             <Route path="*" element={<p>Another page</p>} />
@@ -821,5 +824,345 @@ describe('a change made from what the page shows while another change is pending
         await waitFor(() => expect(taskTitles()).toEqual(['Ship release build']));
         await waitFor(() => expect(Object.fromEntries(addressOf(router)))
             .toEqual({ view: '12', assignee: '7', status: 'planned', project: 'all', iteration: '1' }));
+    });
+});
+
+// The command menu and its single keys stand in the shell. What a command writes is applied to the address the page
+// has when the command runs, whatever the screen still shows.
+/** The states a command ends when it sets another one. The layout ends none. */
+const ONE_TIME = ['create', 'mode', 'fullscreen'];
+const commandWrites = (name: string, value: string) => (address: URLSearchParams) => {
+    if (name !== 'layout') ONE_TIME.filter(other => other !== name).forEach(other => address.delete(other));
+    address.set(name, value);
+};
+/** The page takes this one back itself once it has opened the filters. */
+const consumed = (address: URLSearchParams) => { address.delete('panel'); return address; };
+
+const key = (name: string) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true }));
+const openMenu = async () => {
+    window.dispatchEvent(new Event(OPEN_COMMAND_MENU_EVENT));
+    await settle();
+    fireEvent.click(screen.getByRole('button', { name: 'All commands' }));
+    await settle();
+};
+const option = (id: string) => document.getElementById(`workchord-command-option-${id}`)!;
+
+interface Command {
+    /** Puts the command within reach and returns what runs it. */
+    ready: () => Promise<() => void>;
+    writes: (address: URLSearchParams) => void;
+}
+const WRITTEN = {
+    'N': { id: 'new-task', letter: 'n', name: 'create', value: '1' },
+    'F': { id: 'task-filters', letter: 'f', name: 'panel', value: 'filters' },
+    'R': { id: 'reorder-tasks', letter: 'r', name: 'sort', value: 'manual' },
+    'B': { id: 'bulk-edit', letter: 'b', name: 'mode', value: 'bulk' },
+    'M': { id: 'merge-tasks', letter: 'm', name: 'mode', value: 'merge' },
+    'Board': { id: 'task-layout', letter: undefined, name: 'layout', value: 'board' },
+    'Full screen': { id: 'task-fullscreen', letter: undefined, name: 'fullscreen', value: '1' },
+};
+type CommandName = keyof typeof WRITTEN;
+const COMMAND_NAMES = Object.keys(WRITTEN) as CommandName[];
+const KEYS = COMMAND_NAMES.filter(name => WRITTEN[name].letter);
+const writesOf = (name: CommandName) => commandWrites(WRITTEN[name].name, WRITTEN[name].value);
+const byKey = (name: CommandName): Command => ({
+    ready: async () => () => { key(WRITTEN[name].letter!); },
+    writes: writesOf(name),
+});
+const byMenu = (name: CommandName): Command => ({
+    ready: async () => {
+        await openMenu();
+        const found = option(WRITTEN[name].id);
+        return () => press(found);
+    },
+    writes: writesOf(name),
+});
+const foundBySearch: Command = {
+    ready: async () => {
+        tasksApi.lookup.mockResolvedValue({
+            items: [{ id: 3, title: 'Ship release build', status: 'planned' }], has_more: false, next_after_id: null,
+        });
+        window.dispatchEvent(new Event(OPEN_COMMAND_MENU_EVENT));
+        await settle();
+        choose(within(screen.getByRole('dialog')).getByRole('combobox'), 'ship');
+        await waitFor(() => expect(option('task-result-3')).toBeTruthy());
+        const found = option('task-result-3');
+        return () => press(found);
+    },
+    writes: commandWrites('task', '3'),
+};
+const COMMANDS: Record<string, Command> = {
+    ...Object.fromEntries(KEYS.map(name => [`the key ${name}`, byKey(name)])),
+    ...Object.fromEntries(COMMAND_NAMES.map(name => [`the menu’s ${name}`, byMenu(name)])),
+    'a task found by search': foundBySearch,
+};
+
+const PAGE_CHANGES: Record<string, Control> = { 'a filter': CONTROLS['another status'], 'the search': CONTROLS['the search'] };
+const COMMAND_CASES = Object.keys(COMMANDS).flatMap(command => Object.keys(PAGE_CHANGES).map(change => ({ command, change })));
+
+describe('a command and a change made at the same moment', () => {
+    it.each(COMMAND_CASES)('keeps $change, then $command', async ({ command, change }) => {
+        const { router } = await opened(SCOPED, list);
+        const control = PAGE_CHANGES[change].find();
+        const run = await COMMANDS[command].ready();
+        const expected = addressOf(router);
+        PAGE_CHANGES[change].writes(expected);
+        COMMANDS[command].writes(expected);
+
+        PAGE_CHANGES[change].use(control);
+        run();
+        await settle();
+        await settle();
+
+        expect(entries(addressOf(router))).toEqual(entries(consumed(expected)));
+    });
+
+    it.each(COMMAND_CASES)('keeps $command, then $change', async ({ command, change }) => {
+        const { router } = await opened(SCOPED, list);
+        const control = PAGE_CHANGES[change].find();
+        const run = await COMMANDS[command].ready();
+        const expected = addressOf(router);
+        COMMANDS[command].writes(expected);
+        PAGE_CHANGES[change].writes(expected);
+
+        run();
+        PAGE_CHANGES[change].use(control);
+        await settle();
+        await settle();
+
+        expect(entries(addressOf(router))).toEqual(entries(consumed(expected)));
+    });
+
+    const VIEW_ADDRESS = `${SCOPED}&view=12`;
+    const VIEW_FILTERS = { project: 'all', iteration: '1', view: '12', assignee: '7', status: 'planned' };
+
+    it.each(Object.keys(COMMANDS))('keeps the filters a view just wrote when %s follows', async command => {
+        const views = held([VIEW]);
+        api.views.mockReturnValue(views.promise);
+        const { router } = await opened(VIEW_ADDRESS, list);
+        const run = await COMMANDS[command].ready();
+        const expected = new URLSearchParams(VIEW_FILTERS);
+        COMMANDS[command].writes(expected);
+        // Runs after the router took the view's filters and before the page shows them.
+        const stop = router.subscribe(() => { stop(); queueMicrotask(run); });
+        views.release();
+        await settle();
+        await settle();
+        await settle();
+
+        expect(entries(addressOf(router))).toEqual(entries(consumed(expected)));
+    });
+
+    it.each(Object.keys(COMMANDS))('keeps %s when the view answers before the page shows it', async command => {
+        const views = held([VIEW]);
+        api.views.mockReturnValue(views.promise);
+        const { router } = await opened(VIEW_ADDRESS, list);
+        const run = await COMMANDS[command].ready();
+        // An order of its own makes the address one that shows its own conditions, as a link can.
+        const expected = command.endsWith(' R')
+            ? new URLSearchParams({ project: 'all', iteration: '1', view: '12' })
+            : new URLSearchParams(VIEW_FILTERS);
+        COMMANDS[command].writes(expected);
+
+        run();
+        views.release();
+        await settle();
+        await settle();
+        await settle();
+
+        expect(entries(addressOf(router))).toEqual(entries(consumed(expected)));
+    });
+
+    it('adds one history entry for a command, after the change it follows', async () => {
+        const { router } = await opened(SCOPED, list);
+        choose(screen.getByRole('combobox', { name: 'Status' }), 'planned');
+        key('r');
+        await settle();
+        await router.navigate(-1);
+        await settle();
+        expect(Object.fromEntries(addressOf(router))).toEqual({ project: 'all', iteration: '1', status: 'planned' });
+    });
+
+    it('carries an iteration just chosen to the page a command opens', async () => {
+        api.iterations.mockResolvedValue([...ITERATIONS, SECOND]);
+        const { router } = await opened(SCOPED, list);
+        await openMenu();
+        const gantt = option('gantt');
+        changeElsewhere(router, 'iteration', '2');
+        press(gantt);
+        await settle();
+        expect(addressNow(router)).toBe('/gantt?project=all&iteration=2');
+    });
+
+    it('keeps the later of two iterations chosen in the menu, the one still shown included', async () => {
+        api.iterations.mockResolvedValue([...ITERATIONS, SECOND]);
+        const { router } = await opened(SCOPED, list);
+        await openMenu();
+        fireEvent.click(option('switch-iteration'));
+        await settle();
+        const second = option('scope-iteration-2');
+        const first = option('scope-iteration-1');
+        press(second);
+        press(first);
+        await settle();
+        await settle();
+        expect(Object.fromEntries(addressOf(router))).toEqual({ project: 'all', iteration: '1' });
+    });
+
+    it('keeps a request to open the filters that still waits for the iterations', async () => {
+        const answer = held(ITERATIONS);
+        api.iterations.mockReturnValue(answer.promise);
+        const { router } = renderTasks('/tasks?panel=filters');
+        await settle();
+        key('r');
+        await settle();
+        expect(Object.fromEntries(addressOf(router))).toEqual({ panel: 'filters', sort: 'manual' });
+        answer.release();
+        await settle();
+        await settle();
+        expect(Object.fromEntries(addressOf(router))).toEqual({ project: 'all', iteration: '1', sort: 'manual' });
+        expect(screen.getByRole('combobox', { name: 'Assignee' })).toHaveFocus();
+    });
+});
+
+// Two commands given quickly end like the same two given one after the other, where the page has shown the first
+// before the second comes. The table is that slow way: the address is the second command applied to what the first
+// left, a new task's form and full screen are open while the address says so, and the filters that F opened stay.
+describe('two commands given one after the other', () => {
+    const endOf = (names: CommandName[]) => {
+        const address = new URLSearchParams(SCOPED.slice('/tasks?'.length));
+        names.forEach(name => writesOf(name)(address));
+        consumed(address);
+        return { address: entries(address), form: address.has('create'), full: address.has('fullscreen') };
+    };
+    const newTaskForm = () => screen.queryByRole('dialog', { name: 'Create new task' });
+    const fullScreen = () => document.querySelector('[data-fullscreen-workspace="true"]');
+
+    const expectEnd = (router: Router, width: number, names: CommandName[]) => {
+        const end = endOf(names);
+        expect({ address: entries(addressOf(router)), form: Boolean(newTaskForm()), full: Boolean(fullScreen()) }).toEqual(end);
+        const filters = names.includes('F');
+        if (width < 640) {
+            const toggle = document.querySelector('.tasks-filter-toggle')!;
+            expect(toggle).toHaveAttribute('aria-expanded', String(filters));
+        }
+        // What opened last has the focus; the filters have it when nothing lies over them.
+        if (end.form) expect(newTaskForm()).toContainElement(document.activeElement as HTMLElement);
+        else if (end.full) expect(fullScreen()).toContainElement(document.activeElement as HTMLElement);
+        else if (filters) expect(screen.getByRole('combobox', { name: 'Assignee' })).toHaveFocus();
+    };
+
+    const pairs = pairsOf(COMMAND_NAMES) as { first: CommandName; second: CommandName }[];
+    const cases = [390, 1280].flatMap(width => pairs.map(pair => ({ ...pair, width })));
+
+    // The menu stays on the screen until the page shows the first choice, so a second can be chosen in it.
+    it.each(cases)('at $width px ends $first and $second given quickly as given slowly', async ({ width, first, second }) => {
+        setWidth(width);
+        const { router } = await opened(SCOPED, list);
+        await openMenu();
+        const one = option(WRITTEN[first].id);
+        const two = option(WRITTEN[second].id);
+
+        press(one);
+        press(two);
+        await settle();
+        await settle();
+        await settle();
+
+        expectEnd(router, width, [first, second]);
+    });
+
+    it.each(cases)('at $width px ends $first and then $second as the table says', async ({ width, first, second }) => {
+        setWidth(width);
+        const { router } = await opened(SCOPED, list);
+        await openMenu();
+        press(option(WRITTEN[first].id));
+        await settle();
+        await settle();
+        await openMenu();
+
+        press(option(WRITTEN[second].id));
+        await settle();
+        await settle();
+        await settle();
+
+        expectEnd(router, width, [first, second]);
+    });
+
+    const keyCases = cases.filter(pair => KEYS.includes(pair.first) && KEYS.includes(pair.second));
+
+    it.each(keyCases)('at $width px ends the keys $first and $second as given slowly', async ({ width, first, second }) => {
+        setWidth(width);
+        const { router } = await opened(SCOPED, list);
+
+        key(WRITTEN[first].letter!);
+        key(WRITTEN[second].letter!);
+        await settle();
+        await settle();
+        await settle();
+
+        expectEnd(router, width, [first, second]);
+    });
+});
+
+// A backlog row is a link to its task on the address the page has when it is clicked.
+describe('a backlog row and a change made at the same moment', () => {
+    const BACKLOG = '/tasks?project=all&iteration=backlog';
+    const ROW = { id: 3, title: 'Ship release build', status: 'planned', project_name: 'Project' };
+    const rows = () => screen.queryByRole('link', { name: '#3 · Ship release build' });
+    const openBacklog = async () => {
+        tasksApi.lookup.mockResolvedValue({ items: [ROW], has_more: false, next_after_id: null });
+        return opened(BACKLOG, rows);
+    };
+
+    it.each([
+        ['the layout chosen on the page', () => press(screen.getByRole('button', { name: 'Board' })), { layout: 'board' }],
+        ['another change of the address', (router: Router) => changeElsewhere(router, 'q', 'i'), { q: 'i' }],
+        ['a change of the project', (router: Router) => changeElsewhere(router, 'project', '2'), { project: '2' }],
+        ['a command', () => key('r'), { sort: 'manual' }],
+    ] as const)('keeps %s when the row is clicked', async (_what, change, written) => {
+        const { router } = await openBacklog();
+        const row = rows()!;
+        change(router);
+        press(row);
+        await settle();
+        expect(Object.fromEntries(addressOf(router))).toMatchObject({ task: '3', iteration: 'backlog', ...written });
+    });
+
+    it.each([
+        ['the layout', () => screen.getByRole('button', { name: 'Board' }), { layout: 'board' }],
+        ['the key R', () => null, { sort: 'manual' }],
+    ])('keeps the task of the row when %s is chosen next', async (_what, find, written) => {
+        const { router } = await openBacklog();
+        const row = rows()!;
+        const control = find();
+        press(row);
+        if (control) press(control);
+        else key('r');
+        await settle();
+        expect(Object.fromEntries(addressOf(router))).toMatchObject({ task: '3', ...written });
+    });
+
+    it.each(['ctrlKey', 'metaKey', 'shiftKey', 'altKey'])('leaves a click with %s to the browser', async modifier => {
+        const { router } = await openBacklog();
+        const stay = (event: Event) => event.preventDefault();
+        document.addEventListener('click', stay);
+        const row = rows()!;
+        fireEvent.click(row, { [modifier]: true });
+        await settle();
+        document.removeEventListener('click', stay);
+        expect(router.state.location.search).toBe(BACKLOG.slice('/tasks'.length));
+        expect(row.getAttribute('href')).toBe(`${BACKLOG}&task=3`);
+    });
+
+    it('adds one history entry for a clicked row, and Back returns to the list', async () => {
+        const { router } = await openBacklog();
+        fireEvent.click(rows()!);
+        await settle();
+        expect(addressOf(router).get('task')).toBe('3');
+        await router.navigate(-1);
+        await settle();
+        expect(router.state.location.search).toBe(BACKLOG.slice('/tasks'.length));
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 });

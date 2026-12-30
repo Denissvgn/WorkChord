@@ -68,16 +68,17 @@ const useCommitScope = () => {
     return useCallback((target: WorkScope): string | null => {
         const { project, iteration } = useScopeStore.getState();
         if (!sameScope({ project, iteration }, target)) remember(target);
-        if (!writesUrl || sameScope(parseScope(search), target)) return null;
-        // The scope goes onto the address as it is now, so a page's change made at this moment stays.
+        // The scope goes onto the address as it is now, so a page's change made at this moment stays. It is also
+        // compared with that address: a choice back to the scope still on the screen must be written too.
         const current = page.read();
+        if (!writesUrl || sameScope(parseScope(current.search), target)) return null;
         const nextSearch = withScopeSearch(current.search, target);
         navigate(
             { pathname, search: nextSearch, hash: current.hash },
             { replace: true, state: current.state },
         );
         return nextSearch;
-    }, [navigate, page, pathname, remember, search, writesUrl]);
+    }, [navigate, page, pathname, remember, writesUrl]);
 };
 
 const useScopeCommands = (
