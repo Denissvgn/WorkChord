@@ -102,7 +102,7 @@ def receipt(revision, scope, commands, **more):
 def complete(files):
     """The files of a finished run: each command has its log, and the receipt lists every file with its digest."""
     record = files["receipt.json"]
-    files = {**{item["log"]: "" for item in record["commands"]}, **files}
+    files = {**{item["log"]: f"output of {item['label']}\n" for item in record["commands"]}, **files}
     # The runner writes the list of a frontend part after the receipt.
     listed = {name: hashlib.sha256(text_of(content).encode()).hexdigest() for name, content in files.items()
               if name not in ("receipt.json", "part.json")}
@@ -707,10 +707,9 @@ class HostedTests(PlanCase):
     def test_an_incomplete_collection_is_named(self):
         name, shard = "Backend (sqlite, rest)", shard_list("rest", "sqlite")
         rows = [(module(path), "test_sqlite", "passed") for path in BACKEND[2:]]
-        other = {**shard, "nodeids": [*shard["nodeids"][:-1], "tests/test_other.py::test_renamed"]}
         for case, files in (
             ("no list", {"shard.json": None}), ("no list and most cases gone", {"shard.json": None, "sqlite.xml": junit(rows[:1])}),
-            ("same number, another case", {"shard.json": other}), ("the list of the other shard", {"shard.json": shard_list("heavy", "sqlite")}),
+            ("the list of the other shard", {"shard.json": shard_list("heavy", "sqlite")}),
             ("no test", {"sqlite.xml": junit([])}), ("all skipped", {"sqlite.xml": junit([(*row[:2], "skipped") for row in rows])}),
             ("no ids", {"shard.json": {**shard, "nodeids": []}}), ("other inventory", {"shard.json": {**shard, "inventory_sha256": "b" * 64}}),
             ("report lacks a case", {"sqlite.xml": junit(rows[:-1])}), ("report cut", {"sqlite.xml": "<testsuites><testsu"})):
@@ -731,6 +730,30 @@ class HostedTests(PlanCase):
         self.assertEqual({self.results(report)["backend", f"Backend ({scope}, rest)"] for scope in ("sqlite", "postgresql")}, {"passed"})
         self.assertEqual((status, self.results(report)["backend files"]), (1, "incomplete"))
         self.assertEqual(report["environments"][HOSTED]["backend"]["not_executed"], [lost])
+
+    def test_the_cases_of_a_shard_are_compared_by_name(self):
+        self.hosted()
+        lists = {"heavy": case_names(BACKEND[:2], "sqlite"), "rest": [*case_names(BACKEND[2:-1], "sqlite"), "tests/test_other.py::Kind::test_new[a::b]"]}
+        for part in lists:
+            self.replace(f"sqlite-{part}", {"shard.json": {"shard": part, "inventory_sha256": plans.digest(lists), "nodeids": lists[part]}})
+        status, report = self.judge()
+        [found] = [item for item in report["environments"][HOSTED]["checks"] if item["job"] == "Backend (sqlite, rest)"]
+        self.assertEqual((status, found["result"], found["detail"]),
+                         (1, "incomplete", "shard.json names 1 that the report does not hold, and not 1 that it holds"))
+        rows = [(module(path), "test_sqlite", "passed") for path in BACKEND[2:-1]]
+        self.replace("sqlite-rest", {"sqlite.xml": junit([*rows, ("tests.test_other.Kind", "test_new[a::b]", "passed")])})
+        self.assertEqual(self.results(self.judge()[1])["backend", "Backend (sqlite, rest)"], "passed")
+
+    def test_a_changed_log_or_a_lost_exit_code_does_not_pass(self):
+        folder, name = self.evidence / "artifacts/sqlite-rest", "Backend (sqlite, rest)"
+        self.hosted()
+        write(folder, {"sqlite.log": "another output"})
+        self.assertEqual(self.results(self.judge()[1])["backend", name], "incomplete")
+        self.hosted()
+        record = json.loads((folder / "receipt.json").read_text())
+        del record["commands"][0]["exit_code"]
+        write(folder, {"receipt.json": record})
+        self.assertEqual(self.results(self.judge()[1])["backend", name], "failed")
 
     def test_evidence_that_is_gone_never_gives_a_better_answer(self):
         self.hosted()
@@ -1027,7 +1050,7 @@ class DockerTests(PlanCase):
         source = results.committed_source_digest(self.root, self.tested)
         said = self.current["environments"][DOCKER]["runner_says"][name]
         steps = [command(f"step-{number}", *argv) for number, argv in enumerate(self.commands[name], 1)]
-        write(folder, {**{step["log"]: "" for step in steps}, "step-1.log": printed or f"{said}\n",
+        write(folder, {**{step["log"]: "output\n" for step in steps}, "step-1.log": printed or f"{said}\n",
                        **({"job-outputs.txt": "docs_only=false\n"} if name == "Change scope" else {})})
         if inner:
             write(folder / "upload-1", {("native-receipt.json" if key == "receipt.json" else key): value for key, value in inner.items()})
@@ -1087,6 +1110,14 @@ class DockerTests(PlanCase):
                 self.job("Backend (sqlite, heavy)", inner=lane_folder(self.tested, "sqlite heavy"))
                 self.job(name, inner=inner, **changes)
                 self.assertEqual(self.judge()[1]["backend", name], expected)
+        folder = self.job(name, inner=lane_folder(self.tested, "sqlite heavy"))
+        rows = results.docker_rows(self.current, self.root, self.bundle)[0]
+        self.assertIn("the job kept no receipt of its tests", [item["detail"] for item in rows if item["job"] == name])
+        folder = self.job(name, inner=whole)
+        record = json.loads((folder / "receipt.json").read_text())
+        del record["artifacts"]["upload-1/native-receipt.json"]
+        write(folder, {"receipt.json": record})
+        self.assertEqual(self.judge()[1]["backend", name], "incomplete")
 
     def test_the_receipt_inside_a_failed_job_names_the_check(self):
         inner = lane_folder(self.tested, "frontend 1")

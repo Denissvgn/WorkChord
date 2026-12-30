@@ -83,11 +83,15 @@ def junit_cases(path, backend):
     return cases
 
 
-def judged(cases, command_status, seconds=None):
+def ended_well(command):
+    return command["status"] == "passed" and command.get("exit_code") == 0
+
+
+def judged(cases, well, seconds=None):
     if not any(case[2] != "skipped" for case in cases):
         return row("incomplete", "no test ran", seconds, cases)
     failed = any(case[2] == "failed" for case in cases)
-    ended_badly = not failed and command_status != "passed"
+    ended_badly = not failed and not well
     return row("failed" if failed or ended_badly else "passed", "the command failed" if ended_badly else "", seconds, cases)
 
 
@@ -98,14 +102,13 @@ def test_command(path, command, backend):
         cases = junit_cases(path, backend)
     except (OSError, ET.ParseError) as exc:
         return row("failed" if command["status"] == "failed" else "incomplete", f"no readable test report ({type(exc).__name__})")
-    return judged(cases, command["status"], command["duration_seconds"])
+    return judged(cases, ended_well(command), command["duration_seconds"])
 
 
 def plain_command(command):
     if command is None:
         return row("missing", "the command did not run")
-    passed = command["status"] == "passed" and command.get("exit_code") == 0
-    return row("passed" if passed else "failed", "no case count", command["duration_seconds"])
+    return row("passed" if ended_well(command) else "failed", "no case count", command["duration_seconds"])
 
 
 def receipt_lane(receipt):
@@ -376,7 +379,8 @@ def native_rows(plan, folder, wanted):
                      + ("" if record["clean_before"] and record["clean_after"] else " with local changes"))
         elif why or record["narrowed"]:
             fault = ("incomplete", why or f"narrowed: {record['narrowed']}")
-        command = {"status": "passed" if record["exit_status"] == 0 else "failed", "duration_seconds": record["seconds"]}
+        command = {"status": "passed" if record["exit_status"] == 0 else "failed", "exit_code": record["exit_status"],
+                   "duration_seconds": record["seconds"]}
         if record["command"] == "helpers":
             rows = {"CI helpers": row(command["status"], "", record["seconds"], None, record["counts"])}
             if not record["counts"] or not record["counts"]["passed"]:
@@ -387,7 +391,7 @@ def native_rows(plan, folder, wanted):
         else:
             result = test_command(here / report, command, True)
             opened = [case for case in result["cases"] if case[4]]
-            rows = {"backend": result, "backend on PostgreSQL": judged(opened, "passed") if record["tools"]["POSTGRES_ADMIN_URL"]
+            rows = {"backend": result, "backend on PostgreSQL": judged(opened, True) if record["tools"]["POSTGRES_ADMIN_URL"]
                     else row("unmet", "POSTGRES_ADMIN_URL")}
         for check, result in rows.items():
             # A failure stays one when a part of its evidence is lost.
