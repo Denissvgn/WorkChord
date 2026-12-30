@@ -1,7 +1,7 @@
 """A planning-only task edit keeps sealed issued work valid; an execution-input edit still stales it."""
 
 import json
-from datetime import timedelta
+from datetime import date, timedelta
 from types import SimpleNamespace
 
 import httpx
@@ -15,9 +15,12 @@ from app.models.identity import Principal, ProjectMembership, WorkspaceMembershi
 from app.models.iteration import Iteration
 from app.models.project import Project, ProjectMilestone
 from app.models.task import Task
+from app.models.team_member import TeamMember
 from app.authority import Authority
 from app.commands import command_transaction
+from app.schemas.project import ProjectUpdateEntryCreate
 from app.schemas.request_source import RequestSourceLinkCreateRequest
+from app.schemas.team import TeamMemberProfileUpdate
 from app.services.agent_work_service import AgentWorkService
 from app.services.execution_planning_window import (
     ITERATION_END_EXTENSION,
@@ -27,7 +30,9 @@ from app.services.execution_planning_window import (
     is_planning_only_change,
 )
 from app.services.identity_service import IdentityService, initialize_control_plane
+from app.services.project_service import ProjectService
 from app.services.request_source_service import RequestSourceService
+from app.services.team_service import TeamService
 from tests.test_agent_team_setup_qualification import provision_ready_topology, routing_base
 from tests.test_review_provenance_transports import databases, fence
 from tests import test_team_pm_dispatch
@@ -745,6 +750,10 @@ async def test_one_command_that_accepts_a_dependency_chain_keeps_acceptance(
         ("iteration_name", False),
         ("another_capacity_row", False),
         ("request_source", False),
+        ("release_milestone_and_project_update", True),
+        ("project_description", False),
+        ("profile_description", False),
+        ("row_in_another_iteration", False),
     ],
 )
 @pytest.mark.usefixtures("deployed_agent_skill_release")
@@ -773,9 +782,24 @@ async def test_listed_planning_changes_keep_or_stop_a_running_attempt(
             assert response.status_code in (200, 201), response.text
             return response.json()
 
-        async def revisions():
+        async def revisions(*iteration_ids):
             async with db_session_factory() as read:
-                return {str(task.iteration_id): (await read.get(Iteration, task.iteration_id)).revision}
+                return {str(each): (await read.get(Iteration, each)).revision
+                        for each in iteration_ids or (task.iteration_id,)}
+
+        other_row = other_iteration = None
+        if change == "row_in_another_iteration":
+            # The same person works in a later iteration too.
+            own = await db_session.get(Iteration, task.iteration_id)
+            later = Iteration(name="Operator notes, later", project_id=task.project_id, calendar_id=own.calendar_id,
+                              start_date=own.end_date + timedelta(days=1), end_date=own.end_date + timedelta(days=30))
+            db_session.add(later)
+            await db_session.flush()
+            row = TeamMember(name="Notes writer, later", position="Writer", iteration_id=later.id,
+                             profile_id=s.worker.profile_id)
+            db_session.add(row)
+            await db_session.commit()
+            other_row, other_iteration = row.id, later.id
 
         assigned = await call(
             *DISPATCH,
@@ -832,6 +856,29 @@ async def test_listed_planning_changes_keep_or_stop_a_running_attempt(
         elif change == "iteration_name":
             await pm("PATCH", f"/api/agent/planning/iterations/{task.iteration_id}",
                      {"expected_revisions": await revisions(), "name": "Operator notes, second pass"})
+        elif change == "release_milestone_and_project_update":
+            project = s.task.project_id
+            release = await pm("POST", f"/api/projects/{project}/releases",
+                               {"name": "Operator notes 1.3", "task_ids": [task.id]})
+            await pm("PUT", f"/api/releases/{release['id']}", {"name": "Operator notes 1.3.0", "target_date": "2026-08-14"})
+            milestone = (await pm("POST", f"/api/agent/planning/projects/{project}/milestones", {"name": "Review"}))["result"]
+            await pm("PATCH", f"/api/agent/planning/projects/{project}/milestones/{milestone['id']}",
+                     {"target_date": "2026-08-07"})
+            async with db_session_factory() as session, command_transaction(session):
+                session.info["authority"] = Authority(s.system, "system", workspace_role="operator")
+                await ProjectService(session).create_project_update(
+                    project, ProjectUpdateEntryCreate(health="on_track", summary="The plan stands."), None)
+        elif change == "project_description":
+            await pm("PATCH", f"/api/agent/planning/projects/{s.task.project_id}",
+                     {"expected_revisions": await revisions(), "description": "Notes for the operators"})
+        elif change == "profile_description":
+            async with db_session_factory() as session, command_transaction(session):
+                session.info["authority"] = Authority(s.system, "system", workspace_role="operator")
+                await TeamService(session).update_profile(
+                    s.worker.profile_id, TeamMemberProfileUpdate(description="Writes operator notes"))
+        elif change == "row_in_another_iteration":
+            await pm("PATCH", f"/api/agent/planning/team-members/{other_row}", {
+                "expected_revisions": await revisions(task.iteration_id, other_iteration), "availability_percent": 80})
         elif change == "another_capacity_row":
             await pm("PATCH", f"/api/agent/planning/team-members/{s.other_capacity}",
                      {"expected_revisions": await revisions(), "availability_percent": 90})
@@ -881,3 +928,86 @@ async def test_listed_planning_changes_keep_or_stop_a_running_attempt(
             receipt="begin-again",
         )
         assert again["run"]["id"] != running["run"]["id"]
+
+
+@databases
+@pytest.mark.usefixtures("deployed_agent_skill_release")
+async def test_publishing_with_a_reason_commits_running_and_submitted_work_again(
+    db_session, db_session_factory, task_factory, team_member_factory, monkeypatch
+):
+    """The PM guidance has the committed dates of all unfinished work read and compared before a publication."""
+    monkeypatch.setenv("WORKCHORD_AUTH_MODE", "managed")
+    monkeypatch.setenv("MODEL_AWARE_ROUTING_MODE", "shadow")
+    get_settings.cache_clear()
+    s = await team_scope(db_session, task_factory, team_member_factory)
+    task, wk, pk = s.task, s.wk, s.pk
+    async with (
+        recovery_api("rest", db_session_factory, monkeypatch) as call,
+        httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost:8001") as http,
+    ):
+        assigned = await call(
+            *DISPATCH,
+            pk,
+            payload={
+                "actor_id": s.worker.id,
+                "task_id": task.id,
+                "expected_task_version": task.version,
+                "reviewer_profile_id": s.reviewer.profile_id,
+            },
+            receipt="assign-notes",
+        )
+        queue = await call(*WORK, wk)
+        running = await call(
+            *BEGIN,
+            wk,
+            payload={
+                "assignment_id": assigned["id"],
+                "queue_revision": queue["queue_revision"],
+                "model": f"runtime-{s.member.default_model_binding_key}",
+            },
+            receipt="begin-notes",
+        )
+
+        # Both were committed for other days than the ones they hold now; the second is submitted work.
+        earlier = {}
+        async with db_session_factory() as session:
+            for offset, task_id in enumerate((task.id, s.prerequisite.id)):
+                row = await session.get(Task, task_id)
+                if task_id == s.prerequisite.id:
+                    row.status, row.effort_hours, row.assignee_id = "resolved", 1, s.other_capacity
+                    row.start_date = row.end_date = task.start_date
+                earlier[task_id] = (f"2026-07-{2 + offset:02d}",) * 2
+                row.baseline_start_date = row.baseline_end_date = date.fromisoformat(earlier[task_id][0])
+                row.baseline_revision = 1
+            await session.commit()
+
+        headers = {"X-Agent-API-Key": pk, "X-Correlation-ID": "publish", "X-Agent-Rationale": "Publish the approved plan"}
+        listing = f"/api/iterations/{task.iteration_id}/tasks"
+
+        async def committed():
+            response = await http.get(listing, headers=headers)
+            assert response.status_code == 200, response.text
+            return {row["id"]: row for row in response.json()}
+
+        assert {key: (row["baseline_start_date"], row["baseline_end_date"])
+                for key, row in (await committed()).items() if key in earlier} == earlier
+
+        reason = {"rebaseline_reason": "Added urgent work to the running iteration"}
+        schedule = f"/api/iterations/{task.iteration_id}/schedule"
+        preview = await http.post(f"{schedule}/preview", headers={**headers, "Idempotency-Key": "preview"}, json=reason)
+        assert preview.status_code == 200, preview.text
+        shown = {row["id"]: (row["start_date"], row["end_date"]) for row in preview.json()["tasks"]}
+        published = await http.post(schedule, headers={**headers, "Idempotency-Key": "publish"}, json=reason)
+        assert published.status_code == 200, published.text
+
+        after = await committed()
+        for task_id, status in ((task.id, "active"), (s.prerequisite.id, "resolved")):
+            row = after[task_id]
+            saved = (row["baseline_start_date"], row["baseline_end_date"])
+            assert row["status"] == status
+            # The commitment changed to the dates the preview showed, which the work already held.
+            assert saved == shown[task_id] == (row["start_date"], row["end_date"]) != earlier[task_id], task_id
+        renewed = await call(
+            *RENEW, wk, payload={**fence(running), "expected_task_version": after[task.id]["version"]},
+            receipt="renew-after-publish")
+        assert renewed["run"]["id"] == running["run"]["id"]

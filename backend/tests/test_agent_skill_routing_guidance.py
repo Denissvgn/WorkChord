@@ -974,18 +974,39 @@ def test_urgent_work_keeps_release_dates_commitments_and_the_report_in_view() ->
     assert "A worker or reviewer gets `403` and hands the request to the PM." in procedure
     assert "A `409` about changed task versions or inputs means someone edited meanwhile: preview again." in procedure
     assert "The list replaces the saved one" in procedure
-    assert "A PM agent publishes only with the commitment owner's recorded approval of this change." in procedure
+    assert "A PM agent publishes only with the owner's recorded approval of these changes." in procedure
     assert "That the server may accept its key is not an approval." in procedure
     assert "When the preview still exceeds capacity or the publish is refused, do not work around it." in procedure
     assert "Nothing starts by itself." in procedure
-    assert "each committed date that changed (before and after)" in procedure
+    assert "each committed date that changed (before, from the dates you kept, and after)" in procedure
+    # The committed dates of all unfinished work are read and compared before the publication, not after it.
+    read_first = ("Before you publish, read the committed dates of every unfinished task of the iteration, "
+                  "running and submitted ones included")
+    comparison = [procedure.index("schedule/preview"), procedure.index(read_first),
+                  procedure.index("keep them: publishing replaces them. Compare them with the dates in that preview."),
+                  procedure.index("Give the commitment owner every commitment that would change."),
+                  procedure.index("**Check it before dispatch.**")]
+    assert comparison == sorted(comparison)
+    assert comparison[3] < procedure.index("Publish with `POST") < comparison[4]
+    assert "not only the new one or those that this calculation moves" in procedure
+    # A busy agent: what the two reads answer, and what happens to its assignment with and without enforcement.
+    assert "While its task runs, both reads answer `current_work_conflict`." in procedure
+    assert "makes the reviewer check answer that too. The check is then `blocked`, not `eligible`." in procedure
+    assert "Without enforced routing the server still accepts the assignment." in procedure
+    assert "queue the assignment although the check is not `eligible`" in procedure
+    assert "With enforced routing the server refuses to assign an agent whose task is running" in procedure
     # The example checks membership and saved dates, and reports the moved commitment and the decision.
     assert "reads back four" in example
     assert "dated 6 April and listed in Version 1.2" in example
     assert "The apply answers `409`" in example and "`committed_capacity_exceeded`" in example
-    assert "approves moving the reminder" in example
+    assert "two would change: the reminder's" in example
+    assert "that of B's running export (6 to 8 becomes 1 to 5), though this calculation does not move the export" in example
+    assert "approves both changes, and the PM publishes" in example
+    assert "the reviewer check answers `blocked` with `current_work_conflict` and nothing else" in example
+    assert "the PM queues the fix for A with the lowest `queue_rank`; A can begin it after submitting." in example
     update = example.split("The project update says:")[1]
-    assert "decision and approval" in update and "(was 6 to 8)" in update
+    assert "decision and approval" in update and "(was 6 to 8), and the guest list export" in update
+    assert "for 1 to 5 April (was 6 to 8)" in update
     remedies = _normalized("agent-skills/workchord-pm/references/assignment-scheduling-and-delivery-control.md")
     assert "A PM agent does this only with the commitment owner's recorded approval." in remedies
     assert "Auto-Schedule" not in remedies
@@ -995,11 +1016,23 @@ def test_urgent_work_keeps_release_dates_commitments_and_the_report_in_view() ->
 @pytest.mark.contract
 def test_changes_that_stop_issued_work_say_when_to_make_them_and_how_to_recover() -> None:
     _, _, changes = _urgent_work_guidance()
-    for stopping in ("title, estimate, priority, labels, assignee", "a request source linked", "the iteration's name",
-                     "an edit of a capacity row", "an absence of a person with a row", "a later iteration end date"):
+    for stopping in ("title, estimate, priority, labels, assignee", "a request source linked",
+                     "On the project: an edit of it, such as its name, description, status, target date or time zone",
+                     "every task in every iteration of the project",
+                     "On the iteration: an edit such as its name or description, or an earlier end date",
+                     "a row added, edited or removed, time off, an absence, or an edit of their profile",
+                     "every iteration where that person has a row",
+                     "also when the edit is made for another iteration",
+                     "On a calendar: its name or holidays", "every iteration that uses the calendar",
+                     "a later iteration end date"):
         assert stopping in changes.split("These leave issued work current")[0], stopping
-    for harmless in ("adding a task", "release membership", "another task made to wait for this one"):
-        assert harmless in changes.split("These leave issued work current")[1].split("While an attempt runs")[0]
+    current = changes.split("These leave issued work current")[1].split("While an attempt runs")[0]
+    for harmless in ("adding a task", "applying the schedule", "publishing it with a rebaseline reason",
+                     "release membership and other edits of a release", "creating a milestone or changing its date",
+                     "a project update", "renaming a label", "another task made to wait for this one",
+                     "an owner approval", "a routing assessment",
+                     "a dated capacity adjustment away from the days of issued work"):
+        assert harmless in current, harmless
     assert "Before you dispatch. Once work is issued, wait until the affected runs have submitted" in changes
     assert "cancel each stale review assignment and create it again" in changes
     recovery = changes.split("**When it cannot wait for a run.**")[1]
@@ -1036,6 +1069,11 @@ async def test_urgent_work_guidance_matches_the_server() -> None:
     assert "put" in paths["/api/releases/{release_id}"]
     for path in ("/api/iterations/{iteration_id}/schedule", "/api/iterations/{iteration_id}/schedule/preview"):
         assert "post" in paths[path] and f"`POST {path}`" in procedure, path
+    listing = "/api/iterations/{iteration_id}/tasks"
+    assert "get" in paths[listing] and f"`GET {listing}`" in procedure
+    from app.schemas.task import TaskResponse
+
+    assert {"baseline_start_date", "baseline_end_date", "children"} <= set(TaskResponse.model_fields)
 
     # The named tools exist, and no tool changes a release's tasks.
     tools = {tool.name: tool for tool in await mcp.list_tools()}
@@ -1047,7 +1085,8 @@ async def test_urgent_work_guidance_matches_the_server() -> None:
     assert PLANNING_ONLY_FIELDS == {"milestone_id"}
     server = "".join(path.read_text(encoding="utf-8") for path in sorted((REPOSITORY_ROOT / "backend/app").rglob("*.py")))
     for code in ("brief_evidence_stale", "capacity_adjustment_in_use", "capacity_owner_missing",
-                 "committed_capacity_exceeded", "task.execution_planning_window"):
+                 "committed_capacity_exceeded", "task.execution_planning_window", "current_work_conflict",
+                 "routing_selection_ineligible", "runtime_acknowledgement_stale"):
         assert code in server and f"`{code}`" in procedure + changes, code
 
 

@@ -517,17 +517,21 @@ assignments, treat the list as the minimum.
 | --- | --- |
 | On the task: its brief (criteria, other text, routing), title, estimate, priority, labels, assignee, earliest start or latest end date, or a new prerequisite (`depends_on`) | The issued work of this task. After a submission, a change of the title, a prerequisite or the brief's text (not of its routing alone) also voids the evidence: a new review cannot pass (`brief_evidence_stale`), so the reviewer returns the work. |
 | A document or pull request link added by hand. Today also a request source linked to the task | The issued work of this task. |
-| On the iteration or its capacity rows: the iteration's name, an earlier end date, a calendar holiday, an edit of a capacity row, a new row, time off, or an absence of a person with a row, also when the change concerns someone else | Today the server treats this as a change of every task in the iteration: every running attempt, queued assignment and queued review. |
+| On the project: an edit of it, such as its name, description, status, target date or time zone | Today the server treats this as a change of every task in every iteration of the project: every running attempt, queued assignment and queued review. |
+| On the iteration: an edit such as its name or description, or an earlier end date | Today, in the same way, every task in the iteration. |
+| On a person with a capacity row: a row added, edited or removed, time off, an absence, or an edit of their profile, such as its name, description or skills | Today every task in every iteration where that person has a row, whoever's work it is, also when the edit is made for another iteration or for days far from the work. |
+| On a calendar: its name or holidays | Today every task in every iteration that uses the calendar, itself or through a person with a row in it. |
 | Only the task's milestone, or a later iteration end date | A running or queued assignment is kept only when the server can prove that its ownership is unchanged. The task timeline then shows `task.execution_planning_window`, and the worker reads the task again before it renews or submits. Without that event, treat the assignment as stale. A queued review can go stale either way. |
 
 These leave issued work current: adding a task; applying the schedule, or
 publishing it with a rebaseline reason (where the dates of a queued assignment
-move, the exceptions above apply); release membership; another task made to wait
-for this one; an owner approval; a routing assessment; and a dated capacity
-adjustment away from the days of issued work. A running attempt also stays
-current across a recorded update of a pull request that was already linked at the
-worker's last begin or renewal; its submission must then deliver the recorded
-head of that pull request.
+move, the exceptions above apply); release membership and other edits of a
+release; creating a milestone or changing its date; a project update; renaming a
+label; another task made to wait for this one; an owner approval; a routing
+assessment; and a dated capacity adjustment away from the days of issued work. A
+running attempt also stays current across a recorded update of a pull request
+that was already linked at the worker's last begin or renewal; its submission
+must then deliver the recorded head of that pull request.
 
 While an attempt runs, the server refuses a new delivery prerequisite on its
 task, a subtask under it, and a capacity reduction on the days of its work
@@ -546,7 +550,10 @@ assignment and create it again. A held merge approval can also go stale (see
 3. Read the recovery list (`agent_list_recovery_tasks`) and requeue the task
    (`agent_requeue_recovery`) for the same worker with the task version, live
    assignment IDs, running run IDs and claim generation that the list shows. After
-   a reassignment, name an agent of the new assignee.
+   a reassignment, name an agent of the new assignee. After a change of a
+   profile's name or skills, the server can refuse to assign or requeue its agent
+   (`runtime_acknowledgement_stale`) until the runtime acknowledges its handoff
+   again.
 4. The worker begins again and submits. After a new prerequisite, the restart
    waits until that one is done.
 
@@ -736,8 +743,9 @@ add the work and change nothing else.
    and hands the request to the PM.
 2. **Create the task complete:** brief, effort, priority, the
    [agent and capability labels](intake-planning-and-task-briefs.md#decompose-accepted-work),
-   and as assignee an existing capacity row of an eligible agent's profile. A new
-   or edited row, an absence or an iteration edit can make running work stale.
+   and as assignee an existing capacity row of an eligible agent's profile. An
+   edit of the project, the iteration, a person or a calendar can make running
+   work stale, also one made for another iteration.
 3. **Preview, then apply.** Call `agent_preview_schedule` and read the moved
    dates, `unscheduled` and `capacity_issues`; a preview succeeds even when it
    lists an issue. Then call `agent_apply_schedule` with that preview's
@@ -753,41 +761,65 @@ add the work and change nothing else.
    `baseline_end_date`), and it goes through even with
    `committed_capacity_exceeded`: the new dates add work on days already committed.
    Decide with the commitment owner: give the new work later days, defer other
-   work, or rebaseline.
-   - To rebaseline, preview with
-     `POST /api/iterations/{iteration_id}/schedule/preview` and publish with
-     `POST /api/iterations/{iteration_id}/schedule`, both with
+   work, or rebaseline. To rebaseline:
+   - Preview with `POST /api/iterations/{iteration_id}/schedule/preview` and
      `{"rebaseline_reason": "..."}` that names the addition (at least 8
-     characters). A person uses **Calculate schedule** and then **Apply schedule**
-     on Plan. Publishing saves a new commitment for every task the calculation
-     places, not only the new one.
-   - A PM agent publishes only with the commitment owner's recorded approval of
-     this change. That the server may accept its key is not an approval.
+     characters).
+   - Before you publish, read the committed dates of every unfinished task of the
+     iteration, running and submitted ones included
+     (`GET /api/iterations/{iteration_id}/tasks`, which nests subtasks under
+     `children`), and keep them: publishing replaces them. Compare them with the
+     dates in that preview. Publishing can commit each of these tasks anew, not
+     only the new one or those that this calculation moves. Today neither the
+     preview nor the publish answer lists the commitments that change.
+   - Give the commitment owner every commitment that would change. A PM agent
+     publishes only with the owner's recorded approval of these changes. That the
+     server may accept its key is not an approval.
+   - Publish with `POST /api/iterations/{iteration_id}/schedule` and the same
+     reason. A person uses **Calculate schedule** and then **Apply schedule** on
+     Plan.
    - When the preview still exceeds capacity or the publish is refused, do not
      work around it. Take only a [remedy](#a-task-without-execution-dates) that the
-     owner agrees to, or report that the work does not fit. Finished work that is
-     not yet accepted can still hold the days.
+     owner agrees to, or report that the work does not fit. A remedy that edits
+     the iteration, a person or a calendar can make issued work stale. Finished
+     work that is not yet accepted can still hold the days.
 6. **Check it before dispatch.** Read again: the task has `start_date` and
    `end_date`, the release lists it, and nothing blocks it (`unscheduled`, task
    actions, delivery prerequisites). Check the agent with the
    [routing preview](#route-exact-actor-and-model-bindings), where the server
-   offers one, and the [reviewer check](#check-reviewer-feasibility). A reviewer
-   without a capacity row can fail that check (`capacity_owner_missing`), and
-   adding a row can make running work stale: choose one with a row, or time it.
-   Nothing starts by itself. An agent works on one task at a time; give the urgent
-   assignment the lowest `queue_rank` so that it is next among normal work. To
-   start sooner, give it to another eligible agent, or let the responsible person
-   decide to [postpone](#stop-work-by-postponing-it) the running task.
+   offers one, and the [reviewer check](#check-reviewer-feasibility), which needs
+   a routing assessment of the task as it is now: moved dates make an earlier one
+   old. A reviewer without a capacity row can fail that check
+   (`capacity_owner_missing`), and adding a row can make running work stale:
+   choose one with a row, or time it.
+   - An agent works on one task at a time. While its task runs, both reads answer
+     `current_work_conflict`. Work only queued for it, or a review queued for the
+     reviewer, makes the reviewer check answer that too. The check is then
+     `blocked`, not `eligible`.
+   - Without enforced routing the server still accepts the assignment. When that
+     code is the only blocker, because work already running or queued has only to
+     finish, queue the assignment although the check is not `eligible`: the agent
+     can begin it after its current task, and independent review is checked again
+     on submission.
+   - With enforced routing the server refuses to assign an agent whose task is
+     running (`routing_selection_ineligible`): assign after it has submitted.
+
+   Nothing starts by itself. Give the urgent assignment the lowest `queue_rank` so
+   that it is next among normal work. To start sooner, give it to another eligible
+   agent, or let the responsible person decide to
+   [postpone](#stop-work-by-postponing-it) the running task.
 7. **Report** in a [project update](verification-rework-and-recovery.md#publish-project-updates):
    the addition and why, who decided and who approved, each committed date that
-   changed (before and after), the release, and what happens next.
+   changed (before, from the dates you kept, and after), the release, and what
+   happens next.
 
 ### Worked example: an urgent fix while two agents work
 
 Example only. Release "Version 1.2" holds three tasks. Agent A works on "Show the
-booking time" until 5 April, agent B on "Export the guest list", and "Send a
-booking reminder" follows on A's row, committed for 6 to 8 April. The product
-owner asks for "Fix the confirmation link" ahead of the reminder.
+booking time" until 5 April. Agent B works on "Export the guest list", begun
+early: dated 1 to 5 April, still committed for 6 to 8. "Send a booking reminder"
+follows on A's row, committed for 6 to 8 April. The product owner asks for "Fix
+the confirmation link" ahead of the reminder.
 
 1. The PM creates the task: one day, priority 1, a complete brief, the labels,
    A's existing capacity row.
@@ -797,18 +829,24 @@ owner asks for "Fix the confirmation link" ahead of the reminder.
    both running attempts renew as before.
 3. The PM sends the three task IDs of the release and the new one, and reads back
    four.
-4. The product owner, who owns these dates, approves moving the reminder. The PM
-   publishes with "Added urgent fix of the confirmation link" and reads the
-   committed dates: the fix on 6 April, the reminder on 7 to 9 April instead of 6
-   to 8, the two running tasks unchanged.
-5. The PM reads the fix again: dated 6 April and listed in Version 1.2. The
-   reviewer check answers `eligible`, and the PM assigns the fix to A with the
-   lowest `queue_rank`. Had the choice been B, which runs in another client, the
-   PM would have put the task on B's row in step 1 and checked B's role, tools and
-   capacity in the routing preview before assigning.
+4. The PM previews the publication with "Added urgent fix of the confirmation
+   link", reads the committed dates of the unfinished tasks and compares. Besides
+   the first commitment of the fix, two would change: the reminder's (6 to 8 April
+   becomes 7 to 9) and that of B's running export (6 to 8 becomes 1 to 5), though
+   this calculation does not move the export. A's running task has the same
+   committed and calculated dates. The product owner, who owns these dates,
+   approves both changes, and the PM publishes with that reason.
+5. The PM reads the fix again: dated 6 April and listed in Version 1.2. With a
+   current routing assessment, the reviewer check answers `blocked` with
+   `current_work_conflict` and nothing else, because A is still on its task.
+   Routing is not enforced here, so the PM queues the fix for A with the lowest
+   `queue_rank`; A can begin it after submitting. Had the choice been B, which
+   runs in another client, the PM would have put the task on B's row in step 1 and
+   read B's role, tools and capacity in the routing preview before assigning.
 6. The project update says: "Added the confirmation link fix to Version 1.2 on the
    product owner's decision and approval. The reminder is now committed for 7 to 9
-   April (was 6 to 8). A takes the fix after its current task."
+   April (was 6 to 8), and the guest list export, begun early, for 1 to 5 April
+   (was 6 to 8). A takes the fix after its current task."
 
 ## When a Transition Is Refused
 
