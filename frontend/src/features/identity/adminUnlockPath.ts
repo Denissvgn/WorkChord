@@ -23,3 +23,9 @@ export const useAdminUnlockPath = (): { path: AdminUnlockPath; reason: AdminUnlo
 
 /** Address that signs the person in again and returns them to this page. */
 export const signInAgainUrl = () => `/api/auth/login?return_to=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+
+/**
+ * For a sign-in link, on click: it was drawn with the address of that moment, and the page has to return to the
+ * address it has when the link is followed.
+ */
+export const refreshSignInAgain = (event: { currentTarget: HTMLAnchorElement }) => { event.currentTarget.href = signInAgainUrl(); };

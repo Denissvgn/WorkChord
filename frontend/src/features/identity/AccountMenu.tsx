@@ -17,7 +17,7 @@ import { identityService } from './identityService';
 import { LocalProfilePicker } from './LocalProfilePicker';
 import { useReadOnly } from './useReadOnly';
 import { AccountMenuRowContext } from './accountMenuRow';
-import { signInAgainUrl, useAdminUnlockPath } from './adminUnlockPath';
+import { refreshSignInAgain, signInAgainUrl, useAdminUnlockPath } from './adminUnlockPath';
 
 /**
  * The top-bar account menu: who the work is done as, how the sign-in is established,
@@ -156,7 +156,7 @@ export const IdentityBadge = () => {
                     </h3>
                     {unlockPath === 'local_code' && <Button size="sm" variant="secondary"
                         onClick={() => { close(false); void requestStepUp({ kind: 'local_code' }); }}>{t('identity.unlock')}</Button>}
-                    {unlockPath === 'sign_in' && <a className="underline" href={signInAgainUrl()}>{t('adminView.signInAction')}</a>}
+                    {unlockPath === 'sign_in' && <a className="underline" href={signInAgainUrl()} onClick={refreshSignInAgain} onAuxClick={refreshSignInAgain}>{t('adminView.signInAction')}</a>}
                 </div>
                 <p className="font-medium" data-testid="account-admin-view-state">{adminViewState}</p>
                 <p className="text-xs text-content-secondary">{editingNote}</p>

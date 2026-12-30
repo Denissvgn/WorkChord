@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { refreshSignInAgain } from './adminUnlockPath';
 import { useIdentity } from './identityContext';
 
 /**
@@ -12,7 +13,7 @@ export const IdentityBanners = () => {
     if (!banners) return null;
     return <>
         {banners.expired && <div role="alert" className="wc shrink-0 border-b border-feedback-warning-border bg-feedback-warning-muted px-4 py-3 text-feedback-warning-foreground">
-            {t('identity.expired')} <a className="font-semibold underline" href={banners.signInHref}>{t('identity.signIn')}</a>
+            {t('identity.expired')} <a className="font-semibold underline" href={banners.signInHref} onClick={refreshSignInAgain} onAuxClick={refreshSignInAgain}>{t('identity.signIn')}</a>
         </div>}
         {banners.error && <p role="alert" className="wc shrink-0 p-3 text-feedback-danger">{banners.error}</p>}
         {banners.membershipMissing &&
