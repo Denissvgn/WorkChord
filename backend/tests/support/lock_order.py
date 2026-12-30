@@ -1,8 +1,7 @@
 """Notice a request that locks rows in an order that can deadlock on PostgreSQL.
 
-``conftest.py`` switches this on for every test. It reads the statements of each request's transaction, on
-SQLite and PostgreSQL, so no race is needed and any test that calls a route checks that route. A row counts as
-locked by ``UPDATE`` and ``DELETE``, by a read ``FOR UPDATE`` or ``FOR SHARE``, and by an insert that names it
+``conftest.py`` switches this on for every test. It reads the statements that requests send, on SQLite and
+PostgreSQL, so no race is needed: a test that sends a request checks what that request does. A row counts as locked by ``UPDATE`` and ``DELETE``, by a read ``FOR UPDATE`` or ``FOR SHARE``, and by an insert that names it
 in a foreign key, which PostgreSQL turns into ``FOR KEY SHARE``. The rules, from
 ``docs/database-runtime-policy.md``:
 
@@ -31,12 +30,23 @@ lock that waits is judged by it.
 A place that breaks a rule for a known reason stands in ``KNOWN``. A second wrong order of the same rule inside a
 listed function passes unnoticed, and so does a listed function that has stopped breaking its rule.
 
-Over REST only locks that a request takes from its route function on are counted. The sign-in of a PM agent takes
-the planning lock before that, but the same route called by a person does not have it, so a route must be in order
-without it. Over MCP that sign-in is counted, so there the check lets a PM agent's request pass where rules 2 and 4
-would find the same command of another caller.
+What counts of a request:
 
-So the check knows these seven rules and no more. A request can break the order in a way that it does not notice:
+- A request to a web application counts from its first statement to its last: middleware, dependencies, the route
+  function, what is flushed and committed when the transaction ends after the route returned, a response that is
+  streamed, background work after the response, and tasks that the request starts. It counts the same when a test
+  replaces ``get_db``. A finding names the method, the path and the route function.
+- The sign-in, ``enforce_http_authority``, is left out. It may take the locks in ``NOT_COUNTED_AT_SIGN_IN`` and no
+  other. A PM agent's sign-in takes the planning lock, but the same route called by a person does not have it, so a
+  route must be in order without it.
+- Any other lock that a request takes and that would not be counted is a finding of its own. So a gap of this kind
+  shows itself in the first test that reaches it.
+- An MCP tool counts from the tool function to the commit, its sign-in included. So there the check lets a PM
+  agent's request pass where rules 2 and 4 would find the same command of another caller.
+- A route function that a test calls without a request counts while it runs. Everything else that a test does by
+  itself does not count.
+
+The check knows the seven rules and no more. A request can break the order in a way that it does not notice:
 
 - Under the planning lock with an iteration held ``FOR UPDATE``: a task of no such iteration, for example of the
   backlog, that is written after an agent, an assignment or a run by a condition other than its id.
@@ -52,8 +62,12 @@ So the check knows these seven rules and no more. A request can break the order 
 - Locks by triggers and cascades; the rows that PostgreSQL locks when a transaction writes one row a second time;
   table locks; a wait for a unique key; a lock written as SQL text.
 - What a second connection of the same request holds: each connection is judged alone.
+- A row that is not known by its id. The ids are the statement's parameters that are named like one. A lock through a
+  join, or by a condition such as ``id != x``, can so be taken for the lock of another row.
+- What the sign-in holds, as above.
 - A service that no route calls, such as one of a worker or of the command line, and one that a test calls directly,
-  because the test's own session can carry changes from before the call.
+  because the test's own session can carry changes from before the call. The same holds for changes that a request
+  leaves in a session of the test, when the test ends that transaction after the request.
 - A route that no test calls, or a branch of it that no test reaches.
 
 On SQLite a write that changes nothing takes the writer slot of the database and is not counted as a row lock. A row
@@ -64,13 +78,19 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
+from functools import wraps
+import inspect
 from pathlib import Path
 import re
 import sys
 from typing import Any
 
+import fastapi
 import greenlet
+import starlette
+from starlette.applications import Starlette
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Mapper
@@ -80,6 +100,8 @@ import app
 from app.database import Base
 
 APPLICATION = str(Path(app.__file__).parent) + "/"
+ENTRIES = (APPLICATION + "routers/", APPLICATION + "mcp")
+FRAMEWORK = tuple(str(Path(module.__file__).parent) + "/" for module in (fastapi, starlette))
 ROWS = ("planning_state", "projects", "iterations", "tasks", "agent_actors", "agent_task_assignments", "agent_runs")
 KEY_SHARE, SHARE, NO_KEY_UPDATE, UPDATE = range(1, 5)
 STRENGTHS = {KEY_SHARE: "FOR KEY SHARE", SHARE: "FOR SHARE", NO_KEY_UPDATE: "FOR NO KEY UPDATE", UPDATE: "FOR UPDATE"}
@@ -93,6 +115,15 @@ PROJECT_AFTER_TASK = "project after task"
 RUN_AFTER_UPDATE = "run after task or agent FOR UPDATE"
 TASK_AFTER_HOLDER = "task after agent, assignment or run"
 TASK_AFTER_HIGHER_TASK = "task after a task with a higher id"
+NOT_COUNTED = "a request takes a lock that this check does not count"
+
+# The dependency that signs a request in, and the locks that it may take without being counted.
+SIGN_IN = ("http_authority.py", "enforce_http_authority")
+NOT_COUNTED_AT_SIGN_IN = {
+    ("planning_state", NO_KEY_UPDATE): "A PM agent's command takes it. The same route called by a person does not have it.",
+    ("agent_actors", SHARE): "A PM agent's command keeps its agent. Rule 6 would not count it either.",
+    ("agent_actors", KEY_SHARE): "The first contact of an agent creates a principal that names it.",
+}
 
 # (file, function) that is running, the rule that it breaks, and why that is accepted.
 KNOWN = {
@@ -132,9 +163,11 @@ class Finding:
 
     def __str__(self) -> str:
         return (f"{self.route} ({self.database}): {self.rule}. Wrong row: {self.row}.\n"
-                f"  {self.statement} at {self.place}\n  after {self.earlier}")
+                f"  {self.statement} at {self.place}" + (f"\n  after {self.earlier}" if self.earlier else ""))
 
 
+# The ASGI scope of the HTTP request that is running. Tasks and threads that a request starts inherit it.
+_request: ContextVar[dict[str, Any] | None] = ContextVar("lock_order_request", default=None)
 _foreign_keys: dict[str, dict[str, str]] = {}
 _findings: list[Finding] = []
 
@@ -149,28 +182,59 @@ def _names(table: str) -> dict[str, str]:
     return _foreign_keys[table]
 
 
-def _request_frames() -> list[Any] | None:
-    """The application's calls from the route inwards, or None outside a request."""
+def _frames() -> list[Any]:
+    """The application's calls that lead to the statement, the outermost first, up to the web framework that made them."""
     frames, current, frame = [], greenlet.getcurrent(), sys._getframe(1)
     while True:
-        while frame is not None:
+        while frame is not None and not frame.f_code.co_filename.startswith(FRAMEWORK):
             if frame.f_code.co_filename.startswith(APPLICATION):
                 frames.append(frame)
             frame = frame.f_back
         # The driver runs in a greenlet; the coroutines that wait for it are on the stack of its parent.
         current = current.parent
-        if current is None:
-            break
+        if frame is not None or current is None:
+            return frames[::-1]
         frame = current.gr_frame
-    frames.reverse()
+
+
+def _signs_in(frames: list[Any]) -> bool:
+    return bool(frames) and (Path(frames[0].f_code.co_filename).name, frames[0].f_code.co_name) == SIGN_IN
+
+
+def _counted(frames: list[Any]) -> list[Any] | None:
+    """The calls that a lock is judged by, or None when it is not counted."""
+    if _signs_in(frames):
+        return None
     for position, frame in enumerate(frames):
-        if frame.f_code.co_filename.startswith((APPLICATION + "routers/", APPLICATION + "mcp")):
+        if frame.f_code.co_filename.startswith(ENTRIES):
             return frames[position:]
-    return None
+    # No route or tool is running: a request still counts, and what a test does by itself does not.
+    return None if _request.get() is None else frames
+
+
+def _location(file: str, line: int, name: str) -> str:
+    return f"{'app/' + file.removeprefix(APPLICATION) if file.startswith(APPLICATION) else Path(file).name}:{line} {name}"
 
 
 def _place(frame: Any) -> str:
-    return f"app/{frame.f_code.co_filename.removeprefix(APPLICATION)}:{frame.f_lineno} {frame.f_code.co_name}"
+    return _location(frame.f_code.co_filename, frame.f_lineno, frame.f_code.co_name)
+
+
+def _route(frames: list[Any]) -> str:
+    """The method and path of the request and the route function that it calls, or the tool."""
+    request = _request.get()
+    called = _place(frames[0]) if frames and frames[0].f_code.co_filename.startswith(ENTRIES) else None
+    if called and (request is None or not called.startswith("app/routers/")):
+        return called
+    # A route knows its path without the prefix that it was included with.
+    path, template = request["path"], getattr(request.get("route"), "path", "")
+    if template:
+        prefix = path.split("/")[:path.count("/") - template.count("/") + 1]
+        path = "/".join(prefix) + template
+    code = getattr(inspect.unwrap(request["endpoint"]), "__code__", None) if request.get("endpoint") else None
+    if called is None and code is not None:
+        called = _location(code.co_filename, code.co_firstlineno, code.co_name)
+    return f"{request['method']} {path}" + (f" in {called}" if called else "")
 
 
 def _row_ids(table: str, context: Any) -> set[int | None]:
@@ -223,9 +287,14 @@ def _late_task(connection: Any, held: dict[str, dict], ids: set[int | None]) -> 
 
 def _note(connection: Any, table: str, ids: set[int | None], strength: int, statement: str, *, insert: bool = False,
           waits: bool = True) -> None:
-    frames = _request_frames()
-    if frames is None:
+    frames = _frames()
+    here = _place(frames[-1]) if frames else "code outside app/"
+    counted = _counted(frames)
+    if counted is None:
+        if _request.get() is not None and not (_signs_in(frames) and (table, strength) in NOT_COUNTED_AT_SIGN_IN):
+            _findings.append(Finding(NOT_COUNTED, table, _route(frames), statement, here, "", connection.dialect.name))
         return
+    frames = counted
     ids = ids - connection.info.get("lock_order_created", {}).get(table, set())
     if not ids:
         return
@@ -253,12 +322,11 @@ def _note(connection: Any, table: str, ids: set[int | None], strength: int, stat
             wrong = PROJECT_BEFORE_TASK, "projects", projects
     if wrong is None and table == "tasks" and strength >= SHARE and waits:
         wrong = _late_task(connection, held, ids)
-    here = _place(frames[-1])
     if wrong is not None and waits:
         rule, row, earlier = wrong
         known = {KNOWN.get((Path(frame.f_code.co_filename).name, frame.f_code.co_name), (None,))[0] for frame in frames}
         if rule not in known:
-            _findings.append(Finding(rule, row, _place(frames[0]), statement, here,
+            _findings.append(Finding(rule, row, _route(frames), statement, here,
                                      " and ".join(sorted({entry[1] for entry in earlier.values()})), connection.dialect.name))
     entries = held.setdefault(table, {})
     for key in ids:
@@ -335,8 +403,23 @@ def _back_to_savepoint(connection: Any, name: str) -> None:
     connection.info["lock_order"] = _copy(connection.info["lock_order_savepoints"][name])
 
 
+def _watch_requests() -> None:
+    serve = Starlette.__call__
+
+    @wraps(serve)
+    async def remember(self: Starlette, scope: dict[str, Any], receive: Any, send: Any) -> None:
+        token = _request.set(scope if scope["type"] == "http" else None)
+        try:
+            await serve(self, scope, receive, send)
+        finally:
+            _request.reset(token)
+
+    Starlette.__call__ = remember
+
+
 def install() -> None:
-    """Watch every engine of this process."""
+    """Watch every engine and every web application of this process."""
+    _watch_requests()
     event.listen(Engine, "before_cursor_execute", _before_statement)
     event.listen(Mapper, "after_insert", _after_insert)
     event.listen(Engine, "commit", _end)
