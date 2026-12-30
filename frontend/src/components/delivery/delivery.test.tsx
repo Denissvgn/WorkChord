@@ -176,8 +176,8 @@ describe('the delivery section of a task', () => {
         renderWithProviders(<TaskDeliverySection task={task()} />);
         await waitFor(() => expect(row('Largest waits')).toContain('Waiting for the merge: 1 h 5 min'));
         expect(row('Still waiting')).toBe(`Blocked since ${localTime('2026-12-16T08:00:00Z', 'en')}`);
-        expect(row('Missing from the history')).toContain('Checks after merge: not all read yet; read GitHub again');
-        expect(row('Missing from the history')).toContain('Deployment: no deployment known to contain it');
+        expect(row('Times missing')).toContain('Checks after merge: not all read yet; read GitHub again');
+        expect(row('Times missing')).toContain('Deployment: no deployment known to contain it');
     });
 
     it('keeps every stage when the times cannot be read, and offers the read again', async () => {
@@ -234,7 +234,7 @@ describe('the delivery times block', () => {
         expect(details).toHaveTextContent('1 still open');
         expect(details).toHaveTextContent('1 cannot be measured');
         expect(details).toHaveTextContent('No finished sample');
-        expect(details).toHaveTextContent('Waiting for the merge: Median 1 min, longest 2 min, from 2; still waiting: 1');
+        expect(details).toHaveTextContent('Waiting for the merge: Median 1 min, longest 2 min, from 2; not ended yet: 1');
         expect(details).toHaveTextContent('Task 7: Blocked, 30 s');
         expect(screen.queryByText('0 s')).toBeNull();
     });
