@@ -14,9 +14,13 @@ with one exception: an accepted deployment of a new revision that is not compare
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
+from functools import lru_cache
 from typing import Optional
 
 from app.utils.github_links import full_commit_sha
+
+# A project's deployments are read again for every task of a page, so each revision is checked once.
+_commit = lru_cache(maxsize=4096)(full_commit_sha)
 
 # Worst first: what the one line about several environments names.
 STATUSES = ("failed", "rolled_back", "replaced", "not_verified", "unknown", "deployed")
@@ -81,7 +85,7 @@ def _ordered(deployments: Iterable[Deployment]) -> list[Deployment]:
 
 def _relation(work: Work, deployment: Deployment) -> str:
     """holds, lacks, silent (says nothing about this work) or not_compared."""
-    revision = full_commit_sha(deployment.revision)
+    revision = _commit(deployment.revision)
     if revision is not None and revision == work.revision:
         return "holds"
     if work.has_pull_request and revision is not None:
@@ -110,11 +114,10 @@ def _since(work: Work, deployments: Sequence[Deployment]) -> tuple[set[str], lis
 
 def listed_environments(work: Work, deployments: Iterable[Deployment]) -> set[str]:
     """Where a release that holds the work deployed after it existed, to the environment it names when it names one."""
-    ordered = _ordered(deployments)
-    after = ordered if not work.has_pull_request or work.merged_at is None else [
-        item for item in ordered if item.at >= work.merged_at]
-    return {item.environment for item in after
-            if item.own and item.release_environment in (None, "", item.environment)}
+    merged_at = work.merged_at if work.has_pull_request else None
+    return {item.environment for item in deployments
+            if item.own and (merged_at is None or item.at >= merged_at)
+            and item.release_environment in (None, "", item.environment)}
 
 
 def _state(work: Work, environment: str, deployments: Sequence[Deployment]) -> Optional[EnvironmentState]:
@@ -202,7 +205,7 @@ def next_to_compare(work: Work, deployments: Iterable[Deployment]) -> list[str]:
         for item in reversed(ordered):
             if item.environment != environment or item.at < work.merged_at:
                 continue
-            revision = full_commit_sha(item.revision)
+            revision = _commit(item.revision)
             if revision is None:
                 continue
             if revision == work.merge or revision in work.answers:
