@@ -37,13 +37,16 @@ flowchart LR
     n1["backend/app/authority.py"]
     n2["backend/app/services/agent_team_setup_service.py"]
     n3["project_ownership (backend/app/services/pm_ownership_service.py)"]
+    n4["test_an_agent_schedules_only_with_planning_write (backend/tests/test_start_without_dates.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
+    n4 --> n0
     click n0 "../modules/pm_ownership_service.md"
     click n1 "../modules/app_authority.md"
     click n2 "../modules/agent_team_setup_service.md"
     click n3 "../modules/pm_ownership_service.md"
+    click n4 "../modules/test_start_without_dates.md"
 ```
 
 ### Summary
@@ -60,3 +63,4 @@ flowchart LR
 | `agent_team_setup_service` | import | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `project_ownership` | call | [pm_ownership_service](../modules/pm_ownership_service.md) | 1 |
 | `project_ownership` | type_reference | [pm_ownership_service](../modules/pm_ownership_service.md) | — |
+| `test_an_agent_schedules_only_with_planning_write` | call | [test_start_without_dates](../modules/test_start_without_dates.md) | 1 |

@@ -94,4 +94,4 @@ flowchart LR
 | `GitHubStatusAutomationService.apply_merge_rules` | call | [github_status_automation_service](../modules/github_status_automation_service.md) | 1 |
 | `closure_assignments` | call | [review_workload](../modules/review_workload.md) | 1 |
 
-> References: showing 12 of 62 logical references; 50 omitted by the 12-row generated summary limit.
+> References: showing 12 of 63 logical references; 51 omitted by the 12-row generated summary limit.

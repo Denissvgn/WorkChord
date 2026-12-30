@@ -18,7 +18,7 @@ A refused Auto-Schedule or refused start names the profile, days and iterations 
 | `app.services` | `task_status_service` |
 | `app.services.capacity_service` | `CapacityService`, `CapacityService`, `CapacityService` |
 | `app.services.iteration_service` | `IterationService` |
-| `app.services.language_service` | `task_requires_schedule_message` |
+| `app.services.language_service` | `closed_iteration_schedule_message`, `schedule_next_step_message` |
 | `app.services.task_bulk_operation_service` | `TaskBulkOperationService` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.team_service` | `TeamService` |
@@ -61,7 +61,7 @@ flowchart LR
 | `test_schedule_refusal_lists_profile_dates_and_sharing_iterations` | *(async)* `(delivery_store)` | — | — |
 | `test_schedule_refuses_an_unrecognized_capacity_issue_even_with_a_rebaseline_reason` | *(async)* `(delivery_store, monkeypatch)` | — | — |
 | `test_missing_dates_refusal_names_the_blocker_instead_of_auto_schedule` | *(async)* `(delivery_store)` | — | — |
-| `test_missing_dates_refusal_still_recommends_auto_schedule_when_it_can_run` | *(async)* `(delivery_store)` | — | — |
+| `test_missing_dates_refusal_leads_to_plan_when_the_schedule_can_be_applied` | *(async)* `(delivery_store)` | — | — |
 | `test_bulk_status_change_uses_the_same_blocker_aware_refusal` | *(async)* `(delivery_store)` | — | — |
 | `test_bulk_blockers_are_computed_once_per_iteration` | *(async)* `(delivery_store, monkeypatch)` | — | — |
 | `test_russian_refusal_is_fully_russian` | `()` | — | — |

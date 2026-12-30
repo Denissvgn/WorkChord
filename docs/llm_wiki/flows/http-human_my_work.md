@@ -2,7 +2,7 @@
 
 **Entry point:** `human_my_work` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_readiness](../modules/agent_readiness.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 54 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_readiness](../modules/agent_readiness.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 55 more
 
 **Complete modules touched:**
 
@@ -60,6 +60,7 @@
 - [task_review_projection](../modules/task_review_projection.md)
 - [task_root_blocker_service](../modules/task_root_blocker_service.md)
 - [task_service](../modules/task_service.md)
+- [task_status_service](../modules/task_status_service.md)
 - [team_eligibility](../modules/team_eligibility.md)
 - [time](../modules/time.md)
 - [url_policy](../modules/url_policy.md)
@@ -150,7 +151,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_detail_service.py:TaskDetailService.references` | 13 | - | unresolved | 7 |
 | `backend/app/services/task_detail_service.py:TaskDetailService.references` | 13 | - | external | 2 |
 | `backend/app/services/task_display_state.py:displayed_state_expression` | 18 | - | external | 1 |
-> Omission summary shows 8 of 402 groups; 394 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 403 groups; 395 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -165,7 +166,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 454; effect analysis evaluated: 372, partial: 15, unavailable: 67. Counts include steps omitted from the displayed trace.
 
-Collector observations for 387 source steps with known totals: observed: 2227, emitted: 2125, omitted: 102. Unavailable totals are excluded.
+Collector observations for 387 source steps with known totals: observed: 2234, emitted: 2132, omitted: 102. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -242,7 +243,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| human_my_work | TaskDetailService.my_work | 189 | `TaskDetailService(db).my_work(limit=limit, after_id=after_id, project_id=project_id, iteration_id=iteration_id, backlog_only=backlog_only)` |
+| human_my_work | TaskDetailService.my_work | 219 | `TaskDetailService(db).my_work(limit=limit, after_id=after_id, project_id=project_id, iteration_id=iteration_id, backlog_only=backlog_only)` |
 | TaskDetailService.my_work | self.db.info.get (backend/app/services/task…TaskDetailService.my_work) | 118 | `self.db.info.get('authority')` |
 | TaskDetailService.my_work | local_work_profile | 126 | `local_work_profile(self.db, authority.profile_id)` |
 | local_work_profile | internal_authority | 63 | `internal_authority(db)` |

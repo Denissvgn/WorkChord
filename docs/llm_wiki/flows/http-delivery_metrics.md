@@ -179,7 +179,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| delivery_metrics | domain_result | 104 | `domain_result(...)` |
+| delivery_metrics | domain_result | 108 | `domain_result(...)` |
 | domain_result | HTTPException | 73 | `HTTPException(409, detail=exc.detail(...))` |
 | domain_result | exc.detail | 73 | `exc.detail(data not statically known)` |
 | domain_result | HTTPException | 75 | `HTTPException(409, detail=exc.detail(...))` |

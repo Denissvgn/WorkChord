@@ -1,6 +1,6 @@
 # ToastRecord
 
-**Location:** `frontend/src/components/feedback/ToastProvider.tsx:13`
+**Location:** `frontend/src/components/feedback/ToastProvider.tsx:14`
 **Kind:** Interface
 **Bases:** `Required<Pick<ToastInput, 'message' | 'tone' | 'durationMs'>>`
 **Module:** [ToastProvider](../modules/ToastProvider.md)

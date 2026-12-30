@@ -18,8 +18,8 @@ For scheduled work, the forecast follows what happened: a start moves the task t
 
 | Source | Symbols |
 |--------|---------|
-| `app.authority` | `AuthorityError`, `require_project`, `internal_authority` |
-| `app.commands` | `atomic_command`, `command_transaction`, `commit_or_flush`, `current_command`, `lock_iterations`, `PlanningConflict`, `PlanningConflict` |
+| `app.authority` | `AuthorityError`, `internal_authority`, `require_project`, `require_project`, `internal_authority` |
+| `app.commands` | `atomic_command`, `command_transaction`, `commit_or_flush`, `current_command`, `lock_iterations`, `PlanningConflict`, `PlanningConflict`, `PlanningConflict` |
 | `app.models.calendar` | `Calendar` |
 | `app.models.iteration` | `Iteration` |
 | `app.models.project` | `Project` |
@@ -31,7 +31,7 @@ For scheduled work, the forecast follows what happened: a start moves the task t
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
 | `app.services.identity_service` | `acting_principal_id` |
 | `app.services.iteration_service` | `IterationService` |
-| `app.services.language_service` | `automatic_child_status_reason`, `incomplete_dependency_message`, `resolve_runtime_ui_language`, `task_requires_schedule_message` |
+| `app.services.language_service` | `automatic_child_status_reason`, `backlog_schedule_message`, `closed_iteration_next_step`, `closed_iteration_schedule_message`, `incomplete_dependency_message`, `resolve_runtime_ui_language`, `schedule_next_step_message` |
 | `app.services.outbound_webhook_service` | `OutboundWebhookService` |
 | `app.services.quota_planning` | `blocking` |
 | `app.services.scheduler_service` | `rebind_queued_assignments` |
@@ -43,15 +43,16 @@ For scheduled work, the forecast follows what happened: a start moves the task t
 | `app.services.task_root_blocker_service` | `TaskRootBlockerService`, `root_blocker_suffix` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.team_service` | `TeamService` |
-| `app.services.work_metrics` | `effective_work_flags`, `working_today`, `task_signals` |
+| `app.services.work_metrics` | `effectively_deferred_ids`, `effective_work_flags`, `working_today`, `task_signals` |
 | `app.utils.time` | `utc_now` |
 | `collections` | `deque` |
 | `contextlib` | `nullcontext` |
+| `dataclasses` | `dataclass` |
 | `datetime` | `date`, `timedelta` |
 | `json` | `json` |
-| `sqlalchemy` | `desc`, `func`, `select` |
+| `sqlalchemy` | `and_`, `case`, `desc`, `func`, `or_`, `select` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
-| `sqlalchemy.orm` | `selectinload` |
+| `sqlalchemy.orm` | `aliased`, `selectinload` |
 | `typing` | `Any`, `Optional`, `Sequence`, `TYPE_CHECKING` |
 
 ## Local dependency map
@@ -72,7 +73,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (8) |
+| Inbound | `backend` (10) |
 | Outbound | `backend` (27) |
 
 ### External packages
@@ -81,16 +82,27 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 34 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 35 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskStatusService](../entities/TaskStatusService.md) | 36 | — | Own status transitions, dependent cascades, and parent reconciliation. |
+| [TaskStatusService](../entities/TaskStatusService.md) | 89 | — | Own status transitions, dependent cascades, and parent reconciliation. |
+| [ScheduleState](../entities/ScheduleState.md) | 693 | — | What the capacity check says about applying an iteration's schedule now, without calculating one. |
+| [IterationFacts](../entities/IterationFacts.md) | 733 | — | What a schedule refusal needs to know about all the tasks of one iteration, read in one statement. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `auto_schedule_blockers` | *(async)* `(db: AsyncSession, iteration_id: int) -> list[dict]` | — | Return why Auto-Schedule would currently be refused for an iteration, or nothing when it can run. |
+| `require_agent_protocol` | `(db: AsyncSession) -> None` | — | — |
+| `require_workable` | `(task: Task) -> None` | — | — |
+| `require_leaf` | `(task: Task) -> None` | — | — |
+| `require_not_deferred` | `(task: Task) -> None` | — | — |
+| `require_start_gates` | *(async)* `(db: AsyncSession, task: Task) -> None` | — | Refuse a start while a delivery prerequisite or an owner's approval is missing. |
+| `require_start_checks` | *(async)* `(db: AsyncSession, task: Task) -> None` | — | The refusals a start meets before the one for missing dates, in the order ``change_status`` meets them. |
+| `auto_schedule_blockers` | *(async)* `(db: AsyncSession, iteration_id: int) -> ScheduleState` | — | Read what keeps an iteration's schedule from being applied now. |
+| `iteration_facts` | *(async)* `(db: AsyncSession, iteration_id: int) -> IterationFacts` | — | — |
+| `may_schedule` | `(authority, project_id, facts: IterationFacts, *, with_reason: bool = False) -> bool` | — | Whether this caller would be let calculate and apply the schedule of a task's iteration. |
+| `schedule_refusal` | *(async)* `(db: AsyncSession, task: Task, language, *, root_blocker: bool = False, cache: dict \| None = None) -> str` | — | The words for a task that lacks a scheduled date, from facts that are cheap to read. |

@@ -15,7 +15,7 @@ _Auto-generated from `frontend/src/components/feedback/ToastProvider.tsx`._
 | `./toast` | `ToastContext` | — | compiler-dependent |
 | `lucide-react` | `AlertTriangle`, `CheckCircle2`, `Info`, `X` | — | compiler-dependent |
 | `react` | `ReactNode` | Specifier | compiler-dependent |
-| `react` | `useCallback`, `useEffect`, `useMemo`, `useState` | — | compiler-dependent |
+| `react` | `useCallback`, `useEffect`, `useMemo`, `useRef`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 
 ## Module Signals
@@ -60,7 +60,7 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ToastRecord](../entities/ToastRecord.md) | Interface | 13 | `Required<Pick<ToastInput, 'message' \| 'tone' \| 'durationMs'>>` | — |
+| [ToastRecord](../entities/ToastRecord.md) | Interface | 14 | `Required<Pick<ToastInput, 'message' \| 'tone' \| 'durationMs'>>` | — |
 
 ## Functions
 

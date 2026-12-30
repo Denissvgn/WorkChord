@@ -239,10 +239,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | argparse.ArgumentParser | 3542 | `argparse.ArgumentParser(description='Run WorkChord MCP server')` |
-| main | parser.add_argument | 3543 | `parser.add_argument('--transport', choices=[...], default='stdio', help='MCP transport to run')` |
-| main | parser.parse_args | 3549 | `parser.parse_args(argv)` |
-| main | _load_stdio_agent_key | 3553 | `_load_stdio_agent_key(data not statically known)` |
+| main | argparse.ArgumentParser | 3566 | `argparse.ArgumentParser(description='Run WorkChord MCP server')` |
+| main | parser.add_argument | 3567 | `parser.add_argument('--transport', choices=[...], default='stdio', help='MCP transport to run')` |
+| main | parser.parse_args | 3573 | `parser.parse_args(argv)` |
+| main | _load_stdio_agent_key | 3577 | `_load_stdio_agent_key(data not statically known)` |
 | _load_stdio_agent_key | os.getenv | 226 | `os.getenv(MCP_AGENT_API_KEY_ENV)` |
 | _load_stdio_agent_key | os.getenv | 228 | `os.getenv(MCP_AGENT_API_KEY_FILE_ENV)` |
 | _load_stdio_agent_key | read_agent_key_file | 231 | `read_agent_key_file(key_file)` |
@@ -255,8 +255,8 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| output | `print` | `main` | 3555 |
-| output | `print` | `main` | 3558 |
+| output | `print` | `main` | 3579 |
+| output | `print` | `main` | 3582 |
 | environment_read | `os.getenv` | `_load_stdio_agent_key` | 226 |
 | environment_read | `os.getenv` | `_load_stdio_agent_key` | 228 |
 | filesystem_read | `location.read_text` | `read_agent_key_file` | 43 |
@@ -265,9 +265,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `main` | `argparse.ArgumentParser` | 3542 |
-| unresolved_call | `main` | `parser.add_argument` | 3543 |
-| unresolved_call | `main` | `parser.parse_args` | 3549 |
+| external_call | `main` | `argparse.ArgumentParser` | 3566 |
+| unresolved_call | `main` | `parser.add_argument` | 3567 |
+| unresolved_call | `main` | `parser.parse_args` | 3573 |
 | unresolved_call | `read_agent_key_file` | `Path(path).expanduser` | 28 |
 | unresolved_call | `read_agent_key_file` | `location.stat` | 30 |
 | step_limit | `main` | `first 12 steps` | 0 |

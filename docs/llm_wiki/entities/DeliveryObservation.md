@@ -42,9 +42,10 @@ flowchart LR
     n6["report_store (backend/tests/test_analytics_scopes.py)"]
     n7["test_deleted_iteration_history_does_not_become_backlog (backend/tests/test_analytics_scopes.py)"]
     n8["test_pre_window_seeds_keep_scope_boundaries_and_unknown_histories (backend/tests/test_delivery_metrics.py)"]
-    n9["backend/tests/test_task_postponement.py"]
-    n10["backend/tests/test_task_replacement.py"]
-    n11["backend/tests/test_task_supersession.py"]
+    n9["backend/tests/test_delivery_time_routes.py"]
+    n10["backend/tests/test_task_postponement.py"]
+    n11["backend/tests/test_task_replacement.py"]
+    n12["backend/tests/test_task_supersession.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -56,6 +57,7 @@ flowchart LR
     n9 --> n0
     n10 --> n0
     n11 --> n0
+    n12 --> n0
     click n0 "../modules/delivery_observation.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
@@ -65,9 +67,10 @@ flowchart LR
     click n6 "../modules/test_analytics_scopes.md"
     click n7 "../modules/test_analytics_scopes.md"
     click n8 "../modules/test_delivery_metrics.md"
-    click n9 "../modules/test_task_postponement.md"
-    click n10 "../modules/test_task_replacement.md"
-    click n11 "../modules/test_task_supersession.md"
+    click n9 "../modules/test_delivery_time_routes.md"
+    click n10 "../modules/test_task_postponement.md"
+    click n11 "../modules/test_task_replacement.md"
+    click n12 "../modules/test_task_supersession.md"
 ```
 
 ### Summary
@@ -93,6 +96,7 @@ flowchart LR
 | `report_store` | call | [test_analytics_scopes](../modules/test_analytics_scopes.md) | 1 |
 | `test_deleted_iteration_history_does_not_become_backlog` | call | [test_analytics_scopes](../modules/test_analytics_scopes.md) | 1 |
 | `test_pre_window_seeds_keep_scope_boundaries_and_unknown_histories` | call | [test_delivery_metrics](../modules/test_delivery_metrics.md) | 3 |
+| `test_delivery_time_routes` | import | [test_delivery_time_routes](../modules/test_delivery_time_routes.md) | — |
 | `test_task_postponement` | import | [test_task_postponement](../modules/test_task_postponement.md) | — |
 | `test_task_replacement` | import | [test_task_replacement](../modules/test_task_replacement.md) | — |
 | `test_task_supersession` | import | [test_task_supersession](../modules/test_task_supersession.md) | — |

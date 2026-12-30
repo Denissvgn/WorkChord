@@ -6,11 +6,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2749 | [Open section](#entities) |
-| Modules | 1809 | [Open section](#modules) |
-| Workflows | 430 | [Open section](#workflows) |
+| Entities | 2786 | [Open section](#entities) |
+| Modules | 1819 | [Open section](#modules) |
+| Workflows | 435 | [Open section](#workflows) |
 | Guides | 0 | No pages |
-| Entry-point flows | 808 | [Open section](#entry-point-flows) |
+| Entry-point flows | 813 | [Open section](#entry-point-flows) |
 | Infrastructure | 15 | [Open section](#infrastructure) |
 | HTTP API contracts | 0 | No pages |
 | Dependency architecture | 2 | [Open section](#dependency-architecture) |
@@ -471,6 +471,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [CredentialDeliveryError](entities/CredentialDeliveryError.md)
 - [CriterionReference](entities/CriterionReference.md)
 - [Currency](entities/Currency.md)
+- [Current](entities/Current.md)
 - [CurrentTaskReviewResponse](entities/CurrentTaskReviewResponse.md)
 - [CurrentTopologyMember](entities/CurrentTopologyMember.md)
 - [CurrentTopologySnapshot](entities/CurrentTopologySnapshot.md)
@@ -517,20 +518,36 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DeliveryEvidence](entities/DeliveryEvidence.md)
 - [DeliveryFacts](entities/DeliveryFacts.md)
 - [DeliveryFields](entities/DeliveryFields.md)
+- [DeliveryIterationStage](entities/DeliveryIterationStage.md)
 - [DeliveryMerge](entities/DeliveryMerge.md)
 - [DeliveryMergePending](entities/DeliveryMergePending.md)
 - [DeliveryMetrics](entities/DeliveryMetrics.md)
 - [DeliveryMetricsResponse](entities/DeliveryMetricsResponse.md)
 - [DeliveryMetricsService](entities/DeliveryMetricsService.md)
+- [DeliveryMissing](entities/DeliveryMissing.md)
 - [DeliveryObservation](entities/DeliveryObservation.md)
+- [DeliveryParty](entities/DeliveryParty.md)
 - [DeliveryPrerequisite](entities/DeliveryPrerequisite.md)
 - [DeliveryPrerequisiteHold](entities/DeliveryPrerequisiteHold.md)
 - [DeliveryPrerequisiteHoldCommand](entities/DeliveryPrerequisiteHoldCommand.md)
 - [DeliveryReview](entities/DeliveryReview.md)
 - [DeliveryRisk](entities/DeliveryRisk.md)
+- [DeliverySample](entities/DeliverySample.md)
 - [DeliveryScenario](entities/DeliveryScenario.md)
+- [DeliverySpan](entities/DeliverySpan.md)
+- [DeliverySpanSample](entities/DeliverySpanSample.md)
+- [DeliveryStageKey](entities/DeliveryStageKey.md)
+- [DeliveryStageReport](entities/DeliveryStageReport.md)
+- [DeliveryStageTime](entities/DeliveryStageTime.md)
+- [DeliveryStagesReceipt](entities/DeliveryStagesReceipt.md)
+- [DeliveryStagesWrite](entities/DeliveryStagesWrite.md)
 - [DeliveryState](entities/DeliveryState.md)
 - [DeliverySubmission](entities/DeliverySubmission.md)
+- [DeliveryTimeEntry](entities/DeliveryTimeEntry.md)
+- [DeliveryTimeResponse](entities/DeliveryTimeResponse.md)
+- [DeliveryTimeService](entities/DeliveryTimeService.md)
+- [DeliveryTimeTask](entities/DeliveryTimeTask.md)
+- [DeliveryWaitSample](entities/DeliveryWaitSample.md)
 - [DemoSink](entities/DemoSink.md)
 - [DemoWorkspaceRefusal](entities/DemoWorkspaceRefusal.md)
 - [Dependency](entities/Dependency.md)
@@ -595,7 +612,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [EmailSettingsService](entities/EmailSettingsService.md)
 - [EmailValidationErrors](entities/EmailValidationErrors.md)
 - [EncodedAgentRationale](entities/EncodedAgentRationale.md)
-- [Entry](entities/Entry.md)
 - [ErrorDetail](entities/ErrorDetail.md)
 - [ErrorResponse](entities/ErrorResponse.md)
 - [Estimate](entities/Estimate.md)
@@ -613,17 +629,18 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [Expected](entities/Expected.md)
 - [ExplainScheduleDetailLevel](entities/ExplainScheduleDetailLevel.md)
 - [ExternalDagJournal](entities/ExternalDagJournal.md)
+- [ExternalId](entities/ExternalId.md)
 - [ExternalLinkConflictError](entities/ExternalLinkConflictError.md)
 - [ExternalLinkFields](entities/ExternalLinkFields.md)
 - [ExternalLinkResponse](entities/ExternalLinkResponse.md)
 - [ExternalLinkService](entities/ExternalLinkService.md)
 - [ExternalLinkValidationError](entities/ExternalLinkValidationError.md)
-- [Facts](entities/Facts.md)
 - [FailingForOneMemberSink](entities/FailingForOneMemberSink.md)
 - [FailingOnceCredentialSink](entities/FailingOnceCredentialSink.md)
 - [FailingSession](entities/FailingSession.md)
 - [FailingSessionContext](entities/FailingSessionContext.md)
 - [FailureInjector](entities/FailureInjector.md)
+- [FakeActions](entities/FakeActions.md)
 - [FakeGitHub](entities/FakeGitHub.md)
 - [FakeRemoteSigner](entities/FakeRemoteSigner.md)
 - [FakeRevocationResolver](entities/FakeRevocationResolver.md)
@@ -665,6 +682,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [FrontendTriageService](entities/FrontendTriageService.md)
 - [FrozenClock](entities/FrozenClock.md)
 - [FullSuite](entities/FullSuite.md)
+- [FurtherReads](entities/FurtherReads.md)
 - [GanttAssignee](entities/GanttAssignee.md)
 - [GanttBarInputChanges](entities/GanttBarInputChanges.md)
 - [GanttBarInputsProps](entities/GanttBarInputsProps.md)
@@ -776,9 +794,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [IterationDateMovePreview](entities/IterationDateMovePreview.md)
 - [IterationDateMoveRequest](entities/IterationDateMoveRequest.md)
 - [IterationDateMoveService](entities/IterationDateMoveService.md)
+- [IterationDeliveryTimeResponse](entities/IterationDeliveryTimeResponse.md)
 - [IterationDrawer](entities/IterationDrawer.md)
 - [IterationEditorDrawerProps](entities/IterationEditorDrawerProps.md)
 - [IterationEditorState](entities/IterationEditorState.md)
+- [IterationFacts](entities/IterationFacts.md)
 - [IterationFormProps](entities/IterationFormProps.md)
 - [IterationImportSource](entities/IterationImportSource.md)
 - [IterationListProps](entities/IterationListProps.md)
@@ -982,6 +1002,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ObservedRevisions](entities/ObservedRevisions.md)
 - [Odd](entities/Odd.md)
 - [Omission](entities/Omission.md)
+- [OnTrackSummary_Verdict](entities/OnTrackSummary_Verdict.md)
 - [OpenBaoTransitClient](entities/OpenBaoTransitClient.md)
 - [OpenOptions](entities/OpenOptions.md)
 - [OperatingTeamChange](entities/OperatingTeamChange.md)
@@ -1170,6 +1191,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [PublicTrustResolver](entities/PublicTrustResolver.md)
 - [PublicationAuthorizationRequired](entities/PublicationAuthorizationRequired.md)
 - [PublicationConflict](entities/PublicationConflict.md)
+- [PullReads](entities/PullReads.md)
 - [Qualification](entities/Qualification.md)
 - [QualificationEvidence](entities/QualificationEvidence.md)
 - [QualificationInputError](entities/QualificationInputError.md)
@@ -1224,6 +1246,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [RecommendationContext](entities/RecommendationContext.md)
 - [ReconciliationClass](entities/ReconciliationClass.md)
 - [RecordRefused](entities/RecordRefused.md)
+- [Recorded](entities/Recorded.md)
 - [Recorder](entities/Recorder.md)
 - [RedactionClass](entities/RedactionClass.md)
 - [RefusalDetails](entities/RefusalDetails.md)
@@ -1270,6 +1293,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ReplacementTask](entities/ReplacementTask.md)
 - [Replay](entities/Replay.md)
 - [ReplicaMembershipObservation](entities/ReplicaMembershipObservation.md)
+- [Reported](entities/Reported.md)
+- [ReportedTime](entities/ReportedTime.md)
 - [Reporter](entities/Reporter.md)
 - [Repository](entities/Repository.md)
 - [RepositoryCase](entities/RepositoryCase.md)
@@ -1440,6 +1465,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ScheduleExplanationDetailsProps](entities/ScheduleExplanationDetailsProps.md)
 - [SchedulePreviewComplete](entities/SchedulePreviewComplete.md)
 - [SchedulePreviewRequest](entities/SchedulePreviewRequest.md)
+- [ScheduleState](entities/ScheduleState.md)
 - [SchedulerService](entities/SchedulerService.md)
 - [SchedulingPassCard_Props](entities/SchedulingPassCard_Props.md)
 - [SchedulingPassSchema](entities/SchedulingPassSchema.md)
@@ -1742,6 +1768,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [TaskTerminalState](entities/TaskTerminalState.md)
 - [TaskTextEditorBodyProps](entities/TaskTextEditorBodyProps.md)
 - [TaskTextEditorModalProps](entities/TaskTextEditorModalProps.md)
+- [TaskTime](entities/TaskTime.md)
 - [TaskTimelineDates](entities/TaskTimelineDates.md)
 - [TaskTimelinePage](entities/TaskTimelinePage.md)
 - [TaskTimelinePageItem](entities/TaskTimelinePageItem.md)
@@ -1868,7 +1895,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ValidationException](entities/ValidationException.md)
 - [Validity](entities/Validity.md)
 - [ValkeyCasClient](entities/ValkeyCasClient.md)
-- [Verdict](entities/Verdict.md)
 - [VerificationBeginRequest](entities/VerificationBeginRequest.md)
 - [VerificationClaimRequest](entities/VerificationClaimRequest.md)
 - [VerificationCriterionResult](entities/VerificationCriterionResult.md)
@@ -1888,6 +1914,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [VisibleLeaf](entities/VisibleLeaf.md)
 - [VocabularyEntry](entities/VocabularyEntry.md)
 - [WaitLoop](entities/WaitLoop.md)
+- [WaitReason](entities/WaitReason.md)
 - [WaitState](entities/WaitState.md)
 - [WaitingGate](entities/WaitingGate.md)
 - [WaitingPlan](entities/WaitingPlan.md)
@@ -2003,6 +2030,10 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [deliveryMetrics_DurationSamples](entities/deliveryMetrics_DurationSamples.md)
 - [delivery_metrics_DeliveryQueueItem](entities/delivery_metrics_DeliveryQueueItem.md)
 - [delivery_metrics_DurationSamples](entities/delivery_metrics_DurationSamples.md)
+- [delivery_time_github_Unread](entities/delivery_time_github_Unread.md)
+- [delivery_time_service_Facts](entities/delivery_time_service_Facts.md)
+- [delivery_time_service_Verdict](entities/delivery_time_service_Verdict.md)
+- [delivery_time_world_World](entities/delivery_time_world_World.md)
 - [destinationEmptyStates.test_Case](entities/destinationEmptyStates.test_Case.md)
 - [destinationEmptyStates.test_Language](entities/destinationEmptyStates.test_Language.md)
 - [destinations.test_Vocabulary](entities/destinations.test_Vocabulary.md)
@@ -2161,6 +2192,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [schemas_calendar_CalendarImportResponse](entities/schemas_calendar_CalendarImportResponse.md)
 - [schemas_calendar_CalendarUpdate](entities/schemas_calendar_CalendarUpdate.md)
 - [schemas_calendar_WorkingDaysResponse](entities/schemas_calendar_WorkingDaysResponse.md)
+- [schemas_delivery_time_Label](entities/schemas_delivery_time_Label.md)
 - [schemas_email_settings_EmailSettingsUpdate](entities/schemas_email_settings_EmailSettingsUpdate.md)
 - [schemas_email_settings_TestEmailRequest](entities/schemas_email_settings_TestEmailRequest.md)
 - [schemas_email_settings_TestEmailResponse](entities/schemas_email_settings_TestEmailResponse.md)
@@ -2384,6 +2416,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [scopeParams.check.test_Scope](entities/scopeParams.check.test_Scope.md)
 - [scopeParams_ParsedScope](entities/scopeParams_ParsedScope.md)
 - [scopeParams_Scope](entities/scopeParams_Scope.md)
+- [services_delivery_time_Entry](entities/services_delivery_time_Entry.md)
+- [services_delivery_time_Unread](entities/services_delivery_time_Unread.md)
 - [sessionService_UserSession](entities/sessionService_UserSession.md)
 - [snapshotService_SnapshotRestoreResponse](entities/snapshotService_SnapshotRestoreResponse.md)
 - [snapshot_SnapshotRestoreResponse](entities/snapshot_SnapshotRestoreResponse.md)
@@ -2422,6 +2456,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [task_routing_RoutingReviewer](entities/task_routing_RoutingReviewer.md)
 - [task_routing_RoutingRung](entities/task_routing_RoutingRung.md)
 - [task_routing_TaskRouting](entities/task_routing_TaskRouting.md)
+- [task_routing_service_Facts](entities/task_routing_service_Facts.md)
 - [task_status_log_TaskStatusLog](entities/task_status_log_TaskStatusLog.md)
 - [teamService.contract.test_Case](entities/teamService.contract.test_Case.md)
 - [teamService.contract.test_Write](entities/teamService.contract.test_Write.md)
@@ -2453,6 +2488,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [test_model_command_audit_Stop](entities/test_model_command_audit_Stop.md)
 - [test_proxy_query_logs_Listener](entities/test_proxy_query_logs_Listener.md)
 - [test_record_release_deployment_Capture](entities/test_record_release_deployment_Capture.md)
+- [test_start_without_dates_World](entities/test_start_without_dates_World.md)
 - [test_team_revision_headers_World](entities/test_team_revision_headers_World.md)
 - [test_team_revision_headers_Write](entities/test_team_revision_headers_Write.md)
 - [timeEntryService_TimeEntry](entities/timeEntryService_TimeEntry.md)
@@ -2732,6 +2768,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [user_session_UserSession](entities/user_session_UserSession.md)
 - [wait_world_Killed](entities/wait_world_Killed.md)
 - [wait_world_World](entities/wait_world_World.md)
+- [workflowVocabulary.test_Entry](entities/workflowVocabulary.test_Entry.md)
 - [workflowVocabulary.test_Localized](entities/workflowVocabulary.test_Localized.md)
 - [workflowVocabulary.test_Vocabulary](entities/workflowVocabulary.test_Vocabulary.md)
 - [workflowVocabulary.test_WorkflowStep](entities/workflowVocabulary.test_WorkflowStep.md)
@@ -3518,6 +3555,9 @@ Retained history; these declarations are absent from the selected source invento
 - [delivery_metrics_service](modules/delivery_metrics_service.md) - Event-based scoped delivery metrics; status dates never supply missing instants.
 - [delivery_observation](modules/delivery_observation.md) - Immutable workflow observations with scope captured at the event boundary.
 - [delivery_target](modules/delivery_target.md) - A disposable deployment target and its four hooks, driven through one state file.
+- [delivery_time_github](modules/delivery_time_github.md) - What GitHub catch-up reads further for elapsed delivery times.
+- [delivery_time_service](modules/delivery_time_service.md) - Record and read the elapsed delivery time of tasks.
+- [delivery_time_world](modules/delivery_time_world.md) - Deliveries with fixed times, and a GitHub that answers about their workflow runs.
 - [demo_mode](modules/demo_mode.md) - The demo workspace: a throwaway server whose admin credential is published on purpose.
 - [demo_workspace](modules/demo_workspace.md) - Seed a throwaway demo workspace so every admin state can be rendered.
 - [dependency_order](modules/dependency_order.md) - Saved dependency order: dependents whose persisted dates start before their prerequisite ends.
@@ -3918,6 +3958,7 @@ Retained history; these declarations are absent from the selected source invento
 - [schemas_common](modules/schemas_common.md) - Common schemas and error handling.
 - [schemas_delivery_dependency](modules/schemas_delivery_dependency.md) - Request bodies shared by the delivery prerequisite REST routes and MCP tools.
 - [schemas_delivery_evidence](modules/schemas_delivery_evidence.md) - Verified review and delivery facts of submitted work, as task reads show them.
+- [schemas_delivery_time](modules/schemas_delivery_time.md) - Elapsed delivery time of a task or an iteration, and the reports that add to it.
 - [schemas_email_settings](modules/schemas_email_settings.md) - Email settings schemas.
 - [schemas_execution_usage](modules/schemas_execution_usage.md) - Worker-reported usage, immutable pricing snapshots and explicit coverage.
 - [schemas_external_link](modules/schemas_external_link.md) - External link schemas.
@@ -3976,6 +4017,7 @@ Retained history; these declarations are absent from the selected source invento
 - [server_features](modules/server_features.md) - Server features a client can detect before it holds a credential.
 - [service_worksets](modules/service_worksets.md) - Owned cross-dialect service measurements, separate from HTTP and certification.
 - [services_delivery_evidence](modules/services_delivery_evidence.md) - Project the current review and delivery evidence of submitted work, in batches.
+- [services_delivery_time](modules/services_delivery_time.md) - Interval arithmetic for elapsed delivery time.
 - [services_network_access](modules/services_network_access.md) - Build the generated "Network access" section from the configured public origin.
 - [services_operating_teams](modules/services_operating_teams.md) - One directory, typed memberships and live project scope resolution.
 - [services_review_evidence](modules/services_review_evidence.md) - Operator-attested review material. The receipt never grants access to a host or runs a command.
@@ -4192,6 +4234,10 @@ Retained history; these declarations are absent from the selected source invento
 - [test_delivery_prerequisite_tools](modules/test_delivery_prerequisite_tools.md) - Agents read GitHub reconciliation, run catch-up and retarget delivery prerequisites with the REST authority.
 - [test_delivery_scenarios](modules/test_delivery_scenarios.md) - Delivery contracts and strict reproductions of unresolved behavior.
 - [test_delivery_target_branch_migration](modules/test_delivery_target_branch_migration.md) - A delivery prerequisite's target branch migrates reversibly and is never dropped silently.
+- [test_delivery_time](modules/test_delivery_time.md) - Elapsed time is a union of intervals, job time their sum, and what is unknown stays unknown.
+- [test_delivery_time_catch_up](modules/test_delivery_time_catch_up.md) - What catch-up reads from GitHub for the elapsed times: whole answers, a bound, and a name for what stays unread.
+- [test_delivery_time_records](modules/test_delivery_time_records.md) - Delivery times computed from stored facts and reports, on both databases.
+- [test_delivery_time_routes](modules/test_delivery_time_routes.md) - REST and MCP answer the same about delivery times, to the same people, and a report changes nothing else.
 - [test_demo_workspace](modules/test_demo_workspace.md) - The demo workspace: a seed with every admin state, and a published credential that only a demo server honours.
 - [test_dependency_date_cascade](modules/test_dependency_date_cascade.md) - A late start moves each planned dependent once, however many paths reach it.
 - [test_deployment_configuration](modules/test_deployment_configuration.md) - Deployment policy propagation and bounded acceptance artifact retention.
@@ -4402,6 +4448,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_source_preflight](modules/test_source_preflight.md) - Read-only SQLite snapshot and manifest safety tests.
 - [test_sqlite_migrations](modules/test_sqlite_migrations.md) - SQLite side of the fresh schema and inspection migration matrix.
 - [test_start_on_accepted_prerequisite](modules/test_start_on_accepted_prerequisite.md) - Work may start on a prerequisite that is accepted and only waits for its merge.
+- [test_start_without_dates](modules/test_start_without_dates.md) - A start refused for a missing date says what to do next, as far as cheap facts can tell.
 - [test_strict_caller_matrix](modules/test_strict_caller_matrix.md) - Operator caller observations are enforced in both dialects and sampled explicitly.
 - [test_strict_delivery_evidence](modules/test_strict_delivery_evidence.md) - Delivery identity follows the current authenticated submission.
 - [test_subscription_course](modules/test_subscription_course.md) - A subscription from a used-up week to a confirmed new one, for each runtime, through the two quota commands.
@@ -4676,6 +4723,7 @@ Retained history; these declarations are absent from the selected source invento
 - [DeliveryDependencyService_retarget](workflows/DeliveryDependencyService_retarget.md) - entry: `delivery_dependency_service.DeliveryDependencyService.retarget`
 - [DeliveryDependencyService_strict_delivery_evidence](workflows/DeliveryDependencyService_strict_delivery_evidence.md) - entry: `delivery_dependency_service.DeliveryDependencyService.strict_delivery_evidence`
 - [DeliveryMetricsService_report](workflows/DeliveryMetricsService_report.md) - entry: `delivery_metrics_service.DeliveryMetricsService.report`
+- [DeliveryTimeService_record](workflows/DeliveryTimeService_record.md) - entry: `delivery_time_service.DeliveryTimeService.record`
 - [DiscussionService_deliver](workflows/DiscussionService_deliver.md) - entry: `discussion_service.DiscussionService.deliver`
 - [DiscussionService_retry](workflows/DiscussionService_retry.md) - entry: `discussion_service.DiscussionService.retry`
 - [DiscussionService_save](workflows/DiscussionService_save.md) - entry: `discussion_service.DiscussionService.save`
@@ -4826,6 +4874,7 @@ Retained history; these declarations are absent from the selected source invento
 - [TaskReplacementService__move_dependents](workflows/TaskReplacementService__move_dependents.md) - entry: `task_replacement_service.TaskReplacementService._move_dependents`
 - [TaskReplacementService_record](workflows/TaskReplacementService_record.md) - entry: `task_replacement_service.TaskReplacementService.record`
 - [TaskReplacementService_supersede](workflows/TaskReplacementService_supersede.md) - entry: `task_replacement_service.TaskReplacementService.supersede`
+- [TaskRootBlockerService__own_blocker](workflows/TaskRootBlockerService__own_blocker.md) - entry: `task_root_blocker_service.TaskRootBlockerService._own_blocker`
 - [TaskService__cascade_project_to_children](workflows/TaskService__cascade_project_to_children.md) - entry: `task_service.TaskService._cascade_project_to_children`
 - [TaskService__lock_task_scope](workflows/TaskService__lock_task_scope.md) - entry: `task_service.TaskService._lock_task_scope`
 - [TaskService_add_dependency](workflows/TaskService_add_dependency.md) - entry: `task_service.TaskService.add_dependency`
@@ -4937,6 +4986,7 @@ Retained history; these declarations are absent from the selected source invento
 - [merge__ccca47bc908e](workflows/merge__ccca47bc908e.md) - entry: `delivery_evidence._merge`
 - [merge__d6d3b6188067](workflows/merge__d6d3b6188067.md) - entry: `iteration_supervisor._merge`
 - [merge_team_member_profile](workflows/merge_team_member_profile.md) - entry: `team.merge_team_member_profile`
+- [merges](workflows/merges.md) - entry: `delivery_time_service._merges`
 - [metric_matches](workflows/metric_matches.md) - entry: `task_domain.metric_matches`
 - [model_cleanup](workflows/model_cleanup.md) - entry: `model_catalog_cleanup.model_cleanup`
 - [native_token](workflows/native_token.md) - entry: `identity.native_token`
@@ -4957,6 +5007,7 @@ Retained history; these declarations are absent from the selected source invento
 - [pull_facts](workflows/pull_facts.md) - entry: `delivery_evidence._pull_facts`
 - [quota_check](workflows/quota_check.md) - entry: `iteration_limits.quota_check`
 - [raw_table_results](workflows/raw_table_results.md) - entry: `transfer._raw_table_results`
+- [read_further](workflows/read_further.md) - entry: `delivery_time_github.read_further`
 - [readiness_check](workflows/readiness_check.md) - entry: `main.readiness_check`
 - [readiness_snapshot](workflows/readiness_snapshot.md) - entry: `observability.readiness_snapshot`
 - [reconcile_execution](workflows/reconcile_execution.md) - entry: `execution_reconciliation.reconcile_execution`
@@ -4991,6 +5042,7 @@ Retained history; these declarations are absent from the selected source invento
 - [review](workflows/review.md) - entry: `iteration_review.review`
 - [review_task](workflows/review_task.md) - entry: `task_domain.review_task`
 - [reviewer_check](workflows/reviewer_check.md) - entry: `iteration_watch.reviewer_check`
+- [reviews](workflows/reviews.md) - entry: `delivery_time_service._reviews`
 - [revoke_owned_session](workflows/revoke_owned_session.md) - entry: `identity.revoke_owned_session`
 - [rotate_session](workflows/rotate_session.md) - entry: `session_service.rotate_session`
 - [run_hooks](workflows/run_hooks.md) - entry: `iteration_hooks.run_hooks`
@@ -5285,6 +5337,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-improve_task_description](flows/http-improve_task_description.md) - entry: `improve_task_description`
 - [http-improve_task_description_draft](flows/http-improve_task_description_draft.md) - entry: `improve_task_description_draft`
 - [http-inspect_agent_skill_bundle_file](flows/http-inspect_agent_skill_bundle_file.md) - entry: `inspect_agent_skill_bundle_file`
+- [http-iteration_delivery_time](flows/http-iteration_delivery_time.md) - entry: `iteration_delivery_time`
 - [http-keys](flows/http-keys.md) - entry: `keys`
 - [http-leaf](flows/http-leaf.md) - entry: `leaf`
 - [http-link_profile](flows/http-link_profile.md) - entry: `link_profile`
@@ -5402,6 +5455,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-reconcile_run_provenance](flows/http-reconcile_run_provenance.md) - entry: `reconcile_run_provenance`
 - [http-reconcile_task_planning_window](flows/http-reconcile_task_planning_window.md) - entry: `reconcile_task_planning_window`
 - [http-record_closed_acceptance](flows/http-record_closed_acceptance.md) - entry: `record_closed_acceptance`
+- [http-record_delivery_stages](flows/http-record_delivery_stages.md) - entry: `record_delivery_stages`
 - [http-record_execution_usage](flows/http-record_execution_usage.md) - entry: `record_execution_usage`
 - [http-record_maintenance_notice](flows/http-record_maintenance_notice.md) - entry: `record_maintenance_notice`
 - [http-record_maintenance_notice_receipt](flows/http-record_maintenance_notice_receipt.md) - entry: `record_maintenance_notice_receipt`
@@ -5481,6 +5535,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-task_capabilities](flows/http-task_capabilities.md) - entry: `task_capabilities`
 - [http-task_command](flows/http-task_command.md) - entry: `task_command`
 - [http-task_comment_history](flows/http-task_comment_history.md) - entry: `task_comment_history`
+- [http-task_delivery_time](flows/http-task_delivery_time.md) - entry: `task_delivery_time`
 - [http-task_detail](flows/http-task_detail.md) - entry: `task_detail`
 - [http-task_github_catch_up](flows/http-task_github_catch_up.md) - entry: `task_github_catch_up`
 - [http-task_github_reconciliation](flows/http-task_github_reconciliation.md) - entry: `task_github_reconciliation`
@@ -5595,6 +5650,7 @@ Retained history; these declarations are absent from the selected source invento
 - [mcp-agent_finish_run](flows/mcp-agent_finish_run.md) - entry: `agent_finish_run`
 - [mcp-agent_get_capabilities](flows/mcp-agent_get_capabilities.md) - entry: `agent_get_capabilities`
 - [mcp-agent_get_complete_task_context](flows/mcp-agent_get_complete_task_context.md) - entry: `agent_get_complete_task_context`
+- [mcp-agent_get_delivery_time](flows/mcp-agent_get_delivery_time.md) - entry: `agent_get_delivery_time`
 - [mcp-agent_get_execution_usage](flows/mcp-agent_get_execution_usage.md) - entry: `agent_get_execution_usage`
 - [mcp-agent_get_execution_usage_summary](flows/mcp-agent_get_execution_usage_summary.md) - entry: `agent_get_execution_usage_summary`
 - [mcp-agent_get_github_reconciliation](flows/mcp-agent_get_github_reconciliation.md) - entry: `agent_get_github_reconciliation`
@@ -5653,6 +5709,7 @@ Retained history; these declarations are absent from the selected source invento
 - [mcp-agent_reactivate_task](flows/mcp-agent_reactivate_task.md) - entry: `agent_reactivate_task`
 - [mcp-agent_reconcile_planning_window](flows/mcp-agent_reconcile_planning_window.md) - entry: `agent_reconcile_planning_window`
 - [mcp-agent_reconcile_run_provenance](flows/mcp-agent_reconcile_run_provenance.md) - entry: `agent_reconcile_run_provenance`
+- [mcp-agent_record_delivery_stages](flows/mcp-agent_record_delivery_stages.md) - entry: `agent_record_delivery_stages`
 - [mcp-agent_record_execution_usage](flows/mcp-agent_record_execution_usage.md) - entry: `agent_record_execution_usage`
 - [mcp-agent_record_manual_provenance](flows/mcp-agent_record_manual_provenance.md) - entry: `agent_record_manual_provenance`
 - [mcp-agent_record_owner_approval](flows/mcp-agent_record_owner_approval.md) - entry: `agent_record_owner_approval`

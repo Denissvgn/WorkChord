@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2749,
-      "flows": 808,
+      "entities": 2786,
+      "flows": 813,
       "guides": 0,
       "index": 1,
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1809,
-      "workflows": 430
+      "modules": 1819,
+      "workflows": 435
     },
     "dependency_architecture": 2,
-    "total": 5815
+    "total": 5872
   },
   "dependency_pages": {
     "count": 2,
@@ -5898,7 +5898,7 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 258,
+              "line": 288,
               "step": "create_backlog_task",
               "target": "HTTPException"
             },
@@ -12141,25 +12141,25 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 623,
+              "line": 622,
               "step": "TaskService.get_by_id",
               "target": "(await self.db.execute(select(Task.iteration_id, Task.project_id).where(Task.id == task_id))).first"
             },
             {
               "kind": "unresolved_call",
-              "line": 623,
+              "line": 622,
               "step": "TaskService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 623,
+              "line": 622,
               "step": "TaskService.get_by_id",
               "target": "select(Task.iteration_id, Task.project_id).where"
             },
             {
               "kind": "external_call",
-              "line": 623,
+              "line": 622,
               "step": "TaskService.get_by_id",
               "target": "select"
             },
@@ -17368,7 +17368,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 61,
+              "line": 62,
               "step": "TaskTimelineService.page",
               "step_index": 11,
               "target": "selected.extend"
@@ -17376,7 +17376,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 62,
+              "line": 63,
               "step": "TaskTimelineService.page",
               "step_index": 11,
               "target": "selected.sort"
@@ -17427,7 +17427,7 @@
             },
             {
               "kind": "external_call",
-              "line": 45,
+              "line": 46,
               "step": "TaskTimelineService.page",
               "target": "ValueError"
             },
@@ -17453,7 +17453,7 @@
             "backend/app/query_limits.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 123,
+          "step_count": 124,
           "truncated": false
         }
       },
@@ -17541,7 +17541,7 @@
             "backend/app/authority.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 124,
+          "step_count": 125,
           "truncated": false
         }
       },
@@ -18679,6 +18679,7 @@
             "backend/app/services/task_root_blocker_service.py",
             "backend/app/services/language_service.py",
             "backend/app/services/system_settings_service.py",
+            "backend/app/services/task_status_service.py",
             "backend/app/services/task_brief_service.py",
             "backend/app/services/owner_acceptance.py",
             "backend/app/refusal_next_steps.py",
@@ -19346,25 +19347,25 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 623,
+              "line": 622,
               "step": "TaskService.get_by_id",
               "target": "(await self.db.execute(select(Task.iteration_id, Task.project_id).where(Task.id == task_id))).first"
             },
             {
               "kind": "unresolved_call",
-              "line": 623,
+              "line": 622,
               "step": "TaskService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 623,
+              "line": 622,
               "step": "TaskService.get_by_id",
               "target": "select(Task.iteration_id, Task.project_id).where"
             },
             {
               "kind": "external_call",
-              "line": 623,
+              "line": 622,
               "step": "TaskService.get_by_id",
               "target": "select"
             },
@@ -19588,6 +19589,110 @@
         }
       },
       "id": "http-inspect_agent_skill_bundle_file",
+      "language": "python"
+    },
+    {
+      "category": "http",
+      "detector": "builtin",
+      "entry_point": {
+        "label": "iteration_delivery_time",
+        "source_path": "backend/app/routers/task_domain.py",
+        "symbol": "iteration_delivery_time"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 73,
+              "step": "domain_result",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 73,
+              "step": "domain_result",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 75,
+              "step": "domain_result",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 75,
+              "step": "domain_result",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 78,
+              "step": "domain_result",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 78,
+              "step": "domain_result",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 81,
+              "step": "domain_result",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 83,
+              "step": "domain_result",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "iteration_delivery_time",
+              "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "iteration_delivery_time",
+              "target": "depth limit"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": true
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/routers/task_domain.py",
+            "backend/app/services/delivery_time_service.py",
+            "backend/app/query_limits.py",
+            "backend/app/utils/github_links.py",
+            "backend/app/services/delivery_evidence.py",
+            "backend/app/utils/time.py",
+            "backend/app/services/delivery_merge_gate.py",
+            "backend/app/services/accepted_prerequisites.py",
+            "backend/app/services/merge_approval_service.py",
+            "backend/app/services/external_link_service.py",
+            "backend/app/schemas/delivery_evidence.py",
+            "backend/app/services/github_status_service.py",
+            "backend/app/services/github_reconciliation_service.py",
+            "backend/app/services/agent_work_service.py",
+            "backend/app/services/execution_planning_window.py",
+            "backend/app/services/delivery_time.py"
+          ],
+          "step_count": 636,
+          "truncated": true
+        }
+      },
+      "id": "http-iteration_delivery_time",
       "language": "python"
     },
     {
@@ -24594,19 +24699,19 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 146,
+              "line": 176,
               "step": "metric_matches",
               "target": "HTTPException"
             },
             {
               "kind": "external_call",
-              "line": 147,
+              "line": 177,
               "step": "metric_matches",
               "target": "sum"
             },
             {
               "kind": "external_call",
-              "line": 148,
+              "line": 178,
               "step": "metric_matches",
               "target": "HTTPException"
             },
@@ -28228,6 +28333,90 @@
         }
       },
       "id": "http-record_closed_acceptance",
+      "language": "python"
+    },
+    {
+      "category": "http",
+      "detector": "builtin",
+      "entry_point": {
+        "label": "record_delivery_stages",
+        "source_path": "backend/app/routers/task_domain.py",
+        "symbol": "record_delivery_stages"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 73,
+              "step": "domain_result",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 73,
+              "step": "domain_result",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 75,
+              "step": "domain_result",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 75,
+              "step": "domain_result",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 78,
+              "step": "domain_result",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 78,
+              "step": "domain_result",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 81,
+              "step": "domain_result",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 83,
+              "step": "domain_result",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "record_delivery_stages",
+              "target": "first 12 steps"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": false
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/routers/task_domain.py",
+            "backend/app/services/delivery_time_service.py"
+          ],
+          "step_count": 17,
+          "truncated": false
+        }
+      },
+      "id": "http-record_delivery_stages",
       "language": "python"
     },
     {
@@ -33613,25 +33802,25 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 623,
+              "line": 622,
               "step": "TaskService.get_by_id",
               "target": "(await self.db.execute(select(Task.iteration_id, Task.project_id).where(Task.id == task_id))).first"
             },
             {
               "kind": "unresolved_call",
-              "line": 623,
+              "line": 622,
               "step": "TaskService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 623,
+              "line": 622,
               "step": "TaskService.get_by_id",
               "target": "select(Task.iteration_id, Task.project_id).where"
             },
             {
               "kind": "external_call",
-              "line": 623,
+              "line": 622,
               "step": "TaskService.get_by_id",
               "target": "select"
             },
@@ -33866,6 +34055,7 @@
             "backend/app/services/language_service.py",
             "backend/app/services/system_settings_service.py",
             "backend/app/services/task_postponement_service.py",
+            "backend/app/services/task_status_service.py",
             "backend/app/services/task_brief_service.py",
             "backend/app/services/identity_service.py",
             "backend/app/models/identity.py",
@@ -33904,7 +34094,7 @@
             "backend/app/utils/url_policy.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 2449,
+          "step_count": 2455,
           "truncated": true
         }
       },
@@ -34018,13 +34208,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 393,
+              "line": 423,
               "step": "brief_history_page",
               "target": "db.get"
             },
             {
               "kind": "external_call",
-              "line": 395,
+              "line": 425,
               "step": "brief_history_page",
               "target": "HTTPException"
             },
@@ -34325,6 +34515,110 @@
       "category": "http",
       "detector": "builtin",
       "entry_point": {
+        "label": "task_delivery_time",
+        "source_path": "backend/app/routers/task_domain.py",
+        "symbol": "task_delivery_time"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 73,
+              "step": "domain_result",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 73,
+              "step": "domain_result",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 75,
+              "step": "domain_result",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 75,
+              "step": "domain_result",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 78,
+              "step": "domain_result",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 78,
+              "step": "domain_result",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 81,
+              "step": "domain_result",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 83,
+              "step": "domain_result",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "task_delivery_time",
+              "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "task_delivery_time",
+              "target": "depth limit"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": true
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/routers/task_domain.py",
+            "backend/app/services/delivery_time_service.py",
+            "backend/app/query_limits.py",
+            "backend/app/utils/github_links.py",
+            "backend/app/services/delivery_evidence.py",
+            "backend/app/utils/time.py",
+            "backend/app/services/delivery_merge_gate.py",
+            "backend/app/services/accepted_prerequisites.py",
+            "backend/app/services/merge_approval_service.py",
+            "backend/app/services/external_link_service.py",
+            "backend/app/schemas/delivery_evidence.py",
+            "backend/app/services/github_status_service.py",
+            "backend/app/services/github_reconciliation_service.py",
+            "backend/app/services/agent_work_service.py",
+            "backend/app/services/execution_planning_window.py",
+            "backend/app/services/delivery_time.py"
+          ],
+          "step_count": 589,
+          "truncated": true
+        }
+      },
+      "id": "http-task_delivery_time",
+      "language": "python"
+    },
+    {
+      "category": "http",
+      "detector": "builtin",
+      "entry_point": {
         "label": "task_detail",
         "source_path": "backend/app/routers/task_domain.py",
         "symbol": "task_detail"
@@ -34538,6 +34832,11 @@
             "backend/app/services/github_status_service.py",
             "backend/app/services/system_settings_service.py",
             "backend/app/utils/url_policy.py",
+            "backend/app/services/delivery_time_github.py",
+            "backend/app/services/delivery_time_service.py",
+            "backend/app/query_limits.py",
+            "backend/app/services/delivery_time.py",
+            "backend/app/admin_read.py",
             "backend/app/services/task_review_projection.py",
             "backend/app/models/task_acceptance.py",
             "backend/app/sql_semantics.py",
@@ -34550,7 +34849,7 @@
             "backend/app/services/merge_approval_service.py",
             "backend/app/schemas/merge_approval.py"
           ],
-          "step_count": 460,
+          "step_count": 642,
           "truncated": true
         }
       },
@@ -34659,7 +34958,7 @@
             "backend/app/services/merge_approval_service.py",
             "backend/app/schemas/merge_approval.py"
           ],
-          "step_count": 485,
+          "step_count": 486,
           "truncated": true
         }
       },
@@ -34775,13 +35074,13 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 218,
+              "line": 248,
               "step": "task_migration_diagnostics",
               "target": "(await db.execute(select(Task.id, Task.ownership_provenance, Task.estimate_provenance, Task.legacy_estimate, Task.domain_backfill_version, Task.domain_migration_notes).where(Task.id > after_id).order_by(Task.id).limit(limit + 1))).mappings().all"
             },
             {
               "kind": "unresolved_call",
-              "line": 218,
+              "line": 248,
               "step": "task_migration_diagnostics",
               "target": "(await db.execute(select(Task.id, Task.ownership_provenance, Task.estimate_provenance, Task.legacy_estimate, Task.domain_backfill_version, Task.domain_migration_notes).where(Task.id > after_id).order_by(Task.id).limit(limit + 1))).mappings"
             },
@@ -34968,19 +35267,19 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 202,
+              "line": 232,
               "step": "task_owner_options",
               "target": "select(TeamMemberProfile.id, TeamMemberProfile.display_name.label('name')).where"
             },
             {
               "kind": "external_call",
-              "line": 202,
+              "line": 232,
               "step": "task_owner_options",
               "target": "select"
             },
             {
               "kind": "unresolved_call",
-              "line": 202,
+              "line": 232,
               "step": "task_owner_options",
               "target": "TeamMemberProfile.display_name.label"
             },
@@ -35109,13 +35408,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 393,
+              "line": 423,
               "step": "brief_history_page",
               "target": "db.get"
             },
             {
               "kind": "external_call",
-              "line": 395,
+              "line": 425,
               "step": "brief_history_page",
               "target": "HTTPException"
             },
@@ -35273,37 +35572,37 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 227,
+              "line": 257,
               "step": "task_review_queue",
               "target": "db.info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 229,
+              "line": 259,
               "step": "task_review_queue",
               "target": "service.references().where"
             },
             {
               "kind": "unresolved_call",
-              "line": 229,
+              "line": 259,
               "step": "task_review_queue",
               "target": "service.references"
             },
             {
               "kind": "unresolved_call",
-              "line": 229,
+              "line": 259,
               "step": "task_review_queue",
               "target": "Task.canceled_at.is_"
             },
             {
               "kind": "unresolved_call",
-              "line": 229,
+              "line": 259,
               "step": "task_review_queue",
               "target": "Task.is_summary.is_"
             },
             {
               "kind": "external_call",
-              "line": 231,
+              "line": 261,
               "step": "task_review_queue",
               "target": "HTTPException"
             },
@@ -43550,11 +43849,115 @@
             "backend/app/services/github_status_service.py",
             "backend/app/services/system_settings_service.py"
           ],
-          "step_count": 1466,
+          "step_count": 1467,
           "truncated": true
         }
       },
       "id": "mcp-agent_get_complete_task_context",
+      "language": "python"
+    },
+    {
+      "category": "mcp",
+      "detector": "builtin",
+      "entry_point": {
+        "label": "agent_get_delivery_time",
+        "source_path": "backend/app/mcp_server.py",
+        "symbol": "agent_get_delivery_time"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 100,
+              "step": "scope_requirement_is_mutating",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "external_call",
+              "line": 102,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 103,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "agent_get_delivery_time",
+              "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "agent_get_delivery_time",
+              "target": "depth limit"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": true
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/mcp_server.py",
+            "backend/app/maintenance.py",
+            "backend/app/config.py",
+            "backend/app/commands.py",
+            "backend/app/services/task_reactivation_service.py",
+            "backend/app/authority.py",
+            "backend/app/services/delivery_dependency_service.py",
+            "backend/app/services/task_service.py",
+            "backend/app/utils/not_found.py",
+            "backend/app/services/task_context_revision_service.py",
+            "backend/app/services/task_brief_service.py",
+            "backend/app/services/accepted_prerequisites.py",
+            "backend/app/services/discussion_service.py",
+            "backend/app/models/outbound_webhook.py",
+            "backend/app/services/identity_service.py",
+            "backend/app/utils/time.py",
+            "backend/app/services/agent_service.py",
+            "backend/app/services/pm_harness_service.py",
+            "backend/app/services/supplier_quota_service.py",
+            "backend/app/refusal_next_steps.py",
+            "backend/app/models/identity.py",
+            "backend/app/services/pm_ownership_service.py",
+            "backend/app/project_access.py",
+            "backend/app/mcp_agent_tools.py",
+            "backend/app/services/delivery_time_service.py",
+            "backend/app/query_limits.py",
+            "backend/app/utils/github_links.py",
+            "backend/app/services/delivery_evidence.py",
+            "backend/app/services/delivery_merge_gate.py",
+            "backend/app/services/external_link_service.py",
+            "backend/app/services/github_status_service.py",
+            "backend/app/schemas/delivery_evidence.py",
+            "backend/app/services/execution_planning_window.py",
+            "backend/app/services/delivery_time.py"
+          ],
+          "step_count": 967,
+          "truncated": true
+        }
+      },
+      "id": "mcp-agent_get_delivery_time",
       "language": "python"
     },
     {
@@ -43854,7 +44257,7 @@
             "backend/app/services/merge_approval_service.py",
             "backend/app/schemas/merge_approval.py"
           ],
-          "step_count": 820,
+          "step_count": 821,
           "truncated": true
         }
       },
@@ -45436,6 +45839,7 @@
             "backend/app/services/task_root_blocker_service.py",
             "backend/app/services/language_service.py",
             "backend/app/services/system_settings_service.py",
+            "backend/app/services/task_status_service.py",
             "backend/app/services/owner_acceptance.py",
             "backend/app/services/delivery_merge_gate.py",
             "backend/app/autonomy/canonical.py",
@@ -45657,7 +46061,7 @@
             "backend/app/models/task_acceptance.py",
             "backend/app/schemas/task_approval.py"
           ],
-          "step_count": 639,
+          "step_count": 640,
           "truncated": true
         }
       },
@@ -49431,6 +49835,101 @@
       "category": "mcp",
       "detector": "builtin",
       "entry_point": {
+        "label": "agent_record_delivery_stages",
+        "source_path": "backend/app/mcp_server.py",
+        "symbol": "agent_record_delivery_stages"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 100,
+              "step": "scope_requirement_is_mutating",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "external_call",
+              "line": 102,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 103,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "agent_record_delivery_stages",
+              "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "agent_record_delivery_stages",
+              "target": "depth limit"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": true
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/mcp_server.py",
+            "backend/app/maintenance.py",
+            "backend/app/config.py",
+            "backend/app/commands.py",
+            "backend/app/services/task_reactivation_service.py",
+            "backend/app/authority.py",
+            "backend/app/services/delivery_dependency_service.py",
+            "backend/app/services/task_service.py",
+            "backend/app/utils/not_found.py",
+            "backend/app/services/task_context_revision_service.py",
+            "backend/app/services/task_brief_service.py",
+            "backend/app/services/accepted_prerequisites.py",
+            "backend/app/services/discussion_service.py",
+            "backend/app/models/outbound_webhook.py",
+            "backend/app/services/identity_service.py",
+            "backend/app/utils/time.py",
+            "backend/app/services/agent_service.py",
+            "backend/app/services/pm_harness_service.py",
+            "backend/app/services/supplier_quota_service.py",
+            "backend/app/refusal_next_steps.py",
+            "backend/app/models/identity.py",
+            "backend/app/services/pm_ownership_service.py",
+            "backend/app/project_access.py",
+            "backend/app/mcp_agent_tools.py",
+            "backend/app/services/delivery_time_service.py"
+          ],
+          "step_count": 466,
+          "truncated": true
+        }
+      },
+      "id": "mcp-agent_record_delivery_stages",
+      "language": "python"
+    },
+    {
+      "category": "mcp",
+      "detector": "builtin",
+      "entry_point": {
         "label": "agent_record_execution_usage",
         "source_path": "backend/app/mcp_server.py",
         "symbol": "agent_record_execution_usage"
@@ -50873,6 +51372,10 @@
             "backend/app/utils/github_links.py",
             "backend/app/services/github_status_service.py",
             "backend/app/services/system_settings_service.py",
+            "backend/app/services/delivery_time_github.py",
+            "backend/app/services/delivery_time_service.py",
+            "backend/app/query_limits.py",
+            "backend/app/services/delivery_time.py",
             "backend/app/services/task_review_projection.py",
             "backend/app/models/task_acceptance.py",
             "backend/app/sql_semantics.py",
@@ -50883,7 +51386,7 @@
             "backend/app/services/merge_approval_service.py",
             "backend/app/schemas/merge_approval.py"
           ],
-          "step_count": 773,
+          "step_count": 906,
           "truncated": true
         }
       },
@@ -52964,7 +53467,7 @@
             "backend/app/services/github_status_service.py",
             "backend/app/services/system_settings_service.py"
           ],
-          "step_count": 1360,
+          "step_count": 1361,
           "truncated": true
         }
       },
@@ -54285,7 +54788,7 @@
             "backend/app/services/task_approval_service.py",
             "backend/app/schemas/task_approval.py"
           ],
-          "step_count": 492,
+          "step_count": 493,
           "truncated": true
         }
       },
@@ -62583,7 +63086,7 @@
             {
               "confidence": "unknown",
               "kind": "filesystem_read",
-              "line": 183,
+              "line": 185,
               "step": "main",
               "step_index": 1,
               "target": "output.read_text"
@@ -62591,7 +63094,7 @@
             {
               "confidence": "unknown",
               "kind": "filesystem_write",
-              "line": 188,
+              "line": 190,
               "step": "main",
               "step_index": 1,
               "target": "output.write_text"
@@ -62600,27 +63103,9 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 175,
-              "step": "main",
-              "target": "argparse.ArgumentParser"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 176,
-              "step": "main",
-              "target": "parser.add_argument"
-            },
-            {
-              "kind": "external_call",
-              "line": 176,
-              "step": "main",
-              "target": "sorted"
-            },
-            {
-              "kind": "unresolved_call",
               "line": 177,
               "step": "main",
-              "target": "parser.add_argument"
+              "target": "argparse.ArgumentParser"
             },
             {
               "kind": "unresolved_call",
@@ -62629,20 +63114,38 @@
               "target": "parser.add_argument"
             },
             {
+              "kind": "external_call",
+              "line": 178,
+              "step": "main",
+              "target": "sorted"
+            },
+            {
               "kind": "unresolved_call",
               "line": 179,
+              "step": "main",
+              "target": "parser.add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 180,
+              "step": "main",
+              "target": "parser.add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 181,
               "step": "main",
               "target": "parser.parse_args"
             },
             {
               "kind": "external_call",
-              "line": 171,
+              "line": 173,
               "step": "serialized_contract",
               "target": "json.dumps"
             },
             {
               "kind": "unresolved_call",
-              "line": 134,
+              "line": 136,
               "step": "build_contract",
               "target": "app.openapi"
             },
@@ -63932,7 +64435,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3555,
+              "line": 3579,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -63940,7 +64443,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3558,
+              "line": 3582,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -63973,19 +64476,19 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 3542,
+              "line": 3566,
               "step": "main",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "unresolved_call",
-              "line": 3543,
+              "line": 3567,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 3549,
+              "line": 3573,
               "step": "main",
               "target": "parser.parse_args"
             },
@@ -65630,7 +66133,7 @@
             "backend/app/services/review_evidence.py",
             "backend/app/schemas/merge_approval.py"
           ],
-          "step_count": 1581,
+          "step_count": 1582,
           "truncated": true
         }
       },
@@ -68342,6 +68845,7 @@
         "entities/CredentialDeliveryError.md",
         "entities/CriterionReference.md",
         "entities/Currency.md",
+        "entities/Current.md",
         "entities/CurrentTaskReviewResponse.md",
         "entities/CurrentTopologyMember.md",
         "entities/CurrentTopologySnapshot.md",
@@ -68380,6 +68884,10 @@
         "entities/Delivery.md",
         "entities/delivery_metrics_DeliveryQueueItem.md",
         "entities/delivery_metrics_DurationSamples.md",
+        "entities/delivery_time_github_Unread.md",
+        "entities/delivery_time_service_Facts.md",
+        "entities/delivery_time_service_Verdict.md",
+        "entities/delivery_time_world_World.md",
         "entities/DeliveryChecks.md",
         "entities/DeliveryDatabase.md",
         "entities/DeliveryDependency.md",
@@ -68390,6 +68898,7 @@
         "entities/DeliveryEvidence.md",
         "entities/DeliveryFacts.md",
         "entities/DeliveryFields.md",
+        "entities/DeliveryIterationStage.md",
         "entities/deliveryLabels.test_Label.md",
         "entities/DeliveryMerge.md",
         "entities/DeliveryMergePending.md",
@@ -68398,15 +68907,30 @@
         "entities/deliveryMetrics_DurationSamples.md",
         "entities/DeliveryMetricsResponse.md",
         "entities/DeliveryMetricsService.md",
+        "entities/DeliveryMissing.md",
         "entities/DeliveryObservation.md",
+        "entities/DeliveryParty.md",
         "entities/DeliveryPrerequisite.md",
         "entities/DeliveryPrerequisiteHold.md",
         "entities/DeliveryPrerequisiteHoldCommand.md",
         "entities/DeliveryReview.md",
         "entities/DeliveryRisk.md",
+        "entities/DeliverySample.md",
         "entities/DeliveryScenario.md",
+        "entities/DeliverySpan.md",
+        "entities/DeliverySpanSample.md",
+        "entities/DeliveryStageKey.md",
+        "entities/DeliveryStageReport.md",
+        "entities/DeliveryStagesReceipt.md",
+        "entities/DeliveryStagesWrite.md",
+        "entities/DeliveryStageTime.md",
         "entities/DeliveryState.md",
         "entities/DeliverySubmission.md",
+        "entities/DeliveryTimeEntry.md",
+        "entities/DeliveryTimeResponse.md",
+        "entities/DeliveryTimeService.md",
+        "entities/DeliveryTimeTask.md",
+        "entities/DeliveryWaitSample.md",
         "entities/DemoSink.md",
         "entities/DemoWorkspaceRefusal.md",
         "entities/Dependency.md",
@@ -68483,7 +69007,6 @@
         "entities/EmailSettingsService.md",
         "entities/EmailValidationErrors.md",
         "entities/EncodedAgentRationale.md",
-        "entities/Entry.md",
         "entities/ErrorDetail.md",
         "entities/ErrorResponse.md",
         "entities/Estimate.md",
@@ -68502,17 +69025,18 @@
         "entities/Expected.md",
         "entities/ExplainScheduleDetailLevel.md",
         "entities/ExternalDagJournal.md",
+        "entities/ExternalId.md",
         "entities/ExternalLinkConflictError.md",
         "entities/ExternalLinkFields.md",
         "entities/ExternalLinkResponse.md",
         "entities/ExternalLinkService.md",
         "entities/ExternalLinkValidationError.md",
-        "entities/Facts.md",
         "entities/FailingForOneMemberSink.md",
         "entities/FailingOnceCredentialSink.md",
         "entities/FailingSession.md",
         "entities/FailingSessionContext.md",
         "entities/FailureInjector.md",
+        "entities/FakeActions.md",
         "entities/FakeGitHub.md",
         "entities/FakeRemoteSigner.md",
         "entities/FakeRevocationResolver.md",
@@ -68555,6 +69079,7 @@
         "entities/FrontendTriageService.md",
         "entities/FrozenClock.md",
         "entities/FullSuite.md",
+        "entities/FurtherReads.md",
         "entities/GanttAssignee.md",
         "entities/GanttBarInputChanges.md",
         "entities/GanttBarInputsProps.md",
@@ -68676,9 +69201,11 @@
         "entities/IterationDateMovePreview.md",
         "entities/IterationDateMoveRequest.md",
         "entities/IterationDateMoveService.md",
+        "entities/IterationDeliveryTimeResponse.md",
         "entities/IterationDrawer.md",
         "entities/IterationEditorDrawerProps.md",
         "entities/IterationEditorState.md",
+        "entities/IterationFacts.md",
         "entities/IterationFormProps.md",
         "entities/iterationImportMapping_JsonObject.md",
         "entities/IterationImportSource.md",
@@ -68954,6 +69481,7 @@
         "entities/Odd.md",
         "entities/OIDCLoginAttempt.md",
         "entities/Omission.md",
+        "entities/OnTrackSummary_Verdict.md",
         "entities/OpenBaoTransitClient.md",
         "entities/OpenOptions.md",
         "entities/OperatingTeamChange.md",
@@ -69165,6 +69693,7 @@
         "entities/PublicationConflict.md",
         "entities/PublicTrustAnchor.md",
         "entities/PublicTrustResolver.md",
+        "entities/PullReads.md",
         "entities/Qualification.md",
         "entities/QualificationEvidence.md",
         "entities/QualificationInputError.md",
@@ -69223,6 +69752,7 @@
         "entities/RebaselineReasonTooShort.md",
         "entities/RecommendationContext.md",
         "entities/ReconciliationClass.md",
+        "entities/Recorded.md",
         "entities/Recorder.md",
         "entities/RecordRefused.md",
         "entities/RedactionClass.md",
@@ -69271,6 +69801,8 @@
         "entities/ReplacementTask.md",
         "entities/Replay.md",
         "entities/ReplicaMembershipObservation.md",
+        "entities/Reported.md",
+        "entities/ReportedTime.md",
         "entities/Reporter.md",
         "entities/Repository.md",
         "entities/RepositoryCase.md",
@@ -69460,6 +69992,7 @@
         "entities/SchedulePreviewComplete.md",
         "entities/SchedulePreviewRequest.md",
         "entities/SchedulerService.md",
+        "entities/ScheduleState.md",
         "entities/scheduling_rules_service_Constraints.md",
         "entities/scheduling_rules_service_EffortModifier.md",
         "entities/scheduling_rules_service_SchedulingPass.md",
@@ -69495,6 +70028,7 @@
         "entities/schemas_calendar_CalendarImportResponse.md",
         "entities/schemas_calendar_CalendarUpdate.md",
         "entities/schemas_calendar_WorkingDaysResponse.md",
+        "entities/schemas_delivery_time_Label.md",
         "entities/schemas_email_settings_EmailSettingsUpdate.md",
         "entities/schemas_email_settings_TestEmailRequest.md",
         "entities/schemas_email_settings_TestEmailResponse.md",
@@ -69746,6 +70280,8 @@
         "entities/ServerDataPause.md",
         "entities/ServerSample.md",
         "entities/Service.md",
+        "entities/services_delivery_time_Entry.md",
+        "entities/services_delivery_time_Unread.md",
         "entities/Session.md",
         "entities/SessionAuthorityState.md",
         "entities/SessionDouble.md",
@@ -69933,6 +70469,7 @@
         "entities/task_routing_RoutingIssue.md",
         "entities/task_routing_RoutingReviewer.md",
         "entities/task_routing_RoutingRung.md",
+        "entities/task_routing_service_Facts.md",
         "entities/task_routing_TaskRouting.md",
         "entities/task_status_log_TaskStatusLog.md",
         "entities/TaskAction.md",
@@ -70060,6 +70597,7 @@
         "entities/TaskTerminalState.md",
         "entities/TaskTextEditorBodyProps.md",
         "entities/TaskTextEditorModalProps.md",
+        "entities/TaskTime.md",
         "entities/TaskTimelineDates.md",
         "entities/TaskTimelinePage.md",
         "entities/TaskTimelinePageItem.md",
@@ -70143,6 +70681,7 @@
         "entities/test_model_command_audit_Stop.md",
         "entities/test_proxy_query_logs_Listener.md",
         "entities/test_record_release_deployment_Capture.md",
+        "entities/test_start_without_dates_World.md",
         "entities/test_team_revision_headers_World.md",
         "entities/test_team_revision_headers_Write.md",
         "entities/TestExecution.md",
@@ -70496,7 +71035,6 @@
         "entities/ValidationException.md",
         "entities/Validity.md",
         "entities/ValkeyCasClient.md",
-        "entities/Verdict.md",
         "entities/VerificationBeginRequest.md",
         "entities/VerificationClaimRequest.md",
         "entities/VerificationCriterionResult.md",
@@ -70524,6 +71062,7 @@
         "entities/WaitingWork.md",
         "entities/WaitingWorkNotice.test_Server.md",
         "entities/WaitLoop.md",
+        "entities/WaitReason.md",
         "entities/Waits.md",
         "entities/WaitState.md",
         "entities/Warnings.md",
@@ -70558,6 +71097,7 @@
         "entities/WorkflowJob.md",
         "entities/WorkflowProps.md",
         "entities/WorkflowShape.md",
+        "entities/workflowVocabulary.test_Entry.md",
         "entities/workflowVocabulary.test_Localized.md",
         "entities/workflowVocabulary.test_Vocabulary.md",
         "entities/workflowVocabulary.test_WorkflowStep.md",
@@ -70848,6 +71388,7 @@
         "flows/http-improve_task_description.md",
         "flows/http-improve_task_description_draft.md",
         "flows/http-inspect_agent_skill_bundle_file.md",
+        "flows/http-iteration_delivery_time.md",
         "flows/http-keys.md",
         "flows/http-leaf.md",
         "flows/http-link_profile.md",
@@ -70965,6 +71506,7 @@
         "flows/http-reconcile_run_provenance.md",
         "flows/http-reconcile_task_planning_window.md",
         "flows/http-record_closed_acceptance.md",
+        "flows/http-record_delivery_stages.md",
         "flows/http-record_execution_usage.md",
         "flows/http-record_maintenance_notice.md",
         "flows/http-record_maintenance_notice_receipt.md",
@@ -71044,6 +71586,7 @@
         "flows/http-task_capabilities.md",
         "flows/http-task_command.md",
         "flows/http-task_comment_history.md",
+        "flows/http-task_delivery_time.md",
         "flows/http-task_detail.md",
         "flows/http-task_github_catch_up.md",
         "flows/http-task_github_reconciliation.md",
@@ -71155,6 +71698,7 @@
         "flows/mcp-agent_finish_run.md",
         "flows/mcp-agent_get_capabilities.md",
         "flows/mcp-agent_get_complete_task_context.md",
+        "flows/mcp-agent_get_delivery_time.md",
         "flows/mcp-agent_get_execution_usage.md",
         "flows/mcp-agent_get_execution_usage_summary.md",
         "flows/mcp-agent_get_github_reconciliation.md",
@@ -71213,6 +71757,7 @@
         "flows/mcp-agent_reactivate_task.md",
         "flows/mcp-agent_reconcile_planning_window.md",
         "flows/mcp-agent_reconcile_run_provenance.md",
+        "flows/mcp-agent_record_delivery_stages.md",
         "flows/mcp-agent_record_execution_usage.md",
         "flows/mcp-agent_record_manual_provenance.md",
         "flows/mcp-agent_record_owner_approval.md",
@@ -71741,6 +72286,9 @@
         "modules/delivery_metrics_service.md",
         "modules/delivery_observation.md",
         "modules/delivery_target.md",
+        "modules/delivery_time_github.md",
+        "modules/delivery_time_service.md",
+        "modules/delivery_time_world.md",
         "modules/DeliveryAnalytics.md",
         "modules/DeliveryAnalytics.test.md",
         "modules/deliveryCases.test.md",
@@ -72384,6 +72932,7 @@
         "modules/schemas_common.md",
         "modules/schemas_delivery_dependency.md",
         "modules/schemas_delivery_evidence.md",
+        "modules/schemas_delivery_time.md",
         "modules/schemas_email_settings.md",
         "modules/schemas_execution_usage.md",
         "modules/schemas_external_link.md",
@@ -72450,6 +72999,7 @@
         "modules/ServerCodes.md",
         "modules/service_worksets.md",
         "modules/services_delivery_evidence.md",
+        "modules/services_delivery_time.md",
         "modules/services_network_access.md",
         "modules/services_operating_teams.md",
         "modules/services_review_evidence.md",
@@ -72790,6 +73340,10 @@
         "modules/test_delivery_prerequisite_tools.md",
         "modules/test_delivery_scenarios.md",
         "modules/test_delivery_target_branch_migration.md",
+        "modules/test_delivery_time.md",
+        "modules/test_delivery_time_catch_up.md",
+        "modules/test_delivery_time_records.md",
+        "modules/test_delivery_time_routes.md",
         "modules/test_demo_workspace.md",
         "modules/test_dependency_date_cascade.md",
         "modules/test_deployment_configuration.md",
@@ -73000,6 +73554,7 @@
         "modules/test_source_preflight.md",
         "modules/test_sqlite_migrations.md",
         "modules/test_start_on_accepted_prerequisite.md",
+        "modules/test_start_without_dates.md",
         "modules/test_strict_caller_matrix.md",
         "modules/test_strict_delivery_evidence.md",
         "modules/test_subscription_course.md",
@@ -73349,6 +73904,7 @@
         "workflows/DeliveryDependencyService_retarget.md",
         "workflows/DeliveryDependencyService_strict_delivery_evidence.md",
         "workflows/DeliveryMetricsService_report.md",
+        "workflows/DeliveryTimeService_record.md",
         "workflows/DiscussionService_deliver.md",
         "workflows/DiscussionService_retry.md",
         "workflows/DiscussionService_save.md",
@@ -73433,6 +73989,7 @@
         "workflows/merge__ccca47bc908e.md",
         "workflows/merge__d6d3b6188067.md",
         "workflows/merge_team_member_profile.md",
+        "workflows/merges.md",
         "workflows/metric_matches.md",
         "workflows/model_cleanup.md",
         "workflows/native_token.md",
@@ -73495,6 +74052,7 @@
         "workflows/raw_table_results.md",
         "workflows/ReactivationService__evaluate.md",
         "workflows/ReactivationService_record_owner_decision.md",
+        "workflows/read_further.md",
         "workflows/readiness_check.md",
         "workflows/readiness_snapshot.md",
         "workflows/reconcile_execution.md",
@@ -73534,6 +74092,7 @@
         "workflows/review.md",
         "workflows/review_task.md",
         "workflows/reviewer_check.md",
+        "workflows/reviews.md",
         "workflows/revoke_owned_session.md",
         "workflows/rotate_session.md",
         "workflows/RoutingCalibrationContractService__validated_terms.md",
@@ -73611,6 +74170,7 @@
         "workflows/TaskReplacementService__move_dependents.md",
         "workflows/TaskReplacementService_record.md",
         "workflows/TaskReplacementService_supersede.md",
+        "workflows/TaskRootBlockerService__own_blocker.md",
         "workflows/TaskService__cascade_project_to_children.md",
         "workflows/TaskService__lock_task_scope.md",
         "workflows/TaskService_add_dependency.md",
@@ -79832,7 +80392,7 @@
         "modules/app_main.md",
         "modules/capacity_adjustments.md",
         "modules/delivery_metrics_service.md",
-        "modules/execution_usage_service.md",
+        "modules/delivery_time_github.md",
         "modules/query_limits.md"
       ],
       "role": "semantic",
@@ -80637,6 +81197,20 @@
       "title": "Currency"
     },
     {
+      "canonical_path": "entities/Current.md",
+      "id": "Current",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Current",
+      "outgoing_internal_links": [
+        "modules/delivery_time_service.md",
+        "modules/services_delivery_time.md",
+        "modules/test_delivery_time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/delivery_time.py",
+      "title": "Current"
+    },
+    {
       "canonical_path": "entities/CurrentTaskReviewResponse.md",
       "id": "CurrentTaskReviewResponse",
       "kind": "entities",
@@ -81126,6 +81700,57 @@
       "title": "DurationSamples"
     },
     {
+      "canonical_path": "entities/delivery_time_github_Unread.md",
+      "id": "delivery_time_github_Unread",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/delivery_time_github_Unread",
+      "outgoing_internal_links": [
+        "modules/delivery_time_github.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/delivery_time_github.py",
+      "title": "Unread"
+    },
+    {
+      "canonical_path": "entities/delivery_time_service_Facts.md",
+      "id": "delivery_time_service_Facts",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/delivery_time_service_Facts",
+      "outgoing_internal_links": [
+        "modules/delivery_time_service.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/delivery_time_service.py",
+      "title": "Facts"
+    },
+    {
+      "canonical_path": "entities/delivery_time_service_Verdict.md",
+      "id": "delivery_time_service_Verdict",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/delivery_time_service_Verdict",
+      "outgoing_internal_links": [
+        "modules/delivery_time_service.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/delivery_time_service.py",
+      "title": "Verdict"
+    },
+    {
+      "canonical_path": "entities/delivery_time_world_World.md",
+      "id": "delivery_time_world_World",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/delivery_time_world_World",
+      "outgoing_internal_links": [
+        "modules/delivery_time_world.md",
+        "modules/test_delivery_time_catch_up.md",
+        "modules/test_delivery_time_records.md",
+        "modules/test_delivery_time_routes.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/support/delivery_time_world.py",
+      "title": "World"
+    },
+    {
       "canonical_path": "entities/DeliveryChecks.md",
       "id": "DeliveryChecks",
       "kind": "entities",
@@ -81278,6 +81903,18 @@
       "title": "DeliveryFields"
     },
     {
+      "canonical_path": "entities/DeliveryIterationStage.md",
+      "id": "DeliveryIterationStage",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DeliveryIterationStage",
+      "outgoing_internal_links": [
+        "modules/schemas_delivery_time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/delivery_time.py",
+      "title": "DeliveryIterationStage"
+    },
+    {
       "canonical_path": "entities/deliveryLabels.test_Label.md",
       "id": "deliveryLabels.test_Label",
       "kind": "entities",
@@ -81388,6 +82025,18 @@
       "title": "DeliveryMetricsService"
     },
     {
+      "canonical_path": "entities/DeliveryMissing.md",
+      "id": "DeliveryMissing",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DeliveryMissing",
+      "outgoing_internal_links": [
+        "modules/schemas_delivery_time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/delivery_time.py",
+      "title": "DeliveryMissing"
+    },
+    {
       "canonical_path": "entities/DeliveryObservation.md",
       "id": "DeliveryObservation",
       "kind": "entities",
@@ -81401,6 +82050,7 @@
         "modules/task_acceptance.md",
         "modules/test_analytics_scopes.md",
         "modules/test_delivery_metrics.md",
+        "modules/test_delivery_time_routes.md",
         "modules/test_task_postponement.md",
         "modules/test_task_replacement.md",
         "modules/test_task_supersession.md"
@@ -81408,6 +82058,18 @@
       "role": "semantic",
       "source_path": "backend/app/models/delivery_observation.py",
       "title": "DeliveryObservation"
+    },
+    {
+      "canonical_path": "entities/DeliveryParty.md",
+      "id": "DeliveryParty",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DeliveryParty",
+      "outgoing_internal_links": [
+        "modules/schemas_delivery_time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/delivery_time.py",
+      "title": "DeliveryParty"
     },
     {
       "canonical_path": "entities/DeliveryPrerequisite.md",
@@ -81474,6 +82136,18 @@
       "title": "DeliveryRisk"
     },
     {
+      "canonical_path": "entities/DeliverySample.md",
+      "id": "DeliverySample",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DeliverySample",
+      "outgoing_internal_links": [
+        "modules/schemas_delivery_time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/delivery_time.py",
+      "title": "DeliverySample"
+    },
+    {
       "canonical_path": "entities/DeliveryScenario.md",
       "id": "DeliveryScenario",
       "kind": "entities",
@@ -81484,6 +82158,98 @@
       "role": "semantic",
       "source_path": "backend/tests/support/delivery.py",
       "title": "DeliveryScenario"
+    },
+    {
+      "canonical_path": "entities/DeliverySpan.md",
+      "id": "DeliverySpan",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DeliverySpan",
+      "outgoing_internal_links": [
+        "modules/schemas_delivery_time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/delivery_time.py",
+      "title": "DeliverySpan"
+    },
+    {
+      "canonical_path": "entities/DeliverySpanSample.md",
+      "id": "DeliverySpanSample",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DeliverySpanSample",
+      "outgoing_internal_links": [
+        "modules/schemas_delivery_time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/delivery_time.py",
+      "title": "DeliverySpanSample"
+    },
+    {
+      "canonical_path": "entities/DeliveryStageKey.md",
+      "id": "DeliveryStageKey",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DeliveryStageKey",
+      "outgoing_internal_links": [
+        "modules/schemas_delivery_time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/delivery_time.py",
+      "title": "DeliveryStageKey"
+    },
+    {
+      "canonical_path": "entities/DeliveryStageReport.md",
+      "id": "DeliveryStageReport",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DeliveryStageReport",
+      "outgoing_internal_links": [
+        "modules/schemas_delivery_time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/delivery_time.py",
+      "title": "DeliveryStageReport"
+    },
+    {
+      "canonical_path": "entities/DeliveryStagesReceipt.md",
+      "id": "DeliveryStagesReceipt",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DeliveryStagesReceipt",
+      "outgoing_internal_links": [
+        "modules/delivery_time_service.md",
+        "modules/routers_task_domain.md",
+        "modules/schemas_delivery_time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/delivery_time.py",
+      "title": "DeliveryStagesReceipt"
+    },
+    {
+      "canonical_path": "entities/DeliveryStagesWrite.md",
+      "id": "DeliveryStagesWrite",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DeliveryStagesWrite",
+      "outgoing_internal_links": [
+        "modules/delivery_time_service.md",
+        "modules/delivery_time_world.md",
+        "modules/mcp_agent_tools.md",
+        "modules/routers_task_domain.md",
+        "modules/schemas_delivery_time.md",
+        "modules/test_delivery_time_records.md",
+        "modules/test_delivery_time_routes.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/delivery_time.py",
+      "title": "DeliveryStagesWrite"
+    },
+    {
+      "canonical_path": "entities/DeliveryStageTime.md",
+      "id": "DeliveryStageTime",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DeliveryStageTime",
+      "outgoing_internal_links": [
+        "modules/schemas_delivery_time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/delivery_time.py",
+      "title": "DeliveryStageTime"
     },
     {
       "canonical_path": "entities/DeliveryState.md",
@@ -81512,6 +82278,76 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/delivery_evidence.py",
       "title": "DeliverySubmission"
+    },
+    {
+      "canonical_path": "entities/DeliveryTimeEntry.md",
+      "id": "DeliveryTimeEntry",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DeliveryTimeEntry",
+      "outgoing_internal_links": [
+        "modules/schemas_delivery_time.md",
+        "modules/test_delivery_time_routes.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/delivery_time.py",
+      "title": "DeliveryTimeEntry"
+    },
+    {
+      "canonical_path": "entities/DeliveryTimeResponse.md",
+      "id": "DeliveryTimeResponse",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DeliveryTimeResponse",
+      "outgoing_internal_links": [
+        "modules/delivery_time_service.md",
+        "modules/routers_task_domain.md",
+        "modules/schemas_delivery_time.md",
+        "modules/test_delivery_time_routes.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/delivery_time.py",
+      "title": "DeliveryTimeResponse"
+    },
+    {
+      "canonical_path": "entities/DeliveryTimeService.md",
+      "id": "DeliveryTimeService",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DeliveryTimeService",
+      "outgoing_internal_links": [
+        "modules/delivery_time_github.md",
+        "modules/delivery_time_service.md",
+        "modules/delivery_time_world.md",
+        "modules/github_status_service.md",
+        "modules/mcp_agent_tools.md",
+        "modules/routers_task_domain.md",
+        "modules/test_delivery_time_catch_up.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/delivery_time_service.py",
+      "title": "DeliveryTimeService"
+    },
+    {
+      "canonical_path": "entities/DeliveryTimeTask.md",
+      "id": "DeliveryTimeTask",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DeliveryTimeTask",
+      "outgoing_internal_links": [
+        "modules/schemas_delivery_time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/delivery_time.py",
+      "title": "DeliveryTimeTask"
+    },
+    {
+      "canonical_path": "entities/DeliveryWaitSample.md",
+      "id": "DeliveryWaitSample",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DeliveryWaitSample",
+      "outgoing_internal_links": [
+        "modules/schemas_delivery_time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/delivery_time.py",
+      "title": "DeliveryWaitSample"
     },
     {
       "canonical_path": "entities/DemoSink.md",
@@ -82471,18 +83307,6 @@
       "title": "EncodedAgentRationale"
     },
     {
-      "canonical_path": "entities/Entry.md",
-      "id": "Entry",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/Entry",
-      "outgoing_internal_links": [
-        "modules/workflowVocabulary.test.md"
-      ],
-      "role": "semantic",
-      "source_path": "frontend/src/i18n/workflowVocabulary.test.ts",
-      "title": "Entry"
-    },
-    {
       "canonical_path": "entities/ErrorDetail.md",
       "id": "ErrorDetail",
       "kind": "entities",
@@ -82627,6 +83451,7 @@
         "modules/models___init__.md",
         "modules/models_execution_usage.md",
         "modules/test_analytics_scopes.md",
+        "modules/test_delivery_time_routes.md",
         "modules/test_execution_usage.md"
       ],
       "role": "semantic",
@@ -82738,6 +83563,18 @@
       "title": "ExternalDagJournal"
     },
     {
+      "canonical_path": "entities/ExternalId.md",
+      "id": "ExternalId",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ExternalId",
+      "outgoing_internal_links": [
+        "modules/schemas_delivery_time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/delivery_time.py",
+      "title": "ExternalId"
+    },
+    {
       "canonical_path": "entities/ExternalLinkConflictError.md",
       "id": "ExternalLinkConflictError",
       "kind": "entities",
@@ -82811,18 +83648,6 @@
       "title": "ExternalLinkValidationError"
     },
     {
-      "canonical_path": "entities/Facts.md",
-      "id": "Facts",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/Facts",
-      "outgoing_internal_links": [
-        "modules/task_routing_service.md"
-      ],
-      "role": "semantic",
-      "source_path": "backend/app/services/task_routing_service.py",
-      "title": "_Facts"
-    },
-    {
       "canonical_path": "entities/FailingForOneMemberSink.md",
       "id": "FailingForOneMemberSink",
       "kind": "entities",
@@ -82884,6 +83709,21 @@
       "role": "semantic",
       "source_path": "backend/tests/support/faults.py",
       "title": "FailureInjector"
+    },
+    {
+      "canonical_path": "entities/FakeActions.md",
+      "id": "FakeActions",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/FakeActions",
+      "outgoing_internal_links": [
+        "modules/delivery_time_world.md",
+        "modules/test_delivery_time_catch_up.md",
+        "modules/test_delivery_time_records.md",
+        "modules/test_delivery_time_routes.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/support/delivery_time_world.py",
+      "title": "FakeActions"
     },
     {
       "canonical_path": "entities/FakeGitHub.md",
@@ -83018,6 +83858,7 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/FetchedPullRequest",
       "outgoing_internal_links": [
+        "modules/delivery_time_github.md",
         "modules/github_status_service.md",
         "modules/test_live_attempt_updates.md"
       ],
@@ -83417,6 +84258,18 @@
       "title": "FullSuite"
     },
     {
+      "canonical_path": "entities/FurtherReads.md",
+      "id": "FurtherReads",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/FurtherReads",
+      "outgoing_internal_links": [
+        "modules/delivery_time_github.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/delivery_time_github.py",
+      "title": "FurtherReads"
+    },
+    {
       "canonical_path": "entities/GanttAssignee.md",
       "id": "GanttAssignee",
       "kind": "entities",
@@ -83723,7 +84576,8 @@
       "outgoing_internal_links": [
         "modules/commands.md",
         "modules/github_status_service.md",
-        "modules/review_provenance.md"
+        "modules/review_provenance.md",
+        "modules/test_delivery_time_catch_up.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/services/github_status_service.py",
@@ -83867,6 +84721,7 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/GitHubStatusService",
       "outgoing_internal_links": [
+        "modules/delivery_time_github.md",
         "modules/github_reconciliation_service.md",
         "modules/github_status_service.md",
         "modules/github_webhook_service.md",
@@ -83874,8 +84729,6 @@
         "modules/manual_provenance_service.md",
         "modules/review_provenance.md",
         "modules/tasks.md",
-        "modules/test_delivery_evidence.md",
-        "modules/test_delivery_merge_prerequisites.md",
         "modules/test_github_closure_concurrency.md"
       ],
       "role": "semantic",
@@ -85009,6 +85862,20 @@
       "title": "IterationDateMoveService"
     },
     {
+      "canonical_path": "entities/IterationDeliveryTimeResponse.md",
+      "id": "IterationDeliveryTimeResponse",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/IterationDeliveryTimeResponse",
+      "outgoing_internal_links": [
+        "modules/delivery_time_service.md",
+        "modules/routers_task_domain.md",
+        "modules/schemas_delivery_time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/delivery_time.py",
+      "title": "IterationDeliveryTimeResponse"
+    },
+    {
       "canonical_path": "entities/IterationDrawer.md",
       "id": "IterationDrawer",
       "kind": "entities",
@@ -85043,6 +85910,18 @@
       "role": "semantic",
       "source_path": "frontend/src/components/projects/ProjectIterationsSection.tsx",
       "title": "IterationEditorState"
+    },
+    {
+      "canonical_path": "entities/IterationFacts.md",
+      "id": "IterationFacts",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/IterationFacts",
+      "outgoing_internal_links": [
+        "modules/task_status_service.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/task_status_service.py",
+      "title": "IterationFacts"
     },
     {
       "canonical_path": "entities/IterationFormProps.md",
@@ -86389,6 +87268,7 @@
         "modules/test_current_workload_transport.md",
         "modules/test_delivery_merge_gate.md",
         "modules/test_delivery_prerequisite_tools.md",
+        "modules/test_delivery_time_routes.md",
         "modules/test_execution_planning_window.md"
       ],
       "role": "semantic",
@@ -87567,6 +88447,7 @@
       "mcp_uri": "llm-wiki://entities/models_external_link_ExternalLink",
       "outgoing_internal_links": [
         "modules/app_database.md",
+        "modules/delivery_time_service.md",
         "modules/demo_workspace.md",
         "modules/execution_planning_window.md",
         "modules/external_link_service.md",
@@ -87958,6 +88839,7 @@
       "mcp_uri": "llm-wiki://entities/models_release_Release",
       "outgoing_internal_links": [
         "modules/app_database.md",
+        "modules/delivery_time_service.md",
         "modules/external_link_service.md",
         "modules/models___init__.md",
         "modules/models_project.md",
@@ -87977,6 +88859,8 @@
       "mcp_uri": "llm-wiki://entities/models_release_ReleaseDeployment",
       "outgoing_internal_links": [
         "modules/app_database.md",
+        "modules/delivery_time_service.md",
+        "modules/delivery_time_world.md",
         "modules/models___init__.md",
         "modules/models_release.md",
         "modules/release_deployment_service.md",
@@ -88216,6 +89100,7 @@
         "modules/app_database.md",
         "modules/delivery_dependency_service.md",
         "modules/delivery_observation.md",
+        "modules/delivery_time_service.md",
         "modules/github_reconciliation_service.md",
         "modules/models___init__.md",
         "modules/models_task_brief.md",
@@ -88223,8 +89108,7 @@
         "modules/routers_task_domain.md",
         "modules/task_acceptance.md",
         "modules/task_brief_service.md",
-        "modules/task_recovery_service.md",
-        "modules/task_review_projection.md"
+        "modules/task_recovery_service.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/task_brief.py",
@@ -88319,6 +89203,7 @@
         "modules/installed_wheel_postgresql_qualification.md",
         "modules/models___init__.md",
         "modules/models_time_entry.md",
+        "modules/test_delivery_time_routes.md",
         "modules/test_postgresql_transfer.md",
         "modules/test_project_identity.md",
         "modules/test_project_identity_scope.md",
@@ -88944,6 +89829,18 @@
       "role": "semantic",
       "source_path": "backend/tests/test_compose_settings_coverage.py",
       "title": "Omission"
+    },
+    {
+      "canonical_path": "entities/OnTrackSummary_Verdict.md",
+      "id": "OnTrackSummary_Verdict",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/OnTrackSummary_Verdict",
+      "outgoing_internal_links": [
+        "modules/OnTrackSummary.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/analytics/OnTrackSummary.tsx",
+      "title": "Verdict"
     },
     {
       "canonical_path": "entities/OpenBaoTransitClient.md",
@@ -90597,7 +91494,8 @@
       "outgoing_internal_links": [
         "modules/agent_team_setup_service.md",
         "modules/app_authority.md",
-        "modules/pm_ownership_service.md"
+        "modules/pm_ownership_service.md",
+        "modules/test_start_without_dates.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/services/pm_ownership_service.py",
@@ -91845,6 +92743,18 @@
       "title": "PublicTrustResolver"
     },
     {
+      "canonical_path": "entities/PullReads.md",
+      "id": "PullReads",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/PullReads",
+      "outgoing_internal_links": [
+        "modules/delivery_time_github.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/delivery_time_github.py",
+      "title": "_PullReads"
+    },
+    {
       "canonical_path": "entities/Qualification.md",
       "id": "Qualification",
       "kind": "entities",
@@ -92600,6 +93510,19 @@
       "title": "ReconciliationClass"
     },
     {
+      "canonical_path": "entities/Recorded.md",
+      "id": "Recorded",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Recorded",
+      "outgoing_internal_links": [
+        "modules/delivery_time_github.md",
+        "modules/delivery_time_service.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/delivery_time_service.py",
+      "title": "Recorded"
+    },
+    {
       "canonical_path": "entities/Recorder.md",
       "id": "Recorder",
       "kind": "entities",
@@ -93223,6 +94146,30 @@
       "role": "semantic",
       "source_path": "backend/app/autonomy/providers.py",
       "title": "ReplicaMembershipObservation"
+    },
+    {
+      "canonical_path": "entities/Reported.md",
+      "id": "Reported",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Reported",
+      "outgoing_internal_links": [
+        "modules/delivery_time_service.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/delivery_time_service.py",
+      "title": "Reported"
+    },
+    {
+      "canonical_path": "entities/ReportedTime.md",
+      "id": "ReportedTime",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ReportedTime",
+      "outgoing_internal_links": [
+        "modules/schemas_delivery_time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/delivery_time.py",
+      "title": "ReportedTime"
     },
     {
       "canonical_path": "entities/Reporter.md",
@@ -95722,6 +96669,18 @@
       "title": "SchedulerService"
     },
     {
+      "canonical_path": "entities/ScheduleState.md",
+      "id": "ScheduleState",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ScheduleState",
+      "outgoing_internal_links": [
+        "modules/task_status_service.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/task_status_service.py",
+      "title": "ScheduleState"
+    },
+    {
       "canonical_path": "entities/scheduling_rules_service_Constraints.md",
       "id": "scheduling_rules_service_Constraints",
       "kind": "entities",
@@ -96219,6 +97178,18 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/calendar.py",
       "title": "WorkingDaysResponse"
+    },
+    {
+      "canonical_path": "entities/schemas_delivery_time_Label.md",
+      "id": "schemas_delivery_time_Label",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/schemas_delivery_time_Label",
+      "outgoing_internal_links": [
+        "modules/schemas_delivery_time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/delivery_time.py",
+      "title": "Label"
     },
     {
       "canonical_path": "entities/schemas_email_settings_EmailSettingsUpdate.md",
@@ -98632,7 +99603,8 @@
         "modules/schemas___init__.md",
         "modules/schemas_task.md",
         "modules/task_bulk_operation_service.md",
-        "modules/tasks.md"
+        "modules/tasks.md",
+        "modules/test_start_without_dates.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/task.py",
@@ -99835,6 +100807,31 @@
       "role": "semantic",
       "source_path": "backend/app/routers/maintenance_windows.py",
       "title": "Service"
+    },
+    {
+      "canonical_path": "entities/services_delivery_time_Entry.md",
+      "id": "services_delivery_time_Entry",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/services_delivery_time_Entry",
+      "outgoing_internal_links": [
+        "modules/services_delivery_time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/delivery_time.py",
+      "title": "Entry"
+    },
+    {
+      "canonical_path": "entities/services_delivery_time_Unread.md",
+      "id": "services_delivery_time_Unread",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/services_delivery_time_Unread",
+      "outgoing_internal_links": [
+        "modules/delivery_time_service.md",
+        "modules/services_delivery_time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/delivery_time.py",
+      "title": "Unread"
     },
     {
       "canonical_path": "entities/Session.md",
@@ -102405,6 +103402,18 @@
       "title": "RoutingRung"
     },
     {
+      "canonical_path": "entities/task_routing_service_Facts.md",
+      "id": "task_routing_service_Facts",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/task_routing_service_Facts",
+      "outgoing_internal_links": [
+        "modules/task_routing_service.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/task_routing_service.py",
+      "title": "_Facts"
+    },
+    {
       "canonical_path": "entities/task_routing_TaskRouting.md",
       "id": "task_routing_TaskRouting",
       "kind": "entities",
@@ -102429,6 +103438,8 @@
       "mcp_uri": "llm-wiki://entities/task_status_log_TaskStatusLog",
       "outgoing_internal_links": [
         "modules/app_database.md",
+        "modules/delivery_time_service.md",
+        "modules/delivery_time_world.md",
         "modules/models___init__.md",
         "modules/models_task.md",
         "modules/review_provenance.md",
@@ -102437,8 +103448,6 @@
         "modules/task_status_log.md",
         "modules/task_status_service.md",
         "modules/task_timeline_service.md",
-        "modules/test_delivery_commit_identity.md",
-        "modules/test_delivery_merge_gate.md",
         "modules/test_github_closure_concurrency.md",
         "modules/test_task_postponement_migration.md"
       ],
@@ -102487,6 +103496,7 @@
         "modules/test_delivery_dependencies.md",
         "modules/test_delivery_merge_prerequisites.md",
         "modules/test_delivery_metrics.md",
+        "modules/test_delivery_time_records.md",
         "modules/test_effective_deferral.md"
       ],
       "role": "semantic",
@@ -102666,6 +103676,7 @@
         "modules/task_bulk_operation_service.md",
         "modules/tasks.md",
         "modules/test_schedule_refusal_explanation.md",
+        "modules/test_start_without_dates.md",
         "modules/test_task_root_blocker.md"
       ],
       "role": "semantic",
@@ -103402,6 +104413,7 @@
         "modules/accepted_prerequisites.md",
         "modules/agent_work_service.md",
         "modules/app_database.md",
+        "modules/delivery_time_service.md",
         "modules/merge_approval_service.md",
         "modules/models___init__.md",
         "modules/task_merge_approval.md"
@@ -103573,11 +104585,13 @@
       "mcp_uri": "llm-wiki://entities/TaskPostponement",
       "outgoing_internal_links": [
         "modules/app_database.md",
+        "modules/delivery_time_service.md",
         "modules/models___init__.md",
         "modules/models_task_postponement.md",
         "modules/task_postponement_service.md",
         "modules/task_reactivation_service.md",
         "modules/task_replacement_service.md",
+        "modules/test_delivery_time_records.md",
         "modules/test_task_postponement.md",
         "modules/test_task_postponement_migration.md",
         "modules/test_task_reactivation.md",
@@ -103762,10 +104776,10 @@
         "modules/task_display_state.md",
         "modules/task_replacement_service.md",
         "modules/test_current_workload_transport.md",
+        "modules/test_delivery_time_records.md",
         "modules/test_github_reconciliation.md",
         "modules/test_iteration_closure.md",
         "modules/test_own_work_history.md",
-        "modules/test_replacement_carried_provenance.md",
         "modules/test_task_supersession_migration.md"
       ],
       "role": "semantic",
@@ -103879,6 +104893,7 @@
         "modules/test_acceptance_attribution.md",
         "modules/test_delivery_commit_identity.md",
         "modules/test_delivery_metrics.md",
+        "modules/test_delivery_time_records.md",
         "modules/test_held_acceptance.md"
       ],
       "role": "semantic",
@@ -103896,6 +104911,7 @@
         "modules/task_root_blocker_service.md",
         "modules/task_status_service.md",
         "modules/test_start_on_accepted_prerequisite.md",
+        "modules/test_start_without_dates.md",
         "modules/test_task_root_blocker.md"
       ],
       "role": "semantic",
@@ -104276,6 +105292,18 @@
       "title": "TaskTextEditorModalProps"
     },
     {
+      "canonical_path": "entities/TaskTime.md",
+      "id": "TaskTime",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/TaskTime",
+      "outgoing_internal_links": [
+        "modules/delivery_time_service.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/delivery_time_service.py",
+      "title": "TaskTime"
+    },
+    {
       "canonical_path": "entities/TaskTimelineDates.md",
       "id": "TaskTimelineDates",
       "kind": "entities",
@@ -104333,6 +105361,7 @@
         "modules/agent_service.md",
         "modules/task_timeline_service.md",
         "modules/tasks.md",
+        "modules/test_delivery_time_routes.md",
         "modules/test_task_discussion.md",
         "modules/test_task_pagination.md"
       ],
@@ -105424,6 +106453,18 @@
       "role": "semantic",
       "source_path": "backend/tests/test_record_release_deployment.py",
       "title": "Capture"
+    },
+    {
+      "canonical_path": "entities/test_start_without_dates_World.md",
+      "id": "test_start_without_dates_World",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/test_start_without_dates_World",
+      "outgoing_internal_links": [
+        "modules/test_start_without_dates.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_start_without_dates.py",
+      "title": "World"
     },
     {
       "canonical_path": "entities/test_team_revision_headers_World.md",
@@ -110462,18 +111503,6 @@
       "title": "ValkeyCasClient"
     },
     {
-      "canonical_path": "entities/Verdict.md",
-      "id": "Verdict",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/Verdict",
-      "outgoing_internal_links": [
-        "modules/OnTrackSummary.md"
-      ],
-      "role": "semantic",
-      "source_path": "frontend/src/components/analytics/OnTrackSummary.tsx",
-      "title": "Verdict"
-    },
-    {
       "canonical_path": "entities/VerificationBeginRequest.md",
       "id": "VerificationBeginRequest",
       "kind": "entities",
@@ -110818,6 +111847,18 @@
       "role": "semantic",
       "source_path": "backend/app/cli/iteration_watch.py",
       "title": "_WaitLoop"
+    },
+    {
+      "canonical_path": "entities/WaitReason.md",
+      "id": "WaitReason",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/WaitReason",
+      "outgoing_internal_links": [
+        "modules/schemas_delivery_time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/delivery_time.py",
+      "title": "WaitReason"
     },
     {
       "canonical_path": "entities/Waits.md",
@@ -111248,6 +112289,18 @@
       "role": "semantic",
       "source_path": "scripts/ci/tests/test_frontend_parts.py",
       "title": "WorkflowShape"
+    },
+    {
+      "canonical_path": "entities/workflowVocabulary.test_Entry.md",
+      "id": "workflowVocabulary.test_Entry",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/workflowVocabulary.test_Entry",
+      "outgoing_internal_links": [
+        "modules/workflowVocabulary.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/workflowVocabulary.test.ts",
+      "title": "Entry"
     },
     {
       "canonical_path": "entities/workflowVocabulary.test_Localized.md",
@@ -115027,6 +116080,8 @@
         "modules/test_agent_model_catalog_api.md",
         "modules/test_agent_team_setup.md",
         "modules/test_catalog_read_scope.md",
+        "modules/test_delivery_time_catch_up.md",
+        "modules/test_delivery_time_records.md",
         "modules/test_model_cards.md",
         "modules/test_model_command_audit.md",
         "modules/test_saved_view_service.md"
@@ -116697,6 +117752,53 @@
       "role": "semantic",
       "source_path": "backend/tests/support/delivery_target.py",
       "title": "delivery_target Module"
+    },
+    {
+      "canonical_path": "modules/delivery_time_github.md",
+      "id": "delivery_time_github",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/delivery_time_github",
+      "outgoing_internal_links": [
+        "entities/delivery_time_github_Unread.md",
+        "entities/FurtherReads.md",
+        "entities/PullReads.md",
+        "modules/delivery_time_github.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/delivery_time_github.py",
+      "title": "delivery_time_github Module"
+    },
+    {
+      "canonical_path": "modules/delivery_time_service.md",
+      "id": "delivery_time_service",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/delivery_time_service",
+      "outgoing_internal_links": [
+        "entities/delivery_time_service_Facts.md",
+        "entities/delivery_time_service_Verdict.md",
+        "entities/DeliveryTimeService.md",
+        "entities/Recorded.md",
+        "entities/Reported.md",
+        "entities/TaskTime.md",
+        "modules/delivery_time_service.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/delivery_time_service.py",
+      "title": "delivery_time_service Module"
+    },
+    {
+      "canonical_path": "modules/delivery_time_world.md",
+      "id": "delivery_time_world",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/delivery_time_world",
+      "outgoing_internal_links": [
+        "entities/delivery_time_world_World.md",
+        "entities/FakeActions.md",
+        "modules/delivery_time_world.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/support/delivery_time_world.py",
+      "title": "delivery_time_world Module"
     },
     {
       "canonical_path": "modules/DeliveryAnalytics.md",
@@ -121222,6 +122324,7 @@
         "modules/models___init__.md",
         "modules/models_execution_usage.md",
         "modules/test_analytics_scopes.md",
+        "modules/test_delivery_time_routes.md",
         "modules/test_execution_usage.md",
         "modules/time.md"
       ],
@@ -121716,18 +122819,7 @@
       "outgoing_internal_links": [
         "entities/models_time_entry_TimeEntry.md",
         "entities/TimeEntryRevision.md",
-        "modules/app_database.md",
-        "modules/installed_wheel_postgresql_qualification.md",
-        "modules/models___init__.md",
-        "modules/models_time_entry.md",
-        "modules/test_postgresql_transfer.md",
-        "modules/test_project_identity.md",
-        "modules/test_project_identity_scope.md",
-        "modules/test_time_entries.md",
-        "modules/test_time_reports.md",
-        "modules/time.md",
-        "modules/time_entry_service.md",
-        "modules/time_report_service.md"
+        "modules/models_time_entry.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/time_entry.py",
@@ -122135,7 +123227,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/OnTrackSummary",
       "outgoing_internal_links": [
-        "entities/Verdict.md",
+        "entities/OnTrackSummary_Verdict.md",
         "modules/AnalyticsPage.md",
         "modules/formatDate.md",
         "modules/IterationOutlook.test.md",
@@ -126326,6 +127418,7 @@
         "modules/test_agent_admin_session.md",
         "modules/test_agent_route_permission_matrix.md",
         "modules/test_agent_write_route_authority.md",
+        "modules/test_delivery_time_routes.md",
         "modules/test_runtime_boundaries.md",
         "modules/test_support_routes.md"
       ],
@@ -127432,6 +128525,47 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/delivery_evidence.py",
       "title": "delivery_evidence Module"
+    },
+    {
+      "canonical_path": "modules/schemas_delivery_time.md",
+      "id": "schemas_delivery_time",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/schemas_delivery_time",
+      "outgoing_internal_links": [
+        "entities/DeliveryIterationStage.md",
+        "entities/DeliveryMissing.md",
+        "entities/DeliveryParty.md",
+        "entities/DeliverySample.md",
+        "entities/DeliverySpan.md",
+        "entities/DeliverySpanSample.md",
+        "entities/DeliveryStageKey.md",
+        "entities/DeliveryStageReport.md",
+        "entities/DeliveryStagesReceipt.md",
+        "entities/DeliveryStagesWrite.md",
+        "entities/DeliveryStageTime.md",
+        "entities/DeliveryTimeEntry.md",
+        "entities/DeliveryTimeResponse.md",
+        "entities/DeliveryTimeTask.md",
+        "entities/DeliveryWaitSample.md",
+        "entities/ExternalId.md",
+        "entities/IterationDeliveryTimeResponse.md",
+        "entities/ReportedTime.md",
+        "entities/schemas_delivery_time_Label.md",
+        "entities/WaitReason.md",
+        "modules/admin_read.md",
+        "modules/delivery_time_service.md",
+        "modules/delivery_time_world.md",
+        "modules/mcp_agent_tools.md",
+        "modules/routers_task_domain.md",
+        "modules/schemas_delivery_time.md",
+        "modules/test_delivery_time_records.md",
+        "modules/test_delivery_time_routes.md",
+        "modules/time.md",
+        "modules/url_policy.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/delivery_time.py",
+      "title": "delivery_time Module"
     },
     {
       "canonical_path": "modules/schemas_email_settings.md",
@@ -129017,6 +130151,25 @@
       "role": "semantic",
       "source_path": "backend/app/services/delivery_evidence.py",
       "title": "delivery_evidence Module"
+    },
+    {
+      "canonical_path": "modules/services_delivery_time.md",
+      "id": "services_delivery_time",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/services_delivery_time",
+      "outgoing_internal_links": [
+        "entities/Current.md",
+        "entities/services_delivery_time_Entry.md",
+        "entities/services_delivery_time_Unread.md",
+        "modules/delivery_time_github.md",
+        "modules/delivery_time_service.md",
+        "modules/services_delivery_time.md",
+        "modules/test_delivery_time.md",
+        "modules/time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/delivery_time.py",
+      "title": "delivery_time Module"
     },
     {
       "canonical_path": "modules/services_network_access.md",
@@ -130626,6 +131779,7 @@
         "modules/task_root_blocker_service.md",
         "modules/task_status_service.md",
         "modules/test_start_on_accepted_prerequisite.md",
+        "modules/test_start_without_dates.md",
         "modules/test_task_root_blocker.md"
       ],
       "role": "semantic",
@@ -130661,9 +131815,9 @@
       "mcp_uri": "llm-wiki://modules/task_routing_service",
       "outgoing_internal_links": [
         "entities/AssigneeModels.md",
-        "entities/Facts.md",
         "entities/Resolver.md",
         "entities/RoutingConsistencyConflict.md",
+        "entities/task_routing_service_Facts.md",
         "modules/task_routing_service.md"
       ],
       "role": "semantic",
@@ -130703,6 +131857,8 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/task_status_service",
       "outgoing_internal_links": [
+        "entities/IterationFacts.md",
+        "entities/ScheduleState.md",
         "entities/TaskStatusService.md",
         "modules/task_status_service.md"
       ],
@@ -130717,18 +131873,7 @@
       "mcp_uri": "llm-wiki://modules/task_timeline_service",
       "outgoing_internal_links": [
         "entities/TaskTimelineService.md",
-        "modules/agent_service.md",
-        "modules/app_authority.md",
-        "modules/models_agent.md",
-        "modules/models_identity.md",
-        "modules/models_task.md",
-        "modules/task_status_log.md",
-        "modules/task_timeline_service.md",
-        "modules/tasks.md",
-        "modules/team_member.md",
-        "modules/test_task_discussion.md",
-        "modules/test_task_pagination.md",
-        "modules/time.md"
+        "modules/task_timeline_service.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/services/task_timeline_service.py",
@@ -134569,6 +135714,64 @@
       "title": "test_delivery_target_branch_migration Module"
     },
     {
+      "canonical_path": "modules/test_delivery_time.md",
+      "id": "test_delivery_time",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_delivery_time",
+      "outgoing_internal_links": [
+        "modules/delivery_time_github.md",
+        "modules/services_delivery_time.md",
+        "modules/test_delivery_time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_delivery_time.py",
+      "title": "test_delivery_time Module"
+    },
+    {
+      "canonical_path": "modules/test_delivery_time_catch_up.md",
+      "id": "test_delivery_time_catch_up",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_delivery_time_catch_up",
+      "outgoing_internal_links": [
+        "modules/both_databases.md",
+        "modules/delivery_time_github.md",
+        "modules/delivery_time_service.md",
+        "modules/delivery_time_world.md",
+        "modules/github_status_service.md",
+        "modules/models_project.md",
+        "modules/models_release.md",
+        "modules/services_delivery_evidence.md",
+        "modules/test_delivery_time_catch_up.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_delivery_time_catch_up.py",
+      "title": "test_delivery_time_catch_up Module"
+    },
+    {
+      "canonical_path": "modules/test_delivery_time_records.md",
+      "id": "test_delivery_time_records",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_delivery_time_records",
+      "outgoing_internal_links": [
+        "modules/test_delivery_time_records.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_delivery_time_records.py",
+      "title": "test_delivery_time_records Module"
+    },
+    {
+      "canonical_path": "modules/test_delivery_time_routes.md",
+      "id": "test_delivery_time_routes",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_delivery_time_routes",
+      "outgoing_internal_links": [
+        "modules/test_delivery_time_routes.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_delivery_time_routes.py",
+      "title": "test_delivery_time_routes Module"
+    },
+    {
       "canonical_path": "modules/test_demo_workspace.md",
       "id": "test_demo_workspace",
       "kind": "modules",
@@ -137689,6 +138892,19 @@
       "title": "test_start_on_accepted_prerequisite Module"
     },
     {
+      "canonical_path": "modules/test_start_without_dates.md",
+      "id": "test_start_without_dates",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_start_without_dates",
+      "outgoing_internal_links": [
+        "entities/test_start_without_dates_World.md",
+        "modules/test_start_without_dates.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_start_without_dates.py",
+      "title": "test_start_without_dates Module"
+    },
+    {
       "canonical_path": "modules/test_strict_caller_matrix.md",
       "id": "test_strict_caller_matrix",
       "kind": "modules",
@@ -138880,9 +140096,11 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/transactions",
       "outgoing_internal_links": [
+        "modules/delivery_time_world.md",
         "modules/test_agent_routing_service.md",
         "modules/test_agent_routing_wave6_qualification.md",
         "modules/test_agent_team_setup_qualification.md",
+        "modules/test_delivery_time_records.md",
         "modules/test_review_provenance.md",
         "modules/test_routing_preview_focus.md",
         "modules/test_routing_preview_team_scope.md",
@@ -141188,7 +142406,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/workflowVocabulary.test",
       "outgoing_internal_links": [
-        "entities/Entry.md",
+        "entities/workflowVocabulary.test_Entry.md",
         "entities/workflowVocabulary.test_Localized.md",
         "entities/workflowVocabulary.test_Vocabulary.md",
         "entities/workflowVocabulary.test_WorkflowStep.md",
@@ -143686,6 +144904,22 @@
       "title": "DeliveryMetricsService_report"
     },
     {
+      "canonical_path": "workflows/DeliveryTimeService_record.md",
+      "id": "DeliveryTimeService_record",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/DeliveryTimeService_record",
+      "outgoing_internal_links": [
+        "modules/commands.md",
+        "modules/delivery_time_service.md",
+        "modules/schemas_delivery_time.md",
+        "modules/task_service.md",
+        "modules/time.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/delivery_time_service.py",
+      "title": "DeliveryTimeService_record"
+    },
+    {
       "canonical_path": "workflows/DiscussionService_deliver.md",
       "id": "DiscussionService_deliver",
       "kind": "workflows",
@@ -144283,6 +145517,7 @@
       "outgoing_internal_links": [
         "modules/app_authority.md",
         "modules/commands.md",
+        "modules/delivery_time_service.md",
         "modules/external_link_service.md",
         "modules/github_status_service.md",
         "modules/task_context_revision_service.md"
@@ -145045,6 +146280,21 @@
       "role": "mixed",
       "source_path": "backend/app/routers/team.py",
       "title": "merge_team_member_profile"
+    },
+    {
+      "canonical_path": "workflows/merges.md",
+      "id": "merges",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/merges",
+      "outgoing_internal_links": [
+        "modules/delivery_time_service.md",
+        "modules/external_link_service.md",
+        "modules/github_links.md",
+        "modules/services_delivery_time.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/delivery_time_service.py",
+      "title": "merges"
     },
     {
       "canonical_path": "workflows/metric_matches.md",
@@ -146032,6 +147282,21 @@
       "title": "ReactivationService_record_owner_decision"
     },
     {
+      "canonical_path": "workflows/read_further.md",
+      "id": "read_further",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/read_further",
+      "outgoing_internal_links": [
+        "modules/delivery_time_github.md",
+        "modules/delivery_time_service.md",
+        "modules/github_links.md",
+        "modules/github_status_service.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/delivery_time_github.py",
+      "title": "read_further"
+    },
+    {
       "canonical_path": "workflows/readiness_check.md",
       "id": "readiness_check",
       "kind": "workflows",
@@ -146662,6 +147927,21 @@
       "role": "mixed",
       "source_path": "backend/app/cli/iteration_watch.py",
       "title": "reviewer_check"
+    },
+    {
+      "canonical_path": "workflows/reviews.md",
+      "id": "reviews",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/reviews",
+      "outgoing_internal_links": [
+        "modules/delivery_time_service.md",
+        "modules/github_links.md",
+        "modules/services_delivery_time.md",
+        "modules/time.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/delivery_time_service.py",
+      "title": "reviews"
     },
     {
       "canonical_path": "workflows/revoke_owned_session.md",
@@ -147963,6 +149243,21 @@
       "title": "TaskReplacementService_supersede"
     },
     {
+      "canonical_path": "workflows/TaskRootBlockerService__own_blocker.md",
+      "id": "TaskRootBlockerService__own_blocker",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/TaskRootBlockerService__own_blocker",
+      "outgoing_internal_links": [
+        "modules/delivery_dependency_service.md",
+        "modules/language_service.md",
+        "modules/task_root_blocker_service.md",
+        "modules/task_status_service.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/task_root_blocker_service.py",
+      "title": "TaskRootBlockerService__own_blocker"
+    },
+    {
       "canonical_path": "workflows/TaskService__cascade_project_to_children.md",
       "id": "TaskService__cascade_project_to_children",
       "kind": "workflows",
@@ -148183,11 +149478,8 @@
         "modules/accepted_prerequisites.md",
         "modules/app_authority.md",
         "modules/commands.md",
-        "modules/delivery_dependency_service.md",
         "modules/language_service.md",
-        "modules/services_work_metrics.md",
         "modules/snapshot_service.md",
-        "modules/task_approval_service.md",
         "modules/task_brief_service.md",
         "modules/task_root_blocker_service.md",
         "modules/task_status_service.md"
@@ -152854,6 +154146,7 @@
         "modules/task_review_projection.md",
         "modules/task_root_blocker_service.md",
         "modules/task_service.md",
+        "modules/task_status_service.md",
         "modules/team_eligibility.md",
         "modules/time.md",
         "modules/url_policy.md"
@@ -153089,6 +154382,33 @@
       "role": "mixed",
       "source_path": "backend/app/routers/agent_skill_bundles.py",
       "title": "inspect_agent_skill_bundle_file"
+    },
+    {
+      "canonical_path": "flows/http-iteration_delivery_time.md",
+      "id": "http-iteration_delivery_time",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/http-iteration_delivery_time",
+      "outgoing_internal_links": [
+        "modules/accepted_prerequisites.md",
+        "modules/agent_work_service.md",
+        "modules/delivery_merge_gate.md",
+        "modules/delivery_time_service.md",
+        "modules/execution_planning_window.md",
+        "modules/external_link_service.md",
+        "modules/github_links.md",
+        "modules/github_reconciliation_service.md",
+        "modules/github_status_service.md",
+        "modules/merge_approval_service.md",
+        "modules/query_limits.md",
+        "modules/routers_task_domain.md",
+        "modules/schemas_delivery_evidence.md",
+        "modules/services_delivery_evidence.md",
+        "modules/services_delivery_time.md",
+        "modules/time.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/routers/task_domain.py",
+      "title": "iteration_delivery_time"
     },
     {
       "canonical_path": "flows/http-keys.md",
@@ -155003,6 +156323,19 @@
       "title": "record_closed_acceptance"
     },
     {
+      "canonical_path": "flows/http-record_delivery_stages.md",
+      "id": "http-record_delivery_stages",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/http-record_delivery_stages",
+      "outgoing_internal_links": [
+        "modules/delivery_time_service.md",
+        "modules/routers_task_domain.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/routers/task_domain.py",
+      "title": "record_delivery_stages"
+    },
+    {
       "canonical_path": "flows/http-record_execution_usage.md",
       "id": "http-record_execution_usage",
       "kind": "flows",
@@ -156159,6 +157492,7 @@
         "modules/task_review_projection.md",
         "modules/task_root_blocker_service.md",
         "modules/task_service.md",
+        "modules/task_status_service.md",
         "modules/team_eligibility.md",
         "modules/time.md",
         "modules/url_policy.md"
@@ -156253,6 +157587,33 @@
       "title": "task_comment_history"
     },
     {
+      "canonical_path": "flows/http-task_delivery_time.md",
+      "id": "http-task_delivery_time",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/http-task_delivery_time",
+      "outgoing_internal_links": [
+        "modules/accepted_prerequisites.md",
+        "modules/agent_work_service.md",
+        "modules/delivery_merge_gate.md",
+        "modules/delivery_time_service.md",
+        "modules/execution_planning_window.md",
+        "modules/external_link_service.md",
+        "modules/github_links.md",
+        "modules/github_reconciliation_service.md",
+        "modules/github_status_service.md",
+        "modules/merge_approval_service.md",
+        "modules/query_limits.md",
+        "modules/routers_task_domain.md",
+        "modules/schemas_delivery_evidence.md",
+        "modules/services_delivery_evidence.md",
+        "modules/services_delivery_time.md",
+        "modules/time.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/routers/task_domain.py",
+      "title": "task_delivery_time"
+    },
+    {
       "canonical_path": "flows/http-task_detail.md",
       "id": "http-task_detail",
       "kind": "flows",
@@ -156309,9 +157670,12 @@
       "kind": "flows",
       "mcp_uri": "llm-wiki://flows/http-task_github_catch_up",
       "outgoing_internal_links": [
+        "modules/admin_read.md",
         "modules/app_authority.md",
         "modules/config.md",
         "modules/delivery_merge_gate.md",
+        "modules/delivery_time_github.md",
+        "modules/delivery_time_service.md",
         "modules/execution_planning_window.md",
         "modules/external_link_service.md",
         "modules/github_links.md",
@@ -156319,9 +157683,11 @@
         "modules/github_status_service.md",
         "modules/merge_approval.md",
         "modules/merge_approval_service.md",
+        "modules/query_limits.md",
         "modules/refusal_next_steps.md",
         "modules/review_provenance.md",
         "modules/routers_task_domain.md",
+        "modules/services_delivery_time.md",
         "modules/sql_semantics.md",
         "modules/system_settings_service.md",
         "modules/task_acceptance.md",
@@ -159073,6 +160439,51 @@
       "title": "agent_get_complete_task_context"
     },
     {
+      "canonical_path": "flows/mcp-agent_get_delivery_time.md",
+      "id": "mcp-agent_get_delivery_time",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/mcp-agent_get_delivery_time",
+      "outgoing_internal_links": [
+        "modules/accepted_prerequisites.md",
+        "modules/agent_service.md",
+        "modules/app_authority.md",
+        "modules/app_maintenance.md",
+        "modules/app_project_access.md",
+        "modules/commands.md",
+        "modules/config.md",
+        "modules/delivery_dependency_service.md",
+        "modules/delivery_merge_gate.md",
+        "modules/delivery_time_service.md",
+        "modules/discussion_service.md",
+        "modules/execution_planning_window.md",
+        "modules/external_link_service.md",
+        "modules/github_links.md",
+        "modules/github_status_service.md",
+        "modules/identity_service.md",
+        "modules/mcp_agent_tools.md",
+        "modules/mcp_server.md",
+        "modules/models_identity.md",
+        "modules/models_outbound_webhook.md",
+        "modules/not_found.md",
+        "modules/pm_harness_service.md",
+        "modules/pm_ownership_service.md",
+        "modules/query_limits.md",
+        "modules/refusal_next_steps.md",
+        "modules/schemas_delivery_evidence.md",
+        "modules/services_delivery_evidence.md",
+        "modules/services_delivery_time.md",
+        "modules/supplier_quota_service.md",
+        "modules/task_brief_service.md",
+        "modules/task_context_revision_service.md",
+        "modules/task_reactivation_service.md",
+        "modules/task_service.md",
+        "modules/time.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/mcp_server.py",
+      "title": "agent_get_delivery_time"
+    },
+    {
       "canonical_path": "flows/mcp-agent_get_execution_usage.md",
       "id": "mcp-agent_get_execution_usage",
       "kind": "flows",
@@ -159914,6 +161325,7 @@
         "modules/task_review_projection.md",
         "modules/task_root_blocker_service.md",
         "modules/task_service.md",
+        "modules/task_status_service.md",
         "modules/team_eligibility.md",
         "modules/time.md",
         "modules/url_policy.md"
@@ -161539,6 +162951,42 @@
       "title": "agent_reconcile_run_provenance"
     },
     {
+      "canonical_path": "flows/mcp-agent_record_delivery_stages.md",
+      "id": "mcp-agent_record_delivery_stages",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/mcp-agent_record_delivery_stages",
+      "outgoing_internal_links": [
+        "modules/accepted_prerequisites.md",
+        "modules/agent_service.md",
+        "modules/app_authority.md",
+        "modules/app_maintenance.md",
+        "modules/app_project_access.md",
+        "modules/commands.md",
+        "modules/config.md",
+        "modules/delivery_dependency_service.md",
+        "modules/delivery_time_service.md",
+        "modules/discussion_service.md",
+        "modules/identity_service.md",
+        "modules/mcp_agent_tools.md",
+        "modules/mcp_server.md",
+        "modules/models_identity.md",
+        "modules/models_outbound_webhook.md",
+        "modules/not_found.md",
+        "modules/pm_harness_service.md",
+        "modules/pm_ownership_service.md",
+        "modules/refusal_next_steps.md",
+        "modules/supplier_quota_service.md",
+        "modules/task_brief_service.md",
+        "modules/task_context_revision_service.md",
+        "modules/task_reactivation_service.md",
+        "modules/task_service.md",
+        "modules/time.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/mcp_server.py",
+      "title": "agent_record_delivery_stages"
+    },
+    {
       "canonical_path": "flows/mcp-agent_record_execution_usage.md",
       "id": "mcp-agent_record_execution_usage",
       "kind": "flows",
@@ -162094,6 +163542,8 @@
         "modules/config.md",
         "modules/delivery_dependency_service.md",
         "modules/delivery_merge_gate.md",
+        "modules/delivery_time_github.md",
+        "modules/delivery_time_service.md",
         "modules/discussion_service.md",
         "modules/execution_planning_window.md",
         "modules/external_link_service.md",
@@ -162110,8 +163560,10 @@
         "modules/not_found.md",
         "modules/pm_harness_service.md",
         "modules/pm_ownership_service.md",
+        "modules/query_limits.md",
         "modules/refusal_next_steps.md",
         "modules/review_provenance.md",
+        "modules/services_delivery_time.md",
         "modules/sql_semantics.md",
         "modules/supplier_quota_service.md",
         "modules/system_settings_service.md",
@@ -167496,6 +168948,9 @@
         "modules/delivery_metrics_service.md",
         "modules/delivery_observation.md",
         "modules/delivery_target.md",
+        "modules/delivery_time_github.md",
+        "modules/delivery_time_service.md",
+        "modules/delivery_time_world.md",
         "modules/DeliveryAnalytics.md",
         "modules/DeliveryAnalytics.test.md",
         "modules/deliveryCases.test.md",
@@ -168139,6 +169594,7 @@
         "modules/schemas_common.md",
         "modules/schemas_delivery_dependency.md",
         "modules/schemas_delivery_evidence.md",
+        "modules/schemas_delivery_time.md",
         "modules/schemas_email_settings.md",
         "modules/schemas_execution_usage.md",
         "modules/schemas_external_link.md",
@@ -168205,6 +169661,7 @@
         "modules/ServerCodes.md",
         "modules/service_worksets.md",
         "modules/services_delivery_evidence.md",
+        "modules/services_delivery_time.md",
         "modules/services_network_access.md",
         "modules/services_operating_teams.md",
         "modules/services_review_evidence.md",
@@ -168545,6 +170002,10 @@
         "modules/test_delivery_prerequisite_tools.md",
         "modules/test_delivery_scenarios.md",
         "modules/test_delivery_target_branch_migration.md",
+        "modules/test_delivery_time.md",
+        "modules/test_delivery_time_catch_up.md",
+        "modules/test_delivery_time_records.md",
+        "modules/test_delivery_time_routes.md",
         "modules/test_demo_workspace.md",
         "modules/test_dependency_date_cascade.md",
         "modules/test_deployment_configuration.md",
@@ -168755,6 +170216,7 @@
         "modules/test_source_preflight.md",
         "modules/test_sqlite_migrations.md",
         "modules/test_start_on_accepted_prerequisite.md",
+        "modules/test_start_without_dates.md",
         "modules/test_strict_caller_matrix.md",
         "modules/test_strict_delivery_evidence.md",
         "modules/test_subscription_course.md",
@@ -169316,6 +170778,9 @@
         "modules/delivery_metrics_service.md",
         "modules/delivery_observation.md",
         "modules/delivery_target.md",
+        "modules/delivery_time_github.md",
+        "modules/delivery_time_service.md",
+        "modules/delivery_time_world.md",
         "modules/DeliveryAnalytics.md",
         "modules/DeliveryAnalytics.test.md",
         "modules/deliveryCases.test.md",
@@ -169959,6 +171424,7 @@
         "modules/schemas_common.md",
         "modules/schemas_delivery_dependency.md",
         "modules/schemas_delivery_evidence.md",
+        "modules/schemas_delivery_time.md",
         "modules/schemas_email_settings.md",
         "modules/schemas_execution_usage.md",
         "modules/schemas_external_link.md",
@@ -170025,6 +171491,7 @@
         "modules/ServerCodes.md",
         "modules/service_worksets.md",
         "modules/services_delivery_evidence.md",
+        "modules/services_delivery_time.md",
         "modules/services_network_access.md",
         "modules/services_operating_teams.md",
         "modules/services_review_evidence.md",
@@ -170365,6 +171832,10 @@
         "modules/test_delivery_prerequisite_tools.md",
         "modules/test_delivery_scenarios.md",
         "modules/test_delivery_target_branch_migration.md",
+        "modules/test_delivery_time.md",
+        "modules/test_delivery_time_catch_up.md",
+        "modules/test_delivery_time_records.md",
+        "modules/test_delivery_time_routes.md",
         "modules/test_demo_workspace.md",
         "modules/test_dependency_date_cascade.md",
         "modules/test_deployment_configuration.md",
@@ -170575,6 +172046,7 @@
         "modules/test_source_preflight.md",
         "modules/test_sqlite_migrations.md",
         "modules/test_start_on_accepted_prerequisite.md",
+        "modules/test_start_without_dates.md",
         "modules/test_strict_caller_matrix.md",
         "modules/test_strict_delivery_evidence.md",
         "modules/test_subscription_course.md",
@@ -170803,5 +172275,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:5ced208cc6a4a724026216d24f7cbd0d6bd4f2b31c0aeaad143910013d746d00"
+  "source_hash": "sha256:3448d190f9b7d7fbeb9473a3e0c16a3caddade963d263f988bb31d630f5dd0e6"
 }

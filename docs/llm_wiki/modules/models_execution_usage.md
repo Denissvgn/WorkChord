@@ -30,7 +30,8 @@ flowchart LR
     n4["backend/app/services/execution_usage_service.py"]
     n5["backend/app/utils/time.py"]
     n6["backend/tests/test_analytics_scopes.py"]
-    n7["backend/tests/test_execution_usage.py"]
+    n7["backend/tests/test_delivery_time_routes.py"]
+    n8["backend/tests/test_execution_usage.py"]
     n1 --> n2
     n2 --> n0
     n2 --> n5
@@ -41,9 +42,12 @@ flowchart LR
     n6 --> n2
     n6 --> n4
     n6 --> n5
+    n7 --> n0
     n7 --> n2
-    n7 --> n4
     n7 --> n5
+    n8 --> n2
+    n8 --> n4
+    n8 --> n5
     click n0 "../modules/app_database.md"
     click n1 "../modules/models___init__.md"
     click n2 "../modules/models_execution_usage.md"
@@ -51,7 +55,8 @@ flowchart LR
     click n4 "../modules/execution_usage_service.md"
     click n5 "../modules/time.md"
     click n6 "../modules/test_analytics_scopes.md"
-    click n7 "../modules/test_execution_usage.md"
+    click n7 "../modules/test_delivery_time_routes.md"
+    click n8 "../modules/test_execution_usage.md"
 ```
 
 ### Internal neighbors
@@ -62,6 +67,7 @@ flowchart LR
 | Inbound | [agent_run_read_service](../modules/agent_run_read_service.md) |
 | Inbound | [execution_usage_service](../modules/execution_usage_service.md) |
 | Inbound | [test_analytics_scopes](../modules/test_analytics_scopes.md) |
+| Inbound | [test_delivery_time_routes](../modules/test_delivery_time_routes.md) |
 | Inbound | [test_execution_usage](../modules/test_execution_usage.md) |
 | Outbound | [app_database](../modules/app_database.md) |
 | Outbound | [time](../modules/time.md) |

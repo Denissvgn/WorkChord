@@ -1,6 +1,6 @@
 # TaskService
 
-**Location:** `backend/app/services/task_service.py:73`
+**Location:** `backend/app/services/task_service.py:72`
 **Kind:** Class
 **Bases:** —
 **Module:** [task_service](../modules/task_service.md)
@@ -149,4 +149,4 @@ flowchart LR
 | `write_task_brief` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `_import_task` | type_reference | [export](../modules/export.md) | — |
 
-> References: showing 12 of 224 logical references; 212 omitted by the 12-row generated summary limit.
+> References: showing 12 of 229 logical references; 217 omitted by the 12-row generated summary limit.

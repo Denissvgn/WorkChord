@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_get_task_actions` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_readiness](../modules/agent_readiness.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 60 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_readiness](../modules/agent_readiness.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 61 more
 
 **Complete modules touched:**
 
@@ -66,6 +66,7 @@
 - [task_review_projection](../modules/task_review_projection.md)
 - [task_root_blocker_service](../modules/task_root_blocker_service.md)
 - [task_service](../modules/task_service.md)
+- [task_status_service](../modules/task_status_service.md)
 - [team_eligibility](../modules/team_eligibility.md)
 - [time](../modules/time.md)
 - [url_policy](../modules/url_policy.md)
@@ -156,7 +157,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 519 groups; 511 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 520 groups; 512 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -171,7 +172,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 574; effect analysis evaluated: 460, partial: 16, unavailable: 98. Counts include steps omitted from the displayed trace.
 
-Collector observations for 476 source steps with known totals: observed: 2582, emitted: 2466, omitted: 116. Unavailable totals are excluded.
+Collector observations for 476 source steps with known totals: observed: 2589, emitted: 2473, omitted: 116. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

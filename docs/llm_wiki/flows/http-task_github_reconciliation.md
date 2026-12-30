@@ -98,9 +98,9 @@ sequenceDiagram
     p2-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 484 interactions; 454 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 485 interactions; 455 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 109 (108 omitted); unresolved 1 of 213 (212 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 109 (108 omitted); unresolved 1 of 214 (213 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -129,7 +129,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 163; effect analysis evaluated: 130, partial: 3, unavailable: 30. Counts include steps omitted from the displayed trace.
 
-Collector observations for 133 source steps with known totals: observed: 749, emitted: 740, omitted: 9. Unavailable totals are excluded.
+Collector observations for 133 source steps with known totals: observed: 750, emitted: 741, omitted: 9. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -200,7 +200,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_github_reconciliation | domain_result | 452 | `domain_result(...)` |
+| task_github_reconciliation | domain_result | 482 | `domain_result(...)` |
 | domain_result | HTTPException | 73 | `HTTPException(409, detail=exc.detail(...))` |
 | domain_result | exc.detail | 73 | `exc.detail(data not statically known)` |
 | domain_result | HTTPException | 75 | `HTTPException(409, detail=exc.detail(...))` |

@@ -35,7 +35,7 @@ flowchart LR
     n9["delivery_metrics (backend/app/routers/task_domain.py)"]
     n10["execution_usage_summary (backend/app/routers/task_domain.py)"]
     n11["human_my_work (backend/app/routers/task_domain.py)"]
-    n12["lookup_tasks (backend/app/routers/task_domain.py)"]
+    n12["iteration_delivery_time (backend/app/routers/task_domain.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -84,6 +84,6 @@ flowchart LR
 | `delivery_metrics` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `execution_usage_summary` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `human_my_work` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
-| `lookup_tasks` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
+| `iteration_delivery_time` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 
-> References: showing 12 of 45 logical references; 33 omitted by the 12-row generated summary limit.
+> References: showing 12 of 48 logical references; 36 omitted by the 12-row generated summary limit.

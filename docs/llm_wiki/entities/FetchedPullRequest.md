@@ -39,25 +39,34 @@ One pull request link as read from GitHub, before anything is locked or saved.
 ```mermaid
 flowchart LR
     n0["FetchedPullRequest (backend/app/services/github_status_service.py)"]
-    n1["GitHubStatusService._apply_locked (backend/app/services/github_status_service.py)"]
-    n2["GitHubStatusService._record_fetched (backend/app/services/github_status_service.py)"]
-    n3["GitHubStatusService.apply_fetched_pull_request (backend/app/services/github_status_service.py)"]
-    n4["GitHubStatusService.fetch_pull_request (backend/app/services/github_status_service.py)"]
-    n5["GitHubStatusService.record_fetched_pull_requests (backend/app/services/github_status_service.py)"]
-    n6["observed (backend/tests/test_live_attempt_updates.py)"]
+    n1["_PullReads.__init__ (backend/app/services/delivery_time_github.py)"]
+    n2["_tasks_per_pull (backend/app/services/delivery_time_github.py)"]
+    n3["read_further (backend/app/services/delivery_time_github.py)"]
+    n4["GitHubStatusService._apply_locked (backend/app/services/github_status_service.py)"]
+    n5["GitHubStatusService._record_fetched (backend/app/services/github_status_service.py)"]
+    n6["GitHubStatusService.apply_fetched_pull_request (backend/app/services/github_status_service.py)"]
+    n7["GitHubStatusService.fetch_pull_request (backend/app/services/github_status_service.py)"]
+    n8["GitHubStatusService.record_fetched_pull_requests (backend/app/services/github_status_service.py)"]
+    n9["observed (backend/tests/test_live_attempt_updates.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
     n4 --> n0
     n5 --> n0
     n6 --> n0
+    n7 --> n0
+    n8 --> n0
+    n9 --> n0
     click n0 "../modules/github_status_service.md"
-    click n1 "../modules/github_status_service.md"
-    click n2 "../modules/github_status_service.md"
-    click n3 "../modules/github_status_service.md"
+    click n1 "../modules/delivery_time_github.md"
+    click n2 "../modules/delivery_time_github.md"
+    click n3 "../modules/delivery_time_github.md"
     click n4 "../modules/github_status_service.md"
     click n5 "../modules/github_status_service.md"
-    click n6 "../modules/test_live_attempt_updates.md"
+    click n6 "../modules/github_status_service.md"
+    click n7 "../modules/github_status_service.md"
+    click n8 "../modules/github_status_service.md"
+    click n9 "../modules/test_live_attempt_updates.md"
 ```
 
 ### Summary
@@ -70,6 +79,9 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `_PullReads.__init__` | type_reference | [delivery_time_github](../modules/delivery_time_github.md) | — |
+| `_tasks_per_pull` | type_reference | [delivery_time_github](../modules/delivery_time_github.md) | — |
+| `read_further` | type_reference | [delivery_time_github](../modules/delivery_time_github.md) | — |
 | `GitHubStatusService._apply_locked` | type_reference | [github_status_service](../modules/github_status_service.md) | — |
 | `GitHubStatusService._record_fetched` | type_reference | [github_status_service](../modules/github_status_service.md) | — |
 | `GitHubStatusService.apply_fetched_pull_request` | type_reference | [github_status_service](../modules/github_status_service.md) | — |

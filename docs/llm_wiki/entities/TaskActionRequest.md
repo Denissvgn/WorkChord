@@ -57,8 +57,8 @@ flowchart LR
     n9["backend/tests/test_delivery_merge_prerequisites.py"]
     n10["accepted_work (backend/tests/test_delivery_metrics.py)"]
     n11["test_observations_survive_hierarchy_moves_reopen_and_deletion (backend/tests/test_delivery_metrics.py)"]
-    n12["test_deep_ancestor_deferral_clearing_and_unscheduled_manual_freedom (backend/tests/test_effective_deferral.py)"]
-    n13["test_stale_session_cannot_ignore_a_committed_ancestor_deferral (backend/tests/test_effective_deferral.py)"]
+    n12["test_a_reopened_task_waited_while_it_was_closed (backend/tests/test_delivery_time_records.py)"]
+    n13["test_deep_ancestor_deferral_clearing_and_unscheduled_manual_freedom (backend/tests/test_effective_deferral.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -83,7 +83,7 @@ flowchart LR
     click n9 "../modules/test_delivery_merge_prerequisites.md"
     click n10 "../modules/test_delivery_metrics.md"
     click n11 "../modules/test_delivery_metrics.md"
-    click n12 "../modules/test_effective_deferral.md"
+    click n12 "../modules/test_delivery_time_records.md"
     click n13 "../modules/test_effective_deferral.md"
 ```
 
@@ -113,7 +113,7 @@ flowchart LR
 | `test_delivery_merge_prerequisites` | import | [test_delivery_merge_prerequisites](../modules/test_delivery_merge_prerequisites.md) | — |
 | `accepted_work` | call | [test_delivery_metrics](../modules/test_delivery_metrics.md) | 2 |
 | `test_observations_survive_hierarchy_moves_reopen_and_deletion` | call | [test_delivery_metrics](../modules/test_delivery_metrics.md) | 1 |
+| `test_a_reopened_task_waited_while_it_was_closed` | call | [test_delivery_time_records](../modules/test_delivery_time_records.md) | 1 |
 | `test_deep_ancestor_deferral_clearing_and_unscheduled_manual_freedom` | call | [test_effective_deferral](../modules/test_effective_deferral.md) | 1 |
-| `test_stale_session_cannot_ignore_a_committed_ancestor_deferral` | call | [test_effective_deferral](../modules/test_effective_deferral.md) | 1 |
 
-> References: showing 12 of 30 logical references; 18 omitted by the 12-row generated summary limit.
+> References: showing 12 of 31 logical references; 19 omitted by the 12-row generated summary limit.

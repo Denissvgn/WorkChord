@@ -38,7 +38,7 @@ flowchart LR
     n10["CapacityAdjustmentService.list_adjustments (backend/app/services/capacity_adjustments.py)"]
     n11["DeliveryMetricsService._window_observations (backend/app/services/delivery_metrics_service.py)"]
     n12["DeliveryMetricsService.report (backend/app/services/delivery_metrics_service.py)"]
-    n13["ExecutionUsageService._history (backend/app/services/execution_usage_service.py)"]
+    n13["backend/app/services/delivery_time_github.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -64,7 +64,7 @@ flowchart LR
     click n10 "../modules/capacity_adjustments.md"
     click n11 "../modules/delivery_metrics_service.md"
     click n12 "../modules/delivery_metrics_service.md"
-    click n13 "../modules/execution_usage_service.md"
+    click n13 "../modules/delivery_time_github.md"
 ```
 
 ### Summary
@@ -94,6 +94,6 @@ flowchart LR
 | `CapacityAdjustmentService.list_adjustments` | call | [capacity_adjustments](../modules/capacity_adjustments.md) | 1 |
 | `DeliveryMetricsService._window_observations` | call | [delivery_metrics_service](../modules/delivery_metrics_service.md) | 1 |
 | `DeliveryMetricsService.report` | call | [delivery_metrics_service](../modules/delivery_metrics_service.md) | 3 |
-| `ExecutionUsageService._history` | call | [execution_usage_service](../modules/execution_usage_service.md) | 1 |
+| `delivery_time_github` | import | [delivery_time_github](../modules/delivery_time_github.md) | — |
 
-> References: showing 12 of 53 logical references; 41 omitted by the 12-row generated summary limit.
+> References: showing 12 of 57 logical references; 45 omitted by the 12-row generated summary limit.

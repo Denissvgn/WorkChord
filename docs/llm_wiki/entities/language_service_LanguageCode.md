@@ -31,11 +31,11 @@ flowchart LR
     n5["_schedule_blocker_text (backend/app/services/language_service.py)"]
     n6["automatic_child_status_reason (backend/app/services/language_service.py)"]
     n7["backend_error_message (backend/app/services/language_service.py)"]
-    n8["detect_language_from_text (backend/app/services/language_service.py)"]
-    n9["entity_deleted_message (backend/app/services/language_service.py)"]
-    n10["entity_not_found_message (backend/app/services/language_service.py)"]
-    n11["incomplete_dependency_message (backend/app/services/language_service.py)"]
-    n12["invalid_status_transition_message (backend/app/services/language_service.py)"]
+    n8["backlog_schedule_message (backend/app/services/language_service.py)"]
+    n9["closed_iteration_next_step (backend/app/services/language_service.py)"]
+    n10["closed_iteration_schedule_message (backend/app/services/language_service.py)"]
+    n11["detect_language_from_text (backend/app/services/language_service.py)"]
+    n12["entity_deleted_message (backend/app/services/language_service.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -80,10 +80,10 @@ flowchart LR
 | `_schedule_blocker_text` | type_reference | [language_service](../modules/language_service.md) | — |
 | `automatic_child_status_reason` | type_reference | [language_service](../modules/language_service.md) | — |
 | `backend_error_message` | type_reference | [language_service](../modules/language_service.md) | — |
+| `backlog_schedule_message` | type_reference | [language_service](../modules/language_service.md) | — |
+| `closed_iteration_next_step` | type_reference | [language_service](../modules/language_service.md) | — |
+| `closed_iteration_schedule_message` | type_reference | [language_service](../modules/language_service.md) | — |
 | `detect_language_from_text` | type_reference | [language_service](../modules/language_service.md) | — |
 | `entity_deleted_message` | type_reference | [language_service](../modules/language_service.md) | — |
-| `entity_not_found_message` | type_reference | [language_service](../modules/language_service.md) | — |
-| `incomplete_dependency_message` | type_reference | [language_service](../modules/language_service.md) | — |
-| `invalid_status_transition_message` | type_reference | [language_service](../modules/language_service.md) | — |
 
-> References: showing 12 of 44 logical references; 32 omitted by the 12-row generated summary limit.
+> References: showing 12 of 47 logical references; 35 omitted by the 12-row generated summary limit.

@@ -46,23 +46,29 @@ flowchart LR
     n1["backend/tests/test_agent_model_catalog_api.py"]
     n2["backend/tests/test_agent_team_setup.py"]
     n3["backend/tests/test_catalog_read_scope.py"]
-    n4["backend/tests/test_model_cards.py"]
-    n5["backend/tests/test_model_command_audit.py"]
-    n6["backend/tests/test_saved_view_service.py"]
+    n4["backend/tests/test_delivery_time_catch_up.py"]
+    n5["backend/tests/test_delivery_time_records.py"]
+    n6["backend/tests/test_model_cards.py"]
+    n7["backend/tests/test_model_command_audit.py"]
+    n8["backend/tests/test_saved_view_service.py"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
     n4 --> n0
     n5 --> n0
-    n5 --> n4
     n6 --> n0
+    n7 --> n0
+    n7 --> n6
+    n8 --> n0
     click n0 "../modules/both_databases.md"
     click n1 "../modules/test_agent_model_catalog_api.md"
     click n2 "../modules/test_agent_team_setup.md"
     click n3 "../modules/test_catalog_read_scope.md"
-    click n4 "../modules/test_model_cards.md"
-    click n5 "../modules/test_model_command_audit.md"
-    click n6 "../modules/test_saved_view_service.md"
+    click n4 "../modules/test_delivery_time_catch_up.md"
+    click n5 "../modules/test_delivery_time_records.md"
+    click n6 "../modules/test_model_cards.md"
+    click n7 "../modules/test_model_command_audit.md"
+    click n8 "../modules/test_saved_view_service.md"
 ```
 
 ### Internal neighbors
@@ -72,6 +78,8 @@ flowchart LR
 | Inbound | [test_agent_model_catalog_api](../modules/test_agent_model_catalog_api.md) |
 | Inbound | [test_agent_team_setup](../modules/test_agent_team_setup.md) |
 | Inbound | [test_catalog_read_scope](../modules/test_catalog_read_scope.md) |
+| Inbound | [test_delivery_time_catch_up](../modules/test_delivery_time_catch_up.md) |
+| Inbound | [test_delivery_time_records](../modules/test_delivery_time_records.md) |
 | Inbound | [test_model_cards](../modules/test_model_cards.md) |
 | Inbound | [test_model_command_audit](../modules/test_model_command_audit.md) |
 | Inbound | [test_saved_view_service](../modules/test_saved_view_service.md) |

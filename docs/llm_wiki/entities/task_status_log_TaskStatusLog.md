@@ -39,15 +39,15 @@ flowchart LR
     n2["backend/app/models/__init__.py"]
     n3["backend/app/models/task.py"]
     n4["backend/app/services/delivery_evidence.py"]
-    n5["backend/app/services/review_provenance.py"]
-    n6["TaskDomainService._hold_for_merge (backend/app/services/task_domain_service.py)"]
-    n7["TaskDomainService.command (backend/app/services/task_domain_service.py)"]
-    n8["TaskStatusService._apply_transition (backend/app/services/task_status_service.py)"]
-    n9["backend/app/services/task_timeline_service.py"]
-    n10["backend/tests/database/test_github_closure_concurrency.py"]
-    n11["backend/tests/migrations/test_task_postponement_migration.py"]
-    n12["backend/tests/test_delivery_commit_identity.py"]
-    n13["backend/tests/test_delivery_merge_gate.py"]
+    n5["backend/app/services/delivery_time_service.py"]
+    n6["backend/app/services/review_provenance.py"]
+    n7["TaskDomainService._hold_for_merge (backend/app/services/task_domain_service.py)"]
+    n8["TaskDomainService.command (backend/app/services/task_domain_service.py)"]
+    n9["TaskStatusService._apply_transition (backend/app/services/task_status_service.py)"]
+    n10["backend/app/services/task_timeline_service.py"]
+    n11["backend/tests/database/test_github_closure_concurrency.py"]
+    n12["backend/tests/migrations/test_task_postponement_migration.py"]
+    n13["World.status (backend/tests/support/delivery_time_world.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -66,15 +66,15 @@ flowchart LR
     click n2 "../modules/models___init__.md"
     click n3 "../modules/models_task.md"
     click n4 "../modules/services_delivery_evidence.md"
-    click n5 "../modules/review_provenance.md"
-    click n6 "../modules/task_domain_service.md"
+    click n5 "../modules/delivery_time_service.md"
+    click n6 "../modules/review_provenance.md"
     click n7 "../modules/task_domain_service.md"
-    click n8 "../modules/task_status_service.md"
-    click n9 "../modules/task_timeline_service.md"
-    click n10 "../modules/test_github_closure_concurrency.md"
-    click n11 "../modules/test_task_postponement_migration.md"
-    click n12 "../modules/test_delivery_commit_identity.md"
-    click n13 "../modules/test_delivery_merge_gate.md"
+    click n8 "../modules/task_domain_service.md"
+    click n9 "../modules/task_status_service.md"
+    click n10 "../modules/task_timeline_service.md"
+    click n11 "../modules/test_github_closure_concurrency.md"
+    click n12 "../modules/test_task_postponement_migration.md"
+    click n13 "../modules/delivery_time_world.md"
 ```
 
 ### Summary
@@ -96,6 +96,7 @@ flowchart LR
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `task` | import | [models_task](../modules/models_task.md) | — |
 | `delivery_evidence` | import | [services_delivery_evidence](../modules/services_delivery_evidence.md) | — |
+| `delivery_time_service` | import | [delivery_time_service](../modules/delivery_time_service.md) | — |
 | `review_provenance` | import | [review_provenance](../modules/review_provenance.md) | — |
 | `TaskDomainService._hold_for_merge` | call | [task_domain_service](../modules/task_domain_service.md) | 1 |
 | `TaskDomainService.command` | call | [task_domain_service](../modules/task_domain_service.md) | 1 |
@@ -103,7 +104,6 @@ flowchart LR
 | `task_timeline_service` | import | [task_timeline_service](../modules/task_timeline_service.md) | — |
 | `test_github_closure_concurrency` | import | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | — |
 | `test_task_postponement_migration` | import | [test_task_postponement_migration](../modules/test_task_postponement_migration.md) | — |
-| `test_delivery_commit_identity` | import | [test_delivery_commit_identity](../modules/test_delivery_commit_identity.md) | — |
-| `test_delivery_merge_gate` | import | [test_delivery_merge_gate](../modules/test_delivery_merge_gate.md) | — |
+| `World.status` | call | [delivery_time_world](../modules/delivery_time_world.md) | 1 |
 
-> References: showing 12 of 20 logical references; 8 omitted by the 12-row generated summary limit.
+> References: showing 12 of 23 logical references; 11 omitted by the 12-row generated summary limit.

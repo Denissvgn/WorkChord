@@ -140,4 +140,4 @@ flowchart LR
 | `refuse_person_profile_link` | call | [agent_service](../modules/agent_service.md) | 1 |
 | `refuse_pm_work_execute` | call | [agent_service](../modules/agent_service.md) | 1 |
 
-> References: showing 12 of 145 logical references; 133 omitted by the 12-row generated summary limit.
+> References: showing 12 of 149 logical references; 137 omitted by the 12-row generated summary limit.

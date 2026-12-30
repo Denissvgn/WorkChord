@@ -210,7 +210,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| system_get_runtime_config_status | _tool_call | 3188 | `_tool_call('admin', ...)` |
+| system_get_runtime_config_status | _tool_call | 3212 | `_tool_call('admin', ...)` |
 | _tool_call | enforce_mcp_access | 454 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 574 | `Settings(data not statically known)` |
