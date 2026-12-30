@@ -6,11 +6,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2746 | [Open section](#entities) |
-| Modules | 1803 | [Open section](#modules) |
+| Entities | 2749 | [Open section](#entities) |
+| Modules | 1809 | [Open section](#modules) |
 | Workflows | 430 | [Open section](#workflows) |
 | Guides | 0 | No pages |
-| Entry-point flows | 807 | [Open section](#entry-point-flows) |
+| Entry-point flows | 808 | [Open section](#entry-point-flows) |
 | Infrastructure | 15 | [Open section](#infrastructure) |
 | HTTP API contracts | 0 | No pages |
 | Dependency architecture | 2 | [Open section](#dependency-architecture) |
@@ -501,6 +501,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DateRange](entities/DateRange.md)
 - [DatedAvailability](entities/DatedAvailability.md)
 - [DatedIteration](entities/DatedIteration.md)
+- [DatedTextReport](entities/DatedTextReport.md)
 - [DecisionNeeded](entities/DecisionNeeded.md)
 - [DeclaredHarnessSessions](entities/DeclaredHarnessSessions.md)
 - [DefinitionField](entities/DefinitionField.md)
@@ -822,6 +823,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [LabelResponse](entities/LabelResponse.md)
 - [LabelSelectorProps](entities/LabelSelectorProps.md)
 - [LabelService](entities/LabelService.md)
+- [LaneGuideTests](entities/LaneGuideTests.md)
 - [LaneReport](entities/LaneReport.md)
 - [Lang](entities/Lang.md)
 - [LanguageResolution](entities/LanguageResolution.md)
@@ -850,7 +852,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [MCPAuthError](entities/MCPAuthError.md)
 - [MCPExactPathAlias](entities/MCPExactPathAlias.md)
 - [MCPHostValidationMiddleware](entities/MCPHostValidationMiddleware.md)
-- [Machine](entities/Machine.md)
 - [MaintenanceModeError](entities/MaintenanceModeError.md)
 - [MaintenanceOwnerAcknowledgement](entities/MaintenanceOwnerAcknowledgement.md)
 - [MaintenanceWindow](entities/MaintenanceWindow.md)
@@ -2437,6 +2438,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [test_agent_routing_wave6_qualification_Candidate](entities/test_agent_routing_wave6_qualification_Candidate.md)
 - [test_early_signal_WorkflowStep](entities/test_early_signal_WorkflowStep.md)
 - [test_iteration_delivery_Authority](entities/test_iteration_delivery_Authority.md)
+- [test_iteration_delivery_Machine](entities/test_iteration_delivery_Machine.md)
 - [test_iteration_dispatch_Host](entities/test_iteration_dispatch_Host.md)
 - [test_iteration_limits_Server](entities/test_iteration_limits_Server.md)
 - [test_iteration_publish_FakeProvider](entities/test_iteration_publish_FakeProvider.md)
@@ -2445,6 +2447,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [test_iteration_release_Server](entities/test_iteration_release_Server.md)
 - [test_iteration_release_World](entities/test_iteration_release_World.md)
 - [test_iteration_release_target_Killed](entities/test_iteration_release_target_Killed.md)
+- [test_lane_guide_Machine](entities/test_lane_guide_Machine.md)
 - [test_live_attempt_updates_Attempt](entities/test_live_attempt_updates_Attempt.md)
 - [test_llm_service_FakeProvider](entities/test_llm_service_FakeProvider.md)
 - [test_model_command_audit_Stop](entities/test_model_command_audit_Stop.md)
@@ -3496,6 +3499,7 @@ Retained history; these declarations are absent from the selected source invento
 - [database_runtime](modules/database_runtime.md) - PostgreSQL error classification and bounded transaction retry policy.
 - [database_shards](modules/database_shards.md) - Partition a fully collected, marker-selected database lane by whole file.
 - [dateLocale](modules/dateLocale.md) - `frontend/src/i18n/dateLocale.ts`
+- [datedText](modules/datedText.md) - /** * Finds Russian texts that double a full stop after a date. A short date ends in "г.", so a text must not put * its own stop straight after one. The source says which placeholders receive dates: every translation call is * followed back through variables, helper returns, spreads, parameters and JSX props to a date formatter, and * a formatter counts when what it writes in Russian really ends with a stop. Nothing is listed by hand. */
 - [delivery](modules/delivery.md) - Deterministic shared delivery graph for database and HTTP scenarios.
 - [deliveryCases.test](modules/deliveryCases.test.md) - `frontend/src/components/tasks/deliveryCases.test.tsx`
 - [deliveryEvidence](modules/deliveryEvidence.md) - `frontend/src/test/fixtures/deliveryEvidence.ts`
@@ -3880,6 +3884,7 @@ Retained history; these declarations are absent from the selected source invento
 - [runtime_observation_service](modules/runtime_observation_service.md) - Record and read advisory runtime observations.
 - [runtime_peer](modules/runtime_peer.md) - Disposable protocol peer: each invocation uses a new process and connection.
 - [runtime_telemetry](modules/runtime_telemetry.md) - Small dependency-free runtime telemetry used by probes and qualification.
+- [russianDatePunctuation.test](modules/russianDatePunctuation.test.md) - `frontend/src/i18n/russianDatePunctuation.test.ts`
 - [russianNames.test](modules/russianNames.test.md) - `frontend/src/i18n/russianNames.test.ts`
 - [safeUrl](modules/safeUrl.md) - `frontend/src/utils/safeUrl.ts`
 - [sampleProject](modules/sampleProject.md) - `frontend/src/features/firstRun/sampleProject.ts`
@@ -4238,6 +4243,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_iteration_wake_server](modules/test_iteration_wake_server.md) - What a wait sees of reviews, approvals, dependencies and quota on the real application, on both databases.
 - [test_iteration_watch](modules/test_iteration_watch.md) - Compact WorkChord reads and blocking waits through scripted server, provider and host state.
 - [test_lan_gateway_configuration](modules/test_lan_gateway_configuration.md) - Contracts for the optional private-network HTTPS gateway.
+- [test_lane_guide](modules/test_lane_guide.md) - The shell blocks of the guide to several lanes on one machine remove only the lane that the shell set up.
 - [test_lane_report](modules/test_lane_report.md) - The lane report warns early and never needs a complete test report.
 - [test_live_attempt_updates](modules/test_live_attempt_updates.md) - A begun attempt stays valid across recorded updates of its linked pull request, and across nothing else.
 - [test_llm_service](modules/test_llm_service.md) - AI provider calls against a fake OpenAI-compatible provider: request bodies, retry and failure logs.
@@ -4451,8 +4457,10 @@ Retained history; these declarations are absent from the selected source invento
 - [test_work_delivery_links](modules/test_work_delivery_links.md) - A task records where its code went: branch, commits and pull request, and a release its merge PR or tag.
 - [test_work_package_service](modules/test_work_package_service.md) - Focused fenced verifier lifecycle integration tests.
 - [test_workflow_vocabulary](modules/test_workflow_vocabulary.md) - The shared workflow vocabulary is rendered identically into every role skill.
+- [test_working_day_guard](modules/test_working_day_guard.md) - The test process runs on one fixed clock: it shows the test day however it is asked, and cannot be lost unnoticed.
 - [test_workspace_admin_authority](modules/test_workspace_admin_authority.md) - The workspace admin capability: one authority check for every admin route.
 - [test_workspace_admin_grant_migration](modules/test_workspace_admin_grant_migration.md) - Workspace roles gain grant tracking; existing roles keep their holders and stay untracked.
+- [tests___init__](modules/tests___init__.md) - First-party WorkChord backend tests.
 - [text_similarity](modules/text_similarity.md) - Lightweight text similarity helpers for advisory search.
 - [themeStore](modules/themeStore.md) - `frontend/src/store/themeStore.ts`
 - [time](modules/time.md) - Timezone-safe UTC helpers and SQLAlchemy datetime normalization.
@@ -4569,6 +4577,7 @@ Retained history; these declarations are absent from the selected source invento
 - [workScope.test](modules/workScope.test.md) - `frontend/src/features/scope/workScope.test.ts`
 - [worker](modules/worker.md) - Dedicated durable outbound-delivery worker process.
 - [workflowVocabulary.test](modules/workflowVocabulary.test.md) - `frontend/src/i18n/workflowVocabulary.test.ts`
+- [working_day](modules/working_day.md) - The one clock of the backend tests, and so their working day.
 - [workspaceApi](modules/workspaceApi.md) - `frontend/src/test/workspaceApi.ts`
 - [workspaceQueryPolicy](modules/workspaceQueryPolicy.md) - `frontend/src/features/workspaceQueryPolicy.ts`
 - [workspaceQueryPolicy.test](modules/workspaceQueryPolicy.test.md) - `frontend/src/features/workspaceQueryPolicy.test.ts`
@@ -5819,6 +5828,7 @@ Retained history; these declarations are absent from the selected source invento
 - [process-test_early_signal](flows/process-test_early_signal.md) - entry: `__main__`
 - [process-test_frontend_outside_reads](flows/process-test_frontend_outside_reads.md) - entry: `__main__`
 - [process-test_frontend_parts](flows/process-test_frontend_parts.md) - entry: `__main__`
+- [process-test_lane_guide](flows/process-test_lane_guide.md) - entry: `__main__`
 - [process-test_lane_report](flows/process-test_lane_report.md) - entry: `__main__`
 - [process-test_native_runtimes](flows/process-test_native_runtimes.md) - entry: `__main__`
 - [process-test_select_backend_tests](flows/process-test_select_backend_tests.md) - entry: `__main__`

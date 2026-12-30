@@ -85,13 +85,13 @@ async def test_a_pm_reads_the_shared_capacity_refusal_for_an_undated_task_and_cl
     factory, scenario, _ = delivery_store
     task_id, iteration = scenario.tasks["nested"], scenario.iterations[0]
     async with _client() as api:
-        # The start is refused for missing dates and names the blocker instead of recommending Auto-Schedule.
+        # The start is refused for missing dates and names what keeps the schedule from being applied.
         task = (await api.get(f"/api/tasks/{task_id}")).json()
         assert not task["start_date"]
         refused = await api.put(f"/api/tasks/{task_id}/status", json={
             "status": "active", "expected_version": task["version"], "reason": "Start"})
         assert refused.status_code >= 400
-        assert "Auto-Schedule is currently refused" in str(refused.json())
+        assert "Applying the schedule on Plan is refused now" in str(refused.json())
 
         # Auto-Schedule answers 409 with every capacity issue, naming the profile, days and iterations.
         schedule = await api.post(f"/api/iterations/{iteration}/schedule")

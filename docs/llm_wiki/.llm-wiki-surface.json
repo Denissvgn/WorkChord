@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2746,
-      "flows": 807,
+      "entities": 2749,
+      "flows": 808,
       "guides": 0,
       "index": 1,
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1803,
+      "modules": 1809,
       "workflows": 430
     },
     "dependency_architecture": 2,
-    "total": 5805
+    "total": 5815
   },
   "dependency_pages": {
     "count": 2,
@@ -66684,73 +66684,72 @@
       },
       "evidence": {
         "data_flow": {
-          "boundary_effects": [],
+          "boundary_effects": [
+            {
+              "confidence": "unknown",
+              "kind": "environment_read",
+              "line": 423,
+              "step": "main",
+              "step_index": 1,
+              "target": "os.environ.get"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 69,
+              "step": "reserved_ports",
+              "step_index": 9,
+              "target": "ports.add"
+            }
+          ],
           "gaps": [
             {
               "kind": "external_call",
-              "line": 383,
+              "line": 414,
               "step": "main",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "external_call",
-              "line": 383,
+              "line": 414,
               "step": "main",
               "target": "__doc__.splitlines"
             },
             {
               "kind": "unresolved_call",
-              "line": 384,
+              "line": 415,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 385,
+              "line": 416,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 386,
+              "line": 418,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 387,
+              "line": 419,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 388,
+              "line": 420,
               "step": "main",
               "target": "parser.parse_args"
             },
             {
               "kind": "unresolved_call",
-              "line": 394,
-              "step": "main",
-              "target": "parser.error"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 395,
-              "step": "main",
-              "target": "ports.items"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 397,
-              "step": "main",
-              "target": "parser.error"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 399,
-              "step": "main",
-              "target": "parser.error"
+              "line": 62,
+              "step": "reserved_ports",
+              "target": "value.strip"
             },
             {
               "kind": "step_limit",
@@ -66768,7 +66767,7 @@
           "modules_touched": [
             "scripts/demo/start_demo_workspace.py"
           ],
-          "step_count": 187,
+          "step_count": 207,
           "truncated": false
         }
       },
@@ -66983,6 +66982,41 @@
         }
       },
       "id": "process-test_frontend_parts",
+      "language": "python"
+    },
+    {
+      "category": "process",
+      "detector": "builtin",
+      "entry_point": {
+        "label": "test_lane_guide",
+        "source_path": "scripts/ci/tests/test_lane_guide.py",
+        "symbol": "__main__"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 249,
+              "step": "__main__",
+              "target": "unittest.main"
+            }
+          ],
+          "generated": true,
+          "step_count": 2,
+          "transfer_count": 1,
+          "truncated": false
+        },
+        "flow": {
+          "modules_touched": [
+            "scripts/ci/tests/test_lane_guide.py"
+          ],
+          "step_count": 2,
+          "truncated": false
+        }
+      },
+      "id": "process-test_lane_guide",
       "language": "python"
     },
     {
@@ -68332,6 +68366,7 @@
         "entities/DateChipProps.md",
         "entities/DatedAvailability.md",
         "entities/DatedIteration.md",
+        "entities/DatedTextReport.md",
         "entities/DateInput.md",
         "entities/DateListProps.md",
         "entities/DateMoveBooking.md",
@@ -68685,6 +68720,7 @@
         "entities/LabelResponse.md",
         "entities/LabelSelectorProps.md",
         "entities/LabelService.md",
+        "entities/LaneGuideTests.md",
         "entities/LaneReport.md",
         "entities/Lang.md",
         "entities/language_service_AILanguageMode.md",
@@ -68719,7 +68755,6 @@
         "entities/LockedAcceptanceObject.md",
         "entities/Lookup.md",
         "entities/Lookups.md",
-        "entities/Machine.md",
         "entities/MaintenanceModeError.md",
         "entities/MaintenanceOwnerAcknowledgement.md",
         "entities/MaintenanceWindow.md",
@@ -70093,6 +70128,7 @@
         "entities/test_agent_routing_wave6_qualification_Candidate.md",
         "entities/test_early_signal_WorkflowStep.md",
         "entities/test_iteration_delivery_Authority.md",
+        "entities/test_iteration_delivery_Machine.md",
         "entities/test_iteration_dispatch_Host.md",
         "entities/test_iteration_limits_Server.md",
         "entities/test_iteration_publish_FakeProvider.md",
@@ -70101,6 +70137,7 @@
         "entities/test_iteration_release_Server.md",
         "entities/test_iteration_release_target_Killed.md",
         "entities/test_iteration_release_World.md",
+        "entities/test_lane_guide_Machine.md",
         "entities/test_live_attempt_updates_Attempt.md",
         "entities/test_llm_service_FakeProvider.md",
         "entities/test_model_command_audit_Stop.md",
@@ -71348,6 +71385,7 @@
         "flows/process-test_early_signal.md",
         "flows/process-test_frontend_outside_reads.md",
         "flows/process-test_frontend_parts.md",
+        "flows/process-test_lane_guide.md",
         "flows/process-test_lane_report.md",
         "flows/process-test_native_runtimes.md",
         "flows/process-test_select_backend_tests.md",
@@ -71691,6 +71729,7 @@
         "modules/database_migration_manifest.md",
         "modules/database_runtime.md",
         "modules/database_shards.md",
+        "modules/datedText.md",
         "modules/dateLocale.md",
         "modules/DefinitionReasonsChip.md",
         "modules/DefinitionReasonsChip.test.md",
@@ -72304,6 +72343,7 @@
         "modules/RuntimeConfigSettings.test.md",
         "modules/RuntimeIdentity.md",
         "modules/runtimeOfMember.test.md",
+        "modules/russianDatePunctuation.test.md",
         "modules/russianNames.test.md",
         "modules/safeUrl.md",
         "modules/sampleProject.fixture.md",
@@ -72801,6 +72841,7 @@
         "modules/test_iteration_wake_server.md",
         "modules/test_iteration_watch.md",
         "modules/test_lan_gateway_configuration.md",
+        "modules/test_lane_guide.md",
         "modules/test_lane_report.md",
         "modules/test_live_attempt_updates.md",
         "modules/test_llm_service.md",
@@ -73014,8 +73055,10 @@
         "modules/test_work_delivery_links.md",
         "modules/test_work_package_service.md",
         "modules/test_workflow_vocabulary.md",
+        "modules/test_working_day_guard.md",
         "modules/test_workspace_admin_authority.md",
         "modules/test_workspace_admin_grant_migration.md",
+        "modules/tests___init__.md",
         "modules/text_similarity.md",
         "modules/Textarea.md",
         "modules/themeStore.md",
@@ -73161,6 +73204,7 @@
         "modules/worker.md",
         "modules/workflowVocabulary.test.md",
         "modules/WorkFreshness.md",
+        "modules/working_day.md",
         "modules/workMetrics.md",
         "modules/WorkMetricsLine.md",
         "modules/workNumbers.md",
@@ -80907,6 +80951,18 @@
       "title": "DatedIteration"
     },
     {
+      "canonical_path": "entities/DatedTextReport.md",
+      "id": "DatedTextReport",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DatedTextReport",
+      "outgoing_internal_links": [
+        "modules/datedText.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/test/datedText.ts",
+      "title": "DatedTextReport"
+    },
+    {
       "canonical_path": "entities/DateInput.md",
       "id": "DateInput",
       "kind": "entities",
@@ -85513,6 +85569,18 @@
       "title": "LabelService"
     },
     {
+      "canonical_path": "entities/LaneGuideTests.md",
+      "id": "LaneGuideTests",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/LaneGuideTests",
+      "outgoing_internal_links": [
+        "modules/test_lane_guide.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_lane_guide.py",
+      "title": "LaneGuideTests"
+    },
+    {
       "canonical_path": "entities/LaneReport.md",
       "id": "LaneReport",
       "kind": "entities",
@@ -85946,18 +86014,6 @@
       "role": "semantic",
       "source_path": "backend/tests/test_iteration_journal_texts.py",
       "title": "Lookups"
-    },
-    {
-      "canonical_path": "entities/Machine.md",
-      "id": "Machine",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/Machine",
-      "outgoing_internal_links": [
-        "modules/test_iteration_delivery.md"
-      ],
-      "role": "semantic",
-      "source_path": "backend/tests/test_iteration_delivery.py",
-      "title": "Machine"
     },
     {
       "canonical_path": "entities/MaintenanceModeError.md",
@@ -105183,6 +105239,18 @@
       "title": "Authority"
     },
     {
+      "canonical_path": "entities/test_iteration_delivery_Machine.md",
+      "id": "test_iteration_delivery_Machine",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/test_iteration_delivery_Machine",
+      "outgoing_internal_links": [
+        "modules/test_iteration_delivery.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_delivery.py",
+      "title": "Machine"
+    },
+    {
       "canonical_path": "entities/test_iteration_dispatch_Host.md",
       "id": "test_iteration_dispatch_Host",
       "kind": "entities",
@@ -105284,6 +105352,18 @@
       "role": "semantic",
       "source_path": "backend/tests/test_iteration_release.py",
       "title": "World"
+    },
+    {
+      "canonical_path": "entities/test_lane_guide_Machine.md",
+      "id": "test_lane_guide_Machine",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/test_lane_guide_Machine",
+      "outgoing_internal_links": [
+        "modules/test_lane_guide.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_lane_guide.py",
+      "title": "Machine"
     },
     {
       "canonical_path": "entities/test_live_attempt_updates_Attempt.md",
@@ -116427,6 +116507,21 @@
       "title": "database_shards Module"
     },
     {
+      "canonical_path": "modules/datedText.md",
+      "id": "datedText",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/datedText",
+      "outgoing_internal_links": [
+        "entities/DatedTextReport.md",
+        "modules/datedText.md",
+        "modules/formatDate.md",
+        "modules/russianDatePunctuation.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/test/datedText.ts",
+      "title": "datedText Module"
+    },
+    {
       "canonical_path": "modules/dateLocale.md",
       "id": "dateLocale",
       "kind": "modules",
@@ -123087,6 +123182,7 @@
       "mcp_uri": "llm-wiki://modules/PlanIterations.test",
       "outgoing_internal_links": [
         "modules/api.md",
+        "modules/i18n.md",
         "modules/identityFixtures.md",
         "modules/LegacyRedirect.md",
         "modules/PlanIterations.test.md",
@@ -126524,6 +126620,22 @@
       "role": "semantic",
       "source_path": "frontend/src/features/agentTeamSetup/runtimeOfMember.test.ts",
       "title": "runtimeOfMember.test Module"
+    },
+    {
+      "canonical_path": "modules/russianDatePunctuation.test.md",
+      "id": "russianDatePunctuation.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/russianDatePunctuation.test",
+      "outgoing_internal_links": [
+        "modules/datedText.md",
+        "modules/formatDate.md",
+        "modules/i18n.md",
+        "modules/resources.ru.md",
+        "modules/russianDatePunctuation.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/russianDatePunctuation.test.ts",
+      "title": "russianDatePunctuation.test Module"
     },
     {
       "canonical_path": "modules/russianNames.test.md",
@@ -134890,8 +135002,8 @@
       "mcp_uri": "llm-wiki://modules/test_iteration_delivery",
       "outgoing_internal_links": [
         "entities/Fleet.md",
-        "entities/Machine.md",
         "entities/test_iteration_delivery_Authority.md",
+        "entities/test_iteration_delivery_Machine.md",
         "modules/host_names.md",
         "modules/iteration_ci.md",
         "modules/iteration_coordinator.md",
@@ -135222,6 +135334,19 @@
       "role": "semantic",
       "source_path": "backend/tests/test_lan_gateway_configuration.py",
       "title": "test_lan_gateway_configuration Module"
+    },
+    {
+      "canonical_path": "modules/test_lane_guide.md",
+      "id": "test_lane_guide",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_lane_guide",
+      "outgoing_internal_links": [
+        "entities/LaneGuideTests.md",
+        "entities/test_lane_guide_Machine.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_lane_guide.py",
+      "title": "test_lane_guide Module"
     },
     {
       "canonical_path": "modules/test_lane_report.md",
@@ -138365,6 +138490,21 @@
       "title": "test_workflow_vocabulary Module"
     },
     {
+      "canonical_path": "modules/test_working_day_guard.md",
+      "id": "test_working_day_guard",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_working_day_guard",
+      "outgoing_internal_links": [
+        "modules/services_work_metrics.md",
+        "modules/test_working_day_guard.md",
+        "modules/time.md",
+        "modules/working_day.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_working_day_guard.py",
+      "title": "test_working_day_guard Module"
+    },
+    {
       "canonical_path": "modules/test_workspace_admin_authority.md",
       "id": "test_workspace_admin_authority",
       "kind": "modules",
@@ -138388,6 +138528,19 @@
       "role": "semantic",
       "source_path": "backend/tests/migrations/test_workspace_admin_grant_migration.py",
       "title": "test_workspace_admin_grant_migration Module"
+    },
+    {
+      "canonical_path": "modules/tests___init__.md",
+      "id": "tests___init__",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/tests___init__",
+      "outgoing_internal_links": [
+        "modules/support___init__.md",
+        "modules/tests___init__.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/__init__.py",
+      "title": "__init__ Module"
     },
     {
       "canonical_path": "modules/text_similarity.md",
@@ -141061,6 +141214,22 @@
       "role": "semantic",
       "source_path": "frontend/src/components/feedback/WorkFreshness.tsx",
       "title": "WorkFreshness Module"
+    },
+    {
+      "canonical_path": "modules/working_day.md",
+      "id": "working_day",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/working_day",
+      "outgoing_internal_links": [
+        "modules/conftest.md",
+        "modules/support___init__.md",
+        "modules/test_demo_workspace.md",
+        "modules/test_working_day_guard.md",
+        "modules/working_day.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/support/working_day.py",
+      "title": "working_day Module"
     },
     {
       "canonical_path": "modules/workMetrics.md",
@@ -166681,6 +166850,18 @@
       "title": "test_frontend_parts"
     },
     {
+      "canonical_path": "flows/process-test_lane_guide.md",
+      "id": "process-test_lane_guide",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/process-test_lane_guide",
+      "outgoing_internal_links": [
+        "modules/test_lane_guide.md"
+      ],
+      "role": "mixed",
+      "source_path": "scripts/ci/tests/test_lane_guide.py",
+      "title": "test_lane_guide"
+    },
+    {
       "canonical_path": "flows/process-test_lane_report.md",
       "id": "process-test_lane_report",
       "kind": "flows",
@@ -167303,6 +167484,7 @@
         "modules/database_migration_manifest.md",
         "modules/database_runtime.md",
         "modules/database_shards.md",
+        "modules/datedText.md",
         "modules/dateLocale.md",
         "modules/DefinitionReasonsChip.md",
         "modules/DefinitionReasonsChip.test.md",
@@ -167916,6 +168098,7 @@
         "modules/RuntimeConfigSettings.test.md",
         "modules/RuntimeIdentity.md",
         "modules/runtimeOfMember.test.md",
+        "modules/russianDatePunctuation.test.md",
         "modules/russianNames.test.md",
         "modules/safeUrl.md",
         "modules/sampleProject.fixture.md",
@@ -168413,6 +168596,7 @@
         "modules/test_iteration_wake_server.md",
         "modules/test_iteration_watch.md",
         "modules/test_lan_gateway_configuration.md",
+        "modules/test_lane_guide.md",
         "modules/test_lane_report.md",
         "modules/test_live_attempt_updates.md",
         "modules/test_llm_service.md",
@@ -168626,8 +168810,10 @@
         "modules/test_work_delivery_links.md",
         "modules/test_work_package_service.md",
         "modules/test_workflow_vocabulary.md",
+        "modules/test_working_day_guard.md",
         "modules/test_workspace_admin_authority.md",
         "modules/test_workspace_admin_grant_migration.md",
+        "modules/tests___init__.md",
         "modules/text_similarity.md",
         "modules/Textarea.md",
         "modules/themeStore.md",
@@ -168773,6 +168959,7 @@
         "modules/worker.md",
         "modules/workflowVocabulary.test.md",
         "modules/WorkFreshness.md",
+        "modules/working_day.md",
         "modules/workMetrics.md",
         "modules/WorkMetricsLine.md",
         "modules/workNumbers.md",
@@ -169117,6 +169304,7 @@
         "modules/database_migration_manifest.md",
         "modules/database_runtime.md",
         "modules/database_shards.md",
+        "modules/datedText.md",
         "modules/dateLocale.md",
         "modules/DefinitionReasonsChip.md",
         "modules/DefinitionReasonsChip.test.md",
@@ -169730,6 +169918,7 @@
         "modules/RuntimeConfigSettings.test.md",
         "modules/RuntimeIdentity.md",
         "modules/runtimeOfMember.test.md",
+        "modules/russianDatePunctuation.test.md",
         "modules/russianNames.test.md",
         "modules/safeUrl.md",
         "modules/sampleProject.fixture.md",
@@ -170227,6 +170416,7 @@
         "modules/test_iteration_wake_server.md",
         "modules/test_iteration_watch.md",
         "modules/test_lan_gateway_configuration.md",
+        "modules/test_lane_guide.md",
         "modules/test_lane_report.md",
         "modules/test_live_attempt_updates.md",
         "modules/test_llm_service.md",
@@ -170440,8 +170630,10 @@
         "modules/test_work_delivery_links.md",
         "modules/test_work_package_service.md",
         "modules/test_workflow_vocabulary.md",
+        "modules/test_working_day_guard.md",
         "modules/test_workspace_admin_authority.md",
         "modules/test_workspace_admin_grant_migration.md",
+        "modules/tests___init__.md",
         "modules/text_similarity.md",
         "modules/Textarea.md",
         "modules/themeStore.md",
@@ -170587,6 +170779,7 @@
         "modules/worker.md",
         "modules/workflowVocabulary.test.md",
         "modules/WorkFreshness.md",
+        "modules/working_day.md",
         "modules/workMetrics.md",
         "modules/WorkMetricsLine.md",
         "modules/workNumbers.md",
@@ -170610,5 +170803,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:05433cc0c6ba7f89caae441ca7f9056da0ab390dc45140baef1bf82199b536fd"
+  "source_hash": "sha256:5ced208cc6a4a724026216d24f7cbd0d6bd4f2b31c0aeaad143910013d746d00"
 }

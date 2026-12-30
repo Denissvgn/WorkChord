@@ -23,34 +23,88 @@ Tests that drive the iteration CLI as a separate process start it with
 server that has already imported the CLI, which saves over a second per call;
 `InterpreterCli` starts a fresh interpreter.
 
+## The test clock
+
+Every pytest process, each parallel worker included, runs on one clock. It
+starts at `TEST_CLOCK_START`, in `tests/support/working_day.py`, and keeps
+running, so a test gives the same result on every day. The clock is in place
+before application and test modules are read, however pytest is started:
+"today" in a test, in a value taken when a module is read and in the
+application is the test day. Monotonic clocks are real. The clock comes from
+the `time-machine` package of the `test` dependency group; `uv sync
+--all-groups` or `pip install -r test-requirements.lock` installs it.
+
+Write a test as if the test day were today: derive dates from `date.today()`,
+or write fixed dates that lie before or after the test day as the test means
+them to.
+
+A test may move time for itself, with `time_machine.travel(...)` as a context
+manager or with `monkeypatch`. After every test the clock is checked: a test
+that stops it, leaves another clock running or replaces the time fails, and the
+clock is put back for the next one. Move time inside a test or a fixture of
+function scope: a fixture of module or session scope that leaves time moved
+makes the first test that uses it fail at its end.
+
+### What the clock does not reach
+
+These show the machine's real date, which may lie any distance from the test
+day:
+
+| Clock outside | What to do in a test |
+| --- | --- |
+| Dates that a database computes in SQL, such as SQLite's `date('now')` and PostgreSQL's `now()` | Pass the value in from Python, or compare database values only with each other |
+| A program that a test starts, a process that `multiprocessing` spawns included. A forked process keeps the test clock, and a pytest run starts a clock of its own | Hand it the time, or, when it has to use the test's clock, put `child_clock_directory(...)` on its `PYTHONPATH` |
+| A container | Give it data that holds on the test day and on any real day, such as a certificate valid for many years around both |
+| File times, such as `st_mtime` | Set the times that matter with `os.utime` |
+| Libraries with a compiled clock of their own, such as Pydantic's past and future date types or a certificate check in a TLS handshake; `time.clock_gettime` with a clock other than `CLOCK_REALTIME`; code that asks for the real clock on purpose (`time_machine.escape_hatch`) | Do not compare what they say with the test clock |
+
+### Moving the test day
+
+The day does not expire and need not follow the calendar. Move it only for a
+reason, for example when the seeded calendars and the dates in the tests move
+to another year, or when something outside the clock refuses the distance.
+Change `TEST_CLOCK_START`, the only place that holds it, then run the whole
+suite on both databases and correct the tests that name dates.
+
 ## Before you push
 
 This is the list for a push or a pull request. Run it from the checkout root.
 The commands work in zsh and bash as written.
 
 1. Commit, then run `git fetch origin`. The selection reads committed changes only.
-2. Start a disposable PostgreSQL of your own. If Docker says that the name is
-   taken, that container is not yours: leave it alone and use another name in
-   every command here.
+2. Start a disposable PostgreSQL of your own, in the shell that runs the next
+   step. The container is named after `LANE` when you run
+   [several lanes](../../docs/local-development.md#run-several-lanes-on-one-machine),
+   and the commands use only the id that your own `docker run` returned. If Docker
+   says that the name is taken, that container is not yours: leave it alone, set
+   `CHECKS_PG_NAME` to another name, without changing `LANE`, and run this step
+   again. A shell that already holds an id starts no second container.
 
    ```bash
-   docker run -d --rm --name workchord-checks-pg -e POSTGRES_PASSWORD=pw -p 127.0.0.1::5432 postgres:18.4-bookworm &&
-     until docker exec workchord-checks-pg pg_isready -q -h 127.0.0.1 -U postgres; do sleep 1; done
+   if [ -n "${CHECKS_PG:-}" ]; then
+     echo "This shell already holds the container $CHECKS_PG: stop it first."
+   else
+     CHECKS_PG=$(docker run -d --rm --name "${CHECKS_PG_NAME:-${LANE:-workchord}-checks-pg}" -e POSTGRES_PASSWORD=pw -p 127.0.0.1::5432 postgres:18.4-bookworm) &&
+       until docker exec "$CHECKS_PG" pg_isready -q -h 127.0.0.1 -U postgres; do sleep 1; done
+   fi
    ```
 
 3. Run the backend tests that your change selects and the CI helper tests. The
    `&&` keeps a failure of the first in the exit status.
 
    ```bash
-   DEPLOYMENT_ENVIRONMENT=test POSTGRES_ADMIN_URL="postgresql+psycopg://postgres:pw@$(docker port workchord-checks-pg 5432)/postgres" scripts/ci/run_backend_checks.sh selected -- -n 4 &&
+   CHECKS_PG_ADDRESS=$(docker port "$CHECKS_PG" 5432) &&
+     DEPLOYMENT_ENVIRONMENT=test POSTGRES_ADMIN_URL="postgresql+psycopg://postgres:pw@$CHECKS_PG_ADDRESS/postgres" scripts/ci/run_backend_checks.sh selected -- -n 4 &&
      scripts/ci/run_backend_checks.sh helpers
    ```
 
    Then stop your container, after a failure too:
 
    ```bash
-   docker stop workchord-checks-pg
+   docker stop "$CHECKS_PG" && CHECKS_PG=
    ```
+
+   If the container is already gone, so that this fails, run `CHECKS_PG=` alone.
 
 4. Run the frontend checks when you changed `frontend/`, a file listed in
    `scripts/ci/shared_frontend_files.json`, or a refusal code. Run all of them.

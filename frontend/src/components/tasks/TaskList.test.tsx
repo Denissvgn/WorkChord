@@ -523,6 +523,44 @@ describe('TaskList rows', () => {
         await waitFor(() => expect(taskServiceMock.changeStatus).toHaveBeenCalledWith(1, 'active', undefined, 1));
     });
 
+    const refused = (status: number, detail: unknown) => ({ response: { status, data: { detail } } });
+    const rowFailures: [string, unknown, string, string][] = [
+        ['refusal', refused(400, 'Not started: this task lacks a scheduled start or end date.'),
+            'Not started: this task lacks a scheduled start or end date.', 'Not started: this task lacks a scheduled start or end date.'],
+        ['version conflict', refused(409, { code: 'task_version_conflict', message: 'Task version conflict: expected 1, current 2.' }),
+            'Task version conflict: expected 1, current 2.', 'Task version conflict: expected 1, current 2.'],
+        ['network failure', { request: {}, code: 'ERR_NETWORK' },
+            'The task status could not be changed.', 'The task could not be reassigned.'],
+    ];
+
+    it.each(rowFailures)('says once why a status move from the row failed: %s', async (_name, failure, said) => {
+        taskServiceMock.getByIteration.mockResolvedValue([task(1)]);
+        taskServiceMock.changeStatus.mockRejectedValue(failure);
+        const { user } = renderWithProviders(<TaskList iterationId={1} sortKey="priority" />);
+        await screen.findByRole('button', { name: 'Task 1' });
+
+        await user.click(within(rowOf('Task 1')).getByRole('button', { name: /Status: Planned/ }));
+        await user.click(screen.getByRole('menuitem', { name: 'Active' }));
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(said);
+        expect(screen.getAllByText(said)).toHaveLength(1);
+        // It stays until the person closes it.
+        await user.click(within(screen.getByRole('alert')).getByRole('button', { name: 'Dismiss notification' }));
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it.each(rowFailures)('says once why an assignee change from the row failed: %s', async (_name, failure, _status, said) => {
+        taskServiceMock.getByIteration.mockResolvedValue([task(1)]);
+        taskServiceMock.update.mockRejectedValue(failure);
+        const { user } = renderWithProviders(<TaskList iterationId={1} sortKey="priority" />);
+        await screen.findByRole('button', { name: 'Task 1' });
+
+        await user.selectOptions(await within(rowOf('Task 1')).findByRole('option', { name: 'Ada' }).then(option => option.closest('select')!), 'Ada');
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(said);
+        expect(screen.getAllByText(said)).toHaveLength(1);
+    });
+
     it('shows the agent status under the name of an agent assignee and the Reviewer beside it', async () => {
         const agent = { id: 6, name: 'Build agent' };
         teamMock.getByIteration.mockResolvedValue([

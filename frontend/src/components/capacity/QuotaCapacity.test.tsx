@@ -258,6 +258,10 @@ describe('supplier quota findings', () => {
             expect(ru).toHaveTextContent('Открытые итерации вместе планируют больше квоты поставщика Claude subscription');
             expect(ru).toHaveTextContent('запланировано 160% недельного окна, доступно 137,5% недельного окна.');
             expect(ru).toHaveTextContent('запланировано 90% недельного окна, доступно 60% недельного окна.');
+            // The reset date ends in its own stop, so it sits in brackets before the sentence's one.
+            expect(ru).toHaveTextContent('в окне weekly (до 12 янв. 2026 г.). запланировано 160%');
+            expect(ru).toHaveTextContent('осталось меньше, чем запланировано до сброса (12 янв. 2026 г.). запланировано 90%');
+            expect(ru.textContent).not.toContain('г..');
             expect(ru).toHaveTextContent('Дальше: Перенесите эти задачи на время после сброса');
             expect(ru).toHaveTextContent('Квота поставщика Claude subscription для claude-haiku неизвестна: квота поставщика ещё не измерена.');
         } finally {

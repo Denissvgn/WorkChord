@@ -82,7 +82,7 @@ async def test_missing_dates_are_the_root(delivery_store):
     factory, scenario, _ = delivery_store
     async with factory() as db:
         _, middle, last = await chain(db, scenario, dated_middle=False)
-        await assert_root(db, middle, last, "execution_dates_missing", mentions="Auto-Schedule")
+        await assert_root(db, middle, last, "execution_dates_missing", mentions="Add it to an iteration")
 
 
 async def test_unblocked_chain_ends_at_the_incomplete_task_and_does_not_change_what_blocks(delivery_store):
