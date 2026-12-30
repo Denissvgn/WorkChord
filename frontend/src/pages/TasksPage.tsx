@@ -601,11 +601,12 @@ const TasksPage = () => {
         if (page.left()) return;
         const previous = shownIterationRef.current;
         shownIterationRef.current = iteration;
-        if (previous === undefined || previous === iteration) return;
-        if (appliedScopeChangeRef.current === iteration) {
-            appliedScopeChangeRef.current = null;
-            return;
-        }
+        const kept = appliedScopeChangeRef.current === iteration;
+        // The mark ends with its iteration shown, or with no other one on the way: a choice can be taken back
+        // before the page shows it, and a later choice of that iteration starts clean again.
+        const onTheWay = parseScope(page.read().search).iteration;
+        if (kept || onTheWay === undefined || onTheWay === iteration) appliedScopeChangeRef.current = null;
+        if (previous === undefined || previous === iteration || kept) return;
         clearIterationViewContext();
     }, [clearIterationViewContext, iteration, page]);
 

@@ -733,6 +733,46 @@ describe('a choice made after another iteration was chosen and before it is show
         },
     );
 
+    const chooseIteration = async (name: RegExp) => {
+        fireEvent.click(screen.getByRole('combobox', { name: 'Iteration' }));
+        await settle();
+        fireEvent.click(screen.getByRole('option', { name }));
+        await settle();
+        await settle();
+    };
+
+    it('starts clean again at the next choice of either iteration', async () => {
+        const { router, choice } = await iterationChosen(OLD);
+        const status = screen.getByRole('combobox', { name: 'Status' });
+        press(choice);
+        choose(status, 'active');
+        await settle();
+        await settle();
+        expect(Object.fromEntries(addressOf(router))).toEqual({ project: 'all', iteration: '2', status: 'active' });
+
+        await chooseIteration(/Iteration one/);
+        expect(Object.fromEntries(addressOf(router))).toEqual({ project: 'all', iteration: '1' });
+        choose(screen.getByRole('combobox', { name: 'Needs attention' }), 'no');
+        await settle();
+        await chooseIteration(/Iteration two/);
+        expect(Object.fromEntries(addressOf(router))).toEqual({ project: 'all', iteration: '2' });
+    });
+
+    it('starts clean in an iteration whose choice was taken back before it was shown', async () => {
+        const { router, choice } = await iterationChosen(OLD);
+        const status = screen.getByRole('combobox', { name: 'Status' });
+        press(choice);
+        choose(status, 'active');
+        changeElsewhere(router, 'iteration', '1');
+        await settle();
+        await settle();
+        choose(screen.getByRole('combobox', { name: 'Needs attention' }), 'no');
+        await settle();
+
+        await chooseIteration(/Iteration two/);
+        expect(Object.fromEntries(addressOf(router))).toEqual({ project: 'all', iteration: '2' });
+    });
+
     it('drops a filter chosen before the iteration', async () => {
         const { router, choice } = await iterationChosen(OLD);
         const attention = screen.getByRole('combobox', { name: 'Needs attention' });
