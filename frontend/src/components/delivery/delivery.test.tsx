@@ -109,6 +109,28 @@ describe('the delivery line of a row', () => {
         expect(token()).toBeNull();
     });
 
+    it.each([
+        ['success', 'after-merge checks passed', true],
+        ['none', 'no after-merge checks reported', true],
+        ['failure', 'after-merge checks not passed', false],
+        ['pending', 'after-merge checks running', false],
+        ['unknown', 'after-merge checks unknown', false],
+    ] as const)('adds to its name, not to the line, what was read for %s checks after the merge', (state, words, said) => {
+        const deployment = { state: 'unknown' as const };
+        renderWithProviders(<DeliveryToken task={task({ delivery_evidence: evidence({ post_merge_checks: { state }, deployment }) })} />);
+        expect(shown()).toBe(`Merged · ${words}`);
+        const sentence = 'Only workflow runs on the target branch are read.';
+        expect(token()!.getAttribute('title')!.includes(sentence)).toBe(said);
+        expect(token()!.querySelector('.sr-only')!.textContent!.includes(sentence)).toBe(said);
+    });
+
+    it('does not add it for the checks of the pull request', () => {
+        renderWithProviders(<DeliveryToken task={task({ delivery_evidence: evidence({ merge: { state: 'open' }, post_merge_checks: undefined,
+            deployment: { state: 'unknown' } }) })} />);
+        expect(shown()).toBe('Not merged · checks passed');
+        expect(token()!.getAttribute('title')).not.toContain('workflow runs');
+    });
+
     it('reads in Russian', async () => {
         await act(async () => { await changeAppLanguage('ru'); });
         renderWithProviders(<DeliveryToken task={task()} />);
@@ -224,6 +246,32 @@ describe('the delivery section of a task', () => {
         renderWithProviders(<TaskDeliverySection task={task(overrides as unknown as Partial<Task>)} />);
         expect(document.querySelector('[data-delivery-section]')).toBeNull();
         expect(times.getForTask).not.toHaveBeenCalled();
+    });
+
+    const RUNS_ONLY = 'Only workflow runs on the target branch are read.';
+
+    it.each([
+        ['success', 'Passed'],
+        ['none', 'No checks reported'],
+    ] as const)('says beside %s checks after the merge that only workflow runs are read', async (state, word) => {
+        renderWithProviders(<TaskDeliverySection task={task({ delivery_evidence: evidence({ post_merge_checks: { state } }) })} />);
+        await waitFor(() => expect(row('Checks after merge')).toBe(`${word}${RUNS_ONLY}`));
+        // Said once, of the checks after the merge, not of those of the pull request.
+        expect(row('Hosted checks')).not.toContain(RUNS_ONLY);
+        await act(async () => { await changeAppLanguage('ru'); });
+        await waitFor(() => expect(row('Проверки после слияния')).toContain('Читаются только запуски рабочих процессов в целевой ветке.'));
+    });
+
+    it.each([
+        ['failed', { state: 'failure' }],
+        ['running', { state: 'pending' }],
+        ['unfinished', { state: 'pending', unfinished_long_ago: true }],
+        ['unknown', { state: 'unknown' }],
+        ['unread', { state: 'not_read' }],
+    ] as const)('does not say it beside %s checks after the merge', async (_name, post_merge_checks) => {
+        renderWithProviders(<TaskDeliverySection task={task({ delivery_evidence: evidence({ post_merge_checks }) })} />);
+        await waitFor(() => expect(row('Local checks')).toContain('local-ci'));
+        expect(section()).not.toHaveTextContent(RUNS_ONLY);
     });
 
     it('tells nothing read from read without a result', async () => {

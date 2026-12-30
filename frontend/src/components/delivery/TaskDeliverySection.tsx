@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { missingOf, openWaitsOf, reviewTimeOf } from '../../features/deliveryHistory';
-import { checkWord } from '../../features/deliveryProgress';
+import { checkWord, speaksForRunsOnly } from '../../features/deliveryProgress';
 import { deliveryTimeService } from '../../services/deliveryTimeService';
 import type { DeliveryTimeEntry } from '../../types/deliveryTime';
 import type { Task, TaskDeliveryEvidence } from '../../types/task';
@@ -167,6 +167,8 @@ export const TaskDeliverySection = ({ task }: { task: Task }) => {
                 </Row>}
                 {evidence?.post_merge_checks && <Row label={t('deliveryProgress.stage.afterMerge')}>
                     <Checks checks={evidence.post_merge_checks} />
+                    {speaksForRunsOnly(checkWord(evidence.post_merge_checks))
+                        && <span className="block text-xs text-content-secondary">{t('deliveryProgress.runsOnly')}</span>}
                 </Row>}
                 {evidence && submission && <Row label={t('deliveryProgress.stage.deployment')}><Deployment task={task} evidence={evidence} /></Row>}
                 {evidence && <Row label={t('deliveryProgress.stage.next')}>{t(`deliveryProgress.owner.${evidence.next_owner}`)}</Row>}

@@ -63,6 +63,7 @@ export const deliveryProgressEnglish = {
     notAllListed: 'Not all records are listed, so reports may be missing',
     anotherRevision: 'another revision',
     readAt: 'read {{time}}',
+    runsOnly: 'Only workflow runs on the target branch are read.',
     state: {
         none: 'No checks reported',
         pending: 'Running',

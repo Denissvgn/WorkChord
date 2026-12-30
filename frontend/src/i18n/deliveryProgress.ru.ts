@@ -63,6 +63,7 @@ export const deliveryProgressRussian = {
     notAllListed: 'Показаны не все записи, поэтому сообщения могут отсутствовать',
     anotherRevision: 'другая ревизия',
     readAt: 'прочитано {{time}}',
+    runsOnly: 'Читаются только запуски рабочих процессов в целевой ветке.',
     state: {
         none: 'Проверки не найдены',
         pending: 'Идут',

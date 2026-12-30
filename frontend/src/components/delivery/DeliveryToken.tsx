@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
-import { deliveryLineOf } from '../../features/deliveryProgress';
+import { deliveryLineOf, speaksForRunsOnly } from '../../features/deliveryProgress';
 import type { DeliveryLine } from '../../features/deliveryProgress';
 import { DELIVERY_STATE_LABEL_KEY, deliveryStateOf } from '../../features/deliveryState';
 import type { Task } from '../../types/task';
@@ -29,6 +29,7 @@ export const DeliveryToken = ({ task, reviewHidden = false, wraps = false, class
     const name = [
         t('deliveryProgress.tokenName', { line: `${prefix}${deliveryLineText(t, line)}`, owner: t(`deliveryProgress.owner.${evidence.next_owner}`) }),
         activity && t('deliveryProgress.tokenActivity', { time: activity }),
+        line.note?.checks === 'afterMerge' && speaksForRunsOnly(line.note.word) && t('deliveryProgress.runsOnly'),
     ].filter(Boolean).join(' ');
     return (
         <span data-delivery-line={line.position} data-delivery-note={line.note?.word} title={name}

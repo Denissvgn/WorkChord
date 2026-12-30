@@ -39,6 +39,9 @@ export const checkWord = (checks: { state?: string; unfinished_long_ago?: boolea
     return checks?.state === 'none' ? 'none' : 'unknown';
 };
 
+/** After the merge only workflow runs are read, so a word that finds nothing wrong has to say that it speaks for them. */
+export const speaksForRunsOnly = (word: CheckWord) => word === 'passed' || word === 'none';
+
 const noteOf = (evidence: TaskDeliveryEvidence, status: TaskStatus, merged: boolean, position: DeliveryPosition): DeliveryNote | null => {
     const own = checkWord(evidence.checks);
     const after = checkWord(evidence.post_merge_checks);
