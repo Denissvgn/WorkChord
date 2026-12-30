@@ -260,6 +260,8 @@ async def test_the_evidence_follows_review_checks_merge_and_deployment(delivery_
         assert found["merge"]["merged_at"].startswith("2026-07-01T12:00:00")
         assert (found["review"]["state"], found["deployment"]["state"], found["next_owner"]) == (
             "approved", "unknown", "reviewer")
+        # A webhook reports the merge; nobody has read what ran on the merge commit.
+        assert found["post_merge_checks"] == {"state": "not_read"}
 
         await command(http, reviewer_key, "POST", "/api/agent/me/reviews/merge-close",
                       {"assignment_id": assignment["id"], "approval_id": approved["merge_approval"]["id"]}, "close")
@@ -267,7 +269,7 @@ async def test_the_evidence_follows_review_checks_merge_and_deployment(delivery_
         assert (found["review"], found["next_owner"]) == ({"state": "accepted"}, "none")
         assert (found["merge"]["state"], found["deployment"]["state"]) == ("merged", "unknown")
 
-        # A blocked deployment is shown as such and leaves the closure in place.
+        # A blocked deployment is no deployment; it is shown as a failed one and leaves the closure in place.
         async with factory() as db:
             release = Release(name="Delivery release", project_id=scenario.projects[0],
                               tasks=[await db.get(Task, task_id)])
@@ -277,11 +279,12 @@ async def test_the_evidence_follows_review_checks_merge_and_deployment(delivery_
             await db.commit()
             release_id = release.id
         found = await read()
-        assert (found["deployment"]["state"], found["deployment"]["acceptance_decision"],
-                found["deployment"]["release_id"], found["deployment"]["source_revision"]) == (
-            "deployed", "blocked", release_id, MERGE)
+        environment = found["deployment"]["environments"][0]
+        assert found["deployment"]["state"] == "unknown" and "acceptance_decision" not in found["deployment"]
+        assert (environment["status"], environment["acceptance_decision"], environment["release_id"],
+                environment["source_revision"]) == ("failed", "blocked", release_id, MERGE)
         assert (found["review"]["state"], found["next_owner"]) == ("accepted", "none")
-        assert found["last_activity_at"] == found["deployment"]["deployed_at"]
+        assert found["last_activity_at"] == environment["deployed_at"]
         assert (await http.get(f"/api/tasks/{task_id}", headers=reader)).json()["status"] == "closed"
 
 
@@ -593,10 +596,11 @@ async def test_a_deployment_counts_only_for_the_delivered_commit_in_the_release_
     await db_session.commit()
     assert (await evidence_of(db_session, task)).deployment.state == "unknown"
 
+    # Nor is the branch's head, for work that a pull request delivers.
     db_session.add(deployment(release, SHA_A, "not_run"))
     await db_session.commit()
     found = await evidence_of(db_session, task)
-    assert (found.deployment.state, found.deployment.source_revision, found.merge.state) == ("deployed", SHA_A, "unknown")
+    assert (found.deployment.state, found.deployment.environments, found.merge.state) == ("unknown", [], "unknown")
     await observe_by_webhook(db_session, "merged", pull(SHA_A, merged=True))
     found = await evidence_of(db_session, task)
     assert (found.deployment.source_revision, found.deployment.acceptance_decision) == (MERGE, "accepted")
@@ -611,8 +615,11 @@ async def test_one_tasks_deployed_commit_does_not_deploy_another(db_session, tas
     release = Release(name="Delivery release", project_id=project.id, tasks=[task, second])
     db_session.add(release)
     await db_session.flush()
-    db_session.add(deployment(release, SHA_B))
+    db_session.add(deployment(release, MERGE))
     await db_session.commit()
+    merged = FakeGitHub.payload(SHA_B, "2026-07-01T10:00:00Z", number=40, state="closed", merged_at="2026-07-01T10:00:00Z")
+    merged["base"] = {"ref": "main"}
+    await observe_by_webhook(db_session, "second-merged", merged)
     for row in (task, second):
         await db_session.refresh(row)
     found = await delivery_evidence(db_session, [task, second])
@@ -795,7 +802,7 @@ async def test_only_readers_of_the_project_see_the_evidence(managed_store):
         release = Release(name="Delivery release", project_id=scenario.projects[0], tasks=[task])
         db.add(release)
         await db.flush()
-        db.add(deployment(release, SHA_A))
+        db.add(deployment(release, MERGE))
         await db.commit()
     await webhook(factory, "merged", pull(SHA_A, merged=True))
 
@@ -884,9 +891,19 @@ async def test_list_reads_use_a_constant_number_of_queries(
                                              state="queued", task_version=task.version)
             db.add_all([release, assignment])
             await db.flush()
-            db.add(deployment(release, SHA_A))
+            db.add(deployment(release, MERGE))
             await db.commit()
-            await approve(db, task, reviewer_id, number=1000 + len(tasks))  # Waiting for the delivery merge.
+            number = 1000 + len(tasks)
+            await approve(db, task, reviewer_id, number=number)  # Waiting for the delivery merge.
+            merged = FakeGitHub.payload(SHA_A, "2026-07-01T10:00:00Z", number=number, state="closed",
+                                        merged_at="2026-07-01T10:00:00Z")
+            merged["base"] = {"ref": "main"}
+            await observe_by_webhook(db, f"merged-{number}", merged)
+            # What a catch-up stored about the merge commit, so that the statement which reads it has work.
+            db.add(TaskEvent(task_id=task.id, actor_type="github", event_type="delivery.stages_recorded", payload=json.dumps({
+                "origin": "github", "post_merge": [{"pull_request": f"example/project#{number}", "merge_commit": MERGE,
+                                                     "state": "success", "counts": {"success": 1}, "read_at": NOW}]})))
+            await db.commit()
             tasks.append(task)
 
     monkeypatch.setattr(database, "async_session_maker", db_session_factory)

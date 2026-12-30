@@ -42,12 +42,34 @@ class DeliveryReview(BaseModel):
     approver_kind: Optional[Literal["agent", "person", "operator"]] = _detail()
 
 
+_COUNTS = (
+    "How many of the listed runs ended which way, such as success, failure, cancelled, running or replaced; "
+    "a replaced run is a cancelled or stale one that a newer run of the same check took over.")
+_UNFINISHED = "True when checks still ran at that read and it is too old to say that they run now."
+
+
 class DeliveryChecks(BaseModel):
     """Check runs GitHub reported for exactly the submitted commit."""
 
-    state: Literal["unknown", "none", "pending", "success", "failure"] = "unknown"
+    state: Literal["unknown", "none", "pending", "success", "failure"] = Field(default="unknown", description=(
+        "failure: at least one check failed, timed out, was cancelled or waits for an approval, also while others "
+        "still run. pending: none failed and some still run. success: every listed run passed or was skipped, and "
+        "one passed. none: no check ran."))
     total: Optional[int] = _detail()
     observed_at: Optional[datetime] = _detail("When the refresh that stored these checks read them.")
+    counts: Optional[dict[str, int]] = _detail(_COUNTS)
+    unfinished_long_ago: Optional[bool] = _detail(_UNFINISHED)
+
+
+class DeliveryPostMergeChecks(BaseModel):
+    """The checks GitHub ran on the merge commit on the target branch, as catch-up last listed their runs."""
+
+    state: Literal["not_read", "unknown", "none", "pending", "success", "failure"] = Field(description=(
+        "not_read: nothing was read for this merge commit. unknown: it was read without a result, or the latest "
+        "read of the pull request failed. The other values are those of checks."))
+    observed_at: Optional[datetime] = _detail("When these runs were listed.")
+    counts: Optional[dict[str, int]] = _detail(_COUNTS)
+    unfinished_long_ago: Optional[bool] = _detail(_UNFINISHED)
 
 
 class DeliveryMerge(BaseModel):
@@ -65,8 +87,31 @@ class DeliveryMerge(BaseModel):
         "When GitHub last reported on the pull request; an unmerged state may have changed since.")
 
 
+class DeliveryEnvironment(BaseModel):
+    """What the recorded deployments of one environment say about this delivery."""
+
+    environment: str
+    status: Literal["failed", "rolled_back", "replaced", "not_verified", "unknown", "deployed"] = Field(description=(
+        "deployed: an accepted deployment holds the work. failed and not_verified: the deployment with the work was "
+        "blocked, or had no acceptance run. rolled_back: an earlier revision is deployed again; replaced: another "
+        "revision without the merge. unknown: see reason."))
+    reason: Optional[Literal["earlier_revision", "attempt_not_compared", "attempt_after_not_compared", "not_compared"]] = (
+        _detail("Why the status is unknown; GitHub catch-up compares the deployed revision."))
+    later_not_compared: Optional[bool] = _detail(
+        "deployed, although a later accepted deployment of a new revision is not compared yet.")
+    acceptance_decision: Literal["accepted", "blocked", "not_run"] = Field(
+        description="Of the deployment that decided the status.")
+    source_revision: str
+    release_id: Optional[int] = _detail()
+    deployed_at: datetime
+
+
 class DeliveryDeployment(BaseModel):
-    """The newest recorded deployment of exactly this delivery, from a release that holds the task."""
+    """Where this delivery is deployed, from the recorded deployments of the project.
+
+    An environment is listed once a release that holds the task deployed there and some deployment there held the
+    delivery. ``state`` is deployed only when the worst of them is, and the fields beside it describe that one.
+    """
 
     state: Literal["unknown", "deployed"] = "unknown"
     acceptance_decision: Optional[Literal["accepted", "blocked", "not_run"]] = _detail()
@@ -74,6 +119,10 @@ class DeliveryDeployment(BaseModel):
     source_revision: Optional[str] = _detail()
     release_id: Optional[int] = _detail()
     deployed_at: Optional[datetime] = _detail()
+    environments: list[DeliveryEnvironment] = Field(
+        default_factory=list, exclude_if=lambda value: not value, description="Worst first.")
+    own_not_compared: Optional[bool] = _detail(
+        "A release that holds the task deployed a revision that is not compared yet, where nothing is listed.")
 
 
 class DeliveryEvidence(BaseModel):
@@ -84,6 +133,8 @@ class DeliveryEvidence(BaseModel):
     checks: DeliveryChecks = Field(default_factory=DeliveryChecks)
     merge: DeliveryMerge = Field(default_factory=DeliveryMerge)
     deployment: DeliveryDeployment = Field(default_factory=DeliveryDeployment)
+    post_merge_checks: Optional[DeliveryPostMergeChecks] = _detail("Present once the merge is verified.")
+    other_pull_requests: Optional[int] = _detail("Linked pull requests besides the submitted one; they are not shown.")
     next_owner: Literal["worker", "pm", "reviewer", "none"]
     last_activity_at: Optional[datetime] = _detail(
         "The newest recorded time among the submission, review assignment, approval, merge, deployment "
