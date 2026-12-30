@@ -19,7 +19,6 @@ from app.utils.time import utc_now
 from tests.test_delivery_scenarios import delivery_store
 
 
-# real clock: the report window has to hold rows that the database stamps with the real time
 @pytest_asyncio.fixture
 async def report_store(delivery_store, monkeypatch):
     factory, scenario, _ = delivery_store
@@ -163,7 +162,6 @@ async def test_report_reads_reject_missing_or_conflicting_scope(delivery_store, 
             assert response.status_code == 422, response.text
 
 
-# real clock: the report window has to hold rows that the database stamps with the real time
 async def test_workspace_reports_preserve_window_and_empty_backlog(delivery_store, monkeypatch):
     factory, scenario, _ = delivery_store
     now = utc_now() + timedelta(minutes=1)

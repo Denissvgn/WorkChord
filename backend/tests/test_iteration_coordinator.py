@@ -34,7 +34,9 @@ from app.services.agent_routing_policy import ROUTING_POLICY_VERSION
 from app.services.agent_team_setup_service import AgentTeamTopologyMember
 from app.services.supplier_quota_service import SupplierQuotaService
 from app.services.task_brief_service import TaskBriefService
+from app.services import work_metrics
 from app.services.work_metrics import working_today
+from app.utils.time import utc_now
 from tests.test_agent_team_setup import example_payload
 from tests.test_agent_team_setup_qualification import default_candidate
 from tests.test_github_reconciliation import FakeGitHub, _deliver_webhook, _delivery_payload
@@ -879,6 +881,9 @@ async def acknowledge_runtimes(client, team, *specs):
 
 
 async def routed_task_workspace(db_session, db_session_factory, team_member_factory, task_factory, tmp_path, monkeypatch):
+    if work_metrics.utc_now is not utc_now:  # the fixed working day is still set
+        pytest.fail("This workspace is for the coordinator, which reads its own clock: mark the test "
+                    "`real_working_day`, so that its plan holds the real day.", pytrace=False)
     team = await setup(monkeypatch, db_session, db_session_factory, "trusted_local", tmp_path)
     controller = team.manifest.controller
     worker, verifier = team.manifest.workers[0], team.manifest.verifiers[0]
@@ -893,7 +898,9 @@ async def routed_task_workspace(db_session, db_session_factory, team_member_fact
     calendar = await db_session.get(Calendar, iteration.calendar_id)
     today = working_today()  # the fixed day, or the real one in a test marked for it
     calendar.year = today.year
-    iteration.start_date, iteration.end_date = date(today.year, 1, 1), date(today.year, 12, 31)
+    # A short window: code that reads another day than the plan's fails at once, not months later.
+    iteration.start_date = max(today - timedelta(days=14), date(today.year, 1, 1))
+    iteration.end_date = min(today + timedelta(days=14), date(today.year, 12, 31))
     task.start_date = task.end_date = today
     task.effort_hours = 8
     await team_member_factory(iteration=iteration, profile=qa.profile)
@@ -910,6 +917,11 @@ async def routed_task_workspace(db_session, db_session_factory, team_member_fact
     return team, base.task, project, iteration
 
 
+async def test_a_test_without_the_real_day_gets_no_coordinator_workspace():
+    with pytest.raises(pytest.fail.Exception, match="mark the test `real_working_day`"):
+        await routed_task_workspace(*[None] * 6)
+
+
 @pytest.mark.real_working_day  # the coordinator reads its own clock, so the plan has to hold the real day
 @pytest.mark.sqlite
 @pytest.mark.parametrize("role, issue_code", [
@@ -921,6 +933,7 @@ async def test_routing_hold_after_withdrawing_project_team_eligibility(
 ):
     team, task, project, iteration = await routed_task_workspace(
         db_session, db_session_factory, team_member_factory, task_factory, tmp_path, monkeypatch)
+    assert (iteration.end_date - iteration.start_date).days <= 28  # a wrong day falls outside at once
     controller = team.manifest.controller
     worker, verifier = team.manifest.workers[0], team.manifest.verifiers[0]
     pm, owner, qa = (team.actors[spec.actor_key] for spec in (controller, worker, verifier))

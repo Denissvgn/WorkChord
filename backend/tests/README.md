@@ -30,37 +30,87 @@ working day fixed to `DEFAULT_WORKING_DAY` in `tests/support/working_day.py`,
 without asking for it. Schedule runs, the recalculation that follows started or
 submitted work and the incremental scheduler plan from that day, and a default
 calendar is created for its year. For another fixed day, call
-`pin_working_day(monkeypatch, day)` or set your own clock, with a day and work
-that the test's calendar covers. Only a test marked `real_working_day` gets the
-real day; say why beside the marker. Leases, expiry, sessions and checks that
-pass their own instant keep the real clock.
+`pin_working_day(monkeypatch, day)` or set your own fixed clock, with a day and
+work that the test's calendar covers. Only a test marked `real_working_day` gets
+the real day; say why beside the marker. Leases, expiry, sessions and checks
+that pass their own instant keep the real clock. A lease or expiry test may move
+a service clock from the real time by under a day in all, written in numbers
+(`timedelta(hours=7)`).
+The work service's clock must then read the real time anew on each call, such as
+`lambda: utc_now() + timedelta(hours=7)`, and its work still lands on the working
+day. The iteration coordinator reads a clock of its own, so a test
+that lets it work on seeded data is marked `real_working_day`, and its dates hold
+the real day; `routed_task_workspace` refuses a test without the marker.
 
-Two checks catch a test that depends on the date.
+Three checks catch a test that depends on the date.
 
 - A test whose schedule run still reads the real clock, because it undid the
   fixed day or put the real clock back, fails.
-- `tests/test_working_day_guard.py` reads the test sources and refuses a day or
-  year made from the real clock: `date.today()`, `datetime.today()`, the real
-  time followed by `.date()`, `.year`, `.month`, `.day` or a date-only format,
-  `date.fromtimestamp(time.time())`, the same through a local or module name, a
-  working-day or service clock set to a value from the real clock, and
-  `working_today()` where it runs before the day is fixed (module level,
-  decorators, default arguments, module and session fixtures). Do not write
-  today's date into test data and do not compare with it while the test runs.
-  Where the real day is meant, say why on the line or above its function:
-  `# real clock: <reason>`.
+- A test fails when the iteration coordinator or the dispatch command takes up a
+  task that the application served by the real time: set
+  `agent_work_service.utc_now` to a fixed time for the command, and mark a
+  coordinator test.
+- `tests/test_working_day_guard.py` reads the test sources and refuses a calendar
+  day or year made from the real clock. Do not write today's date into test data
+  and do not compare with it while the test runs. Where the real day is meant,
+  say why on the line or directly above it: `# real clock: <reason>`. A reason
+  above a function does not cover the lines inside it.
 
-The checks do not see everything, so write dates that stay true in these cases:
+The source check covers these ways and no others:
 
+- `date.today()` and `datetime.today()`, called or passed on
+- `.date()`, `.year`, `.month`, `.day` or a date-only format of the time
+- `date.fromtimestamp()` and `date.fromordinal()` of the time
+- the time kept in a local or module name, or returned by a helper or fixture of
+  the same file
+- a loop, comprehension or `with` target that takes the time
+- `timetuple()`
+- `datetime.date(x)` and the other day methods called on the class
+- a day cut or split out of a time text, ISO or mixed format
+- the database's current date, by `func` or in SQL text
+- days counted from a fixed date
+- a working-day or service clock set from the real clock, other than a lease
+  shift
+- a real time read once and handed over as `clock=` by a lambda or a function of
+  the same file
+- `working_today()` where it runs before the day is fixed
+
+The checks do not see the following, so write dates that stay true in these
+cases:
+
+- the iteration coordinator's own clock where it stops before it picks a task,
+  and the server time that work and queue reads send;
+- the dates of a test that is marked `real_working_day`: they have to hold every
+  day;
+- the product's other reads of the real date, such as the days overdue in a
+  notice, the date of a recorded approval, a project's forecast and the
+  reactivation date check;
 - a program that a test starts with a clock of its own, such as a command-line
   client;
 - the clock of a PostgreSQL server;
-- a day taken from a time that the product or the database stored;
-- the product's own reads of the real date other than the working day, such as
-  the days overdue in a notice or the date of a recorded approval;
-- a helper in another file that reads the real clock;
-- a real time that becomes a day only after it passed through a function's
-  parameter or an object's attribute, or a clock set under another name.
+- a day taken from a time that the product or the database stored, or that a
+  response or a file carries;
+- a real time that becomes a day only after it passed through a parameter of a
+  function or lambda that no fixture fills, an object or class attribute or
+  method, a name set with `global`, a function returned by a function, a `match`
+  pattern or a regular expression;
+- a day reached otherwise than by a usual call: a name given as text (`getattr`,
+  `methodcaller`), a method passed on (`map(datetime.date, moments)`),
+  `__format__`, `today()` called on a value, or a time tuple read by position;
+- `ctime()` or an HTTP date of the real time, and SQL text kept in a name or
+  built from parts;
+- a day cut out of a time text at a computed position or one counted from the
+  end;
+- days counted from a date that the file does not write out, or with a divisor
+  kept in a name;
+- a text of the real time that went through `dict(...)`, the form of a scripted
+  server's payload;
+- a clock set on a mock after it was made, or set under another name;
+- a real time read once and handed over as a clock in another way, such as by
+  position, under another argument name or through `partial`;
+- `working_today()` in a helper that runs before the day is fixed;
+- a helper or fixture of another file, `conftest.py` included, that reads the
+  real clock.
 
 ## Before you push
 

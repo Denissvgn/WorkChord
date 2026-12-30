@@ -141,7 +141,6 @@ def test_no_dispatch_code_reads_observations():
 @pytest.mark.usefixtures("deployed_agent_skill_release")
 async def test_recording_observations_changes_nothing_dispatch_reads(local_store, monkeypatch):
     fixed = utc_now()
-    # real clock: holds the present instant, so that only the observations can differ
     monkeypatch.setattr("app.services.agent_team_setup_service.utc_now", lambda: fixed)
     factory, _, _ = local_store
     async with factory() as db:

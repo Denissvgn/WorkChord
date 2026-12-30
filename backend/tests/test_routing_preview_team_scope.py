@@ -182,7 +182,6 @@ async def test_team_pm_preview_excludes_other_teams_rows_on_rest_and_mcp(
         "reviewer_profile_id": reviewer.profile_id,
     }
     now = utc_now().replace(microsecond=0)
-    # real clock: holds the preview at the present instant of its real observations
     monkeypatch.setattr(agent_routing_service, "utc_now", lambda: now)
 
     async def read(transport, key):
@@ -380,7 +379,6 @@ async def test_publisher_independence_from_out_of_team_implementer_is_unchanged(
         "reviewer_profile_id": reviewer.profile_id,
     }
     now = utc_now().replace(microsecond=0)
-    # real clock: holds the preview at the present instant of its real observations
     monkeypatch.setattr(agent_routing_service, "utc_now", lambda: now)
 
     async def both(key):
