@@ -10,6 +10,7 @@ Reusable test infrastructure for database and concurrency qualification.
 
 | Source | Symbols |
 |--------|---------|
+| `.` | `working_day` |
 | `.database` | `PostgresTestDatabase`, `PostgresTestDatabaseManager`, `UnsafeDatabaseTarget`, `assert_safe_test_database_url` |
 | `.factories` | `LegacySQLiteFactory`, `MappedModelFactory` |
 | `.faults` | `AsyncBarrier`, `FailureInjector`, `FrozenClock` |
@@ -33,7 +34,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (8) |
-| Outbound | `backend` (4) |
+| Inbound | `backend` (9) |
+| Outbound | `backend` (5) |
 
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

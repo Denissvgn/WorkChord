@@ -65,8 +65,8 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [PreloadedCli](../entities/PreloadedCli.md) | 60 | — | The part of the ``subprocess.Popen`` interface the supervisor fixture uses. |
-| [InterpreterCli](../entities/InterpreterCli.md) | 96 | `subprocess.Popen` | The same fixture process started in a fresh interpreter. |
+| [PreloadedCli](../entities/PreloadedCli.md) | 62 | — | The part of the ``subprocess.Popen`` interface the supervisor fixture uses. |
+| [InterpreterCli](../entities/InterpreterCli.md) | 98 | `subprocess.Popen` | The same fixture process started in a fresh interpreter. |
 
 ## Functions
 
