@@ -951,3 +951,99 @@ def test_release_note_guidance_matches_the_server_and_the_release_command() -> N
     assert {"tag", "provider_release"} <= set(iteration_release.STAGES)
     assert iteration_release.notes_sha256("a\r\nb\rc") == iteration_release.notes_sha256("a\nb\nc")
     assert "line-feed line endings" in comparison and "line-feed line endings" in review
+
+
+def _urgent_work_guidance() -> tuple[str, str, str]:
+    """The procedure for urgent work, its worked example, and the list of changes that stop issued work."""
+    scheduling = _read("agent-skills/workchord-pm/references/assignment-scheduling-and-delivery-control.md")
+    section = scheduling.split("\n## Add urgent work during an active iteration\n")[1].split("\n## ")[0]
+    procedure, example = section.split("\n### Worked example: an urgent fix while two agents work\n")
+    changes = scheduling.split("\n### Changes that make issued work stale\n")[1].split("\n### ")[0]
+    return tuple(" ".join(part.split()) for part in (procedure, example, changes))
+
+
+@pytest.mark.contract
+def test_urgent_work_keeps_release_dates_commitments_and_the_report_in_view() -> None:
+    procedure, example, _ = _urgent_work_guidance()
+    steps = ["**Confirm the decision and your rights.**", "**Create the task complete:**", "**Preview, then apply.**",
+             "**Add it to the release.**", "**Handle the commitments.**", "**Check it before dispatch.**",
+             "**Report** in a [project update]"]
+    assert [procedure.index(step) for step in steps] == sorted(procedure.index(step) for step in steps)
+    assert "A worker or reviewer gets `403` and hands the request to the PM." in procedure
+    assert "A `409` about changed task versions or inputs means someone edited meanwhile: preview again." in procedure
+    assert "The list replaces the saved one" in procedure
+    assert "A PM agent publishes only with the commitment owner's recorded approval of this change." in procedure
+    assert "That the server may accept its key is not an approval." in procedure
+    assert "When the preview still exceeds capacity or the publish is refused, do not work around it." in procedure
+    assert "Nothing starts by itself." in procedure
+    assert "each committed date that changed (before and after)" in procedure
+    # The example checks membership and saved dates, and reports the moved commitment and the decision.
+    assert "reads back four" in example
+    assert "dated 6 April and listed in Version 1.2" in example
+    assert "The apply answers `409`" in example and "`committed_capacity_exceeded`" in example
+    assert "approves moving the reminder" in example
+    update = example.split("The project update says:")[1]
+    assert "decision and approval" in update and "(was 6 to 8)" in update
+    remedies = _normalized("agent-skills/workchord-pm/references/assignment-scheduling-and-delivery-control.md")
+    assert "A PM agent does this only with the commitment owner's recorded approval." in remedies
+    assert "Auto-Schedule" not in remedies
+    assert "#add-urgent-work-during-an-active-iteration" in _read("agent-skills/workchord-pm/SKILL.md")
+
+
+@pytest.mark.contract
+def test_changes_that_stop_issued_work_say_when_to_make_them_and_how_to_recover() -> None:
+    _, _, changes = _urgent_work_guidance()
+    for stopping in ("title, estimate, priority, labels, assignee", "a request source linked", "the iteration's name",
+                     "an edit of a capacity row", "an absence of a person with a row", "a later iteration end date"):
+        assert stopping in changes.split("These leave issued work current")[0], stopping
+    for harmless in ("adding a task", "release membership", "another task made to wait for this one"):
+        assert harmless in changes.split("These leave issued work current")[1].split("While an attempt runs")[0]
+    assert "Before you dispatch. Once work is issued, wait until the affected runs have submitted" in changes
+    assert "cancel each stale review assignment and create it again" in changes
+    recovery = changes.split("**When it cannot wait for a run.**")[1]
+    assert recovery.index("stop and keep its work") < recovery.index("Make the change.") < recovery.index(
+        "`agent_requeue_recovery`") < recovery.index("The worker begins again and submits.")
+
+
+@pytest.mark.contract
+@pytest.mark.asyncio
+async def test_urgent_work_guidance_matches_the_server() -> None:
+    from app.schemas.agent_planning import AgentScheduleCommand
+    from app.schemas.gantt import ScheduleApplyRequest
+    from app.schemas.release import ReleaseUpdateRequest
+    from app.schemas.task import TaskCreate
+    from app.services.execution_planning_window import PLANNING_ONLY_FIELDS
+
+    procedure, _, changes = _urgent_work_guidance()
+
+    # What the task is created with, what an apply sends, and what the release update takes.
+    assert {"brief", "effort_hours", "priority", "assignee_id"} <= set(TaskCreate.model_fields)
+    assert set(AgentScheduleCommand.model_fields) == {"expected_task_versions", "expected_input_digest"}
+    for field in AgentScheduleCommand.model_fields:
+        assert f"`{field}`" in procedure, field
+    assert "task_ids" in ReleaseUpdateRequest.model_fields
+
+    # Only the plan's publication takes a reason; the agent apply has none.
+    assert "rebaseline_reason" in ScheduleApplyRequest.model_fields
+    scheduler = (REPOSITORY_ROOT / "backend/app/services/scheduler_service.py").read_text(encoding="utf-8")
+    shortest = (re.search(r"MIN_LENGTH = (\d+)", scheduler)
+                or re.search(r"len\(rebaseline_reason\.strip\(\)\) < (\d+)", scheduler))
+    assert f"at least {shortest.group(1)} characters" in procedure
+
+    paths = main_app.openapi()["paths"]
+    assert "put" in paths["/api/releases/{release_id}"]
+    for path in ("/api/iterations/{iteration_id}/schedule", "/api/iterations/{iteration_id}/schedule/preview"):
+        assert "post" in paths[path] and f"`POST {path}`" in procedure, path
+
+    # The named tools exist, and no tool changes a release's tasks.
+    tools = {tool.name: tool for tool in await mcp.list_tools()}
+    for name in ("agent_preview_schedule", "agent_apply_schedule", "agent_list_recovery_tasks", "agent_requeue_recovery"):
+        assert name in tools and f"`{name}`" in procedure + changes, name
+    assert not [name for name, tool in tools.items()
+                if "release" in name and '"task_ids"' in json.dumps(tool.inputSchema)]
+
+    assert PLANNING_ONLY_FIELDS == {"milestone_id"}
+    server = "".join(path.read_text(encoding="utf-8") for path in sorted((REPOSITORY_ROOT / "backend/app").rglob("*.py")))
+    for code in ("brief_evidence_stale", "capacity_adjustment_in_use", "capacity_owner_missing",
+                 "committed_capacity_exceeded", "task.execution_planning_window"):
+        assert code in server and f"`{code}`" in procedure + changes, code

@@ -11,6 +11,7 @@ Use this reference to route definition-ready work, create an ordered dispatch, s
 - [Give each lane its own resources](#give-each-lane-its-own-resources)
 - [Order assigned work](#order-assigned-work)
 - [Schedule and re-read](#schedule-and-re-read)
+- [Add urgent work during an active iteration](#add-urgent-work-during-an-active-iteration)
 - [When a transition is refused](#when-a-transition-is-refused)
 - [Supervise delivery](#supervise-delivery)
 - [Restart session-limited agents](#restart-session-limited-agents)
@@ -497,9 +498,61 @@ A queued assignment is bound to the task version it was created for. The server 
 
 - A change of dates alone, from a schedule apply or from the automatic moves above, keeps a queued assignment valid when the server advertises `schedule-follows-actuals-v1`.
 - A model-aware assignment is the exception: its routing evidence is bound to the exact task version. After its task's dates move, request a fresh routing preview and update the assignment.
-- Changing only a task's milestone keeps its issued work: the task gets a new version, but a queued, accepted or running assignment stays valid and no recovery requeue is needed. The timeline shows a `task.execution_planning_window` event with `window_kind: "planning_only_edit"`.
-- Any other change to the task, such as its brief, title, description, effort, priority, labels, assignee, dependencies or a hand edit of its dates, makes the queued assignment stale. Cancel it and create a new one with the current task version; updating it does not rebind it.
+- Any other change to the task, and many changes of the iteration and its team,
+  make the queued assignment stale, as [listed below](#changes-that-make-issued-work-stale).
+  Cancel it and create a new one with the current task version; updating it does
+  not rebind it.
 - On an older server every date change also stales the assignment. Dispatch a task only after its schedule is applied, and re-create its assignment after each later apply that moves it.
+
+### Changes that make issued work stale
+
+Issued work is a queued or running assignment, or a queued review. It is bound to
+a task version. Once it is stale, a running attempt cannot renew or submit, a
+queued assignment cannot start, and a queued review cannot record its verdict.
+These results were observed without enforced routing; with model-bound
+assignments, treat the list as the minimum.
+
+| Change | What goes stale |
+| --- | --- |
+| On the task: its brief (criteria, other text, routing), title, estimate, priority, labels, assignee, earliest start or latest end date, or a new prerequisite (`depends_on`) | The issued work of this task. After a submission, a change of the title, a prerequisite or the brief's text (not of its routing alone) also voids the evidence: a new review cannot pass (`brief_evidence_stale`), so the reviewer returns the work. |
+| A document or pull request link added by hand. Today also a request source linked to the task | The issued work of this task. |
+| On the iteration or its capacity rows: the iteration's name, an earlier end date, a calendar holiday, an edit of a capacity row, a new row, time off, or an absence of a person with a row, also when the change concerns someone else | Today the server treats this as a change of every task in the iteration: every running attempt, queued assignment and queued review. |
+| Only the task's milestone, or a later iteration end date | A running or queued assignment is kept only when the server can prove that its ownership is unchanged. The task timeline then shows `task.execution_planning_window`, and the worker reads the task again before it renews or submits. Without that event, treat the assignment as stale. A queued review can go stale either way. |
+
+These leave issued work current: adding a task; applying the schedule, or
+publishing it with a rebaseline reason (where the dates of a queued assignment
+move, the exceptions above apply); release membership; another task made to wait
+for this one; an owner approval; a routing assessment; and a dated capacity
+adjustment away from the days of issued work. A running attempt also stays
+current across a recorded update of a pull request that was already linked at the
+worker's last begin or renewal; its submission must then deliver the recorded
+head of that pull request.
+
+While an attempt runs, the server refuses a new delivery prerequisite on its
+task, a subtask under it, and a capacity reduction on the days of its work
+(`capacity_adjustment_in_use`).
+
+**When to make a stale change.** Before you dispatch. Once work is issued, wait
+until the affected runs have submitted and their reviews are recorded. A change
+that cannot wait for a review can follow the submission: cancel each stale review
+assignment and create it again. A held merge approval can also go stale (see
+[Wait for the merge before acceptance](verification-rework-and-recovery.md#wait-for-the-merge-before-acceptance)).
+
+**When it cannot wait for a run.**
+
+1. Tell the worker to stop and keep its work.
+2. Make the change.
+3. Read the recovery list (`agent_list_recovery_tasks`) and requeue the task
+   (`agent_requeue_recovery`) for the same worker with the task version, live
+   assignment IDs, running run IDs and claim generation that the list shows. After
+   a reassignment, name an agent of the new assignee.
+4. The worker begins again and submits. After a new prerequisite, the restart
+   waits until that one is done.
+
+[Recover stale or inconsistent execution](verification-rework-and-recovery.md#recover-stale-or-inconsistent-execution)
+has the conditions of a requeue.
+
+### Choose a mitigation
 
 Choose schedule mitigation in this order unless an accountable owner records a
 different policy: first correct bad estimates, calendars, constraints, or
@@ -509,6 +562,93 @@ an externally relied-on scope/date/release commitment only as a last resort and
 only after the commitment owner approves it durably. Never trade away required
 acceptance, security verification, vacations, or dependency truth to make dates
 appear feasible.
+
+## Add urgent work during an active iteration
+
+Adding a task and applying the schedule leave running attempts alone. Many other
+edits can make them stale (see
+[Changes that make issued work stale](#changes-that-make-issued-work-stale)), so
+add the work and change nothing else.
+
+1. **Confirm the decision and your rights.** Record who wants this work ahead of
+   the plan, and who owns the commitments it may move: the committed dates and the
+   release. Scheduling needs planning write access. A worker or reviewer gets `403`
+   and hands the request to the PM.
+2. **Create the task complete:** brief, effort, priority, the
+   [agent and capability labels](intake-planning-and-task-briefs.md#decompose-accepted-work),
+   and as assignee an existing capacity row of an eligible agent's profile. A new
+   or edited row, an absence or an iteration edit can make running work stale.
+3. **Preview, then apply.** Call `agent_preview_schedule` and read the moved
+   dates, `unscheduled` and `capacity_issues`; a preview succeeds even when it
+   lists an issue. Then call `agent_apply_schedule` with that preview's
+   `expected_task_versions` and `expected_input_digest`. A `409` about changed task
+   versions or inputs means someone edited meanwhile: preview again. Work in
+   progress keeps its dates; planned tasks can move.
+4. **Add it to the release.** Read the release, then send
+   `PUT /api/releases/{release_id}` with all its `task_ids` and the new one. The
+   list replaces the saved one, so a task you leave out is removed. No MCP tool
+   does this.
+5. **Handle the commitments.** The agent apply saves calculated dates
+   (`start_date`, `end_date`), not committed ones (`baseline_start_date`,
+   `baseline_end_date`), and it goes through even with
+   `committed_capacity_exceeded`: the new dates add work on days already committed.
+   Decide with the commitment owner: give the new work later days, defer other
+   work, or rebaseline.
+   - To rebaseline, preview with
+     `POST /api/iterations/{iteration_id}/schedule/preview` and publish with
+     `POST /api/iterations/{iteration_id}/schedule`, both with
+     `{"rebaseline_reason": "..."}` that names the addition (at least 8
+     characters). A person uses **Calculate schedule** and then **Apply schedule**
+     on Plan. Publishing saves a new commitment for every task the calculation
+     places, not only the new one.
+   - A PM agent publishes only with the commitment owner's recorded approval of
+     this change. That the server may accept its key is not an approval.
+   - When the preview still exceeds capacity or the publish is refused, do not
+     work around it. Take only a [remedy](#a-task-without-execution-dates) that the
+     owner agrees to, or report that the work does not fit. Finished work that is
+     not yet accepted can still hold the days.
+6. **Check it before dispatch.** Read again: the task has `start_date` and
+   `end_date`, the release lists it, and nothing blocks it (`unscheduled`, task
+   actions, delivery prerequisites). Check the agent with the
+   [routing preview](#route-exact-actor-and-model-bindings), where the server
+   offers one, and the [reviewer check](#check-reviewer-feasibility). A reviewer
+   without a capacity row can fail that check (`capacity_owner_missing`), and
+   adding a row can make running work stale: choose one with a row, or time it.
+   Nothing starts by itself. An agent works on one task at a time; give the urgent
+   assignment the lowest `queue_rank` so that it is next among normal work. To
+   start sooner, give it to another eligible agent, or let the responsible person
+   decide to [postpone](#stop-work-by-postponing-it) the running task.
+7. **Report** in a [project update](verification-rework-and-recovery.md#publish-project-updates):
+   the addition and why, who decided and who approved, each committed date that
+   changed (before and after), the release, and what happens next.
+
+### Worked example: an urgent fix while two agents work
+
+Example only. Release "Version 1.2" holds three tasks. Agent A works on "Show the
+booking time" until 5 April, agent B on "Export the guest list", and "Send a
+booking reminder" follows on A's row, committed for 6 to 8 April. The product
+owner asks for "Fix the confirmation link" ahead of the reminder.
+
+1. The PM creates the task: one day, priority 1, a complete brief, the labels,
+   A's existing capacity row.
+2. The preview puts the fix on 6 April, moves the reminder to 7 to 9 April and
+   lists `committed_capacity_exceeded` for 6 April. The apply answers `409`,
+   because someone edited a task meanwhile. The PM previews again and applies;
+   both running attempts renew as before.
+3. The PM sends the three task IDs of the release and the new one, and reads back
+   four.
+4. The product owner, who owns these dates, approves moving the reminder. The PM
+   publishes with "Added urgent fix of the confirmation link" and reads the
+   committed dates: the fix on 6 April, the reminder on 7 to 9 April instead of 6
+   to 8, the two running tasks unchanged.
+5. The PM reads the fix again: dated 6 April and listed in Version 1.2. The
+   reviewer check answers `eligible`, and the PM assigns the fix to A with the
+   lowest `queue_rank`. Had the choice been B, which runs in another client, the
+   PM would have put the task on B's row in step 1 and checked B's role, tools and
+   capacity in the routing preview before assigning.
+6. The project update says: "Added the confirmation link fix to Version 1.2 on the
+   product owner's decision and approval. The reminder is now committed for 7 to 9
+   April (was 6 to 8). A takes the fix after its current task."
 
 ## When a Transition Is Refused
 
@@ -562,10 +702,10 @@ calculation needs and calculate again.
 2. Run the schedule for the task's iteration: `agent_preview_schedule`, then
    `agent_apply_schedule`, as above. The agent apply runs without a baseline: it
    succeeds, writes the calculated dates and lists any `capacity_issues` in its
-   result, so read them after every apply. A person runs Auto-Schedule from the
-   plan with `POST /api/iterations/{iteration_id}/schedule`. Only that REST route
-   commits a baseline, and only it answers 409 while an input of the iteration is
-   broken.
+   result, so read them after every apply. A person uses **Calculate schedule**
+   and then **Apply schedule** on Plan; Apply is
+   `POST /api/iterations/{iteration_id}/schedule`. Only that REST route commits a
+   baseline, and only it answers 409 while an input of the iteration is broken.
 3. When that 409 has the code `shared_capacity_overallocated`, check
    `iterations[].closable` first: a closable iteration has finished work and
    still holds capacity rows. Close it with `POST /api/iterations/{iteration_id}/close`
@@ -581,9 +721,9 @@ calculation needs and calculate again.
    `availability_percent`); `hidden_iteration_count` counts iterations of
    projects you cannot read. The agent preview and apply results list the same
    `capacity_issues` without refusing. Reduce the allocation in one of those
-   iterations or move its dates, then run Auto-Schedule again. The refusal of the
-   start itself may name this blocker, with the profile, days and iterations,
-   instead of recommending Auto-Schedule. Read
+   iterations or move its dates, then calculate the schedule again. The refusal
+   of the start itself may name this blocker, with the profile, days and
+   iterations, instead of asking for a new calculation. Read
    `GET /api/team-member-profiles/{profile_id}/capacity` with `start` and `end`
    when you need the hours for those days.
 4. When that 409 has the code `committed_capacity_exceeded`, the commitments
@@ -607,7 +747,8 @@ calculation needs and calculate again.
    preview again:
    - Move the new work to other days, for example with an earliest start date.
    - Publish with `{"rebaseline_reason": "..."}` (at least 8 characters) so that
-     already committed tasks take their new dates.
+     already committed tasks take their new dates. A PM agent does this only with
+     the commitment owner's recorded approval.
    - Accept (close) resolved work that still holds those days.
    - Raise the person's availability on those days.
 
@@ -626,7 +767,7 @@ calculation needs and calculate again.
 5. A person can change a scheduling input of the task through the iteration batch
    update (`POST /api/iterations/{iteration_id}/tasks/batch-update`; send
    `expected_revision`; it has no agent tool). It calculates the schedule again
-   without committing a baseline, so it can place the task while Auto-Schedule is
+   without committing a baseline, so it can place the task while Apply schedule is
    refused for shared capacity. It recalculates every planned task of the
    iteration, so other tasks can move: say so in the rationale and re-read the
    plan afterwards. It takes inputs such as `assignee_id`, `effort_hours` and

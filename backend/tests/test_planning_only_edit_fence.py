@@ -15,6 +15,9 @@ from app.models.identity import Principal, ProjectMembership, WorkspaceMembershi
 from app.models.iteration import Iteration
 from app.models.project import Project, ProjectMilestone
 from app.models.task import Task
+from app.authority import Authority
+from app.commands import command_transaction
+from app.schemas.request_source import RequestSourceLinkCreateRequest
 from app.services.agent_work_service import AgentWorkService
 from app.services.execution_planning_window import (
     ITERATION_END_EXTENSION,
@@ -24,6 +27,7 @@ from app.services.execution_planning_window import (
     is_planning_only_change,
 )
 from app.services.identity_service import IdentityService, initialize_control_plane
+from app.services.request_source_service import RequestSourceService
 from tests.test_agent_team_setup_qualification import provision_ready_topology, routing_base
 from tests.test_review_provenance_transports import databases, fence
 from tests import test_team_pm_dispatch
@@ -729,3 +733,151 @@ async def test_one_command_that_accepts_a_dependency_chain_keeps_acceptance(
             task = await read.get(Task, task_id)
             assert task.status == "closed" and task.accepted_at is not None, task_id
             assert task.accepted_version == task.version, task_id
+
+
+@databases
+@pytest.mark.parametrize(
+    "change, current",
+    [
+        ("added_task_and_schedule", True),
+        ("release_membership", True),
+        ("another_task_waits_for_it", True),
+        ("iteration_name", False),
+        ("another_capacity_row", False),
+        ("request_source", False),
+    ],
+)
+@pytest.mark.usefixtures("deployed_agent_skill_release")
+async def test_listed_planning_changes_keep_or_stop_a_running_attempt(
+    db_session, db_session_factory, task_factory, team_member_factory, monkeypatch, change, current
+):
+    """The PM guidance names these changes as keeping a running attempt current, or as stopping it."""
+    monkeypatch.setenv("WORKCHORD_AUTH_MODE", "managed")
+    monkeypatch.setenv("MODEL_AWARE_ROUTING_MODE", "shadow")
+    get_settings.cache_clear()
+    s = await team_scope(db_session, task_factory, team_member_factory)
+    task, wk, pk = s.task, s.wk, s.pk
+    async with (
+        recovery_api("rest", db_session_factory, monkeypatch) as call,
+        httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost:8001") as http,
+    ):
+
+        async def pm(method, path, body=None):
+            headers = {
+                "X-Agent-API-Key": pk,
+                "Idempotency-Key": f"{change}-{method}-{path}",
+                "X-Correlation-ID": change,
+                "X-Agent-Rationale": "Apply the approved planning change",
+            }
+            response = await http.request(method, path, headers=headers, json=body)
+            assert response.status_code in (200, 201), response.text
+            return response.json()
+
+        async def revisions():
+            async with db_session_factory() as read:
+                return {str(task.iteration_id): (await read.get(Iteration, task.iteration_id)).revision}
+
+        assigned = await call(
+            *DISPATCH,
+            pk,
+            payload={
+                "actor_id": s.worker.id,
+                "task_id": task.id,
+                "expected_task_version": task.version,
+                "reviewer_profile_id": s.reviewer.profile_id,
+            },
+            receipt="assign-notes",
+        )
+        queue = await call(*WORK, wk)
+        running = await call(
+            *BEGIN,
+            wk,
+            payload={
+                "assignment_id": assigned["id"],
+                "queue_revision": queue["queue_revision"],
+                "model": f"runtime-{s.member.default_model_binding_key}",
+            },
+            receipt="begin-notes",
+        )
+        before = await snapshot(db_session_factory, task.id, assigned["id"], running["run"]["id"])
+
+        if change == "added_task_and_schedule":
+            added = await pm(
+                "POST",
+                f"/api/agent/planning/iterations/{task.iteration_id}/tasks",
+                {"title": "Correct the operator notes", "project_id": s.task.project_id,
+                 "assignee_id": s.other_capacity, "effort_hours": 1},
+            )
+            schedule = f"/api/agent/planning/iterations/{task.iteration_id}/schedule"
+            preview = (await pm("POST", f"{schedule}/preview"))["result"]
+            await pm("POST", f"{schedule}/apply", {
+                "expected_task_versions": {str(row["task_id"]): row["version"] for row in preview["task_states"]},
+                "expected_input_digest": preview["input_digest"],
+            })
+            async with db_session_factory() as read:
+                assert (await read.get(Task, added["result"]["id"])).start_date is not None
+        elif change == "release_membership":
+            release = await pm(
+                "POST", f"/api/projects/{s.task.project_id}/releases",
+                {"name": "Operator notes 1.2", "task_ids": [s.prerequisite.id]},
+            )
+            path = f"/api/releases/{release['id']}"
+            both = await pm("PUT", path, {"task_ids": [s.prerequisite.id, task.id]})
+            assert sorted(both["task_ids"]) == sorted([s.prerequisite.id, task.id])
+            # The list sent replaces the saved one.
+            replaced = await pm("PUT", path, {"task_ids": [task.id]})
+            assert replaced["task_ids"] == [task.id]
+        elif change == "another_task_waits_for_it":
+            await planning_patch(http, pk, s.prerequisite.id, s.prerequisite.version, "follow-up", depends_on=[task.id])
+        elif change == "iteration_name":
+            await pm("PATCH", f"/api/agent/planning/iterations/{task.iteration_id}",
+                     {"expected_revisions": await revisions(), "name": "Operator notes, second pass"})
+        elif change == "another_capacity_row":
+            await pm("PATCH", f"/api/agent/planning/team-members/{s.other_capacity}",
+                     {"expected_revisions": await revisions(), "availability_percent": 90})
+        else:
+            async with db_session_factory() as session, command_transaction(session):
+                session.info["authority"] = Authority(s.system, "system", workspace_role="operator")
+                await RequestSourceService(session).create_link(RequestSourceLinkCreateRequest(
+                    target_type="task", target_id=task.id,
+                    request_source={"title": "An operator asked for it", "source_type": "internal"},
+                ))
+
+        after = await snapshot(db_session_factory, task.id, assigned["id"], running["run"]["id"])
+        renew = {**fence(running), "expected_task_version": after.version}
+        if current:
+            assert after.version == before.version
+            renewed = await call(*RENEW, wk, payload=renew, receipt="renew-current")
+            assert renewed["run"]["id"] == running["run"]["id"]
+            return
+        assert after.version == before.version + 1
+        await call(*RENEW, wk, payload=renew, receipt="renew-stale", error="scope changed")
+
+        # The recovery the guidance spells out: requeue the listed state to the same worker, who begins again.
+        (item,) = [item for item in (await call(*RECOVERY, pk))["items"] if item["task"]["id"] == task.id]
+        assert "assignment_task_version_stale" in item["recovery_codes"], item
+        requeued = await call(
+            "agent_requeue_recovery", f"/api/agent/recovery/{task.id}/requeue", pk, task_id=task.id,
+            payload={
+                "actor_id": s.worker.id,
+                "expected_task_version": item["task"]["version"],
+                "expected_live_assignment_ids": [row["id"] for row in item["live_assignments"]],
+                "expected_running_run_ids": item["running_run_ids"],
+                "expected_claim_generation": item["claim_generation"],
+                "reason": "The plan changed during the run",
+                "queue_rank": 1,
+            },
+            receipt="requeue-notes",
+        )
+        queue = await call(*WORK, wk)
+        again = await call(
+            *BEGIN,
+            wk,
+            payload={
+                "assignment_id": requeued["assignment"]["id"],
+                "queue_revision": queue["queue_revision"],
+                "model": f"runtime-{s.member.default_model_binding_key}",
+            },
+            receipt="begin-again",
+        )
+        assert again["run"]["id"] != running["run"]["id"]
