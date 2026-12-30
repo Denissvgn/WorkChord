@@ -432,6 +432,10 @@ def add_files(rows, area, planned, ran=()):
     lost = found["not_executed"]
     detail = f"{len(lost)} of {len(planned)} planned files did not run" + (f": {', '.join(lost[:5])}" if lost else "")
     result = row("passed") if planned and not lost else row("incomplete", detail)
+    # A shard passes for itself. Local runs are one check together, and that has not passed while files are open.
+    for item in rows:
+        if lost and item["job"] is None and item["result"] == "passed" and (item in parts or item["check"].startswith(f"{area} on ")):
+            item.update(result="incomplete", detail=detail)
     rows.append({"check": f"{area} files", "job": None, "required": required, **result})
     return found
 

@@ -733,7 +733,7 @@ class HostedTests(PlanCase):
 
     def test_the_cases_of_a_shard_are_compared_by_name(self):
         self.hosted()
-        lists = {"heavy": case_names(BACKEND[:2], "sqlite"), "rest": [*case_names(BACKEND[2:-1], "sqlite"), "tests/test_other.py::Kind::test_new[a::b]"]}
+        lists = {"heavy": case_names(BACKEND[:2], "sqlite"), "rest": sorted([*case_names(BACKEND[2:-1], "sqlite"), "tests/test_other.py::Kind::test_new[a::b]"])}
         for part in lists:
             self.replace(f"sqlite-{part}", {"shard.json": {"shard": part, "inventory_sha256": plans.digest(lists), "nodeids": lists[part]}})
         status, report = self.judge()
@@ -742,7 +742,8 @@ class HostedTests(PlanCase):
                          (1, "incomplete", "shard.json names 1 that the report does not hold, and not 1 that it holds"))
         rows = [(module(path), "test_sqlite", "passed") for path in BACKEND[2:-1]]
         self.replace("sqlite-rest", {"sqlite.xml": junit([*rows, ("tests.test_other.Kind", "test_new[a::b]", "passed")])})
-        self.assertEqual(self.results(self.judge()[1])["backend", "Backend (sqlite, rest)"], "passed")
+        [found] = [item for item in self.judge()[1]["environments"][HOSTED]["checks"] if item["job"] == "Backend (sqlite, rest)"]
+        self.assertEqual((found["result"], found["detail"]), ("passed", ""))
 
     def test_a_changed_log_or_a_lost_exit_code_does_not_pass(self):
         folder, name = self.evidence / "artifacts/sqlite-rest", "Backend (sqlite, rest)"
@@ -804,7 +805,7 @@ class HostedTests(PlanCase):
         self.assertIn("- No record of attempt 1", printed)
 
     def test_nothing_planned_is_nothing_passed(self):
-        rows = [{"check": "backend", **results.row("passed", cases=[])}]
+        rows = [{"check": "backend", "job": None, **results.row("passed", cases=[])}]
         results.add_files(rows, "backend", [])
         self.assertEqual(rows[-1]["result"], "incomplete")
         self.hosted()
@@ -954,6 +955,10 @@ class NativeTests(PlanCase):
         self.assertEqual((status, found["backend on PostgreSQL"], found["CI helpers"], found["backend files"]),
                          (1, "unmet", "unmet", "incomplete"))
         self.assertEqual(report["environments"][NATIVE]["backend"]["not_executed"], self.files[-1:])
+        # The record of the failed part is gone, and the part that is left does not stand for the whole.
+        native_evidence(folder / "backend", self.tested, "backend", self.files[:-1])
+        found = self.results(self.judge(folder)[1], NATIVE)
+        self.assertEqual((found["backend"], found["backend on PostgreSQL"]), ("incomplete", "incomplete"))
 
     def test_independent_parts_add_up_and_the_worst_counts(self):
         folder = self.native()
