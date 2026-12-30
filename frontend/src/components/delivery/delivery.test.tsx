@@ -77,6 +77,17 @@ describe('the delivery line of a row', () => {
         expect(localTime('2026-12-16T07:57:00Z', 'en')).toMatch(/8:57.*GMT\+1/);
     });
 
+    it.each([
+        ['the note, which names failed checks', 'failure', 'rolled_back', ['truncate', 'whitespace-pre']],
+        ['the position, which names a failed deployment', 'pending', 'failed', ['whitespace-nowrap', 'truncate']],
+    ] as const)('keeps %s whole where one line is too narrow', (_name, after, status, classes) => {
+        renderWithProviders(<DeliveryToken task={task({ delivery_evidence: evidence({ post_merge_checks: { state: after }, deployment: { state: 'unknown', environments: [
+            { environment: 'production', status, acceptance_decision: 'blocked', source_revision: MERGE, deployed_at: '2026-12-16T07:57:00Z' }] } }) })} />);
+        const [position, note] = Array.from(token()!.querySelector('[aria-hidden="true"]')!.children);
+        expect(position).toHaveClass(classes[0]);
+        expect(note).toHaveClass(classes[1]);
+    });
+
     it('cuts a long environment name on screen only', () => {
         const long = 'production-europe-west-primary';
         renderWithProviders(<DeliveryToken task={task({ delivery_evidence: evidence({ deployment: { state: 'deployed', environments: [
@@ -101,7 +112,7 @@ describe('the delivery line of a row', () => {
     it('reads in Russian', async () => {
         await act(async () => { await changeAppLanguage('ru'); });
         renderWithProviders(<DeliveryToken task={task()} />);
-        await waitFor(() => expect(shown()).toBe('Откачено: production +1 · после слияния: не пройдены'));
+        await waitFor(() => expect(shown()).toBe('Откат: production +1 · после слияния: не пройдены'));
     });
 });
 

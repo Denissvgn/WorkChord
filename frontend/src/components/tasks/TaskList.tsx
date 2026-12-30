@@ -36,6 +36,7 @@ import { useTaskSelection } from './useTaskSelection';
 import { taskStateChip } from './taskStateChip';
 import { deliveryStateOf } from '../../features/deliveryState';
 import { DeliveryToken } from '../delivery/DeliveryToken';
+import { hasDeliveryLine } from '../delivery/deliveryWords';
 import { getEffectiveEffort } from './taskRowValues';
 import type { TaskRowAssigneeOption } from './TaskRow';
 import { useAssigneeOptions, useTaskRowEdits } from './useTaskRowEdits';
@@ -817,8 +818,8 @@ const TaskItemContent = ({ task, level, ctx, dragHandleProps, dragging = false }
                 statusLocked={task.is_composite || Boolean(hasChildren)}
                 priority={task.priority}
                 chip={chip}
-                delivery={<DeliveryToken task={task} wraps={ctx.narrow} className={ctx.narrow ? undefined : 'max-sm:sr-only sm:inline'}
-                    reviewHidden={chip?.kind === 'blocked' || chip?.kind === 'prerequisiteAcceptanceChanged'} />}
+                delivery={hasDeliveryLine(task) ? <DeliveryToken task={task}
+                    reviewHidden={chip?.kind === 'blocked' || chip?.kind === 'prerequisiteAcceptanceChanged'} /> : undefined}
                 assignee={task.assignee ?? null}
                 assigneeOptions={ctx.assigneeOptions}
                 onAssign={assigneeId => ctx.onAssign(task, assigneeId)}

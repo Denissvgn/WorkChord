@@ -5,10 +5,10 @@
 export const deliveryProgressRussian = {
     position: {
         deployed: 'Развёрнуто: {{environment}}',
-        deploymentFailed: 'Развёртывание не удалось: {{environment}}',
-        deploymentNotVerified: 'Развёртывание не проверено: {{environment}}',
-        rolledBack: 'Откачено: {{environment}}',
-        replaced: 'Заменено: {{environment}}',
+        deploymentFailed: 'Сбой развёртывания: {{environment}}',
+        deploymentNotVerified: 'Без проверки: {{environment}}',
+        rolledBack: 'Откат: {{environment}}',
+        replaced: 'Замена: {{environment}}',
         deploymentUnknown: 'Развёртывание неизвестно: {{environment}}',
         merged: 'Слито',
         draft: 'Черновик',
@@ -22,7 +22,7 @@ export const deliveryProgressRussian = {
         pullRequest: {
             notPassed: 'проверки не пройдены',
             running: 'проверки идут',
-            unfinished: 'проверки не завершились к чтению',
+            unfinished: 'проверки шли при чтении',
             passed: 'проверки пройдены',
             none: 'проверок нет',
             unknown: 'проверки неизвестны',
@@ -30,7 +30,7 @@ export const deliveryProgressRussian = {
         afterMerge: {
             notPassed: 'после слияния: не пройдены',
             running: 'после слияния: идут',
-            unfinished: 'после слияния: не завершились к чтению',
+            unfinished: 'после слияния: шли при чтении',
             passed: 'после слияния: пройдены',
             none: 'после слияния: проверок нет',
             unknown: 'после слияния: неизвестно',

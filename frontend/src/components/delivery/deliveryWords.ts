@@ -1,17 +1,24 @@
 import type { TFunction } from 'i18next';
+import { deliveryLineOf } from '../../features/deliveryProgress';
 import type { DeliveryLine } from '../../features/deliveryProgress';
+import type { Task } from '../../types/task';
+import { isStoppedState, stateOf } from '../../utils/taskState';
+
+/** Whether a task's row has a delivery line: submitted work, not stopped, with something to say. */
+export const hasDeliveryLine = (task: Task) => !isStoppedState(stateOf(task)) && deliveryLineOf(task.status, task.delivery_evidence) !== null;
 
 /** Longer environment names are cut on screen; the full name stays in the accessible name and the tooltip. */
 const ENVIRONMENT_SHOWN = 16;
 
 export const shortEnvironment = (name: string) => (name.length > ENVIRONMENT_SHOWN ? `${name.slice(0, ENVIRONMENT_SHOWN - 1)}…` : name);
 
-/** The line's words; `environment` is how the environment is written. */
-export const deliveryLineText = (t: TFunction, line: DeliveryLine, environment = line.environment) => {
-    const more = line.more > 0 ? ` +${line.more}` : '';
-    const position = `${t(`deliveryProgress.position.${line.position}`, { environment })}${more}`;
-    return line.note ? `${position} · ${t(`deliveryProgress.note.${line.note.checks}.${line.note.word}`)}` : position;
-};
+/** The line's two segments, the position and the note if there is one; `environment` is how the environment is written. */
+export const deliveryLineParts = (t: TFunction, line: DeliveryLine, environment = line.environment): [string, string | null] => [
+    `${t(`deliveryProgress.position.${line.position}`, { environment })}${line.more > 0 ? ` +${line.more}` : ''}`,
+    line.note ? t(`deliveryProgress.note.${line.note.checks}.${line.note.word}`) : null,
+];
+
+export const deliveryLineText = (t: TFunction, line: DeliveryLine) => deliveryLineParts(t, line).filter(Boolean).join(' · ');
 
 /** Days, hours and minutes of a measured time; an unknown one stays unknown. */
 export const durationText = (t: TFunction, seconds: number | null | undefined) => {
