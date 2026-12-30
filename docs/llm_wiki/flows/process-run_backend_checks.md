@@ -13,81 +13,83 @@
 sequenceDiagram
     participant p0 as main
     participant p1 as run_pytest_session
-    participant p2 as run_checks
-    participant p3 as run_helpers
-    participant p4 as parse_args
-    participant p5 as git
-    participant p6 as selected_paths
-    participant p7 as check_paths
-    participant p8 as run_pytest
-    participant p9 as CheckError
-    participant p10 as coverage_notes
-    participant p11 as exit_status
-    participant p12 as print (scripts/ci/run_backend_checks.py:main)
-    participant p13 as Path(…).resolve (scripts/ci/run_backend_checks.py:run_pytest_session)
-    participant p14 as unittest.defaultTestLoader.discover
-    participant p15 as argparse.ArgumentParser
-    participant p16 as suite.countTestCases
-    participant p17 as Path (scripts/ci/run_backend_checks.py:run_pytest_session)
-    participant p18 as parser.add_subparsers
-    participant p19 as print (scripts/ci/run_backend_checks.py:run_helpers)
-    participant p20 as Path(…).resolve (scripts/ci/run_backend_ch….py:run_pytest_session, 1)
-    participant p21 as modes.add_parser
-    participant p22 as print (scripts/ci/run_backend_checks.py:run_checks)
-    participant p23 as unittest.TextTestRunner(…).run
-    participant p24 as explicit.add_argument
-    participant p25 as shutil.which
-    participant p26 as unittest.TextTestRunner
-    participant p27 as str (scripts/ci/run_backend_checks.py:run_pytest_session)
+    participant p2 as run_check_plan
+    participant p3 as run_checks
+    participant p4 as run_helpers
+    participant p5 as parse_args
+    participant p6 as git
+    participant p7 as prepare_environment
+    participant p8 as selected_paths
+    participant p9 as check_paths
+    participant p10 as recorded
+    participant p11 as clean
+    participant p12 as exit_status
+    participant p13 as CheckError
+    participant p14 as coverage_notes
+    participant p15 as narrowing
+    participant p16 as present_tools
+    participant p17 as print (scripts/ci/run_backend_checks.py:main)
+    participant p18 as args.checkout.resolve
+    participant p19 as unittest.defaultTestLoader.discover
+    participant p20 as Path(…).resolve (scripts/ci/run_backend_checks.py:run_pytest_session)
+    participant p21 as tempfile.TemporaryDirectory (scripts/ci/run_backend_checks.py:run_check_plan)
+    participant p22 as argparse.ArgumentParser
+    participant p23 as suite.countTestCases
+    participant p24 as Path (scripts/ci/run_backend_checks.py:run_pytest_session)
+    participant p25 as parser.add_subparsers
+    participant p26 as print (scripts/ci/run_backend_checks.py:run_helpers)
+    participant p27 as Path(…).resolve (scripts/ci/run_backend_ch….py:run_pytest_session, 1)
+    participant p28 as Path(…).resolve (scripts/ci/run_backend_checks.py:run_check_plan)
+    participant p29 as modes.add_parser
     p0->>p1: run_pytest_session
-    p0->>p2: run_checks
-    p0->>p3: run_helpers
-    p0->>p4: parse_args
-    p2->>p5: git
-    p2->>p6: selected_paths
-    p2->>p7: check_paths
-    p2->>p8: run_pytest
-    p2->>p9: CheckError
-    p1->>p10: coverage_notes
-    p2->>p11: exit_status
-    p0-->>p12: print (scripts/ci/run_backend_checks.py:main)(exc, file=sys.stderr)
-    p1-->>p13: Path(…).resolve (scripts/ci/run_backend_checks.py:run_pytest_session)
-    p0-->>p12: print (scripts/ci/run_backend_checks.py:main)(..., file=sys.stderr)
-    p3-->>p14: unittest.defaultTestLoader.discover('scripts/ci/tests')
-    p4-->>p15: argparse.ArgumentParser(description=__doc__)
-    p3-->>p16: suite.countTestCases
-    p1-->>p17: Path (scripts/ci/run_backend_checks.py:run_pytest_session)(__file__)
-    p4-->>p18: parser.add_subparsers(dest='mode', required=True)
-    p3-->>p19: print (scripts/ci/run_backend_checks.py:run_helpers)('No CI helper tests discovered in scripts/ci/tests.', file=sys.stderr)
-    p1-->>p20: Path(…).resolve (scripts/ci/run_backend_ch….py:run_pytest_session, 1)
-    p4-->>p21: modes.add_parser('pytest', help='run explicit paths relative to backend/')
-    p2-->>p22: print (scripts/ci/run_backend_checks.py:run_checks)(..., flush=True)
-    p3-->>p23: unittest.TextTestRunner(…).run(suite)
-    p1-->>p17: Path (scripts/ci/run_backend_checks.py:run_pytest_session)(...)
-    p4-->>p24: explicit.add_argument('paths', nargs='+', help='test paths or node IDs quote paths with spaces')
-    p2-->>p25: shutil.which('node')
-    p3-->>p26: unittest.TextTestRunner(verbosity=2, resultclass=HelperTestResult)
-    p1-->>p27: str (scripts/ci/run_backend_checks.py:run_pytest_session)(...)
-    p4-->>p21: modes.add_parser('selected', help="run the committed candidate's backend test selection")
+    p0->>p2: run_check_plan
+    p0->>p3: run_checks
+    p0->>p4: run_helpers
+    p0->>p5: parse_args
+    p3->>p6: git
+    p2->>p7: prepare_environment
+    p3->>p8: selected_paths
+    p3->>p9: check_paths
+    p3->>p10: recorded
+    p10->>p11: clean
+    p2->>p12: exit_status
+    p3->>p13: CheckError
+    p1->>p14: coverage_notes
+    p10->>p15: narrowing
+    p10->>p16: present_tools
+    p0-->>p17: print (scripts/ci/run_backend_checks.py:main)(exc, file=sys.stderr)
+    p0-->>p18: args.checkout.resolve
+    p0-->>p17: print (scripts/ci/run_backend_checks.py:main)(..., file=sys.stderr)
+    p4-->>p19: unittest.defaultTestLoader.discover('scripts/ci/tests')
+    p1-->>p20: Path(…).resolve (scripts/ci/run_backend_checks.py:run_pytest_session)
+    p2-->>p21: tempfile.TemporaryDirectory (scripts/ci/run_backend_checks.py:run_check_plan)(prefix='workchord-check-plan-')
+    p5-->>p22: argparse.ArgumentParser(description=__doc__)
+    p4-->>p23: suite.countTestCases
+    p1-->>p24: Path (scripts/ci/run_backend_checks.py:run_pytest_session)(__file__)
+    p5-->>p25: parser.add_subparsers(dest='mode', required=True)
+    p4-->>p26: print (scripts/ci/run_backend_checks.py:run_helpers)('No CI helper tests discovered in scripts/ci/tests.', file=sys.stderr)
+    p1-->>p27: Path(…).resolve (scripts/ci/run_backend_ch….py:run_pytest_session, 1)
+    p2-->>p28: Path(…).resolve (scripts/ci/run_backend_checks.py:run_check_plan)
+    p5-->>p29: modes.add_parser('pytest', help='run explicit paths relative to backend/')
 ```
 
-> Call sequence diagram shows 30 of 116 interactions; 86 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 178 interactions; 148 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 11 of 52 (41 omitted); unresolved 8 of 39 (31 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 7 of 75 (68 omitted); unresolved 7 of 69 (62 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `scripts/ci/run_backend_checks.py:run_helpers` | 2 | - | external | 6 |
-| `scripts/ci/run_backend_checks.py:run_helpers` | 2 | - | unresolved | 1 |
-| `scripts/ci/run_backend_checks.py:run_pytest_session` | 15 | - | external | 7 |
-| `scripts/ci/run_backend_checks.py:run_pytest_session` | 15 | - | unresolved | 3 |
-| `scripts/ci/run_backend_checks.py:coverage_notes` | 28 | - | unresolved | 3 |
-| `scripts/ci/run_backend_checks.py:coverage_notes` | 28 | - | external | 7 |
-| `scripts/ci/run_backend_checks.py:parse_args` | 42 | - | unresolved | 5 |
-| `scripts/ci/run_backend_checks.py:git` | 54 | - | external | 1 |
-> Omission summary shows 8 of 20 groups; 12 further groups are not expanded here. Counts above include all omitted interactions.
+| `scripts/ci/run_backend_checks.py:run_helpers` | 2 | - | unresolved | 3 |
+| `scripts/ci/run_backend_checks.py:run_helpers` | 2 | - | external | 14 |
+| `scripts/ci/run_backend_checks.py:run_pytest_session` | 23 | - | external | 9 |
+| `scripts/ci/run_backend_checks.py:run_pytest_session` | 23 | - | unresolved | 3 |
+| `scripts/ci/run_backend_checks.py:coverage_notes` | 36 | - | unresolved | 3 |
+| `scripts/ci/run_backend_checks.py:coverage_notes` | 36 | - | external | 7 |
+| `scripts/ci/run_backend_checks.py:prepare_environment` | 52 | - | external | 12 |
+| `scripts/ci/run_backend_checks.py:prepare_environment` | 52 | - | unresolved | 10 |
+> Omission summary shows 8 of 30 groups; 22 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -98,17 +100,17 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 26; effect analysis evaluated: 18, partial: 0, unavailable: 8. Counts include steps omitted from the displayed trace.
+Source steps: 35; effect analysis evaluated: 26, partial: 0, unavailable: 9. Counts include steps omitted from the displayed trace.
 
-Collector observations for 18 source steps with known totals: observed: 100, emitted: 100, omitted: 0. Unavailable totals are excluded.
+Collector observations for 26 source steps with known totals: observed: 144, emitted: 144, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
 
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
-| `main` | `available` | `evaluated` | `available` | `12` | `12` | `0` |
-| `run_helpers` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
+| `main` | `available` | `evaluated` | `available` | `13` | `13` | `0` |
+| `run_helpers` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `unittest.defaultTestLoader.discover` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `suite.countTestCases` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `print (scripts/ci/run_backend_checks.py:run_helpers)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -134,7 +136,7 @@ flowchart LR
     s10["10. len (scripts/ci/run_backend_checks.py:run_helpers)"]
     s11["11. len (scripts/ci/run_backend_checks.py:run_helpers)"]
     s12["12. len (scripts/ci/run_backend_checks.py:run_helpers)"]
-    s1 -->|"run_helpers(data not statically known)"| s2
+    s1 -->|"run_helpers(...)"| s2
     s2 -. "unittest.defaultTestLoader.discover('scripts/ci/tests')" .-> s3
     s2 -. "suite.countTestCases(data not statically known)" .-> s4
     s2 -. "print (scripts/ci/run_backend_checks.py:run_helpers)('No CI helper tests discovered in scripts/ci/tests.', file=sys.stderr)" .-> s5
@@ -166,8 +168,8 @@ flowchart LR
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `main` | `argv` | `ROOT`, `CheckError`, `sys`, `sys` | - | `run_helpers(...)`, `run_pytest_session(...)`, `run_checks(...)`, `exc.status`, `2` |
-| `run_helpers` | - | `sys` | - | `5`, `...` |
+| `main` | `argv` | `ROOT`, `CheckError`, `sys`, `sys` | - | `run_helpers(...)`, `run_pytest_session(...)`, `run_check_plan(...)`, `run_checks(...)`, `exc.status`, `2` |
+| `run_helpers` | `counts_file` | `sys` | - | `5`, `...` |
 | `unittest.defaultTestLoader.discover` | - | - | - | - |
 | `suite.countTestCases` | - | - | - | - |
 | `print (scripts/ci/run_backend_checks.py:run_helpers)` | - | - | - | - |
@@ -183,35 +185,35 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | run_helpers | 241 | `run_helpers(data not statically known)` |
-| run_helpers | unittest.defaultTestLoader.discover | 179 | `unittest.defaultTestLoader.discover('scripts/ci/tests')` |
-| run_helpers | suite.countTestCases | 180 | `suite.countTestCases(data not statically known)` |
-| run_helpers | print (scripts/ci/run_backend_checks.py:run_helpers) | 181 | `print('No CI helper tests discovered in scripts/ci/tests.', file=sys.stderr)` |
-| run_helpers | unittest.TextTestRunner(…).run | 183 | `unittest.TextTestRunner(verbosity=2, resultclass=HelperTestResult).run(suite)` |
-| run_helpers | unittest.TextTestRunner | 183 | `unittest.TextTestRunner(verbosity=2, resultclass=HelperTestResult)` |
-| run_helpers | print (scripts/ci/run_backend_checks.py:run_helpers) | 184 | `print(..., flush=True)` |
-| run_helpers | len (scripts/ci/run_backend_checks.py:run_helpers) | 184 | `len(result.failures)` |
-| run_helpers | len (scripts/ci/run_backend_checks.py:run_helpers) | 185 | `len(result.skipped)` |
-| run_helpers | len (scripts/ci/run_backend_checks.py:run_helpers) | 185 | `len(result.errors)` |
-| run_helpers | len (scripts/ci/run_backend_checks.py:run_helpers) | 186 | `len(result.expectedFailures)` |
+| main | run_helpers | 327 | `run_helpers(...)` |
+| run_helpers | unittest.defaultTestLoader.discover | 190 | `unittest.defaultTestLoader.discover('scripts/ci/tests')` |
+| run_helpers | suite.countTestCases | 191 | `suite.countTestCases(data not statically known)` |
+| run_helpers | print (scripts/ci/run_backend_checks.py:run_helpers) | 192 | `print('No CI helper tests discovered in scripts/ci/tests.', file=sys.stderr)` |
+| run_helpers | unittest.TextTestRunner(…).run | 194 | `unittest.TextTestRunner(verbosity=2, resultclass=HelperTestResult).run(suite)` |
+| run_helpers | unittest.TextTestRunner | 194 | `unittest.TextTestRunner(verbosity=2, resultclass=HelperTestResult)` |
+| run_helpers | print (scripts/ci/run_backend_checks.py:run_helpers) | 195 | `print(..., flush=True)` |
+| run_helpers | len (scripts/ci/run_backend_checks.py:run_helpers) | 195 | `len(result.failures)` |
+| run_helpers | len (scripts/ci/run_backend_checks.py:run_helpers) | 196 | `len(result.skipped)` |
+| run_helpers | len (scripts/ci/run_backend_checks.py:run_helpers) | 196 | `len(result.errors)` |
+| run_helpers | len (scripts/ci/run_backend_checks.py:run_helpers) | 197 | `len(result.expectedFailures)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| output | `print` | `main` | 248 |
-| output | `print` | `main` | 251 |
-| output | `print` | `run_helpers` | 181 |
-| output | `print` | `run_helpers` | 184 |
+| output | `print` | `main` | 336 |
+| output | `print` | `main` | 339 |
+| output | `print` | `run_helpers` | 192 |
+| output | `print` | `run_helpers` | 195 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `run_helpers` | `unittest.defaultTestLoader.discover` | 179 |
-| unresolved_call | `run_helpers` | `suite.countTestCases` | 180 |
-| unresolved_call | `run_helpers` | `unittest.TextTestRunner(verbosity=2, resultclass=HelperTestResult).run` | 183 |
-| external_call | `run_helpers` | `unittest.TextTestRunner` | 183 |
+| external_call | `run_helpers` | `unittest.defaultTestLoader.discover` | 190 |
+| unresolved_call | `run_helpers` | `suite.countTestCases` | 191 |
+| unresolved_call | `run_helpers` | `unittest.TextTestRunner(verbosity=2, resultclass=HelperTestResult).run` | 194 |
+| external_call | `run_helpers` | `unittest.TextTestRunner` | 194 |
 | step_limit | `main` | `first 12 steps` | 0 |
 
 ## Behavior

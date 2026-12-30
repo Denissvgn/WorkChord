@@ -21,6 +21,8 @@ _Auto-generated from `FallbackRuleTests` in `scripts/ci/tests/test_select_backen
 | `test_conftest_anywhere_is_shared_ground` | `() -> None` | — | — |
 | `test_nested_conftest_is_shared_ground` | `() -> None` | — | — |
 | `test_migrations_models_and_configuration_are_shared_ground` | `() -> None` | — | — |
+| `test_an_unknown_file_or_folder_selects_full` | `() -> None` | — | — |
+| `test_deleting_an_unknown_file_selects_full` | `() -> None` | — | — |
 | `test_ordinary_paths_are_not_shared_ground` | `() -> None` | — | — |
 | `test_missing_base_selects_full` | `() -> None` | — | — |
 | `test_unknown_commit_selects_full` | `() -> None` | — | — |
@@ -51,7 +53,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [test_select_backend_tests](../modules/test_select_backend_tests.md) | 17 | — |
+| [test_select_backend_tests](../modules/test_select_backend_tests.md) | 19 | — |
 
 ### Structure
 

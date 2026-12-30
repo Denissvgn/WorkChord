@@ -28,16 +28,16 @@ sequenceDiagram
     participant p14 as _git
     participant p15 as is_shared_ground
     participant p16 as WikiGraph
-    participant p17 as reverse_closure
-    participant p18 as argparse.ArgumentParser
-    participant p19 as parser.add_argument
-    participant p20 as __doc__.splitlines
-    participant p21 as os.environ.get
-    participant p22 as parser.parse_args
-    participant p23 as print
-    participant p24 as json.dumps
-    participant p25 as (…).exists
-    participant p26 as sorted (scripts/ci/select_backend_tests.py:select)
+    participant p17 as is_known
+    participant p18 as reverse_closure
+    participant p19 as argparse.ArgumentParser
+    participant p20 as parser.add_argument
+    participant p21 as __doc__.splitlines
+    participant p22 as os.environ.get
+    participant p23 as parser.parse_args
+    participant p24 as print
+    participant p25 as json.dumps
+    participant p26 as (…).exists
     p0->>p1: select
     p1->>p2: changed_paths
     p1->>p3: require_checkout_at
@@ -54,25 +54,25 @@ sequenceDiagram
     p2->>p14: _git
     p4->>p15: is_shared_ground
     p5->>p16: WikiGraph
-    p5->>p17: reverse_closure
-    p0-->>p18: argparse.ArgumentParser(description=...)
-    p0-->>p19: parser.add_argument('--base', default=os.environ.get(...))
-    p0-->>p20: __doc__.splitlines
-    p0-->>p21: os.environ.get('BASE_SHA', '')
-    p0-->>p19: parser.add_argument('--head', default=os.environ.get(...))
-    p0-->>p21: os.environ.get('HEAD_SHA', '')
-    p0-->>p19: parser.add_argument('--root', type=Path, default=REPOSITORY_ROOT)
-    p0-->>p19: parser.add_argument('--engine', choices=(...), default='ast', help='ast: static graph only (default) wiki: static graph unioned with llm-wiki')
-    p0-->>p22: parser.parse_args(argv)
-    p0-->>p23: print(json.dumps(...))
-    p0-->>p24: json.dumps(select(...), indent=2)
-    p1-->>p25: (…).exists
-    p1-->>p26: sorted (scripts/ci/select_backend_tests.py:select)(...)
+    p4->>p17: is_known
+    p5->>p18: reverse_closure
+    p0-->>p19: argparse.ArgumentParser(description=...)
+    p0-->>p20: parser.add_argument('--base', default=os.environ.get(...))
+    p0-->>p21: __doc__.splitlines
+    p0-->>p22: os.environ.get('BASE_SHA', '')
+    p0-->>p20: parser.add_argument('--head', default=os.environ.get(...))
+    p0-->>p22: os.environ.get('HEAD_SHA', '')
+    p0-->>p20: parser.add_argument('--root', type=Path, default=REPOSITORY_ROOT)
+    p0-->>p20: parser.add_argument('--engine', choices=(...), default='ast', help='ast: static graph only (default) wiki: static graph unioned with llm-wiki')
+    p0-->>p23: parser.parse_args(argv)
+    p0-->>p24: print(json.dumps(...))
+    p0-->>p25: json.dumps(select(...), indent=2)
+    p1-->>p26: (…).exists
 ```
 
-> Call sequence diagram shows 30 of 143 interactions; 113 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 148 interactions; 118 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 7 of 41 (34 omitted); unresolved 6 of 60 (54 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 6 of 42 (36 omitted); unresolved 6 of 62 (56 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -85,8 +85,8 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `scripts/ci/select_backend_tests.py:_rev_parse` | 26 | [scripts/ci/select_backend_tests.py](../modules/select_backend_tests.md) | internal | 1 |
 | `scripts/ci/select_backend_tests.py:_rev_parse` | 26 | - | unresolved | 1 |
 | `scripts/ci/select_backend_tests.py:require_checkout_at` | 25 | [scripts/ci/select_backend_tests.py](../modules/select_backend_tests.md) | internal | 2 |
-| `scripts/ci/select_backend_tests.py:selection_for` | 32 | - | external | 6 |
-> Omission summary shows 8 of 30 groups; 22 further groups are not expanded here. Counts above include all omitted interactions.
+| `scripts/ci/select_backend_tests.py:selection_for` | 32 | - | external | 7 |
+> Omission summary shows 8 of 31 groups; 23 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -97,9 +97,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 43; effect analysis evaluated: 25, partial: 1, unavailable: 17. Counts include steps omitted from the displayed trace.
+Source steps: 45; effect analysis evaluated: 26, partial: 1, unavailable: 18. Counts include steps omitted from the displayed trace.
 
-Collector observations for 26 source steps with known totals: observed: 143, emitted: 139, omitted: 4. Unavailable totals are excluded.
+Collector observations for 27 source steps with known totals: observed: 147, emitted: 143, omitted: 4. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -179,35 +179,35 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | argparse.ArgumentParser | 656 | `argparse.ArgumentParser(description=...)` |
-| main | __doc__.splitlines | 656 | `__doc__.splitlines(data not statically known)` |
-| main | parser.add_argument | 657 | `parser.add_argument('--base', default=os.environ.get(...))` |
-| main | os.environ.get | 657 | `os.environ.get('BASE_SHA', '')` |
-| main | parser.add_argument | 658 | `parser.add_argument('--head', default=os.environ.get(...))` |
-| main | os.environ.get | 658 | `os.environ.get('HEAD_SHA', '')` |
-| main | parser.add_argument | 659 | `parser.add_argument('--root', type=Path, default=REPOSITORY_ROOT)` |
-| main | parser.add_argument | 660 | `parser.add_argument('--engine', choices=(...), default='ast', help='ast: static graph only (default); wiki: static graph unioned with llm-wiki')` |
-| main | parser.parse_args | 666 | `parser.parse_args(argv)` |
-| main | print | 667 | `print(json.dumps(...))` |
-| main | json.dumps | 667 | `json.dumps(select(...), indent=2)` |
+| main | argparse.ArgumentParser | 686 | `argparse.ArgumentParser(description=...)` |
+| main | __doc__.splitlines | 686 | `__doc__.splitlines(data not statically known)` |
+| main | parser.add_argument | 687 | `parser.add_argument('--base', default=os.environ.get(...))` |
+| main | os.environ.get | 687 | `os.environ.get('BASE_SHA', '')` |
+| main | parser.add_argument | 688 | `parser.add_argument('--head', default=os.environ.get(...))` |
+| main | os.environ.get | 688 | `os.environ.get('HEAD_SHA', '')` |
+| main | parser.add_argument | 689 | `parser.add_argument('--root', type=Path, default=REPOSITORY_ROOT)` |
+| main | parser.add_argument | 690 | `parser.add_argument('--engine', choices=(...), default='ast', help='ast: static graph only (default); wiki: static graph unioned with llm-wiki')` |
+| main | parser.parse_args | 696 | `parser.parse_args(argv)` |
+| main | print | 697 | `print(json.dumps(...))` |
+| main | json.dumps | 697 | `json.dumps(select(...), indent=2)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| environment_read | `os.environ.get` | `main` | 657 |
-| environment_read | `os.environ.get` | `main` | 658 |
-| output | `print` | `main` | 667 |
+| environment_read | `os.environ.get` | `main` | 687 |
+| environment_read | `os.environ.get` | `main` | 688 |
+| output | `print` | `main` | 697 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `main` | `argparse.ArgumentParser` | 656 |
-| external_call | `main` | `__doc__.splitlines` | 656 |
-| unresolved_call | `main` | `parser.add_argument` | 659 |
-| unresolved_call | `main` | `parser.add_argument` | 660 |
-| unresolved_call | `main` | `parser.parse_args` | 666 |
+| external_call | `main` | `argparse.ArgumentParser` | 686 |
+| external_call | `main` | `__doc__.splitlines` | 686 |
+| unresolved_call | `main` | `parser.add_argument` | 689 |
+| unresolved_call | `main` | `parser.add_argument` | 690 |
+| unresolved_call | `main` | `parser.parse_args` | 696 |
 | step_limit | `main` | `first 12 steps` | 0 |
 
 ## Behavior

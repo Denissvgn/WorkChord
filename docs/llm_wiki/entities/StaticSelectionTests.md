@@ -1,6 +1,6 @@
 # StaticSelectionTests
 
-**Location:** `scripts/ci/tests/test_select_backend_tests.py:191`
+**Location:** `scripts/ci/tests/test_select_backend_tests.py:203`
 **Kind:** Class
 **Bases:** `RepositoryCase`
 **Module:** [test_select_backend_tests](../modules/test_select_backend_tests.md)
@@ -30,6 +30,7 @@ _Auto-generated from `StaticSelectionTests` in `scripts/ci/tests/test_select_bac
 | `test_test_importing_a_changed_test_is_selected` | `() -> None` | — | — |
 | `test_non_ascii_path_is_read` | `() -> None` | — | — |
 | `test_always_run_set_covers_contracts_and_source_scanners` | `() -> None` | — | — |
+| `test_every_reader_of_an_ambiguous_name_is_selected` | `() -> None` | — | — |
 | `test_root_level_files_read_by_bare_name_are_traced` | `() -> None` | — | — |
 | `test_dot_leading_directory_components_are_tokens` | `() -> None` | — | — |
 | `test_deleted_non_python_file_selects_tests_that_name_it` | `() -> None` | — | — |
@@ -51,7 +52,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [test_select_backend_tests](../modules/test_select_backend_tests.md) | 17 | — |
+| [test_select_backend_tests](../modules/test_select_backend_tests.md) | 18 | — |
 
 ### Structure
 

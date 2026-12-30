@@ -6,11 +6,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2786 | [Open section](#entities) |
-| Modules | 1819 | [Open section](#modules) |
+| Entities | 2793 | [Open section](#entities) |
+| Modules | 1822 | [Open section](#modules) |
 | Workflows | 435 | [Open section](#workflows) |
 | Guides | 0 | No pages |
-| Entry-point flows | 813 | [Open section](#entry-point-flows) |
+| Entry-point flows | 815 | [Open section](#entry-point-flows) |
 | Infrastructure | 15 | [Open section](#infrastructure) |
 | HTTP API contracts | 0 | No pages |
 | Dependency architecture | 2 | [Open section](#dependency-architecture) |
@@ -425,6 +425,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [CommentUpdate](entities/CommentUpdate.md)
 - [CommitmentRate](entities/CommitmentRate.md)
 - [CommittedBranch](entities/CommittedBranch.md)
+- [CommittedWorkflowTests](entities/CommittedWorkflowTests.md)
 - [CompleteMetricWindow](entities/CompleteMetricWindow.md)
 - [ConfirmDialogProps](entities/ConfirmDialogProps.md)
 - [ConfirmDialogTone](entities/ConfirmDialogTone.md)
@@ -580,6 +581,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DisplayedTask](entities/DisplayedTask.md)
 - [DisposableProvider](entities/DisposableProvider.md)
 - [DndContextMockProps](entities/DndContextMockProps.md)
+- [DockerTests](entities/DockerTests.md)
 - [Document](entities/Document.md)
 - [DocumentationContractError](entities/DocumentationContractError.md)
 - [Domain](entities/Domain.md)
@@ -746,6 +748,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [HookRun](entities/HookRun.md)
 - [HookRunning](entities/HookRunning.md)
 - [Hooks](entities/Hooks.md)
+- [HostedTests](entities/HostedTests.md)
 - [HumanWorkReference](entities/HumanWorkReference.md)
 - [HumanWorkResponse](entities/HumanWorkResponse.md)
 - [IdentityBannerState](entities/IdentityBannerState.md)
@@ -980,6 +983,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [NativeDenialResponse](entities/NativeDenialResponse.md)
 - [NativePendingResponse](entities/NativePendingResponse.md)
 - [NativeSessionService](entities/NativeSessionService.md)
+- [NativeTests](entities/NativeTests.md)
 - [NativeTokenResponse](entities/NativeTokenResponse.md)
 - [NavItem](entities/NavItem.md)
 - [NetworkAccessCertificate](entities/NetworkAccessCertificate.md)
@@ -1078,6 +1082,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [PipelineReadService](entities/PipelineReadService.md)
 - [PipelineStage](entities/PipelineStage.md)
 - [PlanBlockersSection_Props](entities/PlanBlockersSection_Props.md)
+- [PlanCase](entities/PlanCase.md)
 - [PlanCheckpointSection](entities/PlanCheckpointSection.md)
 - [PlanCheckpointState](entities/PlanCheckpointState.md)
 - [PlanConflict](entities/PlanConflict.md)
@@ -1089,6 +1094,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [PlanShareSnapshot](entities/PlanShareSnapshot.md)
 - [PlanShareTask](entities/PlanShareTask.md)
 - [PlanShareTeamMember](entities/PlanShareTeamMember.md)
+- [PlanTests](entities/PlanTests.md)
 - [PlannedRollback](entities/PlannedRollback.md)
 - [PlanningConflict](entities/PlanningConflict.md)
 - [PlanningInputContext](entities/PlanningInputContext.md)
@@ -1240,6 +1246,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [Readiness](entities/Readiness.md)
 - [ReadingRule](entities/ReadingRule.md)
 - [ReadyTopology](entities/ReadyTopology.md)
+- [RealCheckoutTests](entities/RealCheckoutTests.md)
 - [Reason](entities/Reason.md)
 - [ReasonCodeRule](entities/ReasonCodeRule.md)
 - [RebaselineReasonTooShort](entities/RebaselineReasonTooShort.md)
@@ -3500,7 +3507,9 @@ Retained history; these declarations are absent from the selected source invento
 - [check-task-selection-layout](modules/check-task-selection-layout.md) - `frontend/scripts/check-task-selection-layout.mjs`
 - [check_markdown_links](modules/check_markdown_links.md) - Fail when a Markdown link points to a repository file or section that does not exist.
 - [check_model_aware_routing_closeout](modules/check_model_aware_routing_closeout.md) - Validate the tracked model-aware routing closure inventory.
+- [check_plan](modules/check_plan.md) - Write one plan of the checks for a pair of commits.
 - [check_postgresql_documentation](modules/check_postgresql_documentation.md) - Fail closed when the PostgreSQL pre-cutover documentation drifts.
+- [check_results](modules/check_results.md) - Read the evidence of finished checks and hold it against a plan of ``check_plan.py``.
 - [ci_runtime](modules/ci_runtime.md) - Bounded native commands with streamed logs and atomic progress receipts.
 - [ci_scope](modules/ci_scope.md) - Documentation scope shared by the CI job and the installed publisher.
 - [claimExpiry.test](modules/claimExpiry.test.md) - `frontend/src/components/tasks/claimExpiry.test.tsx`
@@ -4212,6 +4221,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_catalog_effort_migration](modules/test_catalog_effort_migration.md) - Catalog effort upgrades a populated catalog to an explicit unknown value and is never dropped silently.
 - [test_catalog_read_scope](modules/test_catalog_read_scope.md) - Read scope of the workspace-wide tables and of the model catalog entries.
 - [test_check_markdown_links](modules/test_check_markdown_links.md) - The documentation job fails on relative links that point nowhere, down to the section.
+- [test_check_plan](modules/test_check_plan.md) - One plan names every check with its reason, and only complete evidence of the planned commit satisfies it.
 - [test_ci_runtime](modules/test_ci_runtime.md) - Exercise cancellation, deadlines and durable command results with real processes.
 - [test_classify_change_scope](modules/test_classify_change_scope.md) - Documentation-only classification skips CI only for unchecked documentation.
 - [test_client_address_forwarding](modules/test_client_address_forwarding.md) - A client cannot choose the address the server records for it.
@@ -5829,6 +5839,7 @@ Retained history; these declarations are absent from the selected source invento
 - [process-build_identity](flows/process-build_identity.md) - entry: `main`
 - [process-check_markdown_links](flows/process-check_markdown_links.md) - entry: `main`
 - [process-check_model_aware_routing_closeout](flows/process-check_model_aware_routing_closeout.md) - entry: `main`
+- [process-check_plan](flows/process-check_plan.md) - entry: `main`
 - [process-check_postgresql_documentation](flows/process-check_postgresql_documentation.md) - entry: `main`
 - [process-classify_change_scope](flows/process-classify_change_scope.md) - entry: `main`
 - [process-closeout](flows/process-closeout.md) - entry: `main`
@@ -5880,6 +5891,7 @@ Retained history; these declarations are absent from the selected source invento
 - [process-setup_agent_team](flows/process-setup_agent_team.md) - entry: `main`
 - [process-start_demo_workspace](flows/process-start_demo_workspace.md) - entry: `main`
 - [process-test_check_markdown_links](flows/process-test_check_markdown_links.md) - entry: `__main__`
+- [process-test_check_plan](flows/process-test_check_plan.md) - entry: `__main__`
 - [process-test_ci_runtime](flows/process-test_ci_runtime.md) - entry: `__main__`
 - [process-test_classify_change_scope](flows/process-test_classify_change_scope.md) - entry: `__main__`
 - [process-test_early_signal](flows/process-test_early_signal.md) - entry: `__main__`

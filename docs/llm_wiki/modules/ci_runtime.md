@@ -20,6 +20,7 @@ Darwin permission-denied process-group probes are treated as absence only after 
 | `math` | `math` |
 | `os` | `os` |
 | `pathlib` | `Path` |
+| `platform` | `platform` |
 | `selectors` | `selectors` |
 | `signal` | `signal` |
 | `subprocess` | `subprocess` |
@@ -36,9 +37,9 @@ Darwin permission-denied process-group probes are treated as absence only after 
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [CommandTimeout](../entities/CommandTimeout.md) | 28 | `RuntimeError` | ``limit`` says what ran out: the limit of one command, or the budget of the whole run. |
-| [RunCancelled](../entities/RunCancelled.md) | 36 | `RuntimeError` | — |
-| [RunReceipt](../entities/RunReceipt.md) | 113 | — | Own a bounded run; a killed process leaves a durable incomplete receipt. |
+| [CommandTimeout](../entities/CommandTimeout.md) | 29 | `RuntimeError` | ``limit`` says what ran out: the limit of one command, or the budget of the whole run. |
+| [RunCancelled](../entities/RunCancelled.md) | 37 | `RuntimeError` | — |
+| [RunReceipt](../entities/RunReceipt.md) | 114 | — | Own a bounded run; a killed process leaves a durable incomplete receipt. |
 
 ## Functions
 

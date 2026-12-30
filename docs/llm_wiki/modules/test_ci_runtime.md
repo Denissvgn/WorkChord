@@ -14,6 +14,7 @@ Exercise cancellation, deadlines and durable command results with real processes
 | `json` | `json` |
 | `os` | `os` |
 | `pathlib` | `Path` |
+| `platform` | `platform` |
 | `signal` | `signal` |
 | `subprocess` | `subprocess` |
 | `sys` | `sys` |
@@ -37,4 +38,4 @@ Exercise cancellation, deadlines and durable command results with real processes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [CommandLifecycle](../entities/CommandLifecycle.md) | 18 | `unittest.TestCase` | — |
+| [CommandLifecycle](../entities/CommandLifecycle.md) | 19 | `unittest.TestCase` | — |

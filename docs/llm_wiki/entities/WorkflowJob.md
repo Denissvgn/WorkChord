@@ -1,6 +1,6 @@
 # WorkflowJob
 
-**Location:** `backend/app/cli/iteration_ci_jobs.py:45`
+**Location:** `backend/app/cli/iteration_ci_jobs.py:47`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_ci_jobs](../modules/iteration_ci_jobs.md)
