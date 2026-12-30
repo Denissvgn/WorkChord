@@ -65,19 +65,19 @@ async def test_missing_dates_refusal_names_the_blocker_instead_of_auto_schedule(
         with pytest.raises(ValueError) as refused:
             await TaskService(db).change_status(task_id, "active", expected_version=task.version)
     message = str(refused.value)
-    assert "Run Auto-Schedule" not in message
-    assert "Auto-Schedule is currently refused" in message
-    assert "Shared owner" in message and "2026-01-05" in message
+    assert "Applying the schedule on Plan is refused now: Shared owner" in message and "2026-01-05" in message
+    assert "rebaseline reason" not in message
 
 
-async def test_missing_dates_refusal_still_recommends_auto_schedule_when_it_can_run(delivery_store):
+async def test_missing_dates_refusal_leads_to_plan_when_the_schedule_can_be_applied(delivery_store):
     factory, scenario, _ = delivery_store
     await _share_half(factory, scenario)
     task_id = scenario.tasks["nested"]
     async with factory() as db:
         task = await TaskService(db).get_by_id(task_id)
-        with pytest.raises(ValueError, match="Run Auto-Schedule"):
+        with pytest.raises(ValueError, match="Calculate the schedule of the task's iteration") as refused:
             await TaskService(db).change_status(task_id, "active", expected_version=task.version)
+    assert "refused now" not in str(refused.value)
 
 
 async def test_bulk_status_change_uses_the_same_blocker_aware_refusal(delivery_store):
@@ -87,7 +87,7 @@ async def test_bulk_status_change_uses_the_same_blocker_aware_refusal(delivery_s
         response = await client.post("/api/tasks/bulk-operations", json=payload)
     assert response.status_code == 200, response.text
     error = response.json()["results"][0]["error"]
-    assert "Run Auto-Schedule" not in error and "Shared owner" in error
+    assert "Applying the schedule on Plan is refused now: Shared owner" in error
 
 
 async def test_bulk_blockers_are_computed_once_per_iteration(delivery_store, monkeypatch):
@@ -99,25 +99,26 @@ async def test_bulk_blockers_are_computed_once_per_iteration(delivery_store, mon
 
     async def blockers(db, iteration_id):
         calls.append(iteration_id)
-        return [{"code": "iteration_closed", "message": "x"}]
+        return task_status_service.ScheduleState(True, [{"code": "iteration_closed", "message": "x"}])
 
     monkeypatch.setattr(task_status_service, "auto_schedule_blockers", blockers)
     async with factory() as db:
         service = TaskBulkOperationService(db)
-        task = await db.get(Task, scenario.tasks["nested"])
+        task = await TaskService(db).get_by_id(scenario.tasks["nested"])
         for _ in range(3):
             assert "iteration is closed" in await service._status_transition_error(task, TaskStatus.ACTIVE, "en")
     assert calls == [task.iteration_id]
 
 
 def test_russian_refusal_is_fully_russian():
-    from app.services.language_service import task_requires_schedule_message
-    text = task_requires_schedule_message("ru", [
+    from app.services.language_service import closed_iteration_schedule_message, schedule_next_step_message
+    text = closed_iteration_schedule_message("ru") + schedule_next_step_message(
+        "ru", refused=True, may_edit=True, may_schedule=True, blockers=[
         {"code": "iteration_closed", "message": "the iteration is closed."},
         {"code": "calendar_outside_year", "message": "Select an annual calendar for every year of this iteration."},
         {"code": "shared_capacity_overallocated", "profile_id": 1, "profile_name": "Сэм",
          "date_ranges": [{"start_date": "2026-01-05", "end_date": "2026-01-09"}], "iterations": [{"name": "А"}]},
-    ])
+        ])
     assert "итерация закрыта" in text and "с 2026-01-05 по 2026-01-09" in text
     assert not any(word in text for word in ("iteration", "Select", " to "))
 
@@ -134,8 +135,9 @@ async def test_unexplainable_blockers_keep_the_plain_missing_dates_refusal(deliv
     task_id = scenario.tasks["nested"]
     async with factory() as db:
         task = await TaskService(db).get_by_id(task_id)
-        with pytest.raises(ValueError, match="Run Auto-Schedule"):
+        with pytest.raises(ValueError, match="Calculate the schedule of the task's iteration") as refused:
             await TaskService(db).change_status(task_id, "active", expected_version=task.version)
+    assert "refused now" not in str(refused.value)
 
 
 async def test_unreadable_project_iterations_are_counted_never_named(delivery_store):

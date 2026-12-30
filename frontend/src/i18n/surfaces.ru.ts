@@ -871,7 +871,17 @@ export const surfacesRussian = {
             closedAcceptanceRecorded: "Записана приёмка закрытой работы",
             ownerApprovalRecorded: "Записано одобрение владельца",
             startedOnAcceptedPrerequisites: "Начато на предпосылках, принятых и ждущих слияния",
+            deliveryStages: "Обновлено время доставки",
             agentProgress: "Ход работы", agentCheckpoint: "Контрольная точка", agentReleased: "Исполнение снято", retainedEstimate: "Оставшаяся работа оценена", agentBlocker: "Сообщено о блокере",
+        },
+        deliveryStages: {
+            github_one: "Прочитано на GitHub: {{count}} новая запись.", github_few: "Прочитано на GitHub: {{count}} новые записи.",
+            github_many: "Прочитано на GitHub: {{count}} новых записей.", github_other: "Прочитано на GitHub: {{count}} новой записи.",
+            githubNone: "Прочитано на GitHub: новых записей нет.",
+            reported_one: "Сообщено: {{count}} запись.", reported_few: "Сообщено: {{count}} записи.",
+            reported_many: "Сообщено: {{count}} записей.", reported_other: "Сообщено: {{count}} записи.",
+            voided_one: "{{count}} сообщённая запись больше не учитывается.", voided_few: "{{count}} сообщённые записи больше не учитываются.",
+            voided_many: "{{count}} сообщённых записей больше не учитываются.", voided_other: "{{count}} сообщённой записи больше не учитывается.",
         },
     },
     templateLabels: {

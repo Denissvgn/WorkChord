@@ -58,4 +58,8 @@ SERVER_FEATURES = (
     # agent_record_owner_approval: an operator or the project's PM agent records the owner's approval;
     # a brief's owner_approval_gate holds dependants until one is recorded.
     "recorded-owner-approvals-v1",
+    # GET /api/tasks/{task_id}/delivery-time and /api/iterations/{iteration_id}/delivery-time,
+    # POST /api/tasks/{task_id}/delivery-stages, and the MCP tools agent_get_delivery_time and
+    # agent_record_delivery_stages.
+    "delivery-time-v1",
 )

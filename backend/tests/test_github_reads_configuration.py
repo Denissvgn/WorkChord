@@ -170,9 +170,13 @@ async def test_a_configured_server_reads_the_pull_request_and_its_checks(
     async with transport_api(transport, factory, monkeypatch) as call:
         ok, result = await _read(call, entry, task_id, link_id)
     assert ok, result
+    # A catch-up with a token reads on for the elapsed times; this pull request does not say when it was opened, so its
+    # runs are not asked for.
+    further = ["https://api.github.com/repos/example/project/pulls/39/commits?per_page=100"]
     assert [str(request.url) for request in wire.sent] == [
         "https://api.github.com/repos/example/project/pulls/39",
-        f"https://api.github.com/repos/example/project/commits/{SHA_A}/check-runs?per_page=100"]
+        f"https://api.github.com/repos/example/project/commits/{SHA_A}/check-runs?per_page=100",
+        *(further if entry == "catch-up" and authorization else [])]
     assert {request.headers.get("Authorization") for request in wire.sent} == {authorization}
     saved = await _saved(factory, task_id, link_id)
     assert (saved["status"], saved["metadata"]["head_sha"], saved["metadata"]["checks_state"]) == ("open", SHA_A, "success")

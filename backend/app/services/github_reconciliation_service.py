@@ -250,6 +250,8 @@ class GitHubReconciliationService:
 
     async def catch_up(self, task_id: int) -> dict[str, Any]:
         """Refresh this task's pull request links from GitHub, then return the reconciliation."""
+        from app.services import delivery_time_github
+        began = delivery_time_github.monotonic()
         await self._task(task_id, "edit")
         ids = [link.id for link in await self._pull_links(task_id, limit=MAX_CATCH_UP_LINKS)]
         github = await GitHubStatusService.from_runtime(self.db)
@@ -265,7 +267,10 @@ class GitHubReconciliationService:
             if item is not None:
                 fetched.append(item)
         if fetched:
-            await github.record_fetched_pull_requests(task_id, fetched)
+            # Runs, first commits and containment for the elapsed times, still without a lock.
+            # A read that fails is named in the elapsed times and leaves the catch-up as it is.
+            further = await delivery_time_github.read_further(self.db, github, task_id, fetched, began=began)
+            await github.record_fetched_pull_requests(task_id, fetched, further=further)
         return await self.view(task_id)
 
     async def view(self, task_id: int) -> dict[str, Any]:
