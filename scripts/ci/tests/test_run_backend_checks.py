@@ -9,6 +9,8 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -18,6 +20,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import run_backend_checks as checks
+from test_lane_guide import CHECKS, blocks
 
 
 class ToolingCheckout(unittest.TestCase):
@@ -371,6 +374,30 @@ class TestExecution(unittest.TestCase):
         self.assertEqual((status, record["counts"]), (0, {"passed": 1, "failed": 0, "skipped": 1}))
         status, evidence, record = self.record("runner", "--", "--scope", "frontend")
         self.assertEqual((status, (evidence / "runner/receipt.json").read_text()), (0, "--scope frontend --output"))
+
+    def test_the_commands_of_the_pre_push_list_start_with_and_without_a_folder(self):
+        commands = [shlex.split(arguments) for block in blocks(CHECKS, "## Before you push")
+                    for arguments in re.findall(r"scripts/ci/run_backend_checks\.sh ([^&|;\n]*)", block)]
+        self.assertTrue(commands, "the pre-push list names no command of the wrapper")
+        for command in commands:
+            for with_folder in (False, True):
+                with self.subTest(command=command, with_folder=with_folder), tempfile.TemporaryDirectory() as directory:
+                    evidence = Path(directory).resolve() / "evidence"
+                    # The folder is an option of the wrapper, so it goes before the pytest options.
+                    end = command.index("--") if "--" in command else len(command)
+                    folder = ["--evidence", str(evidence)] if with_folder else []
+                    # Git, the selection, the installation and the started command are stand-ins.
+                    with mock.patch.object(checks, "git", return_value=""), \
+                         mock.patch.object(checks, "selected_paths", return_value=["tests"]), \
+                         mock.patch.object(checks.shutil, "which", return_value="node"), \
+                         mock.patch.object(checks, "prepare_environment", return_value=("python", {})), \
+                         mock.patch.object(checks.subprocess, "run", return_value=mock.Mock(returncode=7)) as run, \
+                         contextlib.redirect_stdout(io.StringIO()):
+                        status = checks.main([*command[:end], *folder, *command[end:]])
+                    self.assertEqual(status, 7)
+                    run.assert_called_once()
+                    parts = [os.fspath(part) for part in run.call_args.args[0]]
+                    self.assertEqual(any(str(evidence) in part for part in parts), with_folder, parts)
 
     def test_evidence_needs_a_new_folder_outside_the_checkout(self):
         with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):

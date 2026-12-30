@@ -308,7 +308,8 @@ def run_checks(root, args, options):
     with tempfile.TemporaryDirectory(prefix="workchord-backend-checks-") as temp:
         python, env = prepare_environment(backend, root, Path(temp).resolve())
         if args.mode == "helpers":
-            command = [python, __file__, "--discover-ci-helpers"] + [str(args.evidence / "helpers.json")] * bool(args.evidence)
+            counts = [str(args.evidence / "helpers.json")] if args.evidence else []
+            command = [python, __file__, "--discover-ci-helpers", *counts]
         elif args.mode == "runner":
             command = [python, root / "scripts/ci/run_disposable_checks.py", *options, "--output", args.evidence / "runner"]
         else:
