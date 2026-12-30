@@ -1428,5 +1428,107 @@ def test_forecast_keeps_unrecorded_values_unknown_and_delays_and_usage_apart() -
     assert "is `unknown`, never zero and never copied from the forecast" in record
     assert "Give a cause only with its evidence, and say what to measure next." in record
     recovery = _read("agent-skills/workchord-pm/references/verification-rework-and-recovery.md")
-    closing = recovery.split("8. **List what stays open.**")[1].split("\n\n")[0]
+    closing = recovery.split("9. **List what stays open.**")[1].split("\n\n")[0]
     assert "#record-forecast-against-observed" in closing
+
+
+def _release_triage_guidance() -> tuple[str, str]:
+    """The first step of closing a release, which decides Triage, and the blocking rule."""
+    recovery = _read("agent-skills/workchord-pm/references/verification-rework-and-recovery.md")
+    order = recovery.split("### Close a release")[1].split("### Compare the release notes with the merged changes")[0]
+    step = order.split("1. **Decide every open Triage item**")[1].split("2. **Check each batch rendered")[0]
+    blocking = order.split("**Apply the blocking rule.**")[1].split("**Have the release notes compared.**")[0]
+    return " ".join(step.split()), " ".join(blocking.split())
+
+
+@pytest.mark.contract
+def test_release_close_decides_every_open_item_before_the_candidate_and_the_go() -> None:
+    from app.services.triage_service import TriageService
+
+    step, blocking = _release_triage_guidance()
+    assert step.startswith("before you build the release candidate,")
+    # Every status that is still open is read, snoozed items that are not due included, to the last page.
+    query = "&".join(f"status={status}" for status in TriageService.OPEN_STATUSES)
+    assert f"`GET /api/triage?{query}`" in step
+    assert "page by page with `offset` until a page is empty" in step
+    assert "a snoozed item that is not due stays out" in step
+    assert "items without a project are missing and nothing says so, so ask the owner to check those." in step
+    assert "Give each item of the release's project, and each without a project, one [recorded decision]" in step
+    # The second reading, and no decision on the release while anything is open.
+    assert "Right before the go or no-go for the cut, read the list again and decide what arrived since." in step
+    assert "Give neither while an item is undecided, also one that you snoozed until an answer." in step
+    assert "**One you cannot decide:** ask the owner" in step
+    # Age and priority do not make a critical item less critical, and it blocks the cut.
+    assert ("**Critical**, however old and whatever its priority hint: a security or access fault, loss of data, a "
+            "failed upgrade, a blocked main workflow, or a regression of this release. It joins this release.") in step
+    assert "blocks the cut, and so does every other critical item of step 1" in blocking
+    assert ("Only the owner's recorded decision keeps a critical item that is no regression out of the release, and "
+            "it then goes to the next bugfix release.") in blocking
+    assert "such as an older one that is not critical, does not block the cut" in blocking
+    assert "decide it as in step 1" in blocking
+    assert ("Before a release, decide every open item, as the first step of [Close a release]"
+            "(verification-rework-and-recovery.md#close-a-release) says.") in _normalized(
+                "agent-skills/workchord-pm/references/intake-planning-and-task-briefs.md")
+
+
+@pytest.mark.contract
+@pytest.mark.asyncio
+async def test_release_triage_step_keeps_issued_work_and_asks_the_owner() -> None:
+    from app.schemas.agent_team_setup import ROLE_SCOPE_PRESETS
+    from app.schemas.release import ReleaseUpdateRequest
+    from app.schemas.triage import TriageConvertToTaskRequest, TriageDuplicateRequest
+
+    step, _ = _release_triage_guidance()
+    urgent = ("[Add urgent work during an active iteration](assignment-scheduling-and-delivery-control.md"
+              "#add-urgent-work-during-an-active-iteration)")
+    assert step.index("Ask the owner first, because the scope changes") < step.index(urgent)
+    assert "A new target date or committed date needs the owner's approval too." in step
+    assert "Its step 2 is here the conversion of the item" in step
+    assert ("`tags` and `priority` included, or the item's are copied, and as `depends_on` what the fix waits "
+            "for.") in step
+    assert "only when the task or item that owns it is in this release, or joins it, and is not yet accepted" in step
+    assert ("Leave the request unlinked: a link [stops the target task's issued work]"
+            "(assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale)") in step
+    assert "sending that release's `task_ids` and the new one" in step
+
+    # A link is made only on request, and the conversion takes what the step tells the PM to send.
+    assert TriageDuplicateRequest.model_fields["link_request_to_duplicate_task"].default is False
+    assert {"iteration_id", "brief", "tags", "priority", "depends_on"} <= set(TriageConvertToTaskRequest.model_fields)
+    assert "task_ids" in ReleaseUpdateRequest.model_fields
+
+    # The routes and tools exist, and the standard PM scopes lack what the backlog tool asks for.
+    paths = main_app.openapi()["paths"]
+    for method, path in (("get", "/api/triage"), ("get", "/api/auth/me"),
+                         ("post", "/api/triage/{triage_item_id}/convert-to-backlog"),
+                         ("put", "/api/releases/{release_id}"), ("post", "/api/projects/{project_id}/releases")):
+        assert method in paths[path], path
+    tools = {tool.name: tool for tool in await mcp.list_tools()}
+    assert "statuses" in tools["workspace_list_triage_items"].inputSchema["properties"]
+    assert "workspace_convert_triage_to_task" in tools and "agent_convert_triage_to_backlog" in tools
+    assert "its MCP tool needs `triage:write`, which the standard PM scopes lack" in step
+    assert "triage:write" not in ROLE_SCOPE_PRESETS["pm-v1"]
+    assert "planning:write" in ROLE_SCOPE_PRESETS["pm-v1"]
+
+
+@pytest.mark.contract
+def test_role_guides_agree_with_the_triage_step_of_a_release() -> None:
+    skill = _normalized("agent-skills/workchord-pm/SKILL.md")
+    # The summary keeps the order of the steps.
+    assert ("in [Close a release](references/verification-rework-and-recovery.md#close-a-release): every open Triage "
+            "item decided before the candidate is built and again before the go or no-go, a rendered check per batch"
+            ) in skill
+    assert ("a regression of this release or another critical item blocks the cut while a lesser older defect is "
+            "filed") in skill
+    assert "while an older defect is filed" not in skill
+    # A task for a later release may have no iteration yet; every sentence that asked for one allows it.
+    assert "work that a later release takes up may wait in the project backlog." in skill
+    intake = _normalized("agent-skills/workchord-pm/references/intake-planning-and-task-briefs.md")
+    assert "or a later release takes the work from the project backlog |" in intake
+    assert "Before conversion into an iteration:" in intake
+    assert "conversion into an iteration lacks a real one and an executable brief." in intake
+    assert "Promote it to executable work only after selecting a real iteration" in _normalized(
+        "agent-skills/workchord-pm/references/system-map-and-authority.md")
+    for role in ("pm", "worker", "reviewer"):
+        names = _read(f"agent-skills/workchord-{role}/references/workflow-and-names.md")
+        (row,) = [line for line in names.splitlines() if line.startswith("| Convert |")]
+        assert "in the project backlog for later" in row and "convert-to-backlog" in row, role

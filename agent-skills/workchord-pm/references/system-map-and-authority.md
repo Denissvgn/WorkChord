@@ -33,7 +33,7 @@ Use this reference to choose the correct WorkChord object, establish authority, 
 | Claim | Temporary exclusive execution lease | Durable dispatch or task lifecycle |
 | Agent run | One traceable execution attempt and its evidence | Acceptance or closure |
 
-Keep uncertainty in Triage. Promote it only after selecting a real iteration and creating an executable task payload. Keep parent tasks as roll-up structure; dispatch only leaf tasks.
+Keep uncertainty in Triage. Promote it to executable work only after selecting a real iteration and creating an executable task payload. Keep parent tasks as roll-up structure; dispatch only leaf tasks.
 
 ## Keep Execution Dimensions Separate
 

@@ -102,7 +102,7 @@ Triage dispositions, with the same names for people and the PM:
 
 | Disposition | Means | Agents |
 | --- | --- | --- |
-| Convert | Turns the item into a task in a real iteration, with a complete brief. | Triage convert-to-task with the typed brief, effort, dependencies, and assignee. |
+| Convert | Turns the item into a task: in a real iteration, with a complete brief, or in the project backlog for later. | Triage convert-to-task with the typed brief, effort, dependencies, and assignee, or convert-to-backlog with the project. |
 | Accept | Keeps the item for planning when it is not ready to become a task yet. | Triage accept with the outcome, owner, priority rationale, and next planning step. |
 | Ask for clarification | Waits until a review time, with the open question as its reason. | Triage snooze until the next review time, with the question as the reason; also ask the requester or owner. |
 | Snooze | Waits until a known date or input. | Triage snooze with `snoozed_until`, the reason, and the expected input. |

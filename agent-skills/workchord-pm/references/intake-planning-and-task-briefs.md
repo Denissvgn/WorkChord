@@ -22,6 +22,8 @@ Use this reference to move uncertain requests through Triage and turn accepted o
 4. Request a transient task draft only after reading the source. Verify every grounded fact, warning, open question, risk, and ungrounded suggestion.
 5. Ask for clarification when a decision-changing fact is missing. Update the item with the question and available context; keep it `new` or snooze it until a defined follow-up time.
 6. Record one explicit disposition.
+7. Before a release, decide every open item, as the first step of [Close a
+   release](verification-rework-and-recovery.md#close-a-release) says.
 
 When you file an item (`workspace_create_triage_item` or `POST /api/agent/planning/triage`),
 always send `project_hint_id`, at least one `labels` entry from the existing
@@ -90,13 +92,13 @@ Use the six disposition names people see in Triage; the generated "Triage dispos
 | Disposition | Apply when | Required evidence |
 | --- | --- | --- |
 | Accept | The problem is understood and should enter planning, but task conversion is not yet ready or is intentionally separate | Outcome, owner, priority rationale, remaining planning step |
-| Convert | A real iteration and complete executable task payload are known | Selected iteration/project, task brief, effort, dependencies, labels, capacity owner |
+| Convert | A real iteration and complete executable task payload are known, or a later release takes the work from the project backlog | Selected iteration/project, task brief, effort, dependencies, labels, capacity owner |
 | Decline | The request should not be pursued | Reason and accountable decision owner |
 | Snooze | A known date or input should trigger reconsideration | `snoozed_until`, reason, expected input |
 | Mark duplicate | An existing Triage item or task owns the outcome | Exactly one duplicate target and optional source-link action |
 | Ask for clarification | A missing fact changes scope, value, acceptance, access, or routing | Question, requester/owner, next review time; snooze until that time with the question as the reason, as people do with Ask for clarification |
 
-Before conversion:
+Before conversion into an iteration:
 
 - Confirm the target iteration exists and is plannable.
 - Match the task project to a project-scoped iteration.
@@ -418,7 +420,7 @@ once the affected runs have submitted and their reviews are recorded.
 **Evidence and stop rules**
 
 - Record disposition reason, source, duplicate decision, confidence limits, chosen hierarchy, and next owner.
-- Stop when source evidence is unavailable, duplicate ownership is unresolved, or conversion lacks a real iteration and executable brief.
+- Stop when source evidence is unavailable, duplicate ownership is unresolved, or conversion into an iteration lacks a real one and an executable brief.
 
 ### Phase 5: Define executable work
 

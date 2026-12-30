@@ -115,7 +115,7 @@
     { "id": "inbox", "name": { "en": "Notifications", "ru": "Уведомления" }, "means": "Notifications and delivery status.", "agents": "Hints to refetch, never a reason to act.", "also_seen_as": ["Inbox"] }
   ],
   "triage_dispositions": [
-    { "id": "convert", "name": { "en": "Convert", "ru": "Преобразовать" }, "means": "Turns the item into a task in a real iteration, with a complete brief.", "agents": "Triage convert-to-task with the typed brief, effort, dependencies, and assignee." },
+    { "id": "convert", "name": { "en": "Convert", "ru": "Преобразовать" }, "means": "Turns the item into a task: in a real iteration, with a complete brief, or in the project backlog for later.", "agents": "Triage convert-to-task with the typed brief, effort, dependencies, and assignee, or convert-to-backlog with the project." },
     { "id": "accept", "name": { "en": "Accept", "ru": "Принять" }, "means": "Keeps the item for planning when it is not ready to become a task yet.", "agents": "Triage accept with the outcome, owner, priority rationale, and next planning step." },
     { "id": "ask_for_clarification", "name": { "en": "Ask for clarification", "ru": "Запросить уточнение" }, "means": "Waits until a review time, with the open question as its reason.", "agents": "Triage snooze until the next review time, with the question as the reason; also ask the requester or owner." },
     { "id": "snooze", "name": { "en": "Snooze", "ru": "Отложить" }, "means": "Waits until a known date or input.", "agents": "Triage snooze with `snoozed_until`, the reason, and the expected input." },
