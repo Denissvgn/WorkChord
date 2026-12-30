@@ -5,7 +5,6 @@ from __future__ import annotations
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from datetime import date
 from itertools import count
-import gc
 import json
 import os
 os.environ.setdefault("WORKCHORD_AUTH_MODE", "trusted_local")
@@ -55,14 +54,11 @@ from tests.support import (
 )
 from tests.support.database import server_sqlite_connect_args
 from tests.support.host_names import searched_journals, tmp_path  # noqa: F401 - fixtures for every test
-from tests.support import lock_order
+from tests.support import garbage, lock_order
 from tests.support.working_day import require_test_clock
 
 
-# The mapped application keeps over half a million long-lived objects, and the
-# default threshold rescans them so often that collection takes about a third of
-# the test time. Collecting less often costs a few hundred megabytes per process.
-gc.set_threshold(50_000, 10, 10)
+garbage.install()
 
 
 lock_order.install()
@@ -482,6 +478,15 @@ def pytest_runtest_teardown(item: pytest.Item) -> Iterator[None]:
         return (yield)
     finally:
         require_test_clock("This test, or a fixture or module that it uses,")
+
+
+def pytest_collection_finish() -> None:
+    garbage.set_application_aside()
+
+
+def pytest_runtest_logfinish() -> None:
+    # Here the test has let go of its fixtures and arguments, and the next one has not begun.
+    garbage.collect_between_tests()
 
 
 def pytest_terminal_summary(terminalreporter: Any, exitstatus: int, config: pytest.Config) -> None:
