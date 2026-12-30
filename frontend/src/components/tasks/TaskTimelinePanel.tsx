@@ -505,8 +505,8 @@ export const TaskTimelinePanel = ({ task }: TaskTimelinePanelProps) => {
                                     )} />
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                    <div className="flex items-center justify-between gap-2">
-                                        <span className="text-sm font-medium text-content-primary truncate">{title}</span>
+                                    <div className="flex items-baseline justify-between gap-2">
+                                        <span className="min-w-0 break-words text-sm font-medium text-content-primary">{title}</span>
                                         <span className="text-wc-micro text-content-secondary shrink-0">
                                             {formatDateTime(item.timestamp)}
                                         </span>
