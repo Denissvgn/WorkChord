@@ -1,5 +1,5 @@
 import type { Task } from '../../types/task';
-import { deliveryStateOf, reviewUnknown } from '../../features/deliveryState';
+import { deliveryStateOf, isAcceptedAwaiting, reviewUnknown } from '../../features/deliveryState';
 
 /**
  * What the pending approval of Implemented work shows: why it lapsed, or the next step of the merge it waits for.
@@ -17,6 +17,6 @@ export const heldAcceptanceOf = (task: Task) => {
     const lapsed = receipt.state === 'stale'
         ? receipt.stale_reasons.includes('delivery_unidentified') ? 'domain.heldUnidentified' : 'domain.heldStale'
         : headMoved ? 'domain.heldHeadChanged'
-        : deliveryStateOf(task) !== 'acceptedAwaitingMerge' ? 'domain.heldReviewLapsed' : null;
+        : !isAcceptedAwaiting(deliveryStateOf(task)) ? 'domain.heldReviewLapsed' : null;
     return { receipt, lapsed, step: lapsed ? null : receipt.merge_hold?.next_step ?? null };
 };

@@ -6,7 +6,7 @@ import { isStoppedState, stateOf } from '../utils/taskState';
  * so a list row, a board card, the task panel, My Work, a project tree and the Gantt cannot disagree.
  */
 export type DeliveryState = 'savedPendingDelivery' | 'working' | 'implemented' | 'awaitingReview' | 'inReview'
-    | 'acceptedAwaitingMerge' | 'accepted';
+    | 'acceptedAwaitingMerge' | 'acceptedAwaitingClosure' | 'accepted';
 
 export const DELIVERY_STATE_LABEL_KEY = {
     savedPendingDelivery: 'taskList.savedPendingDelivery',
@@ -15,6 +15,7 @@ export const DELIVERY_STATE_LABEL_KEY = {
     awaitingReview: 'taskList.awaitingReview',
     inReview: 'taskList.inReview',
     acceptedAwaitingMerge: 'taskList.acceptedAwaitingMerge',
+    acceptedAwaitingClosure: 'taskList.acceptedAwaitingClosure',
     accepted: 'taskList.accepted',
 } as const satisfies Record<DeliveryState, string>;
 
@@ -39,6 +40,10 @@ export const hasLiveClaim = (task: Pick<DeliveryFacts, 'claimed_by' | 'claim_exp
 export const reviewUnknown = ({ delivery_evidence: evidence }: Pick<DeliveryFacts, 'delivery_evidence'>) =>
     !evidence || evidence.review.state === 'unknown';
 
+/** A pass that waits for nothing of the work any more: for its merge, or once that is verified for its closure. */
+export const isAcceptedAwaiting = (state: DeliveryState | null | undefined) =>
+    state === 'acceptedAwaitingMerge' || state === 'acceptedAwaitingClosure';
+
 /**
  * The one state the current facts prove, or null when they prove none. Review is named only from a
  * submitted run: "In review" needs a verification assignment that still counts, and without that
@@ -59,7 +64,7 @@ export const deliveryStateOf = (task: DeliveryFacts, now: number = Date.now()): 
         const review = evidence?.review.state;
         if (reviewUnknown(task)) return 'implemented';
         // The server records a pass only against the current delivery, which may be one no run submitted.
-        if (review === 'approved') return 'acceptedAwaitingMerge';
+        if (review === 'approved') return evidence?.merge.state === 'merged' ? 'acceptedAwaitingClosure' : 'acceptedAwaitingMerge';
         if (!evidence?.submission) return 'implemented';
         return review === 'assigned' ? 'inReview' : 'awaitingReview';
     }

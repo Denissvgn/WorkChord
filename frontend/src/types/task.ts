@@ -107,6 +107,17 @@ export interface TaskMergeHold {
     next_step?: RefusalNextStep | null;
 }
 
+export interface TaskDeliveryEnvironment {
+    environment: string;
+    status: 'failed' | 'rolled_back' | 'replaced' | 'not_verified' | 'unknown' | 'deployed';
+    reason?: 'earlier_revision' | 'attempt_not_compared' | 'attempt_after_not_compared' | 'not_compared' | null;
+    later_not_compared?: boolean | null;
+    acceptance_decision: 'accepted' | 'blocked' | 'not_run';
+    source_revision: string;
+    release_id?: number | null;
+    deployed_at: string;
+}
+
 /** Verified review and delivery facts of submitted work; each state stands alone and `unknown` is not a result.
  *  A detail with no record is absent. */
 export interface TaskDeliveryEvidence {
@@ -130,9 +141,14 @@ export interface TaskDeliveryEvidence {
         approver_kind?: 'agent' | 'person' | 'operator' | null;
     };
     checks: {
+        /** failure: a check failed, also while others still run. */
         state: 'unknown' | 'none' | 'pending' | 'success' | 'failure';
         total?: number | null;
         observed_at?: string | null;
+        /** How many listed runs ended which way, by conclusion; also `running` and `replaced`. */
+        counts?: Record<string, number> | null;
+        /** Checks ran at that read and it is too old to say that they run now. */
+        unfinished_long_ago?: boolean | null;
     };
     merge: {
         state: 'unknown' | 'draft' | 'open' | 'closed_unmerged' | 'head_changed' | 'wrong_target' | 'merged';
@@ -143,6 +159,7 @@ export interface TaskDeliveryEvidence {
         /** When GitHub last reported on the pull request. */
         observed_at?: string | null;
     };
+    /** The fields beside `state` describe the shown environment and are filled only where it is deployed. */
     deployment: {
         state: 'unknown' | 'deployed';
         acceptance_decision?: 'accepted' | 'blocked' | 'not_run' | null;
@@ -150,7 +167,19 @@ export interface TaskDeliveryEvidence {
         source_revision?: string | null;
         release_id?: number | null;
         deployed_at?: string | null;
+        /** Worst first. */
+        environments?: TaskDeliveryEnvironment[];
+        /** A release with the task deployed a revision that is not compared yet, where nothing is listed. */
+        own_not_compared?: boolean | null;
     };
+    /** Present once the merge is verified. */
+    post_merge_checks?: {
+        state: 'not_read' | 'unknown' | 'none' | 'pending' | 'success' | 'failure';
+        observed_at?: string | null;
+        counts?: Record<string, number> | null;
+        unfinished_long_ago?: boolean | null;
+    } | null;
+    other_pull_requests?: number | null;
     next_owner: 'worker' | 'pm' | 'reviewer' | 'none';
     last_activity_at?: string | null;
 }

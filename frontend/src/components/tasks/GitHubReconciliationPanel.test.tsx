@@ -67,6 +67,14 @@ describe('GitHub reconciliation panel', () => {
         expect(screen.getByText('The pull request head is not the submitted commit.')).toBeInTheDocument();
     });
 
+    it('tells the checks as what the last read saw once a later read has failed', async () => {
+        service.getReconciliation.mockResolvedValue(view(pull({
+            observation_error: 'GitHub returned 500', observation_error_code: 'server_error', differences: ['observation_failed'],
+        })));
+        renderPanel();
+        expect(await screen.findByText(/^Last read .+: Passing/)).toBeInTheDocument();
+    });
+
     it('shows a merge with its branch and commit', async () => {
         service.getReconciliation.mockResolvedValue(view(pull({
             state: 'merged', merged: true, merge_commit_sha: 'ccccccc3333333', merged_at: '2026-11-25T11:00:00Z', target_branch: 'release/1.9',

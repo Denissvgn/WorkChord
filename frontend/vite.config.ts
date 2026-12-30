@@ -31,6 +31,8 @@ export default defineConfig({
             { name: 'app-plan-apply-i18n-ru', test: /\/src\/i18n\/planApply\.ru\.ts$/, priority: 100 },
             { name: 'app-owner-approval-i18n-ru', test: /\/src\/i18n\/ownerApproval\.ru\.ts$/, priority: 100 },
             { name: 'app-delivery-refusals-i18n-ru', test: /\/src\/i18n\/deliveryRefusals\.ru\.ts$/, priority: 100 },
+            { name: 'app-delivery-progress-i18n', test: /\/src\/i18n\/deliveryProgress\.en\.ts$/, priority: 100 },
+            { name: 'app-delivery-progress-i18n-ru', test: /\/src\/i18n\/deliveryProgress\.ru\.ts$/, priority: 100 },
             { name: 'app-agent-team-i18n-ru', test: /\/src\/i18n\/agentTeamSetup\.ru\.ts$/, priority: 100 },
             { name: 'app-operating-teams-i18n-ru', test: /\/src\/i18n\/(operatingTeams|modelSelection)\.ru\.ts$/, priority: 100 },
             { name: 'app-plan-i18n-ru', test: /\/src\/i18n\/plan\.ru\.ts$/, priority: 100 },

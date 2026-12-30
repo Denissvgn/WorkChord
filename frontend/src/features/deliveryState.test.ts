@@ -49,7 +49,7 @@ describe.each(RUNTIMES)('deliveryStateOf $label', ({ claimed_by, assigned, unass
         ['a held flag over a review state the server calls unknown', { status: 'resolved', accepted_awaiting_merge: true, delivery_evidence: deliveryEvidence('unknown') }, 'implemented'],
         ['a person\'s pass for work that no run submitted', { status: 'resolved', delivery_evidence: deliveryEvidence('approved', { submission: null, review: { approver_kind: 'person' } }) }, 'acceptedAwaitingMerge'],
         ['an agent\'s pass for work that no run submitted', { status: 'resolved', delivery_evidence: deliveryEvidence('approved', { submission: null, review: { approver_kind: 'agent', assignment_id: 71 } }) }, 'acceptedAwaitingMerge'],
-        ['a current pass after the merge is verified and before the closure', { status: 'resolved', delivery_evidence: deliveryEvidence('approved', { merge: { state: 'merged' } }) }, 'acceptedAwaitingMerge'],
+        ['a current pass after the merge is verified and before the closure', { status: 'resolved', delivery_evidence: deliveryEvidence('approved', { merge: { state: 'merged' } }) }, 'acceptedAwaitingClosure'],
         ['a pass for a head the pull request moved past', { status: 'resolved', accepted_awaiting_merge: true,
             delivery_evidence: deliveryEvidence('approved', { merge: { state: 'head_changed' } }) }, 'implemented'],
         ['an assignment on a head the pull request moved past', { status: 'resolved',

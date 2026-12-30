@@ -217,11 +217,25 @@ describe('a pass recorded for work that no run submitted', () => {
         expect(screen.getByRole('status')).toHaveTextContent(i18n.t(`domain.heldBy_${approver}`, { reason: '' }));
     });
 
-    it('stays awaiting merge, not accepted, after the merge is verified and before the closure', async () => {
-        tasksApi.getByIteration.mockResolvedValue([held(deliveryEvidence('approved', { merge: { state: 'merged' } }))]);
-        renderWithProviders(list());
-        await waitFor(() => expect(chips()).toEqual(['Accepted, awaiting merge']));
-        expect(lines()).toEqual(['Accepted, awaiting merge']);
+    const verified = () => held(deliveryEvidence('approved', { merge: { state: 'merged' } }));
+
+    it.each(['list', 'board', 'project tree', 'panel', 'Gantt', 'pipeline'] as const)('waits for its closure, not for a merge, once the merge is verified, on the %s', async surface => {
+        tasksApi.getByIteration.mockResolvedValue([verified()]);
+        const view = { list: () => list(), board: () => <KanbanBoard iterationId={2} />, 'project tree': () => tree([verified()]),
+            panel: () => panel(verified()), Gantt: () => gantt([verified()]), pipeline: () => pipeline([verified()]) }[surface];
+        renderWithProviders(view(), surface === 'pipeline' ? PIPELINE_ROUTE : {});
+        await waitFor(() => expect(lines()).toEqual(['Accepted, awaiting closure']));
+        expect(document.body.textContent).not.toMatch(/awaiting merge/);
+        if (surface === 'Gantt') expect(marked()).toEqual([101]);
+        else if (surface !== 'pipeline') expect(chips()).toEqual(['Accepted, awaiting closure']);
+    });
+
+    it('waits for its closure in the held block, which no longer names the merge as pending', () => {
+        renderWithProviders(<TaskHeldAcceptance task={held(agentPass(), { delivery_evidence: deliveryEvidence('approved', { submission: null, merge: { state: 'merged' } }),
+            merge_approval: { id: 8, task_id: 101, approver_kind: 'agent', state: 'pending', stale_reasons: [] } as never })} />);
+        expect(screen.getByRole('status')).toHaveTextContent('Accepted, awaiting closure');
+        expect(screen.getByRole('status')).toHaveTextContent('is verified; only closing the task is left');
+        expect(screen.getByRole('status')).not.toHaveTextContent(/awaiting merge|review behind this acceptance/);
     });
 });
 
@@ -553,12 +567,54 @@ describe('the label beside filters, order and permissions', () => {
     });
 });
 
-describe('the seven labels', () => {
-    it.each(['en', 'ru'] as const)('are seven different texts in %s', async language => {
+describe('the state labels', () => {
+    it.each(['en', 'ru'] as const)('are eight different texts in %s', async language => {
         await act(async () => { await changeAppLanguage(language); });
         const texts = Object.values(DELIVERY_STATE_LABEL_KEY).map(key => i18n.t(key));
-        expect(texts).toHaveLength(7);
-        expect(new Set(texts).size).toBe(7);
+        expect(texts).toHaveLength(8);
+        expect(new Set(texts).size).toBe(8);
         expect(texts.every(text => text && !text.startsWith('taskList.'))).toBe(true);
+    });
+});
+
+describe('the delivery line of a list row and of the task view', () => {
+    const MERGED = { state: 'merged' as const, merge_commit_sha: 'e'.repeat(40) };
+    const submission = { actor_id: 1, run_id: 41, commit_sha: 'a'.repeat(40), pull_request: 'https://github.com/example/project/pull/39' };
+    const environment = (status: 'failed' | 'rolled_back' | 'deployed' | 'unknown') => ({
+        state: status === 'deployed' ? 'deployed' as const : 'unknown' as const, environments: [{ environment: 'production', status,
+            acceptance_decision: 'accepted' as const, source_revision: 'e'.repeat(40), deployed_at: '2026-12-16T07:57:00Z' }],
+    });
+    const shapes: Record<string, [Partial<TaskDeliveryEvidence>, string]> = {
+        'never read': [{ merge: { state: 'unknown' } }, 'Merge unknown · checks unknown'],
+        'open, a check running': [{ merge: { state: 'open' }, checks: { state: 'pending' } }, 'Not merged · checks running'],
+        'a check failed': [{ merge: { state: 'open' }, checks: { state: 'failure' } }, 'Not merged · checks not passed'],
+        'head changed': [{ merge: { state: 'head_changed' } }, 'Head changed · checks unknown'],
+        'merged, not read': [{ merge: MERGED, post_merge_checks: { state: 'not_read' } }, 'Merged · after-merge checks unknown'],
+        'merged, checks failed': [{ merge: MERGED, post_merge_checks: { state: 'failure' } }, 'Merged · after-merge checks not passed'],
+        deployed: [{ merge: MERGED, post_merge_checks: { state: 'success' }, deployment: environment('deployed') }, 'Deployed: production'],
+        'deployment failed': [{ merge: MERGED, post_merge_checks: { state: 'success' }, deployment: environment('failed') },
+            'Deployment failed: production · after-merge checks passed'],
+        'rolled back': [{ merge: MERGED, post_merge_checks: { state: 'failure' }, deployment: environment('rolled_back') },
+            'Rolled back: production · after-merge checks not passed'],
+    };
+    const lineText = () => Array.from(document.querySelectorAll('[data-delivery-line] [aria-hidden="true"]'), node => node.textContent);
+
+    it.each(Object.keys(shapes))('says the same when %s', async name => {
+        const [facts, words] = shapes[name];
+        const current = submitted(deliveryEvidence('assigned', { submission, ...facts }));
+        tasksApi.getByIteration.mockResolvedValue([current]);
+        const first = renderWithProviders(list());
+        await waitFor(() => expect(lineText()).toEqual([words]));
+        first.unmount();
+        renderWithProviders(panel(current));
+        await waitFor(() => expect(lineText()).toEqual([words]));
+    });
+
+    it('starts with the review state on a blocked row, whose chip names the blocker', async () => {
+        tasksApi.getByIteration.mockResolvedValue([submitted(deliveryEvidence('assigned', { submission, merge: { state: 'open' }, checks: { state: 'pending' } }),
+            { blocked_reason: 'A supplier is missing' })]);
+        renderWithProviders(list());
+        await waitFor(() => expect(lineText()).toEqual(['In review · Not merged · checks running']));
+        expect(chips()).toEqual(['Blocked']);
     });
 });

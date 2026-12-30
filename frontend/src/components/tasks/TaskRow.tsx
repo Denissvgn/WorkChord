@@ -39,6 +39,8 @@ export interface TaskRowProps {
     statusLocked?: boolean;
     priority?: number | null;
     chip?: TaskStateChip | null;
+    /** Where submitted work stands on its way to deployment, after the chip. */
+    delivery?: ReactNode;
     /** Secondary text after the title, such as the project and iteration. */
     meta?: ReactNode;
     /** Why the row needs attention, one short line per reason, shown beside the title from 768 px. */
@@ -95,7 +97,7 @@ export interface TaskRowProps {
  * controls in the page follows what is seen at either width.
  */
 export const TaskRow = ({
-    id, title, titleText, status, state: shownState, successor, statusLocked = false, priority, chip, meta, reasons, assignee, assigneeOptions, onAssign, effort,
+    id, title, titleText, status, state: shownState, successor, statusLocked = false, priority, chip, delivery, meta, reasons, assignee, assigneeOptions, onAssign, effort,
     level = 0, lead, handle, revealed = false, onOpen, onStatusChange, menuItems, selected = false, onToggleSelect, selectDisabledReason, dispatch, reviewer,
     overdue = false, deferred = false, readOnlyReason, className,
 }: TaskRowProps) => {
@@ -231,6 +233,7 @@ export const TaskRow = ({
                     : chip.kind === 'needsDefinition' ? 'hidden sm:inline' : 'max-sm:sr-only sm:inline'}
             />
         ),
+        delivery,
         assignee: assignee !== undefined && (
             // Two tight lines, 16 px and 14 px, so the row stays 44 px: the name, then the agent status under it.
             <span data-assignee-cell="" className="hidden w-40 shrink-0 flex-col justify-center text-xs text-content-secondary md:flex">
@@ -283,7 +286,7 @@ export const TaskRow = ({
     // What follows the title. A narrow row wraps it, the priority included, within the free width beside the
     // controls, so it does not push them to a line of their own; on one line the group adds no box. A drag
     // handle takes another 44 px, so the group asks for less there.
-    const after = ['state', 'successor', 'meta', 'reasons', 'chip', 'assignee', 'reviewer', 'effort'] as const;
+    const after = ['state', 'successor', 'meta', 'reasons', 'chip', 'delivery', 'assignee', 'reviewer', 'effort'] as const;
     const grouped = narrow ? ['priority', ...after] as const : after;
     const details = (
         <span className={narrow ? clsx('flex min-w-0 grow flex-wrap items-center gap-x-1', handle === undefined ? 'basis-[6em]' : 'basis-[3.5em]') : 'contents'}>

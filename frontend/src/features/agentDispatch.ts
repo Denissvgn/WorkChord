@@ -8,7 +8,7 @@ import { isEndedState, stateOf } from '../utils/taskState';
  * neutral line while the reads that say whether the agent is connected are loading or failed.
  */
 export type AgentDispatchState = 'noAgentConnected' | 'notSentYet' | 'queued' | 'working' | 'claimExpired' | 'submitted' | 'waitingForReview'
-    | 'inReview' | 'acceptedAwaitingMerge' | 'retained' | 'estimateCurrent' | 'estimateStale' | 'estimateMissing' | 'unknown';
+    | 'inReview' | 'acceptedAwaitingMerge' | 'acceptedAwaitingClosure' | 'retained' | 'estimateCurrent' | 'estimateStale' | 'estimateMissing' | 'unknown';
 
 export interface AgentDispatchFacts {
     status: TaskStatus;
@@ -37,7 +37,7 @@ export const agentDispatchState = ({ status, liveAssignment, runBegun, claimExpi
     if (status === 'closed') return null;
     if (status === 'resolved') {
         if (delivery === 'awaitingReview') return 'waitingForReview';
-        return delivery === 'inReview' || delivery === 'acceptedAwaitingMerge' ? delivery : 'submitted';
+        return delivery === 'inReview' || delivery === 'acceptedAwaitingMerge' || delivery === 'acceptedAwaitingClosure' ? delivery : 'submitted';
     }
     if (runBegun) return claimExpired ? 'claimExpired' : 'working';
     if (liveAssignment) return 'queued';
@@ -76,6 +76,7 @@ export const AGENT_DISPATCH_LABEL_KEY: Record<AgentDispatchState, string> = {
     waitingForReview: DELIVERY_STATE_LABEL_KEY.awaitingReview,
     inReview: DELIVERY_STATE_LABEL_KEY.inReview,
     acceptedAwaitingMerge: DELIVERY_STATE_LABEL_KEY.acceptedAwaitingMerge,
+    acceptedAwaitingClosure: DELIVERY_STATE_LABEL_KEY.acceptedAwaitingClosure,
     unknown: 'agentDispatch.unknown',
     retained: 'agentDispatch.retained',
     estimateCurrent: 'agentDispatch.estimateCurrent',
