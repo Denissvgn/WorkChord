@@ -607,6 +607,40 @@ async def test_a_job_shared_by_two_tasks_counts_once_from_its_newest_answer(worl
     assert row["tasks"] == (1 if early else 2)
 
 
+async def test_a_job_that_never_ran_in_a_shared_run_waited_once(world, github):
+    tasks = [await world.delivered(), await world.delivered()]
+    github.pull()
+    github.run(1, job(1, "10:00", "10:20", conclusion="cancelled", runner=0, steps=0), conclusion="cancelled")
+    for task in tasks:
+        await world.catch_up(task)
+        read = await world.read(task)
+        assert queue(read, "ci") == (1200, 1200) and waits(read, "queue") == [(1200, 1200)]
+    read = await world.read_iteration()
+    assert queue(read, "ci") == (1200, 1200) and waits(read, "queue") == [(1200, 1200)]
+    assert [(row["count"], row["longest_seconds"]) for row in read["waits"] if row["reason"] == "queue"] == [(1, 1200)]
+    assert (stage(read, "ci")["timed"], stage(read, "ci")["tasks"]) == (0, 0)
+
+
+async def test_a_wait_for_a_runner_names_an_earlier_revision_as_superseded(world, github):
+    """Whether the job then ran or not; a wait that names no commit never is."""
+    task = await world.delivered(start="09:20", end="09:50")
+    await world.run(task, "10:46", "10:55", revision=R2, pull=39, generation=2)
+    await world.report(task, hold(1, "08:00", "08:10"))
+    github.pull(head=R2)
+    github.run(1, job(1, "10:01", "10:05", created="10:00"),
+               job(2, "10:00", "10:20", name="Browser", conclusion="cancelled", runner=0, steps=0), conclusion="cancelled")
+    github.run(2, job(3, "11:01", "11:05", created="11:00"), revision=R2)
+    await world.catch_up(task)
+    read = await world.read(task)
+    assert {item["external_id"]: item["superseded"] for item in read["largest_waits"] if item["reason"] == "queue"} == {
+        "1": True, "2": True, "3": False}
+    others = [item for item in [*read["largest_waits"], *read["open_waits"], *read["entries"]]
+              if item["stage"] == "wait" and item["reason"] != "queue"]
+    assert {item["reason"] for item in others} >= {"publication_hold", "awaiting_review_assignment"}
+    assert not any(item["superseded"] or item["revision"] for item in others)
+    assert (stage(read, "ci")["superseded"], stage(read, "ci")["superseded_seconds"]) == (1, 240)
+
+
 async def test_every_entry_says_what_it_belongs_to(world, github):
     task, release = await shipped(world, github)
     run = next(item for item in (await world.read(task))["entries"] if item["stage"] == "preparation")["run_id"]
