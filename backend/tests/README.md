@@ -53,7 +53,7 @@ day:
 | Clock outside | What to do in a test |
 | --- | --- |
 | Dates that a database computes in SQL, such as SQLite's `date('now')` and PostgreSQL's `now()` | Pass the value in from Python, or compare database values only with each other |
-| A program that a test starts, a process that `multiprocessing` spawns included (a forked one keeps the test clock) | Hand it the time, or, when it has to use the test's clock, put `child_clock_directory(...)` on its `PYTHONPATH` |
+| A program that a test starts, a process that `multiprocessing` spawns included. A forked process keeps the test clock, and a pytest run starts a clock of its own | Hand it the time, or, when it has to use the test's clock, put `child_clock_directory(...)` on its `PYTHONPATH` |
 | A container | Give it data that holds on the test day and on any real day, such as a certificate valid for many years around both |
 | File times, such as `st_mtime` | Set the times that matter with `os.utime` |
 | Libraries with a compiled clock of their own, such as Pydantic's past and future date types or a certificate check in a TLS handshake; `time.clock_gettime` with a clock other than `CLOCK_REALTIME`; code that asks for the real clock on purpose (`time_machine.escape_hatch`) | Do not compare what they say with the test clock |
