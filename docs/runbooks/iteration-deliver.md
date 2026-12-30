@@ -107,6 +107,7 @@ This needs more than a delivery does:
 
 - The PM needs the scopes `recovery:read`, `recovery:write` and `planning:write`. Without `recovery:read`, the output has `recovery` with `state: not_read` in place of `retained`, and deliveries go on. The exit code can then be 0 although tasks wait. Without `planning:write`, no pass starts.
 - `execute` has to be in the same three lists of stages as `deploy`. Without it, nothing is requeued, and deliveries go on.
+- The host needs Git 2.38 or newer. With an older one, each task whose saved commit is read says `restore_checkout`, and nothing is requeued.
 - The checkout has to contain the saved commit. The host profile needs a `[runtime.<kind>]` entry for the runtime of the new attempt.
 
 While the PM may read the list, each task in it that is not canceled keeps the exit code at 2 until somebody has cleared it. That covers every such task of the iteration, also one that this host has no journal for.
@@ -153,7 +154,7 @@ Save the `proposal` in a file and add `authorized`, `decided_by` and `reason`. G
 - `conflicts` lists the files in which the saved commit conflicts with the target. The new attempt settles them. The target is `base_branch` of the repository profile, or the default branch of the remote if the profile names none.
 - `reason` is stored in WorkChord as written, behind one line that names the commit, the run and the branch.
 
-A file that cannot be read, or that names another instance or project, stops the pass before its first write. When another value no longer fits, the task is not requeued, and the entry names the value or the check that has to pass first. A used decision can stay in the command: the pass finds the requeue that it made, does not repeat it, and shows how far the new attempt is. Remove the file when its entry says `drop_decision`, when the entry has no action because the work was accepted, and before you give a new decision for the same task. Without the file, a pass does not show a resumed attempt that has no journal on this host.
+A file that cannot be read, or that names another instance or project, stops the pass before its first write. When another value no longer fits, the task is not requeued, and the entry names the value or the check that has to pass first. A used decision can stay in the command: the pass finds the requeue that it made, does not repeat it, and shows how far the new attempt is. Remove the file when its entry under `retained` says `drop_decision`, when the entry has no action because the work was accepted, and before you give a new decision for the same task. Without the file, a pass does not show a resumed attempt that has no journal on this host.
 
 ### Whose branch it is
 
@@ -167,7 +168,9 @@ It asks the branches that WorkChord links to the task: its branch links, and the
 
 The worker's branch link at the begin settles this for most attempts. Without one, check `branch_note`. If it says that only Git names the branch, approve only when you know that the branch is the attempt's. If a published branch shall be continued and the proposal says `branch: null`, link that branch before you decide. After the requeue, `run` does not move it.
 
-Uncommitted changes and newer commits follow the same question. Those of other branches do not hold the task while a linked branch has the commit, and `branch_note` names them. For uncommitted changes, the linked branch has to have the commit here. Otherwise they hold, because nobody can tell whose they are. A detached worktree with changes always holds.
+Uncommitted changes and newer commits follow the same question. Those of other branches do not hold the task while a linked branch has the commit, and `branch_note` names them. For uncommitted changes, the linked branch has to have the commit here. Newer commits of the linked branch itself hold.
+
+Without a linked branch that has the commit, uncommitted changes in every worktree on the commit hold, because nobody can tell whose they are. Newer commits on a local branch then hold only when no local branch ends at the commit. While one still does, the branch with the newer commits does not hold, `branch_note` names it, and the pass neither looks it up at the remote nor sees uncommitted files in its worktree. If it is the attempt's branch, link it before you decide. A detached worktree with changes on the commit always holds.
 
 To clear such an entry:
 
@@ -204,11 +207,19 @@ The worker begins its assignment and publishes with `workchord-iteration run`. F
 - To start fresh instead, end the run and let the PM requeue the task by hand. Then `run` checks neither the commit nor the branch of the ended attempt.
 - Seal the new attempt too if it stops early. If it ends without a seal, the old commit is not offered again.
 
+`run` needs the requeue record of every assignment of class `recovery`. An assignment of that class that the PM made with `POST /api/agent/assignments` has none, so `run` holds before the push. To publish its work, the worker seals the attempt, and the PM releases it, records the estimate and an assessment, and requeues the task with `POST /api/agent/recovery/{task_id}/requeue`. The worker then begins the new assignment and publishes with `run`.
+
 These checks belong to `run`. A worker that pushes or submits in another way, and `workchord-iteration publish`, are not checked.
 
 ### Entries that wait
 
 The entry names the owner and the reason. `retry_when` says when the next pass can give another answer. `retry_at` has a time only when one is known.
+
+An entry under `retained` can also set the owner, action, reason and retry of an entry under `deliveries`:
+
+- While the task is in the recovery list, every journal of the task that the pass could judge shows the step of the task's entry under `retained`.
+- When the task is no longer in the list, the entry under `retained` says what became of a used decision. It then sets only the step of a journal that is shown as `superseded`, and never with `drop_decision`.
+- Every other journal keeps its own step, as in a pass without the decision file. So the journal of the new attempt can name another role than the entry under `retained`: the first says what its delivery needs next, the second how far the attempt is. Both are right. After the review, for example, the journal says `authorize_merge` until the merge is authorized, and the entry under `retained` says `complete_acceptance`.
 
 | `next_action` | Who clears it, and how |
 | --- | --- |
@@ -219,11 +230,11 @@ The entry names the owner and the reason. `retry_when` says when the next pass c
 | `review_saved_work` | The PM records the estimate again, for a commit that the seal lists if it lists any |
 | `refresh_assessment` | The PM assesses the current task version |
 | `review_routing_preview` | The named owner removes the blockers. The next pass asks again. After three previews the PM asks for the next one by hand |
-| `restore_checkout` | The host owner makes the repository readable |
+| `restore_checkout` | The host owner makes the repository readable, or installs Git 2.38 or newer |
 | `restore_commit` | The host owner fetches the commit from the worker's checkout, or runs the pass on the host that has it |
 | `settle_changes` | The PM has the attempt's changes in the worktree on that commit discarded, or saved on another branch. If they are somebody else's, the PM links the attempt's branch, which has to have the commit here. A detached worktree of somebody else gets a branch of its own |
 | `settle_branch` | The PM has the attempt's newer commits moved to another branch, or requeues the task by hand to go on from them. If they are somebody else's, the PM unlinks that branch and its pull request, or links the attempt's branch |
-| `reconcile_pull_request` | The PM links the attempt's branch and unlinks what is not the attempt's, as in [Whose branch it is](#whose-branch-it-is). If the attempt's own remote branch or pull request cannot be used, because it is closed, merged, ready for review, from another repository or of another line, the PM has the branch renamed, links the new name, and tells the worker |
+| `reconcile_pull_request` | The PM links the attempt's branch and unlinks what is not the attempt's, as in [Whose branch it is](#whose-branch-it-is). If the attempt's own remote branch or pull request cannot be used, because it is closed, merged, ready for review, from another repository, into another branch than the target or of another line, the PM has the branch renamed, links the new name, and tells the worker |
 | `wait_prerequisite` | The owner of the named prerequisite finishes it |
 | `wait_start` | Nobody. The assignment can begin at `retry_at` |
 | `read_work_decision` | The worker reads its own work decision, which names the cause |
@@ -236,8 +247,9 @@ The entry names the owner and the reason. `retry_when` says when the next pass c
 | `follow_rework` | The named owner clears the reasons that hold the rejected work |
 | `drop_decision` | The PM removes the file from the command. The task waits for no recovery, or it does not exist |
 | `continue_newer_attempt`, `review` | The new attempt runs, or waits for its review |
+| `complete_acceptance` | The work passed its review. The coordinator has the pull request merged, and the reviewer then closes the task from its approval |
 | `reconcile_and_resume` | Another host took over the writer session during the pass, and nothing was sent for this task. Continue there, or run a pass with the new generation |
-| `retry_readback`, `check_access`, `reconcile` | A read failed or an answer was lost, the PM lost its access, or records disagree. `blocker` says which. If the tasks of the project cannot be read, a branch link of the attempt's branch ends it too |
+| `retry_readback`, `check_access`, `reconcile` | A read failed or an answer was lost, the PM lost its access, or records disagree. `blocker` says which. If the tasks of the project cannot be read, a branch link of the attempt's branch ends it too, when that branch has the commit |
 | any other action | A check that `coordinate` makes before it gives out work did not pass. See [Run an independent iteration coordinator](iteration-coordinator.md) |
 
 The checks ask whether the PM, the planned worker and the reviewer are available. Work of the other team members does not hold a recovery. The reviewer is not reserved. Prerequisites are judged by what the operator may see, so one that the worker may not read can still stop the begin. A recovery keeps the reviewer profile of the first assignment.
