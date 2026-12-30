@@ -24,9 +24,27 @@ command to use. Nothing is installed into the root `.venv`.
 The command builds the role skill release, creates a new SQLite database in a
 temporary directory, upgrades and seeds it, then starts the backend on port 8001
 and the frontend on port 5173. Press Ctrl-C to stop both and remove the data.
-It needs `npm ci --prefix frontend` once. Pass `--no-frontend` to run only the
-backend, `--backend-port` or `--frontend-port` to move a port, and
-`--data-dir DIRECTORY` to keep the data in a new, empty directory.
+It needs `npm ci --prefix frontend` once. Pass `--no-frontend` to
+[run only the backend](#backend-only-with-your-own-frontend), `--backend-port` or
+`--frontend-port` to move a port, and `--data-dir DIRECTORY` to keep the data in
+a new, empty directory.
+
+The command checks its ports before it creates anything and stops with
+`The backend port N is unavailable` (or `frontend`) when another program holds
+one; pass other ports then. To keep ports free also while nothing listens on
+them, such as those of a server that is stopped for the moment, name them in the
+environment variable `WORKCHORD_RESERVED_PORTS`, separated by commas. It is empty
+unless you set it; these numbers are an example:
+
+```bash
+export WORKCHORD_RESERVED_PORTS=9080,9443,9432
+```
+
+The command then refuses such a port for `--backend-port` and `--frontend-port`,
+with or without `--no-frontend`, and as a default too. A value that is not a list
+of ports stops the command. To run more than one demo, or a demo beside other
+work, follow
+[Run several lanes on one machine](local-development.md#run-several-lanes-on-one-machine).
 
 If the backend or the frontend stops on its own, the command exits with status 1,
 keeps the data and prints its path; remove the folder when you are done. A stop you
@@ -45,6 +63,25 @@ demo server uses as its agent-team credential sink. Connect can deliver a one-ti
 agent key there, so the sink shows as available. Nothing is put in it at start: the
 seed stores no credential, and the folder goes with the data.
 
+## Backend only, with your own frontend
+
+With `--no-frontend` the address that the command prints, as
+`WorkChord demo API`, is the API and not the app: Settings and Access are pages
+of a frontend that you start yourself. The command prints the command for that,
+with the API address as `VITE_API_URL`. With the default ports it is, from the
+repository root:
+
+```bash
+VITE_API_URL=http://127.0.0.1:8001 npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+Run it in another terminal, then open `http://127.0.0.1:5173`. The server takes
+the admin view's changes only from the port given as `--frontend-port` (5173
+unless you set it): from another port a code is accepted and the changes are
+refused. For a frontend on another port, start the demo again with that option.
+Vite runs one dev server started with `npm` per checkout, so stop an earlier one
+of the same checkout first.
+
 ## Turn the admin view on
 
 Once the demo is ready, the command prints its address and a local admin code
@@ -59,8 +96,8 @@ For a fresh code while the demo runs:
   cd /tmp/workchord-demo-.../run && env -i PYTHONPATH=... DATABASE_URL=sqlite+aiosqlite:///... ... python -m app.cli.local_admin_code
 ```
 
-Open the address printed by the launcher for the demo you want to use, then go
-to Settings, then Access. Under Admin access, enter the code printed by that
+Open the app of the demo you want to use (the address printed by the launcher,
+or your own frontend's with `--no-frontend`), then go to Settings, then Access. Under Admin access, enter the code printed by that
 launcher in the Admin code field and choose Confirm. The browser session is then
 admin until it ends. Unlock admin view on any hidden admin section opens the
 same field.
@@ -141,7 +178,7 @@ or production server anywhere for this.
 
 The start command sets the database, the key and demo mode itself and drops any
 `WORKCHORD_*`, `DATABASE_*`, `OIDC_*`, `SMTP_*`, `SETTINGS_*` and `AGENT_*`
-variables it inherits, and runs the backend from a directory that has no `.env` file, so a real
+variables it inherits from what it starts, and runs the backend from a directory that has no `.env` file, so a real
 configuration in your shell or in `backend/.env` is not used.
 
 To run the steps yourself, start from a database you have just upgraded, set

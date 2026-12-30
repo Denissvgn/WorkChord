@@ -21,12 +21,19 @@ from tests.test_agent_routing_service import _command_context
 from tests.test_agent_routing_wave6_qualification import _assessment_command, _dispatch
 from tests.test_agent_team_setup_qualification import default_candidate, provision_ready_topology, routing_base
 from tests.test_review_provenance import database_engines
+from tests.test_team_pm_dispatch import db_session_factory  # noqa: F401 - runs the PostgreSQL variants on PostgreSQL
 
 
 @pytest.fixture(autouse=True)
 def restore_settings_cache():
     yield
     get_settings.cache_clear()
+
+
+@database_engines
+async def test_each_variant_runs_on_the_database_it_is_named_for(db_session, request):
+    """The parameter alone selects nothing: without the fixture above, every variant runs on SQLite."""
+    assert db_session.bind.dialect.name == request.node.callspec.params["db_session_factory"]
 
 
 class Scene:

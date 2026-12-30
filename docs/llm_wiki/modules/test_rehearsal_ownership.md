@@ -16,6 +16,7 @@ Isolation cannot adopt operator paths, names, architectures or unrelated resourc
 | `re` | `re` |
 | `scripts.server` | `isolated_rehearsal` |
 | `subprocess` | `subprocess` |
+| `sys` | `sys` |
 | `tempfile` | `tempfile` |
 
 ## Local dependency map

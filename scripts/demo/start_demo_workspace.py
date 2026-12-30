@@ -51,6 +51,23 @@ DEMO_GITHUB_API_URL = "https://github-api.demo.invalid"  # a reserved name that 
 # Use the same address for the bind, probe and browser even when localhost resolves to both families.
 DEMO_HOST = "127.0.0.1"
 LAUNCH_HEADER = "X-WorkChord-Demo-Launch"
+# A setting of the machine: ports that a demo must leave free, for example those of a server that runs here. A demo
+# on one of them would, while that server is down, receive the requests of the browsers, scripts and agents that
+# belong to it. Empty by default.
+RESERVED_PORTS_VARIABLE = "WORKCHORD_RESERVED_PORTS"
+
+
+def reserved_ports(value: str) -> set[int]:
+    """The ports of a comma-separated list; none when the value is blank. Anything else is a ``ValueError``."""
+    if not value.strip():
+        return set()
+    ports = set()
+    for item in value.split(","):
+        item = item.strip()
+        if not re.fullmatch(r"[0-9]{1,5}", item) or not 1 <= int(item) <= 65535:
+            raise ValueError(item)
+        ports.add(int(item))
+    return ports
 
 
 def find_uv() -> Optional[str]:
@@ -156,14 +173,28 @@ def issue_local_admin_code(environment: dict, cwd: Path, *, stop: Optional["Stop
     return code, expires
 
 
-def admin_code_instructions(code: str, expires: datetime, browser_address: Optional[str], environment: dict,
+def own_frontend_instructions(api_address: str, frontend_address: str, frontend_port: int) -> str:
+    """What a backend-only start prints: the address above serves no pages, and how to start a frontend for it."""
+    command = shlex.join([
+        "npm", "--prefix", str(ROOT / "frontend"), "run", "dev", "--",
+        "--host", DEMO_HOST, "--port", str(frontend_port), "--strictPort",
+    ])
+    return "\n".join([
+        "This address is the API only. Settings and Access are pages of the frontend, which you start yourself,",
+        "in another terminal:",
+        f"  VITE_API_URL={api_address} {command}",
+        f"Then open the app at {frontend_address}. The server takes the admin view's changes from this frontend",
+        "port only; for another one, start the demo again with --frontend-port.",
+    ])
+
+
+def admin_code_instructions(code: str, expires: datetime, browser_address: str, environment: dict,
                             cwd: Path) -> str:
     """What the start command prints about the code: the code, its expiry, where it goes and how to get another."""
-    opening = f"open {browser_address}, then" if browser_address else "open the WorkChord frontend, then"
     return "\n".join([
         f"Local admin code: {code}",
         f"It works once, until {expires.astimezone().strftime('%H:%M:%S')} (five minutes).",
-        f"To turn the admin view on in the browser, {opening} {ADMIN_CODE_PLACE}.",
+        f"To turn the admin view on in the browser, open {browser_address}, then {ADMIN_CODE_PLACE}.",
         "Unlock admin view on any hidden admin section opens the same field.",
         "For a fresh code while the demo runs:",
         f"  {local_admin_code_shell_command(environment, cwd)}",
@@ -381,20 +412,30 @@ def monitor(children: list[subprocess.Popen], stop: StopRequest) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--backend-port", type=int, default=8001)
-    parser.add_argument("--frontend-port", type=int, default=5173)
+    parser.add_argument("--backend-port", type=int, default=8001, help="Port of the API; default %(default)s.")
+    parser.add_argument("--frontend-port", type=int, default=5173,
+                        help="Port of the frontend, also of your own one with --no-frontend; default %(default)s.")
     parser.add_argument("--no-frontend", action="store_true", help="Run only the backend.")
     parser.add_argument("--data-dir", type=Path, help="Use this new, empty directory and keep it; default is a temporary one removed on exit.")
     args = parser.parse_args()
 
+    try:
+        reserved = reserved_ports(os.environ.get(RESERVED_PORTS_VARIABLE, ""))
+    except ValueError as wrong:
+        parser.error(f"{RESERVED_PORTS_VARIABLE} holds {str(wrong)!r}, which is not a port; give ports from 1 to "
+                     "65535, separated by commas")
+    # The frontend port counts without a frontend too: it is the browser origin the server allows.
+    for service, port in (("backend", args.backend_port), ("frontend", args.frontend_port)):
+        if not 1 <= port <= 65535:
+            parser.error(f"--{service}-port must be between 1 and 65535")
+        if port in reserved:
+            parser.error(f"--{service}-port {port} is named in {RESERVED_PORTS_VARIABLE}, the ports to keep free on "
+                         "this machine; choose another port")
+    if args.backend_port == args.frontend_port:
+        parser.error("--backend-port and --frontend-port must be different")
     ports = {"backend": args.backend_port}
     if not args.no_frontend:
         ports["frontend"] = args.frontend_port
-        if args.backend_port == args.frontend_port:
-            parser.error("--backend-port and --frontend-port must be different")
-    for service, port in ports.items():
-        if not 1 <= port <= 65535:
-            parser.error(f"--{service}-port must be between 1 and 65535")
     if os.name != "posix":
         parser.error("The demo launcher requires POSIX socket inheritance.")
     reexec_in_backend_environment(sys.argv[1:])
@@ -488,11 +529,16 @@ def launch_demo(args: argparse.Namespace, ports: dict[str, int], reservations: E
         require_ready_listeners()
         code, expires = issue_local_admin_code(environment, cwd, stop=stop)
         require_ready_listeners()
-        instructions = admin_code_instructions(code, expires, None if args.no_frontend else address, environment, cwd)
+        browser_address = address
+        if args.no_frontend:
+            browser_address = f"http://{DEMO_HOST}:{args.frontend_port}"
+        instructions = admin_code_instructions(code, expires, browser_address, environment, cwd)
         stop.check_startup()
         signal.setitimer(signal.ITIMER_REAL, OUTPUT_CHECK_SECONDS, OUTPUT_CHECK_SECONDS)
         try:
-            print(f"\nWorkChord demo workspace: {address}", flush=True)
+            print(f"\nWorkChord demo {'API' if args.no_frontend else 'workspace'}: {address}", flush=True)
+            if args.no_frontend:
+                print(own_frontend_instructions(address, browser_address, args.frontend_port), flush=True)
             print(f"Data directory: {data_dir}", flush=True)
             print(instructions, flush=True)
             print(f"Demo admin key for scripts and API calls, not the browser (published, valid only on this demo "

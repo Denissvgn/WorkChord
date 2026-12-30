@@ -963,7 +963,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [models_identity](modules/models_identity.md) | 160 | 2 |
 | [app_database](modules/app_database.md) | 150 | 6 |
 | [test_delivery_scenarios](modules/test_delivery_scenarios.md) | 145 | 9 |
-| [i18n](modules/i18n.md) | 137 | 1 |
+| [i18n](modules/i18n.md) | 139 | 1 |
 | [app_main](modules/app_main.md) | 135 | 55 |
 | [models_project](modules/models_project.md) | 133 | 10 |
 | [models_iteration](modules/models_iteration.md) | 131 | 6 |
@@ -974,8 +974,8 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [task_service](modules/task_service.md) | 103 | 35 |
 | [identity_service](modules/identity_service.md) | 76 | 11 |
 | [Select](modules/Select.md) | 74 | 1 |
+| [formatDate](modules/formatDate.md) | 73 | 1 |
 | [types_agent](modules/types_agent.md) | 72 | 1 |
-| [formatDate](modules/formatDate.md) | 71 | 1 |
 | [test_managed_authority](modules/test_managed_authority.md) | 69 | 16 |
 | [schemas_agent](modules/schemas_agent.md) | 66 | 13 |
 | [Input](modules/Input.md) | 66 | 0 |
@@ -998,8 +998,8 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [task_brief_service](modules/task_brief_service.md) | 47 | 25 |
 | [index](modules/index.md) | 44 | 0 |
 | [teamService](modules/teamService.md) | 44 | 4 |
+| [test_team_pm_dispatch](modules/test_team_pm_dispatch.md) | 42 | 13 |
 | [user_session](modules/user_session.md) | 41 | 6 |
-| [test_team_pm_dispatch](modules/test_team_pm_dispatch.md) | 41 | 13 |
 | [identityService](modules/identityService.md) | 41 | 1 |
 | [agent_routing_service](modules/agent_routing_service.md) | 40 | 33 |
 | [iteration_service](modules/iteration_service.md) | 40 | 35 |
@@ -1155,6 +1155,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [frontend_src_components_capacity_QuotaReading](modules/frontend_src_components_capacity_QuotaReading.md) | 11 | 6 |
 | [TaskRow](modules/TaskRow.md) | 11 | 12 |
 | [useAgentAccess](modules/useAgentAccess.md) | 11 | 1 |
+| [resources.ru](modules/resources.ru.md) | 11 | 26 |
 | [iterationStore](modules/iterationStore.md) | 11 | 3 |
 | [load_common](modules/load_common.md) | 11 | 1 |
 | [database_config](modules/database_config.md) | 10 | 0 |
@@ -1175,7 +1176,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [ScopeBar](modules/ScopeBar.md) | 10 | 9 |
 | [TaskList](modules/TaskList.md) | 10 | 38 |
 | [teamQueries](modules/teamQueries.md) | 10 | 2 |
-| [resources.ru](modules/resources.ru.md) | 10 | 26 |
 | [TasksPage](modules/TasksPage.md) | 10 | 51 |
 | [stepUp](modules/stepUp.md) | 10 | 0 |
 | [types_github](modules/types_github.md) | 10 | 1 |
@@ -2035,6 +2035,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [outboundWebhookService](modules/outboundWebhookService.md) | 1 | 2 |
 | [requestSourceService](modules/requestSourceService.md) | 1 | 2 |
 | [schedulingRulesService](modules/schedulingRulesService.md) | 1 | 2 |
+| [datedText](modules/datedText.md) | 1 | 1 |
 | [fixtures_waitingWork](modules/fixtures_waitingWork.md) | 1 | 2 |
 | [taskServiceMock](modules/taskServiceMock.md) | 1 | 1 |
 | [commandReason](modules/commandReason.md) | 1 | 0 |
@@ -2130,6 +2131,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_observability](modules/test_observability.md) | 0 | 3 |
 | [test_postgresql_concurrency](modules/test_postgresql_concurrency.md) | 0 | 15 |
 | [test_postgresql_documentation](modules/test_postgresql_documentation.md) | 0 | 0 |
+| [test_postgresql_usage](modules/test_postgresql_usage.md) | 0 | 0 |
 | [test_query_boundaries](modules/test_query_boundaries.md) | 0 | 8 |
 | [test_runtime_policy](modules/test_runtime_policy.md) | 0 | 4 |
 | [test_schema_behavior](modules/test_schema_behavior.md) | 0 | 6 |
@@ -2374,7 +2376,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_unscheduled_tasks](modules/test_unscheduled_tasks.md) | 0 | 10 |
 | [test_unused_allocation](modules/test_unused_allocation.md) | 0 | 30 |
 | [test_verification_preview_history](modules/test_verification_preview_history.md) | 0 | 11 |
-| [test_verifier_presence](modules/test_verifier_presence.md) | 0 | 16 |
+| [test_verifier_presence](modules/test_verifier_presence.md) | 0 | 17 |
 | [test_work_correctness](modules/test_work_correctness.md) | 0 | 27 |
 | [test_work_delivery_links](modules/test_work_delivery_links.md) | 0 | 10 |
 | [test_workflow_vocabulary](modules/test_workflow_vocabulary.md) | 0 | 1 |
@@ -2611,6 +2613,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [i18n.test](modules/i18n.test.md) | 0 | 3 |
 | [nextStepKinds.test](modules/nextStepKinds.test.md) | 0 | 2 |
 | [planWork.test](modules/planWork.test.md) | 0 | 1 |
+| [russianDatePunctuation.test](modules/russianDatePunctuation.test.md) | 0 | 4 |
 | [russianNames.test](modules/russianNames.test.md) | 0 | 1 |
 | [seedDisplay.test](modules/seedDisplay.test.md) | 0 | 7 |
 | [workflowVocabulary.test](modules/workflowVocabulary.test.md) | 0 | 2 |
@@ -2630,7 +2633,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [NotFoundPage](modules/NotFoundPage.md) | 0 | 3 |
 | [OverviewPage.test](modules/OverviewPage.test.md) | 0 | 13 |
 | [PipelineTaskEvidence.test](modules/PipelineTaskEvidence.test.md) | 0 | 7 |
-| [PlanIterations.test](modules/PlanIterations.test.md) | 0 | 8 |
+| [PlanIterations.test](modules/PlanIterations.test.md) | 0 | 9 |
 | [PlanPage.test](modules/PlanPage.test.md) | 0 | 14 |
 | [PlanSharePage.test](modules/PlanSharePage.test.md) | 0 | 3 |
 | [ProjectDetailPage.test](modules/ProjectDetailPage.test.md) | 0 | 5 |
@@ -2719,6 +2722,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [select_backend_tests](modules/select_backend_tests.md) | 0 | 0 |
 | [serve_disposable_api](modules/serve_disposable_api.md) | 0 | 11 |
 | [serve_disposable_oidc](modules/serve_disposable_oidc.md) | 0 | 1 |
+| [postgresql_usage](modules/postgresql_usage.md) | 0 | 0 |
 | [test_apt_runtime](modules/test_apt_runtime.md) | 0 | 0 |
 | [test_check_markdown_links](modules/test_check_markdown_links.md) | 0 | 0 |
 | [test_ci_runtime](modules/test_ci_runtime.md) | 0 | 0 |
@@ -2726,11 +2730,13 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_database_shards](modules/test_database_shards.md) | 0 | 0 |
 | [test_early_signal](modules/test_early_signal.md) | 0 | 0 |
 | [test_frontend_outside_reads](modules/test_frontend_outside_reads.md) | 0 | 0 |
+| [test_frontend_parts](modules/test_frontend_parts.md) | 0 | 0 |
 | [test_lane_report](modules/test_lane_report.md) | 0 | 0 |
 | [test_native_runtimes](modules/test_native_runtimes.md) | 0 | 0 |
 | [test_run_backend_checks](modules/test_run_backend_checks.md) | 0 | 0 |
 | [test_select_backend_tests](modules/test_select_backend_tests.md) | 0 | 0 |
 | [test_wiki_lock_root_preflight](modules/test_wiki_lock_root_preflight.md) | 0 | 0 |
+| [vitest_progress_reporter](modules/vitest_progress_reporter.md) | 0 | 0 |
 | [wiki_lock_root_preflight](modules/wiki_lock_root_preflight.md) | 0 | 0 |
 | [start_demo_workspace](modules/start_demo_workspace.md) | 0 | 1 |
 | [generate_agent_team_contract](modules/generate_agent_team_contract.md) | 0 | 1 |
@@ -2755,8 +2761,8 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 
 ### python
 
-- **Used:** `aiosmtplib`, `alembic`, `android-qualification`, `apt-runtime`, `check-markdown-links`, `ci-runtime`, `classify-change-scope`, `cryptography`, `database-shards`, `fastapi`, `generate-client-contract`, `httpx`, `jsonschema`, `lane-report`, `llm-wiki-cli`, `mcp`, `postgres-runtime`, `psycopg`, `pydantic`, `pydantic-settings`, `pyjwt`, `pytest`, `pytest-asyncio`, `pyyaml`, `qualify-iteration-job`, `record-release-deployment`, `run-android-checks`, `run-backend-checks`, `run-disposable-checks`, `run-early-signal`, `scripts`, `select-backend-tests`, `sqlalchemy`, `starlette`, `uvicorn`, `wiki-lock-root-preflight`, `workchord-backend`, `xdist`
-- ⚠️ **Undeclared:** `alembic`, `android-qualification`, `apt-runtime`, `check-markdown-links`, `ci-runtime`, `classify-change-scope`, `cryptography`, `database-shards`, `fastapi`, `generate-client-contract`, `httpx`, `jsonschema`, `lane-report`, `llm-wiki-cli`, `mcp`, `postgres-runtime`, `psycopg`, `pyjwt`, `pytest`, `pytest-asyncio`, `pyyaml`, `qualify-iteration-job`, `record-release-deployment`, `run-android-checks`, `run-backend-checks`, `run-disposable-checks`, `run-early-signal`, `scripts`, `select-backend-tests`, `sqlalchemy`, `starlette`, `uvicorn`, `wiki-lock-root-preflight`, `workchord-backend`, `xdist`
+- **Used:** `aiosmtplib`, `alembic`, `android-qualification`, `apt-runtime`, `check-markdown-links`, `ci-runtime`, `classify-change-scope`, `cryptography`, `database-shards`, `fastapi`, `generate-client-contract`, `httpx`, `jsonschema`, `lane-report`, `llm-wiki-cli`, `mcp`, `postgres-runtime`, `postgresql-usage`, `psycopg`, `pydantic`, `pydantic-settings`, `pyjwt`, `pytest`, `pytest-asyncio`, `pyyaml`, `qualify-iteration-job`, `record-release-deployment`, `run-android-checks`, `run-backend-checks`, `run-disposable-checks`, `run-early-signal`, `scripts`, `select-backend-tests`, `sqlalchemy`, `starlette`, `uvicorn`, `wiki-lock-root-preflight`, `workchord-backend`, `xdist`
+- ⚠️ **Undeclared:** `alembic`, `android-qualification`, `apt-runtime`, `check-markdown-links`, `ci-runtime`, `classify-change-scope`, `cryptography`, `database-shards`, `fastapi`, `generate-client-contract`, `httpx`, `jsonschema`, `lane-report`, `llm-wiki-cli`, `mcp`, `postgres-runtime`, `postgresql-usage`, `psycopg`, `pyjwt`, `pytest`, `pytest-asyncio`, `pyyaml`, `qualify-iteration-job`, `record-release-deployment`, `run-android-checks`, `run-backend-checks`, `run-disposable-checks`, `run-early-signal`, `scripts`, `select-backend-tests`, `sqlalchemy`, `starlette`, `uvicorn`, `wiki-lock-root-preflight`, `workchord-backend`, `xdist`
 - **Unused (declared, not imported):** `aiosqlite`, `email-validator`, `greenlet`, `python-dotenv`, `python-multipart`, `uvicorn`
 
 ### typescript

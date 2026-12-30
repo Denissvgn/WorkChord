@@ -1,24 +1,12 @@
 # Backend test harness
 
 Fast tests use an isolated temporary SQLite database and block unapproved
-network access:
-
-```bash
-PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=backend \
-  .venv/bin/python -m pytest -q -m "not postgresql" backend/tests
-```
+network access.
 
 PostgreSQL integration tests require a local PostgreSQL 18 server and create a
 fresh `workchord_test_<uuid>` database for every test. The lifecycle refuses
 non-test environments, non-local hosts, or a database without that exact name
 shape. Every owned database is force-dropped in fixture cleanup.
-
-```bash
-DEPLOYMENT_ENVIRONMENT=test \
-POSTGRES_ADMIN_URL=postgresql+psycopg://postgres:postgres@127.0.0.1:5432/postgres \
-PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=backend \
-  .venv/bin/python -m pytest -q -m postgresql backend/tests
-```
 
 Tests that need the mapped schema ask for `postgres_schema_database`: a fresh
 database copied (`CREATE DATABASE ... TEMPLATE`) from one template per test
@@ -42,24 +30,168 @@ Tests that drive the iteration CLI as a separate process start it with
 server that has already imported the CLI, which saves over a second per call;
 `InterpreterCli` starts a fresh interpreter.
 
-## Before a pull request
+## The test clock
 
-From the checkout root, run the tests selected by your committed changes
-against `origin/main`. The wrapper uses Python and uv from the primary
-checkout's `.venv` and installs the candidate in a temporary backend
-environment using its frozen lockfile and all extras and groups.
+Every pytest process, each parallel worker included, runs on one clock. It
+starts at `TEST_CLOCK_START`, in `tests/support/working_day.py`, and keeps
+running, so a test gives the same result on every day. The clock is in place
+before application and test modules are read, however pytest is started:
+"today" in a test, in a value taken when a module is read and in the
+application is the test day. Monotonic clocks are real. The clock comes from
+the `time-machine` package of the `test` dependency group; `uv sync
+--all-groups` or `pip install -r test-requirements.lock` installs it.
+
+Write a test as if the test day were today: derive dates from `date.today()`,
+or write fixed dates that lie before or after the test day as the test means
+them to.
+
+A test may move time for itself, with `time_machine.travel(...)` as a context
+manager or with `monkeypatch`. After every test the clock is checked: a test
+that stops it, leaves another clock running or replaces the time fails, and the
+clock is put back for the next one. Move time inside a test or a fixture of
+function scope: a fixture of module or session scope that leaves time moved
+makes the first test that uses it fail at its end.
+
+### What the clock does not reach
+
+These show the machine's real date, which may lie any distance from the test
+day:
+
+| Clock outside | What to do in a test |
+| --- | --- |
+| Dates that a database computes in SQL, such as SQLite's `date('now')` and PostgreSQL's `now()` | Pass the value in from Python, or compare database values only with each other |
+| A program that a test starts, a process that `multiprocessing` spawns included. A forked process keeps the test clock, and a pytest run starts a clock of its own | Hand it the time, or, when it has to use the test's clock, put `child_clock_directory(...)` on its `PYTHONPATH` |
+| A container | Give it data that holds on the test day and on any real day, such as a certificate valid for many years around both |
+| File times, such as `st_mtime` | Set the times that matter with `os.utime` |
+| Libraries with a compiled clock of their own, such as Pydantic's past and future date types or a certificate check in a TLS handshake; `time.clock_gettime` with a clock other than `CLOCK_REALTIME`; code that asks for the real clock on purpose (`time_machine.escape_hatch`) | Do not compare what they say with the test clock |
+
+### Moving the test day
+
+The day does not expire and need not follow the calendar. Move it only for a
+reason, for example when the seeded calendars and the dates in the tests move
+to another year, or when something outside the clock refuses the distance.
+Change `TEST_CLOCK_START`, the only place that holds it, then run the whole
+suite on both databases and correct the tests that name dates.
+
+## Before you push
+
+This is the list for a push or a pull request. Run it from the checkout root.
+The commands work in zsh and bash as written.
+
+1. Commit, then run `git fetch origin`. The selection reads committed changes only.
+2. Start a disposable PostgreSQL of your own, in the shell that runs the next
+   step. The container is named after `LANE` when you run
+   [several lanes](../../docs/local-development.md#run-several-lanes-on-one-machine),
+   and the commands use only the id that your own `docker run` returned. If Docker
+   says that the name is taken, that container is not yours: leave it alone, set
+   `CHECKS_PG_NAME` to another name, without changing `LANE`, and run this step
+   again. A shell that already holds an id starts no second container.
+
+   ```bash
+   if [ -n "${CHECKS_PG:-}" ]; then
+     echo "This shell already holds the container $CHECKS_PG: stop it first."
+   else
+     CHECKS_PG=$(docker run -d --rm --name "${CHECKS_PG_NAME:-${LANE:-workchord}-checks-pg}" -e POSTGRES_PASSWORD=pw -p 127.0.0.1::5432 postgres:18.4-bookworm) &&
+       until docker exec "$CHECKS_PG" pg_isready -q -h 127.0.0.1 -U postgres; do sleep 1; done
+   fi
+   ```
+
+3. Run the backend tests that your change selects and the CI helper tests. The
+   `&&` keeps a failure of the first in the exit status.
+
+   ```bash
+   CHECKS_PG_ADDRESS=$(docker port "$CHECKS_PG" 5432) &&
+     DEPLOYMENT_ENVIRONMENT=test POSTGRES_ADMIN_URL="postgresql+psycopg://postgres:pw@$CHECKS_PG_ADDRESS/postgres" scripts/ci/run_backend_checks.sh selected -- -n 4 &&
+     scripts/ci/run_backend_checks.sh helpers
+   ```
+
+   Then stop your container, after a failure too:
+
+   ```bash
+   docker stop "$CHECKS_PG" && CHECKS_PG=
+   ```
+
+   If the container is already gone, so that this fails, run `CHECKS_PG=` alone.
+
+4. Run the frontend checks when you changed `frontend/`, a file listed in
+   `scripts/ci/shared_frontend_files.json`, or a refusal code. Run all of them.
+   `npx vitest run` alone leaves out the navigation and script tests.
+
+   ```bash
+   npm --prefix frontend ci &&
+     npm --prefix frontend run build &&
+     npm --prefix frontend run lint &&
+     WORKCHORD_TEST_WORKERS=4 NODE_OPTIONS="--no-experimental-webstorage" npm --prefix frontend run test:run
+   ```
+
+5. Check what a passing run can miss:
+   - **A file that frontend tests read from outside `frontend/`** goes into
+     `scripts/ci/shared_frontend_files.json`
+     ([details](../../docs/local-development.md#share-a-file-with-the-frontend-tests)).
+     The frontend tests pass on your machine without it. `helpers` fails for a
+     path made with `resolve` or `join` from `process.cwd()` or `__dirname`, or
+     with `new URL(..., import.meta.url)`. It does not see other forms, such as
+     `readFileSync('../config/x.json')` or an import of a file from outside:
+     check those yourself.
+   - **A new refusal code** for a review, a verification or a Team page request.
+     The backend tests fail until it is where it belongs, and their failures say
+     where:
+     - review and verification: a next step in
+       `backend/app/refusal_next_steps.py`, or a reason in `NO_NEXT_STEP` in
+       `test_refusal_next_steps.py`; a code that the task page shows also goes
+       into `config/refusal-next-step-kinds.json`;
+     - Team page requests: an entry in `config/agent-team-refusal-codes.json`,
+       or a reason in `test_agent_team_refusal_codes.py`.
+
+     Each new entry in those two `config/` files needs an English and a Russian
+     sentence in `frontend/src/i18n/`, and only the frontend tests check the
+     sentences. A refusal of another kind needs none of this: when these tests
+     pass, add nothing. An entry in `NO_NEXT_STEP` for a code that they do not
+     collect fails as a stale one.
+   - **Tests away from the file you edited** may name what you changed. Search for
+     the old name or text:
+     `git grep -n 'old name or text' -- backend/tests frontend/src scripts/ci/tests`
+   - **A central module** (authority, commands, models, migrations, `conftest.py`,
+     or a module that most tests import) selects the whole suite. Let it run: a
+     list you pick yourself or the early signal does not replace it.
+   - **A failure that depends on order:** run the file alone and report both
+     results. A migration run leaves logging as it was, so a test does not
+     re-enable loggers.
+   - **Migrations, API response schemas, MCP tools and role packages** have their
+     own steps in [AGENTS.md](../../AGENTS.md).
+6. Report what ran: the commit after `Candidate HEAD` (`clean`, and the one you
+   push), the `Backend selection` line, `pytest results` and the PostgreSQL lines
+   under it, the helper counts and the frontend totals. `No backend tests ran`,
+   `PostgreSQL NOT covered` and `Marked postgresql, but opened no PostgreSQL
+   database` are gaps to name, not passes. Do not pipe a check into
+   `tail` or `grep`, which replaces its exit status.
+
+## The local wrapper
+
+`run_backend_checks.sh` uses Python and uv from the primary checkout's `.venv`
+and installs the candidate in a temporary backend environment using its frozen
+lockfile and all extras and groups. Linked worktrees use it too.
 
 ```bash
 scripts/ci/run_backend_checks.sh selected -- -n 4
 scripts/ci/run_backend_checks.sh pytest tests/test_runtime_boundaries.py -- -n 4
+scripts/ci/run_backend_checks.sh pytest tests -- -n 4
 scripts/ci/run_backend_checks.sh helpers
 ```
 
-Use `selected --base REF` to compare against another ref. The wrapper reports
-the selector's decision and runs the whole suite when the selector calls for
-it. An empty selection exits with an error. Explicit pytest paths are relative
-to `backend/`. Quote each path containing spaces and pass pytest options after
-`--`. The `helpers` command also requires Node.js on `PATH`.
+`selected` compares with `origin/main`; use `selected --base REF` for another
+ref. The wrapper reports the selector's decision and runs the whole suite when
+the selector calls for it. An empty selection exits with an error. A run in which
+every test was skipped or only listed exits with 0 and says that no test ran.
+`PostgreSQL tests: N ran` counts the tests during which a connection to a
+PostgreSQL database was opened, whether they passed or failed. A marker or a
+configured address alone does not count, and neither does a connection that only
+a child process opens.
+Tests get `backend/` as their only import path, as in CI: a test file that
+imports from the repository root (`scripts`) puts it on `sys.path` itself.
+Explicit pytest paths are relative to `backend/`. Quote each path containing
+spaces and pass pytest options after `--`. The `helpers` command also requires
+Node.js on `PATH`.
 
 `-n 4` runs four pytest-xdist workers; leave it out to run serially. Each
 worker is a separate process with its own temporary directory, SQLite files,
@@ -73,6 +205,8 @@ test that measures a live server `runs_alone` to keep other workers idle while
 it runs; the marker has no effect outside a parallel CI shard. Each
 lane's job summary lists its slowest files, and the job shows a warning when the
 lane uses 60% of its time limit (`scripts/ci/lane_report.py`).
+
+## Shared helpers
 
 Run one test on both dialects with the shared fixture. Import it once in the
 test module and decorate each test; `db_session` and every fixture built on
@@ -167,7 +301,7 @@ where the set already fails. To run the set from `backend/`, with the PostgreSQL
 variables above:
 
 ```bash
-PYTHONPATH=.. UV_PROJECT_ENVIRONMENT=<scratch>/backend-venv \
+PYTHONPATH=. UV_PROJECT_ENVIRONMENT=<scratch>/backend-venv \
   ../.venv/bin/uv run --frozen --all-extras --all-groups python ../scripts/ci/run_early_signal.py
 ```
 

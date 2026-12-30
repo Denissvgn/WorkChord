@@ -30,6 +30,7 @@ Verification needs the selected verifier present, not every declared team actor.
 | `tests.test_agent_routing_wave6_qualification` | `_assessment_command`, `_dispatch` |
 | `tests.test_agent_team_setup_qualification` | `default_candidate`, `provision_ready_topology`, `routing_base` |
 | `tests.test_review_provenance` | `database_engines` |
+| `tests.test_team_pm_dispatch` | `db_session_factory` |
 
 ## Local dependency map
 
@@ -48,7 +49,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (16) |
+| Outbound | `backend` (17) |
 
 ### External packages
 
@@ -56,19 +57,20 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 1 |
 
-> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [Scene](../entities/Scene.md) | 32 | — | A resolved task, its team, and the ids that stay usable after a rollback. |
+| [Scene](../entities/Scene.md) | 39 | — | A resolved task, its team, and the ids that stay usable after a rollback. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `restore_settings_cache` | `()` | `@pytest.fixture(autouse=True)` | — |
+| `test_each_variant_runs_on_the_database_it_is_named_for` | *(async)* `(db_session, request)` | `@database_engines` | The parameter alone selects nothing: without the fixture above, every variant runs on SQLite. |
 | `resolved_task_with_team` | *(async)* `(db, team_member_factory, task_factory)` | — | — |
 | `verification_preview` | *(async)* `(db, scene, *, actor = None)` | — | — |
 | `assign_verifier` | *(async)* `(db, scene, preview, key, *, principal = None)` | — | — |

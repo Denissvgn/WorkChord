@@ -1,6 +1,6 @@
 # TestExecution
 
-**Location:** `scripts/ci/tests/test_run_backend_checks.py:109`
+**Location:** `scripts/ci/tests/test_run_backend_checks.py:110`
 **Kind:** Class
 **Bases:** `unittest.TestCase`
 **Module:** [test_run_backend_checks](../modules/test_run_backend_checks.md)
@@ -19,7 +19,9 @@ _Auto-generated from `TestExecution` in `scripts/ci/tests/test_run_backend_check
 |--------|-----------|------------|-------------|
 | `test_setup_lets_uv_select_backend_python_and_explains_failure` | `()` | — | — |
 | `test_pytest_forwards_argument_boundaries_and_no_tests_status` | `()` | — | — |
+| `test_a_test_imports_from_backend_only_as_in_ci` | `()` | `@unittest.skipUnless(importlib.util.find_spec('pytest') and importlib.util.find_spec('xdist'), 'pytest and pytest-xdist are required in the backend environment')` | — |
 | `test_pytest_terminal_counts_include_pass_and_teardown_error` | `()` | `@unittest.skipUnless(importlib.util.find_spec('pytest'), 'pytest is required in the backend environment')` | — |
+| `test_a_run_says_when_no_test_or_no_postgresql_test_ran` | `()` | `@unittest.skipUnless(importlib.util.find_spec('pytest') and importlib.util.find_spec('xdist'), 'pytest and pytest-xdist are required in the backend environment')` | — |
 | `test_disabled_pytest_terminal_never_returns_success_without_counts` | `()` | `@unittest.skipUnless(importlib.util.find_spec('pytest'), 'pytest is required in the backend environment')` | — |
 | `test_empty_helper_discovery_fails` | `()` | — | — |
 
@@ -38,7 +40,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [test_run_backend_checks](../modules/test_run_backend_checks.md) | 5 | — |
+| [test_run_backend_checks](../modules/test_run_backend_checks.md) | 7 | — |
 
 ### Structure
 

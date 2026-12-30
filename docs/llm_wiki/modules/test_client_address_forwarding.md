@@ -87,7 +87,7 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [Topology](../entities/Topology.md) | 316 | — | — |
+| [Topology](../entities/Topology.md) | 305 | — | — |
 
 ## Functions
 
@@ -96,8 +96,7 @@ flowchart LR
 | `_request` | `(peer: str \| None, headers: list[tuple[str, str]] = ()) -> Request` | — | — |
 | `trust` | `(monkeypatch: pytest.MonkeyPatch)` | `@pytest.fixture` | — |
 | `warning_state` | `()` | `@pytest.fixture` | — |
-| `session_logger_enabled` | `()` | `@pytest.fixture` | — |
-| `test_untrusted_private_proxy_sets_the_warning_once_without_changing_the_address` | *(async)* `(trust, warning_state, session_logger_enabled, caplog: pytest.LogCaptureFixture) -> None` | — | — |
+| `test_untrusted_private_proxy_sets_the_warning_once_without_changing_the_address` | *(async)* `(trust, warning_state, caplog: pytest.LogCaptureFixture) -> None` | — | — |
 | `test_untrusted_proxy_warning_needs_a_private_untrusted_peer_and_the_header` | *(async)* `(trust, warning_state) -> None` | — | — |
 | `test_direct_client_headers_are_ignored` | *(async)* `(trust) -> None` | — | — |
 | `test_no_trusted_proxies_means_the_peer_is_the_client` | *(async)* `(trust) -> None` | — | — |

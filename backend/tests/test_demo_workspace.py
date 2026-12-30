@@ -33,9 +33,16 @@ from app.models.team_member import TeamMemberProfile
 from app.security import ADMIN_API_KEY_HEADER, admin_api_key_is_valid, require_admin_api_key
 from app.services.agent_team_credentials import FilesystemAgentTeamCredentialSink
 from app.services.agent_team_setup_service import AgentTeamSetupService
+from tests.support.working_day import child_clock_directory
 
 ROOT = Path(__file__).resolve().parents[2]
 pytestmark = pytest.mark.usefixtures("deployed_agent_skill_release")
+
+
+@pytest.fixture(autouse=True)
+def no_reserved_ports(monkeypatch):
+    """The start command reads this setting of the machine; the tests choose their own ports."""
+    monkeypatch.delenv("WORKCHORD_RESERVED_PORTS", raising=False)
 
 
 @pytest_asyncio.fixture(params=[
@@ -300,10 +307,6 @@ def test_the_start_command_says_where_the_code_goes_and_how_to_get_another(monke
     assert settings["WORKCHORD_ADMIN_API_KEY"] == DEMO_ADMIN_API_KEY
     assert "MAINTENANCE_MODE" not in settings
 
-    without_frontend = module.admin_code_instructions("ABCD2345", expires, None, environment, cwd)
-    assert "open the WorkChord frontend, then Settings, then Access" in without_frontend
-    assert "localhost:8001" not in without_frontend
-
 
 @pytest.mark.sqlite
 async def test_the_start_command_issues_codes_that_confirm_a_demo_browser(monkeypatch, tmp_path):
@@ -322,6 +325,9 @@ async def test_the_start_command_issues_codes_that_confirm_a_demo_browser(monkey
     module = start_command_module()
     environment = module.demo_environment(tmp_path, 8001, 5173, tmp_path / "skills")
     cwd = module.run_directory(tmp_path)
+    # The command that issues a code is its own program; put it on the clock of the server that this test is.
+    clock = child_clock_directory(tmp_path / "test-clock")
+    environment["PYTHONPATH"] = os.pathsep.join([str(clock), environment["PYTHONPATH"]])
     for name in ("WORKCHORD_DEMO_MODE", "WORKCHORD_ADMIN_API_KEY", "WORKCHORD_AUTH_MODE"):
         monkeypatch.setenv(name, environment[name])
     monkeypatch.setenv("CORS_ORIGINS", '["https://test"]')
@@ -701,9 +707,103 @@ def test_required_ports_are_reserved_during_seeding(fake_demo_launch, capsys, ba
         assert demo.module.main() == 0
     assert attempted == required
     demo.issue_code.assert_called_once()
-    address_port = demo.ports["backend" if backend_only else "frontend"]
-    assert f"WorkChord demo workspace: http://{demo.module.DEMO_HOST}:{address_port}\n" in capsys.readouterr().out
+    named, address_port = ("API", demo.ports["backend"]) if backend_only else ("workspace", demo.ports["frontend"])
+    printed = capsys.readouterr().out
+    assert f"WorkChord demo {named}: http://{demo.module.DEMO_HOST}:{address_port}\n" in printed
+    assert ("VITE_API_URL=" in printed) is backend_only
     assert_demo_cleanup(demo, backend_only=backend_only)
+
+
+@pytest.mark.allow_network
+def test_a_backend_only_start_names_the_api_and_sends_the_reader_to_their_own_frontend(fake_demo_launch, capsys):
+    import shlex
+
+    demo = fake_demo_launch
+    demo.configure(backend_only=True)
+    demo.module.monitor.side_effect = lambda children, stop: 0
+    assert demo.module.main() == 0
+
+    printed = capsys.readouterr().out
+    api = f"http://127.0.0.1:{demo.ports['backend']}"
+    frontend = f"http://127.0.0.1:{demo.ports['frontend']}"
+    assert f"WorkChord demo API: {api}\n" in printed
+    assert "WorkChord demo workspace" not in printed
+    command = next(line for line in printed.splitlines() if "VITE_API_URL=" in line)
+    assert shlex.split(command) == [
+        f"VITE_API_URL={api}", "npm", "--prefix", str(demo.module.ROOT / "frontend"), "run", "dev", "--",
+        "--host", "127.0.0.1", "--port", str(demo.ports["frontend"]), "--strictPort",
+    ]
+    assert f"Then open the app at {frontend}." in printed
+    assert f"open {frontend}, then Settings, then Access" in printed
+    assert f"open {api}" not in printed
+    # The server takes browser changes from the address the reader is sent to.
+    environment = demo.issue_code.call_args.args[0]
+    assert f'"{frontend}"' in environment["CORS_ORIGINS"]
+
+
+def run_start_command(monkeypatch, *arguments: str):
+    """Run ``main`` with what would create anything replaced, and return what it asked to start."""
+    module = start_command_module()
+    reexecuted, launched = [], []
+    monkeypatch.setattr(module, "reexec_in_backend_environment", reexecuted.append)
+    monkeypatch.setattr(module, "launch_demo", lambda *launch: launched.append(launch) or 0)
+    monkeypatch.setattr(module.sys, "argv", ["demo", *arguments])
+    return module.main, reexecuted, launched
+
+
+def assert_refused(monkeypatch, capsys, arguments: list[str], refusal: str) -> None:
+    main, reexecuted, launched = run_start_command(monkeypatch, *arguments)
+    with pytest.raises(SystemExit) as stopped:
+        main()
+    assert stopped.value.code == 2
+    assert refusal in capsys.readouterr().err
+    assert reexecuted == launched == []
+
+
+@pytest.mark.parametrize("frontend", [[], ["--no-frontend"]], ids=["frontend", "backend-only"])
+@pytest.mark.parametrize(("option", "port"), [
+    ("--backend-port", "49001"), ("--backend-port", "49003"),
+    ("--frontend-port", "49001"), ("--frontend-port", "49002"),
+])
+def test_the_start_command_keeps_the_ports_of_the_setting_free(monkeypatch, capsys, frontend, option, port):
+    monkeypatch.setenv("WORKCHORD_RESERVED_PORTS", "49001, 49002,49003")
+    assert_refused(monkeypatch, capsys, [option, port, *frontend],
+                   f"{option} {port} is named in WORKCHORD_RESERVED_PORTS")
+
+
+@pytest.mark.parametrize(("option", "port"), [("--backend-port", 8001), ("--frontend-port", 5173)])
+def test_the_start_command_keeps_a_default_port_free_too(monkeypatch, capsys, option, port):
+    monkeypatch.setenv("WORKCHORD_RESERVED_PORTS", str(port))
+    assert_refused(monkeypatch, capsys, [], f"{option} {port} is named in WORKCHORD_RESERVED_PORTS")
+
+
+@pytest.mark.parametrize(("setting", "wrong"), [
+    ("web", "web"), ("49001,web", "web"), ("49001 49002", "49001 49002"), ("49001,", ""), ("0", "0"),
+    ("65536", "65536"), ("-1", "-1"), ("49001.5", "49001.5"), ("49000-49010", "49000-49010"),
+])
+def test_the_start_command_refuses_a_wrong_list_of_reserved_ports(monkeypatch, capsys, setting, wrong):
+    monkeypatch.setenv("WORKCHORD_RESERVED_PORTS", setting)
+    assert_refused(monkeypatch, capsys, ["--backend-port", "49011", "--frontend-port", "49012"],
+                   f"WORKCHORD_RESERVED_PORTS holds {wrong!r}, which is not a port")
+
+
+@pytest.mark.parametrize("setting", [None, "", "  ", "49001"], ids=["unset", "empty", "blank", "other-ports"])
+def test_the_start_command_takes_any_port_that_the_setting_does_not_name(monkeypatch, setting):
+    if setting is not None:
+        monkeypatch.setenv("WORKCHORD_RESERVED_PORTS", setting)
+    main, _, launched = run_start_command(monkeypatch, "--backend-port", "49011", "--frontend-port", "49012")
+    assert main() == 0
+    (arguments, ports, _), = launched
+    assert ports == {"backend": 49011, "frontend": 49012}
+    assert (arguments.backend_port, arguments.frontend_port) == (49011, 49012)
+
+
+@pytest.mark.parametrize(("arguments", "refusal"), [
+    (["--frontend-port", "70000", "--no-frontend"], "--frontend-port must be between 1 and 65535"),
+    (["--backend-port", "5173", "--no-frontend"], "--backend-port and --frontend-port must be different"),
+])
+def test_the_start_command_checks_the_frontend_port_without_a_frontend(monkeypatch, capsys, arguments, refusal):
+    assert_refused(monkeypatch, capsys, arguments, refusal)
 
 
 @pytest.mark.allow_network

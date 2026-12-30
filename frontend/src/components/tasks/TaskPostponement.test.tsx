@@ -267,6 +267,9 @@ describe('a postponed task', () => {
         expect((await screen.findAllByText('Выполнено:', { exact: false })).length).toBeGreaterThan(0);
         expect(screen.getByRole('button', { name: 'Возобновить' })).toBeInTheDocument();
         expect(screen.queryByText(/domain\./)).not.toBeInTheDocument();
+        // The short date ends in its own stop, so the line adds none.
+        expect(screen.getByText('Отложено 20 нояб. 2026 г.')).toBeInTheDocument();
+        expect(document.body.textContent).not.toContain('г..');
         await i18n.changeLanguage('en');
     });
 });

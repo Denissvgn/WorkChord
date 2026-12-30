@@ -1,6 +1,6 @@
 # RunCancelled
 
-**Location:** `scripts/ci/ci_runtime.py:32`
+**Location:** `scripts/ci/ci_runtime.py:36`
 **Kind:** Class
 **Bases:** `RuntimeError`
 **Module:** [ci_runtime](../modules/ci_runtime.md)

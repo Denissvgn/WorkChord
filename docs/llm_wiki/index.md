@@ -6,11 +6,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2739 | [Open section](#entities) |
-| Modules | 1799 | [Open section](#modules) |
+| Entities | 2747 | [Open section](#entities) |
+| Modules | 1805 | [Open section](#modules) |
 | Workflows | 430 | [Open section](#workflows) |
 | Guides | 0 | No pages |
-| Entry-point flows | 806 | [Open section](#entry-point-flows) |
+| Entry-point flows | 807 | [Open section](#entry-point-flows) |
 | Infrastructure | 15 | [Open section](#infrastructure) |
 | HTTP API contracts | 0 | No pages |
 | Dependency architecture | 2 | [Open section](#dependency-architecture) |
@@ -501,6 +501,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DateRange](entities/DateRange.md)
 - [DatedAvailability](entities/DatedAvailability.md)
 - [DatedIteration](entities/DatedIteration.md)
+- [DatedTextReport](entities/DatedTextReport.md)
 - [DecisionNeeded](entities/DecisionNeeded.md)
 - [DeclaredHarnessSessions](entities/DeclaredHarnessSessions.md)
 - [DefinitionField](entities/DefinitionField.md)
@@ -1040,6 +1041,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ParsedTask](entities/ParsedTask.md)
 - [ParsedTeamMember](entities/ParsedTeamMember.md)
 - [PartialWorkScope](entities/PartialWorkScope.md)
+- [Parts](entities/Parts.md)
 - [PassAnswers](entities/PassAnswers.md)
 - [PathRules](entities/PathRules.md)
 - [Pause](entities/Pause.md)
@@ -1120,6 +1122,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ProfileReadPause](entities/ProfileReadPause.md)
 - [ProfileSupplierQuota](entities/ProfileSupplierQuota.md)
 - [ProgramDecision](entities/ProgramDecision.md)
+- [ProgressReporter](entities/ProgressReporter.md)
 - [ProgressWrite](entities/ProgressWrite.md)
 - [ProjectAccessNotice](entities/ProjectAccessNotice.md)
 - [ProjectAccessNoticeMiddleware](entities/ProjectAccessNoticeMiddleware.md)
@@ -1256,6 +1259,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [RenderWithDataRouterOptions](entities/RenderWithDataRouterOptions.md)
 - [RenderWithProvidersOptions](entities/RenderWithProvidersOptions.md)
 - [ReorderVariables](entities/ReorderVariables.md)
+- [Replaced](entities/Replaced.md)
 - [ReplacementAcceptance](entities/ReplacementAcceptance.md)
 - [ReplacementCandidate](entities/ReplacementCandidate.md)
 - [ReplacementContributor](entities/ReplacementContributor.md)
@@ -1266,6 +1270,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ReplacementTask](entities/ReplacementTask.md)
 - [Replay](entities/Replay.md)
 - [ReplicaMembershipObservation](entities/ReplicaMembershipObservation.md)
+- [Reporter](entities/Reporter.md)
 - [Repository](entities/Repository.md)
 - [RepositoryCase](entities/RepositoryCase.md)
 - [Request](entities/Request.md)
@@ -1545,6 +1550,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [StopMode](entities/StopMode.md)
 - [StopRequest](entities/StopRequest.md)
 - [StoppedState](entities/StoppedState.md)
+- [Stops](entities/Stops.md)
 - [StrictBundleModel](entities/StrictBundleModel.md)
 - [StrictContractModel](entities/StrictContractModel.md)
 - [SubmissionPacketRequired](entities/SubmissionPacketRequired.md)
@@ -1890,6 +1896,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [WaitingWork](entities/WaitingWork.md)
 - [WaitingWorkNotice.test_Server](entities/WaitingWorkNotice.test_Server.md)
 - [Waits](entities/Waits.md)
+- [Warnings](entities/Warnings.md)
 - [WebIntakeConfigurationError](entities/WebIntakeConfigurationError.md)
 - [WebIntakeForm](entities/WebIntakeForm.md)
 - [WebIntakeRateLimitError](entities/WebIntakeRateLimitError.md)
@@ -1930,6 +1937,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [WorkflowGuideKey](entities/WorkflowGuideKey.md)
 - [WorkflowJob](entities/WorkflowJob.md)
 - [WorkflowProps](entities/WorkflowProps.md)
+- [WorkflowShape](entities/WorkflowShape.md)
 - [WorkingDaysRequest](entities/WorkingDaysRequest.md)
 - [WorkingZone](entities/WorkingZone.md)
 - [WorkspaceAuthorityState](entities/WorkspaceAuthorityState.md)
@@ -3489,6 +3497,7 @@ Retained history; these declarations are absent from the selected source invento
 - [database_runtime](modules/database_runtime.md) - PostgreSQL error classification and bounded transaction retry policy.
 - [database_shards](modules/database_shards.md) - Partition a fully collected, marker-selected database lane by whole file.
 - [dateLocale](modules/dateLocale.md) - `frontend/src/i18n/dateLocale.ts`
+- [datedText](modules/datedText.md) - /** * Finds Russian texts that double a full stop after a date. A short date ends in "г.", so a text must not put * its own stop straight after one. The source says which placeholders receive dates: every translation call is * followed back through variables, helper returns, spreads, parameters and JSX props to a date formatter, and * a formatter counts when what it writes in Russian really ends with a stop. Nothing is listed by hand. */
 - [delivery](modules/delivery.md) - Deterministic shared delivery graph for database and HTTP scenarios.
 - [deliveryCases.test](modules/deliveryCases.test.md) - `frontend/src/components/tasks/deliveryCases.test.tsx`
 - [deliveryEvidence](modules/deliveryEvidence.md) - `frontend/src/test/fixtures/deliveryEvidence.ts`
@@ -3632,7 +3641,7 @@ Retained history; these declarations are absent from the selected source invento
 - [labels](modules/labels.md) - Label taxonomy API router.
 - [landing.en](modules/landing.en.md) - `frontend/src/i18n/landing.en.ts`
 - [landing.ru](modules/landing.ru.md) - `frontend/src/i18n/landing.ru.ts`
-- [lane_report](modules/lane_report.md) - Report how much of its time limit a database lane used and where the time went.
+- [lane_report](modules/lane_report.md) - Report how much of its time limit a CI lane used and where the time went.
 - [language_service](modules/language_service.md) - Language resolution helpers for UI and AI output.
 - [leases](modules/leases.md) - Short-lived exact-target action leases parented to durable attempt starts.
 - [leaveGuardBypass](modules/leaveGuardBypass.md) - `frontend/src/components/common/leaveGuardBypass.ts`
@@ -3779,6 +3788,7 @@ Retained history; these declarations are absent from the selected source invento
 - [postgres_runtime](modules/postgres_runtime.md) - Own an isolated PostgreSQL cluster on a native runner.
 - [postgresql___init__](modules/postgresql___init__.md) - Installed PostgreSQL autonomous-program contract bundle.
 - [postgresql_migrations_env](modules/postgresql_migrations_env.md) - Minimal Alembic environment used to prove the PostgreSQL test harness.
+- [postgresql_usage](modules/postgresql_usage.md) - Pytest plugin: record which tests really opened a PostgreSQL database.
 - [preflight](modules/preflight.md) - Deterministic autonomous-start gate evaluation.
 - [preloaded_cli](modules/preloaded_cli.md) - Start iteration CLI fixture processes without paying interpreter start-up each time.
 - [profile_merge_service](modules/profile_merge_service.md) - Merge a duplicate profile into another one: a preview of everything that moves, then an apply.
@@ -3872,6 +3882,7 @@ Retained history; these declarations are absent from the selected source invento
 - [runtime_observation_service](modules/runtime_observation_service.md) - Record and read advisory runtime observations.
 - [runtime_peer](modules/runtime_peer.md) - Disposable protocol peer: each invocation uses a new process and connection.
 - [runtime_telemetry](modules/runtime_telemetry.md) - Small dependency-free runtime telemetry used by probes and qualification.
+- [russianDatePunctuation.test](modules/russianDatePunctuation.test.md) - `frontend/src/i18n/russianDatePunctuation.test.ts`
 - [russianNames.test](modules/russianNames.test.md) - `frontend/src/i18n/russianNames.test.ts`
 - [safeUrl](modules/safeUrl.md) - `frontend/src/utils/safeUrl.ts`
 - [sampleProject](modules/sampleProject.md) - `frontend/src/features/firstRun/sampleProject.ts`
@@ -4193,6 +4204,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_execution_usage](modules/test_execution_usage.md) - Usage provenance, corrections, immutable pricing and permission isolation.
 - [test_execution_working_dates](modules/test_execution_working_dates.md) - Agent start decisions use the same declared working day as human work.
 - [test_frontend_outside_reads](modules/test_frontend_outside_reads.md) - Fail early when a frontend test reads a repository file outside frontend/ that CI does not carry.
+- [test_frontend_parts](modules/test_frontend_parts.md) - The frontend tests run in parts: every file exactly once, and a stop by a time limit says so.
 - [test_gantt_iteration_project](modules/test_gantt_iteration_project.md) - The Gantt projection names the project that owns its iteration, over REST and MCP.
 - [test_github_closure_concurrency](modules/test_github_closure_concurrency.md) - Concurrent webhook and catch-up observations record each closure and resolution once.
 - [test_github_reads_configuration](modules/test_github_reads_configuration.md) - A server reads GitHub only when it is set up to; a demo never does, whatever it is given.
@@ -4291,6 +4303,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_postgresql_lifecycle](modules/test_postgresql_lifecycle.md) - Real-server smoke for create, migrate, exercise, and drop lifecycle.
 - [test_postgresql_migrations](modules/test_postgresql_migrations.md) - Real PostgreSQL migration, locking, and schema contract tests.
 - [test_postgresql_transfer](modules/test_postgresql_transfer.md) - Real PostgreSQL loader and fail-closed reconciliation tests.
+- [test_postgresql_usage](modules/test_postgresql_usage.md) - The local check runner counts a PostgreSQL test by the connections it opens.
 - [test_postponed_out_of_scheduling](modules/test_postponed_out_of_scheduling.md) - Postponed work keeps its last dates as history: it is never scheduled, counted, ready, dispatched or verified.
 - [test_postponement_agent_tools](modules/test_postponement_agent_tools.md) - A PM agent postpones, reactivates and reads postponed work with exactly the REST authority.
 - [test_principal_roles_listing](modules/test_principal_roles_listing.md) - The principal list tells an admin each person's workspace role, so an admin screen offers only changes that mean something.
@@ -4545,6 +4558,7 @@ Retained history; these declarations are absent from the selected source invento
 - [visibleWork.test](modules/visibleWork.test.md) - `frontend/src/utils/visibleWork.test.ts`
 - [vite.config](modules/vite.config.md) - `frontend/vite.config.ts`
 - [vitest.config](modules/vitest.config.md) - `frontend/vitest.config.ts`
+- [vitest_progress_reporter](modules/vitest_progress_reporter.md) - `scripts/ci/vitest_progress_reporter.mjs`
 - [wait_world](modules/wait_world.md) - One simulated host for ``wait``: a clock that only sleeping moves, scripted services, and a record of every read.
 - [waitingWork.ru](modules/waitingWork.ru.md) - `frontend/src/i18n/waitingWork.ru.ts`
 - [web_intake_service](modules/web_intake_service.md) - Controlled external web intake service.
@@ -5807,6 +5821,7 @@ Retained history; these declarations are absent from the selected source invento
 - [process-test_classify_change_scope](flows/process-test_classify_change_scope.md) - entry: `__main__`
 - [process-test_early_signal](flows/process-test_early_signal.md) - entry: `__main__`
 - [process-test_frontend_outside_reads](flows/process-test_frontend_outside_reads.md) - entry: `__main__`
+- [process-test_frontend_parts](flows/process-test_frontend_parts.md) - entry: `__main__`
 - [process-test_lane_report](flows/process-test_lane_report.md) - entry: `__main__`
 - [process-test_native_runtimes](flows/process-test_native_runtimes.md) - entry: `__main__`
 - [process-test_select_backend_tests](flows/process-test_select_backend_tests.md) - entry: `__main__`
