@@ -15,6 +15,7 @@ When the selected stage contains a visible held rework task, the stage explains 
 | `../../features/firstRun/NextStepEmptyState` | `NextStepEmptyState` | — | compiler-dependent |
 | `../../features/firstRun/firstRunSteps` | `firstRunPlanHref` | — | compiler-dependent |
 | `../../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
+| `../../navigation/useCurrentAddress` | `useChangeSearchParams` | — | compiler-dependent |
 | `../../types/agent` | `PIPELINE_COLUMNS` | — | compiler-dependent |
 | `../../types/task` | `Task` | Declaration | erased |
 | `../../utils/graphLimitError` | `isGraphLimitError` | — | compiler-dependent |
@@ -31,7 +32,6 @@ When the selected stage contains a visible held rework task, the stage explains 
 | `clsx` | `clsx` | — | compiler-dependent |
 | `lucide-react` | `Calendar`, `Folder` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
-| `react-router-dom` | `useSearchParams` | — | compiler-dependent |
 
 ## Module Signals
 
@@ -62,15 +62,15 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (6) |
-| Outbound | `frontend` (16) |
+| Outbound | `frontend` (17) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| typescript | 4 | 0 |
+| typescript | 3 | 0 |
 
-> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

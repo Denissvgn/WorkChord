@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2796,
+      "entities": 2816,
       "flows": 815,
       "guides": 0,
       "index": 1,
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1826,
+      "modules": 1839,
       "workflows": 435
     },
     "dependency_architecture": 2,
-    "total": 5891
+    "total": 5924
   },
   "dependency_pages": {
     "count": 2,
@@ -64130,7 +64130,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 1136,
+              "line": 1150,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -64138,7 +64138,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 1149,
+              "line": 1163,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -64146,7 +64146,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 1168,
+              "line": 1182,
               "step": "main",
               "step_index": 1,
               "target": "doctor_args.extend"
@@ -64154,7 +64154,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 1170,
+              "line": 1184,
               "step": "main",
               "step_index": 1,
               "target": "doctor_args.extend"
@@ -64162,7 +64162,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 1172,
+              "line": 1186,
               "step": "main",
               "step_index": 1,
               "target": "doctor_args.append"
@@ -64170,7 +64170,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 1187,
+              "line": 1201,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -64178,7 +64178,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 1190,
+              "line": 1204,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -64186,7 +64186,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 1193,
+              "line": 1207,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -64195,55 +64195,55 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1097,
+              "line": 1111,
               "step": "main",
               "target": "build_parser().parse_args"
             },
             {
               "kind": "external_call",
-              "line": 1023,
+              "line": 1037,
               "step": "build_parser",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "unresolved_call",
-              "line": 1024,
+              "line": 1038,
               "step": "build_parser",
               "target": "parser.add_subparsers"
             },
             {
               "kind": "unresolved_call",
-              "line": 2349,
+              "line": 2380,
               "step": "add_arguments",
               "target": "commands.add_parser"
             },
             {
               "kind": "unresolved_call",
-              "line": 2350,
+              "line": 2381,
               "step": "add_arguments",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 2351,
+              "line": 2382,
               "step": "add_arguments",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 2352,
+              "line": 2383,
               "step": "add_arguments",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 2353,
+              "line": 2384,
               "step": "add_arguments",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 2354,
+              "line": 2385,
               "step": "add_arguments",
               "target": "parser.add_argument"
             },
@@ -64282,6 +64282,7 @@
             "backend/app/cli/iteration_reads.py",
             "backend/app/cli/iteration_ci_jobs.py",
             "backend/app/cli/iteration_ci.py",
+            "backend/app/cli/iteration_recovery.py",
             "backend/app/services/work_metrics.py",
             "backend/app/utils/time.py",
             "backend/app/schemas/agent.py",
@@ -64291,7 +64292,7 @@
             "backend/app/services/github_status_service.py",
             "backend/app/services/agent_service.py"
           ],
-          "step_count": 4053,
+          "step_count": 4095,
           "truncated": true
         }
       },
@@ -68776,7 +68777,6 @@
         "entities/AndroidArtifacts.md",
         "entities/AnnualCalendarFields_Props.md",
         "entities/AnnualCalendars.md",
-        "entities/Answer.md",
         "entities/ApiContract.md",
         "entities/ApiErrorKind.md",
         "entities/ApiErrorShape.md",
@@ -68808,6 +68808,7 @@
         "entities/AttemptLedgerConflict.md",
         "entities/AttemptLedgerRecord.md",
         "entities/AttemptLedgerSnapshot.md",
+        "entities/Attempts.md",
         "entities/AttentionCandidate.md",
         "entities/AttentionItem.md",
         "entities/AttentionKind.md",
@@ -68845,7 +68846,9 @@
         "entities/BootstrapActionManifest.md",
         "entities/BootstrapActionSlot.md",
         "entities/BootstrapOwner.md",
+        "entities/Branch.md",
         "entities/BranchDraft.md",
+        "entities/Branches.md",
         "entities/BreadcrumbItem.md",
         "entities/BreadcrumbsProps.md",
         "entities/BriefConvert.md",
@@ -68920,6 +68923,7 @@
         "entities/CheckboxProps.md",
         "entities/CheckedInSet.md",
         "entities/CheckError.md",
+        "entities/Checkout.md",
         "entities/CheckoutAttachmentFailed.md",
         "entities/CheckOutcome.md",
         "entities/CheckResult.md",
@@ -68946,6 +68950,8 @@
         "entities/CommandAudit.md",
         "entities/CommandGroup.md",
         "entities/CommandLifecycle.md",
+        "entities/CommandMenu_TaskChange.md",
+        "entities/CommandName.md",
         "entities/CommandState.md",
         "entities/CommandTimeout.md",
         "entities/CommentCreate.md",
@@ -68983,6 +68989,7 @@
         "entities/ContractRuleError.md",
         "entities/ContractSourceInput.md",
         "entities/ContractTrace.md",
+        "entities/Control.md",
         "entities/ControlledFileReader.md",
         "entities/ControllerState.md",
         "entities/Conversion.md",
@@ -69214,7 +69221,6 @@
         "entities/FilterBarOption.md",
         "entities/FilterConfig.md",
         "entities/FilterConfigSchema.md",
-        "entities/Finding.md",
         "entities/FirstRunFacts.md",
         "entities/FirstRunProgress.md",
         "entities/FirstRunStep.md",
@@ -69254,6 +69260,7 @@
         "entities/GetStartedRequest.md",
         "entities/GetStartedVisibility.md",
         "entities/GitClassification.md",
+        "entities/GitHub.md",
         "entities/GitHubAnswerError.md",
         "entities/GitHubAutomationFromStatus.md",
         "entities/GitHubAutomationStoredTargetStatus.md",
@@ -69356,6 +69363,7 @@
         "entities/iteration_coordinator_Scope.md",
         "entities/iteration_publish_Provider.md",
         "entities/iteration_queue_Attempt.md",
+        "entities/iteration_recovery_Finding.md",
         "entities/iteration_release_Host.md",
         "entities/iteration_release_Stop.md",
         "entities/IterationCreatePolicy.md",
@@ -69403,6 +69411,7 @@
         "entities/LabelGroupListParams.md",
         "entities/LabelGroupResponse.md",
         "entities/LabelListParams.md",
+        "entities/labelLookupFixtures_Answer.md",
         "entities/LabelLookupNoticeProps.md",
         "entities/LabelOption.md",
         "entities/LabelResponse.md",
@@ -69421,12 +69430,14 @@
         "entities/LegacySnapshotImportRequest.md",
         "entities/LegacySQLiteFactory.md",
         "entities/Limit.md",
+        "entities/Line.md",
         "entities/LinkedPull.md",
         "entities/LinkProfileError.md",
         "entities/LinkStoppedError.md",
         "entities/ListedDelivery.md",
         "entities/LiveOwnership.md",
         "entities/LiveStatus.md",
+        "entities/LiveWorld.md",
         "entities/LLMCallResult.md",
         "entities/LLMForm.md",
         "entities/LLMProviderError.md",
@@ -69440,6 +69451,7 @@
         "entities/LocalizedStepStatus.md",
         "entities/LocalProfileChoice.md",
         "entities/Locate.md",
+        "entities/lock_order_Finding.md",
         "entities/LockedAcceptanceObject.md",
         "entities/Lookup.md",
         "entities/Lookups.md",
@@ -69625,6 +69637,7 @@
         "entities/NavItem.md",
         "entities/NetworkAccessCertificate.md",
         "entities/NetworkAccessModel.md",
+        "entities/NewAttempt.md",
         "entities/NextAction.md",
         "entities/NextStep.md",
         "entities/NoAnswer.md",
@@ -69905,6 +69918,7 @@
         "entities/ReactivationRequirementKind.md",
         "entities/ReactivationRequirementResponse.md",
         "entities/ReactivationService.md",
+        "entities/Reader.md",
         "entities/Readiness.md",
         "entities/ReadingRule.md",
         "entities/ReadMethod.md",
@@ -70002,6 +70016,7 @@
         "entities/ResolvedStatusEvidence.md",
         "entities/ResolvedVerifierLease.md",
         "entities/Resolver.md",
+        "entities/Resumption.md",
         "entities/RetainedWork.md",
         "entities/RetentionState.md",
         "entities/Review.md",
@@ -70034,6 +70049,7 @@
         "entities/RouteErrorBoundaryState.md",
         "entities/RouteMetadata.md",
         "entities/RouteModuleKey.md",
+        "entities/Router.md",
         "entities/routers_capacity_Database.md",
         "entities/routers_identity_Database.md",
         "entities/routers_task_domain_DB.md",
@@ -70147,6 +70163,8 @@
         "entities/SavedViewService.md",
         "entities/SavedViewUpdateRequest.md",
         "entities/SavedViewValidationError.md",
+        "entities/SavedWork.md",
+        "entities/SavedWorld.md",
         "entities/SaveSample.md",
         "entities/ScalarResult.md",
         "entities/Scenario.md",
@@ -70158,6 +70176,7 @@
         "entities/ScheduleExplanationDetailsProps.md",
         "entities/SchedulePreviewComplete.md",
         "entities/SchedulePreviewRequest.md",
+        "entities/scheduler_service_TaskChange.md",
         "entities/SchedulerService.md",
         "entities/ScheduleState.md",
         "entities/scheduling_rules_service_Constraints.md",
@@ -70488,6 +70507,7 @@
         "entities/SimilarityDocument.md",
         "entities/SimilarityScore.md",
         "entities/SingleDraft.md",
+        "entities/Situation.md",
         "entities/SkillBundleArchiveRecord.md",
         "entities/SkillBundleArtifactError.md",
         "entities/SkillBundleCatalogEntry.md",
@@ -70655,7 +70675,6 @@
         "entities/TaskBriefService.md",
         "entities/TaskBulkOperationService.md",
         "entities/TaskBulkOperationsPanelProps.md",
-        "entities/TaskChange.md",
         "entities/TaskClaimRequest.md",
         "entities/TaskClaimResponse.md",
         "entities/TaskCommand.md",
@@ -70754,6 +70773,8 @@
         "entities/taskService_MetricMatchPage.md",
         "entities/TaskServiceMock.md",
         "entities/TaskSkillLevel.md",
+        "entities/TasksPage.address.test_Answer.md",
+        "entities/TasksPage.address.test_Command.md",
         "entities/TaskStateChip.md",
         "entities/TaskStatusAmendment.md",
         "entities/TaskStatusChange.md",
@@ -72628,6 +72649,7 @@
         "modules/iteration_publish.md",
         "modules/iteration_queue.md",
         "modules/iteration_reads.md",
+        "modules/iteration_recovery.md",
         "modules/iteration_release.md",
         "modules/iteration_review.md",
         "modules/iteration_service.md",
@@ -72680,6 +72702,7 @@
         "modules/lintRules.test.md",
         "modules/literals.ru.md",
         "modules/live_attempt.md",
+        "modules/live_saved_work.md",
         "modules/LiveWindowStatus.md",
         "modules/llm_service.md",
         "modules/load_common.md",
@@ -73074,6 +73097,7 @@
         "modules/sampleProjectStore.md",
         "modules/saved_view_service.md",
         "modules/saved_views.md",
+        "modules/saved_work.md",
         "modules/savedView.md",
         "modules/SavedViewDialogs.md",
         "modules/SavedViewsControl.md",
@@ -73203,6 +73227,7 @@
         "modules/sharedUnlock.md",
         "modules/shellViewport.test.md",
         "modules/signing.md",
+        "modules/signInLinks.test.md",
         "modules/single-page-toolbar.md",
         "modules/singleKeyShortcutPreference.md",
         "modules/SlideOverDrawer.md",
@@ -73358,6 +73383,7 @@
         "modules/taskService.md",
         "modules/taskServiceMock.md",
         "modules/taskServiceMock.test.md",
+        "modules/TasksPage.address.test.md",
         "modules/TasksPage.board.test.md",
         "modules/TasksPage.labels.test.md",
         "modules/TasksPage.md",
@@ -73556,12 +73582,19 @@
         "modules/test_iteration_dispatch_merge_prerequisites.md",
         "modules/test_iteration_hooks.md",
         "modules/test_iteration_journal_texts.md",
+        "modules/test_iteration_kept_decision.md",
+        "modules/test_iteration_kept_decision_server.md",
         "modules/test_iteration_limits.md",
         "modules/test_iteration_profiles.md",
         "modules/test_iteration_publish.md",
         "modules/test_iteration_release.md",
         "modules/test_iteration_release_target.md",
+        "modules/test_iteration_resume_saved_work.md",
+        "modules/test_iteration_resumed_publication.md",
         "modules/test_iteration_review.md",
+        "modules/test_iteration_saved_work.md",
+        "modules/test_iteration_saved_work_branches.md",
+        "modules/test_iteration_saved_work_server.md",
         "modules/test_iteration_supervisor.md",
         "modules/test_iteration_supervisor_prerequisites.md",
         "modules/test_iteration_wake.md",
@@ -73865,6 +73898,7 @@
         "modules/useAgentTeamReadiness.md",
         "modules/useAnalyticsScope.md",
         "modules/useConfirmDialog.md",
+        "modules/useCurrentAddress.md",
         "modules/useDirectoryTeams.md",
         "modules/useDraftDismissal.md",
         "modules/useDraftDismissal.test.md",
@@ -75109,6 +75143,7 @@
       "outgoing_internal_links": [
         "modules/agent_routing.md",
         "modules/agent_routing_service.md",
+        "modules/iteration_recovery.md",
         "modules/mcp_agent_tools.md",
         "modules/routers_agent_planning.md",
         "modules/test_agent_routing_service.md",
@@ -78407,21 +78442,6 @@
       "title": "AnnualCalendars"
     },
     {
-      "canonical_path": "entities/Answer.md",
-      "id": "Answer",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/Answer",
-      "outgoing_internal_links": [
-        "modules/labelLookupFixtures.md",
-        "modules/LabelSelector.test.md",
-        "modules/TaskList.labels.test.md",
-        "modules/TasksPage.labels.test.md"
-      ],
-      "role": "semantic",
-      "source_path": "frontend/src/test/labelLookupFixtures.ts",
-      "title": "Answer"
-    },
-    {
       "canonical_path": "entities/ApiContract.md",
       "id": "ApiContract",
       "kind": "entities",
@@ -78849,6 +78869,18 @@
       "role": "semantic",
       "source_path": "backend/app/autonomy/evidence.py",
       "title": "AttemptLedgerSnapshot"
+    },
+    {
+      "canonical_path": "entities/Attempts.md",
+      "id": "Attempts",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Attempts",
+      "outgoing_internal_links": [
+        "modules/test_iteration_kept_decision.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_kept_decision.py",
+      "title": "Attempts"
     },
     {
       "canonical_path": "entities/AttentionCandidate.md",
@@ -79351,6 +79383,18 @@
       "title": "BootstrapOwner"
     },
     {
+      "canonical_path": "entities/Branch.md",
+      "id": "Branch",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Branch",
+      "outgoing_internal_links": [
+        "modules/iteration_recovery.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/cli/iteration_recovery.py",
+      "title": "Branch"
+    },
+    {
       "canonical_path": "entities/BranchDraft.md",
       "id": "BranchDraft",
       "kind": "entities",
@@ -79361,6 +79405,18 @@
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/DeliveryDependencies.tsx",
       "title": "BranchDraft"
+    },
+    {
+      "canonical_path": "entities/Branches.md",
+      "id": "Branches",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Branches",
+      "outgoing_internal_links": [
+        "modules/iteration_recovery.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/cli/iteration_recovery.py",
+      "title": "Branches"
     },
     {
       "canonical_path": "entities/BreadcrumbItem.md",
@@ -79935,7 +79991,8 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/CapacityPause",
       "outgoing_internal_links": [
-        "modules/iteration_coordinator.md"
+        "modules/iteration_coordinator.md",
+        "modules/iteration_recovery.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/cli/iteration_coordinator.py",
@@ -80333,6 +80390,19 @@
       "title": "CheckError"
     },
     {
+      "canonical_path": "entities/Checkout.md",
+      "id": "Checkout",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Checkout",
+      "outgoing_internal_links": [
+        "modules/iteration_recovery.md",
+        "modules/test_iteration_saved_work.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/cli/iteration_recovery.py",
+      "title": "Checkout"
+    },
+    {
       "canonical_path": "entities/CheckoutAttachmentFailed.md",
       "id": "CheckoutAttachmentFailed",
       "kind": "entities",
@@ -80666,6 +80736,30 @@
       "role": "semantic",
       "source_path": "scripts/ci/tests/test_ci_runtime.py",
       "title": "CommandLifecycle"
+    },
+    {
+      "canonical_path": "entities/CommandMenu_TaskChange.md",
+      "id": "CommandMenu_TaskChange",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/CommandMenu_TaskChange",
+      "outgoing_internal_links": [
+        "modules/CommandMenu.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/layout/CommandMenu.tsx",
+      "title": "TaskChange"
+    },
+    {
+      "canonical_path": "entities/CommandName.md",
+      "id": "CommandName",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/CommandName",
+      "outgoing_internal_links": [
+        "modules/TasksPage.address.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/pages/TasksPage.address.test.tsx",
+      "title": "CommandName"
     },
     {
       "canonical_path": "entities/CommandState.md",
@@ -81133,6 +81227,18 @@
       "role": "semantic",
       "source_path": "backend/app/autonomy/contracts/postgresql/loader.py",
       "title": "ContractTrace"
+    },
+    {
+      "canonical_path": "entities/Control.md",
+      "id": "Control",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Control",
+      "outgoing_internal_links": [
+        "modules/TasksPage.address.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/pages/TasksPage.address.test.tsx",
+      "title": "Control"
     },
     {
       "canonical_path": "entities/ControlledFileReader.md",
@@ -84157,18 +84263,6 @@
       "title": "FilterConfigSchema"
     },
     {
-      "canonical_path": "entities/Finding.md",
-      "id": "Finding",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/Finding",
-      "outgoing_internal_links": [
-        "modules/lock_order.md"
-      ],
-      "role": "semantic",
-      "source_path": "backend/tests/support/lock_order.py",
-      "title": "Finding"
-    },
-    {
       "canonical_path": "entities/FirstRunFacts.md",
       "id": "FirstRunFacts",
       "kind": "entities",
@@ -84657,6 +84751,19 @@
       "title": "GitClassification"
     },
     {
+      "canonical_path": "entities/GitHub.md",
+      "id": "GitHub",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/GitHub",
+      "outgoing_internal_links": [
+        "modules/iteration_publish.md",
+        "modules/live_saved_work.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/support/live_saved_work.py",
+      "title": "GitHub"
+    },
+    {
       "canonical_path": "entities/GitHubAnswerError.md",
       "id": "GitHubAnswerError",
       "kind": "entities",
@@ -84704,6 +84811,7 @@
         "modules/iteration_release.md",
         "modules/iteration_review.md",
         "modules/iteration_supervisor.md",
+        "modules/live_saved_work.md",
         "modules/test_iteration_publish.md"
       ],
       "role": "semantic",
@@ -86004,6 +86112,18 @@
       "title": "Attempt"
     },
     {
+      "canonical_path": "entities/iteration_recovery_Finding.md",
+      "id": "iteration_recovery_Finding",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/iteration_recovery_Finding",
+      "outgoing_internal_links": [
+        "modules/iteration_recovery.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/cli/iteration_recovery.py",
+      "title": "Finding"
+    },
+    {
       "canonical_path": "entities/iteration_release_Host.md",
       "id": "iteration_release_Host",
       "kind": "entities",
@@ -86607,6 +86727,21 @@
       "title": "LabelListParams"
     },
     {
+      "canonical_path": "entities/labelLookupFixtures_Answer.md",
+      "id": "labelLookupFixtures_Answer",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/labelLookupFixtures_Answer",
+      "outgoing_internal_links": [
+        "modules/labelLookupFixtures.md",
+        "modules/LabelSelector.test.md",
+        "modules/TaskList.labels.test.md",
+        "modules/TasksPage.labels.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/test/labelLookupFixtures.ts",
+      "title": "Answer"
+    },
+    {
       "canonical_path": "entities/LabelLookupNoticeProps.md",
       "id": "LabelLookupNoticeProps",
       "kind": "entities",
@@ -86840,6 +86975,18 @@
       "title": "Limit"
     },
     {
+      "canonical_path": "entities/Line.md",
+      "id": "Line",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Line",
+      "outgoing_internal_links": [
+        "modules/iteration_recovery.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/cli/iteration_recovery.py",
+      "title": "Line"
+    },
+    {
       "canonical_path": "entities/LinkedPull.md",
       "id": "LinkedPull",
       "kind": "entities",
@@ -86912,6 +87059,18 @@
       "role": "semantic",
       "source_path": "backend/app/cli/iteration_supervisor.py",
       "title": "LiveStatus"
+    },
+    {
+      "canonical_path": "entities/LiveWorld.md",
+      "id": "LiveWorld",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/LiveWorld",
+      "outgoing_internal_links": [
+        "modules/live_saved_work.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/support/live_saved_work.py",
+      "title": "LiveWorld"
     },
     {
       "canonical_path": "entities/LLMCallResult.md",
@@ -87081,6 +87240,18 @@
       "role": "semantic",
       "source_path": "scripts/ci/check_markdown_links.py",
       "title": "Locate"
+    },
+    {
+      "canonical_path": "entities/lock_order_Finding.md",
+      "id": "lock_order_Finding",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/lock_order_Finding",
+      "outgoing_internal_links": [
+        "modules/lock_order.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/support/lock_order.py",
+      "title": "Finding"
     },
     {
       "canonical_path": "entities/LockedAcceptanceObject.md",
@@ -88823,9 +88994,9 @@
         "modules/services_operating_teams.md",
         "modules/team_transition.md",
         "modules/test_iteration_coordinator.md",
+        "modules/test_iteration_saved_work_server.md",
         "modules/test_reviewer_feasibility.md",
-        "modules/test_row_lock_races.md",
-        "modules/test_task_model_choice.md"
+        "modules/test_row_lock_races.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/operating_teams.py",
@@ -89821,6 +89992,18 @@
       "title": "NetworkAccessModel"
     },
     {
+      "canonical_path": "entities/NewAttempt.md",
+      "id": "NewAttempt",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/NewAttempt",
+      "outgoing_internal_links": [
+        "modules/iteration_recovery.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/cli/iteration_recovery.py",
+      "title": "NewAttempt"
+    },
+    {
       "canonical_path": "entities/NextAction.md",
       "id": "NextAction",
       "kind": "entities",
@@ -90164,9 +90347,9 @@
         "modules/demo_workspace.md",
         "modules/models___init__.md",
         "modules/models_operating_teams.md",
-        "modules/serve_disposable_api.md",
         "modules/services_operating_teams.md",
         "modules/test_iteration_coordinator.md",
+        "modules/test_iteration_saved_work_server.md",
         "modules/test_reviewer_feasibility.md",
         "modules/test_row_lock_races.md",
         "modules/test_task_model_choice.md"
@@ -91829,6 +92012,7 @@
       "mcp_uri": "llm-wiki://entities/PollEvidence",
       "outgoing_internal_links": [
         "modules/iteration_coordinator.md",
+        "modules/iteration_recovery.md",
         "modules/test_iteration_coordinator.md"
       ],
       "role": "semantic",
@@ -93629,6 +93813,18 @@
       "title": "ReactivationService"
     },
     {
+      "canonical_path": "entities/Reader.md",
+      "id": "Reader",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Reader",
+      "outgoing_internal_links": [
+        "modules/iteration_recovery.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/cli/iteration_recovery.py",
+      "title": "Reader"
+    },
+    {
       "canonical_path": "entities/Readiness.md",
       "id": "Readiness",
       "kind": "entities",
@@ -94897,6 +95093,19 @@
       "title": "_Resolver"
     },
     {
+      "canonical_path": "entities/Resumption.md",
+      "id": "Resumption",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Resumption",
+      "outgoing_internal_links": [
+        "modules/iteration_recovery.md",
+        "modules/live_saved_work.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/cli/iteration_recovery.py",
+      "title": "Resumption"
+    },
+    {
       "canonical_path": "entities/RetainedWork.md",
       "id": "RetainedWork",
       "kind": "entities",
@@ -95177,7 +95386,8 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/RoleContact",
       "outgoing_internal_links": [
-        "modules/iteration_coordinator.md"
+        "modules/iteration_coordinator.md",
+        "modules/iteration_recovery.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/cli/iteration_coordinator.py",
@@ -95312,6 +95522,18 @@
       "role": "semantic",
       "source_path": "frontend/src/navigation/routeModules.ts",
       "title": "RouteModuleKey"
+    },
+    {
+      "canonical_path": "entities/Router.md",
+      "id": "Router",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Router",
+      "outgoing_internal_links": [
+        "modules/TasksPage.address.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/pages/TasksPage.address.test.tsx",
+      "title": "Router"
     },
     {
       "canonical_path": "entities/routers_capacity_Database.md",
@@ -96812,6 +97034,34 @@
       "title": "SavedViewValidationError"
     },
     {
+      "canonical_path": "entities/SavedWork.md",
+      "id": "SavedWork",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/SavedWork",
+      "outgoing_internal_links": [
+        "modules/iteration_recovery.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/cli/iteration_recovery.py",
+      "title": "SavedWork"
+    },
+    {
+      "canonical_path": "entities/SavedWorld.md",
+      "id": "SavedWorld",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/SavedWorld",
+      "outgoing_internal_links": [
+        "modules/saved_work.md",
+        "modules/test_iteration_kept_decision.md",
+        "modules/test_iteration_resume_saved_work.md",
+        "modules/test_iteration_saved_work.md",
+        "modules/test_iteration_saved_work_branches.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/support/saved_work.py",
+      "title": "SavedWorld"
+    },
+    {
       "canonical_path": "entities/SaveSample.md",
       "id": "SaveSample",
       "kind": "entities",
@@ -96950,6 +97200,18 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/gantt.py",
       "title": "SchedulePreviewRequest"
+    },
+    {
+      "canonical_path": "entities/scheduler_service_TaskChange.md",
+      "id": "scheduler_service_TaskChange",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/scheduler_service_TaskChange",
+      "outgoing_internal_links": [
+        "modules/scheduler_service.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/scheduler_service.py",
+      "title": "TaskChange"
     },
     {
       "canonical_path": "entities/SchedulerService.md",
@@ -101637,6 +101899,18 @@
       "title": "SingleDraft"
     },
     {
+      "canonical_path": "entities/Situation.md",
+      "id": "Situation",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Situation",
+      "outgoing_internal_links": [
+        "modules/test_iteration_saved_work_branches.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_saved_work_branches.py",
+      "title": "Situation"
+    },
+    {
       "canonical_path": "entities/SkillBundleArchiveRecord.md",
       "id": "SkillBundleArchiveRecord",
       "kind": "entities",
@@ -102044,6 +102318,7 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/StaleOwner",
       "outgoing_internal_links": [
+        "modules/iteration_recovery.md",
         "modules/iteration_release.md",
         "modules/test_iteration_release_target.md"
       ],
@@ -103996,18 +104271,6 @@
       "title": "TaskBulkOperationsPanelProps"
     },
     {
-      "canonical_path": "entities/TaskChange.md",
-      "id": "TaskChange",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/TaskChange",
-      "outgoing_internal_links": [
-        "modules/scheduler_service.md"
-      ],
-      "role": "semantic",
-      "source_path": "backend/app/services/scheduler_service.py",
-      "title": "TaskChange"
-    },
-    {
       "canonical_path": "entities/TaskClaimRequest.md",
       "id": "TaskClaimRequest",
       "kind": "entities",
@@ -105456,6 +105719,30 @@
       "title": "TaskSkillLevel"
     },
     {
+      "canonical_path": "entities/TasksPage.address.test_Answer.md",
+      "id": "TasksPage.address.test_Answer",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/TasksPage.address.test_Answer",
+      "outgoing_internal_links": [
+        "modules/TasksPage.address.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/pages/TasksPage.address.test.tsx",
+      "title": "Answer"
+    },
+    {
+      "canonical_path": "entities/TasksPage.address.test_Command.md",
+      "id": "TasksPage.address.test_Command",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/TasksPage.address.test_Command",
+      "outgoing_internal_links": [
+        "modules/TasksPage.address.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/pages/TasksPage.address.test.tsx",
+      "title": "Command"
+    },
+    {
       "canonical_path": "entities/TaskStateChip.md",
       "id": "TaskStateChip",
       "kind": "entities",
@@ -105830,14 +106117,14 @@
         "modules/app_database.md",
         "modules/assignee_recommendation_service.md",
         "modules/demo_workspace.md",
+        "modules/live_saved_work.md",
         "modules/models___init__.md",
         "modules/planning_input_context.md",
         "modules/profile_merge_service.md",
         "modules/retained_work.md",
         "modules/services_operating_teams.md",
         "modules/team_member.md",
-        "modules/team_service.md",
-        "modules/test_agent_model_catalog_api.md"
+        "modules/team_service.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/team_member.py",
@@ -114267,7 +114554,9 @@
         "modules/adminState.md",
         "modules/AdminUnlockButton.md",
         "modules/adminUnlockPath.md",
+        "modules/IdentityBanners.md",
         "modules/identityContext.md",
+        "modules/TaskForm.md",
         "modules/useAdminUnlock.md"
       ],
       "role": "semantic",
@@ -117265,6 +117554,7 @@
       "outgoing_internal_links": [
         "entities/CommandAction.md",
         "entities/CommandGroup.md",
+        "entities/CommandMenu_TaskChange.md",
         "modules/CommandMenu.md"
       ],
       "role": "semantic",
@@ -117301,7 +117591,8 @@
         "modules/AppTopNav.md",
         "modules/CommandMenu.md",
         "modules/commandMenuEvents.md",
-        "modules/ContextHelp.md"
+        "modules/ContextHelp.md",
+        "modules/TasksPage.address.test.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/layout/commandMenuEvents.ts",
@@ -120099,10 +120390,12 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/IdentityBanners",
       "outgoing_internal_links": [
+        "modules/adminUnlockPath.md",
         "modules/AppShell.md",
         "modules/IdentityBanners.md",
         "modules/identityContext.md",
-        "modules/IdentityProvider.md"
+        "modules/IdentityProvider.md",
+        "modules/signInLinks.test.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/features/identity/IdentityBanners.tsx",
@@ -120605,6 +120898,7 @@
         "modules/check_plan.md",
         "modules/iteration_ci.md",
         "modules/iteration_ci_jobs.md",
+        "modules/live_saved_work.md",
         "modules/qualify_iteration_job.md",
         "modules/test_iteration_publish.md",
         "modules/test_quota_planning.md"
@@ -120688,8 +120982,11 @@
         "modules/iteration_delivery.md",
         "modules/iteration_profiles.md",
         "modules/iteration_publish.md",
+        "modules/iteration_recovery.md",
         "modules/iteration_release.md",
         "modules/iteration_supervisor.md",
+        "modules/live_saved_work.md",
+        "modules/saved_work.md",
         "modules/test_iteration_delivery.md",
         "modules/test_iteration_review.md"
       ],
@@ -120821,6 +121118,37 @@
       "role": "semantic",
       "source_path": "backend/app/cli/iteration_reads.py",
       "title": "iteration_reads Module"
+    },
+    {
+      "canonical_path": "modules/iteration_recovery.md",
+      "id": "iteration_recovery",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/iteration_recovery",
+      "outgoing_internal_links": [
+        "entities/Branch.md",
+        "entities/Branches.md",
+        "entities/Checkout.md",
+        "entities/iteration_recovery_Finding.md",
+        "entities/Line.md",
+        "entities/NewAttempt.md",
+        "entities/Reader.md",
+        "entities/Resumption.md",
+        "entities/SavedWork.md",
+        "modules/agent_routing.md",
+        "modules/iteration_ci.md",
+        "modules/iteration_coordinator.md",
+        "modules/iteration_delivery.md",
+        "modules/iteration_recovery.md",
+        "modules/iteration_release.md",
+        "modules/iteration_supervisor.md",
+        "modules/live_saved_work.md",
+        "modules/schemas_agent.md",
+        "modules/test_iteration_resume_saved_work.md",
+        "modules/test_iteration_saved_work.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/cli/iteration_recovery.py",
+      "title": "iteration_recovery Module"
     },
     {
       "canonical_path": "modules/iteration_release.md",
@@ -121327,7 +121655,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/labelLookupFixtures",
       "outgoing_internal_links": [
-        "entities/Answer.md",
+        "entities/labelLookupFixtures_Answer.md",
         "modules/labelLookupFixtures.md",
         "modules/LabelSelector.test.md",
         "modules/TaskList.labels.test.md",
@@ -121683,6 +122011,20 @@
       "title": "live_attempt Module"
     },
     {
+      "canonical_path": "modules/live_saved_work.md",
+      "id": "live_saved_work",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/live_saved_work",
+      "outgoing_internal_links": [
+        "entities/GitHub.md",
+        "entities/LiveWorld.md",
+        "modules/live_saved_work.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/support/live_saved_work.py",
+      "title": "live_saved_work Module"
+    },
+    {
       "canonical_path": "modules/LiveWindowStatus.md",
       "id": "LiveWindowStatus",
       "kind": "modules",
@@ -121848,7 +122190,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/lock_order",
       "outgoing_internal_links": [
-        "entities/Finding.md",
+        "entities/lock_order_Finding.md",
         "modules/app_database.md",
         "modules/conftest.md",
         "modules/lock_order.md",
@@ -122067,18 +122409,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/merge",
       "outgoing_internal_links": [
-        "modules/app_authority.md",
-        "modules/github_links.md",
-        "modules/github_reconciliation_service.md",
-        "modules/merge.md",
-        "modules/models_agent.md",
-        "modules/test_delivery_prerequisite_tools.md",
-        "modules/test_release_disconnected_work.md",
-        "modules/test_release_review_verdicts.md",
-        "modules/test_review_provenance_transports.md",
-        "modules/test_reviewer_feasibility.md",
-        "modules/test_scoped_review_evidence.md",
-        "modules/test_task_replacement.md"
+        "modules/merge.md"
       ],
       "role": "semantic",
       "source_path": "backend/tests/support/merge.py",
@@ -124143,6 +124474,7 @@
         "modules/TaskList.md",
         "modules/taskService.md",
         "modules/taskState.md",
+        "modules/useCurrentAddress.md",
         "modules/useLiveWindow.md"
       ],
       "role": "semantic",
@@ -128238,6 +128570,19 @@
       "title": "saved_views Module"
     },
     {
+      "canonical_path": "modules/saved_work.md",
+      "id": "saved_work",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/saved_work",
+      "outgoing_internal_links": [
+        "entities/SavedWorld.md",
+        "modules/saved_work.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/support/saved_work.py",
+      "title": "saved_work Module"
+    },
+    {
       "canonical_path": "modules/savedView.md",
       "id": "savedView",
       "kind": "modules",
@@ -128462,8 +128807,8 @@
         "entities/MissingCalendarYear.md",
         "entities/RebaselineReasonTooShort.md",
         "entities/RescheduleResult.md",
+        "entities/scheduler_service_TaskChange.md",
         "entities/SchedulerService.md",
-        "entities/TaskChange.md",
         "modules/scheduler_service.md"
       ],
       "role": "semantic",
@@ -130227,6 +130572,8 @@
         "modules/SampleProjectAction.md",
         "modules/scopeParams.check.test.md",
         "modules/scopeParams.md",
+        "modules/TaskEditorDrawer.md",
+        "modules/TasksPage.md",
         "modules/useScopeLink.md",
         "modules/useWorkScope.md",
         "modules/workScope.md"
@@ -131022,6 +131369,24 @@
       "role": "semantic",
       "source_path": "backend/app/autonomy/signing.py",
       "title": "signing Module"
+    },
+    {
+      "canonical_path": "modules/signInLinks.test.md",
+      "id": "signInLinks.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/signInLinks.test",
+      "outgoing_internal_links": [
+        "modules/AccountMenu.md",
+        "modules/IdentityBanners.md",
+        "modules/identityContext.md",
+        "modules/identityFixtures.md",
+        "modules/renderWithProviders.md",
+        "modules/signInLinks.test.md",
+        "modules/TaskForm.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/features/identity/signInLinks.test.tsx",
+      "title": "signInLinks.test Module"
     },
     {
       "canonical_path": "modules/single-page-toolbar.md",
@@ -133634,6 +133999,32 @@
       "role": "semantic",
       "source_path": "frontend/src/test/taskServiceMock.test.ts",
       "title": "taskServiceMock.test Module"
+    },
+    {
+      "canonical_path": "modules/TasksPage.address.test.md",
+      "id": "TasksPage.address.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/TasksPage.address.test",
+      "outgoing_internal_links": [
+        "entities/CommandName.md",
+        "entities/Control.md",
+        "entities/Router.md",
+        "entities/TasksPage.address.test_Answer.md",
+        "entities/TasksPage.address.test_Command.md",
+        "modules/adminAccessMock.md",
+        "modules/CommandMenu.md",
+        "modules/commandMenuEvents.md",
+        "modules/renderWithProviders.md",
+        "modules/savedView.md",
+        "modules/ScopeBar.md",
+        "modules/scopeStore.md",
+        "modules/TasksPage.address.test.md",
+        "modules/TasksPage.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/pages/TasksPage.address.test.tsx",
+      "title": "TasksPage.address.test Module"
     },
     {
       "canonical_path": "modules/TasksPage.board.test.md",
@@ -136590,18 +136981,7 @@
         "entities/Fleet.md",
         "entities/test_iteration_delivery_Authority.md",
         "entities/test_iteration_delivery_Machine.md",
-        "modules/host_names.md",
-        "modules/iteration_ci.md",
-        "modules/iteration_coordinator.md",
-        "modules/iteration_delivery.md",
-        "modules/iteration_publish.md",
-        "modules/iteration_release.md",
-        "modules/test_iteration_delivery.md",
-        "modules/test_iteration_delivery_argv.md",
-        "modules/test_iteration_delivery_releases.md",
-        "modules/test_iteration_release.md",
-        "modules/test_iteration_release_target.md",
-        "modules/unusable_input.md"
+        "modules/test_iteration_delivery.md"
       ],
       "role": "semantic",
       "source_path": "backend/tests/test_iteration_delivery.py",
@@ -136704,6 +137084,40 @@
       "title": "test_iteration_journal_texts Module"
     },
     {
+      "canonical_path": "modules/test_iteration_kept_decision.md",
+      "id": "test_iteration_kept_decision",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_iteration_kept_decision",
+      "outgoing_internal_links": [
+        "entities/Attempts.md",
+        "modules/saved_work.md",
+        "modules/test_iteration_delivery.md",
+        "modules/test_iteration_kept_decision.md",
+        "modules/test_iteration_release.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_kept_decision.py",
+      "title": "test_iteration_kept_decision Module"
+    },
+    {
+      "canonical_path": "modules/test_iteration_kept_decision_server.md",
+      "id": "test_iteration_kept_decision_server",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_iteration_kept_decision_server",
+      "outgoing_internal_links": [
+        "modules/live_saved_work.md",
+        "modules/saved_work.md",
+        "modules/test_iteration_kept_decision_server.md",
+        "modules/test_iteration_publish.md",
+        "modules/test_iteration_release.md",
+        "modules/test_pm_harnesses_and_ownership.md",
+        "modules/test_team_pm_dispatch.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_kept_decision_server.py",
+      "title": "test_iteration_kept_decision_server Module"
+    },
+    {
       "canonical_path": "modules/test_iteration_limits.md",
       "id": "test_iteration_limits",
       "kind": "modules",
@@ -136764,16 +137178,7 @@
         "entities/test_iteration_release_Provider.md",
         "entities/test_iteration_release_Server.md",
         "entities/test_iteration_release_World.md",
-        "modules/iteration_ci.md",
-        "modules/iteration_publish.md",
-        "modules/iteration_release.md",
-        "modules/schemas_release.md",
-        "modules/test_iteration_delivery.md",
-        "modules/test_iteration_delivery_argv.md",
-        "modules/test_iteration_delivery_releases.md",
-        "modules/test_iteration_release.md",
-        "modules/test_iteration_release_target.md",
-        "modules/unusable_input.md"
+        "modules/test_iteration_release.md"
       ],
       "role": "semantic",
       "source_path": "backend/tests/test_iteration_release.py",
@@ -136791,6 +137196,7 @@
         "modules/host_names.md",
         "modules/iteration_ci.md",
         "modules/iteration_release.md",
+        "modules/saved_work.md",
         "modules/test_iteration_delivery.md",
         "modules/test_iteration_delivery_releases.md",
         "modules/test_iteration_release.md",
@@ -136799,6 +137205,44 @@
       "role": "semantic",
       "source_path": "backend/tests/test_iteration_release_target.py",
       "title": "test_iteration_release_target Module"
+    },
+    {
+      "canonical_path": "modules/test_iteration_resume_saved_work.md",
+      "id": "test_iteration_resume_saved_work",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_iteration_resume_saved_work",
+      "outgoing_internal_links": [
+        "modules/host_names.md",
+        "modules/iteration_ci.md",
+        "modules/iteration_coordinator.md",
+        "modules/iteration_recovery.md",
+        "modules/pm_harness_service.md",
+        "modules/saved_work.md",
+        "modules/test_iteration_coordinator.md",
+        "modules/test_iteration_delivery.md",
+        "modules/test_iteration_release.md",
+        "modules/test_iteration_resume_saved_work.md",
+        "modules/time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_resume_saved_work.py",
+      "title": "test_iteration_resume_saved_work Module"
+    },
+    {
+      "canonical_path": "modules/test_iteration_resumed_publication.md",
+      "id": "test_iteration_resumed_publication",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_iteration_resumed_publication",
+      "outgoing_internal_links": [
+        "modules/live_saved_work.md",
+        "modules/test_iteration_publish.md",
+        "modules/test_iteration_release.md",
+        "modules/test_iteration_resumed_publication.md",
+        "modules/test_team_pm_dispatch.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_resumed_publication.py",
+      "title": "test_iteration_resumed_publication Module"
     },
     {
       "canonical_path": "modules/test_iteration_review.md",
@@ -136811,6 +137255,52 @@
       "role": "semantic",
       "source_path": "backend/tests/test_iteration_review.py",
       "title": "test_iteration_review Module"
+    },
+    {
+      "canonical_path": "modules/test_iteration_saved_work.md",
+      "id": "test_iteration_saved_work",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_iteration_saved_work",
+      "outgoing_internal_links": [
+        "modules/agent_work_service.md",
+        "modules/iteration_recovery.md",
+        "modules/saved_work.md",
+        "modules/test_iteration_delivery.md",
+        "modules/test_iteration_release.md",
+        "modules/test_iteration_saved_work.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_saved_work.py",
+      "title": "test_iteration_saved_work Module"
+    },
+    {
+      "canonical_path": "modules/test_iteration_saved_work_branches.md",
+      "id": "test_iteration_saved_work_branches",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_iteration_saved_work_branches",
+      "outgoing_internal_links": [
+        "entities/Situation.md",
+        "modules/iteration_ci.md",
+        "modules/saved_work.md",
+        "modules/test_iteration_delivery.md",
+        "modules/test_iteration_release.md",
+        "modules/test_iteration_saved_work_branches.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_saved_work_branches.py",
+      "title": "test_iteration_saved_work_branches Module"
+    },
+    {
+      "canonical_path": "modules/test_iteration_saved_work_server.md",
+      "id": "test_iteration_saved_work_server",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_iteration_saved_work_server",
+      "outgoing_internal_links": [
+        "modules/test_iteration_saved_work_server.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_saved_work_server.py",
+      "title": "test_iteration_saved_work_server Module"
     },
     {
       "canonical_path": "modules/test_iteration_supervisor.md",
@@ -141710,6 +142200,26 @@
       "role": "semantic",
       "source_path": "frontend/src/components/common/useConfirmDialog.tsx",
       "title": "useConfirmDialog Module"
+    },
+    {
+      "canonical_path": "modules/useCurrentAddress.md",
+      "id": "useCurrentAddress",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/useCurrentAddress",
+      "outgoing_internal_links": [
+        "modules/PagedTaskBrowser.md",
+        "modules/PipelineView.md",
+        "modules/TaskEditorDrawer.md",
+        "modules/TaskList.md",
+        "modules/TaskReadView.md",
+        "modules/TasksPage.md",
+        "modules/useCurrentAddress.md",
+        "modules/useScopeLink.md",
+        "modules/useWorkScope.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/navigation/useCurrentAddress.ts",
+      "title": "useCurrentAddress Module"
     },
     {
       "canonical_path": "modules/useDirectoryTeams.md",
@@ -168135,6 +168645,7 @@
         "modules/iteration_profiles.md",
         "modules/iteration_publish.md",
         "modules/iteration_reads.md",
+        "modules/iteration_recovery.md",
         "modules/iteration_release.md",
         "modules/iteration_review.md",
         "modules/iteration_supervisor.md",
@@ -169554,6 +170065,7 @@
         "modules/iteration_publish.md",
         "modules/iteration_queue.md",
         "modules/iteration_reads.md",
+        "modules/iteration_recovery.md",
         "modules/iteration_release.md",
         "modules/iteration_review.md",
         "modules/iteration_service.md",
@@ -169606,6 +170118,7 @@
         "modules/lintRules.test.md",
         "modules/literals.ru.md",
         "modules/live_attempt.md",
+        "modules/live_saved_work.md",
         "modules/LiveWindowStatus.md",
         "modules/llm_service.md",
         "modules/load_common.md",
@@ -170000,6 +170513,7 @@
         "modules/sampleProjectStore.md",
         "modules/saved_view_service.md",
         "modules/saved_views.md",
+        "modules/saved_work.md",
         "modules/savedView.md",
         "modules/SavedViewDialogs.md",
         "modules/SavedViewsControl.md",
@@ -170129,6 +170643,7 @@
         "modules/sharedUnlock.md",
         "modules/shellViewport.test.md",
         "modules/signing.md",
+        "modules/signInLinks.test.md",
         "modules/single-page-toolbar.md",
         "modules/singleKeyShortcutPreference.md",
         "modules/SlideOverDrawer.md",
@@ -170284,6 +170799,7 @@
         "modules/taskService.md",
         "modules/taskServiceMock.md",
         "modules/taskServiceMock.test.md",
+        "modules/TasksPage.address.test.md",
         "modules/TasksPage.board.test.md",
         "modules/TasksPage.labels.test.md",
         "modules/TasksPage.md",
@@ -170482,12 +170998,19 @@
         "modules/test_iteration_dispatch_merge_prerequisites.md",
         "modules/test_iteration_hooks.md",
         "modules/test_iteration_journal_texts.md",
+        "modules/test_iteration_kept_decision.md",
+        "modules/test_iteration_kept_decision_server.md",
         "modules/test_iteration_limits.md",
         "modules/test_iteration_profiles.md",
         "modules/test_iteration_publish.md",
         "modules/test_iteration_release.md",
         "modules/test_iteration_release_target.md",
+        "modules/test_iteration_resume_saved_work.md",
+        "modules/test_iteration_resumed_publication.md",
         "modules/test_iteration_review.md",
+        "modules/test_iteration_saved_work.md",
+        "modules/test_iteration_saved_work_branches.md",
+        "modules/test_iteration_saved_work_server.md",
         "modules/test_iteration_supervisor.md",
         "modules/test_iteration_supervisor_prerequisites.md",
         "modules/test_iteration_wake.md",
@@ -170791,6 +171314,7 @@
         "modules/useAgentTeamReadiness.md",
         "modules/useAnalyticsScope.md",
         "modules/useConfirmDialog.md",
+        "modules/useCurrentAddress.md",
         "modules/useDirectoryTeams.md",
         "modules/useDraftDismissal.md",
         "modules/useDraftDismissal.test.md",
@@ -171391,6 +171915,7 @@
         "modules/iteration_publish.md",
         "modules/iteration_queue.md",
         "modules/iteration_reads.md",
+        "modules/iteration_recovery.md",
         "modules/iteration_release.md",
         "modules/iteration_review.md",
         "modules/iteration_service.md",
@@ -171443,6 +171968,7 @@
         "modules/lintRules.test.md",
         "modules/literals.ru.md",
         "modules/live_attempt.md",
+        "modules/live_saved_work.md",
         "modules/LiveWindowStatus.md",
         "modules/llm_service.md",
         "modules/load_common.md",
@@ -171837,6 +172363,7 @@
         "modules/sampleProjectStore.md",
         "modules/saved_view_service.md",
         "modules/saved_views.md",
+        "modules/saved_work.md",
         "modules/savedView.md",
         "modules/SavedViewDialogs.md",
         "modules/SavedViewsControl.md",
@@ -171966,6 +172493,7 @@
         "modules/sharedUnlock.md",
         "modules/shellViewport.test.md",
         "modules/signing.md",
+        "modules/signInLinks.test.md",
         "modules/single-page-toolbar.md",
         "modules/singleKeyShortcutPreference.md",
         "modules/SlideOverDrawer.md",
@@ -172121,6 +172649,7 @@
         "modules/taskService.md",
         "modules/taskServiceMock.md",
         "modules/taskServiceMock.test.md",
+        "modules/TasksPage.address.test.md",
         "modules/TasksPage.board.test.md",
         "modules/TasksPage.labels.test.md",
         "modules/TasksPage.md",
@@ -172319,12 +172848,19 @@
         "modules/test_iteration_dispatch_merge_prerequisites.md",
         "modules/test_iteration_hooks.md",
         "modules/test_iteration_journal_texts.md",
+        "modules/test_iteration_kept_decision.md",
+        "modules/test_iteration_kept_decision_server.md",
         "modules/test_iteration_limits.md",
         "modules/test_iteration_profiles.md",
         "modules/test_iteration_publish.md",
         "modules/test_iteration_release.md",
         "modules/test_iteration_release_target.md",
+        "modules/test_iteration_resume_saved_work.md",
+        "modules/test_iteration_resumed_publication.md",
         "modules/test_iteration_review.md",
+        "modules/test_iteration_saved_work.md",
+        "modules/test_iteration_saved_work_branches.md",
+        "modules/test_iteration_saved_work_server.md",
         "modules/test_iteration_supervisor.md",
         "modules/test_iteration_supervisor_prerequisites.md",
         "modules/test_iteration_wake.md",
@@ -172628,6 +173164,7 @@
         "modules/useAgentTeamReadiness.md",
         "modules/useAnalyticsScope.md",
         "modules/useConfirmDialog.md",
+        "modules/useCurrentAddress.md",
         "modules/useDirectoryTeams.md",
         "modules/useDraftDismissal.md",
         "modules/useDraftDismissal.test.md",
@@ -172722,5 +173259,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:ecb57f067f58eb7e5401202058bced57b5c5e895777a19bb1168c5983108aa69"
+  "source_hash": "sha256:09904295bbab99e9641c76386777d6f8f33f8f9c4161aac89dbba88c4d176b23"
 }

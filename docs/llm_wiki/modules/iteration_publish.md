@@ -61,7 +61,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (34) |
+| Inbound | `backend` (35) |
 | Outbound | `backend` (16) |
 
 ### External packages
@@ -70,7 +70,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 41 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 42 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -79,8 +79,8 @@ flowchart LR
 | [WorkChordReadUnavailable](../entities/WorkChordReadUnavailable.md) | 36 | `Hold` | A worker read failed without spending an operation attempt. |
 | [Provider](../entities/iteration_publish_Provider.md) | 52 | `Protocol` | — |
 | [GitHubCli](../entities/GitHubCli.md) | 60 | — | Small GitHub adapter using the host's authenticated gh installation. |
-| [WorkChordClient](../entities/WorkChordClient.md) | 197 | — | REST client pinned to the live 1.11-compatible worker contract. |
-| [CoordinatorReadbackClient](../entities/CoordinatorReadbackClient.md) | 387 | — | Separate admin-scoped canonical task read; never constructed by worker flow. |
+| [WorkChordClient](../entities/WorkChordClient.md) | 209 | — | REST client pinned to the live 1.11-compatible worker contract. |
+| [CoordinatorReadbackClient](../entities/CoordinatorReadbackClient.md) | 401 | — | Separate admin-scoped canonical task read; never constructed by worker flow. |
 
 ## Functions
 

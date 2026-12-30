@@ -13,6 +13,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskReadView.tsx`._
 | `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../features/mutationFeedback` | `MutationFeedbackMeta` | Declaration | erased |
 | `../../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
+| `../../navigation/useCurrentAddress` | `useChangeSearchParams` | — | compiler-dependent |
 | `../../services/taskService` | `taskService` | — | compiler-dependent |
 | `../../types/task` | `Task`, `TaskBrief` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage`, `normalizeApiError` | — | compiler-dependent |
@@ -81,7 +82,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (14) |
-| Outbound | `frontend` (35) |
+| Outbound | `frontend` (36) |
 
 ### External packages
 
@@ -89,15 +90,15 @@ flowchart LR
 |---|---:|---:|
 | typescript | 6 | 0 |
 
-> All 49 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 50 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TaskViewPart](../entities/TaskViewPart.md) | Type alias | 43 | `'brief' \| 'work' \| 'activity'` | — |
-| [DraftSection](../entities/DraftSection.md) | Type alias | 69 | `'work' \| 'dependencies' \| 'time' \| 'discussion'` | Sections that can hold an unsaved draft. Each reports its own flag, so one section cannot clear another's. |
-| [SectionDirty](../entities/SectionDirty.md) | Type alias | 71 | `{ taskId: number; sections: Partial<Record<DraftSection, boolean>> }` | Dirty flags for the task they were reported for; flags from another task never count. |
+| [TaskViewPart](../entities/TaskViewPart.md) | Type alias | 44 | `'brief' \| 'work' \| 'activity'` | — |
+| [DraftSection](../entities/DraftSection.md) | Type alias | 70 | `'work' \| 'dependencies' \| 'time' \| 'discussion'` | Sections that can hold an unsaved draft. Each reports its own flag, so one section cannot clear another's. |
+| [SectionDirty](../entities/SectionDirty.md) | Type alias | 72 | `{ taskId: number; sections: Partial<Record<DraftSection, boolean>> }` | Dirty flags for the task they were reported for; flags from another task never count. |
 
 ## Functions
 

@@ -1,6 +1,6 @@
 # Connection
 
-**Location:** `backend/app/cli/iteration_coordinator.py:510`
+**Location:** `backend/app/cli/iteration_coordinator.py:521`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_coordinator](../modules/iteration_coordinator.md)
@@ -94,4 +94,4 @@ flowchart LR
 | `test_ambiguous_write_stops_with_no_credential_or_body` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
 | `test_approved_free_local_roles_need_no_supplier_account` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
 
-> References: showing 12 of 83 logical references; 71 omitted by the 12-row generated summary limit.
+> References: showing 12 of 84 logical references; 72 omitted by the 12-row generated summary limit.

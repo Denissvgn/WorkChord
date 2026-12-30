@@ -1,6 +1,6 @@
 # MobilePanel
 
-**Location:** `frontend/src/pages/TasksPage.tsx:103`
+**Location:** `frontend/src/pages/TasksPage.tsx:106`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [TasksPage](../modules/TasksPage.md)

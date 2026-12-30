@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/features/scope/useWorkScope.ts`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../navigation/scopeParams` | `parseScope` | — | compiler-dependent |
+| `../../navigation/useCurrentAddress` | `usePageAddress` | — | compiler-dependent |
 | `../../services/iterationService` | `iterationService` | — | compiler-dependent |
 | `./namedIteration` | `forgetCompletedSearchUnless`, `recordCompletedSearch` | — | compiler-dependent |
 | `./scopeStore` | `RememberedScope` | Specifier | compiler-dependent |
@@ -48,7 +49,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (24) |
-| Outbound | `frontend` (5) |
+| Outbound | `frontend` (6) |
 
 ### External packages
 
@@ -56,14 +57,14 @@ flowchart LR
 |---|---:|---:|
 | typescript | 3 | 0 |
 
-> All 29 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 30 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [WorkScopeValue](../entities/WorkScopeValue.md) | Interface | 24 | — | — |
-| [WorkScopeCommands](../entities/WorkScopeCommands.md) | Type alias | 43 | `Pick<WorkScopeValue, 'setScope' \| 'setProject' \| 'setIteration'>` | — |
+| [WorkScopeValue](../entities/WorkScopeValue.md) | Interface | 25 | — | — |
+| [WorkScopeCommands](../entities/WorkScopeCommands.md) | Type alias | 44 | `Pick<WorkScopeValue, 'setScope' \| 'setProject' \| 'setIteration'>` | — |
 
 ## Functions
 

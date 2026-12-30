@@ -34,6 +34,7 @@ flowchart LR
     n2 --> n3
     n4 --> n1
     n4 --> n2
+    n4 --> n3
     click n0 "../modules/namedIteration.test.md"
     click n1 "../modules/namedIteration.md"
     click n2 "../modules/useWorkScope.md"

@@ -34,76 +34,29 @@ Exercise release closeout stages against fixture releases, real Git and a fixtur
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/cli/iteration_ci.py"]
-    n1["backend/app/cli/iteration_publish.py"]
-    n2["backend/app/cli/iteration_release.py"]
-    n3["backend/app/schemas/release.py"]
-    n4["backend/tests/support/unusable_input.py"]
-    n5["backend/tests/test_iteration_delivery.py"]
-    n6["backend/tests/test_iteration_delivery_argv.py"]
-    n7["backend/tests/test_iteration_delivery_releases.py"]
-    n8["backend/tests/test_iteration_release.py"]
-    n9["backend/tests/test_iteration_release_target.py"]
+    n0["backend"]
+    n1["backend/tests/test_iteration_release.py"]
+    n0 --> n1
     n1 --> n0
-    n1 --> n2
-    n2 --> n0
-    n2 --> n1
-    n2 --> n3
-    n5 --> n0
-    n5 --> n1
-    n5 --> n2
-    n5 --> n4
-    n5 --> n8
-    n5 --> n9
-    n6 --> n0
-    n6 --> n2
-    n6 --> n5
-    n6 --> n8
-    n7 --> n0
-    n7 --> n1
-    n7 --> n2
-    n7 --> n5
-    n7 --> n8
-    n7 --> n9
-    n8 --> n0
-    n8 --> n1
-    n8 --> n2
-    n8 --> n3
-    n8 --> n4
-    n9 --> n0
-    n9 --> n2
-    n9 --> n8
-    click n0 "../modules/iteration_ci.md"
-    click n1 "../modules/iteration_publish.md"
-    click n2 "../modules/iteration_release.md"
-    click n3 "../modules/schemas_release.md"
-    click n4 "../modules/unusable_input.md"
-    click n5 "../modules/test_iteration_delivery.md"
-    click n6 "../modules/test_iteration_delivery_argv.md"
-    click n7 "../modules/test_iteration_delivery_releases.md"
-    click n8 "../modules/test_iteration_release.md"
-    click n9 "../modules/test_iteration_release_target.md"
+    click n1 "../modules/test_iteration_release.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [test_iteration_delivery](../modules/test_iteration_delivery.md) |
-| Inbound | [test_iteration_delivery_argv](../modules/test_iteration_delivery_argv.md) |
-| Inbound | [test_iteration_delivery_releases](../modules/test_iteration_delivery_releases.md) |
-| Inbound | [test_iteration_release_target](../modules/test_iteration_release_target.md) |
-| Outbound | [iteration_ci](../modules/iteration_ci.md) |
-| Outbound | [iteration_publish](../modules/iteration_publish.md) |
-| Outbound | [iteration_release](../modules/iteration_release.md) |
-| Outbound | [schemas_release](../modules/schemas_release.md) |
-| Outbound | [unusable_input](../modules/unusable_input.md) |
+| Inbound | `backend` (13) |
+| Outbound | `backend` (5) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | python | 2 | 1 |
+
+> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

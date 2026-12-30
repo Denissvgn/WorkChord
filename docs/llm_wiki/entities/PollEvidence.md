@@ -1,6 +1,6 @@
 # _PollEvidence
 
-**Location:** `backend/app/cli/iteration_coordinator.py:1609`
+**Location:** `backend/app/cli/iteration_coordinator.py:1630`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_coordinator](../modules/iteration_coordinator.md)
@@ -52,15 +52,18 @@ Diagnostic evidence shared across selection, confirmation and dispatch in one po
 flowchart LR
     n0["_PollEvidence (backend/app/cli/iteration_coordinator.py)"]
     n1["tick (backend/app/cli/iteration_coordinator.py)"]
-    n2["test_select_captures_pm_contact_from_team_when_routing_is_unready (backend/tests/test_iteration_coordinator.py)"]
-    n3["test_select_does_not_attribute_missing_capability_to_incompatible_pm (backend/tests/test_iteration_coordinator.py)"]
+    n2["SavedWork._checks (backend/app/cli/iteration_recovery.py)"]
+    n3["test_select_captures_pm_contact_from_team_when_routing_is_unready (backend/tests/test_iteration_coordinator.py)"]
+    n4["test_select_does_not_attribute_missing_capability_to_incompatible_pm (backend/tests/test_iteration_coordinator.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
+    n4 --> n0
     click n0 "../modules/iteration_coordinator.md"
     click n1 "../modules/iteration_coordinator.md"
-    click n2 "../modules/test_iteration_coordinator.md"
+    click n2 "../modules/iteration_recovery.md"
     click n3 "../modules/test_iteration_coordinator.md"
+    click n4 "../modules/test_iteration_coordinator.md"
 ```
 
 ### Summary
@@ -74,5 +77,6 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `tick` | call | [iteration_coordinator](../modules/iteration_coordinator.md) | 1 |
+| `SavedWork._checks` | call | [iteration_recovery](../modules/iteration_recovery.md) | 1 |
 | `test_select_captures_pm_contact_from_team_when_routing_is_unready` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
 | `test_select_does_not_attribute_missing_capability_to_incompatible_pm` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |

@@ -50,15 +50,16 @@ Authorized client input; identity and policy fields are server-owned.
 flowchart LR
     n0["TaskRoutingAssessmentCommand (backend/app/schemas/agent_routing.py)"]
     n1["RoutingContractModel (backend/app/schemas/agent_routing.py)"]
-    n2["backend/app/mcp_agent_tools.py"]
-    n3["create_task_routing_assessment (backend/app/routers/agent_planning.py)"]
-    n4["TaskRoutingAssessmentCommand.validate_band_and_review_override (backend/app/schemas/agent_routing.py)"]
-    n5["AgentRoutingService.create_assessment (backend/app/services/agent_routing_service.py)"]
-    n6["_assessment_command (backend/tests/test_agent_routing_service.py)"]
-    n7["backend/tests/test_agent_routing_wave3_contract.py"]
-    n8["_assessment_command (backend/tests/test_agent_routing_wave6_qualification.py)"]
-    n9["_create_assessment_with_parity (backend/tests/test_agent_routing_wave6_qualification.py)"]
-    n10["backend/tests/test_agent_skill_routing_guidance.py"]
+    n2["backend/app/cli/iteration_recovery.py"]
+    n3["backend/app/mcp_agent_tools.py"]
+    n4["create_task_routing_assessment (backend/app/routers/agent_planning.py)"]
+    n5["TaskRoutingAssessmentCommand.validate_band_and_review_override (backend/app/schemas/agent_routing.py)"]
+    n6["AgentRoutingService.create_assessment (backend/app/services/agent_routing_service.py)"]
+    n7["_assessment_command (backend/tests/test_agent_routing_service.py)"]
+    n8["backend/tests/test_agent_routing_wave3_contract.py"]
+    n9["_assessment_command (backend/tests/test_agent_routing_wave6_qualification.py)"]
+    n10["_create_assessment_with_parity (backend/tests/test_agent_routing_wave6_qualification.py)"]
+    n11["backend/tests/test_agent_skill_routing_guidance.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -69,17 +70,19 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
+    n11 --> n0
     click n0 "../modules/agent_routing.md"
     click n1 "../modules/agent_routing.md"
-    click n2 "../modules/mcp_agent_tools.md"
-    click n3 "../modules/routers_agent_planning.md"
-    click n4 "../modules/agent_routing.md"
-    click n5 "../modules/agent_routing_service.md"
-    click n6 "../modules/test_agent_routing_service.md"
-    click n7 "../modules/test_agent_routing_wave3_contract.md"
-    click n8 "../modules/test_agent_routing_wave6_qualification.md"
+    click n2 "../modules/iteration_recovery.md"
+    click n3 "../modules/mcp_agent_tools.md"
+    click n4 "../modules/routers_agent_planning.md"
+    click n5 "../modules/agent_routing.md"
+    click n6 "../modules/agent_routing_service.md"
+    click n7 "../modules/test_agent_routing_service.md"
+    click n8 "../modules/test_agent_routing_wave3_contract.md"
     click n9 "../modules/test_agent_routing_wave6_qualification.md"
-    click n10 "../modules/test_agent_skill_routing_guidance.md"
+    click n10 "../modules/test_agent_routing_wave6_qualification.md"
+    click n11 "../modules/test_agent_skill_routing_guidance.md"
 ```
 
 ### Summary
@@ -98,6 +101,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `iteration_recovery` | import | [iteration_recovery](../modules/iteration_recovery.md) | — |
 | `mcp_agent_tools` | import | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `create_task_routing_assessment` | type_reference | [routers_agent_planning](../modules/routers_agent_planning.md) | — |
 | `TaskRoutingAssessmentCommand.validate_band_and_review_override` | type_reference | [agent_routing](../modules/agent_routing.md) | — |

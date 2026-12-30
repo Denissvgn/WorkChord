@@ -1,6 +1,6 @@
 # Host
 
-**Location:** `backend/app/cli/iteration_release.py:500`
+**Location:** `backend/app/cli/iteration_release.py:502`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_release](../modules/iteration_release.md)

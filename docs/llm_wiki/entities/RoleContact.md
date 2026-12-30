@@ -39,6 +39,7 @@ flowchart LR
     n5["_PollEvidence.profile_contact (backend/app/cli/iteration_coordinator.py)"]
     n6["_team_pm_contact (backend/app/cli/iteration_coordinator.py)"]
     n7["member (backend/app/cli/iteration_coordinator.py)"]
+    n8["NewAttempt._quota (backend/app/cli/iteration_recovery.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -46,6 +47,7 @@ flowchart LR
     n5 --> n0
     n6 --> n0
     n7 --> n0
+    n8 --> n0
     click n0 "../modules/iteration_coordinator.md"
     click n1 "../modules/iteration_coordinator.md"
     click n2 "../modules/iteration_coordinator.md"
@@ -54,6 +56,7 @@ flowchart LR
     click n5 "../modules/iteration_coordinator.md"
     click n6 "../modules/iteration_coordinator.md"
     click n7 "../modules/iteration_coordinator.md"
+    click n8 "../modules/iteration_recovery.md"
 ```
 
 ### Summary
@@ -73,3 +76,4 @@ flowchart LR
 | `_PollEvidence.profile_contact` | call | [iteration_coordinator](../modules/iteration_coordinator.md) | 1 |
 | `_team_pm_contact` | call | [iteration_coordinator](../modules/iteration_coordinator.md) | 1 |
 | `member` | call | [iteration_coordinator](../modules/iteration_coordinator.md) | 1 |
+| `NewAttempt._quota` | call | [iteration_recovery](../modules/iteration_recovery.md) | 1 |

@@ -65,7 +65,7 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Answer](../entities/Answer.md) | Type alias | 35 | `() => Promise<T>` | — |
+| [Answer](../entities/labelLookupFixtures_Answer.md) | Type alias | 35 | `() => Promise<T>` | — |
 
 ## Functions
 

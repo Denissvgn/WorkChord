@@ -1,6 +1,6 @@
 # WorkChordClient
 
-**Location:** `backend/app/cli/iteration_publish.py:197`
+**Location:** `backend/app/cli/iteration_publish.py:209`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_publish](../modules/iteration_publish.md)
@@ -26,7 +26,7 @@ REST client pinned to the live 1.11-compatible worker contract.
 | `worker_claims` | `(*, observe_task_version = None)` | — | — |
 | `readback` | `(record: dict[str, Any], expected: dict[str, Any], receipt: dict[str, Any], *, observe_task_version: Callable[[int \| str \| None, int \| None], None] \| None = None) -> dict[str, Any]` | — | — |
 | `confirm_current_fence` | `(fence: dict[str, Any]) -> None` | — | — |
-| `validate_live_brief` | `(task_id: int, assignment_id: int, progress: list[dict[str, Any]], *, observe_task_version: Callable[[int \| str \| None, int \| None], None] \| None = None) -> None` | — | — |
+| `validate_live_brief` | `(task_id: int, assignment_id: int, progress: list[dict[str, Any]], *, observe_task_version: Callable[[int \| str \| None, int \| None], None] \| None = None) -> dict` | — | Check the criteria against the assigned context, and return that context. |
 | `validate_live_destination` | `(task_id: int, assignment_id: int, project_id: int, iteration_id: int) -> None` | — | — |
 
 ## Relationships

@@ -1,6 +1,6 @@
 # _Selection
 
-**Location:** `backend/app/cli/iteration_coordinator.py:1898`
+**Location:** `backend/app/cli/iteration_coordinator.py:1919`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_coordinator](../modules/iteration_coordinator.md)
@@ -19,7 +19,7 @@ _Auto-generated from `_Selection` in `backend/app/cli/iteration_coordinator.py`.
 | `basis` | `tuple` | *required* | — |
 | `runtimes` | `dict[str, tuple[datetime, _RoleContact \| None]]` | `field(compare=False, repr=False)` | — |
 | `capacity_windows` | `dict[str, tuple[tuple[_Validity, ...], _RoleContact \| None]]` | `field(compare=False, repr=False)` | — |
-| `preview` | `_Validity` | `field(compare=False, repr=False)` | — |
+| `preview` | `_Validity \| None` | `field(compare=False, repr=False)` | — |
 
 ## Methods
 

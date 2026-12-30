@@ -48,7 +48,7 @@ flowchart LR
     n9["backend/app/services/retained_work.py"]
     n10["TeamService.add_profile_skill (backend/app/services/team_service.py)"]
     n11["TeamService.update_profile_skill (backend/app/services/team_service.py)"]
-    n12["_seed_roster_actors (backend/tests/test_agent_model_catalog_api.py)"]
+    n12["LiveWorld.grant_skill (backend/tests/support/live_saved_work.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -73,7 +73,7 @@ flowchart LR
     click n9 "../modules/retained_work.md"
     click n10 "../modules/team_service.md"
     click n11 "../modules/team_service.md"
-    click n12 "../modules/test_agent_model_catalog_api.md"
+    click n12 "../modules/live_saved_work.md"
 ```
 
 ### Summary
@@ -103,6 +103,6 @@ flowchart LR
 | `TeamService.add_profile_skill` | call | [team_service](../modules/team_service.md) | 1 |
 | `TeamService.add_profile_skill` | type_reference | [team_service](../modules/team_service.md) | — |
 | `TeamService.update_profile_skill` | type_reference | [team_service](../modules/team_service.md) | — |
-| `_seed_roster_actors` | call | [test_agent_model_catalog_api](../modules/test_agent_model_catalog_api.md) | 1 |
+| `LiveWorld.grant_skill` | call | [live_saved_work](../modules/live_saved_work.md) | 1 |
 
-> References: showing 12 of 29 logical references; 17 omitted by the 12-row generated summary limit.
+> References: showing 12 of 30 logical references; 18 omitted by the 12-row generated summary limit.

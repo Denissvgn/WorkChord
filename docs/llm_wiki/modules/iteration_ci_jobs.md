@@ -25,24 +25,28 @@ Local equivalents of supported GitHub Actions steps, derived from committed jobs
 flowchart LR
     n0["backend/app/cli/iteration_ci.py"]
     n1["backend/app/cli/iteration_ci_jobs.py"]
-    n2["backend/tests/test_iteration_publish.py"]
-    n3["backend/tests/test_quota_planning.py"]
-    n4["scripts/ci/check_plan.py"]
-    n5["scripts/ci/qualify_iteration_job.py"]
+    n2["backend/tests/support/live_saved_work.py"]
+    n3["backend/tests/test_iteration_publish.py"]
+    n4["backend/tests/test_quota_planning.py"]
+    n5["scripts/ci/check_plan.py"]
+    n6["scripts/ci/qualify_iteration_job.py"]
     n0 --> n1
     n2 --> n0
     n2 --> n1
+    n3 --> n0
     n3 --> n1
-    n4 --> n0
     n4 --> n1
     n5 --> n0
     n5 --> n1
+    n6 --> n0
+    n6 --> n1
     click n0 "../modules/iteration_ci.md"
     click n1 "../modules/iteration_ci_jobs.md"
-    click n2 "../modules/test_iteration_publish.md"
-    click n3 "../modules/test_quota_planning.md"
-    click n4 "../modules/check_plan.md"
-    click n5 "../modules/qualify_iteration_job.md"
+    click n2 "../modules/live_saved_work.md"
+    click n3 "../modules/test_iteration_publish.md"
+    click n4 "../modules/test_quota_planning.md"
+    click n5 "../modules/check_plan.md"
+    click n6 "../modules/qualify_iteration_job.md"
 ```
 
 ### Internal neighbors
@@ -50,6 +54,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [iteration_ci](../modules/iteration_ci.md) |
+| Inbound | [live_saved_work](../modules/live_saved_work.md) |
 | Inbound | [test_iteration_publish](../modules/test_iteration_publish.md) |
 | Inbound | [test_quota_planning](../modules/test_quota_planning.md) |
 | Inbound | [check_plan](../modules/check_plan.md) |

@@ -1,6 +1,6 @@
 # ScopeLinkBuilder
 
-**Location:** `frontend/src/features/scope/useScopeLink.ts:8`
+**Location:** `frontend/src/features/scope/useScopeLink.ts:9`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [useScopeLink](../modules/useScopeLink.md)

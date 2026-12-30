@@ -22,14 +22,18 @@ flowchart LR
     n1["frontend/src/components/layout/CommandMenu.tsx"]
     n2["frontend/src/components/layout/commandMenuEvents.ts"]
     n3["frontend/src/components/layout/ContextHelp.tsx"]
+    n4["frontend/src/pages/TasksPage.address.test.tsx"]
     n0 --> n2
     n0 --> n3
     n1 --> n2
     n3 --> n2
+    n4 --> n1
+    n4 --> n2
     click n0 "../modules/AppTopNav.md"
     click n1 "../modules/CommandMenu.md"
     click n2 "../modules/commandMenuEvents.md"
     click n3 "../modules/ContextHelp.md"
+    click n4 "../modules/TasksPage.address.test.md"
 ```
 
 ### Internal neighbors
@@ -39,6 +43,7 @@ flowchart LR
 | Inbound | [AppTopNav](../modules/AppTopNav.md) |
 | Inbound | [CommandMenu](../modules/CommandMenu.md) |
 | Inbound | [ContextHelp](../modules/ContextHelp.md) |
+| Inbound | [TasksPage.address.test](../modules/TasksPage.address.test.md) |
 
 ## Functions
 

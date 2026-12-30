@@ -104,4 +104,4 @@ flowchart LR
 | `live_attempt` | import | [live_attempt](../modules/live_attempt.md) | — |
 | `planning_window_reconciliation` | import | [planning_window_reconciliation](../modules/planning_window_reconciliation.md) | — |
 
-> References: showing 12 of 35 logical references; 23 omitted by the 12-row generated summary limit.
+> References: showing 12 of 36 logical references; 24 omitted by the 12-row generated summary limit.
