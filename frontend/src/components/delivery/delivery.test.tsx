@@ -150,6 +150,28 @@ describe('the delivery section of a task', () => {
         expect(entries[1]).toBe('local-ci: not finished · aaaaaaa');
     });
 
+    it('names a withdrawn report and one whose times cannot be used as that, not as a result', async () => {
+        times.getForTask.mockResolvedValue(read({ entries: [
+            { task_id: 101, stage: 'local_qualification', state: 'voided', outcome: 'passed', revision: SHA, origin: 'reported', source: 'local-ci', external_id: '3' },
+            { task_id: 101, stage: 'local_qualification', state: 'unknown', outcome: 'failed', revision: SHA, origin: 'reported', source: 'local-ci', external_id: '4' },
+        ] }));
+        renderWithProviders(<TaskDeliverySection task={task()} />);
+        await waitFor(() => expect(row('Local checks')).toContain('withdrawn'));
+        expect(row('Local checks')).toContain('times cannot be used');
+        expect(row('Local checks')).not.toMatch(/passed|failed/);
+    });
+
+    it.each([
+        ['work a person resolved', null, 'No submitted revision'],
+        ['a submission without a pull request', { actor_id: 1, run_id: 41, commit_sha: SHA }, 'No pull request in this submission'],
+        ['a submission without a commit', { actor_id: 1, run_id: 41, pull_request: PULL }, 'submit again with its commit'],
+    ] as const)('says what %s lacks, and claims no checks or merge for it', async (_name, submission, words) => {
+        renderWithProviders(<TaskDeliverySection task={task({ delivery_evidence: evidence({ submission, merge: { state: 'unknown' },
+            checks: { state: 'unknown' }, post_merge_checks: undefined, deployment: { state: 'unknown' } }) })} />);
+        await waitFor(() => expect(row('Submitted')).toContain(words));
+        expect(section()).not.toHaveTextContent(/Passed \w{7}|Merged into/);
+    });
+
     it('takes waits and what is missing from the delivery time read, with its own figures', async () => {
         renderWithProviders(<TaskDeliverySection task={task()} />);
         await waitFor(() => expect(row('Largest waits')).toContain('Waiting for the merge: 1 h 5 min'));

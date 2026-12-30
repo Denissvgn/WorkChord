@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { deliveryEvidence } from '../test/fixtures/deliveryEvidence';
-import type { TaskDeliveryEnvironment, TaskDeliveryEvidence, TaskStatus } from '../types/task';
+import type { Task, TaskDeliveryEnvironment, TaskDeliveryEvidence, TaskStatus } from '../types/task';
+import { defaultFilters } from '../utils/taskFilterDefaults';
+import { taskMatchesFilters } from '../utils/taskFilters';
+import { mayWaitForAgent } from './agentTeamSetup/waitingWork';
 import { deliveryLineOf } from './deliveryProgress';
 import { deliveryStateOf } from './deliveryState';
 
@@ -110,5 +113,22 @@ describe('the chip of an accepted pass', () => {
         expect(deliveryStateOf(task('open'))).toBe('acceptedAwaitingMerge');
         expect(deliveryStateOf(task('unknown'))).toBe('acceptedAwaitingMerge');
         expect(deliveryStateOf(task('merged'))).toBe('acceptedAwaitingClosure');
+    });
+});
+
+describe('closed work whose deployment failed', () => {
+    const task = { id: 1, status: 'closed', tags: [], dependencies: [], children: [], is_overdue: false,
+        delivery_evidence: evidence({ environments: [environment('failed')] }) } as unknown as Task;
+
+    it('stays under Closed and does not come back as work that needs attention', () => {
+        expect(taskMatchesFilters(task, { ...defaultFilters, status: 'closed' })).toBe(true);
+        expect(taskMatchesFilters(task, { ...defaultFilters, needsAttention: true })).toBe(false);
+    });
+});
+
+describe('a pass that waits for nothing of the work', () => {
+    it('leaves no wait for an agent to report', () => {
+        const task = { id: 1, status: 'resolved', delivery_evidence: deliveryEvidence('approved', { merge: { state: 'merged' } }) } as unknown as Task;
+        expect(mayWaitForAgent(task, true)).toBe(false);
     });
 });
