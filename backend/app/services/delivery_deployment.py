@@ -19,8 +19,9 @@ from typing import Optional
 
 from app.utils.github_links import full_commit_sha
 
-# A project's deployments are read again for every task of a page, so each revision is checked once.
-_commit = lru_cache(maxsize=4096)(full_commit_sha)
+# A project's deployments are read again for every task of a page, so each revision is checked once. The cache has
+# to hold all of them: one that is smaller is emptied by every task before the next one asks.
+_commit = lru_cache(maxsize=65536)(full_commit_sha)
 
 # Worst first: what the one line about several environments names.
 STATUSES = ("failed", "rolled_back", "replaced", "not_verified", "unknown", "deployed")
@@ -143,7 +144,8 @@ def _state(work: Work, environment: str, deployments: Sequence[Deployment]) -> O
                 if doubt is not None or later is not None:
                     # What ran before this attempt was never compared, so nobody knows what is left.
                     doubt = NOT_COMPARED_ATTEMPT, item
-                else:
+                # A failure that was seen is not softened to "not verified".
+                elif status != "failed":
                     status, decided, attempt = "not_verified", item, None
         elif relation == "not_compared" and status is not None:
             if item.decision != "accepted":

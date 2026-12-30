@@ -13,7 +13,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from app.services.delivery_deployment import (
-    Deployment, Work, environment_states, listed_environments, next_to_compare, uncompared_own,
+    Deployment, Work, _commit, environment_states, listed_environments, next_to_compare, uncompared_own,
 )
 from app.services.delivery_time import Compared
 
@@ -97,6 +97,15 @@ EARLIER, ATTEMPT, MARKED = ("unknown", "earlier_revision"), ("unknown", "attempt
     ("A+ | M+ A-", "A=no", NOT_VERIFIED),
     ("A+ | M+ A?", "A=no", NOT_VERIFIED),
     ("A+ | M- A+", "A=no", ROLLED_BACK),
+    # A seen failure of the work stays one when an attempt without it fails or does not run.
+    ("A+ | M- A-", "A=no", FAILED),
+    ("A+ | M- A?", "A=no", FAILED),
+    ("| M- H-", "H=no", FAILED),
+    # An attempt nobody compared since the failure stays open, whatever fails after it.
+    ("| M- K- H-", "H=no", ATTEMPT),
+    ("| M- K? H-", "H=no", ATTEMPT),
+    # After an accepted revision that nobody compared, the attempt still leaves it unknown.
+    ("| M- N+ H-", "H=no", ("unknown", "attempt_after_not_compared")),
     # What was gone stays gone when a later attempt fails or does not run.
     ("A+ | M+ A+ A-", "A=no", ROLLED_BACK),
     ("A+ | M+ A+ A?", "A=no", ROLLED_BACK),
@@ -207,8 +216,15 @@ def truth(sequence, environment):
         if revision in HOLDS:
             had, state = True, {"+": LIVE, "-": BLOCKED, "?": UNVERIFIED}[decision]
         elif had:
-            state = GONE if decision == "+" else GONE if state == GONE else UNSURE
+            # An attempt without the work takes back nothing that is gone, and softens no failure that was seen.
+            state = GONE if decision == "+" else state if state in (GONE, BLOCKED) else UNSURE
     return state
+
+
+def unseen_failure(sequence, environment, known):
+    """Whether the newest deployment of the work there failed and nobody compared its revision, so nobody saw it."""
+    holding = [(revision, decision) for name, revision, decision in sequence if name == environment and revision in HOLDS]
+    return bool(holding) and holding[-1][1] == "-" and holding[-1][0] != "M" and known.get(holding[-1][0]) != "yes"
 
 
 def compare(deployments, merge, known):
@@ -255,8 +271,11 @@ def test_a_sample_of_all_orders_says_nothing_false_unmarked(revisions, pull_requ
         for state in environment_states(work(merge, compared, pull_request=pull_request), deployments):
             if state.status == "unknown":
                 continue
-            real = truth([(e, r, d) for e, r, d, _ in chosen], state.environment)
-            assert real in TRUE_WORDS[state.status] or state.later_not_compared, (chosen, merge, known, state, real)
+            sequence = [(e, r, d) for e, r, d, _ in chosen]
+            real = truth(sequence, state.environment)
+            # "Not verified" for a failure that nobody saw says less than there is, and nothing false.
+            less = (state.status, real) == ("not_verified", BLOCKED) and unseen_failure(sequence, state.environment, known)
+            assert real in TRUE_WORDS[state.status] or state.later_not_compared or less, (chosen, merge, known, state, real)
 
 
 def verdict(state, read_at):
@@ -269,3 +288,14 @@ def test_the_newer_read_wins_whatever_is_stored_first():
     compared.add(verdict("failure", "2026-12-16T02:00:00Z"))
     compared.add(verdict("success", "2026-12-16T01:00:00Z"))
     assert compared.post_merge["example/project#39"]["state"] == "failure"
+
+
+def test_a_projects_revisions_are_checked_once_also_when_they_are_many():
+    """Every task of a page reads the whole project again, with many thousand deployments too."""
+    deployments = [Deployment("production", f"{number:040x}", "accepted", at(number + 1), number=number, own=number == 0)
+                   for number in range(5_000)]
+    delivered = Work(True, merge=SHA["M"], merged_at=at(0))
+    environment_states(delivered, deployments)
+    checked = _commit.cache_info().misses
+    environment_states(delivered, deployments)
+    assert _commit.cache_info().misses == checked

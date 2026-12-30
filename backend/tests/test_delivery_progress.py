@@ -316,6 +316,8 @@ async def steps(world, github, task, release, *items):
     (["11:30 merge accepted", "12:00 latest accepted", "13:00 hotfix blocked", "read"],
      ("unknown", "attempt_after_not_compared")),
     (["11:30 merge not_run"], ("not_verified", None)),
+    (["10:00 older accepted", "11:30 merge blocked", "12:00 older blocked", "read"], ("failed", None)),
+    (["10:00 older accepted", "11:30 merge blocked", "12:00 older not_run", "read"], ("failed", None)),
     (["11:30 merge accepted", "12:00 merge blocked"], ("failed", None)),
     (["11:30 merge accepted", "12:00 merge blocked", "12:30 merge accepted"], ("deployed", None)),
     (["10:00 branch accepted", "read", "11:30 branch accepted", "read"], None),
@@ -323,7 +325,8 @@ async def steps(world, github, task, release, *items):
     (["11:30 older accepted", "read"], None),
 ], ids=["blocked-never-accepted", "newer-blocked", "same-revision-blocked", "forward-again", "hotfix", "older-blocked",
         "older-not-run", "rolled-back-then-failed-attempts", "older-again-not-compared", "blocked-then-accepted-unread",
-        "compared-then-hotfix-blocked", "attempt-after-unread", "not-run", "accepted-then-blocked", "blocked-then-accepted",
+        "compared-then-hotfix-blocked", "attempt-after-unread", "not-run", "failed-then-going-back-blocked",
+        "failed-then-going-back-not-run", "accepted-then-blocked", "blocked-then-accepted",
         "branch-head-before-and-after-the-merge", "branch-head", "never-held"])
 async def test_the_newest_deployment_of_an_environment_decides(world, github, case, expected):
     task, release = await merged(world, github)
@@ -523,6 +526,27 @@ async def test_reads_compare_nothing_and_switched_off_reads_send_nothing(world, 
     with pytest.raises(GitHubReadsDisabled):
         await world.catch_up(task)
     assert github.sent() == []
+
+
+async def test_each_task_of_a_page_reads_the_deployments_of_its_own_project(world, github):
+    """Two projects' tasks read together: neither sees what the other's releases deployed."""
+    task, release = await merged(world, github)
+    world.project = world.iteration = None
+    other = await world.delivered(pull=41)
+    github.pull(41, merged="10:20", branch="other")
+    await world.catch_up(other)
+    other_release = await world.release(other)
+    assert other.project_id != task.project_id
+    await world.deploy(release, OLDER, "10:00")
+    await world.deploy(release, MERGE, "11:30")
+    await world.deploy(other_release, OLDER, "12:30")
+    await world.deploy(other_release, MERGE, "11:00", environment="elsewhere")
+    await world.db.commit()
+    await world.db.refresh(task)
+    await world.db.refresh(other)
+    found = await delivery_evidence(world.db, [task, other])
+    listed = {key: [(item.environment, item.status) for item in value.deployment.environments] for key, value in found.items()}
+    assert listed == {task.id: [("production", "deployed")], other.id: [("elsewhere", "deployed")]}
 
 
 async def test_the_elapsed_times_still_end_at_the_first_accepted_deployment(world, github):
