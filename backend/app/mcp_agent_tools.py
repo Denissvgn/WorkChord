@@ -1455,6 +1455,37 @@ async def run_github_catch_up(
     return GitHubReconciliationResponse.model_validate(result).model_dump(mode="json")
 
 
+async def get_delivery_time(
+    db: AsyncSession,
+    actor: AgentActor,
+    *,
+    task_id: Optional[int] = None,
+    iteration_id: Optional[int] = None,
+) -> dict[str, Any]:
+    """MCP handler: GET /api/tasks/{task_id}/delivery-time or /api/iterations/{iteration_id}/delivery-time."""
+    from app.services.delivery_time_service import DeliveryTimeService
+
+    if (task_id is None) == (iteration_id is None):
+        raise ValueError("Name one task or one iteration.")
+    service = DeliveryTimeService(db)
+    result = await (service.for_task(task_id) if task_id is not None else service.for_iteration(iteration_id))
+    return result.model_dump(mode="json")
+
+
+async def record_delivery_stages(
+    db: AsyncSession,
+    actor: AgentActor,
+    task_id: int,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    """MCP handler: POST /api/tasks/{task_id}/delivery-stages."""
+    from app.schemas.delivery_time import DeliveryStagesWrite
+    from app.services.delivery_time_service import DeliveryTimeService
+
+    result = await DeliveryTimeService(db).record(task_id, DeliveryStagesWrite.model_validate(payload))
+    return result.model_dump(mode="json")
+
+
 async def list_delivery_dependencies(
     db: AsyncSession,
     actor: AgentActor,

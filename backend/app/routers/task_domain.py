@@ -90,6 +90,10 @@ async def domain_result(awaitable):
 
 from app.schemas.delivery_metrics import DeliveryMetricsResponse
 from app.services.delivery_metrics_service import DeliveryMetricsService
+from app.schemas.delivery_time import (
+    DeliveryStagesReceipt, DeliveryStagesWrite, DeliveryTimeResponse, IterationDeliveryTimeResponse,
+)
+from app.services.delivery_time_service import DeliveryTimeService
 from decimal import Decimal
 from app.schemas.execution_usage import ExecutionUsageSummary
 from app.services.execution_usage_service import ExecutionUsageService
@@ -103,6 +107,32 @@ async def delivery_metrics(db: DB, project_id: int | None = Query(default=None, 
     all_projects_backlog: bool = Query(default=False, description="With all_projects, include only work with no iteration; history uses recorded scope.")):
     return await domain_result(DeliveryMetricsService(db).report(project_id=project_id, iteration_id=iteration_id,
         lookback_days=lookback_days, backlog=backlog, all_projects=all_projects, all_projects_backlog=all_projects_backlog))
+
+
+@router.get("/tasks/{task_id}/delivery-time", response_model=DeliveryTimeResponse)
+async def task_delivery_time(task_id: int, db: DB):
+    """The elapsed time of one delivery by stage and wait, and what its history lacks.
+
+    Overlapping work counts once in elapsed time and in full in job time. Unknown time stays unknown.
+    The read uses stored facts and never calls GitHub.
+    """
+    return await domain_result(DeliveryTimeService(db).for_task(task_id))
+
+
+@router.post("/tasks/{task_id}/delivery-stages", response_model=DeliveryStagesReceipt)
+async def record_delivery_stages(task_id: int, data: DeliveryStagesWrite, db: DB):
+    """Report local qualification, waits with evidence or checks outside GitHub, or void reported entries.
+
+    Repeating a report changes nothing. The task, its version, status and plan stay as they are.
+    An agent reports on tasks it has or had an assignment on; voiding needs edit access.
+    """
+    return await domain_result(DeliveryTimeService(db).record(task_id, data))
+
+
+@router.get("/iterations/{iteration_id}/delivery-time", response_model=IterationDeliveryTimeResponse)
+async def iteration_delivery_time(iteration_id: int, db: DB):
+    """Elapsed delivery times of the tasks in an iteration now: both spans, stages and the largest waits, with sample sizes."""
+    return await domain_result(DeliveryTimeService(db).for_iteration(iteration_id))
 
 
 @router.get("/tasks/execution-usage", response_model=ExecutionUsageSummary)

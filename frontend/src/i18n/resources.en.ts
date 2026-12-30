@@ -5955,7 +5955,14 @@ export const englishResources = {
                         closedAcceptanceRecorded: "Acceptance recorded for closed work",
                         ownerApprovalRecorded: "Owner approval recorded",
                         startedOnAcceptedPrerequisites: "Started on prerequisites accepted and awaiting merge",
+                        deliveryStages: "Delivery times updated",
                         agentProgress: "Progress", agentCheckpoint: "Checkpoint", agentReleased: "Execution released", retainedEstimate: "Remaining work reviewed", agentBlocker: "Blocker reported",
+                    },
+                    deliveryStages: {
+                        github_one: "Read from GitHub: {{count}} new record.", github_other: "Read from GitHub: {{count}} new records.",
+                        githubNone: "Read from GitHub: no new records.",
+                        reported_one: "Reported: {{count}} entry.", reported_other: "Reported: {{count}} entries.",
+                        voided_one: "{{count}} reported entry no longer counts.", voided_other: "{{count}} reported entries no longer count.",
                     },
                 },
                 templateLabels: {
