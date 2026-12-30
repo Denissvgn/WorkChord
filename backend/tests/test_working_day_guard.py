@@ -288,6 +288,10 @@ LISTED_WAYS = {
          def test_a():
              return datetime.utcfromtimestamp(time.time()).date()
          """, 1),
+        ("""
+         def test_a():
+             return date.fromordinal(int(time.time()) % 3000 + 738000)
+         """, 1),
     ],
     "the time kept in a local or module name, or returned by a helper or fixture of the same file": [
         ("""
@@ -581,6 +585,10 @@ LISTED_WAYS = {
         ("""
          def test_a():
              return int(time.time() // (24 * 60 * 60))
+         """, 1),
+        ("""
+         def test_a():
+             return datetime(1970, 1, 1) + timedelta(seconds=time.time())
          """, 1),
     ],
     "a working-day or service clock set from the real clock, other than a lease shift": [
