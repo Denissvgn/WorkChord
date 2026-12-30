@@ -900,6 +900,11 @@ const COMMANDS: Record<string, Command> = {
 const PAGE_CHANGES: Record<string, Control> = { 'a filter': CONTROLS['another status'], 'the search': CONTROLS['the search'] };
 const COMMAND_CASES = Object.keys(COMMANDS).flatMap(command => Object.keys(PAGE_CHANGES).map(change => ({ command, change })));
 
+/** F leaves no parameter behind, so the address alone does not show that it took effect: the focus does. */
+const expectFiltersOpened = (command: string) => {
+    if (command.endsWith(' F')) expect(screen.getByRole('combobox', { name: 'Assignee' })).toHaveFocus();
+};
+
 describe('a command and a change made at the same moment', () => {
     it.each(COMMAND_CASES)('keeps $change, then $command', async ({ command, change }) => {
         const { router } = await opened(SCOPED, list);
@@ -915,6 +920,7 @@ describe('a command and a change made at the same moment', () => {
         await settle();
 
         expect(entries(addressOf(router))).toEqual(entries(consumed(expected)));
+        expectFiltersOpened(command);
     });
 
     it.each(COMMAND_CASES)('keeps $command, then $change', async ({ command, change }) => {
@@ -931,6 +937,7 @@ describe('a command and a change made at the same moment', () => {
         await settle();
 
         expect(entries(addressOf(router))).toEqual(entries(consumed(expected)));
+        expectFiltersOpened(command);
     });
 
     const VIEW_ADDRESS = `${SCOPED}&view=12`;
@@ -951,6 +958,7 @@ describe('a command and a change made at the same moment', () => {
         await settle();
 
         expect(entries(addressOf(router))).toEqual(entries(consumed(expected)));
+        expectFiltersOpened(command);
     });
 
     it.each(Object.keys(COMMANDS))('keeps %s when the view answers before the page shows it', async command => {
@@ -971,6 +979,7 @@ describe('a command and a change made at the same moment', () => {
         await settle();
 
         expect(entries(addressOf(router))).toEqual(entries(consumed(expected)));
+        expectFiltersOpened(command);
     });
 
     it('adds one history entry for a command, after the change it follows', async () => {
