@@ -604,7 +604,7 @@ class SavedWork:
                 if branch.link == BY_BRANCH:
                     # It ends before the commit, so its own link did not settle the question.
                     return Finding("unread", text)
-                return Finding("unread", f"{text}. This is not asked when the attempt's branch has a branch link to this task",
+                return Finding("unread", f"{text}. This is not asked when the attempt's branch has the commit and a branch link to this task",
                                retry_when="In the next pass, or when the attempt's branch is linked to this task")
             if tasks:
                 return self._unclear([branch], [
