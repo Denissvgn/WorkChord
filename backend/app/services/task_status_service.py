@@ -10,9 +10,9 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any, Optional, Sequence, TYPE_CHECKING
 
-from sqlalchemy import and_, case, desc, func, select
+from sqlalchemy import and_, case, desc, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import aliased, selectinload
 
 from app.models.iteration import Iteration
 from app.models.task import Task, TaskDependency, TaskStatus
@@ -28,6 +28,7 @@ from app.services.language_service import (
     schedule_next_step_message,
 )
 from app.services.outbound_webhook_service import OutboundWebhookService
+from app.services.work_metrics import effectively_deferred_ids
 
 if TYPE_CHECKING:
     from app.services.task_service import TaskService
@@ -733,38 +734,76 @@ class IterationFacts:
     """What a schedule refusal needs to know about all the tasks of one iteration, read in one statement."""
 
     closed: bool
+    # The project the iteration itself belongs to, or None.
+    owner: int | None
+    # Projects with a task in the iteration.
     projects: frozenset
-    planned_projects: frozenset
+    # Projects with a task that an apply may write, without a rebaseline reason and with one.
+    written: frozenset
+    written_with_reason: frozenset
     # Whether a rebaseline reason could release a saved commitment of this iteration.
     releasable: bool
 
 
 async def iteration_facts(db: AsyncSession, iteration_id: int) -> IterationFacts:
-    planned = Task.status == TaskStatus.PLANNED.value
+    # An apply writes more than planned work. Which tasks it writes follows SchedulerService.schedule_iteration
+    # and must change with it; the table of test_start_without_dates compares the words built from these
+    # conditions with what the real preview and apply answer.
+    deferred = effectively_deferred_ids()
+    child = aliased(Task)
+    # As _update_composite_task_dates: a parent takes the first start and the last end of its dated children,
+    # without those that hold no schedule (_holds_no_schedule: deferred or postponed). It is written when
+    # those differ from its own dates, whatever its state.
+    counted = and_(child.start_date.is_not(None), child.end_date.is_not(None),
+                   child.status != TaskStatus.POSTPONED.value, child.id.notin_(deferred))
+    children = (select(child.parent_id, func.min(case((counted, child.start_date))).label("first"),
+                       func.max(case((counted, child.end_date))).label("last"))
+                .where(child.iteration_id == iteration_id, child.parent_id.is_not(None))
+                .group_by(child.parent_id).subquery())
+    stale_parent = and_(children.c.first.is_not(None),
+                        or_(Task.start_date.is_distinct_from(children.c.first),
+                            Task.end_date.is_distinct_from(children.c.last)))
+    open_work = Task.status.in_([TaskStatus.PLANNED.value, TaskStatus.ACTIVE.value, TaskStatus.RESOLVED.value])
+    # As all_leaf_tasks: the work an apply places or commits.
+    live_leaf = and_(open_work, Task.canceled_at.is_(None), func.coalesce(Task.blocked_reason, "") == "",
+                     Task.is_summary.is_(False), children.c.parent_id.is_(None), Task.id.notin_(deferred))
+    dated = and_(Task.start_date.is_not(None), Task.end_date.is_not(None))
+    # Planned work is cleared and placed again. Running work is written when a commitment is saved for it: its
+    # first one, or with a reason also a new one.
+    written = or_(stale_parent, and_(live_leaf, or_(Task.status == TaskStatus.PLANNED.value,
+                                                    and_(dated, Task.baseline_revision == 0))))
+    written_with_reason = or_(written, and_(live_leaf, dated))
     # A publish saves commitments only for work it places or finds running: not for these other rows.
     releasable = and_(
         Task.baseline_revision > 0, Task.canceled_at.is_(None), Task.blocked_reason.is_(None),
-        Task.is_summary.is_(False), Task.is_deferred.is_(False),
-        Task.status.in_([TaskStatus.PLANNED.value, TaskStatus.ACTIVE.value, TaskStatus.RESOLVED.value]))
-    statement = (select(Task.project_id, Iteration.closed_on,
-                        func.max(case((planned, 1), else_=0)), func.max(case((releasable, 1), else_=0)))
+        Task.is_summary.is_(False), Task.is_deferred.is_(False), open_work)
+    statement = (select(Task.project_id, Iteration.closed_on, Iteration.project_id,
+                        func.max(case((written, 1), else_=0)),
+                        func.max(case((written_with_reason, 1), else_=0)),
+                        func.max(case((releasable, 1), else_=0)))
                  .join(Iteration, Iteration.id == Task.iteration_id)
+                 .outerjoin(children, children.c.parent_id == Task.id)
                  .where(Task.iteration_id == iteration_id)
-                 .group_by(Task.project_id, Iteration.closed_on))
-    # Only project ids and two flags leave this read: the words name no project the caller cannot open.
+                 .group_by(Task.project_id, Iteration.closed_on, Iteration.project_id))
+    # Only project ids and flags leave this read: the words name no project the caller cannot open.
     with internal_authority(db):
         rows = (await db.execute(statement)).all()
     return IterationFacts(
-        closed=any(closed_on is not None for _, closed_on, _, _ in rows),
-        projects=frozenset(project for project, _, _, _ in rows),
-        planned_projects=frozenset(project for project, _, has_planned, _ in rows if has_planned),
-        releasable=any(has_releasable for _, _, _, has_releasable in rows))
+        closed=any(closed_on is not None for _, closed_on, *_ in rows),
+        owner=next((owner for _, _, owner, *_ in rows), None),
+        projects=frozenset(row[0] for row in rows),
+        written=frozenset(project for project, _, _, plain, _, _ in rows if plain),
+        written_with_reason=frozenset(project for project, _, _, _, reason, _ in rows if reason),
+        releasable=any(row[-1] for row in rows))
 
 
-def may_schedule(authority, project_id, facts: IterationFacts) -> bool:
+def may_schedule(authority, project_id, facts: IterationFacts, *, with_reason: bool = False) -> bool:
     """Whether this caller would be let calculate and apply the schedule of a task's iteration.
 
-    It decides which words a refusal uses; the calculation and the apply decide for themselves.
+    An apply needs read access to every project with work in the iteration, and the edit right on the
+    iteration's own project and on every project with a task it may write. ``with_reason`` asks about an apply
+    with a rebaseline reason, which may write more. This decides which words a refusal uses; the calculation
+    and the apply decide for themselves.
     """
     if authority is None:
         return True
@@ -774,7 +813,8 @@ def may_schedule(authority, project_id, facts: IterationFacts) -> bool:
         return False
     if not all(authority.allows(item, "read") for item in facts.projects):
         return False
-    return all(authority.allows(item, "edit") for item in facts.planned_projects)
+    written = facts.written_with_reason if with_reason else facts.written
+    return all(authority.allows(item, "edit") for item in written | {facts.owner})
 
 
 async def schedule_refusal(db: AsyncSession, task: Task, language, *, root_blocker: bool = False,
@@ -801,9 +841,11 @@ async def schedule_refusal(db: AsyncSession, task: Task, language, *, root_block
     scheduler = may_schedule(authority, task.project_id, facts)
     missing_estimate = not task.effort_hours
     missing_assignee = task.assignee_id is None
-    # A rebaseline reason is spoken of only where Plan may really ask for one and could use it.
+    # A rebaseline reason is spoken of only where Plan may really ask for one, could use it, and would let this
+    # caller give it.
     rebaseline = bool(state is not None and state.read and not state.blockers and not state.over_capacity
-                      and facts.releasable and scheduler and not missing_estimate and not missing_assignee)
+                      and facts.releasable and may_schedule(authority, task.project_id, facts, with_reason=True)
+                      and not missing_estimate and not missing_assignee)
     return schedule_next_step_message(
         language, refused=not root_blocker, may_edit=may_edit, may_schedule=scheduler,
         missing_estimate=missing_estimate, missing_assignee=missing_assignee,

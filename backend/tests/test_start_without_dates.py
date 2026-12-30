@@ -5,6 +5,7 @@ iterations, and "today" is Monday 2027-01-04. ``New`` is the unscheduled task wh
 ``Waiter`` waits for it from the backlog, so that ``New`` is its root blocker.
 """
 
+from dataclasses import replace
 from datetime import date, datetime, UTC
 
 import pytest
@@ -12,8 +13,10 @@ from sqlalchemy import event, select
 
 from app import mcp_server
 from app.authority import Authority, AuthorityError
-from app.commands import PlanningConflict
+from app.commands import PlanningConflict, command_transaction
 from app.config import get_settings
+from app.models.agent import AgentTaskAssignment
+from app.models.identity import Principal
 from app.models.iteration import Iteration
 from app.models.task import Task, TaskDependency
 from app.schemas.task import TaskBulkOperationRequest
@@ -408,13 +411,287 @@ async def test_editing_one_project_of_two_is_not_enough(world, db_session_factor
 
 
 @database_engines
-async def test_reading_every_project_is_needed_but_editing_one_without_planned_work_is_not(world):
+async def test_reading_every_project_is_needed_and_editing_each_the_apply_may_write(world):
+    """Running committed work is written by a reason only: without the right to edit it the reason goes unsaid."""
     scene = await world()
     await scene.subject()
     await scene.add(committed(scene.plan.current, scene.plan.projects[0], "Running there", SECOND, 1))
 
-    await scene.answers(scene.person("editor", "viewer"), says("L", "G", "R"), says("G"))
+    await scene.answers(scene.person("editor", "viewer"), says("L", "G"), says("G"))
+    await scene.answers(scene.person("editor", "editor"), says("L", "G", "R"), says("G"))
     assert await scene.root(scene.person("editor")) == words("A", language="en")
+
+
+async def plan_answers(api, scene, **extra):
+    """The status codes of the preview and then the apply of the task's iteration over the real routes."""
+    iteration = scene.plan.current.iteration_id
+    body = {**await revisions(scene.factory, iteration), **extra}
+    previewed = await api.post(f"/api/iterations/{iteration}/schedule/preview", json=body)
+    applied = await api.post(f"/api/iterations/{iteration}/schedule", json=body)
+    return previewed.status_code, applied.status_code
+
+
+@database_engines
+@pytest.mark.parametrize("there, named, without, with_one", [
+    ("viewer", ("L", "G"), (200, 409), (403, 403)),
+    ("editor", ("L", "G", "R"), (200, 409), (200, 200)),
+])
+async def test_an_apply_that_needs_a_reason_names_it_only_to_who_may_give_it(
+    world, db_session, there, named, without, with_one
+):
+    """Plan asks for a reason here. A reader of the running work's project is not told of one, and Plan's own answer
+    to giving one is a refusal."""
+    scene = await world()
+    rows = moving_plan(scene.plan)
+    await scene.add(*rows, committed(scene.plan.current, scene.plan.projects[0], "Running there", SECOND, 1))
+    new = next(task for task in rows if task.title == "New")
+    person = await human(db_session, {scene.here: "editor", scene.there: there})
+
+    async with person() as api:
+        assert await alone(api, scene, new.id) == words(*named, language="en")
+        assert await plan_answers(api, scene) == without
+        assert await plan_answers(api, scene, rebaseline_reason=REASON) == with_one
+
+
+@database_engines
+@pytest.mark.parametrize("there, named, answer", [("executor", "A", 403), ("editor", "G", 200)])
+async def test_an_agent_is_told_to_apply_only_with_the_right_to_edit_the_iterations_project(
+    world, db_session, db_session_factory, actor_factory, there, named, answer
+):
+    """The iteration belongs to a project other than the task's: the agent's own preview needs the right there."""
+    scene = await world()
+    await scene.subject()
+    async with scene.factory() as db:
+        (await db.get(Iteration, scene.plan.current.iteration_id)).project_id = scene.there
+        await db.commit()
+    await join(db_session, actor_factory, [(scene.plan.projects[1], "editor"), (scene.plan.projects[0], there)])
+    await db_session.commit()
+
+    async with client(AGENT) as api:
+        response = await api.get(f"/api/tasks/{scene.waiter}/actions")
+        previewed = await api.post(
+            f"/api/agent/planning/iterations/{scene.plan.current.iteration_id}/schedule/preview",
+            headers={"Idempotency-Key": "preview-1", "X-Agent-Rationale": "Plan the late work.",
+                     "X-Correlation-ID": "preview-1"})
+    roots = [blocker["root_blocker"] for action in response.json()["actions"] for blocker in action["blockers"]
+             if blocker.get("root_blocker")]
+    assert roots and {root["next_action"] for root in roots} == {words(named, language="en")}
+    assert previewed.status_code == answer, previewed.text
+
+
+# ---------------------------------------------------------------- the words against the real preview and apply
+# "Today" is Thursday here, so that the iteration has days behind it and days ahead.
+TODAY, PAST, DAY_AFTER, AHEAD = date(2027, 1, 7), date(2027, 1, 4), date(2027, 1, 5), date(2027, 1, 11)
+# Every case is asked as a reader, an executor and an editor of the other project and as someone with no role there;
+# a few also as its reviewer and manager, who edit what a reader and an editor do.
+ROLES = ("viewer", "executor", "editor", None)
+EVERY_ROLE = ("viewer", "executor", "reviewer", "editor", "manager", None)
+
+
+def waiting_work(row, project, day=AHEAD, **changes):
+    """Planned work with a saved commitment on ``day``, or with no date and none when ``day`` is None."""
+    task = committed(row, project, "There", day or AHEAD, 1, "planned")
+    if day is None:
+        task.start_date = task.end_date = task.baseline_start_date = task.baseline_end_date = None
+        task.baseline_revision = 0
+    for name, value in changes.items():
+        setattr(task, name, value)
+    return task
+
+
+def never_committed(task):
+    task.baseline_revision, task.baseline_start_date, task.baseline_end_date = 0, None, None
+    return task
+
+
+def running(row, project, day=AHEAD, status="active", **changes):
+    """Started work with a saved commitment on ``day``."""
+    task = committed(row, project, "There", day, 1, status)
+    for name, value in changes.items():
+        setattr(task, name, value)
+    return task
+
+
+def parent_of(row, project, *children, dates=(None, None), **changes):
+    """A closed summary with the given stored dates over ``children``."""
+    parent = Task(title="Parent", iteration_id=row.iteration_id, project_id=project.id, status="closed",
+                  is_summary=True, start_date=dates[0], end_date=dates[1])
+    for name, value in changes.items():
+        setattr(parent, name, value)
+    parent.children = list(children)
+    return parent
+
+
+def closed_child(row, project, day=AHEAD, **changes):
+    return running(row, project, day, "closed", **changes)
+
+
+NOW = datetime(2027, 1, 6, tzinfo=UTC)
+# What lies in the other project, or in the iteration itself, when the start is refused.
+THERE = {
+    "nothing": lambda row, there: [],
+    "planned, undated": lambda row, there: [waiting_work(row, there, None)],
+    "planned, dated, not committed": lambda row, there: [never_committed(waiting_work(row, there))],
+    "planned, committed": lambda row, there: [waiting_work(row, there)],
+    "planned, committed, overdue": lambda row, there: [waiting_work(row, there, PAST)],
+    "planned, committed, undated": lambda row, there: [waiting_work(row, there, start_date=None, end_date=None)],
+    "planned, no estimate, undated": lambda row, there: [waiting_work(row, there, None, effort_hours=None)],
+    "planned, no estimate, dated": lambda row, there: [
+        never_committed(waiting_work(row, there, effort_hours=None))],
+    "planned, no estimate, undated, effort days left": lambda row, there: [
+        waiting_work(row, there, None, effort_hours=None, calculated_effort_days=2.0)],
+    "planned, no estimate, one date": lambda row, there: [
+        never_committed(waiting_work(row, there, effort_hours=None, end_date=None))],
+    "planned, no assignee, dated": lambda row, there: [never_committed(waiting_work(row, there, assignee_id=None))],
+    "planned, blocked": lambda row, there: [waiting_work(row, there, blocked_reason="Waiting")],
+    "planned, deferred": lambda row, there: [waiting_work(row, there, is_deferred=True)],
+    "planned, canceled": lambda row, there: [waiting_work(row, there, canceled_at=NOW)],
+    "postponed": lambda row, there: [waiting_work(row, there, status="postponed")],
+    "running, committed": lambda row, there: [running(row, there)],
+    "running, committed, overdue": lambda row, there: [running(row, there, PAST)],
+    "running, committed, started late": lambda row, there: [
+        running(row, there, PAST, actual_start_date=DAY_AFTER, end_date=AHEAD, baseline_end_date=AHEAD)],
+    "running, committed, undated": lambda row, there: [running(row, there, start_date=None, end_date=None)],
+    "running, not committed": lambda row, there: [never_committed(running(row, there))],
+    "running, not committed, overdue": lambda row, there: [never_committed(running(row, there, PAST))],
+    "running, not committed, undated": lambda row, there: [
+        never_committed(running(row, there, start_date=None, end_date=None))],
+    "running, not committed, one date": lambda row, there: [never_committed(running(row, there, end_date=None))],
+    "running, not committed, blocked": lambda row, there: [
+        never_committed(running(row, there, blocked_reason="Waiting"))],
+    "running, not committed, deferred": lambda row, there: [never_committed(running(row, there, is_deferred=True))],
+    "running, not committed, canceled": lambda row, there: [never_committed(running(row, there, canceled_at=NOW))],
+    "running, committed, blocked": lambda row, there: [running(row, there, blocked_reason="Waiting")],
+    "running, committed, deferred": lambda row, there: [running(row, there, is_deferred=True)],
+    "running, committed, canceled": lambda row, there: [running(row, there, canceled_at=NOW)],
+    "resolved, committed": lambda row, there: [running(row, there, status="resolved")],
+    "resolved, not committed": lambda row, there: [never_committed(running(row, there, status="resolved"))],
+    "resolved, not committed, undated": lambda row, there: [
+        never_committed(running(row, there, status="resolved", start_date=None, end_date=None))],
+    "closed, committed": lambda row, there: [closed_child(row, there)],
+    "closed, not committed": lambda row, there: [never_committed(closed_child(row, there))],
+    "parent without dates, closed child": lambda row, there: [parent_of(row, there, closed_child(row, there))],
+    "parent with old dates, closed child": lambda row, there: [
+        parent_of(row, there, closed_child(row, there), dates=(PAST, PAST))],
+    "parent with its children's dates": lambda row, there: [
+        parent_of(row, there, closed_child(row, there), closed_child(row, there, TODAY), dates=(TODAY, AHEAD))],
+    "parent without dates, canceled child": lambda row, there: [
+        parent_of(row, there, waiting_work(row, there, canceled_at=NOW))],
+    "parent without dates, blocked child": lambda row, there: [
+        parent_of(row, there, waiting_work(row, there, blocked_reason="Waiting"), status="planned")],
+    "parent with old dates, deferred child": lambda row, there: [
+        parent_of(row, there, closed_child(row, there, is_deferred=True), dates=(PAST, PAST))],
+    "parent with old dates, postponed child": lambda row, there: [
+        parent_of(row, there, waiting_work(row, there, status="postponed"), dates=(PAST, PAST))],
+    "deferred parent with old dates, closed child": lambda row, there: [
+        parent_of(row, there, closed_child(row, there), dates=(PAST, PAST), is_deferred=True)],
+    "parents of parents under a deferred one": lambda row, there: [
+        parent_of(row, there, parent_of(row, there, closed_child(row, there), dates=(PAST, PAST)), is_deferred=True)],
+    "parent without dates, undated child": lambda row, there: [
+        parent_of(row, there, closed_child(row, there, start_date=None, end_date=None))],
+    "planned parent with planned work": lambda row, there: [
+        parent_of(row, there, waiting_work(row, there, None), status="planned")],
+    "queued assignment on planned work": lambda row, there: [waiting_work(row, there)],
+    "the iteration belongs to the other project": lambda row, there: [],
+}
+
+# Where the words say to ask although the same person's apply would be accepted. Every other case of the table
+# says to ask only where the apply is refused.
+_NO_EDIT_THERE = {"viewer", "executor", "reviewer"}
+ASKED_THOUGH_ACCEPTED = {
+    # Planned work counts as written whether or not this apply can place it.
+    "planned, no estimate, undated": _NO_EDIT_THERE,
+    "planned, no assignee, dated": _NO_EDIT_THERE,
+    # The words ask for the edit right on the iteration's own project, as an agent's preview and apply do; a
+    # person's apply accepts an executor or a reviewer of it.
+    "the iteration belongs to the other project": {"executor", "reviewer"},
+}
+
+
+ASKED_IN_EVERY_ROLE = ("nothing", "planned, committed", "running, committed", "parent without dates, closed child",
+                       "the iteration belongs to the other project")
+
+
+async def outcome(scene, authority, *, apply, reason=None):
+    """The real preview or apply of the iteration for this caller, rolled back."""
+    async with scene.factory() as db:
+        db.info["authority"] = authority
+        try:
+            async with command_transaction(db, mode="preview"):
+                await SchedulerService(db).schedule_iteration(
+                    scene.plan.current.iteration_id, commit=False, rebaseline_reason=reason,
+                    commit_baseline=apply, check_publish=not apply)
+        except AuthorityError:
+            return "refused"
+        except PlanningConflict:
+            return "conflict"
+    return "accepted"
+
+
+@database_engines
+@pytest.mark.parametrize("case", THERE)
+async def test_the_next_step_never_leads_into_a_permission_refusal(
+    world, db_session, actor_factory, monkeypatch, case
+):
+    monkeypatch.setattr(work_metrics, "utc_now", lambda: datetime(2027, 1, 7, 12, tzinfo=UTC))
+    scene = await world()
+    await scene.subject()
+    row, there = scene.plan.current, scene.plan.projects[0]
+    # A commitment in the task's own project, so that the reason is worth a word wherever it may be given.
+    await scene.add(own_commitment(scene, 1, day=date(2027, 1, 14)))
+    work = await scene.add(*THERE[case](row, there))
+    async with scene.factory() as db:
+        person = Principal(kind="human", display_name="Planner")
+        db.add(person)
+        await db.commit()
+    if case == "queued assignment on planned work":
+        actor = await actor_factory()
+        await db_session.commit()
+        await scene.add(AgentTaskAssignment(task_id=work[0].id, actor_id=actor.id, task_version=1))
+    owned_there = case == "the iteration belongs to the other project"
+    if owned_there:
+        async with scene.factory() as db:
+            (await db.get(Iteration, row.iteration_id)).project_id = scene.there
+            await db.commit()
+
+    led_into_refusal, asked_though_accepted, reason_unsaid = [], set(), set()
+    roles = EVERY_ROLE if case in ASKED_IN_EVERY_ROLE else ROLES
+    for role in roles:
+        if owned_there and role is None:
+            continue  # The task's iteration is hidden from this caller, and the task with it.
+        authority = replace(scene.person("editor", role), principal_id=person.id)
+        next_step = await scene.root(authority)
+        told_to_apply = TEXT["G"]["en"] in next_step
+        assert told_to_apply != (TEXT["A"]["en"] in next_step), (role, next_step)
+        try:
+            said = await scene.single(authority)
+        except AuthorityError:
+            said = ""  # The start is refused for permission before it reaches the dates.
+        else:
+            assert (TEXT["G"]["en"] in said) == told_to_apply, (role, said)
+        reason_named = TEXT["R"]["en"] in said
+
+        applied = await outcome(scene, authority, apply=True)
+        if told_to_apply:
+            previewed = await outcome(scene, authority, apply=False)
+            if "refused" in (previewed, applied):
+                led_into_refusal.append((role, "told to apply", previewed, applied))
+        elif applied == "accepted":
+            asked_though_accepted.add(role)
+        if not told_to_apply:
+            assert not reason_named, role
+            continue
+        applied = await outcome(scene, authority, apply=True, reason=REASON)
+        if reason_named:
+            previewed = await outcome(scene, authority, apply=False, reason=REASON)
+            if "refused" in (previewed, applied):
+                led_into_refusal.append((role, "told of the reason", previewed, applied))
+        elif applied == "accepted":
+            reason_unsaid.add(role)
+
+    assert not led_into_refusal
+    assert asked_though_accepted == ASKED_THOUGH_ACCEPTED.get(case, set()) & set(roles)
+    assert not reason_unsaid
 
 
 @database_engines
