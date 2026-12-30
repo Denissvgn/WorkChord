@@ -636,51 +636,11 @@ Close a release in this order. The steps hold whether you run them by hand or
 through the iteration CLI above.
 
 1. **Decide every open Triage item** before you build the release candidate,
-   early enough that a fix still fits before the target date. Open means `new`,
-   `accepted` or `snoozed`. Read them with
-   `GET /api/triage?status=new&status=accepted&status=snoozed` (MCP
-   `workspace_list_triage_items` with `statuses`), page by page with `offset`
-   until a page is empty; without the statuses, a snoozed item that is not due
-   stays out. With managed sign-in the list holds only what your roles open:
-   when `GET /api/auth/me` shows you no role in the workspace, items without a
-   project are missing and nothing says so, so ask the owner to check those.
-
-   Give each item of the release's project, and each without a project, one
-   [recorded decision](intake-planning-and-task-briefs.md#choose-a-disposition),
-   the first of these that fits:
-
-   - **Duplicate:** mark it, with its one target. A critical fault is a duplicate
-     only when the task or item that owns it is in this release, or joins it, and
-     is not yet accepted. Leave the request unlinked: a link [stops the target
-     task's issued
-     work](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale),
-     and with managed sign-in a key without a workspace role is refused it.
-   - **Critical**, however old and whatever its priority hint: a security or
-     access fault, loss of data, a failed upgrade, a blocked main workflow, or a
-     regression of this release. It joins this release. Ask the owner first,
-     because the scope changes, then follow [Add urgent work during an active
-     iteration](assignment-scheduling-and-delivery-control.md#add-urgent-work-during-an-active-iteration).
-     Its step 2 is here the conversion of the item
-     (`workspace_convert_triage_to_task`): send all that the step names, `tags`
-     and `priority` included, or the item's are copied, and as `depends_on` what
-     the fix waits for. A new target date or committed date needs the owner's
-     approval too.
-   - **Not to be done:** decline it with the reason.
-   - **Another fault:** make it a task of the next bugfix release. Convert it
-     into that release's iteration or, while it has none, into the project
-     backlog (`POST /api/triage/{id}/convert-to-backlog` with `project_id`; its
-     MCP tool needs `triage:write`, which the standard PM scopes lack). Add the
-     task with `PUT /api/releases/{release_id}`, sending that release's
-     `task_ids` and the new one. When there is no such release, create it first
-     (`POST /api/projects/{project_id}/releases`), without dates.
-   - **A request for new work:** accept it or snooze it, with its next step.
-   - **One you cannot decide:** ask the owner, with all such questions in one
-     list.
-
-   Right before the go or no-go for the cut, read the list again and decide what
-   arrived since. Give neither while an item is undecided, also one that you
-   snoozed until an answer. Give the owner the decisions in a [project
-   update](#publish-project-updates).
+   early enough that a fix still fits before the target date. A critical one
+   joins this release with the owner's approval. Read the list again right
+   before the go or no-go for the cut, and give neither while an item is
+   undecided. See [Decide open Triage items before a
+   release](#decide-open-triage-items-before-a-release).
 2. **Check each batch rendered before its merge.** Run the rendered check of an
    interface change on the batch, before its pull request merges, with the
    evidence named in the brief. A defect found then is fixed in that batch.
@@ -730,6 +690,52 @@ green base, the tag needs the cut and the passed release notes, a deployment
 needs the tag, and the final update needs the deployment record. Filing defects,
 refreshing documentation and drafting the notes and the update need none of
 these, so run them in parallel.
+
+### Decide open Triage items before a release
+
+Open means `new`, `accepted` or `snoozed`. Read them with
+`GET /api/triage?status=new&status=accepted&status=snoozed` (MCP
+`workspace_list_triage_items` with `statuses`), page by page with `offset`
+until a page is empty; without the statuses, a snoozed item that is not due
+stays out. With managed sign-in the list holds only what your roles open: when
+`GET /api/auth/me` shows you no role in the workspace, items without a project
+are missing and nothing says so, so ask the owner to check those.
+
+Give each item of the release's project, and each without a project, one
+[recorded decision](intake-planning-and-task-briefs.md#choose-a-disposition),
+the first of these that fits:
+
+- **Duplicate:** mark it, with its one target. A critical fault is a duplicate
+  only when the task or item that owns it is in this release, or joins it, and
+  is not yet accepted. Leave the request unlinked: a link [stops the target
+  task's issued
+  work](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale),
+  and with managed sign-in a key without a workspace role is refused it.
+- **Critical**, however old and whatever its priority hint: a security or
+  access fault, loss of data, a failed upgrade, a blocked main workflow, or a
+  regression of this release. It joins this release. Ask the owner first,
+  because the scope changes, then follow [Add urgent work during an active
+  iteration](assignment-scheduling-and-delivery-control.md#add-urgent-work-during-an-active-iteration).
+  Its step 2 is here the conversion of the item
+  (`workspace_convert_triage_to_task`): send all that the step names, `tags`
+  and `priority` included, or the item's are copied, and as `depends_on` what
+  the fix waits for. A new target date or committed date needs the owner's
+  approval too.
+- **Not to be done:** decline it with the reason.
+- **Another fault:** make it a task of the next bugfix release. Convert it
+  into that release's iteration or, while it has none, into the project
+  backlog (`POST /api/triage/{id}/convert-to-backlog` with `project_id`; its
+  MCP tool needs `triage:write`, which the standard PM scopes lack). Add the
+  task with `PUT /api/releases/{release_id}`, sending that release's
+  `task_ids` and the new one. When there is no such release, create it first
+  (`POST /api/projects/{project_id}/releases`), without dates.
+- **A request for new work:** accept it or snooze it, with its next step.
+- **One you cannot decide:** ask the owner, with all such questions in one
+  list.
+
+When you read the list again, decide what arrived since. An item that you
+snoozed until an answer is undecided. Give the owner the decisions in a [project
+update](#publish-project-updates).
 
 ### Compare the release notes with the merged changes
 

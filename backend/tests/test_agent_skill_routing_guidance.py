@@ -1432,35 +1432,46 @@ def test_forecast_keeps_unrecorded_values_unknown_and_delays_and_usage_apart() -
     assert "#record-forecast-against-observed" in closing
 
 
-def _release_triage_guidance() -> tuple[str, str]:
-    """The first step of closing a release, which decides Triage, and the blocking rule."""
+def _release_triage_guidance() -> tuple[str, str, str]:
+    """The first step of closing a release, the section it points to, and the blocking rule."""
     recovery = _read("agent-skills/workchord-pm/references/verification-rework-and-recovery.md")
-    order = recovery.split("### Close a release")[1].split("### Compare the release notes with the merged changes")[0]
+    order = recovery.split("### Close a release")[1].split("### Decide open Triage items before a release")[0]
     step = order.split("1. **Decide every open Triage item**")[1].split("2. **Check each batch rendered")[0]
+    details = recovery.split("### Decide open Triage items before a release")[1].split("\n### ")[0]
     blocking = order.split("**Apply the blocking rule.**")[1].split("**Have the release notes compared.**")[0]
-    return " ".join(step.split()), " ".join(blocking.split())
+    return " ".join(step.split()), " ".join(details.split()), " ".join(blocking.split())
 
 
 @pytest.mark.contract
 def test_release_close_decides_every_open_item_before_the_candidate_and_the_go() -> None:
     from app.services.triage_service import TriageService
 
-    step, blocking = _release_triage_guidance()
-    assert step.startswith("before you build the release candidate,")
+    step, details, blocking = _release_triage_guidance()
+    # The step says when and what, is no longer than the longest other step, and points to the details.
+    assert step.startswith("before you build the release candidate, early enough that a fix still fits")
+    assert "A critical one joins this release with the owner's approval." in step
+    assert ("Read the list again right before the go or no-go for the cut, and give neither while an item is "
+            "undecided.") in step
+    assert step.endswith("See [Decide open Triage items before a release](#decide-open-triage-items-before-a-release).")
+    others = re.split(r"\*\*[A-Z][^*]+\.\*\*", _read(
+        "agent-skills/workchord-pm/references/verification-rework-and-recovery.md").split("### Close a release")[1]
+        .split("\nClosing tasks depend")[0])[1:]  # The first part is the text up to step 2, step 1 included.
+    assert len(others) == 8 and len(step.split()) <= max(len(other.split()) for other in others)
     # Every status that is still open is read, snoozed items that are not due included, to the last page.
     query = "&".join(f"status={status}" for status in TriageService.OPEN_STATUSES)
-    assert f"`GET /api/triage?{query}`" in step
-    assert "page by page with `offset` until a page is empty" in step
-    assert "a snoozed item that is not due stays out" in step
-    assert "items without a project are missing and nothing says so, so ask the owner to check those." in step
-    assert "Give each item of the release's project, and each without a project, one [recorded decision]" in step
-    # The second reading, and no decision on the release while anything is open.
-    assert "Right before the go or no-go for the cut, read the list again and decide what arrived since." in step
-    assert "Give neither while an item is undecided, also one that you snoozed until an answer." in step
-    assert "**One you cannot decide:** ask the owner" in step
+    assert f"`GET /api/triage?{query}`" in details
+    assert "page by page with `offset` until a page is empty" in details
+    assert "a snoozed item that is not due stays out" in details
+    assert "items without a project are missing and nothing says so, so ask the owner to check those." in details
+    assert "Give each item of the release's project, and each without a project, one [recorded decision]" in details
+    # The second reading, and what still counts as open.
+    assert ("When you read the list again, decide what arrived since. An item that you snoozed until an answer is "
+            "undecided.") in details
+    assert "**One you cannot decide:** ask the owner" in details
     # Age and priority do not make a critical item less critical, and it blocks the cut.
     assert ("**Critical**, however old and whatever its priority hint: a security or access fault, loss of data, a "
-            "failed upgrade, a blocked main workflow, or a regression of this release. It joins this release.") in step
+            "failed upgrade, a blocked main workflow, or a regression of this release. It joins this release."
+            ) in details
     assert "blocks the cut, and so does every other critical item of step 1" in blocking
     assert ("Only the owner's recorded decision keeps a critical item that is no regression out of the release, and "
             "it then goes to the next bugfix release.") in blocking
@@ -1478,7 +1489,7 @@ async def test_release_triage_step_keeps_issued_work_and_asks_the_owner() -> Non
     from app.schemas.release import ReleaseUpdateRequest
     from app.schemas.triage import TriageConvertToTaskRequest, TriageDuplicateRequest
 
-    step, _ = _release_triage_guidance()
+    _, step, _ = _release_triage_guidance()
     urgent = ("[Add urgent work during an active iteration](assignment-scheduling-and-delivery-control.md"
               "#add-urgent-work-during-an-active-iteration)")
     assert step.index("Ask the owner first, because the scope changes") < step.index(urgent)
