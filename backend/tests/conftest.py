@@ -55,6 +55,7 @@ from tests.support import (
 )
 from tests.support.database import server_sqlite_connect_args
 from tests.support.host_names import searched_journals, tmp_path  # noqa: F401 - fixtures for every test
+from tests.support.working_day import require_test_clock
 
 
 # The mapped application keeps over half a million long-lived objects, and the
@@ -453,6 +454,18 @@ def postgres_schema_database(
         yield database
     finally:
         manager.drop(database)
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_teardown(item: pytest.Item) -> Iterator[None]:
+    """After every test, require that it left the one test clock as it was.
+
+    A hook and not a fixture: it runs when the fixtures, monkeypatch included, have undone what they changed.
+    """
+    try:
+        return (yield)
+    finally:
+        require_test_clock("This test, or a fixture or module that it uses,")
 
 
 def pytest_terminal_summary(terminalreporter: Any, exitstatus: int, config: pytest.Config) -> None:

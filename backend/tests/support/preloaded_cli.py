@@ -26,7 +26,9 @@ from unittest.mock import patch
 
 BACKEND = Path(__file__).resolve().parents[2]
 _CONTEXT = multiprocessing.get_context("forkserver")
-_CONTEXT.set_forkserver_preload(["pytest", "tests.support.iteration_cli_child"])
+# pytest is not preloaded: with it, the server would start the test clock, and its children would then differ
+# from a CLI process that is started in the ordinary way.
+_CONTEXT.set_forkserver_preload(["tests.support.iteration_cli_child"])
 
 
 def _connect_unix_only(sock: socket.socket, address: Any) -> None:
