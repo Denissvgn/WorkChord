@@ -23,18 +23,22 @@ flowchart LR
     n0["backend/app/ci_scope.py"]
     n1["backend/app/cli/iteration_advisory.py"]
     n2["backend/app/cli/iteration_ci.py"]
-    n3["scripts/ci/check_postgresql_documentation.py"]
-    n4["scripts/ci/classify_change_scope.py"]
+    n3["scripts/ci/check_plan.py"]
+    n4["scripts/ci/check_postgresql_documentation.py"]
+    n5["scripts/ci/classify_change_scope.py"]
     n1 --> n0
     n1 --> n2
     n2 --> n0
     n3 --> n0
+    n3 --> n2
     n4 --> n0
+    n5 --> n0
     click n0 "../modules/ci_scope.md"
     click n1 "../modules/iteration_advisory.md"
     click n2 "../modules/iteration_ci.md"
-    click n3 "../modules/check_postgresql_documentation.md"
-    click n4 "../modules/classify_change_scope.md"
+    click n3 "../modules/check_plan.md"
+    click n4 "../modules/check_postgresql_documentation.md"
+    click n5 "../modules/classify_change_scope.md"
 ```
 
 ### Internal neighbors
@@ -43,6 +47,7 @@ flowchart LR
 |---|---|
 | Inbound | [iteration_advisory](../modules/iteration_advisory.md) |
 | Inbound | [iteration_ci](../modules/iteration_ci.md) |
+| Inbound | [check_plan](../modules/check_plan.md) |
 | Inbound | [check_postgresql_documentation](../modules/check_postgresql_documentation.md) |
 | Inbound | [classify_change_scope](../modules/classify_change_scope.md) |
 

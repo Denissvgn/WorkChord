@@ -99,4 +99,4 @@ flowchart LR
 | `committed_source_digest` | call | [iteration_ci](../modules/iteration_ci.md) | 4 |
 | `load_json` | call | [iteration_ci](../modules/iteration_ci.md) | 2 |
 
-> References: showing 12 of 223 logical references; 211 omitted by the 12-row generated summary limit.
+> References: showing 12 of 224 logical references; 212 omitted by the 12-row generated summary limit.

@@ -1,6 +1,6 @@
 # CommandTimeout
 
-**Location:** `scripts/ci/ci_runtime.py:28`
+**Location:** `scripts/ci/ci_runtime.py:29`
 **Kind:** Class
 **Bases:** `RuntimeError`
 **Module:** [ci_runtime](../modules/ci_runtime.md)

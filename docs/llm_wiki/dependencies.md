@@ -1002,10 +1002,10 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [models_task_brief](modules/models_task_brief.md) | 42 | 2 |
 | [user_session](modules/user_session.md) | 42 | 6 |
 | [identityService](modules/identityService.md) | 41 | 1 |
+| [iteration_ci](modules/iteration_ci.md) | 40 | 2 |
 | [agent_routing_service](modules/agent_routing_service.md) | 40 | 33 |
 | [iteration_service](modules/iteration_service.md) | 40 | 35 |
 | [schemas_task_brief](modules/schemas_task_brief.md) | 39 | 2 |
-| [iteration_ci](modules/iteration_ci.md) | 38 | 2 |
 | [schemas_agent_planning](modules/schemas_agent_planning.md) | 38 | 1 |
 | [agent_team_setup_service](modules/agent_team_setup_service.md) | 37 | 29 |
 | [mutationFeedback](modules/mutationFeedback.md) | 37 | 0 |
@@ -1336,6 +1336,8 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [safeUrl](modules/safeUrl.md) | 6 | 0 |
 | [result](modules/result.md) | 6 | 1 |
 | [charter](modules/charter.md) | 5 | 2 |
+| [ci_scope](modules/ci_scope.md) | 5 | 0 |
+| [iteration_ci_jobs](modules/iteration_ci_jobs.md) | 5 | 0 |
 | [iteration_watch](modules/iteration_watch.md) | 5 | 6 |
 | [reviewer_preflight](modules/reviewer_preflight.md) | 5 | 0 |
 | [database_migration_cutover](modules/database_migration_cutover.md) | 5 | 2 |
@@ -1401,8 +1403,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [teamMemberLabels](modules/teamMemberLabels.md) | 5 | 2 |
 | [autonomy_server_acceptance](modules/autonomy_server_acceptance.md) | 4 | 3 |
 | [build_identity](modules/build_identity.md) | 4 | 1 |
-| [ci_scope](modules/ci_scope.md) | 4 | 0 |
-| [iteration_ci_jobs](modules/iteration_ci_jobs.md) | 4 | 0 |
 | [iteration_review](modules/iteration_review.md) | 4 | 4 |
 | [models_pm](modules/models_pm.md) | 4 | 2 |
 | [models_task_approval](modules/models_task_approval.md) | 4 | 2 |
@@ -2721,7 +2721,9 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [browser_write_readback](modules/browser_write_readback.md) | 0 | 0 |
 | [check_markdown_links](modules/check_markdown_links.md) | 0 | 0 |
 | [check_model_aware_routing_closeout](modules/check_model_aware_routing_closeout.md) | 0 | 3 |
+| [check_plan](modules/check_plan.md) | 0 | 3 |
 | [check_postgresql_documentation](modules/check_postgresql_documentation.md) | 0 | 1 |
+| [check_results](modules/check_results.md) | 0 | 1 |
 | [ci_runtime](modules/ci_runtime.md) | 0 | 0 |
 | [classify_change_scope](modules/classify_change_scope.md) | 0 | 1 |
 | [installed_wheel_postgresql_qualification](modules/installed_wheel_postgresql_qualification.md) | 0 | 19 |
@@ -2738,6 +2740,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [postgresql_usage](modules/postgresql_usage.md) | 0 | 0 |
 | [test_apt_runtime](modules/test_apt_runtime.md) | 0 | 0 |
 | [test_check_markdown_links](modules/test_check_markdown_links.md) | 0 | 0 |
+| [test_check_plan](modules/test_check_plan.md) | 0 | 0 |
 | [test_ci_runtime](modules/test_ci_runtime.md) | 0 | 0 |
 | [test_classify_change_scope](modules/test_classify_change_scope.md) | 0 | 0 |
 | [test_database_shards](modules/test_database_shards.md) | 0 | 0 |
@@ -2775,8 +2778,8 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 
 ### python
 
-- **Used:** `aiosmtplib`, `alembic`, `android-qualification`, `apt-runtime`, `check-markdown-links`, `ci-runtime`, `classify-change-scope`, `cryptography`, `database-shards`, `fastapi`, `generate-client-contract`, `httpx`, `jsonschema`, `lane-report`, `llm-wiki-cli`, `mcp`, `postgres-runtime`, `postgresql-usage`, `psycopg`, `pydantic`, `pydantic-settings`, `pyjwt`, `pytest`, `pytest-asyncio`, `pyyaml`, `qualify-iteration-job`, `record-release-deployment`, `run-android-checks`, `run-backend-checks`, `run-disposable-checks`, `run-early-signal`, `scripts`, `select-backend-tests`, `sqlalchemy`, `starlette`, `time-machine`, `uvicorn`, `wiki-lock-root-preflight`, `workchord-backend`, `xdist`
-- ⚠️ **Undeclared:** `alembic`, `android-qualification`, `apt-runtime`, `check-markdown-links`, `ci-runtime`, `classify-change-scope`, `cryptography`, `database-shards`, `fastapi`, `generate-client-contract`, `httpx`, `jsonschema`, `lane-report`, `llm-wiki-cli`, `mcp`, `postgres-runtime`, `postgresql-usage`, `psycopg`, `pyjwt`, `pytest`, `pytest-asyncio`, `pyyaml`, `qualify-iteration-job`, `record-release-deployment`, `run-android-checks`, `run-backend-checks`, `run-disposable-checks`, `run-early-signal`, `scripts`, `select-backend-tests`, `sqlalchemy`, `starlette`, `time-machine`, `uvicorn`, `wiki-lock-root-preflight`, `workchord-backend`, `xdist`
+- **Used:** `aiosmtplib`, `alembic`, `android-qualification`, `apt-runtime`, `check-markdown-links`, `check-plan`, `check-results`, `ci-runtime`, `classify-change-scope`, `cryptography`, `database-shards`, `fastapi`, `generate-client-contract`, `httpx`, `jsonschema`, `lane-report`, `llm-wiki-cli`, `mcp`, `postgres-runtime`, `postgresql-usage`, `psycopg`, `pydantic`, `pydantic-settings`, `pyjwt`, `pytest`, `pytest-asyncio`, `pyyaml`, `qualify-iteration-job`, `record-release-deployment`, `run-android-checks`, `run-backend-checks`, `run-disposable-checks`, `run-early-signal`, `scripts`, `select-backend-tests`, `session-plugins`, `sqlalchemy`, `starlette`, `time-machine`, `uvicorn`, `wiki-lock-root-preflight`, `workchord-backend`, `xdist`
+- ⚠️ **Undeclared:** `alembic`, `android-qualification`, `apt-runtime`, `check-markdown-links`, `check-plan`, `check-results`, `ci-runtime`, `classify-change-scope`, `cryptography`, `database-shards`, `fastapi`, `generate-client-contract`, `httpx`, `jsonschema`, `lane-report`, `llm-wiki-cli`, `mcp`, `postgres-runtime`, `postgresql-usage`, `psycopg`, `pyjwt`, `pytest`, `pytest-asyncio`, `pyyaml`, `qualify-iteration-job`, `record-release-deployment`, `run-android-checks`, `run-backend-checks`, `run-disposable-checks`, `run-early-signal`, `scripts`, `select-backend-tests`, `session-plugins`, `sqlalchemy`, `starlette`, `time-machine`, `uvicorn`, `wiki-lock-root-preflight`, `workchord-backend`, `xdist`
 - **Unused (declared, not imported):** `aiosqlite`, `email-validator`, `greenlet`, `python-dotenv`, `python-multipart`, `uvicorn`
 
 ### typescript

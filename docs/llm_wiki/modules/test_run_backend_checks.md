@@ -12,11 +12,13 @@ Exercise the local backend runner without installing dependencies.
 |--------|---------|
 | `contextlib` | `contextlib` |
 | `functools` | `functools` |
+| `hashlib` | `hashlib` |
 | `importlib.util` | `importlib.util` |
 | `io` | `io` |
 | `json` | `json` |
 | `os` | `os` |
 | `pathlib` | `Path` |
+| `platform` | `platform` |
 | `run_backend_checks` | `checks` |
 | `shutil` | `shutil` |
 | `subprocess` | `subprocess` |
@@ -39,6 +41,6 @@ Exercise the local backend runner without installing dependencies.
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ToolingCheckout](../entities/ToolingCheckout.md) | 21 | `unittest.TestCase` | — |
-| [TestSelection](../entities/TestSelection.md) | 68 | `unittest.TestCase` | — |
-| [TestExecution](../entities/TestExecution.md) | 110 | `unittest.TestCase` | — |
+| [ToolingCheckout](../entities/ToolingCheckout.md) | 23 | `unittest.TestCase` | — |
+| [TestSelection](../entities/TestSelection.md) | 70 | `unittest.TestCase` | — |
+| [TestExecution](../entities/TestExecution.md) | 112 | `unittest.TestCase` | — |

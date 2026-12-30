@@ -12,8 +12,8 @@ Crash recovery and exact-candidate guards for local publication.
 |--------|---------|
 | `__future__` | `annotations` |
 | `app.cli` | `iteration_publish` |
-| `app.cli.iteration_ci` | `project_ci_jobs`, `collect_qualification`, `digest`, `project_ci_contract`, `digest`, `digest` |
-| `app.cli.iteration_ci_jobs` | `PYTHON`, `SHARDED_AGGREGATE`, `digest`, `WorkflowJob`, `execution_plan`, `execution_plan`, `execution_plan`, `CHECKOUT`, `PYTHON`, `UPLOAD` |
+| `app.cli.iteration_ci` | `project_ci_jobs`, `collect_qualification`, `_workflow_checks`, `digest`, `project_ci_contract`, `digest`, `digest` |
+| `app.cli.iteration_ci_jobs` | `PYTHON`, `SHARDED_AGGREGATE`, `digest`, `execution_plan`, `aggregate_components`, `WorkflowJob`, `execution_plan`, `execution_plan`, `execution_plan`, `CHECKOUT`, `PYTHON`, `UPLOAD` |
 | `app.cli.iteration_publish` | `Hold`, `WorkChordClient`, `publish`, `validate_ci_receipt`, `project_ci_contract`, `validate_provider_candidate`, `validate_provider_candidate`, `GitHubCli`, `GitHubCli`, `GitHubCli`, `project_ci_contract`, `WorkChordClient`, `WorkChordClient`, `WorkChordClient`, `CoordinatorReadbackClient`, `coordinator_readback`, `CoordinatorReadbackClient`, `coordinator_readback`, `coordinator_readback`, `coordinator_readback`, `GitHubCli`, `GitHubCli`, `GitHubCli`, `main` |
 | `app.config` | `get_settings` |
 | `app.main` | `app` |
@@ -41,7 +41,7 @@ Crash recovery and exact-candidate guards for local publication.
 | `tests.test_agent_discovery_report` | `WORKER_SCOPES`, `begin_as_worker`, `frozen_working_day` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
 | `types` | `SimpleNamespace` |
-| `yaml` | `yaml`, `yaml`, `yaml` |
+| `yaml` | `yaml`, `yaml`, `yaml`, `yaml` |
 
 ## Local dependency map
 
@@ -105,6 +105,10 @@ flowchart LR
 | `test_internally_consistent_but_obsolete_ci_contract_holds` | `(tmp_path)` | — | — |
 | `test_ci_contract_selects_conditional_docs_and_full_jobs` | `(tmp_path)` | — | — |
 | `test_the_aggregate_check_is_the_one_the_local_planner_pins` | `()` | — | — |
+| `_committed_jobs` | `(docs_only, change = None)` | — | The jobs that a pull request with the committed workflows runs. |
+| `_plan_committed_job` | `(spec)` | — | — |
+| `test_the_local_planner_plans_every_job_of_the_committed_workflows` | `(docs_only, components)` | `@pytest.mark.parametrize(('docs_only', 'components'), [(False, 11), (True, 2)])` | — |
+| `test_the_local_planner_refuses_what_it_does_not_know` | `(change, message)` | `@pytest.mark.parametrize(('change', 'message'), [(lambda steps: steps[2].update(uses='actions/setup-node@' + '0' * 40), 'Unsupported local CI action'), (lambda steps: steps[-1].update({'if': 'failure()'}), 'Unsupported step condition'), (lambda steps: steps[-1].update(env={'WHO': '${{ github.actor }}'}), 'Unsupported local CI expression')])` | — |
 | `_committed_classifier_job` | `()` | — | — |
 | `test_local_plan_runs_the_committed_classifier_as_a_pull_request_without_a_token` | `()` | — | — |
 | `test_local_plan_refuses_unknown_classifier_job_shapes` | `(change, message)` | `@pytest.mark.parametrize(('change', 'message'), [(lambda job: job.update(permissions={'contents': 'write'}), 'Unsupported local CI job permissions'), (lambda job: job.update(permissions='read-all'), 'Unsupported local CI job permissions'), (lambda job: job.update(environment='production'), 'Unsupported local CI job configuration'), (lambda job: job['steps'][1]['env'].update(ACTOR='${{ github.actor }}'), 'Unsupported local CI expression')])` | — |

@@ -36,9 +36,10 @@ Backend test selection falls back to the full suite on any doubt.
 |-------|------|-------|-------------|
 | [RepositoryCase](../entities/RepositoryCase.md) | 79 | `unittest.TestCase` | — |
 | [FallbackRuleTests](../entities/FallbackRuleTests.md) | 102 | `RepositoryCase` | — |
-| [StaticSelectionTests](../entities/StaticSelectionTests.md) | 191 | `RepositoryCase` | — |
-| [FakeWiki](../entities/FakeWiki.md) | 302 | — | Stands in for llm-wiki: impact and incoming imports from fixed data. |
-| [WikiSelectionTests](../entities/WikiSelectionTests.md) | 347 | `RepositoryCase` | — |
+| [StaticSelectionTests](../entities/StaticSelectionTests.md) | 203 | `RepositoryCase` | — |
+| [FakeWiki](../entities/FakeWiki.md) | 326 | — | Stands in for llm-wiki: impact and incoming imports from fixed data. |
+| [WikiSelectionTests](../entities/WikiSelectionTests.md) | 371 | `RepositoryCase` | — |
+| [RealCheckoutTests](../entities/RealCheckoutTests.md) | 453 | `unittest.TestCase` | The rules against the files that are tracked here. |
 
 ## Functions
 

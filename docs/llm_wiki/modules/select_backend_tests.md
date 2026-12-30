@@ -24,11 +24,13 @@ The graph is read from the working tree, so the checkout must be at
 Selection, in order:
 
 1. Shared ground selects the full suite: any conftest, test support helpers,
-   migrations, models, configuration, database runtime, authority, commands,
+   migrations, models, schemas, configuration, database runtime, authority, commands,
    the agent skill sources and their build script, lockfiles,
    ``pyproject.toml``, ``.github`` and this script.
 2. A deleted or renamed Python file, or a non-Python file under
-   ``backend/app`` or ``backend/tests``, selects the full suite.
+   ``backend/app`` or ``backend/tests``, selects the full suite. So does a
+   path outside the known areas (``KNOWN_FOLDERS``, ``KNOWN_FILES``): no rule
+   says what reads it.
 3. Changed or added backend test files are selected directly.
 4. Every changed path is traced, transitively, through a static graph of the
    Python files under ``backend/app``, ``backend/tests`` and ``scripts``
@@ -89,9 +91,9 @@ unresolved, not ``ready`` or reports ``found: false`` for a changed module.
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [FullSuite](../entities/FullSuite.md) | 142 | `Exception` | Raised when the selection must fall back to the full suite. |
-| [Repository](../entities/Repository.md) | 299 | — | The Python files of the head checkout and how they depend on each other. |
-| [WikiGraph](../entities/WikiGraph.md) | 466 | — | Read-only llm-wiki queries; never syncs or writes the wiki. |
+| [FullSuite](../entities/FullSuite.md) | 164 | `Exception` | Raised when the selection must fall back to the full suite. |
+| [Repository](../entities/Repository.md) | 326 | — | The Python files of the head checkout and how they depend on each other. |
+| [WikiGraph](../entities/WikiGraph.md) | 493 | — | Read-only llm-wiki queries; never syncs or writes the wiki. |
 
 ## Functions
 
@@ -104,6 +106,7 @@ unresolved, not ``ready`` or reports ``found: false`` for a changed module.
 | `tracked_files` | `(root: Path) -> list[str]` | — | — |
 | `is_ancestor` | `(root: Path, ancestor: str, descendant: str) -> bool` | — | — |
 | `is_shared_ground` | `(path: str) -> bool` | — | Return True when a change to ``path`` can affect any backend test. |
+| `is_known` | `(path: str) -> bool` | — | Return True when ``path`` lies in an area that the selection has rules for. |
 | `is_test_file` | `(path: str) -> bool` | — | — |
 | `module_name` | `(path: str) -> str \| None` | — | Map a repository path to its importable module name, or None. |
 | `_imported_names` | `(tree: ast.AST, own_module: str, is_package: bool) -> set[str]` | — | — |

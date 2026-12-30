@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2786,
-      "flows": 813,
+      "entities": 2793,
+      "flows": 815,
       "guides": 0,
       "index": 1,
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1819,
+      "modules": 1822,
       "workflows": 435
     },
     "dependency_architecture": 2,
-    "total": 5872
+    "total": 5884
   },
   "dependency_pages": {
     "count": 2,
@@ -61207,6 +61207,129 @@
       "category": "process",
       "detector": "builtin",
       "entry_point": {
+        "label": "check_plan",
+        "source_path": "scripts/ci/check_plan.py",
+        "symbol": "main"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [
+            {
+              "confidence": "unknown",
+              "kind": "filesystem_write",
+              "line": 349,
+              "step": "main",
+              "step_index": 1,
+              "target": "args.output.write_text"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "output",
+              "line": 350,
+              "step": "main",
+              "step_index": 1,
+              "target": "print"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "output",
+              "line": 354,
+              "step": "main",
+              "step_index": 1,
+              "target": "print"
+            }
+          ],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 318,
+              "step": "parse_args",
+              "target": "argparse.ArgumentParser"
+            },
+            {
+              "kind": "external_call",
+              "line": 318,
+              "step": "parse_args",
+              "target": "__doc__.splitlines"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 319,
+              "step": "parse_args",
+              "target": "parser.add_subparsers"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 321,
+              "step": "parse_args",
+              "target": "commands.add_parser"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 322,
+              "step": "parse_args",
+              "target": "command.add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 323,
+              "step": "parse_args",
+              "target": "command.add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 324,
+              "step": "parse_args",
+              "target": "command.add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 325,
+              "step": "parse_args",
+              "target": "command.add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 326,
+              "step": "parse_args",
+              "target": "commands.choices['plan'].add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 327,
+              "step": "parse_args",
+              "target": "commands.choices['plan'].add_argument"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "main",
+              "target": "first 12 steps"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": false
+        },
+        "flow": {
+          "modules_touched": [
+            "scripts/ci/check_plan.py",
+            "backend/app/ci_scope.py",
+            "backend/app/cli/iteration_ci.py",
+            "backend/app/cli/iteration_ci_jobs.py"
+          ],
+          "step_count": 241,
+          "truncated": false
+        }
+      },
+      "id": "process-check_plan",
+      "language": "python"
+    },
+    {
+      "category": "process",
+      "detector": "builtin",
+      "entry_point": {
         "label": "check_postgresql_documentation",
         "source_path": "scripts/ci/check_postgresql_documentation.py",
         "symbol": "main"
@@ -65660,7 +65783,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 248,
+              "line": 336,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -65668,7 +65791,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 251,
+              "line": 339,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -65676,7 +65799,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 181,
+              "line": 192,
               "step": "run_helpers",
               "step_index": 2,
               "target": "print"
@@ -65684,7 +65807,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 184,
+              "line": 195,
               "step": "run_helpers",
               "step_index": 2,
               "target": "print"
@@ -65693,25 +65816,25 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 179,
+              "line": 190,
               "step": "run_helpers",
               "target": "unittest.defaultTestLoader.discover"
             },
             {
               "kind": "unresolved_call",
-              "line": 180,
+              "line": 191,
               "step": "run_helpers",
               "target": "suite.countTestCases"
             },
             {
               "kind": "unresolved_call",
-              "line": 183,
+              "line": 194,
               "step": "run_helpers",
               "target": "unittest.TextTestRunner(verbosity=2, resultclass=HelperTestResult).run"
             },
             {
               "kind": "external_call",
-              "line": 183,
+              "line": 194,
               "step": "run_helpers",
               "target": "unittest.TextTestRunner"
             },
@@ -65731,7 +65854,7 @@
           "modules_touched": [
             "scripts/ci/run_backend_checks.py"
           ],
-          "step_count": 117,
+          "step_count": 179,
           "truncated": false
         }
       },
@@ -66512,7 +66635,7 @@
             {
               "confidence": "unknown",
               "kind": "environment_read",
-              "line": 657,
+              "line": 687,
               "step": "main",
               "step_index": 1,
               "target": "os.environ.get"
@@ -66520,7 +66643,7 @@
             {
               "confidence": "unknown",
               "kind": "environment_read",
-              "line": 658,
+              "line": 688,
               "step": "main",
               "step_index": 1,
               "target": "os.environ.get"
@@ -66528,7 +66651,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 667,
+              "line": 697,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -66537,31 +66660,31 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 656,
+              "line": 686,
               "step": "main",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "external_call",
-              "line": 656,
+              "line": 686,
               "step": "main",
               "target": "__doc__.splitlines"
             },
             {
               "kind": "unresolved_call",
-              "line": 659,
+              "line": 689,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 660,
+              "line": 690,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 666,
+              "line": 696,
               "step": "main",
               "target": "parser.parse_args"
             },
@@ -66581,7 +66704,7 @@
           "modules_touched": [
             "scripts/ci/select_backend_tests.py"
           ],
-          "step_count": 144,
+          "step_count": 149,
           "truncated": false
         }
       },
@@ -67316,6 +67439,41 @@
       "category": "process",
       "detector": "builtin",
       "entry_point": {
+        "label": "test_check_plan",
+        "source_path": "scripts/ci/tests/test_check_plan.py",
+        "symbol": "__main__"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 1173,
+              "step": "__main__",
+              "target": "unittest.main"
+            }
+          ],
+          "generated": true,
+          "step_count": 2,
+          "transfer_count": 1,
+          "truncated": false
+        },
+        "flow": {
+          "modules_touched": [
+            "scripts/ci/tests/test_check_plan.py"
+          ],
+          "step_count": 2,
+          "truncated": false
+        }
+      },
+      "id": "process-test_check_plan",
+      "language": "python"
+    },
+    {
+      "category": "process",
+      "detector": "builtin",
+      "entry_point": {
         "label": "test_ci_runtime",
         "source_path": "scripts/ci/tests/test_ci_runtime.py",
         "symbol": "__main__"
@@ -67326,7 +67484,7 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 182,
+              "line": 184,
               "step": "__main__",
               "target": "unittest.main"
             }
@@ -67606,7 +67764,7 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 430,
+              "line": 485,
               "step": "__main__",
               "target": "unittest.main"
             }
@@ -68796,6 +68954,7 @@
         "entities/CommentUpdate.md",
         "entities/CommitmentRate.md",
         "entities/CommittedBranch.md",
+        "entities/CommittedWorkflowTests.md",
         "entities/CompleteMetricWindow.md",
         "entities/ConfirmationRequest.md",
         "entities/ConfirmDialogProps.md",
@@ -68970,6 +69129,7 @@
         "entities/DisplayedTask.md",
         "entities/DisposableProvider.md",
         "entities/DndContextMockProps.md",
+        "entities/DockerTests.md",
         "entities/Document.md",
         "entities/DocumentationContractError.md",
         "entities/Domain.md",
@@ -69146,6 +69306,7 @@
         "entities/HookRun.md",
         "entities/HookRunning.md",
         "entities/Hooks.md",
+        "entities/HostedTests.md",
         "entities/HumanWorkReference.md",
         "entities/HumanWorkResponse.md",
         "entities/IdentityBannerState.md",
@@ -69459,6 +69620,7 @@
         "entities/NativeDenialResponse.md",
         "entities/NativePendingResponse.md",
         "entities/NativeSessionService.md",
+        "entities/NativeTests.md",
         "entities/NativeTokenResponse.md",
         "entities/NavItem.md",
         "entities/NetworkAccessCertificate.md",
@@ -69558,6 +69720,7 @@
         "entities/PipelineReadService.md",
         "entities/PipelineStage.md",
         "entities/PlanBlockersSection_Props.md",
+        "entities/PlanCase.md",
         "entities/PlanCheckpointSection.md",
         "entities/PlanCheckpointState.md",
         "entities/PlanConflict.md",
@@ -69592,6 +69755,7 @@
         "entities/PlanShareSnapshot.md",
         "entities/PlanShareTask.md",
         "entities/PlanShareTeamMember.md",
+        "entities/PlanTests.md",
         "entities/pm_harness_NoRedirect.md",
         "entities/PMCapabilityContractPause.md",
         "entities/PMHarnessActivation.md",
@@ -69747,6 +69911,7 @@
         "entities/ReadTally.md",
         "entities/ReadThrottle.md",
         "entities/ReadyTopology.md",
+        "entities/RealCheckoutTests.md",
         "entities/Reason.md",
         "entities/ReasonCodeRule.md",
         "entities/RebaselineReasonTooShort.md",
@@ -71874,6 +72039,7 @@
         "flows/process-build_identity.md",
         "flows/process-check_markdown_links.md",
         "flows/process-check_model_aware_routing_closeout.md",
+        "flows/process-check_plan.md",
         "flows/process-check_postgresql_documentation.md",
         "flows/process-classify_change_scope.md",
         "flows/process-closeout.md",
@@ -71925,6 +72091,7 @@
         "flows/process-setup_agent_team.md",
         "flows/process-start_demo_workspace.md",
         "flows/process-test_check_markdown_links.md",
+        "flows/process-test_check_plan.md",
         "flows/process-test_ci_runtime.md",
         "flows/process-test_classify_change_scope.md",
         "flows/process-test_early_signal.md",
@@ -72218,7 +72385,9 @@
         "modules/check-task-selection-layout.md",
         "modules/check_markdown_links.md",
         "modules/check_model_aware_routing_closeout.md",
+        "modules/check_plan.md",
         "modules/check_postgresql_documentation.md",
+        "modules/check_results.md",
         "modules/Checkbox.md",
         "modules/ci_runtime.md",
         "modules/ci_scope.md",
@@ -73318,6 +73487,7 @@
         "modules/test_catalog_effort_migration.md",
         "modules/test_catalog_read_scope.md",
         "modules/test_check_markdown_links.md",
+        "modules/test_check_plan.md",
         "modules/test_ci_runtime.md",
         "modules/test_classify_change_scope.md",
         "modules/test_client_address_forwarding.md",
@@ -80576,6 +80746,18 @@
       "title": "CommittedBranch"
     },
     {
+      "canonical_path": "entities/CommittedWorkflowTests.md",
+      "id": "CommittedWorkflowTests",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/CommittedWorkflowTests",
+      "outgoing_internal_links": [
+        "modules/test_check_plan.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_check_plan.py",
+      "title": "CommittedWorkflowTests"
+    },
+    {
       "canonical_path": "entities/CompleteMetricWindow.md",
       "id": "CompleteMetricWindow",
       "kind": "entities",
@@ -82845,6 +83027,18 @@
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/KanbanBoard/KanbanBoard.test.tsx",
       "title": "DndContextMockProps"
+    },
+    {
+      "canonical_path": "entities/DockerTests.md",
+      "id": "DockerTests",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DockerTests",
+      "outgoing_internal_links": [
+        "modules/test_check_plan.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_check_plan.py",
+      "title": "DockerTests"
     },
     {
       "canonical_path": "entities/Document.md",
@@ -85137,6 +85331,18 @@
       "role": "semantic",
       "source_path": "backend/tests/test_iteration_advisory.py",
       "title": "Hooks"
+    },
+    {
+      "canonical_path": "entities/HostedTests.md",
+      "id": "HostedTests",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/HostedTests",
+      "outgoing_internal_links": [
+        "modules/test_check_plan.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_check_plan.py",
+      "title": "HostedTests"
     },
     {
       "canonical_path": "entities/HumanWorkReference.md",
@@ -89533,6 +89739,18 @@
       "title": "NativeSessionService"
     },
     {
+      "canonical_path": "entities/NativeTests.md",
+      "id": "NativeTests",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/NativeTests",
+      "outgoing_internal_links": [
+        "modules/test_check_plan.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_check_plan.py",
+      "title": "NativeTests"
+    },
+    {
       "canonical_path": "entities/NativeTokenResponse.md",
       "id": "NativeTokenResponse",
       "kind": "entities",
@@ -90857,6 +91075,18 @@
       "title": "Props"
     },
     {
+      "canonical_path": "entities/PlanCase.md",
+      "id": "PlanCase",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/PlanCase",
+      "outgoing_internal_links": [
+        "modules/test_check_plan.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_check_plan.py",
+      "title": "PlanCase"
+    },
+    {
       "canonical_path": "entities/PlanCheckpointSection.md",
       "id": "PlanCheckpointSection",
       "kind": "entities",
@@ -91333,6 +91563,18 @@
       "role": "semantic",
       "source_path": "frontend/src/services/planShareService.ts",
       "title": "PlanShareTeamMember"
+    },
+    {
+      "canonical_path": "entities/PlanTests.md",
+      "id": "PlanTests",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/PlanTests",
+      "outgoing_internal_links": [
+        "modules/test_check_plan.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_check_plan.py",
+      "title": "PlanTests"
     },
     {
       "canonical_path": "entities/pm_harness_NoRedirect.md",
@@ -93446,6 +93688,18 @@
       "role": "semantic",
       "source_path": "backend/tests/test_agent_team_setup_qualification.py",
       "title": "ReadyTopology"
+    },
+    {
+      "canonical_path": "entities/RealCheckoutTests.md",
+      "id": "RealCheckoutTests",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/RealCheckoutTests",
+      "outgoing_internal_links": [
+        "modules/test_select_backend_tests.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_select_backend_tests.py",
+      "title": "RealCheckoutTests"
     },
     {
       "canonical_path": "entities/Reason.md",
@@ -116675,6 +116929,21 @@
       "title": "check_model_aware_routing_closeout Module"
     },
     {
+      "canonical_path": "modules/check_plan.md",
+      "id": "check_plan",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/check_plan",
+      "outgoing_internal_links": [
+        "modules/check_plan.md",
+        "modules/ci_scope.md",
+        "modules/iteration_ci.md",
+        "modules/iteration_ci_jobs.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/check_plan.py",
+      "title": "check_plan Module"
+    },
+    {
       "canonical_path": "modules/check_postgresql_documentation.md",
       "id": "check_postgresql_documentation",
       "kind": "modules",
@@ -116687,6 +116956,19 @@
       "role": "semantic",
       "source_path": "scripts/ci/check_postgresql_documentation.py",
       "title": "check_postgresql_documentation Module"
+    },
+    {
+      "canonical_path": "modules/check_results.md",
+      "id": "check_results",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/check_results",
+      "outgoing_internal_links": [
+        "modules/check_results.md",
+        "modules/iteration_ci.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/check_results.py",
+      "title": "check_results Module"
     },
     {
       "canonical_path": "modules/Checkbox.md",
@@ -116721,6 +117003,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/ci_scope",
       "outgoing_internal_links": [
+        "modules/check_plan.md",
         "modules/check_postgresql_documentation.md",
         "modules/ci_scope.md",
         "modules/classify_change_scope.md",
@@ -120272,6 +120555,7 @@
         "entities/iteration_ci_jobs_Command.md",
         "entities/JobPlan.md",
         "entities/WorkflowJob.md",
+        "modules/check_plan.md",
         "modules/iteration_ci.md",
         "modules/iteration_ci_jobs.md",
         "modules/qualify_iteration_job.md",
@@ -135388,6 +135672,23 @@
       "title": "test_check_markdown_links Module"
     },
     {
+      "canonical_path": "modules/test_check_plan.md",
+      "id": "test_check_plan",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_check_plan",
+      "outgoing_internal_links": [
+        "entities/CommittedWorkflowTests.md",
+        "entities/DockerTests.md",
+        "entities/HostedTests.md",
+        "entities/NativeTests.md",
+        "entities/PlanCase.md",
+        "entities/PlanTests.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/ci/tests/test_check_plan.py",
+      "title": "test_check_plan Module"
+    },
+    {
       "canonical_path": "modules/test_ci_runtime.md",
       "id": "test_ci_runtime",
       "kind": "modules",
@@ -138702,6 +139003,7 @@
       "outgoing_internal_links": [
         "entities/FakeWiki.md",
         "entities/FallbackRuleTests.md",
+        "entities/RealCheckoutTests.md",
         "entities/RepositoryCase.md",
         "entities/StaticSelectionTests.md",
         "entities/WikiSelectionTests.md"
@@ -167270,6 +167572,21 @@
       "title": "check_model_aware_routing_closeout"
     },
     {
+      "canonical_path": "flows/process-check_plan.md",
+      "id": "process-check_plan",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/process-check_plan",
+      "outgoing_internal_links": [
+        "modules/check_plan.md",
+        "modules/ci_scope.md",
+        "modules/iteration_ci.md",
+        "modules/iteration_ci_jobs.md"
+      ],
+      "role": "mixed",
+      "source_path": "scripts/ci/check_plan.py",
+      "title": "check_plan"
+    },
+    {
       "canonical_path": "flows/process-check_postgresql_documentation.md",
       "id": "process-check_postgresql_documentation",
       "kind": "flows",
@@ -168242,6 +168559,18 @@
       "title": "test_check_markdown_links"
     },
     {
+      "canonical_path": "flows/process-test_check_plan.md",
+      "id": "process-test_check_plan",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/process-test_check_plan",
+      "outgoing_internal_links": [
+        "modules/test_check_plan.md"
+      ],
+      "role": "mixed",
+      "source_path": "scripts/ci/tests/test_check_plan.py",
+      "title": "test_check_plan"
+    },
+    {
       "canonical_path": "flows/process-test_ci_runtime.md",
       "id": "process-test_ci_runtime",
       "kind": "flows",
@@ -168880,7 +169209,9 @@
         "modules/check-task-selection-layout.md",
         "modules/check_markdown_links.md",
         "modules/check_model_aware_routing_closeout.md",
+        "modules/check_plan.md",
         "modules/check_postgresql_documentation.md",
+        "modules/check_results.md",
         "modules/Checkbox.md",
         "modules/ci_runtime.md",
         "modules/ci_scope.md",
@@ -169980,6 +170311,7 @@
         "modules/test_catalog_effort_migration.md",
         "modules/test_catalog_read_scope.md",
         "modules/test_check_markdown_links.md",
+        "modules/test_check_plan.md",
         "modules/test_ci_runtime.md",
         "modules/test_classify_change_scope.md",
         "modules/test_client_address_forwarding.md",
@@ -170710,7 +171042,9 @@
         "modules/check-task-selection-layout.md",
         "modules/check_markdown_links.md",
         "modules/check_model_aware_routing_closeout.md",
+        "modules/check_plan.md",
         "modules/check_postgresql_documentation.md",
+        "modules/check_results.md",
         "modules/Checkbox.md",
         "modules/ci_runtime.md",
         "modules/ci_scope.md",
@@ -171810,6 +172144,7 @@
         "modules/test_catalog_effort_migration.md",
         "modules/test_catalog_read_scope.md",
         "modules/test_check_markdown_links.md",
+        "modules/test_check_plan.md",
         "modules/test_ci_runtime.md",
         "modules/test_classify_change_scope.md",
         "modules/test_client_address_forwarding.md",
@@ -172275,5 +172610,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:3448d190f9b7d7fbeb9473a3e0c16a3caddade963d263f988bb31d630f5dd0e6"
+  "source_hash": "sha256:ef08f246f0d2277f6ff273288dc4c0888e3cd90aabb3293419e04f83f3f5cc54"
 }
