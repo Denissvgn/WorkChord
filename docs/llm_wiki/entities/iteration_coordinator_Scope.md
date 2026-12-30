@@ -1,6 +1,6 @@
 # Scope
 
-**Location:** `backend/app/cli/iteration_coordinator.py:493`
+**Location:** `backend/app/cli/iteration_coordinator.py:495`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_coordinator](../modules/iteration_coordinator.md)

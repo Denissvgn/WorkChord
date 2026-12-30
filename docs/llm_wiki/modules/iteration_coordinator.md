@@ -53,7 +53,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (8) |
+| Inbound | `backend` (10) |
 | Outbound | `backend` (9) |
 
 ### External packages
@@ -62,7 +62,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -71,23 +71,23 @@ flowchart LR
 | [_RoleContact](../entities/RoleContact.md) | 230 | — | The current diagnostic timestamp for a matched actor. |
 | [_Validity](../entities/Validity.md) | 243 | — | — |
 | [Pause](../entities/Pause.md) | 253 | `Exception` | Only locally defined, credential-free diagnostics may cross the host boundary. |
-| [_AccessPause](../entities/AccessPause.md) | 323 | `Pause` | — |
-| [_ReadPause](../entities/ReadPause.md) | 331 | `Pause` | — |
-| [_WritePause](../entities/WritePause.md) | 337 | `Pause` | — |
-| [_ServerDataPause](../entities/ServerDataPause.md) | 342 | `Pause` | — |
-| [_CapabilityReadPause](../entities/CapabilityReadPause.md) | 347 | `Pause` | — |
-| [_RoutingContractPause](../entities/RoutingContractPause.md) | 361 | `Pause` | — |
-| [_PMCapabilityContractPause](../entities/PMCapabilityContractPause.md) | 367 | `_RoutingContractPause` | The authenticated PM contract is incompatible with the current session. |
-| [_QueueCapabilityPause](../entities/QueueCapabilityPause.md) | 371 | `Pause` | — |
-| [_QueueCause](../entities/QueueCause.md) | 383 | — | — |
-| [_ProfileReadPause](../entities/ProfileReadPause.md) | 395 | `Pause` | — |
-| [_CapacityPause](../entities/CapacityPause.md) | 406 | `Pause` | Stop selection for this poll when capacity is blocked or cannot be verified. |
-| [_PlanQuotaReadPause](../entities/PlanQuotaReadPause.md) | 445 | `_CapacityPause` | — |
-| [Scope](../entities/iteration_coordinator_Scope.md) | 493 | — | — |
-| [Connection](../entities/Connection.md) | 510 | — | Owned by one role. Never pass a connection or response headers to a different role. |
-| [Writer](../entities/Writer.md) | 554 | — | — |
-| [_PollEvidence](../entities/PollEvidence.md) | 1609 | — | Diagnostic evidence shared across selection, confirmation and dispatch in one poll. |
-| [_Selection](../entities/Selection.md) | 1898 | — | — |
+| [_AccessPause](../entities/AccessPause.md) | 325 | `Pause` | — |
+| [_ReadPause](../entities/ReadPause.md) | 333 | `Pause` | — |
+| [_WritePause](../entities/WritePause.md) | 339 | `Pause` | — |
+| [_ServerDataPause](../entities/ServerDataPause.md) | 344 | `Pause` | — |
+| [_CapabilityReadPause](../entities/CapabilityReadPause.md) | 349 | `Pause` | — |
+| [_RoutingContractPause](../entities/RoutingContractPause.md) | 363 | `Pause` | — |
+| [_PMCapabilityContractPause](../entities/PMCapabilityContractPause.md) | 369 | `_RoutingContractPause` | The authenticated PM contract is incompatible with the current session. |
+| [_QueueCapabilityPause](../entities/QueueCapabilityPause.md) | 373 | `Pause` | — |
+| [_QueueCause](../entities/QueueCause.md) | 385 | — | — |
+| [_ProfileReadPause](../entities/ProfileReadPause.md) | 397 | `Pause` | — |
+| [_CapacityPause](../entities/CapacityPause.md) | 408 | `Pause` | Stop selection for this poll when capacity is blocked or cannot be verified. |
+| [_PlanQuotaReadPause](../entities/PlanQuotaReadPause.md) | 447 | `_CapacityPause` | — |
+| [Scope](../entities/iteration_coordinator_Scope.md) | 495 | — | — |
+| [Connection](../entities/Connection.md) | 521 | — | Owned by one role. Never pass a connection or response headers to a different role. |
+| [Writer](../entities/Writer.md) | 568 | — | — |
+| [_PollEvidence](../entities/PollEvidence.md) | 1630 | — | Diagnostic evidence shared across selection, confirmation and dispatch in one poll. |
+| [_Selection](../entities/Selection.md) | 1919 | — | — |
 
 ## Functions
 
@@ -98,6 +98,7 @@ flowchart LR
 | `_identity_id` | `(value)` | — | — |
 | `_token_list` | `(value)` | — | — |
 | `instant` | `(value)` | — | — |
+| `_refusal_code` | `(response)` | — | The code of a refusal, or None. No other part of the answer is kept. |
 | `_read_pm_capabilities` | *(async)* `(connection, *, contact = None)` | — | — |
 | `_validate_pm_capabilities` | `(caps, pm_id, *, evidence = None)` | — | — |
 | `activate` | *(async)* `(scope, installation, expected, *, handover = False, require_open = True)` | — | Consume only an explicitly observed generation. Never chase a competing writer. |
@@ -135,6 +136,7 @@ flowchart LR
 | `_unavailable` | `(task)` | — | — |
 | `_leaves` | `(tasks, scope, today)` | — | — |
 | `_eligible` | `(task, scope, today)` | — | — |
+| `_resumable` | `(task, scope, today)` | — | Whether saved work of an ended attempt may go to a new one, by its state and dates alone. |
 | `_matches_ids` | `(data, **expected)` | — | — |
 | `_readable_quota_issue` | `(issue)` | — | — |
 | `_quota_issue_role` | `(issue, assignee_id, roles, capacity_accounts)` | — | — |
@@ -148,8 +150,8 @@ flowchart LR
 | `_check_capacity_windows` | `(capacity_windows, now, task_id, *, interruption = None, pm_contact = None)` | — | — |
 | `_corroborate_team_blockers` | *(async)* `(call, pm_id, clock, evidence, prior_blockers, *, verified_pm_contact)` | — | — |
 | `_label_reads` | `(writer, name)` | — | — |
-| `select` | *(async)* `(writer, clock, evidence, *, selected = None)` | — | Authorize a single operation from current WorkChord evidence, never from a heartbeat. |
-| `_candidate` | *(async)* `(writer, clock, evidence, pm, today, picked, task, project, capacity_windows, team_blockers, *, features, answers)` | — | — |
+| `select` | *(async)* `(writer, clock, evidence, *, selected = None, saved = None)` | — | Authorize a single operation from current WorkChord evidence, never from a heartbeat. |
+| `_candidate` | *(async)* `(writer, clock, evidence, pm, today, picked, task, project, capacity_windows, team_blockers, *, features, answers, startable = _eligible)` | — | — |
 | `utcnow` | `()` | — | — |
 | `tick` | *(async)* `(writer, *, clock = utcnow)` | — | — |
 | `add_arguments` | `(commands)` | — | — |

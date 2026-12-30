@@ -34,93 +34,29 @@ Exercise one coordinator pass from a clean checkout, on two hosts, against a dis
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/cli/iteration_ci.py"]
-    n1["backend/app/cli/iteration_coordinator.py"]
-    n2["backend/app/cli/iteration_delivery.py"]
-    n3["backend/app/cli/iteration_publish.py"]
-    n4["backend/app/cli/iteration_release.py"]
-    n5["backend/tests/support/host_names.py"]
-    n6["backend/tests/support/unusable_input.py"]
-    n7["backend/tests/test_iteration_delivery.py"]
-    n8["backend/tests/test_iteration_delivery_argv.py"]
-    n9["backend/tests/test_iteration_delivery_releases.py"]
-    n10["backend/tests/test_iteration_release.py"]
-    n11["backend/tests/test_iteration_release_target.py"]
-    n2 --> n0
-    n2 --> n1
-    n2 --> n3
-    n2 --> n4
-    n3 --> n0
-    n3 --> n1
-    n3 --> n2
-    n3 --> n4
-    n4 --> n0
-    n4 --> n3
-    n5 --> n0
-    n5 --> n4
-    n7 --> n0
-    n7 --> n1
-    n7 --> n2
-    n7 --> n3
-    n7 --> n4
-    n7 --> n5
-    n7 --> n6
-    n7 --> n10
-    n7 --> n11
-    n8 --> n0
-    n8 --> n4
-    n8 --> n7
-    n8 --> n10
-    n9 --> n0
-    n9 --> n3
-    n9 --> n4
-    n9 --> n5
-    n9 --> n7
-    n9 --> n10
-    n9 --> n11
-    n10 --> n0
-    n10 --> n3
-    n10 --> n4
-    n10 --> n6
-    n11 --> n0
-    n11 --> n4
-    n11 --> n5
-    n11 --> n10
-    click n0 "../modules/iteration_ci.md"
-    click n1 "../modules/iteration_coordinator.md"
-    click n2 "../modules/iteration_delivery.md"
-    click n3 "../modules/iteration_publish.md"
-    click n4 "../modules/iteration_release.md"
-    click n5 "../modules/host_names.md"
-    click n6 "../modules/unusable_input.md"
-    click n7 "../modules/test_iteration_delivery.md"
-    click n8 "../modules/test_iteration_delivery_argv.md"
-    click n9 "../modules/test_iteration_delivery_releases.md"
-    click n10 "../modules/test_iteration_release.md"
-    click n11 "../modules/test_iteration_release_target.md"
+    n0["backend"]
+    n1["backend/tests/test_iteration_delivery.py"]
+    n0 --> n1
+    n1 --> n0
+    click n1 "../modules/test_iteration_delivery.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [test_iteration_delivery_argv](../modules/test_iteration_delivery_argv.md) |
-| Inbound | [test_iteration_delivery_releases](../modules/test_iteration_delivery_releases.md) |
-| Outbound | [iteration_ci](../modules/iteration_ci.md) |
-| Outbound | [iteration_coordinator](../modules/iteration_coordinator.md) |
-| Outbound | [iteration_delivery](../modules/iteration_delivery.md) |
-| Outbound | [iteration_publish](../modules/iteration_publish.md) |
-| Outbound | [iteration_release](../modules/iteration_release.md) |
-| Outbound | [host_names](../modules/host_names.md) |
-| Outbound | [unusable_input](../modules/unusable_input.md) |
-| Outbound | [test_iteration_release](../modules/test_iteration_release.md) |
-| Outbound | [test_iteration_release_target](../modules/test_iteration_release_target.md) |
+| Inbound | `backend` (7) |
+| Outbound | `backend` (9) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | python | 2 | 1 |
+
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

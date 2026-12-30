@@ -86,7 +86,7 @@ flowchart LR
 | [MissingCalendarYear](../entities/MissingCalendarYear.md) | Class | 29 | `PlanningConflict` | The forecast reached a date in a year without a working calendar; the iteration itself may not. |
 | [RebaselineReasonTooShort](../entities/RebaselineReasonTooShort.md) | Class | 46 | `ValueError` | A rebaseline was asked for without saying why. |
 | [ChangeType](../entities/ChangeType.md) | Enum | 56 | `Enum` | Types of changes that trigger incremental rescheduling. |
-| [TaskChange](../entities/TaskChange.md) | Class | 70 | — | Represents a change to a task for incremental rescheduling. |
+| [TaskChange](../entities/scheduler_service_TaskChange.md) | Class | 70 | — | Represents a change to a task for incremental rescheduling. |
 | [RescheduleResult](../entities/RescheduleResult.md) | Class | 81 | — | Result of an incremental reschedule operation. |
 | [MemberSchedule](../entities/MemberSchedule.md) | Class | 91 | — | Optimized schedule tracking with O(D) slot finding using sliding window. |
 | [SchedulerService](../entities/SchedulerService.md) | Class | 426 | — | Service for automatic task scheduling. |

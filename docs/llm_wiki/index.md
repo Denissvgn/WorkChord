@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2796 | [Open section](#entities) |
-| Modules | 1826 | [Open section](#modules) |
+| Entities | 2816 | [Open section](#entities) |
+| Modules | 1839 | [Open section](#modules) |
 | Workflows | 435 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 815 | [Open section](#entry-point-flows) |
@@ -252,7 +252,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AndroidArtifacts](entities/AndroidArtifacts.md)
 - [AnnualCalendarFields_Props](entities/AnnualCalendarFields_Props.md)
 - [AnnualCalendars](entities/AnnualCalendars.md)
-- [Answer](entities/Answer.md)
 - [ApiContract](entities/ApiContract.md)
 - [ApiErrorKind](entities/ApiErrorKind.md)
 - [ApiErrorShape](entities/ApiErrorShape.md)
@@ -282,6 +281,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AttemptLedgerConflict](entities/AttemptLedgerConflict.md)
 - [AttemptLedgerRecord](entities/AttemptLedgerRecord.md)
 - [AttemptLedgerSnapshot](entities/AttemptLedgerSnapshot.md)
+- [Attempts](entities/Attempts.md)
 - [AttentionCandidate](entities/AttentionCandidate.md)
 - [AttentionKind](entities/AttentionKind.md)
 - [AttentionSource](entities/AttentionSource.md)
@@ -318,7 +318,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [BootstrapActionManifest](entities/BootstrapActionManifest.md)
 - [BootstrapActionSlot](entities/BootstrapActionSlot.md)
 - [BootstrapOwner](entities/BootstrapOwner.md)
+- [Branch](entities/Branch.md)
 - [BranchDraft](entities/BranchDraft.md)
+- [Branches](entities/Branches.md)
 - [BreadcrumbItem](entities/BreadcrumbItem.md)
 - [BreadcrumbsProps](entities/BreadcrumbsProps.md)
 - [BriefConvert](entities/BriefConvert.md)
@@ -394,6 +396,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [CheckResult](entities/CheckResult.md)
 - [CheckboxProps](entities/CheckboxProps.md)
 - [CheckedInSet](entities/CheckedInSet.md)
+- [Checkout](entities/Checkout.md)
 - [CheckoutAttachmentFailed](entities/CheckoutAttachmentFailed.md)
 - [Child](entities/Child.md)
 - [CircularDependencyException](entities/CircularDependencyException.md)
@@ -418,6 +421,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [CommandAudit](entities/CommandAudit.md)
 - [CommandGroup](entities/CommandGroup.md)
 - [CommandLifecycle](entities/CommandLifecycle.md)
+- [CommandMenu_TaskChange](entities/CommandMenu_TaskChange.md)
+- [CommandName](entities/CommandName.md)
 - [CommandState](entities/CommandState.md)
 - [CommandTimeout](entities/CommandTimeout.md)
 - [CommentCreate](entities/CommentCreate.md)
@@ -454,6 +459,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ContractRuleError](entities/ContractRuleError.md)
 - [ContractSourceInput](entities/ContractSourceInput.md)
 - [ContractTrace](entities/ContractTrace.md)
+- [Control](entities/Control.md)
 - [ControlledFileReader](entities/ControlledFileReader.md)
 - [ControllerState](entities/ControllerState.md)
 - [Conversion](entities/Conversion.md)
@@ -661,7 +667,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [FilterBarOption](entities/FilterBarOption.md)
 - [FilterConfig](entities/FilterConfig.md)
 - [FilterConfigSchema](entities/FilterConfigSchema.md)
-- [Finding](entities/Finding.md)
 - [FirstRunFacts](entities/FirstRunFacts.md)
 - [FirstRunProgress](entities/FirstRunProgress.md)
 - [FirstRunStep](entities/FirstRunStep.md)
@@ -700,6 +705,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [GetStartedRequest](entities/GetStartedRequest.md)
 - [GetStartedVisibility](entities/GetStartedVisibility.md)
 - [GitClassification](entities/GitClassification.md)
+- [GitHub](entities/GitHub.md)
 - [GitHubAnswerError](entities/GitHubAnswerError.md)
 - [GitHubAutomationFromStatus](entities/GitHubAutomationFromStatus.md)
 - [GitHubAutomationStoredTargetStatus](entities/GitHubAutomationStoredTargetStatus.md)
@@ -857,12 +863,14 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [LegacySnapshotImport](entities/LegacySnapshotImport.md)
 - [LegacySnapshotImportRequest](entities/LegacySnapshotImportRequest.md)
 - [Limit](entities/Limit.md)
+- [Line](entities/Line.md)
 - [LinkProfileError](entities/LinkProfileError.md)
 - [LinkStoppedError](entities/LinkStoppedError.md)
 - [LinkedPull](entities/LinkedPull.md)
 - [ListedDelivery](entities/ListedDelivery.md)
 - [LiveOwnership](entities/LiveOwnership.md)
 - [LiveStatus](entities/LiveStatus.md)
+- [LiveWorld](entities/LiveWorld.md)
 - [LoadedRelease](entities/LoadedRelease.md)
 - [LocalAdminCode](entities/LocalAdminCode.md)
 - [LocalAdminConfirmation](entities/LocalAdminConfirmation.md)
@@ -989,6 +997,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [NavItem](entities/NavItem.md)
 - [NetworkAccessCertificate](entities/NetworkAccessCertificate.md)
 - [NetworkAccessModel](entities/NetworkAccessModel.md)
+- [NewAttempt](entities/NewAttempt.md)
 - [NextAction](entities/NextAction.md)
 - [NextStep](entities/NextStep.md)
 - [NoAnswer](entities/NoAnswer.md)
@@ -1246,6 +1255,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ReadPause](entities/ReadPause.md)
 - [ReadTally](entities/ReadTally.md)
 - [ReadThrottle](entities/ReadThrottle.md)
+- [Reader](entities/Reader.md)
 - [Readiness](entities/Readiness.md)
 - [ReadingRule](entities/ReadingRule.md)
 - [ReadyTopology](entities/ReadyTopology.md)
@@ -1331,6 +1341,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ResolvedStatusEvidence](entities/ResolvedStatusEvidence.md)
 - [ResolvedVerifierLease](entities/ResolvedVerifierLease.md)
 - [Resolver](entities/Resolver.md)
+- [Resumption](entities/Resumption.md)
 - [RetainedWork](entities/RetainedWork.md)
 - [RetentionState](entities/RetentionState.md)
 - [Review](entities/Review.md)
@@ -1364,6 +1375,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [RouteMetadata](entities/RouteMetadata.md)
 - [RouteModuleKey](entities/RouteModuleKey.md)
 - [RouteStatus](entities/RouteStatus.md)
+- [Router](entities/Router.md)
 - [RoutingCalibrationContract](entities/RoutingCalibrationContract.md)
 - [RoutingCalibrationContractApprove](entities/RoutingCalibrationContractApprove.md)
 - [RoutingCalibrationContractDetail](entities/RoutingCalibrationContractDetail.md)
@@ -1465,6 +1477,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [SavedViewService](entities/SavedViewService.md)
 - [SavedViewUpdateRequest](entities/SavedViewUpdateRequest.md)
 - [SavedViewValidationError](entities/SavedViewValidationError.md)
+- [SavedWork](entities/SavedWork.md)
+- [SavedWorld](entities/SavedWorld.md)
 - [ScalarResult](entities/ScalarResult.md)
 - [Scenario](entities/Scenario.md)
 - [ScenarioBase](entities/ScenarioBase.md)
@@ -1543,6 +1557,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [SimilarityDocument](entities/SimilarityDocument.md)
 - [SimilarityScore](entities/SimilarityScore.md)
 - [SingleDraft](entities/SingleDraft.md)
+- [Situation](entities/Situation.md)
 - [SkillBundleArchiveRecord](entities/SkillBundleArchiveRecord.md)
 - [SkillBundleArtifactError](entities/SkillBundleArtifactError.md)
 - [SkillBundleCatalogEntry](entities/SkillBundleCatalogEntry.md)
@@ -1670,7 +1685,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [TaskBriefService](entities/TaskBriefService.md)
 - [TaskBulkOperationService](entities/TaskBulkOperationService.md)
 - [TaskBulkOperationsPanelProps](entities/TaskBulkOperationsPanelProps.md)
-- [TaskChange](entities/TaskChange.md)
 - [TaskClaimRequest](entities/TaskClaimRequest.md)
 - [TaskClaimResponse](entities/TaskClaimResponse.md)
 - [TaskCommand](entities/TaskCommand.md)
@@ -1791,6 +1805,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [TaskViewPart](entities/TaskViewPart.md)
 - [TaskViewSession](entities/TaskViewSession.md)
 - [TaskViewSessionUpdate](entities/TaskViewSessionUpdate.md)
+- [TasksPage.address.test_Answer](entities/TasksPage.address.test_Answer.md)
+- [TasksPage.address.test_Command](entities/TasksPage.address.test_Command.md)
 - [TeamCleanupConfirmation](entities/TeamCleanupConfirmation.md)
 - [TeamEntry](entities/TeamEntry.md)
 - [TeamFormProps](entities/TeamFormProps.md)
@@ -2064,13 +2080,16 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [iteration_coordinator_Scope](entities/iteration_coordinator_Scope.md)
 - [iteration_publish_Provider](entities/iteration_publish_Provider.md)
 - [iteration_queue_Attempt](entities/iteration_queue_Attempt.md)
+- [iteration_recovery_Finding](entities/iteration_recovery_Finding.md)
 - [iteration_release_Host](entities/iteration_release_Host.md)
 - [iteration_release_Stop](entities/iteration_release_Stop.md)
 - [json_array_contains_text](entities/json_array_contains_text.md)
 - [json_array_has_text](entities/json_array_has_text.md)
+- [labelLookupFixtures_Answer](entities/labelLookupFixtures_Answer.md)
 - [language_service_AILanguageMode](entities/language_service_AILanguageMode.md)
 - [language_service_LanguageCode](entities/language_service_LanguageCode.md)
 - [legacyPaths.check.test_Case](entities/legacyPaths.check.test_Case.md)
+- [lock_order_Finding](entities/lock_order_Finding.md)
 - [manual_provenance_ManualProvenanceExecutor](entities/manual_provenance_ManualProvenanceExecutor.md)
 - [manual_provenance_ManualProvenanceWrite](entities/manual_provenance_ManualProvenanceWrite.md)
 - [modelRouting_AssessmentReasonCode](entities/modelRouting_AssessmentReasonCode.md)
@@ -2172,6 +2191,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [savedView_SavedViewScope](entities/savedView_SavedViewScope.md)
 - [savedView_SavedViewType](entities/savedView_SavedViewType.md)
 - [savedView_SavedViewUpdate](entities/savedView_SavedViewUpdate.md)
+- [scheduler_service_TaskChange](entities/scheduler_service_TaskChange.md)
 - [schedulingRules_Constraints](entities/schedulingRules_Constraints.md)
 - [schedulingRules_EffortModifier](entities/schedulingRules_EffortModifier.md)
 - [schedulingRules_SchedulingPass](entities/schedulingRules_SchedulingPass.md)
@@ -3328,6 +3348,7 @@ Retained history; these declarations are absent from the selected source invento
 - [TaskWorkPanel.test](modules/TaskWorkPanel.test.md) - `frontend/src/components/tasks/TaskWorkPanel.test.tsx`
 - [TaskWorkflowHelpContent](modules/TaskWorkflowHelpContent.md) - `frontend/src/components/tasks/TaskWorkflowHelpContent.tsx`
 - [TasksPage](modules/TasksPage.md) - `frontend/src/pages/TasksPage.tsx`
+- [TasksPage.address.test](modules/TasksPage.address.test.md) - `frontend/src/pages/TasksPage.address.test.tsx`
 - [TasksPage.board.test](modules/TasksPage.board.test.md) - `frontend/src/pages/TasksPage.board.test.tsx`
 - [TasksPage.labels.test](modules/TasksPage.labels.test.md) - /** Tasks while a label lookup is under way, failed or retried: the rows stay, and only what needs the labels waits. */
 - [TasksPage.pipeline.test](modules/TasksPage.pipeline.test.md) - `frontend/src/pages/TasksPage.pipeline.test.tsx`
@@ -3680,6 +3701,7 @@ Retained history; these declarations are absent from the selected source invento
 - [iteration_publish](modules/iteration_publish.md) - Publish one authorized GitHub candidate and submit it to WorkChord.
 - [iteration_queue](modules/iteration_queue.md) - Role-local adapters for self-polling runtimes. Only WorkChord connects the queues.
 - [iteration_reads](modules/iteration_reads.md) - What one coordinator selection pass carries from task to task, and what one poll read.
+- [iteration_recovery](modules/iteration_recovery.md) - Resume the saved work of ended attempts, or name its one next step.
 - [iteration_release](modules/iteration_release.md) - Close out a release through separately authorized stages.
 - [iteration_review](modules/iteration_review.md) - Reconcile an independent review of a journaled GitHub submission.
 - [iteration_service](modules/iteration_service.md) - Iteration service with business logic.
@@ -3705,6 +3727,7 @@ Retained history; these declarations are absent from the selected source invento
 - [lintRules.test](modules/lintRules.test.md) - `frontend/src/test/lintRules.test.ts`
 - [literals.ru](modules/literals.ru.md) - /** Russian copy for shared literal strings; its own chunk keeps the main Russian catalog under the route budget. */
 - [live_attempt](modules/live_attempt.md) - Keep a begun attempt valid across recorded updates of its linked pull requests.
+- [live_saved_work](modules/live_saved_work.md) - Saved work on the real application: one task, its PM, worker and reviewer, and a host that runs the commands in a thread.
 - [llm_service](modules/llm_service.md) - LLM service for task formalization and schedule explanation.
 - [load_common](modules/load_common.md) - Shared, fail-closed contracts for the WorkChord load and qualification tools.
 - [loader](modules/loader.md) - Installed-resource loader for the PostgreSQL machine contract bundle.
@@ -3951,6 +3974,7 @@ Retained history; these declarations are absent from the selected source invento
 - [savedViewState.test](modules/savedViewState.test.md) - `frontend/src/utils/savedViewState.test.ts`
 - [saved_view_service](modules/saved_view_service.md) - Service for saved view persistence and filter payload compatibility.
 - [saved_views](modules/saved_views.md) - Saved view API router.
+- [saved_work](modules/saved_work.md) - A stand-in WorkChord with tasks that wait in the recovery list, a real repository, and a scripted GitHub.
 - [scheduleApply](modules/scheduleApply.md) - /** * Decides whether a calculated schedule can be applied. One answer of the server decides it: the one the last * Calculate brought, as long as it was asked with the reason that would be sent now and the iteration still has * the revision it was asked for. */
 - [scheduleApply.test](modules/scheduleApply.test.md) - `frontend/src/features/planningMasters/scheduleApply.test.ts`
 - [scheduleCapacityIssues](modules/scheduleCapacityIssues.md) - `frontend/src/features/planningMasters/scheduleCapacityIssues.ts`
@@ -4049,6 +4073,7 @@ Retained history; these declarations are absent from the selected source invento
 - [setup_agent_team](modules/setup_agent_team.md) - Validate, plan, apply, and inspect a WorkChord agent-team master.
 - [sharedUnlock](modules/sharedUnlock.md) - `frontend/src/components/settings/sharedUnlock.ts`
 - [shellViewport.test](modules/shellViewport.test.md) - `frontend/src/components/layout/shellViewport.test.tsx`
+- [signInLinks.test](modules/signInLinks.test.md) - `frontend/src/features/identity/signInLinks.test.tsx`
 - [signing](modules/signing.md) - Detached remote-signing envelopes and pinned public-key verification.
 - [single-page-toolbar](modules/single-page-toolbar.md) - /** * A page has at most one toolbar row. For every value a function returns, this rule works out * which `PageToolbar` elements can be on screen together and reports every one after the first. * * Which component is the toolbar is decided by its binding, not by the name written in JSX: * a named import with or without an alias, a default import, a namespace import (`ui.PageToolbar`), * a name the imported local module re-exports for it, and constants or wrappers that hold it. * * Where a toolbar element can be held, the rule follows it: JSX trees and fragments, attributes and * render props, variables (every assignment counts, because the rule does not follow control flow), * destructuring, object properties, array elements, values added later (`rows.a = …`, `push`), * local helper functions and their return values, local components rendered as JSX, and callbacks * passed to calls (a `map` or `flatMap` callback renders once per item, so its toolbar counts twice). * * Only two things are accepted as exclusive: the two arms of one conditional expression, and * separate return statements. One member read with a computed key (`views[mode]`) reads one value, * so it counts like a conditional over the values it can read. Everything else that the rule cannot * prove exclusive is reported, and the message says so. * * Toolbars inside a component imported from another file are not seen here; the page-chrome check * counts them in the rendered page. */
 - [singleKeyShortcutPreference](modules/singleKeyShortcutPreference.md) - `frontend/src/utils/singleKeyShortcutPreference.ts`
@@ -4291,12 +4316,19 @@ Retained history; these declarations are absent from the selected source invento
 - [test_iteration_dispatch_merge_prerequisites](modules/test_iteration_dispatch_merge_prerequisites.md) - Portable dispatch under an iteration that requires verified prerequisite merges.
 - [test_iteration_hooks](modules/test_iteration_hooks.md) - Drive committed repository hooks through the installed CLI and local Git provider.
 - [test_iteration_journal_texts](modules/test_iteration_journal_texts.md) - Check the text a journal keeps of a hold or an outside failure, and that no other text of an exception is saved.
+- [test_iteration_kept_decision](modules/test_iteration_kept_decision.md) - Which journal entry a row of the recovery list or of a used decision speaks for, against a stand-in WorkChord.
+- [test_iteration_kept_decision_server](modules/test_iteration_kept_decision_server.md) - What a used decision says beside the journals of a resumed task, on the real application, on SQLite and PostgreSQL.
 - [test_iteration_limits](modules/test_iteration_limits.md) - Observe supplier transitions independently of network, account and calendar.
 - [test_iteration_profiles](modules/test_iteration_profiles.md) - `backend/tests/test_iteration_profiles.py`
 - [test_iteration_publish](modules/test_iteration_publish.md) - Crash recovery and exact-candidate guards for local publication.
 - [test_iteration_release](modules/test_iteration_release.md) - Exercise release closeout stages against fixture releases, real Git and a fixture WorkChord.
 - [test_iteration_release_target](modules/test_iteration_release_target.md) - Exercise deployments that read their target back, on a disposable target with real hook processes.
+- [test_iteration_resume_saved_work](modules/test_iteration_resume_saved_work.md) - How `deliver` resumes saved work with a decision, and how it goes on after a lost answer, against a stand-in WorkChord.
+- [test_iteration_resumed_publication](modules/test_iteration_resumed_publication.md) - How `run` continues saved work: which candidate it takes, and how it moves the branch of the ended attempt forward.
 - [test_iteration_review](modules/test_iteration_review.md) - Exercise reviewer reconciliation through the CLI and a disposable WorkChord app.
+- [test_iteration_saved_work](modules/test_iteration_saved_work.md) - What `deliver` says about tasks that wait in the recovery list, against a stand-in WorkChord and a real repository.
+- [test_iteration_saved_work_branches](modules/test_iteration_saved_work_branches.md) - Whose branch, worktree, commit or pull request it is, when several stand on the saved commit.
+- [test_iteration_saved_work_server](modules/test_iteration_saved_work_server.md) - Resume saved work on the real application, on SQLite and PostgreSQL.
 - [test_iteration_supervisor](modules/test_iteration_supervisor.md) - Process-loss coverage against a disposable WorkChord and provider.
 - [test_iteration_supervisor_prerequisites](modules/test_iteration_supervisor_prerequisites.md) - Supervised publication rechecks the verified prerequisite merges its lane started from.
 - [test_iteration_wake](modules/test_iteration_wake.md) - What ends a wait, what a restart keeps, and how refused and unreachable reads are paced and reported.
@@ -4576,6 +4608,7 @@ Retained history; these declarations are absent from the selected source invento
 - [useAgentTeamReadiness](modules/useAgentTeamReadiness.md) - `frontend/src/features/agentTeamSetup/useAgentTeamReadiness.ts`
 - [useAnalyticsScope](modules/useAnalyticsScope.md) - `frontend/src/components/analytics/useAnalyticsScope.ts`
 - [useConfirmDialog](modules/useConfirmDialog.md) - `frontend/src/components/common/useConfirmDialog.tsx`
+- [useCurrentAddress](modules/useCurrentAddress.md) - `frontend/src/navigation/useCurrentAddress.ts`
 - [useDirectoryTeams](modules/useDirectoryTeams.md) - `frontend/src/components/team/useDirectoryTeams.ts`
 - [useDraftDismissal](modules/useDraftDismissal.md) - `frontend/src/components/tasks/useDraftDismissal.ts`
 - [useDraftDismissal.test](modules/useDraftDismissal.test.md) - `frontend/src/components/tasks/useDraftDismissal.test.tsx`

@@ -143,7 +143,7 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [Finding](../entities/Finding.md) | 155 | — | — |
+| [Finding](../entities/lock_order_Finding.md) | 155 | — | — |
 
 ## Functions
 

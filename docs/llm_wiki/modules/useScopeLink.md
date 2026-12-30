@@ -11,18 +11,20 @@ _Auto-generated from `frontend/src/features/scope/useScopeLink.ts`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../navigation/scopeParams` | `parseScope` | — | compiler-dependent |
+| `../../navigation/useCurrentAddress` | `usePageAddress` | — | compiler-dependent |
 | `./scopeStore` | `RememberedScope` | Specifier | compiler-dependent |
 | `./scopeStore` | `useScopeStore` | — | compiler-dependent |
 | `./workScope` | `PartialWorkScope` | Specifier | compiler-dependent |
 | `./workScope` | `isCompleteScope`, `scopedLink` | — | compiler-dependent |
 | `react` | `useCallback`, `useMemo` | — | compiler-dependent |
+| `react-router-dom` | `Location` | Specifier | compiler-dependent |
 | `react-router-dom` | `useLocation` | — | compiler-dependent |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
-| Exports | `ScopeLinkBuilder`, `linkScope`, `scopeLinkNow`, `useLinkScope`, `useScopeLink` |
+| Exports | `ScopeLinkBuilder`, `linkScope`, `scopeLinkNow`, `useCommandLink`, `useLinkScope`, `useScopeLink` |
 
 ## Local dependency map
 
@@ -45,7 +47,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (51) |
-| Outbound | `frontend` (3) |
+| Outbound | `frontend` (4) |
 
 ### External packages
 
@@ -53,13 +55,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 2 | 0 |
 
-> All 54 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 55 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ScopeLinkBuilder](../entities/ScopeLinkBuilder.md) | Type alias | 8 | `(to: string, override?: PartialWorkScope) => string` | Builds a link to `to`; values in `override` replace those of the current scope. |
+| [ScopeLinkBuilder](../entities/ScopeLinkBuilder.md) | Type alias | 9 | `(to: string, override?: PartialWorkScope) => string` | Builds a link to `to`; values in `override` replace those of the current scope. |
 
 ## Functions
 
@@ -67,5 +69,6 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `linkScope` | `(search: string, remembered: RememberedScope) -> PartialWorkScope` | — | The scope a link carries: the URL first, then the remembered scope. |
 | `useScopeLink` | `() -> ScopeLinkBuilder` | — | Builds links that carry the current scope to scoped pages. It reads the URL, then the |
+| `useCommandLink` | `()` | — | Builds the link a person's command follows, when it runs: `to` gets the address the page has then, and the link |
 | `useLinkScope` | `() -> PartialWorkScope` | — | The scope that links built on this page carry; it can be incomplete before it is known. |
 | `scopeLinkNow` | `(to: string) -> string` | — | The same link outside React, for example in an error boundary: the page URL, then the remembered scope. |

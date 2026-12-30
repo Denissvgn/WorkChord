@@ -1,6 +1,6 @@
 # _CapacityPause
 
-**Location:** `backend/app/cli/iteration_coordinator.py:406`
+**Location:** `backend/app/cli/iteration_coordinator.py:408`
 **Kind:** Class
 **Bases:** `Pause`
 **Module:** [iteration_coordinator](../modules/iteration_coordinator.md)
@@ -32,6 +32,7 @@ flowchart LR
     n5["_expired_capacity_holds (backend/app/cli/iteration_coordinator.py)"]
     n6["_feasibility_hold (backend/app/cli/iteration_coordinator.py)"]
     n7["_plan_quota_hold (backend/app/cli/iteration_coordinator.py)"]
+    n8["NewAttempt._quota (backend/app/cli/iteration_recovery.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -39,6 +40,7 @@ flowchart LR
     n5 --> n0
     n6 --> n0
     n7 --> n0
+    n8 --> n0
     click n0 "../modules/iteration_coordinator.md"
     click n1 "../modules/iteration_coordinator.md"
     click n2 "../modules/iteration_coordinator.md"
@@ -47,6 +49,7 @@ flowchart LR
     click n5 "../modules/iteration_coordinator.md"
     click n6 "../modules/iteration_coordinator.md"
     click n7 "../modules/iteration_coordinator.md"
+    click n8 "../modules/iteration_recovery.md"
 ```
 
 ### Summary
@@ -71,3 +74,4 @@ flowchart LR
 | `_expired_capacity_holds` | call | [iteration_coordinator](../modules/iteration_coordinator.md) | 1 |
 | `_feasibility_hold` | call | [iteration_coordinator](../modules/iteration_coordinator.md) | 2 |
 | `_plan_quota_hold` | call | [iteration_coordinator](../modules/iteration_coordinator.md) | 1 |
+| `NewAttempt._quota` | call | [iteration_recovery](../modules/iteration_recovery.md) | 1 |

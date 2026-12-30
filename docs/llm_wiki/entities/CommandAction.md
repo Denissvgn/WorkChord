@@ -22,6 +22,7 @@ _Auto-generated from `CommandAction` in `frontend/src/components/layout/CommandM
 | `shortcut` | `string` | No | — | — |
 | `ariaShortcut` | `string` | No | — | — |
 | `to` | `string` | Yes | — | — |
+| `change` | `TaskChange` | No | — | — |
 | `picker` | `'project' \| 'iteration'` | No | — | — |
 | `project` | `ScopeProject` | No | — | — |
 | `iteration` | `ScopeIteration` | No | — | — |
@@ -40,4 +41,4 @@ _Auto-generated from `CommandAction` in `frontend/src/components/layout/CommandM
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [CommandMenu](../modules/CommandMenu.md) | 0 | `ariaShortcut`, `description`, `disabledReason`, `group`, `icon`, `id`, `iteration`, `keywords`, `label`, `picker`, `project`, `shortcut` |
+| [CommandMenu](../modules/CommandMenu.md) | 0 | `ariaShortcut`, `change`, `description`, `disabledReason`, `group`, `icon`, `id`, `iteration`, `keywords`, `label`, `picker`, `project` |

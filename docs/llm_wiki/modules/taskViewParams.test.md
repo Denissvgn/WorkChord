@@ -11,7 +11,7 @@ _Auto-generated from `frontend/src/features/savedViews/taskViewParams.test.ts`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../utils/taskFilterDefaults` | `defaultFilters` | — | compiler-dependent |
-| `./taskViewParams` | `filtersFromSearchParams`, `searchParamsNameView`, `writeClearedViewMarker`, `writeFiltersToSearchParams` | — | compiler-dependent |
+| `./taskViewParams` | `applyFilterChange`, `filtersFromSearchParams`, `searchParamsNameView`, `writeClearedViewMarker`, `writeFiltersToSearchParams` | — | compiler-dependent |
 | `vitest` | `describe`, `expect`, `it` | — | compiler-dependent |
 
 ## Module Signals

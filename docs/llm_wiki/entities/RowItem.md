@@ -1,6 +1,6 @@
 # RowItem
 
-**Location:** `frontend/src/components/tasks/TaskList.tsx:84`
+**Location:** `frontend/src/components/tasks/TaskList.tsx:85`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [TaskList](../modules/TaskList.md)

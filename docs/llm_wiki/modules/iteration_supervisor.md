@@ -17,6 +17,7 @@ The supervisor tracks the highest observed version of the journaled task. If the
 | `app.cli.iteration_advisory` | `MARK` |
 | `app.cli.iteration_ci` | `Hold`, `digest`, `journal_text`, `load_json`, `naming_files_beside`, `repeated`, `verify_qualification` |
 | `app.cli.iteration_dispatch` | `_merge_decision` |
+| `app.cli.iteration_recovery` | `resumption` |
 | `app.cli.iteration_review` | `pre_merge_review` |
 | `contextlib` | `ExitStack` |
 | `copy` | `deepcopy` |
@@ -48,8 +49,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (9) |
-| Outbound | `backend` (5) |
+| Inbound | `backend` (11) |
+| Outbound | `backend` (6) |
 
 ### External packages
 
@@ -57,7 +58,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -75,7 +76,7 @@ flowchart LR
 | [ServerSample](../entities/ServerSample.md) | 136 | — | — |
 | [LiveOwnership](../entities/LiveOwnership.md) | 147 | — | — |
 | [Journal](../entities/Journal.md) | 155 | — | — |
-| [LiveStatus](../entities/LiveStatus.md) | 1354 | — | — |
+| [LiveStatus](../entities/LiveStatus.md) | 1430 | — | — |
 
 ## Functions
 
@@ -106,6 +107,10 @@ flowchart LR
 | `_confirm_submission` | `(workchord, journal, operation, result)` | — | — |
 | `_recover_submission` | `(workchord, journal, operation, observed, packet)` | — | — |
 | `_attach_published_branch` | `(provider, journal, root)` | — | — |
+| `_note_saved_work` | `(journal, context)` | — | Keep which saved work a recovery assignment continues, when `deliver` requeued it for that work. |
+| `_in_history` | `(root, older, newer)` | — | Whether this repository shows one commit in the history of another. |
+| `_confirm_saved_work` | `(journal, root)` | — | Hold a candidate that does not continue the saved commit on the branch of the ended attempt. |
+| `_earlier_head` | `(workchord, provider, journal, root)` | — | The remote head that a resumed attempt may move forward: the saved commit, or one before it, on its own branch. |
 | `_publish_candidate` | `(workchord, provider, journal, root, prerequisites = None)` | — | — |
 | `_validate_publication_pr` | `(pr, record)` | — | — |
 | `_check_pr` | `(provider, record)` | — | — |

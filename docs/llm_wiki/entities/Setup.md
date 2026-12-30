@@ -1,6 +1,6 @@
 # Setup
 
-**Location:** `backend/app/cli/iteration_delivery.py:62`
+**Location:** `backend/app/cli/iteration_delivery.py:63`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_delivery](../modules/iteration_delivery.md)
@@ -28,6 +28,7 @@ One host's view of the delivery, read from operator-owned profiles and the envir
 | `owns` | `(journal)` | — | Whether a delivery or release journal belongs to this instance, project and repository. |
 | `_read_checkout` | `()` | — | — |
 | `_read_journals` | `()` | — | — |
+| `_read_recovery_decision` | `(path, packet)` | — | — |
 | `_read_plan` | `(name, plan, owner)` | — | — |
 | `_table` | `(value, key)` | `@staticmethod` | — |
 | `release_host` | `(generation, confirm)` | — | — |
@@ -51,7 +52,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [iteration_delivery](../modules/iteration_delivery.md) | 14 | — |
+| [iteration_delivery](../modules/iteration_delivery.md) | 15 | — |
 
 ### References
 

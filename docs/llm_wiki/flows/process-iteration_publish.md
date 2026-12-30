@@ -2,7 +2,7 @@
 
 **Entry point:** `main` (`process`)
 **Source:** [iteration_publish](../modules/iteration_publish.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [autonomy_canonical](../modules/autonomy_canonical.md), [ci_scope](../modules/ci_scope.md), [github_status_service](../modules/github_status_service.md), and 19 more
+**Modules touched:** [agent_service](../modules/agent_service.md), [autonomy_canonical](../modules/autonomy_canonical.md), [ci_scope](../modules/ci_scope.md), [github_status_service](../modules/github_status_service.md), and 20 more
 
 **Complete modules touched:**
 
@@ -21,6 +21,7 @@
 - [iteration_profiles](../modules/iteration_profiles.md)
 - [iteration_publish](../modules/iteration_publish.md)
 - [iteration_reads](../modules/iteration_reads.md)
+- [iteration_recovery](../modules/iteration_recovery.md)
 - [iteration_release](../modules/iteration_release.md)
 - [iteration_review](../modules/iteration_review.md)
 - [iteration_supervisor](../modules/iteration_supervisor.md)
@@ -119,9 +120,9 @@ sequenceDiagram
     p0-->>p30: build_parser().parse_args (backend/app/cli/iteration_publish.py:main)(argv)
 ```
 
-> Call sequence diagram shows 30 of 4052 interactions; 4022 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 4094 interactions; 4064 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 962 (961 omitted); unresolved 1 of 1637 (1636 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 963 (962 omitted); unresolved 1 of 1659 (1658 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -135,7 +136,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/cli/iteration_advisory.py:add_arguments` | 14 | - | unresolved | 24 |
 | `backend/app/cli/iteration_advisory.py:add_arguments` | 14 | - | external | 2 |
 | `backend/app/cli/iteration_publish.py:build_parser` | 3 | [backend/app/cli/iteration_dispatch.py](../modules/iteration_dispatch.md) | internal | 1 |
-> Omission summary shows 8 of 868 groups; 860 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 879 groups; 871 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -148,9 +149,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 1454; effect analysis evaluated: 943, partial: 26, unavailable: 485. Counts include steps omitted from the displayed trace.
+Source steps: 1473; effect analysis evaluated: 958, partial: 26, unavailable: 489. Counts include steps omitted from the displayed trace.
 
-Collector observations for 969 source steps with known totals: observed: 4986, emitted: 4851, omitted: 135. Unavailable totals are excluded.
+Collector observations for 984 source steps with known totals: observed: 5088, emitted: 4946, omitted: 142. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -247,44 +248,44 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main (backend/app/cli/iteration_publish.py) | build_parser().parse_args (backend/app/cli/iteration_publish.py:main) | 1097 | `build_parser().parse_args(argv)` |
-| main (backend/app/cli/iteration_publish.py) | build_parser (backend/app/cli/iteration_publish.py) | 1097 | `build_parser(data not statically known)` |
-| build_parser (backend/app/cli/iteration_publish.py) | argparse.ArgumentParser (backend/app/cli/iteration_publish.py:build_parser) | 1023 | `argparse.ArgumentParser(description=__doc__)` |
-| build_parser (backend/app/cli/iteration_publish.py) | parser.add_subparsers (backend/app/cli/iteration_publish.py:build_parser) | 1024 | `parser.add_subparsers(dest='command', required=True)` |
-| build_parser (backend/app/cli/iteration_publish.py) | add_arguments (backend/app/cli/iteration_coordinator.py) | 1026 | `iteration_coordinator.add_arguments(commands)` |
-| add_arguments (backend/app/cli/iteration_coordinator.py) | commands.add_parser (backend/app/cli/iteration…rdinator.py:add_arguments) | 2349 | `commands.add_parser('coordinate', help='Run an enrolled PM writer on a scoped assignment queue')` |
-| add_arguments (backend/app/cli/iteration_coordinator.py) | parser.add_argument (backend/app/cli/iteration…rdinator.py:add_arguments) | 2350 | `parser.add_argument('--instance-profile', required=True, type=Path)` |
-| add_arguments (backend/app/cli/iteration_coordinator.py) | parser.add_argument (backend/app/cli/iteration…rdinator.py:add_arguments) | 2351 | `parser.add_argument('--expected-generation', required=True, type=int)` |
-| add_arguments (backend/app/cli/iteration_coordinator.py) | parser.add_argument (backend/app/cli/iteration…rdinator.py:add_arguments) | 2352 | `parser.add_argument('--handover', action='store_true', help='Explicitly replace the specified current writer')` |
-| add_arguments (backend/app/cli/iteration_coordinator.py) | parser.add_argument (backend/app/cli/iteration…rdinator.py:add_arguments) | 2353 | `parser.add_argument('--interval', type=int, default=60)` |
-| add_arguments (backend/app/cli/iteration_coordinator.py) | parser.add_argument (backend/app/cli/iteration…rdinator.py:add_arguments) | 2354 | `parser.add_argument('--once', action='store_true')` |
+| main (backend/app/cli/iteration_publish.py) | build_parser().parse_args (backend/app/cli/iteration_publish.py:main) | 1111 | `build_parser().parse_args(argv)` |
+| main (backend/app/cli/iteration_publish.py) | build_parser (backend/app/cli/iteration_publish.py) | 1111 | `build_parser(data not statically known)` |
+| build_parser (backend/app/cli/iteration_publish.py) | argparse.ArgumentParser (backend/app/cli/iteration_publish.py:build_parser) | 1037 | `argparse.ArgumentParser(description=__doc__)` |
+| build_parser (backend/app/cli/iteration_publish.py) | parser.add_subparsers (backend/app/cli/iteration_publish.py:build_parser) | 1038 | `parser.add_subparsers(dest='command', required=True)` |
+| build_parser (backend/app/cli/iteration_publish.py) | add_arguments (backend/app/cli/iteration_coordinator.py) | 1040 | `iteration_coordinator.add_arguments(commands)` |
+| add_arguments (backend/app/cli/iteration_coordinator.py) | commands.add_parser (backend/app/cli/iteration…rdinator.py:add_arguments) | 2380 | `commands.add_parser('coordinate', help='Run an enrolled PM writer on a scoped assignment queue')` |
+| add_arguments (backend/app/cli/iteration_coordinator.py) | parser.add_argument (backend/app/cli/iteration…rdinator.py:add_arguments) | 2381 | `parser.add_argument('--instance-profile', required=True, type=Path)` |
+| add_arguments (backend/app/cli/iteration_coordinator.py) | parser.add_argument (backend/app/cli/iteration…rdinator.py:add_arguments) | 2382 | `parser.add_argument('--expected-generation', required=True, type=int)` |
+| add_arguments (backend/app/cli/iteration_coordinator.py) | parser.add_argument (backend/app/cli/iteration…rdinator.py:add_arguments) | 2383 | `parser.add_argument('--handover', action='store_true', help='Explicitly replace the specified current writer')` |
+| add_arguments (backend/app/cli/iteration_coordinator.py) | parser.add_argument (backend/app/cli/iteration…rdinator.py:add_arguments) | 2384 | `parser.add_argument('--interval', type=int, default=60)` |
+| add_arguments (backend/app/cli/iteration_coordinator.py) | parser.add_argument (backend/app/cli/iteration…rdinator.py:add_arguments) | 2385 | `parser.add_argument('--once', action='store_true')` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| output | `print` | `main` | 1136 |
-| output | `print` | `main` | 1149 |
-| mutation | `doctor_args.extend` | `main` | 1168 |
-| mutation | `doctor_args.extend` | `main` | 1170 |
-| mutation | `doctor_args.append` | `main` | 1172 |
-| output | `print` | `main` | 1187 |
-| output | `print` | `main` | 1190 |
-| output | `print` | `main` | 1193 |
+| output | `print` | `main` | 1150 |
+| output | `print` | `main` | 1163 |
+| mutation | `doctor_args.extend` | `main` | 1182 |
+| mutation | `doctor_args.extend` | `main` | 1184 |
+| mutation | `doctor_args.append` | `main` | 1186 |
+| output | `print` | `main` | 1201 |
+| output | `print` | `main` | 1204 |
+| output | `print` | `main` | 1207 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `main` | `build_parser().parse_args` | 1097 |
-| external_call | `build_parser` | `argparse.ArgumentParser` | 1023 |
-| unresolved_call | `build_parser` | `parser.add_subparsers` | 1024 |
-| unresolved_call | `add_arguments` | `commands.add_parser` | 2349 |
-| unresolved_call | `add_arguments` | `parser.add_argument` | 2350 |
-| unresolved_call | `add_arguments` | `parser.add_argument` | 2351 |
-| unresolved_call | `add_arguments` | `parser.add_argument` | 2352 |
-| unresolved_call | `add_arguments` | `parser.add_argument` | 2353 |
-| unresolved_call | `add_arguments` | `parser.add_argument` | 2354 |
+| unresolved_call | `main` | `build_parser().parse_args` | 1111 |
+| external_call | `build_parser` | `argparse.ArgumentParser` | 1037 |
+| unresolved_call | `build_parser` | `parser.add_subparsers` | 1038 |
+| unresolved_call | `add_arguments` | `commands.add_parser` | 2380 |
+| unresolved_call | `add_arguments` | `parser.add_argument` | 2381 |
+| unresolved_call | `add_arguments` | `parser.add_argument` | 2382 |
+| unresolved_call | `add_arguments` | `parser.add_argument` | 2383 |
+| unresolved_call | `add_arguments` | `parser.add_argument` | 2384 |
+| unresolved_call | `add_arguments` | `parser.add_argument` | 2385 |
 | step_limit | `main` | `first 12 steps` | 0 |
 | truncated_flow | `main` | `depth limit` | 0 |
 

@@ -13,7 +13,7 @@ Provides project-scoped capture and bounded backlog navigation without inventing
 | `../../components/common/Select` | `Select` | — | compiler-dependent |
 | `../../components/feedback/LiveWindowStatus` | `LiveWindowStatus` | — | compiler-dependent |
 | `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
-| `../../features/scope/useScopeLink` | `useLinkScope`, `useScopeLink` | — | compiler-dependent |
+| `../../features/scope/useScopeLink` | `useCommandLink`, `useLinkScope`, `useScopeLink` | — | compiler-dependent |
 | `../../features/scope/useWorkScope` | `useSetWorkScope` | — | compiler-dependent |
 | `../../features/useLiveWindow` | `useLiveWindow` | — | compiler-dependent |
 | `../../services/projectService` | `projectService` | — | compiler-dependent |
@@ -24,9 +24,10 @@ Provides project-scoped capture and bounded backlog navigation without inventing
 | `../feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
 | `./GuardedTaskDrawer` | `GuardedTaskDrawer` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
+| `react` | `MouseEvent` | Specifier | compiler-dependent |
 | `react` | `useId`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
-| `react-router-dom` | `Link`, `useSearchParams` | — | compiler-dependent |
+| `react-router-dom` | `createPath`, `Link`, `useLocation`, `useNavigate`, `useSearchParams` | — | compiler-dependent |
 
 ## Module Signals
 

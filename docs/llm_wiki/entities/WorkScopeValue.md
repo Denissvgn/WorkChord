@@ -1,6 +1,6 @@
 # WorkScopeValue
 
-**Location:** `frontend/src/features/scope/useWorkScope.ts:24`
+**Location:** `frontend/src/features/scope/useWorkScope.ts:25`
 **Kind:** Interface
 **Bases:** —
 **Module:** [useWorkScope](../modules/useWorkScope.md)

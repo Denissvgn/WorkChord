@@ -53,7 +53,7 @@ flowchart LR
     n9["frontend/src/components/tasks/useSavedViewManager.tsx"]
     n10["overviewListFilters (frontend/src/features/overview/overviewSignals.ts)"]
     n11["activeFilterCount (frontend/src/features/savedViews/taskViewParams.ts)"]
-    n12["filtersFromSearchParams (frontend/src/features/savedViews/taskViewParams.ts)"]
+    n12["applyFilterChange (frontend/src/features/savedViews/taskViewParams.ts)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -102,6 +102,6 @@ flowchart LR
 | `useSavedViewManager` | import | [useSavedViewManager](../modules/useSavedViewManager.md) | — |
 | `overviewListFilters` | type_reference | [overviewSignals](../modules/overviewSignals.md) | — |
 | `activeFilterCount` | type_reference | [taskViewParams](../modules/taskViewParams.md) | — |
-| `filtersFromSearchParams` | type_reference | [taskViewParams](../modules/taskViewParams.md) | — |
+| `applyFilterChange` | type_reference | [taskViewParams](../modules/taskViewParams.md) | — |
 
-> References: showing 12 of 22 logical references; 10 omitted by the 12-row generated summary limit.
+> References: showing 12 of 23 logical references; 11 omitted by the 12-row generated summary limit.
