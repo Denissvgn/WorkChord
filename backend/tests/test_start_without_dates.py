@@ -534,6 +534,9 @@ THERE = {
     "planned, dated, not committed": lambda row, there: [never_committed(waiting_work(row, there))],
     "planned, committed": lambda row, there: [waiting_work(row, there)],
     "planned, committed, overdue": lambda row, there: [waiting_work(row, there, PAST)],
+    # The day and the effort this run gives it, so that the apply changes nothing of it.
+    "planned, committed where this apply puts it": lambda row, there: [
+        waiting_work(row, there, date(2027, 1, 8), calculated_effort_days=1.0)],
     "planned, committed, undated": lambda row, there: [waiting_work(row, there, start_date=None, end_date=None)],
     "planned, no estimate, undated": lambda row, there: [waiting_work(row, there, None, effort_hours=None)],
     "planned, no estimate, dated": lambda row, there: [
@@ -599,7 +602,8 @@ THERE = {
 # says to ask only where the apply is refused.
 _NO_EDIT_THERE = {"viewer", "executor", "reviewer"}
 ASKED_THOUGH_ACCEPTED = {
-    # Planned work counts as written whether or not this apply can place it.
+    # Planned work counts as written whether or not this apply moves or can place it: that takes a calculation.
+    "planned, committed where this apply puts it": _NO_EDIT_THERE,
     "planned, no estimate, undated": _NO_EDIT_THERE,
     "planned, no assignee, dated": _NO_EDIT_THERE,
     # The words ask for the edit right on the iteration's own project, as an agent's preview and apply do; a
