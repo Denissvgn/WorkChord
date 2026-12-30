@@ -83,9 +83,9 @@ const useCommitScope = () => {
 const useScopeCommands = (
     iterations: readonly ScopeIterationRecord[] | undefined,
     commit: (target: WorkScope) => string | null,
-    currentProject: ScopeProject | undefined,
 ): WorkScopeCommands => {
     const remember = useScopeStore(state => state.remember);
+    const page = usePageAddress();
 
     const setScope = useCallback<WorkScopeValue['setScope']>((next) => {
         if (!iterations) {
@@ -102,17 +102,21 @@ const useScopeCommands = (
     const setProject = useCallback((project: ScopeProject) => setScope({ project }), [setScope]);
 
     const setIteration = useCallback((iteration: ScopeIteration) => {
+        // The project of this moment: the one on the screen can be older than a project just chosen.
+        const address = parseScope(page.read().search);
+        const remembered = useScopeStore.getState();
         if (!iterations) {
-            remember({ project: currentProject ?? null, iteration });
+            remember({ project: address.project ?? remembered.project, iteration });
             return;
         }
-        const keepsProject = iteration === 'backlog' || currentProject === 'all';
+        const project = resolveWorkScope(address, remembered, iterations).project;
+        const keepsProject = iteration === 'backlog' || project === 'all';
         commit(resolveWorkScope(
-            keepsProject ? { project: currentProject, iteration } : { iteration },
+            keepsProject ? { project, iteration } : { iteration },
             {},
             iterations,
         ));
-    }, [commit, currentProject, iterations, remember]);
+    }, [commit, iterations, page, remember]);
 
     return useMemo(() => ({ setScope, setProject, setIteration }), [setIteration, setProject, setScope]);
 };
@@ -123,12 +127,9 @@ const useScopeCommands = (
  * shell's useWorkScope keeps the URL and the remembered scope in step.
  */
 export const useSetWorkScope = (): WorkScopeCommands => {
-    const { search } = useLocation();
     const iterations = useScopeIterations();
     const commit = useCommitScope();
-    const rememberedProject = useScopeStore(state => state.project);
-    const urlProject = useMemo(() => parseScope(search).project, [search]);
-    return useScopeCommands(iterations, commit, urlProject ?? rememberedProject ?? undefined);
+    return useScopeCommands(iterations, commit);
 };
 
 /**
@@ -189,7 +190,7 @@ export const useWorkScope = (): WorkScopeValue => {
         if (written !== null && urlScope.iteration === undefined) recordCompletedSearch(written);
     }, [commit, iterations, page, remembered, search, urlScope]);
 
-    const { setScope, setProject, setIteration } = useScopeCommands(iterations, commit, scope?.project);
+    const { setScope, setProject, setIteration } = useScopeCommands(iterations, commit);
 
     const linkTo = useCallback((to: string) => scopedLink(to, scope), [scope]);
 

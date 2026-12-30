@@ -14,16 +14,18 @@ import TasksPage from './TasksPage';
 // address in a transition. These tests hold the answers and the frames, deliver them before the page
 // shows an address that was just written, and check that every change of the address stays.
 
-const api = vi.hoisted(() => ({ iterations: vi.fn(), views: vi.fn(), update: vi.fn() }));
+const api = vi.hoisted(() => ({ iterations: vi.fn(), views: vi.fn(), update: vi.fn(), remove: vi.fn() }));
 const tasksApi = await vi.hoisted(async () => (await import('../test/taskServiceMock')).createTaskServiceMock());
 vi.mock('../services/iterationService', () => ({ iterationService: { getAll: api.iterations, getById: vi.fn() } }));
 vi.mock('../services/taskService', () => ({ taskService: tasksApi }));
 vi.mock('../services/githubService', () => ({ githubService: { getReconciliation: vi.fn().mockResolvedValue({ pull_requests: [] }) } }));
 vi.mock('../components/tasks/TaskTimelinePanel', () => ({ TaskTimelinePanel: () => null }));
 vi.mock('../components/tasks/TaskDiscussion', () => ({ TaskDiscussion: () => null }));
-vi.mock('../services/savedViewService', () => ({ savedViewService: { getAll: api.views, update: api.update } }));
+vi.mock('../services/savedViewService', () => ({ savedViewService: { getAll: api.views, update: api.update, delete: api.remove } }));
 vi.mock('../services/sessionService', () => ({ sessionService: { getWhoAmI: vi.fn().mockResolvedValue({ id: 3, principal_id: null }) } }));
-vi.mock('../services/labelService', () => ({ labelService: { getGroups: vi.fn().mockResolvedValue([]) } }));
+vi.mock('../services/labelService', () => ({ labelService: { getGroups: vi.fn().mockResolvedValue([{
+    id: 1, key: 'topic', name: 'Topic', labels: [{ id: 1, slug: 'alpha', name: 'Alpha' }, { id: 2, slug: 'beta', name: 'Beta' }],
+}]) } }));
 vi.mock('../services/projectService', () => ({ projectService: { getAll: vi.fn().mockResolvedValue([]), getRoadmapMilestones: vi.fn().mockResolvedValue({ items: [], next_cursor: null }) } }));
 vi.mock('../services/teamService', () => ({ teamService: { getByIteration: vi.fn().mockResolvedValue([{ id: 7, name: 'Ana' }]) } }));
 vi.mock('../services/agentService', () => ({ agentService: {
@@ -109,6 +111,7 @@ beforeEach(() => {
     tasksApi.lookup.mockReset().mockResolvedValue({ items: [], has_more: false, next_after_id: null });
     tasksApi.actions.mockResolvedValue({ task_id: 3, version: 1, claim_generation: 0, running_run_ids: [], live_assignment_ids: [], actions: [] });
     api.update.mockReset();
+    api.remove.mockReset().mockResolvedValue(undefined);
 });
 
 afterEach(() => {
@@ -517,5 +520,266 @@ describe('Back, Forward and reload after a link to a saved view', () => {
         renderTasks(`/tasks${shown}`);
         await waitFor(() => expect(taskTitles()).toEqual(['Ship release build']));
         expect(screen.getByRole('heading', { level: 1, name: 'Ana planned' })).toBeInTheDocument();
+    });
+});
+
+// Two changes made by a person before the page shows the first: each control below is read from the same screen, so
+// what it knows is as old as that screen. Both changes stay; where they contradict each other the later one wins.
+const FILTER_PARAMS = ['assignee', 'status', 'attention', 'label'];
+
+/** A change of the filters or order: while a saved view is shown with none left, the address says so. */
+const markCleared = (address: URLSearchParams) => {
+    address.delete('filters');
+    const namesOwn = [...FILTER_PARAMS, 'sort'].some(name => address.has(name));
+    if (address.has('view') && !namesOwn) address.set('filters', 'none');
+};
+
+/** Gives a field a value as a browser does, without letting the page render before the next line. */
+const choose = (field: HTMLElement, value: string) => {
+    const setValue = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), 'value')!.set!;
+    setValue.call(field, value);
+    field.dispatchEvent(new Event(field instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }));
+};
+const press = (control: HTMLElement) => control.click();
+
+interface Control {
+    find: () => HTMLElement;
+    use: (control: HTMLElement) => void;
+    /** What this change writes to the address it finds. */
+    writes: (address: URLSearchParams) => void;
+}
+const picks = (field: string, value: string, param: string, written = value): Control => ({
+    find: () => screen.getByRole('combobox', { name: field }),
+    use: control => choose(control, value),
+    writes: address => { address.set(param, written); markCleared(address); },
+});
+const adds = (slug: string): Control => ({
+    find: () => screen.getByRole('combobox', { name: 'Label' }),
+    use: control => choose(control, slug),
+    writes: address => { if (!address.getAll('label').includes(slug)) address.append('label', slug); markCleared(address); },
+});
+const unchips = (chip: RegExp, param: string): Control => ({
+    find: () => screen.getByRole('button', { name: chip }),
+    use: press,
+    writes: address => { address.delete(param); markCleared(address); },
+});
+
+const CONTROLS: Record<string, Control> = {
+    'another status': picks('Status', 'active', 'status'),
+    'a needs-attention choice': picks('Needs attention', 'no', 'attention'),
+    'one label': adds('alpha'),
+    'another label': adds('beta'),
+    'the assignee chip removed': unchips(/^Remove .*Assignee/, 'assignee'),
+    'the status chip removed': unchips(/^Remove .*Status/, 'status'),
+    'Clear': {
+        find: () => screen.getByRole('button', { name: 'Clear' }),
+        use: press,
+        writes: address => { FILTER_PARAMS.forEach(name => address.delete(name)); markCleared(address); },
+    },
+    'the search': {
+        find: () => screen.getByRole('searchbox', { name: 'Search this list' }),
+        use: control => choose(control, 'ship'),
+        writes: address => address.set('q', 'ship'),
+    },
+    'the board layout': {
+        find: () => screen.getByRole('button', { name: 'Board' }),
+        use: press,
+        writes: address => address.set('layout', 'board'),
+    },
+    'the grouping': {
+        find: () => screen.getByRole('combobox', { name: 'Group by' }),
+        use: control => choose(control, 'none'),
+        writes: address => address.set('group', 'none'),
+    },
+    'the order': picks('Sort by', 'title', 'sort'),
+    'an opened task': {
+        find: () => screen.getByRole('button', { name: 'Ship release build' }),
+        use: press,
+        writes: address => address.set('task', '3'),
+    },
+    'a saved view': {
+        find: () => screen.getByRole('menuitemradio', { name: /Ana planned/ }),
+        use: press,
+        writes: address => {
+            [...FILTER_PARAMS, 'sort', 'filters'].forEach(name => address.delete(name));
+            address.set('view', '12');
+            address.set('assignee', '7');
+            address.set('status', 'planned');
+        },
+    },
+};
+
+const pairsOf = (names: string[]) => names.flatMap(first => names.filter(second => second !== first)
+    .map(second => ({ first, second })));
+const entries = (address: URLSearchParams) => [...address].map(([name, value]) => `${name}=${value}`).sort();
+
+/** The list with both of its filters on and the two popovers open, so every control is on the screen. */
+const openControls = async (address: string) => {
+    const view = await opened(address, list);
+    fireEvent.click(screen.getByRole('button', { name: 'View options' }));
+    fireEvent.click(screen.getByRole('button', { name: /All tasks|Ana planned/, expanded: false }));
+    await settle();
+    return view;
+};
+const BOTH_FILTERS = `${SCOPED}&assignee=7&status=planned`;
+
+describe('two changes of the address made at the same moment on the page', () => {
+    it.each(pairsOf(Object.keys(CONTROLS)))('keeps $first, then $second', async ({ first, second }) => {
+        const { router } = await openControls(BOTH_FILTERS);
+        const one = CONTROLS[first];
+        const two = CONTROLS[second];
+        const firstControl = one.find();
+        const secondControl = two.find();
+        const expected = addressOf(router);
+        one.writes(expected);
+        two.writes(expected);
+
+        one.use(firstControl);
+        two.use(secondControl);
+        await settle();
+        await settle();
+
+        expect(entries(addressOf(router))).toEqual(entries(expected));
+    });
+
+    it('removes both chips of a saved view and says the view has none left', async () => {
+        const { router } = await opened(`${BOTH_FILTERS}&view=12`, list);
+        const chips = [/^Remove .*Assignee/, /^Remove .*Status/].map(name => screen.getByRole('button', { name }));
+        chips.forEach(press);
+        await settle();
+        expect(entries(addressOf(router))).toEqual(entries(new URLSearchParams(`${SCOPED.slice(7)}&view=12&filters=none`)));
+    });
+
+    it('keeps a filter chosen after a view wrote its filters and before they were shown', async () => {
+        const views = held([VIEW]);
+        api.views.mockReturnValue(views.promise);
+        const { router } = await opened(`${SCOPED}&view=12`, list);
+        const attention = screen.getByRole('combobox', { name: 'Needs attention' });
+        const stop = router.subscribe(() => { stop(); choose(attention, 'no'); });
+        views.release();
+        await settle();
+        await settle();
+        expect(Object.fromEntries(addressOf(router))).toEqual({
+            project: 'all', iteration: '1', view: '12', assignee: '7', status: 'planned', attention: 'no',
+        });
+    });
+
+    // The person has not seen the view's filters: the address now names conditions of its own, as a link can.
+    it('keeps a filter chosen before the view answered, without the view’s own filters', async () => {
+        const views = held([VIEW]);
+        api.views.mockReturnValue(views.promise);
+        const { router } = await opened(`${SCOPED}&view=12`, list);
+        choose(screen.getByRole('combobox', { name: 'Needs attention' }), 'no');
+        await settle();
+        views.release();
+        await settle();
+        await settle();
+        expect(Object.fromEntries(addressOf(router))).toEqual({ project: 'all', iteration: '1', view: '12', attention: 'no' });
+    });
+
+    it('keeps a filter chosen while a deleted view is being read again', async () => {
+        const { router } = await opened(`${BOTH_FILTERS}&view=12`, list);
+        fireEvent.click(screen.getByRole('button', { name: 'Ana planned', expanded: false }));
+        await settle();
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+        await settle();
+        const again = held<SavedView[]>([]);
+        api.views.mockReturnValue(again.promise);
+        fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' }));
+        await settle();
+        choose(screen.getByRole('combobox', { name: 'Status' }), 'active');
+        await settle();
+        again.release();
+        await settle();
+        await settle();
+        expect(Object.fromEntries(addressOf(router))).toEqual({ project: 'all', iteration: '1', status: 'active' });
+    });
+
+    it('removes the filters and the agent with Clear on the pipeline, after a filter chosen at that moment', async () => {
+        const { router } = await opened(`${BOTH_FILTERS}&layout=pipeline&agent=Ana`, () => screen.queryByTestId('column-executing'));
+        const attention = screen.getByRole('combobox', { name: 'Needs attention' });
+        const clear = screen.getByRole('button', { name: 'Clear' });
+        choose(attention, 'no');
+        press(clear);
+        await settle();
+        expect(Object.fromEntries(addressOf(router))).toEqual({ project: 'all', iteration: '1', layout: 'pipeline' });
+    });
+});
+
+// Another iteration starts with no filters, search or saved view. That removes what was there before it was chosen,
+// not what a person chose after it and before it was shown.
+describe('a choice made after another iteration was chosen and before it is shown', () => {
+    const iterationChosen = async (address: string) => {
+        api.iterations.mockResolvedValue([...ITERATIONS, SECOND]);
+        const view = await openControls(address);
+        fireEvent.click(screen.getByRole('combobox', { name: 'Iteration' }));
+        await settle();
+        return { ...view, choice: screen.getByRole('option', { name: /Iteration two/ }) };
+    };
+    const OLD = `${BOTH_FILTERS}&q=release`;
+
+    it.each(['another status', 'one label', 'the search', 'the order', 'a saved view', 'the board layout'])(
+        'keeps %s and drops what the old iteration showed', async name => {
+            const { router, choice } = await iterationChosen(OLD);
+            const control = CONTROLS[name];
+            const found = control.find();
+            const expected = new URLSearchParams('project=all&iteration=2');
+            control.writes(expected);
+            press(choice);
+            control.use(found);
+            await settle();
+            await settle();
+            expect(entries(addressOf(router))).toEqual(entries(expected));
+        },
+    );
+
+    it('drops a filter chosen before the iteration', async () => {
+        const { router, choice } = await iterationChosen(OLD);
+        const attention = screen.getByRole('combobox', { name: 'Needs attention' });
+        choose(attention, 'no');
+        press(choice);
+        await settle();
+        await settle();
+        expect(Object.fromEntries(addressOf(router))).toEqual({ project: 'all', iteration: '2' });
+    });
+});
+
+describe('a change made from what the page shows while another change is pending', () => {
+    it('keeps a project just chosen when the backlog is chosen', async () => {
+        api.iterations.mockResolvedValue([...ITERATIONS, SECOND]);
+        const { router } = await opened(SCOPED, list);
+        fireEvent.click(screen.getByRole('combobox', { name: 'Iteration' }));
+        await settle();
+        const backlog = screen.getByRole('option', { name: /Backlog/ });
+        changeElsewhere(router, 'project', '2');
+        press(backlog);
+        await settle();
+        expect(Object.fromEntries(addressOf(router))).toMatchObject({ project: '2', iteration: 'backlog' });
+    });
+
+    it('keeps an iteration just chosen when a parent of the open task is opened', async () => {
+        api.iterations.mockResolvedValue([...ITERATIONS, SECOND]);
+        const shown = task(3, 'Ship release build');
+        const none = { items: [], has_more: false, next_after_id: null, limit: 50 };
+        tasksApi.getById.mockResolvedValue(shown);
+        tasksApi.getDetail.mockResolvedValue({
+            task: shown, ancestors: [task(1, 'Parent plan')], ancestors_complete: true, execution_context_complete: true,
+            reviewer_name: null, children: none, dependencies: none,
+        });
+        const parent = () => screen.queryByRole('link', { name: 'Parent plan' });
+        const { router } = await opened(`${SCOPED}&task=3`, parent);
+        const link = parent()!;
+        changeElsewhere(router, 'iteration', '2');
+        press(link);
+        await settle();
+        expect(Object.fromEntries(addressOf(router))).toMatchObject({ task: '1', iteration: '2' });
+    });
+
+    it('closes the filter panel of a link whose path ends with a doubled slash', async () => {
+        const { router } = renderTasks('/tasks//?view=12&panel=filters');
+        await settle();
+        await waitFor(() => expect(taskTitles()).toEqual(['Ship release build']));
+        await waitFor(() => expect(Object.fromEntries(addressOf(router)))
+            .toEqual({ view: '12', assignee: '7', status: 'planned', project: 'all', iteration: '1' }));
     });
 });

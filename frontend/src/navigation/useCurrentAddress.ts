@@ -33,7 +33,8 @@ export const usePageAddress = () => {
     const shown = useLocation();
     const shownPath = useHref(shown.pathname);
     return useMemo(() => {
-        const left = () => readLocation().pathname !== shownPath;
+        // useHref writes a doubled slash once, so the held path is compared in the same form.
+        const left = () => readLocation().pathname.replace(/\/{2,}/g, '/') !== shownPath;
         return { left, read: () => (left() ? shown : readLocation()) };
     }, [readLocation, shown, shownPath]);
 };

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { defaultFilters } from '../../utils/taskFilterDefaults';
 import {
+    applyFilterChange,
     filtersFromSearchParams,
     searchParamsNameView,
     writeClearedViewMarker,
@@ -37,5 +38,22 @@ describe('task view parameters', () => {
     it('treats a plain view link as naming no view state of its own', () => {
         expect(searchParamsNameView(new URLSearchParams('view=12'))).toBe(false);
         expect(searchParamsNameView(new URLSearchParams('view=12&filters=other'))).toBe(false);
+    });
+
+    it.each(['labelSlugs', 'labelGroupKeys'] as const)('takes over only the added and removed entries of %s', list => {
+        // The screen is older than the address: the address has already gained "c" and lost "a".
+        const current = { ...defaultFilters, [list]: ['b', 'c'] };
+        const shown = { ...defaultFilters, [list]: ['a', 'b'] };
+        expect(applyFilterChange(current, shown, { ...shown, [list]: ['a', 'b', 'd'] })[list]).toEqual(['b', 'c', 'd']);
+        expect(applyFilterChange(current, shown, { ...shown, [list]: ['a'] })[list]).toEqual(['c']);
+        expect(applyFilterChange(current, shown, shown)[list]).toEqual(['b', 'c']);
+    });
+
+    it('takes over only the single filters that differ from the screen', () => {
+        const current = { ...defaultFilters, status: 'active', priority: 3 };
+        const shown = { ...defaultFilters, status: 'planned' };
+        expect(applyFilterChange(current, shown, { ...shown, needsAttention: true }))
+            .toEqual({ ...current, needsAttention: true });
+        expect(applyFilterChange(current, shown, { ...shown, status: null })).toEqual({ ...current, status: null });
     });
 });

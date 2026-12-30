@@ -3,6 +3,7 @@ import type { ReactNode, RefObject } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { parseScope } from '../../navigation/scopeParams';
 import { usePageAddress } from '../../navigation/useCurrentAddress';
 import { useTranslation } from 'react-i18next';
 import { readTaskEditorSnapshot, keepNewestTaskSnapshot } from './taskEditorSnapshot';
@@ -191,7 +192,8 @@ const TaskEditorDrawerContent = ({
                         .finally(() => guard.setPending(false));
                 })} onNavigate={id => guard.request(() => {
                     const next = new URLSearchParams(page.read().search); next.set('task', String(id)); next.delete(TASK_FIELD_PARAM);
-                    onClose(); navigate(scopeLink(`/tasks?${next}`));
+                    // The scope the address has now wins over the one on the screen, which can be older.
+                    onClose(); navigate(scopeLink(`/tasks?${next}`, parseScope(next.toString())));
                 })} />}
                 {editorTask && !editAll && (
                     <TaskReadView
@@ -204,7 +206,7 @@ const TaskEditorDrawerContent = ({
                         onOpenTask={(id, part) => guard.request(() => {
                             const next = new URLSearchParams(page.read().search); next.set('task', String(id)); next.delete(TASK_FIELD_PARAM);
                             if (part) next.set(TASK_PART_PARAM, part);
-                            onClose(); navigate(scopeLink(`/tasks?${next}`));
+                            onClose(); navigate(scopeLink(`/tasks?${next}`, parseScope(next.toString())));
                         })}
                         onEditAll={() => setEditAll(true)}
                         onDirty={guard.setDirty}

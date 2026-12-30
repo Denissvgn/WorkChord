@@ -6,6 +6,7 @@ import { ButtonLink } from '../components/common/ButtonLink';
 import { filtersFromSavedView, sortKeyFromSavedView } from '../features/savedViews/taskViewState';
 import {
     activeFilterCount as countActiveFilters,
+    applyFilterChange,
     filtersFromSearchParams,
     groupByStatusFromSearchParams,
     searchParamsNameView,
@@ -68,6 +69,7 @@ import { useSavedViewManager } from '../components/tasks/useSavedViewManager';
 import { defaultFilters } from '../utils/taskFilterDefaults';
 import { iterationService } from '../services/iterationService';
 import { useWorkScope } from '../features/scope/useWorkScope';
+import { parseScope } from '../navigation/scopeParams';
 import { urlNamesIteration } from '../features/scope/namedIteration';
 import { useLinkScope, useScopeLink } from '../features/scope/useScopeLink';
 import { useChangeSearchParams, usePageAddress } from '../navigation/useCurrentAddress';
@@ -119,6 +121,13 @@ const handedOverFilters = (params: URLSearchParams): Partial<TaskFilters> => {
     return planningIssue && fromPlan ? { planningIssue } : {};
 };
 
+/** What the page shows of one iteration: a choice of another one starts without it. */
+const deleteIterationContext = (params: URLSearchParams) => {
+    Object.values(TASK_FILTER_PARAMS).forEach(param => params.delete(param));
+    [TASK_SORT_PARAM, TASK_CLEARED_VIEW_PARAM, VIEW_PARAM, SEARCH_PARAM, PLANNING_ITERATION_PARAM]
+        .forEach(param => params.delete(param));
+};
+
 /** Shows the view's filters and order in `params`, or no filters for All tasks. */
 const writeViewToSearchParams = (params: URLSearchParams, view: SavedView | null) => {
     writeFiltersToSearchParams(params, view ? filtersFromSavedView(view) : defaultFilters);
@@ -165,7 +174,7 @@ const TasksPage = () => {
     const appliedRequestedViewIdRef = useRef<number | null>(null);
     const appliedPlanningIterationRef = useRef<string | null>(null);
     // The iteration this page chose itself; a scope change to it keeps the filters and view.
-    const appliedScopeChangeRef = useRef<number | null>(null);
+    const appliedScopeChangeRef = useRef<ScopeIterationValue | null>(null);
     const shownIterationRef = useRef<ScopeIterationValue | undefined>(iteration);
     // The task opened by the URL, and whether it may still move the scope to its iteration.
     const taskScopeMoveRef = useRef<{ taskId: number; pending: boolean } | null>(null);
@@ -316,26 +325,51 @@ const TasksPage = () => {
         requestedSavedViewId && savedViewsError,
     );
 
-    const changeFilters = useCallback((nextFilters: TaskFilters) => {
-        updateSearchParams(next => writeClearedViewMarker(writeFiltersToSearchParams(next, nextFilters), next.has(VIEW_PARAM)));
+    // A person's choice of what the list shows. Another iteration chosen before it, and not yet shown, starts clean
+    // first; the effect that does this when the page shows the iteration would take the choice away too.
+    const chooseListContext = useCallback((change: (next: URLSearchParams) => void) => {
+        updateSearchParams(next => {
+            const chosen = parseScope(next.toString()).iteration;
+            if (chosen !== undefined && chosen !== shownIterationRef.current && chosen !== appliedScopeChangeRef.current) {
+                appliedScopeChangeRef.current = chosen;
+                deleteIterationContext(next);
+            }
+            change(next);
+        });
     }, [updateSearchParams]);
 
+    // The filter controls hand over every filter as the screen has them; only what was changed is written.
+    const changeFilters = useCallback((nextFilters: TaskFilters) => {
+        chooseListContext(next => {
+            const changed = applyFilterChange(filtersFromSearchParams(next), filters, nextFilters);
+            writeClearedViewMarker(writeFiltersToSearchParams(next, changed), next.has(VIEW_PARAM));
+        });
+    }, [chooseListContext, filters]);
+
+    const clearFilters = () => chooseListContext(next => {
+        writeClearedViewMarker(writeFiltersToSearchParams(next, defaultFilters), next.has(VIEW_PARAM));
+        if (viewMode === 'pipeline') next.delete('agent');
+    });
+
     const changeSortKey = useCallback((nextSortKey: SortKey) => {
-        updateSearchParams(next => writeClearedViewMarker(writeSortKeyToSearchParams(next, nextSortKey), next.has(VIEW_PARAM)));
-    }, [updateSearchParams]);
+        chooseListContext(next => writeClearedViewMarker(writeSortKeyToSearchParams(next, nextSortKey), next.has(VIEW_PARAM)));
+    }, [chooseListContext]);
 
     const changeGrouping = useCallback((grouped: boolean) => {
         setTaskContextParam(TASK_GROUP_PARAM, grouped ? null : 'none');
     }, [setTaskContextParam]);
 
     const changeSearch = useCallback((value: string) => {
-        setTaskContextParam(SEARCH_PARAM, value ? value.slice(0, 200) : null);
-    }, [setTaskContextParam]);
+        chooseListContext(next => {
+            if (value) next.set(SEARCH_PARAM, value.slice(0, 200));
+            else next.delete(SEARCH_PARAM);
+        });
+    }, [chooseListContext]);
 
     const showSavedView = useCallback((view: SavedView | null) => {
         appliedRequestedViewIdRef.current = view?.id ?? null;
-        updateSearchParams(next => writeViewToSearchParams(next, view));
-    }, [updateSearchParams]);
+        chooseListContext(next => writeViewToSearchParams(next, view));
+    }, [chooseListContext]);
 
     const clearViewContext = useCallback(() => {
         showSavedView(null);
@@ -560,14 +594,7 @@ const TasksPage = () => {
     // Another iteration in the scope bar starts with no filters, no search and no saved view.
     const clearIterationViewContext = useCallback(() => {
         appliedRequestedViewIdRef.current = null;
-        updateSearchParams(next => {
-            Object.values(TASK_FILTER_PARAMS).forEach(param => next.delete(param));
-            next.delete(TASK_SORT_PARAM);
-            next.delete(TASK_CLEARED_VIEW_PARAM);
-            next.delete(VIEW_PARAM);
-            next.delete(SEARCH_PARAM);
-            next.delete(PLANNING_ITERATION_PARAM);
-        });
+        updateSearchParams(deleteIterationContext);
     }, [updateSearchParams]);
 
     useEffect(() => {
@@ -832,10 +859,7 @@ const TasksPage = () => {
                                         showAll={phoneWidth}
                                         agentFilter={viewMode === 'pipeline' ? { value: agentFilter, options: pipelineQuery.agents, onChange: value => setTaskContextParam('agent', value || null) } : undefined}
                                         hideProject={viewMode === 'pipeline'}
-                                        onClear={viewMode === 'pipeline' ? () => updateSearchParams(next => {
-                                            writeClearedViewMarker(writeFiltersToSearchParams(next, defaultFilters), next.has(VIEW_PARAM));
-                                            next.delete('agent');
-                                        }) : undefined}
+                                        onClear={clearFilters}
                                     />
                                 </div>
                             </>

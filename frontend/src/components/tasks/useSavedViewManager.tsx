@@ -228,8 +228,9 @@ export const useSavedViewManager = ({
             return;
         }
         setIsDeleteOpen(false);
-        await invalidateSavedViews();
+        // Before the views are read again: a choice made meanwhile must not be cleared with the deleted view.
         onSelectedViewIdChange(null);
+        await invalidateSavedViews();
         setStatus({ message: t('surfaces.savedViews.savedViewDeleted'), isError: false });
     };
 

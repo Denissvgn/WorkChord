@@ -124,6 +124,25 @@ export const writeFiltersToSearchParams = (params: URLSearchParams, filters: Tas
     return params;
 };
 
+/**
+ * `current` with only what was changed from `shown` to `chosen`. A control builds `chosen` from the filters on the
+ * screen, which can be older than the ones in the address, so the rest of `chosen` says nothing. A list of values
+ * gains the added ones and loses the removed ones.
+ */
+export const applyFilterChange = (current: TaskFilters, shown: TaskFilters, chosen: TaskFilters): TaskFilters => {
+    const list = (key: 'labelSlugs' | 'labelGroupKeys') => [
+        ...current[key].filter(value => chosen[key].includes(value) || !shown[key].includes(value)),
+        ...chosen[key].filter(value => !shown[key].includes(value)),
+    ];
+    const changed = (Object.keys(chosen) as (keyof TaskFilters)[]).filter(key => chosen[key] !== shown[key]);
+    return {
+        ...current,
+        ...Object.fromEntries(changed.map(key => [key, chosen[key]])),
+        labelSlugs: list('labelSlugs'),
+        labelGroupKeys: list('labelGroupKeys'),
+    };
+};
+
 /** True when the URL names any filter or a sort, or says they were all removed, so it carries a view of its own. */
 export const searchParamsNameView = (params: URLSearchParams) => (
     Object.values(TASK_FILTER_PARAMS).some(param => params.has(param))
