@@ -237,7 +237,7 @@ def test_a_sample_of_all_orders_says_nothing_false_unmarked(revisions, pull_requ
 
     The one false word there can be is a ``deployed`` that carries the mark of a later deployment nobody compared.
     """
-    chance = random.Random(1378)
+    chance = random.Random(7)
     one = list(itertools.product(("production", "staging"), revisions, "+-?", (True, False)))
     for _ in range(4_000):
         chosen = [chance.choice(one) for _ in range(chance.randint(1, 4))]

@@ -388,6 +388,16 @@ describe('My Work rows', () => {
             await waitFor(() => expect(chipText('Task 1')).toBe('Accepted, awaiting merge'));
         });
 
+    it('names a pass whose merge is verified as waiting for its closure, on the chip and the dispatch line', async () => {
+        const evidence = deliveryEvidence('approved', { merge: { state: 'merged' } });
+        arrange([fullTask(1, 1, { status: 'resolved', delivery_evidence: evidence, assignee: { id: 6, name: 'Build agent' } as never })], { agentConnected: true });
+        renderWithProviders(<MyWorkPage />, { initialEntries: ['/my-work'] });
+        await screen.findByRole('button', { name: '#1 · Task 1' });
+        await waitFor(() => expect(chipText('Task 1')).toBe('Accepted, awaiting closure'));
+        await waitFor(() => expect(rowOf('Task 1').querySelector('[data-agent-dispatch]')).toHaveTextContent('Accepted, awaiting closure'));
+        expect(rowOf('Task 1')).not.toHaveTextContent(/awaiting merge|Implemented/);
+    });
+
     it.each([['a lapse', 'unassigned', 'Awaiting review'], ['a current pass', 'approved', 'Accepted, awaiting merge']] as const)(
         'keeps %s while the next refresh of the list is slow', async (_name, state, label) => {
             const rows = [fullTask(1, 1, { status: 'resolved', delivery_evidence: deliveryEvidence(state) })];

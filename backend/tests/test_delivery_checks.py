@@ -132,7 +132,7 @@ def test_a_sample_of_histories_says_nothing_false():
     """Runs of up to two names from two workflows, some lists cut. Two workflows can share a check name, which
     the pull request's list cannot tell apart, and a cut list can hide a failure behind a run that still runs."""
     units = list(itertools.product(("build", "test"), ("w1", "w2"), OUTCOMES))
-    chance = random.Random(1378)
+    chance = random.Random(7)
     for _ in range(20_000):
         history = [chance.choice(units) for _ in range(chance.randint(0, 4))]
         cut = chance.randrange(len(history)) if history and chance.random() < 0.4 else None

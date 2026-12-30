@@ -120,6 +120,8 @@ class FurtherReads:
         self.began = began
         self.sent = 0
         self.stopped: Optional[str] = None
+        # The lists that ended before the number of items they said to have.
+        self.cut: set[str] = set()
         # Pull request and run of every run whose own read failed, the latest failure last.
         self.failed: list[tuple[str, int]] = []
 
@@ -141,14 +143,21 @@ class FurtherReads:
             raise Unread(code) from error
 
     async def pages(self, path: str, name: str) -> list[Any]:
-        """Every page of a list, or none of it."""
+        """Every page of a list, or none of it.
+
+        A filtered list can end before the number of items it says it has, because GitHub gives only so many
+        results. Such a path is noted in ``cut``.
+        """
         found: list[Any] = []
         page = 1
         while True:
             answer = _object(await self.get(f"{path}&per_page={PAGE}&page={page}"))
             rows, total = _list(answer.get(name)), _number(answer.get("total_count"))
             found += rows
-            if len(found) >= total or not rows:
+            if len(found) >= total:
+                return found
+            if not rows:
+                self.cut.add(path)
                 return found
             page += 1
 
@@ -258,6 +267,8 @@ class _PullReads:
         # What stays unread: stage and code, with the number of runs where it is about single runs.
         self.left: dict[tuple[str, str], Optional[int]] = {}
         self.later: list[dict[str, Any]] = []
+        # Whether GitHub cut the list of runs on the merge commit.
+        self.merge_runs_cut = False
 
     def leave_run(self, stage: str, code: str) -> None:
         self.left[(stage, code)] = (self.left.get((stage, code)) or 0) + 1
@@ -291,7 +302,7 @@ class _PullReads:
     def _post_merge(self, runs: Optional[list[dict[str, Any]]], code: Optional[str]) -> None:
         """The verdict of the checks on the merge commit, from the list of its runs.
 
-        A list that could not be read, or with a row that could not be used, proves no success.
+        A list that could not be read or was cut, or with a row that could not be used, proves no success.
         """
         try:
             merge = self._merge_commit()
@@ -301,7 +312,7 @@ class _PullReads:
             return
         state, counts = "unknown", {}
         if code is None:
-            usable = not any(stage == "main_checks" for stage, _ in self.left)
+            usable = not self.merge_runs_cut and not any(stage == "main_checks" for stage, _ in self.left)
             summary = summarize([CheckRun(run["workflow"], run["workflow_run"], run["status"] == "completed",
                                           run["conclusion"]) for run in runs], complete=usable)
             state, counts = summary.state, summary.counts
@@ -362,7 +373,9 @@ class _PullReads:
         if merge is None:
             return []
         target = _text(self.observation.get("base_ref"))
-        rows = await self.reads.pages(f"{self.path}/actions/runs?head_sha={merge}", "workflow_runs")
+        listing = f"{self.path}/actions/runs?head_sha={merge}"
+        rows = await self.reads.pages(listing, "workflow_runs")
+        self.merge_runs_cut = listing in self.reads.cut
         return self._counted(rows, "main_checks", target, "push",
                              lambda row: _optional(_text, row.get("head_branch")) == target)
 

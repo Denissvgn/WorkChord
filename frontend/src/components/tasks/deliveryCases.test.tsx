@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { createTestQueryClient, renderWithProviders } from '../../test/renderWithProviders';
 import { deliveryEvidence } from '../../test/fixtures/deliveryEvidence';
 import { taskDetailResponse } from '../../test/fixtures/taskDetail';
@@ -228,6 +228,21 @@ describe('a pass recorded for work that no run submitted', () => {
         expect(document.body.textContent).not.toMatch(/awaiting merge/);
         if (surface === 'Gantt') expect(marked()).toEqual([101]);
         else if (surface !== 'pipeline') expect(chips()).toEqual(['Accepted, awaiting closure']);
+    });
+
+    it('waits for its closure in the badge of the details a list row opens', async () => {
+        const WAITS = 'Work is accepted and waits only for its delivery merge';
+        tasksApi.getByIteration.mockResolvedValue([held(deliveryEvidence('approved', { merge: { state: 'merged' } }), {
+            agent_readiness: { is_ready: false, stage: 'waiting_on_merge', stage_reason: WAITS, blockers: [], warnings: [], criteria: [] } as never })]);
+        const { user } = renderWithProviders(list());
+        const title = await screen.findByRole('button', { name: 'Import holidays' });
+        fireEvent.mouseEnter(title.closest('[data-task-row]')!);
+        await user.click(screen.getByRole('button', { name: 'Actions for Import holidays' }));
+        await user.click(screen.getByRole('menuitem', { name: /^Details/ }));
+        const badge = screen.getByRole('button', { name: /Accepted, awaiting closure/ });
+        await user.click(badge);
+        expect(screen.queryByText(WAITS)).toBeNull();
+        expect(document.body.textContent).not.toMatch(/awaiting merge/);
     });
 
     it('waits for its closure in the held block, which no longer names the merge as pending', () => {

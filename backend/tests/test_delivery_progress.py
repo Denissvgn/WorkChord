@@ -13,11 +13,14 @@ from app.models.github import GitHubStatusAutomationRule
 from app.models.project import Project
 from app.models.release import release_tasks
 from app.models.task import Task
+from app.config import get_settings
 from app.schemas.github import GitHubStatusAutomationRuleCreate
 from app.schemas.task import TaskUpdate
 from app.services import delivery_evidence as evidence_module
 from app.services.delivery_evidence import delivery_evidence
 from app.services.delivery_merge_gate import merge_hold
+from app.services.delivery_time_github import MAX_FURTHER_READS
+from app.services.github_reconciliation_service import GitHubReconciliationService
 from app.services.github_status_automation_service import GitHubStatusAutomationService
 from app.services.github_status_service import GitHubReadsDisabled
 from app.services.task_service import TaskService
@@ -33,6 +36,8 @@ OLDER, HOTFIX, LATER, LATEST = "3" * 40, "5" * 40, "4" * 40, "6" * 40
 # A revision of another repository: this one does not know it.
 FOREIGN = "7" * 40
 RUNS = "/actions/runs"
+# What a catch-up of one pull request asks before its further reads.
+TODAY = ["/pulls/39", f"/commits/{R1}/check-runs"]
 
 
 @pytest.fixture
@@ -264,7 +269,6 @@ async def test_a_stored_success_of_a_full_page_without_counts_is_unknown(world, 
     await world.db.commit()
     found = await evidence(world, task)
     assert (found["checks"]["state"], found["checks"]["total"]) == ("unknown", 100)
-    from app.services.github_reconciliation_service import GitHubReconciliationService
     view = await GitHubReconciliationService(world.db).view(task.id)
     assert view["pull_requests"][0]["checks"]["state"] == "unknown"
 
@@ -604,3 +608,73 @@ async def test_a_catch_up_after_closure_changes_no_status_or_acceptance(world, g
     assert (found["post_merge_checks"]["state"], found["review"]["state"]) == ("failure", "accepted")
     assert shown(found) == [("production", "failed", None)]
     assert (task.accepted_at, task.status) == accepted
+
+
+async def test_a_check_list_that_github_cuts_proves_no_success_for_the_pull_request(world, github):
+    task = await world.delivered()
+    github.pull()
+    # GitHub says it lists 101 runs; one page of 100 is read.
+    github.failing[f"/commits/{R1}/check-runs"] = checks_answer(*[("completed", "success")] * 100, total=101)
+    view = await world.catch_up(task)
+    found = await evidence(world, task)
+    assert (view["pull_requests"][0]["checks"]["state"], found["checks"]["state"], found["checks"]["total"]) == (
+        "unknown", "unknown", 100)
+
+
+@pytest.mark.parametrize(("conclusion", "expected"), [("success", "unknown"), ("failure", "failure")])
+async def test_a_run_list_that_github_cuts_proves_no_success_after_the_merge(world, github, conclusion, expected):
+    """A filtered list ends after GitHub's own limit, although it says that more runs exist."""
+    on_merge(github, 1, job(1, "10:21", "10:30", conclusion=conclusion), conclusion=conclusion)
+    row = next(run for run in github.runs if run["id"] == 1)
+    github.failing[f"{RUNS}?branch="] = httpx.Response(200, json={"total_count": 1500, "workflow_runs": [row]})
+    github.failing[f"{RUNS}#2"] = httpx.Response(200, json={"total_count": 1500, "workflow_runs": []})
+    task, _ = await merged(world, github)
+    found = (await evidence(world, task))["post_merge_checks"]
+    assert (found["state"], found["counts"]) == (expected, {conclusion: 1})
+
+
+async def test_a_demo_workspace_sends_github_nothing(world, github, monkeypatch):
+    task, release = await merged(world, github)
+    await world.deploy(release, LATER, "11:30", "blocked")
+    before = await evidence(world, task)
+    # The process setting itself, so that the product's own rule decides.
+    monkeypatch.setattr(get_settings(), "workchord_demo_mode", True)
+    github.sent()
+    with pytest.raises(GitHubReadsDisabled) as refused:
+        await world.catch_up(task)
+    assert refused.value.cause == "demo"
+    await world.db.rollback()
+    await world.db.refresh(task)
+    assert await evidence(world, task) == before
+    await GitHubReconciliationService(world.db).view(task.id)
+    await world.read(task)
+    assert github.sent() == []
+
+
+async def test_two_releases_with_one_environment_each_are_read_apart(world, github):
+    task, first = await merged(world, github, environment="production")
+    second = await world.release(task, environment="staging")
+    await world.deploy(first, MERGE, "11:30", "blocked", environment="production")
+    await world.deploy(second, MERGE, "11:40", environment="staging")
+    # Each release names one environment, so the other one it deploys to says nothing about the task.
+    await world.deploy(first, MERGE, "11:50", environment="preview")
+    await world.deploy(second, MERGE, "11:55", "blocked", environment="preview")
+    assert shown(await evidence(world, task)) == [("production", "failed", None), ("staging", "deployed", None)]
+
+
+async def test_a_catch_up_whose_reads_are_spent_compares_nothing_and_changes_no_word(world, github):
+    task, release = await merged(world, github)
+    await steps(world, github, task, release, "10:00 older accepted", "11:30 merge accepted", "read")
+    await steps(world, github, task, release, "12:30 older accepted")
+    before = shown(await evidence(world, task))
+    # More new runs of the pull request's branch than one catch-up can read the jobs of.
+    for number in range(100, 125):
+        github.run(number, job(number, "10:00", "10:05"))
+    github.sent()
+    await world.catch_up(task)
+    sent = github.sent()
+    assert not [path for path in sent if "/compare/" in path]
+    assert len(sent) <= len(TODAY) + MAX_FURTHER_READS
+    assert shown(await evidence(world, task)) == before == [("production", "unknown", "earlier_revision")]
+    await world.catch_up(task)  # The next one has reads left.
+    assert await production(world, task) == ("rolled_back", None)
