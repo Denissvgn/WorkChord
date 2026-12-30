@@ -15,7 +15,6 @@ from app.models.project import Project
 from app.models.task import Task
 from app.services.agent_readiness import DEFAULT_AGENT_CAPABILITY_SLUGS
 from app.services.agent_service import hash_api_key
-from app.services.work_metrics import working_today
 from app.utils.time import utc_now
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
 from tests.test_managed_authority import client, managed_store  # noqa: F401
@@ -110,7 +109,6 @@ async def transport_api(transport, factory, monkeypatch):
 
 
 def _later(days=30):
-    # real clock: a requirement date lies ahead of the real instant that the reactivation check compares it with
     return (utc_now().date() + timedelta(days=days)).isoformat()
 
 
@@ -303,7 +301,7 @@ async def test_postponed_work_is_listed_filtered_and_never_queued(team, monkeypa
         capability = sorted(DEFAULT_AGENT_CAPABILITY_SLUGS)[0]
         task.tags = json.dumps(["agent", capability])
         task.description = "Implement the change described by the brief, with tests, and report the result clearly."
-        task.start_date, task.end_date = working_today(), working_today() + timedelta(days=2)
+        task.start_date, task.end_date = utc_now().date(), utc_now().date() + timedelta(days=2)
         await db.commit()
         version = task.version
 

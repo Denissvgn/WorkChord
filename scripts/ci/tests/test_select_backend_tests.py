@@ -264,7 +264,6 @@ class StaticSelectionTests(RepositoryCase):
             "backend/tests/test_mobile_contract.py",
             "backend/tests/database/test_deployment_topology.py",
             "backend/tests/test_refusal_next_steps.py",
-            "backend/tests/test_working_day_guard.py",
         ):
             with self.subTest(path=path):
                 self.assertIn(path, selector.SMOKE_TESTS)

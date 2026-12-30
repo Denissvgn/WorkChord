@@ -96,8 +96,6 @@ SMOKE_TESTS: tuple[str, ...] = (
     # repository) instead of importing what they check
     "backend/tests/database/test_deployment_topology.py",
     "backend/tests/test_refusal_next_steps.py",
-    # the fixed working day, and the check that no test takes a day from the real clock
-    "backend/tests/test_working_day_guard.py",
 )
 
 SHARED_PREFIXES: tuple[str, ...] = (

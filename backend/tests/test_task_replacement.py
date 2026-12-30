@@ -25,7 +25,7 @@ from app.services.github_status_service import GitHubStatusService
 from app.services.task_brief_service import TaskBriefService
 from app.services.task_domain_service import TaskDomainService
 from app.services.task_replacement_service import TaskReplacementService
-from app.services.work_metrics import leaf_metrics, working_today
+from app.services.work_metrics import leaf_metrics
 from app.utils.time import utc_now
 from tests.test_agent_team_setup_qualification import _TASK_BRIEF, provision_ready_topology, routing_base
 from tests.test_review_provenance_transports import databases, fence
@@ -39,7 +39,7 @@ BASE = URL + "commit/" + "0" * 40
 
 def _window_end(days: int, calendar_year: int) -> date:
     """Return a date `days` ahead, kept inside the year the seeded calendar covers."""
-    return min(working_today() + timedelta(days=days), date(calendar_year, 12, 31))
+    return min(utc_now().date() + timedelta(days=days), date(calendar_year, 12, 31))
 
 
 @pytest.fixture(autouse=True)

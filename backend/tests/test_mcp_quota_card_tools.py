@@ -14,7 +14,6 @@ from app.maintenance import scope_requirement_is_mutating
 from app.models.agent import AgentActor, AgentModelBinding
 from app.models.supplier_quota import SupplierQuotaWindow, SupplierQuotaWindowState
 from app.schemas.agent_team_setup import ROLE_SCOPE_PRESET_BY_ROLE, ROLE_SCOPE_PRESETS
-from app.services import supplier_capacity_service
 from app.services.agent_service import hash_api_key
 from app.services.supplier_quota_service import QUOTA_REPORT_SCOPES
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401  (fixture)
@@ -426,10 +425,8 @@ async def test_a_worker_sees_only_its_own_allocation_and_agent_in_the_measuremen
         assert pm["cost_limits"]["total"] is not None and len(pm["actors"]) == 2
 
 
-async def test_a_worker_reads_its_own_capacity_and_nobody_elses(mcp_store, clock, operator_key, monkeypatch):
+async def test_a_worker_reads_its_own_capacity_and_nobody_elses(mcp_store, clock, operator_key):
     factory, scenario, _ = mcp_store
-    # The capacity read has its own clock: keep it in the week that the accounts are set up in.
-    monkeypatch.setattr(supplier_capacity_service, "utc_now", clock)
     account_id, first, second = await _api_scenario(factory, scenario)
     worker_key = scenario.actor_keys[0]
     async with _client() as client:

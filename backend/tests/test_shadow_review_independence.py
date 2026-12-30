@@ -11,7 +11,7 @@ from app.models.agent import AgentRun, AgentTaskAssignment
 from app.models.iteration import Iteration
 from app.models.project import Project
 from app.models.task import Task
-from app.services.work_metrics import working_today
+from app.utils.time import utc_now
 from tests.test_agent_routing_wave6_qualification import _assessment_command
 from tests.test_agent_team_setup_qualification import provision_ready_topology, routing_base
 from tests.test_review_provenance_transports import databases, fence
@@ -22,7 +22,7 @@ from tests.test_team_pm_recovery import recovery_api
 
 def _window_end(days: int, calendar_year: int) -> date:
     """Return a date `days` ahead, kept inside the year the seeded calendar covers."""
-    return min(working_today() + timedelta(days=days), date(calendar_year, 12, 31))
+    return min(utc_now().date() + timedelta(days=days), date(calendar_year, 12, 31))
 
 
 @pytest.fixture(autouse=True)

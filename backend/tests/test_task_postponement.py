@@ -28,7 +28,6 @@ from app.services.task_domain_service import TaskDomainService
 from app.services.task_postponement_service import TaskPostponementService
 from app.services.task_service import TaskService
 from app.services.task_status_service import TaskStatusService
-from app.services.work_metrics import working_today
 from app.utils.time import utc_now
 from tests.test_delivery_scenarios import delivery_store
 from tests.test_task_domain import human_context
@@ -37,7 +36,6 @@ __all__ = ["delivery_store"]
 
 
 def _later(days=30):
-    # real clock: a requirement date lies ahead of the real instant that the reactivation check compares it with
     return (utc_now().date() + timedelta(days=days)).isoformat()
 
 
@@ -158,7 +156,7 @@ async def test_requirements_must_be_possible_and_not_already_met(delivery_store)
         ({"kind": "linked_resolved", "task_id": scenario.tasks["resolved"]}, "already resolved"),
         ({"kind": "linked_resolved", "task_id": scenario.tasks["closed_low"]}, "canceled"),
         ({"kind": "linked_resolved", "triage_item_id": 987654}, "not found"),
-        ({"kind": "date", "on_date": (working_today() - timedelta(days=1)).isoformat()}, "after today"),
+        ({"kind": "date", "on_date": (utc_now().date() - timedelta(days=1)).isoformat()}, "after today"),
         ({"kind": "predecessor_accepted", "task_id": 987654}, "not found"),
         *(({"kind": "linked_resolved", "triage_item_id": triage[status]}, "already resolved")
           for status in ("accepted", "declined", "duplicate", "converted")),

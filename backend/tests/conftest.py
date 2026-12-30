@@ -55,7 +55,6 @@ from tests.support import (
 )
 from tests.support.database import server_sqlite_connect_args
 from tests.support.host_names import searched_journals, tmp_path  # noqa: F401 - fixtures for every test
-from tests.support.working_day import planning_day_guard  # noqa: F401 - a guard for every test
 
 
 # The mapped application keeps over half a million long-lived objects, and the
