@@ -633,18 +633,30 @@ def _settle(setup, entry, history, workchord):
         entry["blocker"] = reason
 
 
+def _speaks_for(row, entry, waiting):
+    """Whether a row under `retained` says the next step of this delivery too.
+
+    A task in the recovery list has one next step, whatever its journals say. The row of a used decision speaks only for
+    an attempt that a newer one replaced, and never to say that the decision has to go. A journal that was not judged has
+    no stage, and its own step stays.
+    """
+    if not (entry.get("next_action") and row["next_action"] and entry.get("stage")):
+        return False
+    return entry["task_id"] in waiting or entry["stage"] == "superseded" and row["next_action"] != "drop_decision"
+
+
 def _recover(setup, writer, clients, deliveries):
-    """What waits in the recovery list, one row for each task. An old journal of such a task names the same next step."""
+    """What waits in the recovery list and what became of a used decision, one row for each task."""
     async def survey():
         async with httpx.AsyncClient(base_url=setup.origin, trust_env=False, timeout=20) as client:
             session = Connection(client, writer.session.credential)
             return await recovery.survey(setup, replace(writer, session=session), clients)
 
-    found = asyncio.run(survey())
-    steps = {row["task_id"]: row for row in found.get("retained", ()) if row["next_action"]}
+    found, waiting = asyncio.run(survey())
+    rows = {row["task_id"]: row for row in found.get("retained", ())}
     for entry in deliveries:
-        if entry.get("next_action") and (step := steps.get(entry.get("task_id"))):
-            entry.update({key: step[key] for key in ("next_owner", "next_action", "blocker", "retry_at", "retry_when")})
+        if (row := rows.get(entry.get("task_id"))) and _speaks_for(row, entry, waiting):
+            entry.update({key: row[key] for key in ("next_owner", "next_action", "blocker", "retry_at", "retry_when")})
     return found
 
 

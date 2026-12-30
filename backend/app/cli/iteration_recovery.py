@@ -34,6 +34,8 @@ GOOD = "good"
 ACTION = "workchord.recovery.requeue"
 PM, WORKER, REVIEWER, COORDINATOR, OPERATOR, HOST_OWNER = "pm", "worker", "reviewer", "coordinator", "operator", "host owner"
 NOW, NEXT_PASS = "Now", "In the next pass"
+# The first version whose `merge-tree` can write a tree. `worktree list -z` is older.
+OLDEST_GIT = "2.38"
 COMMIT_URL = re.compile(r"https://github\.com/([^/\s]+/[^/\s]+)/commit/([0-9a-f]{40})/?", re.IGNORECASE)
 
 
@@ -62,6 +64,7 @@ LINES = (
     Line("item", "used_ready", "begin_attempt", WORKER, NOW),
     Line("item", "used_running", "continue_newer_attempt", WORKER, NOW),
     Line("item", "used_submitted", "review", REVIEWER, NOW),
+    Line("item", "used_approved", "complete_acceptance", COORDINATOR, "After the merge and the closure"),
     Line("item", "used_accepted", None, None, None),
     # The entries of the list.
     Line("item", "verification_live", "finish_verification", PM, "When the verification has ended or was canceled"),
@@ -216,6 +219,9 @@ class Checkout:
     def conflicts(self, target, commit):
         """The files that a merge of the commit with the target cannot settle by itself."""
         result = self._ask("merge-tree", "--write-tree", "--name-only", "--no-messages", "-z", target, commit)
+        if not result.stdout:
+            # With an answer, Git names the merged tree first. A refusal is not the same as no conflicts.
+            raise subprocess.CalledProcessError(result.returncode, ["git", "merge-tree"])
         return sorted(set(filter(None, result.stdout.split("\0")[1:]))) if result.returncode else []
 
 
@@ -319,6 +325,8 @@ def _shown(branch, commit):
     facts = [f"linked {'' if branch.link == BY_BRANCH else 'only '}{branch.link}" if branch.link else "not linked"]
     if branch.end:
         facts.append("here at the commit" if branch.end == commit else "here with newer commits")
+        if branch.end != commit and not branch.link:
+            facts.append("not looked up at the remote")
     elif branch.link:
         facts.append("not here at the commit")
     if branch.tree == CHANGED:
@@ -475,8 +483,9 @@ class SavedWork:
                 return Finding("on_target", f"The target branch already contains {commit}. The new attempt submits it without `run`, "
                                             "which cannot make a pull request without a difference")
             self._read_branches(git)
+            self.conflicts = [] if self.target_unread else git.conflicts(self.target, commit)
         except (Hold, OSError, subprocess.SubprocessError, ValueError) as exc:
-            return Finding("git_failed", f"This host's repository cannot be read ({journal_text(exc)})")
+            return Finding("git_failed", f"This host's repository cannot be read ({journal_text(exc)}). A pass needs Git {OLDEST_GIT} or newer")
         if self.remote_unread:
             # Nobody can tell yet whose changes and commits these are. The next fact says why.
             return FINE
@@ -494,8 +503,10 @@ class SavedWork:
         return FINE
 
     def _link_it(self, others):
-        names = [branch.name for branch in self.branches.linked if branch.link == BY_BRANCH and branch not in others]
-        return LINK_IT.format(name=names[0] if len(names) == 1 else "<name>", commit=self.commit)
+        """The step that puts the attempt's branch at the commit. It names a branch only when that can be no one else's."""
+        linked = [branch for branch in self.branches.linked if branch.link == BY_BRANCH]
+        known = [branch.name for branch in linked if branch not in others and (branch.holds or not branch.published)]
+        return LINK_IT.format(name=known[0] if known and len(linked) == 1 else "<name>", commit=self.commit)
 
     def _whose_changes(self, changed):
         places = ", ".join(f"the worktree of {branch.name}" if branch else "a detached worktree" for branch in changed)
@@ -589,8 +600,11 @@ class SavedWork:
             try:
                 tasks = self.reader.linking(self.task_id, branch)
             except (Hold, *READBACK_ERRORS) as exc:
-                return Finding("unread", f"Whether another task links {branch.name} cannot be read ({journal_text(exc)}). This is not asked "
-                               "when the attempt's branch has a branch link to this task",
+                text = f"Whether another task links {branch.name} cannot be read ({journal_text(exc)})"
+                if branch.link == BY_BRANCH:
+                    # It ends before the commit, so its own link did not settle the question.
+                    return Finding("unread", text)
+                return Finding("unread", f"{text}. This is not asked when the attempt's branch has a branch link to this task",
                                retry_when="In the next pass, or when the attempt's branch is linked to this task")
             if tasks:
                 return self._unclear([branch], [
@@ -617,10 +631,11 @@ class SavedWork:
                     held.append(f"{_named(pull)} is merged")
             elif pull["state"] != "OPEN":
                 held.append(f"{_named(pull)} is closed")
-            elif pull["isCrossRepository"]:
-                held.append(f"{_named(pull)} comes from another repository")
-            elif not pull["isDraft"]:
-                held.append(f"{_named(pull)} is not a draft")
+            else:
+                base = pull["baseRefName"]
+                held += [f"{_named(pull)} {why}" for wrong, why in (
+                    (pull["isCrossRepository"], "comes from another repository"), (not pull["isDraft"], "is not a draft"),
+                    (base != self.base, f"goes into {base}, and its base has to be the target {self.base}")) if wrong]
         held += [f"{branch.name} at {branch.head} is of another line than the commit"
                  for branch in self.branches.asked if branch.place == APART]
         return held + ([f"{' and '.join(map(_named, opened))} are open"] if len(opened) > 1 else [])
@@ -634,8 +649,9 @@ class SavedWork:
     def _note(self, branch):
         """Whose branch the new attempt continues, and what is left alone."""
         if branch is None:
-            text = ("No branch of the attempt is at the remote, so the new attempt publishes a new one. A published branch that shall be "
-                    "continued has to be linked to this task before the requeue.")
+            asked = "No linked branch" if self.branches.linked else "No branch that ends at the commit here"
+            text = (f"{asked} is at the remote, so the new attempt publishes a new one. A published branch that shall be continued has to be "
+                    "linked to this task before the requeue.")
         elif branch.link:
             text = (f"WorkChord links {branch.name} to this task {'' if branch.link == BY_BRANCH else 'only '}{branch.link}. `run` moves it "
                     "forward.")
@@ -751,7 +767,7 @@ class SavedWork:
             "task_version": self.task["version"], "run_id": self.saved["run_id"], "commit": self.commit, "assessment_id": basis[0],
             "actor_id": command["actor_id"], "model": self.task["brief"]["routing"]["first_rung"]["catalog_key"],
             "reviewer_profile_id": command["reviewer_profile_id"], "runtime": runtime, "checkout": self.shown["checkout"],
-            "branch": self.branch, "pull_request": self.pull_request, "conflicts": self.reader.git.conflicts(self.target, self.commit)}
+            "branch": self.branch, "pull_request": self.pull_request, "conflicts": self.conflicts}
 
 
 def _refused(exc, what, refused=None):
@@ -1038,6 +1054,8 @@ class NewAttempt:
             preview = self._preview(any_version=True)
             self.shown["preview"] = preview["routing_preview_digest"] if preview else "missing"
             return Finding("used_running", f"{name} continues the saved work. {OWN_AUTHORIZATION}", actor_id=assignment["actor_id"])
+        if assignment["state"] == "fulfilled" and state == "resolved" and task.get("accepted_awaiting_merge") is True:
+            return Finding("used_approved", "The work passed its review and waits for its merge and then its closure")
         if assignment["state"] == "fulfilled" and state == "resolved":
             return Finding("used_submitted", f"{name} was submitted and waits for its review")
         if assignment["state"] == "fulfilled" and state == "closed" and task.get("is_accepted") is True:
@@ -1179,16 +1197,19 @@ async def _outcome(reader, packet):
 
 
 async def survey(setup, writer, clients):
-    """One row for each task of the iteration that waits in the recovery list."""
+    """One row for each task of the iteration that waits in the recovery list, and one for each used decision.
+
+    The second value has the tasks that the list named. A row of another task only says what became of a decision.
+    """
     reader = Reader(setup, writer, clients)
     try:
         if "recovery:read" not in (await writer.session.call("/agent/capabilities"))["scopes"]:
             return {"recovery": {"state": "not_read", "owner": OPERATOR,
-                                 "reason": "The PM may not read the recovery list. Restore its recovery:read permission"}}
+                                 "reason": "The PM may not read the recovery list. Restore its recovery:read permission"}}, set()
         items = await reader.items()
     except (Pause, *releases.UNEXPECTED) as exc:
         found = Finding("unread", f"The recovery list cannot be read ({exc if isinstance(exc, Pause) else type(exc).__name__})")
-        return {"retained": [_row(None, TABLE["list", "unread"], found)]}
+        return {"retained": [_row(None, TABLE["list", "unread"], found)]}, set()
     rows, waiting = [], {_task_id(item) for item in items}
     used = [given[0] for task_id, given in sorted(setup.recovery_decisions.items()) if task_id not in waiting]
     for judge, subject in (*((_judge, item) for item in items), *((_outcome, packet) for packet in used)):
@@ -1206,7 +1227,7 @@ async def survey(setup, writer, clients):
         if row["next_owner"] and row["next_owner"]["role"] == PM and row["next_owner"]["actor_id"] is None:
             row["next_owner"]["actor_id"] = setup.scope.pm
         rows.append(row)
-    return {"retained": rows}
+    return {"retained": rows}, waiting
 
 
 def _task_id(subject):

@@ -376,11 +376,18 @@ operator_secret_ref = "operator"
         return (await self.by_hand("POST", f"/agent/planning/tasks/{self.task_id}/routing-assessment",
                                    command.model_dump(mode="json")))["assessment"]
 
-    async def save(self, *files, kind=KIND, session=None, listed=True, **levels):
-        """An attempt that was sealed, released, estimated and assessed; its run and its commit."""
+    async def save(self, *files, kind=KIND, session=None, listed=True, published=None, **levels):
+        """An attempt that was sealed, released, estimated and assessed; its run and its commit.
+
+        ``published`` names what `run` lost of the attempt's first push, so that its journal stays on the first host.
+        """
         await self.assign()
         self.begun = begun = await self.begin(kind=kind, session=session)
         self.tree, head = self.branch("work", *files)
+        if published:
+            self.github.lose_push = published
+            await self.publish_run(begun, self.tree)
+            self.keep(begun, "first")
         await self.seal(begun, [head] if listed else [])
         await self.release()
         await self.estimate(begun["run"]["id"], head)
@@ -458,13 +465,17 @@ operator_secret_ref = "operator"
             "observed_model": self.model("reviewer"), "evidence": {"checks": "repeated"}, "reason": "Read and repeated",
             **({"reviewed_candidate_digest": candidate["digest"]} if candidate else {}), **body}, status=status)
 
-    async def close(self, approval):
-        """The provider confirms the merge, and the reviewer closes the task from its approval."""
+    async def merge(self):
+        """The provider confirms the merge of the task's pull request."""
         async with self.factory() as db:
             await record_verified_merge(db, self.task_id)
             for link in await db.scalars(select(ExternalLink).where(ExternalLink.entity_id == self.task_id, ExternalLink.status == "merged")):
                 link.metadata_json = {**link.metadata_json, "merge_commit_sha": link.github_merge_observation["merge_commit_sha"]}
             await db.commit()
+
+    async def close(self, approval):
+        """The provider confirms the merge, and the reviewer closes the task from its approval."""
+        await self.merge()
         return await self.call("reviewer", "POST", "/agent/me/reviews/merge-close", {
             "assignment_id": approval["assignment_id"], "approval_id": approval["id"]})
 
@@ -572,6 +583,12 @@ operator_secret_ref = "operator"
         for name, packet in packets.items():
             (files / f"{name}.json").write_text(json.dumps(packet))
         return files
+
+    def keep(self, begun, name, host="first"):
+        """Put the journal of an attempt's `run` where the passes of a host read it."""
+        place = self.root / host / "state" / "deliveries"
+        place.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(self.root / f"run-{begun['run']['id']}" / "journal.json", place / f"{name}.json")
 
     def status(self, journal, tree):
         """What `status` says about a saved journal."""

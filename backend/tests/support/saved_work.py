@@ -239,6 +239,9 @@ class SavedWorld:
             return httpx.Response(200, json=self.tasks[int(parts[1])])
         if parts[0] == "tasks" and int(parts[1]) in self.missing:
             return httpx.Response(404, json={})
+        if path == "/agent/assignments/page" and int(params["task_id"]) in self.tasks:
+            return self.page(params, [row for row in self.assignments.values() if row["task_id"] == int(params["task_id"])
+                                      and row["purpose"] == params["purpose"]])
         if path == "/projects/9/tasks":
             return httpx.Response(200, json=list(self.tasks.values()) + self.elsewhere)
         if parts[:2] == ["agent", "runs"] and int(parts[2]) in self.runs:

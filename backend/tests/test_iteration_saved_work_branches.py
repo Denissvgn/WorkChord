@@ -1,6 +1,7 @@
 """Whose branch, worktree, commit or pull request it is, when several stand on the saved commit."""
 
 import json
+import shutil
 
 import httpx
 import pytest
@@ -230,6 +231,78 @@ def test_a_renamed_branch_is_continued_when_it_is_linked(at):
     assert proposed(at.step()) == (PROPOSAL, "work-2", 7)
 
 
+# -- what the texts may say --------------------------------------------------------------------------
+
+
+def wrong_link(at):
+    """The only branch link names a predecessor's published branch, which does not hold the commit."""
+    at.branch("predecessor", at.before)
+    at.publish("predecessor", at=at.before)
+    at.link("predecessor")
+
+
+@pytest.mark.parametrize("arrange,line", [
+    (lambda at: None, UNCLEAR), (lambda at: leave_a_file(at.tree), CHANGES), (lambda at: at.later(), NEWER)], ids=["branch", "files", "newer"])
+def test_no_step_names_a_branch_of_somebody_else(at, arrange, line):
+    wrong_link(at)
+    arrange(at)
+    row = at.step()
+    assert said(row) == line and f"`git branch <name> {at.commit}`" in row["blocker"] and "git branch predecessor" not in row["blocker"]
+
+
+def test_two_linked_branches_name_no_branch_for_the_step(at):
+    at.link("work", "old")
+    at.later()
+    row = at.step()
+    assert said(row) == NEWER and f"`git branch <name> {at.commit}`" in row["blocker"]
+
+
+def test_a_branch_link_that_was_asked_about_is_no_way_out(at):
+    """The linked branch ends before the commit, so the other tasks count for it, and their list cannot be read."""
+    attempts_branch_published(at)
+    at.world.hooks.append(lambda request, path: httpx.Response(503, json={}) if path == TASKS[1] else None)
+    row = at.step()
+    assert said(row) == ("retry_readback", "coordinator") and row["retry_when"] == "In the next pass"
+    assert "Whether another task links work cannot be read" in row["blocker"] and "branch link" not in row["blocker"]
+
+
+def test_a_note_without_a_branch_says_what_was_looked_up(at):
+    at.publish("work", 7)
+    at.later()
+    at.branch()
+    row = at.step()
+    assert proposed(row) == (PROPOSAL, None, None)
+    note = row["branch_note"]
+    assert note.startswith("No branch that ends at the commit here is at the remote") and "No branch of the attempt" not in note
+    assert "work (not linked, here with newer commits, not looked up at the remote)" in note
+    assert "has to be linked to this task before the requeue" in note
+
+
+def test_a_note_for_a_linked_branch_that_is_not_published(at):
+    at.link("work")
+    note = at.step()["branch_note"]
+    assert note.startswith("No linked branch is at the remote") and "has to be linked to this task before the requeue" in note
+    assert "Left as they are" in note and "work (linked by a branch link" in note
+
+
+# -- a Git that is too old ----------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("refused", ["merge-tree --write-tree", "worktree list --porcelain -z"])
+@pytest.mark.parametrize("status", [1, 129])
+def test_an_old_git_names_the_version_that_works(at, refused, status):
+    """The first `git` on the path refuses one command, as a version does that does not know it yet."""
+    decision, real = at.world.decide(), shutil.which("git")
+    wrapper = at.world.fleet.root / "bin" / "git"
+    wrapper.write_text(f'#!/bin/sh\ncase "$*" in "{refused}"*) echo "usage: git" >&2; exit {status} ;; esac\nexec "{real}" "$@"\n')
+    wrapper.chmod(0o755)
+    row = at.step(*decision)
+    assert said(row) == ("restore_checkout", "host owner") and "Git 2.38" in row["blocker"] and at.world.writes == []
+    assert row["retry_when"] == "In the next pass"
+    wrapper.unlink()
+    assert said(at.step(*decision)) == ("begin_attempt", "worker")
+
+
 # -- whose changes and newer commits -------------------------------------------------------------------
 
 
@@ -371,6 +444,27 @@ def test_a_forks_branch_of_the_same_name_is_not_taken(at):
     at.world.pulls[-1].update(isCrossRepository=True, headRepository={"nameWithOwner": "someone/fork"})
     row = at.step()
     assert said(row) == UNCLEAR and "Pull request 9" in row["blocker"] and "comes from another repository" in row["blocker"]
+
+
+@pytest.mark.parametrize("linked", [True, False])
+def test_a_draft_into_another_branch_than_the_target_is_not_continued(at, linked):
+    at.publish("work", 7)
+    at.world.pulls[-1]["baseRefName"] = "predecessor"
+    if linked:
+        at.link_pull(7)
+    row = at.step()
+    assert said(row) == UNCLEAR and "proposal" not in row
+    assert "Pull request 7 of work" in row["blocker"] and "goes into predecessor, and its base has to be the target main" in row["blocker"]
+
+
+def test_a_merged_head_that_contains_the_commit_has_delivered_it(at):
+    """The branch went on elsewhere before the merge, and is deleted at the remote."""
+    at.link("work")
+    head = at.git("commit-tree", "-p", at.commit, "-m", "Later", f"{at.commit}^{{tree}}")
+    at.world.pull(7, "work", head, state="MERGED", draft=False)
+    at.link_pull(7)
+    row = at.step()
+    assert said(row) == ("requeue_by_hand", "pm") and f"Pull request 7 of work at {head} has delivered {at.commit}" in row["blocker"]
 
 
 def test_a_merge_into_another_branch_delivers_nothing(at):
@@ -522,7 +616,9 @@ def other_task_links_it(at):
     (only_the_other, lambda at: at.world.edit(41, external_links=[at.world.linked("branch", branch="work")]), "refresh_assessment", ""),
     (lambda at: (at.link("work"), at.publish("work", None)), lambda at: at.world.pull(7, "work", at.commit), "authorize_recovery",
      "It differs in pull_request"),
-], ids=["another task", "a link", "a draft"])
+    (lambda at: (at.link("work"), at.publish("work", None, at=at.before)), lambda at: at.world.publish("work", at.commit),
+     "refresh_selection", ""),
+], ids=["another task", "a link", "a draft", "a push"])
 def test_the_second_reading_asks_again_whose_branch_it_is(at, arrange, change, action, words):
     arrange(at)
     decision, reads = at.world.decide(), []
@@ -536,6 +632,9 @@ def test_the_second_reading_asks_again_whose_branch_it_is(at, arrange, change, a
     at.world.hooks.append(second)
     row = at.step(*decision)
     assert said(row) == (action, "pm") and words in row["blocker"] and at.world.writes == [] and len(reads) == 2
+    if action == "refresh_selection":
+        # Every value of the decision still fits, so the next pass uses it.
+        assert said(at.step(*decision)) == ("begin_attempt", "worker")
 
 
 @pytest.mark.parametrize("change", [{"authorized": False}, {"authorized": ...}, {"branch": "other-task"}], ids=["refused", "missing", "branch"])

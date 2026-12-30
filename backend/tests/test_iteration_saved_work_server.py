@@ -200,7 +200,7 @@ async def test_a_lost_answer_of_the_reviewer_repeats_nothing(world, name, path):
     if name == "closure":
         await world.close(verdict["merge_approval"])
     row = await world.step(*decision)
-    assert said(row) == (("review", "reviewer") if name == "verdict" else (None, None)) and world.sent() == []
+    assert said(row) == (("complete_acceptance", "coordinator") if name == "verdict" else (None, None)) and world.sent() == []
     # The reviewer repeats the step whose answer it did not get.
     headers = {"X-Agent-API-Key": world.keys["reviewer"], "Idempotency-Key": f"reviewer-{world.sequence}",
                "X-Correlation-ID": f"reviewer-{world.sequence}", "X-Agent-Rationale": "A person's own step"}
@@ -332,6 +332,30 @@ async def test_a_requeue_by_hand_is_left_to_the_pm(world):
     await world.assess()
     row = await world.step(*decision)
     assert said(row) == ("begin_attempt", "worker") and row["preview"] == "missing" and world.sent() == []
+
+
+async def test_a_recovery_assignment_made_by_hand_is_not_published(world):
+    """Such an assignment has no requeue record. A requeue by hand gives it one."""
+    run, saved = await world.save()
+    task = await world.task()
+    made = await world.by_hand("POST", "/agent/assignments", {
+        "task_id": world.task_id, "actor_id": world.actors["worker"].id, "purpose": "execution", "queue_class": "recovery",
+        "expected_task_version": task["version"], "reviewer_profile_id": world.actors["reviewer"].profile_id, "team_member_id": world.member})
+    begun = await world.begin()
+    assert begun["assignment"]["id"] == made["id"] and made["queue_class"] == "recovery"
+    held, journal = await world.publish_run(begun, world.tree)
+    assert "names no requeue" in str(held) and world.github.pushes == [] and world.github.pulls == []
+    # The way out: the attempt is sealed and released, and the PM requeues the task.
+    await world.seal(begun, [saved])
+    await world.release()
+    await world.estimate(begun["run"]["id"], saved)
+    await world.assess()
+    await world.by_hand("POST", f"/agent/recovery/{world.task_id}/requeue", {
+        **await world.tuple(), "actor_id": world.actors["worker"].id, "reason": "Publish the saved work"})
+    begun = await world.begin()
+    held, journal = await world.publish_run(begun, world.tree)
+    assert "Worker fulfillment verified" in str(held), held
+    assert len(world.github.pushes) == 1 and world.github.ref("work") == saved and "resumed_from" not in journal["supervisor"]
 
 
 async def test_an_assignment_that_waits_names_the_cause(world):
