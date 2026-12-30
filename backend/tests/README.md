@@ -183,7 +183,9 @@ a child process opens.
 Tests get `backend/` as their only import path, as in CI: a test file that
 imports from the repository root (`scripts`) puts it on `sys.path` itself.
 Explicit pytest paths are relative to `backend/`. Quote each path containing
-spaces and pass pytest options after `--`. The `helpers` command also requires
+spaces and pass pytest options after `--`. `--checkout PATH` runs another
+checkout instead of your own, and `--evidence FOLDER` keeps the reports with a
+record of commit and platform ([One plan for every runner](#one-plan-for-every-runner)). The `helpers` command also requires
 Node.js on `PATH`.
 
 `-n 4` runs four pytest-xdist workers; leave it out to run serially. Each
@@ -250,6 +252,12 @@ tree, including the `workchord-mcp`, `workchord-worker`,
 The selector serves `run_backend_checks.sh selected` only. The database shards
 in CI run the whole suite for every code change.
 
+A change to a schema, and a file outside the areas that the selector lists by
+name (`KNOWN_FOLDERS`, `KNOWN_FILES`), select the whole suite. Directly under
+`backend/` only the listed files are known. A new file in another known folder is
+traced by the graph alone: when no test names or imports it, only the always-run
+set is selected.
+
 Measured on 2026-12-25 at commit `c4c08bba47`: 315 test files and 9163 tests,
 6582 on the SQLite path and 2581 on the PostgreSQL path.
 
@@ -278,6 +286,116 @@ approval:
    selection finds every failure the whole suite finds, order-dependent ones
    included.
 3. A period in which both selections are computed and every miss is recorded.
+
+## One plan for every runner
+
+`check_plan.py` writes one plan for a pair of commits: what CI runs, what the
+local CI planner runs in Docker, and what the list above asks for on the machine
+where you work. It asks the code that decides today and adds the reason for each
+answer. It only reports. No runner reads the plan, and a smaller run is shown and
+never applied.
+
+```bash
+scripts/ci/run_backend_checks.sh plan --output /tmp/plan.json
+scripts/ci/run_backend_checks.sh selected --evidence /tmp/native/backend -- -n 4
+scripts/ci/run_backend_checks.sh helpers --evidence /tmp/native/helpers
+scripts/ci/run_backend_checks.sh runner --evidence /tmp/native/frontend -- --scope frontend
+scripts/ci/run_backend_checks.sh compare --plan /tmp/plan.json --native /tmp/native --output /tmp/report.json
+```
+
+`--base REF` names another base than `origin/main`; give `compare` the same one.
+For a commit that is not checked out here, add `--checkout PATH` with a clean
+checkout of it to every command. Keep plans, evidence and reports outside the
+checkouts.
+
+CI writes the plan of each code change into the summary of the "Packaging and
+contracts" job and into its artifact. To compare a finished run, save its records
+and every artifact in a folder of its own. A repeated run can have two artifacts
+of one name, which `gh run download` does not keep apart:
+
+```bash
+RUN=<run id>; mkdir -p "/tmp/hosted/$RUN/artifacts" && cd "/tmp/hosted/$RUN"
+gh api "repos/{owner}/{repo}/actions/runs/$RUN" > run.json
+gh api "repos/{owner}/{repo}/actions/runs/$RUN/jobs?filter=all&per_page=100" > jobs.json
+for ID in $(gh api "repos/{owner}/{repo}/actions/runs/$RUN/artifacts?per_page=100" --jq '.artifacts[].id'); do
+  gh api "repos/{owner}/{repo}/actions/artifacts/$ID/zip" > "$ID.zip" && unzip -q "$ID.zip" -d "artifacts/$ID"
+done
+```
+
+Run `gh` inside the repository or replace `{owner}/{repo}`. Then add
+`--hosted /tmp/hosted/<run id>` to `compare`.
+
+A pull request run tests a merge of the base branch and the pull request, not the
+head itself. Every `receipt.json` of the run names that commit as `revision`.
+In your repository, fetch it and plan it in a checkout of its own. This holds also when the base
+branch has moved since your last fetch, because the plan then takes the base from
+the merge:
+
+```bash
+MERGE=<revision in the receipts>; HEAD_OF_PR=<head commit of the pull request in that run>
+git fetch origin "$MERGE" && git worktree add --detach /tmp/merge "$MERGE"
+scripts/ci/run_backend_checks.sh plan --checkout /tmp/merge --candidate "$HEAD_OF_PR" --output /tmp/merge-plan.json
+scripts/ci/run_backend_checks.sh compare --checkout /tmp/merge --plan /tmp/merge-plan.json --hosted "/tmp/hosted/$RUN"
+```
+
+A plan of the head itself fits only while the base branch has not moved. For that,
+save the record of the merge as `<commit>.json`
+(`gh api repos/{owner}/{repo}/git/commits/<commit>`) in a folder and pass that with
+`--commits`. A pull request run of documentation keeps no
+artifact that names this commit, so it cannot be verified; the push run after the
+merge can. `--docker` takes the bundle of
+`qualify_iteration_job.py`. A push of documentation needs `--predecessor` with
+the saved run of the commit before, for `plan` and for `compare`.
+
+`compare` gives each check of the environments you name a result. Only `passed`
+counts. `skipped`, `missing`, `incomplete`, `unmet` (a tool was not there),
+`other_revision`, `other_platform`, `unclassified` and `failed` do not. It exits
+with 0 when every required check of these environments passed, with 1 when not,
+and with 2 for a stale plan or evidence it cannot read. An environment that you
+do not name is reported as not compared.
+
+Evidence that is not there never makes an answer better. Every run lists the files
+it left, with their digests, and a check passes only when its own reports are in
+that list and every listed file is unchanged; otherwise it is `incomplete`. So keep
+an artifact whole, logs included. A database shard also needs its list of cases,
+which must name the cases of the report, and both shards together must be the
+collection that they name. The other reports must hold as many cases as their run
+counted. A record of jobs that belongs to another run, or that
+does not hold all jobs of its run, is refused with exit 2.
+
+Two things are absent for a good reason. A run without shards or parts has no list
+of them, and before 2026-12-28 the frontend's node tests ran inside its unit tests,
+which the report then says. When the first attempt of a repeated run is not in the
+records, the report says that too.
+
+A local run counts for the platform it ran on. `compare` expects the platform of
+the machine it runs on; name another one with `--native-platform`, such as
+`Linux/x86_64`. The hosted platform is the runner of the workflow, the Docker
+platform the one that the planner asks for.
+
+What the plan does not prove:
+
+- Exit 0 covers the named environments only. It is not a release approval.
+- The frontend is asked for by changed paths. A refusal code that is added
+  anywhere else than in `refusal_next_steps.py` or the shared `config/` files is
+  not recognized.
+- Android, deployment acceptance and the PostgreSQL qualification have their own
+  procedures.
+- The "Packaging and contracts" job and the gates leave no receipt. Their checks
+  rest on the steps in the record of jobs, and the report says "no case count".
+  The artifact `workchord-qualification-contracts` is not looked at: that it is
+  missing changes nothing, and that it is there proves nothing.
+- Files are counted as run when one of their cases ran. Only the shards in CI list
+  the cases that were collected; a local run does not. Whether the cases test
+  the right thing is for the review.
+
+**Approvals of a smaller run** are recorded apart from all reports, in
+`config/test-plan-approvals.json`. It is empty: every mandatory check stays. An
+entry names what may be left out and in which environment, the `policy_sha256` of
+the plan, the SHA-256 of the comparison reports it rests on, who approved it,
+when, and where that approval was given. Only the project owner approves, in a
+pull request of its own. No tool reads or writes the file. An approved smaller run
+still needs a reviewed change of the workflow or the selector.
 
 ## The early signal
 

@@ -37,7 +37,9 @@ DATABASE_AGGREGATES = {
 }
 CHECKOUT = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
 PYTHON = "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
-NODE = "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1"
+# The second pin is the one of branches that were cut before the first came.
+NODE = ("actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+        "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1")
 UPLOAD = "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
 
 
@@ -128,6 +130,8 @@ def execution_plan(spec, base, head, read_blob):
         "github.event_name": "pull_request",
         "github.event.pull_request.base.sha || github.event.before": base,
         "github.event.pull_request.head.sha || github.sha": head,
+        # The plan knows no branch. On main the role package checks are strict and never fall back.
+        "github.head_ref || github.ref_name": "main",
         **{f"matrix.{k}": str(v) for k, v in matrix.items()},
     }
     if spec.top_level_id == "changes":
@@ -167,7 +171,7 @@ def execution_plan(spec, base, head, read_blob):
             if set(step) - {"name", "id", "if", "env", "run", "shell", "uses", "with", "timeout-minutes"}:
                 raise Hold(f"Unsupported local CI step in {path} for {key}")
             condition = step.get("if")
-            if condition not in (None, "always()"):
+            if condition not in (None, "always()", "${{ !cancelled() }}"):
                 m = re.fullmatch(r"(?:always\(\) && )?matrix\.(\w+) == '([^']+)'", condition)
                 if not m or m[1] not in matrix:
                     raise Hold(f"Unsupported step condition for {key}")
@@ -193,7 +197,7 @@ def execution_plan(spec, base, head, read_blob):
             elif action == CHECKOUT and not set(options) - {"fetch-depth", "filter", "persist-credentials"}:
                 # The issuer owns a clean full checkout. Bind its actual HEAD.
                 plan.commands.append(Command(["git", "rev-parse", "HEAD"], 30, head))
-            elif action in (PYTHON, NODE):
+            elif action in (PYTHON, *NODE):
                 tool, prefix = ("python", "Python ") if action == PYTHON else ("node", "v")
                 version = options[f"{tool}-version"]
                 if set(options) - {f"{tool}-version", "cache", "cache-dependency-path"} or not re.fullmatch(r"\d+\.\d+\.\d+", version):
