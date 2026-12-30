@@ -34,11 +34,12 @@ flowchart LR
     n2["backend/tests/conftest.py"]
     n3["backend/tests/support/__init__.py"]
     n4["backend/tests/support/database.py"]
-    n5["backend/tests/support/runtime_peer.py"]
-    n6["backend/tests/test_database_harness.py"]
-    n7["scripts/ci/serve_disposable_api.py"]
-    n8["scripts/ci/serve_disposable_oidc.py"]
-    n9["scripts/load/service_worksets.py"]
+    n5["backend/tests/support/lock_races.py"]
+    n6["backend/tests/support/runtime_peer.py"]
+    n7["backend/tests/test_database_harness.py"]
+    n8["scripts/ci/serve_disposable_api.py"]
+    n9["scripts/ci/serve_disposable_oidc.py"]
+    n10["scripts/load/service_worksets.py"]
     n0 --> n1
     n2 --> n0
     n2 --> n3
@@ -47,22 +48,24 @@ flowchart LR
     n4 --> n0
     n4 --> n1
     n5 --> n4
-    n6 --> n3
     n6 --> n4
-    n7 --> n0
+    n7 --> n3
     n7 --> n4
+    n8 --> n0
     n8 --> n4
     n9 --> n4
+    n10 --> n4
     click n0 "../modules/config.md"
     click n1 "../modules/database_config.md"
     click n2 "../modules/conftest.md"
     click n3 "../modules/support___init__.md"
     click n4 "../modules/support_database.md"
-    click n5 "../modules/runtime_peer.md"
-    click n6 "../modules/test_database_harness.md"
-    click n7 "../modules/serve_disposable_api.md"
-    click n8 "../modules/serve_disposable_oidc.md"
-    click n9 "../modules/service_worksets.md"
+    click n5 "../modules/lock_races.md"
+    click n6 "../modules/runtime_peer.md"
+    click n7 "../modules/test_database_harness.md"
+    click n8 "../modules/serve_disposable_api.md"
+    click n9 "../modules/serve_disposable_oidc.md"
+    click n10 "../modules/service_worksets.md"
 ```
 
 ### Internal neighbors
@@ -71,6 +74,7 @@ flowchart LR
 |---|---|
 | Inbound | [conftest](../modules/conftest.md) |
 | Inbound | [support___init__](../modules/support___init__.md) |
+| Inbound | [lock_races](../modules/lock_races.md) |
 | Inbound | [runtime_peer](../modules/runtime_peer.md) |
 | Inbound | [test_database_harness](../modules/test_database_harness.md) |
 | Inbound | [serve_disposable_api](../modules/serve_disposable_api.md) |

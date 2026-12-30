@@ -38,7 +38,7 @@ Shared isolated SQLite and PostgreSQL lifecycle fixtures.
 | `sqlalchemy.pool` | `NullPool` |
 | `subprocess` | `subprocess` |
 | `sys` | `sys` |
-| `tests.support` | `FailureInjector`, `FrozenClock`, `LegacySQLiteFactory`, `MappedModelFactory`, `PostgresTestDatabase`, `PostgresTestDatabaseManager` |
+| `tests.support` | `FailureInjector`, `FrozenClock`, `LegacySQLiteFactory`, `MappedModelFactory`, `PostgresTestDatabase`, `PostgresTestDatabaseManager`, `lock_order` |
 | `tests.support.database` | `server_sqlite_connect_args` |
 | `tests.support.host_names` | `searched_journals`, `tmp_path` |
 | `tests.support.working_day` | `require_test_clock` |
@@ -61,7 +61,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (14) |
+| Outbound | `backend` (15) |
 
 ### External packages
 
@@ -69,12 +69,13 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 2 |
 
-> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
+| `rows_locked_in_order` | `() -> Iterator[None]` | `@pytest.fixture(autouse=True)` | Fail a test whose requests locked rows in an order that can deadlock on PostgreSQL. |
 | `agent_skill_artifact_root` | `(tmp_path_factory: pytest.TempPathFactory) -> Path` | `@pytest.fixture(scope='session')` | Build the same integrity-indexed role release used in deployments. |
 | `deployed_agent_skill_release` | `(agent_skill_artifact_root: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]` | `@pytest.fixture` | — |
 | `no_unapproved_network` | `(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None` | `@pytest.fixture(autouse=True)` | Fail unit tests that accidentally cross a network boundary. |

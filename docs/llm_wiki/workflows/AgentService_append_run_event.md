@@ -8,10 +8,11 @@
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `models_agent.AgentRunEvent`
-2. `time.utc_now`
-3. `outbound_webhook_service.emit_outbound_webhook_event`
-4. `commands.commit_or_flush`
+1. `commands.before_table_locks`
+2. `models_agent.AgentRunEvent`
+3. `time.utc_now`
+4. `outbound_webhook_service.emit_outbound_webhook_event`
+5. `commands.commit_or_flush`
 
 ## Touches
 

@@ -75,8 +75,8 @@ sequenceDiagram
     participant p24 as begin_pm_command
     participant p25 as observe_pm_harness
     participant p26 as emit_outbound_webhook_event
-    participant p27 as with_next_step
-    participant p28 as RequestSourceService._target_model_and_field
+    participant p27 as commit_or_flush
+    participant p28 as with_next_step
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -105,15 +105,15 @@ sequenceDiagram
     p5->>p24: begin_pm_command
     p5->>p25: observe_pm_harness
     p9->>p26: emit_outbound_webhook_event
-    p14->>p27: with_next_step
-    p15->>p28: RequestSourceService._target_model_and_field
+    p9->>p27: commit_or_flush
+    p14->>p28: with_next_step
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
 > Call sequence diagram shows 30 of 648 interactions; 618 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 149 (148 omitted); unresolved 1 of 265 (264 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 149 (148 omitted); unresolved 1 of 266 (265 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -127,7 +127,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 237 groups; 229 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 235 groups; 227 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -140,9 +140,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 235; effect analysis evaluated: 171, partial: 6, unavailable: 58. Counts include steps omitted from the displayed trace.
+Source steps: 234; effect analysis evaluated: 170, partial: 6, unavailable: 58. Counts include steps omitted from the displayed trace.
 
-Collector observations for 177 source steps with known totals: observed: 889, emitted: 867, omitted: 22. Unavailable totals are excluded.
+Collector observations for 176 source steps with known totals: observed: 887, emitted: 865, omitted: 22. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

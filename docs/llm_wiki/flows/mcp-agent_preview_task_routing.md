@@ -128,7 +128,7 @@ sequenceDiagram
 
 > Call sequence diagram shows 30 of 1577 interactions; 1547 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 504 (503 omitted); unresolved 1 of 653 (652 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 504 (503 omitted); unresolved 1 of 654 (653 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -142,7 +142,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 409 groups; 401 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 408 groups; 400 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -155,9 +155,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 421; effect analysis evaluated: 330, partial: 17, unavailable: 74. Counts include steps omitted from the displayed trace.
+Source steps: 420; effect analysis evaluated: 329, partial: 17, unavailable: 74. Counts include steps omitted from the displayed trace.
 
-Collector observations for 347 source steps with known totals: observed: 1972, emitted: 1814, omitted: 158. Unavailable totals are excluded.
+Collector observations for 346 source steps with known totals: observed: 1970, emitted: 1812, omitted: 158. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

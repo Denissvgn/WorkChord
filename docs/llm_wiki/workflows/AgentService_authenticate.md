@@ -1,7 +1,7 @@
 # AgentService_authenticate
 
 **Entry point:** `agent_service.AgentService.authenticate`
-**Modules involved:** [agent_service](../modules/agent_service.md), [commands](../modules/commands.md), [config](../modules/config.md), [pm_harness_service](../modules/pm_harness_service.md), [time](../modules/time.md)
+**Modules involved:** [agent_service](../modules/agent_service.md), [config](../modules/config.md), [pm_harness_service](../modules/pm_harness_service.md), [time](../modules/time.md)
 
 > Authenticate an API key against stored enabled agent actors.
 
@@ -13,12 +13,10 @@
 3. `config.get_settings`
 4. `time.utc_now`
 5. `time.as_utc`
-6. `commands.commit_or_flush`
 
 ## Touches
 
 - [agent_service](../modules/agent_service.md)
-- [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [pm_harness_service](../modules/pm_harness_service.md)
 - [time](../modules/time.md)

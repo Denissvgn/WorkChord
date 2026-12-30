@@ -104,4 +104,4 @@ flowchart LR
 | `ExternalLinkService.create` | call | [external_link_service](../modules/external_link_service.md) | 1 |
 | `ExternalLinkService.create` | type_reference | [external_link_service](../modules/external_link_service.md) | — |
 
-> References: showing 12 of 66 logical references; 54 omitted by the 12-row generated summary limit.
+> References: showing 12 of 68 logical references; 56 omitted by the 12-row generated summary limit.

@@ -47,6 +47,8 @@ flowchart LR
     n5["test_deleted_iteration_history_does_not_become_backlog (backend/tests/test_analytics_scopes.py)"]
     n6["backend/tests/test_delivery_time_routes.py"]
     n7["backend/tests/test_execution_usage.py"]
+    n8["backend/tests/test_lock_order.py"]
+    n9["backend/tests/test_row_lock_races.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -54,6 +56,8 @@ flowchart LR
     n5 --> n0
     n6 --> n0
     n7 --> n0
+    n8 --> n0
+    n9 --> n0
     click n0 "../modules/models_execution_usage.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
@@ -62,6 +66,8 @@ flowchart LR
     click n5 "../modules/test_analytics_scopes.md"
     click n6 "../modules/test_delivery_time_routes.md"
     click n7 "../modules/test_execution_usage.md"
+    click n8 "../modules/test_lock_order.md"
+    click n9 "../modules/test_row_lock_races.md"
 ```
 
 ### Summary
@@ -86,3 +92,5 @@ flowchart LR
 | `test_deleted_iteration_history_does_not_become_backlog` | call | [test_analytics_scopes](../modules/test_analytics_scopes.md) | 1 |
 | `test_delivery_time_routes` | import | [test_delivery_time_routes](../modules/test_delivery_time_routes.md) | — |
 | `test_execution_usage` | import | [test_execution_usage](../modules/test_execution_usage.md) | — |
+| `test_lock_order` | import | [test_lock_order](../modules/test_lock_order.md) | — |
+| `test_row_lock_races` | import | [test_row_lock_races](../modules/test_row_lock_races.md) | — |

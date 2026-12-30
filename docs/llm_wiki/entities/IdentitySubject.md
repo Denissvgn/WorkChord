@@ -41,7 +41,7 @@ flowchart LR
     n10["test_issuer_subject_unique_without_name_or_ip_identity (backend/tests/test_managed_authority.py)"]
     n11["test_recorded_provenance_allows_an_independent_review_of_work_merged_outside_runs (backend/tests/test_manual_provenance_record.py)"]
     n12["test_authenticated_manual_submission_and_assigned_agent_verdict (backend/tests/test_manual_review_provenance.py)"]
-    n13["scripts/ci/serve_disposable_api.py"]
+    n13["arrange (backend/tests/test_row_lock_races.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -68,7 +68,7 @@ flowchart LR
     click n10 "../modules/test_managed_authority.md"
     click n11 "../modules/test_manual_provenance_record.md"
     click n12 "../modules/test_manual_review_provenance.md"
-    click n13 "../modules/serve_disposable_api.md"
+    click n13 "../modules/test_row_lock_races.md"
 ```
 
 ### Summary
@@ -98,4 +98,6 @@ flowchart LR
 | `test_issuer_subject_unique_without_name_or_ip_identity` | call | [test_managed_authority](../modules/test_managed_authority.md) | 1 |
 | `test_recorded_provenance_allows_an_independent_review_of_work_merged_outside_runs` | call | [test_manual_provenance_record](../modules/test_manual_provenance_record.md) | 1 |
 | `test_authenticated_manual_submission_and_assigned_agent_verdict` | call | [test_manual_review_provenance](../modules/test_manual_review_provenance.md) | 1 |
-| `serve_disposable_api` | import | [serve_disposable_api](../modules/serve_disposable_api.md) | — |
+| `arrange` | call | [test_row_lock_races](../modules/test_row_lock_races.md) | 1 |
+
+> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.

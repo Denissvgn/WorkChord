@@ -182,16 +182,16 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | coverage | transition_report | 33 | `transition_report(db)` |
-| transition_report | require_workspace_admin_authority | 335 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
+| transition_report | require_workspace_admin_authority | 338 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
 | require_workspace_admin_authority | is_workspace_admin | 125 | `is_workspace_admin(authority, write=write)` |
 | require_workspace_admin_authority | local_integrity_refusal | 129 | `local_integrity_refusal(authority)` |
 | local_integrity_refusal | request_integrity_refusal | 294 | `request_integrity_refusal(reason, origin, own_origin=True)` |
 | request_integrity_refusal | AuthorityError | 281 | `AuthorityError('request_integrity_required', ..., extra={...})` |
 | request_integrity_refusal | AuthorityError | 286 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
 | require_workspace_admin_authority | AuthorityError | 130 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
-| transition_report | db.info.get (backend/app/services/oper…teams.py:transition_report) | 335 | `db.info.get('authority')` |
-| transition_report | select(…).where (backend/app/services/oper…ms.py:transition_report, 2) | 339 | `select(Initiative.id, Initiative.name, func.substr(Initiative.description, 1, 320).label('description')).where(Initiative.team_id.is_(...))` |
-| transition_report | select (backend/app/services/oper…teams.py:transition_report) | 339 | `select(Initiative.id, Initiative.name, ...)` |
+| transition_report | db.info.get (backend/app/services/oper…teams.py:transition_report) | 338 | `db.info.get('authority')` |
+| transition_report | select(…).where (backend/app/services/oper…ms.py:transition_report, 2) | 342 | `select(Initiative.id, Initiative.name, func.substr(Initiative.description, 1, 320).label('description')).where(Initiative.team_id.is_(...))` |
+| transition_report | select (backend/app/services/oper…teams.py:transition_report) | 342 | `select(Initiative.id, Initiative.name, ...)` |
 
 ### Boundary effects
 
@@ -201,9 +201,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `transition_report` | `db.info.get` | 335 |
-| unresolved_call | `transition_report` | `select(Initiative.id, Initiative.name, func.substr(Initiative.description, 1, 320).label('description')).where` | 339 |
-| external_call | `transition_report` | `select` | 339 |
+| unresolved_call | `transition_report` | `db.info.get` | 338 |
+| unresolved_call | `transition_report` | `select(Initiative.id, Initiative.name, func.substr(Initiative.description, 1, 320).label('description')).where` | 342 |
+| external_call | `transition_report` | `select` | 342 |
 | step_limit | `coverage` | `first 12 steps` | 0 |
 
 ## Behavior

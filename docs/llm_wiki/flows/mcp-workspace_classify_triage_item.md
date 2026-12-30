@@ -73,9 +73,9 @@ sequenceDiagram
     participant p23 as TriageService._normalize_classification_draft
     participant p24 as observe_pm_harness
     participant p25 as emit_outbound_webhook_event
-    participant p26 as with_next_step
-    participant p27 as TriageService.get_duplicate_suggestions
-    participant p28 as RuntimeSettingsService.get_llm_settings
+    participant p26 as commit_or_flush
+    participant p27 as with_next_step
+    participant p28 as TriageService.get_duplicate_suggestions
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -103,16 +103,16 @@ sequenceDiagram
     p8->>p23: TriageService._normalize_classification_draft
     p5->>p24: observe_pm_harness
     p8->>p25: emit_outbound_webhook_event
-    p14->>p26: with_next_step
-    p18->>p27: TriageService.get_duplicate_suggestions
-    p20->>p28: RuntimeSettingsService.get_llm_settings
+    p8->>p26: commit_or_flush
+    p14->>p27: with_next_step
+    p18->>p28: TriageService.get_duplicate_suggestions
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
 > Call sequence diagram shows 30 of 707 interactions; 677 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 168 (167 omitted); unresolved 1 of 293 (292 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 168 (167 omitted); unresolved 1 of 294 (293 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -126,7 +126,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 235 groups; 227 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 233 groups; 225 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -139,9 +139,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 247; effect analysis evaluated: 192, partial: 5, unavailable: 50. Counts include steps omitted from the displayed trace.
+Source steps: 246; effect analysis evaluated: 191, partial: 5, unavailable: 50. Counts include steps omitted from the displayed trace.
 
-Collector observations for 197 source steps with known totals: observed: 921, emitted: 899, omitted: 22. Unavailable totals are excluded.
+Collector observations for 196 source steps with known totals: observed: 919, emitted: 897, omitted: 22. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

@@ -2,7 +2,7 @@
 
 **Entry point:** `me` (`http`)
 **Source:** [routers_identity](../modules/routers_identity.md)
-**Modules touched:** [admin_elevation](../modules/admin_elevation.md), [admin_key_usage](../modules/admin_key_usage.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), and 18 more
+**Modules touched:** [admin_elevation](../modules/admin_elevation.md), [admin_key_usage](../modules/admin_key_usage.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), and 17 more
 
 **Complete modules touched:**
 
@@ -13,7 +13,6 @@
 - [app_maintenance](../modules/app_maintenance.md)
 - [app_project_access](../modules/app_project_access.md)
 - [command_reason](../modules/command_reason.md)
-- [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [demo_mode](../modules/demo_mode.md)
 - [http_authority](../modules/http_authority.md)
@@ -99,9 +98,9 @@ sequenceDiagram
     p0-->>p30: db.get (backend/app/routers/identity.py:me)(UserSession, authority.session_id)
 ```
 
-> Call sequence diagram shows 30 of 328 interactions; 298 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 322 interactions; 292 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 58 (57 omitted); unresolved 1 of 121 (120 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 56 (55 omitted); unresolved 1 of 119 (118 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -115,7 +114,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/pm_harness_service.py:is_pm_harness_credential` | 11 | - | unresolved | 1 |
 | `backend/app/http_authority.py:resolve_http_identity` | 2 | [backend/app/security.py](../modules/security.md) | internal | 2 |
 | `backend/app/security.py:same_secret` | 13 | - | external | 1 |
-> Omission summary shows 8 of 122 groups; 114 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 117 groups; 109 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -128,9 +127,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 150; effect analysis evaluated: 98, partial: 2, unavailable: 50. Counts include steps omitted from the displayed trace.
+Source steps: 148; effect analysis evaluated: 96, partial: 2, unavailable: 50. Counts include steps omitted from the displayed trace.
 
-Collector observations for 100 source steps with known totals: observed: 398, emitted: 393, omitted: 5. Unavailable totals are excluded.
+Collector observations for 98 source steps with known totals: observed: 394, emitted: 389, omitted: 5. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

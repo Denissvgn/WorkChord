@@ -15,7 +15,7 @@ Usage reports can select an iteration or a project backlog. A backlog filter lim
 | Source | Symbols |
 |--------|---------|
 | `app.authority` | `AuthorityError`, `internal_authority`, `require_project` |
-| `app.commands` | `atomic_command` |
+| `app.commands` | `atomic_command`, `lock_task_after_iteration` |
 | `app.models.agent` | `AgentActor`, `AgentRun` |
 | `app.models.delivery_observation` | `DeliveryObservation` |
 | `app.models.execution_usage` | `ExecutionUsageRecord` |
@@ -34,7 +34,7 @@ Usage reports can select an iteration or a project backlog. A backlog filter lim
 | `decimal` | `Decimal`, `localcontext` |
 | `hashlib` | `hashlib` |
 | `json` | `json` |
-| `sqlalchemy` | `select`, `update` |
+| `sqlalchemy` | `select` |
 
 ## Local dependency map
 

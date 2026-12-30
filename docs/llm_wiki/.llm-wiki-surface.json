@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2793,
+      "entities": 2796,
       "flows": 815,
       "guides": 0,
       "index": 1,
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1822,
+      "modules": 1826,
       "workflows": 435
     },
     "dependency_architecture": 2,
-    "total": 5884
+    "total": 5891
   },
   "dependency_pages": {
     "count": 2,
@@ -5311,19 +5311,19 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 335,
+              "line": 338,
               "step": "transition_report",
               "target": "db.info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 342,
               "step": "transition_report",
               "target": "select(Initiative.id, Initiative.name, func.substr(Initiative.description, 1, 320).label('description')).where"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 342,
               "step": "transition_report",
               "target": "select"
             },
@@ -10489,7 +10489,7 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 142,
+              "line": 143,
               "step": "actor_directory",
               "target": "ValueError"
             },
@@ -17409,19 +17409,19 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 1738,
+              "line": 1745,
               "step": "AgentService.get_task_timeline",
               "target": "self.db.scalar"
             },
             {
               "kind": "unresolved_call",
-              "line": 1738,
+              "line": 1745,
               "step": "AgentService.get_task_timeline",
               "target": "select(Task.id).where"
             },
             {
               "kind": "external_call",
-              "line": 1738,
+              "line": 1745,
               "step": "AgentService.get_task_timeline",
               "target": "select"
             },
@@ -24348,7 +24348,6 @@
             "backend/app/authority.py",
             "backend/app/services/agent_service.py",
             "backend/app/utils/time.py",
-            "backend/app/commands.py",
             "backend/app/maintenance.py",
             "backend/app/models/identity.py",
             "backend/app/demo_mode.py",
@@ -24362,7 +24361,7 @@
             "backend/app/project_access.py",
             "backend/app/refusal_next_steps.py"
           ],
-          "step_count": 329,
+          "step_count": 323,
           "truncated": true
         }
       },
@@ -40017,7 +40016,7 @@
             "backend/app/services/outbound_webhook_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 543,
+          "step_count": 547,
           "truncated": true
         }
       },
@@ -40112,7 +40111,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 470,
+          "step_count": 467,
           "truncated": true
         }
       },
@@ -40504,7 +40503,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 620,
+          "step_count": 617,
           "truncated": true
         }
       },
@@ -40597,7 +40596,7 @@
             "backend/app/services/pm_ownership_service.py",
             "backend/app/project_access.py"
           ],
-          "step_count": 463,
+          "step_count": 460,
           "truncated": true
         }
       },
@@ -40690,7 +40689,7 @@
             "backend/app/services/pm_ownership_service.py",
             "backend/app/project_access.py"
           ],
-          "step_count": 462,
+          "step_count": 459,
           "truncated": true
         }
       },
@@ -40785,7 +40784,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_work_service.py"
           ],
-          "step_count": 466,
+          "step_count": 463,
           "truncated": true
         }
       },
@@ -40976,7 +40975,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 467,
+          "step_count": 464,
           "truncated": true
         }
       },
@@ -41072,7 +41071,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 466,
+          "step_count": 463,
           "truncated": true
         }
       },
@@ -41174,7 +41173,7 @@
             "backend/app/models/task_brief.py",
             "backend/app/services/snapshot_service.py"
           ],
-          "step_count": 917,
+          "step_count": 914,
           "truncated": true
         }
       },
@@ -41381,7 +41380,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_work_service.py"
           ],
-          "step_count": 466,
+          "step_count": 463,
           "truncated": true
         }
       },
@@ -41481,7 +41480,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 622,
+          "step_count": 619,
           "truncated": true
         }
       },
@@ -41676,7 +41675,7 @@
             "backend/app/models/agent.py",
             "backend/app/schemas/agent_planning.py"
           ],
-          "step_count": 511,
+          "step_count": 508,
           "truncated": true
         }
       },
@@ -41773,7 +41772,7 @@
             "backend/app/services/agent_model_catalog_service.py",
             "backend/app/schemas/agent_planning.py"
           ],
-          "step_count": 474,
+          "step_count": 471,
           "truncated": true
         }
       },
@@ -41871,7 +41870,7 @@
             "backend/app/models/agent.py",
             "backend/app/schemas/agent_planning.py"
           ],
-          "step_count": 511,
+          "step_count": 508,
           "truncated": true
         }
       },
@@ -42258,7 +42257,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 466,
+          "step_count": 463,
           "truncated": true
         }
       },
@@ -42846,7 +42845,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_work_service.py"
           ],
-          "step_count": 466,
+          "step_count": 463,
           "truncated": true
         }
       },
@@ -42943,7 +42942,7 @@
             "backend/app/models/agent.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 515,
+          "step_count": 519,
           "truncated": true
         }
       },
@@ -43138,7 +43137,7 @@
             "backend/app/models/agent.py",
             "backend/app/schemas/agent_planning.py"
           ],
-          "step_count": 511,
+          "step_count": 508,
           "truncated": true
         }
       },
@@ -43236,7 +43235,7 @@
             "backend/app/models/agent.py",
             "backend/app/schemas/agent_planning.py"
           ],
-          "step_count": 511,
+          "step_count": 508,
           "truncated": true
         }
       },
@@ -43332,7 +43331,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 466,
+          "step_count": 463,
           "truncated": true
         }
       },
@@ -43428,7 +43427,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 466,
+          "step_count": 463,
           "truncated": true
         }
       },
@@ -43524,7 +43523,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 466,
+          "step_count": 463,
           "truncated": true
         }
       },
@@ -43620,7 +43619,7 @@
             "backend/app/services/outbound_webhook_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 511,
+          "step_count": 515,
           "truncated": true
         }
       },
@@ -43723,7 +43722,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 716,
+          "step_count": 713,
           "truncated": true
         }
       },
@@ -43849,7 +43848,7 @@
             "backend/app/services/github_status_service.py",
             "backend/app/services/system_settings_service.py"
           ],
-          "step_count": 1467,
+          "step_count": 1464,
           "truncated": true
         }
       },
@@ -43953,7 +43952,7 @@
             "backend/app/services/execution_planning_window.py",
             "backend/app/services/delivery_time.py"
           ],
-          "step_count": 967,
+          "step_count": 964,
           "truncated": true
         }
       },
@@ -44050,7 +44049,7 @@
             "backend/app/query_limits.py",
             "backend/app/schemas/execution_usage.py"
           ],
-          "step_count": 508,
+          "step_count": 505,
           "truncated": true
         }
       },
@@ -44149,7 +44148,7 @@
             "backend/app/schemas/delivery_metrics.py",
             "backend/app/schemas/execution_usage.py"
           ],
-          "step_count": 762,
+          "step_count": 759,
           "truncated": true
         }
       },
@@ -44257,7 +44256,7 @@
             "backend/app/services/merge_approval_service.py",
             "backend/app/schemas/merge_approval.py"
           ],
-          "step_count": 821,
+          "step_count": 818,
           "truncated": true
         }
       },
@@ -44375,7 +44374,7 @@
             "backend/app/services/plan_checkpoints.py",
             "backend/app/services/quota_review.py"
           ],
-          "step_count": 1538,
+          "step_count": 1535,
           "truncated": true
         }
       },
@@ -44478,7 +44477,7 @@
             "backend/app/services/github_status_service.py",
             "backend/app/schemas/merge_approval.py"
           ],
-          "step_count": 559,
+          "step_count": 556,
           "truncated": true
         }
       },
@@ -44575,7 +44574,7 @@
             "backend/app/services/supplier_capacity_service.py",
             "backend/app/schemas/agent_routing.py"
           ],
-          "step_count": 552,
+          "step_count": 549,
           "truncated": true
         }
       },
@@ -44673,7 +44672,7 @@
             "backend/app/services/subscription_learning.py",
             "backend/app/services/quota_coverage.py"
           ],
-          "step_count": 832,
+          "step_count": 829,
           "truncated": true
         }
       },
@@ -44769,7 +44768,7 @@
             "backend/app/services/model_card_service.py",
             "backend/app/schemas/model_card.py"
           ],
-          "step_count": 498,
+          "step_count": 495,
           "truncated": true
         }
       },
@@ -44868,7 +44867,7 @@
             "backend/app/services/supplier_limit_service.py",
             "backend/app/services/subscription_learning.py"
           ],
-          "step_count": 595,
+          "step_count": 592,
           "truncated": true
         }
       },
@@ -44990,7 +44989,7 @@
             "backend/app/services/task_approval_service.py",
             "backend/app/schemas/task_approval.py"
           ],
-          "step_count": 1248,
+          "step_count": 1245,
           "truncated": true
         }
       },
@@ -45103,7 +45102,7 @@
             "backend/app/services/task_approval_service.py",
             "backend/app/schemas/task_approval.py"
           ],
-          "step_count": 1000,
+          "step_count": 997,
           "truncated": true
         }
       },
@@ -45213,7 +45212,7 @@
             "backend/app/services/github_reconciliation_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 736,
+          "step_count": 733,
           "truncated": true
         }
       },
@@ -45332,7 +45331,7 @@
             "backend/app/services/github_status_service.py",
             "backend/app/schemas/task_approval.py"
           ],
-          "step_count": 1062,
+          "step_count": 1059,
           "truncated": true
         }
       },
@@ -45425,7 +45424,7 @@
             "backend/app/services/pm_ownership_service.py",
             "backend/app/project_access.py"
           ],
-          "step_count": 461,
+          "step_count": 458,
           "truncated": true
         }
       },
@@ -45539,7 +45538,7 @@
             "backend/app/services/task_replacement_service.py",
             "backend/app/services/manual_provenance_service.py"
           ],
-          "step_count": 1170,
+          "step_count": 1167,
           "truncated": true
         }
       },
@@ -45636,7 +45635,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 494,
+          "step_count": 491,
           "truncated": true
         }
       },
@@ -45732,7 +45731,7 @@
             "backend/app/services/supplier_limit_service.py",
             "backend/app/services/supplier_run_service.py"
           ],
-          "step_count": 636,
+          "step_count": 633,
           "truncated": true
         }
       },
@@ -45866,7 +45865,7 @@
             "backend/app/utils/url_policy.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 1815,
+          "step_count": 1812,
           "truncated": true
         }
       },
@@ -45962,7 +45961,7 @@
             "backend/app/services/task_approval_service.py",
             "backend/app/models/task_acceptance.py"
           ],
-          "step_count": 535,
+          "step_count": 532,
           "truncated": true
         }
       },
@@ -46061,7 +46060,7 @@
             "backend/app/models/task_acceptance.py",
             "backend/app/schemas/task_approval.py"
           ],
-          "step_count": 640,
+          "step_count": 637,
           "truncated": true
         }
       },
@@ -46183,7 +46182,7 @@
             "backend/app/services/task_display_state.py",
             "backend/app/services/task_postponement_service.py"
           ],
-          "step_count": 1428,
+          "step_count": 1425,
           "truncated": true
         }
       },
@@ -46276,7 +46275,7 @@
             "backend/app/services/pm_ownership_service.py",
             "backend/app/project_access.py"
           ],
-          "step_count": 461,
+          "step_count": 458,
           "truncated": true
         }
       },
@@ -46371,7 +46370,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/task_postponement_service.py"
           ],
-          "step_count": 506,
+          "step_count": 503,
           "truncated": true
         }
       },
@@ -46466,7 +46465,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/routers/task_domain.py"
           ],
-          "step_count": 494,
+          "step_count": 491,
           "truncated": true
         }
       },
@@ -46565,7 +46564,7 @@
             "backend/app/services/task_review_projection.py",
             "backend/app/models/task_acceptance.py"
           ],
-          "step_count": 558,
+          "step_count": 555,
           "truncated": true
         }
       },
@@ -46661,7 +46660,7 @@
             "backend/app/services/agent_routing_service.py",
             "backend/app/schemas/agent_routing.py"
           ],
-          "step_count": 497,
+          "step_count": 494,
           "truncated": true
         }
       },
@@ -46762,7 +46761,7 @@
             "backend/app/services/team_eligibility.py",
             "backend/app/services/task_replacement_service.py"
           ],
-          "step_count": 710,
+          "step_count": 707,
           "truncated": true
         }
       },
@@ -46867,7 +46866,7 @@
             "backend/app/schemas/network_access.py",
             "backend/app/schemas/pm.py"
           ],
-          "step_count": 791,
+          "step_count": 788,
           "truncated": true
         }
       },
@@ -46972,7 +46971,7 @@
             "backend/app/schemas/network_access.py",
             "backend/app/schemas/pm.py"
           ],
-          "step_count": 809,
+          "step_count": 806,
           "truncated": true
         }
       },
@@ -47076,7 +47075,7 @@
             "backend/app/schemas/agent.py",
             "backend/app/schemas/agent_routing.py"
           ],
-          "step_count": 804,
+          "step_count": 801,
           "truncated": true
         }
       },
@@ -47173,7 +47172,7 @@
             "backend/app/services/agent_model_catalog_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 519,
+          "step_count": 516,
           "truncated": true
         }
       },
@@ -47270,7 +47269,7 @@
             "backend/app/services/agent_model_catalog_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 537,
+          "step_count": 534,
           "truncated": true
         }
       },
@@ -47375,7 +47374,7 @@
             "backend/app/services/merge_approval_service.py",
             "backend/app/services/delivery_merge_gate.py"
           ],
-          "step_count": 784,
+          "step_count": 781,
           "truncated": true
         }
       },
@@ -47468,7 +47467,7 @@
             "backend/app/services/pm_ownership_service.py",
             "backend/app/project_access.py"
           ],
-          "step_count": 461,
+          "step_count": 458,
           "truncated": true
         }
       },
@@ -47566,7 +47565,7 @@
             "backend/app/services/supplier_capacity_service.py",
             "backend/app/schemas/agent_routing.py"
           ],
-          "step_count": 556,
+          "step_count": 553,
           "truncated": true
         }
       },
@@ -47663,7 +47662,7 @@
             "backend/app/query_limits.py",
             "backend/app/schemas/model_card.py"
           ],
-          "step_count": 507,
+          "step_count": 504,
           "truncated": true
         }
       },
@@ -47763,7 +47762,7 @@
             "backend/app/services/supplier_limit_service.py",
             "backend/app/services/subscription_learning.py"
           ],
-          "step_count": 590,
+          "step_count": 587,
           "truncated": true
         }
       },
@@ -47858,7 +47857,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_work_service.py"
           ],
-          "step_count": 485,
+          "step_count": 482,
           "truncated": true
         }
       },
@@ -47955,7 +47954,7 @@
             "backend/app/services/agent_run_read_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 505,
+          "step_count": 502,
           "truncated": true
         }
       },
@@ -48059,7 +48058,7 @@
             "backend/app/models/task_acceptance.py",
             "backend/app/schemas/task_approval.py"
           ],
-          "step_count": 928,
+          "step_count": 925,
           "truncated": true
         }
       },
@@ -48169,7 +48168,7 @@
             "backend/app/schemas/task.py",
             "backend/app/query_limits.py"
           ],
-          "step_count": 984,
+          "step_count": 981,
           "truncated": true
         }
       },
@@ -48266,7 +48265,7 @@
             "backend/app/schemas/agent_routing.py",
             "backend/app/services/agent_routing_policy.py"
           ],
-          "step_count": 543,
+          "step_count": 540,
           "truncated": true
         }
       },
@@ -48849,7 +48848,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/capacity_adjustments.py"
           ],
-          "step_count": 468,
+          "step_count": 465,
           "truncated": true
         }
       },
@@ -48944,7 +48943,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/capacity_transfers.py"
           ],
-          "step_count": 468,
+          "step_count": 465,
           "truncated": true
         }
       },
@@ -49039,7 +49038,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/capacity_transfers.py"
           ],
-          "step_count": 468,
+          "step_count": 465,
           "truncated": true
         }
       },
@@ -49134,7 +49133,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/iteration_date_move.py"
           ],
-          "step_count": 468,
+          "step_count": 465,
           "truncated": true
         }
       },
@@ -49238,7 +49237,7 @@
             "backend/app/services/operating_teams.py",
             "backend/app/schemas/iteration.py"
           ],
-          "step_count": 1031,
+          "step_count": 1028,
           "truncated": true
         }
       },
@@ -49334,7 +49333,7 @@
             "backend/app/services/agent_planning_service.py",
             "backend/app/schemas/agent_planning.py"
           ],
-          "step_count": 467,
+          "step_count": 464,
           "truncated": true
         }
       },
@@ -49731,7 +49730,7 @@
             "backend/app/services/pm_ownership_service.py",
             "backend/app/project_access.py"
           ],
-          "step_count": 462,
+          "step_count": 459,
           "truncated": true
         }
       },
@@ -49824,7 +49823,7 @@
             "backend/app/services/pm_ownership_service.py",
             "backend/app/project_access.py"
           ],
-          "step_count": 462,
+          "step_count": 459,
           "truncated": true
         }
       },
@@ -49919,7 +49918,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/delivery_time_service.py"
           ],
-          "step_count": 466,
+          "step_count": 463,
           "truncated": true
         }
       },
@@ -50014,7 +50013,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/execution_usage_service.py"
           ],
-          "step_count": 466,
+          "step_count": 463,
           "truncated": true
         }
       },
@@ -50207,7 +50206,7 @@
             "backend/app/services/task_approval_service.py",
             "backend/app/models/task_approval.py"
           ],
-          "step_count": 521,
+          "step_count": 518,
           "truncated": true
         }
       },
@@ -50400,7 +50399,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 466,
+          "step_count": 463,
           "truncated": true
         }
       },
@@ -50687,7 +50686,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 466,
+          "step_count": 463,
           "truncated": true
         }
       },
@@ -50783,7 +50782,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 466,
+          "step_count": 463,
           "truncated": true
         }
       },
@@ -50877,7 +50876,7 @@
             "backend/app/project_access.py",
             "backend/app/mcp_agent_tools.py"
           ],
-          "step_count": 467,
+          "step_count": 464,
           "truncated": true
         }
       },
@@ -50973,7 +50972,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 466,
+          "step_count": 463,
           "truncated": true
         }
       },
@@ -51386,7 +51385,7 @@
             "backend/app/services/merge_approval_service.py",
             "backend/app/schemas/merge_approval.py"
           ],
-          "step_count": 906,
+          "step_count": 903,
           "truncated": true
         }
       },
@@ -51479,7 +51478,7 @@
             "backend/app/services/pm_ownership_service.py",
             "backend/app/project_access.py"
           ],
-          "step_count": 461,
+          "step_count": 458,
           "truncated": true
         }
       },
@@ -51662,7 +51661,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_skill_bundle_service.py"
           ],
-          "step_count": 478,
+          "step_count": 475,
           "truncated": true
         }
       },
@@ -51845,7 +51844,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_skill_bundle_service.py"
           ],
-          "step_count": 480,
+          "step_count": 477,
           "truncated": true
         }
       },
@@ -52047,7 +52046,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 466,
+          "step_count": 463,
           "truncated": true
         }
       },
@@ -52143,7 +52142,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 466,
+          "step_count": 463,
           "truncated": true
         }
       },
@@ -52238,7 +52237,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_work_service.py"
           ],
-          "step_count": 466,
+          "step_count": 463,
           "truncated": true
         }
       },
@@ -52433,7 +52432,7 @@
             "backend/app/models/agent.py",
             "backend/app/schemas/agent_planning.py"
           ],
-          "step_count": 511,
+          "step_count": 508,
           "truncated": true
         }
       },
@@ -52531,7 +52530,7 @@
             "backend/app/models/agent.py",
             "backend/app/schemas/agent_planning.py"
           ],
-          "step_count": 511,
+          "step_count": 508,
           "truncated": true
         }
       },
@@ -53319,7 +53318,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 620,
+          "step_count": 617,
           "truncated": true
         }
       },
@@ -53835,7 +53834,7 @@
             "backend/app/services/supplier_limit_service.py",
             "backend/app/schemas/team.py"
           ],
-          "step_count": 727,
+          "step_count": 724,
           "truncated": true
         }
       },
@@ -53938,7 +53937,7 @@
             "backend/app/services/supplier_limit_service.py",
             "backend/app/schemas/team.py"
           ],
-          "step_count": 732,
+          "step_count": 729,
           "truncated": true
         }
       },
@@ -54157,7 +54156,7 @@
             "backend/app/services/supplier_limit_service.py",
             "backend/app/services/subscription_learning.py"
           ],
-          "step_count": 579,
+          "step_count": 576,
           "truncated": true
         }
       },
@@ -54254,7 +54253,7 @@
             "backend/app/utils/url_policy.py",
             "backend/app/settings_read.py"
           ],
-          "step_count": 477,
+          "step_count": 474,
           "truncated": true
         }
       },
@@ -54358,7 +54357,7 @@
             "backend/app/schemas/network_access.py",
             "backend/app/schemas/pm.py"
           ],
-          "step_count": 718,
+          "step_count": 715,
           "truncated": true
         }
       },
@@ -54455,7 +54454,7 @@
             "backend/app/schemas/system_settings.py",
             "backend/app/utils/url_policy.py"
           ],
-          "step_count": 554,
+          "step_count": 551,
           "truncated": true
         }
       },
@@ -55035,7 +55034,7 @@
             "backend/app/models/identity.py",
             "backend/app/services/pm_ownership_service.py"
           ],
-          "step_count": 408,
+          "step_count": 405,
           "truncated": true
         }
       },
@@ -55166,7 +55165,7 @@
             "backend/app/models/identity.py",
             "backend/app/services/pm_ownership_service.py"
           ],
-          "step_count": 408,
+          "step_count": 405,
           "truncated": true
         }
       },
@@ -55297,7 +55296,7 @@
             "backend/app/models/identity.py",
             "backend/app/services/pm_ownership_service.py"
           ],
-          "step_count": 408,
+          "step_count": 405,
           "truncated": true
         }
       },
@@ -56515,7 +56514,7 @@
             "backend/app/schemas/task_brief.py",
             "backend/app/schemas/triage.py"
           ],
-          "step_count": 536,
+          "step_count": 533,
           "truncated": true
         }
       },
@@ -56610,7 +56609,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_profile_catalog_service.py"
           ],
-          "step_count": 464,
+          "step_count": 461,
           "truncated": true
         }
       },
@@ -56705,7 +56704,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_profile_catalog_service.py"
           ],
-          "step_count": 464,
+          "step_count": 461,
           "truncated": true
         }
       },
@@ -56801,7 +56800,7 @@
             "backend/app/services/iteration_service.py",
             "backend/app/services/calendar_rules.py"
           ],
-          "step_count": 478,
+          "step_count": 475,
           "truncated": true
         }
       },
@@ -56921,7 +56920,7 @@
             "backend/app/services/quota_coverage.py",
             "backend/app/services/operating_teams.py"
           ],
-          "step_count": 1012,
+          "step_count": 1009,
           "truncated": true
         }
       },
@@ -57028,7 +57027,7 @@
             "backend/app/services/capacity_adjustments.py",
             "backend/app/schemas/iteration.py"
           ],
-          "step_count": 950,
+          "step_count": 947,
           "truncated": true
         }
       },
@@ -57123,7 +57122,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_profile_catalog_service.py"
           ],
-          "step_count": 464,
+          "step_count": 461,
           "truncated": true
         }
       },
@@ -57218,7 +57217,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/project_service.py"
           ],
-          "step_count": 485,
+          "step_count": 482,
           "truncated": true
         }
       },
@@ -57313,7 +57312,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/project_service.py"
           ],
-          "step_count": 471,
+          "step_count": 468,
           "truncated": true
         }
       },
@@ -57414,7 +57413,7 @@
             "backend/app/schemas/project.py",
             "backend/app/services/request_source_service.py"
           ],
-          "step_count": 866,
+          "step_count": 863,
           "truncated": true
         }
       },
@@ -57513,7 +57512,7 @@
             "backend/app/services/task_display_state.py",
             "backend/app/models/task_acceptance.py"
           ],
-          "step_count": 803,
+          "step_count": 800,
           "truncated": true
         }
       },
@@ -57611,7 +57610,7 @@
             "backend/app/services/task_display_state.py",
             "backend/app/models/task_acceptance.py"
           ],
-          "step_count": 711,
+          "step_count": 708,
           "truncated": true
         }
       },
@@ -57711,7 +57710,7 @@
             "backend/app/services/calendar_service.py",
             "backend/app/services/capacity_adjustments.py"
           ],
-          "step_count": 582,
+          "step_count": 579,
           "truncated": true
         }
       },
@@ -57806,7 +57805,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/team_service.py"
           ],
-          "step_count": 475,
+          "step_count": 472,
           "truncated": true
         }
       },
@@ -57907,7 +57906,7 @@
             "backend/app/services/capacity_adjustments.py",
             "backend/app/services/work_metrics.py"
           ],
-          "step_count": 643,
+          "step_count": 640,
           "truncated": true
         }
       },
@@ -58002,7 +58001,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/triage_service.py"
           ],
-          "step_count": 476,
+          "step_count": 473,
           "truncated": true
         }
       },
@@ -58099,7 +58098,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 520,
+          "step_count": 517,
           "truncated": true
         }
       },
@@ -58197,7 +58196,7 @@
             "backend/app/schemas/team.py",
             "backend/app/services/capacity_adjustments.py"
           ],
-          "step_count": 509,
+          "step_count": 506,
           "truncated": true
         }
       },
@@ -58293,7 +58292,7 @@
             "backend/app/services/iteration_service.py",
             "backend/app/query_limits.py"
           ],
-          "step_count": 481,
+          "step_count": 478,
           "truncated": true
         }
       },
@@ -58388,7 +58387,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/label_service.py"
           ],
-          "step_count": 483,
+          "step_count": 480,
           "truncated": true
         }
       },
@@ -58484,7 +58483,7 @@
             "backend/app/services/label_service.py",
             "backend/app/sql_semantics.py"
           ],
-          "step_count": 508,
+          "step_count": 505,
           "truncated": true
         }
       },
@@ -58580,7 +58579,7 @@
             "backend/app/services/project_service.py",
             "backend/app/query_limits.py"
           ],
-          "step_count": 487,
+          "step_count": 484,
           "truncated": true
         }
       },
@@ -58681,7 +58680,7 @@
             "backend/app/models/task_acceptance.py",
             "backend/app/schemas/task_approval.py"
           ],
-          "step_count": 690,
+          "step_count": 687,
           "truncated": true
         }
       },
@@ -58777,7 +58776,7 @@
             "backend/app/services/project_service.py",
             "backend/app/query_limits.py"
           ],
-          "step_count": 485,
+          "step_count": 482,
           "truncated": true
         }
       },
@@ -58873,7 +58872,7 @@
             "backend/app/services/project_service.py",
             "backend/app/query_limits.py"
           ],
-          "step_count": 495,
+          "step_count": 492,
           "truncated": true
         }
       },
@@ -58968,7 +58967,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/release_deployment_service.py"
           ],
-          "step_count": 480,
+          "step_count": 477,
           "truncated": true
         }
       },
@@ -59067,7 +59066,7 @@
             "backend/app/services/task_display_state.py",
             "backend/app/models/task_acceptance.py"
           ],
-          "step_count": 819,
+          "step_count": 816,
           "truncated": true
         }
       },
@@ -59163,7 +59162,7 @@
             "backend/app/services/request_source_service.py",
             "backend/app/schemas/request_source.py"
           ],
-          "step_count": 492,
+          "step_count": 489,
           "truncated": true
         }
       },
@@ -59259,7 +59258,7 @@
             "backend/app/services/saved_view_service.py",
             "backend/app/schemas/saved_view.py"
           ],
-          "step_count": 536,
+          "step_count": 533,
           "truncated": true
         }
       },
@@ -59355,7 +59354,7 @@
             "backend/app/services/team_service.py",
             "backend/app/query_limits.py"
           ],
-          "step_count": 483,
+          "step_count": 480,
           "truncated": true
         }
       },
@@ -59451,7 +59450,7 @@
             "backend/app/services/team_service.py",
             "backend/app/schemas/team.py"
           ],
-          "step_count": 489,
+          "step_count": 486,
           "truncated": true
         }
       },
@@ -59547,7 +59546,7 @@
             "backend/app/schemas/template.py",
             "backend/app/services/template_service.py"
           ],
-          "step_count": 480,
+          "step_count": 477,
           "truncated": true
         }
       },
@@ -59644,7 +59643,7 @@
             "backend/app/services/triage_service.py",
             "backend/app/sql_semantics.py"
           ],
-          "step_count": 530,
+          "step_count": 527,
           "truncated": true
         }
       },
@@ -59939,7 +59938,7 @@
             "backend/app/models/task_acceptance.py",
             "backend/app/schemas/release.py"
           ],
-          "step_count": 744,
+          "step_count": 741,
           "truncated": true
         }
       },
@@ -60132,7 +60131,7 @@
             "backend/app/services/request_source_service.py",
             "backend/app/sql_semantics.py"
           ],
-          "step_count": 501,
+          "step_count": 498,
           "truncated": true
         }
       },
@@ -66256,7 +66255,7 @@
             "backend/app/services/review_evidence.py",
             "backend/app/schemas/merge_approval.py"
           ],
-          "step_count": 1582,
+          "step_count": 1579,
           "truncated": true
         }
       },
@@ -69215,6 +69214,7 @@
         "entities/FilterBarOption.md",
         "entities/FilterConfig.md",
         "entities/FilterConfigSchema.md",
+        "entities/Finding.md",
         "entities/FirstRunFacts.md",
         "entities/FirstRunProgress.md",
         "entities/FirstRunStep.md",
@@ -69897,7 +69897,9 @@
         "entities/QuotaReviewDecision.md",
         "entities/QuotaReviewService.md",
         "entities/QuotaRows.md",
+        "entities/Races.md",
         "entities/RateLimitWindow.md",
+        "entities/RawTransaction.md",
         "entities/Reached.md",
         "entities/ReactivationRequirement.md",
         "entities/ReactivationRequirementKind.md",
@@ -72686,6 +72688,8 @@
         "modules/local_baseline.md",
         "modules/LocalAdminCodeForm.md",
         "modules/LocalProfilePicker.md",
+        "modules/lock_order.md",
+        "modules/lock_races.md",
         "modules/maintenance_window_service.md",
         "modules/maintenance_windows.md",
         "modules/manifestCodes.md",
@@ -73572,6 +73576,7 @@
         "modules/test_load_seed_postgresql.md",
         "modules/test_load_tooling.md",
         "modules/test_local_baseline.md",
+        "modules/test_lock_order.md",
         "modules/test_maintenance_window.md",
         "modules/test_managed_authority.md",
         "modules/test_managed_worker_discovery.md",
@@ -73689,6 +73694,7 @@
         "modules/test_routing_preview_team_scope.md",
         "modules/test_routing_qualification_keys.md",
         "modules/test_routing_qualification_keys_migration.md",
+        "modules/test_row_lock_races.md",
         "modules/test_row_occupied_days.md",
         "modules/test_row_occupied_days_quota.md",
         "modules/test_run_backend_checks.md",
@@ -83646,7 +83652,9 @@
         "modules/models_execution_usage.md",
         "modules/test_analytics_scopes.md",
         "modules/test_delivery_time_routes.md",
-        "modules/test_execution_usage.md"
+        "modules/test_execution_usage.md",
+        "modules/test_lock_order.md",
+        "modules/test_row_lock_races.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/execution_usage.py",
@@ -84147,6 +84155,18 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/scheduling_rules.py",
       "title": "FilterConfigSchema"
+    },
+    {
+      "canonical_path": "entities/Finding.md",
+      "id": "Finding",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Finding",
+      "outgoing_internal_links": [
+        "modules/lock_order.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/support/lock_order.py",
+      "title": "Finding"
     },
     {
       "canonical_path": "entities/FirstRunFacts.md",
@@ -85421,13 +85441,13 @@
         "modules/merge_approval_service.md",
         "modules/models___init__.md",
         "modules/models_identity.md",
-        "modules/serve_disposable_api.md",
         "modules/task_acceptance.md",
         "modules/test_acceptance_attribution.md",
         "modules/test_iteration_date_move.md",
         "modules/test_managed_authority.md",
         "modules/test_manual_provenance_record.md",
-        "modules/test_manual_review_provenance.md"
+        "modules/test_manual_review_provenance.md",
+        "modules/test_row_lock_races.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/identity.py",
@@ -88533,6 +88553,7 @@
         "modules/review_provenance.md",
         "modules/task_timeline_service.md",
         "modules/test_agent_admin_read.md",
+        "modules/test_lock_order.md",
         "modules/test_task_pagination.md"
       ],
       "role": "semantic",
@@ -88799,11 +88820,11 @@
         "modules/models___init__.md",
         "modules/models_operating_teams.md",
         "modules/models_project.md",
-        "modules/serve_disposable_api.md",
         "modules/services_operating_teams.md",
         "modules/team_transition.md",
         "modules/test_iteration_coordinator.md",
         "modules/test_reviewer_feasibility.md",
+        "modules/test_row_lock_races.md",
         "modules/test_task_model_choice.md"
       ],
       "role": "semantic",
@@ -90147,6 +90168,7 @@
         "modules/services_operating_teams.md",
         "modules/test_iteration_coordinator.md",
         "modules/test_reviewer_feasibility.md",
+        "modules/test_row_lock_races.md",
         "modules/test_task_model_choice.md"
       ],
       "role": "semantic",
@@ -91343,10 +91365,9 @@
         "modules/test_iteration_closure.md",
         "modules/test_iteration_date_move.md",
         "modules/test_live_attempt_updates.md",
+        "modules/test_lock_order.md",
         "modules/test_profile_capacity.md",
-        "modules/test_rebaseline_reason_preview.md",
-        "modules/test_task_discussion.md",
-        "modules/test_task_reactivation.md"
+        "modules/test_rebaseline_reason_preview.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/capacity.py",
@@ -93507,6 +93528,18 @@
       "title": "QuotaRows"
     },
     {
+      "canonical_path": "entities/Races.md",
+      "id": "Races",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Races",
+      "outgoing_internal_links": [
+        "modules/lock_races.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/support/lock_races.py",
+      "title": "Races"
+    },
+    {
       "canonical_path": "entities/RateLimitWindow.md",
       "id": "RateLimitWindow",
       "kind": "entities",
@@ -93517,6 +93550,19 @@
       "role": "semantic",
       "source_path": "backend/app/services/web_intake_service.py",
       "title": "_RateLimitWindow"
+    },
+    {
+      "canonical_path": "entities/RawTransaction.md",
+      "id": "RawTransaction",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/RawTransaction",
+      "outgoing_internal_links": [
+        "modules/lock_races.md",
+        "modules/test_row_lock_races.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/support/lock_races.py",
+      "title": "RawTransaction"
     },
     {
       "canonical_path": "entities/Reached.md",
@@ -116336,6 +116382,7 @@
         "modules/test_catalog_read_scope.md",
         "modules/test_delivery_time_catch_up.md",
         "modules/test_delivery_time_records.md",
+        "modules/test_lock_order.md",
         "modules/test_model_cards.md",
         "modules/test_model_command_audit.md",
         "modules/test_saved_view_service.md"
@@ -121796,6 +121843,38 @@
       "title": "LocalProfilePicker Module"
     },
     {
+      "canonical_path": "modules/lock_order.md",
+      "id": "lock_order",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/lock_order",
+      "outgoing_internal_links": [
+        "entities/Finding.md",
+        "modules/app_database.md",
+        "modules/conftest.md",
+        "modules/lock_order.md",
+        "modules/test_lock_order.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/support/lock_order.py",
+      "title": "lock_order Module"
+    },
+    {
+      "canonical_path": "modules/lock_races.md",
+      "id": "lock_races",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/lock_races",
+      "outgoing_internal_links": [
+        "entities/Races.md",
+        "entities/RawTransaction.md",
+        "modules/lock_races.md",
+        "modules/support_database.md",
+        "modules/test_row_lock_races.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/support/lock_races.py",
+      "title": "lock_races Module"
+    },
+    {
       "canonical_path": "modules/maintenance_window_service.md",
       "id": "maintenance_window_service",
       "kind": "modules",
@@ -122610,6 +122689,8 @@
         "modules/test_analytics_scopes.md",
         "modules/test_delivery_time_routes.md",
         "modules/test_execution_usage.md",
+        "modules/test_lock_order.md",
+        "modules/test_row_lock_races.md",
         "modules/time.md"
       ],
       "role": "semantic",
@@ -131646,6 +131727,7 @@
         "modules/config.md",
         "modules/conftest.md",
         "modules/database_config.md",
+        "modules/lock_races.md",
         "modules/runtime_peer.md",
         "modules/serve_disposable_api.md",
         "modules/serve_disposable_oidc.md",
@@ -136928,6 +137010,18 @@
       "title": "test_local_baseline Module"
     },
     {
+      "canonical_path": "modules/test_lock_order.md",
+      "id": "test_lock_order",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_lock_order",
+      "outgoing_internal_links": [
+        "modules/test_lock_order.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_lock_order.py",
+      "title": "test_lock_order Module"
+    },
+    {
       "canonical_path": "modules/test_maintenance_window.md",
       "id": "test_maintenance_window",
       "kind": "modules",
@@ -138615,6 +138709,18 @@
       "role": "semantic",
       "source_path": "backend/tests/migrations/test_routing_qualification_keys_migration.py",
       "title": "test_routing_qualification_keys_migration Module"
+    },
+    {
+      "canonical_path": "modules/test_row_lock_races.md",
+      "id": "test_row_lock_races",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_row_lock_races",
+      "outgoing_internal_links": [
+        "modules/test_row_lock_races.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_row_lock_races.py",
+      "title": "test_row_lock_races Module"
     },
     {
       "canonical_path": "modules/test_row_occupied_days.md",
@@ -143301,7 +143407,6 @@
       "mcp_uri": "llm-wiki://workflows/AgentService_authenticate",
       "outgoing_internal_links": [
         "modules/agent_service.md",
-        "modules/commands.md",
         "modules/config.md",
         "modules/pm_harness_service.md",
         "modules/time.md"
@@ -145423,7 +145528,7 @@
       "mcp_uri": "llm-wiki://workflows/ExecutionUsageService_write",
       "outgoing_internal_links": [
         "modules/agent_service.md",
-        "modules/app_authority.md",
+        "modules/commands.md",
         "modules/execution_usage_service.md",
         "modules/identity_service.md",
         "modules/models_execution_usage.md",
@@ -155739,7 +155844,6 @@
         "modules/app_maintenance.md",
         "modules/app_project_access.md",
         "modules/command_reason.md",
-        "modules/commands.md",
         "modules/config.md",
         "modules/demo_mode.md",
         "modules/http_authority.md",
@@ -169510,6 +169614,8 @@
         "modules/local_baseline.md",
         "modules/LocalAdminCodeForm.md",
         "modules/LocalProfilePicker.md",
+        "modules/lock_order.md",
+        "modules/lock_races.md",
         "modules/maintenance_window_service.md",
         "modules/maintenance_windows.md",
         "modules/manifestCodes.md",
@@ -170396,6 +170502,7 @@
         "modules/test_load_seed_postgresql.md",
         "modules/test_load_tooling.md",
         "modules/test_local_baseline.md",
+        "modules/test_lock_order.md",
         "modules/test_maintenance_window.md",
         "modules/test_managed_authority.md",
         "modules/test_managed_worker_discovery.md",
@@ -170513,6 +170620,7 @@
         "modules/test_routing_preview_team_scope.md",
         "modules/test_routing_qualification_keys.md",
         "modules/test_routing_qualification_keys_migration.md",
+        "modules/test_row_lock_races.md",
         "modules/test_row_occupied_days.md",
         "modules/test_row_occupied_days_quota.md",
         "modules/test_run_backend_checks.md",
@@ -171343,6 +171451,8 @@
         "modules/local_baseline.md",
         "modules/LocalAdminCodeForm.md",
         "modules/LocalProfilePicker.md",
+        "modules/lock_order.md",
+        "modules/lock_races.md",
         "modules/maintenance_window_service.md",
         "modules/maintenance_windows.md",
         "modules/manifestCodes.md",
@@ -172229,6 +172339,7 @@
         "modules/test_load_seed_postgresql.md",
         "modules/test_load_tooling.md",
         "modules/test_local_baseline.md",
+        "modules/test_lock_order.md",
         "modules/test_maintenance_window.md",
         "modules/test_managed_authority.md",
         "modules/test_managed_worker_discovery.md",
@@ -172346,6 +172457,7 @@
         "modules/test_routing_preview_team_scope.md",
         "modules/test_routing_qualification_keys.md",
         "modules/test_routing_qualification_keys_migration.md",
+        "modules/test_row_lock_races.md",
         "modules/test_row_occupied_days.md",
         "modules/test_row_occupied_days_quota.md",
         "modules/test_run_backend_checks.md",
@@ -172610,5 +172722,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:ef08f246f0d2277f6ff273288dc4c0888e3cd90aabb3293419e04f83f3f5cc54"
+  "source_hash": "sha256:ecb57f067f58eb7e5401202058bced57b5c5e895777a19bb1168c5983108aa69"
 }
