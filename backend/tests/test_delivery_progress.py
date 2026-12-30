@@ -621,16 +621,29 @@ async def test_a_check_list_that_github_cuts_proves_no_success_for_the_pull_requ
         "unknown", "unknown", 100)
 
 
-@pytest.mark.parametrize(("conclusion", "expected"), [("success", "unknown"), ("failure", "failure")])
-async def test_a_run_list_that_github_cuts_proves_no_success_after_the_merge(world, github, conclusion, expected):
-    """A filtered list ends after GitHub's own limit, although it says that more runs exist."""
-    on_merge(github, 1, job(1, "10:21", "10:30", conclusion=conclusion), conclusion=conclusion)
-    row = next(run for run in github.runs if run["id"] == 1)
-    github.failing[f"{RUNS}?branch="] = httpx.Response(200, json={"total_count": 1500, "workflow_runs": [row]})
-    github.failing[f"{RUNS}#2"] = httpx.Response(200, json={"total_count": 1500, "workflow_runs": []})
+@pytest.mark.parametrize("cut_by", ["github", "the catch-up's limit"])
+@pytest.mark.parametrize("conclusion", ["success", "failure"])
+async def test_a_cut_run_list_after_the_merge_proves_no_success(world, github, conclusion, cut_by):
+    on_merge(github, 1, job(1, "10:21", "10:30"))
     task, _ = await merged(world, github)
+    assert (await evidence(world, task))["post_merge_checks"]["state"] == "success"
+    row = next(run for run in github.runs if run["id"] == 1)
+    row["conclusion"] = conclusion
+    if cut_by == "github":
+        # A filtered list ends at GitHub's own limit, although it says that more runs exist.
+        github.failing[f"{RUNS}?branch="] = httpx.Response(200, json={"total_count": 1500, "workflow_runs": [row]})
+        github.failing[f"{RUNS}#2"] = httpx.Response(200, json={"total_count": 1500, "workflow_runs": []})
+    else:
+        # More pages than one catch-up reads, so it takes none of the list.
+        github.failing[f"{RUNS}?branch="] = httpx.Response(200, json={"total_count": 5000, "workflow_runs": [row]})
+        for page in range(2, MAX_FURTHER_READS + 2):
+            github.failing[f"{RUNS}#{page}"] = github.failing[f"{RUNS}?branch="]
+    await world.catch_up(task)
     found = (await evidence(world, task))["post_merge_checks"]
-    assert (found["state"], found["counts"]) == (expected, {conclusion: 1})
+    # A failure that was read stays said.
+    seen = conclusion == "failure" and cut_by == "github"
+    assert (found["state"], found.get("counts") or {}) == (("failure", {"failure": 1}) if seen
+                                                        else ("unknown", {"success": 1} if cut_by == "github" else {}))
 
 
 async def test_a_demo_workspace_sends_github_nothing(world, github, monkeypatch):
