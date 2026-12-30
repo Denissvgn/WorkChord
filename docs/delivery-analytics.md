@@ -80,6 +80,20 @@ totals and are also counted apart. The largest waits are ranked by
 A value that is not known is `null`, never 0. A job without an end is listed as
 `unfinished` and adds nothing: the current time never stands in for an end.
 
+A GitHub job that ended before a runner took it never ran. It does not count as a job
+and adds no running time. The time from its creation to its end is a wait for a runner:
+it is in the queue numbers of its stage and in the waits, with the reason `queue`. When
+no other job of the stage ran, the stage reads `not_recorded`. Skipped jobs count
+nowhere. Jobs that a rerun only lists again count once.
+
+What these numbers cannot tell apart:
+
+- A job that waited for an approval, or for another run of its concurrency group, and
+  ended without a runner also reads as a wait for a runner.
+- A job that got a runner and ended before its first step counts as running.
+- Checks of which only some jobs ran count as recorded, so a history can be complete
+  although other jobs were cancelled in the queue.
+
 ### Where the facts come from
 
 | Stage | Source |
@@ -159,6 +173,7 @@ only on a server with a GitHub token, which must be allowed to read Actions.
   system that did it, not the client that reports it, so another client that reports
   the same job adds nothing. Repeating a report changes nothing, and start and end
   may come in separate reports in any order.
+- Times are texts in ISO 8601 form with a zone. A number is refused, also as a text.
 - Wait reasons are `authorization`, `reviewer_availability`, `quota`,
   `failed_dependency` and `publication_hold`. Each needs a link to its evidence.
 - An agent reports on tasks it has or had an assignment on. Anyone who can edit the
