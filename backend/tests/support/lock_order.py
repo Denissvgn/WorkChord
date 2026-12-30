@@ -1,9 +1,9 @@
 """Notice a request that locks rows in an order that can deadlock on PostgreSQL.
 
 ``conftest.py`` switches this on for every test. It reads the statements that requests send, on SQLite and
-PostgreSQL, so no race is needed: a test that sends a request checks what that request does. A row counts as locked by ``UPDATE`` and ``DELETE``, by a read ``FOR UPDATE`` or ``FOR SHARE``, and by an insert that names it
-in a foreign key, which PostgreSQL turns into ``FOR KEY SHARE``. The rules, from
-``docs/database-runtime-policy.md``:
+PostgreSQL, so no race is needed: a test that sends a request checks what that request does. A row counts as
+locked by ``UPDATE`` and ``DELETE``, by a read ``FOR UPDATE`` or ``FOR SHARE``, and by an insert that names it in a
+foreign key, which PostgreSQL turns into ``FOR KEY SHARE``. The rules, from ``docs/database-runtime-policy.md``:
 
 1. The shared planning row is never asked for after a task.
 2. An iteration is not locked after a task. Under the planning lock this means a lock that excludes others, of
@@ -39,8 +39,8 @@ What counts of a request:
 - The sign-in, ``enforce_http_authority``, is left out. It may take the locks in ``NOT_COUNTED_AT_SIGN_IN`` and no
   other. A PM agent's sign-in takes the planning lock, but the same route called by a person does not have it, so a
   route must be in order without it.
-- Any other lock that a request takes and that would not be counted is a finding of its own. So a gap of this kind
-  shows itself in the first test that reaches it.
+- Any other lock of a watched row that a request takes and that would not be counted is a finding of its own. So a
+  gap of this kind shows itself in the first test that reaches it.
 - An MCP tool counts from the tool function to the commit, its sign-in included. So there the check lets a PM
   agent's request pass where rules 2 and 4 would find the same command of another caller.
 - A route function that a test calls without a request counts while it runs. Everything else that a test does by
