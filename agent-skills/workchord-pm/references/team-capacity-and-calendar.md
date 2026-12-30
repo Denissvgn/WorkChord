@@ -31,7 +31,7 @@ Use this reference to create a feasible execution timebox and staff it with reus
    Set `owner_profile_id`, `status`, `start_date`, and `target_date` on the
    project. Projects, Roadmap view draws a project's bar from its
    start and target dates, or else from its dated milestones; a project with
-   neither has no bar. Use `planned` until the first task starts, then `active`.
+   neither has no bar. Use `planned` until just before the first dispatch, then `active`; a later edit of these fields [stops issued work](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale).
    Set health through project updates. The agent contract has no initiative
    command: select an existing initiative, or ask a person to create one.
 4. Create milestones for intermediate outcomes through
@@ -217,7 +217,7 @@ A capacity row read (`GET /api/team-members/{id}` or `GET /api/iterations/{id}/t
 
 Until the live capabilities contract states that aggregate iteration capacity and member vacation calculations are reconciled, use per-member capacity and workload detail for assignment decisions. Record any difference from the iteration summary rather than choosing the more convenient number.
 
-Do not hide overload by lowering effort, increasing professionalism, or removing vacations. Adjust scope, dates, allocation, assignee, or deferral explicitly.
+Do not hide overload by lowering effort, increasing professionalism, or removing vacations. Adjust scope, dates, allocation, assignee, or deferral explicitly, and check each edit against the [safe list](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale) while work is issued.
 
 Capacity, workload and calculated dates are not a forecast of how long delivery
 takes. For that, [forecast elapsed time](assignment-scheduling-and-delivery-control.md#forecast-elapsed-time).

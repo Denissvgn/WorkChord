@@ -754,6 +754,7 @@ async def test_one_command_that_accepts_a_dependency_chain_keeps_acceptance(
         ("project_description", False),
         ("profile_description", False),
         ("row_in_another_iteration", False),
+        ("title_of_a_parent_two_levels_up", False),
     ],
 )
 @pytest.mark.usefixtures("deployed_agent_skill_release")
@@ -764,8 +765,16 @@ async def test_listed_planning_changes_keep_or_stop_a_running_attempt(
     monkeypatch.setenv("WORKCHORD_AUTH_MODE", "managed")
     monkeypatch.setenv("MODEL_AWARE_ROUTING_MODE", "shadow")
     get_settings.cache_clear()
-    s = await team_scope(db_session, task_factory, team_member_factory)
+    parented = change == "title_of_a_parent_two_levels_up"
+    s = await team_scope(db_session, task_factory, team_member_factory, summary=parented)
     task, wk, pk = s.task, s.wk, s.pk
+    if parented:
+        top = Task(title="Notes programme", project_id=task.project_id, iteration_id=task.iteration_id,
+                   is_summary=True, status="planned")
+        db_session.add(top)
+        await db_session.flush()
+        s.parent.parent_id = top.id
+        await db_session.commit()
     async with (
         recovery_api("rest", db_session_factory, monkeypatch) as call,
         httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost:8001") as http,
@@ -851,6 +860,10 @@ async def test_listed_planning_changes_keep_or_stop_a_running_attempt(
             # The list sent replaces the saved one.
             replaced = await pm("PUT", path, {"task_ids": [task.id]})
             assert replaced["task_ids"] == [task.id]
+        elif parented:
+            async with db_session_factory() as read:
+                top_version = (await read.get(Task, top.id)).version
+            await planning_patch(http, pk, top.id, top_version, "top-title", title="Notes programme, renamed")
         elif change == "another_task_waits_for_it":
             await planning_patch(http, pk, s.prerequisite.id, s.prerequisite.version, "follow-up", depends_on=[task.id])
         elif change == "iteration_name":
@@ -863,7 +876,7 @@ async def test_listed_planning_changes_keep_or_stop_a_running_attempt(
             await pm("PUT", f"/api/releases/{release['id']}", {"name": "Operator notes 1.3.0", "target_date": "2026-08-14"})
             milestone = (await pm("POST", f"/api/agent/planning/projects/{project}/milestones", {"name": "Review"}))["result"]
             await pm("PATCH", f"/api/agent/planning/projects/{project}/milestones/{milestone['id']}",
-                     {"target_date": "2026-08-07"})
+                     {"target_date": "2026-08-07", "status": "active"})
             async with db_session_factory() as session, command_transaction(session):
                 session.info["authority"] = Authority(s.system, "system", workspace_role="operator")
                 await ProjectService(session).create_project_update(
@@ -892,6 +905,9 @@ async def test_listed_planning_changes_keep_or_stop_a_running_attempt(
 
         after = await snapshot(db_session_factory, task.id, assigned["id"], running["run"]["id"])
         renew = {**fence(running), "expected_task_version": after.version}
+        # The reading the guidance gives for the case that the list cannot be relied on.
+        read = await pm("GET", f"/api/agent/tasks/{task.id}/context?assignment_id={assigned['id']}")
+        assert ("assignment_task_version_stale" in read["blocker_codes"]) is not current
         if current:
             assert after.version == before.version
             renewed = await call(*RENEW, wk, payload=renew, receipt="renew-current")

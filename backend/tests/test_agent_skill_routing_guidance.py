@@ -983,7 +983,7 @@ def test_urgent_work_keeps_release_dates_commitments_and_the_report_in_view() ->
     read_first = ("Before you publish, read the committed dates of every unfinished task of the iteration, "
                   "running and submitted ones included")
     comparison = [procedure.index("schedule/preview"), procedure.index(read_first),
-                  procedure.index("keep them: publishing replaces them. Compare them with the dates in that preview."),
+                  procedure.index("keep them: publishing replaces them. Compare them with the dates in that preview"),
                   procedure.index("Give the commitment owner every commitment that would change."),
                   procedure.index("**Check it before dispatch.**")]
     assert comparison == sorted(comparison)
@@ -1021,6 +1021,124 @@ def test_urgent_work_keeps_release_dates_commitments_and_the_report_in_view() ->
     assert "#add-urgent-work-during-an-active-iteration" in _read("agent-skills/workchord-pm/SKILL.md")
 
 
+def _change_lists() -> tuple[str, list[str], dict[str, list[str]], str]:
+    """The rule for edits during issued work, the entries of the safe list, the table of examples and what follows it."""
+    scheduling = _read("agent-skills/workchord-pm/references/assignment-scheduling-and-delivery-control.md")
+    section = scheduling.split("\n### Changes that make issued work stale\n")[1].split("\n### ")[0]
+    rule, rest = section.split("\n**Safe list.**")
+    safe, table = rest.split("\n| Change | What goes stale |\n")
+    opening, entries = safe.split("\n\n", 1)
+    entries, introduction = entries.split("\n\n", 1)
+    bullets = [" ".join(part.split()) for part in re.split(r"(?m)^- ", entries) if part.strip()]
+    rows = [[cell.strip() for cell in line.strip("|").split("|")] for line in table.split("\n\n")[0].splitlines()[1:]]
+    after = " ".join(table.split("\n\n", 1)[1].split())
+    words = " ".join(f"{rule} {opening} {introduction}".split())
+    return words, bullets, {row[0]: row[1:] for row in rows}, after
+
+
+@pytest.mark.contract
+def test_every_edit_stops_issued_work_unless_it_is_on_the_observed_safe_list() -> None:
+    words, safe, table, after = _change_lists()
+    # The rule comes first and names everything that it covers; the list is only its exception.
+    rule = re.search(r"Treat every edit of (.+?) as one that stops issued work, unless the safe list", words)
+    assert rule, words
+    for owner in ("a task", "its parents", "project", "iteration", "people", "calendar", "links"):
+        assert owner in rule.group(1), owner
+    assert re.search(r"These were observed, without enforced routing.*Treat anything not named here as unsafe", words)
+    assert "The table is not complete." in words
+    enforced = words.split("With enforced routing, do not rely on this list:")[1]
+    assert re.search(r"read each issued assignment back with `GET /api/agent/tasks/\{task_id\}/context"
+                     r"\?assignment_id=\{assignment_id\}` \(no MCP tool returns this\)", enforced), enforced
+    assert "`assignment_task_version_stale` in `blocker_codes` means that it stopped" in enforced
+
+    # Each entry keeps the condition under which it was observed.
+    for entry in (r"adding a task, except as a subtask of a queued one",
+                  r"applying the schedule, or publishing it with a rebaseline reason",
+                  r"creating, editing or archiving a release; a project update",
+                  r"a milestone or changing its date or status; an owner approval; a routing assessment",
+                  r"capacity adjustment away from the days of issued work",
+                  r"a further calendar year to the iteration",
+                  r"a task without issued work wait for one that has it",
+                  r"of a task that has no issued work and is neither a parent \(at any level\) nor a prerequisite",
+                  r"for a running attempt only: a recorded update of a pull request.*stops a queued review or assignment"):
+        assert any(re.search(entry, line) for line in safe), entry
+    # Nothing that was seen to stop work is offered as safe.
+    for unsafe in ("request source", "link added", "time off", "absence", "capacity row", "holiday", "edit of the project",
+                   "iteration name"):
+        assert unsafe not in " ".join(safe), unsafe
+
+    (task_row,) = [cells for name, cells in table.items() if name.startswith("On the task:")]
+    assert task_row[0].startswith("The issued work of this task.")
+    (parent_row,) = [(name, cells) for name, cells in table.items() if name.startswith("On a parent task")]
+    assert "at any level above" in parent_row[0] and "title, brief and labels" in parent_row[0]
+    assert parent_row[1][0] == "The issued work of every subtask below it."
+    assert any(name.startswith("A document or pull request link added, edited or removed") for name in table)
+    assert re.search(r"refuses a subtask under running or submitted work", after)
+
+    # The other places that speak of edits send the reader to the same rule.
+    scheduling = _normalized("agent-skills/workchord-pm/references/assignment-scheduling-and-delivery-control.md")
+    assert ("Treat any other edit as making it stale, unless the [safe list](#changes-that-make-issued-work-stale) "
+            "names it.") in scheduling
+    assert ("treat every edit that is not on the [safe list](assignment-scheduling-and-delivery-control.md"
+            "#changes-that-make-issued-work-stale) the same way") in _normalized(
+                "agent-skills/workchord-pm/references/verification-rework-and-recovery.md")
+    assert "many changes of the iteration" not in scheduling and "Many other edits" not in scheduling
+
+
+@pytest.mark.contract
+def test_instructions_that_edit_records_during_work_send_the_reader_to_the_safe_list() -> None:
+    folder = "agent-skills/workchord-pm/references/"
+    scheduling = _normalized(folder + "assignment-scheduling-and-delivery-control.md")
+    verification = _normalized(folder + "verification-rework-and-recovery.md")
+    mapping = _normalized(folder + "plan-mapping-and-roadmap.md")
+    capacity = _normalized(folder + "team-capacity-and-calendar.md")
+    skill = _normalized("agent-skills/workchord-pm/SKILL.md")
+    far = "assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale)"
+    # A project record is edited only while nothing is issued; a project update is not such an edit.
+    for text in (skill, verification):
+        clause = re.search(r"An edit of the project, such as of its status or dates, \[stops its issued work\]"
+                           r"\((?:references/)?" + re.escape(far) + r": make it when none is issued[.;] "
+                           r"[Aa] project update is safe", text)
+        assert clause, text[:80]
+    assert ("edit the project only while none of its work is issued, because that [stops issued work](" + far
+            + "; a project update is safe") in mapping
+    assert "a later edit of these fields [stops issued work](" + far in capacity
+    assert "check each edit against the [safe list](" + far + " while work is issued" in capacity
+    # So the project is set active just before the first dispatch, not once a run of it is live.
+    assert "Set project `status` to `active` just before its first dispatch" in verification
+    assert "| `planned` → `active` | Just before the first dispatch of the project |" in mapping
+    assert "Use `planned` until just before the first dispatch, then `active`" in capacity
+    # A link added by hand is an edit too, also while only a review is queued.
+    assert "but not while the task has a queued or running assignment, a review included" in verification
+    assert "only while the task has no queued or running assignment, a review included" in verification
+    assert "only while that task has no queued or running assignment" in verification
+    assert "after its worker has submitted and before you assign its review" in verification
+    assert "execution run is active" not in verification
+    # The fixes of a plan while work runs.
+    assert "as for missing dates, make it in the same control-loop pass" in scheduling
+    assert "hold it until the worker has submitted, and make it before you assign the review." in scheduling
+    assert ("checking each against the [safe list](#changes-that-make-issued-work-stale) while work is "
+            "issued") in scheduling
+
+
+@pytest.mark.contract
+def test_urgent_work_steps_keep_issued_work_out_of_harm() -> None:
+    procedure, example, _ = _urgent_work_guidance()
+    assert "change nothing that the [safe list](#changes-that-make-issued-work-stale) does not name." in procedure
+    create = procedure.split("**Create the task complete:**")[1].split("**Preview, then apply.**")[0]
+    assert "Do not make it a subtask of a queued task." in create
+    assert "Treat edits of parents, the project, the iteration, people and calendars as stopping issued work" in create
+    commitments = procedure.split("**Handle the commitments.**")[1].split("**Check it before dispatch.**")[0]
+    assert re.search(r"that preview, which also nests subtasks and can date a parent that has no commitment", commitments)
+    assert "Check a remedy against the safe list too." in commitments
+    assert "Finished work that is not yet accepted can still hold the days." in commitments
+    dispatch = procedure.split("**Check it before dispatch.**")[1]
+    assert "Give the urgent assignment the lowest `queue_rank`" in dispatch
+    assert "adding a row stops issued work" in dispatch
+    # The example does not suggest that any edit of a task leaves the running attempts alone.
+    assert "someone re-estimated a planned task meanwhile" in example
+
+
 @pytest.mark.contract
 def test_changes_that_stop_issued_work_say_when_to_make_them_and_how_to_recover() -> None:
     _, _, changes = _urgent_work_guidance()
@@ -1033,14 +1151,7 @@ def test_changes_that_stop_issued_work_say_when_to_make_them_and_how_to_recover(
                      "also when the edit is made for another iteration",
                      "On a calendar: its name or holidays", "every iteration that uses the calendar",
                      "a later iteration end date"):
-        assert stopping in changes.split("These leave issued work current")[0], stopping
-    current = changes.split("These leave issued work current")[1].split("While an attempt runs")[0]
-    for harmless in ("adding a task", "applying the schedule", "publishing it with a rebaseline reason",
-                     "release membership and other edits of a release", "creating a milestone or changing its date",
-                     "a project update", "renaming a label", "another task made to wait for this one",
-                     "an owner approval", "a routing assessment",
-                     "a dated capacity adjustment away from the days of issued work"):
-        assert harmless in current, harmless
+        assert stopping in changes, stopping
     assert "Before you dispatch. Once work is issued, wait until the affected runs have submitted" in changes
     assert "cancel each stale review assignment and create it again" in changes
     recovery = changes.split("**When it cannot wait for a run.**")[1]
@@ -1090,11 +1201,15 @@ async def test_urgent_work_guidance_matches_the_server() -> None:
     assert not [name for name, tool in tools.items()
                 if "release" in name and '"task_ids"' in json.dumps(tool.inputSchema)]
 
+    # The reading for enforced routing exists, and the task context tool does not offer it.
+    context = paths["/api/agent/tasks/{task_id}/context"]["get"]
+    assert "assignment_id" in {parameter["name"] for parameter in context["parameters"]}
+    assert "assignment_id" not in tools["agent_get_task_context"].inputSchema["properties"]
     assert PLANNING_ONLY_FIELDS == {"milestone_id"}
     server = "".join(path.read_text(encoding="utf-8") for path in sorted((REPOSITORY_ROOT / "backend/app").rglob("*.py")))
     for code in ("brief_evidence_stale", "capacity_adjustment_in_use", "capacity_owner_missing",
                  "committed_capacity_exceeded", "task.execution_planning_window", "current_work_conflict",
-                 "routing_selection_ineligible", "runtime_acknowledgement_stale"):
+                 "routing_selection_ineligible", "runtime_acknowledgement_stale", "assignment_task_version_stale"):
         assert code in server and f"`{code}`" in procedure + changes, code
 
 

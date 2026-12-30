@@ -454,9 +454,10 @@ commit or pull request in the repository by its `WC-<task-id>` key (the
 `WorkChord-Task: WC-<task-id>` commit trailer or the `wc-<task-id>` branch name)
 and link it with `workspace_create_task_github_link`; when you cannot find it,
 report the gap in the project update instead of inventing a link. Add a link
-yourself only while no execution run is active on the task: a link changes the
-task version, and the worker's submit then fails as a scope change. Link the
-pull request of finished work before the task closes, as described next.
+yourself only while the task has no queued or running assignment, a review
+included: a link changes the task version, so the worker's submit fails as a
+scope change and a queued review cannot record its verdict. Link the pull request
+of finished work before the task closes, as described next.
 
 ### Link before you close
 
@@ -489,10 +490,10 @@ catch-up, and only then decide whether anything needs reopening.
 
 When one pull request delivers more than one task, link it to each of them,
 including a task whose branch was merged into another task's branch. A link
-changes the task version, so add it only while no execution run is active on that
-task: a link during an active run makes the worker's submit fail as a scope
-change. Link each task after its worker has submitted, and before the merge at
-the latest, and run catch-up for each task. A task with no link to the merged pull request has no merge for
+changes the task version, so add it only while that task has no queued or running
+assignment: a link during a run makes the worker's submit fail as a scope change.
+Link each task after its worker has submitted and before you assign its review,
+before the merge at the latest, and run catch-up for each task. A task with no link to the merged pull request has no merge for
 WorkChord to verify, so it stays held for the merge and so does every task that
 waits for it.
 
@@ -1067,9 +1068,9 @@ needed; the reviewer returns the task:
 1. Tell the assigned reviewer what the new head needs, such as a refresh from a
    named base commit, a fix or a changed criterion, and which worker takes it.
    Do this before anyone pushes. A push that WorkChord observed makes the review
-   assignment stale, and so do most changes of the task (see [Queued assignments
-   after a change](assignment-scheduling-and-delivery-control.md#queued-assignments-after-a-change)):
-   refresh a stale assignment first.
+   assignment stale; treat every edit that is not on the
+   [safe list](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale)
+   the same way, and refresh a stale assignment first.
 2. The reviewer records Request changes with that as the minimum change. A pass
    that is still held does not prevent it, and the task becomes Active as rework.
    Where a person reviews, that person requests changes. On a project with a
@@ -1851,7 +1852,10 @@ What later changes do to version 2:
 
 ### Link the pull request when it opens
 
-As soon as a pull request opens, record its GitHub URL on the WorkChord task.
+As soon as a pull request opens, record its GitHub URL on the WorkChord task,
+but not while the task has a queued or running assignment, a review included: a
+link added by hand [stops that work](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale).
+For work under way, link after the submission and before you assign the review.
 Repeat for each pull request that delivers work for the task. On the task page,
 paste the URL under **External links** and select **Link**. The PM agent can use
 `workspace_create_task_github_link` with `task_id`, `url`, `idempotency_key`,
@@ -2067,9 +2071,12 @@ Append a structured project update after a meaningful delivery, verification, ri
 
 Read the current project summary and latest update before appending. Never overwrite history. Re-read update freshness and project target risk after writing.
 
-Keep the records Projects, Roadmap view reads in step with the update:
+Keep the records Projects, Roadmap view reads in step with the update. An edit
+of the project, such as of its status or dates,
+[stops its issued work](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale):
+make it when none is issued. A project update is safe.
 
-- Set project `status` to `active` when its first task starts, and to `completed` when its outcome is Accepted. A project that still reads `planned` while tasks are Active or Implemented misleads everyone who opens Projects, Roadmap view.
+- Set project `status` to `active` just before its first dispatch, and to `completed` when its outcome is Accepted. A project that still reads `planned` while tasks are Active or Implemented misleads everyone who opens Projects, Roadmap view.
 - Set a milestone to `active` when its first task starts and to `completed` when its last task is Accepted.
 - Leave `health` at `unknown` only until the first update.
 - Change a committed project or milestone target date only with the owner's recorded approval. Report a calculated end that passes the target as a risk instead.

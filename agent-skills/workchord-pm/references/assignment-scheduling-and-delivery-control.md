@@ -454,7 +454,7 @@ authorize changing the schedule.
    scheduling rules. Re-preview after any of those inputs change.
 5. Inspect every scheduling decision, delayed or overdue result, workload issue, and task outside constraints.
 6. Re-read Gantt, task dates and versions, member workload, readiness, project target risk, and dependent dates.
-7. Adjust scope, effort, capacity, owner, constraints, dependency, deferral, iteration dates, or queue order explicitly. Re-run only after changing an input or recording why the same inputs need another attempt.
+7. Adjust scope, effort, capacity, owner, constraints, dependency, deferral, iteration dates, or queue order explicitly, checking each against the [safe list](#changes-that-make-issued-work-stale) while work is issued. Re-run only after changing an input or recording why the same inputs need another attempt.
 
 Do not hide schedule failure by deleting dependencies, removing vacations, lowering effort, or changing constraints without evidence. Scheduling can cascade dates; inspect affected tasks before dispatch.
 
@@ -503,45 +503,62 @@ A queued assignment is bound to the task version it was created for. The server 
 
 - A change of dates alone, from a schedule apply or from the automatic moves above, keeps a queued assignment valid when the server advertises `schedule-follows-actuals-v1`.
 - A model-aware assignment is the exception: its routing evidence is bound to the exact task version. After its task's dates move, request a fresh routing preview and update the assignment.
-- Any other change to the task, and many changes of the iteration and its team,
-  make the queued assignment stale, as [listed below](#changes-that-make-issued-work-stale).
-  Cancel it and create a new one with the current task version; updating it does
-  not rebind it.
+- Treat any other edit as making it stale, unless the
+  [safe list](#changes-that-make-issued-work-stale) names it. Cancel it and create
+  a new one with the current task version; updating it does not rebind it.
 - On an older server every date change also stales the assignment. Dispatch a task only after its schedule is applied, and re-create its assignment after each later apply that moves it.
 
 ### Changes that make issued work stale
 
-Issued work is a queued or running assignment, or a queued review. It is bound to
-a task version. Once it is stale, a running attempt cannot renew or submit, a
-queued assignment cannot start, and a queued review cannot record its verdict.
-These results were observed without enforced routing; with model-bound
-assignments, treat the list as the minimum.
+Treat every edit of a task, its parents, project, iteration, people, calendar or
+links as one that stops issued work, unless the safe list below names it. Issued
+work is a running or queued assignment, or submitted work and its review. Once
+stale, a running attempt cannot renew or submit, a queued assignment cannot start
+and a queued review cannot record its verdict.
+
+**Safe list.** These were observed, without enforced routing, to leave issued
+work current. Treat anything not named here as unsafe:
+
+- adding a task, except as a subtask of a queued one;
+- applying the schedule, or publishing it with a rebaseline reason (but see
+  [moved dates](#queued-assignments-after-a-change));
+- creating, editing or archiving a release; a project update;
+- creating a milestone or changing its date or status; an owner approval; a
+  routing assessment;
+- adding a dated capacity adjustment away from the days of issued work, or a
+  further calendar year to the iteration;
+- making a task without issued work wait for one that has it;
+- changing the title, brief, estimate, priority, labels, assignee or earliest
+  start date of a task that has no issued work and is neither a parent (at any
+  level) nor a prerequisite of issued work;
+- for a running attempt only: a recorded update of a pull request already linked
+  when it began; its submission must then deliver the recorded head. The same
+  update stops a queued review or assignment.
+
+With enforced routing, do not rely on this list: after an edit, read each issued
+assignment back with
+`GET /api/agent/tasks/{task_id}/context?assignment_id={assignment_id}` (no MCP
+tool returns this), where `assignment_task_version_stale` in `blocker_codes`
+means that it stopped.
+
+Usual examples of the rest, with their reach. The table is not complete.
 
 | Change | What goes stale |
 | --- | --- |
-| On the task: its brief (criteria, other text, routing), title, estimate, priority, labels, assignee, earliest start or latest end date, or a new prerequisite (`depends_on`) | The issued work of this task. After a submission, a change of the title, a prerequisite or the brief's text (not of its routing alone) also voids the evidence: a new review cannot pass (`brief_evidence_stale`), so the reviewer returns the work. |
-| A document or pull request link added by hand. Today also a request source linked to the task | The issued work of this task. |
-| On the project: an edit of it, such as its name, description, status, target date or time zone | Today the server treats this as a change of every task in every iteration of the project: every running attempt, queued assignment and queued review. |
-| On the iteration: an edit such as its name or description, or an earlier end date | Today, in the same way, every task in the iteration. |
+| On the task: any edit, such as to its brief (criteria, other text, routing), title, estimate, priority, labels, assignee, earliest start or latest end date, or a new prerequisite (`depends_on`) | The issued work of this task. After a submission, a change of the title, a prerequisite or the brief's text (not of its routing alone) also voids the evidence: a new review cannot pass (`brief_evidence_stale`), so the reviewer returns the work. |
+| On a parent task, at any level above (observed with title, brief and labels) | The issued work of every subtask below it. |
+| A document or pull request link added, edited or removed by hand. Today also a request source linked to the task | The issued work of this task. |
+| On the project: an edit of it, such as its name, description, status, target date or time zone | Today every task in every iteration of the project. |
+| On the iteration: an edit such as its name or description, or an earlier end date | Today every task in the iteration. |
 | On a person with a capacity row: a row added, edited or removed, time off, an absence, or an edit of their profile, such as its name, description or skills | Today every task in every iteration where that person has a row, whoever's work it is, also when the edit is made for another iteration or for days far from the work. |
 | On a calendar: its name or holidays | Today every task in every iteration that uses the calendar, itself or through a person with a row in it. |
 | Only the task's milestone, or a later iteration end date | A running or queued assignment is kept only when the server can prove that its ownership is unchanged. The task timeline then shows `task.execution_planning_window`, and the worker reads the task again before it renews or submits. Without that event, treat the assignment as stale. A queued review can go stale either way. |
 
-These leave issued work current: adding a task; applying the schedule, or
-publishing it with a rebaseline reason (where the dates of a queued assignment
-move, the exceptions above apply); release membership and other edits of a
-release; creating a milestone or changing its date; a project update; renaming a
-label; another task made to wait for this one; an owner approval; a routing
-assessment; and a dated capacity adjustment away from the days of issued work. A
-running attempt also stays current across a recorded update of a pull request
-that was already linked at the worker's last begin or renewal; its submission
-must then deliver the recorded head of that pull request.
+The server refuses a subtask under running or submitted work and, while an
+attempt runs, a new delivery prerequisite on its task and a capacity reduction on
+the days of its work (`capacity_adjustment_in_use`).
 
-While an attempt runs, the server refuses a new delivery prerequisite on its
-task, a subtask under it, and a capacity reduction on the days of its work
-(`capacity_adjustment_in_use`).
-
-**When to make a stale change.** Before you dispatch. Once work is issued, wait
+**When to make such an edit.** Before you dispatch. Once work is issued, wait
 until the affected runs have submitted and their reviews are recorded. A change
 that cannot wait for a review can follow the submission: cancel each stale review
 assignment and create it again. A held merge approval can also go stale (see
@@ -736,10 +753,8 @@ Provider usage, apart: worker 1 reported it; worker 2 sent no report, so it is
 
 ## Add urgent work during an active iteration
 
-Adding a task and applying the schedule leave running attempts alone. Many other
-edits can make them stale (see
-[Changes that make issued work stale](#changes-that-make-issued-work-stale)), so
-add the work and change nothing else.
+Add the work and change nothing that the
+[safe list](#changes-that-make-issued-work-stale) does not name.
 
 1. **Confirm the decision and your rights.** Record who wants this work ahead of
    the plan, and who owns the commitments it may move: the committed dates and the
@@ -747,9 +762,10 @@ add the work and change nothing else.
    and hands the request to the PM.
 2. **Create the task complete:** brief, effort, priority, the
    [agent and capability labels](intake-planning-and-task-briefs.md#decompose-accepted-work),
-   and as assignee an existing capacity row of an eligible agent's profile. An
-   edit of the project, the iteration, a person or a calendar can make running
-   work stale, also one made for another iteration.
+   and as assignee an existing capacity row of an eligible agent's profile. Do not
+   make it a subtask of a queued task. Treat edits of parents, the project, the
+   iteration, people and calendars as stopping issued work, also edits made for
+   another iteration.
 3. **Preview, then apply.** Call `agent_preview_schedule` and read the moved
    dates, `unscheduled` and `capacity_issues`; a preview succeeds even when it
    lists an issue. Then call `agent_apply_schedule` with that preview's
@@ -773,9 +789,10 @@ add the work and change nothing else.
      iteration, running and submitted ones included
      (`GET /api/iterations/{iteration_id}/tasks`, which nests subtasks under
      `children`), and keep them: publishing replaces them. Compare them with the
-     dates in that preview. Publishing can commit each of these tasks anew, not
-     only the new one or those that this calculation moves. Today neither the
-     preview nor the publish answer lists the commitments that change.
+     dates in that preview, which also nests subtasks and can date a parent that
+     has no commitment of its own. Publishing can commit each of these tasks
+     anew, not only the new one or those that this calculation moves. Today
+     neither the preview nor the publish answer lists the commitments that change.
    - Give the commitment owner every commitment that would change. A PM agent
      publishes only with the owner's recorded approval of these changes. That the
      server may accept its key is not an approval.
@@ -784,9 +801,9 @@ add the work and change nothing else.
      Plan.
    - When the preview still exceeds capacity or the publish is refused, do not
      work around it. Take only a [remedy](#a-task-without-execution-dates) that the
-     owner agrees to, or report that the work does not fit. A remedy that edits
-     the iteration, a person or a calendar can make issued work stale. Finished
-     work that is not yet accepted can still hold the days.
+     owner agrees to, or report that the work does not fit. Check a remedy against
+     the safe list too. Finished work that is not yet accepted can still hold the
+     days.
 6. **Check it before dispatch.** Read again: the task has `start_date` and
    `end_date`, the release lists it, and nothing blocks it (`unscheduled`, task
    actions, delivery prerequisites). Check the agent with the
@@ -794,7 +811,7 @@ add the work and change nothing else.
    offers one, and the [reviewer check](#check-reviewer-feasibility), which needs
    a routing assessment of the task as it is now: moved dates make an earlier one
    old. A reviewer without a capacity row can fail that check
-   (`capacity_owner_missing`), and adding a row can make running work stale:
+   (`capacity_owner_missing`), and adding a row stops issued work:
    choose one with a row, or time it.
    - An agent works on one task at a time. While its task runs, both reads answer
      `current_work_conflict`. Work only queued for it, or a review queued for the
@@ -829,8 +846,8 @@ the confirmation link" ahead of the reminder.
    A's existing capacity row.
 2. The preview puts the fix on 6 April, moves the reminder to 7 to 9 April and
    lists `committed_capacity_exceeded` for 6 April. The apply answers `409`,
-   because someone edited a task meanwhile. The PM previews again and applies;
-   both running attempts renew as before.
+   because someone re-estimated a planned task meanwhile. The PM previews again
+   and applies; both running attempts renew as before.
 3. The PM sends the three task IDs of the release and the new one, and reads back
    four.
 4. The PM previews the publication with "Added urgent fix of the confirmation
@@ -1041,7 +1058,7 @@ For executing work:
 2. Read the durable assignment and current-work state when supported.
 3. Read claim actor and expiry, task version, current and recent runs, last run event, artifacts, commit or PR links, and run terminal state.
 4. Compare all states. Flag running run without live claim, active task without an owner, resolved task with running run, expired claim with active execution, disabled actor holding work, or multiple current runs.
-5. Read the worker's blocker or discovery evidence before modifying the plan. A `plan_gaps` list in a worker's checkpoint event, or a plan note in a reviewer's result, names planning you left unfinished: a missing assignee, missing dates, a missing reviewer, or a missing milestone. Fix the plan in the same control-loop pass; the worker continues meanwhile.
+5. Read the worker's blocker or discovery evidence before modifying the plan. A `plan_gaps` list in a worker's checkpoint event, or a plan note in a reviewer's result, names planning you left unfinished: a missing assignee, missing dates, a missing reviewer, or a missing milestone. Where the [safe list](#changes-that-make-issued-work-stale) covers the fix, as for missing dates, make it in the same control-loop pass; the worker continues meanwhile. Another edit, such as of its assignee, stops its run: hold it until the worker has submitted, and make it before you assign the review.
 6. Let healthy work continue. Avoid noisy PM events that obscure worker checkpoints.
 7. Page the complete verifier or recovery collection with its opaque cursor before choosing an intervention; restart on snapshot drift.
 8. Use explicit reassign, recovery, or rework actions when supported. To stop work that may resume, postpone the task (see [Stop Work by Postponing It](#stop-work-by-postponing-it)); cancel an assignment only to replace it, and cancel a task only when its work will never be done. Under supervised v0, stop additional dispatch and ask the human recovery owner to reconcile the separate claim, run, and task states.

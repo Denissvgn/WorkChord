@@ -161,11 +161,11 @@ A calculation you run moves Planned leaves only. Tasks that are Active, Implemen
 
 ## Keep Projects, Roadmap view True
 
-Projects, Roadmap view reads project and milestone records, never tasks. Update them as the work moves:
+Projects, Roadmap view reads project and milestone records, never tasks. Update them as the work moves, but edit the project only while none of its work is issued, because that [stops issued work](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale); a project update is safe:
 
 | Record | Set | When |
 | --- | --- | --- |
-| Project `status` | `planned` → `active` | The first task of the project starts |
+| Project `status` | `planned` → `active` | Just before the first dispatch of the project |
 | Project `status` | `completed`, `paused`, or `canceled` | The outcome is accepted, on hold, or dropped |
 | Project `health` | `on_track`, `at_risk`, or `off_track` | With every project update; `unknown` is valid only before the first update |
 | Project `target_date` | The committed date | At planning; later only with the owner's recorded approval |
