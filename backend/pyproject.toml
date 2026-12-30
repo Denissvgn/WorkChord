@@ -48,6 +48,7 @@ test = [
     "pytest>=8.4,<10",
     "pytest-asyncio>=1.2,<2",
     "pytest-xdist>=3.8,<4",
+    "time-machine>=3,<4",
 ]
 
 [tool.pytest.ini_options]

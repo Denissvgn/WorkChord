@@ -33,6 +33,7 @@ from app.models.team_member import TeamMemberProfile
 from app.security import ADMIN_API_KEY_HEADER, admin_api_key_is_valid, require_admin_api_key
 from app.services.agent_team_credentials import FilesystemAgentTeamCredentialSink
 from app.services.agent_team_setup_service import AgentTeamSetupService
+from tests.support.working_day import child_clock_directory
 
 ROOT = Path(__file__).resolve().parents[2]
 pytestmark = pytest.mark.usefixtures("deployed_agent_skill_release")
@@ -322,6 +323,9 @@ async def test_the_start_command_issues_codes_that_confirm_a_demo_browser(monkey
     module = start_command_module()
     environment = module.demo_environment(tmp_path, 8001, 5173, tmp_path / "skills")
     cwd = module.run_directory(tmp_path)
+    # The command that issues a code is its own program; put it on the clock of the server that this test is.
+    clock = child_clock_directory(tmp_path / "test-clock")
+    environment["PYTHONPATH"] = os.pathsep.join([str(clock), environment["PYTHONPATH"]])
     for name in ("WORKCHORD_DEMO_MODE", "WORKCHORD_ADMIN_API_KEY", "WORKCHORD_AUTH_MODE"):
         monkeypatch.setenv(name, environment[name])
     monkeypatch.setenv("CORS_ORIGINS", '["https://test"]')
