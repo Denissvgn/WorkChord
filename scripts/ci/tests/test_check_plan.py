@@ -999,8 +999,11 @@ class NativeTests(PlanCase):
 
     def test_a_changed_report_does_not_count(self):
         folder = self.native()
-        (folder / "backend/backend.xml").write_text(junit([("tests.test_label", "test_sqlite", "passed", True)]))
-        self.assertEqual(self.results(self.judge(folder)[1], NATIVE)["backend"], "incomplete")
+        # The same cases, only other bytes.
+        path = folder / "backend/backend.xml"
+        path.write_text(path.read_text() + "\n")
+        [found] = [item for item in self.judge(folder)[1]["environments"][NATIVE]["checks"] if item["check"] == "backend"]
+        self.assertEqual((found["result"], found["detail"]), ("incomplete", "changed after the run: backend.xml"))
 
     def test_evidence_that_is_gone_never_gives_a_better_answer(self):
         folder = self.native()
