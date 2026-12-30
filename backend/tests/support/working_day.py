@@ -108,7 +108,8 @@ def _start() -> None:
     _follow_in_ctime_and_asctime()
 
 
-# Only in a process that runs pytest. A program that a test starts has not loaded pytest and keeps the
-# machine's clock.
-if "pytest" in sys.modules:
+# Only in a process that runs pytest. A program that a test starts keeps the machine's clock: one that was started
+# afresh has not loaded pytest, and a process that multiprocessing spawned is left alone although it may have. A
+# clock of its own would be behind the test's by all the time that the run has taken.
+if "pytest" in sys.modules and "--multiprocessing-fork" not in sys.orig_argv:
     _start()

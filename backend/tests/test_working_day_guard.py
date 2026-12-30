@@ -2,6 +2,7 @@
 
 import asyncio
 from datetime import UTC, date, datetime, timedelta
+import multiprocessing
 import os
 from pathlib import Path
 import re
@@ -79,6 +80,17 @@ def test_the_clock_runs_and_started_before_the_application_was_read():
     assert time.time() > first
     assert working_day.started_before_application
     assert clock_fault() is None
+
+
+def test_a_spawned_process_keeps_the_machine_clock(tmp_path):
+    report = tmp_path / "clock"
+    # It loads pytest first, as a module of tests may: it still gets no clock of its own.
+    code = ("import pathlib, pytest; from tests.support.working_day import clock_fault; "
+            f"pathlib.Path({str(report)!r}).write_text(str(clock_fault()))")
+    process = multiprocessing.get_context("spawn").Process(target=exec, args=(code,))
+    process.start()
+    process.join(60)
+    assert process.exitcode == 0 and report.read_text() == "the test clock was not started"
 
 
 def test_a_lost_clock_is_seen(monkeypatch):

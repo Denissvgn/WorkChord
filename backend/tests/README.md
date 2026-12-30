@@ -23,6 +23,49 @@ Tests that drive the iteration CLI as a separate process start it with
 server that has already imported the CLI, which saves over a second per call;
 `InterpreterCli` starts a fresh interpreter.
 
+## The test clock
+
+Every pytest process, each parallel worker included, runs on one clock. It
+starts at `TEST_CLOCK_START`, in `tests/support/working_day.py`, and keeps
+running, so a test gives the same result on every day. The clock is in place
+before application and test modules are read, however pytest is started:
+"today" in a test, in a value taken when a module is read and in the
+application is the test day. Monotonic clocks are real. The clock comes from
+the `time-machine` package of the `test` dependency group; `uv sync
+--all-groups` or `pip install -r test-requirements.lock` installs it.
+
+Write a test as if the test day were today: derive dates from `date.today()`,
+or write fixed dates that lie before or after the test day as the test means
+them to.
+
+A test may move time for itself, with `time_machine.travel(...)` as a context
+manager or with `monkeypatch`. After every test the clock is checked: a test
+that stops it, leaves another clock running or replaces the time fails, and the
+clock is put back for the next one. Move time inside a test or a fixture of
+function scope: a fixture of module or session scope that leaves time moved
+makes the first test that uses it fail at its end.
+
+### What the clock does not reach
+
+These show the machine's real date, which may lie any distance from the test
+day:
+
+| Clock outside | What to do in a test |
+| --- | --- |
+| Dates that a database computes in SQL, such as SQLite's `date('now')` and PostgreSQL's `now()` | Pass the value in from Python, or compare database values only with each other |
+| A program that a test starts, a process that `multiprocessing` spawns included (a forked one keeps the test clock) | Hand it the time, or, when it has to use the test's clock, put `child_clock_directory(...)` on its `PYTHONPATH` |
+| A container | Give it data that holds on the test day and on any real day, such as a certificate valid for many years around both |
+| File times, such as `st_mtime` | Set the times that matter with `os.utime` |
+| Libraries with a compiled clock of their own, such as Pydantic's past and future date types or a certificate check in a TLS handshake; `time.clock_gettime` with a clock other than `CLOCK_REALTIME`; code that asks for the real clock on purpose (`time_machine.escape_hatch`) | Do not compare what they say with the test clock |
+
+### Moving the test day
+
+The day does not expire and need not follow the calendar. Move it only for a
+reason, for example when the seeded calendars and the dates in the tests move
+to another year, or when something outside the clock refuses the distance.
+Change `TEST_CLOCK_START`, the only place that holds it, then run the whole
+suite on both databases and correct the tests that name dates.
+
 ## Before you push
 
 This is the list for a push or a pull request. Run it from the checkout root.
