@@ -1036,3 +1036,93 @@ async def test_publishing_with_a_reason_commits_running_and_submitted_work_again
             *RENEW, wk, payload={**fence(running), "expected_task_version": after[task.id]["version"]},
             receipt="renew-after-publish")
         assert renewed["run"]["id"] == running["run"]["id"]
+
+
+@databases
+@pytest.mark.parametrize("work", ["queued", "running"])
+@pytest.mark.usefixtures("deployed_agent_skill_release")
+async def test_renaming_the_parent_of_a_delivered_prerequisite_holds_the_work_that_waits(
+    db_session, db_session_factory, task_factory, team_member_factory, monkeypatch, work
+):
+    """The PM guidance says so of a finished subtask below an edited parent, and what a recovery needs first."""
+    from app.models.delivery_dependency import DeliveryDependency
+    from tests.test_acceptance_attribution import historical_acceptance
+
+    monkeypatch.setenv("WORKCHORD_AUTH_MODE", "managed")
+    monkeypatch.setenv("MODEL_AWARE_ROUTING_MODE", "shadow")
+    get_settings.cache_clear()
+    s = await team_scope(db_session, task_factory, team_member_factory)
+    async with db_session_factory() as seed:
+        owner = Principal(kind="human", display_name="Release owner")
+        # The status that the server derives for a batch with one finished and one open subtask.
+        batch = Task(title="Installer batch", project_id=s.task.project_id, iteration_id=s.task.iteration_id,
+                     is_summary=True, status="active")
+        seed.add_all([owner, batch])
+        await seed.flush()
+        delivered = Task(title="Publish the installer notes", project_id=s.task.project_id,
+                         iteration_id=s.task.iteration_id, parent_id=batch.id, status="planned")
+        still_open = Task(title="Check the installer notes", project_id=s.task.project_id,
+                          iteration_id=s.task.iteration_id, parent_id=batch.id, status="planned")
+        seed.add_all([delivered, still_open])
+        await seed.flush()
+        await historical_acceptance(seed, delivered, owner.id)
+        seed.add(DeliveryDependency(task_id=s.task.id, prerequisite_task_id=delivered.id))
+        await seed.commit()
+    async with (
+        recovery_api("rest", db_session_factory, monkeypatch) as call,
+        httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost:8001") as http,
+    ):
+        headers = {"X-Agent-API-Key": s.pk, "X-Correlation-ID": "parent", "X-Agent-Rationale": "Read the hold"}
+
+        async def read(path):
+            response = await http.get(path, headers=headers)
+            assert response.status_code == 200, response.text
+            return response.json()
+
+        async def prerequisite():
+            (edge,) = await read(f"/api/tasks/{s.task.id}/delivery-dependencies")
+            return edge
+
+        async def begin(assignment_id, receipt, **refused):
+            queue = await call(*WORK, s.wk)
+            return await call(*BEGIN, s.wk, payload={
+                "assignment_id": assignment_id, "queue_revision": queue["queue_revision"],
+                "model": f"runtime-{s.member.default_model_binding_key}"}, receipt=receipt, **refused)
+
+        assigned, running = await dispatch_and_begin(call, s, begin=work == "running")
+        assert (await prerequisite())["ready"]
+        async with db_session_factory() as session:
+            batch_version = (await session.get(Task, batch.id)).version
+        await planning_patch(http, s.pk, batch.id, batch_version, "batch-renamed", title="Installer batch, renamed")
+
+        held = await prerequisite()
+        assert not held["ready"] and held["reason"] == "prerequisite_acceptance_required"
+        command = held["hold"]["command"]["payload"]
+        assert command["action"] == "reopen"
+        if work == "queued":
+            await begin(assigned["id"], "begin-held", error="not start-ready")
+            # Creating the assignment again is not enough.
+            (actor,) = [row for row in await read("/api/agent/actors") if row["id"] == s.worker.id]
+            await call("agent_update_assignment", f"/api/agent/assignments/{assigned['id']}", s.pk, method="PATCH",
+                       assignment_id=assigned["id"], receipt="cancel-held",
+                       payload={"state": "cancelled", "reason": "Create it again",
+                                "expected_queue_revision": actor["queue_revision"]})
+            async with db_session_factory() as session:
+                version = (await session.get(Task, s.task.id)).version
+            again = await call(*DISPATCH, s.pk, receipt="assign-again", payload={
+                "actor_id": s.worker.id, "task_id": s.task.id, "expected_task_version": version,
+                "reviewer_profile_id": s.reviewer.profile_id})
+            await begin(again["id"], "begin-again", error="not start-ready")
+            return
+
+        # The running attempt goes on until the delivered subtask is reopened, which stops it.
+        after = await snapshot(db_session_factory, s.task.id, assigned["id"], running["run"]["id"])
+        renewed = await call(*RENEW, s.wk, payload={**fence(running), "expected_task_version": after.version},
+                             receipt="renew-while-held")
+        assert renewed["run"]["id"] == running["run"]["id"]
+        reopened = await http.post(f"/api/tasks/{delivered.id}/commands", json=command,
+                                   headers={**headers, "Idempotency-Key": "reopen-delivered"})
+        assert reopened.status_code == 200, reopened.text
+        after = await snapshot(db_session_factory, s.task.id, assigned["id"], running["run"]["id"])
+        await call(*RENEW, s.wk, payload={**fence(running), "expected_task_version": after.version},
+                   receipt="renew-after-reopen", error="scope changed")

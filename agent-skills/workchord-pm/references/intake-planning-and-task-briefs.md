@@ -363,7 +363,7 @@ cannot post task comments, so record the approval on the task. A workspace
 operator or the project's PM agent records it, on the owner's instruction; a
 worker or verifier agent may not. The
 [safe list](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale)
-has this record only for a new task: otherwise make it before you dispatch, or
+has this record only for a new task of its own: otherwise make it before you dispatch, or
 once the affected runs have submitted and their reviews are recorded.
 
 1. Read the task and its current `brief_revision` and `artifact_revision`.
@@ -385,7 +385,8 @@ once the affected runs have submitted and their reviews are recorded.
 4. To make dependants wait for an approval, set `owner_approval_gate: true` in
    the gate task's brief. A dependant then refuses to start with
    `owner_approval_required`, in every start route, until an approval is
-   recorded. Without the flag the approval is advisory only.
+   recorded. Without the flag the approval is advisory only. Setting it edits
+   the brief, which can [stop issued work](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale).
 5. Read `GET /api/tasks/{task_id}/approvals` (MCP `agent_get_task_approvals`).
    `approvals` lists the records newest first, each with `current` (recorded at
    the task's present revisions), and `waiting_on` lists the gates the task waits

@@ -581,6 +581,8 @@ request needs no reopen. When the hold still stands:
    for an agent key also `planning:write` (or `admin`). It does not need
    `work:execute`, so the project's PM agent with the manager role sends the
    command itself. It clears the task's acceptance and returns it to `active`.
+   Reopening also stops issued work that waits for the task: tell those workers
+   first, as [When it cannot wait for a run](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale) says.
    When the task is a subtask whose summary parent is closed, reopening it would
    also change the parent's derived status, and that is still refused to a PM
    agent: hand that case to a person or operator with project manage
@@ -1079,7 +1081,8 @@ needed; the reviewer returns the task:
    strict publisher policy you can return released work yourself with
    `return_for_evidence`, as in [Handle model evidence and
    escalation](#handle-model-evidence-and-escalation).
-3. Change the brief only now, when the decision changed. That makes the queued
+3. Change the brief only now, when the decision changed (for other issued work,
+   see [Changes that make issued work stale](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale)). That makes the queued
    rework assignment stale: cancel it and create it again for the same worker,
    with `purpose` `execution` and `queue_class` `rework`. When the brief got a new
    revision before the return, no submission belongs to that revision. The receipt
@@ -1612,7 +1615,9 @@ Next: <who does what>
 
 **Then hand it over.**
 
-1. Change the brief first when the decision needs it.
+1. Change the brief first when the decision needs it. Where other work is issued
+   below this task or waits for it, the change can stop that work: see
+   [Changes that make issued work stale](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale).
 2. Agree on the matrix for the current brief, as in [Acceptance
    matrix](#acceptance-matrix). Start from the version that the reviewer proposed
    with its verdict, and send it the current brief with your changes.
@@ -1864,6 +1869,14 @@ paste the URL under **External links** and select **Link**. The PM agent can use
 `rationale` and `correlation_id`. REST uses
 `POST /api/tasks/{task_id}/external-links/github` with `{"url": "<GitHub PR URL>"}`.
 
+What GitHub later reports on a linked pull request, by webhook or catch-up, is
+recorded on the task too. An update of a pull request that was linked when a
+running attempt began keeps that attempt current; its submission must then deliver
+the recorded head. A catch-up whose read fails, and an update that triggers a
+status rule, stop a running attempt. A recorded update also stops a queued review
+or assignment: run catch-up before you create one, or cancel the stale one and
+create it again.
+
 Read the task's GitHub reconciliation and find the entry for the normalized PR
 URL. If the PR is `unobserved`, the observation is stale or the entry reports
 `observation_failed`, run catch-up and check that the entry shows the current
@@ -2052,7 +2065,7 @@ Classify worker discoveries before changing the plan:
 
 | Class | PM response |
 | --- | --- |
-| Blocking | Record the blocker, link it to the source task/run, and decide immediate recovery, dependency, or clarification. |
+| Blocking | Record the blocker, link it to the source task/run, and decide immediate recovery, dependency, or clarification. A link or prerequisite added to a task [stops issued work](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale). |
 | Confidence-reducing | Record the uncertainty or verification gap; decide whether to expand verification, rework, or accept risk. |
 | Non-blocking/out of scope | Create linked Triage intake and keep the current task scope unchanged. |
 

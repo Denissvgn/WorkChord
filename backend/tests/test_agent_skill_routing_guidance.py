@@ -1052,34 +1052,47 @@ def test_every_edit_stops_issued_work_unless_it_is_on_the_observed_safe_list() -
                      r"\?assignment_id=\{assignment_id\}` \(no MCP tool returns this\)", enforced), enforced
     assert "`assignment_task_version_stale` in `blocker_codes` means that it stopped" in enforced
 
+    # Assigning planned work and reviews goes on while other work is issued.
+    assert ("unless the safe list below names it. Handing out work, such as a review after a submission or the "
+            "assignment of a planned task, is dispatch, not an edit.") in words
     # What counts as issued work includes submitted work and its review.
     assert "Issued work is a running or queued assignment, or submitted work and its review." in words
-    # One condition above the list holds for every entry but the last, the one for a running attempt.
-    assert ("**One condition holds for every entry but the last:** a task or milestone that you edit, or add a task to, "
-            "has no issued work and is neither a parent (at any level) nor a prerequisite of a task that has. "
-            "A prerequisite counts however it is reached: through other tasks, as a subtask of one, or through a "
-            "milestone.") in words
-    # The list is exactly what was observed under that condition; no entry brings an exception of its own.
+    # The list is exactly the steps of the urgent-work procedure. It names no edit of any other existing task, so
+    # a new entry or a removed limit fails here.
     assert safe == [
-        "adding a task, and recording for the new task an owner's approval, a routing assessment or a first "
-        "assignment;",
-        "applying the schedule, or publishing it with a rebaseline reason;",
-        "creating, editing or archiving a release; a project update;",
-        "changing the title, brief, estimate, priority, labels, assignee or earliest start date of a task, or making "
-        "it wait for another one;",
-        "for a running attempt only: a recorded update of a pull request already linked to its task when it began; its "
-        "submission must then deliver the recorded head. The same update stops a queued review or assignment.",
+        "for a new task of its own: no parent, no subtasks, in no milestone, and no task waits for it. Until its "
+        "first assignment you may add it, change it, make it wait for another task with `depends_on` and record its "
+        "owner's approval and routing assessment; then make that first assignment. From then on it has issued work "
+        "itself, and the rule holds for it as for every other task;",
+        "applying the schedule, or publishing it with a rebaseline reason (for enforced routing and older servers, "
+        "see [Queued assignments after a change](#queued-assignments-after-a-change));",
+        "creating, editing or archiving a release;",
+        "a project update.",
     ]
-    for entry in safe[:-1]:
-        assert not re.search(r"\b(except|but|unless|only|without|away from)\b", entry), entry
+    for limit in ("no parent", "no subtasks", "in no milestone", "no task waits for it",
+                  "Until its first assignment", "wait for another task with `depends_on`",
+                  "From then on it has issued work itself"):
+        assert limit in safe[0], limit
+    # Nothing outside the list's entries, such as a condition about other tasks, widens it.
+    assert "One condition" not in words
+    assert not re.search(r"\b(except|unless|also safe)\b", words.split("Treat anything not named here as unsafe")[1])
 
     (task_row,) = [cells for name, cells in table.items() if name.startswith("On the task:")]
     assert task_row[0].startswith("The issued work of this task.")
     (parent_row,) = [(name, cells) for name, cells in table.items() if name.startswith("On a parent task")]
     assert "at any level above" in parent_row[0]
     assert "observed with title, brief, labels and a new `depends_on`" in parent_row[0]
-    assert parent_row[1][0] == "The issued work of every subtask below it."
+    assert parent_row[1][0] == (
+        "The issued work of every subtask below it. Work that waits for the delivery of a finished subtask below "
+        "cannot start or be accepted until that subtask is accepted again.")
     assert any(name.startswith("A document or pull request link added, edited or removed") for name in table)
+    recovery = after.split("**When it cannot wait for a run.**")[1]
+    again = recovery.split("After an edit above a finished subtask whose delivery other work waits for, a requeue is not "
+                           "enough.")[1]
+    steps = ["Tell those workers to stop", "[reopen the subtask](", "(this stops their work)", "assign it as `rework`",
+             "have it accepted again.", "Then requeue the runs and create the queued assignments again."]
+    assert [again.index(step) for step in steps] == sorted(again.index(step) for step in steps)
+    assert "Submitted work cannot pass a new review (`brief_evidence_stale`): the reviewer returns it." in again
     assert re.search(r"refuses a subtask under running or submitted work", after)
 
     # The other places that speak of edits send the reader to the same rule.
@@ -1114,16 +1127,16 @@ def test_instructions_that_edit_records_during_work_send_the_reader_to_the_safe_
     # What the list does not name, another part of the skill does only at a stated time.
     later = "once the affected runs have submitted and their reviews are recorded."
     intake = _normalized(folder + "intake-planning-and-task-briefs.md")
-    assert (f"The [safe list]({far} has this record only for a new task: otherwise make it before you dispatch, or "
-            f"{later}") in intake
+    assert (f"The [safe list]({far} has this record only for a new task of its own: otherwise make it before you "
+            f"dispatch, or {later}") in intake
     assert (f"None of the commands below is on the [safe list]({far}: make each change before you dispatch, or "
             f"{later}") in capacity
     assert f"It is not on the [safe list]({far}, so do it while no affected work is issued." in capacity
     assert "keeps existing task and assignment versions" not in capacity
     assert ("[Record an owner's approval](intake-planning-and-task-briefs.md#record-an-owners-approval) says when to "
             "record it.") in verification
-    assert ("The safe list has a routing assessment only for a new task; another comes just before the dispatch that "
-            "needs it, for a review after the submission.") in scheduling
+    assert ("A later routing assessment comes just before the dispatch that needs it, such as a review after a "
+            "submission.") in scheduling
     for text in (skill, verification, mapping):
         assert re.search(r"Change a milestone only then too[.:]", text), text[:80]
     assert "| `active`, then `completed` | Before its first task is dispatched; after its last task is Accepted |" in (
@@ -1141,11 +1154,66 @@ def test_instructions_that_edit_records_during_work_send_the_reader_to_the_safe_
     assert "after its worker has submitted and before you assign its review" in verification
     assert "execution run is active" not in verification
     # The fixes of a plan while work runs.
-    assert "as for missing dates, make it in the same control-loop pass" in scheduling
-    assert "hold it until the worker has submitted, and make it before you assign the review." in scheduling
-    assert "Treat another edit, such as of its assignee, as stopping its run:" in scheduling
+    assert "as when applying the schedule gives the missing dates, make it in the same control-loop pass" in scheduling
+    assert ("Hold any other edit, such as of an assignee or a milestone, until the time that [Changes that make "
+            "issued work stale](#changes-that-make-issued-work-stale) gives for it.") in scheduling
     assert ("checking each against the [safe list](#changes-that-make-issued-work-stale) while work is "
             "issued") in scheduling
+
+
+@pytest.mark.contract
+def test_every_instruction_to_change_a_plan_during_work_names_the_timing() -> None:
+    folder = "agent-skills/workchord-pm/references/"
+    near = "[Changes that make issued work stale](#changes-that-make-issued-work-stale)"
+    path = "assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale)"
+    far = f"[Changes that make issued work stale]({path}"
+    scheduling = _normalized(folder + "assignment-scheduling-and-delivery-control.md")
+    verification = _normalized(folder + "verification-rework-and-recovery.md")
+    # One rule in the skill covers every step of the role that adds or edits a record.
+    assert ("While any work is issued (a running or queued assignment, or submitted work and its review), add or edit "
+            "a task, milestone, project, iteration, person, calendar or link only as [Changes that make issued work "
+            f"stale](references/{path} says. This holds for every step of this skill and its references that does "
+            "so, whether or not the step repeats it.") in _normalized("agent-skills/workchord-pm/SKILL.md")
+    for statement in (
+        # Choosing no candidate, mitigating a schedule, a missing date, postponing and re-planning.
+        f"While work is issued, time each such change as {near} says.",
+        f"While work is issued, each of these edits waits for the time that {near} gives.",
+        "While work is issued, check the correction against the [safe list](#changes-that-make-issued-work-stale).",
+        "Either one is an edit that the [safe list](#changes-that-make-issued-work-stale) does not name: besides the "
+        "task's own work it can stop other issued work, so first tell those workers",
+        f"and while work is issued only as {near} says.",
+    ):
+        assert statement in scheduling, statement
+    assert f"while work is issued, [time it]({path}." in _normalized(folder + "plan-mapping-and-roadmap.md")
+    assert (f"Setting it edits the brief, which can [stop issued work]({path}."
+            ) in _normalized(folder + "intake-planning-and-task-briefs.md")
+    assert (f"A row added or changed [stops issued work]({path} in every iteration where the person has a row."
+            ) in _normalized(folder + "team-capacity-and-calendar.md")
+    assert ("added [only while no work on the task is queued or running](verification-rework-and-recovery.md"
+            "#link-the-pull-request-when-it-opens)") in _normalized(folder + "system-map-and-authority.md")
+    for statement in (
+        "Reopening also stops issued work that waits for the task: tell those workers first",
+        f"when the decision changed (for other issued work, see {far}).",
+        f"Where other work is issued below this task or waits for it, the change can stop that work: see {far}.",
+        f"A link or prerequisite added to a task [stops issued work]({path}.",
+    ):
+        assert statement in verification, statement
+
+
+@pytest.mark.contract
+def test_recorded_pull_request_updates_are_described_where_links_are() -> None:
+    verification = _normalized("agent-skills/workchord-pm/references/verification-rework-and-recovery.md")
+    links = verification.split("### Link the pull request when it opens")[1].split("### Read the GitHub")[0]
+    assert ("An update of a pull request that was linked when a running attempt began keeps that attempt current; its "
+            "submission must then deliver the recorded head.") in links
+    assert "A catch-up whose read fails, and an update that triggers a status rule, stop a running attempt." in links
+    assert ("A recorded update also stops a queued review or assignment: run catch-up before you create one, or "
+            "cancel the stale one and create it again.") in links
+    _, safe, table, _ = _change_lists()
+    # It is no planning edit, so the list of safe edits does not name it; the table of examples points to it.
+    assert not any("pull request" in entry for entry in safe)
+    (row,) = [name for name in table if name.startswith("A document or pull request link")]
+    assert "(verification-rework-and-recovery.md#link-the-pull-request-when-it-opens)" in row
 
 
 @pytest.mark.contract
@@ -1153,14 +1221,22 @@ def test_urgent_work_steps_keep_issued_work_out_of_harm() -> None:
     procedure, example, _ = _urgent_work_guidance()
     assert "change nothing that the [safe list](#changes-that-make-issued-work-stale) does not name." in procedure
     create = procedure.split("**Create the task complete:**")[1].split("**Preview, then apply.**")[0]
-    assert "Do not make it a subtask of a queued task, or put it in a milestone that issued work waits for." in create
+    assert "Keep it a task of its own, as the [safe list](#changes-that-make-issued-work-stale) describes." in create
+    assert ("When it needs a parent or a milestone, create it there only while no issued work is on or below that "
+            "parent, and none waits for the parent, a task above it or the milestone, directly or through other "
+            "tasks.") in create
     assert "Treat edits of parents, the project, the iteration, people and calendars as stopping issued work" in create
     commitments = procedure.split("**Handle the commitments.**")[1].split("**Check it before dispatch.**")[0]
     assert re.search(r"that preview, which also nests subtasks and can date a parent that has no commitment", commitments)
+    assert "give the new task later days (its `min_start_date`, before you assign it)" in commitments
+    assert ("Deferring or editing other work is not on the [safe list](#changes-that-make-issued-work-stale): time "
+            "it as said there.") in commitments
     assert "Check a remedy against the safe list too." in commitments
     assert "Finished work that is not yet accepted can still hold the days." in commitments
     dispatch = procedure.split("**Check it before dispatch.**")[1]
     assert "Give the urgent assignment the lowest `queue_rank`" in dispatch
+    assert ("[postpone](#stop-work-by-postponing-it) the running task, which stops it and can stop work that waits "
+            "for it.") in dispatch
     assert "adding a row stops issued work" in dispatch
     # The example does not suggest that any edit of a task leaves the running attempts alone.
     assert "someone re-estimated a planned task meanwhile" in example

@@ -68,6 +68,8 @@ read authoritative state
 
 Do not batch unrelated mutations. Preview schedule and bulk changes when a dry-run surface exists. Preserve the exact current version after every task, claim, schedule, assignment, or status response.
 
+While any work is issued (a running or queued assignment, or submitted work and its review), add or edit a task, milestone, project, iteration, person, calendar or link only as [Changes that make issued work stale](references/assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale) says. This holds for every step of this skill and its references that does so, whether or not the step repeats it.
+
 ## Run the PM Phases
 
 ### Phase 1: Establish Authority and Scope

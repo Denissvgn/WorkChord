@@ -85,6 +85,10 @@ A worker that is on the team but that the plan does not use needs no action. Do 
 
 ### 2. Add capacity rows, or ask
 
+A row added or changed
+[stops issued work](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale)
+in every iteration where the person has a row.
+
 - **The plan names the worker.** Add its missing capacity row with `team:write` and the existing profile ID, as described in [Create iteration capacity rows](#create-iteration-capacity-rows).
 - **The plan needs an identity that does not exist or is not bound.** Ask the operator to register or bind it separately. Give the operator the required role and the tasks that wait for it. Re-read the directory and select the confirmed ID after registration.
 - **The plan names nobody.** Ask a person who should take the tasks. Do not choose silently, do not put everything on one row, and do not leave the tasks unassigned for dispatch to sort out. Put one question to the project owner, or to the requester when the project has no owner:

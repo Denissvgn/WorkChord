@@ -113,8 +113,9 @@ fields.
 6. If no candidate is eligible, create no assignment. Preserve the returned
    blockers and choose a legitimate PM action: clarify, decompose, reschedule,
    defer, change supported planning inputs, or ask an operator to correct
-   staffing/binding metadata. Never lower a hard minimum silently or mutate a
-   model binding as a normal PM.
+   staffing/binding metadata. While work is issued, time each such change as
+   [Changes that make issued work stale](#changes-that-make-issued-work-stale) says. Never lower a hard minimum
+   silently or mutate a model binding as a normal PM.
 7. Create the assignment with the current task/assessment/policy versions,
    selected actor and model-binding ID/revision, routing preview ID and complete
    digest, purpose, queue data, deterministic idempotency key, rationale, and
@@ -512,27 +513,25 @@ A queued assignment is bound to the task version it was created for. The server 
 
 Treat every edit of a task, its parents, project, iteration, milestones, people,
 calendar or links, and every record added to them, as one that stops issued work,
-unless the safe list below names it. Issued work is a running or queued
-assignment, or submitted work and its review. Once stale, a running attempt cannot
-renew or submit, a queued assignment cannot start and a queued review cannot
-record its verdict.
+unless the safe list below names it. Handing out work, such as a review after a
+submission or the assignment of a planned task, is dispatch, not an edit. Issued
+work is a running or queued assignment, or submitted work and its review. Once
+stale, a running attempt cannot renew or submit, a queued assignment cannot start
+and a queued review cannot record its verdict.
 
 **Safe list.** These were observed, without enforced routing, to leave issued
-work current. **One condition holds for every entry but the last:** a task or
-milestone that you edit, or add a task to, has no issued work and is neither a
-parent (at any level) nor a prerequisite of a task that has. A prerequisite counts
-however it is reached: through other tasks, as a subtask of one, or through a
-milestone. Treat anything not named here as unsafe:
+work current. Treat anything not named here as unsafe:
 
-- adding a task, and recording for the new task an owner's approval, a routing
-  assessment or a first assignment;
-- applying the schedule, or publishing it with a rebaseline reason;
-- creating, editing or archiving a release; a project update;
-- changing the title, brief, estimate, priority, labels, assignee or earliest
-  start date of a task, or making it wait for another one;
-- for a running attempt only: a recorded update of a pull request already linked
-  to its task when it began; its submission must then deliver the recorded head.
-  The same update stops a queued review or assignment.
+- for a new task of its own: no parent, no subtasks, in no milestone, and no
+  task waits for it. Until its first assignment you may add it, change it, make it
+  wait for another task with `depends_on` and record its owner's approval and
+  routing assessment; then make that first assignment. From then on it has issued
+  work itself, and the rule holds for it as for every other task;
+- applying the schedule, or publishing it with a rebaseline reason (for enforced
+  routing and older servers, see
+  [Queued assignments after a change](#queued-assignments-after-a-change));
+- creating, editing or archiving a release;
+- a project update.
 
 With enforced routing, do not rely on this list: after an edit, read each issued
 assignment back with
@@ -545,8 +544,8 @@ Usual examples of the rest, with their reach. The table is not complete.
 | Change | What goes stale |
 | --- | --- |
 | On the task: any edit, such as to its brief (criteria, other text, routing), title, estimate, priority, labels, assignee, earliest start or latest end date, or a new prerequisite (`depends_on`) | The issued work of this task. After a submission, a change of the title, a prerequisite or the brief's text (not of its routing alone) also voids the evidence: a new review cannot pass (`brief_evidence_stale`), so the reviewer returns the work. |
-| On a parent task, at any level above (observed with title, brief, labels and a new `depends_on`) | The issued work of every subtask below it. |
-| A document or pull request link added, edited or removed by hand. Today also a request source linked to the task | The issued work of this task. |
+| On a parent task, at any level above (observed with title, brief, labels and a new `depends_on`) | The issued work of every subtask below it. Work that waits for the delivery of a finished subtask below cannot start or be accepted until that subtask is accepted again. |
+| A document or pull request link added, edited or removed by hand ([what GitHub reports on a linked one](verification-rework-and-recovery.md#link-the-pull-request-when-it-opens) differs). Today also a request source linked to the task | The issued work of this task. |
 | On the project: an edit of it, such as its name, description, status, target date or time zone | Today every task in every iteration of the project. |
 | On the iteration: an edit such as its name or description, or an earlier end date | Today every task in the iteration. |
 | On a person with a capacity row: a row added, edited or removed, time off, an absence, or an edit of their profile, such as its name, description or skills | Today every task in every iteration where that person has a row, whoever's work it is, also when the edit is made for another iteration or for days far from the work. |
@@ -560,9 +559,9 @@ the days of its work (`capacity_adjustment_in_use`).
 **When to make such an edit.** Before you dispatch. Once work is issued, wait
 until the affected runs have submitted and their reviews are recorded. A change
 that cannot wait for a review can follow the submission: cancel each stale review
-assignment and create it again. The safe list has a routing assessment only for a
-new task; another comes just before the dispatch that needs it, for a review
-after the submission. A held merge approval can also go stale (see
+assignment and create it again. A later routing assessment comes just before the
+dispatch that needs it, such as a review after a submission. A held merge approval
+can also go stale (see
 [Wait for the merge before acceptance](verification-rework-and-recovery.md#wait-for-the-merge-before-acceptance)).
 
 **When it cannot wait for a run.**
@@ -579,6 +578,13 @@ after the submission. A held merge approval can also go stale (see
 4. The worker begins again and submits. After a new prerequisite, the restart
    waits until that one is done.
 
+After an edit above a finished subtask whose delivery other work waits for, a
+requeue is not enough. Tell those workers to stop,
+[reopen the subtask](verification-rework-and-recovery.md#reopen-a-closed-prerequisite-whose-acceptance-is-stale)
+(this stops their work), assign it as `rework` and have it accepted again. Then
+requeue the runs and create the queued assignments again. Submitted work cannot
+pass a new review (`brief_evidence_stale`): the reviewer returns it.
+
 [Recover stale or inconsistent execution](verification-rework-and-recovery.md#recover-stale-or-inconsistent-execution)
 has the conditions of a requeue.
 
@@ -587,7 +593,9 @@ has the conditions of a requeue.
 Choose schedule mitigation in this order unless an accountable owner records a
 different policy: first correct bad estimates, calendars, constraints, or
 dependency data; then split executable scope or move optional work; then add or
-reassign genuinely available capacity; then defer a lower-value outcome. Change
+reassign genuinely available capacity; then defer a lower-value outcome. While
+work is issued, each of these edits waits for the time that
+[Changes that make issued work stale](#changes-that-make-issued-work-stale) gives. Change
 an externally relied-on scope/date/release commitment only as a last resort and
 only after the commitment owner approves it durably. Never trade away required
 acceptance, security verification, vacations, or dependency truth to make dates
@@ -763,10 +771,13 @@ Add the work and change nothing that the
    and hands the request to the PM.
 2. **Create the task complete:** brief, effort, priority, the
    [agent and capability labels](intake-planning-and-task-briefs.md#decompose-accepted-work),
-   and as assignee an existing capacity row of an eligible agent's profile. Do not
-   make it a subtask of a queued task, or put it in a milestone that issued work
-   waits for. Treat edits of parents, the project, the iteration, people and
-   calendars as stopping issued work, also edits made for another iteration.
+   and as assignee an existing capacity row of an eligible agent's profile. Keep
+   it a task of its own, as the [safe list](#changes-that-make-issued-work-stale) describes. When it needs
+   a parent or a milestone, create it there only while no issued work is on or
+   below that parent, and none waits for the parent, a task above it or the
+   milestone, directly or through other tasks. Treat edits of parents, the
+   project, the iteration, people and calendars as stopping issued work, also
+   edits made for another iteration.
 3. **Preview, then apply.** Call `agent_preview_schedule` and read the moved
    dates, `unscheduled` and `capacity_issues`; a preview succeeds even when it
    lists an issue. Then call `agent_apply_schedule` with that preview's
@@ -781,8 +792,11 @@ Add the work and change nothing that the
    (`start_date`, `end_date`), not committed ones (`baseline_start_date`,
    `baseline_end_date`), and it goes through even with
    `committed_capacity_exceeded`: the new dates add work on days already committed.
-   Decide with the commitment owner: give the new work later days, defer other
-   work, or rebaseline. To rebaseline:
+   Decide with the commitment owner: give the new task later days (its
+   `min_start_date`, before you assign it), defer other work, or rebaseline.
+   Deferring or editing other work is not on the
+   [safe list](#changes-that-make-issued-work-stale): time it as said there. To
+   rebaseline:
    - Preview with `POST /api/iterations/{iteration_id}/schedule/preview` and
      `{"rebaseline_reason": "..."}` that names the addition (at least 8
      characters).
@@ -829,7 +843,8 @@ Add the work and change nothing that the
    Nothing starts by itself. Give the urgent assignment the lowest `queue_rank` so
    that it is next among normal work. To start sooner, give it to another eligible
    agent, or let the responsible person decide to
-   [postpone](#stop-work-by-postponing-it) the running task.
+   [postpone](#stop-work-by-postponing-it) the running task, which stops it and
+   can stop work that waits for it.
 7. **Report** in a [project update](verification-rework-and-recovery.md#publish-project-updates):
    the addition and why, who decided and who approved, each committed date that
    changed (before, from the dates you kept, and after), the release, and what
@@ -919,6 +934,8 @@ calculation needs and calculate again.
 
 1. Read the preview's `unscheduled` entry for the task and correct its reason:
    an assignee on a row of the iteration, a positive `effort_hours`, capacity.
+   While work is issued, check the correction against the
+   [safe list](#changes-that-make-issued-work-stale).
 2. Run the schedule for the task's iteration: `agent_preview_schedule`, then
    `agent_apply_schedule`, as above. The agent apply runs without a baseline: it
    succeeds, writes the calculated dates and lists any `capacity_issues` in its
@@ -1059,7 +1076,7 @@ For executing work:
 2. Read the durable assignment and current-work state when supported.
 3. Read claim actor and expiry, task version, current and recent runs, last run event, artifacts, commit or PR links, and run terminal state.
 4. Compare all states. Flag running run without live claim, active task without an owner, resolved task with running run, expired claim with active execution, disabled actor holding work, or multiple current runs.
-5. Read the worker's blocker or discovery evidence before modifying the plan. A `plan_gaps` list in a worker's checkpoint event, or a plan note in a reviewer's result, names planning you left unfinished: a missing assignee, missing dates, a missing reviewer, or a missing milestone. Where the [safe list](#changes-that-make-issued-work-stale) covers the fix, as for missing dates, make it in the same control-loop pass; the worker continues meanwhile. Treat another edit, such as of its assignee, as stopping its run: hold it until the worker has submitted, and make it before you assign the review.
+5. Read the worker's blocker or discovery evidence before modifying the plan. A `plan_gaps` list in a worker's checkpoint event, or a plan note in a reviewer's result, names planning you left unfinished: a missing assignee, missing dates, a missing reviewer, or a missing milestone. Where the [safe list](#changes-that-make-issued-work-stale) covers the fix, as when applying the schedule gives the missing dates, make it in the same control-loop pass; the worker continues meanwhile. Hold any other edit, such as of an assignee or a milestone, until the time that [Changes that make issued work stale](#changes-that-make-issued-work-stale) gives for it.
 6. Let healthy work continue. Avoid noisy PM events that obscure worker checkpoints.
 7. Page the complete verifier or recovery collection with its opaque cursor before choosing an intervention; restart on snapshot drift.
 8. Use explicit reassign, recovery, or rework actions when supported. To stop work that may resume, postpone the task (see [Stop Work by Postponing It](#stop-work-by-postponing-it)); cancel an assignment only to replace it, and cancel a task only when its work will never be done. Under supervised v0, stop additional dispatch and ask the human recovery owner to reconcile the separate claim, run, and task states.
@@ -1107,7 +1124,7 @@ measurement without the field clears it.
 
 ## Stop Work by Postponing It
 
-Cancelling a task is terminal. To stop planned, active or resolved leaf work that may resume, postpone it instead:
+Cancelling a task is terminal. To stop planned, active or resolved leaf work that may resume, postpone it instead. Either one is an edit that the [safe list](#changes-that-make-issued-work-stale) does not name: besides the task's own work it can stop other issued work, so first tell those workers, as in [When it cannot wait for a run](#changes-that-make-issued-work-stale).
 
 1. Read `agent_get_task_actions` and take the claim generation, the running run IDs and the live assignment IDs from it.
 2. Call `agent_postpone_task` with the current `expected_version`, a `reason`, `requirements` (each `predecessor_accepted`, `date`, `owner_decision` or `linked_resolved` with its target) and, when anything is live, `expected_claim_generation`, `expected_running_run_ids` and `expected_live_assignment_ids`. A changed ownership tuple is refused with `execution_ownership_changed`; read again and decide. A requirement that can never hold or already holds is refused.
@@ -1189,7 +1206,7 @@ An operator may announce a coordinated maintenance window for a release. While a
 **Allowed mutations**
 
 - Use the bounded assignment/recovery command whose receipt and server-generated timeline event record the PM decision or escalation.
-- Re-plan PM-owned fields only after recording the reason and coordinating with the current owner.
+- Re-plan PM-owned fields only after recording the reason and coordinating with the current owner, and while work is issued only as [Changes that make issued work stale](#changes-that-make-issued-work-stale) says.
 - Use audited reassign, recovery, or rework commands when supported, and postpone work that must stop but may resume. Cancel a task only when its work will never be done.
 
 **Exit and postcondition checks**

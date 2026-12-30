@@ -80,7 +80,7 @@ When two agents share one profile, they share one row, and the schedule shows th
 Set `assignee_id` to the row of the profile whose agent you intend to dispatch. The server holds you to it later: an execution assignment's `team_member_id` must equal the task's assignee, and under enforced model-aware routing the dispatched agent's profile must equal the assignee row's profile. It reports a gap as `capacity_owner_missing` or `actor_capacity_profile_mismatch`.
 
 - When the source plan names a model or tier, resolve the eligible actor and exact binding. Where a task still needs its first model, use the [versioned model choice](assignment-scheduling-and-delivery-control.md#check-quota-cost-and-model-choice-before-assigning) to keep that binding even when actors share the same row.
-- When the plan names a ladder of fallbacks, assign the first rung. A later escalation is a reassignment to the next row followed by a new schedule preview.
+- When the plan names a ladder of fallbacks, assign the first rung. A later escalation is a reassignment to the next row followed by a new schedule preview. A reassignment is an edit: while work is issued, [time it](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale).
 - When the plan names nobody, ask a person who should take the tasks. Group the leaves by capability label, read the assignee recommendations and each row's workload, propose a row per group, and assign only after the person answers. The question and its record are described in [Prepare the team for the plan](team-capacity-and-calendar.md#prepare-the-team-for-the-plan).
 - Assign a person's task to that person's row, without the `agent` label.
 
