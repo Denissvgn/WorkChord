@@ -15,6 +15,15 @@ in a foreign key, which PostgreSQL turns into ``FOR KEY SHARE``. The rules, from
 5. A task or an agent that is locked ``FOR UPDATE`` or deleted is not followed by a lock of a run that was not
    held: a read, a write, or an insert that names one. A run event holds its run and then names the task and the
    agent, and it never takes the planning lock, so this counts under the planning lock too.
+6. A task is not locked after an agent that is held for a write, or after an assignment or a run that is held. An
+   agent ``FOR SHARE`` does not count: a usage report holds it like that too, and the two do not wait for each other.
+   Under the planning lock the late task is excused when the request holds the iteration of that task
+   ``FOR UPDATE``: a usage report takes the iteration before the task, so it cannot have the task meanwhile.
+7. Without the planning lock a task is not locked after a task with a higher id.
+
+In rules 6 and 7 a task counts as locked by a read ``FOR SHARE`` or stronger, a write and a deletion, and as held
+before only when it was held for a write. A write that chooses its tasks by something else than their ids counts as
+a lock of a new task in rule 6.
 
 A lock ``NOWAIT`` cannot wait, so it never breaks a rule as the late one. The row counts as held afterwards: a later
 lock that waits is judged by it.
@@ -27,11 +36,28 @@ the planning lock before that, but the same route called by a person does not ha
 without it. Over MCP that sign-in is counted, so there the check lets a PM agent's request pass where rules 2 and 4
 would find the same command of another caller.
 
-What it cannot see: a route that no test calls; a service that a test calls directly, because the test's own
-session can carry changes from before the call; locks by triggers and cascades; table locks; a lock written as
-SQL text; two tasks in the wrong order; the order of agents and runs beyond rule 5. On SQLite a write that changes nothing takes the
-writer slot of the database and is not counted as a row lock. A row that the transaction itself created is not
-counted either, because nobody else can hold it.
+So the check knows these seven rules and no more. A request can break the order in a way that it does not notice:
+
+- Under the planning lock with an iteration held ``FOR UPDATE``: a task of no such iteration, for example of the
+  backlog, that is written after an agent, an assignment or a run by a condition other than its id.
+- Two tasks out of the order of their ids under the planning lock, in one statement, or when a statement chooses
+  them by something else than their ids.
+- A stronger lock of a task that is held already: from ``FOR SHARE`` to a write without an agent, assignment or run
+  in between, which two equal requests can wait for in a circle, and from a write to ``FOR UPDATE`` or a deletion.
+- A task ``FOR KEY SHARE``, as by an insert that names it, after an agent or a run. A run event does this, and it is
+  harmless while the commands that lock a run after a task or an agent keep rule 5.
+- The planning row, a project or an iteration after an agent, an assignment or a run, when no task is held.
+- The order of agents, assignments and runs among themselves, beyond rules 5 and 6.
+- Locks of supplier and team rows, and of every other table that is not in ``ROWS``.
+- Locks by triggers and cascades; the rows that PostgreSQL locks when a transaction writes one row a second time;
+  table locks; a wait for a unique key; a lock written as SQL text.
+- What a second connection of the same request holds: each connection is judged alone.
+- A service that no route calls, such as one of a worker or of the command line, and one that a test calls directly,
+  because the test's own session can carry changes from before the call.
+- A route that no test calls, or a branch of it that no test reaches.
+
+On SQLite a write that changes nothing takes the writer slot of the database and is not counted as a row lock. A row
+that the transaction itself created is not counted either, because nobody else can hold it.
 """
 
 from __future__ import annotations
@@ -54,7 +80,7 @@ import app
 from app.database import Base
 
 APPLICATION = str(Path(app.__file__).parent) + "/"
-ROWS = ("planning_state", "projects", "iterations", "tasks", "agent_actors", "agent_runs")
+ROWS = ("planning_state", "projects", "iterations", "tasks", "agent_actors", "agent_task_assignments", "agent_runs")
 KEY_SHARE, SHARE, NO_KEY_UPDATE, UPDATE = range(1, 5)
 STRENGTHS = {KEY_SHARE: "FOR KEY SHARE", SHARE: "FOR SHARE", NO_KEY_UPDATE: "FOR NO KEY UPDATE", UPDATE: "FOR UPDATE"}
 WRITE = re.compile(r"\s*(UPDATE|DELETE FROM|INSERT INTO|INSERT OR IGNORE INTO)\s+(?:\w+\.)?(\w+)")
@@ -65,6 +91,8 @@ ITERATION_AFTER_TASK = "iteration after task"
 PROJECT_BEFORE_TASK = "project FOR UPDATE before task"
 PROJECT_AFTER_TASK = "project after task"
 RUN_AFTER_UPDATE = "run after task or agent FOR UPDATE"
+TASK_AFTER_HOLDER = "task after agent, assignment or run"
+TASK_AFTER_HIGHER_TASK = "task after a task with a higher id"
 
 # (file, function) that is running, the rule that it breaks, and why that is accepted.
 KNOWN = {
@@ -85,6 +113,10 @@ KNOWN = {
     ("team_cleanup.py", "apply_team_cleanup"): (ITERATION_AFTER_TASK, (
         "Team cleanup releases the work of an agent and then takes the agent out of its other iterations. A late usage "
         "report of that agent for a task in one of them holds the iteration and waits for the agent, so they can deadlock.")),
+    ("profile_merge_service.py", "merge"): (TASK_AFTER_HOLDER, (
+        "Merging a profile writes the tasks that the profile owns after it locked the agents of that profile. A usage report "
+        "of such an agent holds the task and waits for the agent. Only a task without an iteration is reached like that, "
+        "and the API refuses the profile of an agent as the owner of a task.")),
 }
 
 
@@ -153,6 +185,42 @@ def _row_ids(table: str, context: Any) -> set[int | None]:
     return set(found) or {None}
 
 
+def _in_locked_iterations(connection: Any, held: dict[str, dict], tasks: set[int | None]) -> bool:
+    """Whether each of these tasks is in an iteration that the request holds ``FOR UPDATE``.
+
+    A statement that names no task ids is taken to mean tasks of such an iteration.
+    """
+    locked = {key for key, entry in held.get("iterations", {}).items() if entry[0] == UPDATE}
+    if not locked or None in tasks:
+        return bool(locked)
+    # The driver's own cursor: the statement is on this connection and no listener of a test counts it.
+    cursor = connection.connection.cursor()
+    try:
+        cursor.execute(f"SELECT iteration_id FROM tasks WHERE id IN ({', '.join(str(int(key)) for key in tasks)})")
+        return {row[0] for row in cursor.fetchall()} <= locked
+    finally:
+        cursor.close()
+
+
+def _late_task(connection: Any, held: dict[str, dict], ids: set[int | None]) -> tuple[str, str, dict] | None:
+    """Rules 6 and 7 for a lock of these tasks that is ``FOR SHARE`` or stronger."""
+    writing = {key for key, entry in held.get("tasks", {}).items() if entry[0] >= NO_KEY_UPDATE}
+    late = {key for key in ids if key is None or key not in writing}
+    if not late:
+        return None
+    planning = "planning_state" in held
+    holders = {(table, key): entry for table, least in (
+        ("agent_actors", NO_KEY_UPDATE), ("agent_task_assignments", SHARE), ("agent_runs", SHARE))
+        for key, entry in held.get(table, {}).items() if entry[0] >= least}
+    if holders:
+        excused = planning and _in_locked_iterations(connection, held, late)
+        return None if excused else (TASK_AFTER_HOLDER, "tasks", holders)
+    if planning or None in late:
+        return None
+    higher = {key: held["tasks"][key] for key in writing if key is not None and key > min(late)}
+    return (TASK_AFTER_HIGHER_TASK, "tasks", higher) if higher else None
+
+
 def _note(connection: Any, table: str, ids: set[int | None], strength: int, statement: str, *, insert: bool = False,
           waits: bool = True) -> None:
     frames = _request_frames()
@@ -183,6 +251,8 @@ def _note(connection: Any, table: str, ids: set[int | None], strength: int, stat
         projects = {key: entry for key, entry in held.get("projects", {}).items() if entry[0] == UPDATE}
         if projects:
             wrong = PROJECT_BEFORE_TASK, "projects", projects
+    if wrong is None and table == "tasks" and strength >= SHARE and waits:
+        wrong = _late_task(connection, held, ids)
     here = _place(frames[-1])
     if wrong is not None and waits:
         rule, row, earlier = wrong

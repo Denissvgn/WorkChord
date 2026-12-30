@@ -59,6 +59,14 @@ These places differ from the order and can still deadlock in the named case:
 - The team directory cleanup releases an agent's work and then takes the agent
   out of its other iterations. A late usage report of that agent for a task in
   one of them can meet it.
+- A usage report on an API supplier account that arrives long after its run ended
+  can deadlock with another report and with a run start on that account: each of
+  those books the ended run while it holds the account, and the late report
+  holds that run and waits for the account.
+- Merging a profile writes the tasks that the merged profile owns after it locked
+  the agents of that profile. A usage report of such an agent can meet it when
+  the task is in no iteration. The API does not accept the profile of an agent as
+  the owner of a task, so this needs an owner that was saved in another way.
 
 Four places take an iteration after a task of another iteration: dependents
 that a command reaches in another iteration, a merged pull request that names

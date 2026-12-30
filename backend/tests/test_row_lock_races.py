@@ -11,30 +11,33 @@ import hashlib
 import hmac
 from itertools import product
 import json
+import re
 from types import SimpleNamespace
 
 import httpx
+import psycopg
 import pytest
-from sqlalchemy import event, select, text
+from sqlalchemy import event, select, text, update
 from sqlalchemy.util import await_only
 
 from app.commands import plan_lock_round
 from app.config import get_settings
 from app.database import Base
 from app.main import app
-from app.models.agent import AgentActor
+from app.models.agent import AgentActor, AgentRun
 from app.models.execution_usage import ExecutionUsageRecord
 from app.models.external_link import ExternalLink
-from app.models.identity import IdentitySubject, Principal, ProjectMembership
+from app.models.identity import IdentitySubject, Principal, ProjectMembership, WorkspaceMembership
 from app.models.iteration import Iteration
 from app.models.operating_teams import OperatingTeam, OperatingTeamMember
+from app.models.project import Initiative, Project
 from app.models.task import Task
 from app.models.user_session import UserSession
 from app.services.agent_service import hash_api_key
 from app.services.identity_service import digest
 from app.utils.time import utc_now
 from tests.support.lock_races import (
-    LIMIT, WHO, RawTransaction, answer, prepared, stop_after_a_given_back_round, until_waiting, waiting,
+    LIMIT, LOCKING_READ, WHO, RawTransaction, answer, prepared, stop_after_a_given_back_round, until_waiting, waiting,
 )
 from tests.test_github_reconciliation import _delivery_payload
 from tests.test_live_attempt_updates import (  # noqa: F401 - fixtures
@@ -100,11 +103,13 @@ async def arrange(work, place):
             agents = (await session.scalars(select(AgentActor.id).where(AgentActor.profile_id.is_not(None)))).all()
             session.add_all([OperatingTeamMember(team_id=team.id, agent_id=agent) for agent in agents])
             await session.execute(text(f"UPDATE projects SET team_override_id = {team.id} WHERE id = {task.project_id}"))
+        if place.startswith("ended"):
+            # The time comes from the application's clock, which the database does not share.
+            await session.execute(update(AgentRun).where(AgentRun.id == run).values(status="succeeded", ended_at=utc_now()))
         # A session that the run declared first, so that a further one adds a row that names the task.
         changes = [f"UPDATE agent_runs SET harness_kind = 'codex', harness_session_id = 's-1' WHERE id = {run}"]
         if place.startswith("ended"):
             changes += [
-                f"UPDATE agent_runs SET status = 'succeeded', ended_at = CURRENT_TIMESTAMP WHERE id = {run}",
                 f"UPDATE agent_task_assignments SET state = 'fulfilled' WHERE task_id = {task.id}",
                 f"UPDATE tasks SET status = 'planned', claimed_by = NULL, claim_id = NULL, claim_expires_at = NULL WHERE id = {task.id}"]
         if place.endswith("backlog"):
@@ -543,8 +548,8 @@ async def test_recording_that_an_agent_was_seen_holds_no_lock(world, monkeypatch
         event.listen(engine.sync_engine, "after_cursor_execute", after)
         submitted = asyncio.create_task(submit())
         await asyncio.wait_for(locked.wait(), LIMIT)
-        clock = RawTransaction(engine.url)
-        await clock.execute(f"UPDATE agent_actors SET last_seen_at = now() - interval '2 days' WHERE id = {scene.scene.worker}")
+        clock, long_ago = RawTransaction(engine.url), (utc_now() - timedelta(days=2)).isoformat()
+        await clock.execute(f"UPDATE agent_actors SET last_seen_at = '{long_ago}' WHERE id = {scene.scene.worker}")
         clock.commit()
         clock.close()
         late = asyncio.create_task(answer(scene.send[name]))
@@ -555,6 +560,108 @@ async def test_recording_that_an_agent_was_seen_holds_no_lock(world, monkeypatch
             409, "Claim fence is missing, stale, expired, or owned by another actor."))
         async with scene.work.factory() as session:
             assert utc_now() - (await session.get(AgentActor, scene.scene.worker)).last_seen_at < timedelta(days=1)
+
+
+async def held_after_its_lock(engine, send, table, probe):
+    """Stop a request right after its first locking read of ``table`` and try ``probe`` on another connection."""
+    locked, go_on = asyncio.Event(), asyncio.Event()
+
+    def after(_connection, _cursor, statement, _parameters, _context, _many):
+        if (WHO.get() == "stopped" and not locked.is_set() and LOCKING_READ.match(statement)
+                and re.search(rf"\bFROM {table}\b", statement)):
+            locked.set()
+            await_only(asyncio.wait_for(go_on.wait(), LIMIT))
+
+    async def stopped():
+        WHO.set("stopped")
+        return await answer(send)
+
+    event.listen(engine.sync_engine, "after_cursor_execute", after)
+    request = asyncio.create_task(stopped())
+    other = RawTransaction(engine.url)
+    try:
+        await asyncio.wait_for(locked.wait(), LIMIT)
+        await other.execute(probe)
+        granted = True
+    except psycopg.errors.LockNotAvailable:
+        granted = False
+    finally:
+        other.close()
+        go_on.set()
+    return granted, await request
+
+
+@postgresql
+@pytest.mark.parametrize("name", ["run end", "first session", "further session"])
+async def test_a_command_that_locks_a_run_came_to_the_table_first(world, name):
+    """A dispatch locks the whole table against writers, so it must not get it while this command holds a run."""
+    async with world() as scene:
+        async with scene.work.factory() as session:
+            keeper = AgentActor(name="keeper", display_name="Keeper", api_key_hash=hash_api_key("keeper-key"),
+                                role="orchestrator", enabled=True, scopes='["runs:write", "admin"]')
+            session.add(keeper)
+            await session.flush()
+            known = Principal(kind="agent", display_name="Keeper", agent_actor_id=keeper.id)
+            session.add(known)
+            await session.flush()
+            session.add_all([ProjectMembership(principal_id=known.id, project_id=scene.scene.project, role="manager"),
+                             WorkspaceMembership(principal_id=known.id, role="member")])
+            if name == "run end":
+                # The older run end is for runs that began without an assignment.
+                await session.execute(update(AgentRun).where(AgentRun.id == scene.scene.run).values(assignment_id=None))
+            if name == "first session":
+                await session.execute(update(AgentRun).where(AgentRun.id == scene.scene.run)
+                                      .values(harness_kind=None, harness_session_id=None))
+            await session.commit()
+        await scene.work.factory.kw["bind"].dispose()
+
+        async def end():
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost:8001") as client:
+                return await client.post(f"/api/agent/runs/{scene.scene.run}/finish", json={"status": "succeeded"},
+                                         headers={"X-Agent-API-Key": "keeper-key"})
+        async with scene.races.database() as engine:
+            granted, answered = await held_after_its_lock(
+                engine, end if name == "run end" else scene.send["session"], "agent_runs",
+                "LOCK TABLE agent_runs IN SHARE ROW EXCLUSIVE MODE NOWAIT")
+            assert (granted, answered) == (False, 200)
+
+
+@postgresql
+async def test_a_planning_command_lets_others_keep_a_profile_of_the_team_too(world):
+    async with world("team") as scene:
+        async with scene.races.database() as engine:
+            assert await held_after_its_lock(
+                engine, scene.send["assign"], "team_member_profiles",
+                f"SELECT id FROM team_member_profiles WHERE id = {scene.scene.reviewer_profile} FOR SHARE NOWAIT",
+            ) == (True, 200)
+
+
+@postgresql
+@pytest.mark.parametrize("kind", ["projects", "initiatives"])
+async def test_mapping_a_team_lets_new_rows_name_the_scope(world, kind):
+    async with world() as scene:
+        async with scene.work.factory() as session:
+            scope = Project(name="Apart") if kind == "projects" else Initiative(name="Apart")
+            team = OperatingTeam(name="Everyone")
+            session.add_all([scope, team])
+            await session.flush()
+            session.add(OperatingTeamMember(team_id=team.id, agent_id=scene.scene.reviewer))
+            await session.commit()
+            scope_id, team_id = scope.id, team.id
+        await scene.work.factory.kw["bind"].dispose()
+
+        async def send(**approval):
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost:8001") as client:
+                return await client.post("/api/operating-teams/transition", json={kind: {scope_id: team_id}, **approval},
+                                         headers={"X-Admin-API-Key": OPERATOR_KEY})
+
+        async with scene.races.database() as engine:
+            preview = await send()
+            assert preview.status_code == 200, preview.text
+            approval = {"dry_run": False, "expected_digest": preview.json()["digest"]}
+            assert await held_after_its_lock(
+                engine, lambda: send(**approval), kind, f"SELECT id FROM {kind} WHERE id = {scope_id} FOR KEY SHARE NOWAIT",
+            ) == (True, 200)
 
 
 @databases
