@@ -23,7 +23,7 @@ Immutable workflow observations with scope captured at the event boundary.
 | `sqlalchemy` | `CheckConstraint`, `ForeignKey`, `Index`, `Integer`, `String`, `UniqueConstraint`, `event`, `select` |
 | `sqlalchemy.dialects.postgresql` | `insert` |
 | `sqlalchemy.dialects.sqlite` | `insert` |
-| `sqlalchemy.orm` | `Mapped`, `mapped_column` |
+| `sqlalchemy.orm` | `Mapped`, `Session`, `mapped_column` |
 
 ## Local dependency map
 
@@ -71,4 +71,5 @@ flowchart LR
 | `observe_review` | `(_mapper, connection, review)` | — | — |
 | `observe_task_update` | `(_mapper, connection, task)` | — | — |
 | `observe_task_delete` | `(_mapper, connection, task)` | — | — |
+| `lock_deleted_tasks` | `(session, _flush_context, _instances)` | `@event.listens_for(Session, 'before_flush')` | Lock tasks that go away before their runs and assignments are detached, the order of the work commands. |
 | `immutable_observation` | `(*_args)` | — | — |

@@ -1,6 +1,6 @@
 # OperatingTeamService
 
-**Location:** `backend/app/services/operating_teams.py:277`
+**Location:** `backend/app/services/operating_teams.py:280`
 **Kind:** Class
 **Bases:** —
 **Module:** [services_operating_teams](../modules/services_operating_teams.md)

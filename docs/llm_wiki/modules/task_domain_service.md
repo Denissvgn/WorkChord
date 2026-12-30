@@ -87,7 +87,7 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskDomainService](../entities/TaskDomainService.md) | 216 | — | — |
+| [TaskDomainService](../entities/TaskDomainService.md) | 217 | — | — |
 
 ## Functions
 

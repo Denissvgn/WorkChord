@@ -58,18 +58,18 @@ sequenceDiagram
     participant p14 as begin_pm_command
     participant p15 as observe_pm_harness
     participant p16 as AgentService._validate_run_fence
-    participant p17 as with_next_step
-    participant p18 as require_scope
-    participant p19 as lock_planning
-    participant p20 as AgentService.authenticate
-    participant p21 as require_quota_report_scope
-    participant p22 as lock_pm_team
-    participant p23 as AgentService._validate_task_fence
-    participant p24 as process_reactivation_checks
-    participant p25 as require_identity_writes
-    participant p26 as DeliveryDependencyService.reconcile
-    participant p27 as check_pending_prerequisites
-    participant p28 as DiscussionService.enqueue
+    participant p17 as commit_or_flush
+    participant p18 as with_next_step
+    participant p19 as require_scope
+    participant p20 as lock_planning
+    participant p21 as AgentService.authenticate
+    participant p22 as require_quota_report_scope
+    participant p23 as lock_pm_team
+    participant p24 as AgentService._validate_task_fence
+    participant p25 as process_reactivation_checks
+    participant p26 as require_identity_writes
+    participant p27 as DeliveryDependencyService.reconcile
+    participant p28 as check_pending_prerequisites
     participant p29 as ToolError
     participant p30 as AgentHarnessSession.model_validate
     p0->>p1: _tool_call
@@ -88,25 +88,25 @@ sequenceDiagram
     p5->>p14: begin_pm_command
     p5->>p15: observe_pm_harness
     p4->>p16: AgentService._validate_run_fence
-    p9->>p17: with_next_step
-    p12->>p18: require_scope
-    p14->>p19: lock_planning
-    p11->>p20: AgentService.authenticate
-    p12->>p21: require_quota_report_scope
-    p14->>p22: lock_pm_team
-    p16->>p23: AgentService._validate_task_fence
-    p10->>p24: process_reactivation_checks
-    p13->>p25: require_identity_writes
-    p10->>p26: DeliveryDependencyService.reconcile
-    p10->>p27: check_pending_prerequisites
-    p10->>p28: DiscussionService.enqueue
+    p4->>p17: commit_or_flush
+    p9->>p18: with_next_step
+    p12->>p19: require_scope
+    p14->>p20: lock_planning
+    p11->>p21: AgentService.authenticate
+    p12->>p22: require_quota_report_scope
+    p14->>p23: lock_pm_team
+    p16->>p24: AgentService._validate_task_fence
+    p10->>p25: process_reactivation_checks
+    p13->>p26: require_identity_writes
+    p10->>p27: DeliveryDependencyService.reconcile
+    p10->>p28: check_pending_prerequisites
     p1-->>p29: ToolError(_structured_tool_error(...))
     p2-->>p30: AgentHarnessSession.model_validate(harness)
 ```
 
-> Call sequence diagram shows 30 of 514 interactions; 484 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 518 interactions; 488 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 113 (112 omitted); unresolved 1 of 224 (223 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 114 (113 omitted); unresolved 1 of 227 (226 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -120,7 +120,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 173 groups; 165 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 174 groups; 166 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -135,7 +135,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 178; effect analysis evaluated: 132, partial: 2, unavailable: 44. Counts include steps omitted from the displayed trace.
 
-Collector observations for 134 source steps with known totals: observed: 560, emitted: 542, omitted: 18. Unavailable totals are excluded.
+Collector observations for 134 source steps with known totals: observed: 561, emitted: 543, omitted: 18. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

@@ -14,7 +14,7 @@ The supervision pipeline places every open task in exactly one stage, in the ord
 |--------|---------|
 | `app.admin_read` | `record_admin_read_grant` |
 | `app.authority` | `internal_authority`, `AuthorityError`, `internal_authority` |
-| `app.commands` | `PlanningConflict`, `atomic_command`, `commit_or_flush`, `current_command` |
+| `app.commands` | `PlanningConflict`, `atomic_command`, `before_table_locks`, `commit_or_flush`, `current_command` |
 | `app.config` | `get_settings` |
 | `app.models.agent` | `AgentActor`, `AgentHarnessSession`, `AgentIdempotencyRecord`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun`, `AgentRunEvent`, `AgentTaskAssignment`, `AgentTeamTopologyMember`, `TaskEvent` |
 | `app.models.identity` | `Principal` |
@@ -70,7 +70,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (122) |
+| Inbound | `backend` (124) |
 | Outbound | `backend` (30) |
 
 ### External packages
@@ -79,7 +79,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 149 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 151 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

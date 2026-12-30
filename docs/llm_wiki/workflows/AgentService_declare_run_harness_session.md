@@ -14,13 +14,14 @@ lock serializes the read, deduplication and append.
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `app_authority.internal_authority`
-2. `time.as_utc`
+2. `commands.before_table_locks`
 3. `time.as_utc`
-4. `time.utc_now`
-5. `agent_run_read_service.run_harness_sessions`
-6. `models_agent.AgentHarnessSession`
-7. `commands.commit_or_flush`
-8. `schemas_agent.AgentRunHarnessSessionResponse`
+4. `time.as_utc`
+5. `time.utc_now`
+6. `agent_run_read_service.run_harness_sessions`
+7. `models_agent.AgentHarnessSession`
+8. `commands.commit_or_flush`
+9. `schemas_agent.AgentRunHarnessSessionResponse`
 
 ## Touches
 

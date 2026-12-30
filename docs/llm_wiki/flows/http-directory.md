@@ -195,8 +195,8 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | directory | actor_directory | 23 | `actor_directory(db, offset=offset, limit=limit, q=q, team_id=team_id)` |
-| actor_directory | ValueError | 142 | `ValueError('Choose a nonnegative offset and a limit from 1 to 100.')` |
-| actor_directory | _visibility | 143 | `_visibility(db)` |
+| actor_directory | ValueError | 143 | `ValueError('Choose a nonnegative offset and a limit from 1 to 100.')` |
+| actor_directory | _visibility | 144 | `_visibility(db)` |
 | _visibility | db.info.get (backend/app/services/operating_teams.py:_visibility) | 66 | `db.info.get('authority')` |
 | _visibility | authority.scopes.intersection | 69 | `authority.scopes.intersection({...})` |
 | _visibility | frozenset (backend/app/services/operating_teams.py:_visibility) | 70 | `frozenset(data not statically known)` |
@@ -214,7 +214,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `actor_directory` | `ValueError` | 142 |
+| external_call | `actor_directory` | `ValueError` | 143 |
 | unresolved_call | `_visibility` | `db.info.get` | 66 |
 | unresolved_call | `_visibility` | `authority.scopes.intersection` | 69 |
 | external_call | `_visibility` | `frozenset` | 70 |

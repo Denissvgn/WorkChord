@@ -32,6 +32,8 @@ flowchart LR
     n6["backend/tests/test_analytics_scopes.py"]
     n7["backend/tests/test_delivery_time_routes.py"]
     n8["backend/tests/test_execution_usage.py"]
+    n9["backend/tests/test_lock_order.py"]
+    n10["backend/tests/test_row_lock_races.py"]
     n1 --> n2
     n2 --> n0
     n2 --> n5
@@ -48,6 +50,11 @@ flowchart LR
     n8 --> n2
     n8 --> n4
     n8 --> n5
+    n9 --> n0
+    n9 --> n2
+    n10 --> n0
+    n10 --> n2
+    n10 --> n5
     click n0 "../modules/app_database.md"
     click n1 "../modules/models___init__.md"
     click n2 "../modules/models_execution_usage.md"
@@ -57,6 +64,8 @@ flowchart LR
     click n6 "../modules/test_analytics_scopes.md"
     click n7 "../modules/test_delivery_time_routes.md"
     click n8 "../modules/test_execution_usage.md"
+    click n9 "../modules/test_lock_order.md"
+    click n10 "../modules/test_row_lock_races.md"
 ```
 
 ### Internal neighbors
@@ -69,6 +78,8 @@ flowchart LR
 | Inbound | [test_analytics_scopes](../modules/test_analytics_scopes.md) |
 | Inbound | [test_delivery_time_routes](../modules/test_delivery_time_routes.md) |
 | Inbound | [test_execution_usage](../modules/test_execution_usage.md) |
+| Inbound | [test_lock_order](../modules/test_lock_order.md) |
+| Inbound | [test_row_lock_races](../modules/test_row_lock_races.md) |
 | Outbound | [app_database](../modules/app_database.md) |
 | Outbound | [time](../modules/time.md) |
 

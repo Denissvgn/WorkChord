@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2793 | [Open section](#entities) |
-| Modules | 1822 | [Open section](#modules) |
+| Entities | 2796 | [Open section](#entities) |
+| Modules | 1826 | [Open section](#modules) |
 | Workflows | 435 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 815 | [Open section](#entry-point-flows) |
@@ -661,6 +661,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [FilterBarOption](entities/FilterBarOption.md)
 - [FilterConfig](entities/FilterConfig.md)
 - [FilterConfigSchema](entities/FilterConfigSchema.md)
+- [Finding](entities/Finding.md)
 - [FirstRunFacts](entities/FirstRunFacts.md)
 - [FirstRunProgress](entities/FirstRunProgress.md)
 - [FirstRunStep](entities/FirstRunStep.md)
@@ -1232,7 +1233,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [QuotaReviewDecision](entities/QuotaReviewDecision.md)
 - [QuotaReviewService](entities/QuotaReviewService.md)
 - [QuotaRows](entities/QuotaRows.md)
+- [Races](entities/Races.md)
 - [RateLimitWindow](entities/RateLimitWindow.md)
+- [RawTransaction](entities/RawTransaction.md)
 - [Reached](entities/Reached.md)
 - [ReactivationRequirement](entities/ReactivationRequirement.md)
 - [ReactivationRequirementKind](entities/ReactivationRequirementKind.md)
@@ -3707,6 +3710,8 @@ Retained history; these declarations are absent from the selected source invento
 - [loader](modules/loader.md) - Installed-resource loader for the PostgreSQL machine contract bundle.
 - [local_admin_code](modules/local_admin_code.md) - Print a single-use code that confirms a trusted-local browser as workspace admin.
 - [local_baseline](modules/local_baseline.md) - Summarize declared local observations without issuing capacity certification.
+- [lock_order](modules/lock_order.md) - Notice a request that locks rows in an order that can deadlock on PostgreSQL.
+- [lock_races](modules/lock_races.md) - Let two real requests meet at a chosen row lock.
 - [maintenance_window_service](modules/maintenance_window_service.md) - Admit, begin, and close one coordinated control-plane maintenance window.
 - [maintenance_windows](modules/maintenance_windows.md) - Operator commands for a coordinated control-plane maintenance window.
 - [manifestCodes](modules/manifestCodes.md) - `frontend/src/features/agentTeamSetup/manifestCodes.ts`
@@ -4306,6 +4311,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_load_seed_postgresql](modules/test_load_seed_postgresql.md) - Real-PostgreSQL small seed and resumability qualification.
 - [test_load_tooling](modules/test_load_tooling.md) - Unit contracts for deterministic, sealed, fail-closed load tooling.
 - [test_local_baseline](modules/test_local_baseline.md) - Local measurements retain limits and cannot become formal certification.
+- [test_lock_order](modules/test_lock_order.md) - The check of tests/support/lock_order.py finds a wrong order, names the route, and leaves right orders alone.
 - [test_maintenance_window](modules/test_maintenance_window.md) - A coordinated maintenance window protects only the live claims whose owners acknowledged it.
 - [test_managed_authority](modules/test_managed_authority.md) - Real principal, transport, scoped-read and command-denial contracts.
 - [test_managed_worker_discovery](modules/test_managed_worker_discovery.md) - Managed discovery attribution, scope and transaction boundaries for assigned workers.
@@ -4423,6 +4429,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_routing_preview_team_scope](modules/test_routing_preview_team_scope.md) - A team-bound PM's routing preview carries only its own team's operational rows.
 - [test_routing_qualification_keys](modules/test_routing_qualification_keys.md) - The deployment's governed qualification key registry and the keys catalog entries hold.
 - [test_routing_qualification_keys_migration](modules/test_routing_qualification_keys_migration.md) - The qualification key upgrade keeps a populated catalog and never drops declared keys silently.
+- [test_row_lock_races](modules/test_row_lock_races.md) - Usage reports, comments, time entries and worker events beside planning and work commands on the same task.
 - [test_row_occupied_days](modules/test_row_occupied_days.md) - Each capacity row's tasks and the whole working days they hold, projected and saved.
 - [test_row_occupied_days_quota](modules/test_row_occupied_days_quota.md) - Occupied days of rows at 0 %, in every combination of capacity, by hours and by supplier quota.
 - [test_run_backend_checks](modules/test_run_backend_checks.md) - Exercise the local backend runner without installing dependencies.

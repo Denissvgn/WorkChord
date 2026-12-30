@@ -101,4 +101,4 @@ flowchart LR
 | `AgentTeamSetupService._account_ack_attempt` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
 | `agent_work_service` | import | [agent_work_service](../modules/agent_work_service.md) | — |
 
-> References: showing 12 of 145 logical references; 133 omitted by the 12-row generated summary limit.
+> References: showing 12 of 147 logical references; 135 omitted by the 12-row generated summary limit.

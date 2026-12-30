@@ -63,7 +63,7 @@ flowchart LR
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [EffectiveTeam](../entities/EffectiveTeam.md) | 30 | — | — |
-| [OperatingTeamService](../entities/OperatingTeamService.md) | 277 | — | — |
+| [OperatingTeamService](../entities/OperatingTeamService.md) | 280 | — | — |
 
 ## Functions
 

@@ -66,15 +66,15 @@ sequenceDiagram
     participant p17 as command_transaction
     participant p18 as emit_outbound_webhook_event
     participant p19 as _authenticate_agent_key
-    participant p20 as _require_scope_requirement
-    participant p21 as IdentityService.actor_context
-    participant p22 as begin_pm_command
-    participant p23 as observe_pm_harness
-    participant p24 as with_next_step
-    participant p25 as OutboundWebhookService.safe_emit_event
-    participant p26 as require_scope
-    participant p27 as lock_planning
-    participant p28 as lock_task_context
+    participant p20 as commit_or_flush
+    participant p21 as _require_scope_requirement
+    participant p22 as IdentityService.actor_context
+    participant p23 as begin_pm_command
+    participant p24 as observe_pm_harness
+    participant p25 as with_next_step
+    participant p26 as OutboundWebhookService.safe_emit_event
+    participant p27 as require_scope
+    participant p28 as lock_planning
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -96,22 +96,22 @@ sequenceDiagram
     p5->>p17: command_transaction
     p9->>p18: emit_outbound_webhook_event
     p5->>p19: _authenticate_agent_key
-    p5->>p20: _require_scope_requirement
-    p5->>p21: IdentityService.actor_context
-    p5->>p22: begin_pm_command
-    p5->>p23: observe_pm_harness
-    p14->>p24: with_next_step
-    p18->>p25: OutboundWebhookService.safe_emit_event
-    p20->>p26: require_scope
-    p22->>p27: lock_planning
-    p16->>p28: lock_task_context
+    p9->>p20: commit_or_flush
+    p5->>p21: _require_scope_requirement
+    p5->>p22: IdentityService.actor_context
+    p5->>p23: begin_pm_command
+    p5->>p24: observe_pm_harness
+    p14->>p25: with_next_step
+    p18->>p26: OutboundWebhookService.safe_emit_event
+    p21->>p27: require_scope
+    p23->>p28: lock_planning
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
 > Call sequence diagram shows 30 of 589 interactions; 559 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 136 (135 omitted); unresolved 1 of 246 (245 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 136 (135 omitted); unresolved 1 of 247 (246 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -125,7 +125,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 215 groups; 207 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 213 groups; 205 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -138,9 +138,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 208; effect analysis evaluated: 160, partial: 4, unavailable: 44. Counts include steps omitted from the displayed trace.
+Source steps: 207; effect analysis evaluated: 159, partial: 4, unavailable: 44. Counts include steps omitted from the displayed trace.
 
-Collector observations for 164 source steps with known totals: observed: 792, emitted: 772, omitted: 20. Unavailable totals are excluded.
+Collector observations for 163 source steps with known totals: observed: 790, emitted: 770, omitted: 20. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

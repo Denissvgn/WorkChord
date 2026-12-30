@@ -61,14 +61,14 @@ sequenceDiagram
     participant p18 as observe_pm_harness
     participant p19 as AgentService._validate_run_fence
     participant p20 as emit_outbound_webhook_event
-    participant p21 as with_next_step
-    participant p22 as OutboundWebhookService.safe_emit_event
-    participant p23 as require_scope
-    participant p24 as lock_planning
-    participant p25 as AgentService.authenticate
-    participant p26 as require_quota_report_scope
-    participant p27 as lock_pm_team
-    participant p28 as AgentService._validate_task_fence
+    participant p21 as commit_or_flush
+    participant p22 as with_next_step
+    participant p23 as OutboundWebhookService.safe_emit_event
+    participant p24 as require_scope
+    participant p25 as lock_planning
+    participant p26 as AgentService.authenticate
+    participant p27 as require_quota_report_scope
+    participant p28 as lock_pm_team
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -91,21 +91,21 @@ sequenceDiagram
     p4->>p18: observe_pm_harness
     p5->>p19: AgentService._validate_run_fence
     p5->>p20: emit_outbound_webhook_event
-    p10->>p21: with_next_step
-    p20->>p22: OutboundWebhookService.safe_emit_event
-    p15->>p23: require_scope
-    p17->>p24: lock_planning
-    p14->>p25: AgentService.authenticate
-    p15->>p26: require_quota_report_scope
-    p17->>p27: lock_pm_team
-    p19->>p28: AgentService._validate_task_fence
+    p5->>p21: commit_or_flush
+    p10->>p22: with_next_step
+    p20->>p23: OutboundWebhookService.safe_emit_event
+    p15->>p24: require_scope
+    p17->>p25: lock_planning
+    p14->>p26: AgentService.authenticate
+    p15->>p27: require_quota_report_scope
+    p17->>p28: lock_pm_team
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 510 interactions; 480 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 514 interactions; 484 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 112 (111 omitted); unresolved 1 of 213 (212 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 113 (112 omitted); unresolved 1 of 216 (215 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -119,7 +119,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 177 groups; 169 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 178 groups; 170 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -134,7 +134,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 186; effect analysis evaluated: 142, partial: 2, unavailable: 42. Counts include steps omitted from the displayed trace.
 
-Collector observations for 144 source steps with known totals: observed: 621, emitted: 603, omitted: 18. Unavailable totals are excluded.
+Collector observations for 144 source steps with known totals: observed: 622, emitted: 604, omitted: 18. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

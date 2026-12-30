@@ -56,18 +56,18 @@ sequenceDiagram
     participant p14 as IdentityService.actor_context
     participant p15 as begin_pm_command
     participant p16 as emit_outbound_webhook_event
-    participant p17 as observe_pm_harness
-    participant p18 as with_next_step
-    participant p19 as OutboundWebhookService.safe_emit_event
-    participant p20 as require_scope
-    participant p21 as lock_planning
-    participant p22 as AgentService.authenticate
-    participant p23 as require_quota_report_scope
-    participant p24 as lock_pm_team
-    participant p25 as process_reactivation_checks
-    participant p26 as require_identity_writes
-    participant p27 as DeliveryDependencyService.reconcile
-    participant p28 as check_pending_prerequisites
+    participant p17 as commit_or_flush
+    participant p18 as observe_pm_harness
+    participant p19 as with_next_step
+    participant p20 as OutboundWebhookService.safe_emit_event
+    participant p21 as require_scope
+    participant p22 as lock_planning
+    participant p23 as AgentService.authenticate
+    participant p24 as require_quota_report_scope
+    participant p25 as lock_pm_team
+    participant p26 as process_reactivation_checks
+    participant p27 as require_identity_writes
+    participant p28 as DeliveryDependencyService.reconcile
     participant p29 as ToolError
     participant p30 as service.task_service.task_to_response(…).model_dump
     p0->>p1: _tool_call
@@ -86,25 +86,25 @@ sequenceDiagram
     p4->>p14: IdentityService.actor_context
     p4->>p15: begin_pm_command
     p5->>p16: emit_outbound_webhook_event
-    p4->>p17: observe_pm_harness
-    p9->>p18: with_next_step
-    p16->>p19: OutboundWebhookService.safe_emit_event
-    p13->>p20: require_scope
-    p15->>p21: lock_planning
-    p11->>p22: AgentService.authenticate
-    p13->>p23: require_quota_report_scope
-    p15->>p24: lock_pm_team
-    p10->>p25: process_reactivation_checks
-    p14->>p26: require_identity_writes
-    p10->>p27: DeliveryDependencyService.reconcile
-    p10->>p28: check_pending_prerequisites
+    p5->>p17: commit_or_flush
+    p4->>p18: observe_pm_harness
+    p9->>p19: with_next_step
+    p16->>p20: OutboundWebhookService.safe_emit_event
+    p13->>p21: require_scope
+    p15->>p22: lock_planning
+    p11->>p23: AgentService.authenticate
+    p13->>p24: require_quota_report_scope
+    p15->>p25: lock_pm_team
+    p10->>p26: process_reactivation_checks
+    p14->>p27: require_identity_writes
+    p10->>p28: DeliveryDependencyService.reconcile
     p1-->>p29: ToolError(_structured_tool_error(...))
     p2-->>p30: service.task_service.task_to_response(…).model_dump(mode='json')
 ```
 
 > Call sequence diagram shows 30 of 500 interactions; 470 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 113 (112 omitted); unresolved 1 of 218 (217 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 113 (112 omitted); unresolved 1 of 219 (218 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -118,7 +118,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 170 groups; 162 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 169 groups; 161 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -131,9 +131,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 170; effect analysis evaluated: 131, partial: 2, unavailable: 37. Counts include steps omitted from the displayed trace.
+Source steps: 169; effect analysis evaluated: 130, partial: 2, unavailable: 37. Counts include steps omitted from the displayed trace.
 
-Collector observations for 133 source steps with known totals: observed: 584, emitted: 566, omitted: 18. Unavailable totals are excluded.
+Collector observations for 132 source steps with known totals: observed: 582, emitted: 564, omitted: 18. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

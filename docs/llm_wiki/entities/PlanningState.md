@@ -35,10 +35,10 @@ flowchart LR
     n7["backend/tests/test_iteration_closure.py"]
     n8["backend/tests/test_iteration_date_move.py"]
     n9["backend/tests/test_live_attempt_updates.py"]
-    n10["backend/tests/test_profile_capacity.py"]
-    n11["backend/tests/test_rebaseline_reason_preview.py"]
-    n12["backend/tests/test_task_discussion.py"]
-    n13["backend/tests/test_task_reactivation.py"]
+    n10["rows (backend/tests/test_lock_order.py)"]
+    n11["test_the_real_sign_in_takes_exactly_the_locks_that_are_named (backend/tests/test_lock_order.py)"]
+    n12["backend/tests/test_profile_capacity.py"]
+    n13["backend/tests/test_rebaseline_reason_preview.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -62,10 +62,10 @@ flowchart LR
     click n7 "../modules/test_iteration_closure.md"
     click n8 "../modules/test_iteration_date_move.md"
     click n9 "../modules/test_live_attempt_updates.md"
-    click n10 "../modules/test_profile_capacity.md"
-    click n11 "../modules/test_rebaseline_reason_preview.md"
-    click n12 "../modules/test_task_discussion.md"
-    click n13 "../modules/test_task_reactivation.md"
+    click n10 "../modules/test_lock_order.md"
+    click n11 "../modules/test_lock_order.md"
+    click n12 "../modules/test_profile_capacity.md"
+    click n13 "../modules/test_rebaseline_reason_preview.md"
 ```
 
 ### Summary
@@ -92,9 +92,9 @@ flowchart LR
 | `test_iteration_closure` | import | [test_iteration_closure](../modules/test_iteration_closure.md) | — |
 | `test_iteration_date_move` | import | [test_iteration_date_move](../modules/test_iteration_date_move.md) | — |
 | `test_live_attempt_updates` | import | [test_live_attempt_updates](../modules/test_live_attempt_updates.md) | — |
+| `rows` | call | [test_lock_order](../modules/test_lock_order.md) | 1 |
+| `test_the_real_sign_in_takes_exactly_the_locks_that_are_named` | call | [test_lock_order](../modules/test_lock_order.md) | 1 |
 | `test_profile_capacity` | import | [test_profile_capacity](../modules/test_profile_capacity.md) | — |
 | `test_rebaseline_reason_preview` | import | [test_rebaseline_reason_preview](../modules/test_rebaseline_reason_preview.md) | — |
-| `test_task_discussion` | import | [test_task_discussion](../modules/test_task_discussion.md) | — |
-| `test_task_reactivation` | import | [test_task_reactivation](../modules/test_task_reactivation.md) | — |
 
-> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.
+> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.

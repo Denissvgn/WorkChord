@@ -63,14 +63,14 @@ sequenceDiagram
     participant p18 as begin_pm_command
     participant p19 as observe_pm_harness
     participant p20 as with_next_step
-    participant p21 as require_scope
-    participant p22 as lock_planning
-    participant p23 as AgentService.authenticate
-    participant p24 as require_quota_report_scope
-    participant p25 as lock_pm_team
-    participant p26 as process_reactivation_checks
-    participant p27 as require_identity_writes
-    participant p28 as DeliveryDependencyService.reconcile
+    participant p21 as commit_or_flush
+    participant p22 as require_scope
+    participant p23 as lock_planning
+    participant p24 as AgentService.authenticate
+    participant p25 as require_quota_report_scope
+    participant p26 as lock_pm_team
+    participant p27 as process_reactivation_checks
+    participant p28 as require_identity_writes
     participant p29 as ToolError
     participant p30 as data.model_dump
     p0->>p1: _tool_call
@@ -93,21 +93,21 @@ sequenceDiagram
     p4->>p18: begin_pm_command
     p4->>p19: observe_pm_harness
     p9->>p20: with_next_step
-    p14->>p21: require_scope
-    p18->>p22: lock_planning
-    p13->>p23: AgentService.authenticate
-    p14->>p24: require_quota_report_scope
-    p18->>p25: lock_pm_team
-    p12->>p26: process_reactivation_checks
-    p15->>p27: require_identity_writes
-    p12->>p28: DeliveryDependencyService.reconcile
+    p17->>p21: commit_or_flush
+    p14->>p22: require_scope
+    p18->>p23: lock_planning
+    p13->>p24: AgentService.authenticate
+    p14->>p25: require_quota_report_scope
+    p18->>p26: lock_pm_team
+    p12->>p27: process_reactivation_checks
+    p15->>p28: require_identity_writes
     p1-->>p29: ToolError(_structured_tool_error(...))
     p2-->>p30: data.model_dump(mode='json')
 ```
 
 > Call sequence diagram shows 30 of 506 interactions; 476 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 119 (118 omitted); unresolved 1 of 215 (214 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 119 (118 omitted); unresolved 1 of 216 (215 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -121,7 +121,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 180 groups; 172 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 178 groups; 170 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -134,9 +134,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 173; effect analysis evaluated: 127, partial: 5, unavailable: 41. Counts include steps omitted from the displayed trace.
+Source steps: 172; effect analysis evaluated: 126, partial: 5, unavailable: 41. Counts include steps omitted from the displayed trace.
 
-Collector observations for 132 source steps with known totals: observed: 594, emitted: 573, omitted: 21. Unavailable totals are excluded.
+Collector observations for 131 source steps with known totals: observed: 592, emitted: 571, omitted: 21. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

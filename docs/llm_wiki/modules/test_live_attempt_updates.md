@@ -55,6 +55,7 @@ A begun attempt stays valid across recorded updates of its linked pull request, 
 flowchart LR
     n0["backend"]
     n1["backend/tests/test_live_attempt_updates.py"]
+    n0 --> n1
     n1 --> n0
     click n1 "../modules/test_live_attempt_updates.md"
 ```
@@ -65,6 +66,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
+| Inbound | `backend` (1) |
 | Outbound | `backend` (27) |
 
 ### External packages
@@ -73,7 +75,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 27 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 28 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

@@ -18,12 +18,12 @@ A capacity allocation removal reserves the shared planning input and affected it
 
 | Source | Symbols |
 |--------|---------|
-| `app.authority` | `internal_authority`, `AuthorityError`, `internal_authority`, `require_project`, `AuthorityError`, `internal_authority` |
+| `app.authority` | `internal_authority`, `AuthorityError`, `internal_authority`, `require_project`, `AuthorityError`, `internal_authority`, `internal_authority` |
 | `app.models.capacity` | `PlanningState` |
-| `app.models.iteration` | `Iteration` |
+| `app.models.iteration` | `Iteration`, `Iteration` |
 | `app.models.project` | `Project` |
 | `app.models.recovery` | `ApplicationSnapshot` |
-| `app.models.task` | `Task`, `Task` |
+| `app.models.task` | `Task`, `Task`, `Task` |
 | `app.mutation_versions` | `require_mutation_revision`, `require_mutation_revision` |
 | `app.refusal_next_steps` | `with_next_step` |
 | `app.runtime_telemetry` | `metrics` |
@@ -44,9 +44,10 @@ A capacity allocation removal reserves the shared planning input and affected it
 | `dataclasses` | `dataclass`, `field` |
 | `functools` | `wraps` |
 | `inspect` | `python_inspect` |
-| `sqlalchemy` | `select`, `update` |
+| `sqlalchemy` | `select`, `text`, `update` |
 | `sqlalchemy.dialects.postgresql` | `insert` |
 | `sqlalchemy.dialects.sqlite` | `insert` |
+| `sqlalchemy.exc` | `DBAPIError` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
 | `sqlalchemy.orm.attributes` | `set_committed_value` |
 | `typing` | `Any`, `Literal` |
@@ -69,7 +70,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (179) |
+| Inbound | `backend` (181) |
 | Outbound | `backend` (22) |
 
 ### External packages
@@ -78,7 +79,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 191 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 193 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -101,5 +102,8 @@ flowchart LR
 | `preview_command` | `(function)` | — | Give a calculation a rollback boundary in every transport and direct invocation. |
 | `lock_backlog_project` | *(async)* `(db, project_id)` | — | Serialize unscheduled hierarchy writes without manufacturing an iteration. |
 | `lock_iterations` | *(async)* `(db: AsyncSession, iteration_ids, *, expected = None, require_expected = False, revision_field = 'expected_revisions') -> dict[int, int]` | — | Acquire aggregate locks in ascending ID order, then task locks in ascending ID order. |
+| `before_table_locks` | *(async)* `(db, table) -> None` | — | Wait for a dispatch here, before this command locks a row that it is about to write in ``table``. |
+| `plan_lock_round` | `(task_iteration, record_iteration, busy) -> list[tuple[int \| str, bool]]` | — | The rows that a round of ``lock_task_after_iteration`` locks, in order, each with whether only if it is free. |
+| `lock_task_after_iteration` | *(async)* `(db, task_id, names) -> bool` | — | Lock a task for a new row that also names an iteration, without the shared planning lock. |
 | `planning_input_reservation` | *(async)* `(db, kind, values)` | `@asynccontextmanager` | Validate one complete outer observation and bound nested input writes to it. |
 | `schedule_input_command` | `(kind)` | — | Capture and revise every affected iteration before editing shared planning inputs. |

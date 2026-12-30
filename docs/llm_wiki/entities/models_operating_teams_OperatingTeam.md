@@ -37,9 +37,9 @@ flowchart LR
     n7["backend/app/services/team_transition.py"]
     n8["test_routing_hold_after_withdrawing_project_team_eligibility (backend/tests/test_iteration_coordinator.py)"]
     n9["test_bound_team_quota_revision_is_stable_and_tracks_coverage (backend/tests/test_reviewer_feasibility.py)"]
-    n10["prepare (backend/tests/test_task_model_choice.py)"]
-    n11["test_connected_pm_can_review_over_http_and_save_once_via_mcp (backend/tests/test_task_model_choice.py)"]
-    n12["scripts/ci/serve_disposable_api.py"]
+    n10["arrange (backend/tests/test_row_lock_races.py)"]
+    n11["test_mapping_a_team_lets_new_rows_name_the_scope (backend/tests/test_row_lock_races.py)"]
+    n12["prepare (backend/tests/test_task_model_choice.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -62,9 +62,9 @@ flowchart LR
     click n7 "../modules/team_transition.md"
     click n8 "../modules/test_iteration_coordinator.md"
     click n9 "../modules/test_reviewer_feasibility.md"
-    click n10 "../modules/test_task_model_choice.md"
-    click n11 "../modules/test_task_model_choice.md"
-    click n12 "../modules/serve_disposable_api.md"
+    click n10 "../modules/test_row_lock_races.md"
+    click n11 "../modules/test_row_lock_races.md"
+    click n12 "../modules/test_task_model_choice.md"
 ```
 
 ### Summary
@@ -92,6 +92,8 @@ flowchart LR
 | `team_transition` | import | [team_transition](../modules/team_transition.md) | — |
 | `test_routing_hold_after_withdrawing_project_team_eligibility` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
 | `test_bound_team_quota_revision_is_stable_and_tracks_coverage` | call | [test_reviewer_feasibility](../modules/test_reviewer_feasibility.md) | 1 |
+| `arrange` | call | [test_row_lock_races](../modules/test_row_lock_races.md) | 1 |
+| `test_mapping_a_team_lets_new_rows_name_the_scope` | call | [test_row_lock_races](../modules/test_row_lock_races.md) | 1 |
 | `prepare` | call | [test_task_model_choice](../modules/test_task_model_choice.md) | 1 |
-| `test_connected_pm_can_review_over_http_and_save_once_via_mcp` | call | [test_task_model_choice](../modules/test_task_model_choice.md) | 1 |
-| `serve_disposable_api` | import | [serve_disposable_api](../modules/serve_disposable_api.md) | — |
+
+> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.

@@ -97,16 +97,16 @@ sequenceDiagram
     participant p16 as closure_assignments
     participant p17 as AgentService._runtime_instance_refused
     participant p18 as DiscussionService.enqueue
-    participant p19 as commit_or_flush
-    participant p20 as AgentWorkService._current_recovery_codes
-    participant p21 as AgentWorkService._work_item
-    participant p22 as AgentWorkService._paginate_single_collection
-    participant p23 as AgentWorkService._paginate_work_collections
-    participant p24 as AgentWorkService._read_actor_queue_revision
-    participant p25 as AgentWorkService.actor_response
-    participant p26 as AgentWorkService._healthy_execution
-    participant p27 as AgentWorkService._live_claim
-    participant p28 as AgentWorkService._execution_assignment_view
+    participant p19 as AgentWorkService._current_recovery_codes
+    participant p20 as AgentWorkService._work_item
+    participant p21 as AgentWorkService._paginate_single_collection
+    participant p22 as AgentWorkService._paginate_work_collections
+    participant p23 as AgentWorkService._read_actor_queue_revision
+    participant p24 as AgentWorkService.actor_response
+    participant p25 as AgentWorkService._healthy_execution
+    participant p26 as AgentWorkService._live_claim
+    participant p27 as AgentWorkService._execution_assignment_view
+    participant p28 as AgentWorkService._definition_blockers
     participant p29 as print
     participant p30 as url.startswith
     p0->>p1: execute
@@ -127,23 +127,23 @@ sequenceDiagram
     p7->>p16: closure_assignments
     p4->>p17: AgentService._runtime_instance_refused
     p3->>p18: DiscussionService.enqueue
-    p4->>p19: commit_or_flush
-    p5->>p20: AgentWorkService._current_recovery_codes
-    p5->>p21: AgentWorkService._work_item
-    p7->>p22: AgentWorkService._paginate_single_collection
-    p5->>p23: AgentWorkService._paginate_work_collections
-    p5->>p24: AgentWorkService._read_actor_queue_revision
-    p5->>p25: AgentWorkService.actor_response
-    p6->>p26: AgentWorkService._healthy_execution
-    p6->>p27: AgentWorkService._live_claim
-    p6->>p28: AgentWorkService._execution_assignment_view
+    p5->>p19: AgentWorkService._current_recovery_codes
+    p5->>p20: AgentWorkService._work_item
+    p7->>p21: AgentWorkService._paginate_single_collection
+    p5->>p22: AgentWorkService._paginate_work_collections
+    p5->>p23: AgentWorkService._read_actor_queue_revision
+    p5->>p24: AgentWorkService.actor_response
+    p6->>p25: AgentWorkService._healthy_execution
+    p6->>p26: AgentWorkService._live_claim
+    p6->>p27: AgentWorkService._execution_assignment_view
+    p6->>p28: AgentWorkService._definition_blockers
     p0-->>p29: print(json.dumps(...))
     p1-->>p30: url.startswith('sqlite')
 ```
 
-> Call sequence diagram shows 30 of 1581 interactions; 1551 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1578 interactions; 1548 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 373 (372 omitted); unresolved 1 of 695 (694 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 373 (372 omitted); unresolved 1 of 694 (693 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -157,7 +157,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/database_config.py:parse_database_configuration` | 11 | [backend/app/database_config.py](../modules/database_config.md) | internal | 45 |
 | `backend/app/database_config.py:_settings_value` | 14 | - | external | 1 |
 | `backend/app/database_config.py:_settings_value` | 14 | [backend/app/database_config.py](../modules/database_config.md) | internal | 1 |
-> Omission summary shows 8 of 421 groups; 413 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 419 groups; 411 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -170,9 +170,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 514; effect analysis evaluated: 419, partial: 8, unavailable: 87. Counts include steps omitted from the displayed trace.
+Source steps: 512; effect analysis evaluated: 417, partial: 8, unavailable: 87. Counts include steps omitted from the displayed trace.
 
-Collector observations for 427 source steps with known totals: observed: 2414, emitted: 2318, omitted: 96. Unavailable totals are excluded.
+Collector observations for 425 source steps with known totals: observed: 2410, emitted: 2314, omitted: 96. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
