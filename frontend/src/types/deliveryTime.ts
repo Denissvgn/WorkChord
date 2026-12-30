@@ -14,6 +14,11 @@ export interface DeliveryTimeEntry {
     source: string;
     name?: string | null;
     external_id?: string | null;
+    code?: string | null;
+    run_id?: number | null;
+    assignment_id?: number | null;
+    /** Of a revision that is neither the submitted commit nor its merge. */
+    superseded?: boolean;
     evidence_url?: string | null;
 }
 
@@ -26,6 +31,8 @@ export interface TaskDeliveryTime {
     largest_waits: DeliveryTimeEntry[];
     open_waits: DeliveryTimeEntry[];
     entries: DeliveryTimeEntry[];
+    /** More entries exist than are listed, the newest among them. */
+    entries_truncated?: boolean;
 }
 
 export interface DeliverySpanSample {

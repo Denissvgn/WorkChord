@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { missingOf, openWaitsOf, reviewTimeOf } from '../../features/deliveryHistory';
 import { checkWord } from '../../features/deliveryProgress';
 import { deliveryTimeService } from '../../services/deliveryTimeService';
 import type { DeliveryTimeEntry } from '../../types/deliveryTime';
@@ -88,18 +89,21 @@ const Deployment = ({ task, evidence }: { task: Task; evidence: TaskDeliveryEvid
 };
 
 /** What the reports say about local checks: each with its revision, and no verdict over them. */
-const LocalChecks = ({ entries, submitted }: { entries: DeliveryTimeEntry[]; submitted: string | null | undefined }) => {
+const LocalChecks = ({ entries, cut, submitted }: { entries: DeliveryTimeEntry[]; cut: boolean; submitted: string | null | undefined }) => {
     const { t, i18n } = useTranslation();
     const reported = entries.filter(entry => entry.stage === 'local_qualification');
-    if (reported.length === 0) return <>{t('deliveryProgress.noneReported')}</>;
-    return <ul className="space-y-1">
+    // A cut list lacks the newest entries, so it proves neither that there is no report nor that these are all.
+    const notAll = cut && <span className="block text-content-secondary">{t('deliveryProgress.notAllListed')}</span>;
+    if (reported.length === 0) return notAll || <>{t('deliveryProgress.noneReported')}</>;
+    return <><ul className="space-y-1">
         {reported.map(entry => <li key={`${entry.source}:${entry.external_id}:${entry.revision}`}>
             {entry.source}: {t(`deliveryProgress.local.${entry.state === 'timed' ? known(KNOWN_OUTCOMES, entry.outcome, 'ended') : entry.state}`)}
-            {entry.finished_at && <span className="text-content-secondary"> · {localTime(entry.finished_at, i18n.language)}</span>}
+            {/* Of two times that contradict each other neither is shown. */}
+            {entry.finished_at && entry.code !== 'conflicting_times' && <span className="text-content-secondary"> · {localTime(entry.finished_at, i18n.language)}</span>}
             {entry.revision && <> · <code className="font-mono text-xs" title={entry.revision}>{entry.revision.slice(0, 7)}</code></>}
             {entry.revision && submitted && entry.revision !== submitted && <span className="text-content-secondary"> ({t('deliveryProgress.anotherRevision')})</span>}
         </li>)}
-    </ul>;
+    </ul>{notAll}</>;
 };
 
 /**
@@ -127,13 +131,15 @@ export const TaskDeliverySection = ({ task }: { task: Task }) => {
         return text && <span className="text-content-secondary"> · {text}</span>;
     };
     const waitName = (entry: DeliveryTimeEntry) => t(`deliveryProgress.wait.${known(KNOWN_WAITS, entry.reason, 'unknown')}`);
-    const reviewedAt = read?.entries.filter(entry => entry.stage === 'review' && entry.finished_at).at(-1)?.finished_at;
+    const reviewedAt = read && evidence && reviewTimeOf(task, evidence, read.entries);
+    const openWaits = read ? openWaitsOf(evidence, read.open_waits) : [];
+    const missing = read ? missingOf(evidence, read) : [];
     return (
         <section aria-labelledby={headingId} className="flex flex-col gap-2 rounded-md border border-border p-3" data-delivery-section="">
             <h3 id={headingId} className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t('deliveryProgress.title')}</h3>
             <dl className="space-y-1.5">
                 <Row label={t('deliveryProgress.stage.localChecks')}>
-                    {read ? <LocalChecks entries={read.entries} submitted={submission?.commit_sha} /> : '…'}
+                    {read ? <LocalChecks entries={read.entries} cut={Boolean(read.entries_truncated)} submitted={submission?.commit_sha} /> : '…'}
                 </Row>
                 <Row label={t('deliveryProgress.stage.submitted')}>
                     {!submission ? t(task.status === 'active' ? 'deliveryProgress.notSubmitted' : 'deliveryProgress.noSubmittedRevision') : <>
@@ -172,13 +178,13 @@ export const TaskDeliverySection = ({ task }: { task: Task }) => {
                         {entry.evidence_url && <> · <External href={entry.evidence_url} label={`${waitName(entry)} ${entry.evidence_url}`}>↗</External></>}
                     </li>)}</ul>
                 </Row>}
-                {read && read.open_waits.length > 0 && <Row label={t('deliveryProgress.times.openWaits')}>
-                    <ul>{read.open_waits.map((entry, index) => <li key={index}>
+                {openWaits.length > 0 && <Row label={t('deliveryProgress.times.openWaits')}>
+                    <ul>{openWaits.map((entry, index) => <li key={index}>
                         {waitName(entry)} {t('deliveryProgress.times.since', { time: localTime(entry.started_at, i18n.language) })}
                     </li>)}</ul>
                 </Row>}
-                {read && read.missing.length > 0 && <Row label={t('deliveryProgress.times.missing')}>
-                    <ul className="text-content-secondary">{read.missing.map(item => <li key={`${item.stage}:${item.code}`}>
+                {missing.length > 0 && <Row label={t('deliveryProgress.times.missing')}>
+                    <ul className="text-content-secondary">{missing.map(item => <li key={`${item.stage}:${item.code}`}>
                         {t(`deliveryProgress.missingStage.${known(KNOWN_MISSING_STAGES, item.stage, 'wait')}`)}: {t(`deliveryProgress.missingCode.${known(KNOWN_MISSING, item.code, 'other')}`)}
                     </li>)}</ul>
                 </Row>}

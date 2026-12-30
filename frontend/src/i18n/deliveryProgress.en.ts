@@ -42,6 +42,7 @@ export const deliveryProgressEnglish = {
 
     title: 'Delivery',
     lastRead: 'Last read {{time}}: {{checks}}',
+    earlierRead: 'From an earlier read: {{checks}}',
     stage: {
         localChecks: 'Local checks',
         submitted: 'Submitted',
@@ -59,6 +60,7 @@ export const deliveryProgressEnglish = {
     noPullRequest: 'No pull request in this submission',
     noCommit: 'No single commit named: submit again with its commit',
     noneReported: 'None reported',
+    notAllListed: 'Not all records are listed, so reports may be missing',
     anotherRevision: 'another revision',
     readAt: 'read {{time}}',
     state: {
@@ -124,7 +126,7 @@ export const deliveryProgressEnglish = {
     laterNotCompared: 'A later deployment is not compared yet.',
     ownNotCompared: 'A deployment of a release with this task is not compared yet. Read GitHub to compare.',
     noDeploymentOfMerge: 'No deployment known to contain this merge',
-    noDeployment: 'No deployment recorded',
+    noDeployment: 'No deployment known to contain this work',
     otherPullRequests: 'Other linked pull requests, not shown here: {{count}}',
     pullRequestLink: 'Pull request',
     commitLink: 'Commit {{sha}}',
@@ -134,7 +136,7 @@ export const deliveryProgressEnglish = {
         largestWaits: 'Largest waits',
         openWaits: 'Still waiting',
         since: 'since {{time}}',
-        missing: 'Times missing',
+        missing: 'Times missing for this submission',
         title: 'Delivery times',
         firstCommitToAcceptance: 'First commit to acceptance',
         acceptanceToDeployment: 'Acceptance to deployment',

@@ -1,10 +1,10 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { deliveryEvidence } from '../../test/fixtures/deliveryEvidence';
 import { changeAppLanguage } from '../../i18n/i18n';
 import { localTime } from './deliveryWords';
-import type { IterationDeliveryTime, TaskDeliveryTime } from '../../types/deliveryTime';
+import type { DeliveryTimeEntry, IterationDeliveryTime, TaskDeliveryTime } from '../../types/deliveryTime';
 import type { Task, TaskDeliveryEvidence } from '../../types/task';
 import { DeliveryTimesBlock } from './DeliveryTimesBlock';
 import { DeliveryToken } from './DeliveryToken';
@@ -18,7 +18,7 @@ const MERGE = 'e'.repeat(40);
 const PULL = 'https://github.com/example/project/pull/39';
 
 const evidence = (overrides: Partial<TaskDeliveryEvidence> = {}): TaskDeliveryEvidence => ({
-    ...deliveryEvidence('approved'),
+    ...deliveryEvidence('approved', { review: { assignment_id: 71 } }),
     submission: { actor_id: 1, run_id: 41, commit_sha: SHA, pull_request: PULL, submitted_at: '2026-12-16T05:23:31Z' },
     checks: { state: 'success', total: 2, observed_at: '2026-12-16T05:30:00Z', counts: { success: 2 } },
     merge: { state: 'merged', target_branch: 'main', merge_commit_sha: MERGE, merged_at: '2026-12-16T06:30:27Z' },
@@ -45,7 +45,7 @@ const read = (overrides: Partial<TaskDeliveryTime> = {}): TaskDeliveryTime => ({
     entries: [
         { task_id: 101, stage: 'local_qualification', state: 'timed', outcome: 'passed', revision: 'f'.repeat(40), finished_at: '2026-12-16T05:00:00Z', origin: 'reported', source: 'local-ci', external_id: '1' },
         { task_id: 101, stage: 'local_qualification', state: 'unfinished', revision: SHA, origin: 'reported', source: 'local-ci', external_id: '2' },
-        { task_id: 101, stage: 'review', state: 'timed', outcome: 'passed', finished_at: '2026-12-16T05:24:45Z', origin: 'workchord', source: 'workchord', external_id: '7' },
+        { task_id: 101, stage: 'review', state: 'timed', outcome: 'passed', finished_at: '2026-12-16T05:24:45Z', origin: 'workchord', source: 'workchord', external_id: '71', assignment_id: 71, run_id: 41 },
     ],
     ...overrides,
 });
@@ -114,6 +114,18 @@ describe('the delivery line of a row', () => {
         renderWithProviders(<DeliveryToken task={task()} />);
         await waitFor(() => expect(shown()).toBe('Откат: production +1 · после слияния: не пройдены'));
     });
+
+    it('names in Russian what was not verified, and says of checks only that none were found', async () => {
+        await act(async () => { await changeAppLanguage('ru'); });
+        const deployment = { state: 'unknown' as const, environments: [
+            { environment: 'production', status: 'not_verified' as const, acceptance_decision: 'not_run' as const, source_revision: MERGE, deployed_at: '2026-12-16T07:57:00Z' }] };
+        renderWithProviders(<DeliveryToken task={task({ delivery_evidence: evidence({ deployment, post_merge_checks: { state: 'none' } }) })} />);
+        await waitFor(() => expect(shown()).toBe('Развёртывание не проверено: production · после слияния: проверки не найдены'));
+        cleanup();
+        renderWithProviders(<DeliveryToken task={task({ delivery_evidence: evidence({ merge: { state: 'open' }, checks: { state: 'none' },
+            post_merge_checks: undefined, deployment: { state: 'unknown' } }) })} />);
+        expect(shown()).toBe('Не слито · проверки не найдены');
+    });
 });
 
 describe('the delivery section of a task', () => {
@@ -176,8 +188,16 @@ describe('the delivery section of a task', () => {
         renderWithProviders(<TaskDeliverySection task={task()} />);
         await waitFor(() => expect(row('Largest waits')).toContain('Waiting for the merge: 1 h 5 min'));
         expect(row('Still waiting')).toBe(`Blocked since ${localTime('2026-12-16T08:00:00Z', 'en')}`);
-        expect(row('Times missing')).toContain('Checks after merge: not all read yet; read GitHub again');
-        expect(row('Times missing')).toContain('Deployment: no deployment known to contain it');
+        expect(row('Times missing for this submission')).toContain('Checks after merge: not all read yet; read GitHub again');
+    });
+
+    it('says of a deployment only that none is known to contain the work, also where the release recorded one', async () => {
+        // The pull request was never read, so a recorded deployment of a later revision cannot be matched with the work.
+        const unread = task({ delivery_evidence: evidence({ merge: { state: 'unknown' }, post_merge_checks: undefined, deployment: { state: 'unknown' } }) });
+        renderWithProviders(<TaskDeliverySection task={unread} />);
+        await waitFor(() => expect(row('Deployment')).toBe('No deployment known to contain this work'));
+        await act(async () => { await changeAppLanguage('ru'); });
+        await waitFor(() => expect(row('Развёртывание')).toBe('Нет развёртывания, о котором известно, что оно содержит эту работу'));
     });
 
     it('keeps every stage when the times cannot be read, and offers the read again', async () => {
@@ -210,6 +230,125 @@ describe('the delivery section of a task', () => {
         renderWithProviders(<TaskDeliverySection task={task({ delivery_evidence: evidence({ post_merge_checks: { state: 'not_read' }, deployment: { state: 'unknown' } }) })} />);
         await waitFor(() => expect(row('Checks after merge')).toBe('Not read'));
         expect(row('Deployment')).toBe('No deployment known to contain this merge');
+    });
+});
+
+describe('the delivery section beside a task with an earlier round', () => {
+    const entry = (stage: string, values: Partial<DeliveryTimeEntry>): DeliveryTimeEntry =>
+        ({ task_id: 101, stage, state: 'timed', origin: 'workchord', source: 'workchord', ...values });
+    const wait = (reason: string) => entry('wait', { state: 'unfinished', reason, started_at: '2026-12-16T05:00:00Z' });
+    // An earlier submission was rejected at 04:00; the one shown was made at 05:23.
+    const rejection = entry('review', { outcome: 'failed', finished_at: '2026-12-16T04:00:00Z', assignment_id: 70, run_id: 40, superseded: true });
+    const open = { merge: { state: 'open' as const }, post_merge_checks: undefined, deployment: { state: 'unknown' as const } };
+    const answer = (overrides: Partial<TaskDeliveryTime>) => times.getForTask.mockResolvedValue(read({
+        entries: [], missing: [], open_waits: [], largest_waits: [], submitted_at: '2026-12-16T05:23:31Z', ...overrides,
+    }));
+    const show = async (values: Partial<Task>) => {
+        renderWithProviders(<TaskDeliverySection task={task(values)} />);
+        await waitFor(() => expect(row('Local checks')).not.toBe('…'));
+    };
+    const label = (name: string) => within(section()).queryByText(name, { selector: 'dt' });
+    const local = (value: string) => localTime(value, 'en')!;
+
+    it.each([
+        ['no reviewer', { state: 'unassigned' }, 'No reviewer assigned'],
+        ['an assigned reviewer', { state: 'assigned', assignment_id: 72, reviewer_name: 'Morgan' }, 'Assigned to Morgan'],
+        ['a review that no longer counts', { state: 'stale', assignment_id: 72 }, 'The assigned review no longer counts'],
+        ['a pass held by a person, which has no recorded time', { state: 'approved', approval_id: 3, approver_kind: 'person' }, 'Passed, waits for the merge'],
+        ['a pass whose entry is of the earlier submission', { state: 'approved', assignment_id: 70 }, 'Passed, waits for the merge'],
+        ['a pass that another assignment has no entry for yet', { state: 'approved', assignment_id: 74 }, 'Passed, waits for the merge'],
+    ] as const)('puts no time of an earlier review beside %s', async (_name, review, words) => {
+        answer({ entries: [{ ...rejection, outcome: 'passed' }, entry('review', { state: 'unknown', finished_at: '2026-12-16T04:30:00Z' }),
+            entry('review', { outcome: 'passed', finished_at: '2026-12-16T05:35:00Z', assignment_id: 73, run_id: 41 })] });
+        await show({ delivery_evidence: evidence({ ...open, review }) });
+        expect(row('Review')).toBe(words);
+    });
+
+    it('puts the time of the held pass beside it, and the time of the acceptance beside an accepted task', async () => {
+        answer({ entries: [rejection, entry('review', { outcome: 'passed', finished_at: '2026-12-16T05:40:00Z', assignment_id: 72, run_id: 41 }),
+            entry('review', { state: 'unknown', finished_at: '2026-12-16T07:00:00Z' })] });
+        await show({ delivery_evidence: evidence({ ...open, review: { state: 'approved', assignment_id: 72 } }) });
+        expect(row('Review')).toBe(`Passed, waits for the merge · ${local('2026-12-16T05:40:00Z')}`);
+        cleanup();
+        await show({ status: 'closed', accepted_at: '2026-12-16T06:00:00Z', delivery_evidence: evidence({ review: { state: 'accepted' } }) });
+        expect(row('Review')).toBe(`Accepted · ${local('2026-12-16T06:00:00Z')}`);
+    });
+
+    it('does not say that nothing was reported where the list of reports is cut', async () => {
+        answer({ entries_truncated: true });
+        await show({});
+        expect(row('Local checks')).toBe('Not all records are listed, so reports may be missing');
+        cleanup();
+        answer({ entries_truncated: true, entries: [entry('local_qualification', { outcome: 'passed', revision: SHA, source: 'local-ci' })] });
+        await show({});
+        expect(row('Local checks')).toContain('local-ci: passed');
+        expect(row('Local checks')).toContain('reports may be missing');
+    });
+
+    it('shows neither of two finish times that contradict each other', async () => {
+        answer({ entries: [entry('local_qualification', { state: 'unknown', code: 'conflicting_times', finished_at: '2026-12-16T05:00:00Z', source: 'local-ci' })] });
+        await show({});
+        expect(row('Local checks')).toBe('local-ci: times cannot be used');
+    });
+
+    it('waits for no reviewer and no merge where nothing is submitted', async () => {
+        answer({ open_waits: [wait('awaiting_review_assignment'), wait('awaiting_merge')], missing: [{ stage: 'preparation', code: 'not_recorded' }] });
+        await show({ status: 'active', delivery_evidence: undefined });
+        expect(label('Still waiting')).toBeNull();
+        expect(label('Times missing for this submission')).toBeNull();
+        cleanup();
+        // Work that a person resolved: there is evidence, and no submission.
+        await show({ delivery_evidence: evidence({ ...open, submission: null, review: { state: 'unassigned' } }) });
+        expect(label('Still waiting')).toBeNull();
+        expect(label('Times missing for this submission')).toBeNull();
+    });
+
+    it('waits for a merge only while a pass is held', async () => {
+        answer({ open_waits: [wait('awaiting_merge'), wait('blocked')], missing: [{ stage: 'wait', code: 'unfinished' }] });
+        await show({ delivery_evidence: evidence({ ...open, review: { state: 'stale' } }) });
+        expect(row('Still waiting')).toBe(`Blocked since ${local('2026-12-16T05:00:00Z')}`);
+        cleanup();
+        await show({ delivery_evidence: evidence({ ...open, review: { state: 'approved', assignment_id: 72 } }) });
+        expect(row('Still waiting')).toContain('Waiting for the merge since');
+        cleanup();
+        answer({ open_waits: [wait('awaiting_merge')], missing: [{ stage: 'wait', code: 'unfinished' }] });
+        await show({ delivery_evidence: evidence({ ...open, review: { state: 'stale' } }) });
+        expect(label('Still waiting')).toBeNull();
+        expect(label('Times missing for this submission')).toBeNull();
+    });
+
+    it('names as missing only what the lines above do not show', async () => {
+        answer({ missing: [{ stage: 'merge', code: 'not_recorded' }, { stage: 'deployment', code: 'revision_not_confirmed' },
+            { stage: 'review', code: 'not_recorded' }] });
+        await show({});  // merged with its time, and a listed environment
+        expect(row('Times missing for this submission')).toBe('Review: no times recorded');
+        cleanup();
+        await show({ delivery_evidence: evidence({ ...open }) });
+        expect(row('Times missing for this submission')).toContain('Merge: no times recorded');
+        expect(row('Times missing for this submission')).toContain('Deployment: no deployment known to contain it');
+    });
+
+    it('names an unfinished or unusable time only where an entry of this submission has it', async () => {
+        const missing = [{ stage: 'ci', code: 'unfinished' }, { stage: 'review', code: 'unknown' }];
+        const earlier = [entry('ci', { state: 'unfinished', revision: 'f'.repeat(40), superseded: true }),
+            entry('review', { state: 'unknown', finished_at: '2026-12-16T04:00:00Z' })];
+        answer({ missing, entries: earlier });
+        await show({});
+        expect(row('Times missing for this submission')).toBe('Hosted checks: no times recordedReview: no times recorded');
+        cleanup();
+        // Where this submission has its own, finished times, nothing is said to be missing.
+        answer({ missing, entries: [...earlier, entry('ci', { revision: SHA }), entry('review', { finished_at: '2026-12-16T05:30:00Z' })] });
+        await show({});
+        expect(label('Times missing for this submission')).toBeNull();
+        cleanup();
+        answer({ missing, entries: [...earlier, entry('ci', { state: 'unfinished', revision: SHA }),
+            entry('review', { state: 'unknown', finished_at: '2026-12-16T05:30:00Z' })] });
+        await show({});
+        expect(row('Times missing for this submission')).toBe('Hosted checks: not finishedReview: times cannot be used');
+        cleanup();
+        answer({ missing, entries: earlier, entries_truncated: true });
+        await show({});
+        expect(row('Times missing for this submission')).toBe('Hosted checks: not finishedReview: times cannot be used');
     });
 });
 
