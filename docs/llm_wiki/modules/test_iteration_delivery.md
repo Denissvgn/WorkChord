@@ -127,7 +127,7 @@ flowchart LR
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [Authority](../entities/test_iteration_delivery_Authority.md) | 29 | — | WorkChord's PM writer session: one generation at a time, taken by compare-and-set. |
-| [Machine](../entities/Machine.md) | 78 | — | One coordinator host: a clean checkout, profiles beside its hooks, and its own state directory. |
+| [Machine](../entities/test_iteration_delivery_Machine.md) | 78 | — | One coordinator host: a clean checkout, profiles beside its hooks, and its own state directory. |
 | [Fleet](../entities/Fleet.md) | 181 | — | — |
 
 ## Functions

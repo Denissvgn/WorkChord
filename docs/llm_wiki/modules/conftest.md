@@ -41,6 +41,7 @@ Shared isolated SQLite and PostgreSQL lifecycle fixtures.
 | `tests.support` | `FailureInjector`, `FrozenClock`, `LegacySQLiteFactory`, `MappedModelFactory`, `PostgresTestDatabase`, `PostgresTestDatabaseManager` |
 | `tests.support.database` | `server_sqlite_connect_args` |
 | `tests.support.host_names` | `searched_journals`, `tmp_path` |
+| `tests.support.working_day` | `require_test_clock` |
 | `typing` | `Any` |
 
 ## Local dependency map
@@ -60,7 +61,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (13) |
+| Outbound | `backend` (14) |
 
 ### External packages
 
@@ -68,7 +69,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 2 |
 
-> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -95,4 +96,5 @@ flowchart LR
 | `postgres_database` | `() -> Iterator[PostgresTestDatabase]` | `@pytest.fixture` | — |
 | `postgres_schema_template` | `() -> Iterator[tuple[PostgresTestDatabaseManager, str]]` | `@pytest.fixture(scope='session')` | One database per test process holding the mapped schema, copied by each test. |
 | `postgres_schema_database` | `(postgres_schema_template: tuple[PostgresTestDatabaseManager, str]) -> Iterator[PostgresTestDatabase]` | `@pytest.fixture` | A fresh PostgreSQL database that already has the ``Base.metadata`` schema. |
+| `pytest_runtest_teardown` | `(item: pytest.Item) -> Iterator[None]` | `@pytest.hookimpl(wrapper=True)` | After every test, require that it left the one test clock as it was. |
 | `pytest_terminal_summary` | `(terminalreporter: Any, exitstatus: int, config: pytest.Config) -> None` | — | Say how many PostgreSQL variants skipped when no PostgreSQL server was configured. |
