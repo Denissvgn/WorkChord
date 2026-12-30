@@ -3,7 +3,7 @@ import { stateOf } from '../../utils/taskState';
 import { LiveWindowStatus } from '../../components/feedback/LiveWindowStatus';
 import { useId, useState, type MouseEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { createPath, Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { taskService } from '../../services/taskService';
 import { projectService } from '../../services/projectService';
@@ -22,6 +22,7 @@ export const BacklogPanel = () => {
     const id = useId();
     const [params] = useSearchParams();
     const navigate = useNavigate();
+    const shown = useLocation();
     const commandLink = useCommandLink();
     // The project is the one of the work scope: the URL first, then the remembered scope.
     const { project } = useLinkScope();
@@ -48,7 +49,9 @@ export const BacklogPanel = () => {
     const openRow = (event: MouseEvent<HTMLAnchorElement>, taskId: number) => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        navigate(commandLink(address => rowTarget(address.search, taskId)));
+        const target = commandLink(address => rowTarget(address.search, taskId));
+        // As the link itself chooses: it replaces the entry for the address the screen shows, and adds one otherwise.
+        navigate(target, { replace: target === createPath(shown) });
     };
     return <section className="space-y-3" aria-labelledby={`${id}-title`}>
         <h2 id={`${id}-title`} className="text-lg font-semibold">{t('teamwork.projectBacklog')}</h2>

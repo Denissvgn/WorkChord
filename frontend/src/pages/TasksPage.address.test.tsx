@@ -1155,6 +1155,36 @@ describe('a backlog row and a change made at the same moment', () => {
         expect(row.getAttribute('href')).toBe(`${BACKLOG}&task=3`);
     });
 
+    // The row's click chooses between replacing and adding a history entry by the address on the screen, as its link
+    // does on its own.
+    it('adds an entry for each of two clicks made before the page shows the first', async () => {
+        const { router } = await openBacklog();
+        const row = rows()!;
+        press(row);
+        press(row);
+        await settle();
+        await router.navigate(-1);
+        await settle();
+        expect(addressOf(router).get('task')).toBe('3');
+        await router.navigate(-1);
+        await settle();
+        expect(router.state.location.search).toBe(BACKLOG.slice('/tasks'.length));
+    });
+
+    it('replaces the entry for a row whose task the shown address already names', async () => {
+        tasksApi.lookup.mockResolvedValue({ items: [ROW], has_more: false, next_after_id: null });
+        const { router } = renderTasks(BACKLOG, `${BACKLOG}&task=3`);
+        // The open task lies over the list; the row is still on the page.
+        const row = () => screen.queryByRole('link', { name: '#3 · Ship release build', hidden: true });
+        await waitFor(() => expect(row()).toBeTruthy());
+        await settle();
+        press(row()!);
+        await settle();
+        await router.navigate(-1);
+        await settle();
+        expect(router.state.location.search).toBe(BACKLOG.slice('/tasks'.length));
+    });
+
     it('adds one history entry for a clicked row, and Back returns to the list', async () => {
         const { router } = await openBacklog();
         fireEvent.click(rows()!);
