@@ -151,7 +151,8 @@ def hosted_evidence(folder, plan, revision, *, event="push", head=None, attempt=
     jobs = {}
     for check in plan["environments"][HOSTED]["checks"]:
         job = jobs.setdefault(check["job"], {
-            "name": check["job"], "run_id": 7, "head_sha": head or revision, "run_attempt": attempt, "status": "completed", "conclusion": "success", "started_at": START,
+            "name": check["job"], "run_id": 7, "head_sha": head or revision, "run_attempt": attempt, "status": "completed",
+            "conclusion": "success", "started_at": START,
             "completed_at": END, "labels": [check["runs_on"]], "runner_group_name": "GitHub Actions", "steps": []})
         if check["step"] not in [step["name"] for step in job["steps"]]:
             job["steps"].append({"name": check["step"], "conclusion": "success", "started_at": START, "completed_at": END})
@@ -733,7 +734,8 @@ class HostedTests(PlanCase):
 
     def test_the_cases_of_a_shard_are_compared_by_name(self):
         self.hosted()
-        lists = {"heavy": case_names(BACKEND[:2], "sqlite"), "rest": sorted([*case_names(BACKEND[2:-1], "sqlite"), "tests/test_other.py::Kind::test_new[a::b]"])}
+        lists = {"heavy": case_names(BACKEND[:2], "sqlite"),
+                 "rest": sorted([*case_names(BACKEND[2:-1], "sqlite"), "tests/test_other.py::Kind::test_new[a::b]"])}
         for part in lists:
             self.replace(f"sqlite-{part}", {"shard.json": {"shard": part, "inventory_sha256": plans.digest(lists), "nodeids": lists[part]}})
         status, report = self.judge()
@@ -780,7 +782,8 @@ class HostedTests(PlanCase):
         for case, change, message in (
             ("jobs of another run", lambda: jobs(lambda all_jobs: all_jobs[0].update(run_id=8)), "another run or commit"),
             ("jobs of another commit", lambda: jobs(lambda all_jobs: all_jobs[0].update(head_sha=self.base)), "another run or commit"),
-            ("another commit in both records", lambda: (run(head_sha=self.base), jobs(lambda all_jobs: [job.update(head_sha=self.base) for job in all_jobs])),
+            ("another commit in both records",
+             lambda: (run(head_sha=self.base), jobs(lambda all_jobs: [job.update(head_sha=self.base) for job in all_jobs])),
              "name 2 commits"),
             ("a page of jobs is missing", lambda: jobs(lambda all_jobs: None, total_count=99), "each of the 99 jobs once"),
             ("two jobs of one name", lambda: jobs(lambda all_jobs: all_jobs.append(all_jobs[0]), total_count=15), "each of the 15 jobs once"),
@@ -986,7 +989,8 @@ class NativeTests(PlanCase):
         self.assert_every_loss_is_noticed(folder, lambda: results.native_rows(self.current, folder, "Linux/x86_64")[0])
 
     def test_a_record_and_the_receipt_of_its_run_belong_together(self):
-        for case, changes, expected in (("another commit", {"revision": self.base}, "other_revision"), ("another end", {"status": "failed"}, "failed"),
+        for case, changes, expected in (("another commit", {"revision": self.base}, "other_revision"),
+                                        ("another end", {"status": "failed"}, "failed"),
                                         ("no commit", {"revision": None}, "other_revision")):
             with self.subTest(case):
                 folder = self.native()
@@ -1063,7 +1067,8 @@ class DockerTests(PlanCase):
             steps[-1].update(status=status, exit_code=1)
         artifacts = {str(path.relative_to(folder)): hashlib.sha256(path.read_bytes()).hexdigest()
                      for path in folder.rglob("*") if path.is_file()}
-        record = {**receipt(self.tested, name, steps), "base_revision": self.current["identity"]["base"], "environment": "native-processes", "current_stage": "complete", "finished_at": END,
+        record = {**receipt(self.tested, name, steps), "base_revision": self.current["identity"]["base"],
+                  "environment": "native-processes", "current_stage": "complete", "finished_at": END,
                   "duration_seconds": 9.0, "source_sha256": source, "source_sha256_after": source, "artifacts": artifacts}
         write(folder, {"receipt.json": {**record, **changes}})
         return folder
@@ -1096,7 +1101,8 @@ class DockerTests(PlanCase):
         self.assertEqual(self.judge()[1][key], "unmet")
 
     def test_evidence_that_is_gone_never_gives_a_better_answer(self):
-        jobs = {"Change scope": None, "Backend (sqlite, heavy)": "sqlite heavy", "Backend (sqlite, rest)": "sqlite rest", "Frontend checks (1 of 3)": "frontend 1"}
+        jobs = {"Change scope": None, "Backend (sqlite, heavy)": "sqlite heavy", "Backend (sqlite, rest)": "sqlite rest",
+                "Frontend checks (1 of 3)": "frontend 1"}
         for name, lane in jobs.items():
             self.job(name, inner=lane_folder(self.tested, lane) if lane else None)
         self.assert_every_loss_is_noticed(self.bundle, lambda: results.docker_rows(self.current, self.root, self.bundle)[0])
