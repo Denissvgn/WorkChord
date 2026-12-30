@@ -1,6 +1,6 @@
 # LocalGit
 
-**Location:** `backend/app/cli/iteration_release.py:255`
+**Location:** `backend/app/cli/iteration_release.py:257`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_release](../modules/iteration_release.md)

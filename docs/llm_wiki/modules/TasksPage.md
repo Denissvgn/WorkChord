@@ -47,7 +47,7 @@ The layout parameter selects the list, board or agent pipeline. The iteration se
 | `../features/overview/overviewTaskThread` | `OVERVIEW_TASK_ORIGIN`, `OVERVIEW_TASK_ORIGIN_PARAM`, `OVERVIEW_TASK_PARAM`, `OVERVIEW_TASK_RETURN_PARAM`, `OVERVIEW_TASK_THREAD_PARAM`, `overviewTaskThreadSource`, `positiveTaskId` | — | compiler-dependent |
 | `../features/planningMasters/planningReturn` | `PLANNING_RETURN_STEP_PARAM` | — | compiler-dependent |
 | `../features/planningMasters/planningTaskIssues` | `PLANNING_ITERATION_PARAM`, `PLANNING_TASK_ISSUE_PARAM`, `parsePlanningIterationId`, `parsePlanningTaskIssue` | — | compiler-dependent |
-| `../features/savedViews/taskViewParams` | `activeFilterCount`, `filtersFromSearchParams`, `groupByStatusFromSearchParams`, `searchParamsNameView`, `sortKeyFromSearchParams`, `TASK_CLEARED_VIEW_PARAM`, `TASK_FILTER_PARAMS`, `TASK_GROUP_PARAM`, `TASK_SORT_PARAM`, `writeClearedViewMarker`, `writeFiltersToSearchParams`, `writeSortKeyToSearchParams` | — | compiler-dependent |
+| `../features/savedViews/taskViewParams` | `activeFilterCount`, `applyFilterChange`, `filtersFromSearchParams`, `groupByStatusFromSearchParams`, `searchParamsNameView`, `sortKeyFromSearchParams`, `TASK_CLEARED_VIEW_PARAM`, `TASK_FILTER_PARAMS`, `TASK_GROUP_PARAM`, `TASK_SORT_PARAM`, `writeClearedViewMarker`, `writeFiltersToSearchParams`, `writeSortKeyToSearchParams` | — | compiler-dependent |
 | `../features/savedViews/taskViewState` | `filtersFromSavedView`, `sortKeyFromSavedView` | — | compiler-dependent |
 | `../features/scope/namedIteration` | `urlNamesIteration` | — | compiler-dependent |
 | `../features/scope/useScopeLink` | `useLinkScope`, `useScopeLink` | — | compiler-dependent |
@@ -58,6 +58,8 @@ The layout parameter selects the list, board or agent pipeline. The iteration se
 | `../hooks/useAdminView` | `useAdminView` | — | compiler-dependent |
 | `../hooks/useAgentAccess` | `useAgentAccess` | — | compiler-dependent |
 | `../i18n/seedDisplay` | `savedViewDisplay` | — | compiler-dependent |
+| `../navigation/scopeParams` | `parseScope` | — | compiler-dependent |
+| `../navigation/useCurrentAddress` | `useChangeSearchParams`, `usePageAddress` | — | compiler-dependent |
 | `../services/iterationService` | `iterationService` | — | compiler-dependent |
 | `../services/savedViewService` | `savedViewService` | — | compiler-dependent |
 | `../services/taskService` | `taskService` | — | compiler-dependent |
@@ -99,8 +101,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (10) |
-| Outbound | `frontend` (51) |
+| Inbound | `frontend` (11) |
+| Outbound | `frontend` (53) |
 
 ### External packages
 
@@ -108,11 +110,11 @@ flowchart LR
 |---|---:|---:|
 | typescript | 6 | 0 |
 
-> All 61 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 64 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ViewMode](../entities/ViewMode.md) | Type alias | 102 | `'list' \| 'board' \| 'pipeline'` | — |
-| [MobilePanel](../entities/MobilePanel.md) | Type alias | 103 | `'search' \| 'filters'` | — |
+| [ViewMode](../entities/ViewMode.md) | Type alias | 105 | `'list' \| 'board' \| 'pipeline'` | — |
+| [MobilePanel](../entities/MobilePanel.md) | Type alias | 106 | `'search' \| 'filters'` | — |

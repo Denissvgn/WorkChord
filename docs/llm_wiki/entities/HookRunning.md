@@ -1,6 +1,6 @@
 # HookRunning
 
-**Location:** `backend/app/cli/iteration_release.py:1187`
+**Location:** `backend/app/cli/iteration_release.py:1189`
 **Kind:** Class
 **Bases:** `Hold`
 **Module:** [iteration_release](../modules/iteration_release.md)

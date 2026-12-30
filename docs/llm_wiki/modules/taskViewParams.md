@@ -19,7 +19,7 @@ _Auto-generated from `frontend/src/features/savedViews/taskViewParams.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `TASK_CLEARED_VIEW_PARAM`, `TASK_CLEARED_VIEW_VALUE`, `TASK_FILTER_PARAMS`, `TASK_GROUP_PARAM`, `TASK_SORT_PARAM`, `activeFilterCount`, `filtersFromSearchParams`, `groupByStatusFromSearchParams`, `searchParamsNameView`, `sortKeyFromSearchParams`, `writeClearedViewMarker`, `writeFiltersToSearchParams`, `writeSortKeyToSearchParams` |
+| Exports | `TASK_CLEARED_VIEW_PARAM`, `TASK_CLEARED_VIEW_VALUE`, `TASK_FILTER_PARAMS`, `TASK_GROUP_PARAM`, `TASK_SORT_PARAM`, `activeFilterCount`, `applyFilterChange`, `filtersFromSearchParams`, `groupByStatusFromSearchParams`, `searchParamsNameView`, `sortKeyFromSearchParams`, `writeClearedViewMarker`, `writeFiltersToSearchParams`, `writeSortKeyToSearchParams` |
 | Constants | `TASK_FILTER_PARAMS`, `TASK_SORT_PARAM`, `TASK_GROUP_PARAM`, `TASK_CLEARED_VIEW_PARAM`, `TASK_CLEARED_VIEW_VALUE`, `TASK_STATUSES`, `DATE_PATTERN`, `UNASSIGNED_VALUE`, `SORT_PARAM_VALUES` |
 
 ## Local dependency map
@@ -88,6 +88,7 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `filtersFromSearchParams` | `(params: URLSearchParams) -> TaskFilters` | — | — |
 | `writeFiltersToSearchParams` | `(params: URLSearchParams, filters: TaskFilters)` | — | Writes every filter into `params`, removing the ones that are off. |
+| `applyFilterChange` | `(current: TaskFilters, shown: TaskFilters, chosen: TaskFilters) -> TaskFilters` | — | `current` with only what was changed from `shown` to `chosen`. A control builds `chosen` from the filters on the |
 | `searchParamsNameView` | `(params: URLSearchParams)` | — | True when the URL names any filter or a sort, or says they were all removed, so it carries a view of its own. |
 | `writeClearedViewMarker` | `(params: URLSearchParams, viewShown: boolean)` | — | After a change to the filters or order: while a saved view is shown and the URL names no filter and no order, |
 | `sortKeyFromSearchParams` | `(params: URLSearchParams) -> SortKey` | — | — |

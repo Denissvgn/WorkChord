@@ -1,6 +1,6 @@
 # RowContext
 
-**Location:** `frontend/src/components/tasks/TaskList.tsx:670`
+**Location:** `frontend/src/components/tasks/TaskList.tsx:672`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TaskList](../modules/TaskList.md)

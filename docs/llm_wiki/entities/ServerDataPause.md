@@ -1,6 +1,6 @@
 # _ServerDataPause
 
-**Location:** `backend/app/cli/iteration_coordinator.py:342`
+**Location:** `backend/app/cli/iteration_coordinator.py:344`
 **Kind:** Class
 **Bases:** `Pause`
 **Module:** [iteration_coordinator](../modules/iteration_coordinator.md)

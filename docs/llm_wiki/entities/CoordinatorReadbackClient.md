@@ -1,6 +1,6 @@
 # CoordinatorReadbackClient
 
-**Location:** `backend/app/cli/iteration_publish.py:387`
+**Location:** `backend/app/cli/iteration_publish.py:401`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_publish](../modules/iteration_publish.md)

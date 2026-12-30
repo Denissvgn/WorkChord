@@ -12,7 +12,7 @@ _Auto-generated from `frontend/src/components/layout/CommandMenu.tsx`._
 |--------|---------|-----------|------------------|
 | `../../components/common/Button` | `Button` | — | compiler-dependent |
 | `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
-| `../../features/scope/useScopeLink` | `useLinkScope`, `useScopeLink` | — | compiler-dependent |
+| `../../features/scope/useScopeLink` | `useCommandLink`, `useLinkScope` | — | compiler-dependent |
 | `../../features/scope/useWorkScope` | `useSetWorkScope` | — | compiler-dependent |
 | `../../features/scope/workScope` | `ScopeProject`, `ScopeIteration` | Declaration | erased |
 | `../../hooks/useSingleKeyShortcutPreference` | `useSingleKeyShortcutPreference` | — | compiler-dependent |
@@ -63,7 +63,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (4) |
+| Inbound | `frontend` (5) |
 | Outbound | `frontend` (18) |
 
 ### External packages
@@ -72,7 +72,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -80,6 +80,7 @@ flowchart LR
 |-------|------|------|----------------|-------------|
 | [CommandAction](../entities/CommandAction.md) | Interface | 45 | — | — |
 | [CommandGroup](../entities/CommandGroup.md) | Type alias | 43 | `'results' \| 'tasks' \| 'current' \| 'navigate' \| 'suggested'` | — |
+| [TaskChange](../entities/CommandMenu_TaskChange.md) | Type alias | 102 | `readonly [key: string, value: string \| null]` | — |
 
 ## Functions
 

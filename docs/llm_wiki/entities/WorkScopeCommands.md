@@ -1,6 +1,6 @@
 # WorkScopeCommands
 
-**Location:** `frontend/src/features/scope/useWorkScope.ts:43`
+**Location:** `frontend/src/features/scope/useWorkScope.ts:44`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [useWorkScope](../modules/useWorkScope.md)

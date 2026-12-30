@@ -20,7 +20,7 @@ _Auto-generated from `frontend/src/features/identity/AccountMenu.tsx`._
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `./LocalProfilePicker` | `LocalProfilePicker` | — | compiler-dependent |
 | `./accountMenuRow` | `AccountMenuRowContext` | — | compiler-dependent |
-| `./adminUnlockPath` | `signInAgainUrl`, `useAdminUnlockPath` | — | compiler-dependent |
+| `./adminUnlockPath` | `refreshSignInAgain`, `signInAgainUrl`, `useAdminUnlockPath` | — | compiler-dependent |
 | `./identityContext` | `useIdentity` | — | compiler-dependent |
 | `./identityService` | `identityService` | — | compiler-dependent |
 | `./useReadOnly` | `useReadOnly` | — | compiler-dependent |
@@ -55,7 +55,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (3) |
+| Inbound | `frontend` (4) |
 | Outbound | `frontend` (14) |
 
 ### External packages
@@ -64,7 +64,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 6 | 0 |
 
-> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

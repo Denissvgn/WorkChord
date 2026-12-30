@@ -16,6 +16,7 @@ Merge drafts capture the aggregate revision when their confirmation editor opens
 | `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../features/planningMasters/atRiskReasons` | `atRiskReasons` | — | compiler-dependent |
 | `../../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
+| `../../navigation/useCurrentAddress` | `useChangeSearchParams` | — | compiler-dependent |
 | `../../services/taskService` | `taskService` | — | compiler-dependent |
 | `../../types/label` | `Label` | Declaration | erased |
 | `../../types/task` | `Task`, `TaskDisplayedState`, `TaskStatus` | Declaration | erased |
@@ -93,7 +94,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (10) |
-| Outbound | `frontend` (38) |
+| Outbound | `frontend` (39) |
 
 ### External packages
 
@@ -101,21 +102,21 @@ flowchart LR
 |---|---:|---:|
 | typescript | 11 | 0 |
 
-> All 48 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 49 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TaskListProps](../entities/TaskListProps.md) | Interface | 101 | — | — |
-| [RowContext](../entities/RowContext.md) | Interface | 670 | — | What every row of the list shares: selection, hierarchy state and inline edits. |
-| [TaskItemProps](../entities/TaskItemProps.md) | Interface | 706 | — | — |
-| [TaskItemContentProps](../entities/TaskItemContentProps.md) | Interface | 741 | `TaskItemProps` | — |
-| [SortKey](../entities/TaskList_SortKey.md) | Type alias | 72 | `'priority' \| 'sort_order' \| 'status' \| 'title'` | — |
-| [TaskMode](../entities/TaskMode.md) | Type alias | 73 | `'bulk' \| 'merge'` | — |
-| [RowItem](../entities/RowItem.md) | Type alias | 84 | `{ kind: 'group'; status: string; count: number; collapsed: boolean } \| { kind: 'task'; task: Task }` | — |
-| [TaskOrderRequest](../entities/TaskOrderRequest.md) | Type alias | 90 | `Parameters<typeof taskService.reorder>[0]` | — |
-| [ReorderVariables](../entities/ReorderVariables.md) | Type alias | 91 | <pre><code>&#123;&#10;    order&#58; TaskOrderRequest&#59;&#10;    undoOrder&#58; TaskOrderRequest&#59;&#10;&#125;</code></pre> | — |
+| [TaskListProps](../entities/TaskListProps.md) | Interface | 102 | — | — |
+| [RowContext](../entities/RowContext.md) | Interface | 672 | — | What every row of the list shares: selection, hierarchy state and inline edits. |
+| [TaskItemProps](../entities/TaskItemProps.md) | Interface | 708 | — | — |
+| [TaskItemContentProps](../entities/TaskItemContentProps.md) | Interface | 743 | `TaskItemProps` | — |
+| [SortKey](../entities/TaskList_SortKey.md) | Type alias | 73 | `'priority' \| 'sort_order' \| 'status' \| 'title'` | — |
+| [TaskMode](../entities/TaskMode.md) | Type alias | 74 | `'bulk' \| 'merge'` | — |
+| [RowItem](../entities/RowItem.md) | Type alias | 85 | `{ kind: 'group'; status: string; count: number; collapsed: boolean } \| { kind: 'task'; task: Task }` | — |
+| [TaskOrderRequest](../entities/TaskOrderRequest.md) | Type alias | 91 | `Parameters<typeof taskService.reorder>[0]` | — |
+| [ReorderVariables](../entities/ReorderVariables.md) | Type alias | 92 | <pre><code>&#123;&#10;    order&#58; TaskOrderRequest&#59;&#10;    undoOrder&#58; TaskOrderRequest&#59;&#10;&#125;</code></pre> | — |
 
 ## Functions
 

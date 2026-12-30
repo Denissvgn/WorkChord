@@ -51,7 +51,7 @@ flowchart LR
     n19["_runtime_hold (backend/app/cli/iteration_coordinator.py)"]
     n20["_validate_member (backend/app/cli/iteration_coordinator.py)"]
     n21["_validate_pm_capabilities (backend/app/cli/iteration_coordinator.py)"]
-    n22["member (backend/app/cli/iteration_coordinator.py)"]
+    n22["Connection._exchange (backend/app/cli/iteration_coordinator.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -134,6 +134,6 @@ flowchart LR
 | `_runtime_hold` | call | [iteration_coordinator](../modules/iteration_coordinator.md) | 1 |
 | `_validate_member` | call | [iteration_coordinator](../modules/iteration_coordinator.md) | 1 |
 | `_validate_pm_capabilities` | call | [iteration_coordinator](../modules/iteration_coordinator.md) | 1 |
-| `member` | call | [iteration_coordinator](../modules/iteration_coordinator.md) | 6 |
+| `Connection._exchange` | call | [iteration_coordinator](../modules/iteration_coordinator.md) | 1 |
 
-> References: showing 12 of 20 logical references; 8 omitted by the 12-row generated summary limit.
+> References: showing 12 of 23 logical references; 11 omitted by the 12-row generated summary limit.

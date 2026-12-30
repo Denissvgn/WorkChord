@@ -34,13 +34,13 @@ flowchart LR
     n4["backend/app/services/agent_work_service.py"]
     n5["OperatingTeamService.save (backend/app/services/operating_teams.py)"]
     n6["test_routing_hold_after_withdrawing_project_team_eligibility (backend/tests/test_iteration_coordinator.py)"]
-    n7["test_bound_team_quota_revision_is_stable_and_tracks_coverage (backend/tests/test_reviewer_feasibility.py)"]
-    n8["arrange (backend/tests/test_row_lock_races.py)"]
-    n9["test_mapping_a_team_lets_new_rows_name_the_scope (backend/tests/test_row_lock_races.py)"]
-    n10["prepare (backend/tests/test_task_model_choice.py)"]
-    n11["test_connected_pm_can_review_over_http_and_save_once_via_mcp (backend/tests/test_task_model_choice.py)"]
-    n12["test_unassigned_choice_rechecks_quota_and_preserves_a_human (backend/tests/test_task_model_choice.py)"]
-    n13["scripts/ci/serve_disposable_api.py"]
+    n7["test_lost_permissions_stop_the_next_write (backend/tests/test_iteration_saved_work_server.py)"]
+    n8["test_bound_team_quota_revision_is_stable_and_tracks_coverage (backend/tests/test_reviewer_feasibility.py)"]
+    n9["arrange (backend/tests/test_row_lock_races.py)"]
+    n10["test_mapping_a_team_lets_new_rows_name_the_scope (backend/tests/test_row_lock_races.py)"]
+    n11["prepare (backend/tests/test_task_model_choice.py)"]
+    n12["test_connected_pm_can_review_over_http_and_save_once_via_mcp (backend/tests/test_task_model_choice.py)"]
+    n13["test_unassigned_choice_rechecks_quota_and_preserves_a_human (backend/tests/test_task_model_choice.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -61,13 +61,13 @@ flowchart LR
     click n4 "../modules/agent_work_service.md"
     click n5 "../modules/services_operating_teams.md"
     click n6 "../modules/test_iteration_coordinator.md"
-    click n7 "../modules/test_reviewer_feasibility.md"
-    click n8 "../modules/test_row_lock_races.md"
+    click n7 "../modules/test_iteration_saved_work_server.md"
+    click n8 "../modules/test_reviewer_feasibility.md"
     click n9 "../modules/test_row_lock_races.md"
-    click n10 "../modules/test_task_model_choice.md"
+    click n10 "../modules/test_row_lock_races.md"
     click n11 "../modules/test_task_model_choice.md"
     click n12 "../modules/test_task_model_choice.md"
-    click n13 "../modules/serve_disposable_api.md"
+    click n13 "../modules/test_task_model_choice.md"
 ```
 
 ### Summary
@@ -91,10 +91,12 @@ flowchart LR
 | `agent_work_service` | import | [agent_work_service](../modules/agent_work_service.md) | — |
 | `OperatingTeamService.save` | call | [services_operating_teams](../modules/services_operating_teams.md) | 1 |
 | `test_routing_hold_after_withdrawing_project_team_eligibility` | call | [test_iteration_coordinator](../modules/test_iteration_coordinator.md) | 1 |
+| `test_lost_permissions_stop_the_next_write` | call | [test_iteration_saved_work_server](../modules/test_iteration_saved_work_server.md) | 1 |
 | `test_bound_team_quota_revision_is_stable_and_tracks_coverage` | call | [test_reviewer_feasibility](../modules/test_reviewer_feasibility.md) | 1 |
 | `arrange` | call | [test_row_lock_races](../modules/test_row_lock_races.md) | 1 |
 | `test_mapping_a_team_lets_new_rows_name_the_scope` | call | [test_row_lock_races](../modules/test_row_lock_races.md) | 1 |
 | `prepare` | call | [test_task_model_choice](../modules/test_task_model_choice.md) | 1 |
 | `test_connected_pm_can_review_over_http_and_save_once_via_mcp` | call | [test_task_model_choice](../modules/test_task_model_choice.md) | 1 |
 | `test_unassigned_choice_rechecks_quota_and_preserves_a_human` | call | [test_task_model_choice](../modules/test_task_model_choice.md) | 1 |
-| `serve_disposable_api` | import | [serve_disposable_api](../modules/serve_disposable_api.md) | — |
+
+> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.

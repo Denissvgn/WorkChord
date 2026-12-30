@@ -57,7 +57,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (11) |
+| Inbound | `backend` (12) |
 | Outbound | `backend` (4) |
 
 ### External packages
@@ -66,7 +66,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -79,11 +79,11 @@ flowchart LR
 | [DecisionNeeded](../entities/DecisionNeeded.md) | 92 | `Stop` | Only a decision of the release approver lets this stage continue. |
 | [AwaitingDecision](../entities/AwaitingDecision.md) | 100 | `DecisionNeeded` | The runner reached a stage that no recorded decision authorizes. |
 | [ReleaseWorkChord](../entities/ReleaseWorkChord.md) | 142 | — | The coordinator's operator-scoped WorkChord reads and release writes. |
-| [ReleaseGitHub](../entities/ReleaseGitHub.md) | 175 | — | Release reads and writes through the host's authenticated gh. |
-| [LocalGit](../entities/LocalGit.md) | 255 | — | Recorded local and remote Git resources in the coordinator's repository. |
-| [Host](../entities/iteration_release_Host.md) | 500 | — | What the coordinator's host adds to a portable plan: its ownership, hook files and credentials. |
-| [Context](../entities/Context.md) | 543 | — | — |
-| [HookRunning](../entities/HookRunning.md) | 1187 | `Hold` | A deployment hook for the same target has not ended on this host. |
+| [ReleaseGitHub](../entities/ReleaseGitHub.md) | 177 | — | Release reads and writes through the host's authenticated gh. |
+| [LocalGit](../entities/LocalGit.md) | 257 | — | Recorded local and remote Git resources in the coordinator's repository. |
+| [Host](../entities/iteration_release_Host.md) | 502 | — | What the coordinator's host adds to a portable plan: its ownership, hook files and credentials. |
+| [Context](../entities/Context.md) | 545 | — | — |
+| [HookRunning](../entities/HookRunning.md) | 1189 | `Hold` | A deployment hook for the same target has not ended on this host. |
 
 ## Functions
 
