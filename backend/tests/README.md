@@ -314,7 +314,7 @@ and every artifact in a folder of its own. A repeated run can have two artifacts
 of one name, which `gh run download` does not keep apart:
 
 ```bash
-RUN=<run id>; mkdir -p "/tmp/hosted/$RUN" && cd "/tmp/hosted/$RUN"
+RUN=<run id>; mkdir -p "/tmp/hosted/$RUN/artifacts" && cd "/tmp/hosted/$RUN"
 gh api "repos/{owner}/{repo}/actions/runs/$RUN" > run.json
 gh api "repos/{owner}/{repo}/actions/runs/$RUN/jobs?filter=all&per_page=100" > jobs.json
 for ID in $(gh api "repos/{owner}/{repo}/actions/runs/$RUN/artifacts?per_page=100" --jq '.artifacts[].id'); do

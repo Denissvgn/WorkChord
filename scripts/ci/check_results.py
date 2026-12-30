@@ -153,7 +153,7 @@ def receipt_rows(folder, receipt):
         log, counts = folder / (own or commands.get("frontend-tests", {"log": ""}))["log"], Counter()
         for name, number in COUNT.findall(log.read_text(errors="replace") if log.is_file() else ""):
             counts[{"pass": "passed", "fail": "failed", "skipped": "skipped"}[name]] += int(number)
-        node = plain_command(own) if own else row("passed", "ran inside the unit tests, no own time")
+        node = {**plain_command(own), "detail": ""} if own else row("passed", "ran inside the unit tests, no own time")
         if counts["failed"] or not counts["passed"]:
             node = worse(node, row("failed" if counts["failed"] else "incomplete" if own else "missing", "no passed test is counted"))
         rows = {"unit": test_command(folder / "frontend.xml", commands.get("frontend-tests"), False),
