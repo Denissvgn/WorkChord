@@ -22,6 +22,7 @@ import subprocess
 import httpx
 
 from app.cli import iteration_publish as publication
+from app.cli import iteration_recovery as recovery
 from app.cli import iteration_release as releases
 from app.cli.iteration_ci import Hold, load_json, naming_files_beside
 from app.cli.iteration_coordinator import (
@@ -71,7 +72,10 @@ class Setup:
         # The releases of this instance, project and repository, each with its journal.
         self.releases: dict[int, Path] = {}
         self.decisions: dict[int, list[Path]] = {}
+        # The decisions to resume saved work, by task.
+        self.recovery_decisions: dict[int, list[dict]] = {}
         self.instance, self.host, self.plan = {}, {}, None
+        self.repository_profile: dict = {}
         self.hooks: dict[str, Path] = {}
         self.scope = self.repository = self.directory = self.remote = None
 
@@ -98,7 +102,7 @@ class Setup:
         except ProfileError:
             self.check("profiles", HOST_OWNER, False, "supply a readable instance profile and host profile")
             return
-        self.instance, self.host = profiles["instance"], profiles["host"]
+        self.instance, self.host, self.repository_profile = (profiles[name] for name in ("instance", "host", "repository"))
         text = b"".join(path.read_bytes() for path in paths)
         self.check("profile secrets", PROFILE_OWNER, not releases.PROTECTED_TEXT.search(text),
                    "remove the credential from the profile and name its environment variable in secret_refs")
@@ -229,12 +233,25 @@ class Setup:
             self._read_plan(name, plan, owner)
         for path in self.args.decision or []:
             try:
-                release_id = load_json(path).get("release_id")
+                packet = load_json(path)
             except Hold:
-                release_id = None
+                packet = {}
+            release_id = packet.get("release_id")
+            if release_id is None and type(packet.get("task_id")) is int:
+                self._read_recovery_decision(path, packet)
+                continue
             if self.check(f"decision: {path.name}", APPROVER, type(release_id) is int and release_id in self.releases,
                           "supply a readable decision for a release this host has a plan or journal for"):
                 self.decisions.setdefault(release_id, []).append(path)
+
+    def _read_recovery_decision(self, path, packet):
+        try:
+            same = (publication._endpoint(packet["instance"]) == publication._endpoint(self.origin)
+                    and packet["project_id"] == self.scope.project)
+        except (Hold, *SHAPE_ERRORS):
+            same = False
+        if self.check(f"decision: {path.name}", "pm", same, "the decision names another WorkChord instance or project"):
+            self.recovery_decisions.setdefault(packet["task_id"], []).append(packet)
 
     def _read_plan(self, name, plan, owner):
         self.check(f"{name}: scope", owner, self.owns({"plan": plan}), FOREIGN_JOURNAL if owner == OPERATOR else
@@ -407,18 +424,9 @@ def _worker_route(setup, record, run):
         return {**route, "next_owner": {"role": "operator", "actor_id": None}, "next_action": "hold",
                 "blocker": f"This host has no adapter for the runtime {kind}; configure one, or have the PM "
                            "requeue the task for a new attempt"}
-    if adapter.get("resume", "queue") == "session" and sessions:
-        query = json.dumps({"kind": kind, "session_id": sessions[-1]["session_id"], "model": run.get("model")})
-        private = releases.PRIVATE_ENVIRONMENT | set(setup.environment.values())
-        try:
-            result = subprocess.run(adapter["argv"], input=query, capture_output=True, text=True, timeout=60,
-                                    env={key: value for key, value in os.environ.items() if key not in private})
-            resumable = result.returncode == 0 and json.loads(result.stdout).get("resumable") is True
-        except (OSError, subprocess.SubprocessError, ValueError, AttributeError):
-            resumable = False
-        if resumable:
-            return {**route, "next_owner": {"role": "worker", "actor_id": record["actor_id"]}, "next_action": "resume_session",
-                    "blocker": None}
+    if recovery.session_resumable(setup, adapter, run):
+        return {**route, "next_owner": {"role": "worker", "actor_id": record["actor_id"]}, "next_action": "resume_session",
+                "blocker": None}
     return {**route, **requeue, "blocker": f"The {kind} runtime cannot continue the original session; the PM must authorize a "
                                           "new attempt. While the claim is live, the same worker can still resume the journal"}
 
@@ -453,6 +461,9 @@ def _delivery(setup, path, host, clients):
         if view["next_owner"]["role"] in {"worker", "pm"} and run is not None:
             entry.update(journal_action=view["next_action"])
             entry.update(_worker_route(setup, record, run))
+            if entry["next_action"] == "requeue_for_new_attempt" and run["status"] == "running":
+                # WorkChord refuses to recover an attempt whose claim still lives.
+                entry["retry_at"] = workchord.get(f"tasks/{record['task_id']}").get("claim_expires_at")
     except (Hold, *READBACK_ERRORS) as exc:
         entry.update(_held(setup, exc), next_action="reconcile")
     except SHAPE_ERRORS as exc:
@@ -622,6 +633,33 @@ def _settle(setup, entry, history, workchord):
         entry["blocker"] = reason
 
 
+def _speaks_for(row, entry, waiting):
+    """Whether a row under `retained` says the next step of this delivery too.
+
+    A task in the recovery list has one next step, whatever its journals say. The row of a used decision speaks only for
+    an attempt that a newer one replaced, and never to say that the decision has to go. A journal that was not judged has
+    no stage, and its own step stays.
+    """
+    if not (entry.get("next_action") and row["next_action"] and entry.get("stage")):
+        return False
+    return entry["task_id"] in waiting or entry["stage"] == "superseded" and row["next_action"] != "drop_decision"
+
+
+def _recover(setup, writer, clients, deliveries):
+    """What waits in the recovery list and what became of a used decision, one row for each task."""
+    async def survey():
+        async with httpx.AsyncClient(base_url=setup.origin, trust_env=False, timeout=20) as client:
+            session = Connection(client, writer.session.credential)
+            return await recovery.survey(setup, replace(writer, session=session), clients)
+
+    found, waiting = asyncio.run(survey())
+    rows = {row["task_id"]: row for row in found.get("retained", ())}
+    for entry in deliveries:
+        if (row := rows.get(entry.get("task_id"))) and _speaks_for(row, entry, waiting):
+            entry.update({key: row[key] for key in ("next_owner", "next_action", "blocker", "retry_at", "retry_when")})
+    return found
+
+
 def _pass(setup, host, clients):
     deliveries = [_delivery(setup, path, host, clients) for path in setup.journals]
     results = []
@@ -685,8 +723,9 @@ def deliver(args, *, provider=None):
                    coordinator, workchord)
         with naming_files_beside(setup.directory, setup.releases.values()):
             deliveries, results = _pass(setup, host, clients)
-    waiting = any(entry.get("next_action") for entry in (*deliveries, *results))
-    _emit(setup, {"action": "waiting" if waiting else "complete", "deliveries": deliveries, "releases": results,
+            found = _recover(setup, writer, clients, deliveries)
+    waiting = any(entry.get("next_action") for entry in (*deliveries, *results, *found.get("retained", ())))
+    _emit(setup, {"action": "waiting" if waiting else "complete", "deliveries": deliveries, "releases": results, **found,
                   "project": setup.scope.project, "iteration": setup.scope.iteration, "pm": setup.scope.pm,
                   "host": setup.scope.installation, "generation": writer.generation, "at": utcnow().isoformat()})
     return 2 if waiting else 0

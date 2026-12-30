@@ -153,7 +153,9 @@ class ReleaseWorkChord:
         except httpx.HTTPError as exc:
             raise Hold(f"WorkChord {method} {path} did not complete; resume to reconcile") from exc
         if not response.is_success:
-            raise Hold(f"WorkChord {method} {path} refused with HTTP {response.status_code}; reconcile and resume")
+            refused = Hold(f"WorkChord {method} {path} refused with HTTP {response.status_code}; reconcile and resume")
+            refused.status = response.status_code
+            raise refused
         try:
             return response.json()
         except ValueError as exc:
