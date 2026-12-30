@@ -1008,7 +1008,15 @@ def test_urgent_work_keeps_release_dates_commitments_and_the_report_in_view() ->
     assert "decision and approval" in update and "(was 6 to 8), and the guest list export" in update
     assert "for 1 to 5 April (was 6 to 8)" in update
     remedies = _normalized("agent-skills/workchord-pm/references/assignment-scheduling-and-delivery-control.md")
-    assert "A PM agent does this only with the commitment owner's recorded approval." in remedies
+    # The other places that lead to a publication or a dispatch say the same and point to the procedure.
+    link = "[Add urgent work during an active iteration](#add-urgent-work-during-an-active-iteration)"
+    assert ("Before you publish, read and compare the committed dates of the unfinished tasks and get the "
+            f"commitment owner's recorded approval for every one that changes, as in step 5 of {link}.") in remedies
+    assert ("The one exception lets you queue an assignment anyway: without enforced routing, when "
+            "`current_work_conflict` is the only blocker because work already running or queued has only to finish "
+            f"(step 6 of {link}).") in remedies
+    assert ("an ineligible reviewer stops the handoff; the linked check names the one exception, for work that has "
+            "only to finish.") in _normalized("agent-skills/workchord-pm/SKILL.md")
     assert "Auto-Schedule" not in remedies
     assert "#add-urgent-work-during-an-active-iteration" in _read("agent-skills/workchord-pm/SKILL.md")
 

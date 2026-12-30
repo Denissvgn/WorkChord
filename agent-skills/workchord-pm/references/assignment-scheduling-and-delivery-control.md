@@ -55,8 +55,12 @@ feature or a permitted read, hold new starts and tell the operator.
    `reviewer_binding_id` and the current `assessment_id`. When the ID is
    omitted the server looks for the current assessment. The read creates
    no assessment, preview token, assignment, reservation or claim.
-3. Accept only `eligible` with the exact identities and no blockers. Keep
-   the task version, assessment, policy and returned `revisions`. Report
+3. Accept only `eligible` with the exact identities and no blockers. The one
+   exception lets you queue an assignment anyway: without enforced routing, when
+   `current_work_conflict` is the only blocker because work already running or
+   queued has only to finish (step 6 of
+   [Add urgent work during an active iteration](#add-urgent-work-during-an-active-iteration)).
+   Keep the task version, assessment, policy and returned `revisions`. Report
    `blocked` or `insufficient` with the required and observed levels,
    `blocker_codes`, `responsible_role` and `next_step`. A stale acknowledgement
    needs the runtime owner. A missing skill needs the operator to verify the
@@ -945,8 +949,10 @@ calculation needs and calculate again.
    preview again:
    - Move the new work to other days, for example with an earliest start date.
    - Publish with `{"rebaseline_reason": "..."}` (at least 8 characters) so that
-     already committed tasks take their new dates. A PM agent does this only with
-     the commitment owner's recorded approval.
+     already committed tasks take their new dates. Before you publish, read and
+     compare the committed dates of the unfinished tasks and get the commitment
+     owner's recorded approval for every one that changes, as in step 5 of
+     [Add urgent work during an active iteration](#add-urgent-work-during-an-active-iteration).
    - Accept (close) resolved work that still holds those days.
    - Raise the person's availability on those days.
 

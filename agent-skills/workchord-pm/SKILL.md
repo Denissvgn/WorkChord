@@ -204,7 +204,8 @@ Never simulate a missing assignment, queue, fence, review, or atomic transaction
 Before selecting a worker for a planned task or recovering retained work,
 check [reviewer feasibility](references/assignment-scheduling-and-delivery-control.md#check-reviewer-feasibility).
 Repeat it with the same inputs immediately before assignment or requeue.
-A missing check, a changed decision or an ineligible reviewer stops the handoff.
+A missing check, a changed decision or an ineligible reviewer stops the handoff;
+the linked check names the one exception, for work that has only to finish.
 Leave existing claims and submitted work intact. Formal verification still
 requires a new preview and assignment after submission.
 
