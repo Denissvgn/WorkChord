@@ -133,9 +133,9 @@ sequenceDiagram
     p2-->>p30: context.model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 1359 interactions; 1329 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1360 interactions; 1330 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 328 (327 omitted); unresolved 1 of 615 (614 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 328 (327 omitted); unresolved 1 of 616 (615 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -164,7 +164,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 417; effect analysis evaluated: 345, partial: 9, unavailable: 63. Counts include steps omitted from the displayed trace.
 
-Collector observations for 354 source steps with known totals: observed: 1945, emitted: 1853, omitted: 92. Unavailable totals are excluded.
+Collector observations for 354 source steps with known totals: observed: 1947, emitted: 1855, omitted: 92. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -240,7 +240,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| complete_task_context_resource | _json_resource | 3332 | `_json_resource((...), ...)` |
+| complete_task_context_resource | _json_resource | 3356 | `_json_resource((...), ...)` |
 | _json_resource | _tool_call | 487 | `_tool_call(required_scope, func)` |
 | _tool_call | enforce_mcp_access | 454 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |

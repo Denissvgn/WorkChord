@@ -28,6 +28,7 @@ the same audited command and read-model paths.
 | `app.schemas.agent_routing` | `AgentModelBindingCreate`, `AgentModelBindingDisable`, `AgentModelBindingUpdate`, `AgentModelCatalogCreate`, `AgentModelCatalogDisable`, `AgentModelCatalogUpdate`, `AgentRoutingPreviewCreate`, `ReviewerFeasibilityRequest`, `TaskRoutingAssessmentCommand` |
 | `app.schemas.agent_skill_bundle` | `SkillBundleCatalogResponse`, `SkillBundleManifestResponse` |
 | `app.schemas.delivery_dependency` | `DeliveryDependencyInput`, `DeliveryDependencyRetarget` |
+| `app.schemas.delivery_time` | `DeliveryStagesWrite` |
 | `app.schemas.execution_usage` | `ExecutionUsageWrite` |
 | `app.schemas.github` | `GitHubReconciliationResponse`, `GitHubReconciliationResponse` |
 | `app.schemas.iteration` | `IterationCreate`, `IterationPlanningReadinessSummary`, `IterationSummary`, `IterationUpdate`, `IterationDateMovePreview`, `IterationDateMoveRequest` |
@@ -67,6 +68,7 @@ the same audited command and read-model paths.
 | `app.services.capacity_adjustments` | `CapacityAdjustmentService` |
 | `app.services.capacity_transfers` | `CapacityTransferService`, `CapacityTransferService` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
+| `app.services.delivery_time_service` | `DeliveryTimeService`, `DeliveryTimeService` |
 | `app.services.execution_usage_service` | `ExecutionUsageService` |
 | `app.services.external_link_service` | `ExternalLinkConflictError`, `ExternalLinkService` |
 | `app.services.github_reconciliation_service` | `GitHubReconciliationService`, `GitHubReconciliationService` |
@@ -134,7 +136,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (33) |
-| Outbound | `backend` (84) |
+| Outbound | `backend` (86) |
 
 ### External packages
 
@@ -142,7 +144,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 117 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 119 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -216,6 +218,8 @@ flowchart LR
 | `reactivate_task` | *(async)* `(db: AsyncSession, actor: AgentActor, task_id: int, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: POST /api/tasks/{task_id}/reactivate as an audited planning command. |
 | `get_github_reconciliation` | *(async)* `(db: AsyncSession, actor: AgentActor, task_id: int) -> dict[str, Any]` | — | MCP handler: GET /api/tasks/{task_id}/github-reconciliation. |
 | `run_github_catch_up` | *(async)* `(db: AsyncSession, actor: AgentActor, task_id: int) -> dict[str, Any]` | — | MCP handler: POST /api/tasks/{task_id}/github-reconciliation/catch-up. |
+| `get_delivery_time` | *(async)* `(db: AsyncSession, actor: AgentActor, *, task_id: Optional[int] = None, iteration_id: Optional[int] = None) -> dict[str, Any]` | — | MCP handler: GET /api/tasks/{task_id}/delivery-time or /api/iterations/{iteration_id}/delivery-time. |
+| `record_delivery_stages` | *(async)* `(db: AsyncSession, actor: AgentActor, task_id: int, payload: dict[str, Any]) -> dict[str, Any]` | — | MCP handler: POST /api/tasks/{task_id}/delivery-stages. |
 | `list_delivery_dependencies` | *(async)* `(db: AsyncSession, actor: AgentActor, task_id: int) -> list[dict[str, Any]]` | — | MCP handler: GET /api/tasks/{task_id}/delivery-dependencies. |
 | `add_delivery_dependency` | *(async)* `(db: AsyncSession, actor: AgentActor, task_id: int, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: POST /api/tasks/{task_id}/delivery-dependencies as an audited planning command. |
 | `retarget_delivery_dependency` | *(async)* `(db: AsyncSession, actor: AgentActor, task_id: int, edge_id: int, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: PATCH /api/tasks/{task_id}/delivery-dependencies/{edge_id} as an audited planning command. |

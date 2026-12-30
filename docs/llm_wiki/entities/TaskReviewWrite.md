@@ -47,8 +47,8 @@ flowchart LR
     n9["test_signed_in_acceptance_records_the_signed_in_person (backend/tests/test_acceptance_attribution.py)"]
     n10["test_an_operator_override_cannot_hold_an_unidentified_delivery (backend/tests/test_delivery_commit_identity.py)"]
     n11["accepted_work (backend/tests/test_delivery_metrics.py)"]
-    n12["_operator_hold (backend/tests/test_held_acceptance.py)"]
-    n13["test_an_operator_holds_only_with_the_override_and_a_written_reason (backend/tests/test_held_acceptance.py)"]
+    n12["backend/tests/test_delivery_time_records.py"]
+    n13["_operator_hold (backend/tests/test_held_acceptance.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -73,7 +73,7 @@ flowchart LR
     click n9 "../modules/test_acceptance_attribution.md"
     click n10 "../modules/test_delivery_commit_identity.md"
     click n11 "../modules/test_delivery_metrics.md"
-    click n12 "../modules/test_held_acceptance.md"
+    click n12 "../modules/test_delivery_time_records.md"
     click n13 "../modules/test_held_acceptance.md"
 ```
 
@@ -103,7 +103,7 @@ flowchart LR
 | `test_signed_in_acceptance_records_the_signed_in_person` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 1 |
 | `test_an_operator_override_cannot_hold_an_unidentified_delivery` | call | [test_delivery_commit_identity](../modules/test_delivery_commit_identity.md) | 1 |
 | `accepted_work` | call | [test_delivery_metrics](../modules/test_delivery_metrics.md) | 1 |
+| `test_delivery_time_records` | import | [test_delivery_time_records](../modules/test_delivery_time_records.md) | — |
 | `_operator_hold` | call | [test_held_acceptance](../modules/test_held_acceptance.md) | 1 |
-| `test_an_operator_holds_only_with_the_override_and_a_written_reason` | call | [test_held_acceptance](../modules/test_held_acceptance.md) | 1 |
 
-> References: showing 12 of 19 logical references; 7 omitted by the 12-row generated summary limit.
+> References: showing 12 of 20 logical references; 8 omitted by the 12-row generated summary limit.

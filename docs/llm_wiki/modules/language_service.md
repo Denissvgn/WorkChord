@@ -69,7 +69,10 @@ flowchart LR
 | `resolve_runtime_ui_language` | *(async)* `(db: Any = None, default: LanguageCode \| None = None) -> LanguageCode` | — | Resolve the runtime UI language from DB-backed settings, then environment/default. |
 | `task_status_label` | `(status: str, language: LanguageCode = 'en') -> str` | — | Return a user-facing label for a task status while preserving unknown enum values. |
 | `invalid_status_transition_message` | `(old_status: str, new_status: str, language: LanguageCode = 'en') -> str` | — | Return the existing status-transition validation detail shape in the UI language. |
-| `task_requires_schedule_message` | `(language: LanguageCode = 'en', blockers: list[dict] \| None = None) -> str` | — | Return the transition error shown when a planned task lacks scheduled dates. |
+| `closed_iteration_schedule_message` | `(language: LanguageCode = 'en') -> str` | — | The refusal of a start in a closed iteration, where nothing can be scheduled any more. |
+| `closed_iteration_next_step` | `(language: LanguageCode = 'en') -> str` | — | What to do about an unscheduled prerequisite that sits in a closed iteration. |
+| `backlog_schedule_message` | `(language: LanguageCode = 'en', *, refused: bool, may_edit: bool) -> str` | — | What to do about work that is in no iteration; ``refused`` leads with why the start did not happen. |
+| `schedule_next_step_message` | `(language: LanguageCode = 'en', *, refused: bool, may_edit: bool, may_schedule: bool, missing_estimate: bool = False, missing_assignee: bool = False, blockers: list[dict] \| None = None, rebaseline: bool = False) -> str` | — | What to do about a task in an open iteration that lacks a scheduled date. |
 | `supplier_quota_issue_params` | `(issue: dict) -> tuple[str, dict]` | — | The message key of a supplier quota finding and the values its text is built from. |
 | `_quota_number` | `(value) -> str` | — | A quantity to two decimals at most, without trailing zeros. |
 | `_quota_amount` | `(value, params: dict, ru: bool) -> str \| None` | — | An amount of quota with its base: a percentage of a weekly window, or money. |

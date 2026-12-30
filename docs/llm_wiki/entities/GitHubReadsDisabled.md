@@ -1,6 +1,6 @@
 # GitHubReadsDisabled
 
-**Location:** `backend/app/services/github_status_service.py:135`
+**Location:** `backend/app/services/github_status_service.py:137`
 **Kind:** Class
 **Bases:** `PlanningConflict`
 **Module:** [github_status_service](../modules/github_status_service.md)
@@ -35,15 +35,18 @@ flowchart LR
     n2["_refusal (backend/app/services/github_status_service.py)"]
     n3["github_reads_refusal (backend/app/services/github_status_service.py)"]
     n4["backend/app/services/review_provenance.py"]
+    n5["backend/tests/test_delivery_time_catch_up.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
+    n5 --> n0
     click n0 "../modules/github_status_service.md"
     click n1 "../modules/commands.md"
     click n2 "../modules/github_status_service.md"
     click n3 "../modules/github_status_service.md"
     click n4 "../modules/review_provenance.md"
+    click n5 "../modules/test_delivery_time_catch_up.md"
 ```
 
 ### Summary
@@ -66,3 +69,4 @@ flowchart LR
 | `_refusal` | type_reference | [github_status_service](../modules/github_status_service.md) | — |
 | `github_reads_refusal` | type_reference | [github_status_service](../modules/github_status_service.md) | — |
 | `review_provenance` | import | [review_provenance](../modules/review_provenance.md) | — |
+| `test_delivery_time_catch_up` | import | [test_delivery_time_catch_up](../modules/test_delivery_time_catch_up.md) | — |

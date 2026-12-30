@@ -1,6 +1,6 @@
 # GitHubAnswerError
 
-**Location:** `backend/app/services/github_status_service.py:93`
+**Location:** `backend/app/services/github_status_service.py:95`
 **Kind:** Class
 **Bases:** `ValueError`
 **Module:** [github_status_service](../modules/github_status_service.md)

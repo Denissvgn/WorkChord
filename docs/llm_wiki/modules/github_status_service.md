@@ -20,6 +20,7 @@ Candidate verification reads a pull request’s current head or compares an immu
 | `app.models.task` | `Task` |
 | `app.refusal_next_steps` | `next_step_for` |
 | `app.schemas.system_settings` | `GitHubReads` |
+| `app.services.delivery_time_service` | `DeliveryTimeService` |
 | `app.services.external_link_service` | `ExternalLinkService`, `ExternalLinkValidationError`, `current_link_observation` |
 | `app.services.github_reconciliation_service` | `observations_keep_acceptance` |
 | `app.services.github_status_automation_service` | `GitHubStatusAutomationService` |
@@ -57,8 +58,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (25) |
-| Outbound | `backend` (16) |
+| Inbound | `backend` (28) |
+| Outbound | `backend` (17) |
 
 ### External packages
 
@@ -66,16 +67,16 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 40 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 44 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [FetchedPullRequest](../entities/FetchedPullRequest.md) | 38 | — | One pull request link as read from GitHub, before anything is locked or saved. |
-| [GitHubAnswerError](../entities/GitHubAnswerError.md) | 93 | `ValueError` | GitHub answered, but not with what was asked for. Its message holds nothing from the answer. |
-| [GitHubReadsDisabled](../entities/GitHubReadsDisabled.md) | 135 | `PlanningConflict` | A read was refused before any request, because this server is not set up to read GitHub. |
-| [GitHubStatusService](../entities/GitHubStatusService.md) | 180 | — | Refresh cached GitHub pull request metadata for external links. |
+| [GitHubAnswerError](../entities/GitHubAnswerError.md) | 95 | `ValueError` | GitHub answered, but not with what was asked for. Its message holds nothing from the answer. |
+| [GitHubReadsDisabled](../entities/GitHubReadsDisabled.md) | 137 | `PlanningConflict` | A read was refused before any request, because this server is not set up to read GitHub. |
+| [GitHubStatusService](../entities/GitHubStatusService.md) | 182 | — | Refresh cached GitHub pull request metadata for external links. |
 
 ## Functions
 

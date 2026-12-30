@@ -23,7 +23,7 @@ task: acceptance stays with the independent reviewer's verdict.
 | `app.models.task` | `Task` |
 | `app.models.task_brief` | `TaskProgressRecord`, `TaskReviewRecord` |
 | `app.query_limits` | `MAX_BOUNDED_LIST_ITEMS` |
-| `app.services` | `merge_approval_service` |
+| `app.services` | `delivery_time_github`, `merge_approval_service` |
 | `app.services.delivery_merge_gate` | `merge_hold` |
 | `app.services.external_link_service` | `ExternalLinkService`, `ExternalLinkValidationError`, `current_link_observation` |
 | `app.services.github_status_service` | `GitHubStatusService`, `github_reads_refusal`, `parse_github_time`, `stored_error_code` |
@@ -55,8 +55,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (20) |
-| Outbound | `backend` (16) |
+| Inbound | `backend` (21) |
+| Outbound | `backend` (17) |
 
 ### External packages
 
@@ -64,7 +64,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 33 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 35 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

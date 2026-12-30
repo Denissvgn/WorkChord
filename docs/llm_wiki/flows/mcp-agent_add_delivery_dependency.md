@@ -210,7 +210,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_add_delivery_dependency | _tool_call | 2262 | `_tool_call(AGENT_TASK_WRITE_SCOPES, ...)` |
+| agent_add_delivery_dependency | _tool_call | 2286 | `_tool_call(AGENT_TASK_WRITE_SCOPES, ...)` |
 | _tool_call | enforce_mcp_access | 454 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 574 | `Settings(data not statically known)` |

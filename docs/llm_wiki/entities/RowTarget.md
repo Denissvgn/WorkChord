@@ -1,6 +1,6 @@
 # RowTarget
 
-**Location:** `frontend/src/components/tasks/useTaskRowEdits.ts:11`
+**Location:** `frontend/src/components/tasks/useTaskRowEdits.ts:13`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [useTaskRowEdits](../modules/useTaskRowEdits.md)

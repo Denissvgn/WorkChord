@@ -16,6 +16,8 @@ _Auto-generated from `frontend/src/components/tasks/useTaskRowEdits.ts`._
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
 | `../../types/task` | `Task`, `TaskStatus` | Declaration | erased |
 | `../../types/team` | `TeamMember` | Declaration | erased |
+| `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
+| `../feedback/toast` | `useToast` | — | compiler-dependent |
 | `./TaskRow` | `TaskRowAssigneeOption` | Declaration | erased |
 | `@tanstack/react-query` | `useMutation`, `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
@@ -47,7 +49,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (6) |
-| Outbound | `frontend` (7) |
+| Outbound | `frontend` (9) |
 
 ### External packages
 
@@ -55,13 +57,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 2 | 0 |
 
-> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [RowTarget](../entities/RowTarget.md) | Type alias | 11 | `{ id: number; title: string; status: TaskStatus; version: number }` | — |
+| [RowTarget](../entities/RowTarget.md) | Type alias | 13 | `{ id: number; title: string; status: TaskStatus; version: number }` | — |
 
 ## Functions
 

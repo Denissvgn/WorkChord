@@ -212,7 +212,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| system_get_admin_model_catalog | _admin_read_call | 3221 | `_admin_read_call((...), ...)` |
+| system_get_admin_model_catalog | _admin_read_call | 3245 | `_admin_read_call((...), ...)` |
 | _admin_read_call | enforce_mcp_access | 438 | `enforce_mcp_access(None)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 574 | `Settings(data not statically known)` |

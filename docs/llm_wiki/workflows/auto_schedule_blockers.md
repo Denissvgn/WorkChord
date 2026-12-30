@@ -3,10 +3,10 @@
 **Entry point:** `task_status_service.auto_schedule_blockers`
 **Modules involved:** [capacity_service](../modules/capacity_service.md), [iteration_service](../modules/iteration_service.md), [quota_planning](../modules/quota_planning.md), [task_status_service](../modules/task_status_service.md), [team_service](../modules/team_service.md)
 
-> Return why Auto-Schedule would currently be refused for an iteration, or nothing when it can run.
+> Read what keeps an iteration's schedule from being applied now.
 
 Explaining a refusal never replaces it with another error: when the capacity projection itself is refused
-(hidden or missing profile, changed planning input) the blockers are unknown and the plain refusal stands.
+(hidden or missing profile, changed planning input) the state is unread and the plain refusal stands.
 
 ## Sequence
 

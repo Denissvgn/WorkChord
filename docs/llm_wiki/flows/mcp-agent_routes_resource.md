@@ -208,7 +208,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_routes_resource | _json_resource | 3368 | `_json_resource((...), ...)` |
+| agent_routes_resource | _json_resource | 3392 | `_json_resource((...), ...)` |
 | _json_resource | _tool_call | 487 | `_tool_call(required_scope, func)` |
 | _tool_call | enforce_mcp_access | 454 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |

@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_run_github_catch_up` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 34 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 38 more
 
 **Complete modules touched:**
 
@@ -15,6 +15,8 @@
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
 - [delivery_merge_gate](../modules/delivery_merge_gate.md)
+- [delivery_time_github](../modules/delivery_time_github.md)
+- [delivery_time_service](../modules/delivery_time_service.md)
 - [discussion_service](../modules/discussion_service.md)
 - [execution_planning_window](../modules/execution_planning_window.md)
 - [external_link_service](../modules/external_link_service.md)
@@ -31,8 +33,10 @@
 - [not_found](../modules/not_found.md)
 - [pm_harness_service](../modules/pm_harness_service.md)
 - [pm_ownership_service](../modules/pm_ownership_service.md)
+- [query_limits](../modules/query_limits.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [review_provenance](../modules/review_provenance.md)
+- [services_delivery_time](../modules/services_delivery_time.md)
 - [sql_semantics](../modules/sql_semantics.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
 - [system_settings_service](../modules/system_settings_service.md)
@@ -64,23 +68,23 @@ sequenceDiagram
     participant p9 as project_access_notice
     participant p10 as GitHubReconciliationService._task
     participant p11 as GitHubReconciliationService._pull_links
-    participant p12 as GitHubStatusService.from_runtime
-    participant p13 as command_transaction
+    participant p12 as command_transaction
+    participant p13 as GitHubStatusService.from_runtime
     participant p14 as _authenticate_agent_key
     participant p15 as _require_scope_requirement
     participant p16 as IdentityService.actor_context
-    participant p17 as GitHubReconciliationService.view
-    participant p18 as begin_pm_command
-    participant p19 as observe_pm_harness
-    participant p20 as with_next_step
-    participant p21 as RuntimeSettingsService.get_github_settings
-    participant p22 as require_scope
-    participant p23 as lock_planning
-    participant p24 as ExternalLinkService.iter_task_pull_links
-    participant p25 as has_current_acceptance
-    participant p26 as AgentService.authenticate
-    participant p27 as require_quota_report_scope
-    participant p28 as lock_pm_team
+    participant p17 as read_further
+    participant p18 as GitHubReconciliationService.view
+    participant p19 as begin_pm_command
+    participant p20 as observe_pm_harness
+    participant p21 as with_next_step
+    participant p22 as RuntimeSettingsService.get_github_settings
+    participant p23 as require_scope
+    participant p24 as lock_planning
+    participant p25 as ExternalLinkService.iter_task_pull_links
+    participant p26 as DeliveryTimeService.recorded
+    participant p27 as has_current_acceptance
+    participant p28 as AgentService.authenticate
     participant p29 as ToolError
     participant p30 as GitHubReconciliationResponse.model_validate(…).model_dump
     p0->>p1: _tool_call
@@ -94,30 +98,30 @@ sequenceDiagram
     p6->>p9: project_access_notice
     p4->>p10: GitHubReconciliationService._task
     p4->>p11: GitHubReconciliationService._pull_links
-    p4->>p12: GitHubStatusService.from_runtime
-    p5->>p13: command_transaction
+    p5->>p12: command_transaction
+    p4->>p13: GitHubStatusService.from_runtime
     p5->>p14: _authenticate_agent_key
     p5->>p15: _require_scope_requirement
     p5->>p16: IdentityService.actor_context
-    p4->>p17: GitHubReconciliationService.view
-    p5->>p18: begin_pm_command
-    p5->>p19: observe_pm_harness
-    p9->>p20: with_next_step
-    p12->>p21: RuntimeSettingsService.get_github_settings
-    p15->>p22: require_scope
-    p18->>p23: lock_planning
-    p11->>p24: ExternalLinkService.iter_task_pull_links
-    p17->>p25: has_current_acceptance
-    p14->>p26: AgentService.authenticate
-    p15->>p27: require_quota_report_scope
-    p18->>p28: lock_pm_team
+    p4->>p17: read_further
+    p4->>p18: GitHubReconciliationService.view
+    p5->>p19: begin_pm_command
+    p5->>p20: observe_pm_harness
+    p9->>p21: with_next_step
+    p13->>p22: RuntimeSettingsService.get_github_settings
+    p15->>p23: require_scope
+    p19->>p24: lock_planning
+    p11->>p25: ExternalLinkService.iter_task_pull_links
+    p17->>p26: DeliveryTimeService.recorded
+    p18->>p27: has_current_acceptance
+    p14->>p28: AgentService.authenticate
     p1-->>p29: ToolError(_structured_tool_error(...))
     p2-->>p30: GitHubReconciliationResponse.model_validate(…).model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 772 interactions; 742 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 905 interactions; 875 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 159 (158 omitted); unresolved 1 of 347 (346 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 179 (178 omitted); unresolved 1 of 419 (418 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -131,7 +135,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 272 groups; 264 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 308 groups; 300 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -144,9 +148,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 267; effect analysis evaluated: 222, partial: 5, unavailable: 40. Counts include steps omitted from the displayed trace.
+Source steps: 308; effect analysis evaluated: 259, partial: 6, unavailable: 43. Counts include steps omitted from the displayed trace.
 
-Collector observations for 227 source steps with known totals: observed: 1100, emitted: 1073, omitted: 27. Unavailable totals are excluded.
+Collector observations for 265 source steps with known totals: observed: 1290, emitted: 1261, omitted: 29. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

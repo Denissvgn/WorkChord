@@ -46,12 +46,12 @@ flowchart LR
     n5["backend/app/routers/task_domain.py"]
     n6["backend/app/services/agent_work_service.py"]
     n7["backend/app/services/delivery_dependency_service.py"]
-    n8["backend/app/services/github_reconciliation_service.py"]
-    n9["backend/app/services/owner_acceptance.py"]
-    n10["TaskBriefService._record_closed_acceptance (backend/app/services/task_brief_service.py)"]
-    n11["TaskBriefService.record_review (backend/app/services/task_brief_service.py)"]
-    n12["backend/app/services/task_recovery_service.py"]
-    n13["backend/app/services/task_review_projection.py"]
+    n8["backend/app/services/delivery_time_service.py"]
+    n9["backend/app/services/github_reconciliation_service.py"]
+    n10["backend/app/services/owner_acceptance.py"]
+    n11["TaskBriefService._record_closed_acceptance (backend/app/services/task_brief_service.py)"]
+    n12["TaskBriefService.record_review (backend/app/services/task_brief_service.py)"]
+    n13["backend/app/services/task_recovery_service.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -73,12 +73,12 @@ flowchart LR
     click n5 "../modules/routers_task_domain.md"
     click n6 "../modules/agent_work_service.md"
     click n7 "../modules/delivery_dependency_service.md"
-    click n8 "../modules/github_reconciliation_service.md"
-    click n9 "../modules/owner_acceptance.md"
-    click n10 "../modules/task_brief_service.md"
+    click n8 "../modules/delivery_time_service.md"
+    click n9 "../modules/github_reconciliation_service.md"
+    click n10 "../modules/owner_acceptance.md"
     click n11 "../modules/task_brief_service.md"
-    click n12 "../modules/task_recovery_service.md"
-    click n13 "../modules/task_review_projection.md"
+    click n12 "../modules/task_brief_service.md"
+    click n13 "../modules/task_recovery_service.md"
 ```
 
 ### Summary
@@ -103,11 +103,11 @@ flowchart LR
 | `task_domain` | import | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `agent_work_service` | import | [agent_work_service](../modules/agent_work_service.md) | — |
 | `delivery_dependency_service` | import | [delivery_dependency_service](../modules/delivery_dependency_service.md) | — |
+| `delivery_time_service` | import | [delivery_time_service](../modules/delivery_time_service.md) | — |
 | `github_reconciliation_service` | import | [github_reconciliation_service](../modules/github_reconciliation_service.md) | — |
 | `owner_acceptance` | import | [owner_acceptance](../modules/owner_acceptance.md) | — |
 | `TaskBriefService._record_closed_acceptance` | call | [task_brief_service](../modules/task_brief_service.md) | 1 |
 | `TaskBriefService.record_review` | call | [task_brief_service](../modules/task_brief_service.md) | 1 |
 | `task_recovery_service` | import | [task_recovery_service](../modules/task_recovery_service.md) | — |
-| `task_review_projection` | import | [task_review_projection](../modules/task_review_projection.md) | — |
 
-> References: showing 12 of 34 logical references; 22 omitted by the 12-row generated summary limit.
+> References: showing 12 of 37 logical references; 25 omitted by the 12-row generated summary limit.

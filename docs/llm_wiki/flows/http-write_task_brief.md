@@ -189,7 +189,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| write_task_brief | domain_result | 278 | `domain_result(...)` |
+| write_task_brief | domain_result | 308 | `domain_result(...)` |
 | domain_result | HTTPException | 73 | `HTTPException(409, detail=exc.detail(...))` |
 | domain_result | exc.detail | 73 | `exc.detail(data not statically known)` |
 | domain_result | HTTPException | 75 | `HTTPException(409, detail=exc.detail(...))` |

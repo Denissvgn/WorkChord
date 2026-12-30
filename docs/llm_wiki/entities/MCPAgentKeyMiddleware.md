@@ -35,9 +35,9 @@ flowchart LR
     n7["test_authenticated_workload_reads (backend/tests/test_current_workload_transport.py)"]
     n8["agent_api (backend/tests/test_delivery_merge_gate.py)"]
     n9["transport_api (backend/tests/test_delivery_prerequisite_tools.py)"]
-    n10["cancel_unconfirmable (backend/tests/test_execution_planning_window.py)"]
-    n11["operator_call (backend/tests/test_execution_planning_window.py)"]
-    n12["worker_attest (backend/tests/test_execution_planning_window.py)"]
+    n10["api (backend/tests/test_delivery_time_routes.py)"]
+    n11["cancel_unconfirmable (backend/tests/test_execution_planning_window.py)"]
+    n12["operator_call (backend/tests/test_execution_planning_window.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -60,7 +60,7 @@ flowchart LR
     click n7 "../modules/test_current_workload_transport.md"
     click n8 "../modules/test_delivery_merge_gate.md"
     click n9 "../modules/test_delivery_prerequisite_tools.md"
-    click n10 "../modules/test_execution_planning_window.md"
+    click n10 "../modules/test_delivery_time_routes.md"
     click n11 "../modules/test_execution_planning_window.md"
     click n12 "../modules/test_execution_planning_window.md"
 ```
@@ -84,8 +84,8 @@ flowchart LR
 | `test_authenticated_workload_reads` | call | [test_current_workload_transport](../modules/test_current_workload_transport.md) | 1 |
 | `agent_api` | call | [test_delivery_merge_gate](../modules/test_delivery_merge_gate.md) | 1 |
 | `transport_api` | call | [test_delivery_prerequisite_tools](../modules/test_delivery_prerequisite_tools.md) | 1 |
+| `api` | call | [test_delivery_time_routes](../modules/test_delivery_time_routes.md) | 1 |
 | `cancel_unconfirmable` | call | [test_execution_planning_window](../modules/test_execution_planning_window.md) | 1 |
 | `operator_call` | call | [test_execution_planning_window](../modules/test_execution_planning_window.md) | 1 |
-| `worker_attest` | call | [test_execution_planning_window](../modules/test_execution_planning_window.md) | 1 |
 
-> References: showing 12 of 27 logical references; 15 omitted by the 12-row generated summary limit.
+> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.

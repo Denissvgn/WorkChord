@@ -149,7 +149,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 311; effect analysis evaluated: 254, partial: 3, unavailable: 54. Counts include steps omitted from the displayed trace.
 
-Collector observations for 257 source steps with known totals: observed: 1308, emitted: 1286, omitted: 22. Unavailable totals are excluded.
+Collector observations for 257 source steps with known totals: observed: 1312, emitted: 1290, omitted: 22. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -220,7 +220,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| current_task_review | domain_result | 385 | `domain_result(...)` |
+| current_task_review | domain_result | 415 | `domain_result(...)` |
 | domain_result | HTTPException | 73 | `HTTPException(409, detail=exc.detail(...))` |
 | domain_result | exc.detail | 73 | `exc.detail(data not statically known)` |
 | domain_result | HTTPException | 75 | `HTTPException(409, detail=exc.detail(...))` |

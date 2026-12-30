@@ -69,7 +69,7 @@ flowchart LR
 |-------|------|-------|-------------|
 | [RoutingConsistencyConflict](../entities/RoutingConsistencyConflict.md) | 29 | `PlanningConflict` | A routing change refused under the project's policy; the detail carries a consistent routing. |
 | [AssigneeModels](../entities/AssigneeModels.md) | 44 | — | The catalog entries the assignee row's agents can run. |
-| [_Facts](../entities/Facts.md) | 169 | — | What a routing is checked against: the assignee, the policy and the live catalog. |
+| [_Facts](../entities/task_routing_service_Facts.md) | 169 | — | What a routing is checked against: the assignee, the policy and the live catalog. |
 | [_Resolver](../entities/Resolver.md) | 511 | — | Match a model named in prose to exactly one enabled catalog entry by exact key or alias. |
 
 ## Functions

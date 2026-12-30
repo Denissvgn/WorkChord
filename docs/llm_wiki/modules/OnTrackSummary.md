@@ -95,7 +95,7 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Verdict](../entities/Verdict.md) | Type alias | 10 | `'done' \| 'postponedOnly' \| 'noSchedule' \| 'late' \| 'atRisk' \| 'onTrack'` | — |
+| [Verdict](../entities/OnTrackSummary_Verdict.md) | Type alias | 10 | `'done' \| 'postponedOnly' \| 'noSchedule' \| 'late' \| 'atRisk' \| 'onTrack'` | — |
 
 ## Functions
 

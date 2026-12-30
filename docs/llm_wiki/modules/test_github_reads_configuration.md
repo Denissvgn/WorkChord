@@ -83,7 +83,7 @@ flowchart LR
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [Wire](../entities/Wire.md) | 74 | `FakeGitHub` | — |
-| [_Provider](../entities/Provider.md) | 613 | `BaseHTTPRequestHandler` | — |
+| [_Provider](../entities/Provider.md) | 617 | `BaseHTTPRequestHandler` | — |
 
 ## Functions
 

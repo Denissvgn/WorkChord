@@ -23,7 +23,7 @@ Closing terminal work releases its reservations from the iteration's working dat
 | `app.services` | `work_metrics` |
 | `app.services.agent_routing_service` | `AgentRoutingService` |
 | `app.services.iteration_service` | `IterationService` |
-| `app.services.language_service` | `task_requires_schedule_message` |
+| `app.services.language_service` | `schedule_next_step_message` |
 | `app.services.scheduler_service` | `IncrementalScheduler`, `SchedulerService`, `IncrementalScheduler`, `SchedulerService` |
 | `app.services.team_service` | `TeamService` |
 | `asyncio` | `asyncio` |

@@ -208,7 +208,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_skill_manifest_resource | _json_resource | 3387 | `_json_resource(_skill_bundle_scope_requirement(...), ...)` |
+| agent_skill_manifest_resource | _json_resource | 3411 | `_json_resource(_skill_bundle_scope_requirement(...), ...)` |
 | _json_resource | _tool_call | 487 | `_tool_call(required_scope, func)` |
 | _tool_call | enforce_mcp_access | 454 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |

@@ -2,7 +2,7 @@
 
 **Entry point:** `task_actions` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_planning_service](../modules/agent_planning_service.md), [agent_readiness](../modules/agent_readiness.md), and 60 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_planning_service](../modules/agent_planning_service.md), [agent_readiness](../modules/agent_readiness.md), and 61 more
 
 **Complete modules touched:**
 
@@ -66,6 +66,7 @@
 - [task_review_projection](../modules/task_review_projection.md)
 - [task_root_blocker_service](../modules/task_root_blocker_service.md)
 - [task_service](../modules/task_service.md)
+- [task_status_service](../modules/task_status_service.md)
 - [team_eligibility](../modules/team_eligibility.md)
 - [time](../modules/time.md)
 - [url_policy](../modules/url_policy.md)
@@ -140,9 +141,9 @@ sequenceDiagram
     p2-->>p30: exc.detail (backend/app/routers/task_domain.py:domain_result)
 ```
 
-> Call sequence diagram shows 30 of 2448 interactions; 2418 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 2454 interactions; 2424 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 603 (602 omitted); unresolved 1 of 1194 (1193 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 605 (604 omitted); unresolved 1 of 1194 (1193 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -156,7 +157,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_domain_service.py:TaskDomainService.allowed_actions` | 16 | [backend/app/services/task_domain_service.py](../modules/task_domain_service.md) | internal | 1 |
 | `backend/app/services/task_domain_service.py:TaskDomainService.ownership` | 21 | - | unresolved | 11 |
 | `backend/app/services/task_domain_service.py:TaskDomainService.ownership` | 21 | - | external | 4 |
-> Omission summary shows 8 of 557 groups; 549 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 560 groups; 552 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -169,9 +170,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 652; effect analysis evaluated: 537, partial: 17, unavailable: 98. Counts include steps omitted from the displayed trace.
+Source steps: 656; effect analysis evaluated: 539, partial: 19, unavailable: 98. Counts include steps omitted from the displayed trace.
 
-Collector observations for 554 source steps with known totals: observed: 3145, emitted: 3035, omitted: 110. Unavailable totals are excluded.
+Collector observations for 558 source steps with known totals: observed: 3193, emitted: 3076, omitted: 117. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -242,7 +243,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_actions | domain_result | 265 | `domain_result(...)` |
+| task_actions | domain_result | 295 | `domain_result(...)` |
 | domain_result | HTTPException | 73 | `HTTPException(409, detail=exc.detail(...))` |
 | domain_result | exc.detail (backend/app/routers/task_domain.py:domain_result) | 73 | `exc.detail(data not statically known)` |
 | domain_result | HTTPException | 75 | `HTTPException(409, detail=exc.detail(...))` |

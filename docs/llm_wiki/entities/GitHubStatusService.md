@@ -1,6 +1,6 @@
 # GitHubStatusService
 
-**Location:** `backend/app/services/github_status_service.py:180`
+**Location:** `backend/app/services/github_status_service.py:182`
 **Kind:** Class
 **Bases:** —
 **Module:** [github_status_service](../modules/github_status_service.md)
@@ -47,8 +47,8 @@ Every request to GitHub leaves through ``_fetch_resource``, which first asks
 | `fetch_pull_request` | *(async)* `(link_id: int) -> Optional[FetchedPullRequest]` | — | Read one linked pull request from GitHub while holding no lock. |
 | `refresh_pull_request_status` | *(async)* `(link_id: int) -> Optional[ExternalLink]` | — | Refresh a GitHub PR link and cache status metadata. |
 | `apply_fetched_pull_request` | *(async)* `(fetched: FetchedPullRequest) -> Optional[ExternalLink]` | — | Apply a single completed fetch under the same locks used for task catch-up. |
-| `record_fetched_pull_requests` | *(async)* `(task_id: int, fetched: list[FetchedPullRequest]) -> None` | — | Apply a catch-up atomically under one task revision. |
-| `_record_fetched` | *(async)* `(task_id: Optional[int], fetched: list[FetchedPullRequest], *, batch: bool) -> list[ExternalLink]` | — | — |
+| `record_fetched_pull_requests` | *(async)* `(task_id: int, fetched: list[FetchedPullRequest], *, further: Optional[dict[str, Any]] = None) -> None` | — | Apply a catch-up atomically under one task revision, with what it read further for the elapsed times. |
+| `_record_fetched` | *(async)* `(task_id: Optional[int], fetched: list[FetchedPullRequest], *, batch: bool, further: Optional[dict[str, Any]] = None) -> list[ExternalLink]` | — | — |
 | `_apply_locked` | *(async)* `(link: ExternalLink, fetched: FetchedPullRequest) -> bool` | — | Apply the result to its locked row and report a fresh merge observation. |
 
 ## Relationships
@@ -60,14 +60,14 @@ flowchart LR
     n1["backend/app/cli/iteration_review.py"]
     n2["get_github_status_service (backend/app/routers/tasks.py)"]
     n3["refresh_github_external_link (backend/app/routers/tasks.py)"]
-    n4["backend/app/services/github_reconciliation_service.py"]
-    n5["GitHubStatusService.from_runtime (backend/app/services/github_status_service.py)"]
-    n6["GitHubWebhookService.__init__ (backend/app/services/github_webhook_service.py)"]
-    n7["backend/app/services/manual_provenance_service.py"]
-    n8["backend/app/services/review_provenance.py"]
-    n9["_catch_up (backend/tests/database/test_github_closure_concurrency.py)"]
-    n10["backend/tests/test_delivery_evidence.py"]
-    n11["backend/tests/test_delivery_merge_prerequisites.py"]
+    n4["FurtherReads.__init__ (backend/app/services/delivery_time_github.py)"]
+    n5["read_further (backend/app/services/delivery_time_github.py)"]
+    n6["backend/app/services/github_reconciliation_service.py"]
+    n7["GitHubStatusService.from_runtime (backend/app/services/github_status_service.py)"]
+    n8["GitHubWebhookService.__init__ (backend/app/services/github_webhook_service.py)"]
+    n9["backend/app/services/manual_provenance_service.py"]
+    n10["backend/app/services/review_provenance.py"]
+    n11["_catch_up (backend/tests/database/test_github_closure_concurrency.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -83,14 +83,14 @@ flowchart LR
     click n1 "../modules/iteration_review.md"
     click n2 "../modules/tasks.md"
     click n3 "../modules/tasks.md"
-    click n4 "../modules/github_reconciliation_service.md"
-    click n5 "../modules/github_status_service.md"
-    click n6 "../modules/github_webhook_service.md"
-    click n7 "../modules/manual_provenance_service.md"
-    click n8 "../modules/review_provenance.md"
-    click n9 "../modules/test_github_closure_concurrency.md"
-    click n10 "../modules/test_delivery_evidence.md"
-    click n11 "../modules/test_delivery_merge_prerequisites.md"
+    click n4 "../modules/delivery_time_github.md"
+    click n5 "../modules/delivery_time_github.md"
+    click n6 "../modules/github_reconciliation_service.md"
+    click n7 "../modules/github_status_service.md"
+    click n8 "../modules/github_webhook_service.md"
+    click n9 "../modules/manual_provenance_service.md"
+    click n10 "../modules/review_provenance.md"
+    click n11 "../modules/test_github_closure_concurrency.md"
 ```
 
 ### Summary
@@ -106,6 +106,8 @@ flowchart LR
 | `iteration_review` | import | [iteration_review](../modules/iteration_review.md) | — |
 | `get_github_status_service` | type_reference | [tasks](../modules/tasks.md) | — |
 | `refresh_github_external_link` | type_reference | [tasks](../modules/tasks.md) | — |
+| `FurtherReads.__init__` | type_reference | [delivery_time_github](../modules/delivery_time_github.md) | — |
+| `read_further` | type_reference | [delivery_time_github](../modules/delivery_time_github.md) | — |
 | `github_reconciliation_service` | import | [github_reconciliation_service](../modules/github_reconciliation_service.md) | — |
 | `GitHubStatusService.from_runtime` | call | [github_status_service](../modules/github_status_service.md) | 1 |
 | `GitHubStatusService.from_runtime` | type_reference | [github_status_service](../modules/github_status_service.md) | — |
@@ -113,7 +115,5 @@ flowchart LR
 | `manual_provenance_service` | import | [manual_provenance_service](../modules/manual_provenance_service.md) | — |
 | `review_provenance` | import | [review_provenance](../modules/review_provenance.md) | — |
 | `_catch_up` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 1 |
-| `test_delivery_evidence` | import | [test_delivery_evidence](../modules/test_delivery_evidence.md) | — |
-| `test_delivery_merge_prerequisites` | import | [test_delivery_merge_prerequisites](../modules/test_delivery_merge_prerequisites.md) | — |
 
-> References: showing 12 of 27 logical references; 15 omitted by the 12-row generated summary limit.
+> References: showing 12 of 30 logical references; 18 omitted by the 12-row generated summary limit.

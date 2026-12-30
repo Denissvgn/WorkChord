@@ -7,8 +7,8 @@
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `language_service.invalid_status_transition_message`
-2. `task_status_service.auto_schedule_blockers`
-3. `language_service.task_requires_schedule_message`
+2. `task_status_service.require_start_checks`
+3. `task_status_service.schedule_refusal`
 4. `task_root_blocker_service.TaskRootBlockerService.root_blocker`
 5. `task_root_blocker_service.TaskRootBlockerService`
 6. `language_service.incomplete_dependency_message`

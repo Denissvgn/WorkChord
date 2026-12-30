@@ -12,7 +12,8 @@ Bulk preview returns original task and iteration revisions. Apply validates thos
 
 | Source | Symbols |
 |--------|---------|
-| `app.commands` | `atomic_command`, `lock_iterations` |
+| `app.authority` | `AuthorityError` |
+| `app.commands` | `PlanningConflict`, `atomic_command`, `lock_iterations` |
 | `app.models.iteration` | `Iteration` |
 | `app.models.task` | `Task`, `TaskStatus` |
 | `app.schemas.task` | `TaskBulkOperationRequest`, `TaskBulkOperationResponse`, `TaskBulkOperationResult`, `TaskResponse`, `TaskUpdate` |
@@ -20,12 +21,12 @@ Bulk preview returns original task and iteration revisions. Apply validates thos
 | `app.services.agent_work_service` | `AgentHeldWorkConflict` |
 | `app.services.assignee_recommendation_service` | `AssigneeRecommendationService` |
 | `app.services.delivery_merge_gate` | `DeliveryMergePending`, `require_merged_delivery` |
-| `app.services.language_service` | `backend_error_message`, `incomplete_dependency_message`, `invalid_status_transition_message`, `localized`, `resolve_runtime_ui_language`, `task_requires_schedule_message` |
+| `app.services.language_service` | `backend_error_message`, `incomplete_dependency_message`, `invalid_status_transition_message`, `localized`, `resolve_runtime_ui_language` |
 | `app.services.operating_teams` | `require_assignee` |
 | `app.services.task_root_blocker_service` | `TaskRootBlockerService`, `root_blocker_suffix` |
 | `app.services.task_routing_service` | `RoutingConsistencyConflict`, `check_routing`, `routing_check_for` |
 | `app.services.task_service` | `TaskService` |
-| `app.services.task_status_service` | `auto_schedule_blockers` |
+| `app.services.task_status_service` | `require_start_checks`, `schedule_refusal` |
 | `fastapi` | `HTTPException`, `status` |
 | `json` | `json` |
 | `sqlalchemy` | `select` |
@@ -50,8 +51,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (3) |
-| Outbound | `backend` (14) |
+| Inbound | `backend` (4) |
+| Outbound | `backend` (15) |
 
 ### External packages
 
@@ -59,7 +60,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

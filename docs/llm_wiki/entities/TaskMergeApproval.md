@@ -57,10 +57,10 @@ flowchart LR
     n7["awaiting_merge_approvals (backend/app/services/accepted_prerequisites.py)"]
     n8["start_eligible (backend/app/services/accepted_prerequisites.py)"]
     n9["backend/app/services/agent_work_service.py"]
-    n10["_approved_delivery (backend/app/services/merge_approval_service.py)"]
-    n11["_approver_authority (backend/app/services/merge_approval_service.py)"]
-    n12["_identified (backend/app/services/merge_approval_service.py)"]
-    n13["approval_event (backend/app/services/merge_approval_service.py)"]
+    n10["backend/app/services/delivery_time_service.py"]
+    n11["_approved_delivery (backend/app/services/merge_approval_service.py)"]
+    n12["_approver_authority (backend/app/services/merge_approval_service.py)"]
+    n13["_identified (backend/app/services/merge_approval_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -84,7 +84,7 @@ flowchart LR
     click n7 "../modules/accepted_prerequisites.md"
     click n8 "../modules/accepted_prerequisites.md"
     click n9 "../modules/agent_work_service.md"
-    click n10 "../modules/merge_approval_service.md"
+    click n10 "../modules/delivery_time_service.md"
     click n11 "../modules/merge_approval_service.md"
     click n12 "../modules/merge_approval_service.md"
     click n13 "../modules/merge_approval_service.md"
@@ -114,9 +114,9 @@ flowchart LR
 | `awaiting_merge_approvals` | type_reference | [accepted_prerequisites](../modules/accepted_prerequisites.md) | — |
 | `start_eligible` | type_reference | [accepted_prerequisites](../modules/accepted_prerequisites.md) | — |
 | `agent_work_service` | import | [agent_work_service](../modules/agent_work_service.md) | — |
+| `delivery_time_service` | import | [delivery_time_service](../modules/delivery_time_service.md) | — |
 | `_approved_delivery` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
 | `_approver_authority` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
 | `_identified` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
-| `approval_event` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
 
-> References: showing 12 of 35 logical references; 23 omitted by the 12-row generated summary limit.
+> References: showing 12 of 38 logical references; 26 omitted by the 12-row generated summary limit.

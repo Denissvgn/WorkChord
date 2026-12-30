@@ -1,6 +1,6 @@
 # _Provider
 
-**Location:** `backend/tests/test_github_reads_configuration.py:613`
+**Location:** `backend/tests/test_github_reads_configuration.py:617`
 **Kind:** Class
 **Bases:** `BaseHTTPRequestHandler`
 **Module:** [test_github_reads_configuration](../modules/test_github_reads_configuration.md)

@@ -83,9 +83,9 @@ sequenceDiagram
     p5-->>p29: select(…).where (backend/app/services/task…skTimelineService.page, 3)(...)
 ```
 
-> Call sequence diagram shows 30 of 122 interactions; 92 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 123 interactions; 93 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 8 of 48 (40 omitted); unresolved 9 of 60 (51 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 8 of 48 (40 omitted); unresolved 9 of 61 (52 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -95,7 +95,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_timeline_service.py:TaskTimelineService.decode` | 17 | [backend/app/utils/time.py](../modules/time.md) | internal | 1 |
 | `backend/app/utils/time.py:as_utc` | 31 | - | unresolved | 2 |
 | `backend/app/services/task_timeline_service.py:TaskTimelineService.page` | 11 | - | external | 12 |
-| `backend/app/services/task_timeline_service.py:TaskTimelineService.page` | 11 | - | unresolved | 17 |
+| `backend/app/services/task_timeline_service.py:TaskTimelineService.page` | 11 | - | unresolved | 18 |
 | `backend/app/services/task_timeline_service.py:TaskTimelineService.item` | 62 | - | external | 7 |
 | `backend/app/services/task_timeline_service.py:TaskTimelineService.item` | 62 | - | unresolved | 4 |
 | `backend/app/services/task_timeline_service.py:TaskTimelineService._attach_agent_names` | 74 | - | unresolved | 9 |
@@ -112,7 +112,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 15; effect analysis evaluated: 12, partial: 0, unavailable: 3. Counts include steps omitted from the displayed trace.
 
-Collector observations for 12 source steps with known totals: observed: 62, emitted: 62, omitted: 0. Unavailable totals are excluded.
+Collector observations for 12 source steps with known totals: observed: 64, emitted: 64, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -129,7 +129,7 @@ Collector observations for 12 source steps with known totals: observed: 62, emit
 | `self.db.scalar (backend/app/services/agen…Service.get_task_timeline)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select(…).where (backend/app/services/agen…Service.get_task_timeline)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select (backend/app/services/agen…Service.get_task_timeline)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `TaskTimelineService.page` | `available` | `evaluated` | `available` | `12` | `12` | `0` |
+| `TaskTimelineService.page` | `available` | `evaluated` | `available` | `14` | `14` | `0` |
 | `ValueError (backend/app/services/task…:TaskTimelineService.page)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
@@ -184,7 +184,7 @@ flowchart LR
 | `self.db.scalar (backend/app/services/agen…Service.get_task_timeline)` | - | - | - | - |
 | `select(…).where (backend/app/services/agen…Service.get_task_timeline)` | - | - | - | - |
 | `select (backend/app/services/agen…Service.get_task_timeline)` | - | - | - | - |
-| `TaskTimelineService.page` | `task_id`, `limit`, `cursor` | `Task`, `TaskEvent`, `TaskStatusLog`, `AgentRun`, `AgentRunEvent`, `AgentRun` | - | `dict(...)` |
+| `TaskTimelineService.page` | `task_id`, `limit`, `cursor` | `Task`, `TaskEvent`, `TaskStatusLog`, `AgentRun`, `AgentRunEvent`, `AgentRun`, `STAGES_RECORDED` | `item[...]` | `dict(...)` |
 | `ValueError (backend/app/services/task…:TaskTimelineService.page)` | - | - | - | - |
 
 ### Call data
@@ -201,14 +201,14 @@ flowchart LR
 | AgentService.get_task_timeline | select(…).where (backend/app/services/agen…Service.get_task_timeline) | 1738 | `select(Task.id).where(...)` |
 | AgentService.get_task_timeline | select (backend/app/services/agen…Service.get_task_timeline) | 1738 | `select(Task.id)` |
 | AgentService.get_task_timeline | TaskTimelineService.page | 1740 | `TaskTimelineService(self.db, self).page(task_id, limit=MAX_BOUNDED_LIST_ITEMS)` |
-| TaskTimelineService.page | ValueError (backend/app/services/task…:TaskTimelineService.page) | 45 | `ValueError('Use a timeline page limit from 1 to 500')` |
+| TaskTimelineService.page | ValueError (backend/app/services/task…:TaskTimelineService.page) | 46 | `ValueError('Use a timeline page limit from 1 to 500')` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `selected.extend` | `TaskTimelineService.page` | 61 |
-| mutation | `selected.sort` | `TaskTimelineService.page` | 62 |
+| mutation | `selected.extend` | `TaskTimelineService.page` | 62 |
+| mutation | `selected.sort` | `TaskTimelineService.page` | 63 |
 
 ### Static analysis gaps
 
@@ -221,7 +221,7 @@ flowchart LR
 | unresolved_call | `AgentService.get_task_timeline` | `self.db.scalar` | 1738 |
 | unresolved_call | `AgentService.get_task_timeline` | `select(Task.id).where` | 1738 |
 | external_call | `AgentService.get_task_timeline` | `select` | 1738 |
-| external_call | `TaskTimelineService.page` | `ValueError` | 45 |
+| external_call | `TaskTimelineService.page` | `ValueError` | 46 |
 | step_limit | `get_task_timeline` | `first 12 steps` | 0 |
 
 ## Behavior

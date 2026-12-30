@@ -114,4 +114,4 @@ flowchart LR
 | `AgentWorkService._follow_actual_dates` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 | `IncrementalScheduler.__init__` | type_reference | [scheduler_service](../modules/scheduler_service.md) | — |
 
-> References: showing 12 of 85 logical references; 73 omitted by the 12-row generated summary limit.
+> References: showing 12 of 86 logical references; 74 omitted by the 12-row generated summary limit.

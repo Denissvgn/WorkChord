@@ -13,8 +13,9 @@ Find the task at the end of a dependency chain that is blocked for its own reaso
 | `app.models.task` | `Task`, `TaskDependency` |
 | `app.models.task_postponement` | `TaskReactivationRequirement` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
-| `app.services.language_service` | `localized`, `resolve_runtime_ui_language`, `task_requires_schedule_message` |
+| `app.services.language_service` | `localized`, `resolve_runtime_ui_language` |
 | `app.services.task_postponement_service` | `open_postponement` |
+| `app.services.task_status_service` | `schedule_refusal` |
 | `sqlalchemy` | `select` |
 
 ## Local dependency map
@@ -32,7 +33,8 @@ flowchart LR
     n7["backend/app/services/task_root_blocker_service.py"]
     n8["backend/app/services/task_status_service.py"]
     n9["backend/tests/test_start_on_accepted_prerequisite.py"]
-    n10["backend/tests/test_task_root_blocker.py"]
+    n10["backend/tests/test_start_without_dates.py"]
+    n11["backend/tests/test_task_root_blocker.py"]
     n2 --> n0
     n4 --> n0
     n4 --> n3
@@ -50,6 +52,7 @@ flowchart LR
     n7 --> n2
     n7 --> n3
     n7 --> n6
+    n7 --> n8
     n8 --> n0
     n8 --> n2
     n8 --> n3
@@ -59,11 +62,16 @@ flowchart LR
     n9 --> n5
     n9 --> n7
     n10 --> n0
-    n10 --> n1
     n10 --> n2
     n10 --> n4
-    n10 --> n5
     n10 --> n7
+    n10 --> n8
+    n11 --> n0
+    n11 --> n1
+    n11 --> n2
+    n11 --> n4
+    n11 --> n5
+    n11 --> n7
     click n0 "../modules/models_task.md"
     click n1 "../modules/models_task_postponement.md"
     click n2 "../modules/delivery_dependency_service.md"
@@ -74,7 +82,8 @@ flowchart LR
     click n7 "../modules/task_root_blocker_service.md"
     click n8 "../modules/task_status_service.md"
     click n9 "../modules/test_start_on_accepted_prerequisite.md"
-    click n10 "../modules/test_task_root_blocker.md"
+    click n10 "../modules/test_start_without_dates.md"
+    click n11 "../modules/test_task_root_blocker.md"
 ```
 
 ### Internal neighbors
@@ -85,12 +94,14 @@ flowchart LR
 | Inbound | [task_domain_service](../modules/task_domain_service.md) |
 | Inbound | [task_status_service](../modules/task_status_service.md) |
 | Inbound | [test_start_on_accepted_prerequisite](../modules/test_start_on_accepted_prerequisite.md) |
+| Inbound | [test_start_without_dates](../modules/test_start_without_dates.md) |
 | Inbound | [test_task_root_blocker](../modules/test_task_root_blocker.md) |
 | Outbound | [models_task](../modules/models_task.md) |
 | Outbound | [models_task_postponement](../modules/models_task_postponement.md) |
 | Outbound | [delivery_dependency_service](../modules/delivery_dependency_service.md) |
 | Outbound | [language_service](../modules/language_service.md) |
 | Outbound | [task_postponement_service](../modules/task_postponement_service.md) |
+| Outbound | [task_status_service](../modules/task_status_service.md) |
 
 ### External packages
 
@@ -102,7 +113,7 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskRootBlockerService](../entities/TaskRootBlockerService.md) | 25 | — | — |
+| [TaskRootBlockerService](../entities/TaskRootBlockerService.md) | 21 | — | — |
 
 ## Functions
 

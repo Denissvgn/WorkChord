@@ -73,9 +73,9 @@ sequenceDiagram
     p2-->>p11: HTTPException(422, detail=[...])
 ```
 
-> Call sequence diagram shows 30 of 123 interactions; 93 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 124 interactions; 94 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 13 of 54 (41 omitted); unresolved 7 of 58 (51 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 13 of 54 (41 omitted); unresolved 7 of 59 (52 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -85,7 +85,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_timeline_service.py:TaskTimelineService.decode` | 22 | - | external | 14 |
 | `backend/app/services/task_timeline_service.py:TaskTimelineService.decode` | 22 | [backend/app/utils/time.py](../modules/time.md) | internal | 1 |
 | `backend/app/utils/time.py:as_utc` | 36 | - | unresolved | 2 |
-| `backend/app/services/task_timeline_service.py:TaskTimelineService.page` | 16 | - | unresolved | 17 |
+| `backend/app/services/task_timeline_service.py:TaskTimelineService.page` | 16 | - | unresolved | 18 |
 | `backend/app/services/task_timeline_service.py:TaskTimelineService.page` | 16 | - | external | 11 |
 | `backend/app/services/task_timeline_service.py:TaskTimelineService.item` | 67 | - | external | 7 |
 | `backend/app/services/task_timeline_service.py:TaskTimelineService.item` | 67 | - | unresolved | 4 |
@@ -102,7 +102,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 12; effect analysis evaluated: 11, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
 
-Collector observations for 11 source steps with known totals: observed: 59, emitted: 59, omitted: 0. Unavailable totals are excluded.
+Collector observations for 11 source steps with known totals: observed: 61, emitted: 61, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.

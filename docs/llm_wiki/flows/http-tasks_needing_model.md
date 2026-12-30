@@ -174,7 +174,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| tasks_needing_model | domain_result | 289 | `domain_result(...)` |
+| tasks_needing_model | domain_result | 319 | `domain_result(...)` |
 | domain_result | HTTPException | 73 | `HTTPException(409, detail=exc.detail(...))` |
 | domain_result | exc.detail | 73 | `exc.detail(data not statically known)` |
 | domain_result | HTTPException | 75 | `HTTPException(409, detail=exc.detail(...))` |

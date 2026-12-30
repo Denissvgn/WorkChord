@@ -114,4 +114,4 @@ flowchart LR
 | `test_retargeted_pull_uses_its_own_observations` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 1 |
 | `as_authority` | call | [support_authority](../modules/support_authority.md) | 1 |
 
-> References: showing 12 of 155 logical references; 143 omitted by the 12-row generated summary limit.
+> References: showing 12 of 159 logical references; 147 omitted by the 12-row generated summary limit.
