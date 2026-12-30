@@ -9,7 +9,7 @@ import re
 from datetime import datetime
 from typing import Annotated, Any, Literal, Optional
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import AwareDatetime, BaseModel, BeforeValidator, ConfigDict, Field, field_validator, model_validator
 
 from app.admin_read import redact_text
 from app.utils.time import as_utc
@@ -20,6 +20,17 @@ MAX_REPORT_ENTRIES = 100
 _CLAIM_ID = re.compile(r"(?<![0-9a-fA-F])[0-9a-fA-F]{48}(?![0-9a-fA-F])")
 Label = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[a-z0-9][a-z0-9._-]*$")]
 ExternalId = Annotated[str, Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:/#-]*$")]
+# Pydantic would read a number, also one in a text, as seconds since 1970.
+_DATED = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+
+
+def _written_time(value: Any) -> Any:
+    if value is not None and not (isinstance(value, str) and _DATED.match(value)):
+        raise ValueError("Write the time as text in ISO 8601 form, with a zone.")
+    return value
+
+
+ReportedTime = Annotated[AwareDatetime, BeforeValidator(_written_time)]
 WaitReason = Literal["authorization", "reviewer_availability", "quota", "failed_dependency", "publication_hold"]
 
 
@@ -65,8 +76,8 @@ class DeliveryStageReport(DeliveryStageKey):
     run_id: Optional[int] = Field(default=None, ge=1, description="The WorkChord attempt it belongs to, a run of this task.")
     revision: Optional[str] = Field(default=None, pattern=r"^([0-9a-f]{40}|[0-9a-f]{64})$",
                                     description="The full commit that was checked. Required except for a wait.")
-    started_at: Optional[AwareDatetime] = None
-    finished_at: Optional[AwareDatetime] = None
+    started_at: Optional[ReportedTime] = Field(default=None, description="A text in ISO 8601 form with a zone, not a number.")
+    finished_at: Optional[ReportedTime] = Field(default=None, description="As started_at.")
     outcome: Optional[Literal["passed", "failed", "timed_out", "cancelled"]] = None
     reason: Optional[WaitReason] = Field(default=None, description="Why the delivery waited. Required for a wait.")
     evidence_url: Optional[str] = Field(default=None, max_length=1000, description=(
@@ -177,8 +188,9 @@ class DeliveryStageTime(BaseModel):
     stage: str
     elapsed_seconds: Optional[int] = Field(description="Time covered by at least one job; null when nothing was timed.")
     job_seconds: Optional[int] = Field(description="The sum of all jobs, however much they overlap.")
-    queue_elapsed_seconds: Optional[int]
-    queue_seconds: Optional[int]
+    queue_elapsed_seconds: Optional[int] = Field(description=(
+        "Time in which at least one job waited for a runner. Jobs that were cancelled before they got one count too."))
+    queue_seconds: Optional[int] = Field(description="The sum of these waits.")
     timed: int
     unfinished: int
     unknown: int

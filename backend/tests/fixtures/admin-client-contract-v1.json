@@ -6314,6 +6314,7 @@
                 "type": "null"
               }
             ],
+            "description": "Time in which at least one job waited for a runner. Jobs that were cancelled before they got one count too.",
             "title": "Queue Elapsed Seconds"
           },
           "queue_seconds": {
@@ -6325,6 +6326,7 @@
                 "type": "null"
               }
             ],
+            "description": "The sum of these waits.",
             "title": "Queue Seconds"
           },
           "released": {
@@ -6865,6 +6867,7 @@
                 "type": "null"
               }
             ],
+            "description": "As started_at.",
             "title": "Finished At"
           },
           "instance": {
@@ -6966,6 +6969,7 @@
                 "type": "null"
               }
             ],
+            "description": "A text in ISO 8601 form with a zone, not a number.",
             "title": "Started At"
           }
         },
@@ -7022,6 +7026,7 @@
                 "type": "null"
               }
             ],
+            "description": "Time in which at least one job waited for a runner. Jobs that were cancelled before they got one count too.",
             "title": "Queue Elapsed Seconds"
           },
           "queue_seconds": {
@@ -7033,6 +7038,7 @@
                 "type": "null"
               }
             ],
+            "description": "The sum of these waits.",
             "title": "Queue Seconds"
           },
           "released": {

@@ -225,10 +225,35 @@ def waits(read, reason):
     return [(item["seconds"], item["alone_seconds"]) for item in read["largest_waits"] if item["reason"] == reason]
 
 
-def job(number, start, end, *, name="Backend", conclusion="success", created=None, attempt=1, status="completed"):
+def job(number, start, end, *, name="Backend", conclusion="success", created=None, attempt=1, status="completed", runner=7, steps=2):
+    """A job as GitHub lists it. ``runner`` 0 or None with ``steps`` 0 is one that no runner took."""
     return {"id": number, "run_attempt": attempt, "name": name, "status": status,
             "conclusion": conclusion if status == "completed" else None, "created_at": z(created or start),
-            "started_at": z(start), "completed_at": z(end)}
+            "started_at": z(start), "completed_at": z(end), "runner_id": runner, "steps": [{} for _ in range(steps)]}
+
+
+def real_shapes(prefix):
+    """One job of each shape that GitHub was seen to give a completed job, with ids after ``prefix``."""
+    none = {"created": "10:00", "steps": 0}
+    return [
+        job(prefix + 1, "10:00:10", "10:10:10", created="10:00", name="A"),
+        job(prefix + 2, "10:00:10", "10:05:10", created="10:00", name="B", conclusion="failure"),
+        job(prefix + 3, "10:00:10", "10:03:10", created="10:00", name="C", conclusion="cancelled"),
+        job(prefix + 4, "10:00", "10:20", name="D", conclusion="cancelled", runner=0, **none),
+        job(prefix + 5, "10:00", "09:59:59", name="E", conclusion="cancelled", runner=None, **none),
+        job(prefix + 6, "10:00", "10:00", name="F", conclusion="skipped", runner=None, **none),
+        job(prefix + 7, "10:00", "09:59:59", name="G", conclusion="skipped", runner=None, **none),
+        # A rerun lists a job that passed again: created later, with its old runner, start and end.
+        job(prefix + 8, "10:00:10", "10:10:10", created="10:30", name="A", attempt=2),
+    ]
+
+
+def is_real(item):
+    """Whether GitHub was seen to give a completed job this shape: a runner always has steps and an end after its start."""
+    if item["status"] != "completed":
+        return True
+    runner, steps, ran = bool(item["runner_id"]), bool(item["steps"]), item["completed_at"] > item["started_at"]
+    return runner == steps and (ran or not runner)
 
 
 class FakeActions:
@@ -259,8 +284,9 @@ class FakeActions:
                                        "committer": {"date": z(committed or authored)}}}
 
     def run(self, number, *jobs, revision=R1, branch="feature", event="pull_request", workflow=CI, created=None, status="completed",
-            conclusion="success", attempt=1, updated=None, repository=REPOSITORY):
-        """Add a workflow run, or replace the one with this number."""
+            conclusion="success", attempt=1, updated=None, repository=REPOSITORY, real=True):
+        """Add a workflow run, or replace the one with this number. ``real=False`` allows a job of a shape never seen."""
+        assert not real or all(map(is_real, jobs)), "GitHub gives no completed job this shape."
         self.runs = [run for run in self.runs if run["id"] != number]
         self.runs.append({
             "id": number, "workflow_id": workflow[0], "path": workflow[1], "event": event, "head_branch": branch, "head_sha": revision,

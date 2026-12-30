@@ -314,6 +314,24 @@ async def test_a_time_outside_the_calendar_in_utc_is_refused_like_any_wrong_time
     assert await events_of(factory, task_id) == []
 
 
+@pytest.mark.parametrize("transport", ["rest", "mcp"])
+async def test_a_number_is_no_time(team, monkeypatch, transport):
+    """Read as seconds since 1970 it would be stored as a time that nobody meant."""
+    factory, _, _, _, task_id = team
+    async with api(transport, factory, monkeypatch) as call:
+        _, usual = await call(WORKER_KEY, task=task_id, report={"entries": [{**local(1), "started_at": "soon"}]})
+        for name in ("started_at", "finished_at"):
+            for value in (0, 1796119200, "0", "1796119200", True):
+                ok, answer = await call(WORKER_KEY, task=task_id, report={"entries": [{**local(1), name: value}]})
+                assert not ok and "1796119200" not in answer and "1970" not in answer, answer
+                if transport == "rest":
+                    assert answer[:3] == usual[:3] == "422"
+                    assert json.loads(answer[4:]).keys() == json.loads(usual[4:]).keys()
+                else:
+                    assert "agent_validation_error" in answer and "agent_validation_error" in usual
+    assert await events_of(factory, task_id) == []
+
+
 async def test_an_attempt_of_another_task_is_refused(team, monkeypatch):
     factory, scenario, _, actors, task_id = team
     async with factory() as db:

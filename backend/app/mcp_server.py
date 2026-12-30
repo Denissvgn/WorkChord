@@ -2258,8 +2258,8 @@ def create_mcp_server() -> FastMCP:
         finished_at?, outcome?}]}; stage is local_qualification, ci (checks of the pull request), main_checks (checks of
         its merge commit on the target branch, whatever its name) or wait. A wait has reason and evidence_url instead
         of revision and outcome. source names the system that did the work, not your client, and
-        times carry a zone. Repeating a report changes nothing. An editor withdraws entries with {void: [{source,
-        instance, external_id, attempt?}]}.
+        times are ISO 8601 texts with a zone. Repeating a report changes nothing. An editor withdraws entries with
+        {void: [{source, instance, external_id, attempt?}]}.
         """
         return await _tool_call(
             ("work:execute", "verification:write", "tasks:write", "planning:write", "admin"),

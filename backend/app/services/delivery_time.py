@@ -63,6 +63,8 @@ class Entry:
     voided_by: Optional[dict[str, Any]] = None
     voided_at: Optional[datetime] = None
     superseded: bool = False
+    # For the wait of a job that never got a runner: the stage in whose queue it stood.
+    queue_stage: Optional[str] = None
     alone_seconds: Optional[int] = None
     # Where several tasks read one workflow run, the newest answer counts.
     rank: tuple = field(default=(), compare=False)
@@ -164,6 +166,7 @@ def stage_times(entries: Sequence[Entry]) -> list[dict[str, Any]]:
         found = [entry for entry in entries if entry.stage == stage]
         timed = [entry for entry in found if entry.interval]
         queues = [entry.queue for entry in found if entry.queue]
+        queues += [entry.interval for entry in entries if entry.queue_stage == stage and entry.interval]
         failed = [entry for entry in timed if entry.outcome in FAILED_OUTCOMES]
         superseded = [entry for entry in timed if entry.superseded]
 
@@ -318,34 +321,63 @@ def newest_answers(answers: Iterable[dict[str, Any]], *, key: str = "workflow_ru
 
 
 def run_entries(answer: dict[str, Any], **shared: Any) -> list[Entry]:
-    """The jobs of one workflow run.
+    """The jobs of one workflow run, and the waits of those that never got a runner.
 
-    Rerunning failed jobs lists the passed ones again under new ids with their old times;
-    those copies count once. A job that did not end after its start never ran and is left
-    out. A run that is still going is one unfinished entry of its own.
+    A job that was skipped, or that did not end after its start, is left out. A run that is
+    still going is one unfinished entry of its own.
     """
     base = {**shared, "stage": answer["stage"], "source": "github", "instance": "github.com", "origin": "github",
             "workflow_run": answer["workflow_run"], "revision": answer["revision"], "target": answer.get("target"),
             "pull_request": answer.get("pull_request"), "rank": answer_rank(answer)}
-    entries, seen = [], set()
-    for job in sorted(answer["jobs"], key=lambda job: job["id"]):
-        start, end = parse_time(job.get("started_at")), parse_time(job.get("completed_at"))
-        if job.get("status") != "completed" or start is None or end is None or end <= start:
+    ran: list[tuple] = []
+    waited: list[tuple] = []
+    for job in answer["jobs"]:
+        created, start, end = (parse_time(job.get(name)) for name in ("created_at", "started_at", "completed_at"))
+        if job.get("status") != "completed" or job.get("conclusion") == "skipped" or end is None:
             continue
-        copy = (job["name"], start, end)
-        if copy in seen or job.get("conclusion") == "skipped":
-            continue
-        seen.add(copy)
-        created = parse_time(job.get("created_at"))
-        entries.append(Entry(
-            **base, external_id=str(job["id"]), attempt=job.get("attempt"), name=job["name"],
-            queued_at=created if created is not None and created < start else None, started_at=start, finished_at=end,
-            outcome=CONCLUSIONS.get(job.get("conclusion"), "unknown")))
+        if _never_ran(job):
+            if created is not None and created < end:
+                waited.append((job, created, end))
+        elif start is not None and start < end:
+            ran.append((job, start, end, created if created is not None and created < start else None))
+    entries = [Entry(
+        **base, external_id=str(job["id"]), attempt=job.get("attempt"), name=job["name"],
+        queued_at=queued, started_at=start, finished_at=end,
+        outcome=CONCLUSIONS.get(job.get("conclusion"), "unknown")) for job, start, end, queued in _without_copies(ran)]
+    entries += [Entry(
+        **{**base, "stage": "wait"}, reason="queue", queue_stage=answer["stage"], external_id=str(job["id"]),
+        attempt=job.get("attempt"), name=job["name"], started_at=start, finished_at=end)
+        for job, start, end in _without_copies(waited)]
     if answer.get("status") != "completed":
         entries.append(Entry(
             **base, state="unfinished", code="unfinished", external_id=f"run-{answer['workflow_run']}",
             attempt=answer.get("attempt"), started_at=parse_time(answer.get("created_at"))))
     return entries
+
+
+def _never_ran(job: dict[str, Any]) -> bool:
+    """Whether no runner took this completed job. GitHub gives such a job a start all the same: its creation.
+
+    ``runner`` is null where the answer did not say, and then the times decide.
+    """
+    return job.get("runner") is False and not job.get("steps")
+
+
+def _without_copies(jobs: list[tuple]) -> list[tuple]:
+    """Each job once.
+
+    A rerun lists the jobs that it does not repeat again, under new ids with their old start and end.
+    Within one attempt two equal jobs are two, so the attempt that has most of them says how many there are.
+    """
+    groups: dict[tuple, dict[int, list[tuple]]] = {}
+    for item in jobs:
+        job = item[0]
+        copies = groups.setdefault((job["name"], job.get("started_at"), job.get("completed_at")), {})
+        copies.setdefault(job.get("attempt") or 0, []).append(item)
+    kept: list[tuple] = []
+    for copies in groups.values():
+        kept += min(copies.items(), key=lambda attempt: (-len(attempt[1]), attempt[0]))[1]
+    return kept
 
 
 def parse_time(value: Any) -> Optional[datetime]:

@@ -102,6 +102,27 @@ def test_the_newest_answer_about_a_run_counts_whatever_arrives_later():
     assert (row["elapsed_seconds"], row["job_seconds"], row["timed"], row["unfinished"]) == (4028, 8561, 15, 0)
 
 
+def listed(number, attempt, conclusion="success", *, created="10:00:00", runner=True):
+    """One of several jobs with the same name, start and end, as an answer is stored."""
+    return {"id": number, "attempt": attempt, "name": "Backend", "status": "completed", "conclusion": conclusion, "runner": runner,
+            "steps": runner, "created_at": f"2026-12-01T{created}Z", "started_at": "2026-12-01T10:00:00Z",
+            "completed_at": "2026-12-01T10:30:00Z"}
+
+
+@pytest.mark.parametrize(("jobs", "expected", "timed", "queue"), [
+    ([listed(2, 1, "failure", created="09:59:50"), listed(1, 1), listed(3, 2), listed(4, 2)], {("2", "failed"), ("1", "passed")}, 2, 10),
+    ([listed(1, 1), listed(2, 2), listed(3, 2, "failure")], {("2", "passed"), ("3", "failed")}, 2, None),
+    ([listed(1, None), listed(2, None)], {("1", "passed"), ("2", "passed")}, 2, None),
+    ([listed(number, attempt, "cancelled", runner=False) for number, attempt in ((1, 1), (2, 1), (3, 2))],
+     {("1", None), ("2", None)}, 0, 3600),
+], ids=["tie", "most-in-the-second", "no-attempt", "never-ran"])
+def test_equal_jobs_count_as_often_as_the_attempt_that_has_most_of_them(jobs, expected, timed, queue):
+    entries = times.run_entries({**answer([], attempt=2, updated="", read=""), "jobs": jobs})
+    assert {(item.external_id, item.outcome) for item in entries} == expected and len(entries) == len(expected)
+    row = stage(entries, "ci")
+    assert (row["timed"], row["queue_seconds"]) == (timed, queue)
+
+
 COMPLETE = Current(submitted=True, revision=REVISION, merge_revision=MERGE, has_pull_request=True, review_recorded=True)
 
 

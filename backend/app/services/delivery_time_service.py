@@ -469,7 +469,7 @@ def task_time(facts: Facts) -> TaskTime:
     entries += waits
     own = {current.revision, current.merge_revision}
     entries = [replace(entry, task_id=facts.task.id, superseded=bool(
-        current.submitted and entry.stage != "wait" and entry.revision and entry.revision not in own)) for entry in entries]
+        current.submitted and entry.revision and entry.revision not in own)) for entry in entries]
 
     submitted_at = parse_time(submission.submitted_at) if submission else None
     current = replace(current, review_recorded=submitted_at is not None and any(

@@ -76,6 +76,12 @@ def _text(value: Any) -> str:
     return value
 
 
+def _list(value: Any) -> list[Any]:
+    if not isinstance(value, list):
+        raise Unread(INVALID_ANSWER)
+    return value
+
+
 def _time(value: Any) -> str:
     at = parse_time(_text(value))
     if at is None:
@@ -135,9 +141,7 @@ class FurtherReads:
         page = 1
         while True:
             answer = _object(await self.get(f"{path}&per_page={PAGE}&page={page}"))
-            rows, total = answer.get(name), _number(answer.get("total_count"))
-            if not isinstance(rows, list):
-                raise Unread(INVALID_ANSWER)
+            rows, total = _list(answer.get(name)), _number(answer.get("total_count"))
             found += rows
             if len(found) >= total or not rows:
                 return found
@@ -273,9 +277,7 @@ class _PullReads:
         head = _commit(self.observation.get("head_sha"))
         if (self.known.commits.get(self.key) or {}).get("head") == head:
             return
-        rows = await self.reads.get(f"{self.path}/pulls/{self.item.number}/commits?per_page={PAGE}")
-        if not isinstance(rows, list):
-            raise Unread(INVALID_ANSWER)
+        rows = _list(await self.reads.get(f"{self.path}/pulls/{self.item.number}/commits?per_page={PAGE}"))
         named: list[Any] = []
         everyone: list[Any] = []
         lines = False
@@ -376,6 +378,10 @@ class _PullReads:
             "name": redact_text(_text(job.get("name")))[:120], "status": _text(job.get("status")),
             "conclusion": _optional(_text, job.get("conclusion")), "created_at": _time(job.get("created_at")),
             "started_at": _optional(_time, job.get("started_at")), "completed_at": _optional(_time, job.get("completed_at")),
+            # Whether a runner took the job (GitHub writes null or 0 for none; null here when it does not say), and
+            # whether any step is listed.
+            "runner": bool(_optional(_number, job["runner_id"])) if "runner_id" in job else None,
+            "steps": bool(_optional(_list, job.get("steps"))),
         } for job in map(_object, rows)]
 
     async def _containment(self, deployments: list) -> None:
