@@ -359,7 +359,8 @@ it left, with their digests, and a check passes only when its own reports are in
 that list and every listed file is unchanged; otherwise it is `incomplete`. So keep
 an artifact whole, logs included. A database shard also needs its list of cases,
 which must name the cases of the report, and both shards together must be the
-collection that they name. A record of jobs that belongs to another run, or that
+collection that they name. The other reports must hold as many cases as their run
+counted. A record of jobs that belongs to another run, or that
 does not hold all jobs of its run, is refused with exit 2.
 
 Two things are absent for a good reason. A run without shards or parts has no list

@@ -106,7 +106,12 @@ def complete(files):
     # The runner writes the list of a frontend part after the receipt.
     listed = {name: hashlib.sha256(text_of(content).encode()).hexdigest() for name, content in files.items()
               if name not in ("receipt.json", "part.json")}
-    return {**files, "receipt.json": {**record, "artifacts": listed}}
+    counts = {}
+    for name in files:
+        with contextlib.suppress(ET.ParseError):
+            cases = list(ET.fromstring(files[name]).iter("testcase")) if name.endswith(".xml") else []
+            counts[name] = {"tests": len(cases), "skipped": sum(case.find("skipped") is not None for case in cases)}
+    return {**files, "receipt.json": {**record, "artifacts": listed, "junit": counts}}
 
 
 def case_names(paths, scope):
@@ -143,6 +148,8 @@ def lane_folder(revision, lane, failing=(), skipped=()):
               f"{scope}.xml": junit(cases)}
     if status == "passed":
         folder["shard.json"] = shard_list(part, scope)
+    if (scope, part) == ("postgresql", "rest"):
+        folder["schema-diff.json"] = {"missing_from_sqlite": []}
     return complete(folder)
 
 
@@ -746,6 +753,17 @@ class HostedTests(PlanCase):
         self.replace("sqlite-rest", {"sqlite.xml": junit([*rows, ("tests.test_other.Kind", "test_new[a::b]", "passed")])})
         [found] = [item for item in self.judge()[1]["environments"][HOSTED]["checks"] if item["job"] == "Backend (sqlite, rest)"]
         self.assertEqual((found["result"], found["detail"]), ("passed", ""))
+
+    def test_a_report_with_fewer_cases_than_its_run_counted_does_not_pass(self):
+        self.hosted()
+        folder = self.evidence / "artifacts/frontend-1"
+        record = json.loads((folder / "receipt.json").read_text())
+        write(folder, {"frontend.xml": junit([("src/a.test.ts", "one", "passed")])})
+        record["artifacts"]["frontend.xml"] = hashlib.sha256((folder / "frontend.xml").read_bytes()).hexdigest()
+        write(folder, {"receipt.json": record})
+        status, report = self.judge()
+        [found] = [item for item in report["environments"][HOSTED]["checks"] if item["job"] == "Frontend checks (1 of 3)" and item["check"] == "unit"]
+        self.assertEqual((status, found["result"], found["detail"]), (1, "incomplete", "the run counted 2 cases, its report holds 1"))
 
     def test_a_changed_log_or_a_lost_exit_code_does_not_pass(self):
         folder, name = self.evidence / "artifacts/sqlite-rest", "Backend (sqlite, rest)"

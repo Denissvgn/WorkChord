@@ -26,7 +26,7 @@ COUNT = re.compile(r"^(?:#|ℹ) (pass|fail|skipped) (\d+)$", re.M)
 
 # The names under which the runners leave their evidence. Logs have the name of their command.
 RECEIPT, JOB_RECEIPT, LOCAL_RECORD = "receipt.json", "native-receipt.json", "native.json"
-SHARD_LIST, PART_LIST, JOB_OUTPUTS = "shard.json", "part.json", "job-outputs.txt"
+SHARD_LIST, PART_LIST, SCHEMA_DIFFERENCE, JOB_OUTPUTS = "shard.json", "part.json", "schema-diff.json", "job-outputs.txt"
 BROWSER_REPORTS = {"managed": "managed-browser.json", "trusted-local": "browser.json"}
 LOCAL_REPORTS = {"helpers": "helpers.json", "runner": f"runner/{RECEIPT}", "pytest": "backend.xml", "selected": "backend.xml"}
 
@@ -138,9 +138,11 @@ def other_cases(folder, name, cases):
 def receipt_rows(folder, receipt):
     """The result of each check that one run of ``run_disposable_checks.py`` holds."""
     commands, scope = {command["label"]: command for command in receipt["commands"]}, receipt["checks"][0]
-    part, needed = " " in receipt_lane(receipt), {}
+    lane, needed = receipt_lane(receipt), {}
+    part = " " in lane
     if scope in ("sqlite", "postgresql"):
-        needed["backend"] = [f"{scope}.xml", *[SHARD_LIST] * part]
+        # The heavy shard does not compare the two database schemas.
+        needed["backend"] = [f"{scope}.xml", *[SHARD_LIST] * part, *[SCHEMA_DIFFERENCE] * (lane in ("postgresql", "postgresql rest"))]
         rows = {"backend": test_command(folder / f"{scope}.xml", commands.get(scope), True)}
     elif scope == "browser":
         needed["browser"] = [BROWSER_REPORTS[receipt["access"]]]
@@ -168,6 +170,10 @@ def receipt_rows(folder, receipt):
         why = lost_evidence(folder, receipt.get("artifacts"), files)
         lists = [name for name in files if name in (SHARD_LIST, PART_LIST)]
         why = why or "".join(other_cases(folder, name, rows[check]["cases"]) for name in lists)
+        if rows[check]["cases"] and receipt["status"] == "passed" and not why:
+            counted = receipt["junit"][needed[check][0]]
+            here = (len(rows[check]["cases"]), rows[check]["counts"]["skipped"])
+            why = "" if here == (counted["tests"], counted["skipped"]) else f"the run counted {counted['tests']} cases, its report holds {here[0]}"
         if why:
             rows[check] = {**rows[check], "result": "incomplete", "detail": why}
         elif SHARD_LIST in lists:
