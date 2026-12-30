@@ -396,10 +396,14 @@ async def test_a_move_to_another_project_ends_the_acceptance_and_with_it_the_kep
     await world.db.commit()
     await merge_rule(world, "main")
     assert (await evidence(world, task))["merge"]["state"] == "merged"
+    await GitHubStatusAutomationService(world.db).create_rule(GitHubStatusAutomationRuleCreate(
+        name="Implement on merge elsewhere", github_event_type="github_pr_merged", enabled=True, from_status="active",
+        target_status="resolved", target_branch="stable", project_id=other.id))
+    await world.db.commit()
     await TaskService(world.db).update(task.id, TaskUpdate(project_id=other.id, expected_version=task.version))
     await world.db.commit()
     found = await evidence(world, task)
-    assert (found["review"]["state"], found["merge"]["state"]) == ("unknown", "merged")
+    assert (found["review"]["state"], found["merge"]["state"]) == ("unknown", "wrong_target")
 
 
 async def test_a_later_revision_is_deployed_until_a_comparison_says_otherwise(world, github):
