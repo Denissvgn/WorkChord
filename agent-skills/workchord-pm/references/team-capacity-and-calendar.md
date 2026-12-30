@@ -57,7 +57,7 @@ People manage the work calendar in Settings → Work calendar, iterations and it
 4. Query working days across the proposed iteration dates. On servers advertising `annual-calendar-coverage-v1`, select one existing annual record per year in the same local time zone. Supply the primary `calendar_id` and repeat the `additional_calendar_ids` query parameter for the other years. Check `missing_calendar_years` before using the total.
 5. Create the iteration with `name`, `calendar_id`, optional `project_id`, `start_date`, `end_date`, and optional `manager_email`.
 6. Use an iteration series only for genuinely repeated, back-to-back timeboxes. Check every generated date and project link.
-7. For a cross-year iteration or series, include its selected `additional_calendar_ids` in the create command. To attach another year to an existing iteration, use `agent_update_iteration` or the authenticated planning PATCH with only `additional_calendar_ids` (the complete list) and the observed `expected_revisions`. This reserves the planning inputs and keeps existing task and assignment versions. The server holds replacement rules used by issued work. Use the reported task and assignment IDs to coordinate that change.
+7. For a cross-year iteration or series, include its selected `additional_calendar_ids` in the create command. To attach another year to an existing iteration, use `agent_update_iteration` or the authenticated planning PATCH with only `additional_calendar_ids` (the complete list) and the observed `expected_revisions`. This reserves the planning inputs. It is not on the [safe list](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale), so do it while no affected work is issued. The server holds replacement rules used by issued work. Use the reported task and assignment IDs to coordinate that change.
 8. Re-read the iteration, its `missing_calendar_years`, and the calendar checkpoint. Preview the schedule again and apply its fresh digest and task-version map. Follow any returned `assignment_refreshes` through ordinary PM model-aware reassignment. A profile owner's explicit annual choices take priority over iteration rules. Ask that owner or the operator to resolve a missing personal year or conflicting attendance.
 
 Hold the schedule when any year is uncovered, the dates overlap an unintended timebox, or the project boundary is unclear. An older server needs an operator-supported upgrade before it can schedule an iteration spanning multiple calendars.
@@ -223,6 +223,11 @@ Capacity, workload and calculated dates are not a forecast of how long delivery
 takes. For that, [forecast elapsed time](assignment-scheduling-and-delivery-control.md#forecast-elapsed-time).
 
 ## Change Capacity Over Dates
+
+None of the commands below is on the
+[safe list](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale):
+make each change before you dispatch, or once the affected runs have submitted
+and their reviews are recorded.
 
 Use dated changes instead of editing a row's base percentage when the change covers only some dates. Every command has the same shape: preview first, read the effective capacity and the refusal or shortfall, then apply the same payload, sending the preview's `observed_revisions` map as `expected_revisions`. The adjustment and transfer previews return `observed_revisions`; only the iteration date-move preview returns `expected_revisions`. Use the MCP tools below; the matching application REST routes are a separate human/session surface.
 

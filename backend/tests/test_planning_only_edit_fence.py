@@ -755,6 +755,7 @@ async def test_one_command_that_accepts_a_dependency_chain_keeps_acceptance(
         ("profile_description", False),
         ("row_in_another_iteration", False),
         ("title_of_a_parent_two_levels_up", False),
+        ("a_parent_is_made_to_wait", False),
     ],
 )
 @pytest.mark.usefixtures("deployed_agent_skill_release")
@@ -765,10 +766,14 @@ async def test_listed_planning_changes_keep_or_stop_a_running_attempt(
     monkeypatch.setenv("WORKCHORD_AUTH_MODE", "managed")
     monkeypatch.setenv("MODEL_AWARE_ROUTING_MODE", "shadow")
     get_settings.cache_clear()
-    parented = change == "title_of_a_parent_two_levels_up"
+    parented = change in ("title_of_a_parent_two_levels_up", "a_parent_is_made_to_wait")
     s = await team_scope(db_session, task_factory, team_member_factory, summary=parented)
     task, wk, pk = s.task, s.wk, s.pk
-    if parented:
+    if change == "a_parent_is_made_to_wait":
+        # Implemented work: the parent can wait for it, and the running task can still begin again.
+        s.prerequisite.status = "resolved"
+        await db_session.commit()
+    if change == "title_of_a_parent_two_levels_up":
         top = Task(title="Notes programme", project_id=task.project_id, iteration_id=task.iteration_id,
                    is_summary=True, status="planned")
         db_session.add(top)
@@ -860,6 +865,10 @@ async def test_listed_planning_changes_keep_or_stop_a_running_attempt(
             # The list sent replaces the saved one.
             replaced = await pm("PUT", path, {"task_ids": [task.id]})
             assert replaced["task_ids"] == [task.id]
+        elif change == "a_parent_is_made_to_wait":
+            async with db_session_factory() as read:
+                parent_version = (await read.get(Task, s.parent.id)).version
+            await planning_patch(http, pk, s.parent.id, parent_version, "parent-waits", depends_on=[s.prerequisite.id])
         elif parented:
             async with db_session_factory() as read:
                 top_version = (await read.get(Task, top.id)).version

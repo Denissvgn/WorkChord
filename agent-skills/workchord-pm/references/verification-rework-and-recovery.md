@@ -545,6 +545,8 @@ evidence record shows each of them:
 - **Record the rollback.** Write down the steps that undo the change, and the
   point after which they no longer work.
 - **Get the owner's approval.** The owner approves the change before it starts.
+  [Record an owner's approval](intake-planning-and-task-briefs.md#record-an-owners-approval)
+  says when to record it.
   A workspace operator or the project's PM agent records that approval on the
   task with `POST /api/tasks/{task_id}/approvals` (MCP
   `agent_record_owner_approval`), on the owner's instruction: who approved, the
@@ -2074,10 +2076,11 @@ Read the current project summary and latest update before appending. Never overw
 Keep the records Projects, Roadmap view reads in step with the update. An edit
 of the project, such as of its status or dates,
 [stops its issued work](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale):
-make it when none is issued. A project update is safe.
+make it when none is issued. A project update is safe. Change a milestone only
+then too.
 
 - Set project `status` to `active` just before its first dispatch, and to `completed` when its outcome is Accepted. A project that still reads `planned` while tasks are Active or Implemented misleads everyone who opens Projects, Roadmap view.
-- Set a milestone to `active` when its first task starts and to `completed` when its last task is Accepted.
+- Set a milestone to `active` before its first task is dispatched and to `completed` after its last task is Accepted.
 - Leave `health` at `unknown` only until the first update.
 - Change a committed project or milestone target date only with the owner's recorded approval. Report a calculated end that passes the target as a risk instead.
 

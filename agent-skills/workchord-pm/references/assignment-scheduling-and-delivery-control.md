@@ -510,30 +510,29 @@ A queued assignment is bound to the task version it was created for. The server 
 
 ### Changes that make issued work stale
 
-Treat every edit of a task, its parents, project, iteration, people, calendar or
-links as one that stops issued work, unless the safe list below names it. Issued
-work is a running or queued assignment, or submitted work and its review. Once
-stale, a running attempt cannot renew or submit, a queued assignment cannot start
-and a queued review cannot record its verdict.
+Treat every edit of a task, its parents, project, iteration, milestones, people,
+calendar or links, and every record added to them, as one that stops issued work,
+unless the safe list below names it. Issued work is a running or queued
+assignment, or submitted work and its review. Once stale, a running attempt cannot
+renew or submit, a queued assignment cannot start and a queued review cannot
+record its verdict.
 
 **Safe list.** These were observed, without enforced routing, to leave issued
-work current. Treat anything not named here as unsafe:
+work current. **One condition holds for every entry but the last:** a task or
+milestone that you edit, or add a task to, has no issued work and is neither a
+parent (at any level) nor a prerequisite of a task that has. A prerequisite counts
+however it is reached: through other tasks, as a subtask of one, or through a
+milestone. Treat anything not named here as unsafe:
 
-- adding a task, except as a subtask of a queued one;
-- applying the schedule, or publishing it with a rebaseline reason (but see
-  [moved dates](#queued-assignments-after-a-change));
+- adding a task, and recording for the new task an owner's approval, a routing
+  assessment or a first assignment;
+- applying the schedule, or publishing it with a rebaseline reason;
 - creating, editing or archiving a release; a project update;
-- creating a milestone or changing its date or status; an owner approval; a
-  routing assessment;
-- adding a dated capacity adjustment away from the days of issued work, or a
-  further calendar year to the iteration;
-- making a task without issued work wait for one that has it;
 - changing the title, brief, estimate, priority, labels, assignee or earliest
-  start date of a task that has no issued work and is neither a parent (at any
-  level) nor a prerequisite of issued work;
+  start date of a task, or making it wait for another one;
 - for a running attempt only: a recorded update of a pull request already linked
-  when it began; its submission must then deliver the recorded head. The same
-  update stops a queued review or assignment.
+  to its task when it began; its submission must then deliver the recorded head.
+  The same update stops a queued review or assignment.
 
 With enforced routing, do not rely on this list: after an edit, read each issued
 assignment back with
@@ -546,7 +545,7 @@ Usual examples of the rest, with their reach. The table is not complete.
 | Change | What goes stale |
 | --- | --- |
 | On the task: any edit, such as to its brief (criteria, other text, routing), title, estimate, priority, labels, assignee, earliest start or latest end date, or a new prerequisite (`depends_on`) | The issued work of this task. After a submission, a change of the title, a prerequisite or the brief's text (not of its routing alone) also voids the evidence: a new review cannot pass (`brief_evidence_stale`), so the reviewer returns the work. |
-| On a parent task, at any level above (observed with title, brief and labels) | The issued work of every subtask below it. |
+| On a parent task, at any level above (observed with title, brief, labels and a new `depends_on`) | The issued work of every subtask below it. |
 | A document or pull request link added, edited or removed by hand. Today also a request source linked to the task | The issued work of this task. |
 | On the project: an edit of it, such as its name, description, status, target date or time zone | Today every task in every iteration of the project. |
 | On the iteration: an edit such as its name or description, or an earlier end date | Today every task in the iteration. |
@@ -561,7 +560,9 @@ the days of its work (`capacity_adjustment_in_use`).
 **When to make such an edit.** Before you dispatch. Once work is issued, wait
 until the affected runs have submitted and their reviews are recorded. A change
 that cannot wait for a review can follow the submission: cancel each stale review
-assignment and create it again. A held merge approval can also go stale (see
+assignment and create it again. The safe list has a routing assessment only for a
+new task; another comes just before the dispatch that needs it, for a review
+after the submission. A held merge approval can also go stale (see
 [Wait for the merge before acceptance](verification-rework-and-recovery.md#wait-for-the-merge-before-acceptance)).
 
 **When it cannot wait for a run.**
@@ -763,9 +764,9 @@ Add the work and change nothing that the
 2. **Create the task complete:** brief, effort, priority, the
    [agent and capability labels](intake-planning-and-task-briefs.md#decompose-accepted-work),
    and as assignee an existing capacity row of an eligible agent's profile. Do not
-   make it a subtask of a queued task. Treat edits of parents, the project, the
-   iteration, people and calendars as stopping issued work, also edits made for
-   another iteration.
+   make it a subtask of a queued task, or put it in a milestone that issued work
+   waits for. Treat edits of parents, the project, the iteration, people and
+   calendars as stopping issued work, also edits made for another iteration.
 3. **Preview, then apply.** Call `agent_preview_schedule` and read the moved
    dates, `unscheduled` and `capacity_issues`; a preview succeeds even when it
    lists an issue. Then call `agent_apply_schedule` with that preview's
@@ -1058,7 +1059,7 @@ For executing work:
 2. Read the durable assignment and current-work state when supported.
 3. Read claim actor and expiry, task version, current and recent runs, last run event, artifacts, commit or PR links, and run terminal state.
 4. Compare all states. Flag running run without live claim, active task without an owner, resolved task with running run, expired claim with active execution, disabled actor holding work, or multiple current runs.
-5. Read the worker's blocker or discovery evidence before modifying the plan. A `plan_gaps` list in a worker's checkpoint event, or a plan note in a reviewer's result, names planning you left unfinished: a missing assignee, missing dates, a missing reviewer, or a missing milestone. Where the [safe list](#changes-that-make-issued-work-stale) covers the fix, as for missing dates, make it in the same control-loop pass; the worker continues meanwhile. Another edit, such as of its assignee, stops its run: hold it until the worker has submitted, and make it before you assign the review.
+5. Read the worker's blocker or discovery evidence before modifying the plan. A `plan_gaps` list in a worker's checkpoint event, or a plan note in a reviewer's result, names planning you left unfinished: a missing assignee, missing dates, a missing reviewer, or a missing milestone. Where the [safe list](#changes-that-make-issued-work-stale) covers the fix, as for missing dates, make it in the same control-loop pass; the worker continues meanwhile. Treat another edit, such as of its assignee, as stopping its run: hold it until the worker has submitted, and make it before you assign the review.
 6. Let healthy work continue. Avoid noisy PM events that obscure worker checkpoints.
 7. Page the complete verifier or recovery collection with its opaque cursor before choosing an intervention; restart on snapshot drift.
 8. Use explicit reassign, recovery, or rework actions when supported. To stop work that may resume, postpone the task (see [Stop Work by Postponing It](#stop-work-by-postponing-it)); cancel an assignment only to replace it, and cancel a task only when its work will never be done. Under supervised v0, stop additional dispatch and ask the human recovery owner to reconcile the separate claim, run, and task states.

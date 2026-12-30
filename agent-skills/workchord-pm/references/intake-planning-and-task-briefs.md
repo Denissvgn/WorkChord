@@ -361,7 +361,10 @@ patch.
 An owner sometimes approves a design or a decision outside WorkChord. Agent keys
 cannot post task comments, so record the approval on the task. A workspace
 operator or the project's PM agent records it, on the owner's instruction; a
-worker or verifier agent may not.
+worker or verifier agent may not. The
+[safe list](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale)
+has this record only for a new task: otherwise make it before you dispatch, or
+once the affected runs have submitted and their reviews are recorded.
 
 1. Read the task and its current `brief_revision` and `artifact_revision`.
    Record on leaf work, not on a summary.

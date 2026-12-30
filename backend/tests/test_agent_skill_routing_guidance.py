@@ -1042,7 +1042,8 @@ def test_every_edit_stops_issued_work_unless_it_is_on_the_observed_safe_list() -
     # The rule comes first and names everything that it covers; the list is only its exception.
     rule = re.search(r"Treat every edit of (.+?) as one that stops issued work, unless the safe list", words)
     assert rule, words
-    for owner in ("a task", "its parents", "project", "iteration", "people", "calendar", "links"):
+    for owner in ("a task", "its parents", "project", "iteration", "milestones", "people", "calendar", "links",
+                  "every record added to them"):
         assert owner in rule.group(1), owner
     assert re.search(r"These were observed, without enforced routing.*Treat anything not named here as unsafe", words)
     assert "The table is not complete." in words
@@ -1051,26 +1052,32 @@ def test_every_edit_stops_issued_work_unless_it_is_on_the_observed_safe_list() -
                      r"\?assignment_id=\{assignment_id\}` \(no MCP tool returns this\)", enforced), enforced
     assert "`assignment_task_version_stale` in `blocker_codes` means that it stopped" in enforced
 
-    # Each entry keeps the condition under which it was observed.
-    for entry in (r"adding a task, except as a subtask of a queued one",
-                  r"applying the schedule, or publishing it with a rebaseline reason",
-                  r"creating, editing or archiving a release; a project update",
-                  r"a milestone or changing its date or status; an owner approval; a routing assessment",
-                  r"capacity adjustment away from the days of issued work",
-                  r"a further calendar year to the iteration",
-                  r"a task without issued work wait for one that has it",
-                  r"of a task that has no issued work and is neither a parent \(at any level\) nor a prerequisite",
-                  r"for a running attempt only: a recorded update of a pull request.*stops a queued review or assignment"):
-        assert any(re.search(entry, line) for line in safe), entry
-    # Nothing that was seen to stop work is offered as safe.
-    for unsafe in ("request source", "link added", "time off", "absence", "capacity row", "holiday", "edit of the project",
-                   "iteration name"):
-        assert unsafe not in " ".join(safe), unsafe
+    # What counts as issued work includes submitted work and its review.
+    assert "Issued work is a running or queued assignment, or submitted work and its review." in words
+    # One condition above the list holds for every entry but the last, the one for a running attempt.
+    assert ("**One condition holds for every entry but the last:** a task or milestone that you edit, or add a task to, "
+            "has no issued work and is neither a parent (at any level) nor a prerequisite of a task that has. "
+            "A prerequisite counts however it is reached: through other tasks, as a subtask of one, or through a "
+            "milestone.") in words
+    # The list is exactly what was observed under that condition; no entry brings an exception of its own.
+    assert safe == [
+        "adding a task, and recording for the new task an owner's approval, a routing assessment or a first "
+        "assignment;",
+        "applying the schedule, or publishing it with a rebaseline reason;",
+        "creating, editing or archiving a release; a project update;",
+        "changing the title, brief, estimate, priority, labels, assignee or earliest start date of a task, or making "
+        "it wait for another one;",
+        "for a running attempt only: a recorded update of a pull request already linked to its task when it began; its "
+        "submission must then deliver the recorded head. The same update stops a queued review or assignment.",
+    ]
+    for entry in safe[:-1]:
+        assert not re.search(r"\b(except|but|unless|only|without|away from)\b", entry), entry
 
     (task_row,) = [cells for name, cells in table.items() if name.startswith("On the task:")]
     assert task_row[0].startswith("The issued work of this task.")
     (parent_row,) = [(name, cells) for name, cells in table.items() if name.startswith("On a parent task")]
-    assert "at any level above" in parent_row[0] and "title, brief and labels" in parent_row[0]
+    assert "at any level above" in parent_row[0]
+    assert "observed with title, brief, labels and a new `depends_on`" in parent_row[0]
     assert parent_row[1][0] == "The issued work of every subtask below it."
     assert any(name.startswith("A document or pull request link added, edited or removed") for name in table)
     assert re.search(r"refuses a subtask under running or submitted work", after)
@@ -1104,6 +1111,25 @@ def test_instructions_that_edit_records_during_work_send_the_reader_to_the_safe_
             + "; a project update is safe") in mapping
     assert "a later edit of these fields [stops issued work](" + far in capacity
     assert "check each edit against the [safe list](" + far + " while work is issued" in capacity
+    # What the list does not name, another part of the skill does only at a stated time.
+    later = "once the affected runs have submitted and their reviews are recorded."
+    intake = _normalized(folder + "intake-planning-and-task-briefs.md")
+    assert (f"The [safe list]({far} has this record only for a new task: otherwise make it before you dispatch, or "
+            f"{later}") in intake
+    assert (f"None of the commands below is on the [safe list]({far}: make each change before you dispatch, or "
+            f"{later}") in capacity
+    assert f"It is not on the [safe list]({far}, so do it while no affected work is issued." in capacity
+    assert "keeps existing task and assignment versions" not in capacity
+    assert ("[Record an owner's approval](intake-planning-and-task-briefs.md#record-an-owners-approval) says when to "
+            "record it.") in verification
+    assert ("The safe list has a routing assessment only for a new task; another comes just before the dispatch that "
+            "needs it, for a review after the submission.") in scheduling
+    for text in (skill, verification, mapping):
+        assert re.search(r"Change a milestone only then too[.:]", text), text[:80]
+    assert "| `active`, then `completed` | Before its first task is dispatched; after its last task is Accepted |" in (
+        mapping)
+    assert ("Set a milestone to `active` before its first task is dispatched and to `completed` after its last task "
+            "is Accepted.") in verification
     # So the project is set active just before the first dispatch, not once a run of it is live.
     assert "Set project `status` to `active` just before its first dispatch" in verification
     assert "| `planned` → `active` | Just before the first dispatch of the project |" in mapping
@@ -1117,6 +1143,7 @@ def test_instructions_that_edit_records_during_work_send_the_reader_to_the_safe_
     # The fixes of a plan while work runs.
     assert "as for missing dates, make it in the same control-loop pass" in scheduling
     assert "hold it until the worker has submitted, and make it before you assign the review." in scheduling
+    assert "Treat another edit, such as of its assignee, as stopping its run:" in scheduling
     assert ("checking each against the [safe list](#changes-that-make-issued-work-stale) while work is "
             "issued") in scheduling
 
@@ -1126,7 +1153,7 @@ def test_urgent_work_steps_keep_issued_work_out_of_harm() -> None:
     procedure, example, _ = _urgent_work_guidance()
     assert "change nothing that the [safe list](#changes-that-make-issued-work-stale) does not name." in procedure
     create = procedure.split("**Create the task complete:**")[1].split("**Preview, then apply.**")[0]
-    assert "Do not make it a subtask of a queued task." in create
+    assert "Do not make it a subtask of a queued task, or put it in a milestone that issued work waits for." in create
     assert "Treat edits of parents, the project, the iteration, people and calendars as stopping issued work" in create
     commitments = procedure.split("**Handle the commitments.**")[1].split("**Check it before dispatch.**")[0]
     assert re.search(r"that preview, which also nests subtasks and can date a parent that has no commitment", commitments)

@@ -161,7 +161,7 @@ A calculation you run moves Planned leaves only. Tasks that are Active, Implemen
 
 ## Keep Projects, Roadmap view True
 
-Projects, Roadmap view reads project and milestone records, never tasks. Update them as the work moves, but edit the project only while none of its work is issued, because that [stops issued work](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale); a project update is safe:
+Projects, Roadmap view reads project and milestone records, never tasks. Update them as the work moves, but edit the project only while none of its work is issued, because that [stops issued work](assignment-scheduling-and-delivery-control.md#changes-that-make-issued-work-stale); a project update is safe. Change a milestone only then too:
 
 | Record | Set | When |
 | --- | --- | --- |
@@ -169,7 +169,7 @@ Projects, Roadmap view reads project and milestone records, never tasks. Update 
 | Project `status` | `completed`, `paused`, or `canceled` | The outcome is accepted, on hold, or dropped |
 | Project `health` | `on_track`, `at_risk`, or `off_track` | With every project update; `unknown` is valid only before the first update |
 | Project `target_date` | The committed date | At planning; later only with the owner's recorded approval |
-| Milestone `status` | `active`, then `completed` | Its first task starts; its last task is Accepted |
+| Milestone `status` | `active`, then `completed` | Before its first task is dispatched; after its last task is Accepted |
 | Milestone `target_date` | The committed or calculated date | At planning, and after a schedule change that the owner accepted |
 
 Initiative owner, health, and target date belong to a person. Report an initiative that has none of them as a gap in your project update.
