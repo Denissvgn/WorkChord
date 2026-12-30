@@ -1,166 +1,114 @@
-"""The working day in tests.
+"""The one clock of the backend tests, and so their working day.
 
-The server plans from its working day, places started work on it and takes the year of a new default
-calendar from it. Left to the real clock, a test can give another result on another day, and fails for
-good once its work reaches a year that its calendar does not cover. So every test runs with one fixed
-working day, and a schedule run that reads the real clock all the same is refused.
+A pytest process, each parallel worker included, runs on a clock that starts at ``TEST_CLOCK_START`` and keeps
+running, so a result does not depend on the day on which the tests run. ``tests/support/__init__.py`` imports
+this module before anything else, so the clock is in place before an application or test module is read.
+Monotonic clocks stay real. "The test clock" in ``tests/README.md`` lists what the clock does not reach and
+says when to move the day.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator
-from contextlib import contextmanager
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
+from pathlib import Path
+import sys
+import time
 
-import pytest
+# The day of the backend tests. No other place holds it.
+TEST_CLOCK_START = datetime(2026, 12, 15, 10, tzinfo=UTC)
 
-from app.cli import iteration_coordinator
-from app.services import agent_work_service, calendar_service, work_metrics
-from app.services.agent_work_service import AgentWorkService
-from app.services.scheduler_service import IncrementalScheduler, SchedulerService
-from app.utils.time import utc_now
-
-# The working day of every test that sets no other one. It lies in the year of the seeded calendars and
-# inside the week of the routed task, after its first day, so that work recalculated to it visibly moves.
-DEFAULT_WORKING_DAY = date(2026, 7, 22)
-
-_REAL_CLOCK = (work_metrics.working_today, work_metrics.utc_now)
-_SERVICE_CLOCK = agent_work_service.utc_now
-_DAY_OF_WORK = AgentWorkService._working_today
-# The functions that answer with the real time: the application's clock and the coordinator's own.
-_REAL_TIME = (utc_now, iteration_coordinator.utcnow)
-# A field that the application sends with every task, and a scripted server of a test does not.
-_SERVED = "baseline_provenance"
-DISPATCH_REFUSAL = (
-    "This test dispatches a task that the application served by the real time, so its result changes with the date. For the "
-    "dispatch command, set the server's clock, `agent_work_service.utc_now`, to a fixed time. Mark a test of "
-    "the iteration coordinator, which reads its own clock, `real_working_day`."
-)
-
-REFUSAL = (
-    "This test lets the scheduler plan from the real day, so its result changes with the date. "
-    "The working day is fixed for every test: do not undo that or put the real clock back. "
-    "For another day, call `pin_working_day(monkeypatch, day)` from tests/support/working_day.py "
-    "with a day that the test's calendar covers. Mark a test that is about the real clock "
-    "`real_working_day`."
-)
+_travel = None  # the running time_machine.travel
+_traveller = None
+_real_start = 0.0  # the machine's time when the clock started
+# False when application code was read before the clock started, and may hold a value from the machine's clock.
+started_before_application = False
 
 
-def _reads_the_real_time(clock: Callable[[], datetime]) -> bool:
-    """Whether a call of ``clock`` reads the real time.
-
-    Its code says so: it is a real clock, or it names one, or ``datetime.now``. The clock is not called,
-    so a test's clock that counts its calls or steps forward is left as it is.
-    """
-
-    if any(clock is real for real in _REAL_TIME):
-        return True
-    code = getattr(clock, "__code__", None)
-    if code is None:
-        return False
-    used = [clock.__globals__.get(name) for name in code.co_names]
-    used += [cell.cell_contents for cell in clock.__closure__ or ()]
-    return any(value is real for value in used for real in _REAL_TIME) or (
-        "now" in code.co_names and any(value is datetime for value in used))
+def clock_fault() -> str | None:
+    """Why this process is not on the test clock alone, or None when it is."""
+    if _traveller is None:
+        return "the test clock was not started"
+    if time_machine.traveller_stack != [_traveller]:
+        return "the test clock was stopped, or another clock was started and not stopped"
+    if abs(time.time() - _now_on_test_clock()) > 1:
+        return f"the time was replaced or the test clock was moved: it now reads {datetime.now(UTC):%F %T} UTC"
+    return None
 
 
-class _WorkingDate(date):
-    """``date`` for the calendar service, which takes the year of a new default calendar from ``today()``."""
-
-    @classmethod
-    def today(cls) -> date:
-        return work_metrics.working_today()
-
-
-def pin_working_day(monkeypatch: pytest.MonkeyPatch, day: date) -> None:
-    """Make ``day`` the server's working day for the rest of the test.
-
-    Schedule runs plan from it, started and submitted work lands on it, and a default calendar is
-    created for its year. Leases, expiry and sessions keep the real clock, and so does a check that
-    asks for the day of an instant of its own, such as the reactivation date check.
-    """
-
-    noon = datetime(day.year, day.month, day.day, 12, tzinfo=UTC)
-    monkeypatch.setattr(work_metrics, "utc_now", lambda: noon)
-    monkeypatch.setattr(calendar_service, "date", _WorkingDate)
-
-    async def day_of_work(service, task, now):
-        # A test that sets the work service's clock to a fixed time keeps it. A running clock, such as the
-        # one a lease test moves some hours ahead, does not decide the day: work lands on the server's day.
-        if agent_work_service.utc_now is _SERVICE_CLOCK or _reads_the_real_time(agent_work_service.utc_now):
-            now = work_metrics.utc_now()
-        return await _DAY_OF_WORK(service, task, now)
-
-    monkeypatch.setattr(AgentWorkService, "_working_today", day_of_work)
-
-
-@contextmanager
-def refuse_planning_from_the_real_day(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Fail on leaving the block if a schedule run inside it read the working day from the real clock.
-
-    A schedule run is a full one, the recalculation that follows started or submitted work, or the
-    incremental scheduler's.
-    """
-
-    schedule = SchedulerService.schedule_iteration
-    reschedule = IncrementalScheduler._reschedule_subset
-    from_the_real_day = []
-
-    def note() -> None:
-        if (work_metrics.working_today, work_metrics.utc_now) == _REAL_CLOCK:
-            from_the_real_day.append(True)
-
-    async def checked_schedule(scheduler, *args, **kwargs):
-        note()
-        return await schedule(scheduler, *args, **kwargs)
-
-    async def checked_reschedule(scheduler, *args, **kwargs):
-        note()
-        return await reschedule(scheduler, *args, **kwargs)
-
-    monkeypatch.setattr(SchedulerService, "schedule_iteration", checked_schedule)
-    monkeypatch.setattr(IncrementalScheduler, "_reschedule_subset", checked_reschedule)
-    yield
-    # Decided after the block: the application may catch what a schedule run raises.
-    if from_the_real_day:
-        pytest.fail(REFUSAL, pytrace=False)
-
-
-@contextmanager
-def refuse_dispatch_by_the_real_time(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Fail on leaving the block if inside it a task of the application was taken up for dispatch by the real time.
-
-    The iteration coordinator reads a clock of its own and the dispatch command takes the server's time, so
-    the fixed working day reaches neither. A task of a test's scripted server is left alone.
-    """
-
-    from app.cli import iteration_dispatch
-
-    coordinate, capacity = iteration_coordinator._candidate, iteration_dispatch._capacity
-    by_the_real_time = []
-
-    async def checked_coordinate(writer, clock, evidence, pm, today, picked, *args, **kwargs):
-        if _SERVED in picked and _reads_the_real_time(clock):
-            by_the_real_time.append(True)
-        return await coordinate(writer, clock, evidence, pm, today, picked, *args, **kwargs)
-
-    def checked_capacity(read, task, *args, **kwargs):
-        if _SERVED in task and _reads_the_real_time(agent_work_service.utc_now):
-            by_the_real_time.append(True)
-        return capacity(read, task, *args, **kwargs)
-
-    monkeypatch.setattr(iteration_coordinator, "_candidate", checked_coordinate)
-    monkeypatch.setattr(iteration_dispatch, "_capacity", checked_capacity)
-    yield
-    if by_the_real_time:
-        pytest.fail(DISPATCH_REFUSAL, pytrace=False)
-
-
-@pytest.fixture(autouse=True)
-def planning_day_guard(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    if request.node.get_closest_marker("real_working_day") is not None:
-        yield
+def require_test_clock(culprit: str) -> None:
+    """Fail when the test clock was lost, and put it back for what runs next."""
+    fault = clock_fault()
+    if fault is None:
         return
-    pin_working_day(monkeypatch, DEFAULT_WORKING_DAY)
-    with refuse_planning_from_the_real_day(monkeypatch), refuse_dispatch_by_the_real_time(monkeypatch):
-        yield
+    import pytest
+
+    if _traveller is not None:
+        while time_machine.traveller_stack:
+            _travel.stop()
+        _run_from(_now_on_test_clock())
+    pytest.fail(
+        f"{culprit} did not leave the test clock as it was: {fault}. A test that moves time puts it back when it "
+        "ends, with time_machine.travel as a context manager or with monkeypatch. "
+        'See "The test clock" in tests/README.md.',
+        pytrace=False,
+    )
+
+
+def child_clock_directory(directory: Path) -> Path:
+    """Write a start-up file that puts a Python program on this process's clock.
+
+    The program has to find the directory on its ``PYTHONPATH``. It is for the rare test that compares what a
+    program that it starts says about the time with its own.
+    """
+    offset = time.time() - _machine_time()
+    directory.mkdir()
+    (directory / "sitecustomize.py").write_text(
+        f"import time\nimport time_machine\ntime_machine.travel(time.time() + {offset!r}, tick=True).start()\n",
+        encoding="utf-8",
+    )
+    return directory
+
+
+def _machine_time() -> float:
+    # The escape hatch answers only while a clock is in place; without one, time.time() is the machine's.
+    return time_machine.escape_hatch.time.time() if time_machine.escape_hatch.is_travelling() else time.time()
+
+
+def _now_on_test_clock() -> float:
+    return TEST_CLOCK_START.timestamp() + _machine_time() - _real_start
+
+
+def _run_from(seconds: float) -> None:
+    global _travel, _traveller
+    # A number, not a datetime in UTC: that would also set the time zone of the process.
+    _travel = time_machine.travel(seconds, tick=True)
+    _traveller = _travel.start()
+    time.time()  # the clock runs from the first time that it is read, so read it now
+
+
+def _follow_in_ctime_and_asctime() -> None:
+    """``time.ctime()`` and ``time.asctime()`` without an argument read the machine's clock by themselves."""
+    ctime, asctime = time.ctime, time.asctime
+    time.ctime = lambda seconds=None: ctime(time.time() if seconds is None else seconds)
+    time.asctime = lambda *moment: asctime(*(moment or (time.localtime(),)))
+
+
+def _start() -> None:
+    global time_machine, _real_start, started_before_application
+    try:
+        import time_machine
+    except ImportError as error:
+        raise ImportError(
+            "The backend tests run on a fixed clock and need the time-machine package of the test dependency "
+            "group. Install the test requirements; tests/README.md says how."
+        ) from error
+    started_before_application = "app" not in sys.modules
+    _run_from(TEST_CLOCK_START.timestamp())
+    _real_start = _machine_time()
+    _follow_in_ctime_and_asctime()
+
+
+# Only in a process that runs pytest. A program that a test starts has not loaded pytest and keeps the
+# machine's clock.
+if "pytest" in sys.modules:
+    _start()
