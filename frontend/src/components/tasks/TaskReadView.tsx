@@ -3,6 +3,7 @@ import { useTaskAssigneeDisplay } from './useTaskAssigneeDisplay';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
+import { useChangeSearchParams } from '../../navigation/useCurrentAddress';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { Link2, Pencil } from 'lucide-react';
@@ -108,7 +109,8 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
     const scopeLink = useScopeLink();
     const toast = useToast();
     const queryClient = useQueryClient();
-    const [params, setParams] = useSearchParams();
+    const [params] = useSearchParams();
+    const changeSearchParams = useChangeSearchParams();
     const part = parsePart(params.get(TASK_PART_PARAM));
     const [briefDraft, setBriefDraft] = useState<TaskBrief | null>(null);
     const [reasonDraft, setReasonDraft] = useState<string | null>(null);
@@ -133,11 +135,9 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
     useEffect(() => { onDirty(dirtyForDrawer); }, [dirtyForDrawer, onDirty]);
     useEffect(() => () => onDirty(false), [onDirty]);
 
-    const setPart = (next: TaskViewPart) => {
-        const nextParams = new URLSearchParams(params);
+    const setPart = (next: TaskViewPart) => changeSearchParams(nextParams => {
         if (next === 'brief') nextParams.delete(TASK_PART_PARAM); else nextParams.set(TASK_PART_PARAM, next);
-        setParams(nextParams, { replace: true });
-    };
+    }, { replace: true });
     const ownerApproval = useOwnerApproval(task);
     // Set when the section to move to is on a part that is not shown yet.
     const wantsApprovals = useRef(false);
@@ -252,7 +252,7 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
                     {stateOf(task) === 'superseded' && task.successor_task_id && (
                         <Button type="button" variant="ghost" size="sm" onClick={() => {
                             if (onOpenTask) { onOpenTask(task.successor_task_id as number); return; }
-                            const next = new URLSearchParams(params); next.set('task', String(task.successor_task_id)); next.delete(TASK_PART_PARAM); setParams(next);
+                            changeSearchParams(next => { next.set('task', String(task.successor_task_id)); next.delete(TASK_PART_PARAM); });
                         }}>
                             {t('stoppedWork.supersededBy', { id: task.successor_task_id })}
                         </Button>

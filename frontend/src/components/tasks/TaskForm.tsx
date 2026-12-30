@@ -60,6 +60,7 @@ import {
 import type { RoutingCheck, TaskUpdate } from '../../types/task';
 import { formatDate, formatDateTime } from '../../utils/formatDate';
 import { useIdentity } from '../../features/identity/identityContext';
+import { refreshSignInAgain, signInAgainUrl } from '../../features/identity/adminUnlockPath';
 import { readTaskDraft, writeTaskDraft, removeTaskDraft, readPendingTaskWrite } from './taskDraftStorage';
 import { useActiveMount } from './useDraftDismissal';
 import { feedbackMessage } from '../../features/mutationFeedback';
@@ -1096,7 +1097,7 @@ export const TaskForm = ({
             </div>}
             {sessionUnavailable && <div role="alert" className="space-y-2 rounded-md border border-feedback-warning-border bg-feedback-warning-muted p-3 text-sm text-feedback-warning-foreground">
                 <p>{t('identity.expired')}</p>
-                <a className="inline-flex min-h-11 items-center font-semibold underline" href={`/api/auth/login?return_to=${encodeURIComponent(window.location.pathname + window.location.search)}`}>{t('identity.signIn')}</a>
+                <a className="inline-flex min-h-11 items-center font-semibold underline" href={signInAgainUrl()} onClick={refreshSignInAgain} onAuxClick={refreshSignInAgain}>{t('identity.signIn')}</a>
             </div>}
             {optionQueryError && (
                 <QueryErrorState

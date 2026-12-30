@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '../common/Button';
 import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
 import { useSearchParams } from 'react-router-dom';
+import { useChangeSearchParams } from '../../navigation/useCurrentAddress';
 import { taskService } from '../../services/taskService';
 import { stateOf } from '../../utils/taskState';
 
@@ -13,7 +14,8 @@ export const PagedTaskBrowser = ({ iterationId }: { iterationId: number }) => {
     const { t } = useTranslation();
     const [query, setQuery] = useState('');
     const [status, setStatus] = useState('');
-    const [params, setParams] = useSearchParams();
+    const [params] = useSearchParams();
+    const changeSearchParams = useChangeSearchParams();
     // feedback-policy: query loading,error,retry,empty - bounded pages retain explicit recovery and completeness.
     const tasks = useLiveWindow({
         queryKey: ['taskBrowser', iterationId, query, status],
@@ -42,7 +44,7 @@ export const PagedTaskBrowser = ({ iterationId }: { iterationId: number }) => {
         {tasks.isLoading && <QueryLoadingState />}
         {tasks.isError && <QueryErrorState error={tasks.error} onRetry={() => void tasks.refetch()} />}
         <ul className="divide-y divide-border">{items.map(task => <li key={task.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-            <Button variant="ghost" className="min-w-0 whitespace-normal text-left" aria-current={params.get('task') === String(task.id) ? 'true' : undefined} onClick={() => { const next = new URLSearchParams(params); next.set('task', String(task.id)); setParams(next); }}>#{task.id} · {task.title}</Button>
+            <Button variant="ghost" className="min-w-0 whitespace-normal text-left" aria-current={params.get('task') === String(task.id) ? 'true' : undefined} onClick={() => changeSearchParams(next => next.set('task', String(task.id)))}>#{task.id} · {task.title}</Button>
             <span className="text-sm text-content-secondary">{t(`statuses.${stateOf(task)}`)}</span>
         </li>)}</ul>
         {tasks.isSuccess && items.length === 0 && <p>{t('pagination.empty')}</p>}

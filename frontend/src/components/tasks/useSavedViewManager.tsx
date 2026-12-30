@@ -141,7 +141,6 @@ export const useSavedViewManager = ({
         }
         const view = savedViews.find(candidate => candidate.id === viewId);
         if (!view || !view.is_valid) return;
-        onSelectedViewIdChange(view.id);
         onApplyView(view);
         setStatus(null);
     };
@@ -193,12 +192,12 @@ export const useSavedViewManager = ({
     const saveChanges = async () => {
         if (!selectedView || !canMutateSelected) return;
         try {
-            const updated = await updateMutation.mutateAsync({
+            await updateMutation.mutateAsync({
                 id: selectedView.id,
                 data: currentViewPayload,
             });
             await invalidateSavedViews();
-            onSelectedViewIdChange(updated.id);
+            // The view is not selected again: the address may name another choice made while it was saving.
             setStatus({
                 message: t('surfaces.savedViews.savedViewUpdated'),
                 isError: false,
@@ -229,8 +228,9 @@ export const useSavedViewManager = ({
             return;
         }
         setIsDeleteOpen(false);
-        await invalidateSavedViews();
+        // Before the views are read again: a choice made meanwhile must not be cleared with the deleted view.
         onSelectedViewIdChange(null);
+        await invalidateSavedViews();
         setStatus({ message: t('surfaces.savedViews.savedViewDeleted'), isError: false });
     };
 

@@ -1,9 +1,9 @@
 import { useLiveWindow } from '../../features/useLiveWindow';
 import { stateOf } from '../../utils/taskState';
 import { LiveWindowStatus } from '../../components/feedback/LiveWindowStatus';
-import { useId, useState } from 'react';
+import { useId, useState, type MouseEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router-dom';
+import { createPath, Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { taskService } from '../../services/taskService';
 import { projectService } from '../../services/projectService';
@@ -12,7 +12,7 @@ import { DisabledControl } from '../common/DisabledControl';
 import { useReadOnly } from '../../features/identity/useReadOnly';
 import { QueryErrorState } from '../feedback/QueryState';
 import { GuardedTaskDrawer } from './GuardedTaskDrawer';
-import { useLinkScope, useScopeLink } from '../../features/scope/useScopeLink';
+import { useCommandLink, useLinkScope, useScopeLink } from '../../features/scope/useScopeLink';
 import { useSetWorkScope } from '../../features/scope/useWorkScope';
 
 import { Select } from '../../components/common/Select';
@@ -21,6 +21,9 @@ export const BacklogPanel = () => {
     const scopeLink = useScopeLink();
     const id = useId();
     const [params] = useSearchParams();
+    const navigate = useNavigate();
+    const shown = useLocation();
+    const commandLink = useCommandLink();
     // The project is the one of the work scope: the URL first, then the remembered scope.
     const { project } = useLinkScope();
     const projectId = typeof project === 'number' ? project : null;
@@ -36,6 +39,20 @@ export const BacklogPanel = () => {
     const tasks = useLiveWindow({ queryKey: ['backlog', projectId], initialPageParam: 0,
         queryFn: ({ pageParam }) => taskService.lookup({ project_id: projectId ?? undefined, backlog_only: true, after_id: pageParam }),
         getNextPageParam: page => page.has_more ? page.next_after_id : undefined });
+    const rowTarget = (search: string, taskId: number) => {
+        const next = new URLSearchParams(search);
+        next.set('task', String(taskId));
+        return `/tasks?${next}`;
+    };
+    // A click adds the task to the address the page has now, which can be newer than the row's link. A click with
+    // a modifier key, and the middle button, are the browser's: they open the link as drawn elsewhere.
+    const openRow = (event: MouseEvent<HTMLAnchorElement>, taskId: number) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const target = commandLink(address => rowTarget(address.search, taskId));
+        // As the link itself chooses: it replaces the entry for the address the screen shows, and adds one otherwise.
+        navigate(target, { replace: target === createPath(shown) });
+    };
     return <section className="space-y-3" aria-labelledby={`${id}-title`}>
         <h2 id={`${id}-title`} className="text-lg font-semibold">{t('teamwork.projectBacklog')}</h2>
         <div className="flex flex-wrap items-end gap-3"><div className="min-w-0 flex-1"><label className="field-lbl" htmlFor={`${id}-project`}>{t('teamwork.project')}</label>
@@ -50,10 +67,11 @@ export const BacklogPanel = () => {
         <LiveWindowStatus window={tasks} />
         {tasks.isLoading && <p role="status">{t('common.loading')}</p>}
         {tasks.isError && <QueryErrorState error={tasks.error} fallback={t('teamwork.loadFailed')} onRetry={() => void tasks.refetch()} />}
-        <ul className="divide-y divide-border">{tasks.data?.pages.flatMap(page => page.items).map(task => {
-            const next = new URLSearchParams(params); next.set('task', String(task.id));
-            return <li key={task.id} className="py-2"><Link className="inline-block min-h-9 wrap-break-word font-medium text-action hover:underline" to={scopeLink(`/tasks?${next}`)}>#{task.id} · {task.title}</Link><p className="text-sm text-content-secondary">{task.project_name} · {t(`statuses.${stateOf(task)}`)}</p></li>;
-        })}</ul>
+        <ul className="divide-y divide-border">{tasks.data?.pages.flatMap(page => page.items).map(task => <li key={task.id} className="py-2">
+            <Link className="inline-block min-h-9 wrap-break-word font-medium text-action hover:underline" to={scopeLink(rowTarget(params.toString(), task.id))}
+                onClick={event => openRow(event, task.id)}>#{task.id} · {task.title}</Link>
+            <p className="text-sm text-content-secondary">{task.project_name} · {t(`statuses.${stateOf(task)}`)}</p>
+        </li>)}</ul>
         {tasks.isSuccess && tasks.data.pages.every(page => page.items.length === 0) && <p className="text-sm text-content-secondary">{t('teamwork.emptyBacklog')}</p>}
         {tasks.hasNextPage && <Button variant="secondary" disabled={tasks.isFetchingNextPage} onClick={() => void tasks.fetchNextPage()}>{t('teamwork.loadMore')}</Button>}
         {creating && projectId && !readOnly.readOnly && <GuardedTaskDrawer title={t('teamwork.captureTask')} closeLabel={t('actions.close')} iterationId={null} parentProjectId={projectId}

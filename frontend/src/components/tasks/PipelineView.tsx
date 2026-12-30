@@ -1,7 +1,7 @@
 import { TaskAssigneeDisplay } from './TaskAssigneeDisplay';
 import { useListedDelivery } from './useTaskDeliveryFacts';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { useChangeSearchParams } from '../../navigation/useCurrentAddress';
 import { isGraphLimitError } from '../../utils/graphLimitError';
 import { Calendar, Folder } from 'lucide-react';
 import clsx from 'clsx';
@@ -37,7 +37,7 @@ export function PipelineView({ query, onOpenTask, hasActiveFilters = false, onCl
 }) {
     const scopeLink = useScopeLink();
     const { t, i18n } = useTranslation();
-    const [, setParams] = useSearchParams();
+    const changeSearchParams = useChangeSearchParams();
     const { page, canRead, isPending, isError, isFetching, error, refresh } = query;
     const columns = PIPELINE_COLUMNS.map(id => ({
         id,
@@ -49,11 +49,7 @@ export function PipelineView({ query, onOpenTask, hasActiveFilters = false, onCl
     const activeStage = columns.find(column => column.id === page?.stage) ?? columns[0];
     // The pipeline read carries no review evidence; the iteration lists do.
     const listed = useListedDelivery(activeStage.tasks);
-    const setStageParam = (stage: string) => setParams(previous => {
-        const next = new URLSearchParams(previous);
-        next.set('stage', stage);
-        return next;
-    }, { replace: true });
+    const setStageParam = (stage: string) => changeSearchParams(next => next.set('stage', stage), { replace: true });
     const filteredTaskCount = columns.reduce(
         (count, column) => count + column.count,
         0,
