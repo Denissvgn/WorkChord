@@ -323,10 +323,25 @@ done
 ```
 
 Run `gh` inside the repository or replace `{owner}/{repo}`. Then add
-`--hosted /tmp/hosted/<run id>` to `compare`. A pull request run tests a merge
-commit that your repository does not have. Save its record as
-`<commit>.json` (`gh api repos/{owner}/{repo}/git/commits/<commit>`) in a folder
-and pass that with `--commits`. A pull request run of documentation keeps no
+`--hosted /tmp/hosted/<run id>` to `compare`.
+
+A pull request run tests a merge of the base branch and the pull request, not the
+head itself. Every `receipt.json` of the run names that commit as `revision`.
+In your repository, fetch it and plan it in a checkout of its own. This holds also when the base
+branch has moved since your last fetch, because the plan then takes the base from
+the merge:
+
+```bash
+MERGE=<revision in the receipts>; HEAD_OF_PR=<head commit of the pull request in that run>
+git fetch origin "$MERGE" && git worktree add --detach /tmp/merge "$MERGE"
+scripts/ci/run_backend_checks.sh plan --checkout /tmp/merge --candidate "$HEAD_OF_PR" --output /tmp/merge-plan.json
+scripts/ci/run_backend_checks.sh compare --checkout /tmp/merge --plan /tmp/merge-plan.json --hosted "/tmp/hosted/$RUN"
+```
+
+A plan of the head itself fits only while the base branch has not moved. For that,
+save the record of the merge as `<commit>.json`
+(`gh api repos/{owner}/{repo}/git/commits/<commit>`) in a folder and pass that with
+`--commits`. A pull request run of documentation keeps no
 artifact that names this commit, so it cannot be verified; the push run after the
 merge can. `--docker` takes the bundle of
 `qualify_iteration_job.py`. A push of documentation needs `--predecessor` with
@@ -338,6 +353,19 @@ counts. `skipped`, `missing`, `incomplete`, `unmet` (a tool was not there),
 with 0 when every required check of these environments passed, with 1 when not,
 and with 2 for a stale plan or evidence it cannot read. An environment that you
 do not name is reported as not compared.
+
+Evidence that is not there never makes an answer better. Every run lists the files
+it left, with their digests, and a check passes only when its own reports are in
+that list and every listed file is unchanged; otherwise it is `incomplete`. So keep
+an artifact whole, logs included. A database shard also needs its list of cases,
+which must name the cases of the report, and both shards together must be the
+collection that they name. A record of jobs that belongs to another run, or that
+does not hold all jobs of its run, is refused with exit 2.
+
+Two things are absent for a good reason. A run without shards or parts has no list
+of them, and before 2026-12-28 the frontend's node tests ran inside its unit tests,
+which the report then says. When the first attempt of a repeated run is not in the
+records, the report says that too.
 
 A local run counts for the platform it ran on. `compare` expects the platform of
 the machine it runs on; name another one with `--native-platform`, such as
@@ -352,7 +380,12 @@ What the plan does not prove:
   not recognized.
 - Android, deployment acceptance and the PostgreSQL qualification have their own
   procedures.
-- Files are counted as run when one of their cases ran. Whether the cases test
+- The "Packaging and contracts" job and the gates leave no receipt. Their checks
+  rest on the steps in the record of jobs, and the report says "no case count".
+  The artifact `workchord-qualification-contracts` is not looked at: that it is
+  missing changes nothing, and that it is there proves nothing.
+- Files are counted as run when one of their cases ran. Only the shards in CI list
+  the cases that were collected; a local run does not. Whether the cases test
   the right thing is for the review.
 
 **Approvals of a smaller run** are recorded apart from all reports, in

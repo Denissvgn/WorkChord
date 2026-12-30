@@ -13,7 +13,7 @@ import re
 import xml.etree.ElementTree as ET
 
 from app.cli.iteration_ci import _completed_run, committed_source_digest
-from check_plan import DOCKER, HOSTED, NATIVE, build, digest, git, Hold, selector, TEST_FILE
+from check_plan import DOCKER, HOSTED, JOBS_RECORD, NATIVE, build, digest, git, Hold, saved_run, selector, TEST_FILE
 from session_plugins.postgresql_usage import OPENED
 from run_disposable_checks import pretest_files
 
@@ -22,7 +22,13 @@ RESULTS = ("passed", "skipped", "unmet", "missing", "incomplete", "other_platfor
 # The runner group of GitHub's own machines, which a label such as the one in ci.yml stands for.
 GITHUB_MACHINES = "GitHub Actions"
 FAILED = {"failure", "timed_out", "cancelled", "startup_failure", "action_required"}
-COUNT = re.compile(r"^(?:#|ℹ) (tests|pass|fail|skipped) (\d+)$", re.M)
+COUNT = re.compile(r"^(?:#|ℹ) (pass|fail|skipped) (\d+)$", re.M)
+
+# The names under which the runners leave their evidence. Logs have the name of their command.
+RECEIPT, JOB_RECEIPT, LOCAL_RECORD = "receipt.json", "native-receipt.json", "native.json"
+SHARD_LIST, PART_LIST, JOB_OUTPUTS = "shard.json", "part.json", "job-outputs.txt"
+BROWSER_REPORTS = {"managed": "managed-browser.json", "trusted-local": "browser.json"}
+LOCAL_REPORTS = {"helpers": "helpers.json", "runner": f"runner/{RECEIPT}", "pytest": "backend.xml", "selected": "backend.xml"}
 
 
 def read_json(path):
@@ -43,6 +49,19 @@ def row(result, detail="", seconds=None, cases=None, counts=None):
 def faulted(item, result, detail):
     """The same check with a fault of its evidence. Its cases no longer count as run."""
     return {**item, "result": result, "detail": detail, "cases": []}
+
+
+def lost_evidence(folder, listed, needed):
+    """What is not there of the evidence of a run, or an empty text. This is the only rule about absent evidence.
+
+    Every run lists the files that it left, each with its digest. A passed check needs its own files (``needed``)
+    in that list, and each listed file as the run left it. Only the list of a frontend part is written later.
+    """
+    listed = listed if isinstance(listed, dict) else {}
+    absent = {name for name in {*listed, *needed} if name not in {*listed, PART_LIST} or not (folder / name).is_file()}
+    changed = {name for name in {*listed} - absent if hashlib.sha256((folder / name).read_bytes()).hexdigest() != listed[name]}
+    return "; ".join(f"{what}: {', '.join(sorted(names)[:5])}" for what, names in (
+        ("not there or not listed by the run", absent), ("changed after the run", changed)) if names)
 
 
 def worse(left, right):
@@ -99,38 +118,57 @@ def receipt_lane(receipt):
     return f"{scope} {part[1] or part[2]}" if part else scope
 
 
+def other_cases(folder, name, cases):
+    """How the cases of a report differ from the list that its shard or frontend part wrote, or an empty text."""
+    if name == PART_LIST:
+        listed, ran = Counter(read_json(folder / name)["files"]), Counter({case[0] for case in cases})
+    else:
+        listed, ran = Counter(), Counter(case[:2] for case in cases)
+        for node in read_json(folder / name)["nodeids"]:
+            address, bracket, parameters = node.partition("[")
+            path, *_classes, test = address.split("::")
+            listed[f"backend/{path}", test + bracket + parameters] += 1
+    differ = [(listed - ran).total(), (ran - listed).total()]
+    return f"{name} names {differ[0]} that the report does not hold, and not {differ[1]} that it holds" if any(differ) else ""
+
+
 def receipt_rows(folder, receipt):
     """The result of each check that one run of ``run_disposable_checks.py`` holds."""
     commands, scope = {command["label"]: command for command in receipt["commands"]}, receipt["checks"][0]
+    part, needed = " " in receipt_lane(receipt), {}
     if scope in ("sqlite", "postgresql"):
-        result = test_command(folder / f"{scope}.xml", commands.get(scope), True)
-        # Only a shard that passed writes its list of cases.
-        if (folder / "shard.json").is_file():
-            nodes = read_json(folder / "shard.json")["nodeids"]
-            planned = len(nodes) if isinstance(nodes, list) else 0
-            if not planned or planned != len(result["cases"]):
-                result = worse(result, {**result, "result": "incomplete",
-                                        "detail": f"the shard lists {planned} cases, its report holds {len(result['cases'])}"})
-        rows = {"backend": result}
+        needed["backend"] = [f"{scope}.xml", *[SHARD_LIST] * part]
+        rows = {"backend": test_command(folder / f"{scope}.xml", commands.get(scope), True)}
     elif scope == "browser":
-        name = "managed-browser.json" if receipt.get("access") == "managed" else "browser.json"
-        result = plain_command(commands.get("browser"))
-        if not (folder / name).is_file() or read_json(folder / name).get("status") != "passed":
-            result = worse(result, row("failed", f"{name} does not say passed"))
-        rows = {"browser": result}
+        needed["browser"] = [BROWSER_REPORTS[receipt["access"]]]
+        rows = {"browser": plain_command(commands.get("browser"))}
+        [report] = needed["browser"]
+        if (folder / report).is_file() and read_json(folder / report).get("status") != "passed":
+            rows["browser"] = worse(rows["browser"], row("failed", f"{report} does not say passed"))
     else:
-        log = folder / ("frontend-node-tests.log" if "frontend-node-tests" in commands else "frontend-tests.log")
-        counts = Counter()
-        for name, number in COUNT.findall(log.read_text(errors="replace") if log.is_file() else ""):
-            counts[{"tests": "tests", "pass": "passed", "fail": "failed", "skipped": "skipped"}[name]] += int(number)
+        # Only a part of a run that passed writes the list of its files.
+        needed["unit"] = ["frontend.xml", *[PART_LIST] * (part and receipt["status"] == "passed")]
+        # Before 2026-12-28 the node tests had no command of their own.
         own = commands.get("frontend-node-tests")
-        node = plain_command(own) if own else row(
-            "failed" if counts["failed"] else "passed" if counts["passed"] else "missing", "ran inside the unit tests, no own time")
-        if counts:
-            node["counts"] = {name: counts[name] for name in ("passed", "failed", "skipped")}
-        rows = {"unit": test_command(folder / "frontend.xml", commands.get("frontend-tests"), False), "node tests": node,
+        log, counts = folder / (own or commands.get("frontend-tests", {"log": ""}))["log"], Counter()
+        for name, number in COUNT.findall(log.read_text(errors="replace") if log.is_file() else ""):
+            counts[{"pass": "passed", "fail": "failed", "skipped": "skipped"}[name]] += int(number)
+        node = plain_command(own) if own else row("passed", "ran inside the unit tests, no own time")
+        if counts["failed"] or not counts["passed"]:
+            node = worse(node, row("failed" if counts["failed"] else "incomplete" if own else "missing", "no passed test is counted"))
+        rows = {"unit": test_command(folder / "frontend.xml", commands.get("frontend-tests"), False),
+                "node tests": {**node, "counts": {name: counts[name] for name in ("passed", "failed", "skipped")} if counts else None},
                 "lint": plain_command(commands.get("frontend-lint")),
                 "types and build": plain_command(commands.get("frontend-build"))}
+    for check in [check for check, result in rows.items() if result["result"] == "passed"]:
+        files = [command["log"] for command in receipt["commands"]] + needed.get(check, [])
+        why = lost_evidence(folder, receipt.get("artifacts"), files)
+        lists = [name for name in files if name in (SHARD_LIST, PART_LIST)]
+        why = why or "".join(other_cases(folder, name, rows[check]["cases"]) for name in lists)
+        if why:
+            rows[check] = {**rows[check], "result": "incomplete", "detail": why}
+        elif SHARD_LIST in lists:
+            rows[check]["shard"] = read_json(folder / SHARD_LIST)
     if receipt["status"] != "passed" and all(result["result"] in ("passed", "missing") for result in rows.values()):
         why = receipt.get("artifact_errors") or receipt.get("cleanup_errors") or receipt.get("error") or receipt["status"]
         rows = {check: worse(result, {**result, "result": "failed", "detail": f"the run ended {receipt['status']}: {why}"})
@@ -144,6 +182,18 @@ def receipts(folder, name):
     for path in sorted(Path(folder).rglob(name)):
         found.setdefault(hashlib.sha256(path.read_bytes()).hexdigest(), path)
     return [(path.parent, read_json(path)) for path in found.values()]
+
+
+def join_shards(rows):
+    """Two passed shards count only when their lists together are the collection that each of them names."""
+    for scope in ("sqlite", "postgresql"):
+        parts = [item for item in rows if item["check"] == "backend" and item["lane"].startswith(f"{scope} ")]
+        if parts and all(item["result"] == "passed" for item in parts):
+            whole = digest({item["shard"]["shard"]: sorted(item["shard"]["nodeids"]) for item in parts})
+            for item in parts:
+                if item["shard"]["inventory_sha256"] != whole:
+                    item.update(result="incomplete", detail="the shards together are not the tests that were collected")
+    return rows
 
 
 def is_tested(plan, commit, commits):
@@ -173,7 +223,7 @@ def step_row(job, step):
     conclusion = source["conclusion"]
     result = "passed" if conclusion == "success" else "failed" if conclusion in FAILED else "skipped"
     seconds = (moment(source["completed_at"]) - moment(source["started_at"])).total_seconds() if result == "passed" else None
-    return row(result, "no case count" if result == "passed" else str(conclusion), seconds)
+    return row(result, "by its step in the jobs record, no case count" if result == "passed" else str(conclusion), seconds)
 
 
 def hosted_rows(plan, folder, attempt, commits):
@@ -184,21 +234,23 @@ def hosted_rows(plan, folder, attempt, commits):
     nothing about this one, so that fault wins over the platform and over any result.
     """
     checks = plan["environments"][HOSTED]["checks"]
-    run = read_json(folder / "run.json")
-    try:
-        records = read_json(folder / "jobs.json")["jobs"]
-    except OSError:
+    if not (folder / JOBS_RECORD).exists():
         return [{**check, **row("other_platform", "no jobs record names the platform")} for check in checks], {}
+    run, records = saved_run(folder)
     attempt = attempt or run["run_attempt"]
     jobs = {job["name"]: job for job in records if job["run_attempt"] == attempt}
-    found = receipts(folder, "receipt.json")
-    revisions = {receipt["revision"] for _folder, receipt in found}
+    found = receipts(folder, RECEIPT)
+    # A pull request runs a merge that only its receipts name. Its record names the head of the branch.
+    of_branch = run["event"] == "pull_request"
+    revisions = {receipt["revision"] for _folder, receipt in found} | (set() if of_branch else {run["head_sha"]})
     if len(revisions) > 1:
-        raise ValueError(f"The artifacts of the hosted run name {len(revisions)} commits")
-    # Without a receipt only a pull request hides the commit: it runs a merge that the record does not name.
-    commit = next(iter(revisions), None if run["event"] == "pull_request" else run["head_sha"])
-    accepted = commit is not None and is_tested(plan, commit, commits)
-    rows, inventories = [], {}
+        raise ValueError(f"The record and the artifacts of the hosted run name {len(revisions)} commits")
+    commit, other = next(iter(revisions), None), None
+    if commit is None or not is_tested(plan, commit, commits):
+        other = f"evidence of {commit or 'an unnamed merge commit'}"
+    elif of_branch and run["head_sha"] != plan["identity"]["candidate"]:
+        other = f"a run of the pull request at {run['head_sha']}, which is not the candidate of the plan"
+    rows = []
     for check in checks:
         job = jobs.get(check["job"])
         result = step_row(job, check["step"])
@@ -209,27 +261,24 @@ def hosted_rows(plan, folder, attempt, commits):
                 held = receipt_rows(where, receipt)
                 explained = any(item["result"] == "failed" for item in held.values())
                 result = held[check["check"]] if result["result"] == "passed" or explained else result
-                if check["check"] == "backend" and (where / "shard.json").is_file():
-                    inventories.setdefault(receipt["checks"][0], set()).add(read_json(where / "shard.json")["inventory_sha256"])
             if not own and result["result"] == "passed":
                 result = row("incomplete", "no artifact of this job")
         wanted = {check["runs_on"]} if isinstance(check["runs_on"], str) else set(check["runs_on"])
         if job and result["result"] == "passed" and (not wanted <= set(list(job["labels"])) or (
                 "self-hosted" not in wanted and job.get("runner_group_name") != GITHUB_MACHINES)):
             result = faulted(result, "other_platform", f"ran on {job['labels']}")
-        if not accepted and result["result"] not in ("missing", "skipped"):
-            result = faulted(result, "other_revision", f"evidence of {commit or 'an unnamed merge commit'}")
+        if other and result["result"] not in ("missing", "skipped"):
+            result = faulted(result, "other_revision", other)
         rows.append({**check, **result})
-    for item in rows:
-        if item["check"] == "backend" and len(inventories.get(item["lane"].split()[0], ())) > 1:
-            item.update(worse(item, {**item, "result": "incomplete", "detail": "the shards collected different tests"}))
+    join_shards(rows)
     planned = set(plan["environments"][HOSTED]["jobs"])
-    ran = sorted(name for name, job in jobs.items() if name not in planned and job["conclusion"] != "skipped")
+    ran = {name: job["conclusion"] for name, job in jobs.items() if name not in planned and job["conclusion"] != "skipped"}
     about = {"run": run["id"], "event": run["event"], "attempt": attempt, "commit": commit, "ran_but_not_planned": ran}
     if attempt > 1:
         earlier = [item for number in range(1, attempt) for item in hosted_rows(plan, folder, number, commits)[0]
                    if item["result"] == "failed"]
         about["failed_in_an_earlier_attempt"] = [public(item) for item in earlier]
+        about["attempts_without_a_record"] = sorted({*range(1, attempt)} - {job["run_attempt"] for job in records})
     return rows, about
 
 
@@ -241,10 +290,12 @@ def docker_rows(plan, root, folder):
     inside the job name the check that failed.
     """
     environment, identity = plan["environments"][DOCKER], plan["identity"]
+    lanes = {check["job"]: check["lane"] for check in plan["environments"][HOSTED]["checks"]}
+    outputs = {check["job"]: [JOB_OUTPUTS] for check in plan["environments"][HOSTED]["checks"] if check["check"] == "change scope"}
     hold = read_json(folder / "hold.json")["unmet"] if (folder / "hold.json").is_file() else None
     source, results = None, {}
-    for name in {check["job"] for check in plan["environments"][HOSTED]["checks"]} - set(environment["derived"]):
-        path = folder / "jobs" / digest(name) / "receipt.json"
+    for name in set(lanes) - set(environment["derived"]):
+        path = folder / "jobs" / digest(name) / RECEIPT
         if not path.is_file():
             why = environment["unmet"].get(name) or hold
             results[name] = (row("unmet", why) if why else row("missing", "no evidence of this job"), {})
@@ -252,17 +303,24 @@ def docker_rows(plan, root, folder):
         receipt = read_json(path)
         source = source or committed_source_digest(root, identity["tested"])
         printed, wanted = path.parent / receipt["commands"][0]["log"], environment["runner_says"].get(name)
-        native = {}
-        for where, inner in receipts(path.parent, "native-receipt.json"):
-            native.update(receipt_rows(where, inner))
-        if receipt.get("revision") != identity["tested"]:
-            result = row("other_revision", f"evidence of {receipt.get('revision')}")
+        native, inside = {}, receipts(path.parent, JOB_RECEIPT)
+        for where, inner in inside:
+            if receipt_lane(inner) == lanes[name]:
+                for check, result in receipt_rows(where, inner).items():
+                    native[check] = worse(native.get(check, result), result)
+        commits = {receipt.get("revision"), *(inner.get("revision") for _where, inner in inside)}
+        if commits != {identity["tested"]} or receipt.get("base_revision") != identity["base"]:
+            result = row("other_revision", f"evidence of {', '.join(map(str, commits))} on {receipt.get('base_revision')}")
         elif not wanted or not printed.is_file() or printed.read_text().strip() != wanted:
             result = row("other_platform", f"the runner did not say {wanted}")
         else:
             try:
                 _completed_run(path, identity["tested"], source, name, name)
-                result = row("passed", "no case count", receipt["duration_seconds"])
+                own = [str(where.relative_to(path.parent) / JOB_RECEIPT) for where, _inner in inside] + outputs.get(name, [])
+                why = lost_evidence(path.parent, receipt["artifacts"], own)
+                if digest([command["argv"] for command in receipt["commands"]]) != environment["commands_sha256"].get(name):
+                    why = "its commands are not those of the planned job"
+                result = row("incomplete" if why else "passed", why or "no case count", receipt["duration_seconds"])
             except Hold as exc:
                 result = row("failed", str(exc))
         results[name] = (result, native)
@@ -277,7 +335,7 @@ def docker_rows(plan, root, folder):
             if check["lane"] and not inner and result["result"] == "passed":
                 result = row("incomplete", "the job kept no receipt of its tests")
             rows.append({**check, **(inner if use_inner else result)})
-    return rows, {}
+    return join_shards(rows), {}
 
 
 def native_rows(plan, folder, wanted):
@@ -285,7 +343,8 @@ def native_rows(plan, folder, wanted):
 
     Only the record of the wrapper says where and on what they ran. Its platform is judged
     first, then its commit, then whether the reports are whole. The first fault replaces every
-    result of that run, because none of them is evidence for the plan. When several runs hold
+    result of that run, because none of them is evidence for the plan; only a failure whose
+    reports are cut stays a failure. When several runs hold
     one check, the worst counts, so that a good run never hides a bad one.
     """
     found, absent, recorded = {}, set(), set()
@@ -299,38 +358,42 @@ def native_rows(plan, folder, wanted):
                          kept["counts"])
         found[check] = result
 
-    for path in sorted(folder.rglob("native.json")):
+    for path in sorted(folder.rglob(LOCAL_RECORD)):
         record, here = read_json(path), path.parent
         recorded.add(here)
         absent |= {tool for tool, present in record["tools"].items() if not present}
-        changed = [name for name, sha in record["artifacts"].items()
-                   if not (here / name).is_file() or hashlib.sha256((here / name).read_bytes()).hexdigest() != sha]
-        fault = None
+        report = LOCAL_REPORTS[record["command"]]
+        why, commits, fault = lost_evidence(here, record["artifacts"], [report]), {record["revision"]}, None
+        if record["command"] == "runner":
+            receipt = read_json(here / report)
+            commits.add(receipt.get("revision"))
+            if (receipt["status"] == "passed") != (record["exit_status"] == 0):
+                why = f"its receipt says {receipt['status']}, its record exit {record['exit_status']}"
         if f"{record['system']}/{record['machine']}" != wanted:
             fault = ("other_platform", f"ran on {record['system']}/{record['machine']}, not on {wanted}")
-        elif record["revision"] != plan["identity"]["tested"] or not (record["clean_before"] and record["clean_after"]):
-            fault = ("other_revision", f"evidence of {record['revision']}"
+        elif commits != {plan["identity"]["tested"]} or not (record["clean_before"] and record["clean_after"]):
+            fault = ("other_revision", f"evidence of {', '.join(map(str, commits))}"
                      + ("" if record["clean_before"] and record["clean_after"] else " with local changes"))
-        elif changed or record["narrowed"]:
-            fault = ("incomplete", f"changed after the run: {changed}" if changed else f"narrowed: {record['narrowed']}")
+        elif why or record["narrowed"]:
+            fault = ("incomplete", why or f"narrowed: {record['narrowed']}")
         command = {"status": "passed" if record["exit_status"] == 0 else "failed", "duration_seconds": record["seconds"]}
         if record["command"] == "helpers":
             rows = {"CI helpers": row(command["status"], "", record["seconds"], None, record["counts"])}
             if not record["counts"] or not record["counts"]["passed"]:
                 rows["CI helpers"] = worse(rows["CI helpers"], row("incomplete", "no test ran", record["seconds"]))
         elif record["command"] == "runner":
-            where = here / "runner"
-            rows = receipt_rows(where, read_json(where / "receipt.json")) if (where / "receipt.json").is_file() else {}
-            rows = {receipt_lane(read_json(where / "receipt.json")) if check == "browser" else check: result
-                    for check, result in rows.items()}
+            rows = {receipt_lane(receipt) if check == "browser" else check: result
+                    for check, result in receipt_rows((here / report).parent, receipt).items()}
         else:
-            result = test_command(here / "backend.xml", command, True)
+            result = test_command(here / report, command, True)
             opened = [case for case in result["cases"] if case[4]]
             rows = {"backend": result, "backend on PostgreSQL": judged(opened, "passed") if record["tools"]["POSTGRES_ADMIN_URL"]
                     else row("unmet", "POSTGRES_ADMIN_URL")}
         for check, result in rows.items():
-            add(check, faulted(result, *fault) if fault else result)
-    for where, receipt in receipts(folder, "receipt.json"):
+            # A failure stays one when a part of its evidence is lost.
+            keep = not fault or (fault[0], result["result"]) == ("incomplete", "failed")
+            add(check, result if keep else faulted(result, *fault))
+    for where, receipt in receipts(folder, RECEIPT):
         if where.parent not in recorded:
             for check, result in receipt_rows(where, receipt).items():
                 name = receipt_lane(receipt) if check == "browser" else check
@@ -339,8 +402,8 @@ def native_rows(plan, folder, wanted):
     for check in plan["environments"][NATIVE]["checks"]:
         tools = sorted(absent.intersection(check["needs"]))
         nothing = row("unmet", ", ".join(tools)) if tools else row("missing", "not run")
-        rows.append({**check, **found.get(check["check"], nothing)})
-    return rows, {"platform": wanted}
+        rows.append({**check, **found.pop(check["check"], nothing)})
+    return rows, {"platform": wanted, "ran_but_not_planned": {check: result["result"] for check, result in found.items()}}
 
 
 def coverage(planned, cases, ran=()):
@@ -353,7 +416,7 @@ def coverage(planned, cases, ran=()):
 
 def public(item):
     """A row for the report: the names of the failed cases instead of all cases."""
-    kept = {key: value for key, value in item.items() if key not in ("cases", "lane", "needs", "step")}
+    kept = {key: value for key, value in item.items() if key not in ("cases", "lane", "needs", "shard", "step")}
     return {**kept, "failed_cases": [f"{case[0]}::{case[1]}" for case in item["cases"] if case[2] == "failed"]}
 
 
@@ -364,7 +427,7 @@ def add_files(rows, area, planned, ran=()):
     required = any(item.get("required", True) for item in parts)
     lost = found["not_executed"]
     detail = f"{len(lost)} of {len(planned)} planned files did not run" + (f": {', '.join(lost[:5])}" if lost else "")
-    result = row("incomplete" if lost else "passed", detail if lost else "")
+    result = row("passed") if planned and not lost else row("incomplete", detail)
     rows.append({"check": f"{area} files", "job": None, "required": required, **result})
     return found
 
@@ -383,7 +446,9 @@ def smaller_run(plan, rows, backend, planned):
 
 
 def against(native, hosted):
-    """The cases of the files that ran here, one by one against the hosted run."""
+    """The cases of the files that ran here, one by one against the hosted run. ``unknown`` when one side has none."""
+    if not native or not hosted:
+        return {"cases_here": len(native), "cases_there": len(hosted), **dict.fromkeys(("only_here", "only_there", "other_outcome"), "unknown")}
     files = {case[0] for case in native}
     here = Counter(case[:3] for case in native)
     there = Counter(case[:3] for case in hosted if case[0] in files)
@@ -425,6 +490,10 @@ def markdown(report):
                 found = environment[area]
                 lines += ["", f"{area.capitalize()}: {found['executed_files']} of {found['planned_files']} files, {found['passed']} passed, "
                           f"{found['failed']} failed, {found['skipped']} skipped. Wholly skipped files: {len(found['wholly_skipped'])}."]
+        for name, conclusion in environment["evidence"].get("ran_but_not_planned", {}).items():
+            lines += [f"- Not in the plan: {name}: {conclusion}"] * (conclusion != "success")
+        for attempt in environment["evidence"].get("attempts_without_a_record", ()):
+            lines.append(f"- No record of attempt {attempt}: it is not known what failed in it")
         for item in environment["evidence"].get("failed_in_an_earlier_attempt", ()):
             lines.append(f"- Failed in an earlier attempt: {item['check']}, {item['job']}: {', '.join(item['failed_cases'][:5]) or item['detail']}")
         if "smaller_run" in environment:
@@ -473,7 +542,8 @@ def compare(args):
             report["frontend"] = add_files(rows, "frontend", frontend, ran)
         if name != NATIVE:
             rows += [{"check": item, "job": None, **row("unclassified")} for item in unclassified]
-        good = all(item["result"] == "passed" for item in rows if item.get("required", True))
+        required = [item["result"] for item in rows if item.get("required", True)]
+        good = bool(required) and set(required) == {"passed"}
         environments[name] = {"verdict": "every required check passed" if good else "not every required check passed",
                               **report, "checks": [public(item) for item in rows]}
     report = {"report_version": 1, "plan_sha256": plan["plan_sha256"], "identity": plan["identity"], "gaps": plan["gaps"],

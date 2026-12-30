@@ -57,11 +57,15 @@ def git(root, *args):
                            "-C", str(root), *args], check=True, capture_output=True, text=True).stdout.strip()
 
 
+def text_of(content):
+    return content if isinstance(content, str) else json.dumps(content)
+
+
 def write(root, files):
     for path, text in files.items():
         target = Path(root) / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text if isinstance(text, str) else json.dumps(text))
+        target.write_text(text_of(text))
 
 
 def commit(root, files, message="change"):
@@ -95,6 +99,25 @@ def receipt(revision, scope, commands, **more):
             "access": "trusted-local", "started_at": "2026-12-01T10:05:00+00:00", "commands": commands, **more}
 
 
+def complete(files):
+    """The files of a finished run: each command has its log, and the receipt lists every file with its digest."""
+    record = files["receipt.json"]
+    files = {**{item["log"]: "" for item in record["commands"]}, **files}
+    # The runner writes the list of a frontend part after the receipt.
+    listed = {name: hashlib.sha256(text_of(content).encode()).hexdigest() for name, content in files.items()
+              if name not in ("receipt.json", "part.json")}
+    return {**files, "receipt.json": {**record, "artifacts": listed}}
+
+
+def case_names(paths, scope):
+    return [f"{path.removeprefix('backend/')}::test_{scope}" for path in paths]
+
+
+def shard_list(part, scope):
+    lists = {"heavy": case_names(BACKEND[:2], scope), "rest": case_names(BACKEND[2:], scope)}
+    return {"shard": part, "inventory_sha256": plans.digest(lists), "nodeids": lists[part]}
+
+
 def module(path):
     return path.removeprefix("backend/").removesuffix(".py").replace("/", ".")
 
@@ -104,13 +127,14 @@ def lane_folder(revision, lane, failing=(), skipped=()):
     scope, _, part = lane.partition(" ")
     if scope == "browser":
         name = "managed-browser.json" if part == "managed" else "browser.json"
-        return {"receipt.json": receipt(revision, scope, [command("browser")], access=part), name: {"status": "passed"}}
+        return complete({"receipt.json": receipt(revision, scope, [command("browser")], access=part), name: {"status": "passed"}})
     if scope == "frontend":
         name = {"1": "a", "2": "b", "3": "c"}[part]
         also = {"1": "frontend-lint", "2": "frontend-build", "3": "frontend-node-tests"}[part]
         cases = [(f"src/{name}.test.ts", "one", "passed"), (f"src/{name}.test.ts", "one", "passed")]
-        return {"receipt.json": receipt(revision, scope, [command("frontend-tests", f"--shard={part}/3"), command(also)]),
-                "frontend.xml": junit(cases), "frontend-node-tests.log": "# tests 4\n# pass 4\n# fail 0\n# skipped 0\n"}
+        node = {"frontend-node-tests.log": "# tests 4\n# pass 4\n# fail 0\n# skipped 0\n"} if part == "3" else {}
+        return complete({"receipt.json": receipt(revision, scope, [command("frontend-tests", f"--shard={part}/3"), command(also)]),
+                         "frontend.xml": junit(cases), "part.json": {"files": [f"src/{name}.test.ts"]}, **node})
     files = BACKEND[:2] if part == "heavy" else BACKEND[2:]
     cases = [(module(path), f"test_{scope}", "failed" if path in failing else "skipped" if path in skipped else "passed",
               scope == "postgresql") for path in files]
@@ -118,8 +142,8 @@ def lane_folder(revision, lane, failing=(), skipped=()):
     folder = {"receipt.json": receipt(revision, scope, [command(scope, "--database-shard", part, status=status)]),
               f"{scope}.xml": junit(cases)}
     if status == "passed":
-        folder["shard.json"] = {"shard": part, "inventory_sha256": "a" * 64, "nodeids": [f"{row[0]}::{row[1]}" for row in cases]}
-    return folder
+        folder["shard.json"] = shard_list(part, scope)
+    return complete(folder)
 
 
 def hosted_evidence(folder, plan, revision, *, event="push", head=None, attempt=1, failing=(), skipped=()):
@@ -127,7 +151,7 @@ def hosted_evidence(folder, plan, revision, *, event="push", head=None, attempt=
     jobs = {}
     for check in plan["environments"][HOSTED]["checks"]:
         job = jobs.setdefault(check["job"], {
-            "name": check["job"], "run_attempt": attempt, "status": "completed", "conclusion": "success", "started_at": START,
+            "name": check["job"], "run_id": 7, "head_sha": head or revision, "run_attempt": attempt, "status": "completed", "conclusion": "success", "started_at": START,
             "completed_at": END, "labels": [check["runs_on"]], "runner_group_name": "GitHub Actions", "steps": []})
         if check["step"] not in [step["name"] for step in job["steps"]]:
             job["steps"].append({"name": check["step"], "conclusion": "success", "started_at": START, "completed_at": END})
@@ -151,15 +175,16 @@ def native_evidence(folder, revision, check, files=None, **changes):
               "exit_status": 0, "seconds": 3.0, "counts": None}
     if check == "helpers":
         record.update(command="helpers", counts={"passed": 3, "failed": 0, "skipped": 0})
+        write(folder, {"helpers.json": record["counts"]})
     elif check == "backend":
         rows = [(module(path), name, "passed", name == "test_postgresql") for path in files for name in ("test_sqlite", "test_postgresql")]
         write(folder, {"backend.xml": junit(rows)})
     else:
         record["command"] = "runner"
         steps = [command(label) for label in ("frontend-tests", "frontend-lint", "frontend-build", "frontend-node-tests")]
-        write(folder / "runner", {"receipt.json": receipt(revision, "frontend", steps),
-                                  "frontend.xml": junit([(f"src/{name}.test.ts", "one", "passed") for name in "abc"]),
-                                  "frontend-node-tests.log": "ℹ tests 4\nℹ pass 4\nℹ fail 0\nℹ skipped 0\n"})
+        write(folder / "runner", complete({"receipt.json": receipt(revision, "frontend", steps),
+                                           "frontend.xml": junit([(f"src/{name}.test.ts", "one", "passed") for name in "abc"]),
+                                           "frontend-node-tests.log": "ℹ tests 4\nℹ pass 4\nℹ fail 0\nℹ skipped 0\n"}))
     record["artifacts"] = {str(path.relative_to(folder)): hashlib.sha256(path.read_bytes()).hexdigest()
                            for path in folder.rglob("*") if path.is_file() and path.name != "native.json"} if folder.exists() else {}
     write(folder, {"native.json": {**record, **changes}})
@@ -218,6 +243,38 @@ class PlanCase(unittest.TestCase):
             self.assertNotIn('"applied": true', target.read_text())
         return status, report if report else err
 
+    def assert_every_loss_is_noticed(self, folder, judge):
+        """Take away each file and each entry of the lists, one at a time. No answer may stay as good as it was."""
+        def passed():
+            try:
+                return [item["result"] for item in judge() if item.get("required", True)].count("passed")
+            except (OSError, ValueError, LookupError, TypeError, AttributeError):
+                return -1
+
+        whole = passed()
+        self.assertGreater(whole, 0)
+        records = [path for path in folder.rglob("*.json") if path.name in ("receipt.json", "native-receipt.json", "native.json")]
+        for path in sorted(path for path in folder.rglob("*") if path.is_file()):
+            content = path.read_text()
+            with self.subTest(gone=str(path.relative_to(folder))):
+                path.unlink()
+                self.assertLess(passed(), whole)
+                listing = [record for record in records if path != record and path.is_relative_to(record.parent)
+                           and str(path.relative_to(record.parent)) in json.loads(record.read_text())["artifacts"]]
+                kept = {record: record.read_text() for record in listing}
+                for record in listing:
+                    data = json.loads(kept[record])
+                    del data["artifacts"][str(path.relative_to(record.parent))]
+                    record.write_text(json.dumps(data))
+                self.assertLess(passed(), whole, "when no list names it either")
+                if content:
+                    path.write_text("")
+                    self.assertLess(passed(), whole, "when it is empty")
+                path.write_text(content)
+                for record, before in kept.items():
+                    record.write_text(before)
+        self.assertEqual(passed(), whole)
+
     def results(self, report, environment=HOSTED):
         found = {}
         for item in report["environments"][environment]["checks"]:
@@ -256,7 +313,8 @@ class PlanTests(PlanCase):
         full = plans.build(self.root, self.base, event="workflow_dispatch")
         before = hosted_evidence(self.temp / "before", full, self.base)
         records = json.loads((before / "jobs.json").read_text())
-        records["jobs"].append({"name": "Documentation checks", "conclusion": "skipped", "run_attempt": 1})
+        records["jobs"].append({**records["jobs"][0], "name": "Documentation checks", "conclusion": "skipped"})
+        records["total_count"] += 1
         write(before, {"jobs.json": records})
         ok = self.plan(event="push", predecessor=before)
         self.assertEqual((ok["environments"][HOSTED]["jobs"], ok["identity"]["predecessor_run"]), (jobs, 7))
@@ -275,7 +333,10 @@ class PlanTests(PlanCase):
 
         for name, folder in (("no record", None),
                              ("failed", changed("failed", lambda run, _jobs: run.update(conclusion="failure"))),
-                             ("another commit", changed("other", lambda run, _jobs: run.update(head_sha="0" * 40))),
+                             ("another commit", changed("other", lambda run, jobs: [item.update(head_sha="0" * 40)
+                                                                                    for item in (run, *jobs.values())])),
+                             ("jobs of another run", changed("foreign", lambda run, _jobs: run.update(id=8))),
+                             ("jobs of another commit", changed("mixed", lambda _run, jobs: jobs["Change scope"].update(head_sha="0" * 40))),
                              ("documentation only", changed("only-docs", documentation_only))):
             with self.subTest(name):
                 refused = self.plan(event="push", predecessor=folder)
@@ -336,6 +397,18 @@ class PlanTests(PlanCase):
             "no test reaches backend/app/services/lonely.py",
             "android-companion changed: the Android checks run only when they are started by hand"])
         self.assertEqual(len(plan["environments"][HOSTED]["jobs"]), 14)
+        with mock.patch.object(plans.selector, "Repository", side_effect=plans.selector.FullSuite("cannot parse x.py")):
+            self.assertIn("not known which changed modules no test reaches: cannot parse x.py", self.plan()["gaps"])
+
+    def test_an_unreadable_list_of_shared_files_asks_for_the_frontend(self):
+        for content in ("[", None):
+            with self.subTest(content=content):
+                path = self.root / plans.SHARED_FILES
+                path.unlink() if content is None else path.write_text(content)
+                self.base = commit(self.root, {})
+                native = self.plan({"backend/app/services/alpha.py": f"ALPHA = '{content}'\n"})["environments"][NATIVE]
+                self.assertIn("shared_frontend_files.json cannot be read", native["frontend"])
+                self.assertTrue(next(item["required"] for item in native["checks"] if item["check"] == "unit"))
 
     def test_doubt_gives_the_full_plan_with_its_reason(self):
         head = commit(self.root, {"docs/guide.md": "more\n"})
@@ -365,6 +438,8 @@ class PlanTests(PlanCase):
 
         for name, file, change, listed in (
             ("job", "ci.yml", job, "Extra"),
+            ("job without a check", "ci.yml", lambda jobs: jobs["docs"].update(steps=jobs["docs"]["steps"][:1])
+             or jobs["packaging"].update(steps=jobs["packaging"]["steps"][:1]), "Packaging and contracts"),
             ("step", "ci.yml", lambda jobs: jobs["packaging"]["steps"].append({"name": "Look", "run": "true"}),
              "Packaging and contracts: Look"),
             ("browser workflow", "client-baseline.yml", job, "Browser and Android checks / Extra"),
@@ -537,7 +612,16 @@ class HostedTests(PlanCase):
     def edit_jobs(self, change):
         data = json.loads((self.evidence / "jobs.json").read_text())
         change({job["name"]: job for job in data["jobs"]}, data["jobs"])
-        write(self.evidence, {"jobs.json": data})
+        write(self.evidence, {"jobs.json": {**data, "total_count": len(data["jobs"])}})
+
+    def replace(self, name, files):
+        """Give an artifact other files, as if its run had left them. None takes one away."""
+        folder = self.evidence / "artifacts" / name
+        kept = {path.name: path.read_text() for path in folder.iterdir()}
+        files = {key: content for key, content in {**kept, **files}.items() if content is not None}
+        record = files["receipt.json"]
+        shutil.rmtree(folder)
+        write(folder, complete({**files, "receipt.json": json.loads(record) if isinstance(record, str) else record}))
 
     def judge(self, *extra):
         return self.compare(self.current, "--hosted", self.evidence, *extra)
@@ -604,6 +688,8 @@ class HostedTests(PlanCase):
                 files = lane_folder(self.tested, f"frontend {part}")
                 files["receipt.json"]["commands"][1].update(status="failed", exit_code=2)
                 files["receipt.json"]["status"] = "failed"
+                files.pop("part.json")
+                shutil.rmtree(self.evidence / f"artifacts/frontend-{part}")
                 write(self.evidence / f"artifacts/frontend-{part}", files)
                 job = f"Frontend checks ({part} of 3)"
                 self.edit_jobs(lambda jobs, _all, job=job: (jobs[job].update(conclusion="failure"),
@@ -612,34 +698,96 @@ class HostedTests(PlanCase):
                 found = self.results(report)
                 self.assertEqual((status, found[check, job], found["unit", job]), (1, "failed", "passed"))
         self.hosted()
-        write(self.evidence / "artifacts/browser-managed", {"managed-browser.json": {"status": "failed"}})
+        self.replace("browser-managed", {"managed-browser.json": {"status": "failed"}})
         status, report = self.judge()
         found = self.results(report)
         self.assertEqual((status, found["browser", "Browser and Android checks / Browser (managed)"],
                           found["browser", "Browser and Android checks / Browser (trusted-local)"]), (1, "failed", "passed"))
 
     def test_an_incomplete_collection_is_named(self):
-        folder, name = self.evidence / "artifacts/sqlite-rest", "Backend (sqlite, rest)"
-        whole = lane_folder(self.tested, "sqlite rest")
+        name, shard = "Backend (sqlite, rest)", shard_list("rest", "sqlite")
         rows = [(module(path), "test_sqlite", "passed") for path in BACKEND[2:]]
-        shard = whole["shard.json"]
+        other = {**shard, "nodeids": [*shard["nodeids"][:-1], "tests/test_other.py::test_renamed"]}
         for case, files in (
+            ("no list", {"shard.json": None}), ("no list and most cases gone", {"shard.json": None, "sqlite.xml": junit(rows[:1])}),
+            ("same number, another case", {"shard.json": other}), ("the list of the other shard", {"shard.json": shard_list("heavy", "sqlite")}),
             ("no test", {"sqlite.xml": junit([])}), ("all skipped", {"sqlite.xml": junit([(*row[:2], "skipped") for row in rows])}),
             ("no ids", {"shard.json": {**shard, "nodeids": []}}), ("other inventory", {"shard.json": {**shard, "inventory_sha256": "b" * 64}}),
             ("report lacks a case", {"sqlite.xml": junit(rows[:-1])}), ("report cut", {"sqlite.xml": "<testsuites><testsu"})):
             with self.subTest(case):
                 self.hosted()
-                write(folder, files)
+                self.replace("sqlite-rest", files)
                 status, report = self.judge()
                 self.assertEqual((status, self.results(report)["backend", name]), (1, "incomplete"))
         self.hosted()
         lost = "backend/tests/test_other.py"
         for scope in ("sqlite", "postgresql"):
-            rows = [(module(path), f"test_{scope}", "passed") for path in BACKEND[2:] if path != lost]
-            write(self.evidence / f"artifacts/{scope}-rest", {f"{scope}.xml": junit(rows), "shard.json": {**shard, "nodeids": [str(row) for row in rows]}})
+            left = [path for path in BACKEND[2:] if path != lost]
+            lists = {"heavy": case_names(BACKEND[:2], scope), "rest": case_names(left, scope)}
+            self.replace(f"{scope}-rest", {f"{scope}.xml": junit([(module(path), f"test_{scope}", "passed") for path in left])})
+            for part in lists:
+                self.replace(f"{scope}-{part}", {"shard.json": {"shard": part, "inventory_sha256": plans.digest(lists), "nodeids": lists[part]}})
         status, report = self.judge()
+        self.assertEqual({self.results(report)["backend", f"Backend ({scope}, rest)"] for scope in ("sqlite", "postgresql")}, {"passed"})
         self.assertEqual((status, self.results(report)["backend files"]), (1, "incomplete"))
         self.assertEqual(report["environments"][HOSTED]["backend"]["not_executed"], [lost])
+
+    def test_evidence_that_is_gone_never_gives_a_better_answer(self):
+        self.hosted()
+        self.assert_every_loss_is_noticed(self.evidence, lambda: results.hosted_rows(self.current, self.evidence, None, self.evidence)[0])
+
+    def test_a_node_test_run_without_counted_tests_does_not_pass(self):
+        for log, expected in (("", "incomplete"), ("# pass 0\n# fail 0\n", "incomplete"), ("# pass 3\n# fail 1\n", "failed")):
+            with self.subTest(log=log):
+                self.hosted()
+                self.replace("frontend-3", {"frontend-node-tests.log": log})
+                status, report = self.judge()
+                self.assertEqual((status, self.results(report)["node tests", "Frontend checks (3 of 3)"]), (1, expected))
+
+    def test_records_that_do_not_belong_together_are_refused(self):
+        def run(**changes):
+            write(self.evidence, {"run.json": {**json.loads((self.evidence / "run.json").read_text()), **changes}})
+
+        def jobs(change, **more):
+            data = json.loads((self.evidence / "jobs.json").read_text())
+            change(data["jobs"])
+            write(self.evidence, {"jobs.json": {**data, **more}})
+
+        for case, change, message in (
+            ("jobs of another run", lambda: jobs(lambda all_jobs: all_jobs[0].update(run_id=8)), "another run or commit"),
+            ("jobs of another commit", lambda: jobs(lambda all_jobs: all_jobs[0].update(head_sha=self.base)), "another run or commit"),
+            ("another commit in both records", lambda: (run(head_sha=self.base), jobs(lambda all_jobs: [job.update(head_sha=self.base) for job in all_jobs])),
+             "name 2 commits"),
+            ("a page of jobs is missing", lambda: jobs(lambda all_jobs: None, total_count=99), "each of the 99 jobs once"),
+            ("two jobs of one name", lambda: jobs(lambda all_jobs: all_jobs.append(all_jobs[0]), total_count=15), "each of the 15 jobs once"),
+            ("no jobs", lambda: jobs(lambda all_jobs: all_jobs.clear(), total_count=0), "each of the 0 jobs once")):
+            with self.subTest(case):
+                self.hosted()
+                change()
+                status, error = self.judge()
+                self.assertEqual(status, 2)
+                self.assertIn(message, error)
+        self.hosted(event="pull_request", head=self.base)
+        status, report = self.judge()
+        self.assertEqual((status, self.results(report)["wheel", "Packaging and contracts"]), (1, "other_revision"))
+
+    def test_the_printed_report_names_what_the_plan_does_not_know(self):
+        self.hosted(attempt=2)
+        self.edit_jobs(lambda jobs, all_jobs: all_jobs.append({**jobs["Change scope"], "name": "New job", "conclusion": "failure"}))
+        status, report = self.judge()
+        printed = results.markdown(report)
+        self.assertEqual(status, 0)
+        self.assertIn("- Not in the plan: New job: failure", printed)
+        self.assertIn("- No record of attempt 1", printed)
+
+    def test_nothing_planned_is_nothing_passed(self):
+        rows = [{"check": "backend", **results.row("passed", cases=[])}]
+        results.add_files(rows, "backend", [])
+        self.assertEqual(rows[-1]["result"], "incomplete")
+        self.hosted()
+        self.current["environments"][HOSTED]["checks"] = []
+        status, report = self.judge()
+        self.assertEqual((status, report["environments"][HOSTED]["verdict"]), (1, "not every required check passed"))
 
     def test_attempts_are_kept_apart(self):
         self.hosted(attempt=2)
@@ -682,7 +830,7 @@ class HostedTests(PlanCase):
                                   self.results(report)["wheel", "Packaging and contracts"]),
                                  (0 if expected == "passed" else 1, expected, expected))
         self.hosted()
-        write(self.evidence / "artifacts/sqlite-rest", lane_folder(self.base, "sqlite rest"))
+        self.replace("sqlite-rest", lane_folder(self.base, "sqlite rest"))
         status, message = self.judge()
         self.assertEqual(status, 2)
         self.assertIn("name 2 commits", message)
@@ -760,7 +908,7 @@ class NativeTests(PlanCase):
                 with self.subTest(changes=changes):
                     status, report = self.compare(self.current, "--native", self.native(**changes))
                     self.assertEqual((status, self.results(report, NATIVE)["backend"]), expected)
-                    self.assertEqual(report["environments"][NATIVE]["evidence"], {"platform": "Plan9/mips"})
+                    self.assertEqual(report["environments"][NATIVE]["evidence"]["platform"], "Plan9/mips")
 
     def test_receipts_without_a_record_do_not_count(self):
         hosted = hosted_evidence(self.temp / "hosted", self.current, self.tested)
@@ -805,6 +953,37 @@ class NativeTests(PlanCase):
         (folder / "backend/backend.xml").write_text(junit([("tests.test_label", "test_sqlite", "passed", True)]))
         self.assertEqual(self.results(self.judge(folder)[1], NATIVE)["backend"], "incomplete")
 
+    def test_evidence_that_is_gone_never_gives_a_better_answer(self):
+        folder = self.native()
+        self.assert_every_loss_is_noticed(folder, lambda: results.native_rows(self.current, folder, "Linux/x86_64")[0])
+
+    def test_a_record_and_the_receipt_of_its_run_belong_together(self):
+        for case, changes, expected in (("another commit", {"revision": self.base}, "other_revision"), ("another end", {"status": "failed"}, "failed"),
+                                        ("no commit", {"revision": None}, "other_revision")):
+            with self.subTest(case):
+                folder = self.native()
+                path = folder / "frontend/runner/receipt.json"
+                write(path.parent, {path.name: {**json.loads(path.read_text()), **changes}})
+                record = json.loads((folder / "frontend/native.json").read_text())
+                record["artifacts"]["runner/receipt.json"] = hashlib.sha256(path.read_bytes()).hexdigest()
+                write(folder / "frontend", {"native.json": record})
+                status, report = self.judge(folder)
+                self.assertEqual((status, self.results(report, NATIVE)["lint"]), (1, expected))
+        folder = self.native()
+        native_evidence(folder / "frontend", self.tested, "frontend", exit_status=1)
+        self.assertEqual(self.results(self.judge(folder)[1], NATIVE)["lint"], "incomplete")
+
+    def test_a_failure_stays_one_when_its_evidence_is_cut(self):
+        folder = self.native(exit_status=1)
+        write(folder / "backend", {"backend.xml": junit([(module(self.files[0]), "test_sqlite", "failed")])})
+        self.assertEqual(self.results(self.judge(folder)[1], NATIVE)["backend"], "failed")
+
+    def test_native_cases_without_the_other_side_are_unknown(self):
+        folder = self.native(revision=self.base)
+        hosted = hosted_evidence(self.temp / "hosted", self.current, self.tested)
+        found = self.judge(folder, "--hosted", hosted)[1]["native_against_hosted"]
+        self.assertEqual((found["cases_here"], found["only_here"], found["other_outcome"]), (0, "unknown", "unknown"))
+
     def test_native_cases_are_held_against_the_hosted_ones(self):
         folder = self.native()
         rows = [(module(path), "test_sqlite", "skipped" if path == self.files[0] else "passed") for path in self.files]
@@ -835,18 +1014,28 @@ class DockerTests(PlanCase):
         self.tested = self.current["identity"]["tested"]
         self.bundle = self.temp / "bundle"
 
+        def read(path):
+            return (self.root / path).read_bytes()
+
+        self.commands = {name: [item.argv for item in plans.iteration_ci_jobs.execution_plan(spec, self.base, self.tested, read).commands]
+                         for name, spec in plans.iteration_ci._workflow_checks(read, plans.WORKFLOW, lambda: False).items()
+                         if name in self.current["environments"][DOCKER]["runner_says"]}
+
     def job(self, name, *, printed=None, inner=None, status="passed", **changes):
         folder = self.bundle / "jobs" / plans.digest(name)
         shutil.rmtree(folder, ignore_errors=True)
         source = results.committed_source_digest(self.root, self.tested)
         said = self.current["environments"][DOCKER]["runner_says"][name]
-        write(folder, {"step-1.log": printed or f"{said}\n", "step-2.log": ""})
+        steps = [command(f"step-{number}", *argv) for number, argv in enumerate(self.commands[name], 1)]
+        write(folder, {**{step["log"]: "" for step in steps}, "step-1.log": printed or f"{said}\n",
+                       **({"job-outputs.txt": "docs_only=false\n"} if name == "Change scope" else {})})
         if inner:
             write(folder / "upload-1", {("native-receipt.json" if key == "receipt.json" else key): value for key, value in inner.items()})
-        steps = [{**command("step-1", "bash", "-ec", ". /etc/os-release; echo"), "exit_code": 0}, command("step-2", "run", status=status)]
+        if status != "passed":
+            steps[-1].update(status=status, exit_code=1)
         artifacts = {str(path.relative_to(folder)): hashlib.sha256(path.read_bytes()).hexdigest()
                      for path in folder.rglob("*") if path.is_file()}
-        record = {**receipt(self.tested, name, steps), "environment": "native-processes", "current_stage": "complete", "finished_at": END,
+        record = {**receipt(self.tested, name, steps), "base_revision": self.current["identity"]["base"], "environment": "native-processes", "current_stage": "complete", "finished_at": END,
                   "duration_seconds": 9.0, "source_sha256": source, "source_sha256_after": source, "artifacts": artifacts}
         write(folder, {"receipt.json": {**record, **changes}})
         return folder
@@ -877,6 +1066,27 @@ class DockerTests(PlanCase):
         self.assertEqual(self.judge()[1][key], "missing")
         write(self.bundle, {"hold.json": {"unmet": "runner image"}})
         self.assertEqual(self.judge()[1][key], "unmet")
+
+    def test_evidence_that_is_gone_never_gives_a_better_answer(self):
+        jobs = {"Change scope": None, "Backend (sqlite, heavy)": "sqlite heavy", "Backend (sqlite, rest)": "sqlite rest", "Frontend checks (1 of 3)": "frontend 1"}
+        for name, lane in jobs.items():
+            self.job(name, inner=lane_folder(self.tested, lane) if lane else None)
+        self.assert_every_loss_is_noticed(self.bundle, lambda: results.docker_rows(self.current, self.root, self.bundle)[0])
+
+    def test_a_job_and_what_it_holds_belong_together(self):
+        name = "Backend (sqlite, rest)"
+        whole = lane_folder(self.tested, "sqlite rest")
+        other = {**whole, "shard.json": {**whole["shard.json"], "inventory_sha256": "b" * 64}}
+        for case, inner, changes, expected in (
+            ("whole", whole, {}, "passed"), ("receipt of another commit", lane_folder(self.base, "sqlite rest"), {}, "other_revision"),
+            ("job on another base", whole, {"base_revision": self.tested}, "other_revision"),
+            ("receipt of another shard", lane_folder(self.tested, "sqlite heavy"), {}, "incomplete"),
+            ("a command less", whole, {"commands": [command("step-1", *self.commands[name][0])]}, "incomplete"),
+            ("another collection", complete(other), {}, "incomplete")):
+            with self.subTest(case):
+                self.job("Backend (sqlite, heavy)", inner=lane_folder(self.tested, "sqlite heavy"))
+                self.job(name, inner=inner, **changes)
+                self.assertEqual(self.judge()[1]["backend", name], expected)
 
     def test_the_receipt_inside_a_failed_job_names_the_check(self):
         inner = lane_folder(self.tested, "frontend 1")

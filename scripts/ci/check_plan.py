@@ -41,6 +41,8 @@ HOSTED, DOCKER, NATIVE = "hosted", "docker", "native"
 EVENTS = ("pull_request", "push", "workflow_dispatch", "release")
 WORKFLOW = ".github/workflows/ci.yml"
 SHARED_FILES = "scripts/ci/shared_frontend_files.json"
+# A GitHub run is saved under these names.
+RUN_RECORD, JOBS_RECORD = "run.json", "jobs.json"
 # A refusal code gets its next step here, and the frontend holds the sentences for it.
 REFUSAL_FILES = ("backend/app/refusal_next_steps.py",)
 # What decides which checks run, and what a check runs.
@@ -120,15 +122,26 @@ def job_checks(name, spec):
                     "runs_on": spec.definition["runs-on"]} for check in held]
         if not held and label not in SETUP_STEPS:
             unknown.append(f"{name}: {label or step['run'].splitlines()[0][:60]}")
-    return checks, unknown
+    # A job without any check would be in no list, and nobody would miss it.
+    return checks, unknown if checks or unknown else [name]
+
+
+def saved_run(folder):
+    """The saved record of one GitHub run and all its jobs. Jobs of another run and a cut list are refused."""
+    run, record = (json.loads((Path(folder) / name).read_text()) for name in (RUN_RECORD, JOBS_RECORD))
+    jobs = record["jobs"]
+    if any((job["run_id"], job["head_sha"]) != (run["id"], run["head_sha"]) for job in jobs):
+        raise ValueError(f"{JOBS_RECORD} holds jobs of another run or commit than {RUN_RECORD}")
+    if not jobs or not len(jobs) == record["total_count"] == len({(job["run_attempt"], job["name"]) for job in jobs}):
+        raise ValueError(f"{JOBS_RECORD} does not hold each of the {record['total_count']} jobs once")
+    return run, jobs
 
 
 def predecessor_run(folder, base):
     """The id of the saved run of ``base`` when it was a complete, green run on main, else None."""
     try:
-        run = json.loads((Path(folder) / "run.json").read_text())
-        jobs = [job for job in json.loads((Path(folder) / "jobs.json").read_text())["jobs"]
-                if job["run_attempt"] == run["run_attempt"]]
+        run, jobs = saved_run(folder)
+        jobs = [job for job in jobs if job["run_attempt"] == run["run_attempt"]]
         complete = run["head_sha"] == base and predecessor_ran_full([run], lambda _id: jobs, WORKFLOW)
     except (OSError, ValueError, KeyError, TypeError):
         return None
@@ -167,16 +180,16 @@ def frontend_reason(changes, shared):
     return None
 
 
-def uncovered_modules(root, changes):
+def coverage_gaps(root, changes):
     modules = [path for path, status in changes.items()
                if status != "D" and path.startswith("backend/app/") and selector.module_name(path)]
     if not modules:
         return []
     try:
         repository = selector.Repository(root)
-    except selector.FullSuite:
-        return []
-    return [path for path in modules if not repository.affected([path]) & repository.tests]
+    except selector.FullSuite as exc:
+        return [f"not known which changed modules no test reaches: {exc}"]
+    return [f"no test reaches {path}" for path in modules if not repository.affected([path]) & repository.tests]
 
 
 def build(root, base, candidate=None, event="pull_request", predecessor=None):
@@ -209,7 +222,7 @@ def build(root, base, candidate=None, event="pull_request", predecessor=None):
     selected = selection["tests"] if selection["mode"] == "selected" else None
 
     jobs = iteration_ci._workflow_checks(read_blob, WORKFLOW, lambda: docs)
-    checks, unclassified, planner, runner_says = [], [], {}, {}
+    checks, unclassified, planner, runner_says, commands = [], [], {}, {}, {}
     try:
         derived = aggregate_components(jobs)
     except Hold as exc:
@@ -220,8 +233,9 @@ def build(root, base, candidate=None, event="pull_request", predecessor=None):
         unclassified += unknown
         if name not in derived and name not in planner:
             try:
+                planned = iteration_ci_jobs.execution_plan(spec, base, tested, read_blob).commands
                 # The first command of a planned job prints the platform that it needs.
-                runner_says[name] = iteration_ci_jobs.execution_plan(spec, base, tested, read_blob).commands[0].stdout
+                runner_says[name], commands[name] = planned[0].stdout, digest([command.argv for command in planned])
             except Hold as exc:
                 planner[name] = f"planner: {exc}"
 
@@ -229,10 +243,9 @@ def build(root, base, candidate=None, event="pull_request", predecessor=None):
     backend = [path for path in tracked if selector.is_test_file(path)]
     frontend = [path for path in tracked if path.startswith("frontend/") and TEST_FILE.search(path)]
     try:
-        shared = json.loads(read_blob(SHARED_FILES))
+        asked = problem or frontend_reason(changes, json.loads(read_blob(SHARED_FILES)))
     except (subprocess.CalledProcessError, ValueError):
-        shared = []
-    asked = problem or frontend_reason(changes, shared)
+        asked = f"{SHARED_FILES} cannot be read in this commit"
     sources = selection.get("sources", {})
     consumers = {path: next((why for source, why in (("changed_tests", "changed"), ("ast", "imports or names a changed module"),
                                                      ("references", "names a changed file")) if path in sources.get(source, ())),
@@ -241,7 +254,7 @@ def build(root, base, candidate=None, event="pull_request", predecessor=None):
         consumers["backend/tests"] = f"every file: {selection['reasons'][-1]}"
     if asked:
         consumers["frontend"] = asked
-    gaps = [f"no test reaches {path}" for path in uncovered_modules(root, changes)]
+    gaps = coverage_gaps(root, changes)
     if any(path.startswith("android-companion/") for path in changes):
         gaps.append("android-companion changed: the Android checks run only when they are started by hand")
     if event == "release":
@@ -268,7 +281,7 @@ def build(root, base, candidate=None, event="pull_request", predecessor=None):
             HOSTED: {"required_by": "the gate of the CI workflow", "scope": "documentation only" if docs else "full",
                      "reason": reason, "jobs": list(jobs), "checks": checks, "files": files, "unclassified": unclassified},
             DOCKER: {"required_by": "publication with workchord-iteration", "scope": "the jobs of " + HOSTED,
-                     "derived": sorted(derived), "unmet": planner, "runner_says": runner_says},
+                     "derived": sorted(derived), "unmet": planner, "runner_says": runner_says, "commands_sha256": commands},
             NATIVE: {"required_by": "the pre-push list", "backend": coverage["backend"][1],
                      "reason": selection["reasons"][-1], "backend_files": selected if selected is not None else len(backend),
                      "frontend": asked or "not asked for", "checks": native},
